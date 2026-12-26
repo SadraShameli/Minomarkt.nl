@@ -483,7 +483,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T036, T051
   - **Done when**: scenario 37 and paths 42 and 43 can be followed, and after every step back every normal step is possible again
 
-- [ ] **P02-T054** [P] (A) Entering an order, and contact details
+- [x] **P02-T054** [P] (A) Entering an order, and contact details
   - **Files**: `medusa/workflows/orders/enter-order.ts`, `orders/change-contact.ts`, `orders/enter-order.test.ts`
   - **Lines**: FR-049, FR-050
   - **Rules**: M5, M17
@@ -525,7 +525,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T044, T045, T052, T053, T054, T057, T065
   - **Done when**: each scenario number stands in the name of a test
 
-- [ ] **P02-T060** [P] (B) Fifty people at once
+- [x] **P02-T060** [P] (B) Fifty people at once
   - **Files**: `tests/load/ordering.js`, `tests/load/check-after.ts`, on the shared base of P01-T019
   - **Lines**: SC-006
   - **Rules**: M5, M14, M19

@@ -87,7 +87,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: the connector's own check on origin and kind accepts the answer
   - Tests: `route.test.ts`
 
-- [ ] **P18-T009 [P] Files: PDF and image**
+- [x] **P18-T009 [P] Files: PDF and image**
   - Files: `apps/medusa/src/workflows/documents/render-document.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/receipt/route.ts`, `apps/medusa/src/api/admin/shop/printing/test/route.ts`
   - Does: HTML, PDF or PNG on A4 or 80 mm, through the render container; preview without and print with the browser's print window; the test receipt; the file names of now; name and phone only while the order is open
   - Lines: Download a receipt, preview, test receipt

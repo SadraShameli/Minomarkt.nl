@@ -50,7 +50,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T003
   - Done when: scenarios 1.6 to 1.9 and each refusal have tests
-- [ ] **P14-T008** Make choosing, forgetting and changing a password.
+- [x] **P14-T008** Make choosing, forgetting and changing a password.
   - Files: `apps/medusa/src/workflows/account/passwords.ts`, `passwords.test.ts`, `apps/medusa/src/api/store/shop/account/password/route.ts`, `password/set/route.ts`, `password/change/route.ts`
   - Holds: `ask-password-link`, `set-password` and `change-password`; one link for "forgotten" and "first password"; making the `emailpass` identity when there is none, and removing the old one; at least 8 characters; the current password for a change; `sessions_valid_after` set to now, and a new token for this device; the mails `password_reset` and `password_changed`, and the alert `password_changed` after a link
   - Lines: FR-028, Passwords
@@ -116,7 +116,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P05-T008, P05-T019
   - Done when: the frame looks like today's on a phone and a computer, and works with the keyboard and at 320 pixels
-- [ ] **P14-T018** Build the sign-in card and page.
+- [x] **P14-T018** Build the sign-in card and page.
   - Files: `apps/web/src/features/account/sign-in/sign-in-card.tsx`, `password-part.tsx`, `mail-sent.tsx`, `benefits.tsx`, `actions.ts`, `schema.ts`, `sign-in.test.tsx`, `apps/web/src/components/problem-text/account.ts`, `account.test.ts`, `apps/web/src/app/(site)/account/page.tsx`
   - Holds: blocks `login-05` and `login-01` as in the plan; opening the password part by itself for a password manager; focus to the right field; every text of the spec; `SignInCard` with a place to return to, for the checkout; signing out through `clearSession`; the draft `mino-form-draft` for a session that ended; the Dutch text of every code of the groups Account and Address, also `message_off`, which never says that a mail was sent, with a test that goes through all codes
   - Lines: FR-028
@@ -128,7 +128,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T005, P14-T009, P14-T016, P14-T017
   - Done when: every row of the table "After a link" can be seen, and opening the link twice without pressing changes nothing
-- [ ] **P14-T020** Build the pages for a password.
+- [x] **P14-T020** Build the pages for a password.
   - Files: `apps/web/src/features/account/password/ask-password.tsx`, `new-password.tsx`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/wachtwoord-vergeten/page.tsx`
   - Holds: the states of the table "Password", with the own text after the daily limit
   - Lines: FR-028

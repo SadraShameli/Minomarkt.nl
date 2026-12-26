@@ -71,7 +71,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004; P27-T001
   - Done when: The last complete day is found; a week with a missing day is "Nog niet volledig"
 
-- [ ] **P19-T011** Owner figures for day, week and month with comparisons, a day in Redis, each source by itself
+- [x] **P19-T011** Owner figures for day, week and month with comparisons, a day in Redis, each source by itself
   - Files: `shop/apps/medusa/src/workflows/reports/read/owner-figures.ts`, `shop/apps/medusa/src/workflows/reports/read/owner-figures.test.ts`
   - Lines: Owner: day; Owner: week and month with orders; Owner: visitors; Owner: Google search and Google business profile together
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T009, T010
@@ -118,13 +118,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Standard reports
 
-- [ ] **P19-T017** Standard reports: sales and orders
+- [x] **P19-T017** Standard reports: sales and orders
   - Files: `shop/apps/medusa/src/workflows/reports/read/standard/sales.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/orders.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/orders.test.ts`
   - Lines: Standard shop reports: orders
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004
   - Done when: The columns of the spec; the total row equals the tax report's total for the same days when the setting is the booking day
 
-- [ ] **P19-T018** [P] Standard reports: dishes and categories
+- [x] **P19-T018** [P] Standard reports: dishes and categories
   - Files: `shop/apps/medusa/src/workflows/reports/read/standard/dishes.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/categories.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/dishes.test.ts`
   - Lines: Standard shop reports: dishes; Standard shop reports: categories
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004

@@ -67,7 +67,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Newsletter": Nieuwsbrief inschakelen, E-mailprovider, Webhook secret, Webhook-URL voor je e-mailprovider; table "Also in use, missing above": Brevo API-sleutel, Brevo lijst-ID
   - Waits for: P28-T003, P28-T004
   - Done when: the address for Brevo can be copied, only by an owner, and the moved secret stays the same
-- [ ] **P28-T015** [P] **Telegram.** `telegram.tsx`, `telegram.test.tsx`, `workflows/settings/save-chats.ts`, `save-chats.test.ts`.
+- [x] **P28-T015** [P] **Telegram.** `telegram.tsx`, `telegram.test.tsx`, `workflows/settings/save-chats.ts`, `save-chats.test.ts`.
   - Lines: table "Telegram and staff": Notificaties, Kanalen, Type, Inschakelen, Bot token, Ontvangers, Label, Chat ID, Ingeschakeld, Gebeurtenissen, Webhook secret, Webhook basis-URL (lokaal testen), Webhook, Formulierinzendingen in de chat
   - Waits for: P28-T003, P28-T004, P28-T025
   - Done when: a wrong bot key is refused before saving, the name of the bot is shown, a double chat number is refused, and the local address is neither shown nor used on the live shop
