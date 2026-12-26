@@ -1,0 +1,166 @@
+# Plan P16: Orders for Staff
+
+**Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md)
+
+Facts about Medusa were read in the source of 2.25.5 (`@medusajs/dashboard`, `ui` 4.3.12, `core-flows`, `settings`, `framework`, `order`). Nothing was run (C37).
+
+## What is used first
+
+| Need | Used | Read in the source |
+| --- | --- | --- |
+| Pages, widgets | Medusa's admin extensions: `defineRouteConfig`, `defineWidgetConfig` with a fixed `id` | `admin-sdk` |
+| Order page and list | Medusa's own pages, with widgets in their zones and Medusa's layout settings to hide sections | `order-detail.tsx`: every section is a `LayoutComposer.Entry` with an id; a saved layout can hide it |
+| Table with search, filters, pages and choosing rows | `DataTable` of `@medusajs/dashboard/components`; `CommandBar` for "several picked up" | `exports/components.tsx`, `blocks/data-table` |
+| Windows | `FocusModal` for a refund, `Drawer` for a move and contact details, `Prompt` for a confirmation | `@medusajs/ui` |
+| Fields | `Form`, `Combobox`, `CurrencyInput`, `DatePicker`, `RadioGroup`, `Checkbox`, `Switch`, `Textarea` | Same |
+| State, copy, waiting | `StatusBadge`, `Copy`, `Skeleton`, `InlineTip`, `toast` | Same |
+| Reading and refreshing | TanStack Query, which the dashboard already runs on; `useLive` of P04 | `AGENTS.md` of the dashboard, plan of P04 |
+| Finding orders by number, name, email and phone | Medusa's own `q` on orders | `models/order.js`, `models/address.js`: these fields are searchable; dishes are not |
+| Export of orders | Medusa's own button on the order list, which stays | `order-list-table.tsx` |
+
+**No red (C27).** `Prompt` is "danger" and red unless told otherwise, so ours always get `variant="confirmation"`. Refusals use `toast.warning` and `InlineTip` with the variant "warning", never `toast.error` or a red badge. Badge colours: received blue, preparing orange, ready green, "not picked up" and "cancel requested" orange, all others grey.
+
+## Files
+
+All under `shop/apps/medusa/src/`, tests next to the code.
+
+```text
+api/rules/staff-orders.ts                       this part's rows for ADMIN_RULES, and what is hidden on the order page
+api/admin/shop/
+├── board/route.ts                              GET
+├── orders/route.ts                             POST  enter
+├── orders/search/route.ts                      GET
+├── orders/hand-over/route.ts                   POST
+├── orders/[id]/route.ts                        GET   OrderForStaff
+├── orders/[id]/{step,delay,move,notes,cancel}/route.ts       POST
+├── orders/[id]/refund/route.ts, refund/preview/route.ts      POST
+├── orders/[id]/change/route.ts, change/preview/route.ts      POST
+├── orders/menu/route.ts                        GET   dishes, choices, packages for entering
+└── pickup/days/route.ts, [day]/route.ts, [day]/close/route.ts, [day]/reopen/route.ts
+api/admin/orders/[id]/cancel/route.ts           replaces Medusa's
+api/admin/payments/[id]/refund/route.ts         replaces Medusa's
+workflows/staff-orders/
+├── add-note.ts
+└── read/{board,read-order,history,find-orders,pickup-days,to-tell}.ts
+admin/routes/afhalen/page.tsx                   with board/, days/ and hand-over/ beside it
+admin/routes/bestelling-invoeren/page.tsx
+admin/routes/bestelling-invoeren/[id]/page.tsx  change
+admin/widgets/order-{status,amounts,payments,customer,notes,history}.tsx
+admin/widgets/order-messages-place.tsx          puts the section of P20 on the page
+admin/widgets/order-search.tsx                  zone order.list.before
+admin/components/orders/                        order-card, order-actions, state-badge, move-drawer,
+                                                contact-drawer, refund-modal/, order-form/,
+                                                change-compare
+admin/lib/orders/                               api.ts, query-keys.ts, actions-per-state.ts
+admin/i18n/orders.ts
+shop/tests/browser/staff-orders/
+```
+
+## Which contract gives what
+
+| This part uses | From |
+| --- | --- |
+| `cancel-order`, `refund-order`, `refund-by-hand`, `change-order`, `enter-order`, `change-contact`, all of "Order steps" | P02, [workflows.md](../001-nextjs-shop/contracts/workflows.md) |
+| `ORDER_STEPS`, `OrderState`, `PayState`, `OrderForStaff`, `RefundPreview`, `Amounts`, `LineChoices`, `ShopProblem` | P02, [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) |
+| `requireStaff`, `ADMIN_RULES`, `askConfirmation`, `useConfirmedAction`, `OwnerOnly`, action log, layout per role | P03, [its plan](../004-access/plan.md) and [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) |
+| `shop.order.*` and `shop.refund.changed`, `useLive` | P04, [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) |
+
+The one workflow this part makes is `add-note`; admin-api.md names it and no other part has it.
+
+Telegram (P17) reads through the same functions as this dashboard. They are exported under the names its plan uses: `readBoard`, `findOrders`, `readOrder`, `readPickupDay`, `readFreeTimes` and `readClosings`.
+
+## How a button works
+
+One way for all, so no screen has a rule of its own:
+
+1. `actions-per-state.ts` gives the buttons for a state and a role. It asks `ORDER_STEPS` for steps, and holds only what is no step: delay, move, change, contact, refund, note. The table in the spec is its test.
+2. The button sends the action with what the person saw: `seenState`, and `seenStart` for a delay or move. The server compares inside the lock. A step that was done gives `already_done` with person and time; another state gives `not_possible_now` with that state; another time gives `changed_meanwhile` with that time.
+3. An action that needs a confirmation is first sent without a code. The answer is `needs_confirmation` with a code, the end time and the lines to show, made by the server. P03's `useConfirmedAction` shows them. The second call has only the code: what was stored is what runs. The workflow compares again under the lock. A refund and a change have their own window, which shows the preview and sends the same code.
+4. The answer replaces the order in the query cache; the live connection refreshes other screens. There is no optimistic change: a step is shown when the server says so.
+
+| Refusal | On screen |
+| --- | --- |
+| `already_done` | Neutral message with person and time; the card is refreshed |
+| `not_possible_now`, `changed_meanwhile` | Warning with the current state or time; refreshed |
+| `time_full`, `time_not_offered`, `day_closed` | In the window at the time, the window stays open |
+| `refund_too_much` | At the field, with what is left |
+| `refund_waiting` | Not a fault: state "Wacht op Mollie" with the time |
+| `refund_refused`, `payment_unanswered` | Warning, with "Opnieuw proberen" and "Zelf vastleggen" |
+| `confirmation_used` | The window opens again with fresh figures |
+| `not_allowed` | "Hiervoor heb je eigenaarsrechten nodig" |
+
+## Reading
+
+`OrderForStaff` is put together in one function, `readOrder`, for this page, the board and Telegram's card (P17). It reads Medusa's order through Query and the own tables through their modules. Amounts come only from `order_line_amount` and `amount_row`, never from Medusa's totals, so an old order shows the cents of that time.
+
+`history.ts` joins what already exists and stores nothing itself: `order_state_change`, `order_note`, `action_log`, `mollie_payment`, `refund_record`, `chargeback`, `message`, `print_job_event`. A move writes its old and new time in the details of the action log.
+
+**Search.** Each filter gives a set of order ids and the sets are cut with each other: `q` and the date of ordering through Medusa's order module; a phone number also in its other spelling (06 and +31) through `libphonenumber-js`; dish through the saved name in `order_line_amount`; pickup day and time through `pickup_booking`; state through `order_record`; payment through module `payments`. Without a filter the widget shows only its search row, and Medusa's own list stays below it.
+
+**Customers still to be told.** For a closed day the list holds the orders booked on it and those that were moved away from it after it closed. An order is "told" when, after that last change, a message about the time reached the customer or a staff note was written. "Klant ingelicht" writes such a note. No extra table or field.
+
+## Hiding Medusa's sections
+
+Medusa's table `layout_configuration` allows one default per page, not one per role. P03 therefore answers `GET /admin/layouts/:zone/configuration` itself, per role, and lets no one save another one. This part gives P03 its list for `order.details` through its own rules file: what is hidden, for both roles, and the order of the widgets. Our widgets themselves decide which buttons a role sees.
+
+Hidden on `order.details`: `OrderActiveEditSection`, `ActiveOrderClaimSection`, `ActiveOrderExchangeSection`, `ActiveOrderReturnSection`, `OrderGeneralSection`, `OrderSummarySection`, `OrderPaymentSection`, `OrderFulfillmentSection`, `OrderCustomerSection`, `OrderActivitySection`, and the metadata and JSON entries. Each has buttons that ADMIN_RULES refuses, or shows Medusa's states next to ours. P18's section is an own widget file. P20's is a component; `order-messages-place.tsx` only puts it in the zone.
+
+**Medusa's own addresses.** A route of ours at the same address replaces Medusa's: `routes-loader.js` keeps the route that was registered last, and the file must have the same parameter name, `[id]`. The buttons that call them are hidden. Medusa's addresses for fulfilments stay closed: no button of ours needs them. What the two routes do without a confirmation is an open question to the lead, see "Reported to the lead".
+
+## Own code, and why
+
+| Own code | Why nothing existing does it |
+| --- | --- |
+| Board per pickup time | Medusa has no pickup board (overall plan, "Own code"). Medusa's restaurant example gives the live updates and state names, no times or places |
+| Order page sections | Medusa shows recalculated totals, no VAT per refund, no pickup time and other states |
+| Refund window | Medusa's form asks an amount and a note. FR-047 asks VAT, points and stock before confirming |
+| Form for entering and changing | Medusa's draft orders are refused in the contract: no pickup time, coupon use or points, and not translated |
+| Search on dish, pickup time and our state | Not searchable in Medusa's order list |
+
+No package is added.
+
+## Limits and faults
+
+| Limit or fault | Handled by |
+| --- | --- |
+| Limits on staff actions and personal data | "Admin interaction" and "Admin personal data", 10 and 20 a minute, belong to P03 and cover all addresses here |
+| Note 1,000, reason of closing 120, reason of refund 200 characters | Schemas in `packages/shared`, counted in the field |
+| A form with many dishes | The server checks the same limits as the site; `too_many_items` and the others show at the line |
+| Mollie does not answer during a refund | The workflow leaves the row open; the screen shows "Aangevraagd" and the job asks Mollie |
+| A page left open for days | The day changes at midnight Dutch time; the list is asked again |
+| One bad order in the list | That card says "Deze bestelling kan niet worden getoond" with its number; the others stay |
+| Server error | One general sentence, details in Sentry without personal data |
+
+Seeing names and phone numbers is personal data: `GET /board`, `/orders/search` and `/orders/:id` go through P03's log of views.
+
+Keyboard: every window returns the focus to its button, a refreshed list never moves the focus, and new orders are announced to a screen reader once.
+
+## Reported to the lead
+
+Not solved here. The tasks follow the proposal and change with the lead's answer.
+
+| # | Point | Proposal used in the tasks |
+| --- | --- | --- |
+| 1 | No address gives one order, the days or the dishes to choose from | `GET /orders/:id`, `/pickup/days`, `/pickup/days/:day`, `/orders/menu` |
+| 2 | The functions that Telegram and the dashboard share for reading have no names in a contract | The names of P17's plan |
+| 3 | Medusa's own cancel and refund button "still works", but a cancel needs our confirmation and a refund the preview of FR-047 | Both routes exist, start nothing without a code, and answer with a text that points to our button |
+| 4 | P03 hides on the order page only payment, returns, claims and exchanges, and only for staff | The ten sections above, for both roles |
+| 5 | In which states an order may be changed is not written | Waiting for payment, received, preparing |
+| 6 | `add-note` is not in workflows.md | This part makes it |
+| 7 | `place-order` refuses when online ordering is stopped, also for the owner's own entry | Only for the site |
+| 8 | The search widget has no place in the table of widgets | `order.list.before` |
+| 9 | "Admin personal data", 20 a minute per person and screen, would also count the board's own refreshing. With live changes at dinner time that can close the board | A refresh that the page makes by itself is not counted |
+| 10 | P20 delivers "Berichten" as a component, so this part waits for a task of P20 | T020 waits for P20-T015 |
+
+## Constraints
+
+| Constraint | Kept by |
+| --- | --- |
+| C1 | Every line of the spec's table is in a task; no smaller version is named |
+| C2 to C4 | "What is used first" and "Own code" |
+| C5, C25 | Only Medusa's extension system and components, inside its dashboard |
+| C6, C7, C37 | Tests are written in the task of their code; no task runs anything |
+| C14 | Dashboard and Telegram share the workflows and `OrderForStaff` |
+| C19 | Refund, enter and change have the role owner in `api/rules/staff-orders.ts` and no Telegram button |
+| C27 | Dutch, no red, invented data in tests |
+| C33 | The screen only shows what `settle-payment` did |
