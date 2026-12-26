@@ -269,7 +269,7 @@ const checkNewsletter: Check<typeof SettingGroup.Newsletter> = async ({
 
 const WHAT_STOPS: Readonly<Partial<Record<MessageKind, string>>> = {
     [MessageKind.OrderConfirmed]:
-        'Klanten krijgen dan geen bevestiging van hun bestelling.',
+        'Klanten met een e-mailadres krijgen dan geen bevestiging van hun bestelling.',
     [MessageKind.SignInLink]: 'Inloggen met een link werkt dan niet.',
     [MessageKind.SignInLinkNew]:
         'Een account maken met een link werkt dan niet.',

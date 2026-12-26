@@ -105,7 +105,7 @@ Facts in block O, each only when it is filled: way of receiving, name and phone 
 | `payment_returned` | "We betalen <bedrag> aan je terug" | "Je krijgt geld terug" |
 | `staff_invite` | "Uitnodiging voor het dashboard" | "Welkom bij het team" |
 
-**Texts in small print of the stock mails**, as now: "Je krijgt deze e-mail omdat je met dit e-mailadres een voorraadmelding hebt aangevraagd." with, for a customer with an account, "Pas je meldingen aan" and otherwise "Wil je dit niet? Meld je af"; in the first mail "Deze link werkt nog 24 uur" and "... Was jij dit niet? Neem contact met ons op als je deze e-mails blijft krijgen."
+**Texts in small print of the stock mails**, as now: "Je krijgt deze e-mail omdat je met dit e-mailadres een voorraadmelding hebt aangevraagd." with "Wil je dit niet? Meld je af", also for a customer with an account, because the account has no page for stock alerts; in the first mail "Deze link werkt nog 24 uur" and "... Was jij dit niet? Neem contact met ons op als je deze e-mails blijft krijgen."
 
 
 ## The messages
@@ -321,7 +321,7 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 
 ### SMS
 
-Start: on, as the switch is today. They go out as soon as the owner has given Bird's key (C35). The number of the customer is needed at every order (FR-017).
+Start: on, as the switch is today. They go out as soon as the owner has given Bird's key (C35). The number of the customer is needed at every order (FR-017). An SMS follows its own switch only, never the one of the mail beside it, and the other way round.
 
 | Kind | Line in coverage.md | For | Moment | Key | Text |
 | --- | --- | --- | --- | --- | --- |

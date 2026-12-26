@@ -85,7 +85,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | Agreement | Detail |
 | --- | --- |
 | Which messages | Every line of the inventory's "Messages to customers", "Every email" and "Alerts to staff". Each can be switched on or off in `messages`. For alerts each place has its own switch, starting as today |
-| Channel for a customer | Confirmation and cancelled: mail, or SMS without a usable address. Ready: mail and SMS. **Delay: SMS only, to every customer**, because no delay mail exists. Everything else: mail |
+| Channel for a customer | Confirmation and cancelled: mail, or SMS without a usable address. The mail and the SMS each follow their own switch only: with the mail off, somebody without an address still gets the SMS, and somebody with an address gets nothing. With the SMS off nothing goes out without an address, and staff see that on the order. Ready: mail and SMS. **Delay: SMS only, to every customer**, because no delay mail exists. Everything else: mail |
 | No usable address | The address is missing or blocked. Mail that has no SMS is not sent; staff see that on the order |
 | Templates | `packages/emails`, react-email 6, one layout, HTML and plain text, light and dark. SMS and Telegram texts next to them |
 | Sender | Lettermint for all shop mail, with its own key against double sending; answers go to the shop's mailbox. Bird for SMS, called directly. Brevo only for the newsletter |

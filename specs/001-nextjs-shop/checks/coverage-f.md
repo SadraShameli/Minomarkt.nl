@@ -22,11 +22,11 @@ The same for all lines, so not repeated:
 
 Each has a test, written and not run.
 
-## Remarks, no open line
+## Remarks, decided and built
 
-1. The alert "order cancelled" goes out once per order, as the contract says. An order whose hold ended, that is then paid after all and cancelled later, gives no second mail to the shop. The order card in Telegram does change.
-2. The SMS for a customer without an address follows the switch of the mail as well: when "Afhaalbevestiging" is off, its SMS is off too, also when its own switch is on. Same for "Geannuleerd" and "Geannuleerd, niet betaald".
-3. The plan gives a customer with an account the link "Pas je meldingen aan" in the stock mails. The code never fills it (`accountAddress` is always empty), so everybody gets the link to stop. The account has no page for stock alerts.
+1. The alert "order cancelled" went out once per order. It now goes out once per cancellation: an order that is paid after its hold ended and cancelled later gives the shop a second mail.
+2. The SMS for a customer without an address followed the switch of the mail as well. The mail and the SMS of a confirmation, a cancellation, an unpaid order and a note now each follow their own switch only.
+3. The link "Pas je meldingen aan" in the stock mails is gone from the plan and the code: the account has no page for stock alerts, so everybody gets the link to stop.
 
 ## Own part
 
