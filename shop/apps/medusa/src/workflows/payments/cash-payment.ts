@@ -58,7 +58,7 @@ interface CashPlan {
     readonly way: CashWay;
 }
 
-function isOpenCash(payment: PaymentAtMedusa): boolean {
+export function isOpenCash(payment: PaymentAtMedusa): boolean {
     return (
         payment.provider_id === CASH_PROVIDER_ID &&
         !payment.canceled_at &&

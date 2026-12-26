@@ -339,6 +339,37 @@ describe('a change after a refund', () => {
         expect(change(removed, cart([order('wine')])).rows).toEqual([]);
     });
 
+    it.each([
+        ['percent', { kind: 'percent', percentHundredths: 1000 }, 110],
+        ['per product', { kind: 'per_product', amountCents: 100 }, 200],
+    ] as const)('counts refunded pieces for a %s maximum', (...example) => {
+        const [, kind, cents] = example;
+        const soups = [order('soup', 4)];
+        const input = (lines: AmountsLine[]) =>
+            cart(lines, {
+                discountsAsAdded: [
+                    {
+                        ...kind,
+                        code: 'two',
+                        lineIds: lines.map(({ lineId }) => lineId),
+                        maximumPieces: 2,
+                    },
+                ],
+            });
+        const old = calculateAmounts(input(soups));
+        expect(old.coupons).toEqual([{ code: 'two', cents, pieces: 2 }]);
+
+        for (const pieces of [1, 2, 3]) {
+            const { lines } = refundPieces(ordered(old), 'soup', pieces);
+            const { amounts, differenceCents } = change(
+                lines,
+                input(soups),
+            );
+            expect(differenceCents).toBe(0);
+            expect(amounts.coupons).toEqual(old.coupons);
+        }
+    });
+
     it('refuses a refunded coupon without its code', () => {
         const input = withTenPercent([order('soup', 2)]);
         const { lines } = refundPieces(

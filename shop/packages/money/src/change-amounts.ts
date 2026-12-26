@@ -28,15 +28,23 @@ import {
     subtractRows,
     sumColumns,
 } from './columns.ts';
-import { type Discount, DiscountKind } from './discounts.ts';
-import { at, divideAmount, sum } from './divide.ts';
+import {
+    type Discount,
+    DiscountKind,
+    inOrderOfDiscounts,
+    PARTS_OF_PIECE,
+    type UsedParts,
+} from './discounts.ts';
+import { at, divideAmount, Rounding, shareOf, sum } from './divide.ts';
 import { basicPricesInCopy, type BookedSaving } from './packages.ts';
 import { pointsDiscount } from './points.ts';
 import {
     addCoupons,
     type OrderedLine,
     shareOfNet,
+    subtractCoupons,
 } from './refund-amounts.ts';
+import { WHOLE_IN_HUNDREDTHS } from './vat.ts';
 
 export type ChangedLine = OrderedLine & {
     dishId: string;
@@ -158,6 +166,131 @@ function discountsLeft(
             ),
         };
     });
+}
+
+type PartOfLine = {
+    pieces: number;
+    grossCents: number;
+    coupons: LineAmounts['coupons'];
+};
+
+function centsOf(coupons: LineAmounts['coupons'], code: string): number {
+    return coupons.find((coupon) => coupon.code === code)?.cents ?? 0;
+}
+
+function discountOnEveryPiece(
+    discount: Discount,
+    earlier: readonly Discount[],
+    { grossCents, coupons }: PartOfLine,
+    pieceCents: number,
+): number {
+    if (discount.kind === DiscountKind.Percent) {
+        const earlierCents = sum(
+            earlier.map(({ code }) => centsOf(coupons, code)),
+        );
+        return shareOf(
+            grossCents - earlierCents,
+            discount.percentHundredths,
+            WHOLE_IN_HUNDREDTHS,
+            Rounding.HalfUp,
+        );
+    }
+    return pieceCents === 0
+        ? 0
+        : shareOf(
+              Math.min(discount.amountCents, pieceCents),
+              grossCents,
+              pieceCents,
+              Rounding.HalfUp,
+          );
+}
+
+function partsOf(pieces: number, part: number, whole: number): number {
+    return whole <= 0
+        ? 0
+        : shareOf(
+              pieces * PARTS_OF_PIECE,
+              Math.max(0, Math.min(part, whole)),
+              whole,
+              Rounding.Down,
+          );
+}
+
+function refundedParts(
+    { pieces, refundedPieces }: ChangedLine,
+    cents: number,
+    centsOnEveryPiece: number,
+): number {
+    const counts = Array.from({ length: pieces + 1 }, (_, count) => count);
+    const fitting = counts.find(
+        (count) =>
+            Math.abs(cents * pieces - centsOnEveryPiece * count) <= pieces,
+    );
+    return fitting === undefined
+        ? partsOf(refundedPieces, cents - 1, centsOnEveryPiece)
+        : partsOf(refundedPieces, fitting, pieces);
+}
+
+function partsUsedByRefunds(
+    lines: readonly ChangedLine[],
+    { discountsAsAdded }: AmountsInput,
+): UsedParts {
+    const discounts = inOrderOfDiscounts(
+        discountsAsAdded.filter(
+            (discount) => discount.kind !== POINTS_DISCOUNT,
+        ),
+    );
+    const goods = lines.filter(
+        ({ part, pieces }) => part === AmountPart.Goods && pieces > 0,
+    );
+    const usedParts = new Map<string, number>();
+
+    discounts.forEach((discount, index) => {
+        if (
+            discount.kind === DiscountKind.Fixed ||
+            discount.maximumPieces === null
+        ) {
+            return;
+        }
+        const { code, maximumPieces } = discount;
+        const earlier = discounts.slice(0, index);
+        const perLine = goods.map((line) => {
+            const pieceCents = Math.round(line.grossCents / line.pieces);
+            const refunded = {
+                pieces: line.refundedPieces,
+                grossCents: line.refunded.grossCents,
+                coupons: line.refundedCoupons,
+            };
+            const left = {
+                pieces: line.pieces - line.refundedPieces,
+                grossCents: line.grossCents - line.refunded.grossCents,
+                coupons: subtractCoupons(line.coupons, line.refundedCoupons),
+            };
+            return {
+                refunded: refundedParts(
+                    line,
+                    centsOf(refunded.coupons, code),
+                    discountOnEveryPiece(
+                        discount,
+                        earlier,
+                        refunded,
+                        pieceCents,
+                    ),
+                ),
+                left: partsOf(
+                    left.pieces,
+                    centsOf(left.coupons, code),
+                    discountOnEveryPiece(discount, earlier, left, pieceCents),
+                ),
+            };
+        });
+        const mostUsed =
+            maximumPieces * PARTS_OF_PIECE -
+            sum(perLine.map(({ left }) => left));
+        const used = sum(perLine.map(({ refunded }) => refunded));
+        usedParts.set(code, Math.max(0, Math.min(used, mostUsed)));
+    });
+    return usedParts;
 }
 
 function checkRefunded(
@@ -394,6 +527,7 @@ export function changeAmounts(input: ChangeInput): ChangeAmounts {
         packages: newOrder.packages,
         points: newOrder.points,
         bookedSavings: savingsThatStay(frozen, refunded),
+        usedParts: partsUsedByRefunds(oldLines, newOrder),
         discountsAsAdded: discountsLeft(
             oldLines,
             newOrder,

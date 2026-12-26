@@ -13,4 +13,10 @@ export {
 } from './order-state';
 export { OrderSteps } from './order-steps';
 export { PayPart } from './pay/pay-part';
-export { type ChosenWay, PayPlace } from './pay/ways-to-pay';
+export {
+    type ChosenWay,
+    payOptions,
+    PayPlace,
+    wayInSentence,
+    wayOf,
+} from './pay/ways-to-pay';

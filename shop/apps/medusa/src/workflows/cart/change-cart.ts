@@ -33,7 +33,7 @@ import {
     readCart,
     type ShopCart,
 } from './read-cart.ts';
-import { changeNotes, readNotes } from './write-notes.ts';
+import { changeNotes, readNotes, writeNotes } from './write-notes.ts';
 
 const MOST_REMEMBERED = 50;
 
@@ -180,20 +180,6 @@ const findEarlierAnswer = createStep(
     },
 );
 
-const writeNotes = createStep(
-    'write-notes',
-    async ({ cartId, notes }: CartChange, { container }) =>
-        new StepResponse(
-            undefined,
-            await changeNotes(container, { cartId, notes }),
-        ),
-    async (before, { container }) => {
-        if (before) {
-            await changeNotes(container, before);
-        }
-    },
-);
-
 async function updateLines(
     scope: MedusaContainer,
     lines: readonly RewrittenLine[],
@@ -283,7 +269,7 @@ function saveChange(change: WorkflowData<CartChange | undefined>): void {
         'the-notes-change',
         ({ notes }) => Object.keys(notes).length > 0,
         () => {
-            writeNotes(partOf((made) => made));
+            writeNotes(partOf(({ cartId, notes }) => ({ cartId, notes })));
         },
     );
     whenChange(
@@ -300,9 +286,10 @@ function saveChange(change: WorkflowData<CartChange | undefined>): void {
         ({ emptiedCartId }) => emptiedCartId !== null,
         () => {
             writeNotes(
-                partOf(({ emptiedCartId }) =>
-                    changeOf(emptiedCartId ?? '', { notes: NEW_NOTES }),
-                ),
+                partOf(({ emptiedCartId }) => ({
+                    cartId: emptiedCartId ?? '',
+                    notes: NEW_NOTES,
+                })),
             ).config({ name: 'empty-notes' });
         },
     );
