@@ -9,6 +9,7 @@ import { useConsent } from '~/features/consent/consent';
 import { connectMeasure } from '~/lib/measure';
 
 import { followConsent, followRefusals } from './follow-consent';
+import { guardPageViews } from './page-views';
 import { isPrivateAddress } from './private-address';
 
 export type TagManagerProps = {
@@ -55,7 +56,10 @@ export function TagManager({
             hasTagManager: () => hasStarted,
             measurementId,
         });
-        const timer = window.setTimeout(() => setIsReady(true));
+        const timer = window.setTimeout(() => {
+            guardPageViews();
+            setIsReady(true);
+        });
         return () => {
             window.clearTimeout(timer);
             stop();
