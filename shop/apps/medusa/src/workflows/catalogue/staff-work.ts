@@ -35,6 +35,7 @@ export type CatalogueWork =
     (typeof CatalogueWork)[keyof typeof CatalogueWork];
 
 type CatalogueAction =
+    | typeof StaffAction.AvailabilitySet
     | typeof StaffAction.CatalogueEdit
     | typeof StaffAction.DishChoice
     | typeof StaffAction.DishStock;

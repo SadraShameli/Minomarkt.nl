@@ -192,7 +192,6 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
 | `set-availability` | Staff | Off, off until tomorrow, on; for a dish, a choice, or a choice on one dish | P10 |
-| `return-availability` | Job, 00:00 and every 15 minutes | What was off until tomorrow, unless someone changed it | P10 |
 | `save-dish` | Owner | Refuses publishing without a VAT rate; asks first when the allergens were not checked (FR-003); saves the version | P10 |
 | `copy-dish`, `set-dish-stock`, `save-dish-choices` | Owner | Copy as draft; stock number; choices of one dish | P10 |
 | `save-choice-group`, `save-package`, `save-term`, `join-terms`, `save-category`, `save-order` | Owner | One subject each. `save-term` sends `shop.address.changed` when the address changes | P10 |
@@ -204,7 +203,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `replace-photo` | Payload, owner | One new photo everywhere: product images, categories, packages, terms, and the settings `company.logo` and `restaurant.photo` | P06 |
 | `refresh-search`, `count-sales-rank` | Jobs, `shop.settings.changed` with a new search key | A full rebuild through Medusa's own reindex; best-seller order of the last 90 days | P15 |
 
-The job `publish-planned` (P10) has no workflow of its own: its function `publishPlanned` starts `save-dish` and `save-package`, dishes first.
+Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-dish` and `save-package` through its function `publishPlanned`, dishes first. `return-availability`, at 00:00 and every 15 minutes, switches on what was off until tomorrow, unless someone changed it: `returnAvailability` does that in one statement per table.
 
 ### Customers and accounts
 
