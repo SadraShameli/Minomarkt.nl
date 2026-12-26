@@ -80,6 +80,16 @@ describe('the menu', () => {
     });
 });
 
+describe('the profile page', () => {
+    it('starts with the sentence about the second step', () => {
+        for (const role of Object.values(Role)) {
+            expect(widgetsFor('profile.details', role)).toEqual({
+                'widget:second-step-reason': { order: -1 },
+            });
+        }
+    });
+});
+
 describe('a layout', () => {
     it('joins what the parts say about one page', () => {
         const all = Object.values(Role);

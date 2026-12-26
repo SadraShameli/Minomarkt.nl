@@ -63,7 +63,7 @@ export const access: PartRules = {
         },
         {
             roles: EVERYONE,
-            widgets: { 'second-step-reason': { order: -1 } },
+            widgets: { 'widget:second-step-reason': { order: -1 } },
             zone: 'profile.details',
         },
     ],
