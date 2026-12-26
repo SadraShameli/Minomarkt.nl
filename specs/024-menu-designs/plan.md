@@ -40,10 +40,10 @@ apps/web/src/
 │   ├── index.ts
 │   ├── words.ts                  the 110 words
 │   ├── design-fields.ts          kinds of fields, values with their schema
-│   ├── menu/                     menu-data.ts, menu-index.ts, menu-item.ts, business.ts, fact.ts
+│   ├── menu/                     menu-data.ts, menu-index.ts, menu-item.ts, business.ts, fact.ts, load-designs.ts
 │   ├── format/                   screen-format.ts, print-page.ts, file-type.ts
 │   ├── kit/                      parts that designs share, fit, overflow
-│   ├── designs/                  classic/, creme/, trifold/, table/, grillmenu/, menucard/, registry.ts
+│   ├── designs/                  classic/, creme/, trifold/, table/, grillmenu/, menucard/, design.ts, design-settings.ts, registry.ts
 │   ├── board/                    the page Menu TV
 │   ├── files/                    names, request, bundle, download job
 │   └── designs.css
@@ -52,7 +52,7 @@ apps/web/src/
 tests/e2e/menu-designs/
 ```
 
-`features/menu-designs` is used only through its `index.ts`.
+`features/menu-designs` is used only through its `index.ts`. There is one exception: `menu/load-designs.ts` reads Payload, and Payload's own settings import `index.ts` for the fields. So `loadDesigns` never stands in `index.ts`; the block, the page for the render service and the file address import it by its path.
 
 ## From shadcn
 
@@ -132,6 +132,52 @@ What the data of the designs does by itself, as `menu/`, `variants/creme` and `v
 A screen or page without a rule of its own is always there, also when it has no dishes.
 
 Choice groups that the designs know by name: "Formaat", "Stijl", "Bodemsaus", "Glazuur", "Patat of rijst". A renamed group gives a note in the content admin's help text and shows as a normal choice.
+
+## What a design gets and gives
+
+`loadDesigns()` in `menu/load-designs.ts` runs on the server and gives `{ menu, designs }`, or a refusal. It is plain data, so it can go to the browser as it is:
+
+| Part | Holds |
+| --- | --- |
+| `menu` | `MenuData`: the categories that have dishes, the dishes with every text and price ready to show, and the shop's own data (`Business`) |
+| `designs` | Per published design, in the owner's order: `id`, `name`, `key` (which of the six), `values` (its settings, already read) and `address`: the name in `?view=`, in file names and in a selection, such as `tri-fold-a4`. It is made from the name, so it is today's address; a second design with the same name gets `-2` |
+
+`indexMenu(menu)` makes the lookups of `MenuIndex` from it, once per page, also in the browser.
+
+Each folder in `designs/` calls `defineDesign<typeof ...Settings>({ ... })`, so its settings are typed without a cast. A design gets one argument, `source`: `{ menu: MenuIndex, values }`. It gives:
+
+| Field | Holds |
+| --- | --- |
+| `screens(source)` | Its screens or pages, as `{ key, title, content }`, at once |
+| `MeasuredScreens` | In place of `screens`, only for Classic, which knows how many screens it has after measuring its letters in the browser: a component with `source` and `onScreens(screens)` |
+| `onlyKinds(source)` | Only for the table menu: names of the categories on it, for "Alleen grill en kapsalon." Empty when the whole menu is on it |
+
+Who shows designs calls `screens` while rendering, and renders `MeasuredScreens` for a design that has it, with the answer in its state. `content` never holds a `Surface`: who shows it puts one around it, with format and theme. The server cannot know how many screens Classic has. So the file address accepts every whole number from 1 as a screen of Classic, and the page for the render service sets `data-failed` when that screen is not there.
+
+### Names that designs and kit share
+
+| Name | Meaning |
+| --- | --- |
+| `--kit-scale` | Size of everything on a sheet, set per design. 1 on the TV |
+| `--kit-fit`, `--kit-title-fit` | How much letters were made smaller to fit, set by T007 |
+| `--kit-item-size`, `--kit-item-meta-size`, `--kit-item-padding`, `--kit-item-price-gap`, `--kit-item-leading`, `--kit-item-meta-leading`, `--kit-side-size` | Own values of a design for dishes; without them the values of the kit count |
+| `--kit-title-size`, `--kit-title-space`, `--kit-title-color`, `--kit-kind-size`, `--kit-category-gap`, `--kit-subtitle-size` | The same for titles and the room between categories |
+| `data-fit-title`, `data-fit-name` | A title, and a name that may not stick out of its line |
+| `data-fit-column`, `data-fit-own` | A column that shares its size with the others, and a box with its own size |
+| `data-kit-panel` | On a dark panel: the colours of dark ground |
+
+`kit/items/` has the leaf and the pepper; `kit/icons.tsx` has the other icons.
+
+### What the live page shows
+
+Read from the public Menu TV page on 26 December 2026:
+
+| Subject | Fact |
+| --- | --- |
+| Categories | All are main categories. The menu of P02 does not say which category stands below another, so a design has no heading above categories. A category below another one would stand on its own |
+| Price | "€16,00", without a space, and an extra price of whole euros as "€4". The columns of the designs are measured for that, so they keep it |
+| Extra toppings | Today's code can print them under a dish, but only for a choice group with the internal name `extra-opties`. No dish has one, so nothing shows them and they are not taken over |
+| Deposit, old price | Not in use now. `MenuPrice` holds them apart from the price, so they show when the owner uses them |
 
 ## Files, step by step
 
