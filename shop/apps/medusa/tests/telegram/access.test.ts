@@ -57,7 +57,10 @@ const OWN_CHAT = { first_name: 'Invented', id: 1001, type: 'private' };
 const GROUP = { id: -100, title: 'Invented', type: 'supergroup' };
 
 const scope = {
-    resolve: () => ({ listTelegramSessions: async () => [] }),
+    resolve: () => ({
+        listTelegramChats: async () => [],
+        listTelegramSessions: async () => [],
+    }),
 } as unknown as MedusaContainer;
 const call = vi.fn<(method: string, payload: object) => void>();
 const work = vi.fn<(context: ShopContext) => Promise<void>>();
@@ -291,7 +294,7 @@ describe('a message that waited more than ten minutes', () => {
         expect(work).not.toHaveBeenCalled();
         expect(countAttempt).not.toHaveBeenCalled();
         expect(call).toHaveBeenCalledWith(
-            'sendMessage',
+            'editMessageText',
             expect.objectContaining({ text: Notice.TooLate }),
         );
     });

@@ -274,7 +274,8 @@ export async function closeMessage(context: ShopContext): Promise<void> {
     if (source === null || !(await isScreen(context, source))) {
         return;
     }
-    if (!(await removeSource(context, source))) {
+    const isRemoved = await removeSource(context, source);
+    if (!isRemoved && ephemeralIdOf(source) === null) {
         await context.editMessageReplyMarkup();
     }
 }
