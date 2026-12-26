@@ -15,7 +15,13 @@ const LATIN_LETTERS = new URL(
     import.meta.url,
 ).toString();
 
-export function PageBase({ children }: { children: ReactNode }) {
+export function PageBase({
+    children,
+    nonce,
+}: {
+    children: ReactNode;
+    nonce?: string;
+}) {
     preload(LATIN_LETTERS, {
         as: 'font',
         crossOrigin: 'anonymous',
@@ -38,7 +44,7 @@ export function PageBase({ children }: { children: ReactNode }) {
             )}
             {Consent && (
                 <PlaceBoundary>
-                    <Consent />
+                    <Consent nonce={nonce} />
                 </PlaceBoundary>
             )}
         </>
@@ -52,8 +58,8 @@ export function PageBase({ children }: { children: ReactNode }) {
         >
             <head>
                 <ReportSettings />
-                {Early && <Early />}
-                <EarlyPresses />
+                {Early && <Early nonce={nonce} />}
+                <EarlyPresses nonce={nonce} />
             </head>
             <body>
                 {providers.reduceRight(

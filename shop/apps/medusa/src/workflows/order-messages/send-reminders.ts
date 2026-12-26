@@ -45,9 +45,13 @@ export interface ReminderToSend {
     readonly orderId: string;
 }
 
-interface ReminderInput {
-    readonly now: string;
+export interface OnlyOrder {
+    readonly again: string | null;
     readonly orderId: string;
+}
+
+interface ReminderInput extends OnlyOrder {
+    readonly now: string;
 }
 
 function isOrderedAhead({ booking, record }: BookedOrder): boolean {
@@ -99,13 +103,19 @@ async function withoutQueued(
 export async function findReminders(
     scope: MedusaContainer,
     now: Date,
-    orderId?: string,
+    only: OnlyOrder | null = null,
 ): Promise<ReminderToSend[]> {
+    const again = only?.again ?? null;
     const booked = await readBookedOrders(
         scope,
         {
-            starts_at: { $gt: now, $lte: addHours(now, HOURS_BEFORE_PICKUP) },
-            ...(orderId === undefined ? {} : { order_id: orderId }),
+            starts_at: {
+                $gt: now,
+                ...(again === null && {
+                    $lte: addHours(now, HOURS_BEFORE_PICKUP),
+                }),
+            },
+            ...(only !== null && { order_id: only.orderId }),
         },
         NOT_PICKED_UP,
     );
@@ -123,24 +133,25 @@ export async function findReminders(
             HOURS_BEFORE_PICKUP * MINUTES_PER_HOUR,
         ),
     ]);
-    return withoutQueued(
-        scope,
-        orders.map(({ record: { order_id: id, visible_number: number } }) => ({
-            key: `order:${id}:${MessageKind.OrderReminder}:${moves.get(id) ?? FIRST}`,
+    const reminders = orders.map(
+        ({ record: { order_id: id, visible_number: number } }) => ({
+            key: `order:${id}:${MessageKind.OrderReminder}:${
+                again === null ? (moves.get(id) ?? FIRST) : `again:${again}`
+            }`,
             number: String(number),
             orderId: id,
-        })),
+        }),
     );
+    return again === null ? withoutQueued(scope, reminders) : reminders;
 }
 
 const prepareReminder = createStep(
     'prepare-reminder',
-    async ({ now, orderId }: ReminderInput, { container }) => {
-        const [reminder] = await findReminders(
-            container,
-            new Date(now),
+    async ({ again, now, orderId }: ReminderInput, { container }) => {
+        const [reminder] = await findReminders(container, new Date(now), {
+            again,
             orderId,
-        );
+        });
         return new StepResponse(
             reminder === undefined
                 ? null
@@ -182,14 +193,16 @@ const sendReminder = createWorkflow(
 
 export async function sendReminders(
     scope: MedusaContainer,
-    orderId?: string,
+    only: OnlyOrder | null = null,
 ): Promise<number> {
     const now = new Date();
-    return doEach(
-        await findReminders(scope, now, orderId),
-        ({ orderId: id }) =>
-            sendReminder(scope).run({
-                input: { now: now.toISOString(), orderId: id },
-            }),
+    return doEach(await findReminders(scope, now, only), ({ orderId }) =>
+        sendReminder(scope).run({
+            input: {
+                again: only?.again ?? null,
+                now: now.toISOString(),
+                orderId,
+            },
+        }),
     );
 }

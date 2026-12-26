@@ -11,13 +11,24 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { environment } from '~/environment';
 import { answerFor } from '~/features/addresses';
 import { isPrivateAddress } from '~/features/measuring/private-address';
+import {
+    checkoutPolicy,
+    isCheckout,
+    NONCE_HEADER,
+    POLICY_HEADER,
+} from '~/lib/checkout-policy';
 import { visitorAddress } from '~/lib/visitor-address';
 
 const INTERNAL_PATH = '/internal';
 
 const SITE_KEY_HEADER = 'x-site-key';
 const VISITOR_HEADER = 'x-visitor-ip';
-const OWN_HEADERS = [SITE_KEY_HEADER, VISITOR_HEADER] as const;
+const OWN_HEADERS = [
+    NONCE_HEADER,
+    POLICY_HEADER,
+    SITE_KEY_HEADER,
+    VISITOR_HEADER,
+] as const;
 
 interface MachineAddress {
     readonly method: 'GET' | 'POST';
@@ -75,10 +86,8 @@ const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
 
 const FILE_NAME = /\.[^/]+$/;
 
-const HTTPS_HEADERS = {
-    'Content-Security-Policy': 'upgrade-insecure-requests',
-    'Strict-Transport-Security': 'max-age=15811200',
-} as const;
+const ONLY_HTTPS = 'upgrade-insecure-requests';
+const HTTPS_PERIOD = 'max-age=15811200';
 
 export const config = {
     matcher: '/((?!_next/static/|_next/image|api/media(?:/|$)).*)',
@@ -189,6 +198,29 @@ function sendToSlash(request: NextRequest, path: string): NextResponse | null {
     return NextResponse.redirect(target, 308);
 }
 
+function showPage(
+    request: NextRequest,
+    path: string,
+    headers: Headers,
+): NextResponse {
+    if (!isCheckout(path)) {
+        return NextResponse.next({ request: { headers } });
+    }
+    const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+    const policy = checkoutPolicy({
+        address: request.url,
+        cookies: request.headers.get('cookie') ?? '',
+        nonce,
+    });
+    const withNonce = new Headers(headers);
+    withNonce.set(NONCE_HEADER, nonce);
+    withNonce.set(POLICY_HEADER, policy);
+    return NextResponse.next({
+        headers: { [POLICY_HEADER]: policy },
+        request: { headers: withNonce },
+    });
+}
+
 async function answer(request: NextRequest): Promise<NextResponse> {
     const path = decodePath(request.nextUrl.pathname);
     if (path === undefined) {
@@ -203,7 +235,7 @@ async function answer(request: NextRequest): Promise<NextResponse> {
         showAtHome(request, headers) ??
         (await answerFor(request, headers)) ??
         sendToSlash(request, path) ??
-        NextResponse.next({ request: { headers } })
+        showPage(request, path, headers)
     );
 }
 
@@ -216,9 +248,12 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
         response.headers.set('X-Robots-Tag', 'noindex');
     }
     if (readMode() !== ShopMode.Local && cameOverHttps(request)) {
-        for (const [name, value] of Object.entries(HTTPS_HEADERS)) {
-            response.headers.set(name, value);
-        }
+        const policy = response.headers.get(POLICY_HEADER);
+        response.headers.set(
+            POLICY_HEADER,
+            policy === null ? ONLY_HTTPS : `${policy}; ${ONLY_HTTPS}`,
+        );
+        response.headers.set('Strict-Transport-Security', HTTPS_PERIOD);
     }
     return response;
 }

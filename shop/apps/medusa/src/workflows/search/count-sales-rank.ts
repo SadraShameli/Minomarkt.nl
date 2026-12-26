@@ -60,34 +60,34 @@ function changedRanks(
     };
 }
 
+export async function readRankChanges(scope: MedusaContainer) {
+    const ranks = await readSalesRanks(scope, new Date());
+    const [dishRows, packageRows] = await Promise.all([
+        scope.resolve<DishService>(DISH_MODULE).listDishDetails({}, SELECTED),
+        scope
+            .resolve<PackagesService>(PACKAGES_MODULE)
+            .listPackageDetails({}, SELECTED),
+    ]);
+    const dishes = changedRanks(dishRows, ranks);
+    const packages = changedRanks(packageRows, ranks);
+    return {
+        after: { dishes: dishes.after, packages: packages.after },
+        before: { dishes: dishes.before, packages: packages.before },
+        changed: dishes.after.length + packages.after.length,
+    };
+}
+
 const writeSalesRanksStep = createStep(
     'write-sales-ranks',
     async (_input: undefined, { container }) => {
-        const ranks = await readSalesRanks(container, new Date());
-        const [dishRows, packageRows] = await Promise.all([
-            container
-                .resolve<DishService>(DISH_MODULE)
-                .listDishDetails({}, SELECTED),
-            container
-                .resolve<PackagesService>(PACKAGES_MODULE)
-                .listPackageDetails({}, SELECTED),
-        ]);
-        const dishes = changedRanks(dishRows, ranks);
-        const packages = changedRanks(packageRows, ranks);
-        const before = { dishes: dishes.before, packages: packages.before };
+        const { after, before, changed } = await readRankChanges(container);
         try {
-            await writeRanks(container, {
-                dishes: dishes.after,
-                packages: packages.after,
-            });
+            await writeRanks(container, after);
         } catch (error) {
             await writeRanks(container, before);
             throw error;
         }
-        return new StepResponse(
-            { changed: dishes.after.length + packages.after.length },
-            before,
-        );
+        return new StepResponse({ changed }, before);
     },
     async (before, { container }) => {
         if (before !== undefined) {
