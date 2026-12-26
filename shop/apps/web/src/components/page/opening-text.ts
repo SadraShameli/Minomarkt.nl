@@ -36,7 +36,7 @@ type Hours = Pick<DayHours, 'closed' | 'closes' | 'opens'>;
 const CLOSED_TODAY = 'Vandaag gesloten';
 const CLOSED = 'Gesloten';
 const WEEKDAYS = Object.values(Weekday);
-const DAY_NAMES: Readonly<Record<Weekday, string>> = {
+export const DAY_NAMES: Readonly<Record<Weekday, string>> = {
     [Weekday.Monday]: 'maandag',
     [Weekday.Tuesday]: 'dinsdag',
     [Weekday.Wednesday]: 'woensdag',
