@@ -214,7 +214,7 @@ async function readHolds(
     );
 }
 
-async function readHoldsOfOrder(
+export async function readHoldsOfOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<Map<string, StoredHold>> {

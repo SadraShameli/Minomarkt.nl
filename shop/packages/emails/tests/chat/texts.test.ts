@@ -98,6 +98,8 @@ const problems: {
     [ProblemCode.AlreadyDone]: nothing,
     [ProblemCode.NotPossibleNow]: nothing,
     [ProblemCode.ChangedMeanwhile]: nothing,
+    [ProblemCode.StillUsed]: { by: [named] },
+    [ProblemCode.ConditionCircle]: { groups: [named] },
     [ProblemCode.LinkUsed]: {},
     [ProblemCode.LinkExpired]: {},
     [ProblemCode.LinkUnknown]: {},

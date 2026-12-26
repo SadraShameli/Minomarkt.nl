@@ -1,41 +1,39 @@
 import type { PhotoView } from '~/server/photo';
 
-export type OldPhotoQuestion =
-    | { readonly oldAddress: string }
-    | { readonly oldId: number };
+type OldPhotos = ReadonlyMap<string, PhotoView>;
 
-export type FindOldPhoto = (
-    question: OldPhotoQuestion,
-) => Promise<PhotoView | null>;
-
-const AVIF_COPY = /^\/wp-content\/uploads\/mino-avif\/(\d{1,9})-[^/]+\/[^/]+$/;
+const AVIF_COPY = /^\/wp-content\/uploads\/mino-avif\/[^/]+\/([^/]+)\.avif$/;
 const SMALL_COPY = /-\d+x\d+(?=\.[^./]+$)/;
 const EXTENSION = /(?=\.[^./]+$)/;
 const LARGE_ORIGINAL_MARKS = ['-scaled', '-rotated'] as const;
 
-function possibleAddresses(address: string): readonly string[] {
-    const whole = address.replace(SMALL_COPY, '');
+function possibleNames(name: string): readonly string[] {
+    const whole = name.replace(SMALL_COPY, '');
     return [
-        ...new Set([
-            address,
-            whole,
-            ...LARGE_ORIGINAL_MARKS.map((mark) =>
-                whole.replace(EXTENSION, mark),
-            ),
-        ]),
+        name,
+        whole,
+        ...LARGE_ORIGINAL_MARKS.map((mark) => whole.replace(EXTENSION, mark)),
     ];
 }
 
-export async function findOldPhoto(
+function findByFileName(name: string, photos: OldPhotos): PhotoView | null {
+    const found = [...photos].filter(([address]) =>
+        address.endsWith(`/${name}`),
+    );
+    return found.length === 1 ? (found[0]?.[1] ?? null) : null;
+}
+
+export function findOldPhoto(
     address: string,
-    find: FindOldPhoto,
-): Promise<PhotoView | null> {
-    const oldId = AVIF_COPY.exec(address)?.[1];
-    if (oldId !== undefined) {
-        return find({ oldId: Number(oldId) });
-    }
-    for (const oldAddress of possibleAddresses(address)) {
-        const photo = await find({ oldAddress });
+    photos: OldPhotos,
+): PhotoView | null {
+    const copied = AVIF_COPY.exec(address)?.[1];
+    const find = (name: string) =>
+        copied === undefined
+            ? (photos.get(name) ?? null)
+            : findByFileName(name, photos);
+    for (const name of possibleNames(copied ?? address)) {
+        const photo = find(name);
         if (photo !== null) {
             return photo;
         }

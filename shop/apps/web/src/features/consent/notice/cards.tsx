@@ -265,6 +265,7 @@ export function ConsentNotice({
                             leanX={leanX}
                             leanY={leanY}
                             order={BEHIND.length - 1 - index}
+                            sheet={sheet}
                         />
                     ))}
                     <motion.div

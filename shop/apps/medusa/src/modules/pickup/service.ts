@@ -40,6 +40,25 @@ export type Booking = Omit<
     'created_at' | 'updated_at' | 'deleted_at'
 >;
 
+type DayRow = InferTypeOf<typeof PickupDay>;
+
+export type StoredDay = Pick<
+    DayRow,
+    'closed' | 'closes' | 'day' | 'opens' | 'person' | 'reason'
+>;
+
+export interface ChangedDay {
+    readonly before: StoredDay | null;
+    readonly changedBefore: Date | null;
+    readonly isChanged: boolean;
+    readonly orderIds: readonly string[];
+}
+
+export type BookedPlace = Pick<
+    Booking,
+    'day' | 'ends_at' | 'id' | 'over_limit' | 'person' | 'starts_at'
+>;
+
 const FOR_CHANGE: FindConfig<BookingRow> = {
     options: { lockMode: LockMode.PESSIMISTIC_WRITE },
 };
@@ -80,6 +99,17 @@ export interface DaysRequest extends PickupRules {
 export interface TimeQuestion extends PickupRules {
     readonly wanted: WantedPlace;
     readonly leaveOut: BookingOwner | null;
+}
+
+function storedDayOf({
+    closed,
+    closes,
+    day,
+    opens,
+    person,
+    reason,
+}: DayRow): StoredDay {
+    return { closed, closes, day, opens, person, reason };
 }
 
 function columnOf(owner: BookingOwner) {
@@ -231,6 +261,48 @@ export class PickupService extends MedusaService({
                       );
             },
         );
+    }
+
+    async putBack(scope: MedusaContainer, place: BookedPlace): Promise<void> {
+        await this.changeDay(scope, place.day, (context) =>
+            this.updatePickupBookings(place, context),
+        );
+    }
+
+    saveDay(
+        scope: MedusaContainer,
+        day: Day,
+        change: (stored: StoredDay | null) => StoredDay | null,
+    ): Promise<ChangedDay> {
+        return this.changeDay(scope, day, async (context) => {
+            const [row] = await this.listPickupDays({ day }, {}, context);
+            const before = row === undefined ? null : storedDayOf(row);
+            const after = change(before);
+            const isChanged = after !== before;
+            if (isChanged && after === null) {
+                await this.deletePickupDays({ day }, context);
+            } else if (isChanged && after !== null) {
+                await (row === undefined
+                    ? this.createPickupDays(after, context)
+                    : this.updatePickupDays({ id: row.id, ...after }, context));
+            }
+            const now = new Date();
+            const bookings = await this.listPickupBookings(
+                { day, state: BookingState.Active, order_id: { $ne: null } },
+                { order: { starts_at: 'ASC', id: 'ASC' } },
+                context,
+            );
+            return {
+                before,
+                changedBefore: row?.updated_at ?? null,
+                isChanged,
+                orderIds: bookings.flatMap((booking) =>
+                    booking.order_id !== null && isHeld(booking, now)
+                        ? [booking.order_id]
+                        : [],
+                ),
+            };
+        });
     }
 
     giveOrder(

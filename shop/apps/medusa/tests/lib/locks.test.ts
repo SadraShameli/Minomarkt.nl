@@ -21,6 +21,7 @@ import {
     SmallLock,
     underSmallLock,
     withCartLock,
+    withCatalogueLock,
     withOrderLock,
 } from '../../src/lib/locks.ts';
 import { readProblem } from '../../src/lib/problem.ts';
@@ -99,6 +100,11 @@ const changeInside = createWorkflow(
                 changeOrder.runAsStep({ input }),
             ),
         ),
+);
+
+const changeCatalogue = createWorkflow(
+    'locks-test-change-catalogue',
+    () => new WorkflowResponse(withCatalogueLock(() => doWork())),
 );
 
 function ownersOfAcquire(): string[] {
@@ -214,6 +220,16 @@ describe('withOrderLock and withCartLock', () => {
         expect(result).toBe('held');
         expect(locks.acquire).toHaveBeenCalledTimes(1);
         expect(locks.release).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('withCatalogueLock', () => {
+    it('is one lock for the whole catalogue', async () => {
+        work = async () =>
+            locks.holders.has('catalogue') ? 'held' : 'free';
+        const { result } = await changeCatalogue(scope).run();
+        expect(result).toBe('held');
+        expect(locks.holders.size).toBe(0);
     });
 });
 

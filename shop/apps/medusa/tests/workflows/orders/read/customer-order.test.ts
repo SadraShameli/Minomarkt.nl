@@ -31,8 +31,11 @@ vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),
 }));
 vi.mock('../../../../src/workflows/menu/line-allergens.ts', () => ({
-    lineAllergens: async () =>
-        new Map([['line_1', { allergens: [], allergensChecked: true }]]),
+    lineAllergens: async (_scope: unknown, lines: { dishId: string }[]) =>
+        lines.map(({ dishId }) => ({
+            allergens: [],
+            allergensChecked: dishId === 'prod_1',
+        })),
 }));
 vi.mock('../../../../src/workflows/orders/order-messages.ts', () => ({
     orderAddresses: (number: string, key: string) => ({
@@ -280,6 +283,7 @@ describe('an order as its customer sees it', () => {
         expect(lines).toHaveLength(1);
         expect(lines[0]).toMatchObject({
             address: 'soep',
+            allergensChecked: true,
             googleId: '55',
             mailNote: 'Heet',
             name: 'Soep van toen',

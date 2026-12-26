@@ -13,6 +13,7 @@ const SMALL_HOLD_SECONDS = 10;
 
 const LockKind = {
     Cart: 'cart',
+    Catalogue: 'catalogue',
     Order: 'order',
 } as const;
 
@@ -40,7 +41,7 @@ export type SmallLock = ReturnType<(typeof SmallLock)[keyof typeof SmallLock]>;
 
 function withLock<Result>(
     kind: LockKind,
-    id: string,
+    id: string | string[],
     steps: () => Result,
 ): Result {
     const ownerId = transform({}, () => randomUUID());
@@ -58,7 +59,7 @@ function withLock<Result>(
 }
 
 export function withCartLock<Result>(
-    cartId: string,
+    cartId: string | string[],
     steps: () => Result,
 ): Result {
     return withLock(LockKind.Cart, cartId, steps);
@@ -69,6 +70,10 @@ export function withOrderLock<Result>(
     steps: () => Result,
 ): Result {
     return withLock(LockKind.Order, orderId, steps);
+}
+
+export function withCatalogueLock<Result>(steps: () => Result): Result {
+    return withLock(LockKind.Catalogue, LockKind.Catalogue, steps);
 }
 
 export function underSmallLock<Result>(

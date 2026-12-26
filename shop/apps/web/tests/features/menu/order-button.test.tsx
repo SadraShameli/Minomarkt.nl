@@ -1,0 +1,119 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+    type OrderActions,
+    OrderActionsContext,
+} from '~/features/menu/order-actions';
+import { OrderButton } from '~/features/menu/order-button';
+
+import {
+    sampleChoice,
+    sampleDish,
+    sampleGroup,
+    samplePackage,
+} from '../../sample-dish';
+
+const { addDish, addPackage, openWindow, visitor } = vi.hoisted(() => ({
+    addDish: vi.fn(),
+    addPackage: vi.fn(),
+    openWindow: vi.fn(),
+    visitor: { mayOrder: true },
+}));
+
+vi.mock('~/features/dish/open-window', () => ({
+    followWindow: vi.fn(),
+    openWindow,
+    prepareWindow: vi.fn(),
+    WindowKind: { Dish: 'dish', Package: 'package' },
+}));
+vi.mock('~/features/menu/visitor', () => ({ useVisitor: () => visitor }));
+
+const COLA = sampleDish('cola');
+const PIZZA = sampleDish('pizza', {
+    choiceGroups: [sampleGroup('size', [sampleChoice('large')])],
+});
+const PACKAGE = samplePackage({
+    items: [{ dishId: 'pizza', id: 'item', pieces: 1, position: 0 }],
+});
+
+const actions: OrderActions = {
+    addDish,
+    addPackage,
+    amountOf: () => 0,
+    changeDish: vi.fn(),
+    changePackage: vi.fn(),
+    countOf: () => 0,
+    isBusy: () => false,
+    setAmount: vi.fn(),
+};
+
+async function press(props: ComponentProps<typeof OrderButton>) {
+    render(
+        <OrderActionsContext value={actions}>
+            <OrderButton {...props} />
+        </OrderActionsContext>,
+    );
+    const button = screen.getByRole('button');
+    await act(async () => {
+        fireEvent.click(button);
+    });
+    return button;
+}
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    visitor.mayOrder = true;
+});
+
+describe('the order button', () => {
+    it('adds a dish without choices directly', async () => {
+        await press({ dish: COLA, pieces: 3 });
+        expect(addDish).toHaveBeenCalledWith({
+            choices: [],
+            dishId: 'cola',
+            pieces: 3,
+        });
+        expect(openWindow).not.toHaveBeenCalled();
+    });
+
+    it('opens the window at the pressed size', async () => {
+        const opener = await press({ dish: PIZZA, startChoiceId: 'large' });
+        expect(openWindow).toHaveBeenCalledWith({
+            address: 'pizza',
+            kind: 'dish',
+            opener,
+            startChoiceId: 'large',
+        });
+    });
+
+    it('opens a package only when something must be chosen', async () => {
+        const button = await press({ dishes: [PIZZA], offered: PACKAGE });
+        expect(button).toHaveTextContent('Stel samen');
+        expect(openWindow).toHaveBeenCalledOnce();
+    });
+
+    it('lets the server name the dish that is off', async () => {
+        await press({
+            dishes: [PIZZA],
+            offered: { ...PACKAGE, available: false },
+        });
+        expect(openWindow).not.toHaveBeenCalled();
+        expect(addPackage).toHaveBeenCalledWith({
+            items: [{ choices: [], itemId: 'item' }],
+            packageId: 'samen',
+            pieces: 1,
+        });
+    });
+
+    it('is not there while ordering is off', () => {
+        visitor.mayOrder = false;
+        render(
+            <OrderActionsContext value={actions}>
+                <OrderButton dish={COLA} />
+            </OrderActionsContext>,
+        );
+        expect(screen.queryByRole('button')).toBeNull();
+    });
+});

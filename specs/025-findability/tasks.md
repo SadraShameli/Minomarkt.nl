@@ -71,7 +71,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 ## Structured data
 
-- [ ] **P25-T011** Write the fixed nodes, with unit tests.
+- [x] **P25-T011** Write the fixed nodes, with unit tests.
   - Files: `W/features/findability/structured-data.tsx`, `W/features/findability/structured-data/{organization,website,restaurant,store,catering,opening-hours,ids}.ts`, `W/features/findability/structured-data/places.test.ts`
   - Holds: every field of today's classes in `src/Schema` and `OrganizationIdentity.php`; closed days and other hours; empty fields left out
   - Lines: FR-059
