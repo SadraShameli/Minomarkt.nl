@@ -184,7 +184,11 @@ export function RequestsTable({
         rowCount: total,
         rowSelection: {
             onRowSelectionChange: setSelection,
-            state: selection,
+            state: Object.fromEntries(
+                Object.entries(selection).filter(([id]) =>
+                    requests.some((request) => request.id === id),
+                ),
+            ),
         },
         search: { onSearchChange: onWords, state: words },
     });

@@ -147,7 +147,7 @@ export default function RequestsPage() {
                     }
                     isLoading={isPending}
                     isOwner={isOwner}
-                    key={`${view}:${page}`}
+                    key={view}
                     onHandle={handleMany}
                     onOpen={(id) =>
                         void navigate(`/aanvragen/${encodeURIComponent(id)}`)
