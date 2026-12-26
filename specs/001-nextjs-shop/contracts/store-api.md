@@ -45,7 +45,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 
 | Address | Does | Part | Used by | Limit |
 | --- | --- | --- | --- | --- |
-| `POST /cart` | Makes a cart, at the first dish, package or remembered offer | P12 | P12, P14 | Ajax nonce |
+| `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Ajax nonce |
 | `GET /cart/:id` | `CartView`. When its order is not paid yet, the same `CartView` with `openOrder`; when its order is received or later, `cart_already_ordered` with the private address | P12 | P12, P13 | |
 | `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
 | `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle |
@@ -265,6 +265,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | Name | Where | Purpose | Period | Part |
 | --- | --- | --- | --- | --- |
 | `mino-checkout-draft` | Tab | What was typed in the checkout, until the server has it | Until the order, or the tab closes | P13 |
+| `mino-order-again` | Tab | What came of ordering again, until the cart shows it | Until the cart shows it, or the tab closes | P14 |
 | `mino-form-draft` | Tab | What was typed in an account form when the session ended | 1 hour, or the tab closes | P14 |
 | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` | Browser | Choices on the page Menu TV | Until cleared | P24 |
 | `sentryReplaySession` | Tab | Keeps a Sentry recording together, only after a yes to statistics | Until the tab closes | P29 |

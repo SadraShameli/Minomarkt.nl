@@ -20,6 +20,7 @@ import {
 import { readCartId } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
+import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content';
 import { readSession } from '~/server/session';
@@ -60,7 +61,7 @@ async function readFormStart(
         return { code: ProblemCode.CartEmpty, values: {} };
     }
     const [status, settings, pickup, account, privacyUrl] = await Promise.all([
-        readStatus(),
+        readPassCode().then(readStatus),
         readSettings(),
         readPickup(cartId),
         readAccount(),

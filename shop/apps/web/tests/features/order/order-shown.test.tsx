@@ -14,7 +14,7 @@ import {
 } from '~/features/order/order-shown';
 import { OrderRow } from '~/features/order/order-state';
 
-import { EXAMPLE_SETTINGS } from './example-settings';
+import { EXAMPLE_PAGES, EXAMPLE_SETTINGS } from './example-settings';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
 const PRIVATE_PAGE = '/afrekenen/order-received/1001/?key=invented-key-1';
@@ -34,6 +34,14 @@ vi.mock('~/server/session', () => ({ readSession: readers.readSession }));
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
 }));
+vi.mock('~/features/order/shop-pages', () => ({
+    readShopPages: () => Promise.resolve({}),
+}));
+vi.mock('~/features/order-again', () => ({
+    OrderAgainButton: ({ children }: PropsWithChildren) => (
+        <button type="button">{children}</button>
+    ),
+}));
 vi.mock('~/components/map/shop-map', () => ({ ShopMap: () => null }));
 vi.mock('~/components/drawings/moving-drawing', () => ({
     MovingDrawing: ({ children }: PropsWithChildren) => children,
@@ -51,6 +59,7 @@ function show(view: OrderView, isSignedIn = false) {
     const shown = showOrder({
         isSignedIn,
         order: ORDER,
+        pages: EXAMPLE_PAGES,
         settings: EXAMPLE_SETTINGS,
         view,
     });
@@ -134,6 +143,13 @@ describe('the order on its page', () => {
         ).toBe('_blank');
     });
 
+    it('lets a placed order be ordered again, once', () => {
+        show(exampleOf(OrderRow.ReceivedPaid));
+        expect(
+            screen.getAllByRole('button', { name: 'Opnieuw bestellen' }),
+        ).toHaveLength(1);
+    });
+
     it('asks a guest to make an account', () => {
         show(exampleOf(OrderRow.ReceivedPaid));
         expect(
@@ -214,7 +230,13 @@ describe('reading an order', () => {
 
 describe('an order that cannot be shown', () => {
     it('names no reason and gives two ways on', () => {
-        render(<OrderHidden address="" reason={Unseen.Hidden} />);
+        render(
+            <OrderHidden
+                address=""
+                pages={EXAMPLE_PAGES}
+                reason={Unseen.Hidden}
+            />,
+        );
         expect(
             screen
                 .getAllByRole('link')
@@ -224,7 +246,11 @@ describe('an order that cannot be shown', () => {
 
     it('lets the visitor try again when the shop does not answer', () => {
         render(
-            <OrderHidden address={PRIVATE_PAGE} reason={Unseen.OutOfReach} />,
+            <OrderHidden
+                address={PRIVATE_PAGE}
+                pages={EXAMPLE_PAGES}
+                reason={Unseen.OutOfReach}
+            />,
         );
         expect(
             screen

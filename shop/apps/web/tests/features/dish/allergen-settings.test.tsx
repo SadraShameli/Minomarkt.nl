@@ -52,6 +52,13 @@ function show(own: OwnAllergens): void {
     render(<AllergenSettings allergens={[GLUTEN, MILK]} own={own} />);
 }
 
+function isChecked(name: string): boolean {
+    return (
+        screen.getByRole('checkbox', { name }).getAttribute('aria-checked') ===
+        'true'
+    );
+}
+
 async function press(name: string): Promise<void> {
     await act(async () => {
         fireEvent.click(screen.getByRole('button', { name }));
@@ -65,13 +72,12 @@ afterEach(() => {
 
 it('asks for consent first and sends nothing without it', async () => {
     show({ allergens: [], consent: AllergenConsent.None });
-    const box = screen.getByRole('checkbox', { name: CONSENT_QUESTION });
-    expect(box).not.toBeChecked();
+    expect(isChecked(CONSENT_QUESTION)).toBe(false);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Melk' }));
     await press('Allergenen opslaan');
     expect(submitAllergens).not.toHaveBeenCalled();
-    expect(screen.getByText(/Geef eerst toestemming/)).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Melk' })).toBeChecked();
+    expect(screen.getByText(/Geef eerst toestemming/)).toBeDefined();
+    expect(isChecked('Melk')).toBe(true);
 });
 
 it('saves after a yes, with the text that was shown', async () => {
@@ -107,7 +113,7 @@ it('withdraws at once and says so', async () => {
         kind: 'success',
         text: 'Je allergenen zijn verwijderd. We waarschuwen je niet meer.',
     });
-    expect(screen.getByRole('checkbox', { name: 'Melk' })).not.toBeChecked();
+    expect(isChecked('Melk')).toBe(false);
     expect(
         screen.queryByRole('button', { name: 'Toestemming intrekken' }),
     ).toBeNull();
@@ -121,5 +127,5 @@ it('keeps the warnings when the shop refuses', async () => {
     show({ allergens: [MILK], consent: AllergenConsent.Given });
     await press('Toestemming intrekken');
     expect(keepAllergens).not.toHaveBeenCalled();
-    expect(screen.getByRole('checkbox', { name: 'Melk' })).toBeChecked();
+    expect(isChecked('Melk')).toBe(true);
 });

@@ -5,7 +5,6 @@ import {
     botKeyName,
     ChatService,
 } from '@minomarkt/shared/settings/telegram';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import {
@@ -14,7 +13,6 @@ import {
 } from '../../../../infra/start-data/data/customers.ts';
 import { telegramChats } from '../../../../infra/start-data/data/settings.ts';
 import { readEnvironment } from '../environment';
-import { findMember, toStaffPerson } from '../modules/staff/access/staff-person';
 import { STAFF_MODULE } from '../modules/staff';
 import type { StaffService } from '../modules/staff/service';
 import { readSettings } from '../modules/system/settings/read';
@@ -22,6 +20,7 @@ import { TELEGRAM_MODULE } from '../modules/telegram';
 import type { TelegramService } from '../modules/telegram/service';
 import { startSaving } from '../workflows/settings/change-settings';
 import { telegramSetup } from '../workflows/telegram/telegram-setup';
+import { readOwner } from './example-shop';
 
 type Container = ExecArgs['container'];
 
@@ -65,18 +64,6 @@ async function linkStaff(container: Container): Promise<void> {
             });
         }
     }
-}
-
-async function readOwner(container: Container): Promise<StaffPerson> {
-    const email = staff.find(({ key }) => key === 'eigenaar')?.email ?? '';
-    const [owner] = await container
-        .resolve<StaffService>(STAFF_MODULE)
-        .listStaffMembers({ email }, { select: ['id'], take: 1 });
-    const member = owner && (await findMember(container, { id: owner.id }));
-    if (!member) {
-        throw new Error('The owner of the example shop does not exist');
-    }
-    return toStaffPerson(member, true);
 }
 
 async function addChats(container: Container): Promise<void> {

@@ -11,6 +11,10 @@ import * as z from 'zod';
 
 import { readCartOfVisitor } from '~/features/cart/server/cart-cookie';
 import { readOrderMeasuring, readOrderOrigin } from '~/features/measuring';
+import {
+    forgetPassCode,
+    readPassCode,
+} from '~/features/pickup-status/pass-cookie';
 import { placeOrder, readSettings } from '~/server/shop';
 
 import type { OrderAnswer } from './place-order';
@@ -39,10 +43,11 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
             },
         };
     }
-    const [visitor, settings, incoming] = await Promise.all([
+    const [visitor, settings, incoming, orderPass] = await Promise.all([
         readCartOfVisitor(),
         readSettings(),
         headers(),
+        readPassCode(),
     ]);
     if (visitor === null) {
         return {
@@ -57,10 +62,11 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
             cookies,
             isProblem(settings) ? '' : settings.google.measurementId,
         ),
-        orderPass: null,
+        orderPass,
         origin: readOrderOrigin(cookies),
     });
     if (!isProblem(answer)) {
+        await forgetPassCode();
         return { placed: answer };
     }
     const { cart, ...problem } = answer;
