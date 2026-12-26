@@ -1,15 +1,12 @@
 'use server';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 
 import { readSession } from '~/server/session';
-import {
-    isProblem,
-    readOwnAllergens,
-    readSavedDishes,
-} from '~/server/shop';
+import { readOwnAllergens, readSavedDishes } from '~/server/shop';
 
 export interface VisitorLists {
     readonly allergens: readonly Term[] | null;

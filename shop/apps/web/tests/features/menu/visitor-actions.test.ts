@@ -1,4 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { AllergenConsent } from '@minomarkt/shared/shapes/own-dishes';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -11,11 +12,7 @@ const { readOwnAllergens, readSavedDishes, readSession } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/server/session', () => ({ readSession }));
-vi.mock('~/server/shop', () => ({
-    isProblem: (answer: object) => 'code' in answer,
-    readOwnAllergens,
-    readSavedDishes,
-}));
+vi.mock('~/server/shop', () => ({ readOwnAllergens, readSavedDishes }));
 
 const GLUTEN = {
     address: 'gluten',
@@ -32,7 +29,7 @@ beforeEach(() => {
     readSavedDishes.mockResolvedValue({ dishIds: ['pizza'] });
     readOwnAllergens.mockResolvedValue({
         allergens: [GLUTEN],
-        consent: 'to_ask',
+        consent: AllergenConsent.ToAsk,
     });
 });
 
