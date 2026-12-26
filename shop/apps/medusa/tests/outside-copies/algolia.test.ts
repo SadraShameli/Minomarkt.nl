@@ -35,8 +35,9 @@ vi.mock(
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 const LAST = new Date('2027-01-09T11:55:00.000Z');
 const reindex = vi.fn();
+const warn = vi.fn();
 const scope = {
-    resolve: () => ({ reindex }),
+    resolve: () => ({ reindex, warn }),
 } as unknown as MedusaContainer;
 
 function outcome(values: object = {}) {
@@ -53,6 +54,7 @@ beforeEach(() => {
     readOutsideCopy.mockReset().mockResolvedValue({ sent_at: LAST });
     refresh.mockReset().mockResolvedValue(outcome());
     reindex.mockReset().mockResolvedValue({});
+    warn.mockReset();
 });
 
 afterEach(() => {
@@ -66,10 +68,11 @@ describe('the turn of every 5 minutes', () => {
             sentAt: NOW,
             againAt: new Date('2027-01-09T12:04:00.000Z'),
         });
-        expect(reindex).toHaveBeenCalledExactlyOnceWith({
-            index: 'site',
-            since: LAST,
-        });
+        expect(reindex.mock.calls).toEqual([
+            [{ index: 'dishes', since: LAST }],
+            [{ index: 'site', since: LAST }],
+        ]);
+        expect(warn).not.toHaveBeenCalled();
     });
 
     it('starts no full rebuild when Algolia is away', async () => {
@@ -81,12 +84,62 @@ describe('the turn of every 5 minutes', () => {
         expect(raise).not.toHaveBeenCalled();
     });
 
-    it('makes the whole list when none is in use yet', async () => {
-        reindex.mockRejectedValue(
-            new MedusaError(MedusaError.Types.NOT_ALLOWED, 'No version'),
-        );
+    it.each([
+        ['dishes', MedusaError.Types.NOT_ALLOWED],
+        ['site', MedusaError.Types.NOT_ALLOWED],
+        ['site', MedusaError.Types.NOT_FOUND],
+    ])('makes a missing list "%s" again, with one warning', async (list, type) => {
+        reindex.mockImplementation(async ({ index }) => {
+            if (index === list) {
+                throw new MedusaError(type, 'No version');
+            }
+        });
         await algolia.send(scope, CHANGED_DOCUMENTS);
         expect(refresh).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledExactlyOnceWith(
+            expect.stringContaining(list),
+        );
+    });
+
+    it('goes on with the other list after a fault', async () => {
+        reindex.mockRejectedValueOnce(new Error('No answer'));
+        await expect(
+            algolia.send(scope, CHANGED_DOCUMENTS),
+        ).rejects.toThrow('No answer');
+        expect(reindex).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+        [29, 0],
+        [31, 1],
+    ])('after %i broken minutes gives %i alerts', async (minutes, alerts) => {
+        const since = new Date(NOW.getTime() - minutes * 60_000);
+        readOutsideCopy.mockResolvedValue({
+            failing_since: since,
+            sent_at: LAST,
+        });
+        reindex.mockRejectedValue(new Error('No answer'));
+        await expect(
+            algolia.send(scope, CHANGED_DOCUMENTS),
+        ).rejects.toThrow('No answer');
+        expect(raise).toHaveBeenCalledTimes(alerts);
+        if (alerts > 0) {
+            expect(raise).toHaveBeenCalledWith({
+                input: {
+                    kind: AlertKind.JobFailed,
+                    subject: {
+                        type: 'job',
+                        id: 'outside-copies',
+                        event: `algolia:${since.toISOString()}`,
+                    },
+                    values: {
+                        failedAt: NOW.toISOString(),
+                        job: 'outside-copies',
+                        part: 'zoeklijsten',
+                    },
+                },
+            });
+        }
     });
 
     it('is always waiting, without end', async () => {

@@ -59,13 +59,13 @@ Each task makes one export and one writer.
   - Lines: Dishes, choices, stock, packages, categories, allergens, ingredients, diets, preorders, deposits
   - Waits for: P30-T006, P10-T006, P10-T012
   - Done when: group, dish and own price per dish give the same price as the old shop for every choice of every dish
-- [ ] **P30-T009** Pages, articles, questions, quotes, logos, menus, designs and legal texts (row 6).
+- [x] **P30-T009** Pages, articles, questions, quotes, logos, menus, designs and legal texts (row 6).
   - Files: private `export/06`, `write/06`
   - Holds: one mapping per block of the 26; drafts, passwords, planned dates; the two new legal texts of P29 take the place of the old ones
   - Lines: Pages, articles, questions, menus, photos with folders, menu designs, legal texts; Quotes, partner logos, preferred pickup times, personal refusal of measuring
   - Waits for: P30-T005, P30-T008, P29-T021
   - Done when: every text, link and photo of the old page is found back, and an unknown block stops the run
-- [ ] **P30-T010** Redirects, former addresses and search titles (row 6).
+- [x] **P30-T010** Redirects, former addresses and search titles (row 6).
   - Files: private `export/06-addresses`, `write/06-addresses`
   - Holds: the 22 redirects stand in [the plan of P25](../025-findability/plan.md)
   - Holds: also every `_wp_old_slug` in the database, of which that plan names the 26 that Google knows, and its 12 "New redirects at the switch"
@@ -92,14 +92,14 @@ Each task makes one export and one writer.
   - Lines: Orders with their numbers, notes, history, refunds and payment references; Name and phone of another collector on old orders, and form fields that new forms no longer ask; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T011, P30-T012
   - Done when: each order that adds up in the old shop is equal to the cent, and each that does not has a written decision
-- [ ] **P30-T014** [P] Payments, refunds and amounts (row 10).
+- [x] **P30-T014** [P] Payments, refunds and amounts (row 10).
   - Files: private `export/10`, `write/10`
   - Holds: Medusa's payment, capture and refund records without a provider; `mollie_payment`, `refund_record`, `chargeback`, `amount_row` with booked day and tax day, for a sale the day of ordering; `cash_payment` for every old order that was paid in the shop and picked up
   - Holds: also `refund_record.updated_at` with the day of the refund, so no old order counts as changed
   - Lines: Orders with their numbers, notes, history, refunds and payment references; FR-077
   - Waits for: P30-T013
   - Done when: an old payment can be found by Mollie's number, what is left to refund is right, and Mollie was only read
-- [ ] **P30-T015** [P] Points (row 11).
+- [x] **P30-T015** [P] Points (row 11).
   - Files: private `export/11`, `write/11`
   - Holds: also a run of the nightly check of points over the moved orders, which may add no entry: orders the old shop gave no points earn none later
   - Lines: Points with every entry, expiry and balances that do not count yet

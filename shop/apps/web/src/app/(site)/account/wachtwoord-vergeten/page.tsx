@@ -9,7 +9,7 @@ import {
 const OLD_KEY = 'key';
 
 export const metadata: Metadata = {
-    referrer: 'no-referrer',
+    referrer: 'strict-origin',
     title: 'Wachtwoord vergeten',
 };
 
