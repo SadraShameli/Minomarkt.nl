@@ -1,7 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { nl } from '@payloadcms/translations/languages/nl';
@@ -101,7 +100,7 @@ export default buildConfig({
     db: postgresAdapter({
         migrationDir: path.join(source, 'migrations'),
         pool: { connectionString: environment.PAYLOAD_DATABASE_URL },
-        push: readMode() === ShopMode.Local,
+        push: false,
     }),
     editor: lexicalEditor(),
     folders: FOLDER_SETTINGS,
