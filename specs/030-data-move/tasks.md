@@ -73,13 +73,13 @@ Each task makes one export and one writer.
   - Lines: Redirects, former addresses of pages and categories, and the addresses of printed QR codes; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T009
   - Done when: no redirect leads to another redirect, and the list for the check of SC-008 is made from it
-- [ ] **P30-T011** Customers with everything of their account (row 7).
+- [x] **P30-T011** Customers with everything of their account (row 7).
   - Files: private `export/07`, `write/07`
   - Holds: same address in another spelling stops the run; Google sign-in; old password hash; open links that are still valid, with their old hash; the billing address as default when the address book has none; saved allergens with an empty time of consent
   - Lines: Customers, addresses, sign-in methods, saved dishes, allergens to avoid, message choices; Quotes, partner logos, preferred pickup times, personal refusal of measuring
   - Waits for: P30-T008, P14-T001, P14-T002
   - Done when: the old hash and the Google number stand where the sign-in providers read them, staff accounts do not become customers, and the rehearsal signs in with both
-- [ ] **P30-T012** Coupons with their use (row 8).
+- [x] **P30-T012** Coupons with their use (row 8).
   - Files: private `export/08`, `write/08`
   - Holds: the end of a coupon moves as the exact moment, never as a day. WordPress ends a date at 00:00 of that day and the bot at 23:59:59; the new screen shows the last day on which the code still counts
   - Lines: Coupons with use per person
@@ -105,7 +105,7 @@ Each task makes one export and one writer.
   - Lines: Points with every entry, expiry and balances that do not count yet
   - Waits for: P30-T013
   - Done when: balance, points that do not count yet and next expiry are equal for every customer
-- [ ] **P30-T016** [P] Reviews, refusals, consent, signups and stock alerts (row 12).
+- [x] **P30-T016** [P] Reviews, refusals, consent, signups and stock alerts (row 12).
   - Files: private `export/12`, `write/12`
   - Holds: the old key for the hashes as a secret of the environment, and the plan's comparison of hashes; for open signups the hash of the whole old `mino_nieuwsbrief` code, made inside the old shop
   - Holds: also the shop's answer to a review with its moment, and confirmed, sent and stopped of a stock alert
@@ -129,7 +129,7 @@ Each task makes one export and one writer.
   - Lines: printer stations and print history
   - Waits for: P30-T013
   - Done when: number and key hash of each station are equal, and only a print that was waiting for an open order still waits
-- [ ] **P30-T020** [P] "Already sent" marks and receipts (rows 16 and 17).
+- [x] **P30-T020** [P] "Already sent" marks and receipts (rows 16 and 17).
   - Files: private `export/16`, `write/16`, `export/17`, `write/17`
   - Holds: also the marks of the ready message and of statistics, with the keys and subjects by "Fields that are easy to miss" in data-move.md
   - Lines: "already sent" marks of messages, prints and statistics

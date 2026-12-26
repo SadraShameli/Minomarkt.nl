@@ -8,7 +8,7 @@ const { showMessage } = vi.hoisted(() => ({ showMessage: vi.fn() }));
 
 vi.mock('~/components/messages', () => ({ showMessage }));
 
-const TEXTS = ['"PROEF" is vervallen; € 2,50 minder korting.', 'Tweede zin.'];
+const TEXTS = ['"PROEF" is vervallen; €2,50 minder korting.', 'Tweede zin.'];
 
 function arrive(value: string): void {
     document.cookie = `mino_messages=${encodeURIComponent(value)}; Path=/`;

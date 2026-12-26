@@ -172,14 +172,14 @@
   - **Files**: `shop/apps/web/src/features/cart/page/cart-screen.tsx`, `shop/apps/web/src/features/cart/page/cart-bar.tsx`, `shop/apps/web/src/features/cart/page/cart-notices.tsx`
   - **Lines**: FR-010, FR-011, Cart
   - **Waits for**: P12-T018, P12-T019, P12-T020, P12-T021, P12-T022
-  - **Does**: Puts everything together, with title, number, introduction, the link "Verder winkelen" back to the order page, notice of a preorder, notice of an order that is not paid, what was removed since last time, the bar on a phone, soft shapes while the cart is read, and a text that is read out after each change: "Winkelmandje bijgewerkt: 3 producten, Totaal € 31,50".
+  - **Does**: Puts everything together, with title, number, introduction, the link "Verder winkelen" back to the order page, notice of a preorder, notice of an order that is not paid, what was removed since last time, the bar on a phone, soft shapes while the cart is read, and a text that is read out after each change: "Winkelmandje bijgewerkt: 3 producten, Totaal €31,50".
   - **Done when**: Every state in "States of the cart page" can be seen on the local shop.
 
 - [x] **P12-T024** [P] Block Cart
   - **Files**: `shop/apps/web/src/blocks/cart/config.ts`, `shop/apps/web/src/blocks/cart/cart.tsx`
   - **Lines**: Cart
   - **Waits for**: P12-T023
-  - **Does**: Payload block with Heading ("Winkelmandje"), Intro tekst, Toon cross-sells and Anchor. It is a screen block: it gets the whole page and shows the page's other blocks itself. Places the cart page; the packages row of the page stands below it.
+  - **Does**: Payload block with Titel ("Winkelmandje"), Introtekst, "Lekker erbij" tonen and Anker. It is a screen block: it gets the whole page and shows the page's other blocks itself. Places the cart page; the packages row of the page stands below it.
   - **Done when**: The owner can fill the fields and sees them on `/cart/`.
 
 - [x] **P12-T025** [P] Joining at sign-in

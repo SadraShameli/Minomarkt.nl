@@ -102,6 +102,7 @@ const receiveSoup = createWorkflow(
                             vatCents: SOUP_VAT_CENTS,
                             coupons: [],
                         },
+                        depositInPriceCents: 0,
                     },
                 ],
             })),

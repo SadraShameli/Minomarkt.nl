@@ -70,18 +70,33 @@ describe('the addresses of customers', () => {
     });
 });
 
-describe("Medusa's own page for promotions", () => {
-    function hiddenFor(zone: string, role: Role): string[] {
-        const { default_configuration: stored } = layoutFor(
-            LAYOUTS,
-            zone,
-            role,
-        );
-        return Object.entries(stored?.configuration.widgets ?? {})
-            .filter(([, { hidden }]) => hidden)
-            .map(([id]) => id);
-    }
+function hiddenFor(zone: string, role: Role): string[] {
+    const { default_configuration: stored } = layoutFor(
+        LAYOUTS,
+        zone,
+        role,
+    );
+    return Object.entries(stored?.configuration.widgets ?? {})
+        .filter(([, { hidden }]) => hidden)
+        .map(([id]) => id);
+}
 
+describe("Medusa's own page for a customer", () => {
+    it.each(Object.values(Role))('shows no block twice to %s', (role) => {
+        expect(hiddenFor('customer.details', role)).toEqual(
+            expect.arrayContaining([
+                'core:CustomerAddressSection',
+                'core:CustomerGeneralSection',
+                'core:CustomerGroupSection',
+                'core:CustomerOrderSection',
+                'core:JsonViewSection',
+                'core:MetadataSection',
+            ]),
+        );
+    });
+});
+
+describe("Medusa's own page for promotions", () => {
     it.each(Object.values(Role))('shows only our own blocks to %s', (role) => {
         expect(hiddenFor('promotion.list', role)).toEqual([
             'core:PromotionListTable',

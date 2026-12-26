@@ -40,7 +40,7 @@ export function KeyField({ name, note, textName = name }: KeyFieldProps) {
     return (
         <FieldFrame
             hint={
-                <span className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <KeyStateBadge name={name} />
                     {note}
                     <span>
@@ -48,7 +48,7 @@ export function KeyField({ name, note, textName = name }: KeyFieldProps) {
                             defaultValue: t('form.keyStays'),
                         })}
                     </span>
-                </span>
+                </div>
             }
             isEmpty={field.value === ''}
             isWrong={fieldState.invalid}
@@ -61,6 +61,10 @@ export function KeyField({ name, note, textName = name }: KeyFieldProps) {
                     autoComplete="off"
                     className={CALM_WHEN_WRONG}
                     spellCheck={false}
+                    translations={{
+                        hidePassword: t('form.hideKey'),
+                        showPassword: t('form.showKey'),
+                    }}
                     type="password"
                 />
             )}

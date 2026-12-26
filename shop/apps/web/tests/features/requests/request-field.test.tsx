@@ -47,6 +47,13 @@ afterEach(() => {
 });
 
 describe('the date', () => {
+    it('has the sign of a calendar, which is no button', () => {
+        const field = showDate();
+        const sign = field.parentElement?.querySelector('svg');
+        expect(sign?.getAttribute('class')).toContain('pointer-events-none');
+        expect(screen.queryByRole('button')).toBeNull();
+    });
+
     it('opens on focus with the month of tomorrow, today off', async () => {
         const field = showDate();
         fireEvent.focus(field);

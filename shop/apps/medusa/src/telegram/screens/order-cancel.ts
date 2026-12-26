@@ -1,7 +1,7 @@
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { problemText } from '@minomarkt/emails/chat/problems';
 import { Sign } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';

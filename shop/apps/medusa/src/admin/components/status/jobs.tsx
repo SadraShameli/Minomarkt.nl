@@ -26,19 +26,28 @@ function useTimesText() {
     };
 }
 
-function resultText({ error, health, result }: Job): string {
-    if (health === 'failed' && error !== null) {
-        return error;
-    }
-    return Object.entries(result ?? {})
-        .filter(([, value]) => typeof value !== 'object')
-        .map(([name, value]) => `${name}: ${String(value)}`)
-        .join(', ');
+function useResultText() {
+    const { t } = useTranslation('settings');
+    return ({ error, health, result }: Job): string => {
+        if (health === 'failed' && error !== null) {
+            return error;
+        }
+        return Object.entries(result ?? {})
+            .filter(([, value]) => typeof value !== 'object')
+            .map(([name, value]) =>
+                [
+                    t(`status.results.${name}`, { defaultValue: name }),
+                    String(value),
+                ].join(': '),
+            )
+            .join(', ');
+    };
 }
 
 export function Jobs({ jobs }: { readonly jobs: readonly Job[] }) {
     const { t } = useTranslation('settings');
     const momentText = useMomentText();
+    const resultText = useResultText();
     const timesText = useTimesText();
     return (
         <Table>

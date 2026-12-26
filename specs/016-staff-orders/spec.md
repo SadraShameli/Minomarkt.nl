@@ -54,7 +54,7 @@ FR-049 belongs to P02, which builds the rules of a change. This part builds the 
 | Openstaand | All orders that are received, being prepared or ready, with their number and total value on top, in the groups of today: "Afhaaltijd verstreken, nog niet klaar", "Afhaaltijd verstreken, klaar en wacht op klant", "Vandaag", "Na vandaag", "Zonder afhaaltijd", "Eerder blijven staan". Filters: "Nu" (late, or pickup within two hours), "Later vandaag", "Toekomstig", "Zonder tijd", "Eerder" |
 | Dagen | Per day from today: hours, each time with "3 van de 5 plaatsen vrij" or "vol", closed days with reason and person, days with other hours, and the pickup settings to read |
 
-A card on this page holds: number, state, pickup time, name and phone, dishes with their choices, the customer's note in bold, amount, "Betaald via iDEAL" or "Nog te ontvangen € 18,50", a mark when there is a staff note, and the buttons of the table below. It opens the order page. An order that is waiting for payment is not on the tabs, but the times it holds do count in "Dagen".
+A card on this page holds: number, state, pickup time, name and phone, dishes with their choices, the customer's note in bold, amount, "Betaald via iDEAL" or "Nog te ontvangen €18,50", a mark when there is a staff note, and the buttons of the table below. It opens the order page. An order that is waiting for payment is not on the tabs, but the times it holds do count in "Dagen".
 
 "Zonder afhaaltijd" exists only for orders that came from the old shop. A new order always has a time.
 
@@ -127,7 +127,7 @@ Today staff can choose any state in WooCommerce, so a mistake can be undone. In 
 
 | From | Back to | What the window says will happen |
 | --- | --- | --- |
-| Opgehaald | Klaar | Cash that was recorded is taken back: "Weer te ontvangen: € 18,50". Points that were earned go off until the pickup |
+| Opgehaald | Klaar | Cash that was recorded is taken back: "Weer te ontvangen: €18,50". Points that were earned go off until the pickup |
 | Klaar | In voorbereiding | The stock that was used is held for this order again |
 | In voorbereiding | Ontvangen | Only the state changes |
 
@@ -149,7 +149,7 @@ On "Openstaand" and in the list of orders, staff tick orders and choose one step
 | Each order by itself | Every order goes through its own workflow, one after the other. One that fails stops no other |
 | Skipped orders | The answer names each one with the reason: another state meanwhile, a pickup time that has not ended, not planned for today |
 | Opgehaald | Only orders that are ready and planned for today, as now. Each of them is noted as "handed over together with others", so it gets no review request |
-| Annuleren | The question shows the number of orders and **the total that goes back**, per way of paying: "€ 62,00 via iDEAL, € 18,50 zelf teruggeven". Below it the orders with their amount. After confirming the answer says per order: cancelled, "Annuleren loopt" with what to do, or skipped |
+| Annuleren | The question shows the number of orders and **the total that goes back**, per way of paying: "€62,00 via iDEAL, €18,50 zelf teruggeven". Below it the orders with their amount. After confirming the answer says per order: cancelled, "Annuleren loopt" with what to do, or skipped |
 | At most | 50 orders in one go |
 
 The words for the states on this page are the ones staff know from the current shop.
@@ -178,9 +178,9 @@ Another person's screen follows within 10 seconds without reloading.
 ## Cancelling
 
 1. "Bestelling annuleren…" opens a window with: number, name, pickup time, amount and how it was paid.
-2. Under "Na je bevestiging" it says what will happen: the state becomes "Geannuleerd"; the amount that goes back and how ("€ 25,00 via iDEAL"), or "Er is niets betaald, dus er volgt geen terugbetaling"; which points come back; that the coupon can be used again; that the pickup place is free; and whether the customer gets a message by email or SMS, or must be called.
+2. Under "Na je bevestiging" it says what will happen: the state becomes "Geannuleerd"; the amount that goes back and how ("€25,00 via iDEAL"), or "Er is niets betaald, dus er volgt geen terugbetaling"; which points come back; that the coupon can be used again; that the pickup place is free; and whether the customer gets a message by email or SMS, or must be called.
 3. The window says that it cannot be undone and until what time the confirmation works, five minutes as now.
-4. The buttons are "Nee, terug" and "Annuleer en betaal € 25,00 terug", or "Ja, annuleer de bestelling" when nothing goes back.
+4. The buttons are "Nee, terug" and "Annuleer en betaal €25,00 terug", or "Ja, annuleer de bestelling" when nothing goes back.
 5. The answer says what happened to the money: accepted by Mollie, waiting, or refused. When it is refused the order shows "Annuleren loopt" with the amount and what to do.
 
 ## Giving money back
@@ -192,12 +192,12 @@ Only the owner, only in the dashboard (C19).
 | 1. Start | "Terugbetalen…" opens a window over the page. At the top: paid, already refunded, taken back by the bank, and what is left |
 | 2. What | A choice between "Gerechten", "Een bedrag" and "Alles wat over is". **Gerechten**: every line with a number from 0 to what is left, with the net price of one piece after discount. **Een bedrag**: one field, at most what is left. **Alles**: nothing to fill in |
 | 3. Why and stock | A reason, always needed, at most 200 characters. When the order is or was ready: per dish or choice with a stock number, "Terug in de voorraad?" with yes or no. Nothing is chosen beforehand, and it must be answered |
-| 4. Check | A preview from the server, not from the browser: each line or the free amount; discounts that belong to it; deposit; **the VAT per rate in it**; points that come back to the customer and earned points that go off; stock; how the money goes back per payment, newest first ("€ 10,00 via iDEAL, € 2,50 zelf teruggeven"); what the order becomes; and what the customer hears. If everything that is left goes back before pickup: "Dit annuleert de bestelling" |
-| 5. Confirm | "Terug" and "Betaal € 12,50 terug", or "Annuleer en betaal € 25,00 terug". The confirmation belongs to this preview and works once |
+| 4. Check | A preview from the server, not from the browser: each line or the free amount; discounts that belong to it; deposit; **the VAT per rate in it**; points that come back to the customer and earned points that go off; stock; how the money goes back per payment, newest first ("€10,00 via iDEAL, €2,50 zelf teruggeven"); what the order becomes; and what the customer hears. If everything that is left goes back before pickup: "Dit annuleert de bestelling" |
+| 5. Confirm | "Terug" and "Betaal €12,50 terug", or "Annuleer en betaal €25,00 terug". The confirmation belongs to this preview and works once |
 | 6. Result | The refund stands under "Betaling en terugbetalingen" as "Aangevraagd", "Wacht op Mollie", "Bij Mollie", "Terugbetaald" or "Mislukt", with what to do. It changes by itself |
 
 - **Free amount.** The preview shows how it is divided over the VAT rates: in proportion to what is left of the order.
-- **Paid in the shop.** The money cannot go back through Mollie. The preview says "Geef dit zelf terug", and the button is "Vastleggen dat ik € 12,50 heb teruggegeven".
+- **Paid in the shop.** The money cannot go back through Mollie. The preview says "Geef dit zelf terug", and the button is "Vastleggen dat ik €12,50 heb teruggegeven".
 - **Waiting.** Mollie refuses a second equal refund within an hour. The preview says so when that will happen, with the time it is tried again. Nobody has to do anything.
 - **Failed or no answer.** "Terugbetaling opnieuw proberen" first asks Mollie whether the refund exists. "Zelf terugbetaald vastleggen…" asks for the day and a reason and records it without Mollie.
 
@@ -235,7 +235,7 @@ Only the owner, while the order waits for payment, is received or is being prepa
 1. "Bestelling wijzigen…" opens the page with the order as it is. Prices on it are the prices of the order; a dish that is added has today's price.
 2. The owner changes numbers and choices, removes lines and adds dishes. The coupon and points on the order are shown and cannot be changed here.
 3. "Controleer wijziging" shows the old and the new order next to each other, per line: added, removed, changed.
-4. Below it: old total, new total, already paid, and one clear line: "De klant betaalt € 3,50 bij", "De klant krijgt € 3,50 terug" or "Het bedrag blijft gelijk". For an order that is paid in the shop the line is "Te betalen bij het afhalen: € 21,50 (was € 25,00)"; for one that waits for payment "Nieuwe betaallink voor € 21,50. De oude link sluit". Also VAT per rate, points, and "Het pakket is niet meer compleet. De pakketkorting van € 4,00 vervalt" when that is so.
+4. Below it: old total, new total, already paid, and one clear line: "De klant betaalt €3,50 bij", "De klant krijgt €3,50 terug" or "Het bedrag blijft gelijk". For an order that is paid in the shop the line is "Te betalen bij het afhalen: €21,50 (was €25,00)"; for one that waits for payment "Nieuwe betaallink voor €21,50. De oude link sluit". Also VAT per rate, points, and "Het pakket is niet meer compleet. De pakketkorting van €4,00 vervalt" when that is so.
 5. When the customer must pay more on a paid order, the owner chooses "Met een betaallink" or "Bij het afhalen". For an order that waits for payment, the text says that the old payment closes and a new link goes out. For less on a paid order it says how the money goes back.
 6. "Wijziging opslaan" confirms this preview. With the tick "Stuur de klant de nieuwe gegevens" the customer gets the changed order by mail. The changed order gets a new receipt; one that waits in the print queue does not print any more (P18).
 
@@ -265,7 +265,7 @@ Only the owner, while the order waits for payment, is received or is being prepa
 20. **Given** more money than is left, **When** the owner asks it, **Then** it is refused with the amount that is left.
 21. **Given** a customer on the phone, **When** the owner enters an order to pay at pickup, **Then** it is received at once, printed like any other, and the customer gets a confirmation.
 22. **Given** an entered order with a payment link, **When** the customer does not pay in time, **Then** it follows the same steps as an order from the site.
-23. **Given** a paid order that becomes €3.50 dearer, **When** the owner saves, **Then** the order stays valid and shows "Nog te ontvangen € 3,50".
+23. **Given** a paid order that becomes €3.50 dearer, **When** the owner saves, **Then** the order stays valid and shows "Nog te ontvangen €3,50".
 24. **Given** a cash order that becomes cheaper, **When** the owner saves, **Then** the new amount is what staff collect.
 25. **Given** a package from which one dish is removed, **When** the owner looks at the preview, **Then** it says that the package discount ends, with the new total.
 26. **Given** staff who are not the owner, **When** they send any owner action, **Then** it is refused and in the log, whatever the screen shows.
@@ -287,7 +287,7 @@ Only the owner, while the order waits for payment, is received or is being prepa
 | A payment came late for a full or impossible time | "Laat betaald" under "Status", with the choice to make it anyway or to call and move |
 | An online payment on a cash order | The card says "Betaald, niets meer ontvangen" at once |
 | The customer of a cash order opened an online payment and stopped | Nothing changes: the state stays, and the card keeps saying what to collect. The attempt stands under "Betaling en terugbetalingen" |
-| A difference after a change is still open at the pickup | The card says "Nog te ontvangen € 3,50" before "Opgehaald", and that step records it. When the order is not picked up, the difference no longer counts as still to receive |
+| A difference after a change is still open at the pickup | The card says "Nog te ontvangen €3,50" before "Opgehaald", and that step records it. When the order is not picked up, the difference no longer counts as still to receive |
 | Pickup time moved after the reminder | The reminder and alerts follow the new time (P20, P17) |
 | An order of which the personal data was erased | Amounts, VAT and dishes show, name and phone say "Verwijderd" |
 | More than 100 open orders on a day | All are shown; the list has pages per time, never a silent end |

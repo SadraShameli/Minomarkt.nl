@@ -49,6 +49,23 @@ describe('the status of an order', () => {
         expect(await screen.findByText(TEXTS[kind])).toBeTruthy();
     });
 
+    it('says what to collect at the pickup, and only then', async () => {
+        showOrder([OrderStatus], {
+            state: OrderState.Ready,
+            toCollectCents: 1370,
+        });
+        expect(await screen.findByText(/order\.toCollect .*13,70/)).toBeTruthy();
+    });
+
+    it('names no amount when nothing is open', async () => {
+        showOrder([OrderStatus], {
+            state: OrderState.Ready,
+            toCollectCents: 0,
+        });
+        await screen.findByText(/order\.orderedOn/);
+        expect(screen.queryByText(/order\.toCollect/)).toBeNull();
+    });
+
     it('says until when a time is held', async () => {
         showOrder([OrderStatus], {
             heldUntil: '2027-01-09T10:15:00.000Z',

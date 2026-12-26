@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { AmountPart } from '@minomarkt/shared/values/order';
@@ -11,7 +12,6 @@ import {
     vatLabel,
     vatPerRate,
 } from '~/features/order';
-import { amountText } from '~/lib/dutch';
 
 import { useCart } from '../cart-provider';
 

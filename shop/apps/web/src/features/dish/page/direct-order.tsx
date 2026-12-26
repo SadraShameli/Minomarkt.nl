@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
@@ -16,7 +17,6 @@ import { OrderPageLink } from '~/components/page/order-page-link';
 import { Button } from '~/components/ui/button';
 import {
     AmountField,
-    amountText,
     canBeOrdered,
     DirectOrderField,
     DishPrice,

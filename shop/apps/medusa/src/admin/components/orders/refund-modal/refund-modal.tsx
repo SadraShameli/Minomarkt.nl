@@ -1,5 +1,5 @@
 import { Button, FocusModal, Heading, Text, toast } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { RefundPreview, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { RefundWay } from '@minomarkt/shared/values/order';

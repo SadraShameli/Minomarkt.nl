@@ -19,6 +19,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { ordersText } from '../../lib/count-text.ts';
 import { personKeys } from '../../lib/person-key.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
@@ -175,7 +176,7 @@ async function ask(
         { asked },
         [
             `Je wist alle gegevens van ${name || 'deze persoon'} (${asked.contact}).`,
-            `Van ${chosen.length} bestellingen blijven alleen gerechten en bedragen over.`,
+            `Van ${ordersText(chosen.length)} blijven alleen gerechten en bedragen over.`,
             ...(open.length > 0
                 ? [
                       `Het wissen wacht tot dit klaar is: ${open.map(({ number }) => `#${number}`).join(', ')}.`,

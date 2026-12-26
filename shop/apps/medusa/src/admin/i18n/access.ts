@@ -30,6 +30,7 @@ export const access = {
         not_allowed: 'Dit mag je niet doen.',
         not_found: 'Dit bestaat niet meer.',
         not_possible_now: 'Dit kan nu niet meer. Ververs de pagina.',
+        points_too_few: 'Zo komt het saldo onder nul.',
         second_step_needed: 'Stel eerst tweestapsverificatie in op je profiel.',
         still_used: 'Dit is al in gebruik bij {{names}}.',
         too_many_attempts:
@@ -40,7 +41,7 @@ export const access = {
     },
 };
 
-export const secondStep = {
+export const signInTexts = {
     login: {
         mfa: {
             description: 'Vul de code van 6 cijfers uit je authenticator-app in.',
@@ -48,8 +49,16 @@ export const secondStep = {
             useAuthenticatorPrompt: 'Heb je je authenticator-app bij de hand?',
             useRecoveryCodePrompt: 'Kun je niet meer bij je authenticator-app?',
         },
+        title: 'Welkom bij Minomarkt',
     },
     profile: {
+        edit: {
+            languageHint:
+                'De taal van dit dashboard. De taal van de winkel verandert niet.',
+            usageInsightsHint:
+                'Deel hoe je dit dashboard gebruikt met de makers van Medusa. Lees meer in hun <0>documentatie</0>.',
+        },
+        manageYourProfileDetails: 'Beheer je profielgegevens.',
         mfa: {
             disableChallengeDescription:
                 'Vul de code van 6 cijfers uit je authenticator-app in om tweestapsverificatie uit te schakelen.',

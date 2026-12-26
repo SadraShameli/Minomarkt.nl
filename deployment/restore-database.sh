@@ -37,6 +37,10 @@ if ! gzip -dc "$backup" | tail -n 5 | grep 'Dump completed' > /dev/null; then
     printf 'This backup is missing or incomplete: %s. Nothing was changed.\n' "$backup" >&2
     exit 1
 fi
+if [ -e "$folder/.closed-for-move" ] || grep -qs 'closed for the move' "$pause"; then
+    printf 'The shop is closed for the move to the new shop, and this would open it: new orders would be lost. Open it with open-old.sh first. Nothing was changed.\n' >&2
+    exit 1
+fi
 exec 9> "$folder/.busy"
 if ! flock -n 9; then
     printf 'An earlier run still works on the server, also when its connection was cut. This run changed nothing. Wait a minute, look at the shop, and run this again.\n' >&2
