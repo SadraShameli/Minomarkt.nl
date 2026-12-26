@@ -153,13 +153,23 @@ describe('logAction', () => {
 
     it.each([
         LoggedAction.CouponMake,
-        LoggedAction.OrderMove,
         LoggedAction.PickupClose,
         LoggedAction.PickupReopen,
         LoggedAction.PointsCorrect,
     ] as const)('tells the groups about %s', async (action) => {
         await run({ ...REFRESH, action, details: {} });
         expect(queue).toHaveBeenCalledTimes(2);
+    });
+
+    it('names the order that was moved, only in the line', async () => {
+        await run({
+            ...REFRESH,
+            action: LoggedAction.OrderMove,
+            details: {},
+            title: '#1042',
+        });
+        expect(queue.mock.calls[0]?.[0].values.title).toBe('#1042');
+        expect(JSON.stringify(rows)).not.toContain('#1042');
     });
 
     it('names the dish that was switched off, only in the line', async () => {

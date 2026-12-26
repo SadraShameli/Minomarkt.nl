@@ -15,7 +15,7 @@ import {
     type SavedPackage,
 } from '../../../apps/medusa/src/workflows/catalogue/save-package.ts';
 import type { PackageChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/workflows/catalogue/subjects.ts';
+import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import { readPackageContent } from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
 import { readCatalogue } from '../../../apps/medusa/src/workflows/menu/read-catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';

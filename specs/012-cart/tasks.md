@@ -89,7 +89,7 @@
   - **Does**: Joins quick changes within 0.18 seconds, sends one at a time, lets the last wish win, can be hurried, and tells when it is settled and whether something was refused.
   - **Done when**: The tests cover quick presses, a refusal in the middle, a removal during a change, and hurrying.
 
-- [ ] **P12-T012** Provider
+- [x] **P12-T012** Provider
   - **Files**: `shop/apps/web/src/features/cart/cart-provider.tsx`, `shop/apps/web/src/features/cart/index.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: P12-T009, P12-T010, P12-T011, P11-T001

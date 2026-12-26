@@ -168,7 +168,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: The order page for one term, with its own title and text or today's standard ones, such as "Gerechten met geregistreerd allergeen: gluten". Allergen, ingredient, diet and tag stay fixed while other filters change. Unknown term: 404 before sending.
   - **Done when**: Existing allergen addresses show the dishes that contain it, and pages for allergen, ingredient and diet are marked to stay out of Google.
 
-- [ ] **P11-T023** [P] Blocks Product selection and Bundle
+- [x] **P11-T023** [P] Blocks Product selection and Bundle
   - **Files**: `shop/apps/web/src/blocks/product-selection/config.ts`, `shop/apps/web/src/blocks/product-selection/product-selection.tsx`, `shop/apps/web/src/blocks/bundle/config.ts`, `shop/apps/web/src/blocks/bundle/bundle.tsx`
   - **Lines**: Product selection, Bundle
   - **Waits for**: P11-T015
@@ -198,7 +198,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Turns the menu into categories with first sentence and rest, facts such as sauces with their extra price, prices per size as columns, extras per dish, allergens, and the panels in their fixed rhythm of colours. Takes the settings of the block Menu book as input: automatic or chosen categories, column, extra choices, dishes, show ingredients, show allergens.
   - **Done when**: Same categories, prices and texts as the current card with the same settings.
 
-- [ ] **P11-T027** [P] Menu card with guide
+- [x] **P11-T027** [P] Menu card with guide
   - **Files**: `shop/apps/web/src/features/menu/card/menu-card.tsx`, `shop/apps/web/src/features/menu/card/menu-category.tsx`, `shop/apps/web/src/features/menu/card/menu-dish.tsx`, `shop/apps/web/src/features/menu/card/menu-guide.tsx`, `shop/apps/web/src/features/menu/card/menu-index.tsx`
   - **Lines**: FR-001, FR-003, SC-005
   - **Waits for**: P11-T026

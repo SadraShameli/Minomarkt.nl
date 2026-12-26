@@ -127,7 +127,7 @@ export function chooseDelivery({
     };
 }
 
-async function requireReadyForToday(
+export async function requireReadyForToday(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {

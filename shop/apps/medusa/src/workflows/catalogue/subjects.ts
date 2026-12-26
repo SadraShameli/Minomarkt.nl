@@ -8,6 +8,8 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
 import { HiddenProduct, PACKAGE_TYPE } from '../../lib/hidden-products.ts';
+import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
+import type { PackagesService } from '../../modules/packages/service.ts';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 
@@ -25,6 +27,7 @@ export interface Subject {
 export async function readSubjects(
     scope: MedusaContainer,
     productIds: readonly string[],
+    { withDeleted = false }: { readonly withDeleted?: boolean } = {},
 ): Promise<Subject[]> {
     if (productIds.length === 0) {
         return [];
@@ -35,6 +38,7 @@ export async function readSubjects(
             entity: 'product',
             fields: ['id', 'handle', 'type.value'],
             filters: { id: [...productIds] },
+            withDeleted,
         });
     return z
         .array(StoredProduct)
@@ -49,24 +53,43 @@ export async function readSubjects(
         }));
 }
 
+async function packagesWith(
+    scope: MedusaContainer,
+    dishIds: readonly string[],
+): Promise<string[]> {
+    if (dishIds.length === 0) {
+        return [];
+    }
+    const items = await scope
+        .resolve<PackagesService>(PACKAGES_MODULE)
+        .listPackageItems({ product_id: [...dishIds] });
+    return items.map(({ package_id }) => package_id);
+}
+
 export async function sendDishChanged(
     scope: MedusaContainer,
     subjects: readonly Subject[],
     eventGroupId?: string,
+    categoryIds: readonly string[] = [],
 ): Promise<void> {
-    if (subjects.length === 0) {
+    if (subjects.length === 0 && categoryIds.length === 0) {
         return;
     }
     const idsOf = (wanted: VersionSubject): string[] =>
         subjects
             .filter(({ subject }) => subject === wanted)
             .map(({ productId }) => productId);
+    const dishIds = idsOf(VersionSubject.Dish);
+    const packageIds = new Set([
+        ...idsOf(VersionSubject.Package),
+        ...(await packagesWith(scope, dishIds)),
+    ]);
     await scope.resolve(Modules.EVENT_BUS).emit({
         name: ShopEvent.DishChanged,
         data: {
-            dishIds: idsOf(VersionSubject.Dish),
-            packageIds: idsOf(VersionSubject.Package),
-            categoryIds: [],
+            dishIds,
+            packageIds: [...packageIds],
+            categoryIds: [...categoryIds],
         },
         metadata: eventGroupId === undefined ? {} : { eventGroupId },
     });

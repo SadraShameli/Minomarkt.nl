@@ -57,9 +57,9 @@ interface CorrectionPlan {
     readonly to: OrderState;
 }
 
-async function readStepBack(
+export async function readStepBack(
     scope: MedusaContainer,
-    { orderId, seenState }: CorrectStepInput,
+    { orderId, seenState }: Pick<CorrectStepInput, 'orderId' | 'seenState'>,
 ): Promise<OrderState> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const last = await readLastChange(orders, orderId);

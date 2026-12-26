@@ -8,9 +8,11 @@ import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '../../../lib/problem.ts';
 import { isIssuedAfter, throwUnauthorized } from '../../../lib/session.ts';
+import { STAFF_MODULE } from '../index.ts';
+import type { StaffService } from '../service.ts';
 import { STAFF_ACTIONS } from './actions.ts';
 import { actorOf, writeRefused } from './log.ts';
-import { findMember, toStaffPerson } from './staff-person.ts';
+import { findMember, type Member, toStaffPerson } from './staff-person.ts';
 
 const STAFF_ACTOR = 'user';
 
@@ -54,6 +56,22 @@ export async function requireRole(
     return person;
 }
 
+async function noteSignIn(
+    scope: MedusaContainer,
+    {
+        iat,
+        mfa_challenge_completed_at: secondStepAt,
+    }: Pick<AuthContext, 'iat' | 'mfa_challenge_completed_at'>,
+    { id, last_sign_in_at }: Member,
+): Promise<void> {
+    const signedInAt = new Date(secondStepAt ?? (iat ?? 0) * 1000);
+    if (last_sign_in_at === null || new Date(last_sign_in_at) < signedInAt) {
+        await scope
+            .resolve<StaffService>(STAFF_MODULE)
+            .updateStaffMembers({ id, last_sign_in_at: signedInAt });
+    }
+}
+
 export async function requireStaffSettingUp(
     scope: MedusaContainer,
     auth: AuthContext | undefined,
@@ -73,6 +91,7 @@ export async function requireStaffSettingUp(
     if (isSetUp && !auth.mfa_challenge_completed_at) {
         throwUnauthorized();
     }
+    await noteSignIn(scope, auth, member);
     return toStaffPerson(member, isSetUp);
 }
 

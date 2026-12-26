@@ -62,4 +62,14 @@ describe('numbers of documents', () => {
         const first = await make('order_same');
         expect(await make('order_same')).toEqual(first);
     });
+
+    it('go on 100 further after a restore, without a visible document', async () => {
+        const before = await make('order_before_restore');
+        await documents.skipNumbers(shop.scope, 100);
+        const after = await make('order_after_restore');
+        expect(placeOf(after.number)).toBe(placeOf(before.number) + 101);
+        expect(
+            await documents.listDocuments({ order_id: 'after-restore' }),
+        ).toEqual([]);
+    });
 });

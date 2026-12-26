@@ -51,7 +51,7 @@ function BotFields({ name }: { readonly name: string }) {
                 </Text>
                 <KeyStateBadge name={botKeyName(id, BotKey.WebhookSecret)} />
             </div>
-            {facts.mode !== ShopMode.Live && (
+            {facts.mode === ShopMode.Local && (
                 <TextField name={`${name}.localWebhookUrl`} type="url" />
             )}
         </>

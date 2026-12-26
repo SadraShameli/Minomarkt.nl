@@ -1,6 +1,6 @@
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { Photo } from '@minomarkt/shared/shapes/catalogue';
-import type { Field } from 'payload';
+import type { CollapsibleField, Field } from 'payload';
 import * as z from 'zod';
 
 import { photo } from '~/content/fields/photo';
@@ -116,6 +116,18 @@ export function designFields(settings: DesignSettings): Field[] {
     return Object.entries(settings).map(([name, setting]) =>
         fieldOf(name, setting),
     );
+}
+
+export function designGroup(
+    label: string,
+    settings: DesignSettings,
+): CollapsibleField {
+    return {
+        admin: { initCollapsed: true },
+        fields: designFields(settings),
+        label,
+        type: 'collapsible',
+    };
 }
 
 function knownIds(known: ReadonlySet<Id>) {
