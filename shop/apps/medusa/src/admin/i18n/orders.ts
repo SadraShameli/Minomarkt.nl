@@ -347,6 +347,8 @@ export const orders = {
         refund_waiting: 'Wacht op Mollie',
         time_full: 'Het moment om {{start}} is vol.',
         time_not_offered: 'Het moment om {{start}} kan niet worden gekozen.',
+        total_changed:
+            'Het totaal is veranderd van {{before}} naar {{after}}. Je ziet nu de nieuwe bedragen.',
         too_many_attempts:
             'Je hebt dit net te vaak gedaan. Wacht {{seconds}} seconden en probeer het opnieuw.',
     },
