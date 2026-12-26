@@ -35,6 +35,17 @@ const REQUEST: DownloadRequest = {
 };
 const ask = vi.fn<(address: string, asked: RequestInit) => Promise<Response>>();
 
+function untilStopped(
+    _address: string,
+    { signal }: RequestInit,
+): Promise<Response> {
+    return new Promise((_, reject) => {
+        signal?.addEventListener('abort', () =>
+            reject(new DOMException('stopped', 'AbortError')),
+        );
+    });
+}
+
 function finished(job: DownloadJob): Promise<void> {
     return vi.waitFor(() => {
         expect(job.read().phase).not.toBe(DownloadPhase.Busy);
@@ -109,17 +120,16 @@ describe('the download of the menu designs', () => {
 
     it('saves what was ready when it is stopped', async () => {
         const job = createDownloadJob();
-        ask.mockImplementation((address, { signal }) =>
+        ask.mockImplementation((address, asked) =>
             address.includes('screens=1')
                 ? Promise.resolve(new Response('ready'))
-                : new Promise((_, reject) => {
-                      signal?.addEventListener('abort', () =>
-                          reject(new DOMException('stopped', 'AbortError')),
-                      );
-                      job.stop();
-                  }),
+                : untilStopped(address, asked),
         );
         job.start(REQUEST);
+        await vi.waitFor(() => {
+            expect(ask).toHaveBeenCalledTimes(2);
+        });
+        job.stop();
         await finished(job);
 
         expect(job.read()).toMatchObject({
@@ -135,6 +145,7 @@ describe('the download of the menu designs', () => {
 
     it('says so when nothing was ready', async () => {
         const job = createDownloadJob();
+        ask.mockImplementation(untilStopped);
         job.start(REQUEST);
         job.stop();
         await finished(job);
