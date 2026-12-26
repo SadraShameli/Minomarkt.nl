@@ -209,7 +209,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 3: Cart, places, stock and Mollie
 
-- [x] **P02-T022** (A) Our amounts in Medusa's cart
+- [ ] **P02-T022** (A) Our amounts in Medusa's cart
   - **Files**: `medusa/workflows/cart/read-cart.ts`, `medusa/workflows/cart/apply-amounts.ts`, `medusa/workflows/hooks/refresh-cart.ts`, `medusa/workflows/cart/apply-amounts.test.ts`
   - **Lines**: FR-008, FR-012
   - **Rules**: M9, M10
