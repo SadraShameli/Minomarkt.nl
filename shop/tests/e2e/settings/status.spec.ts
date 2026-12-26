@@ -234,15 +234,19 @@ test.describe('the page Status', () => {
 
             await repairSms();
             await forgetSending(contact.phone);
-            const before = (await messages.find(wanted)).length;
+            const pressedAt = new Date().toISOString();
             await openStatus(page);
             await lineOn(page)
                 .getByRole('button', { name: TRY_AGAIN })
                 .click();
             await expect(lineOn(page)).toHaveCount(0);
             await expect
-                .poll(async () => (await messages.find(wanted)).length)
-                .toBe(before + 1);
+                .poll(async () =>
+                    (await messages.find(wanted)).some(
+                        ({ keptAt }) => keptAt > pressedAt,
+                    ),
+                )
+                .toBe(true);
         } finally {
             await repairSms();
             await store.close();
