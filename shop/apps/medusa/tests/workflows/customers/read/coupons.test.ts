@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { CouponState } from '../../../../src/workflows/customers/coupon-state.ts';
 import {
-    CouponState,
     couponState,
 } from '../../../../src/workflows/customers/read/coupons.ts';
 
