@@ -58,6 +58,9 @@
         "test:integration": "bunx --bun --no-install vitest run --project integration",
         "typecheck": "bun --bun turbo run typecheck"
     },
+    "dependencies": {
+        "zod": "catalog:"
+    },
     "devDependencies": {
         "@axe-core/playwright": "4.14.1",
         "@minomarkt/emails": "workspace:*",
@@ -77,8 +80,7 @@
         "stylelint": "18.3.0",
         "turbo": "2.11.17",
         "typescript": "catalog:",
-        "vitest": "5.1.2",
-        "zod": "catalog:"
+        "vitest": "5.1.2"
     },
     "trustedDependencies": [
         "esbuild"

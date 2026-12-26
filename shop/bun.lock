@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "@minomarkt/shop",
+      "dependencies": {
+        "zod": "catalog:",
+      },
       "devDependencies": {
         "@axe-core/playwright": "4.14.1",
         "@minomarkt/emails": "workspace:*",
@@ -24,7 +27,6 @@
         "turbo": "2.11.17",
         "typescript": "catalog:",
         "vitest": "5.1.2",
-        "zod": "catalog:",
       },
     },
     "apps/medusa": {

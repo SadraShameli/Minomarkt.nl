@@ -39,7 +39,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: `skipTrailingSlashRedirect` on; `proxy.ts` that puts the slash at the end of pages only and refuses `/internal` for anyone without the key; `noindex` in the modes `local` and `test`; the security headers of today; no value of a place in the browser code
   - Waits for: P01-T004
   - Done when: an empty page opens, an address without a slash goes to the one with it, and `/internal` gives 404 from outside
-- [ ] **P01-T007** [P] Make the render service, with its unit tests.
+- [x] **P01-T007** [P] Make the render service, with its unit tests.
   - Files: `apps/render/package.json`, `apps/render/tsconfig.json`, `apps/render/src/{server,browser,queue,schemas}.ts`, `apps/render/src/{queue,schemas}.test.ts`
   - Holds: `POST /pdf` and `POST /image` with HTML or a path of the site itself, paper size or pixels, scale, waiting for `data-ready`, the text of `data-failed` as error, and the `x-site-key`; at most 10 MB of HTML, an answer of at most 40 MB, 20 seconds; `GET /internal/alive` and `/internal/state`; the limits of the plan
   - Waits for: P01-T004
@@ -125,7 +125,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Waits for: P01-T016, P01-T017, P01-T018, P01-T019, P01-T020
   - Done when: without the lead's file it refuses, and a flow without a test makes it red
 
-- [ ] **P01-T024** [P] Write the watcher for a restart.
+- [x] **P01-T024** [P] Write the watcher for a restart.
   - Files: `infra/docker/restart-watch.ts`, `infra/docker/restart-watch.test.ts`
   - Holds: the plan's "Restarting": writes `restart:started:<program>` at the start with the id it found; looks every 10 seconds at `restart:wanted`; stops with `SIGTERM` when the mark is new and the program before it has started with that id; does nothing without Redis, and tries again
   - Waits for: P01-T001

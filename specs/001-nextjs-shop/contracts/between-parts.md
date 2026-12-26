@@ -9,7 +9,7 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | Address | On | Does | Part | Used by |
 | --- | --- | --- | --- | --- |
 | `GET /internal/alive` | Site, render | The program runs. Asks no database | P01 | Health check of the containers |
-| `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer | P01 | P29 (release, watching) |
+| `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer. Render gives only commit and mode | P01 | P29 (release, watching) |
 | `POST /internal/refresh` | Site | Clears cache names, or all of them | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
 | `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload | P06 | P29 |
@@ -23,7 +23,7 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `GET` and `POST /internal/photos` | Medusa | Where a photo is used; starts `replace-photo` | P06 | P06 in Payload |
 | `POST /internal/order-pass` | Medusa | A code of the owner's test order: does it still work, and until when | P28 | P13 |
 | `GET /internal/check` | Medusa | "Good" or "not good" per part of the shop | P29 | `GET /api/shop-check` on the site |
-| `POST /pdf`, `POST /image` | Render | From HTML or a path of the site itself, with paper size or pixels and scale. Waits for `data-ready`; `data-failed` gives an error with its text. HTML at most 10 MB, answer at most 40 MB, 20 seconds | P01 | P18, P19, P24 |
+| `POST /pdf`, `POST /image` | Render | From HTML or a path of the site itself, with paper size or pixels and scale. Waits for `data-ready`; `data-failed` gives an error with its text. HTML at most 10 MB, answer at most 40 MB, 20 seconds with the wait in the queue. `/pdf`: `{ html or path, paper: { widthMm, heightMm? } }`; `/image`: `{ html or path, size: { widthPx, heightPx? }, scale? }`, scale at most 4, at most 12,000 pixels per side after scaling. Without a height the file is as high as its content. Scripts run only in a path. Errors: `{ code, text }`, in `apps/render/src/schemas.ts` | P01 | P18, P19, P24 |
 
 The worker loads no routes. Its state is the note that the job `worker-state` writes in Redis.
 
@@ -31,8 +31,8 @@ The worker loads no routes. Its state is the note that the job `worker-state` wr
 
 | Key | Written by | Holds |
 | --- | --- | --- |
-| `restart:wanted` | Workflow `restart` (P28) | An own id and the order `worker`, `web`, `medusa`. Ends by itself after 10 minutes |
-| `restart:started:<program>` | Every program at its start (P01) | The id it found at that moment |
+| `restart:wanted` | Workflow `restart` (P28) | JSON: `{ id, order: ["worker", "web", "medusa"] }`. Ends by itself after 10 minutes |
+| `restart:started:<program>` | Every program at its start (P01) | The id it found at its start, empty without a mark. Written when the program answers its health address; removed just before it stops |
 
 Every program looks every 10 seconds, in one file of P01, `shop/infra/docker/restart-watch.ts`, which the start command of the image loads first. A program stops in the normal way when the mark is new to it **and** the program before it in the order has started with that id. The server in front starts it again. So never two stop at the same time, and commands such as `medusa exec` do not watch. When a program does not come back within 5 minutes, the next ones stay up and "Status" says so.
 
