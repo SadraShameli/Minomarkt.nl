@@ -91,6 +91,7 @@ function A4Frame({
 
 export function A4Receipt({ receipt }: { readonly receipt: Receipt }) {
     const { kind, lines, note, rates, seller, total } = receipt;
+    const sellerLines = sellerRows(receipt);
     return (
         <A4Frame
             brand={seller.name}
@@ -161,13 +162,15 @@ export function A4Receipt({ receipt }: { readonly receipt: Receipt }) {
                     <p className="wrap-anywhere whitespace-pre-wrap">{note}</p>
                 </section>
             )}
-            <footer className="mt-[7mm] break-inside-avoid border-t border-dark-50 pt-[4mm] text-[9pt] text-dark-450">
-                {sellerRows(receipt).map(({ label, value }) => (
-                    <p key={label}>
-                        {label}: {value}
-                    </p>
-                ))}
-            </footer>
+            {sellerLines.length > 0 && (
+                <footer className="mt-[7mm] break-inside-avoid border-t border-dark-50 pt-[4mm] text-[9pt] text-dark-450">
+                    {sellerLines.map(({ label, value }) => (
+                        <p key={label}>
+                            {label}: {value}
+                        </p>
+                    ))}
+                </footer>
+            )}
         </A4Frame>
     );
 }

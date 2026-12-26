@@ -303,6 +303,7 @@ export class CartStore {
 
     public readAgain(): void {
         this.hasToRead = true;
+        this.seenCookie = readCountCookie();
         void this.follow(
             { ids: [], kind: RunningKind.Reading },
             this.queue.run({
@@ -331,7 +332,6 @@ export class CartStore {
             });
             return;
         }
-        this.seenCookie = cookie;
         this.readAgain();
     }
 

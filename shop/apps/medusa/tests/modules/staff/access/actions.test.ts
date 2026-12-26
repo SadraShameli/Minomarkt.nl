@@ -76,6 +76,7 @@ describe('STAFF_ACTIONS', () => {
         StaffAction.PersonExport,
         StaffAction.PersonErase,
         StaffAction.CustomerCorrect,
+        StaffAction.OrderCorrectStep,
     ])('marks %s as personal data', (action) => {
         expect(STAFF_ACTIONS[action].personalData).toBe(true);
     });

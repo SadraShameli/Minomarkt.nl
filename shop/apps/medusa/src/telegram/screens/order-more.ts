@@ -31,6 +31,7 @@ import { toTimes } from '../ask-new-time.ts';
 import { isFinished } from '../card.ts';
 import { timingLines } from '../card-lines.ts';
 import type { ShopContext } from '../context.ts';
+import { type ListPlace, listPlaceOn, toOrder } from '../list-place.ts';
 import { toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';
@@ -115,6 +116,7 @@ export function orderMoreScreen(
     order: OrderForStaff,
     role: Role,
     orderPage: string,
+    place: ListPlace | null = null,
 ): Screen {
     const { contact, id, number } = order;
     const name = isFinished(order) ? '' : fullName(contact);
@@ -124,7 +126,7 @@ export function orderMoreScreen(
         [italic(ONLY_FOR_YOU)],
     ];
     return {
-        back: [toScreen(ScreenCode.Order, '‹ Terug naar bestelling', number)],
+        back: [toOrder(number, '‹ Terug naar bestelling', place)],
         isPrivate: true,
         isProtected: true,
         rows: [
@@ -151,9 +153,10 @@ export function orderMoreScreen(
 }
 
 async function showMore(
-    { shop }: ShopContext,
+    context: ShopContext,
     { subject: number }: Pressed,
 ): Promise<Screen> {
+    const { shop } = context;
     const { person, scope } = shop;
     try {
         const order = await readOrder(scope, number);
@@ -166,6 +169,7 @@ async function showMore(
                 await readShopDetails(),
                 order.id,
             ),
+            listPlaceOn(context),
         );
     } catch (error) {
         if (readProblem(error)?.code !== ProblemCode.NotFound) {

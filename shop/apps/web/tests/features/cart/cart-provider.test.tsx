@@ -132,6 +132,28 @@ describe('CartProvider', () => {
         expect(cart.isWaiting).toBe(false);
     });
 
+    it('keeps the number when the shop does not answer', async () => {
+        setCookie('3.abc');
+        actions.askCart.mockResolvedValue({ kept: undefined, problem: BUSY });
+        await open(0);
+        act(() => {
+            cart.store.startWith({ kept: undefined, problem: BUSY });
+        });
+        await pass(0);
+        expect(cart.count).toBe(3);
+        expect(cart.cart).toBeNull();
+    });
+
+    it('starts with the cart of the page without another question', async () => {
+        await open(0);
+        setCookie('2.2');
+        act(() => {
+            cart.store.startWith(kept(2));
+        });
+        expect(cart.count).toBe(2);
+        expect(actions.askCart).not.toHaveBeenCalled();
+    });
+
     it('shows a pressed amount at once and sends the last one', async () => {
         await open(1);
         actions.submitChangedLine.mockResolvedValue(kept(3));

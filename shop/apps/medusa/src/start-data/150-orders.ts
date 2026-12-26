@@ -90,7 +90,6 @@ import {
     answerPayments,
     chargeBack,
     endHold,
-    ensureMollieKey,
     mollieAnswers,
     setRefundAnswer,
 } from './pretend-mollie';
@@ -672,7 +671,6 @@ export default async function loadOrders({
             .warn('Overgeslagen: bestellingen, want de nep-Mollie draait niet');
         return;
     }
-    await ensureMollieKey(container);
     const { slotMinutes } = await readSettings(SettingGroup.Pickup);
     const shop: Shop = {
         choices: await readChoiceIds(container),

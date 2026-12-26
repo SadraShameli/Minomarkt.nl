@@ -31,6 +31,7 @@ const NOTE_FAULT_ID = faultId(CheckoutField.Note);
 interface PickupPartProps {
     readonly chosen: ChosenTime | null;
     readonly className?: string;
+    readonly contactUrl: string;
     readonly note: Omit<ComponentProps<typeof Textarea>, 'id'>;
     readonly noteFault: string | null;
     readonly onChoose: (time: ChosenTime | null) => void;
@@ -58,12 +59,15 @@ function PickupNote({
     );
 }
 
-function ReasonOfNoTimes({ problem }: Pick<PickupForCart, 'problem'>) {
+function ReasonOfNoTimes({
+    contactUrl,
+    problem,
+}: Pick<PickupForCart, 'problem'> & Pick<PickupPartProps, 'contactUrl'>) {
     if (problem === null || problem.code === ProblemCode.NoTimeLeft) {
         return (
             <PickupNote icon={IconName.Clock}>
                 Er zijn nu geen afhaaltijden.{' '}
-                <a className="font-bold link-line-always" href="/contact/">
+                <a className="font-bold link-line-always" href={contactUrl}>
                     Neem contact met ons op.
                 </a>
             </PickupNote>
@@ -128,6 +132,7 @@ function MomentChoice({
 export function PickupPart({
     chosen,
     className,
+    contactUrl,
     note,
     noteFault,
     onChoose,
@@ -142,7 +147,10 @@ export function PickupPart({
             title="Afhalen"
         >
             {pickup.days.length === 0 || pickup.problem !== null ? (
-                <ReasonOfNoTimes problem={pickup.problem} />
+                <ReasonOfNoTimes
+                    contactUrl={contactUrl}
+                    problem={pickup.problem}
+                />
             ) : (
                 <>
                     {preorder !== null && (

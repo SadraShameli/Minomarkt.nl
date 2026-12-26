@@ -1,12 +1,10 @@
-import Link from 'next/link';
-
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Takeaway } from '~/components/drawings/takeaway';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
-import { buttonVariants } from '~/components/ui/button';
 
 export function EmptyCheckout({ orderUrl }: { readonly orderUrl: string }) {
     return (
@@ -17,9 +15,9 @@ export function EmptyCheckout({ orderUrl }: { readonly orderUrl: string }) {
                     Voeg eerst producten toe aan je winkelmandje om af te
                     rekenen.
                 </p>
-                <Link className={buttonVariants()} href={orderUrl}>
+                <ButtonLink href={orderUrl}>
                     Eten bestellen
-                </Link>
+                </ButtonLink>
             </div>
             <Enter
                 aria-hidden

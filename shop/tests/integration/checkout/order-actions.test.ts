@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ReviewQuestion } from '@minomarkt/shared/shapes/checkout';
 import { OrderView, PlacedOrder } from '@minomarkt/shared/shapes/order';
 import {
     BookingState,
@@ -248,7 +249,32 @@ describe('the buttons of an order that is received', () => {
     });
 });
 
-it.each(['pay', 'way', 'cancel', 'returned'])(
+describe('the question of Google for a review', () => {
+    it('is asked once, also for two pages at once', async () => {
+        const order = await newOrder(WayToPay.Cash);
+        const answers = await Promise.all([
+            press(order, 'review-question'),
+            press(order, 'review-question'),
+        ]);
+        expect(
+            answers.filter((answer) => ReviewQuestion.parse(answer).ask),
+        ).toHaveLength(1);
+        expect(await press(order, 'review-question')).toEqual({ ask: false });
+        expect(
+            (await recordOf(order.orderId)).google_review_asked_at,
+        ).not.toBeNull();
+    });
+
+    it('waits until the order is received', async () => {
+        const order = await newOrder(WayToPay.Online);
+        expect(await press(order, 'review-question')).toEqual({ ask: false });
+        await chooseAtMollie(order, PaymentChoice.Paid);
+        await press(order, 'returned');
+        expect(await press(order, 'review-question')).toEqual({ ask: true });
+    });
+});
+
+it.each(['pay', 'way', 'cancel', 'returned', 'review-question'])(
     'gives %s to nobody without the key',
     async (action) => {
         const { number } = await newOrder(WayToPay.Cash);

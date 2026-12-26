@@ -17,7 +17,7 @@ import { DelayBody } from '../../../../../../workflows/staff-orders/staff-steps.
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<OrderForStaff>,
+    response: MedusaResponse<OrderForStaff & { readonly isTold: boolean }>,
 ): Promise<void> {
     const person = await requireStaff(scope, auth, StaffAction.OrderDelay);
     const asked = readBody(DelayBody, body);
@@ -25,7 +25,7 @@ export async function POST(
         scope,
         readBody(Id, params.id),
     );
-    await delayOrder(scope).run({
+    const { result } = await delayOrder(scope).run({
         input: {
             ...asked,
             actor: actorOf(person),
@@ -33,5 +33,8 @@ export async function POST(
             orderId,
         },
     });
-    response.json(await readOrder(scope, orderId));
+    response.json({
+        ...(await readOrder(scope, orderId)),
+        isTold: result.isTold,
+    });
 }

@@ -25,6 +25,9 @@ const { submitPayment } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/features/order/actions', () => ({
+    cancelWithoutScripts: vi.fn(),
+    changeWithoutScripts: vi.fn(),
+    withdrawWithoutScripts: vi.fn(),
     submitCancel: vi.fn(),
     submitChange: vi.fn(),
     submitPayment,

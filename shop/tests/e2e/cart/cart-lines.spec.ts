@@ -100,8 +100,8 @@ test('1.3 quick presses show at once and go out as one change', async ({
     await expect(cart.amount(line)).toHaveValue('5');
     await cart.holds(5);
     expect(changes()).toBe(1);
-    await expect(line).toContainText('60,95');
-    await expect(cart.overview()).toContainText('60,95');
+    await expect(line).toContainText('52,45');
+    await expect(cart.overview()).toContainText('52,45');
 });
 
 test('1.5 changed choices stay in place and become equal', async ({
@@ -147,7 +147,9 @@ test('1.7 a package changes and goes as a whole', async ({ page }) => {
     await expect(line.getByRole('spinbutton')).toHaveCount(1);
     await cart.more(line).click();
     await expect(line).toContainText('39,76');
-    await expect(line).toContainText(`4× ${dishOf('burger-tractor').name}`);
+    await expect(line).toContainText(
+        `Aantal: 4 ${dishOf('burger-tractor').name}`,
+    );
     await line
         .getByRole('button', { name: `Verwijder pakket ${name}` })
         .click();

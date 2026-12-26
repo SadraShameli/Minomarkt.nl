@@ -4,6 +4,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { type ReactNode, useActionState } from 'react';
 
+import { useChosenPages } from '~/components/frame/chosen-pages';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { NoticePage } from '~/components/page/notice-page';
 import {
@@ -18,7 +19,6 @@ import { Button } from '~/components/ui/button';
 import { type LinkAnswer, LinkState, NOTHING_ASKED } from './link-answer';
 
 const HOME = { title: 'Terug naar de homepagina', url: '/' };
-const CONTACT = { title: 'Contact opnemen', url: '/contact/' };
 
 export interface LinkText {
     readonly text: string;
@@ -42,12 +42,16 @@ interface LinkNoticeProps extends LinkLook {
     readonly fields: Readonly<Record<string, string>>;
 }
 
-const FAILED_ACTIONS = (
-    <NoticeActions>
-        <ActionButton link={CONTACT} />
-        <ArrowLink link={HOME} />
-    </NoticeActions>
-);
+function FailedActions() {
+    const { contact } = useChosenPages();
+
+    return (
+        <NoticeActions>
+            <ActionButton link={{ title: 'Contact opnemen', url: contact }} />
+            <ArrowLink link={HOME} />
+        </NoticeActions>
+    );
+}
 
 function trailTo(title: string) {
     return [{ title: 'Home', url: '/' }, { title }];
@@ -65,7 +69,7 @@ export function WrongLink({ drawings, texts, trail }: LinkLook) {
             <NoticeSign
                 face={{
                     ...texts[LinkState.Failed],
-                    action: FAILED_ACTIONS,
+                    action: <FailedActions />,
                     drawing: drawings[LinkState.Failed],
                 }}
             />
@@ -119,7 +123,7 @@ export function LinkNotice({
                 <ActionButton link={HOME} />
             </NoticeActions>,
         ),
-        [LinkState.Failed]: faceOf(LinkState.Failed, FAILED_ACTIONS),
+        [LinkState.Failed]: faceOf(LinkState.Failed, <FailedActions />),
     };
     const isAnswered = state !== LinkState.Asking;
 

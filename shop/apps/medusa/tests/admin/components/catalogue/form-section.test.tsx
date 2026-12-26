@@ -220,6 +220,18 @@ describe('a form while the shop goes on', () => {
         ]);
     });
 
+    it('puts all back after fresh values came', async () => {
+        showWithShop(<StockForm />, () => ({}));
+        await screen.findByText('Voorraad');
+        type('title', 'Weg ermee');
+        Object.assign(answer, { number: 2 });
+        press('again');
+        await waitFor(() => expect(field('number').value).toBe('2'));
+        press('form.reset');
+        expect(field('title').value).toBe('Soep');
+        expect(screen.queryByRole('button', { name: 'form.save' })).toBeNull();
+    });
+
     it('shows what the server made of the typed text', async () => {
         showWithShop(<StockForm />, () => {
             Object.assign(answer, { title: 'Pizza' });

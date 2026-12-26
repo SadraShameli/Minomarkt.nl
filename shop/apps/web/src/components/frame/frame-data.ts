@@ -15,6 +15,7 @@ import {
     type LinkView,
     type LogoView,
     type MenuItemView,
+    type PageLinksView,
     readGlobal,
     readLogos,
     readMenus,
@@ -25,6 +26,7 @@ import { pickupSummary } from '~/components/page/opening-text';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
 import { navigationOf, type NavigationSource } from './navigation';
+import { type PageAddresses, USUAL_ADDRESSES } from './page-addresses';
 import type { SiteFooterProps } from './site-footer';
 import type { SiteHeaderProps } from './site-header';
 
@@ -35,6 +37,7 @@ export interface FrameData {
     };
     readonly footer: Omit<SiteFooterProps, 'newsletterForm'>;
     readonly header: SiteHeaderProps;
+    readonly pages: PageAddresses;
 }
 
 const Tick = z
@@ -63,8 +66,7 @@ const FooterChoices = z.object({
 
 type FooterChoices = z.infer<typeof FooterChoices>;
 
-const MENU_ADDRESS = '/menu/';
-const CONTACT_ADDRESS = '/contact/';
+const HOME_ADDRESS = '/';
 const NO_MENU: NavigationSource['menu'] = {
     categories: [],
     dishes: [],
@@ -91,8 +93,8 @@ function fixedItem(text: string, address: string): MenuItemView {
 }
 
 const FIXED_ITEMS = [
-    fixedItem('Menu', MENU_ADDRESS),
-    fixedItem('Contact', CONTACT_ADDRESS),
+    fixedItem('Menu', USUAL_ADDRESSES.menu),
+    fixedItem('Contact', USUAL_ADDRESSES.contact),
 ];
 
 async function readOrNull<Found>(
@@ -151,6 +153,25 @@ function newsletterOf(
         : null;
 }
 
+function pagesOf(
+    links: PageLinksView | null,
+    phone: string,
+): PageAddresses {
+    if (links === null) {
+        return USUAL_ADDRESSES;
+    }
+    const order = links.order?.address ?? USUAL_ADDRESSES.order;
+
+    return {
+        contact:
+            links.contact?.address ??
+            (phone === '' ? HOME_ADDRESS : `tel:${phone}`),
+        menu: links.menu?.address ?? order,
+        order,
+        shop: links.shop?.address ?? null,
+    };
+}
+
 export const readFrame = cache(async (): Promise<FrameData> => {
     const [
         settings,
@@ -172,6 +193,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
         readOrNull(readLogos),
     ]);
     const company = settings?.company ?? null;
+    const pages = pagesOf(pageLinks, company?.phone ?? '');
     const isOrderingOn = settings?.ordering.enabled ?? true;
     const hours =
         status && status.pickupHours.length > 0
@@ -201,11 +223,12 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             year: dayOf(new Date()).slice(0, 4),
         },
         header: {
-            contactUrl: pageLinks?.contact?.address ?? CONTACT_ADDRESS,
+            contactUrl: pages.contact,
             logo: company?.logo ?? null,
             items: navigationOf({
                 items: menus?.[MenuPlace.Main] ?? FIXED_ITEMS,
                 menu: menu ?? NO_MENU,
+                orderPage: pages.order,
                 sections: sections ?? [],
             }),
             shopName: SHOP_NAME,
@@ -214,5 +237,6 @@ export const readFrame = cache(async (): Promise<FrameData> => {
                 hours: pickupSummary(hours?.days ?? []),
             },
         },
+        pages,
     };
 });

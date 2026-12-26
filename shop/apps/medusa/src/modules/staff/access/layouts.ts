@@ -11,6 +11,12 @@ export function hide(
     return Object.fromEntries(ids.map((id) => [id, { hidden: true }]));
 }
 
+export function inOrder(...ids: readonly string[]): PartLayout['widgets'] {
+    return Object.fromEntries(
+        ids.map((id, place) => [`widget:${id}`, { order: place + 1 }]),
+    );
+}
+
 export function layoutFor(
     layouts: readonly PartLayout[],
     zone: string,
