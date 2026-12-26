@@ -43,12 +43,12 @@ export async function POST(
             readBody(AskedPerson, body),
         );
         const [order] = preview.orders;
-        if (order) {
+        if (order || preview.parts.length > 0) {
             await logView(scope, {
                 channel: Channel.Dashboard,
                 person: actorOf(staff),
                 screen: SCREEN,
-                subject: order.id,
+                subject: order?.id ?? SCREEN,
             });
         }
         response.json(preview);
