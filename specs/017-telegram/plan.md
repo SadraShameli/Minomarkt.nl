@@ -1,0 +1,188 @@
+# Implementation Plan: P17 Telegram
+
+**Spec**: [spec.md](spec.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md) | **Waits for**: P02, P03, P04
+
+## Summary
+
+grammY receives Telegram's messages and calls Telegram. Our own code is only what this shop needs on top: the 33 commands, the screens, one card per order and chat, and the texts of the alerts. Nothing here calculates or decides about orders.
+
+## What is used first
+
+| Need | Used | Source |
+| --- | --- | --- |
+| Receiving, types, calling Telegram, files | `grammy` 1.48.1 | [grammy.dev](https://grammy.dev), package read on 26 December 2026: it has `sendMessage` with `ephemeral_message_parameters`, `editEphemeralMessageText`, `deleteEphemeralMessage`, `createForumTopic`, `setChatMenuButton`, `setMyCommands` |
+| Forms in several steps | `@grammyjs/conversations` 2.1.1, storage of type `key` with own `getStorageKey`, `version` and `prefix` | [Conversations](https://grammy.dev/plugins/conversations) |
+| "Too many requests" | `@grammyjs/auto-retry` 2.0.2 with `maxDelaySeconds` 20 and `rethrowHttpErrors` on | Its type file: without that option it repeats a call that may have arrived |
+| Sending alerts and reports, once-only, trying again | `raiseAlert`, `queueMessage`, table `message`, provider `telegram-chat`, `listen` | [P04](../005-messages-base/plan.md) |
+| Who may do what, confirmations, action log, limits | `requireTelegramPerson`, `askConfirmation`, `useConfirmation`, `cancelConfirmation`, the action log, `LIMITS` | [P03](../004-access/plan.md) |
+| One after the other per person | Medusa's Locking Module, `telegram:<chat>:<user>` | Already used for orders |
+| Timed work | `defineJob` | P04 |
+| Pattern for order messages | Medusa's official Slack guide | [research.md](../001-nextjs-shop/research.md), section 2 |
+| Dutch texts | The texts of today, from `src/Admin` and `src/ThirdParty/Notifications/Chat` | Read, not run |
+
+### The menu plugin is not used
+
+Research.md names grammY's menu plugin. Read in its type file (1.5.0, `menu.d.ts`, line 590): "Sending the menu is not directly possible via `bot.api.sendMessage`, only via the context object". Our cards, alerts and reports are sent by the worker, without such a context, and open the same screens as the commands. Using the plugin for the commands alone would give two kinds of buttons for one screen. It also writes its own button content (menu, row, column), while [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) fixes action, subject and code. So every button is grammY's own `InlineKeyboard` with one `callback_query` handler. The lead is asked to change the sentence in research.md and technical-direction.md.
+
+## Files
+
+```text
+shop/apps/medusa/src/
+├── telegram/
+│   ├── bot.ts                 one grammY bot per connection, middleware in fixed order
+│   ├── access.ts              person, chat, role; the screen with the own Telegram number
+│   ├── screen.ts              shape of a screen, pages, cutting at 4,096, private and protected
+│   ├── screen-text.ts         a screen as plain text, for the command "screen" of P28
+│   ├── deliver.ts             private message in a group, own chat, "open the chat first"
+│   ├── card.ts                building and comparing the order card
+│   ├── session-store.ts       conversations in telegram_session
+│   ├── confirm.ts             confirmation screen and its two buttons
+│   ├── setup.ts               connection, command lists, topics
+│   ├── commands/<name>.ts     one file per command, found by folder
+│   ├── screens/<name>.ts      one file per screen that a button opens
+│   └── forms/<name>.ts        note, points, coupon, move, period
+├── workflows/telegram/        telegram-setup, save-telegram-update, sync-card, repair-cards, forget-card, move-chat
+├── subscribers/telegram/      order card, staff log, updates, welcome note
+├── jobs/order-alerts.ts
+└── api/
+    ├── wp-json/mino/v1/telegram/webhook/[channel]/route.ts
+    ├── admin/shop/telegram/{commands,connect}/route.ts
+    └── rules/telegram.ts
+shop/packages/emails/src/chat/       buttons.ts, codes.ts, texts, and one file per alert:
+                                     topic, sound, text, buttons, still useful. Shown by "bun run mails"
+shop/tests/telegram/                 tests with a pretend Telegram
+```
+
+Unit tests stand next to the file they test.
+
+## How a message from Telegram is handled
+
+1. Telegram calls `POST /wp-json/mino/v1/telegram/webhook/<channel>`. The site passes it on unchanged.
+2. The route checks the volume limit, the failed-proof limit, and the secret header in constant time. Wrong: 401. An unknown or switched-off channel: 200 without doing anything, so nobody can test channels.
+3. It saves the message under its number and answers 200. A number that exists is not saved again.
+4. The worker takes the lock of that chat and person and gives the message to grammY's `bot.handleUpdate`.
+5. Middleware: person and chat, then limits, then a running form, then command or button.
+6. The screen reads, the action starts its workflow, and the answer changes the same message. A button is answered with `answerCallbackQuery` before the work when the work can take longer than a second (cancel, file, connection).
+7. The row is marked handled. A row still open after one minute is taken again by the job `order-alerts`. A message older than 10 minutes is answered with "Deze knop is te laat verwerkt. Open het menu opnieuw." and changes nothing, so an old tap never cancels an order later.
+
+## Buttons
+
+`2:<kind>:<code>:<subject>:<page>`, at most 64 bytes, Telegram's limit.
+
+| Piece | Content |
+| --- | --- |
+| `2` | Marks a button of the new shop |
+| kind | `s` screen, `a` action, `c` confirm, `x` cancel, `d` close |
+| code | Two letters per screen or action. The list is one file; a test looks for doubles |
+| subject | The visible order number, or another short id. Longer content is stored in `telegram_session` under `arg:<code>` for 7 days |
+| page | Empty or a number |
+
+A button is not signed any more. The secret header proves that it came from Telegram, and the person, role and state are checked at every press, so a made-up button gives nobody more than their own rights. Today's signature is also the reason that buttons stop working after one to two days.
+
+A button without `2:` is from the old shop. Its two forms (`mino:<verb>:<number>:<sign>` and `<marker>:<code>:<argument>:<page>:<sign>`) give only a number, if there is one, and never an action (FR-037). The number is matched to `metadata.old_id` first and then to the visible number, and shown only to a linked person.
+
+A confirmation holds the code of the table `confirmation`: 5 minutes, one person, once. Asking again for the same action makes the older code invalid, as today.
+
+## The card
+
+| Step | How |
+| --- | --- |
+| Trigger | `shop.order.received`, `shop.order.changed`, `shop.order.picked_up`, `shop.order.ended`, `shop.refund.changed` |
+| Not through `message` | That table sends a new message once. A card is sent once and then changed, so it has its own small way |
+| Sending | Under the lock `card:<order>:<chat>`: read the order, build the card, compare the fingerprint. Same: stop. A card exists: edit. "Not found": post again only at an event of that chat |
+| New card | Only at an event that the chat chose. Its number goes to `telegram_card` at once |
+| Late events | They build the newest state, so an older event can never put back an old state |
+| Telegram was down, or a stop halfway | `repair-cards` runs inside the job `order-alerts`, every 2 minutes: it compares the fingerprint of every card of an open order, and of an order that changed in the past 24 hours, and posts a first card that should have been there |
+| 90 days after the end | `forget-card` edits it to number, state and total |
+
+Telegram lets a bot change its own normal messages without a time limit, but delete them only within 48 hours ([editMessageText](https://core.telegram.org/bots/api#editmessagetext), [deleteMessage](https://core.telegram.org/bots/api#deletemessage)). So old cards are edited and not deleted.
+
+## Private messages in a group
+
+The command list marks commands with `is_ephemeral`, so also the question is only seen by the asker. The answer goes with `ephemeral_message_parameters`. Telegram allows this within 15 seconds after the action, or at any time when the bot is administrator, and does not promise that it arrives ([Bot API](https://core.telegram.org/bots/api#ephemeral-messages)). When it fails, the shop sends the message to the person's own chat, and when that fails too, one line in the group says how to open it. Files always go to the own chat.
+
+## Reading: functions of other parts
+
+"Each command only reads through the same functions as the dashboard." The contracts give no names for them yet. The parts put them in `workflows/<group>/read/`. This plan counts on the names below; the lead is asked to fix them in a contract.
+
+| Function | Part | Gives |
+| --- | --- | --- |
+| `readBoard`, `findOrders`, `readOrder`, `readPickupDay`, `readFreeTimes`, `readClosings` | P16 | Orders per group, one order with notes and history, a day with its times |
+| `readAvailability` | P10 | What is off, search, one item with its version. P10 has the address `/availability` and no function by name yet |
+| `readPrinting` | P18 | Stations, jobs, jobs of one order |
+| `readStaffFigures`, `readOwnerFigures`, `readMorningReport`, `readEveningReport`, `readPointsFigures`, `readDeposits`, `readPreorders`, `readReviewFigures` | P19 | [plan of P19](../019-reports/plan.md) |
+| `findPeople`, `readPerson`, `readPersonOrders`, `readPointsHistory`, `readCoupons` | P21 | [plan of P21](../021-customers/plan.md) |
+| `readRequests` | P22 | Requests with filters, one request |
+| `readStaff`, `readLog`, `readStatus` | P28 | Staff with accounts, action log, state of jobs and connections |
+
+### Who raises which alert
+
+A part that sees something raises it with `raiseAlert`, in the same workflow. This part gives the kind its Telegram text and buttons, P20 the mail.
+
+| Alerts | Raised by |
+| --- | --- |
+| Refund, chargeback, late payment, payment on another order, unpaid order that ended, stock, points at an order | P02 |
+| Points that expire or are corrected, a review that waits | P21 |
+| Dish without a VAT rate, preorder without a limit, sold below its stock | P10 |
+| SMS, a message that keeps failing, a chat that blocks the bot | P04 |
+| New account, email address to put back | P14 |
+| New request, opt-out at Brevo | P22 |
+| Keys that cannot be read | P03, with the settings |
+| Order due or overdue, the bot's own state, the note about the welcome offer | This part |
+
+The setting `messages` says per alert whether it goes to the chat. The start values are in [P20's plan](../020-messages/plan.md#alerts-to-staff): new account, opt-out and email address start with mail only, as today.
+
+This part can be written next to those parts, because both sides follow the shapes in `packages/shared`.
+
+## Contracts
+
+| Contract | What it fixes here |
+| --- | --- |
+| [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) | Staff actions with role and confirmation; the section "Telegram" |
+| [workflows.md](../001-nextjs-shop/contracts/workflows.md) | Every change |
+| [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) | Events, keys, trying again, "not useful any more", job `order-alerts` |
+| [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) | The address for Telegram and its proof |
+| [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) | `ChatTopic`, `ShopProblem`, `OrderForStaff`, `StaffPerson` |
+| [data-model.md](../001-nextjs-shop/data-model.md) | `telegram_chat`, `telegram_card`, `telegram_session` |
+
+## Limits and faults
+
+| Limit or fault | Handling |
+| --- | --- |
+| Chat webhook volume, 120 in 1 minute | Let through without a counter; above it 429, Telegram sends again |
+| Chat webhook auth fail, 10 in 5 minutes | Refused, also without a counter |
+| Admin interaction, 10 in 1 minute per person and action; admin personal data, 20 in 1 minute per person and screen | Refused with the text of the spec |
+| Telegram asks to wait | Up to 20 seconds inside the call; longer: the next try of the alert or of `repair-cards` |
+| Telegram down | Alerts wait as P04 says: 1, 5, 30, 120 minutes, 12 hours. Cards are repaired every 2 minutes and then show the newest state |
+| No answer to a call that sends | Not repeated at once; the row tries again after a minute. A double alert is possible only then |
+| Chat blocked, not found, no rights | No more tries for that message. `telegram_chat` is marked and the other chats get an alert |
+| Reading a figure fails | "Dit overzicht kon niet worden geladen. Open het menu en probeer het opnieuw." |
+| A workflow refuses | The code of `ShopProblem` as Dutch text, and the screen is read again |
+| Database restarts during a form | The form is in `telegram_session` |
+| New version during a form | `version` of the conversation changes with its code; a form of an older version ends with "Begin opnieuw" |
+
+## Security and privacy
+
+- A button never carries a name, phone number or amount.
+- The bot's token and secret are read decrypted only in the worker and in the route, never logged. Calls in the error report lose the token in the address.
+- Personal screens are private, protected and logged. The log holds the subject, not the content.
+- Test systems use a pretend Telegram through grammY's `apiRoot`. Without a real token nothing can leave.
+- `telegram_session` is emptied after 7 days; a saved message from Telegram after it was handled for 7 days.
+
+## Own code, and why
+
+| Own code | Why |
+| --- | --- |
+| Commands, screens, texts | They are this shop's rules. Searched on npm and GitHub in research.md: the Medusa plugins for Telegram have 4 stars or few users |
+| Button content | Buttons sent outside a grammY context; the menu plugin cannot do that |
+| Card with fingerprint | No library keeps one message per order and chat |
+| Storage for conversations | grammY asks for an adapter; its ready ones bring a second database connection. Ours is three small functions on `telegram_session` |
+
+## Constitution check
+
+- [x] Existing solutions first: table above, with the one refused plugin and its evidence.
+- [x] Nothing dropped: 33 commands, the two screens without a command, the old names, all 17 alert lines, topics, silent messages, chosen events.
+- [x] Money and pickup times: only through workflows.
+- [x] Privacy: section above.
+- [x] Tests are written with the code and run in the final round only (C6, C7).
+- [x] Bun only; no new package.

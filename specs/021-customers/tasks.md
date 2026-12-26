@@ -1,0 +1,158 @@
+# Tasks: P21 Customers for Staff
+
+**Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Lines**: [coverage.md](../001-nextjs-shop/coverage.md)
+
+Rules: `[P]` can run side by side with other `[P]` tasks of the same group once its own "waits for" is done. "Foundation" is P02, P03 and P04, merged. Tests are written in the task and run by nobody before the final round (C6). Functions of other parts are called by the names in the plan; nobody waits for those parts.
+
+## Finding
+
+- [ ] **P21-T001** Finding people: accounts and guests, name, email, phone in every way of typing, joined to one result per person
+  - Files: `shop/apps/medusa/src/workflows/customers/read/find-people.ts`, `shop/apps/medusa/src/workflows/customers/read/find-people.test.ts`
+  - Lines: FR-036; Find or download the data of a customer or guest
+  - Waits for: Foundation
+  - Done when: Scenario 1; at most 24; two spellings of an address are one person
+
+- [ ] **P21-T002** [P] One person: contact, counts, balance, next expiry, orders, points history
+  - Files: `shop/apps/medusa/src/workflows/customers/read/person.ts`, `shop/apps/medusa/src/workflows/customers/read/person-orders.ts`, `shop/apps/medusa/src/workflows/customers/read/points-history.ts`, `shop/apps/medusa/src/workflows/customers/read/person.test.ts`
+  - Lines: FR-036; FR-031
+  - Waits for: Foundation
+  - Done when: Works for an account, a guest with an address and a guest with only a phone number
+
+- [ ] **P21-T003** [P] Addresses for finding and their rules, with limits and log
+  - Files: `shop/apps/medusa/src/api/admin/shop/people/find/route.ts`, `shop/apps/medusa/src/api/rules/customers.ts`, `shop/apps/medusa/src/api/admin/shop/people/find/route.test.ts`
+  - Lines: FR-036; Find or download the data of a customer or guest
+  - Waits for: P21-T001, P21-T002
+  - Done when: No search word in an address or log; each opened person is one line in the log; the file with rules holds every address of the plan
+
+- [ ] **P21-T004** [P] Widgets on Medusa's customer page: points, saved dishes, messages and blocked address, allergens
+  - Files: `shop/apps/medusa/src/admin/widgets/customer-points.tsx`, `shop/apps/medusa/src/admin/widgets/customer-dishes.tsx`, `shop/apps/medusa/src/admin/widgets/customer-messages.tsx`, `shop/apps/medusa/src/admin/widgets/customer-allergens.tsx`, `shop/apps/medusa/src/admin/lib/customers/api.ts`, `shop/apps/medusa/src/admin/i18n/customers.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/address-block/route.ts`
+  - Lines: FR-036; FR-031
+  - Waits for: P21-T002, P21-T003
+  - Done when: Every row of the spec's table "One customer" shows, also empty, loading and with a fault; only the owner can release an address
+
+- [ ] **P21-T005** [P] Page "Klantgegevens" with search, a guest without an address, and the tab for data
+  - Files: `shop/apps/medusa/src/admin/routes/klantgegevens/page.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/search.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/person.tsx`
+  - Lines: FR-036
+  - Waits for: P21-T003
+  - Done when: A guest without an account opens here, an account opens on Medusa's page; works with the keyboard
+
+## Correcting an account
+
+- [ ] **P21-T006** Correcting name, phone and email address, password link, signing out everywhere, disconnecting Google
+  - Files: `shop/apps/medusa/src/workflows/customers/correct-customer.ts`, `shop/apps/medusa/src/workflows/customers/send-password-link.ts`, `shop/apps/medusa/src/workflows/customers/sign-out-everywhere.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/password-link/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/sign-out/route.ts`, `shop/apps/medusa/src/workflows/customers/correct-customer.test.ts`
+  - Lines: Correct an account or send a password link; FR-036
+  - Waits for: Foundation
+  - Done when: Scenario 13; an address in use is refused; the sixth password link of a day is refused; every action has its confirmation
+
+- [ ] **P21-T007** [P] Widget "Account" with the owner's actions
+  - Files: `shop/apps/medusa/src/admin/widgets/customer-account.tsx`
+  - Lines: Correct an account or send a password link
+  - Waits for: P21-T004, P21-T006
+  - Done when: Old and new are shown before confirming; staff see the block without buttons
+
+## Points
+
+- [ ] **P21-T008** Correcting points
+  - Files: `shop/apps/medusa/src/workflows/customers/correct-points.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/points/route.ts`, `shop/apps/medusa/src/workflows/customers/correct-points.test.ts`
+  - Lines: Correct points; FR-031
+  - Waits for: Foundation
+  - Done when: Scenarios 4 and 5; zero, too large and below zero are refused; Telegram can start the same workflow
+
+- [ ] **P21-T009** [P] Points expiry in all three settings, and the job of 03:00
+  - Files: `shop/apps/medusa/src/workflows/customers/expire-points.ts`, `shop/apps/medusa/src/jobs/expire-points.ts`, `shop/apps/medusa/src/workflows/customers/expire-points.test.ts`
+  - Lines: Points expiry; Points; FR-031
+  - Waits for: Foundation
+  - Done when: Scenario 6; a second start in one night books nothing; "never" books nothing; one customer that fails stops nobody
+
+- [ ] **P21-T010** [P] Checking the points of an order after every event, repairing or raising the alert
+  - Files: `shop/apps/medusa/src/workflows/customers/check-order-points.ts`, `shop/apps/medusa/src/subscribers/customers/order-points.ts`, `shop/apps/medusa/src/workflows/customers/check-order-points.test.ts`
+  - Lines: FR-015; FR-031
+  - Waits for: Foundation
+  - Done when: Each row of the spec's table "Points" has a test, with the live values and with a maximum, rounding up and "not taken back"; scenario 3; started twice gives the same
+
+- [ ] **P21-T011** [P] Page "Punten": list with filters, history of one customer, correcting
+  - Files: `shop/apps/medusa/src/workflows/customers/read/points-list.ts`, `shop/apps/medusa/src/api/admin/shop/points/route.ts`, `shop/apps/medusa/src/admin/routes/punten/page.tsx`, `shop/apps/medusa/src/admin/routes/punten/parts/correct.tsx`, `shop/apps/medusa/src/workflows/customers/read/points-list.test.ts`
+  - Lines: FR-031; Correct points; Points
+  - Waits for: P21-T002, P21-T003, P21-T008
+  - Done when: Scenario 2; the sum of the list equals the report of P19; staff have no button to correct
+
+## Coupons
+
+- [ ] **P21-T012** Coupons: making, changing, switching off and on, with Medusa's promotion and campaign
+  - Files: `shop/apps/medusa/src/workflows/customers/save-coupon.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/route.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/[id]/stop/route.ts`, `shop/apps/medusa/src/workflows/customers/save-coupon.test.ts`
+  - Lines: Make a coupon; Switch off a coupon; Coupons
+  - Waits for: Foundation
+  - Done when: Every rule of the spec's field table; Medusa's own limits stay empty; an error halfway leaves nothing; the coupon with the live conditions (10%, from € 15, once, alone) can be made
+
+- [ ] **P21-T013** [P] Reading coupons: list, state, use per order
+  - Files: `shop/apps/medusa/src/workflows/customers/read/coupons.ts`, `shop/apps/medusa/src/workflows/customers/read/coupons.test.ts`
+  - Lines: Coupons
+  - Waits for: Foundation
+  - Done when: The five states follow from one function; scenario 7; use that was given back is shown as such
+
+- [ ] **P21-T014** [P] Page "Kortingscodes"
+  - Files: `shop/apps/medusa/src/admin/routes/kortingscodes/page.tsx`, `shop/apps/medusa/src/admin/routes/kortingscodes/parts/form.tsx`, `shop/apps/medusa/src/admin/routes/kortingscodes/parts/detail.tsx`, `shop/apps/medusa/src/api/admin/shop/coupons/route.test.ts`
+  - Lines: Make a coupon; Switch off a coupon; Coupons
+  - Waits for: P21-T003, P21-T012, P21-T013
+  - Done when: Scenario 8; the welcome coupon explains why it cannot be switched off; staff do not see the page
+
+## Reviews
+
+- [ ] **P21-T015** Reviews: service, decisions and answer
+  - Files: `shop/apps/medusa/src/modules/reviews/service.ts`, `shop/apps/medusa/src/workflows/customers/approve-review.ts`, `shop/apps/medusa/src/workflows/customers/answer-review.ts`, `shop/apps/medusa/src/workflows/customers/read/reviews.ts`, `shop/apps/medusa/src/api/admin/shop/reviews/route.ts`, `shop/apps/medusa/src/api/admin/shop/reviews/[id]/route.ts`, `shop/apps/medusa/src/workflows/customers/approve-review.test.ts`
+  - Lines: Approve or answer a review; Reviews
+  - Waits for: Foundation
+  - Done when: Scenarios 9 and 10; text, stars and name cannot be changed by any address; two decisions at once give `changed_meanwhile`
+
+- [ ] **P21-T016** [P] Page "Beoordelingen"
+  - Files: `shop/apps/medusa/src/admin/routes/beoordelingen/page.tsx`, `shop/apps/medusa/src/admin/routes/beoordelingen/parts/review.tsx`, `shop/apps/medusa/src/admin/routes/beoordelingen/parts/answer.tsx`
+  - Lines: Approve or answer a review; Reviews
+  - Waits for: P21-T003, P21-T015
+  - Done when: Real buyers are marked and link to the order; the rule for refusing is on the page; staff read only
+
+## Data of a person
+
+- [ ] **P21-T017** The list of sources with personal data: finding, exporting and erasing, one file per source
+  - Files: `shop/apps/medusa/src/workflows/customers/read/person-data.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.ts`, `shop/apps/medusa/src/workflows/customers/erase/account.ts`, `shop/apps/medusa/src/workflows/customers/erase/people.ts`, `shop/apps/medusa/src/workflows/customers/erase/orders.ts`, `shop/apps/medusa/src/workflows/customers/erase/order-extras.ts`, `shop/apps/medusa/src/workflows/customers/erase/documents.ts`, `shop/apps/medusa/src/workflows/customers/erase/points.ts`, `shop/apps/medusa/src/workflows/customers/erase/reviews.ts`, `shop/apps/medusa/src/workflows/customers/erase/requests.ts`, `shop/apps/medusa/src/workflows/customers/erase/messages.ts`, `shop/apps/medusa/src/workflows/customers/erase/telegram.ts`, `shop/apps/medusa/src/workflows/customers/erase/outside.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.test.ts`
+  - Lines: FR-030
+  - Waits for: P21-T001
+  - Done when: Every row of the spec's two tables has its source; a test fails when a table with a name, address or phone number has none; a cancelled order can be erased
+
+- [ ] **P21-T018** [P] Making the data file as HTML and JSON, for staff and for a customer's link
+  - Files: `shop/apps/medusa/src/workflows/customers/export-person.ts`, `shop/apps/medusa/src/api/admin/shop/people/export/route.ts`, `shop/apps/medusa/src/workflows/customers/export-person.test.ts`
+  - Lines: FR-030; Find or download the data of a customer or guest
+  - Waits for: P21-T003, P21-T017
+  - Done when: Nothing of another person is in it; the customer's file opens once and is gone after 7 days
+
+- [ ] **P21-T019** [P] Erasing with waiting for open orders, going on after a fault, mail and result
+  - Files: `shop/apps/medusa/src/workflows/customers/erase-person.ts`, `shop/apps/medusa/src/workflows/customers/release-waiting-requests.ts`, `shop/apps/medusa/src/subscribers/customers/order-finished.ts`, `shop/apps/medusa/src/jobs/privacy-requests.ts`, `shop/apps/medusa/src/api/admin/shop/people/erase/route.ts`, `shop/apps/medusa/src/api/admin/shop/people/requests/route.ts`, `shop/apps/medusa/src/workflows/customers/erase-person.test.ts`
+  - Lines: FR-030; Erase the data of a customer or guest
+  - Waits for: P21-T003, P21-T017
+  - Done when: Scenarios 11, 12 and 14; stopped after each source and started again, the end is the same; amounts and VAT are equal before and after
+
+- [ ] **P21-T020** [P] Tab "Gegevens": what is found, choosing orders, downloading, erasing, requests that wait and their result
+  - Files: `shop/apps/medusa/src/admin/routes/klantgegevens/parts/data.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/erase.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/requests.tsx`
+  - Lines: FR-030; Find or download the data of a customer or guest; Erase the data of a customer or guest
+  - Waits for: P21-T005, P21-T018, P21-T019
+  - Done when: The confirmation names the person; each source shows gewist, bewaard or nog niet gelukt; the reminder about the old copy is there
+
+## Whole flows
+
+- [ ] **P21-T021** [P] Browser tests: finding a guest by phone, correcting points, coupon, review, download, erasing with an open order, refused for staff
+  - Files: `shop/tests/browser/customers/find.spec.ts`, `shop/tests/browser/customers/points.spec.ts`, `shop/tests/browser/customers/coupons.spec.ts`, `shop/tests/browser/customers/reviews.spec.ts`, `shop/tests/browser/customers/data.spec.ts`
+  - Lines: FR-015; FR-030; FR-031; FR-036
+  - Waits for: P21-T004 to P21-T020
+  - Done when: Written, not run. Every scenario of the spec is a named test here or next to its workflow
+
+- [ ] **P21-T022** Reading the whole part against the spec and today's code (`src/Customer`, `src/ThirdParty/Loyalty`, `src/ThirdParty/Woo/CouponManager.php`, `src/ThirdParty/Woo/Reviews`); fixing what is missing
+  - Files: The files above
+  - Lines: FR-015; FR-030; FR-031; FR-036
+  - Waits for: P21-T001 to P21-T021
+  - Done when: Every rule, field, state and refusal of the spec is in the code; the owner's list is complete
+
+## Order
+
+1. P21-T001, T002, T006, T008, T009, T010, T012, T013 and T015 can start at once, side by side.
+2. T003 opens the addresses; then the widgets and pages T004, T005, T007, T011, T014 and T016.
+3. T017, then T018 and T019 side by side, then T020.
+4. T021 and T022 last.
