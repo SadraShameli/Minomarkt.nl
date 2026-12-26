@@ -121,11 +121,11 @@ Have the page of the application `postgres` in Dokploy open, and pause the monit
 | # | Do | Minutes |
 | --- | --- | --- |
 | 1 | Set the repository variable `SHOP_LIVE` to `false`. Write down the moment to go back to, in UTC and Dutch time. Stop `worker`, `web`, `medusa` and `render` in Dokploy, in that order: the button "Stop". Leave `postgres` and `redis` on | 5 |
-| 2 | In the environment: `RESTORE_ID` gets a name that was never used, such as `2027-01-09-a`. `RESTORE_TO` gets the moment, such as `2027-01-09 21:30:00+01`; empty means the newest. `RESTORE_REPLACES_DATA` gets `yes` | 3 |
+| 2 | In the environment: `RESTORE_ID` gets a name that was never used, such as `2027-01-09-a`. `RESTORE_TO` gets the moment in Dutch time, such as `2027-01-09 21:30:00+01`; empty means the newest. **The end is `+01` in winter and `+02` in summer time**: the wrong one is an hour off. `RESTORE_REPLACES_DATA` gets `yes` | 3 |
 | 3 | Deploy `postgres` and follow its log until it is healthy. The old files are moved to `restores/replaced-<moment>` on its disk, not deleted. **Look at the log and the green state, not at the deploy**: Dokploy calls a deploy failed after 10 minutes, while the restore simply goes on. Deploy it only once | 30 |
 | 4 | Only when photos are gone too: `photos.sh put-back` in the terminal of `postgres` | 10 |
 | 5 | Only when the moment lies before the last release: deploy `step`, start its command `change-tables`, wait until it is done, and stop `step` | 5 |
-| 6 | Deploy `medusa` and wait until it is healthy. In its terminal the command `after-restore`, with the moment of step 1. Mind the other way of writing: here with a `T`, and `+01:00` at the end. For the newest copy: the last moment at which the shop still worked. **Copy what it prints**: the payments without an order stand nowhere else | 10 |
+| 6 | Deploy `medusa` and wait until it is healthy. In its terminal the command `after-restore`, with the moment of step 1. Mind the other way of writing: here with a `T`, and `+01:00` at the end, or `+02:00` in summer time. For the newest copy: the last moment at which the shop still worked. **Copy what it prints**: the payments without an order stand nowhere else | 10 |
 | 7 | At once after it: deploy `worker`, `render` and `web`. `medusa` starts once more by itself when they are back | 10 |
 | 8 | Look at home page, menu, cart, checkout and the board "Afhalen". Read the page "Status". Put the monitors on again | 10 |
 | 9 | Go through the payments that step 6 named, see below. Start the command `save-before-release` of `postgres`. Run the jobs `refresh-search` and `google-menu` once, because the search list and Google still hold what came after the moment. Empty `RESTORE_REPLACES_DATA`, and set `SHOP_LIVE` back | 10 |
@@ -147,12 +147,12 @@ Have ready: the owner's store with all settings, the address of the second serve
 | 1 | Set `SHOP_LIVE` to `false`. Install Dokploy, make the project and environment, and give its proxy the certificates by DNS under the name in `CERTIFICATE_RESOLVER` | 25 |
 | 2 | Paste the settings of the owner's store into the environment. Add `RESTORE_ID` with a name that was never used, and `RESTORE_TO` only for an older moment | 5 |
 | 3 | From `shop/`, with `DOKPLOY_URL`, `DOKPLOY_API_KEY` and `DOKPLOY_ENVIRONMENT_ID`: `bun infra/release/make-applications.ts --place=live --commit=<the last good commit>`. The commit is `now` in the description of `step` on the old server, or the last release at GitHub that is green. It names every setting that is missing | 5 |
-| 4 | Deploy `redis`, then `postgres`, and follow the log until it is healthy | 30 |
-| 5 | In the terminal of `postgres`, as soon as it is healthy: `photos.sh put-back` | 5 |
-| 6 | While step 4 runs: give `medusa`, `worker`, `web`, `render` and `step` in Dokploy the image of that commit. They are `ghcr.io/<owner>/minomarkt-shop:<commit>`, and `minomarkt-render` for `render`. When the images are not public, fill in the login of the registry at each one, also at `postgres` before step 4 | 0 |
+| 4 | When the images are not public: fill in the login of the registry at every application except `redis`. Deploy `redis`, then `postgres`, and follow the log until it is healthy | 30 |
+| 5 | While step 4 runs: give `medusa`, `worker`, `web`, `render` and `step` in Dokploy the image of that commit. They are `ghcr.io/<owner>/minomarkt-shop:<commit>`, and `minomarkt-render` for `render`. | 0 |
+| 6 | As soon as `postgres` is healthy, in its terminal: `photos.sh put-back`. At the same time, only when the moment lies before the last release: step 5 of the table above | 5 |
 | 7 | Steps 6 and 7 of the table above | 20 |
 | 8 | Look at the shop at the new server, with the shop's host name pointed there on your own computer only (its hosts file). Take that line out again | 5 |
-| 9 | On the owner's word: the address records point to the new server | 10 |
+| 9 | On the owner's word: the address records point to the new server. Put the monitors on again when the shop opens there | 10 |
 | 10 | Write the good commit in the description of `step`, or the next release is refused: `{"live":{"before":null,"now":"<commit>"}}`. Give GitHub the new values of `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_ENVIRONMENT_ID` and `SHOP_SERVER`. Then step 9 of the table above | 10 |
 
 Together 115 minutes; the shop is open after 105. The address records count within their waiting time, so keep that at 5 minutes. The payments without an order come after the opening.
@@ -236,7 +236,7 @@ docker compose up --detach
 
 `latest` instead of the id takes the newest copy. The folder also holds the account, the bot and the tokens, so nothing has to be typed again. On a new second server: first `compose.yaml`, `.env` and the folder of `WATCH_COPIES_FOLDER` in their place, then `docker compose create`, then the same commands. When that folder is lost too, make the monitors again from `monitors.md`, and put the new tokens in `.env` and in `JOB_MONITORS`.
 
-The second server also holds the copies of the shop. When it is lost: give the shop a new place for them (`PGBACKREST_REPO1_SFTP_HOST`, `RESTIC_REPOSITORY`, `COPIES_KNOWN_HOSTS`), deploy `postgres`, and start `save-before-release` at once. Until then nothing outside the server holds the data.
+The second server also holds the copies of the shop. When it is lost: give the shop a new place for them (`PGBACKREST_REPO1_SFTP_HOST`, `RESTIC_REPOSITORY`, `COPIES_KNOWN_HOSTS`), deploy `postgres` at a quiet moment, because the shop is closed for about a minute, and start its commands `save-database` and `save-photos` at once. They make the new copies from nothing. Until then nothing outside the server holds the data.
 
 ## Changing a key
 
@@ -298,7 +298,7 @@ Before the switch P30 compares this table with what each service shows. A period
 
 ## Part 13 of the final round
 
-On the server, in the place `test`, with **invented data and the keys of test accounts only**. No copy of live data. It runs alone, after everything else. Write down what you saw and how long it took, then: `bun run final-round --done <step> "what you saw"`. The steps are `first-release` (rows 1 to 5), `worker-order` (6), `bad-version` (7 and 8), `restart-button` (9), `restore` (10 to 13), `staff-address` (14), `large-photo` (15) and `day-under-load` (16 to 18).
+On the server, in the place `test`, with **invented data and the keys of test accounts only**. No copy of live data. It runs alone, after everything else. Write down what you saw and how long it took, then: `bun run final-round --done <step> "what you saw"`. The steps are `first-release` (rows 1 to 5), `worker-order` (6), `bad-version` (7 and 8), `restart-button` (9), `restore` (10 to 13), `staff-address` (14), `large-photo` (15), `day-under-load` (16) and `watching` (17 and 18).
 
 | # | Do | Good when |
 | --- | --- | --- |
