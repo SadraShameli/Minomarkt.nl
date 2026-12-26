@@ -2,7 +2,6 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
-    transform,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
@@ -12,12 +11,10 @@ import type {
     RestoreLineInput,
 } from '@minomarkt/shared/shapes/cart';
 
-import { withCartLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
+import { addingLines, changeCartOnce, changeOf } from './change-cart.ts';
 import { answersFrom, requireLines } from './check-line.ts';
 import { readOpenCart } from './read-cart.ts';
-import { planLines, saveLines } from './save-lines.ts';
-import { writeNotes } from './write-notes.ts';
 
 type RestoredNotes = Pick<CartNotes, 'discountOrder' | 'removedLines'>;
 
@@ -52,26 +49,26 @@ const planRestoredLine = createStep(
                 choices: answersFrom(line.choices),
             })),
         );
-        return new StepResponse({
-            lines: planLines(cart, lines, removed.position),
-            notes: notesAfterRestoring(cart.notes, removedKey),
-        });
+        return new StepResponse(
+            changeOf(cartId, {
+                ...addingLines(
+                    cart,
+                    lines,
+                    (index) =>
+                        removed.lines[index]?.position ?? removed.position,
+                ),
+                notes: notesAfterRestoring(cart.notes, removedKey),
+            }),
+        );
     },
 );
 
 export const restoreLine = createWorkflow(
     'restore-line',
     (input: WorkflowData<RestoreLineInput>) => {
-        const lineId = withCartLock(input.cartId, () => {
-            const plan = planRestoredLine(input);
-            writeNotes(
-                transform({ input, plan }, (data) => ({
-                    cartId: data.input.cartId,
-                    notes: data.plan.notes,
-                })),
-            );
-            return saveLines(plan.lines);
-        });
+        const lineId = changeCartOnce(input, () =>
+            planRestoredLine(input),
+        );
         return new WorkflowResponse({ lineId });
     },
 );
