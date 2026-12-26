@@ -285,7 +285,7 @@ They are no workflows of their own. Their paths and signatures are in [between-p
 | --- | --- |
 | `queue-message`, `raise-alert` | P04 |
 | `log-action` | P03 |
-| `apply-amounts`, `close-attempt`, `close-cash-payment`, `take-again`, `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`, `require-vat-rate`, `write-price-change`, `write-version` | P02 |
+| `apply-amounts`, `close-attempt`, `close-cash-payment`, `take-again`, `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`, `give-back-choice-stock`, `give-back-dish-stock`, `raise-stock-low`, `raise-stock-out`, `raise-stock-below`, `settle-order-points`, `require-vat-rate`, `write-price-change`, `write-version` | P02 |
 
 ## VAT by date
 
