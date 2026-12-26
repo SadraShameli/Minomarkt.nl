@@ -18,6 +18,7 @@ interface FieldProps {
 
 interface TextFieldProps extends FieldProps {
     readonly longest?: number;
+    readonly texts?: string;
 }
 
 interface NumberFieldProps extends FieldProps {
@@ -29,7 +30,7 @@ export interface FieldChoice {
     readonly value: boolean | number | string | null;
 }
 
-export function useCatalogueField(name: string) {
+export function useCatalogueField(name: string, texts = name) {
     const { control } = useFormContext();
     const { field, fieldState } = useController({ control, name });
     const value: unknown = field.value;
@@ -37,7 +38,7 @@ export function useCatalogueField(name: string) {
         frame: {
             isEmpty: value === '' || value === null || value === undefined,
             isWrong: fieldState.invalid,
-            textKey: `catalogue:fields.${name}`,
+            textKey: `catalogue:fields.${texts}`,
         },
         onBlur: field.onBlur,
         onChange: field.onChange,
@@ -64,8 +65,11 @@ export function CustomField({
     );
 }
 
-export function TextField({ longest, name }: TextFieldProps) {
-    const { frame, onBlur, onChange, ref, value } = useCatalogueField(name);
+export function TextField({ longest, name, texts }: TextFieldProps) {
+    const { frame, onBlur, onChange, ref, value } = useCatalogueField(
+        name,
+        texts,
+    );
     return (
         <FieldFrame {...frame}>
             {(control) => (
@@ -88,7 +92,7 @@ export function TextField({ longest, name }: TextFieldProps) {
 export function CountedTextField({
     longest,
     name,
-}: Required<TextFieldProps>) {
+}: Required<Omit<TextFieldProps, 'texts'>>) {
     const { value } = useCatalogueField(name);
     const { t } = useTranslation('catalogue');
     const length = typeof value === 'string' ? value.length : 0;
@@ -105,8 +109,14 @@ export function CountedTextField({
     );
 }
 
-export function LongTextField({ name }: FieldProps) {
-    const { frame, onBlur, onChange, ref, value } = useCatalogueField(name);
+export function LongTextField({
+    name,
+    texts,
+}: Omit<TextFieldProps, 'longest'>) {
+    const { frame, onBlur, onChange, ref, value } = useCatalogueField(
+        name,
+        texts,
+    );
     return (
         <FieldFrame {...frame}>
             {(control) => (
