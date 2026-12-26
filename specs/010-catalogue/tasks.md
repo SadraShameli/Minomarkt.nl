@@ -72,7 +72,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Start and end of offer prices, Dish
   - Waits for: P10-T003, P10-T004
   - Done when: scenarios 24 to 26, 34 and 35 have a test, with an offer that starts and ends while a cart is open; each route of Medusa is asked with the body that its own form sends; a normal price below a running offer asks first, ends the offer, and undoes both when the save fails
-- [ ] **P10-T011** [P] Publish at the planned time, with tests against a started Medusa.
+- [x] **P10-T011** [P] Publish at the planned time, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/publish-planned.ts`, `M/workflows/catalogue/publish-planned.test.ts`, `M/jobs/publish-planned.ts`
   - Lines: Dish, Package
   - Waits for: P10-T003, P10-T012

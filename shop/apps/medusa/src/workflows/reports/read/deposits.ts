@@ -6,7 +6,7 @@ import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { HiddenProduct } from '../../../lib/hidden-products.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
 import { throwProblem } from '../../../lib/problem.ts';
 import { CHOICES_MODULE } from '../../../modules/choices/index.ts';
 import type { ChoicesService } from '../../../modules/choices/service.ts';
@@ -15,7 +15,6 @@ import type { DishService } from '../../../modules/dish/service.ts';
 import { LEDGER_MODULE } from '../../../modules/ledger/index.ts';
 import type { LedgerService } from '../../../modules/ledger/service.ts';
 import { readSettings } from '../../../modules/system/settings/read.ts';
-import { PACKAGE_TYPE } from '../../catalogue/subjects.ts';
 import {
     type PriceOfVariant,
     readMedusaPrices,

@@ -11,6 +11,7 @@ export { DishCount } from './dish-count';
 export { DishLabels, LabelPlace, PhotoLabels } from './dish-labels';
 export { conflictTitle, DishAllergens, DishNotices } from './dish-notices';
 export { DishPhoto } from './dish-photo';
+export { DishRow } from './dish-row';
 export {
     amountText,
     depositText,
@@ -39,5 +40,6 @@ export {
 export { PackagePrice, PackageSaving } from './package-price';
 export { PackageRow } from './package-row';
 export { PHOTO_SIZES, type PhotoPlace } from './photo-sizes';
+export { RowTitle } from './row-title';
 export { SaveDish } from './save-dish';
 export { useVisitor, type Visitor, VisitorProvider } from './visitor';

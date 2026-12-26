@@ -24,7 +24,7 @@
   - **Does**: At most 6 dishes by the rule in plan.md.
   - **Done when**: Same extras in the same order as today for the same cart; the test holds a cart with linked dishes, one without, and one that already holds every drink.
 
-- [ ] **P12-T003** [P] Rules and limits of the addresses
+- [x] **P12-T003** [P] Rules and limits of the addresses
   - **Files**: `shop/apps/medusa/src/api/rules/cart.ts`
   - **Lines**: FR-011, FR-014
   - **Waits for**: P03-T005, P03-T008, P02-T063
