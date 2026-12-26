@@ -19,7 +19,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Tasks
 
-- [ ] **P04-T001 [P] Kinds, registry and rendering**
+- [x] **P04-T001 [P] Kinds, registry and rendering**
   - Files: `packages/emails/src/define.ts`, `registry.ts`, `render.tsx`, `messages/index.ts`, `chat/index.ts`, `package.json`
   - Does: `defineMessage` with kind, channels, schema of the values, subject, body for mail, text for SMS, `isStillUseful`, on or off at the start, group and Dutch label. The registry refuses two entries for one kind. `render.tsx` gives subject, HTML and plain text with react-email's own `render`. Both lists start empty and are handed to P20 and P17. `render.tsx` leaves the look to P20's layout, which uses react-email's own `Tailwind` with the values of `packages/theme`; there is no second list of colours
   - Lines: FR-065
