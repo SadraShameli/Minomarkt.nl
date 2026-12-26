@@ -26,6 +26,10 @@ export function onSite(address: string): string {
     return `${new URL(readSetting('SITE_ADDRESS')).origin}${address}`;
 }
 
+export function ownAddressOf(address: string): string {
+    return onSite(address === '/' ? '' : address);
+}
+
 export async function openOnce(
     request: APIRequestContext,
     url: string,
