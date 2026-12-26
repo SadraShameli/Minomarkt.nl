@@ -204,25 +204,22 @@ async function placeEnteredCart(
         if (!(await hasOrder())) {
             await fillCart(scope, cartId, input);
         }
-        const { result } = await placeOrder(scope).run({
-            input: {
-                actor: input.actor,
-                agreedChanges: [],
-                cartId,
-                channel: input.channel,
-                expectedTotalCents: input.expectedTotalCents,
-                key: input.key,
-                measuring: null,
-                method: input.method,
-                orderPass: null,
-                origin: { detail: '', source: OrderSource.Admin },
-                overTheLimit: input.overTheLimit,
-                pickup: input.pickup,
-                pickupConfirmed: true,
-                way: input.way,
-            },
+        return await placeOrder(scope, {
+            actor: input.actor,
+            agreedChanges: [],
+            cartId,
+            channel: input.channel,
+            expectedTotalCents: input.expectedTotalCents,
+            key: input.key,
+            measuring: null,
+            method: input.method,
+            orderPass: null,
+            origin: { detail: '', source: OrderSource.Admin },
+            overTheLimit: input.overTheLimit,
+            pickup: input.pickup,
+            pickupConfirmed: true,
+            way: input.way,
         });
-        return result;
     } catch (error) {
         if (!(await hasOrder())) {
             await removeCarts(scope, [cartId]);

@@ -398,8 +398,11 @@ export async function readTax(
                 figure('Btw-nummer', text(company.vat)),
             ]),
         ],
-        contents:
-            'Verkoop, terugbetalingen en correcties staan apart. Een terugbetaling telt op haar eigen dag.',
+        contents: [
+            'Zonder onbetaalde bestellingen.',
+            'Verkoop, terugbetalingen en correcties staan apart.',
+            'Een geannuleerde bestelling en een terugbetaling gaan eraf op hun eigen dag.',
+        ].join(' '),
         date: DateName.TaxDay,
         madeAt: now,
         period,

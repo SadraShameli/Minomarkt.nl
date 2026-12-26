@@ -9,7 +9,7 @@ The file has one default export, made with `defineOutsideCopy` of `lib/outside-c
 | `service` | The value of `OutsideCopyService` |
 | `send(scope, subject)` | Asks `mayLeave` first, sends one subject and gives `{ fingerprint, sentAt?, againAt? }`. `null`: there is nothing to send. An error: not taken, so it is tried again |
 | `waits` | The time before each next try. The last one repeats |
-| `maximumAge` | How long it may keep failing, counted from the first failure (`failing_since`). `null`: no end |
+| `maximumAge` | How long it may keep failing, counted from the first failure (`failing_since`). `null`: no end. A function gives each subject its own age |
 | `findMissing(since, scope)` | Optional. The subjects since that moment that should have a row, never from before the switch. Doubles and subjects that have a row are passed over |
 | `whenClosed(scope, subject)` | Optional. Runs when a subject is given up |
 

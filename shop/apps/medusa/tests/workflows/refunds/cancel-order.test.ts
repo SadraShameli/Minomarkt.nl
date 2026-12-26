@@ -10,9 +10,14 @@ import {
     ledger,
     PATH_ORDER,
 } from '../../../../../packages/money/tests/orders.ts';
+import {
+    NEVER_RECEIVED,
+    orderCancelledAlert,
+} from '../../../src/workflows/orders/alerts.ts';
 import { unpaidKey } from '../../../src/workflows/orders/order-messages.ts';
 import { mayCancel } from '../../../src/workflows/refunds/cancel-order.ts';
 import {
+    cancellationOf,
     CancelMessage,
     messageOfCancel,
     rowsToReverse,
@@ -116,6 +121,30 @@ describe('messageOfCancel', () => {
         expect(unpaidKey('order_1', null)).toBe(
             'order:order_1:order_unpaid:none',
         );
+    });
+});
+
+describe('the alert of a cancelled order', () => {
+    const shop = {} as Parameters<typeof orderCancelledAlert>[0]['shop'];
+    const eventOf = (cancellation: string) =>
+        orderCancelledAlert({ orderId: 'order_1', shop }, cancellation).subject
+            .event;
+
+    it('is new when a paid order is cancelled after its hold had ended', () => {
+        const cancelled = cancellationOf({
+            message: CancelMessage.Cancelled,
+            requestId: 'ordstate_1',
+        });
+        expect(eventOf(cancelled)).toBe('ordstate_1');
+        expect(eventOf(cancelled)).not.toBe(eventOf(NEVER_RECEIVED));
+    });
+
+    it('is the one of the ended hold when nobody paid', () => {
+        const cancelled = cancellationOf({
+            message: CancelMessage.Unpaid,
+            requestId: 'ordstate_1',
+        });
+        expect(eventOf(cancelled)).toBe(eventOf(NEVER_RECEIVED));
     });
 });
 

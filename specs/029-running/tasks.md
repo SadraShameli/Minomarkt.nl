@@ -177,7 +177,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Done when: scenarios 1, 5 to 8, 13 and 14 of the spec each have a test
   - Written: 1 in `after-restore.test.ts`, 6 in `shop-state.test.ts`, 8 in `errors.spec.ts`, 13 in `clean-up-orders.test.ts`, 14 in `clean-up.test.ts`; the day before and after each period in `clean-up-kinds.test.ts`
   - Still to write in `tests/e2e/running/shop-check.spec.ts`: 5 and 7, with `infra/watch/check-shop.ts` (P29-T013)
-- [ ] **P29-T026** Write the guide.
+- [x] **P29-T026** Write the guide.
   - Files: `infra/running.md`
   - Holds: release, way back, restore on the same and on a new server with the time per step, each alarm with what to do, the quarterly test, changing a key, updating PostgreSQL, Redis, Medusa (hooks.md first) and Uptime Kuma; which periods are set at which service; the steps for part 13 of the final round, also: the change from `test` to `live` with the first release, invented data and the keys of test accounts, the order "stop first", the restart button, and the closed paths of the staff address. No real name or address
   - Lines: FR-083, FR-084, FR-085, FR-071
