@@ -28,7 +28,7 @@
   - **Files**: `shop/apps/medusa/src/api/rules/cart.ts`
   - **Lines**: FR-011, FR-014
   - **Waits for**: P03-T005, P03-T008, P02-T063
-  - **Does**: Open addresses of this part with their input schema, who may use a cart, and the limits "Ajax nonce" (making a cart), "Ajax cart" (lines and points), "Ajax bundle" and "Ajax coupon".
+  - **Does**: Open addresses of this part with their input schema, who may use a cart, and the limits "Ajax nonce" (making a cart), "Ajax cart" (lines, points, changing and removing a package), "Ajax bundle" (adding a package) and "Ajax coupon".
   - **Done when**: A cart of someone else and an unknown cart give the same answer.
 
 - [x] **P12-T004** [P] Addresses: make, read, lines

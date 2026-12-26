@@ -3,6 +3,7 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { ActionInput, isProblem } from '@minomarkt/shared/shapes/answers';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
+import { redirect } from 'next/navigation';
 import * as z from 'zod';
 
 import {
@@ -21,8 +22,9 @@ import {
 
 import { AskedOrder, privateAddress } from './order-address';
 import { isShown, readShownOrder, type ShownOrder } from './order-shown';
-import { trustedPayAddress } from './pay/pay-address';
+import { whereToPay } from './pay/pay-address';
 import {
+    AfterPress,
     afterRefusal,
     afterReopening,
     LOOK_AGAIN,
@@ -85,12 +87,7 @@ export async function submitPayment(
             ? { next: privateAddress(order) }
             : { problem };
     }
-    const { payAddress } = answer;
-    return {
-        next:
-            (payAddress && trustedPayAddress(payAddress)) ||
-            privateAddress(order),
-    };
+    return { next: whereToPay(answer) };
 }
 
 export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
@@ -140,4 +137,30 @@ export async function submitWithdrawal(
     const { key, order } = press.data;
     const answer = await askWithdrawal(order, { key });
     return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
+}
+
+function newPress(order: AskedOrder): OrderPress {
+    return { key: crypto.randomUUID(), order };
+}
+
+export async function changeWithoutScripts(
+    order: AskedOrder,
+    _before: PressAnswer | null,
+): Promise<PressAnswer> {
+    const answer = await submitChange(newPress(order));
+    return answer.after === AfterPress.ToCart ? redirect('/cart/') : answer;
+}
+
+export async function cancelWithoutScripts(
+    order: AskedOrder,
+    _before: PressAnswer | null,
+): Promise<PressAnswer> {
+    return submitCancel(newPress(order));
+}
+
+export async function withdrawWithoutScripts(
+    order: AskedOrder,
+    _before: PressAnswer | null,
+): Promise<PressAnswer> {
+    return submitWithdrawal(newPress(order));
 }

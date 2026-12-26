@@ -5,6 +5,7 @@ import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore, type Store } from '../fixtures/store.ts';
 import { chooseBefore, EVERYTHING } from '../measuring/visit.ts';
+import { OrderSteps } from '../menu/order-steps.ts';
 import { StaffOrder } from '../messages/ordering.ts';
 import { OrderPage, OrderTitle } from './order-page.ts';
 
@@ -183,6 +184,31 @@ test.describe('without scripts', () => {
         await expect(page.getByRole('main')).toContainText(
             'Voor betalen heeft deze pagina JavaScript nodig.',
         );
+    });
+
+    test('an unpaid order is cancelled after a question', async ({ page }) => {
+        const order = new OrderPage(page);
+        await order.open(await store.order(WayToPay.Online));
+        await order.says(OrderTitle.Waiting);
+        const question = order.main.getByText('je afhaalmoment komt vrij');
+        await expect(question).toBeHidden();
+        await order.main
+            .locator('summary', { hasText: 'Bestelling annuleren' })
+            .click();
+        await expect(question).toBeVisible();
+        await order.button('Bestelling annuleren').click();
+        await order.says(OrderTitle.Cancelled);
+    });
+
+    test('an unpaid order is changed in the cart', async ({ page }) => {
+        const placed = await store.order(WayToPay.Online);
+        const order = new OrderPage(page);
+        await order.open(placed);
+        await order.button('Bestelling wijzigen').click();
+        await page.waitForURL('**/cart/');
+        await expect.poll(() => new OrderSteps(page).count()).toBe(1);
+        await order.open(placed);
+        await order.says(OrderTitle.Cancelled);
     });
 });
 

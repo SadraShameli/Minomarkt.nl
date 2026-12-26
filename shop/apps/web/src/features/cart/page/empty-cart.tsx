@@ -1,10 +1,8 @@
-import Link from 'next/link';
-
 import { DrawingName } from '~/components/drawings';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
-import { buttonVariants } from '~/components/ui/button';
 import {
     Empty,
     EmptyContent,
@@ -40,9 +38,9 @@ export function EmptyCart({ orderUrl }: { readonly orderUrl: string }) {
                     effect={EntranceEffect.Rise}
                     render={<EmptyContent />}
                 >
-                    <Link className={buttonVariants()} href={orderUrl}>
+                    <ButtonLink href={orderUrl}>
                         Eten bestellen
-                    </Link>
+                    </ButtonLink>
                 </Enter>
             </div>
             <Enter

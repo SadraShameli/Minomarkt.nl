@@ -75,6 +75,7 @@
         "@types/bun": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
+        "date-fns": "catalog:",
         "eslint-plugin-better-tailwindcss": "4.12.0",
         "happy-dom": "21.0.4",
         "iconv-lite": "catalog:",

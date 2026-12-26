@@ -376,6 +376,7 @@ async function carryOut(
             throwProblem(ProblemCode.ChangedMeanwhile, {
                 at: null,
                 person: null,
+                start: null,
                 state: null,
             });
         }

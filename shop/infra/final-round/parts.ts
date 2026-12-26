@@ -65,6 +65,7 @@ const OLD_ADDRESSES = ['old-addresses', 'renames', 'unknown'].map(
 );
 const PAGE_SPEED = `${BROWSER_TESTS}/menu/speed.spec.ts`;
 const STRUCTURED_DATA = `${BROWSER_TESTS}/findability/structured-data.spec.ts`;
+const TEST_ORDER = `${BROWSER_TESTS}/checkout/test-order.spec.ts`;
 
 const TESTS_OF_OTHER_PARTS: ReadonlySet<string> = new Set([
     ACCESSIBILITY,
@@ -73,6 +74,7 @@ const TESTS_OF_OTHER_PARTS: ReadonlySet<string> = new Set([
     ...OLD_ADDRESSES,
     PAGE_SPEED,
     STRUCTURED_DATA,
+    TEST_ORDER,
 ]);
 
 const Browsers = {
@@ -231,6 +233,15 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
         ),
         browserStep(
             {
+                id: 'test-order',
+                name: 'Testbestelling terwijl bestellen uit staat',
+                part: 6,
+            },
+            [TEST_ORDER],
+            ['computer chromium'],
+        ),
+        browserStep(
+            {
                 id: 'accessibility',
                 name: 'Toetsenbord en leesbaarheid van het frame',
                 part: 9,
@@ -314,10 +325,18 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
             stage: Stage.TestShop,
         },
         {
-            command: script('test:load', 'tests/load/cart.ts'),
+            command: script('test:load', 'tests/load/cart.js'),
             id: 'cart-speed',
             name: 'Winkelmandje twee keer zo snel',
-            needs: ['tests/load/cart.ts'],
+            needs: ['tests/load/cart.js'],
+            part: 8,
+            stage: Stage.Shop,
+        },
+        {
+            command: script('test:load', 'tests/load/checkout.ts'),
+            id: 'checkout-speed',
+            name: 'Afrekenen binnen 0,32 seconden per vraag',
+            needs: ['tests/load/checkout.ts'],
             part: 8,
             stage: Stage.Shop,
         },

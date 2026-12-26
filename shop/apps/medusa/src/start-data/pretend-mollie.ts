@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { toEuros } from '@minomarkt/money';
 import { addMinutes } from '@minomarkt/shared/dates';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import type { PayMethod } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -26,7 +27,7 @@ import { askMollie, settlePayment } from '../workflows/payments/settle-payment';
 import { startSaving } from '../workflows/settings/change-settings';
 import { readOwnerSettings } from '../workflows/settings/read/owner-settings';
 import { atMoment } from './clock';
-import { newAct, readOwner } from './example-shop';
+import { newAct } from './example-shop';
 
 const INVENTED_KEY = 'test_invented_key_of_the_pretend_mollie';
 const LONGEST_ANSWER_MS = 10_000;
@@ -75,18 +76,18 @@ export async function mollieAnswers(): Promise<boolean> {
 
 export async function ensureMollieKey(
     container: MedusaContainer,
+    owner: StaffPerson,
 ): Promise<void> {
     const known = await readKey(SettingGroup.Keys, 'mollieKey');
     if (known.ok) {
         return;
     }
     const { version } = await readOwnerSettings(container, SettingGroup.Keys);
-    await startSaving(
-        container,
-        await readOwner(container),
-        SettingGroup.Keys,
-        { content: {}, keys: { mollieKey: INVENTED_KEY }, version },
-    );
+    await startSaving(container, owner, SettingGroup.Keys, {
+        content: {},
+        keys: { mollieKey: INVENTED_KEY },
+        version,
+    });
 }
 
 async function tellMollie(

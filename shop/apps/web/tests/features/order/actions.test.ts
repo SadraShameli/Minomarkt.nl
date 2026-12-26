@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     askOrder,
+    cancelWithoutScripts,
+    changeWithoutScripts,
     claimReviewQuestion,
     submitCancel,
     submitChange,
@@ -22,7 +24,8 @@ const PLACED = {
     payAddress: null,
 };
 
-const { cookie, doors, readShownOrder } = vi.hoisted(() => ({
+const { cookie, doors, readShownOrder, redirect } = vi.hoisted(() => ({
+    redirect: vi.fn(),
     cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
     doors: {
         askReviewQuestion: vi.fn(),
@@ -36,6 +39,7 @@ const { cookie, doors, readShownOrder } = vi.hoisted(() => ({
     readShownOrder: vi.fn(),
 }));
 
+vi.mock('next/navigation', () => ({ redirect }));
 vi.mock('~/server/shop', () => doors);
 vi.mock('~/features/cart/server/cart-cookie', () => cookie);
 vi.mock('~/environment', () => ({
@@ -184,6 +188,38 @@ describe('changing an order', () => {
             text: expect.stringContaining('nog gecontroleerd'),
         });
         expect(cookie.keepCart).not.toHaveBeenCalled();
+    });
+
+    it('goes to the cart without scripts too', async () => {
+        doors.reopenCart.mockResolvedValue({
+            cart: CART,
+            cartId: 'cart_new',
+            lines: [],
+        });
+        await changeWithoutScripts(ORDER, null);
+        expect(redirect).toHaveBeenCalledExactlyOnceWith('/cart/');
+    });
+
+    it('stays on the page without scripts when the shop refuses', async () => {
+        const problem = {
+            code: ProblemCode.PaymentUnanswered,
+            values: {},
+        };
+        doors.reopenCart.mockResolvedValue(problem);
+        await expect(changeWithoutScripts(ORDER, null)).resolves.toMatchObject(
+            { after: AfterPress.Stay },
+        );
+        expect(redirect).not.toHaveBeenCalled();
+    });
+
+    it('cancels without scripts', async () => {
+        doors.cancelOrder.mockResolvedValue({ number: '1001' });
+        await expect(cancelWithoutScripts(ORDER, null)).resolves.toEqual(
+            lookAgain,
+        );
+        expect(doors.cancelOrder).toHaveBeenCalledExactlyOnceWith(ORDER, {
+            key: expect.stringMatching(/.{8,}/),
+        });
     });
 
     it.each([

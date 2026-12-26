@@ -77,7 +77,7 @@ export const delayOrder = createWorkflow(
                 orderId,
                 state: delayed.state,
             });
-            queueMessage(
+            const answer = queueMessage(
                 transform({ delayed, order }, (given) => ({
                     key: `order:${given.order.orderId}:${MessageKind.OrderDelayedSms}:${given.delayed.moveId}`,
                     kind: MessageKind.OrderDelayedSms,
@@ -107,7 +107,10 @@ export const delayOrder = createWorkflow(
                     subject: given.input.orderId,
                 })),
             );
-            return delayed;
+            return transform({ answer, delayed }, (given) => ({
+                ...given.delayed,
+                isTold: typeof given.answer !== 'string',
+            }));
         });
         return new WorkflowResponse(moved);
     },

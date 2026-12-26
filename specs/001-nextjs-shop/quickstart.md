@@ -37,7 +37,7 @@ Only after every line of the whole project is written, refactored and merged, an
 | 7 | 50 people ordering at once (SC-006) | No lost or double order, no overbooked time, no server error |
 | 8 | Speed (SC-004, SC-005) | Cart and checkout twice as fast; page measures good |
 | 9 | Keyboard, screen reader, WCAG 2.2 AA with `@axe-core/playwright` (SC-013) | No finding |
-| 10 | Every old address (SC-008), also the 22 redirects and what Search Console knows | Right page, at most one redirect |
+| 10 | Every old address (SC-008), also the 22 redirects and what Search Console knows. The round has invented dishes, so the whole list is opened at the rehearsals: `old-addresses.spec.ts` with `MOVED_SHOP_ADDRESS` against the shop with the moved data | Right page, at most one redirect |
 | 11 | Structured data per page type | No errors at Google's check |
 | 12 | Everything closed that must be closed: addresses of Medusa, `/static` and the rest on the staff address, other people's orders, roles, limits | Refused, and written down |
 | 13 | On the server: a bad version, a restore, a day under load within the memory limits; the first release with the change from `test` to `live`, with invented data and the keys of test accounts; the worker that stops before the new one starts; the restart button; a photo of 19 MB through the site | Within the limits of FR-083 and FR-085, no restart that nobody asked for, steady memory. After the first release every program says `live`, pages lose their `noindex`, and a new job runs at its first turn |

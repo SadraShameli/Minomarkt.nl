@@ -171,6 +171,29 @@ describe('a delay', () => {
             });
         expect(messages).toHaveLength(1);
     });
+
+    it.each([
+        [true, true],
+        [false, false],
+    ])('tells whether a text message goes out: %s', async (smsEnabled, isTold) => {
+        const start = smsEnabled ? '16:00' : '16:30';
+        const orderId = await inventOrder(shop.scope, dish, {
+            day,
+            end: smsEnabled ? '16:15' : '16:45',
+            start,
+        });
+        const { starts_at } = await bookingOf(orderId);
+        await changeSettings(SettingGroup.Keys, { smsEnabled });
+        const { result } = await delayOrder(shop.scope).run({
+            input: {
+                ...askedBy(sam),
+                orderId,
+                seenStart: starts_at.toISOString(),
+            },
+        });
+        await changeSettings(SettingGroup.Keys, { smsEnabled: true });
+        expect(result.isTold).toBe(isTold);
+    });
 });
 
 describe('a move', () => {
