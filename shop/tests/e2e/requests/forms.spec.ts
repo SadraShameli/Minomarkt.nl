@@ -277,6 +277,24 @@ test('2.4 without scripts a plain text goes to the inbox, one with a link is che
     await expect(ownerPage.getByText(linked)).toBeVisible();
 });
 
+test('2.3 a proof counts once', async ({ newVisitor, ownerPage, page }) => {
+    const challenge = '**/api/requests/challenge';
+    const first = { email: inventEmail(), name: inventName() };
+    const second = { email: inventEmail(), name: inventName() };
+    const given = page.waitForResponse(challenge);
+    await sendContact(page, first);
+    const body = await (await given).text();
+    const visitor = await newVisitor();
+    await visitor.route(challenge, (route) =>
+        route.fulfill({ body, contentType: 'application/json' }),
+    );
+    await sendContact(visitor, second);
+    await openList(ownerPage, { words: first.name });
+    await expect(ownerPage.getByText(first.name)).toBeVisible();
+    await openList(ownerPage, { view: 'doubtful', words: second.name });
+    await expect(ownerPage.getByText(second.name)).toBeVisible();
+});
+
 test('2.5 the sixth form in 15 minutes is refused', async ({ page }) => {
     test.setTimeout(120_000);
     const email = inventEmail();
