@@ -82,6 +82,12 @@ async function repairSms(): Promise<void> {
     );
 }
 
+async function forgetSending(receiver: string): Promise<void> {
+    await inDatabase(
+        (sql) => sql`delete from "notification" where "to" = ${receiver}`,
+    );
+}
+
 test.describe('the page Status', () => {
     let owner: SignedIn;
 
@@ -227,15 +233,20 @@ test.describe('the page Status', () => {
             ).toHaveCount(0);
 
             await repairSms();
-            const before = (await messages.find(wanted)).length;
+            await forgetSending(contact.phone);
+            const pressedAt = new Date().toISOString();
             await openStatus(page);
             await lineOn(page)
                 .getByRole('button', { name: TRY_AGAIN })
                 .click();
             await expect(lineOn(page)).toHaveCount(0);
             await expect
-                .poll(async () => (await messages.find(wanted)).length)
-                .toBe(before + 1);
+                .poll(async () =>
+                    (await messages.find(wanted)).some(
+                        ({ keptAt }) => keptAt > pressedAt,
+                    ),
+                )
+                .toBe(true);
         } finally {
             await repairSms();
             await store.close();
@@ -254,7 +265,7 @@ test.describe('the page Status', () => {
         await page
             .getByLabel('Deel van de aanvragen, in procent')
             .fill('100');
-        await page.getByRole('button', { name: 'Starten' }).click();
+        await page.getByRole('button', { exact: true, name: 'Starten' }).click();
         await expect(page.getByText(/^De meting loopt tot/)).toBeVisible();
         await expect(
             page.getByText('Alleen aanvragen langzamer dan 5 ms.'),
@@ -268,9 +279,9 @@ test.describe('the page Status', () => {
             await openStatus(page);
             await expect(line).toBeVisible({ timeout: 2000 });
         }).toPass({ timeout: FRESH_WITHIN_MS });
-        await page.getByRole('button', { name: 'Stoppen' }).click();
+        await page.getByRole('button', { exact: true, name: 'Stoppen' }).click();
         await expect(
-            page.getByRole('button', { name: 'Starten' }),
+            page.getByRole('button', { exact: true, name: 'Starten' }),
         ).toBeVisible();
         const file = await page.request.get(
             dashboard(`/admin/shop/speed/${running.name}/file`),
