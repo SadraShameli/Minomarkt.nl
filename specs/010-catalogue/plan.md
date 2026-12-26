@@ -67,7 +67,7 @@ shop/tests/e2e/catalogue/
 | Categories, tags | Medusa's | Medusa's own |
 | Allergens, ingredients, diets | Links to `dish_term` | Widget "Kenmerken" |
 | Gebruiksaanwijzing | `dish_details` | Widget "Teksten" |
-| Related Products Title, Text, Button | `dish_details` | Widget "Teksten" |
+| Related Products Title, Text, Button with its link and "new tab" | `dish_details` | Widget "Teksten" |
 | Linked extras | `dish_details`, list of dishes | Widget "Extra's bij dit gerecht" |
 | Statiegeld | `deposit_cents`; choices of today: none, 0.15 or 0.25 | Widget "Prijs en btw" |
 | VAT rate | Tax rate rule | Widget "Prijs en btw" |

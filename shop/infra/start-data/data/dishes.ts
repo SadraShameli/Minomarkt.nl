@@ -78,7 +78,11 @@ export type Dish = {
     extras: readonly string[];
     usage: string;
     noteInMail: string;
-    related: { title: string; text: string; button: string } | null;
+    related: {
+        title: string;
+        text: string;
+        button: { text: string; address: string; opensNewTab: boolean };
+    } | null;
     searchTitle: string;
     searchDescription: string;
 };
@@ -179,7 +183,11 @@ const dishList = [
         related: {
             title: 'Maak er een avond van',
             text: 'Lekker met iets kouds erbij.',
-            button: 'Bekijk de dranken',
+            button: {
+                text: 'Bekijk de dranken',
+                address: '/product-category/proef-dranken/',
+                opensNewTab: false,
+            },
         },
         searchTitle: 'Pizza Zonnewijzer afhalen',
         searchDescription: 'Bestel de verzonnen Pizza Zonnewijzer.',

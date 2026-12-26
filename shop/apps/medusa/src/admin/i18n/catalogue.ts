@@ -65,7 +65,13 @@ export const catalogue = {
                 hint: 'Het gerecht gaat dan vanzelf online, binnen 15 minuten.',
                 label: 'Online zetten op',
             },
+            related_address: {
+                fault: 'Begin het adres met /, #, https://, mailto: of tel:, zonder spaties.',
+                hint: 'Bijvoorbeeld /product-category/dranken/. Leeg: de knop gaat naar alle gerechten.',
+                label: 'Link van de knop',
+            },
             related_button: { label: 'Tekst op de knop' },
+            related_new_tab: { label: 'Openen in een nieuw tabblad' },
             related_text: { label: 'Tekst boven de aanraders' },
             related_title: { label: 'Titel boven de aanraders' },
             search_description: { label: 'Omschrijving in Google' },

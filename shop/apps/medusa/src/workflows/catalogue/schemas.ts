@@ -1,3 +1,4 @@
+import { isOwnAddress } from '@minomarkt/shared/own-address';
 import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { PackagePrice, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { ChoiceKind, DishUnit } from '@minomarkt/shared/values/catalogue';
@@ -74,7 +75,11 @@ const DishDetailsInput = z.strictObject({
     order_until: ExactMoment.nullable(),
     packaged: z.boolean().nullable(),
     preorder_day: Day.nullable(),
+    related_address: OptionalText.refine(
+        (address) => address === null || isOwnAddress(address),
+    ),
     related_button: OptionalLine,
+    related_new_tab: z.boolean(),
     related_text: OptionalText,
     related_title: OptionalLine,
     unit: z.enum(DishUnit),

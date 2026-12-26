@@ -81,12 +81,22 @@ describe('the rest of the dish page', () => {
         expect(
             show({
                 productNumber: 'A-12',
+                relatedButton: {
+                    address: '/product-category/dranken/',
+                    opensNewTab: false,
+                    text: 'Bekijk de dranken',
+                },
                 relatedText: 'Lekker erbij.',
                 relatedTitle: 'Maak het compleet',
                 usage: 'Verwarm 5 minuten.',
             }),
         ).toEqual(['Gebruiksaanwijzing', 'Maak het compleet']);
         expect(screen.getByText(/Productnummer: A-12/)).toBeInTheDocument();
+        expect(
+            screen
+                .getByRole('link', { name: 'Bekijk de dranken' })
+                .getAttribute('href'),
+        ).toBe('/product-category/dranken/');
         expect(screen.getByText('Lekker erbij.')).toBeInTheDocument();
     });
 
