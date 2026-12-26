@@ -80,6 +80,12 @@ describe('findPeople', () => {
         ]);
     });
 
+    it('looks at addresses when no phone number fits', async () => {
+        await makeOrder(shop.scope, { email: '998877@example.test' });
+        const [person] = await findPeople(shop.scope, '998877');
+        expect(person?.contact.email).toBe('998877@example.test');
+    });
+
     it('needs every word', async () => {
         const [person] = await findPeople(shop.scope, 'voorbeeld sem');
         expect(person?.customerId).toBe(accountId);

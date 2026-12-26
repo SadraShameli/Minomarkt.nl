@@ -10,6 +10,7 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '../../lib/problem.ts';
 import { findGoneOfDish, withoutGone } from './gone-parts.ts';
+import { photosOfNow } from './photos-of-now.ts';
 import { readEarlierVersion, requireSameVersion } from './read-version.ts';
 import type { RestoredParts, RestorePart } from './staff-work.ts';
 import {
@@ -48,6 +49,7 @@ const planDishRestore = createStep(
             throwProblem(ProblemCode.NotFound, {});
         }
         const before = await readDishContent(container, productId);
+        const now = await photosOfNow(earlier.photos, before.photos);
         const gone = await findGoneOfDish(container, earlier);
         const stored = await readDishChoiceRows(container, productId);
         const left = withoutGone(earlier, gone);
@@ -63,6 +65,7 @@ const planDishRestore = createStep(
                 }))
                 .toSorted(byChoice),
             details: left.details ?? before.details,
+            photos: now.photos,
         };
         const plan: DishPlan = await planDish(
             container,
@@ -71,7 +74,7 @@ const planDishRestore = createStep(
             wanted,
         );
         const rows: DishChoiceRows = { choices, groups: left.choice_groups };
-        return new StepResponse({ gone, plan, rows });
+        return new StepResponse({ gone: [...gone, ...now.gone], plan, rows });
     },
 );
 

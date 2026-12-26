@@ -10,13 +10,21 @@ const HUNDREDTHS = 100;
 
 const percentages = new Intl.NumberFormat('nl-NL');
 
-interface RowProps {
+interface AmountRowProps {
     readonly children: ReactNode;
     readonly isSmall?: boolean;
     readonly label: string;
 }
 
-function Row({ children, isSmall = false, label }: RowProps) {
+export function vatLabel(rate: number): string {
+    return `waarvan ${percentages.format(rate / HUNDREDTHS)}% btw`;
+}
+
+export function AmountRow({
+    children,
+    isSmall = false,
+    label,
+}: AmountRowProps) {
     return (
         <div
             className={cn(
@@ -37,6 +45,17 @@ function Row({ children, isSmall = false, label }: RowProps) {
     );
 }
 
+export function TotalRow({ children }: Pick<AmountRowProps, 'children'>) {
+    return (
+        <div className="mt-space-12 flex items-baseline justify-between gap-space-12 border-t-2 border-current/22 pt-space-16 text-24 font-extrabold large-text:flex-wrap">
+            <dt>Totaal</dt>
+            <dd className="min-w-[3.4em] shrink-0 text-right text-36 leading-none tracking-[-0.02em] large-text:ml-auto large-text:min-w-0">
+                {children}
+            </dd>
+        </div>
+    );
+}
+
 export function OrderAmounts({ view }: { readonly view: OrderView }) {
     const {
         coupons,
@@ -51,52 +70,43 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
     } = orderSums(view);
     return (
         <dl className="text-19 tabular-nums">
-            <Row label="Subtotaal">{amountText(subtotalCents)}</Row>
+            <AmountRow label="Subtotaal">{amountText(subtotalCents)}</AmountRow>
             {deposit.cents > 0 && (
-                <Row
+                <AmountRow
                     isSmall={deposit.isInside}
                     label={
                         deposit.isInside ? 'waarvan statiegeld' : 'Statiegeld'
                     }
                 >
                     {amountText(deposit.cents)}
-                </Row>
+                </AmountRow>
             )}
             {looseSavingCents > 0 && (
-                <Row label="Pakketkorting">
+                <AmountRow label="Pakketkorting">
                     -{amountText(looseSavingCents)}
-                </Row>
+                </AmountRow>
             )}
             {coupons.map(({ cents, code }) => (
-                <Row key={code} label={`Kortingscode ${code.toUpperCase()}`}>
+                <AmountRow key={code} label={`Kortingscode ${code.toUpperCase()}`}>
                     -{amountText(cents)}
-                </Row>
+                </AmountRow>
             ))}
             {pointsCents > 0 && (
-                <Row label="Mino Punten">-{amountText(pointsCents)}</Row>
+                <AmountRow label="Mino Punten">-{amountText(pointsCents)}</AmountRow>
             )}
-            <div className="mt-space-12 flex items-baseline justify-between gap-space-12 border-t-2 border-current/22 pt-space-16 text-24 font-extrabold large-text:flex-wrap">
-                <dt>Totaal</dt>
-                <dd className="min-w-[3.4em] shrink-0 text-right text-36 leading-none tracking-[-0.02em] large-text:ml-auto large-text:min-w-0">
-                    {amountText(totalCents)}
-                </dd>
-            </div>
+            <TotalRow>{amountText(totalCents)}</TotalRow>
             {vat.map(({ cents, rate }) => (
-                <Row
-                    isSmall
-                    key={rate}
-                    label={`waarvan ${percentages.format(rate / HUNDREDTHS)}% btw`}
-                >
+                <AmountRow isSmall key={rate} label={vatLabel(rate)}>
                     {amountText(cents)}
-                </Row>
+                </AmountRow>
             ))}
             {refundedCents > 0 && (
-                <Row label="Terugbetaald">{amountText(refundedCents)}</Row>
+                <AmountRow label="Terugbetaald">{amountText(refundedCents)}</AmountRow>
             )}
             {refundOnItsWayCents > 0 && (
-                <Row label="Terugbetaling onderweg">
+                <AmountRow label="Terugbetaling onderweg">
                     {amountText(refundOnItsWayCents)}
-                </Row>
+                </AmountRow>
             )}
         </dl>
     );
