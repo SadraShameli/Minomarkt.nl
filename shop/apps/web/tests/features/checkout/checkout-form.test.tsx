@@ -21,16 +21,19 @@ import { CheckoutForm } from '~/features/checkout/checkout-form';
 import { EXAMPLE_CART } from './example-cart';
 import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
 
-const { replaceMessages, saveDetails, snapshot, submitOrder } = vi.hoisted(
-    () => ({
+const { lostCoupons, replaceMessages, saveDetails, snapshot, submitOrder } =
+    vi.hoisted(() => ({
+        lostCoupons: vi.fn(),
         replaceMessages: vi.fn(),
         saveDetails: vi.fn(),
         snapshot: { current: {} as Record<string, unknown> },
         submitOrder: vi.fn(),
-    }),
-);
+    }));
 
-vi.mock('~/features/cart', () => ({ useCart: () => snapshot.current }));
+vi.mock('~/features/cart', () => ({
+    lostCoupons,
+    useCart: () => snapshot.current,
+}));
 vi.mock('~/features/checkout/summary', () => ({ Summary: () => null }));
 vi.mock('~/features/checkout/checkout-parts', () => ({
     CheckoutSection: ({ children }: { children: ReactNode }) => children,
@@ -110,12 +113,17 @@ async function press(): Promise<void> {
 beforeEach(() => {
     window.sessionStorage.clear();
     Element.prototype.scrollIntoView = vi.fn();
+    lostCoupons.mockReturnValue([]);
     saveDetails.mockResolvedValue(LOADED);
     snapshot.current = {
         cart: CART,
         isWaiting: false,
         orderAddress: null,
-        store: { settled: () => Promise.resolve(true), take: vi.fn() },
+        store: {
+            read: () => ({ cart: CART }),
+            settled: () => Promise.resolve(true),
+            take: vi.fn(),
+        },
     };
 });
 
@@ -157,6 +165,24 @@ describe('CheckoutForm', () => {
                 text: 'Online bestellen staat op dit moment uit.',
             },
         ]);
+    });
+
+    it('tells which discount the typed details took away', async () => {
+        const lost = [{ kind: 'info', stays: true, text: 'Korting weg.' }];
+        const less = { ...CART, mark: 'less' };
+        saveDetails.mockResolvedValue({
+            kept: { cart: less, keptUntil: 1 },
+            problem: null,
+        });
+        lostCoupons.mockReturnValue(lost);
+        openCheckout();
+        await waitFor(() => {
+            expect(replaceMessages).toHaveBeenCalledWith('checkout', lost);
+        });
+        expect(lostCoupons).toHaveBeenCalledWith({
+            after: less,
+            before: CART,
+        });
     });
 
     it('puts a full time at the list', async () => {
