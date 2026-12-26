@@ -11,7 +11,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: workspaces `apps/*` and `packages/*`; `packageManager` Bun 1.5.0; the two lines for `bunfig.toml` from research.md; trusted packages by name; exact versions from research.md, section 5; the scripts `local`, `local:empty`, `mails`, `printer`, `final-round` of quickstart.md; the turbo step `make-files`, which runs the script of that name in every app and package that has one; `.env.example` with names and no values
   - Waits for: nothing
   - Done when: `bun install` finishes without a missing package, and no script names another tool than Bun
-- [ ] **P01-T002** [P] Write the rules of the folder.
+- [x] **P01-T002** [P] Write the rules of the folder.
   - Files: `CLAUDE.md`, `README.md`
   - Holds: the owner's hard rules; Tailwind and shadcn, no SCSS; no comments; types; colours from the theme only; never red; Dutch with "je"; no real data; who owns which shared file; the commands and what to do when a start fails
   - Waits for: nothing

@@ -87,7 +87,7 @@ It reads the database at every request and keeps nothing. In the example, one ch
 
 ## Open addresses
 
-A rule is `{ method, address, role, action?, view?, limit?, body? }`. The middleware compares the address after cleaning it: without the question part, decoded once, without double slashes. No rule means 403 and a line "refused" in the log. `HEAD` counts as `GET`.
+A rule is `{ method, address, role, action?, view?, limit?, body? }`. The middleware compares the address after cleaning it: without the question part, decoded once, without double slashes. No rule means 403 and a line "refused" in the log under `/admin`, and 404 everywhere else. `HEAD` counts as `GET`.
 
 **Large and signed bodies.** Medusa reads the body before our middleware runs, with Express' own limit of 100 kB, and does not keep the unchanged text (read in `bodyparser.js` and `router.js`). Both can only be set in `middlewares.ts`. So a rule may have `body: { sizeLimit?, preserveRawBody? }`, and `middlewares.ts` turns it into Medusa's `bodyParser` of that address. Two addresses need it: `POST /api/mail-events` keeps the raw body for Lettermint's signature (P04), and the two addresses of the import of dishes accept 3 MB, for a file of 2 MB (P10). Every other address keeps the 100 kB.
 

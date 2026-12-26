@@ -18,7 +18,7 @@ The lead does this part. Scripts, copies and reports stand in the private folder
   - Lines: FR-075, FR-076
   - Waits for: P30-T001, P01-T005, P01-T009, P02-T001, P02-T002, P02-T003, P02-T004, P02-T005, P02-T006, P02-T007, P02-T008, P02-T009, P02-T010, P02-T011, P02-T012, P02-T013, P06-T017
   - Done when: an empty run gives an empty report, and a run that tries to send something stops
-- [ ] **P30-T003** [P] Keep the list of emergency changes in the current shop.
+- [x] **P30-T003** [P] Keep the list of emergency changes in the current shop.
   - Files: `specs/030-data-move/emergency-changes.md`
   - Holds: date, what, why it was an emergency, and where it is taken over: branch `nextjs-shop`, the data, or both. Every merge to `release` since the start of the branch is in it
   - Lines: FR-088

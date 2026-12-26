@@ -138,7 +138,7 @@ shop/
 │   │       ├── lib/           small tools for more than one group, such as google/ and locks
 │   │       ├── api/           middlewares.ts, rules/, limits/, store/shop/, admin/shop/ with live/,
 │   │       │                  internal/, wp-json/
-│   │       ├── subscribers/   one folder per outside service
+│   │       ├── subscribers/   one folder per outside service, and outside-copies/
 │   │       ├── jobs/
 │   │       ├── migration-scripts/  what every shop needs once: region, VAT, pickup way
 │   │       ├── start-data/    invented data, for the local shop only
@@ -150,9 +150,9 @@ shop/
 │   │       ├── blocks/        one folder per page block
 │   │       ├── views/         the own design of each known page
 │   │       ├── content/       collections, globals, access of Payload
-│   │       ├── features/      menu, dish, cart, checkout, order, account, search, consent,
+│   │       ├── features/      menu, dish, cart, checkout, order, order-again, account, search, consent,
 │   │       │                  requests, reviews, menu-designs, measuring,
-│   │       │                  addresses, findability
+│   │       │                  addresses, findability, pickup-status, receipt
 │   │       ├── components/ui/ shadcn; components/ parts used by more than one feature
 │   │       └── server/        shop.ts, content.ts, session.ts
 │   └── render/                PDF and image
