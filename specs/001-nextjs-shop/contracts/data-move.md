@@ -93,6 +93,24 @@ The job `reminders` and the job `order-alerts` look at every order that is still
 
 `subject` is `order:<id>`; `sent_at` and `due_at` are the moment in the mark; `values`, `receiver` and `person` stay empty. When the action log moves too, and it has an `order.move` of this order with `newStart` more than 4 hours after its own time (60 minutes for `order_due`), the id of the last such row stands in the place of `first`, and between `<id>` and `dashboard` for `order_due`. No row is needed for review requests: `send-review-requests` leaves an order without a row in `review_request` alone when it has `metadata.old_id`.
 
+### Marks that were already sent
+
+Each mark of the old shop gets the row the new shop itself would have made, with the same key, so nothing goes out twice. `<id>` is the id of the moved order in Medusa. A row in `message` has the state `sent`, the old moment in `sent_at` and no receiver; a row in `outside_copy` has `sent_at` and no next attempt. Where the old shop keeps only yes, the moment is the one on which the order was placed.
+
+| Mark in the old shop | Row in the new shop | Key or subject | Made in the new shop by |
+| --- | --- | --- | --- |
+| `_mino_pickup_reminder_sent` | `message`, `order_reminder` | `order:<id>:order_reminder:first` | `order-messages/send-reminders.ts` |
+| `_mino_ready_dispatched` | `message`, `order_ready` | `order:<id>:order_ready` | `orders/make-ready.ts` |
+| `_mino_staff_prep_alerted` | `message`, `order_due` | `alert:order_due:<id>:dashboard` | `jobs/order-alerts.ts` |
+| `_mino_staff_overdue_alerted` | `message`, `order_overdue` | `alert:order_overdue:<id>:<start of the pickup time in UTC, as 2026-12-26T16:00:00.000Z>:dashboard` | `jobs/order-alerts.ts` |
+| `_mino_review_request_outcome` = `sent` | `message`, `review_request`, and `review_request` of the order | `order:<id>:review_request` | `review-requests/send-review-requests.ts` |
+| `_mino_ga_order_placed_sent` | `outside_copy`, `google_analytics` | `<id>:order_placed` | `measuring/send-order-event.ts` |
+| `_mino_ga_purchase_sent` | `outside_copy`, `google_analytics` | `<id>:purchase` | `measuring/send-order-event.ts` |
+| `_mino_algolia_conversion_sent` | `outside_copy`, `algolia_orders` | `<id>` | `measuring/send-algolia-order.ts` |
+| `_mino_printed_at`, `_mino_print_pending` | None: the prints of row 15 say it | | |
+
+For the two alerts the row of the dashboard is enough: the job looks only for that one before it tells Telegram and the mailbox.
+
 ### Form requests and newsletter signups
 
 The new shop compares these fields with new forms (P22), so P30 fills them for every moved request:
