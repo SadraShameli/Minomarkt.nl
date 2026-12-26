@@ -113,6 +113,7 @@ const EMPTY_CART = {
     firstPickup: null,
     lines: [],
     mark: 'mark',
+    mayAskReview: true,
     method: null,
     note: '',
     openOrder: null,

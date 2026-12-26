@@ -44,7 +44,7 @@ const ALLERGENS_CHECKED = 'allergens_checked';
 const PUBLISH_ELSEWHERE =
     'De allergenen van dit gerecht zijn nog niet gecontroleerd. Zet het gerecht online met de knop bij "Tonen". Daar kun je bevestigen dat klanten dit te lezen krijgen.';
 
-function sentenceOf(problem: ShopProblem): string {
+export function sentenceOf(problem: ShopProblem): string {
     if (problem.code !== ProblemCode.DetailsMissing) {
         return problemText(problem);
     }

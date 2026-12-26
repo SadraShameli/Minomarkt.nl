@@ -93,6 +93,7 @@ export function RestartAction() {
             <Button
                 isLoading={isAsking}
                 onClick={() => void start()}
+                type="button"
                 variant="secondary"
             >
                 {t('system.restart')}
@@ -125,6 +126,7 @@ function RefreshAction() {
             <Button
                 isLoading={isAsking}
                 onClick={() => void start()}
+                type="button"
                 variant="secondary"
             >
                 {t('system.refresh')}

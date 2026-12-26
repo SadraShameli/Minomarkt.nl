@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Home
 
-- [ ] **P23-T014 [P] Data of the home page**
+- [x] **P23-T014 [P] Data of the home page**
   - Files: `apps/web/src/views/home/home-data.ts`, `dish-groups.ts`
   - Does: the table "Home" of the plan: which block fills which layer, groups of dishes, one group for pizza, at most 6, photo needed, address sentence, drawing per quote
   - Lines: `FR-057`
@@ -202,7 +202,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 3, scenarios 1, 2 and 4, hold; without scripts the start form leads to the request
   - Tests: `request-steps.test.ts`: two, three and four sentences, sentence with a number and a dot; `tests/e2e/pages-of-the-site/catering.spec.ts`: values arrive in the form, the bar goes away at the form
 
-- [ ] **P23-T023 [P] Catering: amounts**
+- [x] **P23-T023 [P] Catering: amounts**
   - Files: `apps/web/src/views/catering/amounts.tsx`, `dome.tsx`
   - Does: dishes with advice from the form block, each photo under a dome that is lifted once it is in view, link to the chosen article
   - Lines: `FR-057`
@@ -227,7 +227,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for a word; without answer the list stays with a sentence above it
   - Tests: `find-articles.test.ts`: order of the search, no answer, nothing found
 
-- [ ] **P23-T027 [P] Article**
+- [x] **P23-T027 [P] Article**
   - Files: `apps/web/src/views/article/article-view.tsx`, `article-text.tsx`, `related-articles.ts`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: opening with photo and dates, contents and reading line, text with each allowed element and its entrance, "Meer uit de kennisbank"
   - Lines: `FR-057`
@@ -235,7 +235,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the 8 articles can be shown with every element they use; related ones follow the plan's rule
   - Tests: `related-articles.test.ts`: same topic first, last article, only two articles
 
-- [ ] **P23-T028 [P] Dish names as links**
+- [x] **P23-T028 [P] Dish names as links**
   - Files: `apps/web/src/views/article/dish-links.ts`, `article-text.tsx`
   - Does: walks through the text of Payload and makes a link of each dish name in bullet lists, by the rule of the plan. Names come from the cached menu, so a new dish works without saving the article
   - Lines: `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`

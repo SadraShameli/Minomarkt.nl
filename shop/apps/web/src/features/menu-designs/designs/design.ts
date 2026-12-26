@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import type { MenuDesignKind } from '~/content/collections/menu-designs';
 
+import type { DesignSettings, DesignValues } from '../design-fields';
 import type { ScreenFormat } from '../format/screen-format';
+import type { MenuIndex } from '../menu/menu-index';
 import type { Word } from '../words';
 
 export const DesignKey = {
@@ -31,10 +33,43 @@ export interface DesignScreen {
     readonly title: string;
 }
 
-export interface Design {
+export interface DesignSource<Settings extends DesignSettings> {
+    readonly menu: MenuIndex;
+    readonly values: DesignValues<Settings>;
+}
+
+export interface MeasuredScreensProps<Settings extends DesignSettings> {
+    readonly onScreens: (screens: readonly DesignScreen[]) => void;
+    readonly source: DesignSource<Settings>;
+}
+
+interface DesignFacts<Settings extends DesignSettings> {
     readonly format: ScreenFormat;
     readonly key: DesignKey;
+    readonly onlyKinds?: (source: DesignSource<Settings>) => readonly string[];
     readonly purpose: DesignPurpose;
-    readonly screens: () => readonly DesignScreen[];
     readonly sizeWord: Word;
+}
+
+interface KnownScreens<Settings extends DesignSettings> {
+    readonly MeasuredScreens?: never;
+    readonly screens: (
+        source: DesignSource<Settings>,
+    ) => readonly DesignScreen[];
+}
+
+interface MeasuredScreens<Settings extends DesignSettings> {
+    readonly MeasuredScreens: ComponentType<MeasuredScreensProps<Settings>>;
+    readonly screens?: never;
+}
+
+type DesignOf<Settings extends DesignSettings> = DesignFacts<Settings> &
+    (KnownScreens<Settings> | MeasuredScreens<Settings>);
+
+export type Design = DesignOf<DesignSettings>;
+
+export function defineDesign<Settings extends DesignSettings>(
+    design: DesignOf<Settings>,
+): Design {
+    return design as Design;
 }

@@ -42,13 +42,15 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 9 | Orders with notes, history, origin, other collector, order key | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again. The old order key becomes the key of the private page. The mark `_mino_account_opt_in` is dropped, so nobody gets an account or a mail they do not expect. States: see "Order states" in the plan of P30 |
 | 10 | Payments, refunds, their numbers at Mollie | Medusa payments, `mollie_payment`, `cash_payment`, `refund_record`, `amount_row` |
 | 11 | Points, also pending ones | `points_entry`; the balance per customer must be equal |
-| 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts, refused measuring | `reviews`, `people`. For open signups the hash of the whole old `mino_nieuwsbrief` code is stored, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
+| 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts | `reviews`, `people`. A review may have no stars. For open signups the hash of `newsletter` followed by the whole old `mino_nieuwsbrief` code is stored, as `hashLinkCode` makes it, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
 | 13 | Form requests | `requests`. See "Form requests and newsletter signups" |
 | 14 | Staff, Telegram accounts and chats, action log | Medusa users, `staff`, `telegram` |
 | 15 | Print stations and history | `printing`, with station id and key hash unchanged |
 | 16 | "Already sent" marks of messages, prints and statistics | `message` and `outside_copy`, with the same keys the new shop would use |
-| 17 | Receipts | `document` for orders of which a receipt can still be asked |
+| 17 | Receipts | `document` for orders of which a receipt can still be asked. The old shop stores no receipt: it makes one from the order each time. So the document is made from the moved order, with the old amounts |
 | 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and the way back must never meet a used number |
+
+**Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
 
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
 

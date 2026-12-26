@@ -25,8 +25,8 @@ beforeAll(async () => {
 afterAll(() => shop.stop());
 
 async function claimNext(stationId: string, now = new Date()) {
-    const next = await printing.findNextJob(stationId);
-    return next === null
+    const [next] = await printing.listQueuedJobs(stationId, 1);
+    return next === undefined
         ? null
         : printing.claimJob({
               fingerprint: 'content',
@@ -67,9 +67,8 @@ describe('the queue', () => {
         await printing.updatePrintJobs(
             made.map((job) => ({ created_at: sameMoment, id: job })),
         );
-        expect((await printing.findNextJob(id))?.id).toBe(
-            made.toSorted()[0],
-        );
+        const queued = await printing.listQueuedJobs(id, 2);
+        expect(queued.map((job) => job.id)).toEqual(made.toSorted());
     });
 
     it('makes one job for two people and for one request twice', async () => {

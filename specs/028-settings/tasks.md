@@ -75,11 +75,11 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Search": Algolia, Algolia inschakelen, Application ID, Search API Key, Write API Key
   - Waits for: P28-T003, P28-T004
   - Done when: a key that may write is refused as search key, and the page says that a new application or key starts one full rebuild, which P15 does
-- [ ] **P28-T017** [P] **Error reports.** `errors.tsx`, `errors.test.tsx`.
+- [x] **P28-T017** [P] **Error reports.** `errors.tsx`, `errors.test.tsx`.
   - Lines: table "Error reports": General, Sentry inschakelen, Omgeving, Stuur PII mee, PHP, PHP DSN, Traces sample rate, Browser, Browser DSN, Browser traces sample rate, Session replay rate, Error replay rate
   - Waits for: P28-T003, P28-T004, P28-T021
   - Done when: switches and rates count at once, a new server address offers the restart, and an empty browser address uses the one of the server
-- [ ] **P28-T018** [P] **Google.** `google.tsx`, `google.test.tsx`. Also `google.tagManagerId`, `google.measurementId`, `google.measurementSecret`, `google.merchantAccountId` and `google.merchantDataSource`. The button uses `POST /admin/shop/google/connect`, the state comes from `connectionState`, both P27's.
+- [x] **P28-T018** [P] **Google.** `google.tsx`, `google.test.tsx`. Also `google.tagManagerId`, `google.measurementId`, `google.measurementSecret`, `google.merchantAccountId` and `google.merchantDataSource`. The button uses `POST /admin/shop/google/connect`, the state comes from `connectionState`, both P27's.
   - Lines: table "Google": Verbinding, OAuth Client ID, OAuth Client Secret, Bedrijfsprofiel, Menukaart synchroniseren inschakelen, Google-account-ID, Google-locatie-ID, Rapportcijfers, GA4-property-ID, Search Console-property, Klantlogin; table "Also in use, missing above": Client ID voor Inloggen met Google, Client secret voor Inloggen met Google
   - Waits for: P28-T003, P28-T004, P28-T021, P27-T002, P27-T003
   - Done when: each of the four permissions shows its own state, one that is missing leaves the other three working, the menu cannot be switched on without its own permission and both numbers, and the return address can be copied
@@ -145,7 +145,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Waits for: P28-T003, P28-T004
   - Done when: the page shows who stopped the jobs and when, and "Status" says it on top
 
-- [ ] **P28-T043** **One own test order.** `workflows/system/make-order-pass.ts`, `modules/system/order-pass.ts`, `order-pass.test.ts`, `api/admin/shop/ordering/pass/route.ts`, `api/internal/order-pass/route.ts`, `admin/components/settings/order-pass.tsx`. `orderPassWorks` and `useOrderPass` for P02 and P13.
+- [x] **P28-T043** **One own test order.** `workflows/system/make-order-pass.ts`, `modules/system/order-pass.ts`, `order-pass.test.ts`, `api/admin/shop/ordering/pass/route.ts`, `api/internal/order-pass/route.ts`, `admin/components/settings/order-pass.tsx`. `orderPassWorks` and `useOrderPass` for P02 and P13.
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T020
   - Done when: the tests cover ordering that is on (no pass is made), a staff member who is refused, a second link that ends the first, 61 minutes, two orders at once with one code of which one wins, a checkout that was refused and keeps the code, and a log row that never holds the code

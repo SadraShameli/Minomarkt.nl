@@ -14,6 +14,7 @@ import { withoutEmpty } from './without-empty';
 export const STORE_NAME = 'Mino Markt';
 export const CURRENCY = 'EUR';
 export const COUNTRY = 'NL';
+export const LANGUAGE = 'nl-NL';
 
 const REGION = 'Noord-Holland';
 

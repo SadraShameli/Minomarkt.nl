@@ -6,6 +6,7 @@ import {
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import type { Session } from '@minomarkt/shared/shapes/sign-in';
 import { ActorKind } from '@minomarkt/shared/values/people';
+import { z } from 'zod';
 
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
@@ -13,6 +14,8 @@ import type { PeopleService } from '../../modules/people/service.ts';
 const SECONDS_PER_DAY = 24 * 60 * 60;
 const SHORT_SECONDS = 2 * SECONDS_PER_DAY;
 const LONG_SECONDS = 14 * SECONDS_PER_DAY;
+
+const TokenTimes = z.object({ exp: z.number(), iat: z.number() });
 
 export interface NewSession {
     readonly customerId: string;
@@ -26,16 +29,9 @@ export function firstSecondAfter(now: Date, validAfter: Date | null): number {
         : Math.max(second, Math.floor(validAfter.getTime() / 1000) + 1);
 }
 
-export function isLongSession({
-    exp,
-    iat,
-}: {
-    readonly exp?: number;
-    readonly iat?: number;
-}): boolean {
-    return (
-        exp !== undefined && iat !== undefined && exp - iat > SHORT_SECONDS
-    );
+export function isLongSession(auth: unknown): boolean {
+    const times = TokenTimes.safeParse(auth);
+    return times.success && times.data.exp - times.data.iat > SHORT_SECONDS;
 }
 
 export async function makeSession(

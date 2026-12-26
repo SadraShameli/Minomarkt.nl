@@ -44,6 +44,7 @@ export const chatSamples: Samples<ChatKind> = {
                     oldStart: '2027-01-09T16:30:00.000Z',
                 },
                 subject: 'order_1042',
+                title: '#1042',
             },
         },
         {
