@@ -23,6 +23,7 @@ import {
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { type AccountContact, readContact } from '../account/contact.ts';
 import { cleanAddress, underAddressLocks } from '../account/email-address.ts';
+import { readLinkSubjects } from '../account/email-undo.ts';
 import { findCustomerId } from '../account/finish-sign-in.ts';
 import { GOOGLE_PROVIDER } from '../account/move-identities.ts';
 import {
@@ -396,6 +397,7 @@ async function carryOut(
                     input: {
                         ...base,
                         firstName: account.firstName,
+                        linkSubjects: await readLinkSubjects(scope, account),
                         newEmail: correction.email,
                         oldEmail: account.email,
                     },

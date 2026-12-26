@@ -31,6 +31,7 @@ const OFF = { isOn: false, refusedAt: null, since: null };
 
 const PAGE = {
     account: {
+        addresses: [],
         allergens: { agreedAt: null, names: [] as string[] },
         messages: { newsletter: OFF, reminder: OFF, reviewRequest: OFF },
         refusedMeasuring: false,
