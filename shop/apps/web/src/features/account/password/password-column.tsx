@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 
 import { ButtonLink } from '~/components/page/button-link';
+import { OrderAgainMessages } from '~/features/order-again/order-again-messages';
 import { accountAddress, AccountSection } from '../frame/sections';
 import { AuthCard } from '../sign-in/auth-card';
 import { AuthTitle } from '../sign-in/auth-title';
@@ -52,6 +53,7 @@ function PasswordSaved() {
             >
                 Naar je account
             </ButtonLink>
+            <OrderAgainMessages />
         </div>
     );
 }

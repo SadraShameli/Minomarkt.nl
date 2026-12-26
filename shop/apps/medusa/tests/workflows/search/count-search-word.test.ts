@@ -30,7 +30,7 @@ describe('counting a word of the search page', () => {
         '06 12345678',
         '+31 6 12 34 56 78',
         'bel 0612345678',
-        '020-1234567',
+        '020-0001234',
     ])('does not keep "%s"', async (word) => {
         await countSearchWord(scope, { word, results: 0 });
         expect(count).not.toHaveBeenCalled();

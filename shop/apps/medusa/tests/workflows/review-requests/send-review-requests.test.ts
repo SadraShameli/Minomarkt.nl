@@ -80,7 +80,7 @@ let scope: MedusaContainer;
 
 function record(changes: object = {}) {
     return {
-        access_key: 'key/with+signs',
+        access_key: 'a/b+c',
         email_key: EMAIL_KEY,
         handed_over_together: false,
         order_id: ORDER_ID,
@@ -218,14 +218,14 @@ describe('asking for a review', () => {
                 dishes: [
                     {
                         address:
-                            '/product/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&key=key%2Fwith%2Bsigns#reviews',
+                            '/product/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&key=a%2Fb%2Bc#reviews',
                         name: 'Pizza Voorbeeld',
                         photo: null,
                     },
                 ],
                 googleUrl: null,
-                stopAddress: '/afmelden/?key=key%2Fwith%2Bsigns',
-                stopAtOnceAddress: '/api/afmelden?key=key%2Fwith%2Bsigns',
+                stopAddress: '/afmelden/?key=a%2Fb%2Bc',
+                stopAtOnceAddress: '/api/afmelden?key=a%2Fb%2Bc',
             }),
         });
         expect(requests[0]).toMatchObject({

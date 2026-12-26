@@ -3,6 +3,7 @@ import type {
     MedusaContainer,
 } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import type { Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { findMember } from '../../modules/staff/access/staff-person.ts';
@@ -15,6 +16,8 @@ export interface FoundStaff {
     readonly email: string;
     readonly firstName: string;
     readonly id: string;
+    readonly name: string;
+    readonly role: Role;
     readonly userId: string;
 }
 
@@ -34,6 +37,13 @@ export async function findStaff(
     if (member === null) {
         return null;
     }
-    const { email, id, name } = member;
-    return { email, firstName: name.trim().split(/\s/, 1).join(''), id, userId };
+    const { email, id, name, role } = member;
+    return {
+        email,
+        firstName: name.trim().split(/\s/, 1).join(''),
+        id,
+        name,
+        role,
+        userId,
+    };
 }

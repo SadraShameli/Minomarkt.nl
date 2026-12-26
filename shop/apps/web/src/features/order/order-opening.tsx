@@ -72,8 +72,9 @@ function Fact({
             </dt>
             <dd
                 className={cn(
-                    'mt-0.5 leading-[1.15] font-extrabold tracking-[-0.02em]',
+                    'mt-0.5 font-extrabold tracking-[-0.02em]',
                     isMoment ? MOMENT : 'text-[16px] desktop:text-[22px]',
+                    'leading-[1.15]',
                 )}
             >
                 {children}

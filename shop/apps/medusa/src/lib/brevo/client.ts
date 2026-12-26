@@ -1,5 +1,6 @@
 import { BrevoClient, BrevoError } from '@getbrevo/brevo';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
+import { NewsletterProvider } from '@minomarkt/shared/settings/newsletter';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -155,17 +156,32 @@ function idOf(text: string): number | null {
     return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+function openClient(apiKey: string): BrevoClient {
+    return new BrevoClient({
+        apiKey,
+        maxRetries: 0,
+        timeoutInSeconds: LONGEST_WAIT_SECONDS,
+    });
+}
+
+export async function readBrevoAccount(apiKey: string): Promise<void> {
+    await openClient(apiKey).account.getAccount();
+}
+
+export async function readBrevoList(
+    apiKey: string,
+    listId: number,
+): Promise<void> {
+    await openClient(apiKey).contacts.getList({ listId });
+}
+
 export function connectBrevo({
     enabled,
     key,
     listId,
     templateId,
 }: BrevoSetup): Brevo {
-    const { contacts, transactionalEmails } = new BrevoClient({
-        apiKey: key,
-        maxRetries: 0,
-        timeoutInSeconds: LONGEST_WAIT_SECONDS,
-    });
+    const { contacts, transactionalEmails } = openClient(key);
 
     async function readStanding(
         email: string,
@@ -322,6 +338,10 @@ export function connectBrevo({
     };
 }
 
+export async function isNewsletterOn(): Promise<boolean> {
+    return (await readSettings(SettingGroup.Newsletter)).enabled;
+}
+
 export async function openBrevo(): Promise<Brevo | null> {
     if (!mayLeave(OutsideService.Brevo)) {
         return pretendBrevo;
@@ -331,7 +351,9 @@ export async function openBrevo(): Promise<Brevo | null> {
         readKey(SettingGroup.Newsletter, 'brevoKey'),
     ]);
     const listId = idOf(settings.brevoListId);
-    return key.ok && listId !== null
+    return settings.provider === NewsletterProvider.Brevo &&
+        key.ok &&
+        listId !== null
         ? connectBrevo({
               enabled: settings.enabled,
               key: key.value,

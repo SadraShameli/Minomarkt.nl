@@ -165,8 +165,8 @@ const ACCOUNT = '/store/shop/account';
 const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ['POST', '/store/shop/cart', [LimitName.AjaxNonce]],
     ['POST', `${CART}/packages`, [LimitName.AjaxBundle]],
-    ['POST', `${CART}/packages/one`, [LimitName.AjaxBundle]],
-    ['POST', `${CART}/packages/one/remove`, [LimitName.AjaxBundle]],
+    ['POST', `${CART}/packages/one`, [LimitName.AjaxCart]],
+    ['POST', `${CART}/packages/one/remove`, [LimitName.AjaxCart]],
     ['POST', `${CART}/coupon`, [LimitName.AjaxCoupon]],
     ['POST', `${CART}/coupon/remove`, [LimitName.AjaxCoupon]],
     ['POST', `${CART}/welcome`, [LimitName.AjaxCoupon]],

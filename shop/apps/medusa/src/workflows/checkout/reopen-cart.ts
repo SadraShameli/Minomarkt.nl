@@ -42,7 +42,7 @@ import {
     nextPosition,
     REFRESH,
 } from '../cart/change-cart.ts';
-import { staysOnCart } from '../cart/check-coupon.ts';
+import { codeThatStandsAlone, staysOnCart } from '../cart/check-coupon.ts';
 import { isSameDish } from '../cart/check-line.ts';
 import { copyLinesStep, type LineToCopy } from '../cart/copy-lines.ts';
 import { joinNotes } from '../cart/join-carts.ts';
@@ -286,16 +286,18 @@ const planDiscounts = createStep(
                 ...new Set([...codesOf(cart), ...codesOf(old)]),
             ]),
         ]);
+        const staying = coupons.filter(staysOnCart).map(({ code }) => code);
+        const lonely = await codeThatStandsAlone(container, staying);
         return new StepResponse(
             changeOf(cartId, {
                 answer: cartId,
-                notes,
+                notes: {
+                    ...notes,
+                    ...(lonely !== null && { pointsWanted: 0 }),
+                },
                 refresh: {
                     ...REFRESH,
-                    promoCodes: coupons
-                        .filter(staysOnCart)
-                        .map(({ code }) => code)
-                        .filter((code) => code !== remembered),
+                    promoCodes: staying.filter((code) => code !== remembered),
                 },
             }),
         );

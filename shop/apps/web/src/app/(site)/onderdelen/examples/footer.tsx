@@ -20,7 +20,7 @@ const COMPANY: CompanyForSite = {
     kvk: '12345678',
     legalName: 'Voorbeeldwinkel',
     logo: null,
-    phone: '0201234567',
+    phone: '0200001234',
     socials: [
         { icon: 'instagram', name: 'Instagram', url: 'https://a.example.test/' },
         { icon: 'facebook', name: 'Facebook', url: 'https://b.example.test/' },

@@ -23,6 +23,13 @@ describe('one error', () => {
         [thrown('Error', { status: 503 }), 'Error 503'],
         [thrown('DatabaseError', { code: '42703' }), 'DatabaseError 42703'],
         [thrown('Error', { type: 'not_found' }), 'Error not_found'],
+        [
+            thrown('Error', {
+                code: 'shop:payment_unanswered',
+                type: 'not_allowed',
+            }),
+            'Error shop:payment_unanswered',
+        ],
         [{ message: SECRET, name: 'RangeError' }, 'RangeError'],
         [SECRET, 'Unknown error'],
         [null, 'Unknown error'],
@@ -32,6 +39,20 @@ describe('one error', () => {
 
     it('never shows a name or code that holds a text', () => {
         expect(describeError(thrown(SECRET, { code: SECRET }))).toBe('Error');
+    });
+});
+
+describe('a refusal of the shop', () => {
+    it('is named with the place that asked for it', () => {
+        const refusal = thrown('Error', { code: 'shop:busy' });
+        refusal.stack = [
+            'Error: {}',
+            '    at throwProblem (/x/shop/apps/medusa/src/lib/problem.ts:27:15)',
+            '    at pay (/x/shop/apps/medusa/src/workflows/pay.ts:9:1)',
+        ].join('\n');
+        expect(describeError(new AggregateError([refusal]))).toBe(
+            'AggregateError: Error shop:busy at medusa/src/workflows/pay.ts:9',
+        );
     });
 });
 

@@ -57,6 +57,9 @@ const doubles = vi.hoisted(() => ({
 
 vi.mock('@sentry/bun', () => ({
     captureException: doubles.captureException,
+    getIsolationScope: () => null,
+    setUser: vi.fn(),
+    withIsolationScope: (work: () => unknown) => work(),
 }));
 
 vi.mock('@medusajs/framework/http', async (load) => ({

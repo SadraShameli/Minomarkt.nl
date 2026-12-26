@@ -56,7 +56,7 @@ describe('the organization', () => {
                 '@type': 'ContactPoint',
                 availableLanguage: 'nl',
                 contactType: 'customer service',
-                telephone: '+31201234567',
+                telephone: '+31200001234',
             },
             description:
                 'Mino Grill & Toast in winkelcentrum Voorbeeld, Voorbeeldstad: halal pizza’s, burgers en kapsalons om af te halen, en een Turkse en Perzische supermarkt en toko met een halal slager.',
@@ -164,7 +164,7 @@ describe('the restaurant', () => {
             priceRange: '€€',
             sameAs: PROFILES,
             servesCuisine: ['Turks', 'Pizza'],
-            telephone: '+31201234567',
+            telephone: '+31200001234',
         });
         expect(node.openingHoursSpecification).toHaveLength(7);
     });

@@ -105,7 +105,7 @@ describe('changing an order', () => {
             await screen.findByRole('button', { name: 'entry.save' }),
         );
         expect(
-            await screen.findByText(/Dit is intussen veranderd/),
+            await screen.findByText('problems.changed_meanwhile'),
         ).toBeTruthy();
         await waitFor(() =>
             expect(bodiesTo('/change/preview')).toHaveLength(2),

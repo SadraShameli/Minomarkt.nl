@@ -56,8 +56,8 @@ export function lateOf({
         : null;
 }
 
-function shortageOf({ subject }: AlertRow): number | null {
-    const shortage = Number(subject.split(':').at(-1));
+function shortageOf({ key }: AlertRow): number | null {
+    const shortage = Number(key.split(':').at(-2));
     return Number.isInteger(shortage) ? shortage : null;
 }
 

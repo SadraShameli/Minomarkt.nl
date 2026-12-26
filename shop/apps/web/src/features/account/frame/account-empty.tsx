@@ -2,11 +2,10 @@ import type { DrawingName } from '~/components/drawings';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
-import { ButtonLink } from '~/components/page/button-link';
+import { OrderPageLink } from '~/components/page/order-page-link';
 
 import { AccountDrawing, DrawingShadow } from './account-drawing';
 import { ACCOUNT_HEADING, ACCOUNT_TEXT } from './account-frame';
-import { FOOD_ADDRESS } from './sections';
 
 interface AccountEmptyProps {
     readonly drawing: DrawingName;
@@ -31,10 +30,7 @@ export function AccountEmpty({ drawing, text, title }: AccountEmptyProps) {
                 <Enter
                     effect={EntranceEffect.Rise}
                     render={
-                        <ButtonLink
-                            className="mt-5 w-full desktop:mt-8 desktop:w-auto"
-                            href={FOOD_ADDRESS}
-                        />
+                        <OrderPageLink className="mt-5 w-full desktop:mt-8 desktop:w-auto" />
                     }
                 >
                     Eten bestellen

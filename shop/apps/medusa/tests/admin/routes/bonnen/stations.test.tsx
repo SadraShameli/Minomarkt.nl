@@ -18,9 +18,6 @@ vi.mock(
         useConfirmedAction: () => ({ isRunning: false, run: vi.fn() }),
     }),
 );
-vi.mock('../../../../src/admin/routes/bonnen/print-settings.tsx', () => ({
-    PrintSettings: () => <p>the settings</p>,
-}));
 
 const SEEN = new Date('2027-01-09T14:29:50.000Z');
 
@@ -62,7 +59,6 @@ describe('the stations', () => {
         expect(
             screen.getAllByRole('button').map((one) => one.textContent),
         ).toEqual(['pair.title', 'pair.revoke']);
-        expect(screen.getByText('the settings')).toBeDefined();
     });
 
     it('are only shown to staff', () => {
@@ -70,7 +66,6 @@ describe('the stations', () => {
         show();
         expect(screen.getByText('Keuken')).toBeDefined();
         expect(screen.queryAllByRole('button')).toEqual([]);
-        expect(screen.queryByText('the settings')).toBeNull();
     });
 
     it('say how to pair one, and that the VAT number is missing', () => {

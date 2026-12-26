@@ -193,6 +193,34 @@ export class CouponsService extends MedusaService({ CouponRule, CouponUse }) {
         });
     }
 
+    useAgain(
+        scope: MedusaContainer,
+        { promotionId, orderId }: CouponOnOrder,
+    ): Promise<boolean> {
+        return this.change(scope, promotionId, async (context) => {
+            const owner = { order_id: orderId };
+            if (await this.findActive(promotionId, [owner], context)) {
+                return false;
+            }
+            const [last] = await this.listCouponUses(
+                {
+                    ...owner,
+                    promotion_id: promotionId,
+                    state: CouponUseState.GivenBack,
+                },
+                { order: { updated_at: 'DESC' }, take: 1 },
+                context,
+            );
+            if (last) {
+                await this.updateCouponUses(
+                    { id: last.id, state: CouponUseState.Used },
+                    context,
+                );
+            }
+            return last !== undefined;
+        });
+    }
+
     takeAgain(
         scope: MedusaContainer,
         {
