@@ -1,0 +1,56 @@
+# The Owner's Constraints
+
+**Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
+
+Everything the owner decided or demanded, for every reviewer and builder. "Hard" means no exception without the owner's word. A new constraint is added here on the same day.
+
+| # | Constraint | Hard |
+| --- | --- | --- |
+| C1 | Nothing is dropped, postponed or half done, not even the most basic part. A late part moves the launch | Yes |
+| C2 | Existing solutions first, for all current custom code and every library. Use as many of Medusa's features as possible. Make things ourselves only if absolutely needed | Yes |
+| C3 | Libraries are the most used, most popular and most starred ones. No young or little-used package | Yes |
+| C4 | Never stop at the first search. Every choice shows what was searched, the numbers and the source | Yes |
+| C5 | What we make ourselves for the site uses shadcn as much as possible, also its ready blocks such as login. An own component only if there is absolutely no other way. This is a general rule for our own screens: ready third-party screens, such as the Medusa and Payload admins, are used as they are and never rebuilt in shadcn | Yes |
+| C6 | No test, lint, format, type check or build runs before every line of the whole project is written and refactored. One round at the very end, before going live. Outside this: starting the app to build or show a page, images for trials and rehearsals built by GitHub Actions, small trials of risky choices before building (none with money, C29), rehearsals of the data move, and the search for leaked secrets | Yes |
+| C7 | New unit and browser tests are written, as in the owner's other projects. Only the new tests run | Yes |
+| C8 | Agents must not work slowly. About 20 Opus 5.6 agents at medium effort, with the work divided and planned ahead | Yes |
+| C9 | Target: finished on 9 January 2027 | No, C1 wins |
+| C10 | Next.js, Medusa, Payload and Mollie, hosted on Dokploy | Yes |
+| C11 | Same design as now, everything in Tailwind and shadcn from day one | Yes |
+| C12 | Everything is ready before one switch. Ordering closes one evening after 21:00 and opens before 12:00 | Yes |
+| C13 | All old data moves | Yes |
+| C14 | Staff work in the dashboard and in Telegram | Yes |
+| C15 | The code lives in this repository, on its own branch until the switch | Yes |
+| C16 | The current shop does not change during the build, except for emergencies | Yes |
+| C17 | People's mail arrives in a normal mailbox; Lettermint sends the shop's mail | Yes |
+| C18 | Guests get a confirmation by email, or by SMS without an address | Yes |
+| C19 | Only the owner refunds a part, or enters and changes orders by hand | Yes |
+| C20 | Orders are kept 7 years, form requests 1 year after closing, technical data 90 days | Yes |
+| C21 | Review requests go out, with a way to refuse | Yes |
+| C22 | Every review finding is fixed, also the smallest | Yes |
+| C23 | Questions go to the owner only when really needed | Yes |
+| C24 | The owner arranges the Hostinger plan | Yes |
+| C25 | Staff use Medusa's own dashboard, on a separate address. No own staff dashboard. Screens Medusa lacks are added inside it with Medusa's own extension system and components | Yes |
+| C26 | Bun only, for everything: installing packages, running scripts and running the live server. No Node.js runtime, pnpm, npm or yarn | Yes |
+| C27 | From the project rules: Dutch with "je", current colours, no red, food first, no public secrets or customer data, deploys and real orders only on the owner's word | Yes |
+| C28 | Later the owner wants to buy ads at Google (no ads on the site itself). The shop must be ready to measure them | Yes |
+| C29 | No money trials before building. Paying, refunds, rounding and VAT are checked in the one test round at the end | Yes |
+| C30 | Everyone may write a review; reviews from real buyers are marked | Yes |
+| C31 | Google Analytics is the only visitor counter; the WPMU DEV counter stops with WordPress | Yes |
+| C32 | The git history stays as it is | Yes |
+
+## Independent reviews
+
+Reviewers are new agents who did not write or research the part. They get this file, the spec, the inventory, the technical direction and the research, but not the lead's opinion.
+
+1. **After the research**, on the spec and every choice in it.
+2. **After the plan and the tasks are written**, on all of it together, before the owner is asked for the go.
+
+Each reviewer:
+
+- gives every constraint above a verdict, kept, broken or not provable, with the file and line that shows it;
+- searches again for existing solutions wherever the plan says "own code" or "nothing found", and tries to prove it wrong;
+- checks numbers, versions and claims at the source instead of trusting them;
+- looks for contradictions between the files, and for inventory lines that no requirement or task covers.
+
+Every finding is fixed, then a new reviewer checks the fixes. This repeats until no finding is left. Only then come the questions for the owner, and only those that the owner alone can answer.

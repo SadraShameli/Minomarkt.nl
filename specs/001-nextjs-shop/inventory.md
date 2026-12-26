@@ -1,0 +1,325 @@
+# Inventory of the Current Shop
+
+**Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
+
+What exists today and must exist in the new shop. The first four lists were read from the code by a script, the rest from the two code reviews. The live settings, switched-on mails, plugins, coupons and payment methods are still to be added from the live shop, read-only, before the plan (step 3 in technical-direction.md). The owner approves the finished list before the plan (FR-087).
+
+## Staff actions
+
+"Staff" means staff and owner. The first rows come from Telegram and count for the dashboard too. The rows from "Refund one dish" on are for the dashboard only; Telegram keeps what it can do today. They come from the requirements or today's rights in WordPress.
+
+| Action | Role | Asks to confirm | Touches personal data |
+| --- | --- | --- | --- |
+| Switch a dish or choice on or off | Staff | No | No |
+| Empty the caches | Owner | Yes | No |
+| Refresh the Telegram command list | Owner | No | No |
+| Refresh the Telegram connection | Owner | No | No |
+| Make a coupon | Owner | Yes | No |
+| Switch off a coupon | Owner | Yes | No |
+| Change a form request | Owner | Yes | Yes |
+| Correct points | Owner | Yes | Yes |
+| Cancel an order, with refund | Staff | Yes | Yes |
+| Delay an order by 15 minutes | Staff | No | No |
+| Add an order note | Staff | No | Yes |
+| Change the order status | Staff | No | No |
+| Mark several orders picked up | Staff | Yes | No |
+| Close a pickup day | Owner | Yes | Yes |
+| Reopen a pickup day | Owner | Yes | No |
+| Move an order to another time | Owner | Yes | No |
+| Print a receipt again | Staff | No | No |
+| Download a receipt | Staff | No | Yes |
+| Download sales figures | Staff | No | No |
+| See sales over a chosen period | Owner | No | No |
+| Refund one dish or an amount | Owner, in the dashboard only | Yes | Yes |
+| Enter or change an order by hand | Owner, in the dashboard only | Yes | Yes |
+| Download the tax report | Owner, in the dashboard only | No | No |
+| Find or download the data of a customer or guest | Staff | No | Yes |
+| Erase the data of a customer or guest | Staff | Yes | Yes |
+| Stop or restart online ordering | Owner | Yes | No |
+| Send an order mail again, or a note to the customer | Staff | No | Yes |
+| Approve or answer a review | Owner | No | Yes |
+| Correct an account or send a password link | Owner | Yes | Yes |
+| Set stock numbers, or change a choice for one dish | Owner | No | No |
+| Pair or withdraw a printer station | Owner | Yes | No |
+| Release, retry or cancel a print job | Staff | Only when uncertain | No |
+| Add, change or remove staff | Owner | Yes | Yes |
+
+## Telegram commands
+
+| Command | What it does | Role |
+| --- | --- | --- |
+| `/menu` | Open het hoofdmenu van de Mino-bot. | Staff |
+| `/vandaag` | Bekijk de bestellingen die vandaag worden afgehaald. | Staff |
+| `/open` | Bekijk bestellingen die nog niet zijn afgehandeld. | Staff |
+| `/bestelling` | Kies een bestelling uit de lijst of open die met het bestelnummer. | Staff |
+| `/zoek` | Bekijk recente bestellingen of zoek op nummer, naam, telefoonnummer of product. | Staff |
+| `/notitie` | Voeg een interne notitie toe aan een bestelling. | Staff |
+| `/notities` | Kies een bestelling om de notities te lezen of stuur een bestelnummer mee. | Staff |
+| `/opgehaald` | Selecteer de bestellingen die je hebt meegegeven en bevestig je selectie. | Staff |
+| `/voorraad` | Bekijk welke producten en opties uitstaan op de website. | Staff |
+| `/uit` | Zoek een product of optie om het uit te zetten op de website. | Staff |
+| `/aan` | Zoek een product of optie om het op de website weer aan te zetten. | Staff |
+| `/ochtend` | Bekijk de planning van vandaag en wat uitstaat op de website. | Staff |
+| `/avond` | Bekijk de omzet en afhandeling van de bestellingen van vandaag. | Staff |
+| `/cijfers` | Bekijk omzet en bestelcijfers over de beschikbare periodes. | Staff |
+| `/analyse` | Bekijk bestellingen, websitebezoek, Google zoeken en het bedrijfsprofiel per dag, week of maand. | Owner |
+| `/afhalen` | Bekijk afhaaltijden, vrije plaatsen en geplande sluitingen. | Staff |
+| `/beheer` | Open het beheermenu voor de eigenaar. | Owner |
+| `/sluiten` | Sluit afhalen op een gekozen datum. Je kunt een reden invullen. | Owner |
+| `/cache` | Leeg de caches van de website na bevestiging. | Owner |
+| `/webhook` | Vernieuw de botverbinding en de lijst met opdrachten. | Owner |
+| `/klant` | Blader door klantaccounts of zoek een klant en bekijk het saldo van Mino Punten. | Staff |
+| `/punten` | Voeg Mino Punten toe aan een klant of trek punten af. | Owner |
+| `/coupon` | Bekijk recente kortingscodes of maak een nieuwe code aan. | Owner |
+| `/verzet` | Verplaats het afhaalmoment van een bestelling naar een andere dag of tijd. | Owner |
+| `/printer` | Bekijk de wachtrij of stuur een bon opnieuw naar de printer. | Staff |
+| `/formulieren` | Lees inzendingen en wissel tussen inbox, spam en prullenbak. | Staff |
+| `/preorders` | Bekijk per voorbestelproduct de afhaaldatum, besteldeadline en voorraad. | Staff |
+| `/statiegeld` | Bekijk statiegeld per product of filter op productcategorie. | Staff |
+| `/reviews` | Bekijk beoordelingsverzoeken en beoordelingen die op controle wachten. | Staff |
+| `/puntenstats` | Bekijk hoeveel punten klanten sparen, inwisselen en nog hebben. | Owner |
+| `/wie` | Bekijk wie toegang heeft tot de bot en welke rol iedereen heeft. | Owner |
+| `/log` | Bekijk recente beheeracties en filter eventueel op hun uitkomst. | Owner |
+| `/hulp` | Bekijk welke opdrachten je kunt gebruiken en wat ze doen. | Staff |
+
+## Settings the owner can change
+
+- **Packages page:** Titel, Tekst, Omschrijving voor Google, Foto van pakket
+- **Footer:** Footer, Logos, Nieuwsbrief, Nieuwsbrief titel, Nieuwsbrief beschrijving, Nieuwsbriefformulier tonen, Settings, Show Logo, Show Logos, Show Socials
+- **Shop, company, opening hours, services and pages:** Branding, 404 Error Title, 404 Error Description, Company Info, Contact, Phone, Email, KvK, VAT, Address, Postcode, City, Locality, Latitude, Longitude, Socials, Social URL, Opening Times, Name, Afhaaltijden webshop, Days, Day, Opening Time, Closing Time, Closed, Restaurant, Andere namen, Naam, Keukens, Keuken, Prijsklasse, Geaccepteerde betaalmethoden, Bediend gebied, Accepteert reserveringen, Thuisbezorgd-link, API, Google Maps API Key, Google Maps Place ID, Google Maps Place Name, Postcode.eu API Key, Postcode.eu API Secret, Bird API Key, Bird afzender, SMS naar klanten, Shop, Shopping, Enable Shopping, Toon "Geen servicekosten bij afhalen", Statiegeld tonen, Pages, Product Overview Page, Menupagina, Winkelpagina, Pagina Over ons, Contactpagina, Cateringpagina, Kennisbank pagina, Cookiebeleid
+- **Google:** Verbinding, OAuth Client ID, OAuth Client Secret, Bedrijfsprofiel, Menukaart synchroniseren inschakelen, Google-account-ID, Google-locatie-ID, Rapportcijfers, GA4-property-ID, Search Console-property, Klantlogin
+- **Points:** Algemeen, Programma inschakelen, Punten verdienen, Verdien-rate (punten per €), Afronding, Punten inwisselen, Waarde per punt (€), Minimum punten om in te wisselen, Maximale korting per bestelling, Maximum (percentage of vast bedrag), Vervaldatum, Vervalmodus, Aantal dagen, Punten terugdraaien bij annulering of terugbetaling
+- **Newsletter:** Nieuwsbrief inschakelen, E-mailprovider, Webhook secret, Webhook-URL voor je e-mailprovider
+- **Telegram and staff:** Notificaties, Kanalen, Type, Inschakelen, Bot token, Ontvangers, Label, Chat ID, Ingeschakeld, Gebeurtenissen, Webhook secret, Webhook basis-URL (lokaal testen), Webhook, Formulierinzendingen in de chat, Beheerders, Naam, Rol, Chataccounts, Platform, Gebruikers-ID
+- **Pickup and order limits:** Afhaal-instellingen, Slot-duur (minuten), Max bestellingen per slot, Minimum voorbereidingstijd (minuten), Onbetaalde bestelling houdt slot vast (minuten), Hoeveel dagen vooruit tonen, Uitzonderingsdagen (feestdagen, vakanties), Datum, Gesloten, Open (indien afwijkend), Sluit (indien afwijkend), Bestellimieten, Max artikelen per bestelling, Max gewicht per bestelling (kg), Max per product, Afrekenen, Opgeslagen adressen tonen bij afrekenen
+- **Review requests:** Google review-link, Wachttijd na afhalen (uren), Maximaal één verzoek per klant per (dagen)
+- **Search:** Algolia, Algolia inschakelen, Application ID, Search API Key, Write API Key
+- **Error reports:** General, Sentry inschakelen, Omgeving, Stuur PII mee, PHP, PHP DSN, Traces sample rate, Browser, Browser DSN, Browser traces sample rate, Session replay rate, Error replay rate
+- **Welcome offer:** Welkomstaanbieding actief, Kortingscode, Welkomstpagina
+
+## Background work
+
+| Job | When |
+| --- | --- |
+| Alert 60 minutes before pickup, and when an order is overdue | Every 2 minutes |
+| Pickup reminder to the customer, 4 hours before, for orders placed at least 6 hours ahead | Every 5 minutes |
+| Newsletter signups that still have to be sent on | Every 5 minutes |
+| Check of the stock of choices | Every 5 minutes |
+| Smaller copies of new photos | Every 5 minutes |
+| Google menu | Every hour |
+| Points expiry | 03:00 |
+| Best-seller order in search, over 90 days | 04:00 |
+| Search refresh | 05:00 |
+| Morning report | 09:00 |
+| Review requests | 11:00 |
+| Evening report | 21:00 |
+| Google figures to the owners, after the morning report: yesterday every day, the past week on Thursday, the past month on the 4th | 09:00 |
+| Brevo contact updated after a pickup, with consent | After each pickup |
+| Dishes to Merchant Center | When a dish changes |
+| Unpaid orders get "payment expired" when the hold ends, with the mail "Geannuleerd, niet betaald", and are cancelled after their pickup time | Every few minutes |
+| Start and end of offer prices | On their date |
+| Clean-up of old measurements, and of the search log after 90 days | 04:00 |
+
+A daily job that was missed may still run within one hour, except on the day of the switch (switch-plan.md).
+
+## Alerts to staff
+
+- New order, and order cancelled or failed
+- Order due in 60 minutes, or overdue
+- Automatic refund failed
+- SMS failed: call the customer
+- Payment arrived late for a pickup time that is full or impossible
+- Online payment on a cash, paid or cancelled order, or with another amount
+- Dish sold out or low in stock
+- Points booking failed, skipped or short, or a negative balance
+- Welcome offer used a second time (as a note on the order)
+- New form request, and new review to approve
+- Telegram bot removed or blocked, or made administrator; Telegram group with a new number
+- New customer account
+- Newsletter opt-out that did not reach Brevo
+- Email address that must be put back by hand
+- Dish sold below its stock
+- Dish without a VAT rate, preorder dish without a stock limit, keys that cannot be read
+
+## Messages to customers
+
+- By email, with an address: order confirmation, reminder, ready, cancelled, full or partial refund, payment failed with a link to order again, payment link, order details sent again, a note from staff, review request
+- By SMS: order ready, order delayed; for a guest without email also the confirmation with a link, and a cancellation
+- Account: new account, sign-in link, forgotten password, new email address to confirm, "this was not me" link to the old address, "your password was changed", "your email address was changed"
+- Privacy: confirming a request to see or erase data, and its result
+- To confirm on the live shop: receipt or invoice mail, order on hold, order withdrawal to customer and staff, notices in the WooCommerce phone app, weekly mail overview
+- Other: receipt of the contact form, confirmation of a newsletter signup, stock alert and its confirmation
+
+## Every email
+
+Read from the test list in the code, which can send each one (79, and three per form). The names are the Dutch ones used there. The live shop still has to show which are switched on; every one that is on gets built.
+
+- **To customers (34):** Afhaalbevestiging; Afhaalbevestiging, contant betalen; Afhaalbevestiging met korting; Afhaalherinnering; Klaar om op te halen; Geannuleerd; Geannuleerd, niet betaald; Beoordeling vragen; Bestelling ontvangen; Bestelling afgerond; Geannuleerd, standaard; In de wacht; Betaling mislukt; Betaallink; Bestelgegevens, betaald; Terugbetaald; Gedeeltelijk terugbetaald; Notitie bij bestelling; Kassabon; Kassabon, terugbetaald; Wachtwoord gewijzigd; E-mailadres gewijzigd; Nieuw account, wachtwoord instellen; Nieuw account, eigen wachtwoord; Nieuw wachtwoord; E-mailadres bevestigen; Inloglink; Nieuw e-mailadres bevestigen; E-mailadres wijzigen: melding aan het oude adres; Nieuwsbrief: aanmelding bevestigen (live verstuurt Brevo deze); Inloglink na afrekenen; WordPress: inloggegevens; WordPress: nieuw wachtwoord; WordPress: nieuw e-mailadres bevestigen
+- **To the shop's mailbox (16):** nieuwe bestelling; bestelling geannuleerd; bestelling mislukt; nieuw beheeradres bevestigen; beheeradres gewijzigd; nieuw account; terugbetaling mislukt; nieuwsbrief-afmelding verwerken; lage voorraad; uitverkocht; nabestelling; betaalmethode ingeschakeld; Mino Punten-boeking mislukt; Mino Punten-saldo onvoldoende; negatief Mino Punten-saldo; Mino Punten-boeking overgeslagen
+- **Per form (catering, contact, newsletter):** confirmation to the sender, a message to the shop, and a message to the shop when the request is doubtful
+- **From WordPress, WooCommerce or plugins, to check on the live shop (29):** Beheer: WordPress-update mislukt; Beheer: genoemd in een notitie; Beheer: WooCommerce-rapport klaar; Beheer: WooCommerce-app aangemeld; Beheer: afbeeldingen verkleind; Beheer: weekoverzicht van de e-mail; WordPress: gegevens opvragen bevestigen; WordPress: gegevens wissen bevestigen; WordPress: gegevens klaar; WordPress: gegevens gewist; Beheer: gegevensverzoek bevestigd; Beheer: WordPress nieuw account; Beheer: wachtwoord gewijzigd; Beheer: nieuwe beoordeling; Beheer: beoordeling goedkeuren; Beheer: plugins bijgewerkt; Beheer: plugin-update mislukt; Beheer: WordPress bijgewerkt; Beheer: technisch probleem; Kassabon, gedeeltelijk terugbetaald; Annulering aangevraagd; Beheer: annulering aangevraagd; Verzending aangemaakt; Verzending gewijzigd; Verzending verwijderd; Voorraadmelding bevestigen; Voorraadmelding bevestigd; Weer op voorraad; Beoordeling vragen, van WooCommerce
+
+All of them have the shop's own look: logo, colours, own letter type, dish photos, order table, contact details and Chamber of Commerce number. In the new shop each also has a plain text version.
+
+The newsletter itself is written and sent in Brevo, with the shop's template there. That does not change.
+
+## Reports
+
+- Staff: sales, orders, best-selling dishes, busiest hours, figures per day, order source, payment method, outcome, comparison with earlier periods, cash received and still due
+- Owner: day, week and month with orders, visitors, Google search and Google business profile together
+- On request: points, deposits, preorders, reviews
+- Standard shop reports: orders, dishes, categories, coupons, customers, stock and tax
+- Downloads: PDF, image and table file
+
+## Printing
+
+Hold and release, automatic release, pair and revoke a station, default printer and paper size, station online or not, preview, test receipt, sound, retry, cancel, reprint, and a check before an uncertain job is tried again.
+
+The connector is a program of its own, for Windows and macOS, over IPP and ESC/POS (`assets/print-connector`, `assets/printing`). Its code moves unchanged into the new shop's folder. The computers in the shop keep their pairing, and their start command keeps working or is changed before the switch.
+
+## Form requests
+
+Read and unread with a count; inbox, doubtful, spam and trash; restore and delete for good; assign, unassign, close and reopen; search, filter by form and period; bulk changes; a repeated request is kept once.
+
+## Data that moves
+
+- Customers, addresses, sign-in methods, saved dishes, allergens to avoid, message choices
+- Marketing opt-outs with the key that makes them usable, newsletter consent, signups waiting for confirmation, stock alerts
+- Orders with their numbers, notes, history, refunds and payment references; "already sent" marks of messages, prints and statistics
+- Points with every entry, expiry and balances that do not count yet
+- Coupons with use per person; reviews, also those waiting for approval
+- Dishes, choices, stock, packages, categories, allergens, ingredients, diets, preorders, deposits
+- Pages, articles, questions, menus, photos with folders, menu designs, legal texts
+- Closed days, days with other hours, all settings
+- Form requests; the staff action log; staff and their Telegram accounts; printer stations and print history
+- Redirects, former addresses of pages and categories, and the addresses of printed QR codes
+- Name and phone of another collector on old orders, and form fields that new forms no longer ask
+- Quotes, partner logos, preferred pickup times, personal refusal of measuring
+- Search titles and descriptions per page and category, and the origin of orders
+- Every price with the dates it was valid, as far as the backups of the last 30 days show it
+
+## Menu designs
+
+Two for the shop TV, a tri-fold, a table menu, a grill menu and a menu card for print, each with its own settings and downloads as image, PDF or bundle.
+
+## Page blocks
+
+Every block with the fields the owner fills in (26):
+
+- **Accordion:** Titel, Tekst, Vragen, Vraag, Vragen uit het menu FAQ gebruiken, Zelf vragen kiezen, Groepen vragen, Gekozen vragen
+- **Account dashboard:** Heading, Intro tekst
+- **Bundle:** Titel, Selecteer pakketten
+- **Cart:** Heading, Intro tekst, Toon cross-sells
+- **Checkout:** Heading, Intro tekst
+- **Company details:** Titel, Tekst
+- **Consent switches:** no own fields
+- **Cookie list:** no own fields
+- **Counter:** Cijfers, Voor het cijfer, Cijfer, Na het cijfer, Tekst
+- **Form:** Titel, Tekst, Formulier, Hoeveel eten, Gerechten met advies, Naam, Advies, Foto van gerecht, Artikel uit de kennisbank
+- **Google map:** Titel, Titel en tekst tonen, Contactgegevens tonen, Openingstijden tonen, Kaart tonen, Adres tonen, Telefoon tonen, E-mail tonen
+- **Hero header compact:** Titel
+- **Image grid:** Titel, Tekst, Foto's met een link, Link
+- **Knowledge base:** Titel
+- **Latest articles:** Titel, Tekst, Aantal artikelen
+- **Menu board:** no own fields
+- **Menu book:** Welke categorieën, Categorieën, Categorie, Kolom met keuzes, Extra keuzes, Gerechten, Hoog vak op het scherm, Ingrediënten tonen, Allergenen tonen
+- **Ordering facts:** Titel
+- **Photo gallery:** Titel, Tekst, Foto’s
+- **Product overview:** Titel, Tekst, Titel en tekst tonen, Volgorde van de categorieën
+- **Product selection:** Titel, Tekst, Gerechten
+- **Shop hero:** Regel boven de titel, Titel, Tekst, Gerechten in de opening, Knoppen
+- **Slider quote:** Titel, Beoordelingen
+- **Split content:** Titel, Korte weetjes, Woord, Tekening, Uitleg voor schermlezers, Gerechten op de foto's
+- **Split icon:** Titel, Onderdelen
+- **Welcome offer:** Titel, Tekst, Voordelen van direct bestellen, Voordeel
+
+## Fields per kind of content
+
+- **Dish:** Gebruiksaanwijzing, Related Products Title, Related Products Text, Related Products Button, Statiegeld, Voorbestelling, Afhaaldatum voorbestelling, Bestellen kan tot; also name, texts, price, offer price with start and end (the "was" price is calculated, FR-022), product number, weight, stock, photos, categories, tags such as "Pittig", allergens, ingredients, diets, order in the list, hidden from the list, linked extras, price per piece or per kilo
+- **Choices of a dish:** Product-opties, Toegewezen optie-groepen, Optie-groep, Overrides per optie, Optie slug, Beschikbaarheid, Toeslag override (€, leeg = erven), Voorraad (leeg = onbeperkt), Label override
+- **Choice group:** Titel, Hulptekst, Selectietype, Verplicht, Min. selecties, Max. selecties (0 = ongelimiteerd), Alleen tonen als groep, bij optie(s), Opties, Label, Toeslag (€), Korte beschrijving, Standaard geselecteerd, Beschikbaar, Allergenen, Gekoppeld ingrediënt
+- **Package:** Subtitel, Omschrijving, Vierkante foto, Producten in dit pakket, Product, Aantal, Prijsmodus, Waarde (percentage of bedrag)
+- **Category:** Soort gerecht, Hier niet tonen, Korte naam op de homepage, Plek op de homepage; also name, text, photo, order
+- **Menu item:** Tekst overzichtslink, Link onderaan submenu, Pakketten in submenu, Menusecties in submenu; also a picture. There are three menus: main, footer and legal
+- **Quote:** name, role, text. **Partner logo:** picture, link. **Question:** question, answer, group. **Article:** title, text, photo, topic
+- **Address of a customer:** Adressenboek, ID, Label, Voornaam, Achternaam, Bedrijf, Postcode, Straat, Huisnummer, Plaats, Telefoon, Standaardadres
+- **All content:** drafts, planned publishing, earlier versions, a page behind a password, logos and drawings as SVG, cleaned on upload
+
+## Other things customers have
+
+- Preferred pickup time in the account, chosen beforehand at the checkout
+- WhatsApp as a way to contact, in the footer and on Contact
+- News feed (RSS) of the articles
+- In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article
+- Search that keeps working when Algolia is down
+- The hint "order before ... for today" near closing time
+- Light and dark choice on the menu board
+
+## Cookies and services
+
+| Kind | Services | Starts |
+| --- | --- | --- |
+| Functional | Shop, sign-in, page cache, Google sign-in, Mollie | Always |
+| Statistics | Google Analytics, order origin | Runs until refused |
+| Statistics | Microsoft Clarity, Algolia clicks | After a yes |
+| Marketing | Google Maps (or with its own button), Google customer reviews | After a yes |
+
+The WPMU DEV page counter stops with WordPress; Google Analytics counts the same visits (C31).
+
+Each service has its own list of cookies with a purpose and period, which the cookie page shows. That list is in `src/Consent/ConsentService.php` and moves along, changed only where a cookie no longer exists.
+
+## Measured events
+
+- In the browser: `add_to_cart`, `add_to_wishlist`, `coupon_applied`, `coupon_rejected`, `filter_menu`, `login`, `remove_from_wishlist`, `review_submit`, `search`, `select_pickup_slot`, `sign_up`, `add_payment_info`, `begin_checkout`, `checkout_rejected`, `delivery_click`, `form_error`, `generate_lead`, `remove_from_cart`, `select_item`, `view_cart`, `view_item`, `view_item_list`, `web_vital`
+- From the server: `order_placed`, `purchase`
+- From Tag Manager: `contact_click` (phone, email, WhatsApp, directions), `scroll_depth` (25, 50, 75, 100)
+- Algolia: dish viewed, result clicked, order completed
+
+## Limits on attempts
+
+The names are the ones in the code. The last column is what happens when the counter itself does not work.
+
+| What | Limit | Without counter |
+| --- | --- | --- |
+| Ajax nonce | 120 in 10 minutes | Let through |
+| Ajax bundle | 60 in 10 minutes | Let through |
+| Ajax coupon | 30 in 10 minutes | Let through |
+| Ajax cart | 300 in 10 minutes | Let through |
+| Checkout submit | 5 in 30 minutes | Let through |
+| Product review | 5 in 1 hour | Let through |
+| Site form | 5 in 15 minutes | Let through |
+| Form start | 120 in 10 minutes | Let through |
+| Form mail total | 30 in 1 day | Refuse |
+| Doubtful form mail | 10 in 1 day | Refuse |
+| Doubtful newsletter entry | 20 in 1 day | Let through |
+| Form receipt | 1 in 1 day | Refuse |
+| Login ip | 20 in 15 minutes | Refuse |
+| Login user | 5 in 15 minutes | Refuse |
+| Lost password ip | 5 in 1 hour | Refuse |
+| Lost password identifier | 5 in 1 hour | Refuse |
+| Register ip | 10 in 1 hour | Refuse |
+| Google sign in ip | 20 in 15 minutes | Refuse |
+| Reorder | 30 in 1 hour | Let through |
+| Reorder click | 1 in 10 seconds | Let through |
+| Magic link ip | 10 in 1 hour | Refuse |
+| Magic link email | 5 in 1 hour | Refuse |
+| Email change | 5 in 1 day | Refuse |
+| Magic link ip day | 10 in 1 day | Refuse |
+| Account mail total | 30 in 1 day | Refuse |
+| Staff password mail | 5 in 1 day | Refuse |
+| Chat webhook volume | 120 in 1 minute | Let through |
+| Chat webhook auth fail | 10 in 5 minutes | Refuse |
+| Product options | 300 in 1 hour | Let through |
+| Postcode | 30 in 1 hour | Let through |
+| Newsletter webhook | 60 in 1 minute | Let through |
+| Newsletter invite | 3 in 1 day | Refuse |
+| Newsletter invite total | 100 in 1 day | Refuse |
+| Pickup slots | 120 in 1 hour | Let through |
+| Admin interaction | 10 in 1 minute | Refuse |
+| Admin personal data | 20 in 1 minute | Refuse |
+| Measuring refusal | 30 in 1 hour | Let through |
+
+## Tools for maintenance
+
+- Commands for: action log, roles, search settings, ranking, rebuild and sync, availability, caches, Telegram commands and webhook, content upgrade, coupons, customer lookup, deposits, both reports, forms, Google menu, legal texts, points correction, expiry and figures, all mails as a test, newsletter signups and template, stock of choices, orders, photos, closing and moving pickup, preorders, print, reminders, review requests, screens as text. Commands that send can also run without sending
+- Measuring slow pages: start, stop, report and export; figures per address, waiting prints and failed jobs
