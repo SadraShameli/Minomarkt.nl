@@ -321,8 +321,8 @@ export async function startPrinter(
             },
         },
     });
-    const ipp = `ipp://${HOST}:${server.port}${IPP_PATH}`;
-    const escPos = `tcp://${HOST}:${escPosPort}`;
+    const ipp: string = `ipp://${HOST}:${server.port}${IPP_PATH}`;
+    const escPos: string = `tcp://${HOST}:${escPosPort}`;
 
     return {
         page: `http://localhost:${server.port}`,
