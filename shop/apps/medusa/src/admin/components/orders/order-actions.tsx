@@ -1,0 +1,235 @@
+import { EllipsisHorizontal } from '@medusajs/icons';
+import { Button, DropdownMenu, IconButton, Text, toast } from '@medusajs/ui';
+import { amountText } from '@minomarkt/emails/lib/dutch';
+import { momentOf } from '@minomarkt/shared/dates';
+import { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import { OrderState, RefundState } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+    actionsFor,
+    OrderAction,
+    whyNotNow,
+} from '../../lib/orders/actions-per-state.ts';
+import { askOrders, ORDER_ADDRESSES } from '../../lib/orders/api.ts';
+import { useNow } from '../../lib/orders/use-now.ts';
+import { useOrderAnswer } from '../../lib/orders/use-order-answer.ts';
+import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { useStaff } from '../access/use-staff.ts';
+import { CorrectStep } from './correct-step.tsx';
+
+export type OrderToAct = Pick<
+    OrderForStaff,
+    'id' | 'number' | 'pickup' | 'state'
+> &
+    Partial<
+        Pick<OrderForStaff, 'leftToRefundCents' | 'paidCents' | 'refunds'>
+    >;
+
+export type WindowAction =
+    | typeof OrderAction.Change
+    | typeof OrderAction.ChangeContact
+    | typeof OrderAction.Move
+    | typeof OrderAction.RecordRefund
+    | typeof OrderAction.Refund
+    | typeof OrderAction.RefundAgain;
+
+interface OrderActionsProps {
+    readonly onOpen: (action: WindowAction) => void;
+    readonly order: OrderToAct;
+}
+
+const STEP_OF_ACTION: Readonly<Partial<Record<OrderAction, OrderState>>> = {
+    [OrderAction.Prepare]: OrderState.Preparing,
+    [OrderAction.MakeReady]: OrderState.Ready,
+    [OrderAction.HandOver]: OrderState.PickedUp,
+    [OrderAction.HandOverAfterAll]: OrderState.PickedUp,
+    [OrderAction.NotPickedUp]: OrderState.NotPickedUp,
+};
+
+function isOnCard(action: OrderAction): boolean {
+    return (
+        STEP_OF_ACTION[action] !== undefined ||
+        action === OrderAction.Delay ||
+        action === OrderAction.CancelAgain
+    );
+}
+
+export function hasFailedRefund({
+    refunds = [],
+}: Pick<OrderToAct, 'refunds'>): boolean {
+    return refunds.some(({ state }) => state === RefundState.Failed);
+}
+
+export function OrderActions({ onOpen, order }: OrderActionsProps) {
+    const [isCorrecting, setIsCorrecting] = useState(false);
+    const [running, setRunning] = useState<OrderAction | null>(null);
+    const { person } = useStaff();
+    const { refuse, show, take, takeAnswer } = useOrderAnswer();
+    const { run } = useConfirmedAction();
+    const { t } = useTranslation('orders');
+    const now = useNow();
+    const { id, number, pickup, state } = order;
+
+    async function send(
+        address: `/admin/shop/${string}`,
+        body: Readonly<Record<string, unknown>>,
+    ): Promise<void> {
+        const asked = await askOrders(address, OrderForStaff, {
+            body: { ...body, key: crypto.randomUUID(), seenState: state },
+        });
+        if (asked.outcome === 'answered') {
+            take(asked.answer);
+        } else if (asked.outcome === 'refused') {
+            show(asked.refusal);
+        }
+    }
+
+    async function cancel(): Promise<void> {
+        const cancelled = await run({
+            address: ORDER_ADDRESSES.cancel(id),
+            body: { seenState: state },
+            cancelText: t('cancel.back'),
+            confirmText: ({ orders }) =>
+                orders !== null && orders.refundCents > 0
+                    ? t('cancel.confirmPaid', {
+                          amount: amountText(orders.refundCents),
+                      })
+                    : t('cancel.confirm'),
+            onRefused: refuse,
+            title: t('actions.cancel'),
+        });
+        if (cancelled.isDone) {
+            const after = takeAnswer(cancelled.answer);
+            if (after.state === OrderState.Cancelled) {
+                toast.success(t('answers.cancelled'));
+            } else {
+                toast.warning(t('answers.cancelRunning'));
+            }
+        }
+    }
+
+    async function work(action: OrderAction): Promise<void> {
+        const to = STEP_OF_ACTION[action];
+        if (to !== undefined) {
+            await send(ORDER_ADDRESSES.step(id), { to });
+            return;
+        }
+        switch (action) {
+            case OrderAction.Delay:
+                if (pickup !== null) {
+                    await send(ORDER_ADDRESSES.delay(id), {
+                        seenStart: momentOf(
+                            pickup.day,
+                            pickup.start,
+                        ).toISOString(),
+                    });
+                }
+                return;
+            case OrderAction.Cancel:
+            case OrderAction.CancelAgain:
+                await cancel();
+                return;
+            case OrderAction.CorrectStep:
+                setIsCorrecting(true);
+                return;
+            case OrderAction.Change:
+            case OrderAction.ChangeContact:
+            case OrderAction.Move:
+            case OrderAction.RecordRefund:
+            case OrderAction.Refund:
+            case OrderAction.RefundAgain:
+                onOpen(action);
+        }
+    }
+
+    async function press(action: OrderAction): Promise<void> {
+        if (running !== null) {
+            return;
+        }
+        setRunning(action);
+        try {
+            await work(action);
+        } finally {
+            setRunning(null);
+        }
+    }
+
+    if (person === null) {
+        return null;
+    }
+    const actions = actionsFor(
+        state,
+        person.role === Role.Owner ? Role.Owner : Role.Staff,
+        hasFailedRefund(order),
+    ).map((action) => ({ action, reason: whyNotNow(action, order, now) }));
+    const inMenu = actions.filter(({ action }) => !isOnCard(action));
+
+    return (
+        <div className="flex flex-wrap items-center gap-2">
+            {actions
+                .filter(({ action }) => isOnCard(action))
+                .map(({ action, reason }, place) => (
+                    <div className="flex items-center gap-x-2" key={action}>
+                        <Button
+                            disabled={
+                                reason !== null ||
+                                (running !== null && running !== action)
+                            }
+                            isLoading={running === action}
+                            onClick={() => void press(action)}
+                            size="small"
+                            variant={place === 0 ? 'primary' : 'secondary'}
+                        >
+                            {t(`actions.${action}`)}
+                        </Button>
+                        {reason !== null && (
+                            <Text className="text-ui-fg-subtle" size="small">
+                                {t(reason.key, reason.values)}
+                            </Text>
+                        )}
+                    </div>
+                ))}
+            {inMenu.length > 0 && (
+                <DropdownMenu>
+                    <DropdownMenu.Trigger asChild>
+                        <IconButton
+                            aria-label={t('card.more', { number })}
+                            disabled={running !== null}
+                            size="small"
+                        >
+                            <EllipsisHorizontal />
+                        </IconButton>
+                    </DropdownMenu.Trigger>
+                    <DropdownMenu.Content align="end">
+                        {inMenu.map(({ action, reason }) => (
+                            <DropdownMenu.Item
+                                disabled={reason !== null}
+                                key={action}
+                                onSelect={() => void press(action)}
+                            >
+                                <span className="flex flex-col">
+                                    {t(`actions.${action}`)}
+                                    {reason !== null && (
+                                        <span className="txt-small text-ui-fg-subtle">
+                                            {t(reason.key, reason.values)}
+                                        </span>
+                                    )}
+                                </span>
+                            </DropdownMenu.Item>
+                        ))}
+                    </DropdownMenu.Content>
+                </DropdownMenu>
+            )}
+            {isCorrecting && (
+                <CorrectStep
+                    onClose={() => setIsCorrecting(false)}
+                    orderId={id}
+                    state={state}
+                />
+            )}
+        </div>
+    );
+}

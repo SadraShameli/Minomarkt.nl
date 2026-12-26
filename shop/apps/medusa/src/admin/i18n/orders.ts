@@ -18,6 +18,15 @@ export const orders = {
         enter: 'Bestelling invoeren',
         customerTold: 'Klant ingelicht',
     },
+    answers: {
+        cancelled: 'De bestelling is geannuleerd.',
+        cancelRunning:
+            'Annuleren loopt. De terugbetaling is nog niet rond; kijk bij de bestelling wat je kunt doen.',
+        contact: 'De contactgegevens zijn gewijzigd.',
+        corrected: 'De stap is teruggezet.',
+        moved: 'De afhaaltijd is verzet. Geef de nieuwe tijd zelf door aan de klant.',
+        refundAgain: 'We proberen de terugbetaling opnieuw.',
+    },
     attention: {
         payment_not_booked: 'Een betaling is niet geboekt.',
         late_payment:
@@ -63,6 +72,25 @@ export const orders = {
         explanation: 'Er gaat geen geld via Mollie. Je legt vast wat je zelf hebt teruggegeven.',
         day: 'Dag waarop je het geld gaf',
         record: 'Vastleggen',
+    },
+    card: {
+        more: 'Meer acties voor bestelling #{{number}}',
+        note: 'Er staat een notitie van het team bij',
+        noTime: 'Geen afhaaltijd bekend',
+        open: 'Bestelling #{{number}} openen',
+        paid: 'Betaald',
+        total: 'Totaal {{amount}}',
+    },
+    cancel: {
+        back: 'Nee, terug',
+        confirm: 'Ja, annuleer de bestelling',
+        confirmPaid: 'Annuleer en betaal {{amount}} terug',
+    },
+    correct: {
+        title: 'Stap terugzetten',
+        explanation: 'Van ‘{{from}}’ terug naar ‘{{to}}’. De klant hoort hier niets van.',
+        confirm: 'Ja, zet terug naar ‘{{to}}’',
+        next: 'Verder',
     },
     empty: {
         today: 'Er staan nog geen bestellingen gepland om vandaag af te halen.',
