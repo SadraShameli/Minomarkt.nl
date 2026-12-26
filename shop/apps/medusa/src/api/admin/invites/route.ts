@@ -11,7 +11,7 @@ import {
     StaffWork,
 } from '../../../workflows/staff/change-staff.ts';
 import { wantedFromEmail } from '../../../workflows/staff/medusa-staff.ts';
-import { NewStaff } from '../../../workflows/staff/staff-rules.ts';
+import { NewStaff } from '../../../workflows/staff/staff-input.ts';
 import { readInvites } from './read-invites.ts';
 
 const OnlyEmail = NewStaff.pick({ email: true }).loose();

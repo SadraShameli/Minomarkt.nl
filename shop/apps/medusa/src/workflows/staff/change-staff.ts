@@ -28,12 +28,11 @@ import { inviteStaff } from './invite-staff.ts';
 import { removeStaff } from './remove-staff.ts';
 import { saveStaff } from './save-staff.ts';
 import { sendPasswordLink } from './send-password-link.ts';
+import { NewStaff, StaffChanges } from './staff-input.ts';
 import {
     type Member,
-    NewStaff,
     requireMember,
     type StaffAct,
-    StaffChanges,
 } from './staff-rules.ts';
 
 export const StaffWork = {
