@@ -76,6 +76,7 @@ Every page has "Eerdere versies". Every group is one file, so two people can bui
 | Contact | Contact | Block on that page | | |
 | Phone | Telefoon | `company.phone` | Dutch phone number, checked with libphonenumber-js; also shown as +31 | Same as now |
 | Email | E-mailadres | `company.email` | Email address | Same as now |
+| Not in the old shop | Naam bij de KvK | `company.legalName` | Text, required for the live shop: receipts, invoices, the checkout and the legal texts show it (FR-022, FR-054) | Empty; the owner gives it |
 | KvK | KvK-nummer | `company.kvk` | 8 digits | Same as now |
 | VAT | Btw-nummer | `company.vat` | `NL`, 9 digits, `B`, 2 digits. Empty gives a warning: every receipt needs it (FR-054) | Empty today; the owner gives it |
 | Address | Adres; also the heading of the block | `company.address.street` | Text, required | Same as now |
