@@ -10,6 +10,7 @@ import { readArticles, readTopics } from '~/server/content';
 import { ArticleCards } from '../parts/article-card';
 import { readCards } from '../parts/read-cards';
 import type { SearchParams } from '../types';
+import { findArticles } from './find-articles';
 import {
     articlesListOf,
     ArticlesParameter,
@@ -17,6 +18,8 @@ import {
     clearLabel,
     emptyAdvice,
 } from './list-address';
+
+const NO_SEARCH = 'Zoeken lukt nu even niet. Probeer het zo opnieuw.';
 
 const BAR =
     '[--list-search:420px] max-desktop:[&_[role=group]]:flex-wrap max-desktop:[&_[role=group]]:overflow-visible max-[381px]:[&_[role=group]]:gap-1 max-desktop:[&_[data-slot=list-choice]]:px-[13px] max-[381px]:[&_[data-slot=list-choice]]:px-2.5 max-[381px]:[&_[data-slot=list-choice]]:text-[15px]';
@@ -33,13 +36,11 @@ export async function ArticleList({ address, searchParams }: ArticleListProps) {
         searchParams,
     ]);
     const asked = askedArticles(params);
-    const list = articlesListOf({
-        address,
+    const { articles: found, hasFailed } = await findArticles(
+        asked.word,
         articles,
-        asked,
-        found: articles,
-        topics,
-    });
+    );
+    const list = articlesListOf({ address, articles, asked, found, topics });
     const { choices, isFirstLarge, pages, question, total } = list;
     const cards = await readCards(list.articles);
 
@@ -70,6 +71,11 @@ export async function ArticleList({ address, searchParams }: ArticleListProps) {
                 />
             </Enter>
             <ListResults>
+                {hasFailed && (
+                    <p className="mb-space-24 font-bold" role="alert">
+                        {NO_SEARCH}
+                    </p>
+                )}
                 {cards.length > 0 ? (
                     <ArticleCards
                         articles={cards}
