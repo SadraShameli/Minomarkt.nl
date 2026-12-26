@@ -1,0 +1,383 @@
+'use client';
+
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { CartPackage } from '@minomarkt/shared/shapes/cart';
+import {
+    type FormEvent,
+    type RefObject,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
+import { flushSync } from 'react-dom';
+
+import { Icon, IconName } from '~/components/icons';
+import type { MotionStyle } from '~/components/motion/timing';
+import { measureTitle } from '~/components/page/title-measure';
+import { Button } from '~/components/ui/button';
+import {
+    conflictTitle,
+    DishAllergens,
+    DishNotices,
+    DishPhoto,
+    LEAST_PIECES,
+    PHOTO_SIZES,
+    useVisitor,
+} from '~/features/menu';
+import { useOrderActions } from '~/features/menu/order-actions';
+import { holdPress } from '~/lib/press-guard';
+import { cn } from '~/lib/utils';
+
+import { ChoiceGroups, firstControl, goToGroup } from './choice-group';
+import type { ChoiceState } from './choice-state';
+import {
+    fillPackage,
+    firstFaultyStep,
+    goToStep,
+    itemsToOrder,
+    losePackageChoice,
+    mostPackages,
+    type PackagePart,
+    type PackageState,
+    type PackageStep,
+    partsOf,
+    pricePerPackage,
+    settlePackage,
+    startPackage,
+    withStepState,
+} from './package-state';
+import { nameWithPieces, PackageRest, PackageSteps } from './package-steps';
+import { packageWindows } from './window-data';
+import { ClosedFoot, WindowFoot } from './window-foot';
+import {
+    OrderWindowHead,
+    OrderWindowLayout,
+    OrderWindowTitle,
+    WindowSide,
+} from './window-layout';
+import type { PackageForWindow } from './window-shapes';
+
+interface PackageWindowProps extends PackageForWindow {
+    readonly change?: CartPackage | undefined;
+    readonly onDone: () => void;
+    readonly startAt: RefObject<HTMLElement | null>;
+}
+
+interface StepPartProps {
+    readonly avoidedIds: readonly Id[];
+    readonly isBackward: boolean;
+    readonly onChange: (state: ChoiceState) => void;
+    readonly step: PackageStep;
+}
+
+const STEP_TITLE = 'h3[tabindex]';
+
+function StepPart({
+    avoidedIds,
+    isBackward,
+    onChange,
+    step,
+}: StepPartProps) {
+    const { dish, item, state } = step;
+    const letters: MotionStyle = {
+        '--longest-word': String(
+            measureTitle(dish.name).longestWord + `${item.pieces}× `.length,
+        ),
+    };
+
+    return (
+        <section
+            aria-label={dish.name}
+            className={cn(
+                'motion-safe:animate-in motion-safe:duration-450 motion-safe:ease-soft motion-safe:fade-in',
+                isBackward
+                    ? 'motion-safe:slide-in-from-left-9'
+                    : 'motion-safe:slide-in-from-right-9',
+            )}
+        >
+            <OrderWindowHead className="[--head-gap:14px] [--head-photo:0px] [--title-room:100cqi] max-desktop:relative max-desktop:min-h-0 max-desktop:pt-4 max-desktop:pr-(--window-pad) max-desktop:pb-3.5 max-desktop:after:content-none desktop:grid-cols-[var(--head-photo)_minmax(0,1fr)] desktop:gap-(--head-gap) desktop:[--head-gap:24px] desktop:[--head-photo:150px] desktop:[--title-room:calc(100cqi-var(--head-photo)-var(--head-gap))] narrow:[--head-gap:16px] narrow:[--head-photo:96px] low:[--head-gap:18px] low:[--head-photo:104px]">
+                <DishPhoto
+                    className="rounded-corner-28 max-desktop:hidden"
+                    photo={dish.photo}
+                    sizes={PHOTO_SIZES.packageWindowSmall}
+                />
+                <h3
+                    className="fit-words leading-none font-extrabold tracking-[-0.03em] wrap-break-word outline-none [--fit-room:var(--title-room)] [--fit-size:24px] desktop:leading-[0.96] desktop:[--fit-size:var(--text-36)] narrow:[--fit-size:28px]"
+                    style={letters}
+                    tabIndex={-1}
+                >
+                    {nameWithPieces(step)}
+                </h3>
+            </OrderWindowHead>
+            <div className="grid justify-items-start gap-space-14">
+                <DishNotices dish={dish} />
+                <DishAllergens dish={dish} />
+            </div>
+            <ChoiceGroups
+                avoidedIds={avoidedIds}
+                className="mt-4 desktop:mt-5"
+                dish={dish}
+                onChange={onChange}
+                state={state}
+            />
+        </section>
+    );
+}
+
+function taskOf(isChange: boolean, steps: number): string {
+    if (isChange) {
+        return 'Wijzig je pakket.';
+    }
+    return steps === 1 ? 'Kies je opties.' : 'Kies per gerecht je opties.';
+}
+
+export function PackageWindow({
+    change,
+    dishes,
+    maxItems,
+    maxPerDish,
+    offered,
+    onDone,
+    startAt,
+}: PackageWindowProps) {
+    const { addPackage, amountOf, changePackage, countOf } =
+        useOrderActions();
+    const { allergens, conflictsOf, mayOrder, reload } = useVisitor();
+    const avoidedIds = allergens.map(({ id }) => id);
+    const parts = partsOf(offered, dishes);
+    const [start] = useState(() =>
+        change
+            ? fillPackage(parts, change, avoidedIds)
+            : { lostGroupId: null, state: startPackage(parts, avoidedIds) },
+    );
+    const [kept, setKept] = useState(start.state);
+    const [offIds, setOffIds] = useState<readonly Id[]>([]);
+    const [isBackward, setIsBackward] = useState(false);
+    const [pieces, setPieces] = useState(change?.pieces ?? LEAST_PIECES);
+    const [isSending, setIsSending] = useState(false);
+    const isWaiting = useRef(false);
+    const form = useRef<HTMLFormElement>(null);
+    const state = settlePackage(kept, offIds, avoidedIds);
+    const { current, steps } = state;
+    const step = steps[current];
+    const isLast = current >= steps.length - 1;
+    const { lostGroupId } = start;
+
+    useLayoutEffect(() => {
+        startAt.current =
+            lostGroupId === null
+                ? null
+                : firstControl(form.current, lostGroupId);
+    }, [lostGroupId, startAt]);
+
+    useEffect(() => {
+        if (lostGroupId !== null) {
+            goToGroup(form.current, lostGroupId);
+        }
+    }, [lostGroupId]);
+
+    function show(next: PackageState, groupId: Id | null): void {
+        const hasMoved = next.current !== current;
+        flushSync(() => {
+            setIsBackward(next.current < current);
+            setKept(next);
+        });
+        const title =
+            form.current?.querySelector<HTMLElement>(STEP_TITLE) ?? null;
+        if (hasMoved) {
+            for (
+                let box = title?.parentElement ?? null;
+                box !== null && box !== form.current;
+                box = box.parentElement
+            ) {
+                box.scrollTop = 0;
+            }
+        }
+        if (groupId !== null) {
+            goToGroup(form.current, groupId);
+        } else if (hasMoved) {
+            title?.focus({ preventScroll: true });
+        }
+    }
+
+    function moveTo(index: number): void {
+        if (index !== current) {
+            const next = goToStep(state, index, avoidedIds);
+            show(next.state, next.groupId);
+        }
+    }
+
+    function follow(problem: ShopProblem): void {
+        packageWindows.forget(offered.address);
+        if (problem.code === ProblemCode.HasYourAllergen) {
+            void reload();
+        }
+        if (problem.code === ProblemCode.ChoiceOff) {
+            const { choice, dish, group } = problem.values;
+            setOffIds((before) => [...before, choice.id]);
+            show(
+                losePackageChoice(
+                    state,
+                    { choiceId: choice.id, dishId: dish.id, groupId: group.id },
+                    avoidedIds,
+                ),
+                group.id,
+            );
+        }
+    }
+
+    async function send(): Promise<void> {
+        const release = holdPress();
+        const items = itemsToOrder(parts, state);
+        isWaiting.current = true;
+        setIsSending(true);
+        try {
+            const answer = await (change
+                ? changePackage({ items, packageKey: change.key, pieces })
+                : addPackage({ items, packageId: offered.id, pieces }));
+            if (isProblem(answer)) {
+                follow(answer);
+            } else {
+                packageWindows.forget(offered.address);
+                onDone();
+            }
+        } finally {
+            isWaiting.current = false;
+            setIsSending(false);
+            release();
+        }
+    }
+
+    function submit(event: FormEvent): void {
+        event.preventDefault();
+        if (isWaiting.current) {
+            return;
+        }
+        if (!change && !isLast) {
+            holdPress()();
+            moveTo(current + 1);
+            return;
+        }
+        const faulty = firstFaultyStep(state, steps.length, avoidedIds);
+        if (faulty) {
+            show(faulty.state, faulty.groupId);
+        } else {
+            void send();
+        }
+    }
+
+    function reasonAgainst(): string | null {
+        const off = parts.find(({ dish }) =>
+            offered.unavailableDishIds.includes(dish.id),
+        );
+        if (off) {
+            return `${off.dish.name} is niet op voorraad`;
+        }
+        const wrong = parts.find(({ dish }) => conflictsOf(dish).length > 0);
+        return wrong
+            ? `${wrong.dish.name}: ${conflictTitle(conflictsOf(wrong.dish)).toLocaleLowerCase('nl')}`
+            : null;
+    }
+
+    const isDishWithoutStep = ({ item }: PackagePart): boolean =>
+        !steps.some((other) => other.item.id === item.id);
+    const reason = reasonAgainst();
+    const packageCents =
+        offered.priceCents === null
+            ? null
+            : pricePerPackage(offered.priceCents, steps);
+    const isOpen =
+        (mayOrder || change !== undefined) &&
+        offered.available &&
+        reason === null;
+    const most =
+        change?.maximumPieces ??
+        mostPackages(parts, {
+            inCart: countOf(),
+            maxItems,
+            maxPerDish,
+            ofDish: amountOf,
+        });
+    const orderText = isLast ? 'Bestellen' : 'Volgende';
+    const submitText = change ? 'Opslaan' : orderText;
+    const photo = offered.squarePhoto ?? offered.photo;
+
+    return (
+        <form method="post" noValidate onSubmit={submit} ref={form}>
+            <OrderWindowLayout
+                foot={
+                    isOpen && packageCents !== null ? (
+                        <WindowFoot
+                            amountLabel="Aantal pakketten"
+                            back={
+                                current > 0 && (
+                                    <Button
+                                        aria-label="Terug"
+                                        className="relative size-[calc(var(--stepper-size)-8px)] after:absolute after:-inset-1 [&_svg]:size-size-24"
+                                        onClick={() => {
+                                            moveTo(current - 1);
+                                        }}
+                                        size="icon"
+                                        variant="dark"
+                                    >
+                                        <Icon name={IconName.Back} />
+                                    </Button>
+                                )
+                            }
+                            isSending={isSending}
+                            most={most}
+                            onPieces={setPieces}
+                            pieceCents={packageCents}
+                            pieces={pieces}
+                            submitText={submitText}
+                        />
+                    ) : (
+                        <ClosedFoot
+                            reason={reason}
+                            totalCents={packageCents}
+                        />
+                    )
+                }
+                side={
+                    <>
+                        <OrderWindowTitle className="max-desktop:sticky max-desktop:top-0 max-desktop:z-2 max-desktop:grid max-desktop:min-h-18 max-desktop:content-center max-desktop:justify-start max-desktop:bg-primary-200 max-desktop:pt-3 max-desktop:pr-[66px] max-desktop:pb-2 max-desktop:pl-(--window-pad) max-desktop:[--fit-room:calc(100vw-118px)] max-desktop:[--fit-size:clamp(20px,6vw,25px)] desktop:[--fit-size:var(--text-36)] narrow:[--fit-size:30px]">
+                            {offered.name}
+                        </OrderWindowTitle>
+                        <div className="-mt-px bg-primary-200 px-(--window-pad) pt-px pb-3.5 text-[16px] leading-[1.35] desktop:mt-0 desktop:px-0 desktop:pt-space-14 desktop:pb-0 desktop:text-18">
+                            <p>{taskOf(change !== undefined, steps.length)}</p>
+                            <PackageSteps onStep={moveTo} state={state} />
+                            <PackageRest
+                                parts={parts.filter(isDishWithoutStep)}
+                            />
+                        </div>
+                        {photo && (
+                            <div className="grid min-h-0 flex-[1_1_0] items-end justify-center [container-type:size] max-desktop:hidden">
+                                <DishPhoto
+                                    className="w-[min(100cqw,100cqh-24px,340px)] rounded-corner-28 [@container_(max-height:143px)]:hidden"
+                                    photo={photo}
+                                    sizes={PHOTO_SIZES.packageWindow}
+                                />
+                            </div>
+                        )}
+                    </>
+                }
+                sideKind={WindowSide.Steps}
+            >
+                {step && (
+                    <StepPart
+                        avoidedIds={avoidedIds}
+                        isBackward={isBackward}
+                        key={step.item.id}
+                        onChange={(changed) => {
+                            setKept(withStepState(state, current, changed));
+                        }}
+                        step={step}
+                    />
+                )}
+            </OrderWindowLayout>
+        </form>
+    );
+}
