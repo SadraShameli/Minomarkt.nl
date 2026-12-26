@@ -92,8 +92,24 @@ describe('chooseCashWay', () => {
     it('writes only our row after a step was put back (42)', () => {
         const captured = cash({ captured_at: NOW, captures: [{ id: 'c' }] });
         expect(
-            chooseCashWay([collection([captured])], 2500, ['pay_cash']),
+            chooseCashWay([collection([captured])], 2500, []),
         ).toMatchObject({ paymentId: 'pay_cash', way: CashWay.OwnTable });
+    });
+
+    it('never uses a payment twice that our table still counts', () => {
+        const captured = cash({ captured_at: NOW, captures: [{ id: 'c' }] });
+        const difference = collection([], {
+            id: 'paycol_new',
+            status: PaymentCollectionStatus.NOT_PAID,
+        });
+        expect(
+            chooseCashWay([collection([captured]), difference], 550, [
+                'pay_cash',
+            ]),
+        ).toMatchObject({
+            collectionId: 'paycol_new',
+            way: CashWay.Collection,
+        });
     });
 
     it('records nothing when nothing is open (17)', () => {

@@ -1,187 +1,178 @@
-'use client';
+import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
 
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
-import {
-    isProblem,
-    type Received,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
-import type { Id } from '@minomarkt/shared/shapes/basics';
-import { useRouter } from 'next/navigation';
-import {
-    type ReactNode,
-    useEffect,
-    useRef,
-    useState,
-    useTransition,
-} from 'react';
-import { flushSync } from 'react-dom';
+import { DrawingName } from '~/components/drawings';
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { SplitTitle } from '~/components/motion/split-title';
+import { Panel, PanelTone } from '~/components/page/panels';
+import { buttonVariants } from '~/components/ui/button';
+import { cn } from '~/lib/utils';
 
-import { MessageType, showMessage } from '~/components/messages';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
-import { Button } from '~/components/ui/button';
-import { answerInTime } from '~/lib/answer-in-time';
-import { useBackCloses } from '~/lib/use-back-closes';
-
+import { PART_TEXT, PART_TITLE } from '../account-part';
+import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
 import {
-    ANOTHER_CUSTOMER_TEXT,
-    type AnotherCustomer,
-    isAnotherCustomer,
-} from '../form-answer';
-import { PART_TEXT, PART_TITLE } from '../frame/account-part';
-import { EMPTY_ACTION, EmptyLook } from '../frame/empty-look';
+    ACCOUNT_HEADING,
+    ACCOUNT_TEXT,
+    AccountFrame,
+} from '../frame/account-frame';
+import { accountAddress, AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
-import { submitDefaultAddress, submitRemovedAddress } from './actions';
 import { AddressCard } from './address-card';
 import { AddressForm } from './address-form';
-import { ADDRESS_BOOK, type OpenForm } from './address-place';
+import { FocusOpenedTitle, OpeningLink } from './opened-title';
 
+const TITLE_ID = 'addresses-title';
 const WHY = 'Bewaar meerdere adressen om sneller af te rekenen.';
+const NEW_ADDRESS = `${accountAddress(AccountSection.Addresses)}?add=1`;
+const FOCUSED = 'scroll-mt-below-112 outline-none';
+
+type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 
 interface AddressBookProps {
-    readonly addresses: readonly MedusaAddress[];
-    readonly customerId: Id;
-    readonly emptyPicture: ReactNode;
-    readonly startForm: OpenForm | null;
+    readonly asked: SearchParams;
+    readonly customer: MedusaCustomer;
+    readonly showsPoints: boolean;
 }
 
-interface AddressChange {
-    readonly kind: MessageType;
-    readonly text: string;
-    readonly work: () => Promise<AnotherCustomer | Received | Refusal>;
+function NoAddresses() {
+    return (
+        <div className="grid items-center gap-5 desktop:grid-cols-2 desktop:gap-10">
+            <div>
+                <SplitTitle
+                    className={cn(ACCOUNT_HEADING, FOCUSED)}
+                    id={TITLE_ID}
+                    tabIndex={-1}
+                >
+                    Nog geen adressen
+                </SplitTitle>
+                <Enter
+                    className={ACCOUNT_TEXT}
+                    effect={EntranceEffect.Rise}
+                    render={<p />}
+                >
+                    {WHY}
+                </Enter>
+                <Enter
+                    className={buttonVariants({
+                        className: 'mt-5 w-full desktop:mt-8 desktop:w-auto',
+                        variant: 'dark',
+                    })}
+                    effect={EntranceEffect.Rise}
+                    render={<OpeningLink href={NEW_ADDRESS} />}
+                >
+                    Nieuw adres
+                </Enter>
+            </div>
+            <Enter
+                className="w-[min(60%,220px)] justify-self-center desktop:w-[min(100%,480px)] desktop:justify-self-start"
+                effect={EntranceEffect.Rise}
+            >
+                <AccountDrawing
+                    className="[&_svg]:h-auto [&_svg]:w-full"
+                    name={DrawingName.Envelope}
+                    shadow={DrawingShadow.Large}
+                />
+            </Enter>
+        </div>
+    );
+}
+
+function Addresses({
+    askedToRemove,
+    customer: { addresses, id: owner },
+}: {
+    readonly askedToRemove: string | null;
+    readonly customer: MedusaCustomer;
+}) {
+    return (
+        <>
+            <div className="mb-4 grid gap-4 desktop:mb-8 desktop:flex desktop:items-center desktop:justify-between desktop:gap-6">
+                <div>
+                    <SplitTitle
+                        className={cn(PART_TITLE, FOCUSED)}
+                        id={TITLE_ID}
+                        tabIndex={-1}
+                    >
+                        Mijn adressen
+                    </SplitTitle>
+                    <Enter
+                        className={PART_TEXT}
+                        effect={EntranceEffect.Rise}
+                        render={<p />}
+                    >
+                        {WHY}
+                    </Enter>
+                </div>
+                <Enter
+                    className={buttonVariants({ variant: 'dark' })}
+                    effect={EntranceEffect.Rise}
+                    render={<OpeningLink href={NEW_ADDRESS} />}
+                >
+                    Nieuw adres
+                </Enter>
+            </div>
+            <ul className="grid gap-[11px] desktop:grid-cols-2 desktop:gap-5">
+                {addresses
+                    .toSorted((one, other) => (one.id < other.id ? -1 : 1))
+                    .map((address) => (
+                        <AddressCard
+                            address={address}
+                            isAskedToRemove={address.id === askedToRemove}
+                            isOnly={addresses.length === 1}
+                            key={address.id}
+                            owner={owner}
+                            titleId={TITLE_ID}
+                        />
+                    ))}
+            </ul>
+        </>
+    );
 }
 
 export function AddressBook({
-    addresses,
-    customerId,
-    emptyPicture,
-    startForm,
+    asked,
+    customer,
+    showsPoints,
 }: AddressBookProps) {
-    const router = useRouter();
-    const place = useRef<HTMLDivElement>(null);
-    const [form, setForm] = useState(startForm);
-    const [isBusy, startChange] = useTransition();
-
-    useEffect(() => {
-        window.history.replaceState(window.history.state, '', ADDRESS_BOOK);
-    }, []);
-
-    const close = (): void => {
-        flushSync(() => setForm(null));
-        place.current?.querySelector('h2')?.focus();
-    };
-    useBackCloses(form !== null, close);
-
-    const change = ({ kind, text, work }: AddressChange): void => {
-        if (isBusy) {
-            return;
-        }
-        startChange(async () => {
-            const answer = await answerInTime(work);
-            if (typeof answer === 'string') {
-                showMessage({ kind: 'error', text: answer });
-            } else if (isAnotherCustomer(answer)) {
-                showMessage({ kind: 'error', text: ANOTHER_CUSTOMER_TEXT });
-            } else if (!isProblem(answer)) {
-                showMessage({ kind, text });
-                router.refresh();
-            } else if (answer.code === ProblemCode.NotAllowed) {
-                window.location.assign(ADDRESS_BOOK);
-            } else {
-                showMessage({ kind: 'error', text: GENERAL_FAULT });
-            }
-        });
-    };
-
-    const edited = addresses.find(({ id }) => id === form?.addressId) ?? null;
-    if (form !== null && (form.addressId === null || edited !== null)) {
-        return (
-            <AddressForm
-                address={edited}
-                customerId={customerId}
-                onClose={close}
-                onSaved={() => {
-                    close();
-                    showMessage({
-                        kind: MessageType.Success,
-                        text: 'Adres opgeslagen.',
-                    });
-                    router.refresh();
-                }}
+    const { addresses, id: owner } = customer;
+    const edited = addresses.find(({ id }) => id === asked.edit) ?? null;
+    const hasForm = edited !== null || asked.add !== undefined;
+    const askedToRemove =
+        typeof asked.delete === 'string' ? asked.delete : null;
+    const overview =
+        addresses.length === 0 ? (
+            <NoAddresses key="none" />
+        ) : (
+            <Addresses
+                askedToRemove={askedToRemove}
+                customer={customer}
+                key="some"
             />
         );
-    }
-
-    const add = (): void => setForm({ addressId: null });
 
     return (
-        <div ref={place}>
-            {addresses.length === 0 ? (
-                <EmptyLook
-                    action={
-                        <Button
-                            className={EMPTY_ACTION}
-                            onClick={add}
-                            variant="dark"
-                        >
-                            Nieuw adres
-                        </Button>
-                    }
-                    picture={emptyPicture}
-                    text={WHY}
-                    title="Nog geen adressen"
-                />
-            ) : (
-                <>
-                    <div className="mb-4 grid gap-4 desktop:mb-8 desktop:flex desktop:items-center desktop:justify-between desktop:gap-6">
-                        <div>
-                            <h2
-                                className={PART_TITLE}
-                                tabIndex={-1}
-                            >
-                                Mijn adressen
-                            </h2>
-                            <p className={PART_TEXT}>{WHY}</p>
-                        </div>
-                        <Button onClick={add} variant="dark">
-                            Nieuw adres
-                        </Button>
-                    </div>
-                    <ul className="grid gap-[11px] desktop:grid-cols-2 desktop:gap-5">
-                        {addresses.map((address) => {
-                            const one = { addressId: address.id, customerId };
-                            return (
-                                <AddressCard
-                                    address={address}
-                                    isBusy={isBusy}
-                                    key={address.id}
-                                    onEdit={() =>
-                                        setForm({ addressId: address.id })
-                                    }
-                                    onMakeDefault={() =>
-                                        change({
-                                            kind: MessageType.Success,
-                                            text: 'Standaardadres bijgewerkt.',
-                                            work: () =>
-                                                submitDefaultAddress(one),
-                                        })
-                                    }
-                                    onRemove={() =>
-                                        change({
-                                            kind: MessageType.Info,
-                                            text: 'Adres verwijderd.',
-                                            work: () =>
-                                                submitRemovedAddress(one),
-                                        })
-                                    }
-                                />
-                            );
-                        })}
-                    </ul>
-                </>
-            )}
-            <SignOutOnPhone />
-        </div>
+        <AccountFrame
+            section={AccountSection.Addresses}
+            showsPoints={showsPoints}
+        >
+            <Panel tone={PanelTone.Light}>
+                {hasForm ? (
+                    <AddressForm
+                        address={edited}
+                        key={edited?.id ?? 'new'}
+                        owner={owner}
+                    />
+                ) : (
+                    <>
+                        {overview}
+                        <FocusOpenedTitle
+                            key={String(addresses.length === 0)}
+                            titleId={TITLE_ID}
+                        />
+                        <SignOutOnPhone />
+                    </>
+                )}
+            </Panel>
+        </AccountFrame>
     );
 }

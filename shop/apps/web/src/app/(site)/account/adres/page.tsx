@@ -2,70 +2,71 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { Metadata } from 'next';
 
-import { DrawingName } from '~/components/drawings';
-import { Panel, PanelTone } from '~/components/page/panels';
 import { AddressBook } from '~/features/account/addresses/address-book';
-import {
-    ADDRESS_BOOK,
-    askedForm,
-    formAddress,
-    type OpenForm,
-} from '~/features/account/addresses/address-place';
-import { EmptyPicture } from '~/features/account/frame/account-empty';
-import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
-import { AccountSection } from '~/features/account/frame/sections';
 import {
-    type KnownCustomer,
-    SignedIn,
-} from '~/features/account/frame/signed-in';
-import { readAddresses } from '~/server/shop';
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { SignedIn } from '~/features/account/frame/signed-in';
+import { readCustomer } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Adressen' };
 
+const ADDRESS = accountAddress(AccountSection.Addresses);
+const KEPT_PARAMETERS = ['add', 'edit', 'delete'] as const;
+
+type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
+
 interface AddressesPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
+    readonly searchParams: Promise<SearchParams>;
 }
 
 async function OwnAddresses({
-    account,
-    startForm,
-}: Pick<KnownCustomer, 'account'> & { readonly startForm: OpenForm | null }) {
-    const answer = await readAddresses();
+    asked,
+    showsPoints,
+}: {
+    readonly asked: SearchParams;
+    readonly showsPoints: boolean;
+}) {
+    const answer = await readCustomer();
 
     return isProblem(answer) ? (
-        <AccountOutOfReach address={ADDRESS_BOOK} />
+        <AccountOutOfReach address={ADDRESS} />
     ) : (
-        <AccountFrame
-            section={AccountSection.Addresses}
-            showsPoints={account.points !== null}
-        >
-            <Panel tone={PanelTone.Light}>
-                <AddressBook
-                    addresses={answer.addresses}
-                    customerId={account.customerId}
-                    emptyPicture={<EmptyPicture name={DrawingName.Envelope} />}
-                    startForm={startForm}
-                />
-            </Panel>
-        </AccountFrame>
+        <AddressBook
+            asked={asked}
+            customer={answer.customer}
+            showsPoints={showsPoints}
+        />
     );
+}
+
+function sameAddress(asked: SearchParams): string {
+    const parameters = new URLSearchParams(
+        KEPT_PARAMETERS.flatMap((name) => {
+            const value = asked[name];
+            return typeof value === 'string' ? [[name, value]] : [];
+        }),
+    ).toString();
+    return parameters === '' ? ADDRESS : `${ADDRESS}?${parameters}`;
 }
 
 export default async function AddressesPage({
     searchParams,
 }: AddressesPageProps) {
-    const startForm = askedForm(await searchParams);
+    const asked = await searchParams;
 
     return (
         <SignedIn
-            address={startForm === null ? ADDRESS_BOOK : formAddress(startForm)}
+            address={sameAddress(asked)}
             returnTo={AccountPlace.Addresses}
         >
             {({ account }) => (
-                <OwnAddresses account={account} startForm={startForm} />
+                <OwnAddresses
+                    asked={asked}
+                    showsPoints={account.points !== null}
+                />
             )}
         </SignedIn>
     );

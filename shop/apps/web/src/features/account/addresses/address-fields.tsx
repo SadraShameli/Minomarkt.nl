@@ -1,102 +1,205 @@
 'use client';
 
-import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
-import { useFormContext, useWatch } from 'react-hook-form';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { PostcodeQuestion } from '@minomarkt/shared/shapes/addresses';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { type ComponentProps, useEffect, useId, useRef, useState } from 'react';
+import { useFormContext } from 'react-hook-form';
 
-import { TextField } from '../frame/text-field';
-import { AddressLabel, type PlaceEntry } from './schema';
-import { isTyped, splitStreet } from './street-number';
-import { useAddressSearch } from './use-address-search';
+import {
+    Field,
+    FieldDescription,
+    FieldError,
+    FieldLabel,
+} from '~/components/ui/field';
+import { Input } from '~/components/ui/input';
 
-const FIELDS = [
-    { autoComplete: 'tel', name: 'phone', type: 'tel' },
-    { autoComplete: 'organization', name: 'company', type: 'text' },
-    { autoComplete: 'postal-code', name: 'postcode', type: 'text' },
-    { autoComplete: 'address-line2', name: 'number', type: 'text' },
-    { autoComplete: 'address-line1', name: 'street', type: 'text' },
-    { autoComplete: 'address-level2', name: 'city', type: 'text' },
-] as const;
+import { searchAddress } from './actions';
+import {
+    ADDRESS_LABELS,
+    type AddressEntry,
+    type AddressText,
+    cleanPostcode,
+    type FaultTexts,
+    isPostcode,
+} from './schema';
+import { isTyped, splitNumber, splitStreet } from './street-number';
 
-const NEEDED: readonly (keyof PlaceEntry)[] = [
-    'city',
-    'number',
-    'postcode',
-    'street',
-];
+const TYPING_PAUSE = 350;
 
-interface AddressFieldsProps {
-    readonly id: string;
-    readonly isNeeded: boolean;
+const NO_SEARCH =
+    'Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in.';
+
+const INPUTS: Readonly<
+    Record<AddressText, Pick<ComponentProps<'input'>, 'autoComplete' | 'type'>>
+> = {
+    address_1: { autoComplete: 'address-line1' },
+    address_2: { autoComplete: 'address-line2' },
+    address_name: { autoComplete: 'off' },
+    city: { autoComplete: 'address-level2' },
+    company: { autoComplete: 'organization' },
+    first_name: { autoComplete: 'given-name' },
+    last_name: { autoComplete: 'family-name' },
+    phone: { autoComplete: 'tel', type: 'tel' },
+    postal_code: { autoComplete: 'postal-code' },
+};
+
+const SEARCHED_BY: readonly AddressText[] = ['address_2', 'postal_code'];
+
+export function searchFault({ code }: Refusal): string {
+    switch (code) {
+        case ProblemCode.PostcodeInvalid:
+            return 'Ongeldige postcode.';
+        case ProblemCode.DetailsMissing:
+            return 'Huisnummer ontbreekt.';
+        case ProblemCode.PostcodeUnknown:
+            return 'Adres niet gevonden.';
+        default:
+            return NO_SEARCH;
+    }
 }
 
-export function AddressFields({ id, isNeeded }: AddressFieldsProps) {
-    const { control, formState, getValues, register, setValue } =
-        useFormContext<PlaceEntry>();
-    const { dirtyFields, errors } = formState;
-    const [postcode, number] = useWatch({
-        control,
-        name: ['postcode', 'number'],
-    });
-    const searchNote = `${id}-search`;
+function questionOf(
+    postcode: string,
+    typedNumber: string,
+): PostcodeQuestion | null {
+    const parts = splitNumber(typedNumber);
+    return isPostcode(postcode) && parts !== null
+        ? { ...parts, postcode: cleanPostcode(postcode) }
+        : null;
+}
 
-    const fill = (name: 'city' | 'number' | 'street', value: string): void => {
-        setValue(name, value, { shouldDirty: true, shouldValidate: true });
-    };
+function useAddressSearch() {
+    const { getValues, setValue } = useFormContext<AddressEntry>();
+    const [fault, setFault] = useState<string | null>(null);
+    const clock = useRef(0);
+    const latest = useRef('');
 
-    const problem = useAddressSearch({
-        isChanged: Boolean(dirtyFields.number ?? dirtyFields.postcode),
-        number,
-        onFound: ({ city, street }) => {
-            fill('street', street);
-            fill('city', city);
-        },
-        postcode,
-    });
+    useEffect(() => () => window.clearTimeout(clock.current), []);
 
-    const splitFilledStreet = (): void => {
-        const parts = splitStreet(getValues());
-        if (parts !== null) {
-            fill('street', parts.street);
-            fill('number', parts.number);
+    async function search(): Promise<void> {
+        const question = questionOf(
+            getValues('postal_code'),
+            getValues('address_2'),
+        );
+        const key = question === null ? '' : Object.values(question).join('|');
+        if (key === latest.current) {
+            return;
         }
-    };
+        latest.current = key;
+        if (question === null) {
+            setFault(null);
+            return;
+        }
+        const answer = await searchAddress(question).catch(() => null);
+        if (latest.current !== key) {
+            return;
+        }
+        if (answer === null || isProblem(answer)) {
+            setFault(answer === null ? NO_SEARCH : searchFault(answer));
+            return;
+        }
+        setFault(null);
+        for (const [name, text] of [
+            ['address_1', answer.street],
+            ['city', answer.city],
+        ] as const) {
+            setValue(name, text, { shouldDirty: true, shouldValidate: true });
+        }
+    }
 
-    return (
-        <>
-            {FIELDS.map(({ autoComplete, name, type }) => (
-                <TextField
-                    {...register(name)}
-                    autoComplete={autoComplete}
-                    error={errors[name]?.message}
-                    id={`${id}-${name}`}
-                    key={name}
-                    label={AddressLabel[name]}
-                    maxLength={LONGEST_NAME}
-                    note={
-                        name === 'postcode' || name === 'number'
-                            ? searchNote
-                            : undefined
-                    }
-                    onInput={
-                        name === 'street'
-                            ? ({ nativeEvent }) => {
-                                  if (!isTyped(nativeEvent)) {
-                                      window.setTimeout(splitFilledStreet);
-                                  }
-                              }
-                            : undefined
-                    }
-                    required={isNeeded && NEEDED.includes(name)}
-                    type={type}
-                />
-            ))}
-            <p
-                className="col-span-full text-16 font-bold text-primary-700 empty:hidden"
-                id={searchNote}
-                role="status"
+    return {
+        fault,
+        searchSoon: () => {
+            window.clearTimeout(clock.current);
+            clock.current = window.setTimeout(() => {
+                void search();
+            }, TYPING_PAUSE);
+        },
+    };
+}
+
+interface AddressFieldsProps {
+    readonly faults?: FaultTexts;
+    readonly names: readonly AddressText[];
+    readonly requiredNames?: readonly AddressText[];
+}
+
+export function AddressFields({
+    faults = {},
+    names,
+    requiredNames = [],
+}: AddressFieldsProps) {
+    const id = useId();
+    const { formState, getValues, register, setValue } =
+        useFormContext<AddressEntry>();
+    const { fault: searchText, searchSoon } = useAddressSearch();
+
+    function moveNumber(): void {
+        const split = splitStreet({
+            number: getValues('address_2'),
+            street: getValues('address_1'),
+        });
+        if (split !== null) {
+            setValue('address_1', split.street, { shouldDirty: true });
+            setValue('address_2', split.number, {
+                shouldDirty: true,
+                shouldValidate: formState.isSubmitted,
+            });
+            searchSoon();
+        }
+    }
+
+    return names.map((name) => {
+        const error = formState.errors[name]?.message ?? faults[name];
+        const isRequired = requiredNames.includes(name);
+        const note = name === 'postal_code' ? searchText : null;
+        const field = register(name);
+        const describedBy = [
+            ...(error ? [`${id}-${name}-error`] : []),
+            ...(note ? [`${id}-${name}-note`] : []),
+        ].join(' ');
+        return (
+            <Field
+                data-invalid={error !== undefined}
+                key={name}
+                width={name === 'address_name' ? 'wide' : 'half'}
             >
-                {problem}
-            </p>
-        </>
-    );
+                <FieldLabel htmlFor={`${id}-${name}`}>
+                    {ADDRESS_LABELS[name]}
+                    {isRequired && <span aria-hidden> *</span>}
+                </FieldLabel>
+                <Input
+                    {...field}
+                    {...INPUTS[name]}
+                    aria-describedby={describedBy || undefined}
+                    aria-invalid={error !== undefined}
+                    aria-required={isRequired}
+                    id={`${id}-${name}`}
+                    onChange={(event) => {
+                        void field.onChange(event);
+                        if (SEARCHED_BY.includes(name)) {
+                            searchSoon();
+                        }
+                        if (
+                            name === 'address_1' &&
+                            !isTyped(event.nativeEvent)
+                        ) {
+                            window.setTimeout(moveNumber);
+                        }
+                    }}
+                />
+                <FieldError id={`${id}-${name}-error`}>{error}</FieldError>
+                {name === 'postal_code' && (
+                    <div role="status">
+                        {note && (
+                            <FieldDescription id={`${id}-${name}-note`}>
+                                {note}
+                            </FieldDescription>
+                        )}
+                    </div>
+                )}
+            </Field>
+        );
+    });
 }

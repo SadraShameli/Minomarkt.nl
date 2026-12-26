@@ -3,7 +3,7 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { buttonVariants } from '~/components/ui/button';
 
-import { ACCOUNT_TEXT } from './account-look';
+import { ACCOUNT_TEXT } from './account-frame';
 
 export function AccountOutOfReach({ address }: { readonly address: string }) {
     return (

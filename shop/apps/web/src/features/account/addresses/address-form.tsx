@@ -1,17 +1,19 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { type Id, LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
-import { useEffect, useEffectEvent, useId, useRef } from 'react';
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useActionState, useEffect, useEffectEvent } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 
 import { Icon, IconName } from '~/components/icons';
-import { showMessage } from '~/components/messages';
+import { MessageType, showMessage } from '~/components/messages';
+import { ArrowLink } from '~/components/page/arrow-link';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import { Button } from '~/components/ui/button';
+import { Alert, AlertContent } from '~/components/ui/alert';
+import { Button, buttonVariants } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
 import {
     Field,
@@ -19,169 +21,196 @@ import {
     FieldGroup,
     FieldLabel,
 } from '~/components/ui/field';
-import { answerInTime } from '~/lib/answer-in-time';
 
-import { ANOTHER_CUSTOMER_TEXT, isAnotherCustomer } from '../form-answer';
-import { signInAgain, takeDraft } from '../form-draft';
-import { AccountPart, PART_TITLE } from '../frame/account-part';
-import { TextField } from '../frame/text-field';
-import { submitAddress } from './actions';
+import { AccountPart, PartTitle } from '../account-part';
+import { keepDraft, takeDraft } from '../form-draft';
+import { accountAddress, AccountSection } from '../frame/sections';
+import {
+    type AddressFormState,
+    submitAddress,
+    submitAddressWithoutScripts,
+} from './actions';
 import { AddressFields } from './address-fields';
-import { formAddress } from './address-place';
+import { AddressResult } from './answers';
+import { expectFocus, FocusOpenedTitle } from './opened-title';
 import {
     AddressEntry,
-    AddressLabel,
-    EMPTY_ADDRESS,
-    entryOfAddress,
+    type AddressText,
+    CheckedAddress,
+    entryOf,
 } from './schema';
+import { useAddressChange } from './use-address-change';
 
-const NAMES = [
-    { autoComplete: 'off', isWide: true, name: 'label' },
-    { autoComplete: 'given-name', isWide: false, name: 'firstName' },
-    { autoComplete: 'family-name', isWide: false, name: 'lastName' },
-] as const;
+const TITLE_ID = 'address-form-title';
+const ADDRESSES = accountAddress(AccountSection.Addresses);
+const NOTHING_SENT: AddressFormState = { answer: null, entry: null };
+
+const NAMES: readonly AddressText[] = [
+    'address_name',
+    'first_name',
+    'last_name',
+    'phone',
+    'company',
+    'postal_code',
+    'address_2',
+    'address_1',
+    'city',
+];
+
+const REQUIRED: readonly AddressText[] = [
+    'postal_code',
+    'address_2',
+    'address_1',
+    'city',
+];
 
 interface AddressFormProps {
     readonly address: MedusaAddress | null;
-    readonly customerId: Id;
-    readonly onClose: () => void;
-    readonly onSaved: () => void;
+    readonly owner: Id;
 }
 
-export function AddressForm({
-    address,
-    customerId,
-    onClose,
-    onSaved,
-}: AddressFormProps) {
-    const id = useId();
-    const title = useRef<HTMLHeadingElement>(null);
-    const addressId = address?.id ?? null;
-    const place = formAddress({ addressId });
+export function AddressForm({ address, owner }: AddressFormProps) {
+    const router = useRouter();
+    const [earlier, submitAction] = useActionState(
+        submitAddressWithoutScripts,
+        NOTHING_SENT,
+    );
+    const { change, isBusy } = useAddressChange();
     const form = useForm<AddressEntry>({
-        defaultValues: address ? entryOfAddress(address) : EMPTY_ADDRESS,
-        resolver: zodResolver(AddressEntry),
+        defaultValues: earlier.entry ?? entryOf(address),
+        resolver: zodResolver(CheckedAddress),
     });
-    const { control, formState, getValues, handleSubmit, register, reset } =
-        form;
-    const { errors, isSubmitting } = formState;
+    const id = address?.id ?? null;
+    const draftOwner = {
+        address: `${ADDRESSES}?${id === null ? 'add=1' : `edit=${id}`}`,
+        customerId: owner,
+    };
+    const earlierFaults =
+        earlier.answer?.result === AddressResult.Faults &&
+        !form.formState.isSubmitted
+            ? earlier.answer.texts
+            : {};
 
-    const start = useEffectEvent((): void => {
-        title.current?.focus();
-        const kept = AddressEntry.partial().safeParse(
-            takeDraft({ address: place, customerId }) ?? {},
-        );
-        if (kept.success) {
-            reset({ ...getValues(), ...kept.data }, { keepDefaultValues: true });
+    const takeEarlier = useEffectEvent(() => {
+        const draft = AddressEntry.safeParse(takeDraft(draftOwner));
+        if (draft.success) {
+            form.reset(draft.data, { keepDefaultValues: true });
         }
     });
 
     useEffect(() => {
-        start();
+        takeEarlier();
     }, []);
 
-    const save = async (entry: AddressEntry): Promise<void> => {
-        const answer = await answerInTime(() =>
-            submitAddress({ addressId, customerId, entry }),
-        );
-        if (typeof answer === 'string') {
-            showMessage({ kind: 'error', source: 'form', text: answer });
-        } else if (isAnotherCustomer(answer)) {
-            showMessage({
-                kind: 'error',
-                source: 'form',
-                text: ANOTHER_CUSTOMER_TEXT,
-            });
-        } else if (!isProblem(answer)) {
-            onSaved();
-        } else if (answer.code === ProblemCode.NotAllowed) {
-            signInAgain(customerId, place, entry);
-        } else {
-            showMessage({ kind: 'error', source: 'form', text: GENERAL_FAULT });
+    async function save(entry: AddressEntry): Promise<void> {
+        const answer = await change({
+            ask: () => submitAddress({ entry, id, owner }),
+            onDone: () => {
+                showMessage({
+                    kind: MessageType.Success,
+                    text: 'Adres opgeslagen.',
+                });
+                expectFocus();
+                router.push(ADDRESSES, { scroll: false });
+                router.refresh();
+            },
+            onSignedOut: () => {
+                keepDraft(draftOwner, form.getValues());
+            },
+        });
+        if (answer?.result === AddressResult.Faults) {
+            for (const name of NAMES.toReversed()) {
+                const message = answer.texts[name];
+                if (message !== undefined) {
+                    form.setError(name, { message }, { shouldFocus: true });
+                }
+            }
         }
-    };
+    }
 
     return (
-        <AccountPart
-            heading={
-                <>
-                    <Button
-                        className="mb-1 [--arrow-shift:-0.25em] desktop:mb-2"
-                        onClick={onClose}
-                        size="link"
-                        variant="link"
-                    >
-                        <Icon name={IconName.Back} />
-                        <span className="link-line">Terug naar adressen</span>
-                    </Button>
-                    <h2 className={PART_TITLE} ref={title} tabIndex={-1}>
-                        {address ? 'Adres bewerken' : 'Nieuw adres'}
-                    </h2>
-                </>
-            }
-        >
+        <AccountPart>
+            <div>
+                <ArrowLink
+                    className="mb-1 desktop:mb-2"
+                    isBack
+                    link={{ title: 'Terug naar adressen', url: ADDRESSES }}
+                    onNavigate={expectFocus}
+                    scroll={false}
+                />
+                <PartTitle
+                    className="scroll-mt-below-112 outline-none"
+                    id={TITLE_ID}
+                    tabIndex={-1}
+                >
+                    {address === null ? 'Nieuw adres' : 'Adres bewerken'}
+                </PartTitle>
+                <FocusOpenedTitle titleId={TITLE_ID} />
+            </div>
             <FormProvider {...form}>
                 <form
-                    aria-busy={isSubmitting}
-                    method="post"
+                    action={submitAction}
+                    aria-busy={isBusy}
+                    aria-labelledby={TITLE_ID}
                     noValidate
                     onSubmit={(event) => {
-                        if (isSubmitting) {
-                            event.preventDefault();
-                            return;
-                        }
-                        void handleSubmit(save)(event);
+                        event.preventDefault();
+                        void form.handleSubmit(save)(event);
                     }}
                 >
+                    <input name="id" type="hidden" value={id ?? ''} />
+                    <input name="owner" type="hidden" value={owner} />
                     <FieldGroup>
-                        {NAMES.map(({ autoComplete, isWide, name }) => (
-                            <TextField
-                                {...register(name)}
-                                autoComplete={autoComplete}
-                                error={errors[name]?.message}
-                                id={`${id}-${name}`}
-                                isWide={isWide}
-                                key={name}
-                                label={AddressLabel[name]}
-                                maxLength={LONGEST_NAME}
-                            />
-                        ))}
-                        <AddressFields id={id} isNeeded />
+                        {earlier.answer?.result === AddressResult.Refused && (
+                            <Alert
+                                className="col-span-full"
+                                variant="destructive"
+                            >
+                                <Icon name={IconName.Alert} />
+                                <AlertContent>{GENERAL_FAULT}</AlertContent>
+                            </Alert>
+                        )}
+                        <AddressFields
+                            faults={earlierFaults}
+                            names={NAMES}
+                            requiredNames={REQUIRED}
+                        />
                         <Controller
-                            control={control}
-                            name="isDefault"
-                            render={({
-                                field: { onChange, value, ...field },
-                            }) => (
+                            control={form.control}
+                            name="is_default_shipping"
+                            render={({ field: { name, onChange, value } }) => (
                                 <Field orientation="horizontal" width="wide">
                                     <Checkbox
-                                        {...field}
                                         checked={value}
-                                        id={`${id}-default`}
+                                        name={name}
                                         onCheckedChange={onChange}
                                     />
-                                    <FieldLabel htmlFor={`${id}-default`}>
-                                        {AddressLabel.isDefault}
+                                    <FieldLabel>
+                                        Gebruik als standaardadres
                                     </FieldLabel>
                                 </Field>
                             )}
                         />
                         <FieldActions>
-                            <Button
-                                onClick={onClose}
-                                size="link"
-                                variant="link"
+                            <Link
+                                className={buttonVariants({
+                                    size: 'link',
+                                    variant: 'link',
+                                })}
+                                href={ADDRESSES}
+                                onNavigate={expectFocus}
+                                scroll={false}
                             >
                                 <span className="link-line">Annuleren</span>
-                            </Button>
+                            </Link>
                             <Button
-                                aria-disabled={isSubmitting}
+                                aria-disabled={isBusy}
                                 type="submit"
                                 variant="dark"
                             >
-                                {address
-                                    ? 'Wijzigingen opslaan'
-                                    : 'Adres opslaan'}
+                                {address === null
+                                    ? 'Adres opslaan'
+                                    : 'Wijzigingen opslaan'}
                             </Button>
                         </FieldActions>
                     </FieldGroup>

@@ -8,7 +8,6 @@ import { Panel, Panels, type PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
 import { AccountDrawing, DrawingShadow } from './account-drawing';
-import { ACCOUNT_ROOM, ACCOUNT_TEXT } from './account-look';
 import {
     AccountNavigation,
     AccountTabs,
@@ -16,6 +15,15 @@ import {
 } from './account-navigation';
 import { SECTION_LOOKS } from './section-looks';
 import type { AccountSection } from './sections';
+
+export const ACCOUNT_ROOM =
+    '[--account-room:clamp(0px,100svh-590px,300px)]';
+
+export const ACCOUNT_HEADING =
+    'text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,14vw)]';
+
+export const ACCOUNT_TEXT =
+    'mt-[11px] max-w-[34em] text-[16px] text-pretty desktop:mt-5 desktop:text-[20px]';
 
 const OPENING =
     'pb-[calc(21px+var(--account-room)*0.076)] [--account-marker-ink:var(--color-white)] [--account-marker:var(--color-primary-950)] first:pt-[calc(81px+var(--account-room)*0.024)] data-[tone=dark]:[--account-marker-ink:var(--color-primary-950)] data-[tone=dark]:[--account-marker:var(--color-white)] desktop:pb-[calc(28px+var(--account-room)*0.2)] desktop:first:pt-[calc(106px+var(--account-room)*0.047)]';

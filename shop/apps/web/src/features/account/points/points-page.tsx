@@ -23,8 +23,11 @@ import { cn } from '~/lib/utils';
 
 import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
 import { AccountEmpty } from '../frame/account-empty';
-import { AccountFrame } from '../frame/account-frame';
-import { ACCOUNT_HEADING, ACCOUNT_TEXT } from '../frame/account-look';
+import {
+    ACCOUNT_HEADING,
+    ACCOUNT_TEXT,
+    AccountFrame,
+} from '../frame/account-frame';
 import { AccountSection, FOOD_ADDRESS } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import { PointsPizza } from '../overview/points-pizza';

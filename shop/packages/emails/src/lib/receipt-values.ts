@@ -7,6 +7,7 @@ import { OrderValues } from './values.ts';
 
 export const ReceiptValues = OrderValues.extend({
     receipt: Receipt.pick({
+        kind: true,
         number: true,
         madeOn: true,
         rates: true,

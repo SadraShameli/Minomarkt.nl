@@ -1,6 +1,6 @@
-import { Button, Drawer, Input, Text } from '@medusajs/ui';
+import { Button, Drawer, Input, Select, Text } from '@medusajs/ui';
 import { Photo } from '@minomarkt/shared/shapes/catalogue';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -9,39 +9,81 @@ import { askShop } from '../access/ask-shop.ts';
 import { FieldFrame } from './field-frame.tsx';
 import { useSetting } from './fields.tsx';
 
-const FoundPhotos = z.object({ photos: z.array(Photo) });
+const ALL_FOLDERS = 'all';
 
-async function findPhotos(name: string): Promise<readonly Photo[]> {
+const FoundPhotos = z.object({
+    folders: z.array(z.object({ id: z.string(), name: z.string() })),
+    pages: z.number(),
+    photos: z.array(Photo),
+});
+
+async function findPhotos(question: {
+    readonly folder: string;
+    readonly page: string;
+    readonly word: string;
+}): Promise<z.infer<typeof FoundPhotos>> {
     const asked = await askShop(
-        `/admin/shop/photos?${new URLSearchParams({ name })}`,
+        `/admin/shop/photos?${new URLSearchParams(question)}`,
     );
     if (!asked.isDone) {
         throw new Error('The photos could not be read');
     }
-    return FoundPhotos.parse(asked.answer).photos;
+    return FoundPhotos.parse(asked.answer);
 }
 
 function PhotoChoice({ onChoose }: { onChoose: (photo: Photo) => void }) {
-    const [name, setName] = useState('');
-    const wanted = useDeferredValue(name.trim());
+    const [folder, setFolder] = useState(ALL_FOLDERS);
+    const [page, setPage] = useState(1);
+    const [word, setWord] = useState('');
+    const wanted = useDeferredValue(word.trim());
     const { t } = useTranslation('settings');
+    const question = {
+        folder: folder === ALL_FOLDERS ? '' : folder,
+        page: String(page),
+        word: wanted,
+    };
     const { data, isError } = useQuery({
-        queryFn: () => findPhotos(wanted),
-        queryKey: ['shop', 'photos', wanted],
+        placeholderData: keepPreviousData,
+        queryFn: () => findPhotos(question),
+        queryKey: ['shop', 'photos', question],
     });
     return (
         <div className="flex flex-col gap-y-4">
             <Input
                 aria-label={t('photos.search')}
-                onChange={({ target }) => setName(target.value)}
+                onChange={({ target }) => {
+                    setPage(1);
+                    setWord(target.value);
+                }}
                 placeholder={t('photos.search')}
                 type="search"
-                value={name}
+                value={word}
             />
+            <Select
+                onValueChange={(chosen) => {
+                    setPage(1);
+                    setFolder(chosen);
+                }}
+                value={folder}
+            >
+                <Select.Trigger aria-label={t('photos.folder')}>
+                    <Select.Value />
+                </Select.Trigger>
+                <Select.Content>
+                    <Select.Item value={ALL_FOLDERS}>
+                        {t('photos.allFolders')}
+                    </Select.Item>
+                    {data?.folders.map(({ id, name }) => (
+                        <Select.Item key={id} value={id}>
+                            {name}
+                        </Select.Item>
+                    ))}
+                </Select.Content>
+            </Select>
             {isError && <Text role="alert">{t('photos.failed')}</Text>}
-            {data?.length === 0 && <Text>{t('photos.none')}</Text>}
+            {data?.photos.length === 0 && <Text>{t('photos.none')}</Text>}
             <ul className="grid grid-cols-2 gap-3">
-                {data?.map((photo) => (
+                {data?.photos.map((photo) => (
                     <li key={photo.id}>
                         <button
                             className="w-full disabled:opacity-50"
@@ -63,6 +105,28 @@ function PhotoChoice({ onChoose }: { onChoose: (photo: Photo) => void }) {
                     </li>
                 ))}
             </ul>
+            {data !== undefined && data.pages > 1 && (
+                <div className="flex justify-between">
+                    <Button
+                        disabled={page === 1}
+                        onClick={() => setPage(page - 1)}
+                        size="small"
+                        type="button"
+                        variant="secondary"
+                    >
+                        {t('photos.previous')}
+                    </Button>
+                    <Button
+                        disabled={page >= data.pages}
+                        onClick={() => setPage(page + 1)}
+                        size="small"
+                        type="button"
+                        variant="secondary"
+                    >
+                        {t('photos.next')}
+                    </Button>
+                </div>
+            )}
         </div>
     );
 }

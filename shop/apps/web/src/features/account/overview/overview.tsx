@@ -6,8 +6,7 @@ import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { readAddresses, readSavedDishes } from '~/server/shop';
 
-import { AccountFrame } from '../frame/account-frame';
-import { ACCOUNT_TEXT } from '../frame/account-look';
+import { ACCOUNT_TEXT, AccountFrame } from '../frame/account-frame';
 import { AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import type { KnownCustomer } from '../frame/signed-in';

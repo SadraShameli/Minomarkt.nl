@@ -1,13 +1,12 @@
 'use client';
 
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { PrivacyAsked } from '@minomarkt/shared/shapes/privacy';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 
 import { showMessage } from '~/components/messages';
+import { wholeEmailWord } from '~/components/page/title-measure';
 import {
     AccountMoment,
     accountProblemText,
@@ -22,133 +21,129 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-    AlertDialogTrigger,
 } from '~/components/ui/alert-dialog';
 import { Button } from '~/components/ui/button';
+import { Card, CardContent, CardTitle } from '~/components/ui/card';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { ANOTHER_CUSTOMER_TEXT, isAnotherCustomer } from '../form-answer';
-import { AccountPart, PART_TITLE } from '../frame/account-part';
-import { accountAddress, AccountSection } from '../frame/sections';
 import { submitPrivacy } from './actions';
 
-const MAIL_SENT =
-    'Kijk in je e-mail. Daar staat een link om je aanvraag te bevestigen.';
-const WAITS =
+const COPY_ASKED =
+    'Je ontvangt een e-mail met een link. Klik daarop om je kopie aan te vragen.';
+const ERASE_ASKED =
+    'Je ontvangt een e-mail met een link. Pas als je daarop klikt, verwijderen we je account.';
+const WAITS_FOR_ORDER =
     'Er loopt nog een bestelling. We verwijderen je account zodra die klaar is.';
 
-function AskedText({ kind, waitsForOrders }: PrivacyAsked) {
-    const place = useRef<HTMLParagraphElement>(null);
-
-    useEffect(() => {
-        place.current?.focus();
-    }, []);
-
-    return (
-        <p
-            className="font-bold text-pretty outline-none"
-            ref={place}
-            role="status"
-            tabIndex={-1}
-        >
-            {MAIL_SENT}
-            {kind === PrivacyKind.Erase && waitsForOrders && ` ${WAITS}`}
-        </p>
-    );
+function askedText({ kind, waitsForOrders }: PrivacyAsked): string {
+    if (kind === PrivacyKind.Copy) {
+        return COPY_ASKED;
+    }
+    return waitsForOrders ? `${ERASE_ASKED} ${WAITS_FOR_ORDER}` : ERASE_ASKED;
 }
 
-export function OwnData({ customerId }: { readonly customerId: Id }) {
-    const [asked, setAsked] = useState<readonly PrivacyAsked[]>([]);
-    const [isAsking, setIsAsking] = useState(false);
+export function OwnData() {
+    const answerPlace = useRef<HTMLParagraphElement>(null);
+    const [asked, setAsked] = useState<PrivacyAsked | null>(null);
+    const [isQuestionOpen, setIsQuestionOpen] = useState(false);
     const [isBusy, startAsking] = useTransition();
-    const copy = asked.find(({ kind }) => kind === PrivacyKind.Copy);
-    const erase = asked.find(({ kind }) => kind === PrivacyKind.Erase);
 
-    const ask = (kind: PrivacyKind): void => {
+    function ask(kind: PrivacyKind): void {
         if (isBusy) {
             return;
         }
         startAsking(async () => {
-            const answer = await answerInTime(() =>
-                submitPrivacy({ customerId, kind }),
-            );
-            setIsAsking(false);
+            const answer = await answerInTime(() => submitPrivacy({ kind }));
+            setIsQuestionOpen(false);
             if (typeof answer === 'string') {
                 showMessage({ kind: 'error', text: answer });
-            } else if (isAnotherCustomer(answer)) {
-                showMessage({ kind: 'error', text: ANOTHER_CUSTOMER_TEXT });
-            } else if (!isProblem(answer)) {
-                setAsked((before) => [...before, answer]);
-            } else if (answer.code === ProblemCode.NotAllowed) {
-                window.location.assign(accountAddress(AccountSection.Details));
-            } else {
+            } else if (isProblem(answer)) {
                 showMessage({
                     kind: 'error',
                     text:
                         accountProblemText(answer, AccountMoment.Privacy) ??
                         GENERAL_FAULT,
                 });
+            } else {
+                setAsked(answer);
+                answerPlace.current?.focus({ preventScroll: true });
             }
         });
-    };
+    }
 
     return (
-        <AccountPart
-            heading={<h2 className={PART_TITLE}>Je gegevens</h2>}
-            text="Vraag op wat we van je bewaren, of verwijder je account. Je bevestigt dit eerst via een link in je e-mail."
-        >
-            <div className="grid justify-items-start gap-space-20">
-                {copy ? (
-                    <AskedText {...copy} />
-                ) : (
+        <Card aria-busy={isBusy}>
+            <CardTitle>
+                <h2>Je gegevens</h2>
+            </CardTitle>
+            <CardContent className="grid gap-space-20">
+                <p>
+                    Je kunt een kopie van je gegevens krijgen of je account
+                    laten verwijderen. Je bevestigt het met een link in je{' '}
+                    {wholeEmailWord('e-mail')}.
+                </p>
+                <div className="flex flex-wrap gap-space-12">
                     <Button
                         aria-disabled={isBusy}
-                        className="max-desktop:h-auto max-desktop:min-h-size-60 max-desktop:w-full max-desktop:whitespace-normal"
                         onClick={() => ask(PrivacyKind.Copy)}
-                        variant="secondary"
+                        variant="dark"
                     >
                         Vraag een kopie van je gegevens aan
                     </Button>
-                )}
-                {erase ? (
-                    <AskedText {...erase} />
-                ) : (
-                    <AlertDialog onOpenChange={setIsAsking} open={isAsking}>
-                        <AlertDialogTrigger
-                            render={<Button size="link" variant="link" />}
+                    <Button
+                        aria-disabled={isBusy}
+                        onClick={() => {
+                            if (!isBusy) {
+                                setIsQuestionOpen(true);
+                            }
+                        }}
+                        variant="secondary"
+                    >
+                        Account verwijderen
+                    </Button>
+                </div>
+                <p
+                    className="font-bold empty:hidden"
+                    ref={answerPlace}
+                    role="status"
+                    tabIndex={-1}
+                >
+                    {asked && wholeEmailWord(askedText(asked))}
+                </p>
+            </CardContent>
+            <AlertDialog
+                onOpenChange={(isOpen) => {
+                    if (!isBusy) {
+                        setIsQuestionOpen(isOpen);
+                    }
+                }}
+                open={isQuestionOpen}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Account verwijderen?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Je adressen, favorieten, allergenen en Mino Punten
+                            zijn dan weg. Dit kun je niet ongedaan maken.
+                        </AlertDialogDescription>
+                        <p>
+                            De bedragen en gerechten van je bestellingen
+                            bewaren we 7 jaar voor de belasting, zonder je naam
+                            en contactgegevens.
+                        </p>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogAction
+                            aria-disabled={isBusy}
+                            onClick={() => ask(PrivacyKind.Erase)}
+                            variant="dark"
                         >
-                            <span className="link-line-always">
-                                Account verwijderen
-                            </span>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>
-                                    Account verwijderen?
-                                </AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Je naam, contactgegevens, adressen, punten
-                                    en verlanglijst gaan weg. Dit kan niet
-                                    ongedaan worden gemaakt. Bedragen en
-                                    gerechten van je bestellingen moeten we 7
-                                    jaar bewaren voor de belasting. We mailen
-                                    je eerst een link om dit te bevestigen.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Annuleren</AlertDialogCancel>
-                                <AlertDialogAction
-                                    aria-disabled={isBusy}
-                                    onClick={() => ask(PrivacyKind.Erase)}
-                                    variant="dark"
-                                >
-                                    Stuur de link
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                )}
-            </div>
-        </AccountPart>
+                            {isBusy ? 'Even geduld' : 'Account verwijderen'}
+                        </AlertDialogAction>
+                        <AlertDialogCancel>Annuleren</AlertDialogCancel>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </Card>
     );
 }

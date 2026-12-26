@@ -90,6 +90,18 @@ export function cleanAddress(address: string): string {
     return clean === '' ? '/' : clean;
 }
 
+function withoutSecrets(address: string): string {
+    return address
+        .replace(/^([a-z][a-z\d+.-]*:\/\/)[^/?#@]*@/i, '$1')
+        .replace(/[?#].*$/s, `?${HIDDEN}`);
+}
+
+export function cleanLogLine(text: string): string {
+    return text
+        .replace(LINK, withoutSecrets)
+        .replace(PATH_WITH_KEY, withoutSecrets);
+}
+
 export function cleanText(text: string): string {
     const withoutLinks = text
         .slice(0, 4 * LONGEST_TEXT)

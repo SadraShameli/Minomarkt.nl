@@ -61,12 +61,3 @@ export function takeDraft({
     const isFresh = Date.now() - draft.keptAt <= LONGEST_KEPT_MS;
     return isFresh && draft.customerId === customerId ? draft.values : null;
 }
-
-export function signInAgain(
-    customerId: Id,
-    address: string,
-    values: DraftValues,
-): void {
-    keepDraft({ address, customerId }, values);
-    window.location.assign(address);
-}

@@ -47,6 +47,12 @@ describe('PageBase', () => {
         expect(page).toContain('<main>Pizza</main>');
     });
 
+    it('keeps early presses before any other script runs', async () => {
+        const page = await renderPage({});
+        expect(page.indexOf('<script')).toBeLessThan(page.indexOf('</head>'));
+        expect(page).toMatch(/<div[^>]*hidden=""[^>]*id="missing-part"/);
+    });
+
     it('puts the early script before every other script', async () => {
         const page = await renderPage({
             early: () => <script id="early" />,
@@ -77,6 +83,6 @@ describe('PageBase', () => {
         expect(order).toEqual(
             order.toSorted((one = 0, other = 0) => one - other),
         );
-        expect(page).toMatch(/Cookies<\/p><\/div><\/div><\/body>/);
+        expect(page).toMatch(/Cookies<\/p><\/div><\/div>/);
     });
 });

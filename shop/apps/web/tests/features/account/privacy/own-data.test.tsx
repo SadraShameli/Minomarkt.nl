@@ -1,8 +1,13 @@
-import { LimitName } from '@minomarkt/shared/limits';
-import { ProblemCode } from '@minomarkt/shared/problems';
+import { MailLimitPeriod, ProblemCode } from '@minomarkt/shared/problems';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OwnData } from '~/features/account/privacy/own-data';
 
@@ -14,67 +19,80 @@ const { showMessage, submitPrivacy } = vi.hoisted(() => ({
 vi.mock('~/components/messages', () => ({ showMessage }));
 vi.mock('~/features/account/privacy/actions', () => ({ submitPrivacy }));
 
-const COPY = 'Vraag een kopie van je gegevens aan';
-
 function press(name: string): void {
     fireEvent.click(screen.getByRole('button', { name }));
 }
+
+async function openQuestion(): Promise<HTMLElement> {
+    press('Account verwijderen');
+    return screen.findByRole('alertdialog');
+}
+
+function confirmIn(question: HTMLElement): void {
+    fireEvent.click(
+        within(question).getByRole('button', { name: 'Account verwijderen' }),
+    );
+}
+
+beforeEach(() => {
+    render(<OwnData />);
+});
 
 afterEach(() => {
     vi.resetAllMocks();
 });
 
-describe('asking a copy', () => {
-    it('says that a mail is on its way', async () => {
+describe('OwnData', () => {
+    it('says that a mail is on its way for a copy', async () => {
         submitPrivacy.mockResolvedValue({
             kind: PrivacyKind.Copy,
             waitsForOrders: false,
         });
-        render(<OwnData customerId="cus_1" />);
-        press(COPY);
-        await screen.findByText(/Kijk in je e-mail/);
-        expect(submitPrivacy).toHaveBeenCalledExactlyOnceWith({
-            customerId: 'cus_1',
-            kind: PrivacyKind.Copy,
-        });
-    });
-
-    it('shows a refusal and leaves the button', async () => {
-        submitPrivacy.mockResolvedValue({
-            code: ProblemCode.TooManyAttempts,
-            values: { limit: LimitName.SiteForm, waitSeconds: 60 },
-        });
-        render(<OwnData customerId="cus_1" />);
-        press(COPY);
+        press('Vraag een kopie van je gegevens aan');
         await waitFor(() =>
-            expect(showMessage).toHaveBeenCalledWith({
-                kind: 'error',
-                text: 'Te veel aanvragen. Probeer het later opnieuw.',
-            }),
+            expect(screen.getByRole('status').textContent).toContain(
+                'om je kopie aan te vragen',
+            ),
         );
-        expect(screen.getByRole('button', { name: COPY })).toBeDefined();
+        expect(submitPrivacy).toHaveBeenCalledWith({ kind: PrivacyKind.Copy });
     });
-});
 
-describe('removing the account', () => {
-    it('asks first and says what stays', async () => {
-        render(<OwnData customerId="cus_1" />);
-        press('Account verwijderen');
-        const question = await screen.findByRole('alertdialog');
-        expect(question.textContent).toContain('7 jaar bewaren');
-        press('Annuleren');
+    it('first asks and names what stays and why', async () => {
+        const question = await openQuestion();
+        expect(question.textContent).toContain('7 jaar voor de belasting');
         expect(submitPrivacy).not.toHaveBeenCalled();
     });
 
-    it('says that it waits for an open order', async () => {
+    it('asks nothing after cancelling', async () => {
+        const question = await openQuestion();
+        fireEvent.click(
+            within(question).getByRole('button', { name: 'Annuleren' }),
+        );
+        await waitFor(() =>
+            expect(screen.queryByRole('alertdialog')).toBeNull(),
+        );
+        expect(submitPrivacy).not.toHaveBeenCalled();
+    });
+
+    it('says that an open order comes first', async () => {
         submitPrivacy.mockResolvedValue({
             kind: PrivacyKind.Erase,
             waitsForOrders: true,
         });
-        render(<OwnData customerId="cus_1" />);
-        press('Account verwijderen');
-        await screen.findByRole('alertdialog');
-        press('Stuur de link');
+        confirmIn(await openQuestion());
         await screen.findByText(/Er loopt nog een bestelling/);
+        expect(submitPrivacy).toHaveBeenCalledWith({
+            kind: PrivacyKind.Erase,
+        });
+    });
+
+    it('never says that a mail was sent after a refusal', async () => {
+        submitPrivacy.mockResolvedValue({
+            code: ProblemCode.MailLimit,
+            values: { period: MailLimitPeriod.Day },
+        });
+        press('Vraag een kopie van je gegevens aan');
+        await waitFor(() => expect(showMessage).toHaveBeenCalledOnce());
+        expect(screen.queryByText(/Je ontvangt een/)).toBeNull();
     });
 });

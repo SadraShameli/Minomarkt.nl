@@ -1,134 +1,128 @@
 import { cleanPhone } from '@minomarkt/shared/phone';
-import type {
-    AddressInput,
-    MedusaAddress,
-} from '@minomarkt/shared/shapes/addresses';
-import { Id, LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
+import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
+import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
-const DUTCH_POSTCODE = /^(\d{4})\s*([a-z]{2})$/i;
-
-export const AddressLabel = {
+export const ADDRESS_LABELS = {
+    address_1: 'Straat',
+    address_2: 'Nummer en toevoeging',
+    address_name: 'Label (bijv. Thuis, Werk)',
     city: 'Plaats',
     company: 'Bedrijf',
-    firstName: 'Voornaam',
-    isDefault: 'Gebruik als standaardadres',
-    label: 'Label (bijv. Thuis, Werk)',
-    lastName: 'Achternaam',
-    number: 'Nummer en toevoeging',
+    first_name: 'Voornaam',
+    last_name: 'Achternaam',
     phone: 'Telefoon',
-    postcode: 'Postcode',
-    street: 'Straat',
+    postal_code: 'Postcode',
 } as const;
 
-export function postcodeText(postcode: string): string {
-    const [, digits, letters] = DUTCH_POSTCODE.exec(postcode.trim()) ?? [];
-    return digits === undefined || letters === undefined
-        ? postcode.trim()
-        : `${digits} ${letters.toUpperCase()}`;
+export type AddressText = keyof typeof ADDRESS_LABELS;
+
+export type FaultTexts = Partial<Readonly<Record<AddressText, string>>>;
+
+const DUTCH_POSTCODE = /^\d{4}[A-Z]{2}$/;
+const SPACES = /\s+/g;
+
+const TOO_LONG = `Gebruik maximaal ${LONGEST_NAME} tekens.`;
+const WRONG_POSTCODE = 'Vul een postcode in zoals 1234 AB.';
+const WRONG_PHONE = 'Vul een geldig telefoonnummer in.';
+
+function missing(name: AddressText): string {
+    return `${ADDRESS_LABELS[name]} is een verplicht veld.`;
 }
 
-export function isPostcode(postcode: string): boolean {
-    return DUTCH_POSTCODE.test(postcode.trim());
+function optional() {
+    return z.string().trim().max(LONGEST_NAME, TOO_LONG);
 }
 
-const text = z.string().trim().max(LONGEST_NAME, {
-    error: `Gebruik maximaal ${LONGEST_NAME} tekens.`,
-});
-
-function neededText(label: string) {
-    return text.min(1, {
-        abort: true,
-        error: `${label} is een verplicht veld.`,
-    });
+function required(name: AddressText) {
+    return z
+        .string()
+        .trim()
+        .min(1, missing(name))
+        .max(LONGEST_NAME, TOO_LONG);
 }
 
-export const PhoneField = text.refine(
+export function cleanPostcode(typed: string): string {
+    return typed.replaceAll(SPACES, '').toUpperCase();
+}
+
+export function isPostcode(typed: string): boolean {
+    return DUTCH_POSTCODE.test(cleanPostcode(typed));
+}
+
+export function shownPostcode(stored: string): string {
+    const postcode = cleanPostcode(stored);
+    return DUTCH_POSTCODE.test(postcode)
+        ? `${postcode.slice(0, 4)} ${postcode.slice(4)}`
+        : stored;
+}
+
+export const PhoneOrNothing = optional().refine(
     (phone) => phone === '' || cleanPhone(phone) !== null,
-    { error: 'Vul een geldig telefoonnummer in.' },
+    WRONG_PHONE,
 );
 
-export const PostcodeField = neededText(AddressLabel.postcode).refine(
-    isPostcode,
-    { error: 'Vul een postcode in zoals 1234 AB.' },
-);
-
-export const PlaceEntry = z.object({
-    city: neededText(AddressLabel.city),
-    company: text,
-    number: neededText(AddressLabel.number),
-    phone: PhoneField,
-    postcode: PostcodeField,
-    street: neededText(AddressLabel.street),
-});
-export type PlaceEntry = z.infer<typeof PlaceEntry>;
-
-export const AddressEntry = PlaceEntry.extend({
-    firstName: text,
-    isDefault: z.boolean(),
-    label: text,
-    lastName: text,
+export const AddressEntry = z.object({
+    address_1: z.string(),
+    address_2: z.string(),
+    address_name: z.string(),
+    city: z.string(),
+    company: z.string(),
+    first_name: z.string(),
+    is_default_shipping: z.boolean(),
+    last_name: z.string(),
+    phone: z.string(),
+    postal_code: z.string(),
 });
 export type AddressEntry = z.infer<typeof AddressEntry>;
 
-export const EMPTY_ADDRESS: AddressEntry = {
-    city: '',
-    company: '',
-    firstName: '',
-    isDefault: false,
-    label: '',
-    lastName: '',
-    number: '',
-    phone: '',
-    postcode: '',
-    street: '',
-};
-
-export function entryOfAddress(address: MedusaAddress): AddressEntry {
-    return {
-        city: address.city ?? '',
-        company: address.company ?? '',
-        firstName: address.first_name ?? '',
-        isDefault: address.is_default_shipping,
-        label: address.address_name ?? '',
-        lastName: address.last_name ?? '',
-        number: address.address_2 ?? '',
-        phone: address.phone ?? '',
-        postcode: postcodeText(address.postal_code ?? ''),
-        street: address.address_1 ?? '',
-    };
-}
-
-interface OwnNames {
-    readonly firstName: string;
-    readonly lastName: string;
-}
-
-export function addressOfEntry(
-    entry: AddressEntry,
-    own: OwnNames,
-): AddressInput {
-    return {
-        address_1: entry.street,
-        address_2: entry.number,
-        address_name: entry.label,
-        city: entry.city,
-        company: entry.company,
-        country_code: 'nl',
-        first_name: entry.firstName || own.firstName,
-        is_default_shipping: entry.isDefault,
-        last_name: entry.lastName || own.lastName,
-        phone: entry.phone,
-        postal_code: postcodeText(entry.postcode).replace(' ', ''),
-    };
-}
-
-export const SaveAddressForm = z.object({
-    addressId: Id.nullable(),
-    customerId: Id,
-    entry: AddressEntry,
+export const CheckedAddress = z.object({
+    address_1: required('address_1'),
+    address_2: required('address_2'),
+    address_name: optional(),
+    city: required('city'),
+    company: optional(),
+    first_name: optional(),
+    is_default_shipping: z.boolean(),
+    last_name: optional(),
+    phone: PhoneOrNothing,
+    postal_code: z
+        .string()
+        .transform(cleanPostcode)
+        .pipe(
+            z
+                .string()
+                .min(1, missing('postal_code'))
+                .regex(DUTCH_POSTCODE, WRONG_POSTCODE),
+        ),
 });
-export type SaveAddressForm = z.infer<typeof SaveAddressForm>;
 
-export const OneAddress = z.object({ addressId: Id, customerId: Id });
-export type OneAddress = z.infer<typeof OneAddress>;
+function isAddressText(name: unknown): name is AddressText {
+    return typeof name === 'string' && name in ADDRESS_LABELS;
+}
+
+export function faultTextsOf(error: z.ZodError): FaultTexts {
+    const texts: Partial<Record<AddressText, string>> = {};
+    for (const { message, path } of error.issues) {
+        const [name] = path;
+        if (isAddressText(name)) {
+            texts[name] ??= message;
+        }
+    }
+    return texts;
+}
+
+export function entryOf(address: MedusaAddress | null): AddressEntry {
+    return {
+        address_1: address?.address_1 ?? '',
+        address_2: address?.address_2 ?? '',
+        address_name: address?.address_name ?? '',
+        city: address?.city ?? '',
+        company: address?.company ?? '',
+        first_name: address?.first_name ?? '',
+        is_default_shipping: address?.is_default_shipping ?? false,
+        last_name: address?.last_name ?? '',
+        phone: address?.phone ?? '',
+        postal_code: shownPostcode(address?.postal_code ?? ''),
+    };
+}

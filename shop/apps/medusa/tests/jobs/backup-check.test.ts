@@ -103,7 +103,7 @@ describe('the job that watches the copies', () => {
         expect(alerts().sort()).toEqual([
             ['changes:2027-01-09', 'changes'],
             ['copy:2027-01-09', 'copy'],
-            ['photos:2027-01-09', 'copy'],
+            ['photos:2027-01-09', 'photos'],
             ['restore-test:2027-01-09', 'restore_test'],
         ]);
     });

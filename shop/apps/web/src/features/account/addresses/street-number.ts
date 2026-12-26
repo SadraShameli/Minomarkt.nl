@@ -1,44 +1,41 @@
 const STREET_WITH_NUMBER =
     /^(.*\S)[\s,]+(\d{1,5}(?:\s*[-/]\s*\d+)?\s*[a-z]{0,4})$/i;
-const NUMBER_WITH_ADDITION = /^(\d+)(?:\s*[-/]?\s*(\S.*))?$/;
-const FILLED_IN = 'insertReplacementText';
+const NUMBER_WITH_ADDITION = /^(\d{1,5})[\s/-]*(.*)$/;
+const FILLED_IN_BY_BROWSER = 'insertReplacementText';
 
 export interface StreetAndNumber {
     readonly number: string;
     readonly street: string;
 }
 
-export interface NumberAndAddition {
+export interface NumberParts {
     readonly addition: string;
     readonly number: string;
-}
-
-export function splitStreet({
-    number,
-    street,
-}: StreetAndNumber): StreetAndNumber | null {
-    const [, name, houseNumber] = STREET_WITH_NUMBER.exec(street.trim()) ?? [];
-    const kept = number.trim();
-    if (
-        name === undefined ||
-        houseNumber === undefined ||
-        (kept !== '' && kept !== houseNumber)
-    ) {
-        return null;
-    }
-    return { number: houseNumber, street: name };
-}
-
-export function splitNumber(text: string): NumberAndAddition | null {
-    const [, number, addition = ''] =
-        NUMBER_WITH_ADDITION.exec(text.trim()) ?? [];
-    return number === undefined ? null : { addition, number };
 }
 
 export function isTyped(event: Event): boolean {
     return (
         event instanceof InputEvent &&
         event.inputType !== '' &&
-        event.inputType !== FILLED_IN
+        event.inputType !== FILLED_IN_BY_BROWSER
     );
+}
+
+export function splitStreet({
+    number,
+    street,
+}: StreetAndNumber): StreetAndNumber | null {
+    const [, name, found] = STREET_WITH_NUMBER.exec(street.trim()) ?? [];
+    const known = number.trim();
+    return name === undefined ||
+        found === undefined ||
+        (known !== '' && known !== found)
+        ? null
+        : { number: found, street: name };
+}
+
+export function splitNumber(typed: string): NumberParts | null {
+    const [, number, addition = ''] =
+        NUMBER_WITH_ADDITION.exec(typed.trim()) ?? [];
+    return number === undefined ? null : { addition, number };
 }

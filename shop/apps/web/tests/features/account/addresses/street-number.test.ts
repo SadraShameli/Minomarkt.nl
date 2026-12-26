@@ -7,45 +7,38 @@ import {
 
 describe('a street that the browser filled in', () => {
     it.each([
-        ['Voorbeeldstraat 12', 'Voorbeeldstraat', '12'],
-        ['Voorbeeldstraat 12a', 'Voorbeeldstraat', '12a'],
-        ['Voorbeeldstraat 12-2', 'Voorbeeldstraat', '12-2'],
-        ['Plein 1940, 7 bis', 'Plein 1940', '7 bis'],
-    ])('splits %s', (filled, street, number) => {
-        expect(splitStreet({ number: '', street: filled })).toEqual({
-            number,
-            street,
+        ['Voorbeeldstraat 12', '', 'Voorbeeldstraat', '12'],
+        ['Lange Voorbeeldlaan 12 A', '', 'Lange Voorbeeldlaan', '12 A'],
+        ['Voorbeeldplein, 3-5', '', 'Voorbeeldplein', '3-5'],
+        ['Plein 1940 7', '', 'Plein 1940', '7'],
+        ['Voorbeeldstraat 12', '12', 'Voorbeeldstraat', '12'],
+    ])('splits "%s"', (street, number, name, found) => {
+        expect(splitStreet({ number, street })).toEqual({
+            number: found,
+            street: name,
         });
     });
 
-    it('leaves a street without a number alone', () => {
-        expect(
-            splitStreet({ number: '', street: 'Voorbeeldstraat' }),
-        ).toBeNull();
-    });
-
-    it('never replaces another number', () => {
-        const street = 'Voorbeeldstraat 12';
-        expect(splitStreet({ number: '14', street })).toBeNull();
-        expect(splitStreet({ number: '12', street })).toEqual({
-            number: '12',
-            street: 'Voorbeeldstraat',
-        });
+    it.each([
+        ['Voorbeeldstraat', ''],
+        ['Voorbeeldstraat 12', '14'],
+        ['', ''],
+    ])('leaves "%s" with number "%s" as it is', (street, number) => {
+        expect(splitStreet({ number, street })).toBeNull();
     });
 });
 
-describe('a number with its addition', () => {
+describe('a number with an addition', () => {
     it.each([
         ['12', '12', ''],
-        ['12a', '12', 'a'],
-        ['12 bis', '12', 'bis'],
+        ['12A', '12', 'A'],
         ['12-2', '12', '2'],
-        [' 12 / 3 ', '12', '3'],
-    ])('reads %s', (text, number, addition) => {
-        expect(splitNumber(text)).toEqual({ addition, number });
+        [' 12 bis ', '12', 'bis'],
+    ])('reads "%s"', (typed, number, addition) => {
+        expect(splitNumber(typed)).toEqual({ addition, number });
     });
 
-    it('finds none in letters', () => {
-        expect(splitNumber('bis')).toBeNull();
+    it('needs a number at the start', () => {
+        expect(splitNumber('A')).toBeNull();
     });
 });

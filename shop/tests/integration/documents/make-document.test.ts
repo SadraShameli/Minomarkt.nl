@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { dayOf } from '@minomarkt/shared/dates';
 import type { Buyer } from '@minomarkt/shared/shapes/receipt';
 import {
     AmountPart,
@@ -17,6 +18,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { DOCUMENTS_MODULE } from '../../../apps/medusa/src/modules/documents/index.ts';
 import type { DocumentsService } from '../../../apps/medusa/src/modules/documents/service.ts';
+import { LEDGER_MODULE } from '../../../apps/medusa/src/modules/ledger/index.ts';
+import type { LedgerService } from '../../../apps/medusa/src/modules/ledger/service.ts';
 import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
@@ -26,7 +29,6 @@ import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts'
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
 import { documentFor } from '../../../apps/medusa/src/workflows/documents/make-document.ts';
-import { writeRows } from '../../../apps/medusa/src/workflows/place/write-amount-rows.ts';
 import {
     inventDish,
     type InventedDish,
@@ -142,26 +144,25 @@ async function giveBack(
         state: RefundState.Done,
         way: RefundWay.ByHand,
     });
-    await writeRows(shop.scope, {
-        orderId,
+    const today = dayOf(now);
+    await service<LedgerService>(LEDGER_MODULE).createAmountRows({
+        base_cents: vatCents - netCents,
+        booked_on: today,
+        coupon_cents: 0,
+        gross_cents: 0 - netCents,
         kind:
             purpose === RefundPurpose.Order
                 ? AmountRowKind.Refund
                 : AmountRowKind.Change,
-        sourceId: changeId ?? id,
-        rows: shares.map((share) => ({
-            part: share.part,
-            vatRate: share.vatRate,
-            grossCents: 0 - share.grossCents,
-            packageCents: 0,
-            couponCents: 0,
-            pointsCents: 0,
-            netCents: 0 - share.netCents,
-            baseCents: 0 - share.baseCents,
-            vatCents: 0 - share.vatCents,
-        })),
-        bookedOn: null,
-        paidAfterHold: false,
+        net_cents: 0 - netCents,
+        order_id: orderId,
+        package_cents: 0,
+        part: AmountPart.Goods,
+        points_cents: 0,
+        source_id: changeId ?? id,
+        tax_day: today,
+        vat_cents: 0 - vatCents,
+        vat_rate: 900,
     });
     return id;
 }

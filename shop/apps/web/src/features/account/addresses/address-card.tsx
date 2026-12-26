@@ -1,58 +1,124 @@
 'use client';
 
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Icon, IconName } from '~/components/icons';
+import { MessageType, showMessage } from '~/components/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { Button } from '~/components/ui/button';
+import { Button, buttonVariants } from '~/components/ui/button';
+import { cn } from '~/lib/utils';
 
-import { entryOfAddress } from './schema';
+import { accountAddress, AccountSection } from '../frame/sections';
+import {
+    makeDefaultWithoutScripts,
+    removeWithoutScripts,
+    submitDefault,
+    submitRemoval,
+} from './actions';
+import { expectFocus, OpeningLink } from './opened-title';
+import { shownPostcode } from './schema';
+import { useAddressChange } from './use-address-change';
+
+const ADDRESSES = accountAddress(AccountSection.Addresses);
 
 const ACTIONS =
-    'mt-auto flex min-h-size-48 flex-wrap items-center gap-space-10 max-desktop:[&_[data-slot=button]]:px-4 max-desktop:[&_[data-slot=button]]:text-[15px]';
+    'mt-auto flex min-h-size-48 flex-wrap items-center gap-space-10';
+
+const SMALL = 'max-desktop:px-4 max-desktop:text-[15px]';
 
 interface AddressCardProps {
     readonly address: MedusaAddress;
-    readonly isBusy: boolean;
-    readonly onEdit: () => void;
-    readonly onMakeDefault: () => void;
-    readonly onRemove: () => void;
+    readonly isAskedToRemove: boolean;
+    readonly isOnly: boolean;
+    readonly owner: Id;
+    readonly titleId: string;
 }
 
-function linesOf(address: MedusaAddress): readonly string[] {
-    const entry = entryOfAddress(address);
+function joined(...parts: readonly (string | null)[]): string {
+    return parts.filter(Boolean).join(' ');
+}
+
+function linesOf(address: MedusaAddress): string[] {
     return [
-        `${entry.firstName} ${entry.lastName}`,
-        entry.company,
-        `${entry.street} ${entry.number}`,
-        `${entry.postcode} ${entry.city}`,
-        entry.phone,
-    ]
-        .map((line) => line.trim())
-        .filter(Boolean);
+        joined(address.first_name, address.last_name),
+        address.company ?? '',
+        joined(address.address_1, address.address_2),
+        joined(shownPostcode(address.postal_code ?? ''), address.city),
+        address.phone ?? '',
+    ].filter((line) => line !== '');
+}
+
+function HiddenAddress({ id, owner }: Record<'id' | 'owner', Id>) {
+    return (
+        <>
+            <input name="id" type="hidden" value={id} />
+            <input name="owner" type="hidden" value={owner} />
+        </>
+    );
 }
 
 export function AddressCard({
     address,
-    isBusy,
-    onEdit,
-    onMakeDefault,
-    onRemove,
+    isAskedToRemove,
+    isOnly,
+    owner,
+    titleId,
 }: AddressCardProps) {
+    const { id, is_default_shipping: isDefault } = address;
+    const router = useRouter();
     const questionId = useId();
-    const remove = useRef<HTMLButtonElement>(null);
-    const keep = useRef<HTMLButtonElement>(null);
-    const [isAsking, setIsAsking] = useState(false);
+    const [isAsking, setIsAsking] = useState(isAskedToRemove);
+    const { change, isBusy } = useAddressChange();
+    const ask = useRef<HTMLAnchorElement>(null);
+    const keep = useRef<HTMLAnchorElement>(null);
     const lines = linesOf(address);
-    const name = address.address_name || lines[0] || 'Adres';
+    const name = address.address_name || (lines[0] ?? '');
+    const query = encodeURIComponent(id);
 
-    const ask = (isShown: boolean): void => {
-        flushSync(() => setIsAsking(isShown));
-        (isShown ? keep : remove).current?.focus();
-    };
+    function toggle(willAsk: boolean): void {
+        flushSync(() => {
+            setIsAsking(willAsk);
+        });
+        (willAsk ? keep : ask).current?.focus();
+    }
+
+    function remove(): void {
+        void change({
+            ask: () => submitRemoval({ id, owner }),
+            onDone: () => {
+                showMessage({
+                    kind: MessageType.Info,
+                    text: 'Adres verwijderd.',
+                });
+                document.getElementById(titleId)?.focus();
+                if (isOnly) {
+                    expectFocus();
+                }
+                router.replace(ADDRESSES, { scroll: false });
+                router.refresh();
+            },
+        });
+    }
+
+    function makeDefault(): void {
+        void change({
+            ask: () => submitDefault({ id, owner }),
+            onDone: () => {
+                showMessage({
+                    kind: MessageType.Success,
+                    text: 'Standaardadres bijgewerkt.',
+                });
+                ask.current?.focus({ preventScroll: true });
+                router.refresh();
+            },
+        });
+    }
 
     return (
         <Enter
@@ -64,25 +130,29 @@ export function AddressCard({
                 <h3 className="-mb-[0.12em] line-clamp-2 min-w-0 pb-[0.12em] text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] wrap-anywhere desktop:text-[28px]">
                     {name}
                 </h3>
-                {address.is_default_shipping && (
+                {isDefault && (
                     <span className="text-16 font-bold text-primary-700">
                         Standaard
                     </span>
                 )}
-                <Button
+                <Link
                     aria-label={`Verwijder adres: ${name}`}
-                    className="-mr-space-12 ml-auto size-size-48 hover:bg-primary-100 [&_svg]:size-size-24"
-                    onClick={() => ask(true)}
-                    ref={remove}
-                    size="icon-xs"
-                    variant="destructive"
+                    className="-mr-space-12 ml-auto grid size-size-48 flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full [&>svg]:size-size-24"
+                    href={`${ADDRESSES}?delete=${query}`}
+                    onNavigate={(event) => {
+                        event.preventDefault();
+                        toggle(true);
+                    }}
+                    prefetch={false}
+                    ref={ask}
+                    scroll={false}
                 >
                     <Icon name={IconName.Trash} />
-                </Button>
+                </Link>
             </div>
             <address className="mt-1 mb-4 grid text-[16px] wrap-anywhere desktop:mt-2 desktop:mb-6 desktop:text-[19px]">
-                {lines.map((line, place) => (
-                    <span key={place}>{line}</span>
+                {lines.map((line, index) => (
+                    <span key={index}>{line}</span>
                 ))}
             </address>
             {isAsking ? (
@@ -97,43 +167,74 @@ export function AddressCard({
                     >
                         Adres verwijderen?
                     </strong>
-                    <Button
-                        onClick={() => ask(false)}
+                    <Link
+                        className={buttonVariants({
+                            className: SMALL,
+                            size: 'sm',
+                            variant: 'secondary',
+                        })}
+                        href={ADDRESSES}
+                        onNavigate={(event) => {
+                            event.preventDefault();
+                            toggle(false);
+                        }}
+                        prefetch={false}
                         ref={keep}
-                        size="sm"
-                        variant="secondary"
+                        scroll={false}
                     >
                         Annuleren
-                    </Button>
-                    <Button
-                        aria-disabled={isBusy}
-                        onClick={onRemove}
-                        size="sm"
-                        variant="dark"
+                    </Link>
+                    <form
+                        action={removeWithoutScripts}
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            remove();
+                        }}
                     >
-                        Verwijderen
-                    </Button>
+                        <HiddenAddress id={id} owner={owner} />
+                        <Button
+                            aria-disabled={isBusy}
+                            className={SMALL}
+                            size="sm"
+                            type="submit"
+                            variant="dark"
+                        >
+                            Verwijderen
+                        </Button>
+                    </form>
                 </div>
             ) : (
                 <div className={ACTIONS}>
-                    <Button
+                    <OpeningLink
                         aria-label={`Bewerk adres: ${name}`}
-                        onClick={onEdit}
-                        size="sm"
-                        variant="dark"
+                        className={cn(
+                            buttonVariants({ size: 'sm', variant: 'dark' }),
+                            SMALL,
+                        )}
+                        href={`${ADDRESSES}?edit=${query}`}
                     >
                         Bewerken
-                    </Button>
-                    {!address.is_default_shipping && (
-                        <Button
-                            aria-disabled={isBusy}
-                            aria-label={`Maak ${name} het standaardadres`}
-                            onClick={onMakeDefault}
-                            size="sm"
-                            variant="secondary"
+                    </OpeningLink>
+                    {!isDefault && (
+                        <form
+                            action={makeDefaultWithoutScripts}
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                makeDefault();
+                            }}
                         >
-                            Maak standaard
-                        </Button>
+                            <HiddenAddress id={id} owner={owner} />
+                            <Button
+                                aria-disabled={isBusy}
+                                aria-label={`Maak ${name} het standaardadres`}
+                                className={SMALL}
+                                size="sm"
+                                type="submit"
+                                variant="secondary"
+                            >
+                                Maak standaard
+                            </Button>
+                        </form>
                     )}
                 </div>
             )}
