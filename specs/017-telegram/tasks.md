@@ -166,13 +166,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T052; P03-T010, T012, T019; P16-T005; P17-T007, T008, T010
   - Done when: A full time needs the second confirmation, also when it filled up between the two
 
-- [ ] **P17-T027** [P] `/klant` and `/punten`
+- [x] **P17-T027** [P] `/klant` and `/punten`
   - Files: `shop/apps/medusa/src/telegram/commands/klant.ts`, `shop/apps/medusa/src/telegram/commands/punten.ts`, `shop/apps/medusa/src/telegram/screens/customer.ts`, `shop/apps/medusa/src/telegram/forms/points.ts`, `shop/apps/medusa/src/telegram/screens/customer.test.ts`
   - Lines: /klant; /punten
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T008, T010; P21-T001, T002, T008
   - Done when: A guest without an email address is found by phone; the same confirmation books once; below zero is refused
 
-- [ ] **P17-T028** [P] `/coupon` with list, making and switching off
+- [x] **P17-T028** [P] `/coupon` with list, making and switching off
   - Files: `shop/apps/medusa/src/telegram/commands/coupon.ts`, `shop/apps/medusa/src/telegram/screens/coupon.ts`, `shop/apps/medusa/src/telegram/forms/coupon.ts`, `shop/apps/medusa/src/telegram/forms/coupon.test.ts`
   - Lines: /coupon
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T008, T010; P21-T012, T013

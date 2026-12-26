@@ -96,14 +96,14 @@
   - **Does**: Holds the cart for all pages, shows changes at once with `useOptimistic`, gives the working `OrderActions` to P11, follows other tabs through the mark in the cookie, and keeps older answers from replacing newer ones. Exports what other parts use. The lead puts it in the place `providers` of `slots.tsx`, which stands around all pages.
   - **Done when**: A dish ordered on any page changes the header, the cards and the cart page without a new page.
 
-- [ ] **P12-T013** [P] Number in the header
+- [x] **P12-T013** [P] Number in the header
   - **Files**: `shop/apps/web/src/features/cart/cart-count.tsx`
   - **Lines**: FR-010
   - **Waits for**: P12-T012, P05-T024
   - **Does**: Badge with the number, for the place `cartCount` in `slots.tsx`. The bar "Winkelmandje bekijken" of the order page on a computer (P11-T020) gets the same number through `OrderActions`, so P11 imports nothing from here. Three soft dots while it waits, hidden at zero, read out as "3 producten".
   - **Done when**: The number is right at once from the cookie, also on a cached page.
 
-- [ ] **P12-T014** [P] Messages
+- [x] **P12-T014** [P] Messages
   - **Files**: `shop/apps/web/src/features/cart/cart-messages.tsx`
   - **Lines**: FR-010, FR-011, FR-014
   - **Waits for**: P12-T012, P05-T010

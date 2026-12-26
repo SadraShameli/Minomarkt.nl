@@ -157,7 +157,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Holds: the two parts of the check in the plan, sums and sources
   - Done when: Scenarios 2 to 5 and 16; tests make a row wrong, write one twice and leave one out, and each time the difference is shown with its order
 
-- [ ] **P19-T022** [P] Calculation of a past quarter for comparing with the old shop: one line per old order and refund, per rate
+- [x] **P19-T022** [P] Calculation of a past quarter for comparing with the old shop: one line per old order and refund, per rate
   - Files: `shop/apps/medusa/src/workflows/reports/read/tax-lines.ts`, `shop/apps/medusa/src/workflows/reports/read/tax-lines.test.ts`
   - Lines: SC-012
   - Waits for: P02-T001 to T011; P03-T005; P19-T021

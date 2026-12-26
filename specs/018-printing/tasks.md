@@ -137,7 +137,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 ### Screens
 
-- [ ] **P18-T014 Page "Bonnen": queue and preview**
+- [x] **P18-T014 Page "Bonnen": queue and preview**
   - Files: `apps/medusa/src/admin/routes/bonnen/page.tsx`, `job-list.tsx`, `receipt-preview.tsx` in the same folder
   - Does: search, filters, sorting, every field of a job, buttons, preview on both papers, steps of a job, the notices of now, news every 5 seconds
   - Lines: Release, retry or cancel a print job, Hold and release, preview, retry, cancel, reprint, and a check before an uncertain job is tried again
@@ -145,7 +145,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: everything on the current page has its place, on a computer and a tablet, and a refresh keeps choice and focus
   - Tests: `job-list.test.tsx`, with the question for an uncertain job
 
-- [ ] **P18-T015 [P] Stations and settings**
+- [x] **P18-T015 [P] Stations and settings**
   - Files: `apps/medusa/src/admin/routes/bonnen/stations.tsx`, `pair-drawer.tsx`, `print-settings.tsx` in the same folder
   - Does: online or offline after 45 seconds, fault of the connector, pairing with number and key to copy once, withdrawing, default paper and station, automatic release, saved as the settings group `printing`, the warning about a missing VAT number
   - Lines: Pair or withdraw a printer station, pair and revoke a station, default printer and paper size, station online or not, automatic release, Printing, VAT number of the shop
@@ -153,7 +153,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 13 to 15 can be followed, staff see stations but no owner button, and the key is gone after closing
   - Tests: `pair-drawer.test.tsx` (copy fails), `stations.test.tsx` at 45 and 46 seconds
 
-- [ ] **P18-T016 [P] Sound**
+- [x] **P18-T016 [P] Sound**
   - Files: `apps/medusa/src/admin/routes/bonnen/announcements.ts`, `apps/medusa/src/admin/routes/bonnen/sound-switch.tsx`
   - Does: the current tone (880 Hz, 0.18 seconds) through Web Audio, also once as a sample when it is switched on, once per group of new jobs, off until switched on, with its warning
   - Lines: sound
