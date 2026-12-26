@@ -140,7 +140,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T007, P14-T018
   - Done when: a return without the cookie signs nobody in, and stopping at Google gives the text
-- [ ] **P14-T022** Write the browser tests for signing in.
+- [x] **P14-T022** Write the browser tests for signing in.
   - Files: `tests/e2e/account/sign-in.spec.ts`, `password.spec.ts`, `email-change.spec.ts`, `account-page.ts`
   - Holds: stories 1, 2 and 3 except the parts at Google itself; keyboard only once; two browsers for "signed out everywhere"
   - Lines: FR-028, Passwords
@@ -229,7 +229,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T017, P14-T029
   - Done when: yes, no, leaving without an answer and a refusal can be seen; after "no" the hearts, orders and other choices are unchanged and no dish warns
-- [ ] **P14-T036** [P] Keep the old account addresses working.
+- [x] **P14-T036** [P] Keep the old account addresses working.
   - Files: `apps/web/src/app/(site)/account/orders/route.ts`, `apps/web/src/app/(site)/account/lost-password/route.ts`, `apps/web/src/app/(site)/account/view-order/[number]/route.ts`, `apps/web/src/app/(site)/account/edit-account/route.ts`, `apps/web/src/app/(site)/account/edit-address/[[...kind]]/route.ts`, `apps/web/src/app/(site)/account/customer-logout/page.tsx`, `apps/web/src/app/wp-admin/admin-post.php/route.ts`, `apps/web/src/features/account/frame/old-addresses.ts`, `old-addresses.test.ts`
   - Holds: one permanent step to `/account/wachtwoord-vergeten/` with its parameters, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/` and `/account/adres/`; signing out only after a press; `admin-post.php` answers only `action=mino_reorder` with number and key, which goes to `/account/opnieuw/`, and gives 404 for everything else
   - Lines: FR-029

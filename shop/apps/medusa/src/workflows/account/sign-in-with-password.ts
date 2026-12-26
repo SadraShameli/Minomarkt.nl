@@ -7,20 +7,26 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type {
     PasswordSignInInput,
     SignedIn,
 } from '@minomarkt/shared/shapes/sign-in';
 import { SignInWay } from '@minomarkt/shared/values/people';
 
+import { throwProblem } from '../../lib/problem.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { finishSignIn } from './finish-sign-in.ts';
-import { moveOldPassword, requirePassword } from './password-identity.ts';
+import { findPassword, moveOldPassword } from './password-identity.ts';
 
 const checkPasswordStep = createStep(
     'check-password-of-sign-in',
-    async ({ email, password }: PasswordSignInInput, { container }) =>
-        new StepResponse(await requirePassword(container, email, password)),
+    async ({ email, password }: PasswordSignInInput, { container }) => {
+        const right = await findPassword(container, email, password);
+        return right
+            ? new StepResponse(right)
+            : throwProblem(ProblemCode.SignInFailed, {});
+    },
 );
 
 const signIn = createWorkflow(

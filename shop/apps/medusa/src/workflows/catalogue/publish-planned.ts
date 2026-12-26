@@ -25,8 +25,6 @@ import {
     type VersionContent,
 } from './write-version.ts';
 
-export const PUBLISH_JOB = 'publish-planned';
-
 const TRIES_LATER: readonly ProblemCode[] = [
     ProblemCode.Busy,
     ProblemCode.ChangedMeanwhile,
@@ -103,16 +101,15 @@ async function tellRefused(
     { productId, subject }: Subject,
     { name, plannedAt }: { name: string; plannedAt: string },
     problem: ShopProblem,
-    now: Date,
 ): Promise<void> {
     await raiseAlertAlone(scope).run({
         input: {
-            kind: AlertKind.JobFailed,
+            kind: AlertKind.PublishRefused,
             subject: { event: plannedAt, id: productId, type: subject },
             values: {
-                failedAt: now.toISOString(),
-                job: PUBLISH_JOB,
-                part: `${name}. ${sentenceOf(problem)}`,
+                dishId: productId,
+                name,
+                reason: sentenceOf(problem),
             },
         },
     });
@@ -140,7 +137,7 @@ async function publishOne(
         if (TRIES_LATER.includes(problem.code)) {
             return PublishResult.Waiting;
         }
-        await tellRefused(scope, subject, { name, plannedAt }, problem, now);
+        await tellRefused(scope, subject, { name, plannedAt }, problem);
         return PublishResult.Refused;
     }
 }

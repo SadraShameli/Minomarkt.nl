@@ -26,6 +26,7 @@ export interface CartSnapshot {
     readonly amounts: ReadonlyMap<Id, number>;
     readonly busyIds: readonly Id[];
     readonly cart: CartView | null;
+    readonly changesDishes: boolean;
     readonly count: number;
     readonly isWaiting: boolean;
     readonly orderAddress: string | null;
@@ -43,12 +44,25 @@ interface WishedDish {
 
 type Plan = (cart: CartView | null) => CartWish | null;
 
+interface Running {
+    readonly changesDishes: boolean;
+    readonly ids: readonly Id[];
+}
+
 const READING = 'read';
+
+const DISCOUNT_WISHES: readonly WishKind[] = [
+    WishKind.AddCoupon,
+    WishKind.RememberWelcome,
+    WishKind.RemoveCoupon,
+    WishKind.SetPoints,
+];
 
 const NOTHING_KNOWN: CartSnapshot = {
     amounts: new Map(),
     busyIds: [],
     cart: null,
+    changesDishes: false,
     count: 0,
     isWaiting: false,
     orderAddress: null,
@@ -113,8 +127,6 @@ async function inTime(ask: () => Promise<CartAnswer>): Promise<CartAnswer> {
 }
 
 export class CartStore {
-    private busy: (readonly Id[])[] = [];
-
     private hasToRead = false;
 
     private kept: KeptCart | null = null;
@@ -130,6 +142,8 @@ export class CartStore {
         },
         isRefused: ({ problem, wish }) => problem !== null && wish !== null,
     });
+
+    private running: Running[] = [];
 
     private seenCookie: string | null = null;
 
@@ -194,7 +208,10 @@ export class CartStore {
         busyIds: readonly Id[] = [],
     ): Promise<OrderAnswer> {
         return this.follow(
-            busyIds,
+            {
+                changesDishes: !DISCOUNT_WISHES.includes(wish.kind),
+                ids: busyIds,
+            },
             this.queue.run({
                 name: nameOf(wish),
                 send: () => this.send(() => wish),
@@ -234,7 +251,7 @@ export class CartStore {
         };
         this.wishedDishes.set(dishId, wished);
         return this.follow(
-            [dishId],
+            { changesDishes: true, ids: [dishId] },
             this.queue.want({
                 name: dishId,
                 send: () =>
@@ -279,7 +296,7 @@ export class CartStore {
     ): Promise<OrderAnswer> {
         this.wishedPieces.set(id, pieces);
         return this.follow(
-            [],
+            { changesDishes: true, ids: [] },
             this.queue.want({ name: id, send: () => this.send(plan) }),
             () => {
                 if (this.wishedPieces.get(id) === pieces) {
@@ -290,14 +307,14 @@ export class CartStore {
     }
 
     private async follow(
-        busyIds: readonly Id[],
+        change: Running,
         sending: Promise<Outcome>,
         end?: () => void,
     ): Promise<OrderAnswer> {
-        this.busy = [...this.busy, busyIds];
+        this.running = [...this.running, change];
         this.publish();
         const { problem } = await sending;
-        this.busy = this.busy.filter((ids) => ids !== busyIds);
+        this.running = this.running.filter((one) => one !== change);
         end?.();
         this.publish();
         return (
@@ -380,7 +397,7 @@ export class CartStore {
     private readAgain(): void {
         this.hasToRead = true;
         void this.follow(
-            [],
+            { changesDishes: true, ids: [] },
             this.queue.run({
                 name: READING,
                 send: () => this.send(() => null),
@@ -442,8 +459,11 @@ export class CartStore {
         }
         this.snapshot = {
             amounts,
-            busyIds: this.busy.flat(),
+            busyIds: this.running.flatMap(({ ids }) => ids),
             cart,
+            changesDishes: this.running.some(
+                (change) => change.changesDishes,
+            ),
             count: this.hasToRead
                 ? countIn(this.seenCookie)
                 : (cart?.count ?? 0),
