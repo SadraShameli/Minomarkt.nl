@@ -6,6 +6,7 @@ import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     BookingState,
+    CancelCause,
     OrderState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
@@ -24,7 +25,13 @@ import { CHECKED_LINES } from '../../apps/medusa/src/workflows/hooks/cart-lines.
 import { changeOrder } from '../../apps/medusa/src/workflows/orders/change-order.ts';
 import { enterOrder } from '../../apps/medusa/src/workflows/orders/enter-order.ts';
 import type { OrderCartInput } from '../../apps/medusa/src/workflows/place/check-before-order.ts';
+import { startCancel } from '../../apps/medusa/src/workflows/refunds/cancel-order.ts';
 import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+import {
+    readFreePieces,
+    readStockItems,
+} from '../../apps/medusa/src/workflows/stock/stock-levels.ts';
+import { PaymentChoice } from '../../infra/local/mollie/store.ts';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import {
     changeDishes,
@@ -34,7 +41,7 @@ import {
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish, TestOrder } from './shop.ts';
-import { together } from './together.ts';
+import { together, waitFor } from './together.ts';
 import { letTimePass } from './watch.ts';
 
 const PEOPLE = 50;
@@ -46,6 +53,7 @@ const LONG_TEST = 600_000;
 
 let shop: MoneyShop<PretendMollie>;
 let owner: Awaited<ReturnType<MoneyShop['newStaff']>>;
+let ordered: TestDish;
 
 async function fillCarts(
     count: number,
@@ -96,14 +104,14 @@ function soldOut(
 }
 
 async function changeTwoOrders(
-    ordered: TestDish,
+    dish: TestDish,
     wantedFor: (lineId: string) => WantedChange,
 ) {
     await setPlaces(PEOPLE);
     const inputs: ChangeOrderInput[] = [];
     for (let order = 0; order < 2; order += 1) {
         const { orderId } = await shop.order(
-            { dishes: [{ dishId: ordered.id }] },
+            { dishes: [{ dishId: dish.id }] },
             WayToPay.Cash,
         );
         const [lineId = ''] = await lineIdsOf(orderId);
@@ -152,6 +160,7 @@ async function lineIdsOf(orderId: string): Promise<string[]> {
 beforeAll(async () => {
     shop = await startPretendMoneyShop();
     owner = await shop.newStaff(Role.Owner);
+    ordered = await shop.newDish({ priceCents: DISH_CENTS });
 });
 
 beforeEach(() => setPlaces(USUAL_PLACES));
@@ -270,12 +279,6 @@ describe('two orders that change at the same moment', () => {
         done: 1,
         openCents: [DISH_CENTS, 2 * DISH_CENTS],
     };
-    let ordered: TestDish;
-
-    beforeAll(async () => {
-        ordered = await shop.newDish({ priceCents: DISH_CENTS });
-    });
-
     it('raise the same line: one gets the last portion', async () => {
         const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 3 });
         expect(
@@ -356,6 +359,104 @@ describe('two orders that change at the same moment', () => {
                 .filter(({ pieces }) => pieces > 0)
                 .map(({ choices }) => choices.map(({ label }) => label)),
         ).toEqual([['Pittig']]);
+    });
+});
+
+describe('an order below the stock through a late payment', () => {
+    const PIECES = 3;
+    let dish: TestDish;
+    let mild: ChoiceAnswers;
+    let hot: ChoiceAnswers;
+
+    async function portionsLeft(): Promise<number> {
+        const items = await readStockItems(shop.scope, [dish.variantId]);
+        const free = await readFreePieces(shop.scope, [...items.values()]);
+        return [...free.values()][0] ?? 0;
+    }
+
+    async function lateOrder(): Promise<string> {
+        const dishes = [{ choices: mild, dishId: dish.id, pieces: PIECES }];
+        const { orderId } = await shop.order({
+            dishes: [...dishes, { dishId: ordered.id }],
+        });
+        const { pay_address: payAddress } = await shop.newestPayment(orderId);
+        const mollieId = await shop.answerPayment(orderId, PaymentChoice.Late);
+        await letTimePass(shop, orderId, HOLD_IS_OVER);
+        await expireHolds(shop.scope);
+        await shop.order({ dishes }, WayToPay.Cash);
+        await shop.mollie.answer(payAddress ?? '', PaymentChoice.Paid);
+        await shop.sendMessage(mollieId);
+        await waitFor(
+            'The late payment',
+            () => shop.readState(orderId),
+            (state) => state === OrderState.Received,
+        );
+        expect(await portionsLeft()).toBe(-PIECES);
+        return orderId;
+    }
+
+    async function change(
+        orderId: string,
+        pieces: number,
+        choices?: ChoiceAnswers,
+    ): Promise<void> {
+        const { lines } = await readOrder(shop.scope, orderId);
+        const line = lines.find(
+            ({ dishId, pieces: present }) => dishId === dish.id && present > 0,
+        );
+        await changeDishes(shop, owner, orderId, {
+            lines: [{ choices, lineId: line?.id ?? '', pieces }],
+        });
+    }
+
+    async function cancel(orderId: string): Promise<void> {
+        await startCancel(shop.scope, {
+            ...askedBy(owner),
+            cause: CancelCause.Staff,
+            orderId,
+            reason: '',
+        });
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+    }
+
+    beforeEach(async () => {
+        await setPlaces(PEOPLE);
+        dish = await shop.newDish({ priceCents: DISH_CENTS, stock: PIECES });
+        const group = await shop.newChoiceGroup({
+            choices: [{ label: 'Mild', stock: PIECES }, { label: 'Pittig' }],
+            dishId: dish.id,
+            isRequired: true,
+        });
+        const answer = (choiceId = '') => [
+            { choiceIds: [choiceId], groupId: group.id },
+        ];
+        mild = answer(group.choiceIds[0]);
+        hot = answer(group.choiceIds[1]);
+    });
+
+    it('becomes smaller, never larger, and takes other choices', async () => {
+        const orderId = await lateOrder();
+        await change(orderId, 2);
+        expect(await portionsLeft()).toBe(-2);
+        expect(await problemOf(change(orderId, 3))).toEqual(soldOut(dish));
+        expect(await portionsLeft()).toBe(-2);
+        await change(orderId, 2, hot);
+        expect(await portionsLeft()).toBe(-2);
+        expect((await problemOf(change(orderId, 2, mild)))?.code).toBe(
+            ProblemCode.ChoiceOff,
+        );
+        await shop.checkMoney(orderId);
+        await cancel(orderId);
+        expect(await portionsLeft()).toBe(0);
+    });
+
+    it('can lose the dish, and frees nothing twice', async () => {
+        const orderId = await lateOrder();
+        await change(orderId, 0);
+        expect(await portionsLeft()).toBe(0);
+        await shop.checkMoney(orderId);
+        await cancel(orderId);
+        expect(await portionsLeft()).toBe(0);
     });
 });
 
