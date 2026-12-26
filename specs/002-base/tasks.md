@@ -118,7 +118,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: no comments, no `any`, no red, no colour outside the theme, no import across a border of "Who may use whom", no call to an outside service without `mayLeave`
   - Waits for: P01-T001
   - Done when: each rule of `shop/CLAUDE.md` that a program can check is in one of these files
-- [ ] **P01-T021** [P] Write the final round.
+- [x] **P01-T021** [P] Write the final round.
   - Files: `infra/final-round/{run,parts,report,missing}.ts`, `infra/final-round/{report,missing}.test.ts`
   - Holds: `make-files` before the first check; the 14 parts of quickstart.md, side by side where they can; the lock; only the failed parts again; one report that the owner can read; the list of parts and flows without a test
   - Lines: FR-089
