@@ -176,7 +176,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Data and tests
 
-- [ ] **P10-T028** [P] Load the invented catalogue.
+- [x] **P10-T028** [P] Load the invented catalogue.
   - Files: `M/start-data/{110-terms,120-choices,130-packages,140-dish-details,145-coupons}.ts`
   - Holds: the numbers 110 to 149 of the start data, from P01's lists; coupons with every condition of `coupon_rule`, also the welcome offer, because the orders of P02 use them; a sealed drink, a packaged dish and a fresh one; the four package rules, a condition, an own price and own stock, an offer, a preorder, a deposit, both VAT rates, something off until tomorrow
   - Lines: Dishes, Packages, Choice groups
