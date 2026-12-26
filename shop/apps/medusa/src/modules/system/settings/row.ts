@@ -1,8 +1,5 @@
 import { ModulesSdkUtils } from '@medusajs/framework/utils';
-import {
-    type SettingKey,
-    Settings,
-} from '@minomarkt/shared/settings/groups';
+import { Settings } from '@minomarkt/shared/settings/groups';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -42,7 +39,9 @@ export type Connection = ReturnType<typeof ModulesSdkUtils.createPgConnection>;
 
 export function openConnection(): Connection {
     return ModulesSdkUtils.createPgConnection({
-        clientUrl: readEnvironment().MEDUSA_DATABASE_URL,
+        clientUrl: ModulesSdkUtils.stripSslMode(
+            readEnvironment().MEDUSA_DATABASE_URL,
+        ),
         pool: {
             acquireTimeoutMillis: LONGEST_WAIT_MS,
             idleTimeoutMillis: IDLE_MS,
@@ -70,10 +69,7 @@ export function contentOf<Group extends SettingGroup>(
     return Settings[group].parse(row?.content ?? {}) as Settings<Group>;
 }
 
-export function keyOf<Group extends KeyGroup>(
-    row: SettingRow | null,
-    name: SettingKey<Group>,
-): KeyAnswer {
+export function keyOf(row: SettingRow | null, name: string): KeyAnswer {
     const stored = row?.encrypted_keys?.[name];
     if (stored === undefined || stored === '') {
         return { ok: false, reason: KeyFault.Missing };

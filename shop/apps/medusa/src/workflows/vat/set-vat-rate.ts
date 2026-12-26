@@ -85,12 +85,17 @@ export const setVatRate = createWorkflow(
     (input: WorkflowData<SetVatRateInput>) => {
         const saved = saveVatRate(input);
         logAction(
-            transform({ input, saved }, ({ input: asked, saved: details }) => ({
+            transform({ input, saved }, ({ input: asked, saved: planned }) => ({
                 person: asked.actor,
                 action: StaffAction.TaxRate,
-                subject: details.vatClass,
+                channel: asked.channel,
+                subject: planned.validFrom,
                 result: ActionResult.Done,
-                details,
+                details: {
+                    vatClass: planned.vatClass,
+                    rate: planned.rate,
+                    startsOn: planned.validFrom,
+                },
                 key: asked.key,
             })),
         );

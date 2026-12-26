@@ -114,3 +114,108 @@
         background-color: var(--color-primary-100);
     }
 }
+
+@property --enter-x {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
+@property --enter-y {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
+@keyframes enter-move {
+    from {
+        opacity: 0;
+        transform: translate(var(--enter-x), var(--enter-y));
+    }
+}
+
+@keyframes enter-climb {
+    from {
+        transform: translateY(var(--enter-y));
+    }
+}
+
+@keyframes enter-appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes enter-pop {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.6);
+    }
+}
+
+@keyframes enter-word {
+    from {
+        transform: translateY(125%) rotate(4deg);
+    }
+}
+
+@keyframes enter-dot {
+    from {
+        scale: 0;
+    }
+}
+
+@theme inline {
+    --animate-enter-move: enter-move var(--enter-time) var(--ease-soft)
+        var(--enter-wait) backwards;
+    --animate-enter-card:
+        enter-climb var(--enter-time) var(--ease-soft) var(--enter-wait)
+            backwards,
+        enter-appear 65ms linear var(--enter-wait) backwards;
+    --animate-enter-fade: enter-appear var(--enter-time) var(--ease-soft)
+        var(--enter-wait) backwards;
+    --animate-enter-pop: enter-pop var(--enter-time) var(--ease-spring)
+        calc(var(--enter-wait) + 150ms) backwards;
+    --animate-enter-word: enter-word var(--enter-time) var(--ease-soft)
+        calc(var(--enter-wait) + var(--word-wait)) backwards;
+    --animate-enter-dot: enter-dot var(--enter-time) var(--ease-spring)
+        calc(var(--enter-wait) + 60ms) backwards;
+}
+
+@custom-variant waiting {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        &[data-entered='waiting']:not(:focus-within) {
+            @slot;
+        }
+    }
+}
+
+@custom-variant entering {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        &:is([data-entered='opening'], [data-entered='entering']):not(
+                :focus-within
+            ) {
+            @slot;
+        }
+    }
+}
+
+@custom-variant in-entering {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        &:is(
+                :is([data-entered='opening'], [data-entered='entering']):not(
+                        :focus-within
+                    )
+                    *
+            ):not(
+                :is([data-entered='opening'], [data-entered='entering'])
+                    [data-enter]:not(
+                        [data-entered='opening'],
+                        [data-entered='entering']
+                    )
+                    *
+            ) {
+            @slot;
+        }
+    }
+}

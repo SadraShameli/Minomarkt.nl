@@ -43,6 +43,7 @@ export interface OwnerSettingVersion {
     readonly content: Fields;
     readonly id: string;
     readonly person: NamedPerson | null;
+    readonly reason: string | null;
     readonly time: string;
 }
 
@@ -123,10 +124,11 @@ export async function readSettingVersions(
         scope,
         versions.map(({ person }) => person),
     );
-    return versions.map(({ content, id, person, time }) => ({
+    return versions.map(({ content, id, person, reason, time }) => ({
         content: Fields.parse(content),
         id,
         person: person === null ? null : (people.get(person) ?? null),
+        reason,
         time: new Date(time).toISOString(),
     }));
 }

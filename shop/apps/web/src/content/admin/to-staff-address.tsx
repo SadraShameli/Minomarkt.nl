@@ -13,7 +13,7 @@ export async function ToStaffAddress({ initPageResult }: AdminViewServerProps) {
     }
     const staff = await readStaff(req.headers);
     if (staff === null) {
-        redirect('/staff/start');
+        return <meta content="0;url=/staff/start" httpEquiv="refresh" />;
     }
     if (staff.role === Role.Owner) {
         throw new Error('Payload could not read or store the owner.');

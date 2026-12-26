@@ -5,7 +5,7 @@ import {
     Modules,
     PromotionStatus,
 } from '@medusajs/framework/utils';
-import { toCents, toWholeParts } from '@minomarkt/money';
+import { toCents } from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
 import { TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
 import type { SearchSettings } from '@minomarkt/shared/settings/search';
@@ -22,7 +22,6 @@ import {
 } from '../../../modules/system/settings/read.ts';
 import { readSearchList } from '../../search/read-search-list.ts';
 
-const PERCENT_DECIMALS = 2;
 const NO_OFFER = { enabled: false } as const;
 
 function lastDayOf(end: Date): string {
@@ -68,14 +67,13 @@ async function readWelcome(
         return NO_OFFER;
     }
     const isPercentage = method?.type === ApplicationMethodType.PERCENTAGE;
+    const hundredths = toCents(value);
     return {
         enabled: true,
         code,
         minimumCents: rule.minimum_cents,
-        percentHundredths: isPercentage
-            ? toWholeParts(value, PERCENT_DECIMALS)
-            : null,
-        amountCents: isPercentage ? null : toCents(value),
+        percentHundredths: isPercentage ? hundredths : null,
+        amountCents: isPercentage ? null : hundredths,
         endsOn: end ? lastDayOf(end) : null,
     };
 }

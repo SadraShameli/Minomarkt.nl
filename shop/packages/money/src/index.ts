@@ -35,6 +35,7 @@ export {
     pointsEarned,
     type PointsLimit,
     type PointsRules,
+    pointsSpent,
     readPointsRules,
     worthOfPoints,
 } from './points.ts';

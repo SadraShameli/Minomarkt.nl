@@ -100,7 +100,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | Limits | `too_many_items`, `too_many_of_dish`, `too_heavy`, `too_many_attempts` |
 | Coupons and points | `coupon_unknown`, `coupon_expired`, `coupon_minimum`, `coupon_maximum`, `coupon_used`, `coupon_stands_alone`, `coupon_not_for_these`, `coupon_not_for_all`, `coupon_not_on_offer`, `coupon_email`, `coupon_already_added`, `points_too_few`, `points_minimum`, `points_maximum` |
 | Payment | `payment_not_possible`, `payment_unanswered`, `refund_too_much`, `refund_waiting`, `refund_refused` |
-| Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `already_done`, `not_possible_now`, `changed_meanwhile` |
+| Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `confirmation_expired`, `already_done`, `not_possible_now`, `changed_meanwhile` |
 | Account | `link_used`, `link_expired`, `link_unknown`, `sign_in_failed`, `wrong_password`, `password_too_short`, `address_in_use`, `google_in_use`, `google_unconfirmed`, `second_step_needed`, `mail_limit`, `message_off` |
 | Address | `postcode_invalid`, `postcode_unknown`, `postcode_unavailable` |
 | General | `not_found`, `busy` |
@@ -112,6 +112,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | `total_changed` | Old and new total, list of `TotalChange` |
 | `too_many_attempts` | Seconds to wait, name of the limit |
 | `needs_confirmation` | Code, end time, lines to show; for several orders also their number and the total that goes back |
+| `confirmation_expired` | Nothing more. The question is older than 5 minutes, or a newer one replaced it |
 | `ordering_off` | When ordering opens again, when that is known |
 | `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time |
 | `coupon_expired` | `before` the start or `after` the end |

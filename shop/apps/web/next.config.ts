@@ -7,6 +7,8 @@ import {
     PHASE_PRODUCTION_SERVER,
 } from 'next/constants.js';
 
+import { PHOTO_SETTINGS } from './src/content/photo-settings.ts';
+
 const STARTING_PHASES: readonly string[] = [
     PHASE_DEVELOPMENT_SERVER,
     PHASE_PRODUCTION_SERVER,
@@ -17,6 +19,7 @@ const workspace = fileURLToPath(new URL('../../', import.meta.url));
 const config: NextConfig = {
     agentRules: false,
     experimental: { agentUpgrade: false },
+    images: PHOTO_SETTINGS,
     headers: () =>
         Promise.resolve([
             {

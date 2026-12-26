@@ -3,33 +3,32 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "~/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-pill font-bold whitespace-nowrap transition-[background-color,color] select-none disabled:cursor-default disabled:opacity-45 large-text:h-auto large-text:py-1.5 large-text:text-center large-text:leading-[1.15] large-text:whitespace-normal [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[0.95em]",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--color-secondary),var(--color-foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        default: "bg-primary-700 text-white hover:bg-primary-800",
+        dark: "bg-primary-950 text-white hover:bg-primary-900",
+        secondary: "bg-primary-200 text-primary-950 hover:bg-primary-300",
+        outline: "bg-white text-primary-950 hover:bg-primary-100",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+          "hover:bg-primary-100 aria-expanded:bg-primary-950 aria-expanded:text-white",
+        destructive: "text-primary-950",
+        step: "bg-primary-950 text-white hover:bg-primary-700 disabled:bg-primary-100 disabled:text-primary-950 disabled:opacity-100 in-data-[tone=dark]:bg-white in-data-[tone=dark]:text-primary-950 in-data-[tone=dark]:hover:bg-primary-200 in-data-[tone=dark]:disabled:bg-primary-950 in-data-[tone=dark]:disabled:text-white [&_svg]:transition-[translate] [&_svg]:duration-350 [&_svg]:ease-soft motion-safe:hover:enabled:[&_svg]:translate-x-1 motion-safe:first:hover:enabled:[&_svg]:-translate-x-1",
+        link: "justify-start rounded-sm whitespace-normal [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:hover:[&>svg]:translate-x-[var(--arrow-shift,0.25em)]",
       },
       size: {
         default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+          "h-size-60 gap-space-10 px-space-30 text-19 large-text:min-h-size-60",
+        bar: "h-touch gap-1.25 px-space-24 text-17 desktop:h-14 desktop:px-7 large-text:min-h-touch",
+        nav: "h-size-52 gap-2 px-space-20 text-19 large-text:min-h-size-52",
+        sm: "h-size-48 gap-space-10 px-space-24 text-17 large-text:min-h-size-48",
+        xs: "h-touch gap-2 px-4 text-[15px] desktop:h-12 desktop:px-5.5 desktop:text-[17px] large-text:min-h-touch",
+        icon: "size-size-52 [&_svg:not([class*='size-'])]:size-size-22",
         "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+          "size-touch desktop:size-13 [&_svg:not([class*='size-'])]:size-size-24",
+        "icon-xs": "size-touch [&_svg:not([class*='size-'])]:size-size-22",
+        link: "min-h-touch gap-[0.5em] text-19",
       },
     },
     defaultVariants: {

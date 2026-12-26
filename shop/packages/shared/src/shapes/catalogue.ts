@@ -17,6 +17,14 @@ export const Photo = z.object({
     id: Id,
     address: z.string(),
     alternativeText: z.string(),
+    width: z.int().positive().optional(),
+    height: z.int().positive().optional(),
+    focus: z
+        .object({
+            x: z.number().min(0).max(100),
+            y: z.number().min(0).max(100),
+        })
+        .optional(),
 });
 export type Photo = z.infer<typeof Photo>;
 

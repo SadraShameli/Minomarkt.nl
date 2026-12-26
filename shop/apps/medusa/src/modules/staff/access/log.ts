@@ -58,10 +58,18 @@ export function actorOf({
     return { kind: ActorKind.Staff, name, role, staffId: id };
 }
 
-function rowKeyOf({ action, key, result, subject }: LogEntry): string {
+function rowKeyOf(
+    { action, key, subject }: LogEntry,
+    ...outcome: readonly string[]
+): string {
     return createHash('sha256')
         .update(
-            JSON.stringify([action, subject, ActionKey.parse(key), result]),
+            JSON.stringify([
+                action,
+                subject,
+                ActionKey.parse(key),
+                ...outcome,
+            ]),
         )
         .digest('hex');
 }
@@ -72,6 +80,19 @@ function personOf(person: Actor): { person: string | null; role: Role | null } {
         : { person: null, role: null };
 }
 
+async function wasUndone(
+    staff: StaffService,
+    entry: LogEntry,
+): Promise<boolean> {
+    const done = rowKeyOf(entry, ActionResult.Done);
+    const failed = rowKeyOf(entry, ActionResult.Failed);
+    const [last] = await staff.listActionLogs(
+        { key: [done, failed] },
+        { order: { time: 'DESC' }, select: ['id', 'key'], take: 1 },
+    );
+    return last?.key === failed;
+}
+
 export async function writeLog(
     scope: MedusaContainer,
     entry: LogEntry,
@@ -79,16 +100,24 @@ export async function writeLog(
     if (entry.channel === Channel.Site) {
         return false;
     }
-    return scope.resolve<StaffService>(STAFF_MODULE).addLogRow({
+    const staff = scope.resolve<StaffService>(STAFF_MODULE);
+    const row = {
         ...personOf(entry.person),
         action: entry.action,
         channel: entry.channel,
         details: LOG_DETAILS[entry.action].parse(entry.details),
-        key: rowKeyOf(entry),
+        key: rowKeyOf(entry, entry.result),
         result: entry.result,
         subject: LogSubject.nullable().parse(entry.subject),
         time: new Date(),
-    });
+    };
+    if (await staff.addLogRow(row)) {
+        return true;
+    }
+    return entry.result === ActionResult.Done &&
+        (await wasUndone(staff, entry))
+        ? staff.addLogRow({ ...row, key: rowKeyOf(entry, 'done_again') })
+        : false;
 }
 
 export async function writeRefused(
