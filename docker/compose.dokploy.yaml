@@ -1,5 +1,0 @@
-include:
-    - path:
-          - compose.yaml
-          - compose.staging.yaml
-          - compose.traefik.yaml

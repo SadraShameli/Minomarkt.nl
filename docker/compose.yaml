@@ -95,11 +95,10 @@ services:
         command: ["--innodb-buffer-pool-size=${MYSQL_BUFFER_POOL_SIZE:-1G}"]
         healthcheck:
             test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
-            interval: 15m
+            interval: 10s
             timeout: 5s
-            retries: 3
-            start_period: 5m
-            start_interval: 2s
+            retries: 10
+            start_period: 60s
         networks:
             - backend
 
@@ -109,11 +108,9 @@ services:
         command: ["redis-server", "--maxmemory", "${REDIS_MAX_MEMORY:-256mb}", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
         healthcheck:
             test: ["CMD", "redis-cli", "ping"]
-            interval: 15m
+            interval: 10s
             timeout: 5s
-            retries: 3
-            start_period: 5m
-            start_interval: 2s
+            retries: 5
         networks:
             - backend
 
