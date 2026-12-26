@@ -33,7 +33,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Parts of a dish
 
-- [ ] **P10-T005** [P] Write terms, with tests against a started Medusa.
+- [x] **P10-T005** [P] Write terms, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/{save-term,join-terms}.ts`, `M/workflows/catalogue/terms.test.ts`, `M/api/admin/shop/terms/route.ts`, `M/api/admin/shop/terms/[id]/route.ts`, `M/api/admin/shop/terms/[id]/join/route.ts`
   - Holds: allergens, ingredients, diets; address unique per kind; `shop.address.changed` with the old and new address when it changes, also for the address that joining takes away; joining moves dishes and choices; deleting only when unused
   - Lines: Dish, Choice group

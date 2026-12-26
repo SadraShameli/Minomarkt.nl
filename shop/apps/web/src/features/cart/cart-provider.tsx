@@ -5,6 +5,7 @@ import {
     type ReactNode,
     useContext,
     useEffect,
+    useLayoutEffect,
     useState,
     useSyncExternalStore,
 } from 'react';
@@ -13,6 +14,8 @@ import { type OrderActions, OrderActionsContext } from '~/features/menu';
 
 import { type CartSnapshot, CartStore } from './cart-store';
 import { WishKind } from './cart-wishes';
+import { measureCartEvent } from './measure-cart';
+import { useWaitingLinks } from './waiting-link';
 
 export interface Cart extends CartSnapshot {
     readonly store: CartStore;
@@ -57,7 +60,9 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
     );
     const cart: Cart = { ...snapshot, store };
 
-    useEffect(() => store.start(), [store]);
+    useWaitingLinks(store);
+    useLayoutEffect(() => store.start(), [store]);
+    useEffect(() => store.listen(measureCartEvent), [store]);
 
     return (
         <CartContext value={cart}>

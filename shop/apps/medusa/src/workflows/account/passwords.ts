@@ -40,6 +40,7 @@ import {
     requireNewPassword,
     savePassword,
 } from './password-identity.ts';
+import { dropWays } from './unproven-ways.ts';
 
 interface NewPassword {
     readonly account: AccountContact;
@@ -136,6 +137,7 @@ const setByLink = createWorkflow(
             code: input.code,
             kind: LinkKind.SetPassword,
         });
+        dropWays(input.account.email);
         noteConfirmedAddress(
             transform({ input }, ({ input: { account } }) => ({
                 customerId: account.customerId,

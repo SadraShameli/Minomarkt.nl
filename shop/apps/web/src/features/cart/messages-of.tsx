@@ -11,6 +11,7 @@ import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
 
 import { type CartEvent, WishKind } from './cart-wishes';
 import { refusalText } from './refusal-text';
+import { CART_ADDRESS } from './waiting-link';
 
 export interface MessageFacts {
     readonly isCartPage: boolean;
@@ -30,7 +31,7 @@ interface Ordered {
 
 type Carts = Pick<CartEvent, 'after' | 'before'>;
 
-const CART_LINK = { address: '/cart/', text: 'Winkelmandje bekijken' };
+const CART_LINK = { address: CART_ADDRESS, text: 'Winkelmandje bekijken' };
 
 function confirm(text: string): ScreenMessage {
     return { kind: MessageType.Success, text };

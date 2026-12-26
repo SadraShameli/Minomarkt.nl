@@ -161,7 +161,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: a job that was seen makes no sound again, and leaving the page closes the sound
   - Tests: `announcements.test.ts`
 
-- [ ] **P18-T017 [P] Section on the order page**
+- [x] **P18-T017 [P] Section on the order page**
   - Files: `apps/medusa/src/admin/widgets/order-prints.tsx`, `apps/medusa/src/admin/lib/printing/invoice-drawer.tsx`
   - Does: jobs with state and buttons, "Bon opnieuw afdrukken", downloads in both papers and kinds, refund receipts, the form for an invoice with company, address, VAT number and reference
   - Lines: Print a receipt again, Download a receipt, reprint, FR-054

@@ -79,9 +79,12 @@ function Actions({
             t('done.deleted'),
         );
         if (isGone) {
+            await queryClient.invalidateQueries({
+                queryKey: COUPONS_KEY,
+                refetchType: 'none',
+            });
             await navigate('/promotions');
         }
-        await refresh();
     }
 
     return (

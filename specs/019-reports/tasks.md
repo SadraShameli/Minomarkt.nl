@@ -77,7 +77,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T009, T010
   - Done when: Scenario 7; one source that fails leaves the others
 
-- [ ] **P19-T012** [P] Job for the owner figures after the morning report
+- [x] **P19-T012** [P] Job for the owner figures after the morning report
   - Files: `shop/apps/medusa/src/jobs/google-figures.ts`, `shop/apps/medusa/src/jobs/google-figures.test.ts`
   - Lines: Google figures to the owners, after the morning report: yesterday every day, the past week on Thursday, the past month on the 4th
   - Waits for: P02-T001 to T011; P03-T005; P19-T008, T011
@@ -171,7 +171,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Files, addresses and pages
 
-- [ ] **P19-T024** Workflows for files: PDF, image and table; one layout as HTML for the render service; large tables in the background
+- [x] **P19-T024** Workflows for files: PDF, image and table; one layout as HTML for the render service; large tables in the background
   - Files: `shop/apps/medusa/src/workflows/reports/make-report.ts`, `shop/apps/medusa/src/workflows/reports/make-tax-report.ts`, `shop/apps/medusa/src/workflows/reports/table-file.ts`, `shop/apps/medusa/src/workflows/reports/stored-file.ts`, `shop/apps/medusa/src/workflows/reports/stored-file.test.ts`, `shop/apps/medusa/src/workflows/reports/file-layout.tsx`, `shop/apps/medusa/src/workflows/reports/file-layout.css`, `shop/apps/medusa/src/workflows/reports/table-file.test.ts`
   - Lines: Downloads: PDF; Downloads: image and table file; Download sales figures; Download the tax report
   - Holds: files of the background encrypted in `report_file` with person and end; the order export, always in the background
