@@ -23,7 +23,7 @@ const VIEW: OrderMessagesView = {
     choices: [
         {
             kind: MessageKind.OrderDetails,
-            label: 'Bestelgegevens, betaald',
+            label: 'Bestelgegevens',
             way: MessageChannel.Email,
         },
     ],

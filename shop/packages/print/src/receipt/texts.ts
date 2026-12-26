@@ -11,6 +11,7 @@ import {
 
 export const RECEIPT_TEXTS = {
     address: 'Adres',
+    alreadyPaid: 'Al betaald',
     amountHeading: 'Bedrag',
     belongsTo: 'Hoort bij',
     buyer: 'Bedrijf',
@@ -38,11 +39,13 @@ export const RECEIPT_TEXTS = {
     points: 'Mino Punten',
     quantityHeading: '#',
     reference: 'Kenmerk',
+    refundOnItsWay: 'Terugbetaling onderweg',
     refundBody: 'Dit bedrag hebben we terugbetaald.',
     refundTotal: 'Totaal terugbetaald',
     replaces: 'Vervangt',
     test: 'TEST',
     testBody: 'Bonprinter werkt.',
+    toPay: 'Nog te betalen',
     total: 'Totaal',
     vat: 'Btw-nummer',
     vatAmount: 'Btw',
@@ -72,6 +75,7 @@ const METHOD_NAMES = {
     [PayMethod.PayPal]: 'PayPal',
 } as const satisfies Readonly<Record<PayMethod, string>>;
 
+const PARTLY_PAID = 'Gedeeltelijk betaald';
 const PAID_ONLINE = 'Online';
 const PAID_IN_SHOP = 'Contant bij afhalen';
 const PAID_BACK_IN_SHOP = 'Teruggegeven in de winkel';
@@ -124,8 +128,10 @@ export function pickupText({ day, end, start }: ChosenTime): string {
     return `${date} · ${start}${FIXED_SPACE}-${FIXED_SPACE}${end}`;
 }
 
-export function payStateText(state: PayState): string {
-    return PAY_STATE_NAMES[state];
+export function payStateText(state: PayState, openCents: number): string {
+    return state === PayState.Paid && openCents > 0
+        ? PARTLY_PAID
+        : PAY_STATE_NAMES[state];
 }
 
 export function wayText(way: WayToPay, method: PayMethod | null): string {

@@ -60,7 +60,7 @@ test('staff send the order details again, once per press', async ({
     const panel = staffPage.getByRole('dialog');
     await panel.getByRole('combobox').click();
     await staffPage
-        .getByRole('option', { name: 'Bestelgegevens, betaald, per e-mail' })
+        .getByRole('option', { name: 'Bestelgegevens, per e-mail' })
         .click();
     await panel.getByRole('button', { name: 'Versturen' }).dblclick();
     await expect(panel).toBeHidden();
@@ -70,7 +70,7 @@ test('staff send the order details again, once per press', async ({
         })
         .toBe(before + 1);
     await expect(
-        staffPage.getByRole('row', { name: /Bestelgegevens, betaald/ }).first(),
+        staffPage.getByRole('row', { name: /Bestelgegevens/ }).first(),
     ).toBeVisible();
 });
 
