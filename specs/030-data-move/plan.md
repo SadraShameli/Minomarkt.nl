@@ -100,6 +100,8 @@ The old shop saves them without a moment of consent (seen in `src/Customer/Prefe
 | `pending`, `on-hold`, `failed` | Asked at Mollie. Paid: `received`. Not paid: `waiting_for_payment` with its hold, `payment_expired` when that is over, `cancelled` when the pickup time has passed |
 | `refunded` | `picked_up` when it was handed over, otherwise `cancelled`; the refund stands next to it |
 
+The old shop keeps no moment of pickup: WooCommerce fills in a completed date only for `completed`, not for `picked-up`. So the moment, and whether a `refunded` order was handed over, come from the first status note that says so. A refunded order without any trace gets a written decision.
+
 Medusa's own states follow the table in money-rules.md, also for old orders. So a picked-up order gets a delivered fulfilment, and is not "completed" in Medusa.
 
 ## Money
