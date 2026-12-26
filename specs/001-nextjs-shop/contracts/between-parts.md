@@ -154,7 +154,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | Function | Part | Path | Used by |
 | --- | --- | --- | --- |
 | `measure` | P05 | `shop/apps/web/src/lib/measure.ts`: `(event: BrowserEvent) => void`. Keeps events until P26 connects it, and does nothing without consent. `connectMeasure(send)` in the same file connects it; `connectMeasure(null)` after a refusal drops the kept events and ignores new ones | P26 only |
-| `orderPassWorks`, `useOrderPass` | P28 | `modules/system/order-pass.ts`: `(scope, code) => Promise<boolean>`; `useOrderPass` lets it work once | P02 (`place-order`), P13 |
+| `orderPassWorks`, `useOrderPass` | P28 | `modules/system/order-pass.ts`: `(scope, code) => Promise<boolean>`; `useOrderPass` lets it work once and gives the used pass with its `staffId`, or `null`; `putOrderPassBack(scope, pass)` when the order failed after it, until the same moment as before | P02 (`place-order`), P13 |
 | `startMeasuring`, `stopMeasuring`, `readMeasurements`, `removeMeasurement`, `measurementFile` | P29 | `shop/packages/observing/src/measuring.ts`; `SpeedMeasurement` of shared-types.md | P28, P29's commands |
 | `showMissingPart` | P05 | `shop/apps/web/src/components/messages/messages.ts`: "Dit onderdeel kon niet worden geladen." with "Pagina vernieuwen", once per page | P11, P15, P26 |
 | `PageBase` | P05 | `shop/apps/web/src/components/frame/page-base.tsx` (P05-T035): everything both outer layouts share, see below | P05, P13 |
