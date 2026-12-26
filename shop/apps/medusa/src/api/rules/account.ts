@@ -41,5 +41,11 @@ export const account: PartRules = {
             method: Method.Post,
             role: Access.Customer,
         },
+        {
+            address: '/store/shop/postcode',
+            limit: [LimitName.Postcode],
+            method: Method.Get,
+            role: Access.Site,
+        },
     ],
 };
