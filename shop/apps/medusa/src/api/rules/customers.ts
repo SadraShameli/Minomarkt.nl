@@ -11,5 +11,47 @@ export const customers: PartRules = {
             method: Method.Post,
             role: Access.Owner,
         },
+        {
+            action: StaffAction.CouponMake,
+            address: '/admin/shop/coupons',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.CouponMake,
+            address: '/admin/shop/coupons/:id',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.CouponStop,
+            address: '/admin/shop/coupons/:id',
+            method: Method.Delete,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.CouponStop,
+            address: '/admin/shop/coupons/:id/stop',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.CouponMake,
+            address: '/admin/promotions',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.CouponMake,
+            address: '/admin/promotions/:id',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.CouponStop,
+            address: '/admin/promotions/:id',
+            method: Method.Delete,
+            role: Access.Owner,
+        },
     ],
 };

@@ -106,7 +106,7 @@ type StoredMethod = z.infer<
     typeof StoredPromotions
 >[number]['application_method'];
 
-function kindOf({ allocation, type }: StoredMethod): DiscountKind {
+export function kindOf({ allocation, type }: StoredMethod): DiscountKind {
     if (type === ApplicationMethodType.PERCENTAGE) {
         return DiscountKind.Percent;
     }
@@ -115,7 +115,7 @@ function kindOf({ allocation, type }: StoredMethod): DiscountKind {
         : DiscountKind.PerProduct;
 }
 
-function readAllowedEmails(stored: string | null): string[] {
+export function readAllowedEmails(stored: string | null): string[] {
     return stored === null
         ? []
         : decryptText(stored)

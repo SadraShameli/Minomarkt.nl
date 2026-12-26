@@ -24,6 +24,8 @@ export const Confirmed = z.strictObject({
 
 export type Confirmed = z.infer<typeof Confirmed>;
 
+export const NothingElse = z.strictObject({});
+
 export interface StaffAct {
     readonly channel: Channel;
     readonly person: StaffPerson;
