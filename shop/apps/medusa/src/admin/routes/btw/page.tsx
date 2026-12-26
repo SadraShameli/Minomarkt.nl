@@ -13,6 +13,7 @@ import {
 } from '../../components/reports/own-period.tsx';
 import { useQuestion } from '../../components/reports/use-question.ts';
 import { Mollie } from './parts/mollie.tsx';
+import { Rates } from './parts/rates.tsx';
 import { TaxReport } from './parts/report.tsx';
 import { TaxPeriod, taxPeriodOf } from './parts/tax-period.ts';
 
@@ -54,6 +55,7 @@ function Tax() {
             </Container>
             <TaxReport period={period} />
             <Mollie period={period} />
+            <Rates />
         </div>
     );
 }

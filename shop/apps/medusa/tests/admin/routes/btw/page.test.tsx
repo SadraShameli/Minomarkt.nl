@@ -124,6 +124,38 @@ describe('the page Btw', () => {
     });
 });
 
+describe('the VAT percentages', () => {
+    it('can start tomorrow at the earliest', async () => {
+        show('/btw');
+        const button = await screen.findByRole('button', {
+            name: 'rates.change',
+        });
+        const fill = (label: string, value: string): void => {
+            fireEvent.change(screen.getByLabelText(label), {
+                target: { value },
+            });
+        };
+        fill('rates.newPercent', '9,5');
+        fill('rates.firstDay', '2020-01-01');
+        expect(button.hasAttribute('disabled')).toBe(true);
+        fill('rates.firstDay', '2999-01-01');
+        expect(button.hasAttribute('disabled')).toBe(false);
+        fireEvent.click(button);
+        await waitFor(() => {
+            expect(known.askShop).toHaveBeenCalledWith(
+                '/admin/shop/tax/rates',
+                expect.objectContaining({
+                    body: {
+                        rate: 950,
+                        validFrom: '2999-01-01',
+                        vatClass: 'low',
+                    },
+                }),
+            );
+        });
+    });
+});
+
 describe('the period of the tax report', () => {
     it.each([
         [TaxPeriod.Day, '2027-02-14', '2027-02-14', '2027-02-14'],

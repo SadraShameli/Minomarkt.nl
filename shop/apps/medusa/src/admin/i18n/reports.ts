@@ -63,6 +63,22 @@ export const reports = {
         month: 'Maand',
         week: 'Week',
     },
+    rates: {
+        change: 'Percentage wijzigen',
+        class: 'Soort',
+        classes: {
+            high: 'Hoog tarief',
+            low: 'Laag tarief',
+        },
+        done: 'Het nieuwe percentage staat klaar.',
+        firstDay: 'Vanaf',
+        from: 'Geldt vanaf',
+        hint: 'Een nieuw percentage begint op zijn vroegst morgen. Eerdere bestellingen houden hun btw.',
+        newPercent: 'Percentage',
+        percent: 'Percentage',
+        planned: 'Gepland',
+        title: 'Btw-percentages',
+    },
     retry: 'Opnieuw proberen',
     standard: {
         compare: {
