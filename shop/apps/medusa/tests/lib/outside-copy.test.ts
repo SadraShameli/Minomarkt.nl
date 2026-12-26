@@ -23,7 +23,7 @@ function minutesLater(minutes: number): Date {
     return new Date(NOW.getTime() + minutes * 60_000);
 }
 
-function makeScope(): MedusaContainer {
+function makeScope(changes: Row = {}): MedusaContainer {
     const rows: Row[] = [];
     const system = {
         listOutsideCopies: async (wanted: Row) =>
@@ -47,6 +47,7 @@ function makeScope(): MedusaContainer {
             const row = rows.find((candidate) => candidate.id === id);
             Object.assign(row ?? {}, values);
         },
+        ...changes,
     };
     const logger = { error: vi.fn() };
     return {
@@ -59,7 +60,7 @@ function makeSender(
 ) {
     return defineOutsideCopy({
         service: copy.service,
-        send: async () => {},
+        send: async () => ({ fingerprint: 'new' }),
         waits: [{ minutes: 5 }, { minutes: 10 }],
         maximumAge: null,
         ...values,
@@ -89,10 +90,10 @@ describe('the fingerprint', () => {
                 const fingerprint = fingerprintOf({ priceCents: 950 });
                 const entry = { service: copy.service, subject, fingerprint };
                 if (await isSent(scope, entry)) {
-                    return;
+                    return null;
                 }
                 await call();
-                await noteSent(scope, entry);
+                return { fingerprint };
             },
         });
         await sendOutsideCopy(scope, sender, copy.subject);
@@ -163,6 +164,38 @@ describe('noting', () => {
         expect(await readOutsideCopy(scope, copy)).toMatchObject({
             error: 'TypeError 503',
         });
+    });
+});
+
+describe('sending', () => {
+    it('closes a waiting copy when it succeeds', async () => {
+        const scope = makeScope();
+        await noteFailed(scope, makeSender(), copy.subject, new Error());
+        const result = await sendOutsideCopy(
+            scope,
+            makeSender(),
+            copy.subject,
+        );
+        expect(result).toBe(SendResult.Done);
+        expect(await readOutsideCopy(scope, copy)).toMatchObject({
+            fingerprint: 'new',
+            attempts: 0,
+            error: null,
+            next_attempt_at: null,
+        });
+    });
+
+    it('never calls a sent copy failed when noting fails', async () => {
+        const createOutsideCopies = vi.fn(async () => {
+            throw new Error('invented database fault');
+        });
+        const scope = makeScope({ createOutsideCopies });
+        await expect(
+            sendOutsideCopy(scope, makeSender(), copy.subject),
+        ).rejects.toThrow('invented database fault');
+        expect(createOutsideCopies).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ fingerprint: 'new', error: null }),
+        );
     });
 });
 

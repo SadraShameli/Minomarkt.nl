@@ -90,7 +90,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 
 | Function | Path | Signature |
 | --- | --- | --- |
-| `withOrderLock`, `withCartLock`, `underSmallLock` | `lib/locks.ts` | Around the steps of a workflow; names from [workflows.md](workflows.md#rules-for-every-workflow) |
+| `withOrderLock`, `withCartLock`, `underSmallLock` | `lib/locks.ts` | `withOrderLock(id, steps)` and `withCartLock(id, steps)` around the steps of a workflow; `underSmallLock(scope, SmallLock.<name>(...), work)` in a step. `SmallLock` makes every other name of [workflows.md](workflows.md#rules-for-every-workflow) |
 | `ShopProblem`, `readProblem` | `shop/packages/shared/src/problems.ts`, `lib/problem.ts` | `throwProblem(code, values)`; `readProblem(error) => ShopProblem or null` |
 | `personKeys` | `lib/person-key.ts` | `({ email?, phone? }) => { emailKey?, phoneKey? }`. Not in `packages/shared`, because its key is secret and the browser loads that package |
 | `requireVatRate`, `writePriceChange`, `writeVersion` | `workflows/catalogue/require-vat-rate.ts`, `write-price-change.ts`, `write-version.ts` | Steps for P10 |

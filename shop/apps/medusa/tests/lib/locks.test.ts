@@ -13,6 +13,8 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { DocumentKind } from '@minomarkt/shared/values/order';
+import { FormKind } from '@minomarkt/shared/values/requests';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -237,9 +239,9 @@ describe('underSmallLock', () => {
             SmallLock.points('cus_1'),
             SmallLock.couponCode('WELKOM'),
             SmallLock.address('hash'),
-            SmallLock.document('receipt'),
+            SmallLock.document(DocumentKind.Receipt),
             SmallLock.request('req_1'),
-            SmallLock.requestSender('catering', 'hash'),
+            SmallLock.requestSender(FormKind.Catering, 'hash'),
             SmallLock.newsletter('hash'),
             SmallLock.card('order_1', 'chat_1'),
             SmallLock.telegram('chat_1', 'user_1'),

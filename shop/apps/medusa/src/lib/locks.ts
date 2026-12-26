@@ -4,6 +4,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { transform } from '@medusajs/framework/workflows-sdk';
 import { acquireLockStep, releaseLockStep } from '@medusajs/medusa/core-flows';
+import type { DocumentKind } from '@minomarkt/shared/values/order';
+import type { FormKind } from '@minomarkt/shared/values/requests';
 
 const WAIT_SECONDS = 30;
 const HOLD_SECONDS = 120;
@@ -22,9 +24,9 @@ export const SmallLock = {
     points: (customerId: string) => `points:${customerId}` as const,
     couponCode: (code: string) => `coupon-code:${code}` as const,
     address: (emailKey: string) => `address:${emailKey}` as const,
-    document: (kind: string) => `document:${kind}` as const,
+    document: (kind: DocumentKind) => `document:${kind}` as const,
     request: (id: string) => `request:${id}` as const,
-    requestSender: (form: string, key: string) =>
+    requestSender: (form: FormKind, key: string) =>
         `request-sender:${form}:${key}` as const,
     newsletter: (emailKey: string) => `newsletter:${emailKey}` as const,
     card: (orderId: string, chatId: string) =>

@@ -78,7 +78,8 @@ The folder tree is in [plan.md](../specs/001-nextjs-shop/plan.md#folder).
 
 Read "Rules for every workflow" in [workflows.md](../specs/001-nextjs-shop/contracts/workflows.md#rules-for-every-workflow) before you write one. In short:
 
-- The outermost workflow takes the locks, in the fixed order, through `lib/locks.ts`. A Medusa workflow that runs as a step skips its own lock.
+- The outermost workflow takes the locks, in the fixed order, through `lib/locks.ts`. A Medusa workflow that runs as a step skips its own lock. Every step that writes stands inside the lock, no async step does, and the id is checked first: Medusa silently takes no lock for an undefined id.
+- A route calls `readProblem` before Medusa's error handler. The message of a problem holds its values: never log it.
 - What changes money, points, stock or messages has a key: the same key changes nothing the second time.
 - Every start has an actor. A staff action ends with `logAction`, also when it is refused.
 - Events go out after the outermost workflow, with ids and field names only: [events-and-messages.md](../specs/001-nextjs-shop/contracts/events-and-messages.md).
