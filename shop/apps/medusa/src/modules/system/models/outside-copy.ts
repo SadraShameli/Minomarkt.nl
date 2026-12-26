@@ -10,6 +10,7 @@ export const OutsideCopy = model
         sent_at: model.dateTime().nullable(),
         attempts: model.number().default(0),
         next_attempt_at: model.dateTime().nullable(),
+        failing_since: model.dateTime().nullable(),
         error: model.text().nullable(),
     })
     .indexes([

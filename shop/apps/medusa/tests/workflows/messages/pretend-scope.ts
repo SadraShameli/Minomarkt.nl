@@ -21,6 +21,7 @@ export interface PretendChat {
     readonly chat_id: string;
     readonly forms: readonly string[];
     readonly id: string;
+    readonly last_fault: string | null;
 }
 
 export interface Pretend {
@@ -39,10 +40,11 @@ export const CHATS: readonly PretendChat[] = [
         chat_id: '-1000000000001',
         forms: ['catering', 'contact'],
         id: 'tgchat_group',
+        last_fault: null,
     },
-    { bot: 'kitchen', chat_id: '1001', forms: [], id: 'tgchat_owner' },
-    { bot: 'kitchen', chat_id: '1002', forms: [], id: 'tgchat_staff' },
-    { bot: 'off', chat_id: '1001', forms: [], id: 'tgchat_bot_off' },
+    { bot: 'kitchen', chat_id: '1001', forms: [], id: 'tgchat_owner', last_fault: null },
+    { bot: 'kitchen', chat_id: '1002', forms: [], id: 'tgchat_staff', last_fault: null },
+    { bot: 'off', chat_id: '1001', forms: [], id: 'tgchat_bot_off', last_fault: null },
 ];
 
 export function makePretend(): Pretend {

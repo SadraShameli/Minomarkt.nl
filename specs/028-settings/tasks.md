@@ -6,7 +6,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. "Lines" of th
 
 ## Group A: Frame of the settings
 
-- [ ] **P28-T001** **Rules and texts.** `api/rules/settings.ts`, `admin/i18n/settings.ts` (both made empty by P03). Every address of this part with its role, action and limit; the Dutch names of groups, actions and results.
+- [x] **P28-T001** **Rules and texts.** `api/rules/settings.ts`, `admin/i18n/settings.ts` (both made empty by P03). Every address of this part with its role, action and limit; the Dutch names of groups, actions and results.
   - Lines: FR-039
   - Waits for: nothing
   - Done when: a staff member is refused on every address of this part except the messages of the status page
@@ -18,7 +18,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. "Lines" of th
   - Lines: FR-039
   - Waits for: P28-T002
   - Done when: every group opens at its own address, and a page of Payload opens from the row
-- [ ] **P28-T004** **Checks and what follows a save.** `workflows/settings/check-settings.ts`, `after-settings.ts`, `check-settings.test.ts`, `after-settings.test.ts`. `after-settings` makes a webhook secret, starts `telegram-setup` for a new bot key and raises `payment_way_on`. It does not refresh the site (P06) and does not rebuild the search (P15): those listen to `shop.settings.changed`.
+- [x] **P28-T004** **Checks and what follows a save.** `workflows/settings/check-settings.ts`, `after-settings.ts`, `check-settings.test.ts`, `after-settings.test.ts`. `after-settings` makes a webhook secret, starts `telegram-setup` for a new bot key and raises `payment_way_on`. It does not refresh the site (P06) and does not rebuild the search (P15): those listen to `shop.settings.changed`.
   - Lines: FR-039
   - Waits for: P28-T001
   - Done when: the tests cover orders outside new hours, a code that does not exist, a new webhook secret, a new bot key, a way of paying that goes on, a key that is asked at its service in the mode `test`, and a save that changes nothing and therefore starts nothing

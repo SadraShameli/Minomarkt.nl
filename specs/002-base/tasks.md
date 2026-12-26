@@ -118,7 +118,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: no comments, no `any`, no red, no colour outside the theme, no import across a border of "Who may use whom", no call to an outside service without `mayLeave`
   - Waits for: P01-T001
   - Done when: each rule of `shop/CLAUDE.md` that a program can check is in one of these files
-- [ ] **P01-T021** [P] Write the final round.
+- [x] **P01-T021** [P] Write the final round.
   - Files: `infra/final-round/{run,parts,report,missing}.ts`, `infra/final-round/{report,missing}.test.ts`
   - Holds: `make-files` before the first check; the 14 parts of quickstart.md, side by side where they can; the lock; only the failed parts again; one report that the owner can read; the list of parts and flows without a test
   - Lines: FR-089
@@ -138,7 +138,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: `oven/bun:1.5.0-slim` in every stage; packages first and code after, so layers are kept; the step `make-files` before the programs are built, with its results in the image; own user without rights; the health script; start commands of `web`, `medusa` and `worker` that load `restart-watch.ts` first; the commit as a label, as a setting and as Next.js' `deploymentId`; Chromium and the fonts only in `render`
   - Waits for: P01-T008, P01-T024
   - Done when: no stage starts from a Node.js image, no build argument holds a secret or address, and one image starts as `web`, `medusa` and `worker`
-- [ ] **P01-T023** [P] Let GitHub Actions build them.
+- [x] **P01-T023** [P] Let GitHub Actions build them.
   - Files: `.github/workflows/shop-images.yml`
   - Holds: starts on a tag `shop-image-*`, which works from any branch, also when the file is not on the default branch, and can be called by the release of P29; every action pinned to its commit; the images named after the commit; no build when that commit has one already; rights only to read code and write packages
   - Waits for: P01-T022

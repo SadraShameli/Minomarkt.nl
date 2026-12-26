@@ -161,21 +161,33 @@ describe('raiseAlert', () => {
         },
     );
 
-    it('passes over the chat that blocked the bot', async () => {
-        await raise(
-            inputOf(AlertKind.BotBlocked, { exceptChats: ['tgchat_staff'] }),
+    it('passes over a blocked chat only in the alert about it', async () => {
+        shop.chats.splice(
+            0,
+            shop.chats.length,
+            ...CHATS.map((chat) =>
+                chat.id === 'tgchat_staff'
+                    ? { ...chat, last_fault: 'bot_blocked' }
+                    : chat,
+            ),
         );
+        await raise(inputOf(AlertKind.BotBlocked));
         expect(places()).toEqual([
             'dashboard',
             'mailbox',
             'tgchat_group',
             'tgchat_owner',
         ]);
+        shop.rows.splice(0);
+        await raise(inputOf(AlertKind.RefundFailed));
+        expect(places()).toContain('tgchat_staff');
     });
 
     it('asks a new mailbox itself to confirm', async () => {
         await raise(
-            inputOf(AlertKind.MailboxConfirm, { mailbox: 'new@example.test' }),
+            inputOf(AlertKind.MailboxConfirm, {
+                receiver: 'new@example.test',
+            }),
         );
         expect(shop.rows[1]?.receiver).toBe('new@example.test');
     });

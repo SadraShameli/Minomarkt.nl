@@ -6,7 +6,11 @@ import {
     type MessageResult,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
-import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import type {
+    OutsideCopyService,
+    SettingGroup,
+} from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
 
 import { JobRun } from './models/job-run';
 import { Message } from './models/message';
@@ -69,6 +73,51 @@ const REMOVE_UNSENT_MESSAGE = `
     where "id" = ? and ("state" not in (?, ?) or "channel" = ?)
 `;
 
+const ADD_OUTSIDE_COPY = `
+    insert into "outside_copy" (
+        "id", "service", "subject", "next_attempt_at"
+    ) values (?, ?, ?, ?)
+    on conflict ("service", "subject") where "deleted_at" is null do nothing
+    returning "id"
+`;
+
+const TAKE_MESSAGE = `
+    update "message" set
+        "state" = ?,
+        "attempts" = "attempts" + 1,
+        "lease_until" = now() + interval '5 minutes',
+        "updated_at" = now()
+    where "id" = ? and "deleted_at" is null and (
+        ("state" = ? and "due_at" <= now())
+        or ("state" = ? and "lease_until" < now())
+    )
+    returning "id"
+`;
+
+const REOPEN_MESSAGE = `
+    update "message" set
+        "state" = ?,
+        "values" = ?,
+        "attempts" = 0,
+        "due_at" = now(),
+        "last_error" = null,
+        "result" = null,
+        "updated_at" = now()
+    where "id" = ? and "deleted_at" is null and "state" = ?
+    returning "id"
+`;
+
+const EMPTY_SENT_MESSAGES = `
+    update "message" set "values" = null, "updated_at" = now()
+    where "state" = ? and "values" is not null and "sent_at" < ?
+`;
+
+export interface WaitingCopies {
+    readonly nextAttemptAt: Date;
+    readonly service: OutsideCopyService;
+    readonly subjects: readonly string[];
+}
+
 export interface NewMessage {
     readonly channel: MessageChannel;
     readonly dueAt: Date;
@@ -86,6 +135,52 @@ export interface NewMessage {
 
 export interface AddedMessage extends NewMessage {
     readonly id: string;
+}
+
+const LAST_JOB_RUNS = `
+    select distinct on ("job", "complete")
+        "job", "turn", "started_at", "finished_at", "complete", "result",
+        "error"
+    from "job_run"
+    where "deleted_at" is null
+    order by "job", "complete", "started_at" desc
+`;
+
+const COUNT_MESSAGES = `
+    select "channel", "state", count(*)::int as "number"
+    from "message"
+    where "deleted_at" is null
+        and "created_at" >= ? and "created_at" < ?
+    group by "channel", "state"
+`;
+
+const LastJobRuns = z.array(
+    z.object({
+        complete: z.boolean(),
+        error: z.string().nullable(),
+        finished_at: z.coerce.date().nullable(),
+        job: z.string(),
+        result: z.record(z.string(), z.unknown()).nullable(),
+        started_at: z.coerce.date(),
+        turn: z.string(),
+    }),
+);
+
+export type LastJobRun = z.infer<typeof LastJobRuns>[number];
+
+const MessageCounts = z.array(
+    z.object({
+        channel: z.enum(MessageChannel),
+        number: z.int(),
+        state: z.enum(MessageState),
+    }),
+);
+
+export type MessageCount = z.infer<typeof MessageCounts>[number];
+
+export interface Period {
+    readonly from: Date;
+    readonly until: Date;
 }
 
 export interface JobTurn {
@@ -181,6 +276,44 @@ export class SystemService extends MedusaService({
         );
     }
 
+    async takeMessage(id: string): Promise<boolean> {
+        const taken = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ id: string }[]>(TAKE_MESSAGE, [
+                MessageState.Sending,
+                id,
+                MessageState.Open,
+                MessageState.Sending,
+            ]),
+        );
+        return taken.length === 1;
+    }
+
+    async reopenMessage(id: string, values: string): Promise<boolean> {
+        const reopened = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ id: string }[]>(REOPEN_MESSAGE, [
+                MessageState.Open,
+                values,
+                id,
+                MessageState.Failed,
+            ]),
+        );
+        return reopened.length === 1;
+    }
+
+    async emptySentMessages(sentBefore: Date): Promise<void> {
+        await this.baseRepository_.transaction<SqlEntityManager>(
+            (manager) =>
+                manager.execute(EMPTY_SENT_MESSAGES, [
+                    MessageState.Sent,
+                    sentBefore,
+                ]),
+        );
+    }
+
     async removeUnsentMessages(ids: readonly string[]): Promise<void> {
         await this.baseRepository_.transaction<SqlEntityManager>(
             async (manager) => {
@@ -192,6 +325,47 @@ export class SystemService extends MedusaService({
                         MessageChannel.Dashboard,
                     ]);
                 }
+            },
+        );
+    }
+
+    async lastJobRuns(): Promise<LastJobRun[]> {
+        return LastJobRuns.parse(
+            await this.baseRepository_.transaction<SqlEntityManager>(
+                (manager) => manager.execute(LAST_JOB_RUNS),
+            ),
+        );
+    }
+
+    async countMessages({ from, until }: Period): Promise<MessageCount[]> {
+        return MessageCounts.parse(
+            await this.baseRepository_.transaction<SqlEntityManager>(
+                (manager) => manager.execute(COUNT_MESSAGES, [from, until]),
+            ),
+        );
+    }
+
+    addOutsideCopies({
+        nextAttemptAt,
+        service,
+        subjects,
+    }: WaitingCopies): Promise<number> {
+        return this.baseRepository_.transaction<SqlEntityManager>(
+            async (manager) => {
+                let added = 0;
+                for (const subject of subjects) {
+                    const rows = await manager.execute<{ id: string }[]>(
+                        ADD_OUTSIDE_COPY,
+                        [
+                            generateEntityId(undefined, 'outcopy'),
+                            service,
+                            subject,
+                            nextAttemptAt,
+                        ],
+                    );
+                    added += rows.length;
+                }
+                return added;
             },
         );
     }

@@ -8,13 +8,13 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 
 ## Medusa
 
-- [ ] **P13-T001** [P] Give the status of pickup, store and ordering.
+- [x] **P13-T001** [P] Give the status of pickup, store and ordering.
   - Files: `apps/medusa/src/workflows/checkout/read-status.ts`, `read-status.test.ts`, `apps/medusa/src/api/store/shop/status/route.ts`
   - Holds: hours of pickup and of "Winkel en pakketpunt" apart; days with other hours and closed days from today on; days ahead, minutes of a time and of preparing; ordering on or off, when it opens again; with the owner's pass whether it is on for this visitor (`orderPassWorks` of P28, by its path), and then never from a cache; the server's moment
   - Lines: FR-007; Shop and parcels; Pickup
   - Waits for: P03-T022
   - Done when: the test starts from the live values of the inventory, and a closed day changes pickup and not the store
-- [ ] **P13-T002** [P] Give the days and times for a cart.
+- [x] **P13-T002** [P] Give the days and times for a cart.
   - Files: `apps/medusa/src/workflows/checkout/read-pickup-for-cart.ts`, `read-pickup-for-cart.test.ts`, `apps/medusa/src/api/store/shop/pickup/route.ts`
   - Holds: `modules/pickup/times.ts` of P02, nothing calculated twice; full times stay in the list; only the day of a preorder; none with two preorder days, with the reason; the time already held by this cart; the time to choose beforehand: the one on the cart, else the customer's preferred time on the first day that has it free, else the first free one
   - Lines: FR-019; Pickup
@@ -52,7 +52,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 
 ## Site: shared pieces
 
-- [ ] **P13-T008** [P] Write the texts per code.
+- [x] **P13-T008** [P] Write the texts per code.
   - Files: `apps/web/src/components/problem-text/checkout.ts`, `checkout.test.ts`
   - Holds: text and place (field, message, page) for the groups Ordering, Pickup and Payment and for `busy`
   - Lines: FR-017; FR-019
@@ -76,7 +76,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-021; FR-022
   - Waits for: P13-T010, P05-T006
   - Done when: the button names paying in every situation in which money is due, a missing company field leaves no empty line, and the test has the text for each answer, with one, two and three names
-- [ ] **P13-T012** [P] Write the state table.
+- [x] **P13-T012** [P] Write the state table.
   - Files: `apps/web/src/features/order/order-state.ts`, `order-state.test.ts`, `order-examples.ts`
   - Holds: `orderState`; the 23 rows and "Next to the state", in the order of the spec with its two exceptions (8 before 5; 12 and 13 before 9, 10, 11 and 14); drawing and tone; steps; buttons; invented examples of every row, also an order to be paid in the shop with an online payment that is open and one that failed
   - Lines: FR-018
@@ -158,9 +158,10 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 ## Browser tests
 
 - [ ] **P13-T024** Write the tests for ordering.
-  - Files: `tests/e2e/checkout/ordering.spec.ts`, `pickup.spec.ts`, `under-two-minutes.spec.ts`, `checkout-page.ts`
+  - Files: `tests/e2e/checkout/ordering.spec.ts`, `pickup.spec.ts`, `under-two-minutes.spec.ts`, `checkout-page.ts`, `tests/load/checkout.ts`
   - Holds: stories 1 and 2; what today's own tests guard (`tests/e2e/specs/paying.spec.ts`): after a refusal every choice, the note and the box are still there, after opening the page again only the box is empty, also with another cart; the marked step follows the page; the chosen way to pay stays in place when the card fields close; window, cart, checkout and the saved order agree on one total; two browsers for the last place; the order at the pace of a person, 80 milliseconds per letter and one second per choice, on a phone, from the menu to the private page; the whole checkout with the keyboard
-  - Lines: SC-001; FR-017; FR-019; FR-022; Pickup; Checkout
+  - Measures: `tests/load/checkout.ts` does for the calls of the checkout what `tests/load/cart.ts` does for the cart: at most 0.32 seconds for 95 of 100 requests
+  - Lines: SC-001; SC-004; FR-017; FR-019; FR-022; Pickup; Checkout
   - Waits for: P13-T020, P13-T021, P01-T018, P02-T057
   - Done when: the test measures the time and passes only under 2 minutes, and each scenario of the two stories is a named test or a unit test named in the file
 - [ ] **P13-T025** Write the tests for paying and the private page.
@@ -176,7 +177,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Waits for: P13-T009
   - Done when: each text of the table "Open or closed" is in a test
 
-- [ ] **P13-T027** [P] Keep the old address of an order working.
+- [x] **P13-T027** [P] Keep the old address of an order working.
   - Files: `apps/web/src/app/(site)/bestelling-ontvangen/[number]/route.ts`, `apps/web/src/app/(site)/bestelling-ontvangen/[number]/route.test.ts`
   - Holds: `/bestelling-ontvangen/<number>/` goes in one permanent step to `/afrekenen/order-received/<number>/`, with only the number and the key; never cached; no referrer
   - Lines: FR-018

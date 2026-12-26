@@ -28,9 +28,10 @@ const telegram = {
     ],
 };
 
-export function pretendSettings(messages: object = {}) {
+export function pretendSettings(messages: object = {}, smsEnabled = true) {
     return {
         company,
+        keys: { smsEnabled },
         messages: MessagesSettings.parse({
             shopMailbox: 'mailbox@example.test',
             ...messages,

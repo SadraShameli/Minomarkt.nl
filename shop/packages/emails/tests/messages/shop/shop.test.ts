@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+    AlertKind,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+
+import { MessageGroup } from '../../../src/define.ts';
+import { ALERT_MAILS } from '../../../src/lib/alerts.ts';
+import { messages } from '../../../src/messages/index.ts';
+import { MESSAGES } from '../../../src/registry.ts';
+import { samples } from '../../../src/samples/index.ts';
+import { writtenMail } from '../../written.ts';
+
+const OFF: ReadonlySet<string> = new Set([
+    MessageKind.ShopFormNewsletter,
+    MessageKind.ShopOrderDue,
+    MessageKind.ShopPaymentCheck,
+    MessageKind.ShopPaymentLate,
+    MessageKind.ShopSmsFailed,
+    MessageKind.ShopWelcomeTwice,
+    MessageKind.ShopWithdrawal,
+]);
+
+const shopKinds = messages
+    .filter(({ group }) => group === MessageGroup.Shop)
+    .map(({ kind }) => kind);
+
+const everySample = shopKinds.flatMap((kind) =>
+    (samples[kind] ?? []).map(({ name }) => ({ kind, name })),
+);
+
+describe('mails to the shop', () => {
+    it.each(shopKinds)('%s starts as the contract says', (kind) => {
+        expect(MESSAGES.find(kind).startsOn).toBe(!OFF.has(kind));
+    });
+
+    it('has a mail for every alert except a new request', () => {
+        const without = Object.values(AlertKind).filter(
+            (alert) => ALERT_MAILS[alert] === null,
+        );
+        expect(without).toEqual([AlertKind.RequestNew]);
+    });
+
+    it.each(everySample)(
+        '$kind, $name: has a button and a subject',
+        async ({ kind, name }) => {
+            const { subject, text } = await writtenMail(kind, name);
+            expect(subject).toMatch(/^\[Voorbeeldwinkel\] \S/);
+            expect(text).toMatch(
+                /https:\/\/(?:dashboard\.example\.test\/|example\.test\/winkelmail\/)/,
+            );
+        },
+    );
+
+    it.each([
+        [MessageKind.ShopRefundFailed, 'betaal het bedrag zo nodig zelf terug'],
+        [MessageKind.ShopStockOut, 'uit op Thuisbezorgd'],
+        [MessageKind.ShopStockBelow, 'Bel de klant als het niet meer lukt'],
+        [MessageKind.ShopPointsShort, 'nodig 120 punten, beschikbaar 80 punten'],
+        [MessageKind.ShopOptOutFailed, 'Haal het adres daar zelf van de lijst'],
+        [MessageKind.ShopPaymentWayOn, 'Heb jij dit niet gedaan?'],
+        [MessageKind.ShopSmsFailed, 'Bel de klant'],
+        [MessageKind.ShopEmailByHand, 'Doe dit zelf bij de klant'],
+    ])('%s says what to do', async (kind, words) => {
+        expect((await writtenMail(kind)).text).toContain(words);
+    });
+
+    it('warns when the cooling-off period is over', async () => {
+        const words = 'de bedenktijd is voorbij';
+        const late = await writtenMail(
+            MessageKind.ShopWithdrawal,
+            'Bedenktijd voorbij',
+        );
+        const inTime = await writtenMail(
+            MessageKind.ShopWithdrawal,
+            'Binnen de bedenktijd',
+        );
+        expect(late.text).toContain(words);
+        expect(inTime.text).not.toContain(words);
+    });
+});

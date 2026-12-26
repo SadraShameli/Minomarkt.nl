@@ -10,6 +10,7 @@ module.exports = utils.defineConfig({
         databaseUrl: environment.MEDUSA_DATABASE_URL,
         redisUrl,
         workerMode: environment.WORKER_MODE,
+        cookieOptions: { path: '/', sameSite: 'lax', secure: true },
         http: {
             storeCors: environment.SITE_ADDRESS,
             adminCors: environment.DASHBOARD_ADDRESS,

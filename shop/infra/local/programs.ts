@@ -1,6 +1,7 @@
 import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
+import { ImageProgram, type ReleaseImage } from './image.ts';
 import {
     ALIVE_PATH,
     type StartedProcess,
@@ -11,12 +12,11 @@ import {
 } from './processes.ts';
 import type { LocalSettings } from './settings.ts';
 
-const MEDUSA = 'medusa';
 const FOLDER = resolve(import.meta.dirname, '../..');
 const TIME_BETWEEN_QUESTIONS = 500;
 const TIME_BETWEEN_LOOKS = 5_000;
 const LONGEST_ANSWER = 30_000;
-const LONGEST_START = 90_000;
+const LONGEST_START = 5 * 60_000;
 const LONGEST_SILENCE = 30_000;
 
 const ProgramState = {
@@ -39,7 +39,10 @@ function answersWell(status: number): boolean {
     return status < 500;
 }
 
-export function describePrograms(settings: LocalSettings): readonly Program[] {
+export function describePrograms(
+    settings: LocalSettings & { readonly MEDUSA_PUBLISHABLE_KEY: string },
+    image?: ReleaseImage,
+): readonly Program[] {
     const shared = {
         ...settings,
         NEXT_TELEMETRY_DISABLED: '1',
@@ -58,7 +61,7 @@ export function describePrograms(settings: LocalSettings): readonly Program[] {
             port,
             ...more,
         ] as const;
-    return [
+    const programs: readonly Program[] = [
         {
             address: `http://localhost:${settings.MOLLIE_PORT}`,
             isUp: answersWell,
@@ -77,7 +80,7 @@ export function describePrograms(settings: LocalSettings): readonly Program[] {
             work: {
                 command: medusa(settings.MEDUSA_PORT),
                 folder: join(FOLDER, 'apps/medusa'),
-                name: MEDUSA,
+                name: ImageProgram.Medusa,
                 settings: shared,
             },
         },
@@ -88,7 +91,7 @@ export function describePrograms(settings: LocalSettings): readonly Program[] {
             work: {
                 command: medusa(settings.WORKER_PORT, '--no-types'),
                 folder: join(FOLDER, 'apps/medusa'),
-                name: 'worker',
+                name: ImageProgram.Worker,
                 settings: { ...shared, WORKER_MODE: 'worker' },
             },
         },
@@ -99,7 +102,7 @@ export function describePrograms(settings: LocalSettings): readonly Program[] {
             work: {
                 command: ['bun', 'run', 'dev'],
                 folder: join(FOLDER, 'apps/render'),
-                name: 'render',
+                name: ImageProgram.Render,
                 settings: shared,
             },
         },
@@ -118,7 +121,7 @@ export function describePrograms(settings: LocalSettings): readonly Program[] {
                     settings.SITE_PORT,
                 ],
                 folder: join(FOLDER, 'apps/web'),
-                name: 'site',
+                name: ImageProgram.Site,
                 settings: shared,
             },
         },
@@ -134,6 +137,19 @@ export function describePrograms(settings: LocalSettings): readonly Program[] {
             },
         },
     ];
+    if (image === undefined) {
+        return programs;
+    }
+    const inImage = Object.values(ImageProgram);
+    return programs.map((program) => {
+        const name = inImage.find((one) => one === program.work.name);
+        return name === undefined
+            ? program
+            : {
+                  ...program,
+                  work: image.start(name, settings.MEDUSA_PUBLISHABLE_KEY),
+              };
+    });
 }
 
 export class RunningProgram {
@@ -162,7 +178,7 @@ export class RunningProgram {
     }
 
     public get isMedusa(): boolean {
-        return this.program.work.name === MEDUSA;
+        return this.program.work.name === ImageProgram.Medusa;
     }
 
     public get isUp(): boolean {

@@ -2,24 +2,25 @@
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { cn } from "~/lib/utils"
-import { CheckIcon } from "lucide-react"
+
+import { Icon, IconName } from "~/components/icons"
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input transition-colors outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
+        "peer relative -my-px grid size-size-28 shrink-0 cursor-pointer place-items-center rounded-[9px] border-2 border-primary-700 bg-white text-white transition-[background-color,border-color] group-hover/field:border-primary-800 after:absolute after:-inset-2.5 focus-visible:field-focus aria-invalid:border-3 aria-invalid:border-primary-700 data-checked:bg-primary-950 data-disabled:cursor-default data-disabled:opacity-45",
         className
       )}
       {...props}
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+        keepMounted
+        className="transition-opacity data-unchecked:opacity-0 [&>svg]:size-size-16"
       >
-        <CheckIcon
-        />
+        <Icon name={IconName.Check} />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )
