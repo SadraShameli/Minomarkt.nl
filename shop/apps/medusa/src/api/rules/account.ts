@@ -91,5 +91,25 @@ export const account: PartRules = {
             method: Method.Post,
             role: Access.Site,
         },
+        {
+            address: '/store/shop/account/password',
+            limit: [
+                LimitName.LostPasswordIp,
+                LimitName.LostPasswordIdentifier,
+            ],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/password/set',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/password/change',
+            limit: [LimitName.LoginUser],
+            method: Method.Post,
+            role: Access.Customer,
+        },
     ],
 };
