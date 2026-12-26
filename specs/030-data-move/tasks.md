@@ -92,14 +92,14 @@ Each task makes one export and one writer.
   - Lines: Orders with their numbers, notes, history, refunds and payment references; Name and phone of another collector on old orders, and form fields that new forms no longer ask; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T011, P30-T012
   - Done when: each order that adds up in the old shop is equal to the cent, and each that does not has a written decision
-- [ ] **P30-T014** [P] Payments, refunds and amounts (row 10).
+- [x] **P30-T014** [P] Payments, refunds and amounts (row 10).
   - Files: private `export/10`, `write/10`
   - Holds: Medusa's payment, capture and refund records without a provider; `mollie_payment`, `refund_record`, `chargeback`, `amount_row` with booked day and tax day, for a sale the day of ordering; `cash_payment` for every old order that was paid in the shop and picked up
   - Holds: also `refund_record.updated_at` with the day of the refund, so no old order counts as changed
   - Lines: Orders with their numbers, notes, history, refunds and payment references; FR-077
   - Waits for: P30-T013
   - Done when: an old payment can be found by Mollie's number, what is left to refund is right, and Mollie was only read
-- [ ] **P30-T015** [P] Points (row 11).
+- [x] **P30-T015** [P] Points (row 11).
   - Files: private `export/11`, `write/11`
   - Holds: also a run of the nightly check of points over the moved orders, which may add no entry: orders the old shop gave no points earn none later
   - Lines: Points with every entry, expiry and balances that do not count yet
