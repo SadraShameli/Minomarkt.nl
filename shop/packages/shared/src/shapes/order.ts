@@ -436,7 +436,9 @@ export const HandOverInput = ActorInput.extend({
 });
 export type HandOverInput = z.infer<typeof HandOverInput>;
 
-export const CorrectStepInput = OrderStepInput.extend({ reason: Reason });
+export const CorrectStepInput = OrderStepInput.required({
+    seenState: true,
+}).extend({ reason: Reason });
 export type CorrectStepInput = z.infer<typeof CorrectStepInput>;
 
 export const DelayOrderInput = OrderStepInput.required({ seenStart: true });
