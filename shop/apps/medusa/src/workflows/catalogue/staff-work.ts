@@ -64,13 +64,23 @@ export function staffIdOf(actor: Actor): string | null {
 export async function asStaff<Result>(
     scope: MedusaContainer,
     person: StaffPerson,
-    { action, subject }: { action: CatalogueAction; subject: string | null },
+    {
+        action,
+        channel = Channel.Dashboard,
+        key = randomUUID(),
+        subject,
+    }: {
+        action: CatalogueAction;
+        channel?: Channel;
+        key?: string;
+        subject: string | null;
+    },
     run: (act: CatalogueAct) => Promise<Result>,
 ): Promise<Result> {
     const act = {
         actor: actorOf(person),
-        channel: Channel.Dashboard,
-        key: randomUUID(),
+        channel,
+        key,
     };
     try {
         return await run(act);
