@@ -32,6 +32,7 @@ import {
     hasSmsKind,
     SMS_WITHOUT_ADDRESS,
 } from './channels.ts';
+import { readOpenChats } from './open-chats.ts';
 import { personMessage, readUsable, type Subject } from './person-message.ts';
 import { chatMessage, prepareAlert } from './raise-alert.ts';
 import { saveMessages, undoMessages } from './save-messages.ts';
@@ -62,8 +63,8 @@ interface ForPerson extends AnyMessage {
     readonly byHand?: boolean;
     readonly kind: MailOrSmsKind;
     readonly place?: never;
+    readonly receiver?: string;
     readonly smsValues?: object;
-    readonly to?: Contact;
 }
 
 interface ForChat extends AnyMessage {
@@ -95,7 +96,7 @@ async function readContact(
     { id, type }: Subject,
 ): Promise<Contact> {
     if (!hasContact(type)) {
-        throw new Error(`Say in "to" who gets a message about a ${type}`);
+        throw new Error(`Name the receiver of a message about a ${type}`);
     }
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
@@ -114,6 +115,24 @@ async function readContact(
     };
 }
 
+async function contactFor(
+    scope: MedusaContainer,
+    {
+        mailbox,
+        receiver,
+        subject,
+    }: Pick<ForPerson, 'receiver' | 'subject'> & {
+        readonly mailbox: string | null;
+    },
+): Promise<Contact> {
+    if (receiver !== undefined) {
+        return { email: receiver, phone: receiver };
+    }
+    return mailbox === null
+        ? readContact(scope, subject)
+        : { email: mailbox };
+}
+
 function keyForKind(key: string, from: string, to: string): string {
     return key
         .split(':')
@@ -128,25 +147,39 @@ interface Prepared {
 
 async function prepareForPerson(
     scope: MedusaContainer,
-    { byHand, dueAt, key, kind, smsValues, subject, to, values }: ForPerson,
+    {
+        byHand,
+        dueAt,
+        key,
+        kind,
+        receiver,
+        smsValues,
+        subject,
+        values,
+    }: ForPerson,
     { kinds, shopMailbox }: MessagesSettings,
 ): Promise<Prepared | null> {
     if (!byHand && !kinds[kind]) {
         return null;
     }
     const message = MESSAGES.find(kind);
+    const { smsEnabled } = await readSettings(SettingGroup.Keys);
+    if (message.channel === MessageChannel.Sms && !smsEnabled) {
+        return null;
+    }
     const checked = message.values.parse(values);
     const smsKind = hasSmsKind(kind) ? SMS_WITHOUT_ADDRESS[kind] : null;
     const smsMessage = smsKind ? MESSAGES.find(smsKind) : null;
     const checkedSms = smsMessage?.values.parse(smsValues);
-    const contact =
-        to ??
-        (message.group === MessageGroup.Shop
-            ? { email: shopMailbox }
-            : await readContact(scope, subject));
+    const contact = await contactFor(scope, {
+        mailbox: message.group === MessageGroup.Shop ? shopMailbox : null,
+        receiver,
+        subject,
+    });
     const usable = await readUsable(scope, contact);
     const sms =
         smsMessage?.channel === MessageChannel.Sms &&
+        smsEnabled &&
         (byHand || kinds[smsMessage.kind])
             ? smsMessage
             : null;
@@ -194,11 +227,22 @@ async function prepareForPerson(
     };
 }
 
+async function isChatOn(
+    scope: MedusaContainer,
+    id: string,
+): Promise<boolean> {
+    return (await readOpenChats(scope)).some((chat) => chat.id === id);
+}
+
 async function prepareForChat(
+    scope: MedusaContainer,
     { dueAt, key, kind, place, subject, values }: ForChat,
     settings: MessagesSettings,
 ): Promise<Prepared | null> {
     if (kind === MessageKind.StaffLog && !settings.kinds[kind]) {
+        return null;
+    }
+    if (!(await isChatOn(scope, place))) {
         return null;
     }
     const message = chatMessage({
@@ -241,7 +285,7 @@ export const queueMessage = createStep(
         const { container } = step;
         const settings = await readSettings(SettingGroup.Messages);
         const prepared = isForChat(input)
-            ? await prepareForChat(input, settings)
+            ? await prepareForChat(container, input, settings)
             : await prepareForPerson(container, input, settings);
         if (prepared === null) {
             return new StepResponse<QueueAnswer, string[]>(MESSAGE_OFF, []);

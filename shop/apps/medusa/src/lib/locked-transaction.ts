@@ -9,6 +9,19 @@ import { type SmallLock, underSmallLock } from './locks.ts';
 
 const WAIT_FOR_LOCK = 'select pg_advisory_xact_lock(hashtextextended(?, 0))';
 
+export function databaseLockedTransaction<Result>(
+    lock: SmallLock,
+    repository: DAL.RepositoryService,
+    work: (context: Context) => Promise<Result>,
+): Promise<Result> {
+    return repository.transaction<SqlEntityManager>(
+        async (transactionManager) => {
+            await transactionManager.execute(WAIT_FOR_LOCK, [lock]);
+            return work({ transactionManager });
+        },
+    );
+}
+
 export function lockedTransaction<Result>(
     scope: MedusaContainer,
     lock: SmallLock,
@@ -16,11 +29,6 @@ export function lockedTransaction<Result>(
     work: (context: Context) => Promise<Result>,
 ): Promise<Result> {
     return underSmallLock(scope, lock, () =>
-        repository.transaction<SqlEntityManager>(
-            async (transactionManager) => {
-                await transactionManager.execute(WAIT_FOR_LOCK, [lock]);
-                return work({ transactionManager });
-            },
-        ),
+        databaseLockedTransaction(lock, repository, work),
     );
 }

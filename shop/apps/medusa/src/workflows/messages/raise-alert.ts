@@ -26,8 +26,7 @@ import { STAFF_MODULE } from '../../modules/staff/index.ts';
 import type { StaffService } from '../../modules/staff/service.ts';
 import type { NewMessage } from '../../modules/system/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
+import { type OpenChat, readOpenChats } from './open-chats.ts';
 import {
     personMessage,
     readUsable,
@@ -58,8 +57,7 @@ export interface AlertSubject extends Subject {
 }
 
 export interface AlertOptions {
-    readonly exceptChats?: readonly string[];
-    readonly mailbox?: string;
+    readonly receiver?: string;
 }
 
 export interface AlertInput extends AlertOptions {
@@ -73,13 +71,6 @@ interface Alert extends AlertInput {
     readonly now: Date;
     readonly settings: MessagesSettings;
     readonly shop: ShopDetails;
-}
-
-interface Chat {
-    readonly bot: string;
-    readonly chat_id: string;
-    readonly forms: readonly string[];
-    readonly id: string;
 }
 
 function keyOf(kind: AlertKind, { event, id }: AlertSubject): string {
@@ -116,7 +107,7 @@ async function mailboxMessages(
     scope: MedusaContainer,
     alert: Alert,
 ): Promise<NewMessage[]> {
-    const { key, kind, mailbox, now, settings, shop, subject, values } = alert;
+    const { key, kind, now, receiver, settings, shop, subject, values } = alert;
     const mailKind = ALERT_MAILS[kind];
     if (
         mailKind === null ||
@@ -127,7 +118,7 @@ async function mailboxMessages(
     }
     const message = MESSAGES.find(mailKind);
     const { email } = await readUsable(scope, {
-        email: mailbox ?? settings.shopMailbox,
+        email: receiver ?? settings.shopMailbox,
     });
     return [
         personMessage({
@@ -146,27 +137,19 @@ async function mailboxMessages(
 
 async function readChats(
     scope: MedusaContainer,
-    { exceptChats = [], kind, values }: Alert,
-): Promise<Chat[]> {
-    const [{ bots }, chats] = await Promise.all([
-        readSettings(SettingGroup.Telegram),
-        scope
-            .resolve<TelegramService>(TELEGRAM_MODULE)
-            .listTelegramChats({ on: true }),
-    ]);
-    const botsOn = new Set(
-        bots.filter(({ enabled }) => enabled).map(({ id }) => id),
-    );
-    const form =
-        kind === AlertKind.RequestNew
-            ? ALERT_VALUES[kind].parse(values).request.form
-            : null;
-    return chats.filter(
-        ({ bot, forms, id }) =>
-            botsOn.has(bot) &&
-            !exceptChats.includes(id) &&
-            (form === null || forms.includes(form)),
-    );
+    { kind, values }: Alert,
+): Promise<OpenChat[]> {
+    const chats = await readOpenChats(scope);
+    switch (kind) {
+        case AlertKind.BotBlocked:
+            return chats.filter(({ last_fault }) => last_fault !== kind);
+        case AlertKind.RequestNew: {
+            const { form } = ALERT_VALUES[kind].parse(values).request;
+            return chats.filter(({ forms }) => forms.includes(form));
+        }
+        default:
+            return chats;
+    }
 }
 
 async function readOwnersChats(scope: MedusaContainer): Promise<Set<string>> {
@@ -185,9 +168,9 @@ async function readOwnersChats(scope: MedusaContainer): Promise<Set<string>> {
 
 async function chatsForAudience(
     scope: MedusaContainer,
-    chats: readonly Chat[],
+    chats: readonly OpenChat[],
     audience: ChatAudience,
-): Promise<readonly Chat[]> {
+): Promise<readonly OpenChat[]> {
     switch (audience) {
         case ChatAudience.Everyone:
             return chats;
