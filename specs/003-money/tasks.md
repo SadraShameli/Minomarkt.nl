@@ -249,7 +249,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T006, T013
   - **Done when**: a price that changes in any way of the dashboard leaves one row
 
-- [ ] **P02-T027** (A) Making a cart, and its details
+- [x] **P02-T027** (A) Making a cart, and its details
   - **Files**: `medusa/workflows/cart/make-cart.ts`, `medusa/workflows/cart/set-details.ts`, `medusa/workflows/cart/write-notes.ts`, `medusa/workflows/cart/set-details.test.ts`
   - **Lines**: FR-016, Paying
   - **Rules**: M5, M17

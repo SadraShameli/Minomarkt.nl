@@ -75,7 +75,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055, All content
   - Waits for: P06-T005, P06-T016
   - Done when: scenario 19 of the spec can be followed, and `cart`, `account`, `product` and the other fixed addresses are refused
-- [ ] **P06-T011** [P] Make pages, articles and topics.
+- [x] **P06-T011** [P] Make pages, articles and topics.
   - Files: `apps/web/src/content/collections/{pages,articles,topics}.ts`, `apps/web/src/content/plugins/seo.ts`
   - Holds: fields of the plan; blocks from the made list; drafts, planning, 50 versions, copying, own order; password; search title and description with the help text of today
   - Lines: FR-055, All content, "Quote, partner logo, question, article"
