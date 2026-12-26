@@ -205,7 +205,6 @@ const staff = {
     add: 'Medewerker uitnodigen',
     change: 'Aanpassen',
     columns: {
-        email: 'E-mailadres',
         lastSignIn: 'Laatst ingelogd',
         name: 'Naam',
         role: 'Rol',
