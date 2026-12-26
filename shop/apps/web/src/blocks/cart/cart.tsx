@@ -10,6 +10,7 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { CartScreen } from '~/features/cart/page/cart-screen';
+import { readToldCoupons } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { PackageRow } from '~/features/menu';
 import { readPage, readPageLinks } from '~/server/content';
@@ -51,13 +52,14 @@ async function readFavourites(): Promise<DishCard[]> {
 export async function Cart({ block, page, searchParams }: BlockProps) {
     const { showsExtras, text, title } = Values.parse(block);
     const { blocks } = page;
-    const [favourites, links, loaded, menu, settings, trail] =
+    const [favourites, links, loaded, menu, settings, told, trail] =
         await Promise.all([
             readFavourites(),
             readPageLinks(),
             loadCart(),
             readMenu(),
             readSettings(),
+            readToldCoupons(),
             readPageBreadcrumb(page).then(trailOf),
         ]);
     const addressOf = (link: PageLink): string =>
@@ -88,6 +90,7 @@ export async function Cart({ block, page, searchParams }: BlockProps) {
                     showsExtras={showsExtras}
                     showsPickupNote={ordering?.showPickupNote ?? false}
                     title={title || 'Winkelmandje'}
+                    toldCoupons={told}
                     trail={trail}
                 />
                 {!isProblem(menu) && offered.length > 0 && (

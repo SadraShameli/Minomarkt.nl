@@ -80,6 +80,11 @@ export const SERVICES: readonly ConsentService[] = [
                 CART_PERIOD,
             ),
             cookie(
+                '__Host-mino_told_coupons',
+                'Onthoudt welke vervallen kortingscode je na het inloggen al hebt gelezen',
+                '30 minuten',
+            ),
+            cookie(
                 '__Host-mino_customer',
                 'Houdt je ingelogd',
                 '14 dagen met "Ingelogd blijven", anders tot je de browser sluit, hooguit 2 dagen',

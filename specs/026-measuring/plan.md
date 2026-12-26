@@ -302,6 +302,7 @@ The names are the list "Cookies and storage" of [store-api.md](../001-nextjs-sho
 | --- | --- | --- | --- |
 | `__Host-mino_cart` | Mino Grill & Toast | Bewaart je winkelmandje | 2 dagen, met een account 7 dagen |
 | `mino_cart_count` | Same | Toont hoeveel er in je winkelmandje ligt | Same |
+| `__Host-mino_told_coupons` | Same | Onthoudt welke vervallen kortingscode je na het inloggen al hebt gelezen | 30 minuten |
 | `__Host-mino_customer` | Same | Houdt je ingelogd | 14 dagen met "Ingelogd blijven", anders tot je de browser sluit, hooguit 2 dagen |
 | `__Host-mino_account_link` | Same | Bewaart de link uit je e-mail tot je op de knop klikt | Tot je de link gebruikt, hooguit 1 uur |
 | `mino_messages` | Same | Brengt een bericht naar de volgende pagina, zoals wat er na het inloggen in je winkelmandje veranderde | Tot je het hebt gezien, hooguit 10 minuten |

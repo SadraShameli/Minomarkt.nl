@@ -49,7 +49,6 @@ import { codeThatStandsAlone, staysOnCart } from '../cart/check-coupon.ts';
 import { isSameDish } from '../cart/check-line.ts';
 import { copyLinesStep, type LineToCopy } from '../cart/copy-lines.ts';
 import { joinNotes } from '../cart/join-carts.ts';
-import { makeCart } from '../cart/make-cart.ts';
 import {
     type CartRow,
     readCart,
@@ -60,6 +59,7 @@ import { changeNotes, readNotes } from '../cart/write-notes.ts';
 import { readFreePoints } from '../cart-reading/cart-points.ts';
 import { givesCartBack } from '../cart-reading/open-order.ts';
 import { readCartView } from '../cart-reading/read-cart-view.ts';
+import { startCart } from '../cart-reading/start-cart.ts';
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import { isUnpaid, readOrderRecord } from '../payments/unpaid-order.ts';
@@ -401,10 +401,7 @@ async function findTarget(
     if (cartId !== null && (await isUsable(scope, cartId, actor))) {
         return cartId;
     }
-    const { result } = await makeCart(scope).run({
-        input: { actor, channel: Channel.Site, key },
-    });
-    return result.cartId;
+    return startCart(scope, { actor, channel: Channel.Site, key });
 }
 
 function requireNoCheckByBank({ lastAttempt, state }: OrderView): void {
