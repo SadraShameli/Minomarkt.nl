@@ -202,7 +202,7 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 
 ### Changing tables
 
-`push` is on only in the mode `local`. For the server Payload's migrations are made once by the lead when all fields are merged, because two parts that each make one would write the same file. After that every change gets its own.
+`push` is off everywhere. The local start, the release image, the release and the data move all make the tables with `bun run content:upgrade` in `apps/web`. It runs Payload's own `migrate`. Before that it refuses a database that was once made by push, because `payload migrate` asks a question there that nobody answers. Afterwards it fails when a migration did not run. Every change of a field gets its own migration: `payload migrate:create <name>`, committed with the change.
 
 ## Limits and faults
 
@@ -247,4 +247,4 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 | svgo, sharp and Payload's own packages | research.md, section 5; the lead installs them (L008) |
 | `make-lists.ts` in the local start, the image and the type check, and the photo settings in `next.config.ts` | content.md, "Page blocks"; the lead places both (L010), and leaves `/api/media` out of the proxy's `matcher` |
 | `question-groups`, summary, `oldId`, the limit "Page password" | data-model.md, "What Payload keeps"; store-api.md, table of new limits |
-| Payload's migrations | Once, by the lead (L015) |
+| Payload's migrations | The first ones are there (L015). Every change of a field brings its own |
