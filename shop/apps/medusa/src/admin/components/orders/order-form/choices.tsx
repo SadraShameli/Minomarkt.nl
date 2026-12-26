@@ -1,5 +1,4 @@
 import { Checkbox, Label, RadioGroup, Text } from '@medusajs/ui';
-import { problemText } from '@minomarkt/emails/chat/problems';
 import { amountText } from '@minomarkt/emails/lib/dutch';
 import { checkChoices } from '@minomarkt/shared/choices/check-choices';
 import {
@@ -15,6 +14,8 @@ import type {
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { orderProblemText } from '../../problem-text/orders.ts';
 
 const NO_CHOICE = 'none';
 
@@ -112,6 +113,7 @@ export function Choices({
     dish,
     onChange,
 }: ChoicesProps) {
+    const { t } = useTranslation('orders');
     const { problems } = checkChoices(dish, answers, allergenIdsToAvoid);
     return (
         <div className="flex flex-col gap-y-4">
@@ -146,7 +148,7 @@ export function Choices({
                                     size="small"
                                     weight="plus"
                                 >
-                                    {problemText(problem)}
+                                    {orderProblemText(problem, t)}
                                 </Text>
                             ))}
                     </div>
