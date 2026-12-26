@@ -1,9 +1,15 @@
 import * as migration_20261226_220850_first_tables from './20261226_220850_first_tables';
+import * as migration_20261226_221435_earlier_photos_and_menu_drafts from './20261226_221435_earlier_photos_and_menu_drafts';
 
 export const migrations = [
   {
     up: migration_20261226_220850_first_tables.up,
     down: migration_20261226_220850_first_tables.down,
-    name: '20261226_220850_first_tables'
+    name: '20261226_220850_first_tables',
+  },
+  {
+    up: migration_20261226_221435_earlier_photos_and_menu_drafts.up,
+    down: migration_20261226_221435_earlier_photos_and_menu_drafts.down,
+    name: '20261226_221435_earlier_photos_and_menu_drafts'
   },
 ];
