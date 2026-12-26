@@ -7,6 +7,7 @@ export const CustomerProfile = model
         display_name: model.text().nullable(),
         confirmed_email: model.text().nullable(),
         sessions_valid_after: model.dateTime().nullable(),
+        last_sign_in_at: model.dateTime().nullable(),
         allergens: model.array().nullable(),
         allergens_consent_at: model.dateTime().nullable(),
         allergens_consent_text: model.text().nullable(),

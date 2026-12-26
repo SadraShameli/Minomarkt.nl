@@ -6,11 +6,12 @@ import { STAFF_MODULE } from '../index.ts';
 import type { StaffMember } from '../models/staff-member.ts';
 import type { StaffService } from '../service.ts';
 
-type Member = Pick<
+export type Member = Pick<
     InferTypeOf<typeof StaffMember>,
     | 'accounts'
     | 'email'
     | 'id'
+    | 'last_sign_in_at'
     | 'name'
     | 'role'
     | 'sessions_valid_after'

@@ -33,24 +33,41 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | --- | --- | --- |
 | 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
 | 2 | Photos with folders, logos, drawings | Payload `media` |
-| 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show |
+| 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show. See "Old dates stay" |
 | 4 | Choice groups and their use per dish | `choices` module, products "Keuzes" |
-| 5 | Packages | Products of the type "pakket" with the old number in `metadata.google_id`, `packages` module |
+| 5 | Packages | Products of the type "pakket" with the old number in `metadata.google_id`, `packages` module. Their old dates stay, too |
 | 6 | Pages, articles, questions, quotes, menus, designs, redirects, old addresses, search titles | Payload |
-| 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords: the old hash with a small sign-in provider that checks it once and saves a new one. Google's account number per customer. Open undo links with their old hash. The billing address becomes the default address when the address book has none. Allergens move with an empty time of consent; they keep warning, and P14 asks at the next account visit |
+| 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords: the old hash with a small sign-in provider that checks it once and saves a new one. Google's account number per customer. Open undo links with their old hash. The billing address becomes the default address when the address book has none. Addresses are made one after the other in their old order, because the account shows them by their number; saved dishes get rising times in their old order, because `saved_dish` has no place. Allergens move with an empty time of consent; they keep warning, and P14 asks at the next account visit |
 | 8 | Coupons with use per person | Promotions, `coupon_rule`, `coupon_use` |
-| 9 | Orders with notes, history, origin, other collector, order key, the mark "wants an account" | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again. The old order key becomes the key of the private page. States: see "Order states" in the plan of P30 |
+| 9 | Orders with notes, history, origin, other collector, order key | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again. The old order key becomes the key of the private page. The mark `_mino_account_opt_in` is dropped, so nobody gets an account or a mail they do not expect. States: see "Order states" in the plan of P30 |
 | 10 | Payments, refunds, their numbers at Mollie | Medusa payments, `mollie_payment`, `cash_payment`, `refund_record`, `amount_row` |
 | 11 | Points, also pending ones | `points_entry`; the balance per customer must be equal |
-| 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts, refused measuring | `reviews`, `people`. For open signups the hash of the whole old `mino_nieuwsbrief` code is stored, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
+| 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts | `reviews`, `people`. A review may have no stars. For open signups the hash of `newsletter` followed by the whole old `mino_nieuwsbrief` code is stored, as `hashLinkCode` makes it, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
 | 13 | Form requests | `requests`. See "Form requests and newsletter signups" |
 | 14 | Staff, Telegram accounts and chats, action log | Medusa users, `staff`, `telegram` |
 | 15 | Print stations and history | `printing`, with station id and key hash unchanged |
 | 16 | "Already sent" marks of messages, prints and statistics | `message` and `outside_copy`, with the same keys the new shop would use |
-| 17 | Receipts | `document` for orders of which a receipt can still be asked |
+| 17 | Receipts | `document` for orders of which a receipt can still be asked. The old shop stores no receipt: it makes one from the order each time. So the document is made from the moved order, with the old amounts |
 | 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and the way back must never meet a used number |
 
+**Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
+
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
+
+### Old dates stay
+
+The sitemap and the menu give Google `updatedAt` of each dish, package and category (P25-T014). It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
+
+| Date in the new shop | Filled with |
+| --- | --- |
+| `product.updated_at` of dishes and packages | `post_modified_gmt` of the old product or package |
+| `product_category.updated_at` | WordPress keeps no date of a category: the newest old date of its dishes, or the oldest date of all dishes when it has none |
+| `updated_at` of terms, choice groups, choices, their use per dish, and the dishes in a package | The old date of the group or package they came from. When the old shop has none: the oldest date of the dishes that use them |
+| `valid_from` and `valid_to` of a price | The real days of the change, as in row 3. When the start is not known: the old date of the dish, never the day of the move |
+| `catalogue_version.saved_at` | The move leaves no version with the day of the move: a version it makes gets the old date of its dish or package |
+| `updatedAt` of pages and articles in Payload | `post_modified_gmt`, for the same reason |
+
+The comparison reads `GET /menu` and `/sitemap.xml` afterwards. No date may be later than the newest old one; one that is stops the move, as every other difference.
 
 ### Form requests and newsletter signups
 

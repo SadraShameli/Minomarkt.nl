@@ -51,7 +51,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T006
   - Done when: Every row of the spec's table is there, also on a day without orders and on a closed day
 
-- [ ] **P19-T008** [P] Sending a report once per chat and day; the jobs of 09:00 and 21:00
+- [x] **P19-T008** [P] Sending a report once per chat and day; the jobs of 09:00 and 21:00
   - Files: `shop/apps/medusa/src/workflows/reports/send-report.ts`, `shop/apps/medusa/src/jobs/morning-report.ts`, `shop/apps/medusa/src/jobs/evening-report.ts`, `shop/apps/medusa/src/workflows/reports/send-report.test.ts`
   - Lines: FR-044; Morning report; Evening report
   - Waits for: P02-T001 to T011; P03-T005; P04-T002, T007; P19-T007
@@ -142,7 +142,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T036; P03-T005; P19-T003, T004
   - Done when: Dishes and choices without a number are "Onbeperkt"; VAT per rate reads the same rows as the tax report
 
-- [ ] **P19-T032** [P] Lines of the file with all orders
+- [x] **P19-T032** [P] Lines of the file with all orders
   - Files: `shop/apps/medusa/src/workflows/reports/read/order-export.ts`, `shop/apps/medusa/src/workflows/reports/read/order-export.test.ts`
   - Lines: Download sales figures; Downloads: image and table file
   - Waits for: P02-T001 to T011; P03-T005; P19-T001 to T003
@@ -150,7 +150,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Tax and Mollie
 
-- [ ] **P19-T021** Tax report from `amount_row` only, with the check of FR-052
+- [x] **P19-T021** Tax report from `amount_row` only, with the check of FR-052
   - Files: `shop/apps/medusa/src/workflows/reports/read/tax.ts`, `shop/apps/medusa/src/workflows/reports/read/tax.test.ts`
   - Lines: FR-051; FR-052; FR-045
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T003, T004
@@ -163,7 +163,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T021
   - Done when: The lead can lay its lines next to the list from the old orders in the rehearsal (P30); every difference has a place for its reason
 
-- [ ] **P19-T023** [P] Comparison with Mollie
+- [x] **P19-T023** [P] Comparison with Mollie
   - Files: `shop/apps/medusa/src/workflows/reports/read/mollie.ts`, `shop/apps/medusa/src/workflows/reports/read/mollie.test.ts`
   - Lines: FR-052
   - Waits for: P02-T001 to T011, T045; P03-T005; P19-T003, T004

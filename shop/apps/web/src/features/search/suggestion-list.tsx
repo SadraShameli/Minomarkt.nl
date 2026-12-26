@@ -49,7 +49,7 @@ const LOOKS = {
         title: 'px-space-12 pt-2 pb-1 text-18 font-bold',
     },
     panel: {
-        all: 'sticky -bottom-6 -mx-3.5 -mb-3 bg-(--header-panel-ground) px-3.5 pt-3.5 pb-3 desktop:-bottom-[45px] desktop:-mb-6 desktop:pb-6',
+        all: 'sticky -bottom-6 -mx-3.5 -mb-3 bg-primary-200 px-3.5 pt-3.5 pb-3 desktop:-bottom-[45px] desktop:-mb-6 desktop:pb-6',
         empty: 'text-21',
         excerpt:
             'text-[15px] leading-[1.3] font-medium desktop:text-[16px] large-text:max-h-none',
@@ -100,7 +100,7 @@ function SuggestionRow({
                 looks.row,
             )}
             onClick={() => onChoose(suggestion)}
-            render={<a href={address}>{name}</a>}
+            render={<a href={address} />}
             style={letters}
             value={suggestion}
         >

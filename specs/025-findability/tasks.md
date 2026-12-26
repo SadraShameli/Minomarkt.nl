@@ -83,7 +83,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-059
   - Waits for: P25-T011, P11-T003, P11-T034
   - Done when: scenario 17 has a test for each state, and the price equals what the page shows
-- [ ] **P25-T013** [P] Write menu, lists, article and questions, with unit tests.
+- [x] **P25-T013** [P] Write menu, lists, article and questions, with unit tests.
   - Files: `W/features/findability/structured-data/{menu,list,article,questions}.ts`, `W/features/findability/structured-data/lists.test.ts`
   - Holds: sections with their own sections; diets of today; the ingredients only when the page shows them; only what is on the page
   - Lines: FR-059

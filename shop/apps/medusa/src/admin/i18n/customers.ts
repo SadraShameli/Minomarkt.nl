@@ -1,5 +1,5 @@
 import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
-import { BlockReason } from '@minomarkt/shared/values/people';
+import { BlockReason, ReviewState } from '@minomarkt/shared/values/people';
 
 import { PointsFilter } from '../../workflows/customers/points-filter.ts';
 
@@ -132,6 +132,45 @@ export const customers = {
         open: 'Punten corrigeren…',
         question: 'Punten corrigeren?',
         title: 'Punten corrigeren',
+    },
+    reviews: {
+        allDishes: 'Alle gerechten',
+        allStars: 'Alle sterren',
+        answer: {
+            cancel: 'Annuleren',
+            change: 'Antwoord wijzigen',
+            hint: 'Dit staat onder de beoordeling zodra die is goedgekeurd.',
+            remove: 'Antwoord wissen',
+            save: 'Opslaan',
+            title: 'Antwoord van de winkel',
+            write: 'Beantwoorden',
+        },
+        decide: {
+            [ReviewState.Approved]: 'Goedkeuren',
+            [ReviewState.Refused]: 'Weigeren',
+            [ReviewState.Waiting]: 'Terug naar te controleren',
+        },
+        decided: {
+            [ReviewState.Approved]: 'goedgekeurd door {{person}} op {{day}}',
+            [ReviewState.Refused]: 'geweigerd door {{person}} op {{day}}',
+        },
+        erased: 'De tekst is gewist.',
+        noName: 'Zonder naam',
+        noStars: 'Zonder sterren',
+        none: 'Er zijn geen beoordelingen in dit overzicht.',
+        nothingWaiting: 'Geen beoordelingen te controleren',
+        nothingYet: 'Er zijn nog geen beoordelingen.',
+        realBuyer: 'Echte koper',
+        rule: 'Weiger een beoordeling alleen om wat er over mensen staat, om reclame, of omdat het niet over dit gerecht gaat. Nooit omdat er weinig sterren zijn: de site legt uit hoe we controleren.',
+        stars_one: '{{count}} ster',
+        stars_other: '{{count}} sterren',
+        states: {
+            [ReviewState.Approved]: 'Goedgekeurd',
+            [ReviewState.Refused]: 'Geweigerd',
+            [ReviewState.Waiting]: 'Te controleren',
+        },
+        title: 'Beoordelingen',
+        unchecked: 'Niet gecontroleerd',
     },
     dishes: {
         empty: 'Er zijn geen bewaarde gerechten.',

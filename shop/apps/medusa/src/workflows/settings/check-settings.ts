@@ -5,9 +5,7 @@ import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import { Settings } from '@minomarkt/shared/settings/groups';
-import type { HoursSettings } from '@minomarkt/shared/settings/hours';
 import { BotKey, botKeyName } from '@minomarkt/shared/settings/telegram';
-import type { ChosenTime, OtherDay } from '@minomarkt/shared/shapes/pickup';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { BookingState, DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -20,7 +18,7 @@ import type { OrdersService } from '../../modules/orders/service.ts';
 import { isHeld } from '../../modules/pickup/count.ts';
 import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
 import type { PickupService } from '../../modules/pickup/service.ts';
-import { chosenTimeOf, openHoursOf } from '../../modules/pickup/times.ts';
+import { chosenTimeOf } from '../../modules/pickup/times.ts';
 import {
     changedFields,
     type Fields,
@@ -43,6 +41,7 @@ import {
     askTelegram,
     ServiceAnswer,
 } from './ask-service.ts';
+import { fitsHours } from './fits-hours.ts';
 import { readSettingRow } from './read/owner-settings.ts';
 
 const LIVE_KEY_PREFIX = 'live_';
@@ -137,15 +136,6 @@ const checkCompany: Check<typeof SettingGroup.Company> = ({
         : []),
 ];
 
-function fits(
-    { day, end, start }: ChosenTime,
-    hours: HoursSettings,
-    otherDays: readonly OtherDay[],
-): boolean {
-    const open = openHoursOf(day, { hours, otherDays });
-    return open !== null && start >= open.opens && end <= open.closes;
-}
-
 const checkHours: Check<typeof SettingGroup.Hours> = async ({
     after,
     before,
@@ -170,8 +160,8 @@ const checkHours: Check<typeof SettingGroup.Hours> = async ({
     const outside = bookings.flatMap(({ ends_at, order_id, starts_at }) => {
         const time = chosenTimeOf({ endsAt: ends_at, startsAt: starts_at });
         return order_id !== null &&
-            fits(time, before, otherDays) &&
-            !fits(time, after, otherDays)
+            fitsHours(time, before, otherDays) &&
+            !fitsHours(time, after, otherDays)
             ? [order_id]
             : [];
     });

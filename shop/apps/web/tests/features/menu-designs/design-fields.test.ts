@@ -1,5 +1,12 @@
+import { flattenAllFields } from 'payload';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { classic } from '~/content/designs/classic';
+import { creme } from '~/content/designs/creme';
+import { grillmenu } from '~/content/designs/grillmenu';
+import { menucard } from '~/content/designs/menucard';
+import { table } from '~/content/designs/table';
+import { trifold } from '~/content/designs/trifold';
 import {
     categories,
     designFields,
@@ -9,6 +16,9 @@ import {
     text,
     toggle,
 } from '~/features/menu-designs';
+import { DESIGN_SETTINGS } from '~/features/menu-designs/designs/design-settings';
+
+const designs = [classic, creme, trifold, table, grillmenu, menucard];
 
 const settings = {
     example_title: text('Titel', 'Vers'),
@@ -92,5 +102,25 @@ describe('the settings of a design', () => {
         expect(values.example_dark).toBe(true);
         expect(values.example_title).toBe('Vers');
         expect(report).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('the settings of all six designs', () => {
+    it('stand in the content admin in the same order, without a level', () => {
+        const counts = designs.map(({ fields, slug }) => {
+            const settings =
+                DESIGN_SETTINGS[slug as keyof typeof DESIGN_SETTINGS];
+            const names = flattenAllFields({ fields }).map(({ name }) => name);
+            expect(names).toEqual(Object.keys(settings));
+            return [slug, names.length];
+        });
+        expect(Object.fromEntries(counts)).toEqual({
+            classic: 4,
+            creme: 48,
+            grillmenu: 10,
+            menucard: 25,
+            table: 14,
+            trifold: 27,
+        });
     });
 });

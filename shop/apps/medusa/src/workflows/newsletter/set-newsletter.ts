@@ -20,6 +20,7 @@ import type { PeopleService } from '../../modules/people/service.ts';
 import brevo, { optOutSubject } from '../../outside-copies/brevo.ts';
 import { saveConsent } from './account-consent.ts';
 import { cancelSignups } from './end-signups.ts';
+import { keepOptOutAddress } from './send-opt-out.ts';
 import { sendSignup } from './send-signup.ts';
 import { started } from './states.ts';
 
@@ -107,11 +108,16 @@ async function switchOn(
 async function switchOff(
     scope: MedusaContainer,
     customerId: string,
-    { emailKey }: Address,
+    address: Address,
 ): Promise<null> {
     await saveConsent(scope, customerId, null);
-    await cancelSignups(scope, { email_key: emailKey });
-    await sendOutsideCopy(scope, brevo, optOutSubject(customerId));
+    await cancelSignups(scope, { email_key: address.emailKey });
+    const signupId = await keepOptOutAddress(scope, address);
+    await sendOutsideCopy(
+        scope,
+        brevo,
+        optOutSubject({ customerId, signupId }),
+    );
     return null;
 }
 

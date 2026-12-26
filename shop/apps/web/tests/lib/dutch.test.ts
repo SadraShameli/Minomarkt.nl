@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { amountText, dayText, momentText, pickupText } from '~/lib/dutch';
+import {
+    amountText,
+    dayText,
+    momentText,
+    pickupText,
+    preorderDayText,
+    startText,
+} from '~/lib/dutch';
 
 const FIXED_SPACE = '\u00A0';
 
@@ -24,6 +31,14 @@ describe('Dutch amounts and moments', () => {
         expect(
             pickupText({ day: '2027-01-09', end: '18:15', start: '18:00' }),
         ).toBe('zaterdag 9 januari, 18:00 - 18:15');
+    });
+
+    it('writes the first pickup time and the day of a preorder', () => {
+        const day = '2027-01-09';
+        expect(startText({ day, end: '18:15', start: '18:00' })).toBe(
+            'zaterdag 9 januari · 18:00',
+        );
+        expect(preorderDayText(day)).toBe('zaterdag 9 januari');
     });
 
     it('writes the day in the shop', () => {

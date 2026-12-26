@@ -1,0 +1,375 @@
+import { randomUUID } from 'node:crypto';
+
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { Id } from '@minomarkt/shared/shapes/basics';
+import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { JobState } from '@minomarkt/shared/values/order';
+import { ActorKind, Channel } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
+
+import { throwProblem } from '../../lib/problem.ts';
+import {
+    cancel,
+    type Job,
+    type JobStep,
+    reject,
+    release,
+} from '../../modules/printing/job-machine.ts';
+import { PrintRefusal } from '../../modules/printing/refusals.ts';
+import type { JobRow } from '../../modules/printing/service.ts';
+import {
+    askConfirmation,
+    useConfirmation,
+} from '../../modules/staff/access/confirm.ts';
+import { actorOf } from '../../modules/staff/access/log.ts';
+import { STAFF_MODULE } from '../../modules/staff/index.ts';
+import type { StaffService } from '../../modules/staff/service.ts';
+import { logAction } from '../access/log-action.ts';
+import { refusePrint } from '../documents/receipt-source.ts';
+import { orRefuse } from '../orders/staff-step.ts';
+import { type PrintContent, readPrintContent } from './print-content.ts';
+import { printingOf, readPrintSettings } from './print-settings.ts';
+
+export const JobWork = {
+    Cancel: 'cancel',
+    Release: 'release',
+    Retry: 'retry',
+    Stop: 'stop',
+} as const;
+
+export type JobWork = (typeof JobWork)[keyof typeof JobWork];
+
+const LOOK_AT_THE_PRINTER =
+    'De printer kan deze bon al hebben afgedrukt. Controleer de printer en bevestig dat je opnieuw wilt versturen.';
+
+const Confirmed = z.object({ attempt: z.int(), jobId: Id });
+
+interface HandleJobInput {
+    readonly actor: Actor;
+    readonly channel: Channel;
+    readonly confirmedAttempt: number | null;
+    readonly content: Pick<PrintContent, 'fingerprint' | 'receipt'> | null;
+    readonly from: JobState;
+    readonly jobId: string;
+    readonly key: string;
+    readonly orderId: string;
+    readonly stationId: string | null;
+    readonly work: JobWork;
+}
+
+export interface JobQuestion {
+    readonly channel?: Channel;
+    readonly confirmation?: string;
+    readonly jobId: string;
+    readonly person: StaffPerson;
+    readonly work: Exclude<JobWork, typeof JobWork.Stop>;
+}
+
+function takeStep(
+    job: Job,
+    { confirmedAttempt, content, stationId, work }: HandleJobInput,
+    now: Date,
+): JobStep {
+    if (work === JobWork.Cancel) {
+        return cancel(job, now);
+    }
+    if (work === JobWork.Stop) {
+        return reject(job, now);
+    }
+    if (content === null || stationId === null) {
+        throw new Error('A job is released with its content and station.');
+    }
+    if (job.fingerprint !== null && job.fingerprint !== content.fingerprint) {
+        return { ok: false, refusal: PrintRefusal.ContentChanged };
+    }
+    return release(job, {
+        confirmed: confirmedAttempt === job.attempt,
+        fingerprint: content.fingerprint,
+        now,
+        stationId,
+    });
+}
+
+const changeJobStep = createStep(
+    'change-print-job',
+    async (input: HandleJobInput, { container }) => {
+        const { actor, content, jobId } = input;
+        const now = new Date();
+        const jobs: { after?: Job; before?: Job } = {};
+        const changed = await printingOf(container).changeJob(jobId, {
+            person: actor.kind === ActorKind.Staff ? actor.staffId : null,
+            receipt: content?.receipt,
+            step: (job) => {
+                jobs.before = job;
+                return takeStep(job, input, now);
+            },
+        });
+        if (changed.refusal !== null) {
+            return refusePrint(changed.refusal);
+        }
+        return new StepResponse(
+            { id: jobId },
+            jobs.before && {
+                attempt: changed.job.attempt,
+                before: { ...jobs.before, leaseUntil: null },
+                jobId,
+                state: changed.job.state,
+            },
+        );
+    },
+    async (undo, { container }) => {
+        if (undo) {
+            await printingOf(container).changeJob(undo.jobId, {
+                person: null,
+                step: (job) =>
+                    job.state === undo.state && job.attempt === undo.attempt
+                        ? { event: null, job: undo.before, ok: true }
+                        : { ok: false, refusal: PrintRefusal.Changed },
+            });
+        }
+    },
+);
+
+export const handlePrintJob = createWorkflow(
+    'handle-print-job',
+    (input: WorkflowData<HandleJobInput>) => {
+        const job = changeJobStep(input);
+        when(
+            'staff-handles-this-job',
+            { input },
+            (given) => given.input.actor.kind === ActorKind.Staff,
+        ).then(() => {
+            logAction(
+                transform({ input }, ({ input: asked }) => ({
+                    action: StaffAction.PrintJob,
+                    channel: asked.channel,
+                    details: {
+                        from: asked.from,
+                        orderId: asked.orderId,
+                        work: asked.work,
+                    },
+                    key: asked.key,
+                    person: asked.actor,
+                    result: ActionResult.Done,
+                    subject: asked.jobId,
+                })),
+            );
+        });
+        return new WorkflowResponse(job);
+    },
+);
+
+async function findJob(scope: MedusaContainer, id: string): Promise<JobRow> {
+    const [job] = await printingOf(scope).listPrintJobs(
+        { id },
+        { relations: ['events'], take: 1 },
+    );
+    return job ?? throwProblem(ProblemCode.NotFound, {});
+}
+
+const BEEN_RELEASED: readonly JobState[] = [
+    JobState.Queued,
+    JobState.Claimed,
+    JobState.Submitting,
+    JobState.Submitted,
+];
+
+async function refuseSecond(
+    scope: MedusaContainer,
+    { events, state }: JobRow,
+): Promise<never> {
+    const released = events
+        .filter((event) => event.state === JobState.Queued)
+        .toSorted((one, other) => other.time.getTime() - one.time.getTime())[0];
+    const [person] = released?.person
+        ? await scope
+              .resolve<StaffService>(STAFF_MODULE)
+              .listStaffMembers({ id: released.person }, { take: 1 })
+        : [];
+    return throwProblem(ProblemCode.AlreadyDone, {
+        at: released?.time.toISOString() ?? null,
+        person: person?.name ?? null,
+        state,
+    });
+}
+
+async function readRelease(
+    scope: MedusaContainer,
+    job: JobRow,
+    work: JobQuestion['work'],
+): Promise<Pick<HandleJobInput, 'content' | 'stationId'>> {
+    if (work === JobWork.Cancel) {
+        return { content: null, stationId: null };
+    }
+    if (BEEN_RELEASED.includes(job.state)) {
+        return refuseSecond(scope, job);
+    }
+    const content = await readPrintContent(scope, job.order_id);
+    if (content === null) {
+        return refusePrint(PrintRefusal.OrderNotPrintable);
+    }
+    const settings = await readPrintSettings(scope);
+    const wanted =
+        work === JobWork.Retry
+            ? (job.station_id ?? settings.stationId)
+            : settings.stationId;
+    const [station] =
+        wanted === null
+            ? []
+            : await printingOf(scope).listPrintStations(
+                  { id: wanted, on: true },
+                  { take: 1 },
+              );
+    return station
+        ? {
+              content: {
+                  fingerprint: content.fingerprint,
+                  receipt: content.receipt,
+              },
+              stationId: station.id,
+          }
+        : refusePrint(PrintRefusal.NoStation);
+}
+
+export async function handleJob(
+    scope: MedusaContainer,
+    {
+        channel = Channel.Dashboard,
+        confirmation,
+        jobId: asked,
+        person,
+        work,
+    }: JobQuestion,
+): Promise<{ readonly id: string }> {
+    const action = StaffAction.PrintJob;
+    const confirmed =
+        confirmation === undefined
+            ? null
+            : Confirmed.parse(
+                  await useConfirmation(scope, person, confirmation, {
+                      action,
+                      channel,
+                  }),
+              );
+    const jobId = Id.parse(asked);
+    const actor = actorOf(person);
+    const { job, prepared } = await orRefuse(
+        scope,
+        { action, actor, channel, subject: jobId },
+        async () => {
+            const found = await findJob(scope, jobId);
+            return {
+                job: found,
+                prepared: await readRelease(scope, found, work),
+            };
+        },
+    );
+    if (
+        work !== JobWork.Cancel &&
+        job.state === JobState.Uncertain &&
+        confirmed === null
+    ) {
+        return askConfirmation(
+            scope,
+            person,
+            action,
+            { attempt: job.attempt, jobId },
+            [LOOK_AT_THE_PRINTER],
+            { subject: jobId },
+        );
+    }
+    return orRefuse(
+        scope,
+        { action, actor, channel, subject: jobId },
+        async () => {
+            const { result } = await handlePrintJob(scope).run({
+                input: {
+                    ...prepared,
+                    actor,
+                    channel,
+                    confirmedAttempt:
+                        confirmed?.jobId === jobId ? confirmed.attempt : null,
+                    from: job.state,
+                    jobId,
+                    key: randomUUID(),
+                    orderId: job.order_id,
+                    work,
+                },
+            });
+            return result;
+        },
+    );
+}
+
+async function changeJobsOfOrder(
+    scope: MedusaContainer,
+    orderId: string,
+    states: readonly JobState[],
+    work: typeof JobWork.Cancel | typeof JobWork.Stop,
+    isWanted: (job: JobRow) => boolean = () => true,
+): Promise<void> {
+    const jobs = await printingOf(scope).listPrintJobs({
+        order_id: orderId,
+        state: [...states],
+    });
+    for (const job of jobs.filter(isWanted)) {
+        await handlePrintJob(scope).run({
+            input: {
+                actor: { kind: ActorKind.System },
+                channel: Channel.System,
+                confirmedAttempt: null,
+                content: null,
+                from: job.state,
+                jobId: job.id,
+                key: `${work}:${job.id}:${job.attempt}`,
+                orderId,
+                stationId: null,
+                work,
+            },
+        });
+    }
+}
+
+export async function cancelJobsOfOrder(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    await changeJobsOfOrder(
+        scope,
+        orderId,
+        [JobState.Held, JobState.Queued, JobState.Failed],
+        JobWork.Cancel,
+    );
+}
+
+export async function stopChangedJobs(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    const content = await readPrintContent(scope, orderId);
+    if (content === null) {
+        await cancelJobsOfOrder(scope, orderId);
+        return;
+    }
+    await changeJobsOfOrder(
+        scope,
+        orderId,
+        [JobState.Queued],
+        JobWork.Stop,
+        ({ fingerprint }) => fingerprint !== content.fingerprint,
+    );
+}
