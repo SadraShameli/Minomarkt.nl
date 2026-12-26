@@ -217,7 +217,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T011, T013, T016
   - **Done when**: Medusa's total of the cart, rounded to cents, is always ours
 
-- [ ] **P02-T023** (A) When a coupon counts
+- [x] **P02-T023** (A) When a coupon counts
   - **Files**: `medusa/workflows/hooks/promotion-context.ts`, `medusa/workflows/cart/check-coupon.ts`, `medusa/modules/orders/paid-before.ts`, `medusa/workflows/cart/check-coupon.test.ts`
   - **Lines**: FR-012
   - **Rules**: M9, M15

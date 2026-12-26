@@ -1,4 +1,8 @@
 import {
+    STAFF_PASSWORD_MINUTES,
+    validityText,
+} from '@minomarkt/shared/link-validity';
+import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
@@ -24,7 +28,7 @@ export const staffPasswordReset = defineMessage({
             firstName={firstName}
             href={onDashboard(address, shop)}
             shop={shop}
-            smallPrint={`Deze link werkt 15 minuten en eenmalig. ${NOT_ASKED}`}
+            smallPrint={`Deze link werkt ${validityText(STAFF_PASSWORD_MINUTES)} en eenmalig. ${NOT_ASKED}`}
             text={`Er is een aanvraag gedaan voor een nieuw wachtwoord voor je medewerkersaccount bij ${shop.name}.`}
             title="Stel je wachtwoord opnieuw in"
         />

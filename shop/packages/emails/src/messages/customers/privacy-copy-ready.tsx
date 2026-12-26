@@ -1,4 +1,8 @@
 import {
+    PRIVACY_FILE_MINUTES,
+    validityText,
+} from '@minomarkt/shared/link-validity';
+import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
@@ -24,7 +28,7 @@ export const privacyCopyReady = defineMessage({
             href={onSite(address, shop)}
             shop={shop}
             smallPrint="Heb je dit niet aangevraagd? Neem dan contact met ons op."
-            text="De kopie van je gegevens staat klaar. Je kunt het bestand 7 dagen lang downloaden."
+            text={`De kopie van je gegevens staat klaar. Je kunt het bestand ${validityText(PRIVACY_FILE_MINUTES)} lang downloaden.`}
             title="Je gegevens staan klaar"
         />
     ),

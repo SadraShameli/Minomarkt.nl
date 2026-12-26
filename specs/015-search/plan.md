@@ -120,10 +120,10 @@ Same fields and settings as today, so the same words find the same dishes. A cha
 | | |
 | --- | --- |
 | Who writes it | Only `upsertIndex` of our provider, only in the mode `live`, with `saveObjects` on the dictionary `compounds`; every entry has an `objectID` that starts with `mino-`. Entries of ours that are not in the code any more are removed; others are never touched |
-| Test systems | Use an Algolia account of their own, so they may write it too and never reach the live one |
+| Test systems | Use an Algolia account of their own and never write the dictionary: there only Algolia's own splitting and the parts in the record count |
 | Way back | The old shop reads its own list, which does not ask for splitting in its records. A command of P28, `search forget-compounds`, takes our entries out if the old shop finds something else than before |
 
-**Extra words.** What the dictionary cannot do, stays in the record: joined forms of words that stand apart ("kipburger" for a burger with chicken), the kind of meat, and synonyms, which do not work on half typed words. Our own search on PostgreSQL knows no compound words at all, so its documents also get the parts of long words, from the same list as the dictionary. The 23 groups of equal words, the 4 one-way words and the lists of parts move unchanged from `src/Search`. Our own search uses the same extra words, which gives it synonyms too.
+**Extra words.** What the dictionary cannot do, stays in the record: joined forms of words that stand apart ("kipburger" for a burger with chicken), the kind of meat, and synonyms, which do not work on half typed words. The documents of both lists also hold the parts of long words, as today: our own search on PostgreSQL knows no compound words at all, and the dictionary does not hold every word. The 23 groups of equal words, the 4 one-way words and the lists of parts move unchanged from `src/Search`. Our own search uses the same extra words, which gives it synonyms too.
 
 **Allergens are found but never promised.** A search for "gluten" finds dishes that contain it, as today.
 
@@ -198,7 +198,7 @@ The key that may write stays in Medusa. The browser gets only the search key.
 | --- | --- |
 | Provider for Algolia | Medusa has an official way to write one and none is ready ("Why a provider") |
 | `seed` and `consume` | Medusa's helpers `graphSeed` and `graphConsume` read plain fields. Ours add words, packages, and pages of another program |
-| Extra words | Parts of compound words at Algolia come from Algolia itself. Own are only joined forms, kinds of meat and synonyms for half typed words, and the parts for the search on PostgreSQL. The lists exist and are tuned to this menu |
+| Extra words | Parts of compound words at Algolia come from Algolia itself. Own are only joined forms, kinds of meat and synonyms for half typed words, and the parts of long words for both lists. The lists exist and are tuned to this menu |
 | Search client with a fallback | react-instantsearch takes any client; a switch between two sources is not in it |
 | Magnifier, typing words | The shop's own movement |
 

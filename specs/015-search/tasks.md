@@ -28,7 +28,7 @@
   - **Files**: `shop/apps/medusa/src/workflows/search/dish-document.ts`, `shop/apps/medusa/src/workflows/search/dish-document.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T001, P11-T002
-  - **Does**: Builds the document of plan.md from a dish or package, one shape for both lists, with the stored `sales_rank`. The parts of long words go only into the document for our own search; at Algolia the dictionary does that. Says for each id whether it may be found: drafts, hidden and deleted dishes may not; dishes that are off may.
+  - **Does**: Builds the document of plan.md from a dish or package, one shape for both lists, with the stored `sales_rank`. The parts of long words go into the documents of both lists, as today. Says for each id whether it may be found: drafts, hidden and deleted dishes may not; dishes that are off may.
   - **Done when**: Every field of the table is filled as today, and the test compares whole documents of a dish, a drink and a package.
 
 - [x] **P15-T004** [P] Provider for Algolia, with settings and synonyms

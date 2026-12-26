@@ -76,7 +76,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-021; FR-022
   - Waits for: P13-T010, P05-T006
   - Done when: the button names paying in every situation in which money is due, a missing company field leaves no empty line, and the test has the text for each answer, with one, two and three names
-- [ ] **P13-T012** [P] Write the state table.
+- [x] **P13-T012** [P] Write the state table.
   - Files: `apps/web/src/features/order/order-state.ts`, `order-state.test.ts`, `order-examples.ts`
   - Holds: `orderState`; the 23 rows and "Next to the state", in the order of the spec with its two exceptions (8 before 5; 12 and 13 before 9, 10, 11 and 14); drawing and tone; steps; buttons; invented examples of every row, also an order to be paid in the shop with an online payment that is open and one that failed
   - Lines: FR-018
