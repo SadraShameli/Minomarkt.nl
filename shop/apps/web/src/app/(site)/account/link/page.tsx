@@ -6,7 +6,7 @@ import {
 } from '~/features/account/link/link-address';
 import { LinkPage } from '~/features/account/link/link-page';
 
-export const metadata: Metadata = { referrer: 'no-referrer' };
+export const metadata: Metadata = { referrer: 'strict-origin' };
 
 interface AccountLinkPageProps {
     readonly searchParams: Promise<
