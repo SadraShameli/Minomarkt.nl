@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    CouponState,
-    couponState,
-} from '../../../../src/workflows/customers/read/coupons.ts';
+import { CouponState } from '../../../../src/workflows/customers/coupon-state.ts';
+import { couponState } from '../../../../src/workflows/customers/read/coupons.ts';
 
 const NOW = new Date('2027-01-09T12:00:00Z');
 const BEFORE = new Date('2027-01-08T23:00:00Z');

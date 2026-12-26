@@ -1,7 +1,7 @@
 import { access, secondStep } from './access.ts';
 import { catalogue, offerTexts } from './catalogue.ts';
 import { content } from './content.ts';
-import { customers } from './customers.ts';
+import { couponTexts, customers } from './customers.ts';
 import { google } from './google.ts';
 import { messages } from './messages.ts';
 import { orders } from './orders.ts';
@@ -34,5 +34,8 @@ if (!localStorage.getItem(LANGUAGE_CHOICE)) {
 
 export default {
     en: parts,
-    nl: { ...parts, translation: { ...secondStep, ...offerTexts } },
+    nl: {
+        ...parts,
+        translation: { ...secondStep, ...offerTexts, ...couponTexts },
+    },
 };

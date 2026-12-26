@@ -1,6 +1,12 @@
-import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
+import { DiscountKind } from '@minomarkt/money';
+import {
+    CouponUseState,
+    PointsKind,
+    PointsState,
+} from '@minomarkt/shared/values/order';
 import { BlockReason, ReviewState } from '@minomarkt/shared/values/people';
 
+import { CouponState } from '../../workflows/customers/coupon-state.ts';
 import { PointsFilter } from '../../workflows/customers/points-filter.ts';
 
 export const customers = {
@@ -9,8 +15,11 @@ export const customers = {
     loading: 'Even geduld…',
     retry: 'Opnieuw proberen',
     pages: {
+        between: 'van',
         label: "Pagina's",
         next: 'Volgende',
+        pages: "pagina's",
+        results: 'resultaten',
         of: 'Pagina {{page}} van {{last}}',
         previous: 'Vorige',
     },
@@ -133,6 +142,132 @@ export const customers = {
         question: 'Punten corrigeren?',
         title: 'Punten corrigeren',
     },
+    coupons: {
+        all: 'Alle codes',
+        change: 'Wijzigen',
+        columns: {
+            code: 'Code',
+            conditions: 'Voorwaarden',
+            discount: 'Korting',
+            endsOn: 'Laatste dag',
+            madeAt: 'Gemaakt op',
+            minimum: 'Minimaal',
+            state: 'Status',
+            used: 'Gebruikt',
+        },
+        delete: {
+            button: 'Verwijderen',
+            confirm: 'Ja, verwijder de code',
+            done: 'De code is verwijderd.',
+            question: 'Deze code verwijderen?',
+        },
+        faults: {
+            amount: 'Vul een korting in boven 0. Een percentage is hoogstens 100.',
+            code: 'Gebruik 3 tot 32 letters, cijfers, - of _, en een code die nog niet bestaat of bestond.',
+            emails: 'Een van deze adressen klopt niet.',
+            endsOn: 'Kies een dag vanaf vandaag, en niet voor de eerste dag.',
+            isWelcome:
+                'Deze code is nu de welkomstaanbieding. Zet die eerst uit bij de instellingen.',
+            maximum: 'Vul een bedrag in dat niet onder het minimum ligt.',
+            maximumPieces: 'Vul een heel getal in van 1 of meer.',
+            minimum: 'Vul een bedrag in boven € 0.',
+            notChoices: 'Een van deze gerechten of categorieën bestaat niet meer.',
+            onlyChoices:
+                'Een van deze gerechten of categorieën bestaat niet meer.',
+            startsOn: 'Kies een geldige dag.',
+            timesInTotal: 'Vul een heel getal in van 1 of meer.',
+            timesPerPerson: 'Vul een heel getal in van 1 of meer.',
+        },
+        fields: {
+            amount: 'Hoeveel korting? (in % of €)',
+            code: 'Code',
+            emails: 'Alleen voor deze e-mailadressen',
+            endsOn: 'Geldig tot en met',
+            isWelcome: 'Dit is de welkomstaanbieding',
+            kind: 'Soort korting',
+            maximum: 'Maximaal bestelbedrag',
+            maximumPieces: 'Voor hoogstens zoveel stuks',
+            minimum: 'Minimaal bestelbedrag',
+            notCategoryIds: 'Niet voor deze categorieën',
+            notDishIds: 'Niet voor deze gerechten',
+            notWithOffers: 'Niet met aanbiedingen',
+            note: 'Notitie, alleen voor het team',
+            onlyCategoryIds: 'Alleen voor deze categorieën',
+            onlyDishIds: 'Alleen voor deze gerechten',
+            standsAlone: 'Niet samen met andere codes',
+            startsOn: 'Geldig vanaf',
+            timesInTotal: 'Keer in totaal',
+            timesPerPerson: 'Keer per persoon',
+        },
+        filter: 'Filter op status',
+        form: {
+            cancel: 'Annuleren',
+            changeQuestion: 'De code zo wijzigen?',
+            confirm: 'Ja, opslaan',
+            emailsHint:
+                'Eén adres per regel. Met *@bedrijf.nl geldt de code voor iedereen met die uitgang.',
+            erased_one: '{{count}} gewist adres',
+            erased_other: '{{count}} gewiste adressen',
+            explanation: 'Laat leeg wat niet geldt.',
+            locked: 'Deze code is al gebruikt. De code en de korting staan daarom vast. De rest kun je wijzigen.',
+            makeQuestion: 'Deze code maken?',
+            next: 'Verder',
+            removeErased: 'Weghalen',
+            saved: 'De code is opgeslagen.',
+        },
+        gone: 'Deze code bestaat niet meer.',
+        kinds: {
+            [DiscountKind.Fixed]: 'Bedrag voor de hele bestelling',
+            [DiscountKind.PerProduct]: 'Bedrag per stuk',
+            [DiscountKind.Percent]: 'Percentage',
+        },
+        make: 'Nieuwe kortingscode',
+        noChoice: 'Niets gevonden.',
+        noConditions: 'Geen voorwaarden',
+        none: 'Er zijn geen kortingscodes in dit overzicht.',
+        one: 'Kortingscode',
+        onlyActive: 'Actieve codes',
+        search: 'Zoeken',
+        searchCode: 'Zoek op code',
+        searchIn: 'Zoek in: {{label}}',
+        start: {
+            button: 'Weer aanzetten',
+            confirm: 'Ja, zet aan',
+            done: 'De code staat weer aan.',
+            question: 'Deze code weer aanzetten?',
+        },
+        states: {
+            [CouponState.Active]: 'Actief',
+            [CouponState.Expired]: 'Verlopen',
+            [CouponState.LimitReached]: 'Limiet bereikt',
+            [CouponState.Off]: 'Uitgeschakeld',
+            [CouponState.Planned]: 'Gepland',
+        },
+        stop: {
+            button: 'Uitschakelen',
+            confirm: 'Ja, schakel uit',
+            done: 'De code is uitgeschakeld.',
+            question: 'Deze code uitschakelen?',
+        },
+        title: 'Kortingscodes',
+        toWelcomeSettings: 'Naar de instellingen',
+        use: {
+            count_one: '{{count}} keer gebruikt',
+            count_other: '{{count}} keer gebruikt',
+            countOf: '{{count}} van {{limit}} keer gebruikt',
+            noOrder: 'Nog geen bestelling',
+            states: {
+                [CouponUseState.GivenBack]: 'teruggegeven',
+                [CouponUseState.Held]: 'in wacht',
+                [CouponUseState.Used]: 'gebruikt',
+            },
+            title: 'Gebruik',
+        },
+        welcome: 'Welkomstaanbieding',
+        welcomeNow:
+            'Welkomstaanbieding. Je kunt deze code hier niet uitschakelen zolang de aanbieding aan staat.',
+        yes: 'Ja',
+    },
     reviews: {
         allDishes: 'Alle gerechten',
         allStars: 'Alle sterren',
@@ -215,5 +350,17 @@ export const customers = {
             released: 'We mogen weer mailen naar dit adres.',
         },
         title: 'E-mailadres geblokkeerd',
+    },
+};
+
+export const couponTexts = {
+    promotions: {
+        domain: 'Kortingscodes',
+        list: {
+            empty: {
+                description: 'Er zijn geen kortingscodes om te laten zien.',
+                heading: 'Geen kortingscodes',
+            },
+        },
     },
 };
