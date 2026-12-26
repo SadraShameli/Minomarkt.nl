@@ -1,0 +1,770 @@
+import 'server-only';
+
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import { unstable_cache } from 'next/cache';
+import {
+    flattenAllFields,
+    getPayload,
+    type Payload,
+    type SelectType,
+    type Where,
+} from 'payload';
+import { cache } from 'react';
+import * as z from 'zod';
+
+import { MenuDesignKind } from '~/content/collections/menu-designs';
+import { MenuPlace } from '~/content/collections/menus';
+import { ShopItemKind } from '~/content/fields/shop-items';
+import { blocks, designs } from '~/content/lists/made';
+import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
+import { MadeBy, RedirectTarget } from '~/content/redirect-values';
+import config from '~/payload.config';
+
+import { CacheName, pageCacheName } from './cache-names';
+import { addressOf } from './content-address';
+import {
+    type ContentBlock,
+    type ContentValues,
+    type FieldsOfBlock,
+    linkFrom,
+    type LinkView,
+    photoOf,
+    plainText,
+    RECORD_FIELDS,
+    recordFrom,
+    type RecordView,
+    textFrom,
+    type TextView,
+    viewOf,
+    viewOfBlock,
+} from './content-view';
+import type { PhotoView } from './photo';
+
+export type {
+    ContentBlock,
+    ContentValues,
+    LinkView,
+    RecordView,
+    TextNode,
+    TextView,
+} from './content-view';
+
+const LONGEST_KEPT_SECONDS = 60;
+const WORDS_OF_SUMMARY = 30;
+
+const PUBLISHED: Where = { _status: { equals: 'published' } };
+const BY_HAND = '_order';
+const NEWEST_FIRST = '-date';
+
+const Words = z
+    .string()
+    .nullish()
+    .transform((text) => text ?? '');
+const Tick = z
+    .boolean()
+    .nullish()
+    .transform((on) => on === true);
+const Rows = z
+    .array(z.unknown())
+    .nullish()
+    .transform((rows) => rows ?? []);
+const Key = z.number().transform(String);
+
+const SearchTexts = z
+    .object({ description: Words, title: Words })
+    .nullish()
+    .transform((texts) => texts ?? { description: '', title: '' });
+
+const PageRow = z.object({
+    address: z.string(),
+    id: Key,
+    needsPassword: z.boolean(),
+    title: z.string(),
+    updatedAt: z.string(),
+});
+
+const PageDocument = z.object({
+    blocks: Rows,
+    meta: SearchTexts,
+    photo: z.unknown(),
+    text: z.unknown(),
+});
+
+const ArticleRow = z.object({
+    address: z.string(),
+    date: z.string(),
+    id: Key,
+    photo: z.unknown(),
+    summary: z.string(),
+    title: z.string(),
+    topic: z.unknown(),
+    updatedAt: z.string(),
+});
+
+const ArticleDocument = ArticleRow.extend({
+    meta: SearchTexts,
+    summary: Words,
+    text: z.unknown(),
+});
+
+const TopicRow = z.object({
+    address: z.string(),
+    id: Key,
+    name: z.string(),
+});
+
+const GroupRow = z.object({ id: Key, name: z.string() });
+
+const QuestionRow = z.object({
+    answer: z.unknown(),
+    group: z.unknown(),
+    id: Key,
+    question: z.string(),
+});
+
+const QuoteRow = z.object({
+    id: Key,
+    name: z.string(),
+    photo: z.unknown(),
+    role: Words,
+    text: Words,
+});
+
+const LogoRow = z.object({
+    id: Key,
+    link: z.unknown(),
+    name: z.string(),
+    picture: z.unknown(),
+});
+
+const DesignRow = z.looseObject({
+    design: z.enum(MenuDesignKind),
+    id: Key,
+    name: z.string(),
+});
+
+const MenuLinkRow = z.object({
+    atBottom: Tick,
+    description: Words,
+    photo: z.unknown(),
+});
+
+const MenuItemRow = MenuLinkRow.extend({
+    children: Rows,
+    overviewText: Words,
+    showMenuSections: Tick,
+    showPackages: Tick,
+});
+
+const MenuRow = z.object({ items: Rows, place: z.enum(MenuPlace) });
+
+const SiteDocument = z.object({
+    icon: z.unknown(),
+    socialPhoto: z.unknown(),
+});
+
+const RedirectRow = z.object({
+    from: z.string(),
+    madeBy: z.enum(MadeBy),
+    to: z.looseObject({
+        reference: z
+            .object({ relationTo: z.string(), value: z.unknown() })
+            .nullish(),
+        shopKind: z.enum(ShopItemKind).nullish(),
+        type: z.enum(RedirectTarget),
+        url: z.string().nullish(),
+    }),
+});
+
+const OldRow = z.object({
+    address: z.string(),
+    oldId: z.number().nullish(),
+});
+
+const OldPhotoRow = z.object({ oldAddress: z.string().nullish() });
+
+export interface PageSummary {
+    readonly address: string;
+    readonly id: Id;
+    readonly needsPassword: boolean;
+    readonly title: string;
+    readonly updatedAt: string;
+}
+
+export interface ClosedPage extends PageSummary {
+    readonly needsPassword: true;
+}
+
+export interface OpenPage extends PageSummary {
+    readonly blocks: readonly ContentBlock[];
+    readonly needsPassword: false;
+    readonly photo: PhotoView | null;
+    readonly searchDescription: string;
+    readonly searchTitle: string;
+    readonly text: TextView | null;
+}
+
+export type PageView = ClosedPage | OpenPage;
+
+export interface ArticleSummary {
+    readonly address: string;
+    readonly date: string;
+    readonly id: Id;
+    readonly photo: PhotoView | null;
+    readonly summary: string;
+    readonly title: string;
+    readonly topic: RecordView | null;
+    readonly updatedAt: string;
+}
+
+export interface ArticleView extends ArticleSummary {
+    readonly searchDescription: string;
+    readonly searchTitle: string;
+    readonly text: TextView | null;
+}
+
+export interface QuestionView {
+    readonly answer: TextView | null;
+    readonly group: RecordView | null;
+    readonly id: Id;
+    readonly question: string;
+}
+
+export interface QuoteView {
+    readonly id: Id;
+    readonly name: string;
+    readonly photo: PhotoView | null;
+    readonly role: string;
+    readonly text: string;
+}
+
+export interface LogoView {
+    readonly id: Id;
+    readonly link: LinkView | null;
+    readonly name: string;
+    readonly picture: PhotoView | null;
+}
+
+export interface MenuLinkView {
+    readonly atBottom: boolean;
+    readonly description: string;
+    readonly link: LinkView;
+    readonly photo: PhotoView | null;
+}
+
+export interface MenuItemView extends Omit<MenuLinkView, 'atBottom'> {
+    readonly children: readonly MenuLinkView[];
+    readonly overviewText: string;
+    readonly showMenuSections: boolean;
+    readonly showPackages: boolean;
+}
+
+export type MenusView = Readonly<Record<MenuPlace, readonly MenuItemView[]>>;
+
+export interface MenuDesignView {
+    readonly design: MenuDesignKind;
+    readonly id: Id;
+    readonly name: string;
+    readonly settings: ContentValues;
+}
+
+export interface SiteView {
+    readonly icon: PhotoView | null;
+    readonly socialPhoto: PhotoView | null;
+}
+
+export type PageLinksView = Readonly<Record<PageLink, RecordView | null>>;
+
+export type RedirectGoal =
+    | { readonly address: string; readonly type: 'address' }
+    | {
+          readonly collection: string;
+          readonly record: RecordView | null;
+          readonly type: 'content';
+      }
+    | {
+          readonly id: Id;
+          readonly kind: ShopItemKind;
+          readonly type: 'shop';
+      };
+
+export interface RedirectView {
+    readonly from: string;
+    readonly goal: RedirectGoal;
+    readonly madeBy: MadeBy;
+}
+
+interface ListQuestion {
+    readonly collection: string;
+    readonly select?: SelectType;
+    readonly showHiddenFields?: boolean;
+    readonly sort?: string;
+    readonly where?: Where;
+}
+
+function keep<Kept>(
+    name: string,
+    tags: string[],
+    read: (payload: Payload) => Promise<Kept>,
+): Promise<Kept> {
+    return unstable_cache(
+        async () => read(await getPayload({ config, cron: true })),
+        [name],
+        {
+            revalidate: LONGEST_KEPT_SECONDS,
+            tags: [CacheName.Content, ...tags],
+        },
+    )();
+}
+
+async function findAll(payload: Payload, question: ListQuestion) {
+    const { docs } = await payload.find({
+        ...question,
+        depth: 1,
+        draft: false,
+        pagination: false,
+        populate: RECORD_FIELDS,
+    });
+    return docs;
+}
+
+async function readRows<Row extends z.ZodType>(
+    question: ListQuestion,
+    shape: Row,
+    tags: string[] = [],
+): Promise<z.output<Row>[]> {
+    const rows = await keep(`all ${question.collection}`, tags, (payload) =>
+        findAll(payload, question),
+    );
+    return z.array(shape).parse(rows);
+}
+
+function readGlobalDocument(slug: string, tags: string[]) {
+    return keep(`global ${slug}`, tags, (payload) =>
+        payload.findGlobal({
+            depth: 1,
+            draft: false,
+            populate: RECORD_FIELDS,
+            slug,
+        }),
+    );
+}
+
+const fieldsOfBlock: FieldsOfBlock = (slug) => {
+    const block = blocks.find((one) => one.slug === slug);
+    return block && flattenAllFields({ cache: true, fields: block.fields });
+};
+
+function notNull<Value>(value: Value | null): value is Value {
+    return value !== null;
+}
+
+function firstWords(text: unknown): string {
+    const { root } = z
+        .object({ root: z.looseObject({ type: z.string() }) })
+        .parse(text);
+    const words = plainText(root).split(/\s+/).filter(Boolean);
+    const start = words.slice(0, WORDS_OF_SUMMARY).join(' ');
+    return words.length > WORDS_OF_SUMMARY ? `${start}…` : start;
+}
+
+export const readPages = cache(async (): Promise<PageSummary[]> => {
+    const rows = await keep('pages', [], async (payload) => {
+        const pages = await findAll(payload, {
+            collection: 'pages',
+            select: {
+                address: true,
+                password: true,
+                title: true,
+                updatedAt: true,
+            },
+            sort: BY_HAND,
+            where: PUBLISHED,
+        });
+        return pages.map(({ password, ...page }) => ({
+            ...page,
+            needsPassword: Boolean(password),
+        }));
+    });
+    return z
+        .array(PageRow)
+        .parse(rows)
+        .map((row) => ({ ...row, address: addressOf('page', row.address) }));
+});
+
+async function openPageOf(summary: PageSummary): Promise<PageView | null> {
+    const { id } = summary;
+    const [page] = await keep(`page ${id}`, [pageCacheName(id)], (payload) =>
+        findAll(payload, {
+            collection: 'pages',
+            select: { blocks: true, meta: true, photo: true, text: true },
+            where: {
+                and: [
+                    PUBLISHED,
+                    { id: { equals: id } },
+                    {
+                        or: [
+                            { password: { exists: false } },
+                            { password: { equals: '' } },
+                        ],
+                    },
+                ],
+            },
+        }),
+    );
+    if (page === undefined) {
+        return null;
+    }
+    const { blocks: rows, meta, photo, text } = PageDocument.parse(page);
+    const views = await Promise.all(
+        rows.map((row) => viewOfBlock(row, fieldsOfBlock)),
+    );
+    return {
+        ...summary,
+        blocks: views.filter(notNull),
+        needsPassword: false,
+        photo: photoOf(photo),
+        searchDescription: meta.description,
+        searchTitle: meta.title,
+        text: await textFrom(text, fieldsOfBlock),
+    };
+}
+
+async function readOnePage(
+    isWanted: (page: PageSummary) => boolean,
+): Promise<PageView | null> {
+    const page = (await readPages()).find(isWanted);
+    if (page === undefined) {
+        return null;
+    }
+    return page.needsPassword
+        ? { ...page, needsPassword: true }
+        : openPageOf(page);
+}
+
+export const readPage = cache((address: string) =>
+    readOnePage((page) => page.address === address),
+);
+
+export const readPageById = cache((id: Id) =>
+    readOnePage((page) => page.id === id),
+);
+
+export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
+    const rows = await keep('articles', [], async (payload) => {
+        const articles = await findAll(payload, {
+            collection: 'articles',
+            sort: NEWEST_FIRST,
+            where: PUBLISHED,
+        });
+        return articles.map(({ text, ...article }) => ({
+            ...article,
+            summary: article.summary || firstWords(text),
+        }));
+    });
+    return z
+        .array(ArticleRow)
+        .parse(rows)
+        .map((row) => ({
+            ...row,
+            address: addressOf('article', row.address),
+            photo: photoOf(row.photo),
+            topic: recordFrom('topics', row.topic),
+        }));
+});
+
+async function readOneArticle(
+    isWanted: (article: ArticleSummary) => boolean,
+): Promise<ArticleView | null> {
+    const summary = (await readArticles()).find(isWanted);
+    if (summary === undefined) {
+        return null;
+    }
+    const [article] = await keep(`article ${summary.id}`, [], (payload) =>
+        findAll(payload, {
+            collection: 'articles',
+            where: { and: [PUBLISHED, { id: { equals: summary.id } }] },
+        }),
+    );
+    if (article === undefined) {
+        return null;
+    }
+    const { meta, text } = ArticleDocument.parse(article);
+    return {
+        ...summary,
+        searchDescription: meta.description,
+        searchTitle: meta.title,
+        text: await textFrom(text, fieldsOfBlock),
+    };
+}
+
+export const readArticle = cache((address: string) =>
+    readOneArticle((article) => article.address === address),
+);
+
+export const readArticleById = cache((id: Id) =>
+    readOneArticle((article) => article.id === id),
+);
+
+export const readTopics = cache(() =>
+    readRows({ collection: 'topics', sort: BY_HAND }, TopicRow),
+);
+
+export const readQuestionGroups = cache(() =>
+    readRows({ collection: 'question-groups', sort: BY_HAND }, GroupRow),
+);
+
+export const readQuestions = cache(async (): Promise<QuestionView[]> => {
+    const rows = await readRows(
+        { collection: 'questions', sort: BY_HAND, where: PUBLISHED },
+        QuestionRow,
+    );
+    return Promise.all(
+        rows.map(async ({ answer, group, id, question }) => ({
+            answer: await textFrom(answer, fieldsOfBlock),
+            group: recordFrom('question-groups', group),
+            id,
+            question,
+        })),
+    );
+});
+
+export const readQuotes = cache(async (): Promise<QuoteView[]> => {
+    const rows = await readRows(
+        { collection: 'quotes', sort: BY_HAND, where: PUBLISHED },
+        QuoteRow,
+    );
+    return rows.map((row) => ({ ...row, photo: photoOf(row.photo) }));
+});
+
+export const readLogos = cache(async (): Promise<LogoView[]> => {
+    const rows = await readRows(
+        { collection: 'logos', sort: BY_HAND, where: PUBLISHED },
+        LogoRow,
+    );
+    return Promise.all(
+        rows.map(async (row) => ({
+            ...row,
+            link: await linkFrom(row.link),
+            picture: photoOf(row.picture),
+        })),
+    );
+});
+
+async function menuLinkOf(row: unknown): Promise<MenuLinkView | null> {
+    const link = await linkFrom(row);
+    return (
+        link && {
+            ...MenuLinkRow.parse(row),
+            link,
+            photo: photoOf(MenuLinkRow.parse(row).photo),
+        }
+    );
+}
+
+async function menuItemOf(row: unknown): Promise<MenuItemView | null> {
+    const item = await menuLinkOf(row);
+    if (item === null) {
+        return null;
+    }
+    const { children, overviewText, showMenuSections, showPackages } =
+        MenuItemRow.parse(row);
+    return {
+        children: (await Promise.all(children.map(menuLinkOf))).filter(notNull),
+        description: item.description,
+        link: item.link,
+        overviewText,
+        photo: item.photo,
+        showMenuSections,
+        showPackages,
+    };
+}
+
+export const readMenus = cache(async (): Promise<MenusView> => {
+    const menus = await readRows({ collection: 'menus' }, MenuRow, [
+        CacheName.Menus,
+    ]);
+    const itemsOf = async (place: MenuPlace) => {
+        const rows = menus.find((menu) => menu.place === place)?.items ?? [];
+        return (await Promise.all(rows.map(menuItemOf))).filter(notNull);
+    };
+    const [main, footer, legal] = await Promise.all([
+        itemsOf(MenuPlace.Main),
+        itemsOf(MenuPlace.Footer),
+        itemsOf(MenuPlace.Legal),
+    ]);
+    return { footer, legal, main };
+});
+
+export const readMenuDesigns = cache(async (): Promise<MenuDesignView[]> => {
+    const rows = await readRows(
+        {
+            collection: 'menu-designs',
+            sort: BY_HAND,
+            where: { and: [PUBLISHED, { on: { equals: true } }] },
+        },
+        DesignRow,
+    );
+    return Promise.all(
+        rows.map(async ({ design, id, name, ...settings }) => {
+            const fields =
+                designs.find(({ slug }) => slug === design)?.fields ?? [];
+            return {
+                design,
+                id,
+                name,
+                settings: await viewOf(
+                    flattenAllFields({ cache: true, fields }),
+                    settings[design] ?? {},
+                    fieldsOfBlock,
+                ),
+            };
+        }),
+    );
+});
+
+export const readSite = cache(async (): Promise<SiteView> => {
+    const { icon, socialPhoto } = SiteDocument.parse(
+        await readGlobalDocument('site', [CacheName.Site]),
+    );
+    return { icon: photoOf(icon), socialPhoto: photoOf(socialPhoto) };
+});
+
+export const readPageLinks = cache(async (): Promise<PageLinksView> => {
+    const [chosen, pages] = await Promise.all([
+        readGlobalDocument('page-links', [CacheName.Site]),
+        readPages(),
+    ]);
+    const recordOf = (link: PageLink): RecordView | null => {
+        const record = recordFrom('pages', chosen[link]);
+        if (record !== null) {
+            return record;
+        }
+        const usual = addressOf('page', PAGE_LINKS[link].usualAddress);
+        const page = pages.find(({ address }) => address === usual);
+        return page === undefined
+            ? null
+            : { address: page.address, id: page.id, name: page.title };
+    };
+    return {
+        about: recordOf(PageLink.About),
+        articles: recordOf(PageLink.Articles),
+        catering: recordOf(PageLink.Catering),
+        contact: recordOf(PageLink.Contact),
+        cookies: recordOf(PageLink.Cookies),
+        menu: recordOf(PageLink.Menu),
+        order: recordOf(PageLink.Order),
+        privacy: recordOf(PageLink.Privacy),
+        shop: recordOf(PageLink.Shop),
+        welcome: recordOf(PageLink.Welcome),
+    };
+});
+
+export async function readGlobal<Shape extends z.ZodType>(
+    slug: string,
+    shape: Shape,
+): Promise<z.output<Shape>> {
+    const { globals } = await config;
+    const global = globals.find((one) => one.slug === slug);
+    if (global === undefined) {
+        throw new Error(`There is no global ${slug}.`);
+    }
+    return shape.parse(
+        await viewOf(
+            global.flattenedFields,
+            await readGlobalDocument(slug, [CacheName.Site]),
+            fieldsOfBlock,
+        ),
+    );
+}
+
+function goalOf({
+    from,
+    to,
+}: z.output<typeof RedirectRow>): RedirectGoal {
+    if (to.type === RedirectTarget.OwnAddress && to.url) {
+        return { address: to.url, type: 'address' };
+    }
+    if (to.type === RedirectTarget.Content && to.reference) {
+        const { relationTo, value } = to.reference;
+        return {
+            collection: relationTo,
+            record: recordFrom(relationTo, value),
+            type: 'content',
+        };
+    }
+    if (to.type === RedirectTarget.Shop && to.shopKind) {
+        const id = to[to.shopKind];
+        if (typeof id === 'string') {
+            return { id, kind: to.shopKind, type: 'shop' };
+        }
+    }
+    throw new Error(`The redirect from ${from} has no target.`);
+}
+
+export const readRedirects = cache(async (): Promise<RedirectView[]> => {
+    const rows = await readRows(
+        { collection: 'redirects', where: { on: { equals: true } } },
+        RedirectRow,
+        [CacheName.Redirects],
+    );
+    return rows.map((row) => ({
+        from: row.from,
+        goal: goalOf(row),
+        madeBy: row.madeBy,
+    }));
+});
+
+export const readAddressesOfOldRecords = cache(
+    async (): Promise<ReadonlyMap<number, string>> => {
+        const rowsOf = async (collection: 'articles' | 'pages') =>
+            z.array(OldRow).parse(
+                await keep(`old ${collection}`, [], (payload) =>
+                    findAll(payload, {
+                        collection,
+                        select: { address: true, oldId: true },
+                        showHiddenFields: true,
+                        where: PUBLISHED,
+                    }),
+                ),
+            );
+        const [pages, articles] = await Promise.all([
+            rowsOf('pages'),
+            rowsOf('articles'),
+        ]);
+        const entriesOf = (
+            kind: 'article' | 'page',
+            rows: z.output<typeof OldRow>[],
+        ) =>
+            rows.flatMap(({ address, oldId }) =>
+                typeof oldId === 'number'
+                    ? [[oldId, addressOf(kind, address)] as const]
+                    : [],
+            );
+        return new Map([
+            ...entriesOf('page', pages),
+            ...entriesOf('article', articles),
+        ]);
+    },
+);
+
+export const readPhotosByOldAddress = cache(
+    async (): Promise<ReadonlyMap<string, PhotoView>> => {
+        const photos = await keep('old photos', [], (payload) =>
+            findAll(payload, {
+                collection: 'media',
+                showHiddenFields: true,
+                where: { oldAddress: { exists: true } },
+            }),
+        );
+        return new Map(
+            photos.flatMap((record) => {
+                const { oldAddress } = OldPhotoRow.parse(record);
+                const photo = photoOf(record);
+                return oldAddress && photo
+                    ? [[oldAddress, photo] as const]
+                    : [];
+            }),
+        );
+    },
+);

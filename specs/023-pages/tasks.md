@@ -103,7 +103,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a change of the pickup settings changes the sentences by itself; `ordering-facts.ts` can be used by the welcome page (P12)
   - Tests: `ordering-facts.test.ts`: one, two and three ways to pay, no Thuisbezorgd link, no hours
 
-- [ ] **P23-T038 [P] Help texts and hidden fields per page**
+- [x] **P23-T038 [P] Help texts and hidden fields per page**
   - Files: `apps/web/src/content/page-fields.ts`, `page-fields.test.ts`
   - Does: `forPages(block, fields)`, which every `config.ts` of a block puts around its fields. It gives every help text of `src/ThirdParty/ACF/Editor/FieldNotes.php` that still applies, on the page where it counts, and hides fields that a page does not show, as `UnusedFields.php` does today, "Anchor" too. Known pages come from the page links. T002 to T011 and the blocks of P11, P12, P22 and P26 call it by its path
   - Lines: `FR-057`

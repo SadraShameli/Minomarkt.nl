@@ -120,7 +120,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Old data and texts
 
-- [ ] **P29-T018** [P] Write the clean-up of orders and of what belongs to them.
+- [x] **P29-T018** [P] Write the clean-up of orders and of what belongs to them.
   - Files: `apps/medusa/src/workflows/running/clean-up/{orders,periods}.ts`, `apps/medusa/src/workflows/running/clean-up/orders.test.ts`
   - Holds: 7 years after the end of the year in which the order was finished; what waits; `amount_row` goes only with its order; the points entries stay and lose the link to the order
   - Lines: FR-071

@@ -22,6 +22,7 @@ import type { OrdersService } from '../../modules/orders/service.ts';
 import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
 import type { PickupService } from '../../modules/pickup/service.ts';
 import { PointsCause } from '../../modules/points/service.ts';
+import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import {
     queueConfirmation,
@@ -188,7 +189,7 @@ const noteSecondWelcome = createStep(
         }
         const alert: OrderAlert = {
             kind: AlertKind.WelcomeTwice,
-            subject: { type: 'order', id: orderId },
+            subject: { type: SubjectType.Order, id: orderId },
             values: {
                 orderId,
                 number: String(record.visible_number),
@@ -237,7 +238,7 @@ export function orderReceived(input: WorkflowData<OrderReceivedInput>): void {
         transform({ order, welcome }, (given): OrderAlert[] => [
             {
                 kind: AlertKind.OrderNew,
-                subject: { type: 'order', id: given.order.orderId },
+                subject: { type: SubjectType.Order, id: given.order.orderId },
                 values: { order: given.order.shop },
             },
             ...given.welcome,
@@ -247,12 +248,12 @@ export function orderReceived(input: WorkflowData<OrderReceivedInput>): void {
         eventName: ShopEvent.OrderReceived,
         data: { orderId: input.orderId },
     });
-    writeAmountRows(
+    writeAmountRows([
         readFirstSale({
             orderId: input.orderId,
             paidAfterHold: input.paidAfterHold,
         }),
-    );
+    ]);
     changeState(
         transform({ input, step }, (given) => ({
             ...given.step,
