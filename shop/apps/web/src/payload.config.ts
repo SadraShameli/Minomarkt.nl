@@ -10,6 +10,7 @@ import sharp from 'sharp';
 
 import { ADMIN_TEXTS } from '~/content/admin/texts';
 import { users } from '~/content/collections/users';
+import { globals, plugins } from '~/content/lists/made';
 import { environment } from '~/environment';
 
 const LARGEST_FILE_MEGABYTES = 20;
@@ -35,6 +36,7 @@ export default buildConfig({
     }),
     editor: lexicalEditor(),
     folders: { browseByFolder: true, collectionSpecific: false },
+    globals,
     graphQL: { disable: true },
     i18n: {
         fallbackLanguage: 'nl',
@@ -42,6 +44,7 @@ export default buildConfig({
         translations: { nl: ADMIN_TEXTS },
     },
     jobs: { autoRun: [{ cron: '* * * * *' }] },
+    plugins,
     secret: environment.PAYLOAD_SECRET,
     sharp,
     telemetry: false,
