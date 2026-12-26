@@ -9,8 +9,53 @@ import {
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
+import { isPrivateAddress } from '~/features/measuring/private-address';
+import { visitorAddress } from '~/lib/visitor-address';
 
 const INTERNAL_PATH = '/internal';
+
+const SITE_KEY_HEADER = 'x-site-key';
+const VISITOR_HEADER = 'x-visitor-ip';
+const OWN_HEADERS = [SITE_KEY_HEADER, VISITOR_HEADER] as const;
+
+interface MachineAddress {
+    readonly method: 'GET' | 'POST';
+    readonly path: RegExp;
+    readonly target?: string;
+}
+
+const MACHINE_ADDRESSES: readonly MachineAddress[] = [
+    { method: 'POST', path: /^\/wp-json\/mollie\/v1\/webhook$/ },
+    {
+        method: 'POST',
+        path: /^\/wp-json\/mino\/v1\/print\/connector\/(?:begin|claim|heartbeat|result)$/,
+    },
+    { method: 'GET', path: /^\/print\/receipt-(?:a4|thermal)\.css$/ },
+    {
+        method: 'POST',
+        path: /^\/wp-json\/mino\/v1\/telegram\/webhook\/[^/]+$/,
+    },
+    { method: 'POST', path: /^\/wp-json\/mino\/v1\/newsletter\/brevo$/ },
+    {
+        method: 'POST',
+        path: /^\/api\/mail-events$/,
+        target: '/mail-events',
+    },
+];
+
+const LINK_IN_MAIL = '/account/link/open';
+
+const SHOWN_AT_HOME: readonly (readonly [string, string])[] = [
+    ['mino_nieuwsbrief', '/nieuwsbrief/bevestigd/'],
+    ['mino_auth', LINK_IN_MAIL],
+    ['mino_email_link', LINK_IN_MAIL],
+    ['mino_email_undo', LINK_IN_MAIL],
+    ['mino_review_optout', '/afmelden/'],
+    ['s', '/zoeken/'],
+];
+
+const STOP_LINK = 'mino_review_optout';
+const STOP_AT_ONCE = '/api/afmelden';
 
 const PATHS_WITHOUT_SLASH = [
     '/.well-known',
@@ -59,7 +104,7 @@ function hash(value: string): Buffer {
 }
 
 function hasSiteKey(request: NextRequest): boolean {
-    const given = request.headers.get('x-site-key');
+    const given = request.headers.get(SITE_KEY_HEADER);
     return (
         given !== null &&
         timingSafeEqual(hash(given), hash(environment.SITE_KEY))
@@ -75,6 +120,74 @@ function needsSlash(request: NextRequest, path: string): boolean {
     );
 }
 
+function withoutOwnHeaders(request: NextRequest): Headers {
+    const headers = new Headers(request.headers);
+    for (const name of OWN_HEADERS) {
+        headers.delete(name);
+    }
+    return headers;
+}
+
+function passToMedusa(
+    { headers: incoming, method, nextUrl }: NextRequest,
+    headers: Headers,
+): NextResponse | null {
+    const machine = MACHINE_ADDRESSES.find(
+        (address) =>
+            address.method === method && address.path.test(nextUrl.pathname),
+    );
+    if (machine === undefined) {
+        return null;
+    }
+    const target = new URL(
+        machine.target ?? nextUrl.pathname,
+        environment.MEDUSA_URL,
+    );
+    target.search = nextUrl.search;
+    const signed = new Headers(headers);
+    signed.set(SITE_KEY_HEADER, environment.SITE_KEY);
+    const visitor = visitorAddress(incoming);
+    if (visitor !== null) {
+        signed.set(VISITOR_HEADER, visitor);
+    }
+    return NextResponse.rewrite(target, { request: { headers: signed } });
+}
+
+function pageShownAtHome({
+    method,
+    nextUrl: { searchParams },
+}: NextRequest): string | undefined {
+    if (READING_METHODS.includes(method)) {
+        return SHOWN_AT_HOME.find(([name]) => searchParams.has(name))?.[1];
+    }
+    return method === 'POST' && searchParams.has(STOP_LINK)
+        ? STOP_AT_ONCE
+        : undefined;
+}
+
+function showAtHome(
+    request: NextRequest,
+    headers: Headers,
+): NextResponse | null {
+    const page =
+        request.nextUrl.pathname === '/' ? pageShownAtHome(request) : undefined;
+    if (page === undefined) {
+        return null;
+    }
+    const target = new URL(request.url);
+    target.pathname = page;
+    return NextResponse.rewrite(target, { request: { headers } });
+}
+
+function sendToSlash(request: NextRequest, path: string): NextResponse | null {
+    if (!needsSlash(request, path)) {
+        return null;
+    }
+    const target = new URL(request.url);
+    target.pathname = `${target.pathname}/`;
+    return NextResponse.redirect(target, 308);
+}
+
 function answer(request: NextRequest): NextResponse {
     const path = decodePath(request.nextUrl.pathname);
     if (path === undefined) {
@@ -83,16 +196,20 @@ function answer(request: NextRequest): NextResponse {
     if (isUnder(path, INTERNAL_PATH) && !hasSiteKey(request)) {
         return new NextResponse(null, { status: 404 });
     }
-    if (needsSlash(request, path)) {
-        const target = new URL(request.url);
-        target.pathname = `${target.pathname}/`;
-        return NextResponse.redirect(target, 308);
-    }
-    return NextResponse.next();
+    const headers = withoutOwnHeaders(request);
+    return (
+        passToMedusa(request, headers) ??
+        showAtHome(request, headers) ??
+        sendToSlash(request, path) ??
+        NextResponse.next({ request: { headers } })
+    );
 }
 
 export function proxy(request: NextRequest): NextResponse {
     const response = answer(request);
+    if (isPrivateAddress(request.url)) {
+        response.headers.set('Referrer-Policy', 'strict-origin');
+    }
     if (!mayLeave(OutsideService.SearchEngines)) {
         response.headers.set('X-Robots-Tag', 'noindex');
     }

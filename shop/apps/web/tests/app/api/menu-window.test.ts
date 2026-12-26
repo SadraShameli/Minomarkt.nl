@@ -38,6 +38,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     shop.readMenu.mockResolvedValue(MENU);
     shop.readSettings.mockResolvedValue({
+        messages: { stockAlertConfirm: false },
         ordering: {
             depositMode: DepositMode.Separate,
             maxItems: 100,
@@ -52,6 +53,7 @@ describe('the data of a window', () => {
         expect(await readDishWindow('pizza')).toEqual({
             depositMode: DepositMode.Separate,
             dish: PIZZA,
+            hasStockAlert: false,
         });
         expect(shop.readMenu).not.toHaveBeenCalled();
     });

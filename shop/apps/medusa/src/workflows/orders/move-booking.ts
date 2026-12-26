@@ -71,8 +71,9 @@ export async function readMovableOrder(
         new Date(seenStart).getTime() !== booking.starts_at.getTime()
     ) {
         return throwProblem(ProblemCode.ChangedMeanwhile, {
-            at: booking.starts_at.toISOString(),
+            at: booking.updated_at.toISOString(),
             person: null,
+            start: booking.starts_at.toISOString(),
             state: record.state,
         });
     }

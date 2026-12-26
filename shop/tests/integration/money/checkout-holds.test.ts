@@ -442,6 +442,23 @@ describe('taking everything again for an order', () => {
         ]);
     });
 
+    it('skips a coupon that was deleted, only for a late payment', async () => {
+        const { id } = await newPromotion();
+        const { orderId, owner } = await newOrder(
+            await newCustomer(POINTS),
+            id,
+            nextTime(),
+        );
+        await coupons.deleteCouponRules({ promotion_id: id });
+        expect(await problemOf(again(input(orderId)))).toBe(
+            ProblemCode.CouponUnknown,
+        );
+        await again(input(orderId, { mayGoOver: true }));
+        expect(countsOf(await readHolds(shop.scope, owner))).toEqual([
+            1, 0, 1,
+        ]);
+    });
+
     it('gives back only what it took when a later step fails', async () => {
         const { id } = await newPromotion();
         const { orderId, owner } = await newOrder(

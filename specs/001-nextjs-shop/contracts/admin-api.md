@@ -86,7 +86,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Open ordering for one own test order, while it is off for everyone else | `ordering.pass` | Owner | Yes | `POST /ordering/pass` | `make-order-pass` | No | P28 |
 | Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id` | The functions of P29 in [between-parts.md](between-parts.md#from-other-parts) | No | P28 |
 | Send an order mail again, or a note to the customer | `order.mail` | Staff | No | `POST /orders/:id/messages` | `send-order-message` | No | P20 |
-| Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `send-message` | No | P28 |
+| Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `retry-message` | No | P28 |
 | Approve or answer a review | `review.handle` | Owner | No | `POST /reviews/:id` | `approve-review`, `answer-review` | No | P21 |
 | Correct an account and its addresses, send a password link, sign out everywhere, release a blocked email address | `customer.correct` | Owner | Yes | `POST /customers/:id`, `/customers/:id/password-link`, `/customers/:id/sign-out`, `/customers/:id/address-block`, `/customers/:id/addresses`; `POST` and `DELETE /customers/:id/addresses/:address` | `correct-customer`, `send-password-link`, `sign-out-everywhere`, `release-address` | No | P21 |
 | Put a guest's order on an account | `customer.claim` | Owner | Yes, with the points that come along | `POST /customers/:id/orders` | `claim-orders` | No | P21 |
@@ -120,6 +120,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /live` | The live connection | Staff | P04 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |
 | `GET /board`, `/orders/search`, `/orders/:id` | Board, search, `OrderForStaff`. View | Staff | P16 |
+| `GET /orders/:id/messages` | What was sent about an order, with time, way and result; the messages that fit it now, each by mail, by SMS or not possible; and by which way a note goes. No address and no text of a message. `OrderMessagesView` in `workflows/order-messages/shapes.ts` | Staff | P20 |
 | `GET /orders/menu` | Dishes, choices and packages for entering an order | Owner | P16 |
 | `GET /pickup/days`, `/pickup/days/:day` | Days with hours, places and customers still to tell | Staff | P16 |
 | `GET /printing/board`, `/printing/test` | Jobs and stations; a test receipt | Staff | P18 |

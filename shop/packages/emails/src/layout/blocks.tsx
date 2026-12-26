@@ -290,3 +290,21 @@ export function ReplyHelp() {
         </Paragraph>
     );
 }
+
+export function RefundReceipt({
+    address,
+    shop,
+}: {
+    address: LinkAddress;
+    shop: ShopDetails;
+}) {
+    return (
+        <Paragraph>
+            De bon van je terugbetaling staat bij je bestelling zodra hij klaar
+            is.{' '}
+            <TextLink href={onSite(address, shop)}>
+                Bekijk je bestelling
+            </TextLink>
+        </Paragraph>
+    );
+}

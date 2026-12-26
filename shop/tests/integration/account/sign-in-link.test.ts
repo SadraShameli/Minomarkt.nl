@@ -1,0 +1,200 @@
+import { randomUUID } from 'node:crypto';
+
+import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { LinkKind } from '@minomarkt/shared/values/people';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+
+import { SIGN_IN_LINK_PROVIDER } from '../../../apps/medusa/src/modules/sign-in-link/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import {
+    askSignInLink,
+    writeTarget,
+} from '../../../apps/medusa/src/workflows/account/ask-sign-in-link.ts';
+import { type StartedShop, startShop } from '../start.ts';
+import { accountsOf, newAddress } from './accounts.ts';
+
+let shop: StartedShop;
+let accounts: ReturnType<typeof accountsOf>;
+let email: string;
+let visitor: string;
+let lastVisitor = 0;
+
+function post(path: string, body: object): Promise<Response> {
+    return shop.ask(`/store/shop/account/${path}`, {
+        body: JSON.stringify(body),
+        headers: {
+            'content-type': 'application/json',
+            'x-visitor-ip': visitor,
+        },
+        method: 'POST',
+    });
+}
+
+function ask(address = email) {
+    return post('link', { email: address, returnTo: AccountPlace.Checkout });
+}
+
+async function makeCode(kind: 'claim_orders' | 'sign_in', customerId: string | null) {
+    const { code } = await accounts.people.makeLink({
+        kind,
+        subject: customerId,
+        target:
+            kind === LinkKind.SignIn
+                ? writeTarget({ email, returnTo: AccountPlace.Checkout })
+                : email,
+    });
+    return code;
+}
+
+async function mailsTo(address: string) {
+    const messages = await shop.scope
+        .resolve<SystemService>(SYSTEM_MODULE)
+        .listMessages({ receiver: address });
+    return messages.map(({ kind }) => kind);
+}
+
+beforeAll(async () => {
+    shop = await startShop();
+    accounts = accountsOf(shop);
+});
+
+afterAll(async () => {
+    await shop?.stop();
+});
+
+beforeEach(() => {
+    email = newAddress();
+    lastVisitor += 1;
+    visitor = `192.0.2.${lastVisitor}`;
+});
+
+describe('asking a sign-in link', () => {
+    it('answers the same for a known and an unknown address', async () => {
+        const known = newAddress();
+        await accounts.makeAccount(known);
+        const answers = await Promise.all(
+            [known, email].map(async (address) => {
+                const response = await ask(address);
+                return [response.status, await response.json()];
+            }),
+        );
+        expect(answers[0]).toEqual([200, { received: true }]);
+        expect(answers[1]).toEqual(answers[0]);
+        await vi.waitFor(async () => {
+            expect(await mailsTo(known)).toEqual(['sign_in_link']);
+            expect(await mailsTo(email)).toEqual(['sign_in_link_new']);
+        });
+    });
+
+    it('knows an address in capitals and with spaces', async () => {
+        await accounts.makeAccount(email);
+        await askSignInLink(shop.scope, {
+            email: ` ${email.toUpperCase()} `,
+            returnTo: AccountPlace.Dashboard,
+            visitor,
+        });
+        expect(await mailsTo(email)).toEqual(['sign_in_link']);
+    });
+
+    it('stops after five for one address', async () => {
+        for (let asked = 0; asked < 5; asked += 1) {
+            expect((await ask()).status).toBe(200);
+        }
+        const refused = await ask();
+        expect(refused.status).toBe(429);
+        expect(await refused.json()).toMatchObject({
+            code: 'too_many_attempts',
+            values: { limit: 'magic_link_email' },
+        });
+    });
+
+    it('refuses a place to return to that is not on the list', async () => {
+        const response = await post('link', {
+            email,
+            returnTo: 'https://evil.example.test',
+        });
+        expect(response.status).toBe(400);
+    });
+});
+
+describe('the link', () => {
+    it('signs in once, and is not used by looking', async () => {
+        const id = await accounts.makeAccount(email, false);
+        const code = await makeCode(LinkKind.SignIn, id);
+        for (let look = 0; look < 2; look += 1) {
+            const view = await post('link/look', { code });
+            expect(await view.json()).toEqual({
+                email,
+                kind: 'sign_in',
+                newAccount: false,
+                privacyKind: null,
+            });
+        }
+        const used = await post('link/use', { code });
+        expect(await used.json()).toMatchObject({
+            keepUntil: null,
+            newAccount: false,
+            returnTo: 'checkout',
+        });
+        expect((await accounts.profileOf(id))?.confirmed_email).toBe(email);
+        const again = await post('link/use', { code });
+        expect(await again.json()).toMatchObject({ code: 'link_used' });
+    });
+
+    it('makes the account of a new address after the press', async () => {
+        const code = await makeCode(LinkKind.SignIn, null);
+        const view = await post('link/look', { code });
+        expect(await view.json()).toMatchObject({ newAccount: true });
+        expect(await accounts.accountsWith(email)).toEqual([]);
+        const used = await post('link/use', { code });
+        expect(await used.json()).toMatchObject({ newAccount: true });
+        const [customer] = await accounts.accountsWith(email);
+        expect(await accounts.providersOf(customer?.id ?? '')).toEqual([
+            `${SIGN_IN_LINK_PROVIDER}:${email}`,
+        ]);
+    });
+
+    it('confirms the address before earlier orders are added', async () => {
+        const id = await accounts.makeAccount(email, false);
+        const code = await makeCode(LinkKind.ClaimOrders, id);
+        const used = await post('link/use', { code });
+        expect(await used.json()).toMatchObject({
+            newAccount: false,
+            returnTo: 'dashboard',
+        });
+        expect((await accounts.profileOf(id))?.confirmed_email).toBe(email);
+    });
+
+    it('confirms nothing when the address changed meanwhile', async () => {
+        const id = await accounts.makeAccount(newAddress(), false);
+        const code = await makeCode(LinkKind.ClaimOrders, id);
+        const used = await post('link/use', { code });
+        expect(await used.json()).toMatchObject({ code: 'link_unknown' });
+        expect((await accounts.profileOf(id))?.confirmed_email).toBeNull();
+    });
+
+    it('of another part or without a row is unknown', async () => {
+        const { code } = await accounts.people.makeLink({
+            kind: LinkKind.StockAlert,
+            subject: null,
+            target: null,
+        });
+        for (const wrong of [code, randomUUID()]) {
+            for (const path of ['link/look', 'link/use']) {
+                const answer = await post(path, { code: wrong });
+                expect(await answer.json()).toMatchObject({
+                    code: 'link_unknown',
+                });
+            }
+        }
+    });
+});
