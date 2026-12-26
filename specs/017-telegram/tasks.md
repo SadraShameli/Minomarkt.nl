@@ -92,7 +92,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T049; P03-T010, T012, T019; P17-T007, T012; P18-T010
   - Done when: The question names what is paid back and how; the owner's buttons are absent for staff and refused when forged
 
-- [ ] **P17-T015** [P] Making old cards anonymous, and changing a chat's number
+- [x] **P17-T015** [P] Making old cards anonymous, and changing a chat's number
   - Files: `shop/apps/medusa/src/workflows/telegram/forget-card.ts`, `shop/apps/medusa/src/workflows/telegram/move-chat.ts`, `shop/apps/medusa/src/workflows/telegram/forget-card.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T012
@@ -210,13 +210,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T005, T012, T032
   - Done when: It also runs `repair-cards` and takes messages from Telegram that were left open; once per order and booking; the difference between a delay and a move follows the spec; correct at the clock change
 
-- [ ] **P17-T034** [P] Alerts about money: refund, chargeback, late payment, payment on a cash, paid or cancelled order, unpaid order that ended
+- [x] **P17-T034** [P] Alerts about money: refund, chargeback, late payment, payment on a cash, paid or cancelled order, unpaid order that ended
   - Files: `shop/packages/emails/src/chat/refund-failed.ts`, `shop/packages/emails/src/chat/chargeback.ts`, `shop/packages/emails/src/chat/outside-refund.ts`, `shop/packages/emails/src/chat/late-payment.ts`, `shop/packages/emails/src/chat/payment.ts`, `shop/packages/emails/src/chat/order-failed.ts`, `shop/packages/emails/src/chat/money.test.ts`
   - Lines: New order, and order cancelled or failed; Automatic refund failed; Chargeback, or a refund made outside the shop; Payment arrived late for a pickup time that is full or impossible; Online payment on a cash, paid or cancelled order, or with another amount
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T032
   - Done when: Each outcome of M3 has exactly one text; each says what to do; `order_failed` never says that the time is free, because the hold still runs
 
-- [ ] **P17-T035** [P] Alerts about dishes: sold out, low, below stock, no VAT rate, preorder without a limit
+- [x] **P17-T035** [P] Alerts about dishes: sold out, low, below stock, no VAT rate, preorder without a limit
   - Files: `shop/packages/emails/src/chat/stock.ts`, `shop/packages/emails/src/chat/dish-check.ts`, `shop/packages/emails/src/chat/stock.test.ts`
   - Lines: Dish sold out or low in stock; Dish sold below its stock; Dish without a VAT rate, preorder dish without a stock limit, keys that cannot be read
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T032

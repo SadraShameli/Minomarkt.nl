@@ -1,3 +1,4 @@
+import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import {
     FormKind,
     RequestBox,
@@ -35,9 +36,9 @@ export const requests = {
         [RequestBox.Trash]: 'Prullenbak',
     },
     forms: {
-        [FormKind.Catering]: 'Cateringaanvraag',
-        [FormKind.Contact]: 'Contact',
-        [FormKind.Newsletter]: 'Nieuwsbrief',
+        [FormKind.Catering]: RequestForms[FormKind.Catering].title,
+        [FormKind.Contact]: RequestForms[FormKind.Contact].title,
+        [FormKind.Newsletter]: RequestForms[FormKind.Newsletter].title,
     },
     filters: {
         form: 'Formulier',

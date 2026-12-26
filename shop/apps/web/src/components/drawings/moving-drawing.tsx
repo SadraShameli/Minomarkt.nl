@@ -3,11 +3,25 @@
 import { cn } from '~/lib/utils';
 import { type ReactNode, useCallback, useRef } from 'react';
 
+import { type EntranceMoment, usePlayOnEnter } from '~/components/motion/enter';
 import { useMouseArrival } from '~/components/motion/pointer';
 
 import { type MovementName, MOVEMENTS } from './motions';
 
 const AREA = '[data-drawing-area]';
+const HOLD = 'enter-hold';
+const HELD_ON_OPENING =
+    'motion-safe:in-data-[entered=opening]:not-data-played:[&>svg]:animate-enter-hold';
+
+function isHeld(drawing: SVGSVGElement): boolean {
+    return drawing
+        .getAnimations()
+        .some(
+            (animation) =>
+                animation instanceof CSSAnimation &&
+                animation.animationName === HOLD,
+        );
+}
 
 function unfinishedMotions(drawing: SVGSVGElement): Animation[] {
     return drawing
@@ -36,6 +50,7 @@ export function MovingDrawing({
     const area = useRef<Element | null>(null);
     const place = useRef<HTMLSpanElement | null>(null);
     const isPlaying = useRef(false);
+    const { enter, hover } = MOVEMENTS[movement];
 
     const findArea = useCallback((element: HTMLSpanElement | null) => {
         place.current = element;
@@ -44,7 +59,6 @@ export function MovingDrawing({
 
     const play = async (): Promise<void> => {
         const drawing = place.current?.querySelector('svg');
-        const { hover } = MOVEMENTS[movement];
         if (!drawing || !hover || isPlaying.current) {
             return;
         }
@@ -61,13 +75,30 @@ export function MovingDrawing({
         isPlaying.current = false;
     };
 
+    usePlayOnEnter(
+        ({ drawingWait, isOpening }: EntranceMoment): readonly Animation[] => {
+            const drawing = place.current?.querySelector('svg');
+            if (!place.current || !drawing || !enter) {
+                return [];
+            }
+            const isLate = isOpening && !isHeld(drawing);
+            place.current.dataset.played = '';
+
+            return isLate ? [] : enter(drawing, drawingWait, isRepeating);
+        },
+    );
+
     useMouseArrival(area, () => {
         void play();
     });
 
     return (
         <span
-            className={cn('block [&>svg]:overflow-visible', className)}
+            className={cn(
+                'block [&>svg]:overflow-visible',
+                enter && HELD_ON_OPENING,
+                className,
+            )}
             data-movement={movement}
             data-repeating={isRepeating || undefined}
             ref={findArea}

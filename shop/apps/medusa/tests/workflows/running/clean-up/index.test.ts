@@ -28,6 +28,8 @@ vi.mock('../../../../src/workflows/running/clean-up/carts.ts', () => ({
     removeOldCarts: named('carts'),
 }));
 vi.mock('../../../../src/workflows/running/clean-up/elsewhere.ts', () => ({
+    cleanUpSite: named('site'),
+    clearPrintContent: named('prints'),
     forgetReceivers: named('receivers'),
 }));
 vi.mock('../../../../src/workflows/running/clean-up/links.ts', () => ({
@@ -74,7 +76,7 @@ describe('the one clean-up', () => {
     it('counts per kind and does each once, under its own name', async () => {
         const counts = await cleanUp(scope);
         expect(Object.keys(counts)).toEqual(mocks.order);
-        expect(new Set(mocks.order).size).toBe(22);
+        expect(new Set(mocks.order).size).toBe(24);
         expect(mocks.raise).not.toHaveBeenCalled();
     });
 
@@ -97,7 +99,7 @@ describe('the one clean-up', () => {
         });
         mocks.raise.mockRejectedValue(new Error('no database'));
         await expect(cleanUp(scope)).rejects.toThrow('Not every kind');
-        expect(mocks.order).toHaveLength(22);
+        expect(mocks.order).toHaveLength(24);
         expect(mocks.raise).toHaveBeenCalledOnce();
         expect(mocks.raise.mock.calls[0]?.[0].input).toMatchObject({
             kind: 'job_failed',

@@ -8,6 +8,7 @@ import { ContentRow } from '../../../components/settings/content-row.tsx';
 import { GROUP_PAGES } from '../../../components/settings/groups/index.ts';
 import { OrderingState } from '../../../components/settings/ordering-switch.tsx';
 import { OwnerPage } from '../../../components/settings/owner-page.tsx';
+import { SystemActions } from '../../../components/settings/system-actions.tsx';
 
 const PRINTING_PAGE = '/bonnen';
 
@@ -52,6 +53,7 @@ export default function ShopSettingsPage() {
     return (
         <OwnerPage address={`/admin/shop/settings/${SettingGroup.Company}`}>
             <GroupList />
+            <SystemActions />
         </OwnerPage>
     );
 }

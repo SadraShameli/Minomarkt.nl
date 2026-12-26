@@ -150,30 +150,26 @@ export function followTaxDay(input: WorkflowData<TaxDayMove>): void {
         });
         saveMovedLines({ lines: plan.lines, orderId });
         writeAmountRows(
-            transform(
-                { input, plan },
-                (given): NewAmountRows => ({
+            transform({ input, plan }, (given): NewAmountRows[] => {
+                const move = {
                     bookedOn: null,
-                    kind: AmountRowKind.Reversed,
                     orderId: given.input.orderId,
                     paidAfterHold: false,
-                    rows: given.plan.reversedRows,
                     sourceId: given.input.moveId,
-                }),
-            ),
-        ).config({ name: 'take-back-old-tax-day' });
-        writeAmountRows(
-            transform(
-                { input, plan },
-                (given): NewAmountRows => ({
-                    bookedOn: null,
-                    kind: AmountRowKind.Sale,
-                    orderId: given.input.orderId,
-                    paidAfterHold: false,
-                    rows: given.plan.saleRows,
-                    sourceId: given.input.moveId,
-                }),
-            ),
-        ).config({ name: 'sell-on-new-tax-day' });
+                };
+                return [
+                    {
+                        ...move,
+                        kind: AmountRowKind.Reversed,
+                        rows: given.plan.reversedRows,
+                    },
+                    {
+                        ...move,
+                        kind: AmountRowKind.Sale,
+                        rows: given.plan.saleRows,
+                    },
+                ];
+            }),
+        );
     });
 }

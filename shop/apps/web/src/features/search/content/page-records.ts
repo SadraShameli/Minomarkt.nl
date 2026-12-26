@@ -63,7 +63,7 @@ const Node: z.ZodType<TextNode> = z.object({
     get children() {
         return z.array(Node).optional();
     },
-    fields: z.unknown(),
+    fields: z.unknown().optional(),
     text: z.string().optional(),
     type: z.string(),
 });
@@ -75,7 +75,7 @@ const RichText = z
 
 const Question = z.object({
     _status: z.string().nullish(),
-    answer: z.unknown(),
+    answer: z.unknown().optional(),
     question: z.string(),
 });
 
@@ -92,7 +92,7 @@ const Source = z.object({
     meta: z.object({ description: Words }).nullish(),
     photo: z.object({ url: z.string() }).nullish().catch(null),
     summary: Words,
-    text: z.unknown(),
+    text: z.unknown().optional(),
     title: z.string(),
     topic: z.object({ name: z.string() }).nullish().catch(null),
 });

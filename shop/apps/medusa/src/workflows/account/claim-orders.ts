@@ -135,7 +135,7 @@ const checkClaimStep = createStep(
     },
 );
 
-const readPointsStep = createStep(
+export const readPointsStep = createStep(
     'read-points-of-claimed-order',
     async (orderId: string, { container }) =>
         new StepResponse(

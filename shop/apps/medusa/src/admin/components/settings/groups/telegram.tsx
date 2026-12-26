@@ -8,7 +8,7 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
-import { BotButtons, BotConnection } from '../bot-connection.tsx';
+import { BotButtons, BotConnection, BOTS_KEY } from '../bot-connection.tsx';
 import { ChatsForm } from '../chats-form.tsx';
 import { ChoiceField, SwitchField, TextField } from '../fields.tsx';
 import { KeyField, KeyStateBadge } from '../key-field.tsx';
@@ -61,7 +61,7 @@ function BotFields({ name }: { readonly name: string }) {
 export function TelegramGroup() {
     return (
         <>
-            <SettingsForm group={SettingGroup.Telegram}>
+            <SettingsForm alsoReads={BOTS_KEY} group={SettingGroup.Telegram}>
                 <Block name="telegram.bots">
                     <ListField makeItem={makeBot} name="bots">
                         {(name) => <BotFields name={name} />}

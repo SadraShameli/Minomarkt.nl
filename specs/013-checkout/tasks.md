@@ -170,7 +170,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018; FR-020; FR-021
   - Waits for: P13-T022, P13-T023
   - Done when: each scenario of the two stories is a named test or a unit test named in the file
-- [ ] **P13-T026** Write the tests for open or closed, and for the texts of FR-022 on other pages.
+- [x] **P13-T026** Write the tests for open or closed, and for the texts of FR-022 on other pages.
   - Files: `tests/e2e/checkout/status.spec.ts`, `honest-prices.spec.ts`
   - Holds: story 5 with a set clock, on the order page, home page, contact and footer; the text about reviews and the "was" price on P11's pages: shown only with 30 days of history, and then the lowest
   - Lines: FR-007; FR-022; Shop and parcels; The hint "order before ... for today" near closing time

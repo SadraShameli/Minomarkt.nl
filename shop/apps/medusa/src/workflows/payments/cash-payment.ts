@@ -137,7 +137,7 @@ export function closeCashPayment(input: WorkflowData<OrderOfCash>): void {
 export function chooseCashWay(
     collections: readonly PaymentCollection[],
     openCents: number,
-    takenBackPaymentIds: readonly string[],
+    standingPaymentIds: readonly string[],
 ): CashPlan {
     const plan = {
         amountCents: openCents,
@@ -150,7 +150,9 @@ export function chooseCashWay(
     const payments = collections.flatMap((collection) => collection.payments);
     const recorded = payments.find(
         (payment) =>
-            takenBackPaymentIds.includes(payment.id) && isCaptured(payment),
+            payment.provider_id === CASH_PROVIDER_ID &&
+            isCaptured(payment) &&
+            !standingPaymentIds.includes(payment.id),
     );
     if (recorded) {
         return { ...plan, paymentId: recorded.id, way: CashWay.OwnTable };
@@ -176,21 +178,21 @@ export function chooseCashWay(
 const planCash = createStep(
     'plan-cash',
     async ({ orderId }: CollectCashInput, { container }) => {
-        const [{ openCents }, collections, takenBack] = await Promise.all([
+        const [{ openCents }, collections, standing] = await Promise.all([
             readOrderMoney(container, orderId),
             readCollections(container, orderId),
             container
                 .resolve<PaymentsService>(PAYMENTS_MODULE)
                 .listCashPayments({
                     order_id: orderId,
-                    taken_back_at: { $ne: null },
+                    taken_back_at: null,
                 }),
         ]);
         return new StepResponse(
             chooseCashWay(
                 collections,
                 openCents,
-                takenBack.map((row) => row.payment_id),
+                standing.map((row) => row.payment_id),
             ),
         );
     },
