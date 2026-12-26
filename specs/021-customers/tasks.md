@@ -44,7 +44,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T003, T005; P04-T002; P14-T003, T008, T009
   - Done when: Scenarios 13 and 16; an email address in use is refused; the address book has the checks of the account and always one default; the sixth password link of a day is refused; an account for a guest goes through `POST /customers/:id` with the id of the guest's customer record; a new account without a password queues `account_created_set_password`, a changed address `email_changed`; every action has its confirmation
 
-- [ ] **P21-T007** [P] Widget "Account" with the owner's actions and the address book
+- [x] **P21-T007** [P] Widget "Account" with the owner's actions and the address book
   - Files: `shop/apps/medusa/src/admin/widgets/customer-account.tsx`
   - Lines: Correct an account or send a password link
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T004, T006
@@ -124,13 +124,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T003, T005; P14-T016; P21-T001; P22-T016
   - Done when: Every row of the spec's two tables has its source; a test fails when a table with a name, address or phone number has none; a cancelled order can be erased; a customer with a password and Google has no sign-in identity left; Brevo goes through `forgetContact`, requests through `eraseRequestsOfPerson`, mail at Lettermint through `forgetReceiver`, measuring values and the visitor token at Algolia through `forgetMeasuring` of P26
 
-- [ ] **P21-T018** [P] Making the data file as HTML and JSON, for staff and for a customer's link
+- [x] **P21-T018** [P] Making the data file as HTML and JSON, for staff and for a customer's link
   - Files: `shop/apps/medusa/src/workflows/customers/export-person.ts`, `shop/apps/medusa/src/api/admin/shop/people/export/route.ts`, `shop/apps/medusa/src/workflows/customers/export-person.test.ts`, `shop/apps/medusa/src/api/store/shop/privacy/file/route.ts`, `shop/apps/web/src/app/(site)/mijn-gegevens/page.tsx`, `shop/apps/web/src/app/(site)/mijn-gegevens/actions.ts`
   - Lines: FR-030; Find or download the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003, T017
   - Done when: Nothing of another person is in it; `privacy_copy_ready` is queued for a customer; the link in the mail opens `/mijn-gegevens/` with one button, which calls `POST /store/shop/privacy/file`; the customer's file can be opened again and again within the limit "Site form", also after a download that broke off, and is gone after 7 days
 
-- [ ] **P21-T019** [P] Erasing with waiting for open orders, going on after a fault, mail and result; starting `export-person` or `erase-person` at `shop.privacy.confirmed`
+- [x] **P21-T019** [P] Erasing with waiting for open orders, going on after a fault, mail and result; starting `export-person` or `erase-person` at `shop.privacy.confirmed`
   - Files: `shop/apps/medusa/src/workflows/customers/erase-person.ts`, `shop/apps/medusa/src/workflows/customers/release-waiting-requests.ts`, `shop/apps/medusa/src/subscribers/customers/order-finished.ts`, `shop/apps/medusa/src/subscribers/customers/privacy-confirmed.ts`, `shop/apps/medusa/src/jobs/privacy-requests.ts`, `shop/apps/medusa/src/api/admin/shop/people/erase/route.ts`, `shop/apps/medusa/src/api/admin/shop/people/requests/route.ts`, `shop/apps/medusa/src/workflows/customers/erase-person.test.ts`
   - Lines: FR-030; Erase the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005; P04-T002; P21-T003, T017, T018

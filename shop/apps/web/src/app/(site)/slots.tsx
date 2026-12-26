@@ -1,6 +1,8 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ComponentType, ReactNode } from 'react';
 
+import { readMenuSections } from '~/blocks/menu-book/sections';
+import { HeaderAccount } from '~/features/account';
 import { CartProvider } from '~/features/cart';
 import { CartCount } from '~/features/cart/cart-count';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
@@ -35,11 +37,11 @@ interface Slots {
 }
 
 export const SLOTS: Slots = {
-    account: null,
+    account: HeaderAccount,
     cartCount: CartCount,
     consent: ConsentPlace,
     early: EarlyScript,
-    menuSections: null,
+    menuSections: readMenuSections,
     messagesFromCart: CartMessagesPlace,
     newsletterForm: NewsletterForm,
     orderWindow: OrderWindowPlace,

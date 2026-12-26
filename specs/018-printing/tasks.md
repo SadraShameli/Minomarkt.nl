@@ -171,7 +171,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 ### For the customer and joining
 
-- [ ] **P18-T018 [P] The customer's own receipt**
+- [x] **P18-T018 [P] The customer's own receipt**
   - Files: `apps/medusa/src/api/store/shop/orders/[id]/receipt/route.ts`, `apps/web/src/app/(site)/afrekenen/order-received/[number]/bon/route.ts`, `apps/web/src/features/receipt/index.ts`, `apps/web/src/features/receipt/receipt-links.tsx`
   - Does: the PDF of a receipt, refund receipt or invoice for who has the private key or, through P03's `requireCustomer`, the right account; the links that P13 and P14 put in their slot, from shadcn's Button
   - Lines: FR-054
@@ -179,7 +179,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenario 23 holds, and the answer is never cached, indexed or measured
   - Tests: `customer-receipt.test.ts` (right key, wrong key, unknown order, another account, order that waits for payment)
 
-- [ ] **P18-T019 Guide and browser tests**
+- [x] **P18-T019 Guide and browser tests**
   - Files: `packages/connector/README.md`, `tests/e2e/printing/queue.spec.ts`, `connector.spec.ts`, `stations.spec.ts`, `receipts.spec.ts` in the same folder
   - Does: the guide with the new start command, pairing, starting after signing in on Windows and macOS, the oldest Chrome or Edge that draws the stylesheet of Tailwind, moving a paired computer to the new folder, and what to do when a job is uncertain; browser tests of the page; the unchanged connector with the pretend printer of `bun run printer`. Written, not run
   - Lines: FR-043, FR-054, The connector's code and the pairing of the computers in the shop

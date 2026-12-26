@@ -20,10 +20,12 @@ export const DashboardPage = {
     Dishes: '/products',
     Requests: '/aanvragen',
     Reviews: '/beoordelingen',
+    Receipts: '/bonnen',
     Figures: '/cijfers',
     Settings: '/settings/winkel',
     Staff: '/settings/medewerkers',
     Status: '/settings/status',
+    Log: '/settings/logboek',
 } as const;
 
 export type DashboardPage = (typeof DashboardPage)[keyof typeof DashboardPage];

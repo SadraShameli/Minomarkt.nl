@@ -1,5 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import type { ReactNode } from 'react';
 
 import { type DrawingName, DRAWINGS } from '~/components/drawings';
@@ -9,15 +10,11 @@ import { Enter } from '~/components/motion/enter';
 import { List } from '~/components/page/list';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
-import {
-    type BreadcrumbPage,
-    BreadcrumbKind,
-    breadcrumbOf,
-} from '~/features/findability';
 import { unbroken } from '~/lib/unbroken';
 import { readSettings, readStatus } from '~/server/shop';
 
 import { DishPhoto } from '../dish-photo';
+import { MeasureResults } from '../measure-lists';
 import { PackageTone } from '../package-card';
 import { PackageRow } from '../package-row';
 import { PHOTO_SIZES } from '../photo-sizes';
@@ -32,6 +29,7 @@ import {
     fittingPackages,
     splitText,
 } from './catalogue-texts';
+import { catalogueBreadcrumb } from './catalogue-trail';
 import { CatalogueWishProvider } from './catalogue-wish';
 import { CategoryList } from './category-list';
 import {
@@ -47,11 +45,7 @@ import {
     mixesCategories,
 } from './filter-dishes';
 import type { CatalogueView } from './read-catalogue';
-import {
-    addressOfSelection,
-    type CataloguePlace,
-    PlaceKind,
-} from './selection';
+import { addressOfSelection, LABEL_PLACES } from './selection';
 
 export interface PlaceTexts {
     readonly heading: string;
@@ -74,14 +68,6 @@ interface CatalogueScreenProps {
     readonly placeTexts: PlaceTexts | null;
     readonly title: string;
 }
-
-const BREADCRUMB_KINDS = {
-    [PlaceKind.Allergen]: BreadcrumbKind.Term,
-    [PlaceKind.Category]: BreadcrumbKind.Category,
-    [PlaceKind.Diet]: BreadcrumbKind.Term,
-    [PlaceKind.Ingredient]: BreadcrumbKind.Term,
-    [PlaceKind.Tag]: BreadcrumbKind.Tag,
-} as const satisfies Record<PlaceKind, BreadcrumbKind>;
 
 const SIDE_ROOM =
     '[--side-edge:max(16px,calc((100vw-1400px)/2))] [--side-room:calc(var(--side-edge)+var(--side-width)+36px)] [--side-width:290px]';
@@ -106,24 +92,6 @@ function RowDrawing({
             )}
         </span>
     );
-}
-
-function breadcrumbPage(
-    place: CataloguePlace | null,
-    name: string,
-    path: string,
-    isGroup: boolean,
-): BreadcrumbPage {
-    const current = { address: path, name };
-    if (place === null) {
-        return isGroup
-            ? { kind: BreadcrumbKind.CategoryGroup }
-            : { above: [], current, kind: BreadcrumbKind.Page };
-    }
-    const kind = BREADCRUMB_KINDS[place.kind];
-    return kind === BreadcrumbKind.Category
-        ? { above: [], current, kind }
-        : { current, kind };
 }
 
 async function readShop() {
@@ -155,7 +123,6 @@ export async function CatalogueScreen({
         isAnswered,
         listed,
         menu,
-        orderPageName,
         searched,
         selection,
         slice,
@@ -178,15 +145,7 @@ export async function CatalogueScreen({
         chosenCategories(selection).length === 1
             ? bagDrawings(selection, groups, menu.categories)
             : [rows[0]?.drawing];
-    const { links } = breadcrumbOf(
-        breadcrumbPage(
-            place,
-            placeTexts?.title ?? orderPageName,
-            addressOfSelection(selection, book),
-            group !== null,
-        ),
-        { address: book.orderPage, name: orderPageName },
-    );
+    const { links } = catalogueBreadcrumb(catalogue, placeTexts?.title);
     const about =
         placeTexts === null
             ? overview
@@ -332,6 +291,18 @@ export async function CatalogueScreen({
                     )}
                     {children}
                 </Panels>
+                <MeasureResults
+                    filters={{
+                        [FilterName.ProductAllergens]: selection.allergens,
+                        [FilterName.ProductCategory]: selection.categories,
+                        [FilterName.ProductIngredients]:
+                            selection.ingredients,
+                        [FilterName.ProductLabels]: selection.labels.map(
+                            (label) => LABEL_PLACES[label].address,
+                        ),
+                    }}
+                    results={slice.dishes.map(({ id }) => id).join()}
+                />
                 <CartLinkBar />
                 <CatalogueBar
                     drawing={

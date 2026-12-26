@@ -29,6 +29,14 @@ describe('Photo', () => {
         expect(image.getAttribute('sizes')).toBe('50vw');
     });
 
+    it('loads with the page without going before the first', () => {
+        render(<Photo isEarly photo={OF_PAGE} sizes="50vw" />);
+        const image = screen.getByRole('img');
+        expect(image.getAttribute('loading')).toBe('eager');
+        expect(image.getAttribute('fetchpriority')).toBeNull();
+        expect(image.getAttribute('sizes')).toBe('50vw');
+    });
+
     it('keeps its own shape without a box', () => {
         render(<Photo photo={OF_PAGE} sizes="50vw" />);
         const image = screen.getByRole('img');

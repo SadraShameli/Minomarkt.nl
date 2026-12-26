@@ -32,56 +32,19 @@ import {
     tableBlock,
     text,
 } from '../view.ts';
+import {
+    Comparison,
+    StandardPeriod,
+    StandardReport,
+    StockFilter,
+} from './choices.ts';
 
 const HOURS_IN_DAY = 24;
 const LETTERS_OF_MONTH = 7;
 const LETTERS_OF_YEAR = 4;
 const MONTHS_IN_QUARTER = 3;
 
-export const StandardReport = {
-    Sales: 'sales',
-    Orders: 'orders',
-    Dishes: 'dishes',
-    Categories: 'categories',
-    Coupons: 'coupons',
-    Customers: 'customers',
-    Stock: 'stock',
-    Vat: 'vat',
-} as const;
-
-export type StandardReport =
-    (typeof StandardReport)[keyof typeof StandardReport];
-
-export const Comparison = {
-    Before: 'before',
-    LastYear: 'last_year',
-} as const;
-
-export type Comparison = (typeof Comparison)[keyof typeof Comparison];
-
-export const StandardPeriod = {
-    Today: 'today',
-    Yesterday: 'yesterday',
-    ThisWeek: 'this_week',
-    LastWeek: 'last_week',
-    ThisMonth: 'this_month',
-    LastMonth: 'last_month',
-    ThisQuarter: 'this_quarter',
-    LastQuarter: 'last_quarter',
-    ThisYear: 'this_year',
-    LastYear: 'last_year',
-} as const;
-
-export type StandardPeriod =
-    (typeof StandardPeriod)[keyof typeof StandardPeriod];
-
-export const StockFilter = {
-    All: 'all',
-    Low: 'low',
-    SoldOut: 'sold_out',
-} as const;
-
-export type StockFilter = (typeof StockFilter)[keyof typeof StockFilter];
+export { Comparison, StandardPeriod, StandardReport, StockFilter };
 
 export const StandardQuestion = z.object({
     compare: z.enum(Comparison).nullable().default(null),

@@ -84,3 +84,14 @@ it('asks nothing when the cart knows the offer already', async () => {
     await open();
     expect(store.change).not.toHaveBeenCalled();
 });
+
+it('leaves an order alone that is not paid yet', async () => {
+    store.read.mockReturnValue({
+        cart: {
+            ...EXAMPLE_CART,
+            openOrder: { address: '/order/', heldUntil: null },
+        },
+    });
+    await open();
+    expect(store.change).not.toHaveBeenCalled();
+});

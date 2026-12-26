@@ -27,8 +27,14 @@ const Reviews = z.object({
     ),
 });
 
-function formOn(page: Page): Locator {
-    return page.getByRole('form', { name: 'Schrijf een beoordeling' });
+async function openForm(page: Page, address: string): Promise<Locator> {
+    await page.goto(address);
+    await page.locator('#reviews').evaluate((reviews) => {
+        reviews.scrollIntoView({ behavior: 'instant' });
+    });
+    const form = page.getByRole('form', { name: 'Schrijf een beoordeling' });
+    await expect(form).toBeVisible();
+    return form;
 }
 
 function ownText(): string {
@@ -75,8 +81,7 @@ test('a visitor sends a review that waits for approval', async ({
     page,
 }) => {
     const text = ownText();
-    await page.goto(dishPage('burger-moestuin'));
-    const form = formOn(page);
+    const form = await openForm(page, dishPage('burger-moestuin'));
     await choose(form, text);
     await introduce(form);
     await send(form);
@@ -90,8 +95,7 @@ test('a visitor sends a review that waits for approval', async ({
 test('each field says what is wrong and keeps what was typed', async ({
     page,
 }) => {
-    await page.goto(dishPage('burger-moestuin'));
-    const form = formOn(page);
+    const form = await openForm(page, dishPage('burger-moestuin'));
     await send(form);
     for (const fault of [
         'Kies een aantal sterren.',
@@ -116,8 +120,7 @@ test('each field says what is wrong and keeps what was typed', async ({
 });
 
 test('the stars can be chosen with the keys only', async ({ page }) => {
-    await page.goto(dishPage('burger-moestuin'));
-    const form = formOn(page);
+    const form = await openForm(page, dishPage('burger-moestuin'));
     await form.getByRole('radio', { name: '1 ster' }).focus();
     await page.keyboard.press('Space');
     await page.keyboard.press('ArrowRight');
@@ -130,8 +133,7 @@ test('a filled hidden field looks sent but reaches nobody', async ({
     page,
 }) => {
     const text = ownText();
-    await page.goto(dishPage('burger-moestuin'));
-    const form = formOn(page);
+    const form = await openForm(page, dishPage('burger-moestuin'));
     await choose(form, text);
     await introduce(form);
     await form.locator('#review-trap').evaluate((field) => {
@@ -145,8 +147,7 @@ test('a filled hidden field looks sent but reaches nobody', async ({
 test('the sixth review within an hour is refused', async ({ page }) => {
     test.slow();
     for (let turn = 0; turn <= PER_HOUR; turn += 1) {
-        await page.goto(dishPage('burger-moestuin'));
-        const form = formOn(page);
+        const form = await openForm(page, dishPage('burger-moestuin'));
         await choose(form, ownText());
         await introduce(form);
         await send(form);
@@ -172,9 +173,7 @@ test('a buyer is marked after approval, with the answer of the shop', async ({
         noor?.email ?? '',
         readSetting('LOCAL_CUSTOMER_PASSWORD'),
     );
-    await page.goto(dishPage('pudding-schemer'));
-    const form = formOn(page);
-    await form.scrollIntoViewIfNeeded();
+    const form = await openForm(page, dishPage('pudding-schemer'));
     await expect(form.getByLabel('Naam')).toBeHidden();
     await choose(form, text);
     await send(form);

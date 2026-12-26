@@ -18,7 +18,17 @@ const FIND = '/admin/shop/people/find';
 
 export const CUSTOMERS_KEY = ['shop', 'customers'] as const;
 
+const oneCustomer = (id: string) =>
+    `/admin/shop/customers/${encodeURIComponent(id)}` as const;
+
 export const CUSTOMER_ADDRESSES = {
+    addresses: (id: string) => `${oneCustomer(id)}/addresses` as const,
+    address: (id: string, address: string) =>
+        `${oneCustomer(id)}/addresses/${encodeURIComponent(address)}` as const,
+    customer: oneCustomer,
+    orders: (id: string) => `${oneCustomer(id)}/orders` as const,
+    passwordLink: (id: string) => `${oneCustomer(id)}/password-link` as const,
+    signOut: (id: string) => `${oneCustomer(id)}/sign-out` as const,
     block: (id: string) =>
         `/admin/shop/customers/${encodeURIComponent(id)}/address-block` as const,
     points: (id: string) =>
@@ -49,6 +59,22 @@ export const PointsLine = z.object({
 
 export type PointsLine = z.infer<typeof PointsLine>;
 
+const BookedAddress = z.object({
+    address_1: z.string(),
+    address_2: z.string(),
+    address_name: z.string(),
+    city: z.string(),
+    company: z.string(),
+    first_name: z.string(),
+    id: z.string(),
+    isDefault: z.boolean(),
+    last_name: z.string(),
+    phone: z.string(),
+    postal_code: z.string(),
+});
+
+export type BookedAddress = z.infer<typeof BookedAddress>;
+
 const PersonOrder = z.object({
     id: z.string(),
     number: z.string(),
@@ -64,6 +90,7 @@ export type PersonOrder = z.infer<typeof PersonOrder>;
 export const PersonPage = z.object({
     account: z
         .object({
+            addresses: z.array(BookedAddress),
             allergens: z.object({
                 agreedAt: Moment.nullable(),
                 names: z.array(z.string()),

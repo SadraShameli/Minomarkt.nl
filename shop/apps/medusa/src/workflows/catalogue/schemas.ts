@@ -1,13 +1,15 @@
-import { ProductStatus } from '@medusajs/framework/utils';
 import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { PackagePrice, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { ChoiceKind, DishUnit } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
+import { PRODUCT_STATUS } from './product-status.ts';
+
 const LONGEST_LINE = 255;
 const LONGEST_TEXT = 20_000;
 const MOST_LINKS = 200;
+const MOST_CHOICES = 2000;
 const MOST_STOCK = 100_000;
 const DEPOSITS_IN_CENTS = [0, 15, 25] as const;
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -40,14 +42,17 @@ const Position = Count;
 
 export const Handle = z.string().max(LONGEST_LINE).regex(HANDLE);
 
-export const ChosenPhoto = Photo.omit({ id: true }).extend({ photo_id: Id });
-export type ChosenPhoto = z.infer<typeof ChosenPhoto>;
+export const ChosenPhoto = Photo.omit({ id: true }).extend({
+    alternativeText: z.string().default(''),
+    photo_id: Id.nullable(),
+});
+export type ChosenPhoto = z.input<typeof ChosenPhoto>;
 
 const Shown = {
     description: OptionalText,
     handle: Handle,
     photos: z.array(ChosenPhoto).max(MOST_LINKS),
-    status: z.enum([ProductStatus.DRAFT, ProductStatus.PUBLISHED]),
+    status: z.enum([PRODUCT_STATUS.Draft, PRODUCT_STATUS.Published]),
     title: Line,
 };
 
@@ -146,6 +151,27 @@ export const ChoiceGroupInput = z.strictObject({
     title: Line,
 });
 export type ChoiceGroupInput = z.infer<typeof ChoiceGroupInput>;
+
+export const DishChoicesInput = z.strictObject({
+    choices: z
+        .array(
+            z.strictObject({
+                available: z.boolean().nullable(),
+                choice_id: Id,
+                label: OptionalLine,
+                price_cents: Cents.nullable(),
+                stock: Stock.optional(),
+            }),
+        )
+        .max(MOST_CHOICES)
+        .refine(
+            (choices) =>
+                new Set(choices.map(({ choice_id }) => choice_id)).size ===
+                choices.length,
+        ),
+    group_ids: Ids,
+});
+export type DishChoicesInput = z.infer<typeof DishChoicesInput>;
 
 export const TermInput = z.strictObject({
     address: Handle,

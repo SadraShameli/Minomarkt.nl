@@ -283,6 +283,29 @@ export class CartStore {
         );
     }
 
+    public followCookie(): void {
+        const cookie = readCountCookie();
+        if (cookie === this.seenCookie || this.queue.isRunning) {
+            return;
+        }
+        if (cookie === null) {
+            const address = this.kept?.cart.openOrder?.address;
+            this.receive({
+                kept: null,
+                problem:
+                    address === undefined
+                        ? null
+                        : {
+                              code: ProblemCode.CartAlreadyOrdered,
+                              values: { address },
+                          },
+            });
+            return;
+        }
+        this.seenCookie = cookie;
+        this.readAgain();
+    }
+
     public settled(): Promise<boolean> {
         this.queue.hurry();
         return this.queue.settled();
@@ -413,29 +436,6 @@ export class CartStore {
                 send: () => this.send(() => null),
             }),
         );
-    }
-
-    private followCookie(): void {
-        const cookie = readCountCookie();
-        if (cookie === this.seenCookie || this.queue.isRunning) {
-            return;
-        }
-        if (cookie === null) {
-            const address = this.kept?.cart.openOrder?.address;
-            this.receive({
-                kept: null,
-                problem:
-                    address === undefined
-                        ? null
-                        : {
-                              code: ProblemCode.CartAlreadyOrdered,
-                              values: { address },
-                          },
-            });
-            return;
-        }
-        this.seenCookie = cookie;
-        this.readAgain();
     }
 
     private shownCart(): CartView | null {

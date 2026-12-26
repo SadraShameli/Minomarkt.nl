@@ -286,14 +286,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Calls the functions of `features/measuring` (P26), which also has the helper that sees when half of a card is in view and counts it once per dish and list. This part says which card, dish and list it is: `view_item_list`, `select_item`, `view_item` when a window opens, `filter_menu`, `add_to_wishlist`, `remove_from_wishlist` and `review_submit`, with today's names and content. P26 decides whether anything leaves the browser.
   - **Done when**: Names, moments and details equal the current shop's, and no event holds an allergen or a private link.
 
-- [ ] **P11-T039** [P] Speed of home page and menu
+- [x] **P11-T039** [P] Speed of home page and menu
   - **Files**: `shop/tests/e2e/menu/speed.spec.ts`
   - **Lines**: SC-005
   - **Waits for**: P11-T020, P11-T027, P11-T031
   - **Does**: Goes once through the pages of this part and the dish rows of the home page and repairs in this part's code what slows them: one photo with high priority per page and the rest later; windows, review form and filters loaded when needed; categories far below the screen with `content-visibility`; nothing that moves the layout. The test holds these points and the three page measures for home page, order page, menu card and dish page on a phone.
   - **Done when**: Each point is true in the code and has a test; the measuring itself is in the final round.
 
-- [ ] **P11-T040** [P] Browser tests: ordering a dish and a package
+- [x] **P11-T040** [P] Browser tests: ordering a dish and a package
   - **Files**: `shop/tests/e2e/menu/dish-window.spec.ts`, `shop/tests/e2e/menu/package-window.spec.ts`, `shop/tests/e2e/menu/choices.spec.ts`
   - **Lines**: FR-002, FR-003, FR-004
   - **Waits for**: P11-T031, P11-T032, P01-T018, P05-T029, P12-T012
@@ -307,7 +307,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Stories 3 and 4, the packages list, a page per allergen, ingredient and diet, and a fixed list of old filter addresses.
   - **Done when**: Every scenario has a test, also the state in which search gives no answer.
 
-- [ ] **P11-T042** [P] Browser tests: reviews, hearts and blocks
+- [x] **P11-T042** [P] Browser tests: reviews, hearts and blocks
   - **Files**: `shop/tests/e2e/menu/reviews.spec.ts`, `shop/tests/e2e/menu/saved-dishes.spec.ts`, `shop/tests/e2e/menu/blocks.spec.ts`
   - **Lines**: FR-006, Product selection, Bundle, Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P11-T023, P11-T031, P11-T034

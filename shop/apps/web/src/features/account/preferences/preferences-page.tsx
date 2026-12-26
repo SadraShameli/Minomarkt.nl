@@ -6,7 +6,7 @@ import {
 } from '@minomarkt/shared/shapes/own-dishes';
 
 import { Panel, PanelTone } from '~/components/page/panels';
-import { AllergenSettings } from '~/features/dish/allergen-settings';
+import { AllergenSettings } from '~/features/dish';
 
 import { PARTS } from '../account-part';
 import { AccountFrame } from '../frame/account-frame';
