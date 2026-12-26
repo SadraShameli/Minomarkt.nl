@@ -124,6 +124,22 @@ describe('making and reading payments', () => {
         );
     });
 
+    it('sends the customer to localhost, also when a container asks', async () => {
+        const { id } = await makePayment();
+        const answer = await fetch(`${mollie.address}/v2/payments/${id}`, {
+            headers: {
+                authorization: 'Bearer test_invented',
+                host: 'host.docker.internal:4000',
+            },
+        });
+
+        expect(await answer.json()).toMatchObject({
+            _links: {
+                checkout: { href: `${mollie.address}/pay/${id}` },
+            },
+        });
+    });
+
     it('accepts a payment without metadata', async () => {
         const payment = await client().payments.create({
             amount: euros('0.01'),

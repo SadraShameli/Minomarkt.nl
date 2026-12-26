@@ -67,3 +67,20 @@ Still stuck: report the program's name and its last lines, without keys or addre
 ## Checks and the final round
 
 Tests, lint, format, type check and builds are blocked until every line of the shop is written and merged. Then the lead opens the final round, `bun run final-round`, on the owner's word. What it checks is in [quickstart.md](../specs/001-nextjs-shop/quickstart.md#the-final-round).
+
+| Command | Does |
+| --- | --- |
+| `bun run final-round` | The whole round, from the beginning |
+| `bun run final-round --failed` | Only what is red or did not run yet |
+| `bun run final-round --done <step> "what you saw"` | Ticks a step that a person checks. The report names these steps |
+
+The report stands in `.local/final-round/report.md`, in Dutch. The round is green only when everything passed in one go on one version.
+
+Before the round:
+
+1. Commit everything in `shop/`, stop `bun run local`, and let GitHub build the images of this commit with a tag `shop-image-*`. When they are private, sign in with `docker login ghcr.io`.
+2. Put `CURRENT_SHOP_FOLDER` in `.env.local`: the folder of the current shop on this computer.
+3. Put the settings of a shop in the mode `test`, with Mollie's test key, in `.env.release`. Only the money checks and the 50 people at once use it.
+4. Install k6.
+
+For the other parts the round starts its own shop from those images, with `SHOP_MODE=local`, a new database and the invented data. Afterwards that shop is thrown away, with the kept messages and the payments of the pretend Mollie in `.local`. The same shop to look at: `bun infra/local/start.ts --image <commit>`.

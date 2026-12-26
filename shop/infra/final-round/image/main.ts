@@ -1,8 +1,12 @@
+import { setTimeout as wait } from 'node:timers/promises';
+
 import { ShopMode } from '@minomarkt/shared/mode';
 import { $, RedisClient } from 'bun';
 import { z } from 'zod';
 
 const LONGEST_ANSWER = 10_000;
+const LONGEST_SILENCE = 90_000;
+const TIME_BETWEEN_LOOKS = 5_000;
 const WORKER_STATE = 'state:worker';
 
 const settings = z
@@ -41,9 +45,14 @@ async function askWorker(): Promise<unknown> {
     });
     try {
         await redis.connect();
-        const state = await redis.get(WORKER_STATE);
+        const end = Date.now() + LONGEST_SILENCE;
+        let state = await redis.get(WORKER_STATE);
+        while (state === null && Date.now() < end) {
+            await wait(TIME_BETWEEN_LOOKS);
+            state = await redis.get(WORKER_STATE);
+        }
         if (state === null) {
-            throw new Error('schreef de laatste 3 minuten niets op');
+            throw new Error('schrijft niet op dat hij draait');
         }
         return JSON.parse(state);
     } finally {

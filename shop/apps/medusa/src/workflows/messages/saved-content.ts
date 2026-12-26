@@ -7,6 +7,7 @@ import {
 } from '../../modules/system/settings/cipher.ts';
 
 const SavedContent = z.object({
+    mayBeSent: z.boolean().default(false),
     shop: ShopDetails,
     sms: z
         .object({ phone: z.string().nullable(), values: z.unknown() })
@@ -16,7 +17,7 @@ const SavedContent = z.object({
 
 export type SavedContent = z.infer<typeof SavedContent>;
 
-export function sealContent(content: SavedContent): string {
+export function sealContent(content: z.input<typeof SavedContent>): string {
     return encryptText(JSON.stringify(content));
 }
 
