@@ -17,7 +17,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ### Server
 
-- [ ] **P16-T001 [P] Rules, texts and buttons per state**
+- [x] **P16-T001 [P] Rules, texts and buttons per state**
   - Files: `api/rules/staff-orders.ts`, `admin/lib/orders/api.ts`, `admin/lib/orders/query-keys.ts`, `admin/lib/orders/actions-per-state.ts`, `admin/i18n/orders.ts`, `admin/components/orders/state-badge.tsx`
   - Does: every address of this part with its role; the buttons per state and role from `ORDER_STEPS` and the spec's table; all Dutch texts, badge colours without red; the texts of the spec's table for an empty list, waiting and faults; one client for all calls that turns each `ShopProblem` into the result of the plan's table
   - Lines: FR-032, Change the order status
@@ -33,7 +33,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: all fields of the spec's table "Order page" come from this answer, and amounts come only from the saved rows
   - Tests: `read-order.test.ts` (old order with a gone dish, two rates, a line without checked allergens, a dish inside a package, a customer who avoids one of the allergens, a guest, an objection to marketing, points earned and given back, a difference that was refunded, a payment that was sent back by itself, erased person, late payment), `history.test.ts` (order of events, no double line)
 
-- [ ] **P16-T003 [P] Notes**
+- [x] **P16-T003 [P] Notes**
   - Files: `workflows/staff-orders/add-note.ts`, `api/admin/shop/orders/[id]/notes/route.ts`
   - Does: a staff note of 1 to 1,000 characters with person and time, under the order's lock, never visible to the customer, with an entry in the log without the text; then `shop.order.changed`
   - Lines: Add an order note
@@ -41,7 +41,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the same key twice writes one note, and P17 can start the same workflow
   - Tests: `add-note.test.ts`
 
-- [ ] **P16-T004 [P] Finding orders**
+- [x] **P16-T004 [P] Finding orders**
   - Files: `workflows/staff-orders/read/find-orders.ts`, `api/admin/shop/orders/search/route.ts`
   - Does: `findOrders`: number, name, phone in both spellings, email, dish, day of ordering, pickup day and time, state and payment, alone and together, with pages and a total; without a filter all orders, newest first
   - Lines: FR-046

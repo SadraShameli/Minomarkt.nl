@@ -3,11 +3,12 @@ import type {
     Dish,
     DishReview,
 } from '@minomarkt/shared/shapes/catalogue';
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { ProductLeaf } from 'schema-dts';
 
 import { lowestPrice, offerNode, stateOfDish } from './offer';
 import { ratingNode, reviewNodes } from './reviews';
-import { fullAddress, SHOP_NAME, type ShopFacts } from './shop-facts';
+import { fullAddress, type ShopFacts } from './shop-facts';
 import { withoutEmpty } from './without-empty';
 
 interface ShownDish {

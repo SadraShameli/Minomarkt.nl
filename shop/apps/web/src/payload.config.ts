@@ -61,6 +61,17 @@ export default buildConfig({
         },
         dateFormat: 'd MMMM yyyy HH:mm',
         importMap: { baseDir: source },
+        livePreview: {
+            breakpoints: [
+                { height: 844, label: 'Telefoon', name: 'phone', width: 390 },
+                { height: 1024, label: 'Tablet', name: 'tablet', width: 768 },
+            ],
+            collections: [pages.slug, articles.slug],
+            url: ({ collectionConfig, data }) =>
+                collectionConfig && data.id
+                    ? `/voorbeeld/${collectionConfig.slug}/${data.id}/`
+                    : null,
+        },
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },
         user: users.slug,
     },

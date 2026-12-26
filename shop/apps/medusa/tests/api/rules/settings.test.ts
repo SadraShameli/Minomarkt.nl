@@ -5,11 +5,14 @@ import { Access } from '../../../src/api/rules/types.ts';
 import { STAFF_ACTIONS } from '../../../src/modules/staff/access/actions.ts';
 
 describe('the addresses of settings and status', () => {
-    it('are open to staff only for the messages of the status', () => {
+    it('are open to staff only for their own address and the messages', () => {
         const forStaff = settings.rules
             .filter(({ role }) => role === Access.Staff)
             .map(({ address, method }) => `${method} ${address}`);
-        expect(forStaff).toEqual(['GET /admin/shop/status']);
+        expect(forStaff).toEqual([
+            'POST /admin/shop/staff/email/confirm',
+            'GET /admin/shop/status',
+        ]);
     });
 
     it('ask the role of their action', () => {
