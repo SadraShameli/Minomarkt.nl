@@ -41,7 +41,7 @@ export const NOTICE_TEXTS = {
     alwaysOn: 'Altijd aan',
     chooseFirst: 'Kies eerst "Aan" of "Uit".',
     chosenTitle: 'Je keuze',
-    open: 'Cookies',
+    open: 'Beheer toestemming',
 } as const;
 
 export const SWITCH_TEXTS = {

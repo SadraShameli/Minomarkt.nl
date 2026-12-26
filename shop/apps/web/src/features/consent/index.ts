@@ -10,3 +10,6 @@ export {
     useConsent,
     whenAllowed,
 } from './consent';
+export { ConsentOpener } from './notice/opener';
+export { ConsentRoot } from './notice/root';
+export { CONSENT_OPENER_MARK } from './notice/use-place';
