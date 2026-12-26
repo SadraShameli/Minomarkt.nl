@@ -146,6 +146,25 @@ describe('refund of an amount', () => {
     });
 });
 
+describe('refund without anything to pay back', () => {
+    const lines = ordered(calculateAmounts(cart([order('gift')])));
+
+    it('leaves the pieces as they are', () => {
+        const refund = refundAmounts(refundOf(lines, { owedCents: 550 }));
+        expect(refund.lines).toEqual([]);
+        expect(refund.rates).toEqual([]);
+        expect(refund.parts).toEqual([
+            {
+                paymentId: 'payment',
+                purpose: 'difference',
+                amountCents: 550,
+                lines: [],
+                rows: [],
+            },
+        ]);
+    });
+});
+
 describe('what goes back first', () => {
     const lines = ordered(PATH_ORDER);
 
@@ -255,20 +274,19 @@ describe('any row of refunds', () => {
                     expect(line.vatCents).toBeGreaterThanOrEqual(0);
                     expect(line.vatCents).toBeLessThanOrEqual(line.netCents);
                 }
-                if (refund.amountCents > 0) {
-                    expect(
-                        subtractRows(
-                            refund.rates,
-                            oppositeRows(
-                                refund.parts.flatMap(({ rows }) => rows),
-                            ),
-                        ),
-                    ).toEqual([]);
-                }
-                booked = subtractRows(booked, refund.rates);
+                const rows = refund.parts.flatMap((part) => part.rows);
+                expect(oppositeRows(rows)).toEqual(
+                    subtractRows(refund.rates, []),
+                );
+                booked = subtractRows([...booked, ...rows], []);
                 lines = afterRefund(lines, refund);
+                if (step === 3 && refund.amountCents > 0) {
+                    expect(booked).toEqual([]);
+                }
             }
-            expect(booked).toEqual([]);
+            for (const { netCents, vatCents } of booked) {
+                expect([netCents, vatCents]).toEqual([0, 0]);
+            }
         }
     });
 });

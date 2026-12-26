@@ -64,6 +64,27 @@ describe('moveAmounts', () => {
         expect(moved.lines[1]).toMatchObject({ netCents: 550, vatCents: 45 });
     });
 
+    it('leaves a refund that is on its way at the old percentage', () => {
+        const refund = refundAmounts(
+            refundOf(lines, {
+                target: {
+                    what: 'lines',
+                    lines: [{ lineId: 'soup', pieces: 1 }],
+                },
+            }),
+        );
+        const moved = moveAmounts({
+            lines: afterRefund(lines, refund),
+            rows: sale,
+            newVatRates,
+        });
+        expect(moved.reversedRows).toMatchObject([{ netCents: -2500 }]);
+        expect(moved.saleRows).toMatchObject([
+            { vatRate: 900, netCents: 550, vatCents: 45 },
+            { vatRate: 1000, netCents: 1950, vatCents: 177 },
+        ]);
+    });
+
     it('leaves the deposit without VAT', () => {
         const amounts = calculateAmounts(
             cart([order('beer', 1, { depositCents: 15 })], {
