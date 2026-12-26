@@ -1,7 +1,12 @@
 import { isOwnAddress } from '@minomarkt/shared/own-address';
 import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { PackagePrice, Photo } from '@minomarkt/shared/shapes/catalogue';
-import { ChoiceKind, DishUnit } from '@minomarkt/shared/values/catalogue';
+import {
+    CategoryKind,
+    CategoryPlace,
+    ChoiceKind,
+    DishUnit,
+} from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
@@ -110,6 +115,8 @@ export const NewDish = DishChange.omit({ status: true }).required({
 });
 export type NewDish = z.infer<typeof NewDish>;
 
+const LinkedPhoto = z.object({ address: Line, photo_id: Id }).nullable();
+
 export const PackageInput = z.strictObject({
     ...Found,
     ...Shown,
@@ -118,7 +125,7 @@ export const PackageInput = z.strictObject({
         .min(1)
         .max(MOST_LINKS),
     price: PackagePrice,
-    square_photo: z.object({ address: Line, photo_id: Id }).nullable(),
+    square_photo: LinkedPhoto,
     subtitle: OptionalText,
 });
 export type PackageInput = z.infer<typeof PackageInput>;
@@ -186,6 +193,19 @@ export const TermInput = z.strictObject({
     position: Position.optional(),
 });
 export type TermInput = z.infer<typeof TermInput>;
+
+export const CategoryInput = z.strictObject({
+    hidden_places: z
+        .array(z.enum(CategoryPlace))
+        .transform((places) => [...new Set(places)]),
+    home_name: OptionalLine,
+    home_position: z.int().positive().nullable(),
+    kind: z.enum(CategoryKind).nullable(),
+    photo: LinkedPhoto,
+    search_description: OptionalText,
+    search_title: OptionalLine,
+});
+export type CategoryInput = z.infer<typeof CategoryInput>;
 
 export const Confirmed = z.strictObject({ confirmation: z.string().min(1) });
 export type Confirmed = z.infer<typeof Confirmed>;
