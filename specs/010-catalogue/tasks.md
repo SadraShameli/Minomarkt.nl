@@ -97,7 +97,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dishes, Dish
   - Waits for: P10-T004, P10-T008, P10-T010
   - Done when: each alert comes once, and again only when the dish was put right in between; a lost event still gives its alert
-- [ ] **P10-T015** Write export and import, with tests against a started Medusa.
+- [x] **P10-T015** Write export and import, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/{export-dishes,look-at-import,import-dishes,dish-columns}.ts`, `M/workflows/catalogue/import.test.ts`, `M/api/admin/shop/dishes/export/route.ts`, `M/api/admin/shop/dishes/import/route.ts`, `M/api/admin/shop/dishes/import/look/route.ts`
   - Holds: the table "Import" of the plan
   - Lines: Dish, Dishes
