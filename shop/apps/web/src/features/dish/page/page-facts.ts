@@ -10,14 +10,13 @@ import {
     type breadcrumbOf,
     type Crumb,
     type MetadataFacts,
-    type ShopFacts,
 } from '~/features/findability';
 import { readPageLinks, readSite, type RecordView } from '~/server/content';
 import { readSettings, readStatus } from '~/server/shop';
 import { answerOrNull } from '~/views/parts/shop-answer';
+import { shopFactsOf } from '~/views/parts/shop-facts';
 
 const ORDER_PAGE: Crumb = { address: '/producten/', name: 'Eten bestellen' };
-const MENU_ADDRESS = '/menu/';
 const PRIVACY_ADDRESS = '/privacybeleid/';
 
 export function answered<Result extends object>(
@@ -49,20 +48,15 @@ export const readPageFacts = cache(async () => {
         readSite(),
         readPageLinks(),
     ]);
-    const orderPage = crumbOf(links.order, ORDER_PAGE);
-    const shop: ShopFacts = {
-        icon: site.icon,
-        menuAddress: links.menu?.address ?? MENU_ADDRESS,
-        orderAddress: orderPage.address,
-        settings: answered(settings),
-        siteAddress: environment.SITE_ADDRESS,
-        status: answered(status),
-        storeAddress: links.shop?.address ?? null,
-    };
     return {
-        orderPage,
+        orderPage: crumbOf(links.order, ORDER_PAGE),
         privacyUrl: links.privacy?.address ?? PRIVACY_ADDRESS,
-        shop,
+        shop: shopFactsOf({
+            links,
+            settings: answered(settings),
+            site,
+            status: answered(status),
+        }),
     };
 });
 

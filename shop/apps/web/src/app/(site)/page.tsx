@@ -5,16 +5,18 @@ import { HOME_ADDRESS } from '~/content/fields/address';
 import { ContentPage, describeContentPage } from '~/views/content-page';
 import type { SearchParams } from '~/views/types';
 
-export async function generateMetadata(): Promise<Metadata> {
-    await connection();
-    return describeContentPage(HOME_ADDRESS);
+interface HomePageProps {
+    readonly searchParams: SearchParams;
 }
 
-export default async function HomePage({
+export async function generateMetadata({
     searchParams,
-}: {
-    readonly searchParams: SearchParams;
-}) {
+}: HomePageProps): Promise<Metadata> {
+    await connection();
+    return describeContentPage(HOME_ADDRESS, searchParams);
+}
+
+export default async function HomePage({ searchParams }: HomePageProps) {
     await connection();
     return <ContentPage address={HOME_ADDRESS} searchParams={searchParams} />;
 }

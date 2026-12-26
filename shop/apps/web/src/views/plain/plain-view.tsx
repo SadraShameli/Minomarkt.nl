@@ -11,6 +11,7 @@ import { cn } from '~/lib/utils';
 import { Contents } from '../parts/contents';
 import { markSections } from '../parts/headings';
 import { isFilled } from '../parts/is-filled';
+import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
 import { Blocks, PageText } from '../render-blocks';
 import type { ViewProps } from '../types';
 
@@ -38,10 +39,11 @@ function ClocheAtEdge() {
     );
 }
 
-export function PlainView({ page, searchParams }: ViewProps) {
+export async function PlainView({ page, searchParams }: ViewProps) {
     const { photo, title } = page;
     const { sections, ...marked } = markSections(page);
     const shown = { ...page, ...marked };
+    const trail = trailOf(await readPageBreadcrumb(page));
 
     return (
         <Panels>
@@ -60,6 +62,7 @@ export function PlainView({ page, searchParams }: ViewProps) {
                     )
                 }
                 title={title}
+                trail={trail}
             />
             {(isFilled(shown.text) || shown.blocks.length > 0) && (
                 <Panel
