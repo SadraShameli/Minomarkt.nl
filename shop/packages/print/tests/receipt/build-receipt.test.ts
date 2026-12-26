@@ -187,6 +187,70 @@ describe('a saved receipt', () => {
     });
 });
 
+describe('the open amount', () => {
+    const SETTLED = ['Al betaald', 'Nog te betalen', 'Terugbetaling onderweg'];
+    const read = (order: Parameters<typeof inventOrder>[1], paper = {}) => {
+        const { data } = inventReceipt(inventOrder([SOUP], order), paper);
+        return {
+            settled: SETTLED.map((label) => valueOf(data.rows, label)),
+            state: valueOf(data.rows, 'Betaalstatus'),
+        };
+    };
+
+    it.each([DocumentKind.Receipt, DocumentKind.Invoice])(
+        'stands on a %s next to what is paid',
+        (kind) => {
+            expect(read({ openCents: 340 }, { kind })).toEqual({
+                settled: ['€ 7,50', '€ 3,40', undefined],
+                state: 'Gedeeltelijk betaald',
+            });
+        },
+    );
+
+    it('is not named when everything is paid', () => {
+        expect(read({ openCents: 0 })).toEqual({
+            settled: [undefined, undefined, undefined],
+            state: 'Betaald',
+        });
+    });
+
+    it('changes nothing for an order that is paid at pickup', () => {
+        expect(
+            read({
+                openCents: 1090,
+                payState: PayState.ToPay,
+                way: WayToPay.Cash,
+            }),
+        ).toEqual({
+            settled: [undefined, undefined, undefined],
+            state: 'Niet betaald',
+        });
+    });
+
+    it('is no amount to pay when money goes back', () => {
+        expect(read({ openCents: -200 })).toEqual({
+            settled: [undefined, undefined, '€ 2,00'],
+            state: 'Betaald',
+        });
+    });
+
+    it('is the whole amount again after a chargeback', () => {
+        expect(
+            read({ openCents: 1090, payState: PayState.ChargedBack }),
+        ).toEqual({
+            settled: [undefined, '€ 10,90', undefined],
+            state: 'Teruggeboekt',
+        });
+    });
+
+    it('goes away on a saved receipt once it is paid', () => {
+        const saved = inventReceipt(inventOrder([SOUP], { openCents: 340 }));
+        const { data } = withPresent(saved, inventOrder([SOUP]));
+        expect(valueOf(data.rows, 'Nog te betalen')).toBeUndefined();
+        expect(valueOf(data.rows, 'Betaalstatus')).toBe('Betaald');
+    });
+});
+
 describe('a refund receipt', () => {
     const share = inventAmounts('soup', 545, 45);
 

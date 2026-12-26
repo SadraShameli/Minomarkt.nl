@@ -1,4 +1,9 @@
-import { JobState, OrderState } from '@minomarkt/shared/values/order';
+import {
+    JobState,
+    OrderState,
+    PayState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -58,6 +63,34 @@ describe('a job in the list', () => {
         expect(screen.getByText(/10,90/)).toBeDefined();
         expect(screen.getByText(/Keuken/)).toBeDefined();
         expect(screen.queryByText('board.overdue')).toBeNull();
+    });
+
+    it.each([
+        ['a difference', { openCents: 340, toCollectCents: 340 }, 'board.toPay'],
+        ['money that goes back', { openCents: -200 }, 'board.toReturn'],
+    ])('names %s', (_name, changes, text) => {
+        const { order } = inventJob();
+        show({ order: order && { ...order, ...changes } });
+        expect(screen.getByText(text)).toBeDefined();
+        expect(screen.queryAllByText(/board\.partPaid/)).toHaveLength(
+            text === 'board.toPay' ? 1 : 0,
+        );
+    });
+
+    it('says of a cash order only that it must be paid', () => {
+        const { order } = inventJob();
+        show({
+            order: order && {
+                ...order,
+                method: null,
+                openCents: 1090,
+                payState: PayState.ToPay,
+                toCollectCents: 1090,
+                way: WayToPay.Cash,
+            },
+        });
+        expect(screen.getByText(/payStates\.to_pay/)).toBeDefined();
+        expect(screen.queryByText('board.toPay')).toBeNull();
     });
 
     it('says that its pickup time is over', () => {

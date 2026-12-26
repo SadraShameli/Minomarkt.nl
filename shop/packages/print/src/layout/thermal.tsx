@@ -8,6 +8,7 @@ import {
     discountRows,
     type ReceiptRow,
     sellerRows,
+    settledRows,
     totalLabel,
 } from '../receipt/connector-data.ts';
 import {
@@ -111,10 +112,21 @@ export function ThermalReceipt({ receipt }: { readonly receipt: Receipt }) {
             {discountRows(receipt).map((row) => (
                 <Row key={row.label} {...row} />
             ))}
-            <div className="my-[2px] flex justify-between gap-[8px] text-[14px] font-bold">
-                <span>{totalLabel(receipt)}</span>
-                <span>{amountText(total.netCents)}</span>
-            </div>
+            {[
+                {
+                    label: totalLabel(receipt),
+                    value: amountText(total.netCents),
+                },
+                ...settledRows(receipt),
+            ].map(({ label, value }) => (
+                <div
+                    className="my-[2px] flex justify-between gap-[8px] text-[14px] font-bold"
+                    key={label}
+                >
+                    <span>{label}</span>
+                    <span>{value}</span>
+                </div>
+            ))}
             <div className="mt-[4px] text-[10px]">
                 <VatTable rates={rates} />
             </div>
