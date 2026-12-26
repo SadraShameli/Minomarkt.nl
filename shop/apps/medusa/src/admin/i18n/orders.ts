@@ -191,7 +191,6 @@ export const orders = {
         open: 'Geen open bestellingen in dit overzicht.',
         handOver: 'Geen bestellingen klaar om af te halen.',
         search: 'Geen resultaten voor deze zoekterm. Probeer een deel van de naam of zoek met het bestelnummer of telefoonnummer.',
-        order: 'Bestelling #{{number}} niet gevonden. Controleer het bestelnummer of zoek op naam, telefoonnummer of gerecht.',
         notes: 'Bij deze bestelling staan nog geen notities.',
         closedDay: 'Er staan geen actieve bestellingen op deze dag.',
         times: 'Geen vrije afhaalmomenten op deze dag.',
