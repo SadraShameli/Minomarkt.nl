@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 
 import * as texts from '~/features/consent/notice/texts';
 import {
+    browserValuesToClear,
     cookiesToClear,
     SERVICES,
     ServiceStart,
     startedAfterYes,
-    StorePlace,
     tabValuesToClear,
 } from '~/features/consent/services';
 
@@ -43,6 +43,7 @@ const IN_CONTRACT = [
     '_clsk',
     '_ALGOLIA',
     'mino_algolia_attribution',
+    'AlgoliaObjectQueryCache',
     '__Host-staff',
     '__Host-staff_state',
     '__Host-mino_preview',
@@ -51,6 +52,7 @@ const IN_CONTRACT = [
     '__Host-medusa',
     'mino-checkout-draft',
     'mino-form-draft',
+    'mino-order-again',
     'mino-tv-theme-choice',
     'mino-tv-print',
     'mino-tv-last-download',
@@ -129,17 +131,22 @@ describe('what a refusal clears', () => {
         expect(tabValuesToClear(ConsentKind.Statistics)).toEqual([
             'sentryReplaySession',
         ]);
+        expect(browserValuesToClear(ConsentKind.Statistics)).toEqual([
+            'AlgoliaObjectQueryCache',
+        ]);
     });
 
     it('knows the cookie of marketing', () => {
         expect(cookiesToClear(ConsentKind.Marketing)).toEqual(['mino_map']);
         expect(tabValuesToClear(ConsentKind.Marketing)).toEqual([]);
+        expect(browserValuesToClear(ConsentKind.Marketing)).toEqual([]);
     });
 
     it('leaves everything functional alone', () => {
         const cleared = [
             ...cookiesToClear(ConsentKind.Statistics),
             ...tabValuesToClear(ConsentKind.Statistics),
+            ...browserValuesToClear(ConsentKind.Statistics),
             ...cookiesToClear(ConsentKind.Marketing),
             ...tabValuesToClear(ConsentKind.Marketing),
         ];
@@ -152,14 +159,6 @@ describe('what a refusal clears', () => {
             );
             expect(isCleared).toBe(false);
         }
-    });
-
-    it('has nothing of statistics or marketing in the browser store', () => {
-        const kept = SERVICES.filter(
-            ({ kind }) => kind !== ConsentKind.Functional,
-        ).flatMap(({ stored }) => stored);
-        const places = kept.map(({ place }) => place);
-        expect(places).not.toContain(StorePlace.Browser);
     });
 });
 

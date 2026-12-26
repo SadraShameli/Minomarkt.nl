@@ -37,6 +37,7 @@ export type ConsentService = {
 
 const NOT_SHARED = 'Deze gegevens worden niet gedeeld met derden.';
 const UNTIL_BROWSER_CLOSES = 'Tot je de browser sluit';
+const UNTIL_CLEARED = 'Tot je ze wist';
 const CART_PERIOD = '2 dagen, met een account 7 dagen';
 const ANY_ENDING = '*';
 
@@ -52,13 +53,16 @@ function inTab(name: string, purpose: string, period: string): StoredValue {
     return { name, place: StorePlace.Tab, purpose, period };
 }
 
-function inBrowser(name: string): StoredValue {
-    return {
+function inBrowser(name: string, purpose: string, period: string): StoredValue {
+    return { name, place: StorePlace.Browser, purpose, period };
+}
+
+function ofMenuBoard(name: string): StoredValue {
+    return inBrowser(
         name,
-        place: StorePlace.Browser,
-        purpose: 'Onthoudt je keuzes op de pagina Menu TV',
-        period: 'Tot je ze wist',
-    };
+        'Onthoudt je keuzes op de pagina Menu TV',
+        UNTIL_CLEARED,
+    );
 }
 
 export const SERVICES: readonly ConsentService[] = [
@@ -121,9 +125,9 @@ export const SERVICES: readonly ConsentService[] = [
                 'Bewaart wat je in een formulier van je account invult',
                 '1 uur, of tot je het tabblad sluit',
             ),
-            inBrowser('mino-tv-theme-choice'),
-            inBrowser('mino-tv-print'),
-            inBrowser('mino-tv-last-download'),
+            ofMenuBoard('mino-tv-theme-choice'),
+            ofMenuBoard('mino-tv-print'),
+            ofMenuBoard('mino-tv-last-download'),
         ],
     },
     {
@@ -210,6 +214,11 @@ export const SERVICES: readonly ConsentService[] = [
                 'Onthoudt welk zoekresultaat je koos',
                 '14 dagen',
             ),
+            inBrowser(
+                'AlgoliaObjectQueryCache',
+                'Onthoudt bij welk zoekwoord je een zoekresultaat koos',
+                'Tot je statistieken weigert of het zelf wist',
+            ),
         ],
     },
     {
@@ -294,6 +303,10 @@ export function cookiesToClear(kind: AskedKind): (string | RegExp)[] {
 
 export function tabValuesToClear(kind: AskedKind): string[] {
     return storedBy(kind, StorePlace.Tab);
+}
+
+export function browserValuesToClear(kind: AskedKind): string[] {
+    return storedBy(kind, StorePlace.Browser);
 }
 
 export function startedAfterYes(kind: AskedKind): string[] {
