@@ -1,4 +1,30 @@
 export const catalogue = {
+    dishChoices: {
+        add: 'Keuzegroep toevoegen',
+        answers: 'Antwoorden',
+        answersOf: 'Antwoorden van {{name}}',
+        asInGroupOff: 'Zoals in de groep (uit)',
+        asInGroupOn: 'Zoals in de groep (aan)',
+        emptyIsGroup:
+            'Wat je hier invult, geldt alleen voor dit gerecht. Een leeg veld volgt de groep.',
+        explanation:
+            'Kies welke keuzegroepen klanten bij dit gerecht zien. Haal je een groep weg, dan vervallen ook de eigen namen, prijzen en voorraad van dit gerecht in die groep.',
+        failed: 'De keuzegroepen zijn nu niet bereikbaar. Probeer het later opnieuw.',
+        held_one: 'Hiervan is {{count}} vastgehouden voor een bestelling.',
+        held_other: 'Hiervan zijn er {{count}} vastgehouden voor bestellingen.',
+        isOff: 'Uit',
+        none: 'Dit gerecht heeft nog geen keuzes.',
+        off: 'Uit bij dit gerecht',
+        offUntil: 'Gaat vanzelf weer aan op {{moment}}.',
+        on: 'Aan bij dit gerecht',
+        order: 'Volgorde van de keuzegroepen',
+        priceInGroup: 'In de groep: {{price}}.',
+        soldOut: 'Uitverkocht',
+        startAfterSaving:
+            'Een leeg veld volgt de groep. Na het opslaan zie je welk antwoord vooraf gekozen is.',
+        startsChosen: 'Vooraf gekozen',
+        title: 'Keuzes',
+    },
     dishes: {
         add: 'Gerecht toevoegen',
         failed: 'De gerechten zijn nu niet bereikbaar. Ververs de pagina.',
@@ -76,7 +102,22 @@ export const catalogue = {
             usage_text: { label: 'Gebruiksaanwijzing' },
             value: { label: 'Waarde van de prijsregel' },
         },
+        dish_choice: {
+            available: { label: 'Beschikbaar' },
+            label: {
+                fault: 'Deze naam is te lang.',
+                hint: 'Leeg is de naam uit de groep.',
+                label: 'Eigen naam',
+            },
+            price_cents: { label: 'Eigen toeslag' },
+            stock: {
+                fault: 'Vul een heel aantal in, van 0 tot 100.000.',
+                hint: 'Leeg is de voorraad van de groep. Bij 0 kunnen klanten dit niet kiezen.',
+                label: 'Eigen voorraad',
+            },
+        },
         drawing: { label: 'Tekening' },
+        group_ids: { label: 'Keuzegroepen' },
         handle: {
             fault: 'Dit webadres is al in gebruik of klopt niet. Gebruik alleen kleine letters, cijfers en streepjes.',
             label: 'Webadres',
