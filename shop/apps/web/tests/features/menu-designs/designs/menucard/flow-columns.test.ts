@@ -70,12 +70,11 @@ describe('the two columns of the pizza page', () => {
     });
 
     it('count the lines of a long text', () => {
-        const [[first] = [], [second] = []] = shown([
-            section('long', 4, LONG_TEXT),
-            section('short', 12),
+        const sections = [section('long', 4, LONG_TEXT), section('short', 12)];
+        expect(shown(sections)).toEqual([
+            [['long', 4, false]],
+            [['short', 12, false]],
         ]);
-        expect(first).toEqual(['long', 4, false]);
-        expect(second?.[0]).toBe('short');
     });
 
     it('put everything in one column when there is one dish', () => {
