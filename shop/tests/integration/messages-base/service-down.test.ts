@@ -1,6 +1,7 @@
 import { Modules } from '@medusajs/framework/utils';
 import { ShopMode } from '@minomarkt/shared/mode';
 import {
+    AlertKind,
     MessageChannel,
     MessageKind,
     MessageState,
@@ -114,6 +115,9 @@ describe('the mail service gives no way in', () => {
         expect(await readMessagesOfOrder(shop.scope, first)).toContainEqual(
             expect.objectContaining(shown),
         );
+        expect(
+            await system.listMessages({ kind: AlertKind.KeysUnreadable }),
+        ).toContainEqual(expect.objectContaining({ place: 'dashboard' }));
         const now = new Date();
         const { messages } = await readMessages(
             shop.scope,
