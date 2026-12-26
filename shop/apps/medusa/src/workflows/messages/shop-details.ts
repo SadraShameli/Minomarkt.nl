@@ -1,4 +1,5 @@
 import { ShopDetails } from '@minomarkt/emails';
+import { MAIL_LOGO } from '@minomarkt/emails/lib/addresses';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readEnvironment } from '../../environment.ts';
@@ -16,7 +17,7 @@ export async function readShopDetails(): Promise<ShopDetails> {
         dashboardUrl: new URL('/app', DASHBOARD_ADDRESS).href,
         email,
         kvk,
-        logoUrl: logo ? new URL(logo.address, SITE_ADDRESS).href : null,
+        logoUrl: logo ? new URL(MAIL_LOGO, SITE_ADDRESS).href : null,
         name: SHOP_NAME,
         phone,
         siteUrl: SITE_ADDRESS,

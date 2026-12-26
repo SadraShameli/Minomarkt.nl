@@ -1,7 +1,9 @@
+import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { Paragraph, TextLink } from '../../layout/blocks.tsx';
@@ -25,7 +27,7 @@ export const accountCreatedSetPassword = defineMessage({
             firstName={firstName}
             href={onSite(address, shop)}
             shop={shop}
-            smallPrint="Deze link werkt 24 uur en eenmalig."
+            smallPrint={`Deze link werkt ${validityText(LINK_MINUTES[LinkKind.SetPassword])} en eenmalig.`}
             text={`Bedankt voor het aanmaken van een account op ${shop.name}.`}
             title="Welkom bij je account"
         >

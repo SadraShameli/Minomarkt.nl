@@ -1,7 +1,9 @@
+import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
@@ -23,7 +25,7 @@ export const emailChangeConfirm = defineMessage({
             button="E-mailadres bevestigen"
             href={onSite(address, shop)}
             shop={shop}
-            smallPrint={`Deze link verloopt over 60 minuten en werkt eenmalig. ${NOT_ASKED}`}
+            smallPrint={`Deze link verloopt over ${validityText(LINK_MINUTES[LinkKind.EmailChange])} en werkt eenmalig. ${NOT_ASKED}`}
             text={`Klik op de knop hieronder om dit e-mailadres te gebruiken voor je account bij ${shop.name}. Tot die tijd blijft je oude adres gelden.`}
             title="Bevestig je nieuwe e-mailadres"
         />

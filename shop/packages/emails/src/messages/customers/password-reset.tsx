@@ -1,7 +1,9 @@
+import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
@@ -24,7 +26,7 @@ export const passwordReset = defineMessage({
             firstName={firstName}
             href={onSite(address, shop)}
             shop={shop}
-            smallPrint={`Deze link werkt 24 uur en eenmalig. ${NOT_ASKED}`}
+            smallPrint={`Deze link werkt ${validityText(LINK_MINUTES[LinkKind.SetPassword])} en eenmalig. ${NOT_ASKED}`}
             text={`Er is een aanvraag gedaan voor een nieuw wachtwoord voor je account op ${shop.name}.`}
             title="Stel je wachtwoord opnieuw in"
         />

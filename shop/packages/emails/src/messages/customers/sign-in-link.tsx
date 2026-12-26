@@ -1,9 +1,11 @@
 import * as z from 'zod';
 
+import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { TextLink } from '../../layout/blocks.tsx';
@@ -13,7 +15,7 @@ import { withShopName } from '../../lib/subject.ts';
 import { always, untilExpired } from '../../lib/useful.ts';
 import { LinkValues } from '../../lib/values.ts';
 
-const EXPIRY = 'Deze link verloopt over 15 minuten en werkt eenmalig.';
+const EXPIRY = `Deze link verloopt over ${validityText(LINK_MINUTES[LinkKind.SignIn])} en werkt eenmalig.`;
 
 export const signInLink = defineMessage({
     kind: MessageKind.SignInLink,
