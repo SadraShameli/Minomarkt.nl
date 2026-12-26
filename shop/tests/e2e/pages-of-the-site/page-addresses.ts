@@ -33,9 +33,9 @@ export const PUBLIC_PAGES: readonly ShownPage[] = [
     ...articles
         .filter(({ state }) => state.kind === 'published')
         .slice(0, 1)
-        .map(({ address, title }) => ({
+        .map(({ address }) => ({
             address: `/kennisbank/${address}/`,
-            name: title,
+            name: 'Artikel',
         })),
     { address: '/pakketten/', name: 'Pakketten' },
     { address: '/?s=pizza', name: 'Zoeken' },
