@@ -25,7 +25,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the function gives exactly the spec's table "Buttons per state" for every state and both roles
   - Tests: `actions-per-state.test.ts` with every cell of that table, `api.test.ts` with every refusal
 
-- [ ] **P16-T002 [P] One order for staff, with its history**
+- [x] **P16-T002 [P] One order for staff, with its history**
   - Files: `workflows/staff-orders/read/read-order.ts`, `workflows/staff-orders/read/history.ts`, `api/admin/shop/orders/[id]/route.ts`
   - Does: `readOrder` gives `OrderForStaff` with dishes, choices, allergens per line through `lineAllergens` of P11, amounts per line, VAT per rate, payments, refunds with their purpose, chargebacks, points of attention, contact, origin, notes; the points of the order (spent, expected, earned, given back); the objection to marketing; the allergens the customer avoids, with a mark at each line that holds one; the joined history, with points and the use of a coupon. Used by P17 too
   - Lines: FR-046

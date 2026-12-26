@@ -4,6 +4,7 @@ export const CacheName = {
     Menu: 'menu',
     Settings: 'settings',
     Hours: 'hours',
+    Content: 'content',
     Menus: 'menus',
     Site: 'site',
     Redirects: 'redirects',
