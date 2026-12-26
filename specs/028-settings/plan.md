@@ -374,10 +374,10 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 | action log | `log [result=] [by=<email>] [order=] [limit=]`: `by` is whose actions, because `person` says who reads | `readLog` |
 | roles | `staff list`, `staff owner email= name=`: this one asks no `person`, because it also makes the first owner | `readStaff`; P03's `make-owner` |
 | jobs | `jobs list`: every job with its times, last run and next turn, as `wp mino schedule list` today. `jobs run name=<job>`: one job once, also while all are stopped; action `job.run`, owner only, needs `confirm`; the log says who, which job and whether it worked | `readJobs` and `runJobOnce` of P04 |
-| search settings | `search settings` | P15, `readSearchList` |
-| ranking | `search ranking` | P15, `count-sales-rank` |
+| search settings | `search settings`: puts settings and synonyms in place at Algolia again, without touching a dish, as `wp mino algolia configure` today | P15, `putSearchSettings`, which shares `putSettings` with `upsertIndex` |
+| ranking | `search ranking`: counts, and sends what changed to the lists | P15, `count-sales-rank` |
 | rebuild and sync | `search rebuild`, `search sync [dish=]` | P15, `refresh-search` |
-| availability | `availability list`, `off`, `on` | P10, `set-availability` |
+| availability | `availability list [<words>]`, `off` and `on`, each with `<words>` or `id=` | P10, `set-availability` |
 | caches | `refresh` | `refresh-site` |
 | Telegram commands and webhook | `telegram status`, `telegram commands`, `telegram connect` | P17, `telegram-setup` |
 | content upgrade | `content:upgrade`, `content:upgrade test`, in the site's container | Payload's migrations and their status |
