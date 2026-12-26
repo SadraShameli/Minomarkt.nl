@@ -1,0 +1,154 @@
+import { toast } from '@medusajs/ui';
+import { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import { AttentionKind, RefundState } from '@minomarkt/shared/values/order';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+
+import { OrderAction } from '../../lib/orders/actions-per-state.ts';
+import { ORDER_ADDRESSES } from '../../lib/orders/api.ts';
+import { ORDER_KEYS } from '../../lib/orders/query-keys.ts';
+import { readOrders, RefusedReading } from '../../lib/orders/read.ts';
+import { useOrderAnswer } from '../../lib/orders/use-order-answer.ts';
+import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { ContactDrawer } from './contact-drawer.tsx';
+import { MoveDrawer } from './move-drawer.tsx';
+import type { WindowAction } from './order-actions.tsx';
+import { ByHand } from './refund-modal/by-hand.tsx';
+import { RefundModal } from './refund-modal/refund-modal.tsx';
+
+export interface OpenWindow {
+    readonly action: WindowAction;
+    readonly orderId: string;
+}
+
+interface OrderWindowsProps {
+    readonly onClose: () => void;
+    readonly window: OpenWindow | null;
+}
+
+interface WindowProps {
+    readonly onClose: () => void;
+    readonly order: OrderForStaff;
+}
+
+function failedRefundOf({ attention, refunds }: OrderForStaff): string | null {
+    return attention.some(({ kind }) => kind === AttentionKind.RefundFailed)
+        ? (refunds.findLast(({ state }) => state === RefundState.Failed)?.id ??
+              null)
+        : null;
+}
+
+function RefundAgain({ onClose, order }: WindowProps) {
+    const hasStarted = useRef(false);
+    const { run } = useConfirmedAction();
+    const { refuse, takeAnswer } = useOrderAnswer();
+    const { t } = useTranslation('orders');
+
+    useEffect(() => {
+        const refundId = failedRefundOf(order);
+        if (hasStarted.current || refundId === null) {
+            return;
+        }
+        hasStarted.current = true;
+        void run({
+            address: ORDER_ADDRESSES.refund(order.id),
+            body: { refundId, work: 'again' },
+            onRefused: refuse,
+            title: t('actions.refund_again'),
+        }).then((asked) => {
+            if (asked.isDone) {
+                takeAnswer(asked.answer);
+                toast.success(t('answers.refundAgain'));
+            }
+            onClose();
+        });
+    });
+
+    return null;
+}
+
+function ToChange({ onClose, order }: WindowProps) {
+    const navigate = useNavigate();
+    useEffect(() => {
+        onClose();
+        void navigate(`/bestelling-invoeren/${order.id}`);
+    });
+    return null;
+}
+
+function WindowOf({
+    action,
+    onClose,
+    order,
+}: WindowProps & { readonly action: WindowAction }) {
+    const { take } = useOrderAnswer();
+    const done = (after: OrderForStaff): void => {
+        take(after);
+        onClose();
+    };
+    switch (action) {
+        case OrderAction.Change:
+            return <ToChange onClose={onClose} order={order} />;
+        case OrderAction.ChangeContact:
+            return <ContactDrawer onClose={onClose} order={order} />;
+        case OrderAction.Move:
+            return <MoveDrawer onClose={onClose} order={order} />;
+        case OrderAction.RecordRefund:
+            return (
+                <ByHand
+                    onClose={onClose}
+                    onRecorded={done}
+                    order={order}
+                    refundId={failedRefundOf(order)}
+                />
+            );
+        case OrderAction.Refund:
+            return (
+                <RefundModal
+                    onClose={onClose}
+                    onRefunded={done}
+                    order={order}
+                />
+            );
+        case OrderAction.RefundAgain:
+            return <RefundAgain onClose={onClose} order={order} />;
+    }
+}
+
+function LoadedWindow({
+    onClose,
+    window: { action, orderId },
+}: {
+    readonly onClose: () => void;
+    readonly window: OpenWindow;
+}) {
+    const { show } = useOrderAnswer();
+    const { data, error } = useQuery({
+        queryFn: () =>
+            readOrders(ORDER_ADDRESSES.order(orderId), OrderForStaff),
+        queryKey: ORDER_KEYS.order(orderId),
+    });
+
+    useEffect(() => {
+        if (error instanceof RefusedReading && data === undefined) {
+            show(error.refusal);
+            onClose();
+        }
+    });
+
+    return data === undefined ? null : (
+        <WindowOf action={action} onClose={onClose} order={data} />
+    );
+}
+
+export function OrderWindows({ onClose, window }: OrderWindowsProps) {
+    return window === null ? null : (
+        <LoadedWindow
+            key={`${window.action}-${window.orderId}`}
+            onClose={onClose}
+            window={window}
+        />
+    );
+}

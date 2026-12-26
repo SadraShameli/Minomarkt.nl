@@ -45,10 +45,10 @@ const PURCHASE = {
     currency: 'EUR',
 } as const;
 const ORDER_TOKEN_START = 'order-';
-const VISITOR_TOKEN = /^[\w=/+-]{1,128}$/;
+export const VISITOR_TOKEN = /^[\w=/+-]{1,128}$/;
 const QUERY_NUMBER = /^[0-9a-f]{32}$/;
 const MOST_LINES = 20;
-const TIMES = { connect: 2000, read: 5000, write: 5000 } as const;
+export const INSIGHTS_TIMES = { connect: 2000, read: 5000, write: 5000 } as const;
 
 const REFUSED_FOR_GOOD: ReadonlySet<number> = new Set([
     400, 404, 405, 413, 422,
@@ -215,7 +215,7 @@ export async function pushAlgoliaOrder({
     }
     try {
         await insightsClient(appId, searchKey, undefined, {
-            timeouts: TIMES,
+            timeouts: INSIGHTS_TIMES,
         }).pushEvents({ events });
     } catch (error) {
         const refused = RefusedByAlgolia.safeParse(error);

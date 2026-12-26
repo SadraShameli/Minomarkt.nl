@@ -5,11 +5,15 @@ import { connection } from 'next/server';
 import * as z from 'zod';
 
 import { packagesTexts } from '~/content/packages-page-texts';
-import { pageTitle, titleOfListPage } from '~/features/findability';
+import { environment } from '~/environment';
+import { packagesMetadata } from '~/features/findability';
 import type { AskedParameters } from '~/features/menu/catalogue/selection';
 import { PackagesScreen } from '~/features/menu/packages/packages-screen';
-import { packagesView } from '~/features/menu/packages/packages-selection';
-import { readGlobal } from '~/server/content';
+import {
+    PACKAGES_PATH,
+    packagesView,
+} from '~/features/menu/packages/packages-selection';
+import { readGlobal, readSite } from '~/server/content';
 import { readMenu, readSettings } from '~/server/shop';
 
 interface PackagesPageProps {
@@ -48,6 +52,7 @@ async function readPackagesPage(searchParams: Promise<AskedParameters>) {
             name: SHOP_NAME,
             town: locality || city,
         }),
+        town: settings.company.address,
         view: packagesView(menu, asked),
     };
 }
@@ -55,14 +60,22 @@ async function readPackagesPage(searchParams: Promise<AskedParameters>) {
 export async function generateMetadata({
     searchParams,
 }: PackagesPageProps): Promise<Metadata> {
-    const { texts, view } = await readPackagesPage(searchParams);
-    return {
-        description: texts.googleText,
-        title: titleOfListPage(
-            pageTitle({ name: texts.title, searchTitle: '' }),
-            view.page,
-        ),
-    };
+    const { photo, texts, town, view } =
+        await readPackagesPage(searchParams);
+    return packagesMetadata(
+        {
+            address: PACKAGES_PATH,
+            description: texts.googleText,
+            photo,
+            title: texts.title,
+        },
+        {
+            place: town,
+            site: await readSite(),
+            siteAddress: environment.SITE_ADDRESS,
+        },
+        view.page,
+    );
 }
 
 export default async function PackagesPage({

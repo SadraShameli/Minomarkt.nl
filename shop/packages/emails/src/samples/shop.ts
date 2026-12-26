@@ -458,6 +458,16 @@ export const alertSamples: AlertSamples = {
             values: { ...check, alert: AlertKind.PreorderNoLimit },
         },
     ],
+    [AlertKind.PublishRefused]: [
+        {
+            name: 'Niet online gezet',
+            values: {
+                ...check,
+                alert: AlertKind.PublishRefused,
+                reason: 'Dit kan nog niet op de site. Er ontbreekt nog: een prijs.',
+            },
+        },
+    ],
     [AlertKind.KeysUnreadable]: [
         {
             name: 'Sleutel geweigerd',

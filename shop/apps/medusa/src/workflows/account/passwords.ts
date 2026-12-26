@@ -36,10 +36,11 @@ import {
     useOneTimeLink,
 } from './one-time-links.ts';
 import {
+    findPassword,
     requireNewPassword,
-    requirePassword,
     savePassword,
 } from './password-identity.ts';
+import { dropWays } from './unproven-ways.ts';
 
 interface NewPassword {
     readonly account: AccountContact;
@@ -109,9 +110,9 @@ function replacePassword(
     );
     endOpenLinks(
         transform({ input }, ({ input: { account } }) => ({
-            customerId: account.customerId,
             kinds: [LinkKind.SetPassword],
             since: null,
+            subjects: [account.customerId],
         })),
     );
     endSessions(input.account.customerId);
@@ -136,6 +137,7 @@ const setByLink = createWorkflow(
             code: input.code,
             kind: LinkKind.SetPassword,
         });
+        dropWays(input.account.email);
         noteConfirmedAddress(
             transform({ input }, ({ input: { account } }) => ({
                 customerId: account.customerId,
@@ -202,8 +204,8 @@ export async function requireOwnPassword(
     { customerId, email }: Pick<AccountContact, 'customerId' | 'email'>,
     typed: string,
 ): Promise<void> {
-    const right = await requirePassword(scope, email, typed);
-    if (right.customerId !== customerId) {
+    const right = await findPassword(scope, email, typed);
+    if (right?.customerId !== customerId) {
         throwProblem(ProblemCode.WrongPassword, {});
     }
 }

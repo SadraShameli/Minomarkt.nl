@@ -89,7 +89,8 @@ function useColumns() {
                 ),
                 header: t('columns.conditions'),
                 id: 'conditions',
-                maxSize: 360,
+                maxSize: 420,
+                minSize: 320,
             }),
             column.display({
                 cell: ({ row }) => <CouponStateBadge {...row.original} />,

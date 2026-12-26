@@ -185,6 +185,7 @@ describe('help and menu', () => {
                     totalCents: 0,
                 },
             },
+            off: 2,
             today: { closed: false, closes: '21:00', opens: '12:00' },
         };
         const menuFor = (role: Role, today = figures.today) =>
@@ -198,6 +199,8 @@ describe('help and menu', () => {
             '2 nieuw',
             '0 in bereiding',
             'Openstaand (4)',
+            '2 producten of opties staan uit op de website',
+            'Voorraad (2 uit)',
         ]) {
             expect(menuFor(Role.Staff)).toContain(part);
         }

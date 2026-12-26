@@ -4,13 +4,16 @@ import {
     createContext,
     type ReactNode,
     useContext,
+    useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 
 import { DISHES_ANCHOR } from '~/components/frame/bar-rules';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { ListStep, useList } from '~/components/page/list';
+import { measureTypedWord } from '~/features/measuring';
 
 import {
     type CategoryGroup,
@@ -57,10 +60,18 @@ export function CatalogueWishProvider({
 }: CatalogueWishProviderProps) {
     const { asked, move } = useList();
     const [isFilterOpen, setFilterOpen] = useState(false);
+    const measuredWord = useRef(selection.word);
     const wished = useMemo(
         () => (asked === null ? selection : selectionAt(asked, book)),
         [asked, book, selection],
     );
+
+    useEffect(() => {
+        if (measuredWord.current !== selection.word) {
+            measuredWord.current = selection.word;
+            measureTypedWord(selection.word);
+        }
+    }, [selection.word]);
 
     return (
         <WishContext
@@ -91,28 +102,29 @@ export function useCatalogueWish(): CatalogueWish {
     return wish;
 }
 
+export function isStacked(): boolean {
+    return window.matchMedia(STACKED).matches;
+}
+
 export function showListStart(isSmooth: boolean): void {
     const list = document.getElementById(DISHES_ANCHOR);
     if (!list) {
         return;
     }
-    const isStacked = window.matchMedia(STACKED).matches;
+    const stacked = isStacked();
     const headerBottom =
         document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
     const start =
         list.getBoundingClientRect().top +
         Number.parseFloat(getComputedStyle(list).paddingTop);
-    if (isStacked || start < headerBottom) {
+    if (stacked || start < headerBottom) {
         window.scrollTo({
-            behavior:
-                isSmooth && isStacked && !hasReducedMotion()
-                    ? 'smooth'
-                    : 'instant',
+            behavior: isSmooth && !hasReducedMotion() ? 'smooth' : 'instant',
             top:
                 start +
                 window.scrollY -
                 headerBottom -
-                (isStacked ? STACKED_GAP : GAP),
+                (stacked ? STACKED_GAP : GAP),
         });
     }
 }

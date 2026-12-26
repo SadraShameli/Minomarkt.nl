@@ -65,6 +65,12 @@ export const MeasuringWishes = z.object({
 
 export type MeasuringWishes = z.input<typeof MeasuringWishes>;
 
+export class MeasurementsFull extends Error {
+    constructor() {
+        super('The files of measuring are full. Remove some first');
+    }
+}
+
 export interface Measurements {
     readonly all: readonly SpeedMeasurement[];
     readonly running: SpeedMeasurement | null;
@@ -108,7 +114,7 @@ export async function startMeasuring(
     await stopMeasuring(place);
     await store.removeOld(now);
     if (await store.isFull()) {
-        throw new Error('The files of measuring are full. Remove some first');
+        throw new MeasurementsFull();
     }
     const measuring: Measuring = {
         ...chosen,
