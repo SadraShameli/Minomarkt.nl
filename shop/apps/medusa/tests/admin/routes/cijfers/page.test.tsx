@@ -118,6 +118,31 @@ describe('the page Cijfers', () => {
         expect(screen.queryByRole('link', { name: '#51' })).toBeNull();
     });
 
+    it('links the number of an order, not a number at Mollie', async () => {
+        known.askShop.mockResolvedValue({
+            answer: {
+                ...VIEW,
+                blocks: [
+                    {
+                        columns: ['Datum', 'Nummer'],
+                        kind: 'table',
+                        rows: [
+                            [text('9 jan'), { kind: 'count', value: 12 }],
+                            [text('9 jan'), text('13')],
+                            [text('Totaal'), { kind: 'count', value: 2 }],
+                        ],
+                        title: 'Bestellingen',
+                    },
+                ],
+            },
+            isDone: true,
+        });
+        show('/cijfers?tab=standard&name=orders');
+        await screen.findByRole('link', { name: '#12' });
+        expect(screen.queryByRole('link', { name: '#13' })).toBeNull();
+        expect(screen.queryByRole('link', { name: '#2' })).toBeNull();
+    });
+
     it('says when it is busy, and when it failed', async () => {
         known.askShop.mockResolvedValue({ isDone: false, problem: null });
         show();
