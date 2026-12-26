@@ -79,6 +79,8 @@ All 124 lines of P20. Each stands by its name in [tasks.md](tasks.md) or in a ta
 - A refund that is divided over two payments gives one mail.
 - A link in an old mail works until it expires, and then says what to do.
 - A customer objects to review requests after the request was planned: nothing goes out.
+- The owner puts a wrong step back and staff do it again: "ready" is not sent a second time.
+- A mail about sign-in never says whether another address has an account: the page answers the same for every address, and only the owner of that address reads which mail came.
 - The closed-day reason, notes for staff and prices of other orders are never in a customer's mail.
 
 ## Not in this part

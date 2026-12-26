@@ -6,7 +6,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Base
 
-- [ ] **P17-T001** Shape of a screen: title, sections, buttons, pages, private, protected, cut at 4,096 characters without breaking a tag; the same screen as plain text for the command line of P28
+- [ ] **P17-T001** Shape of a screen: title, sections, buttons, pages, private, protected, cut at 4,096 characters without breaking a tag, parts that fold out, previews of links off; the same screen as plain text for the command line of P28
   - Files: `shop/apps/medusa/src/telegram/screen.ts`, `shop/apps/medusa/src/telegram/screen-text.ts`, `shop/apps/medusa/src/telegram/screen.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019
@@ -48,7 +48,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T004
   - Done when: Scenarios 5, 6 and 7 of the spec; each outcome is in the action log
 
-- [ ] **P17-T008** [P] Forms in several steps: reading text, whole number, amount, discount, date and time as today; skip words, "stop", 15 minutes
+- [ ] **P17-T008** [P] Forms in several steps: reading text, whole number, amount, discount, date and time as today; skip words, "stop", 15 minutes; every row of the spec's "Forms with questions": step counter, example in the answer field, own chat when it starts in a group
   - Files: `shop/apps/medusa/src/telegram/forms/base.ts`, `shop/apps/medusa/src/telegram/forms/values.ts`, `shop/apps/medusa/src/telegram/forms/values.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T003, T004
@@ -74,11 +74,11 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Card
 
-- [ ] **P17-T012** The order card: building, fingerprint, posting and editing per chat, repairing
+- [ ] **P17-T012** The order card: building, with "Recente activiteit" only on the screen that a person opens, and the allergens the customer avoids on an open order; fingerprint, posting and editing per chat, repairing
   - Files: `shop/apps/medusa/src/telegram/card.ts`, `shop/apps/medusa/src/workflows/telegram/sync-card.ts`, `shop/apps/medusa/src/workflows/telegram/repair-cards.ts`, `shop/apps/medusa/src/subscribers/telegram/order-card.ts`, `shop/apps/medusa/src/telegram/card.test.ts`
   - Lines: FR-037; New order, and order cancelled or failed
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P04-T009; P16-T002; P17-T001, T002, T006, T009
-  - Done when: Scenarios 1, 3, 4 and 10; an old event never puts back an old state; a finished order shows no personal data
+  - Done when: Scenarios 1, 3, 4 and 10; the posted card never shows "Recente activiteit"; an old event never puts back an old state; a finished order shows no personal data
 
 - [ ] **P17-T013** [P] Buttons on the card: next step, delay, not picked up, picked up after all; the answer to a button of the old shop
   - Files: `shop/apps/medusa/src/telegram/screens/order-actions.ts`, `shop/apps/medusa/src/telegram/screens/old-button.ts`, `shop/apps/medusa/src/telegram/screens/order-actions.test.ts`
@@ -116,7 +116,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/apps/medusa/src/telegram/commands/notitie.ts`, `shop/apps/medusa/src/telegram/commands/notities.ts`, `shop/apps/medusa/src/telegram/forms/note.ts`, `shop/apps/medusa/src/telegram/forms/note.test.ts`
   - Lines: /notitie; /notities
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T003; P17-T008, T010
-  - Done when: A note of 1,001 characters is refused with the limit; the person and channel are saved with it
+  - Done when: A note of 1,001 characters is refused with the limit; `/notities` also shows the lines of the shop itself, as "systeem"; the person and channel are saved with it
 
 - [ ] **P17-T019** [P] `/opgehaald`: tick, check, confirm
   - Files: `shop/apps/medusa/src/telegram/commands/opgehaald.ts`, `shop/apps/medusa/src/telegram/screens/hand-over-many.ts`, `shop/apps/medusa/src/telegram/screens/hand-over-many.test.ts`
@@ -176,7 +176,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/apps/medusa/src/telegram/commands/coupon.ts`, `shop/apps/medusa/src/telegram/screens/coupon.ts`, `shop/apps/medusa/src/telegram/forms/coupon.ts`, `shop/apps/medusa/src/telegram/forms/coupon.test.ts`
   - Lines: /coupon
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T008, T010; P21-T012, T013
-  - Done when: A code in use, a wrong discount and a day in the past are refused at the right question; the welcome code has no "Schakel uit"
+  - Done when: A code in use, a wrong discount and a day in the past are refused at the right question; the welcome code has no "Schakel uit"; the screen of one coupon shows every condition it has
 
 - [ ] **P17-T029** [P] `/printer` with the receipt of one order
   - Files: `shop/apps/medusa/src/telegram/commands/printer.ts`, `shop/apps/medusa/src/telegram/screens/receipt.ts`, `shop/apps/medusa/src/telegram/screens/receipt.test.ts`
@@ -198,11 +198,11 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Alerts
 
-- [ ] **P17-T032** Alerts: the list of kinds that P04 reads, one shape for topic, sound, text, buttons and "still useful"; one general text for every kind without an own file; the line in the topic "Log"
-  - Files: `shop/packages/emails/src/chat/index.ts`, `shop/packages/emails/src/chat/general.ts`, `shop/apps/medusa/src/subscribers/telegram/staff-log.ts`, `shop/packages/emails/src/chat/index.test.ts`
+- [ ] **P17-T032** Alerts: the list of kinds that P04 reads, one shape for topic, sound, text, buttons and "still useful"; one general text for every kind without an own file; the text of the line in the topic "Log", which `log-action` of P03 queues
+  - Files: `shop/packages/emails/src/chat/index.ts`, `shop/packages/emails/src/chat/general.ts`, `shop/packages/emails/src/chat/staff-log.ts`, `shop/packages/emails/src/chat/index.test.ts`
   - Lines: FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T006, T009; P20-T001
-  - Done when: One row per chat and event; a deleted topic falls back to the group; "Log" never goes to an own chat; every value of `AlertKind` has an own or the general text, and `figures_differ` and `erase_failed` reach only owners' chats
+  - Done when: One row per chat and event; a deleted topic falls back to the group; "Log" never goes to an own chat, has a text for each of its seven actions and no personal data; every value of `AlertKind` has an own or the general text, and `figures_differ` and `erase_failed` reach only owners' chats
 
 - [ ] **P17-T033** [P] Job for orders due in 60 minutes or overdue
   - Files: `shop/apps/medusa/src/jobs/order-alerts.ts`, `shop/packages/emails/src/chat/order-due.ts`, `shop/packages/emails/src/chat/order-overdue.ts`, `shop/apps/medusa/src/jobs/order-alerts.test.ts`
@@ -214,7 +214,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/packages/emails/src/chat/refund-failed.ts`, `shop/packages/emails/src/chat/chargeback.ts`, `shop/packages/emails/src/chat/outside-refund.ts`, `shop/packages/emails/src/chat/late-payment.ts`, `shop/packages/emails/src/chat/payment.ts`, `shop/packages/emails/src/chat/order-failed.ts`, `shop/packages/emails/src/chat/money.test.ts`
   - Lines: New order, and order cancelled or failed; Automatic refund failed; Chargeback, or a refund made outside the shop; Payment arrived late for a pickup time that is full or impossible; Online payment on a cash, paid or cancelled order, or with another amount
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T032
-  - Done when: Each outcome of M3 has exactly one text; each says what to do
+  - Done when: Each outcome of M3 has exactly one text; each says what to do; `order_failed` never says that the time is free, because the hold still runs
 
 - [ ] **P17-T035** [P] Alerts about dishes: sold out, low, below stock, no VAT rate, preorder without a limit
   - Files: `shop/packages/emails/src/chat/stock.ts`, `shop/packages/emails/src/chat/dish-check.ts`, `shop/packages/emails/src/chat/stock.test.ts`

@@ -18,6 +18,7 @@ From [coverage.md](../001-nextjs-shop/coverage.md):
 - Staff actions: "Download sales figures", "See sales over a chosen period", "Download the tax report".
 - Background work: "Morning report", "Evening report", "Google figures to the owners, …".
 - Reports: all 26 lines, from "Staff: sales" to "Downloads: image and table file".
+- Also: the words that visitors search for, which Relevanssi's page "User searches" shows today, and the file with all orders, because Medusa's own export stays closed.
 
 The commands in Telegram belong to P17, the points themselves to P21, the workflow that changes a VAT rate to P02 (FR-053), the connection with Google to P27, showing a file as PDF or image to the render container of P01. This part does make the page and the address with which the owner changes a rate.
 
@@ -30,7 +31,7 @@ Every report names its date in its first line (FR-045). There are four, and no r
 | Afhaaldag | The day of the pickup time. After a cancel: the last time the order had | Last row of the order in `pickup_booking`, field day |
 | Besteldag | The day the customer placed the order | `order_record`, placed at, in Dutch time |
 | Boekdag | The day the amount was booked: the sale when the order was received (paid, or placed when paying in the shop), a refund or chargeback on its own day | `amount_row.booked_on` |
-| Btw-dag | The day that counts for VAT: besteldag or afhaaldag, by the setting `ordering.vatDay` (the bookkeeper's answer, FR-053). A refund, chargeback or correction counts on its own day | The tax day that is stored with the row, see [plan.md](plan.md), "The tax day" |
+| Btw-dag | The day that counts for VAT: besteldag or afhaaldag, by the setting `ordering.vatDay` (the bookkeeper's answer, FR-053). An order change counts on the later one of the order's tax day and the day of the change. A refund, chargeback or correction counts on its own day | The tax day that is stored with the row, see [plan.md](plan.md), "The tax day" |
 
 Under the date each report says in one line what is in it: "Met statiegeld en btw. Zonder onbetaalde en geannuleerde bestellingen. Terugbetalingen staan apart."
 
@@ -42,13 +43,13 @@ Date: **afhaaldag**, as today. An order is in it from the moment it is received.
 
 | Figure | Line | Definition | Source |
 | --- | --- | --- | --- |
-| Bestelwaarde | Staff: sales | Sum of `net_cents` of the rows `sale` and `change` of the counting orders. With VAT and deposit, after discounts, before refunds | `amount_row` |
+| Bestelwaarde | Staff: sales | Sum of `net_cents` of the rows `sale` and `change` of the counting orders, with a `reversed` row that a later `sale` of the same order follows on (moved to another tax day, or picked up or paid after all). So no order counts twice. With VAT and deposit, after discounts, before refunds | `amount_row` |
 | Bestellingen | Staff: orders | Number of counting orders. "Totaal" also counts cancelled ones | `order_record` |
 | Gemiddeld | Staff: sales | Bestelwaarde divided by Bestellingen, rounded to a cent; no orders gives € 0,00 | The two above |
-| Betaald | Staff: sales | Money received for the orders of the period: booked online payments and cash recorded at pickup. Refunds are not taken off | `mollie_payment` with outcome `booked`; Medusa's captures of `pp_system_default` |
+| Betaald | Staff: sales | Money received for the orders of the period: booked online payments and cash recorded at pickup that was not taken back by "Een stap terug". Refunds are not taken off | `mollie_payment` with outcome `booked`; `cash_payment` |
 | Terugbetaald | Staff: sales | Rows `refund` minus rows `refund_failed` of the orders of the period, as a positive amount, also of cancelled orders | `amount_row` |
 | Teruggehaald door de bank | Staff: sales | Rows `chargeback` minus `chargeback_reversed`; shown only when it is not zero | `amount_row` |
-| Nog te ontvangen | Staff: sales | Per order all its rows minus money received plus money given back, when that is above zero | `amount_row` and the payments above |
+| Nog te ontvangen | Staff: sales | "Open" of `readOrderMoney`, when that is above zero | [data-model.md](../001-nextjs-shop/data-model.md), "What an order still owes" |
 | Meest bestelde gerechten | Staff: best-selling dishes | Pieces per dish of the counting orders. Dishes in a package count as dishes, a deposit does not. Top 3 in Telegram and in the evening report, the whole list in the dashboard. A tie: by name | `order_line_amount`, name of that time |
 | Drukste uren | Staff: busiest hours | Counting orders per hour in which the pickup time starts, "17:00 tot 18:00". Top 3 in Telegram, all hours in the dashboard | `pickup_booking` |
 | Eerste en laatste afhaaltijd | Staff: busiest hours | The earliest and latest pickup time of the day | `pickup_booking` |
@@ -57,8 +58,24 @@ Date: **afhaaldag**, as today. An order is in it from the moment it is received.
 | Betaalmethode | Staff: payment method | Counting orders and Bestelwaarde per way of paying: iDEAL, card, other method by name, or "Betalen bij afhalen". An order that was paid online after choosing cash counts as online | `mollie_payment.method`, `order_record` way of paying |
 | Afhandeling | Staff: outcome | Number picked up, not picked up, cancelled, ready with the time passed, not ready with the time passed; and new, in preparation, ready | `order_record`, state; `pickup_booking` |
 | Met een opmerking | Staff: orders | Orders with a note of the customer or of staff. A note that the system wrote counts only when staff must act on it | The order's note, `order_note` |
-| Contant ontvangen | Staff: cash received and still due | Cash recorded at pickup, minus refunds that were given by hand for those orders | Medusa's captures of `pp_system_default`; `refund_record` with way `by_hand` |
+| Contant ontvangen | Staff: cash received and still due | Cash recorded at pickup, minus refunds that were given by hand for those orders | `cash_payment`; `refund_record` with way `by_hand` |
 | Nog contant te ontvangen | Staff: cash received and still due | "Nog te ontvangen" of orders whose way of paying is cash | As above |
+
+### Which orders count
+
+| State of the order | Bestelwaarde, dishes, hours, origin, way of paying | "Totaal" | Betaald, Terugbetaald |
+| --- | --- | --- | --- |
+| Waiting for payment, payment expired | No | No | No |
+| Received, preparing, ready, picked up | Yes | Yes | Yes |
+| Not picked up | Yes, as today | Yes | Yes |
+| Cancel requested | Yes, until it is cancelled | Yes | Yes |
+| Cancelled | No | Yes | Yes |
+| Everything refunded | No | Yes | Yes |
+| Partly refunded | Yes, for the full value; the refund stands apart | Yes | Yes |
+
+An order that was paid in two ways, for example online with a difference in the shop, has both amounts in "Betaald". Under "Betaalmethode" it stands once, with its first paid way, and its whole value. "Contant ontvangen" has only the cash part. A payment that was sent back because it was double or did not belong to the order is in no figure (M8). An order that was changed counts with its value of now.
+
+Equal numbers stand in order of the name, and for hours in order of time. An erased person is "Verwijderde klant", an unknown origin "Onbekend", a dish without a category "Zonder categorie".
 
 ### Comparison
 
@@ -82,6 +99,7 @@ A difference is shown in percent of Bestelwaarde and in number of orders. When t
 | Points | Owner; staff see points per customer in P21 |
 | Deposits, preorders, reviews | Staff |
 | Standard reports, tax report, comparison with Mollie | Owner |
+| Zoekwoorden, and the file with all orders | Owner |
 
 This is today's division, also in Telegram.
 
@@ -96,6 +114,8 @@ This is today's division, also in Telegram.
 | Once by | Key `report:morning:<day>:<chat>` | Key `report:evening:<day>:<chat>` |
 
 Both can be opened at any time, in Telegram and in the dashboard, and then show the present moment.
+
+On a closed day both reports still come: the morning report says "Vandaag is afhalen gesloten" and the reason when there is one. They come once per chat and day, also after a restart. A report that was missed still comes within one hour after its time, later that day it does not. 09:00 and 21:00 are Dutch times, also on the days the clock changes. On the evening of the switch the old shop sends the evening report before it stops; the next morning report comes from the new shop, by the command of [switch-plan.md](../001-nextjs-shop/switch-plan.md).
 
 ## Owner figures
 
@@ -121,6 +141,12 @@ A source that has no complete figures for the period, or does not answer, shows 
 | Voorbestellingen | On request: preorders | Per pickup day from today and per dish: pieces ordered minus refunded, pieces still to prepare (received or in preparation), order until, left, sold out or closed | Afhaaldag | `dish_details`, `order_line_amount`, stock |
 | Beoordelingen | On request: reviews | Requests sent today and in 7 days; orders that can get one now; skipped orders per reason; whether the mail is on; reviews that wait; new reviews and average stars over a period | Day of sending; day of the review | `review_request`, `review`, the rule of P20 |
 
+| Zoekwoorden | What visitors look for (new line, asked in the fourth review) | Two lists over 1 to 90 days: words that were searched most, and words that gave no result, each with the number of times, the number of results of the last time and the last day | Day of the search | `search_word`: words of the search page, no visitor |
+
+**Statiegeld** shows per dish: price, deposit, price without deposit, number of choice groups. With a category chosen it also lists that category's dishes without a deposit, and counts them, as `wp mino deposit audit` does today.
+
+**Zoekwoorden** has 30 days at the start, pages of 50, and a table file. The search log keeps 90 days, so an older period cannot be chosen. No word is searched yet: "Er is in deze periode nog niets gezocht."
+
 The reasons for skipping are those of today: not picked up, no usable address, closed together with others, no notice or objected, stopped, asked recently, nothing to ask.
 
 ## Standard shop reports
@@ -142,13 +168,27 @@ Definitions of the columns with money, all from `amount_row` or `order_line_amou
 
 | Column | Definition |
 | --- | --- |
-| Bruto omzet | `gross_cents` of part `goods`, rows `sale` and `change`. With VAT, before discounts |
+| Bruto omzet | `gross_cents` of part `goods`, rows `sale` and `change`, with a `reversed` that a later `sale` follows on. With VAT, before discounts |
 | Kortingen | `package_cents`, `coupon_cents` and `points_cents` of the same rows, each apart |
-| Teruggegeven | `net_cents` of the rows `refund`, `refund_failed`, `chargeback`, `chargeback_reversed` and `reversed`, with their sign |
+| Teruggegeven | `net_cents` of the rows `refund`, `refund_failed`, `chargeback`, `chargeback_reversed`, and of `reversed` when no `sale` follows, with their sign |
 | Netto omzet | `base_cents` of all rows of part `goods`: after discounts and refunds, without VAT |
 | Btw | `vat_cents` of all rows |
 | Statiegeld | `net_cents` of part `deposit` |
 | Totaal | `net_cents` of all rows |
+
+## The file with all orders
+
+Medusa's own export of orders is closed, because it puts the file at a public address ([admin-api.md](../001-nextjs-shop/contracts/admin-api.md)). The button "Bestellingen downloaden" on "Cijfers" replaces it, for the owner. They choose a period, the date (besteldag, afhaaldag or boekdag) and which states.
+
+| Columns | From |
+| --- | --- |
+| Number, placed at, state, pickup day and time, picked up at | `order_record`, `pickup_booking` |
+| Name, phone, email, account or guest, note of the customer | The order |
+| Dishes in one cell: amount, name, choices, package | `order_line_amount` |
+| Origin, way of paying, Mollie's number, coupons | `order_record`, `mollie_payment`, `coupon_use` |
+| Gross, package discount, coupon, points, deposit, total, VAT per rate, refunded, still open | `amount_row` |
+
+The file is a table, always made in the background, stored encrypted, and gone after 24 hours. Only the person who asked can download it, from the same page: "Je bestand wordt gemaakt", then "Downloaden". Making and downloading it are both in the action log, without a name of a customer. An order of an erased person has "Verwijderde klant" and no phone, email or note. A report about dishes with a period is the page "Gerechten"; this file has one line per order.
 
 ## The tax report
 
@@ -167,13 +207,24 @@ Page "Btw", owner only. Period: day, month, quarter or own period. Date: **btw-d
 Rules:
 
 1. Amounts are added in whole cents and never calculated again. No VAT is taken from a total.
-2. The page adds up all orders and refunds of the period one by one and compares them with the totals. Equal: "Klopt: n bestellingen en n terugbetalingen". Not equal: the difference and the orders are shown, the download carries the warning, and the owners get the alert `figures_differ` (FR-052).
-3. A rate that changed inside the period gives two rows, one per rate.
+2. The page checks in two ways. First it adds up all rows of the period one by one, per order, and compares that with the totals. Then it checks each order that has a row in the period without looking at the rows: what the order costs now, less what was refunded of it and what the bank took back, with the VAT, must equal all its rows together. For an order that is cancelled or not picked up, the money that was really kept must equal them. The refunds that arrived must equal the rows `refund` and `refund_failed`. Equal: "Klopt: n bestellingen en n terugbetalingen". Not equal: the difference and the orders are shown, the download carries the warning, and the owners get the alert `figures_differ` (FR-052).
+3. A rate that changed inside the period gives two rows, one per rate. A refund always has the rate of its sale.
 4. A quarter that has passed gives the same figures every time it is opened, because rows are never changed. A correction is a new row on its own day and is named under "Correcties na afloop" when it belongs to an order of an earlier period.
 5. An order that was erased keeps its amounts (FR-050).
-6. The file says: the shop's name, KvK and VAT number, period, btw-dag, made on and by whom, whether the comparison was equal.
+6. A refund of a difference after an order change writes no row of its own: the row `change` already took the amount off. It is counted in "number of refunds" and named apart, so nobody looks for a second amount.
+7. A deposit has its own row with rate 0 until the bookkeeper decides otherwise.
+8. When the check fails, the figures stay visible under a warning with the orders, and every file has the same warning on its first page or first line.
+9. The file says: the shop's name, KvK and VAT number, period, btw-dag, made on and by whom, whether the comparison was equal.
 
 Files: PDF for reading, table with one line per block and rate, and a table with one line per `amount_row` with order number, day, kind, rate and amounts. No name, phone or address in any of them.
+
+### What the bookkeeper still answers
+
+| Question | Changes here | Until then |
+| --- | --- | --- |
+| Does VAT follow the day of ordering or of pickup? | The setting `ordering.vatDay`. New rows get the other day, old rows stay | Day of ordering, as today |
+| VAT on a deposit | The rate of the part "Statiegeld" in P02 | No VAT, as today |
+| Is a receipt enough, or is an invoice needed? | Nothing in the figures; P18 has the document | A receipt |
 
 ## The VAT percentages
 
@@ -210,15 +261,19 @@ Payments that started in the old shop are in it too, because they were moved to 
 12. **Given** a download as PDF, image or table, **When** it is opened, **Then** it shows the same amounts as the screen at the moment of asking.
 13. **Given** a new percentage from the first day of next month, **When** the owner confirms it twice, **Then** it is in the table once, and orders before that day keep their VAT.
 
+14. **Given** visitors who searched for a word without a result, **When** the owner opens "Zoekwoorden", **Then** the word stands in the second list with the number of times.
+15. **Given** the owner asks for the file with all orders of a year, **When** it is ready, **Then** only they can download it, and after 24 hours it is gone.
+16. **Given** an order made cheaper after paying, **When** the difference has gone back, **Then** the sale is lower once and the check says "Klopt".
+
 ## Edge cases
 
 - Midnight and the clock change: a day is a Dutch day, also with 23 or 25 hours. "Same time of day" uses the clock on the wall.
 - An order moves to another pickup day: the staff figures follow the new day. The tax report follows the rule of the ledger.
-- An order is changed after pickup of a part: the row `change` counts on its own boekdag.
+- An order is changed after paying: the row `change` counts on its own boekdag, and for VAT never earlier than that day.
 - An order without a pickup time (some old orders) is only in the total and in reports by besteldag or boekdag. The page says how many there are.
 - An old order whose dish no longer exists keeps its name in the dishes report, without a category: "Zonder categorie".
 - The owner figures go to the own chats of the owners with the bot, never to a group, because a group can hold staff. In a group an owner opens them with `/analyse`, and only they see the answer.
-- A period of several years: the page shows a table per month and stays within the time of a normal page. A table file of more than 10,000 lines is made in the background and offered when it is ready.
+- A period of several years: the page shows a table per month and stays within the time of a normal page. A table file of more than 10,000 lines is made in the background and offered when it is ready, for 24 hours, only to the person who asked.
 - A cell in a table file that starts with `=`, `+`, `-` or `@` and is text gets a sign in front, so it can never run as a formula.
 - No orders at all in a period: zeros in the tax report, one sentence in the others.
 
@@ -230,4 +285,6 @@ Payments that started in the old shop are in it too, because they were moved to 
 | Refund that failed later | Stays in "Terugbetaald" | Taken off again | M8 |
 | Owner figures | To every chat | To owners | Inventory: "to the owners"; `/analyse` is for the owner |
 | Chargeback | In no report | Own line | FR-027 |
+| File with all orders | WooCommerce's download, straight from the page | Made in the background, 24 hours, owner only | Names and phone numbers are in it |
+| Words that visitors search | Relevanssi's page, all time | "Zoekwoorden", 90 days | The search log is kept 90 days |
 | Tax per rate | WooCommerce's tax report | The stored rows | FR-052. Every difference found is listed for SC-012 |

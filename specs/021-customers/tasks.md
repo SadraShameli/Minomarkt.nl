@@ -38,13 +38,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Correcting an account
 
-- [ ] **P21-T006** Correcting name, phone and email address, making an account for a guest, password link, signing out everywhere, disconnecting Google
-  - Files: `shop/apps/medusa/src/workflows/customers/correct-customer.ts`, `shop/apps/medusa/src/workflows/customers/send-password-link.ts`, `shop/apps/medusa/src/workflows/customers/sign-out-everywhere.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/password-link/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/sign-out/route.ts`, `shop/apps/medusa/src/workflows/customers/correct-customer.test.ts`
+- [ ] **P21-T006** Correcting name, phone, email address and address book (add, change, delete, default), making an account for a guest, password link, signing out everywhere, disconnecting Google
+  - Files: `shop/apps/medusa/src/workflows/customers/correct-customer.ts`, `shop/apps/medusa/src/workflows/customers/send-password-link.ts`, `shop/apps/medusa/src/workflows/customers/sign-out-everywhere.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/password-link/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/sign-out/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/addresses/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/addresses/[address]/route.ts`, `shop/apps/medusa/src/workflows/customers/correct-customer.test.ts`
   - Lines: Correct an account or send a password link; FR-036
   - Waits for: P02-T001 to T011; P03-T003, T005; P04-T002; P14-T003, T008, T009
-  - Done when: Scenario 13; an address in use is refused; the sixth password link of a day is refused; an account for a guest goes through `POST /customers/:id` with the id of the guest's customer record; a new account without a password queues `account_created_set_password`, a changed address `email_changed`; every action has its confirmation
+  - Done when: Scenarios 13 and 16; an email address in use is refused; the address book has the checks of the account and always one default; the sixth password link of a day is refused; an account for a guest goes through `POST /customers/:id` with the id of the guest's customer record; a new account without a password queues `account_created_set_password`, a changed address `email_changed`; every action has its confirmation
 
-- [ ] **P21-T007** [P] Widget "Account" with the owner's actions
+- [ ] **P21-T007** [P] Widget "Account" with the owner's actions and the address book
   - Files: `shop/apps/medusa/src/admin/widgets/customer-account.tsx`
   - Lines: Correct an account or send a password link
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T004, T006
@@ -52,17 +52,17 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Points
 
-- [ ] **P21-T008** Correcting points
+- [ ] **P21-T008** Correcting points, with an optional order and an optional day of expiry
   - Files: `shop/apps/medusa/src/workflows/customers/correct-points.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/points/route.ts`, `shop/apps/medusa/src/workflows/customers/correct-points.test.ts`
   - Lines: Correct points; FR-031
   - Waits for: P02-T001 to T011, T034; P03-T003, T005
-  - Done when: Scenarios 4 and 5; zero, too large and below zero are refused; Telegram can start the same workflow
+  - Done when: Scenarios 4 and 5; zero, too large, below zero, an unknown order and a day in the past are refused; a correction without a day never expires; Telegram can start the same workflow
 
-- [ ] **P21-T009** [P] Points expiry in all three settings, and the job of 03:00
+- [ ] **P21-T009** [P] Points expiry in all three settings, and the job of 03:00, which first checks the points of the orders of the past 7 days
   - Files: `shop/apps/medusa/src/workflows/customers/expire-points.ts`, `shop/apps/medusa/src/jobs/expire-points.ts`, `shop/apps/medusa/src/workflows/customers/expire-points.test.ts`
   - Lines: Points expiry; Points; FR-031
-  - Waits for: P02-T001 to T011, T034; P03-T003, T005; P04-T007
-  - Done when: Scenario 6; a second start in one night books nothing; "never" books nothing; one customer that fails stops nobody
+  - Waits for: P02-T001 to T011, T034; P03-T003, T005; P04-T007; P21-T010
+  - Done when: Scenario 6; a second start in one night books nothing; "never" books nothing but still checks the orders; a lost event is repaired; one customer that fails stops nobody
 
 - [ ] **P21-T010** [P] Checking the points of an order after every event, repairing or raising the alert
   - Files: `shop/apps/medusa/src/workflows/customers/check-order-points.ts`, `shop/apps/medusa/src/subscribers/customers/order-points.ts`, `shop/apps/medusa/src/workflows/customers/check-order-points.test.ts`
@@ -78,11 +78,11 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Coupons
 
-- [ ] **P21-T012** Coupons: making, changing, switching off and on, with Medusa's promotion and campaign
-  - Files: `shop/apps/medusa/src/workflows/customers/save-coupon.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/route.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/[id]/stop/route.ts`, `shop/apps/medusa/src/workflows/customers/save-coupon.test.ts`
+- [ ] **P21-T012** Coupons: making, changing, switching off and on, deleting one that was never used, with every condition of `CouponConditions`, on Medusa's promotion and campaign; Medusa's own addresses for writing run the same workflow
+  - Files: `shop/apps/medusa/src/workflows/customers/save-coupon.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/route.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/[id]/stop/route.ts`, `shop/apps/medusa/src/api/admin/promotions/route.ts`, `shop/apps/medusa/src/api/admin/promotions/[id]/route.ts`, `shop/apps/medusa/src/workflows/customers/save-coupon.test.ts`
   - Lines: Make a coupon; Switch off a coupon; Coupons
   - Waits for: P02-T001 to T011, T033; P03-T003, T005
-  - Done when: Every rule of the spec's field table; Medusa's own limits stay empty; an error halfway leaves nothing; the coupon with the live conditions (10%, from € 15, once, alone) can be made
+  - Done when: Every rule of the spec's field table; the promotion has exactly one rule, `shop_coupons` `in` its own id, which P02's hook fills (data-model.md, "What Medusa keeps"); Medusa's own limits stay empty and no other rule is kept, also when Medusa's address is called by hand; a maximum below the minimum, an unknown dish and a wrong address are refused at their field; an error halfway leaves nothing; the coupon with the live conditions (10%, from € 15, once, alone) can be made
 
 - [ ] **P21-T013** [P] Reading coupons: list, state, use per order
   - Files: `shop/apps/medusa/src/workflows/customers/read/coupons.ts`, `shop/apps/medusa/src/workflows/customers/read/coupons.test.ts`
@@ -90,15 +90,15 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T003, T005
   - Done when: The five states follow from one function; scenario 7; use that was given back is shown as such
 
-- [ ] **P21-T014** [P] Page "Kortingscodes"
-  - Files: `shop/apps/medusa/src/admin/routes/kortingscodes/page.tsx`, `shop/apps/medusa/src/admin/routes/kortingscodes/parts/form.tsx`, `shop/apps/medusa/src/admin/routes/kortingscodes/parts/detail.tsx`, `shop/apps/medusa/src/api/admin/shop/coupons/route.test.ts`
+- [ ] **P21-T014** [P] "Kortingscodes" inside Medusa's page for promotions: our list, form and blocks, with the Dutch name
+  - Files: `shop/apps/medusa/src/admin/widgets/coupon-list.tsx`, `shop/apps/medusa/src/admin/widgets/coupon-details.tsx`, `shop/apps/medusa/src/admin/widgets/coupon-use.tsx`, `shop/apps/medusa/src/admin/components/coupons/form.tsx`, `shop/apps/medusa/src/api/admin/shop/coupons/route.test.ts`
   - Lines: Make a coupon; Switch off a coupon; Coupons
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003, T012, T013
-  - Done when: Scenario 8; the welcome coupon explains why it cannot be switched off; staff do not see the page
+  - Done when: Scenarios 8 and 17; every condition can be filled in and read back; `api/rules/customers.ts` gives P03 the hidden sections of `promotion.list` and `promotion.details` and hides the campaigns; the welcome coupon explains why it cannot be switched off; staff do not see the page
 
 ## Reviews
 
-- [ ] **P21-T015** Reviews: service, decisions and answer, and the alert `review_new` at `shop.review.received`
+- [ ] **P21-T015** Reviews: service, decisions and answer, and the alert `review_new` at `shop.review.received`, also for one whose event was lost
   - Files: `shop/apps/medusa/src/modules/reviews/service.ts`, `shop/apps/medusa/src/subscribers/customers/review-received.ts`, `shop/apps/medusa/src/workflows/customers/approve-review.ts`, `shop/apps/medusa/src/workflows/customers/answer-review.ts`, `shop/apps/medusa/src/workflows/customers/read/reviews.ts`, `shop/apps/medusa/src/api/admin/shop/reviews/route.ts`, `shop/apps/medusa/src/api/admin/shop/reviews/[id]/route.ts`, `shop/apps/medusa/src/workflows/customers/approve-review.test.ts`
   - Lines: Approve or answer a review; Reviews
   - Waits for: P02-T001 to T011; P03-T003, T005; P11-T035
@@ -113,7 +113,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 ## Data of a person
 
 - [ ] **P21-T017** The list of sources with personal data: finding, exporting and erasing, one file per source
-  - Files: `shop/apps/medusa/src/workflows/customers/read/person-data.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.ts`, `shop/apps/medusa/src/workflows/customers/erase/account.ts`, `shop/apps/medusa/src/workflows/customers/erase/people.ts`, `shop/apps/medusa/src/workflows/customers/erase/orders.ts`, `shop/apps/medusa/src/workflows/customers/erase/order-extras.ts`, `shop/apps/medusa/src/workflows/customers/erase/documents.ts`, `shop/apps/medusa/src/workflows/customers/erase/points.ts`, `shop/apps/medusa/src/workflows/customers/erase/reviews.ts`, `shop/apps/medusa/src/workflows/customers/erase/requests.ts`, `shop/apps/medusa/src/workflows/customers/erase/messages.ts`, `shop/apps/medusa/src/workflows/customers/erase/telegram.ts`, `shop/apps/medusa/src/workflows/customers/erase/outside.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.test.ts`
+  - Files: `shop/apps/medusa/src/workflows/customers/read/person-data.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.ts`, `shop/apps/medusa/src/workflows/customers/erase/account.ts`, `shop/apps/medusa/src/workflows/customers/erase/people.ts`, `shop/apps/medusa/src/workflows/customers/erase/orders.ts`, `shop/apps/medusa/src/workflows/customers/erase/order-extras.ts`, `shop/apps/medusa/src/workflows/customers/erase/documents.ts`, `shop/apps/medusa/src/workflows/customers/erase/points.ts`, `shop/apps/medusa/src/workflows/customers/erase/reviews.ts`, `shop/apps/medusa/src/workflows/customers/erase/requests.ts`, `shop/apps/medusa/src/workflows/customers/erase/messages.ts`, `shop/apps/medusa/src/workflows/customers/erase/telegram.ts`, `shop/apps/medusa/src/workflows/customers/erase/outside.ts`, `shop/apps/medusa/src/workflows/customers/erase/carts.ts`, `shop/apps/medusa/src/workflows/customers/erase/coupons.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.test.ts`
   - Lines: FR-030
   - Waits for: P02-T001 to T011; P03-T003, T005; P14-T016; P21-T001; P22-T016
   - Done when: Every row of the spec's two tables has its source; a test fails when a table with a name, address or phone number has none; a cancelled order can be erased; a customer with a password and Google has no sign-in identity left; Brevo goes through `forgetContact`, requests through `eraseRequestsOfPerson`, mail at Lettermint through `forgetReceiver`, measuring values and the visitor token at Algolia through `forgetMeasuring` of P26
@@ -122,19 +122,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/apps/medusa/src/workflows/customers/export-person.ts`, `shop/apps/medusa/src/api/admin/shop/people/export/route.ts`, `shop/apps/medusa/src/workflows/customers/export-person.test.ts`, `shop/apps/medusa/src/api/store/shop/privacy/file/route.ts`, `shop/apps/web/src/app/(site)/mijn-gegevens/page.tsx`, `shop/apps/web/src/app/(site)/mijn-gegevens/actions.ts`
   - Lines: FR-030; Find or download the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003, T017
-  - Done when: Nothing of another person is in it; `privacy_copy_ready` is queued for a customer; the link in the mail opens `/mijn-gegevens/` with one button, which calls `POST /store/shop/privacy/file`; the customer's file opens once and is gone after 7 days
+  - Done when: Nothing of another person is in it; `privacy_copy_ready` is queued for a customer; the link in the mail opens `/mijn-gegevens/` with one button, which calls `POST /store/shop/privacy/file`; the customer's file can be opened again and again within the limit "Site form", also after a download that broke off, and is gone after 7 days
 
 - [ ] **P21-T019** [P] Erasing with waiting for open orders, going on after a fault, mail and result; starting `export-person` or `erase-person` at `shop.privacy.confirmed`
   - Files: `shop/apps/medusa/src/workflows/customers/erase-person.ts`, `shop/apps/medusa/src/workflows/customers/release-waiting-requests.ts`, `shop/apps/medusa/src/subscribers/customers/order-finished.ts`, `shop/apps/medusa/src/subscribers/customers/privacy-confirmed.ts`, `shop/apps/medusa/src/jobs/privacy-requests.ts`, `shop/apps/medusa/src/api/admin/shop/people/erase/route.ts`, `shop/apps/medusa/src/api/admin/shop/people/requests/route.ts`, `shop/apps/medusa/src/workflows/customers/erase-person.test.ts`
   - Lines: FR-030; Erase the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005; P04-T002; P21-T003, T017, T018
-  - Done when: a confirmed request from the site starts once; `privacy_erased` is queued before the address goes; after 7 days without success `erase_failed` goes out; scenarios 11, 12 and 14; stopped after each source and started again, the end is the same; amounts and VAT are equal before and after
+  - Done when: a confirmed request from the site starts once; `privacy_erased` is queued before the address goes; after 7 days without success `erase_failed` goes out; scenarios 11, 12 and 14; a confirmed request whose event was lost starts within 15 minutes; stopped after each source and started again, the end is the same; amounts and VAT are equal before and after
 
 - [ ] **P21-T020** [P] Tab "Gegevens": what is found, choosing orders, downloading, erasing, requests that wait and their result
   - Files: `shop/apps/medusa/src/admin/routes/klantgegevens/parts/data.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/erase.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/requests.tsx`
   - Lines: FR-030; Find or download the data of a customer or guest; Erase the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T005, T018, T019
-  - Done when: The confirmation names the person; each source shows gewist, bewaard or nog niet gelukt; the reminder about the old copy is there
+  - Done when: For a guest the sentence "Bel het nummer eerst zelf terug" stands above the result and nothing can be downloaded or erased without the tick; the confirmation names the person; each source shows gewist, bewaard or nog niet gelukt; the reminder about the old copy is there
 
 ## Whole flows
 
@@ -152,7 +152,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Order
 
-1. P21-T001, T002, T006, T008, T009, T010, T012, T013 and T015 wait for no other task of this part, so they can be built side by side.
+1. P21-T001, T002, T006, T008, T010, T012, T013 and T015 wait for no other task of this part, so they can be built side by side. T009 follows T010.
 2. T003 opens the addresses; then the widgets and pages T004, T005, T007, T011, T014 and T016.
 3. T017, T018, T019, T020, one after the other.
 4. T021 and T022 last.

@@ -51,6 +51,7 @@ apps/medusa/src/
 ├── modules/documents/           numbering.ts and Medusa's own files
 ├── workflows/printing/          print-receipt, handle-print-job, save-station, connector/, read/printing.ts
 ├── workflows/documents/         make-document, receipt-source, render-document
+├── jobs/missing-documents.ts
 ├── subscribers/printing/        order-received, order-changed, order-ended, order-picked-up, refund-done
 └── admin/                       routes/bonnen/, widgets/order-prints.tsx, lib/printing/, i18n/printing.ts
 apps/web/src/
@@ -116,7 +117,8 @@ The contract is the connector's own code. The answers stay exactly as they are.
 - The key is compared as SHA-256 in constant time. A lease code is 32 random bytes and stored only as a hash.
 - `cssUrl` is on the shop's own address, taken from the settings and never from a header of the call: the connector refuses another origin.
 - The connector removes script and link tags, puts the stylesheet in the page, blocks every request, and for 80 mm looks for the first `@page` rule. So the compiled stylesheet is one plain file with `@page` at the top, without imports, fonts or images. `compile.ts` makes it so, and a test guards it.
-- `data` is made by `connector-data.ts` and passes today's `receiptDataSchema` unchanged. The text printer prints only name, number, date, rows, dishes, `fees`, total and note. So address, VAT number and receipt number become `rows`; discounts, deposit and "Waarvan btw 9%" with its amount become `fees`.
+- `data` is made by `connector-data.ts` and passes today's `receiptDataSchema` unchanged. The text printer prints only name, number, date, rows, dishes, `fees`, total and note. So address, VAT number and receipt number become `rows`; discounts, deposit and "Waarvan btw 9%" with its amount become `fees`. The connector cuts only dishes, choices and the note at 48 characters, so `connector-data.ts` cuts every row and fee itself, at a space.
+- The page in `html` has one `</head>` and no `<style>` of its own: the connector puts the stylesheet before `</head>` and reads the first `<style>` it finds. JavaScript is off there.
 
 ## Receipts, refund receipts and invoices
 
@@ -134,8 +136,11 @@ The contract is the connector's own code. The answers stay exactly as they are.
 - **Refund of an order with an invoice.** The refund receipt names the invoice too.
 - **Files.** HTML goes to the render container with the stylesheet inside it; PDF or PNG comes back. The HTML for the screen has the same layout. For printing through the browser a small script sets the height of the page for 80 mm, as `receipt.ts` does now.
 - **Names on a file.** `minomarkt-bon-<date>-bestelling-<number>-80mm.pdf` or `-a4`, as now.
+- **Refund of a difference.** `refund_record` says whether a refund belongs to the order or to the difference of a change. For a difference the refund receipt reads the `change` rows of that change, because the refund itself writes none.
+- **A payment that was never booked** has no rows, so no refund receipt is made.
 - **For the customer.** The site's address `/afrekenen/order-received/<number>/bon/?key=` asks Medusa with the private key or the signed-in account and passes the PDF on, never kept in a cache. A signed-in customer goes through `requireCustomer` of P03. `ReceiptLinks` is the part that P13 and P14 put in their slot. The PDF has the customer's own name and phone only in an invoice.
 - **By mail.** This part queues P20's kinds `receipt` at `shop.order.picked_up`, and `receipt_refunded` or `receipt_part_refunded` when a refund receipt is made, through `queueMessage`, with the document in the key.
+- **Nothing forgotten.** Medusa tries a failed listener again (L009), but not for ever. The job `missing-documents`, every 15 minutes, looks at the last 7 days for a received order without a print job, a waiting job whose content is old, a refund that is done without a refund receipt, and an order that is picked up without the mail `receipt` while that mail is on ([contract](../001-nextjs-shop/contracts/events-and-messages.md#when-a-listener-fails)). It starts the same steps with the same keys, so nothing goes out twice. Orders and refunds from before the switch are left alone.
 - **Erasing.** `forgetPerson` replaces name and contact, for P21: in documents through `modules/documents/service.ts`, in print content through `modules/printing/service.ts`, because a module knows no other module.
 - **Old content.** `clearOldContent` in `modules/printing/service.ts` empties print content after 90 days, for P29.
 
@@ -149,6 +154,7 @@ The receipt is styled in Tailwind too (C11). The layouts carry Tailwind classes 
 
 - `readPrinting(scope, order or none, state)` in `workflows/printing/read/printing.ts` gives the stations, the jobs and the jobs of one order, also for Telegram (P17) and the status page (P28).
 - An uncertain job asks through P03's `useConfirmedAction`.
+- The default paper, station and automatic release are the settings group `printing`. The owner saves them on this page through `POST /admin/shop/settings/printing` (`settings.change`), with versions like every setting. Another paper clears the station and automatic release.
 - `routes/bonnen/page.tsx` for staff and owner. The query runs again every 5 seconds; a row that is chosen stays chosen. The buttons come from `job-actions.ts`, which asks `job-machine.ts`.
 - The preview is an `iframe` with `sandbox`, on the address of the receipt.
 - A new print sends one `requestId` made in the browser and keeps it until the board shows it. So an unanswered request that is sent again gives the same job.
@@ -177,6 +183,14 @@ The receipt is styled in Tailwind too (C11). The layouts carry Tailwind classes 
 
 Personal data: looking at the board and downloading a receipt go through P03's log of views. A receipt is never cached and never shown to search engines.
 
+**Safety net per event of this part**, for the list of P04:
+
+| Event | When its listener failed for good |
+| --- | --- |
+| `shop.order.received` | The search for received orders without a first job, at every call of the page or a connector, and `missing-documents` |
+| `shop.order.changed`, `shop.order.ended` | The check of order and fingerprint at `claim` and `begin`, and `missing-documents` |
+| `shop.order.picked_up`, `shop.refund.changed` | The job `missing-documents` |
+
 ## Settled with the lead
 
 All eight points of this part are in the contracts now.
@@ -204,4 +218,4 @@ All eight points of this part are in the contracts now.
 | C13, C34 | Stations, keys and history move with the same ids; start values of the live shop |
 | C20 | Documents stay with the order; print content 90 days |
 | C26 | The connector already runs on Bun |
-| C27 | Dutch, no red; the VAT number is a setting, not in this repository |
+| C27 | Dutch, no red; the VAT number is a setting, not in this repository. Tests and the guide use invented names, numbers and amounts, and `NL000000000B00` as an example number |

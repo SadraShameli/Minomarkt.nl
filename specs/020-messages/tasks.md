@@ -9,34 +9,34 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
 | Group | Tasks |
 | --- | --- |
 | First | T001 |
-| Side by side after T001 | T002, T011, T012, T016 |
+| Side by side after T001 | T002, T011, T016 |
 | Side by side after T002 | T003, T007, T008, T010 |
 | Side by side after T003 | T004, T005, T006, T009, T013 |
-| After their mails, side by side | T014 (T010), T015 (T004, T005, T006, T011), T017 (T009) |
+| After their mails, side by side | T014 (T010), T015 (T004, T005, T006, T011), T017 (T009), then T012 (T005, T014) |
 | Then | T018 |
 | Last, in this order | T019 (also after T012, T014, T015, T016), T020 |
 
 ## Tasks
 
 - [ ] **P20-T001 All kinds, their values and invented data**
-  - Files: `packages/emails/src/messages/index.ts`, one file per kind under `messages/orders/`, `customers/`, `shop/`, `staff/`, `sms/` with kind, schema, group, label, start value and `isStillUseful`; `packages/emails/src/samples/`
-  - Does: every value of `MessageKind`, and every mail in the table "Alerts to staff" of the contract, with the content of the plan's tables A to H and SMS, so that other parts can queue at once. The lead merges this task before the others
+  - Files: `packages/emails/src/messages/index.ts`, one file per kind under `messages/orders/`, `customers/`, `shop/`, `staff/`, `sms/` with kind, schema, group, label, start value and `isStillUseful`; `packages/emails/src/samples/`; `apps/medusa/src/api/rules/messages.ts`
+  - Does: the rows of `ADMIN_RULES` for every address of this part, also the stop links, the stock alerts and the mailbox, so that no address of T008, T013 and T014 stays closed; every value of `MessageKind`, and every mail in the table "Alerts to staff" of the contract, with the content of the plan's tables A to H and SMS, so that other parts can queue at once. The lead merges this task before the others
   - Lines: FR-062
-  - Waits for: P04-T001
-  - Done when: the registry holds every kind of the plan, each start value equals the plan, and each kind has invented data
+  - Waits for: P03-T005; P04-T001
+  - Done when: every address of this part has its rule; the registry holds every kind of the plan, each start value equals the plan, and each kind has invented data
   - Tests: `messages/index.test.ts`: the list of kinds, their switches and the invented data are complete and equal
 
 - [ ] **P20-T002 Layout and blocks**
-  - Files: `packages/emails/src/layout/layout.tsx`, `blocks.tsx`, `colors.ts`, `packages/emails/src/lib/dutch.ts`
-  - Does: today's look (`views/emails/layout.twig` and `parts/`) with react-email: head, foot, all blocks of the plan except the order, light and dark, Outlook, plain text, preview line
+  - Files: `packages/emails/src/layout/tailwind.tsx`, `layout.tsx`, `blocks.tsx`, `packages/emails/src/lib/dutch.ts`
+  - Does: react-email's `Tailwind` with `pixelBasedPreset` and the theme of `packages/theme` as the one wrapper; no colour is written in a mail itself; today's look (`views/emails/layout.twig` and `parts/`) with react-email: head, foot, all blocks of the plan except the order, light and dark, Outlook, small screens of at most 480 pixels, plain text, preview line
   - Lines: FR-062
   - Waits for: P04-T001; P05-T001; P20-T001
   - Done when: one example with every block stands next to today's mail and looks the same on a phone and a computer, and its plain text reads well
-  - Tests: `layout.test.ts`: no red, contrast, an alternative text for each photo, plain text has every link
+  - Tests: `layout.test.ts`: no class or CSS variable is left in the finished mail, no red, contrast, an alternative text for each photo, plain text has every link
 
 - [ ] **P20-T003 [P] The order in a mail**
   - Files: `packages/emails/src/lib/order-content.ts`, `packages/emails/src/layout/order.tsx`
-  - Does: block O from `OrderForStaff` or `OrderView`: card, facts, dishes with choices, packages with savings, refunded amounts, deposit, discounts, points, totals with "Te betalen bij afhalen", customer's note; the extra facts for the shop
+  - Does: block O from `OrderForStaff` or `OrderView`: card, facts, dishes with choices, packages with savings, refunded amounts, deposit, discounts, points, totals with "Te betalen bij afhalen", customer's note, the confirmation text of a dish; the extra facts, product numbers and the link to the dashboard for the shop
   - Lines: FR-062
   - Waits for: P04-T001; P20-T002
   - Done when: every field of today's `OrderEmailField` and every total of today's mail is there, and amounts come only from `Amounts`
@@ -57,7 +57,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
 
 - [ ] **P20-T005 [P] Mails about paying, cancelling and money back**
   - Files: in `packages/emails/src/messages/orders/`: `order-cancelled.tsx`, `order-cancelled-short.tsx`, `order-unpaid.tsx`, `order-on-hold.tsx`, `payment-failed.tsx`, `payment-link.tsx`, `order-refunded.tsx`, `order-part-refunded.tsx`, `payment-returned.tsx`; `apps/medusa/src/subscribers/order-messages/refunds.ts`
-  - Does: the mails, and the listener that queues one refund mail per refund action, also when it is divided over payments
+  - Does: the mails, and the listener that queues one refund mail per refund action, also when it is divided over payments; the text for a difference after a change; none for a payment that was sent back by itself
   - Lines, all in table A: To customers (34): Geannuleerd; Geannuleerd, niet betaald; Geannuleerd, standaard; In de wacht; Betaling mislukt; Betaallink; Terugbetaald; Gedeeltelijk terugbetaald
   - Lines under "Messages to customers":
     - By email, with an address: cancelled
@@ -147,16 +147,16 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
 
 - [ ] **P20-T012 [P] Reminder**
   - Files: `apps/medusa/src/workflows/order-messages/send-reminders.ts`, `apps/medusa/src/jobs/reminders.ts`
-  - Does: the workflow `send-reminders` and its job
+  - Does: the workflow `send-reminders` and its job, which also finds refund mails and stock alerts whose event was lost, over the last 7 days
   - Lines:
     - Pickup reminder to the customer, 4 hours before, for orders placed at least 6 hours ahead
-  - Waits for: P02-T038, T052; P04-T001, T007; P20-T001
+  - Waits for: P02-T038, T052; P04-T001, T007; P20-T001, T005, T014
   - Done when: scenario 2 of the spec holds, also on the days that the clock changes
-  - Tests: `send-reminders.test.ts`: exactly 4 and 6 hours, moved, delayed, cancelled in between, refusal, already sent by the old shop
+  - Tests: `send-reminders.test.ts`: exactly 4 and 6 hours, moved, delayed, cancelled in between, refusal, already sent by the old shop, a lost refund event, a lost dish event, two turns
 
 - [ ] **P20-T013 [P] Review requests and the stop link**
   - Files: `packages/emails/src/messages/customers/review-request.tsx`; `apps/medusa/src/workflows/review-requests/plan-review-request.ts`, `send-review-requests.ts`, `refuse-messages.ts`; `apps/medusa/src/subscribers/review-requests/picked-up.ts`; `apps/medusa/src/jobs/review-requests.ts`; `apps/medusa/src/api/store/shop/refusals/route.ts`; `apps/web/src/app/(site)/afmelden/page.tsx`, `apps/web/src/app/api/afmelden/route.ts`
-  - Does: planning, all checks in the plan's order, the mail with its headers and the `broadcast` route, stopping with one click and through the page, and old stop links. `POST /refusals` starts `refuse-messages`, or `refuse-measuring` of P26 for a refusal of measuring, by its path. The rewrite of the old link in `proxy.ts` is the lead's (L010)
+  - Does: planning, also for a picked up order whose event was lost, all checks in the plan's order, with the field "handed over together with others" of `order_record`, the mail with its headers and the `broadcast` route, stopping with one click and through the page, and old stop links. `POST /refusals` starts `refuse-messages`, or `refuse-measuring` of P26 for a refusal of measuring, by its path. The rewrite of the old link in `proxy.ts` is the lead's (L010)
   - Lines:
     - FR-063
     - Review requests
@@ -177,8 +177,8 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Tests: `send-stock-alerts.test.ts` (twice back, not confirmed, stopped), browser test `tests/browser/messages/stock-alert.spec.ts`
 
 - [ ] **P20-T015 [P] Sending again and notes by staff**
-  - Files: `apps/medusa/src/workflows/order-messages/send-order-message.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/messages/route.ts`, `apps/medusa/src/api/rules/messages.ts`, `apps/medusa/src/admin/components/order-messages.tsx`, `apps/medusa/src/admin/i18n/messages.ts`
-  - Does: the address of the contract, the rows in `api/rules/messages.ts` for every address of this part, the table "Can be sent" per state, one send per press, the SMS when there is no address, the log, and the section "Berichten" that P16 places on the order page
+  - Files: `apps/medusa/src/workflows/order-messages/send-order-message.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/messages/route.ts`, `apps/medusa/src/admin/components/order-messages.tsx`, `apps/medusa/src/admin/i18n/messages.ts`
+  - Does: the address of the contract, the table "Can be sent" per state, one send per press, the SMS when there is no address, the log, and the section "Berichten" that P16 places on the order page
   - Lines:
     - Send an order mail again, or a note to the customer
   - Waits for: P01-T018; P03-T013; P04-T001; P16-T002; P20-T004 to T006, T011
@@ -210,7 +210,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Does: the commands `mails list`, `mails send` and `mails export` as in the plan, with today's names, and invented data for each variant, so that P01's page `bun run mails` shows them all
   - Lines: FR-062
   - Waits for: P01-T015; P04-T001; P20-T004 to T011, T013, T017
-  - Done when: every kind is in both, light, dark and as text, and sending a test changes no order, customer, link or switch
+  - Done when: every kind is in both, light, dark and as text, and sending a test changes no order, customer, link or switch; from the local shop the pictures go along in the mail
   - Tests: `mails.test.ts`: only staff addresses, "Test" in the subject, nothing written to `message`
 
 - [ ] **P20-T019 Browser tests of the messages**
@@ -222,7 +222,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
 
 - [ ] **P20-T020 Comparing with today, name by name**
   - Files: all files of this part
-  - Does: lays every mail next to today's Twig file and test list, checks text, moment, condition and start value against the plan, and fixes what differs. Gives the lead the list of things to see on a real phone
+  - Does: lays every mail next to today's Twig file and test list, checks subject, title, text, moment, condition and start value against the plan, and fixes what differs. Gives the lead the list of things to see on a real phone
   - Lines: FR-062
   - Waits for: P04-T001; P20-T019
   - Done when: every name of tables A to H is ticked with the date, and no text of a customer's mail differs without a reason in the plan

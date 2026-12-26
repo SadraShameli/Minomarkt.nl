@@ -51,9 +51,10 @@ The VAT number of the shop is empty today. Every receipt needs it, so the owner 
 | Search and filter | Order number, name or job number; "Printwachtrij", "Aandacht nodig", "Verzonden en geannuleerd", "Alle taken" |
 | Queue | Per job: order number, name, amount, when it was ordered and how long ago, payment, state of the order, station and paper, pickup time and until when, "Afhaaltijd verstreken", state of the job with time, attempt and message, and the buttons. Sorted by pickup time; history by last change |
 | Preview | The receipt as it is now, on 80 mm or A4 as chosen; "PDF / testafdruk" through the browser; job number, number at the printer, and every step of the job with its time |
+| While nothing is there | "Wachtrij laden…", "Geen printtaken in deze weergave.", "Selecteer een bestelling om de bon en taakgeschiedenis te bekijken." |
 | Settings, owner only | Default paper, default station with that paper, "Nieuwe betaalde bestellingen automatisch vrijgeven", pair a station |
 
-All active jobs are shown, and the last 100 that are done. The page asks for news every 5 seconds, as now.
+All active jobs are shown, and the last 100 that are done. The page asks for news every 5 seconds, as now. On a small screen the list and the preview take turns, with "Terug naar wachtrij".
 
 **Sound** is off until someone switches it on in that browser, because browsers demand that. It plays once when one or more new jobs appear. If it cannot play: "Geluid is niet beschikbaar. Schakel het opnieuw in en controleer het browsergeluid."
 
@@ -98,7 +99,7 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 | Name of the shop, order number, date of ordering | Yes | Yes |
 | Number and date of the receipt | Yes | Yes |
 | Registered name, address, Chamber of Commerce and VAT number of the shop | Yes | Yes |
-| Customer's name and phone | Yes | Only when made by staff for an open order, as now |
+| Customer's name and phone; on an old order with another collector the phone of that collector, as now | Yes | Only when made by staff for an open order, as now |
 | Pickup time, way of paying, state of the payment | Yes | Yes |
 | Each dish with number, choices and price | Yes | Yes |
 | Package discount, coupon, points, deposit | Each as its own line | The same |
@@ -106,6 +107,8 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 | Per VAT rate: amount without VAT and the VAT | Yes | Yes |
 | The customer's note | Yes | Same rule as the name |
 
+- **A refund of a difference.** When an order became cheaper and the difference went back, its refund receipt shows the dishes and amounts of that change.
+- **A payment that was sent back by itself** was never a sale, so it gets no refund receipt. The customer reads it in the mail about that payment.
 - **Refund receipt**: number, date, "hoort bij bon ..." with number and date of the original, what was refunded, amount and VAT per rate, and how it was paid back.
 - **Invoice**: everything of a receipt, its own number in one unbroken row, and the buyer's company name, address and, when given, VAT number and reference.
 - Once made, a receipt, refund receipt or invoice never changes. An order that is changed gets a new receipt that names the one it replaces; the old one stays.
@@ -125,7 +128,7 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 10. **Given** a wrong or withdrawn key, **When** the connector calls, **Then** it gets 401 and learns nothing.
 11. **Given** two stations, **When** one asks for work, **Then** it never sees a job of the other.
 12. **Given** a station that was paired with the old shop, **When** the new shop is open on the same address, **Then** it prints without pairing again.
-13. **Given** the owner, **When** they pair a station with a name and paper and confirm, **Then** the station number and key are shown once, to copy. After closing, the key can never be seen again.
+13. **Given** the owner, **When** they pair a station with a name and paper and confirm, **Then** the station number and key are shown once. The name has at most 80 characters. The key is hidden behind dots with "Sleutel tonen", "Sleutel verbergen" and "Sleutel kopiëren"; when copying fails the page says to copy it by hand. After closing, the key can never be seen again.
 14. **Given** a lost computer, **When** the owner withdraws the station and confirms, **Then** its key stops at once. If it was the default, there is no default any more and automatic release stops.
 15. **Given** another default paper, **When** the owner chooses it, **Then** only stations with that paper can be the default, and the old choice is cleared.
 16. **Given** no printer, **When** staff press "Testbon / PDF", **Then** a test receipt opens in the browser on the default paper with "Bonprinter werkt."
@@ -133,10 +136,20 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 18. **Given** a refund that is done, **When** staff open the order, **Then** its refund receipt is there and names the original.
 19. **Given** a business customer, **When** staff fill in the company and make an invoice, **Then** it gets the next number, and asking again gives the same invoice.
 20. **Given** two people who make invoices at the same moment, **When** both are ready, **Then** the numbers follow each other without a gap or a double.
-21. **Given** no VAT number in the settings, **When** a kitchen receipt is due, **Then** it prints without that line, the page "Bonnen" says that the number is missing, and making an invoice is refused with the reason.
+21. **Given** no VAT number in the settings, **When** a kitchen receipt is due, **Then** it prints without that line, the page "Bonnen" says that the number is missing, and making an invoice is refused with the reason. A download works without that line too, and staff see the same warning next to it.
 22. **Given** an old order, **When** staff ask its receipt, **Then** it shows the amounts and VAT of that time.
 23. **Given** a customer on the private order page, in the account or in a receipt mail, **When** they press "Bon bekijken", **Then** the PDF opens. Without the private key or the right account the answer is the same as for an order that does not exist.
 24. **Given** the receipt mails are switched on, **When** an order is picked up or a refund receipt is made, **Then** one mail with the link goes out. They are off at the start, as now.
+
+## What the bookkeeper still answers
+
+Three answers change a setting and not this part's code.
+
+| Question | Until then | Works with the other answer because |
+| --- | --- | --- |
+| Which day decides the VAT rate, ordering or pickup | The day of ordering | The rate stands on each saved line. When an order moves over a change of the rate and the pickup day counts, P02 saves the lines again and a new receipt follows |
+| VAT on the deposit | As today: its own line, without VAT | The VAT table is made from the saved rows, with a row for every rate that occurs |
+| Is a receipt enough, or must there be an invoice | A receipt for everyone, an invoice when a company asks | Both exist. Only the moment at which an invoice is made would change |
 
 ## The computers in the shop
 
@@ -151,6 +164,10 @@ Its start command names a folder of this repository. That folder keeps working a
 | The database does not answer | The connector gets 503, prints nothing, and tries again after 5 seconds |
 | The connector is offline for a day | Jobs wait. Nothing prints by itself with an old content: the check on a changed order stays |
 | The printer accepts, but the shop cannot be reached | The connector reports again and never prints again. Its own list keeps the attempt |
+| A failed job of a station that was withdrawn is tried again | Refused: "Kies een actief printerstation voor dit bonformaat." Cancel it and make a new job |
+| A line that is wider than the 48 characters of a text printer, such as the address | Cut at a space into two lines by the shop, because the connector only cuts dishes and the note |
+| The computer has an old Chrome or Edge | The guide names the oldest version that draws the receipt; the page "Bonnen" shows the connector's fault |
+| The event of a refund or a pickup was lost | A job finds it within 15 minutes and still makes the refund receipt or sends the receipt mail, once |
 | A job from the old shop is tried again | The receipt has more lines now, so it counts as changed: cancel it and make a new job |
 | Personal data was erased | Documents keep amounts, VAT and dishes; name and contact say "Verwijderd" |
 | Content of print jobs after 90 days | Removed; the steps stay as long as the order |

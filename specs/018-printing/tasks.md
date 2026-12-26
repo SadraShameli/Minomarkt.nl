@@ -12,7 +12,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 | Side by side after T001 | T002, T003, T004, T005 |
 | Then, side by side | T006, T007, T008 |
 | Then, side by side | T009, T010 |
-| Then, side by side | T011, T012, T013 |
+| Then, side by side | T011, T012, T013, then T020 |
 | Screens | T014, then T015, T016 and T017 side by side |
 | For the customer | T018, side by side with the screens |
 | Last | T019 |
@@ -31,11 +31,11 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 - [ ] **P18-T002 [P] Content of a receipt and its fingerprint**
   - Files: `packages/print/src/receipt/build-receipt.ts`, `connector-data.ts`, `fingerprint.ts`, `texts.ts` in the same folder
-  - Does: `Receipt` from order, amounts and settings; the connector's data within `receiptDataSchema`, with shop data as rows and discounts, deposit and VAT as fees; the fingerprint over all that is printed
+  - Does: `Receipt` from order, amounts and settings; the connector's data within `receiptDataSchema`, with shop data as rows and discounts, deposit and VAT as fees, each cut at 48 characters; the phone of another collector on old orders; the fingerprint over all that is printed
   - Lines: FR-054, VAT number of the shop
   - Waits for: P18-T001, P02-T014, P02-T021
   - Done when: every row of the spec's table "What is on a receipt" is in the content, on the text printer too, and amounts are only formatted, never calculated
-  - Tests: `build-receipt.test.ts` (two rates, package, coupon, points, deposit, zero euros, no VAT number, old order), `connector-data.test.ts` against `claimSchema`, `fingerprint.test.ts` (each printed field changes it, the order's state does not)
+  - Tests: `build-receipt.test.ts` (two rates, package, coupon, points, deposit, zero euros, no VAT number, old order), `connector-data.test.ts` against `claimSchema` and with a line of 49 characters, `fingerprint.test.ts` (each printed field changes it, the order's state does not)
 
 - [ ] **P18-T003 [P] The steps of a print job**
   - Files: `apps/medusa/src/modules/printing/job-machine.ts`
@@ -73,11 +73,11 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 - [ ] **P18-T007 [P] Documents and their numbers**
   - Files: `apps/medusa/src/modules/documents/service.ts`, `numbering.ts` in the same folder, `apps/medusa/src/workflows/documents/receipt-source.ts`, `apps/medusa/src/workflows/documents/make-document.ts`
-  - Does: receipt, refund receipt and invoice from the saved amounts; the next number in the same transaction; the same content gives the same document; a changed order gets a new one that names the old; `forgetPerson` for documents
+  - Does: receipt, refund receipt and invoice from the saved amounts; the next number in the same transaction; the same content gives the same document; a changed order gets a new one that names the old; a refund of a difference reads the `change` rows; none for a payment that was never booked; `forgetPerson` for documents
   - Lines: FR-054
   - Waits for: P18-T002
   - Done when: scenarios 18 to 20 and 22 hold, and a write that fails uses no number
-  - Tests: `numbering.test.ts` (ten at once, a failed write, a new year), `make-document.test.ts` (again, changed order, two refunds, invoice then refund, erased person)
+  - Tests: `numbering.test.ts` (ten at once, a failed write, a new year), `make-document.test.ts` (again, changed order, moved over a new VAT rate, two refunds, refund of a difference, a payment that was sent back by itself, invoice then refund, erased person)
 
 - [ ] **P18-T008 [P] The stylesheet's address**
   - Files: `apps/medusa/src/api/print/[file]/route.ts`
@@ -127,6 +127,14 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: staff are refused at the owner's addresses, an uncertain job needs its confirmation, and an invoice without the shop's VAT number is refused
   - Tests: `printing-routes.test.ts` with both roles per address
 
+- [ ] **P18-T020 [P] Documents that were missed**
+  - Files: `apps/medusa/src/jobs/missing-documents.ts`
+  - Does: every 15 minutes, with `defineJob`: finds received orders without a print job, waiting jobs with an old fingerprint, refunds that are done without a refund receipt and picked up orders without their receipt mail while it is on, over the last 7 days and never from before the switch, and starts the steps of T012 with the same keys
+  - Lines: FR-054
+  - Waits for: P18-T012
+  - Done when: a lost event is repaired once, a second turn does nothing, and moved orders get nothing
+  - Tests: `missing-documents.test.ts` (lost event of a received, a changed and a picked up order, lost refund event, mail switched off, moved order, two turns)
+
 ### Screens
 
 - [ ] **P18-T014 Page "Bonnen": queue and preview**
@@ -139,7 +147,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 - [ ] **P18-T015 [P] Stations and settings**
   - Files: `apps/medusa/src/admin/routes/bonnen/stations.tsx`, `pair-drawer.tsx`, `print-settings.tsx` in the same folder
-  - Does: online or offline after 45 seconds, fault of the connector, pairing with number and key to copy once, withdrawing, default paper and station, automatic release, the warning about a missing VAT number
+  - Does: online or offline after 45 seconds, fault of the connector, pairing with number and key to copy once, withdrawing, default paper and station, automatic release, saved as the settings group `printing`, the warning about a missing VAT number
   - Lines: Pair or withdraw a printer station, pair and revoke a station, default printer and paper size, station online or not, automatic release, Printing, VAT number of the shop
   - Waits for: P18-T014
   - Done when: scenarios 13 to 15 can be followed, staff see stations but no owner button, and the key is gone after closing
@@ -147,7 +155,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 - [ ] **P18-T016 [P] Sound**
   - Files: `apps/medusa/src/admin/routes/bonnen/announcements.ts`, `apps/medusa/src/admin/routes/bonnen/sound-switch.tsx`
-  - Does: the current tone, once per group of new jobs, off until switched on, with its warning
+  - Does: the current tone (880 Hz, 0.18 seconds) through Web Audio, also once as a sample when it is switched on, once per group of new jobs, off until switched on, with its warning
   - Lines: sound
   - Waits for: P18-T014
   - Done when: a job that was seen makes no sound again, and leaving the page closes the sound
@@ -173,7 +181,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 - [ ] **P18-T019 Guide and browser tests**
   - Files: `packages/connector/README.md`, `tests/browser/printing/queue.spec.ts`, `connector.spec.ts`, `stations.spec.ts`, `receipts.spec.ts` in the same folder
-  - Does: the guide with the new start command, pairing, starting after signing in on Windows and macOS, moving a paired computer to the new folder, and what to do when a job is uncertain; browser tests of the page; the unchanged connector with the pretend printer of `bun run printer`. Written, not run
+  - Does: the guide with the new start command, pairing, starting after signing in on Windows and macOS, the oldest Chrome or Edge that draws the stylesheet of Tailwind, moving a paired computer to the new folder, and what to do when a job is uncertain; browser tests of the page; the unchanged connector with the pretend printer of `bun run printer`. Written, not run
   - Lines: FR-043, FR-054, The connector's code and the pairing of the computers in the shop
-  - Waits for: P18-T011, P18-T012, P18-T015, P18-T016, P18-T017, P18-T018, P01-T014, P01-T018
+  - Waits for: P18-T011, P18-T012, P18-T020, P18-T015, P18-T016, P18-T017, P18-T018, P01-T014, P01-T018
   - Done when: each scenario of the spec has a test that names its number, the five cases of quickstart.md line 14 are among them, and the guide has no real address, key or station

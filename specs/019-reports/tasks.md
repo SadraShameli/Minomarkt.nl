@@ -22,7 +22,8 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/apps/medusa/src/workflows/reports/read/money-facts.ts`, `shop/apps/medusa/src/workflows/reports/read/money-facts.test.ts`
   - Lines: FR-052; Staff: cash received and still due
   - Waits for: P02-T001 to T011, T038, T046; P03-T005; P19-T001
-  - Done when: An order paid online with a difference paid at pickup is right in both ways of paying; a failed refund is taken off again
+  - Holds: pairs a `reversed` with the `sale` that follows on it; money through `readOrderMoney`
+  - Done when: An order paid online with a difference paid at pickup is right in both ways of paying; a failed refund is taken off again; an order that moved over a tax day, one picked up after "not picked up", and one whose pickup was put back each count once
 
 - [ ] **P19-T004** [P] Helpers that build a `ReportView`, with the line that names the date and what is in it
   - Files: `shop/apps/medusa/src/workflows/reports/read/view.ts`, `shop/apps/medusa/src/workflows/reports/read/view.test.ts`
@@ -94,7 +95,8 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/apps/medusa/src/workflows/reports/read/deposits.ts`, `shop/apps/medusa/src/workflows/reports/read/deposits.test.ts`
   - Lines: On request: deposits
   - Waits for: P02-T001 to T011; P03-T005; P19-T003, T004
-  - Done when: With the deposit switched off it still lists the dishes and says that it is off
+  - Holds: per dish price, deposit, price without deposit and number of choice groups; dishes without a deposit in the chosen category, with their number
+  - Done when: With the deposit switched off it still lists the dishes and says that it is off; a dish without a price has no amount without deposit
 
 - [ ] **P19-T015** [P] Preorders report
   - Files: `shop/apps/medusa/src/workflows/reports/read/preorders.ts`, `shop/apps/medusa/src/workflows/reports/read/preorders.test.ts`
@@ -107,6 +109,12 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Lines: On request: reviews
   - Waits for: P02-T001 to T011; P03-T005; P19-T004
   - Done when: Every reason for skipping has its Dutch name; it uses the same rule as the sending of P20
+
+- [ ] **P19-T031** [P] Search words: most searched, and without a result
+  - Files: `shop/apps/medusa/src/workflows/reports/read/search-words.ts`, `shop/apps/medusa/src/workflows/reports/read/search-words.test.ts`
+  - Lines: On request: Zoekwoorden
+  - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004
+  - Done when: Scenario 14; 91 days is refused; the same word in capitals is one word; no list shows a visitor
 
 ## Standard reports
 
@@ -134,13 +142,20 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T036; P03-T005; P19-T003, T004
   - Done when: Dishes and choices without a number are "Onbeperkt"; VAT per rate reads the same rows as the tax report
 
+- [ ] **P19-T032** [P] Lines of the file with all orders
+  - Files: `shop/apps/medusa/src/workflows/reports/read/order-export.ts`, `shop/apps/medusa/src/workflows/reports/read/order-export.test.ts`
+  - Lines: Download sales figures; Downloads: image and table file
+  - Waits for: P02-T001 to T011; P03-T005; P19-T001 to T003
+  - Done when: One line per order with every column of the spec; an erased person has no name, phone, email or note; a year is read in parts of 500
+
 ## Tax and Mollie
 
 - [ ] **P19-T021** Tax report from `amount_row` only, with the check of FR-052
   - Files: `shop/apps/medusa/src/workflows/reports/read/tax.ts`, `shop/apps/medusa/src/workflows/reports/read/tax.test.ts`
   - Lines: FR-051; FR-052; FR-045
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T003, T004
-  - Done when: Scenarios 2 to 5; a test makes one row wrong on purpose and the difference is shown with its order
+  - Holds: the two parts of the check in the plan, sums and sources
+  - Done when: Scenarios 2 to 5 and 16; tests make a row wrong, write one twice and leave one out, and each time the difference is shown with its order
 
 - [ ] **P19-T022** [P] Calculation of a past quarter for comparing with the old shop: one line per old order and refund, per rate
   - Files: `shop/apps/medusa/src/workflows/reports/read/tax-lines.ts`, `shop/apps/medusa/src/workflows/reports/read/tax-lines.test.ts`
@@ -157,22 +172,24 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 ## Files, addresses and pages
 
 - [ ] **P19-T024** Workflows for files: PDF, image and table; one layout as HTML for the render service; large tables in the background
-  - Files: `shop/apps/medusa/src/workflows/reports/make-report.ts`, `shop/apps/medusa/src/workflows/reports/make-tax-report.ts`, `shop/apps/medusa/src/workflows/reports/table-file.ts`, `shop/apps/medusa/src/workflows/reports/file-layout.tsx`, `shop/apps/medusa/src/workflows/reports/file-layout.css`, `shop/apps/medusa/src/workflows/reports/table-file.test.ts`
+  - Files: `shop/apps/medusa/src/workflows/reports/make-report.ts`, `shop/apps/medusa/src/workflows/reports/make-tax-report.ts`, `shop/apps/medusa/src/workflows/reports/table-file.ts`, `shop/apps/medusa/src/workflows/reports/stored-file.ts`, `shop/apps/medusa/src/workflows/reports/stored-file.test.ts`, `shop/apps/medusa/src/workflows/reports/file-layout.tsx`, `shop/apps/medusa/src/workflows/reports/file-layout.css`, `shop/apps/medusa/src/workflows/reports/table-file.test.ts`
   - Lines: Downloads: PDF; Downloads: image and table file; Download sales figures; Download the tax report
-  - Waits for: P01-T007; P02-T001 to T011; P03-T005; P19-T004, T021
-  - Done when: Scenario 12; a cell that looks like a formula is safe; the file is only for the person who asked; no name in a tax file; a difference of FR-052 raises `figures_differ` once
+  - Holds: files of the background encrypted in `report_file` with person and end; the order export, always in the background
+  - Waits for: P01-T007; P02-T001 to T011; P03-T005, T021; P19-T004, T021, T032
+  - Done when: Scenarios 12 and 15; another person and a person who lost the role get nothing; after 24 hours the file is refused also when the clean-up has not run; a cell that looks like a formula is safe; the file is only for the person who asked; no name in a tax file; a difference of FR-052 raises `figures_differ` once
 
 - [ ] **P19-T025** Addresses with their roles
   - Files: `shop/apps/medusa/src/api/admin/shop/figures/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/file/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/owner/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/requests/[name]/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/standard/[name]/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/file/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/mollie/route.ts`, `shop/apps/medusa/src/api/rules/reports.ts` (also with the rows of `/tax/rates`), `shop/apps/medusa/src/api/admin/shop/figures/route.test.ts`
   - Lines: See sales over a chosen period; Download sales figures; Download the tax report
-  - Waits for: P02-T001 to T011; P03-T005; P19-T005, T011, T013 to T024
-  - Done when: Scenario 9 for every address; each download is in the log
+  - Waits for: P02-T001 to T011; P03-T005; P19-T005, T011, T013 to T024, T031, T032
+  - Holds: also `GET /figures/file?id=` and `GET /figures/requests/search-words`
+  - Done when: Scenario 9 for every address, also search words and the order export; each download is in the log
 
-- [ ] **P19-T026** [P] Page "Cijfers": tabs Vandaag, Periode, Bezoekers en Google, Punten, Statiegeld, Voorbestellingen, Beoordelingen, Winkelrapporten; charts, comparison, downloads
-  - Files: `shop/apps/medusa/src/admin/routes/cijfers/page.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/today.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/period.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/owner.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/requests.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/standard.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/chart.tsx`, `shop/apps/medusa/src/admin/i18n/reports.ts`
+- [ ] **P19-T026** [P] Page "Cijfers": tabs Vandaag, Periode, Bezoekers en Google, Punten, Statiegeld, Voorbestellingen, Beoordelingen, Zoekwoorden, Winkelrapporten; charts, comparison, downloads, "Bestellingen downloaden"
+  - Files: `shop/apps/medusa/src/admin/routes/cijfers/page.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/today.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/period.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/owner.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/requests.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/standard.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/search-words.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/order-export.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/chart.tsx`, `shop/apps/medusa/src/admin/i18n/reports.ts`
   - Lines: FR-044; FR-045; See sales over a chosen period; Download sales figures
   - Waits for: P02-T001 to T011; P03-T005, T013, T016; P19-T025
-  - Done when: Staff see only their tabs; each chart also has its table for a screen reader; loading, empty and fault are shown
+  - Done when: Staff see only their tabs; each chart also has its table for a screen reader; loading, empty and fault are shown, and for a file of the background: busy, ready, failed and gone
 
 - [ ] **P19-T027** [P] Page "Btw": report, check, comparison with Mollie, downloads
   - Files: `shop/apps/medusa/src/admin/routes/btw/page.tsx`, `shop/apps/medusa/src/admin/routes/btw/parts/report.tsx`, `shop/apps/medusa/src/admin/routes/btw/parts/check.tsx`, `shop/apps/medusa/src/admin/routes/btw/parts/mollie.tsx`
@@ -190,16 +207,16 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/tests/browser/reports/figures.spec.ts`, `shop/tests/browser/reports/tax.spec.ts`
   - Lines: FR-044; FR-051; FR-052
   - Waits for: P01-T018; P02-T001 to T011; P03-T005; P19-T026, T027, T030
-  - Done when: Written, not run. Scenarios 1 to 3, 9, 11 and 12 are named tests
+  - Done when: Written, not run. Scenarios 1 to 3, 9, 11, 12 and 14 to 16 are named tests
 
 - [ ] **P19-T029** Reading the whole part against the spec, today's reports in `src/Order/OrderStatsCompiler.php`, `src/Admin/Screen` and `src/Analytics`; fixing what is missing
   - Files: The files above
   - Lines: FR-044; FR-045; FR-051; FR-052
-  - Waits for: P02-T001 to T011; P03-T005; P19-T001 to T028, T030
+  - Waits for: P02-T001 to T011; P03-T005; P19-T001 to T028, T030 to T032
   - Done when: Every figure of the spec has one function and one definition; the list for the owner is complete
 
 ## Order
 
 1. P19-T001 and T004, then T002 and T003.
-2. Side by side: staff figures (T005 to T008), Google (T009, T010), reports on request (T013 to T016), standard reports (T017 to T020), tax and Mollie (T021 to T023).
+2. Side by side: staff figures (T005 to T008), Google (T009, T010), reports on request (T013 to T016, T031), standard reports (T017 to T020) with the order export (T032), tax and Mollie (T021 to T023).
 3. T011 and T012 after the staff figures and Google. T024, T025, the pages T026 and T027, then T030, T028 and T029.

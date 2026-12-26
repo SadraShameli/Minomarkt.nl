@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | Name, texts, address, weight, status, categories, tags | Product pages of the dashboard and their addresses | Nothing |
 | Price, product number | Fields of the one variant | A field in our widget, because Medusa's part for variants is hidden; `price_change` through the hook of P02 |
-| Offer with dates | Price list of the type `sale` with `starts_at` and `ends_at`, which Medusa applies by itself | One screen, the "was" price, the check on overlap |
+| Offer with dates | Price list of the type `sale` with `starts_at` and `ends_at`, which Medusa applies by itself, and Medusa's own screens for it: list, new, change, dates, dishes and prices | The "was" price, the check on overlap and the price history: our routes on Medusa's addresses, and two widgets. See "Offers" |
 | Stock | Inventory item and level at the one location; `manage_inventory` off means unlimited | One field "Voorraad", empty is unlimited |
 | VAT rate per dish | Tax rate rules: `createTaxRateRulesWorkflow`, `deleteTaxRateRulesWorkflow` | The choice "9%" or "21%" and the refusal without one |
 | Categories with order | Product categories with `rank` and dragging in the dashboard | Extra fields in `metadata` |
@@ -32,14 +32,15 @@ Everything in this part stands in Medusa's dashboard and is made with Medusa's c
 ```text
 shop/apps/medusa/src/
 ├── workflows/catalogue/     one file per workflow, read/ for what other parts read
+├── api/admin/price-lists/   route.ts, [id]/route.ts, [id]/prices/batch/route.ts, [id]/products/route.ts: Medusa's addresses, ours
 ├── api/admin/shop/          availability/, dishes/, terms/, choice-groups/, packages/, offers/,
 │                            versions/, catalogue-order/, each with its schema next to the route
 ├── api/rules/catalogue.ts
 ├── jobs/                    return-availability, publish-planned, offers, check-choice-stock
 ├── subscribers/catalogue/   changed, dish-alerts, category-upkeep
 ├── admin/
-│   ├── routes/              beschikbaarheid/, keuzes/, pakketten/, aanbiedingen/, kenmerken/
-│   ├── widgets/             dish-*, category-details, dish-list-actions
+│   ├── routes/              beschikbaarheid/, keuzes/, pakketten/, kenmerken/
+│   ├── widgets/             dish-*, category-details, dish-list-actions, offer-*
 │   ├── components/catalogue/ photo choice, order list, version list, choice rules
 │   └── i18n/catalogue.ts
 └── start-data/              110-terms, 120-choices, 130-packages, 140-dish-details, 145-coupons
@@ -56,8 +57,12 @@ shop/tests/browser/catalogue/
 | Address, weight | `handle`; `weight` | Medusa's own |
 | Product number | Variant `sku` | Widget "Prijs en btw" |
 | Price | Variant price in euro, including VAT | Widget "Prijs en btw" |
-| Offer price with start and end | Price list | Page Aanbiedingen, and a line at the dish |
+| Offer price with start and end | Price list | Widget "Aanbieding" at the dish, as WooCommerce has it there today, and Medusa's page "Aanbiedingen" for several dishes at once |
 | Stock | Inventory level, or unlimited | Widget "Voorraad en beschikbaarheid" |
+| Own limit for "low", empty is the setting of the shop | `dish_details`, own low limit for the stock (empty: `ordering.lowStockAt`) | Same widget, "Melding bij" |
+| Sold individually | `dish_details`, at most one per order | Same widget, "Hoogstens één per bestelling" |
+| Ordering when the number is zero | Medusa's own `allow_backorder` on the variant, no field of ours | Same widget, "Ook bestellen als de voorraad op is". Off for a preorder |
+| Aankoopnotitie | `dish_details`, note under the dish in the mails of a paid order | Widget "Teksten", "Tekst in de bevestiging": stands below the dish in the mails of an order that is paid (P20) |
 | Photos | Product images, each with Payload's number in the image's `metadata.photo_id`; the first is the thumbnail | Widget "Foto's" |
 | Categories, tags | Medusa's | Medusa's own |
 | Allergens, ingredients, diets | Links to `dish_term` | Widget "Kenmerken" |
@@ -88,6 +93,7 @@ shop/tests/browser/catalogue/
 
 | Field of today | New place |
 | --- | --- |
+| Name in the list of the admin, such as "Extra's bij pizza", apart from the title that customers read | `choice_group`, name for staff. Two groups may have the same title |
 | Titel, Hulptekst, Selectietype, Verplicht, Min. and Max. selecties | `choice_group` |
 | Alleen tonen als groep, bij optie(s) | `choice_group`, chosen from a list and not typed |
 | Label, Korte beschrijving, Standaard geselecteerd, Beschikbaar | `choice` |
@@ -99,8 +105,8 @@ shop/tests/browser/catalogue/
 | Field of today | New place |
 | --- | --- |
 | Name, address, photo, status | Product of the type "pakket" |
-| Subtitel, Vierkante foto, Prijsmodus, Waarde | `package_details` |
-| Omschrijving | Product `description` |
+| Subtitel, Vierkante foto, Prijsmodus, Waarde | `package_details`. Without a square photo the normal one is cut square, as today |
+| Omschrijving | Product `description`. Help text of today: the first sentence names the contents, the rest stands on the package's page |
 | Producten in dit pakket, Product, Aantal | `package_item` |
 | Order of the packages | `package_details` |
 
@@ -151,9 +157,20 @@ Publishing has one check, `mayPublish`, used by `save-dish`, by the route rule o
 
 ### Offers
 
-One price list per offer, so each has its own dates. `set-offer` checks the overlap, the amount and the dates, writes the price list and `price_change`, both undone together. Medusa applies the dates itself at each reading of a price. The job `offers` looks every 15 minutes for lists that started or ended and sends `shop.dish.changed`, so site, search and Google follow. The cart asks Medusa and is right to the second.
+Medusa's own price list screens stay in use, renamed "Aanbiedingen" in our language file. Read in `@medusajs/dashboard` 2.25.5, `src/routes/price-lists`:
 
-`price_change` gets a row when an offer is made, with its dates. An offer that is stopped earlier gets a new row with the normal price; rows are never changed.
+| Screen | Works for an offer? | What we do |
+| --- | --- | --- |
+| List | Yes: name, state (running, planned, ended, draft), number of prices, search on date | Kept |
+| New, in three steps: details, dishes, prices | Yes: name, state, text, start and end to the minute, choosing dishes with search, one price per dish in a grid. It starts on type `sale` and state active | Kept. It also has the type "override", customer groups, prices per region and per amount, and shows variants for choices. The form cannot be changed: it has no place for a widget, and `getFormFields` is only in the product forms. So our route refuses those by name |
+| One price list: details, dishes with prices, dates | Yes. Zones `price_list.details` and `price_list.details.side` | Kept, with the widgets "Van-prijs en controle" and "Prijsgeschiedenis" |
+| Changing details, dates, prices; adding and removing dishes; deleting | Yes | Kept. All go through our routes |
+
+Medusa's workflows for price lists have no hook (searched `core-flows/dist/price-list`), so `price_change` cannot be written from there. That is why the writing addresses are ours: `POST /admin/price-lists`, `POST` and `DELETE /admin/price-lists/:id`, `POST /admin/price-lists/:id/prices/batch` and `POST /admin/price-lists/:id/products`. They take the same body and give the same answer as Medusa's, and run `set-offer` or `end-offer`. A mistake comes back as a sentence, which Medusa's form shows while everything typed stays. The widget "Aanbieding" at a dish uses `/admin/shop/offers` with the same workflow, and makes a list with one dish.
+
+`set-offer` takes one or more dishes. Per dish it checks: a dish with a price, not a package, not the hidden product "Keuzes" and not a variant for a choice; one price in euro for everybody; lower than the normal price; end after start; no other active list with this dish in the same days. It writes the price list with Medusa's steps and `price_change` per dish, all undone together. A draft list checks the same, but writes no `price_change` until it is active. Changing is the owner's normal work on prices, so it asks no confirmation; deleting asks through Medusa's own question, and writes to the action log like the rest. Medusa applies the dates itself at each reading of a price. The job `offers` looks every 15 minutes for lists that started or ended and sends `shop.dish.changed`, so site, search and Google follow. Its first step is the safety net for lost events: it looks at all published dishes without a VAT rate and all preorders without a stock number, and raises `dish_no_vat` and `preorder_no_limit` through the same function as the subscriber, once per dish until it is put right. The cart asks Medusa and is right to the second.
+
+When `save-dish` sets a normal price at or below a running offer, it asks first and then runs `end-offer` for that dish. That step is added to `save-dish` by the task of the offers, because the offers are built after it. `price_change` gets a row when an offer is made, with its dates. An offer that is stopped earlier gets a new row with the normal price; rows are never changed.
 
 ### Import
 
@@ -162,7 +179,7 @@ Medusa's own import is not used, for three reasons read in `core-flows/product`:
 | Step | Does |
 | --- | --- |
 | Export | One row per dish: all fields of the dish except photos (their numbers only), choices as names of groups, stock and price. Semicolon and a mark for Excel; cells that could be a formula are made harmless |
-| Upload | CSV, at most 2 MB and 1,000 rows, read on the server, never stored |
+| Upload | CSV, at most 2 MB and 1,000 rows, read on the server, never stored. The rule of these two addresses has `body: { sizeLimit: "3mb" }` (P03), because Medusa refuses a body above 100 KB by itself and text in JSON grows a little |
 | Look | Matches on Medusa's id, then product number, then address. Shows new, changed (field by field), unchanged and wrong rows with their number |
 | Do | With the key of that look. All rows in one workflow; a mistake undoes every row. New dishes are drafts. A row that is missing in the file changes nothing: an import never deletes |
 
@@ -187,13 +204,14 @@ Medusa's own price screen, `save-dish`, offers, restoring and the import all end
 | Beschikbaarheid | Staff | What is off with person and time, search, the three buttons, reminder |
 | Keuzes | Owner | Groups with number of dishes; editor with answers, order, condition, allergens, ingredient; which dishes use it |
 | Pakketten | Owner | List in its order; editor with dishes, amounts, rule and the price at once |
-| Aanbiedingen | Owner | Running, planned and past offers; new, change, stop; the "was" price |
 | Kenmerken | Owner | Allergens, ingredients and diets: name, address, text, drawing, place, number of dishes; joining two that mean the same |
 
 | Widget | Zone |
 | --- | --- |
 | Actions above the list: new dish, order, import, export | `product.list` |
-| Prijs en btw, Voorraad en beschikbaarheid, Tonen, Voorbestelling | `product.details.side` |
+| Prijs en btw, Aanbieding, Voorraad en beschikbaarheid, Tonen, Voorbestelling | `product.details.side` |
+| Van-prijs en controle | `price_list.details` |
+| Prijsgeschiedenis | `price_list.details.side` |
 | Foto's, Keuzes, Kenmerken, Extra's, Teksten, Google, Versies | `product.details` |
 | Category details | `product_category.details.side` |
 
@@ -221,7 +239,7 @@ Every form keeps what was typed when saving fails, shows the mistake at its fiel
 | Versions, copy | Medusa's docs and core flows | None |
 | Import with preview | Medusa's import | See "Import" |
 | Off until tomorrow | Restock guide, stock settings | No end time |
-| Offers page | Medusa's price list screens | They work, but know no "was" price, overlap or price history, and admin-api.md closes writing there |
+| Routes on Medusa's price list addresses, two widgets | Hooks in Medusa's price list workflows | There are none. The screens themselves are Medusa's; without our routes overlap, "was" price and price history would be missing |
 
 ## Constraints this part must show
 
@@ -243,4 +261,5 @@ Every form keeps what was typed when saving fails, shows the mistake at its fiel
 | Unchecked allergens ask first, a missing VAT rate refuses | workflows.md, `save-dish`; FR-003 |
 | `replace-photo` is made by P06 | workflows.md, "Catalogue" |
 | `requireVatRate`, `writePriceChange`, `writeVersion` | between-parts.md, "From P02" |
+| Medusa's price list screens, and our routes on its addresses | admin-api.md, "Medusa's own addresses" |
 | `json-2-csv` | research.md, section 5; the lead installs it (L008) |

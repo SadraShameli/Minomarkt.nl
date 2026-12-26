@@ -70,7 +70,7 @@ It also builds the dish and package half of FR-055 (edit, preview, publish, rest
 23. **Given** a package with a dish that is a draft or gone, **When** the owner publishes it, **Then** it is refused with that dish's name.
 24. **Given** an offer with a start and end, **When** the start comes, **Then** the new price counts, and after the end the normal price is back, both without anyone doing something.
 25. **Given** an offer, **When** the owner makes it, **Then** they read which "was" price customers will see, or why there is none yet (FR-022).
-26. **Given** two offers for one dish on the same day, **When** the second is saved, **Then** it is refused.
+26. **Given** two offers for one dish on the same day, **When** the second is saved, **Then** it is refused, also from Medusa's own screen, with the name of the dish and of the other offer.
 
 ### Import, export and checks
 
@@ -83,6 +83,13 @@ It also builds the dish and package half of FR-055 (edit, preview, publish, rest
 
 31. **Given** a dish, **When** the owner sets "Verzegeld of verpakt" to yes, no or "Volgens de categorie", **Then** the cart, the checkout and the order show the text on the cooling-off period that belongs to it (P13). A drink counts as sealed when nothing is chosen, every other dish as fresh.
 
+### Limits of a dish, and offers in Medusa's own screen
+
+32. **Given** a dish with the limit "Hoogstens één per bestelling", **When** a customer asks for two, **Then** the cart keeps one and says so.
+33. **Given** a dish that may be ordered below zero, **When** its number is zero and someone orders it, **Then** the order is accepted, the number is minus one, and staff hear it.
+34. **Given** one price list with five dishes, **When** the owner saves it, **Then** each dish has its offer and its line in the price history, or none of them when one is wrong.
+35. **Given** a price list with a customer group, a quantity or the type "Overschrijving", **When** the owner saves it, **Then** it is refused with the reason, and what was typed stays.
+
 ## Edge cases
 
 - A dish that is in a package is deleted: refused with the names of the packages. It can always be made a draft.
@@ -91,7 +98,9 @@ It also builds the dish and package half of FR-055 (edit, preview, publish, rest
 - Staff open a page that is for the owner: refused and written down.
 - Two owners edit the same dish: the second save is refused with "Iemand anders heeft dit gerecht net gewijzigd", and what was typed stays.
 - A restored version names a category, term or group that is gone: it is left out and named.
-- An offer is higher than or equal to the normal price: refused.
+- An offer is higher than or equal to the normal price: refused. When the normal price drops to or below a running offer: saving asks first, and the offer stops.
+- A preorder day or last time that cannot be read, or only one of the two: the dish cannot be ordered until it is put right, as today.
+- An event about a changed dish gets lost: within 15 minutes the job looks again at dishes without a VAT rate and preorders without a number, so the alert still comes.
 - A stock number below what is held for open orders: allowed, because the kitchen may have less than it thought; the screen shows the shortage.
 - A photo was deleted in Payload: P06 refuses that while a dish uses it.
 - Names of dishes with a sign that a spreadsheet reads as a formula: the export makes them harmless.

@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Building mails | `react-email` 6: `Html`, `Head`, `Font`, `Preview`, `Body`, `Container`, `Section`, `Row`, `Column`, `Heading`, `Text`, `Button`, `Img`, `Link`, and `render` for HTML and plain text | The shop's layout and texts |
 | Looking at mails | The page of P01, `bun run mails`, that lists every template in `packages/emails` | Invented data per kind, in `samples/` |
-| Colours and letter type | The values of `packages/theme` | Written as fixed values in the mail, because mail programs do not read variables |
+| Styling | `Tailwind` of react-email 6.11.23 with its `pixelBasedPreset`. It gets the theme of `packages/theme` as text in its `theme` property, turns classes into inline styles, fills in every CSS variable, and puts what cannot be inline (`dark:`, small screens) in the head. Read in its source (`tailwind.mjs`, `resolve-all-css-variables.mjs`) on 26 December 2026 | One wrapper, `layout/tailwind.tsx`. No second list of colours |
 | Reminder and review request | Pattern of Medusa's abandoned-cart guide | Our conditions |
 | Stock alert | Medusa's Restock Notification guide | Confirming the address, our design |
 | Passwords and addresses of staff | Medusa's own events `auth.password_reset` and `auth.verification_requested` | The mail for each |
@@ -24,7 +24,7 @@ All under `shop/`.
 
 ```text
 packages/emails/src/
-├── layout/                    layout.tsx, blocks.tsx, colors.ts
+├── layout/                    tailwind.tsx, layout.tsx, blocks.tsx, order.tsx
 ├── lib/                       order-content.ts, dutch.ts, sender.ts, MAIL-RECORDS.md
 ├── messages/index.ts, ended.ts  the list, and the names that end with WordPress
 ├── messages/orders/           one file per kind of table A
@@ -76,12 +76,36 @@ One layout for all, with today's sizes: dark rounded head with logo and title, w
 
 Facts in block O, each only when it is filled: way of receiving, name and phone of the person who collects, placed on, state, paid on, discounts, included deposit, refunded amount, points expected after pickup, points added, points spent. For the shop also the order source and the payment number.
 
+- **Tailwind** (C11). Every block has Tailwind classes with the names of `packages/theme`, so a colour is changed in one place for the site, the receipts and the mails. `Head` stands inside the wrapper: react-email stops with an error otherwise. Outlook gets the letter type Arial through a small conditional part in the head, as now.
 - **Plain text**: `render` with `plainText`, from the same blocks, so both always say the same. Tables of dishes get their own plain form, one dish per line.
-- **Dark mode**: `color-scheme` and today's dark colours in the head. Mail programs that ignore it show the light version, which stays readable.
+- **Dark mode**: `color-scheme` and today's dark colours with `dark:` classes: canvas and sheet `primary-950`, head `primary-700`, text `primary-50`, quiet text and links `primary-300`, lines `primary-800`, cards `primary-900`, button light with dark text. Mail programs that ignore it show the light version, which stays readable.
 - **Photos**: 68 pixels shown, from 136 pixels as JPEG, because not every mail program shows AVIF or WebP. They come from Payload's photo through `next/image` with a fixed size and JPEG, on a full address.
 - **Never red** (C27). Contrast at least 4.5 to 1. Tables for layout have `role="presentation"`; the table of dishes has real headings.
+- **A mail program without our letter type** shows Arial or Helvetica; the sizes and lines are the same, so nothing moves. Without photos the name stands there and the photo's place keeps its colour.
+- **Screen reader**: photos of dishes have an empty text, because the name stands next to them; the logo reads the shop's name; a button reads its own words and never "klik hier"; the page language is Dutch.
 - **Subject**: starts with "[Mino Grill & Toast]" for order and shop mails, as now. The name comes from the setting `company`.
-- **Sentences without use** ("Thanks for reading" and the like) are not made, as now.
+- **Sentences without use** ("Thanks for reading" and the like) are not made, as now. Two of them have a useful half that stays as the last line, where WooCommerce has them today (`FillerSentence.php`): "Als je hulp nodig hebt met je bestelling, neem dan contact met ons op via <e-mailadres>." in "Bestelling ontvangen" and "In de wacht", and "Als je vragen hebt, reageer dan op deze e-mail en wij helpen je verder." in "Bestelgegevens" and the receipts.
+- **For the shop** the table of dishes also shows the product number behind the name, and the order number is a link to the order in the dashboard.
+- **Text of a dish in the confirmation.** WooCommerce has a field "Aankoopnotitie" per dish; its text stands below the dish in the mails of a paid order. No dish uses it now. It stays (C1): the field is P10's, block O shows it.
+
+**Subject and title.** The title stands in the dark head. These are today's own ones; the mails of WooCommerce keep the Dutch subject and title that they have now, and P20-T020 lays them side by side.
+
+| Kind | Subject, after the shop's name | Title |
+| --- | --- | --- |
+| `order_confirmed` | "Bestelling #<nr> ontvangen, klaar op <moment>"; without a moment "Nog niet ingepland" | "Bedankt voor je bestelling" |
+| `order_reminder` | "Vandaag <tijd> → bestelling #<nr> ophalen" | "Herinnering: je afhaalmoment" |
+| `order_ready` | "Bestelling #<nr> klaar om op te halen" | "Je bestelling staat klaar" |
+| `order_cancelled` | "Bestelling #<nr> geannuleerd" | "Je bestelling is geannuleerd" |
+| `order_unpaid` | "Betaling niet gelukt, bestelling #<nr> geannuleerd" | "Je betaling is niet gelukt" |
+| `review_request` | "Hoe smaakte je bestelling #<nr>?" | "Bedankt voor je bestelling" |
+| `shop_account_new` | "Nieuw account: <naam>" | "Nieuw account aangemaakt" |
+| `privacy_confirm_copy`, `privacy_confirm_erase` | "Bevestig je verzoek" | "Bevestig dat jij dit bent" |
+| `privacy_copy_ready`, `privacy_erased` | "Je gegevens staan klaar"; "Je gegevens zijn gewist" | The same words |
+| `payment_returned` | "We betalen <bedrag> aan je terug" | "Je krijgt geld terug" |
+| `staff_invite` | "Uitnodiging voor het dashboard" | "Welkom bij het team" |
+
+**Texts in small print of the stock mails**, as now: "Je krijgt deze e-mail omdat je met dit e-mailadres een voorraadmelding hebt aangevraagd." with, for a customer with an account, "Pas je meldingen aan" and otherwise "Wil je dit niet? Meld je af"; in the first mail "Deze link werkt nog 24 uur" and "... Was jij dit niet? Neem contact met ons op als je deze e-mails blijft krijgen."
+
 
 ## The messages
 
@@ -89,7 +113,7 @@ How to read the tables:
 
 - **Name**: exactly the name in coverage.md, under the heading that is named above the table.
 - **Kind**: the fixed value in `MessageKind`, from [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md#every-message). A mail of an alert has the kind in the column "Mail" of the table "Alerts to staff" there.
-- **Today**: what inventory.md, "Live values", and the code say. "On", "Off", or "Not known" when the inventory has it on its list to check.
+- **Today**: what inventory.md, "Live values", and the code say. The last ones were read from the live shop on 26 December 2026, without changing anything. "On, no switch" means that WordPress or a plugin sends it and nobody can switch it off.
 - **Start**: the switch when the new shop opens. It follows today (C34).
 - **Key**: without the fixed start. `<attempt>` is the number of the payment attempt, `<refund>` of the refund action, also when that is divided over payments.
 - **Test**: every kind has invented data in `samples/`.
@@ -117,8 +141,8 @@ Heading in coverage.md: "To customers (34)". Receiver: the customer. Unless name
 | Betaling mislukt | `payment_failed` | On | On | `settle-payment` reads `failed` at Mollie | The hold still runs, no other attempt is open or paid | `order:<id>:payment_failed:<attempt>` | G, T "Helaas is de betaling voor je bestelling mislukt. Probeer het opnieuw via onderstaande knop.", B "Bestelling betalen", O |
 | Betaallink | `payment_link` | On | On | `enter-order` or `change-order` with an amount to pay online; "send again" | There is an open amount | `order:<id>:payment_link:<attempt>` | G, T "Er is een bestelling voor je aangemaakt. Betaal via onderstaande link wanneer je er klaar voor bent:", or after a change "Je bestelling is gewijzigd. Betaal het verschil via onderstaande link of bij het afhalen:", B, O |
 | Bestelgegevens, betaald | `order_details` | Off by itself, sent by hand | On, only by hand | "Send again", or the owner ticks "stuur de klant de nieuwe gegevens" at a change | | `order:<id>:order_details:<change>`, or `again` | G, T "Hier zijn de details van je bestelling van <datum>:", O, A |
-| Terugbetaald | `order_refunded` | On | On | `shop.refund.changed`: Mollie accepted the refund, or the owner recorded it by hand | Everything is refunded | `order:<id>:order_refunded:<refund>` | G, T "Je bestelling is terugbetaald. Hieronder vind je de details.", O with crossed-out amounts, link to the refund receipt |
-| Gedeeltelijk terugbetaald | `order_part_refunded` | On | On | Same | A part is refunded | `order:<id>:order_part_refunded:<refund>` | G, T "Je bestelling is gedeeltelijk terugbetaald. Hieronder vind je de details.", O as above, link to the refund receipt |
+| Terugbetaald | `order_refunded` | On | On | `shop.refund.changed`: Mollie accepted the refund, or the owner recorded it by hand | Everything is refunded, and the refund belongs to the order | `order:<id>:order_refunded:<refund>` | G, T "Je bestelling is terugbetaald. Hieronder vind je de details.", O with crossed-out amounts, link to the refund receipt |
+| Gedeeltelijk terugbetaald | `order_part_refunded` | On | On | Same | A part is refunded. Also when an order became cheaper and the difference goes back: then T "Je bestelling is gewijzigd. Het verschil van <bedrag> gaat naar je terug." Not for a payment that was sent back by itself: that has `payment_returned` | `order:<id>:order_part_refunded:<refund>` | G, T "Je bestelling is gedeeltelijk terugbetaald. Hieronder vind je de details.", O as above, link to the refund receipt |
 | Notitie bij bestelling | `order_note` | On | On | Staff send a note to the customer | The note is marked "visible to the customer" | `order:<id>:order_note:<note>` | G, T "Er is een notitie toegevoegd aan je bestelling:", Q, O |
 | Kassabon | `receipt` | Off | Off | `hand-over`; by hand always possible | A `document` exists | `order:<id>:receipt:<document>` | G, T "Dit heb je bij ons gekocht:", O with VAT per rate, shop details, B "Bon bekijken" |
 | Kassabon, terugbetaald | `receipt_refunded` | Off | Off | Refund receipt is made; by hand always possible | Everything is refunded | `order:<id>:receipt_refunded:<document>` | T "Je bestelling bij <winkel> is terugbetaald.", then as `receipt` |
@@ -184,15 +208,15 @@ Heading in coverage.md: "To the shop's mailbox (16)". Receiver: the address for 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | nieuwe bestelling | `shop_order_new` | On | On | Order becomes `received` | | `alert:order_new:<order>:received:mailbox` | T "Je hebt een nieuwe bestelling ontvangen van <naam>:", O with source and payment number, A |
 | bestelling geannuleerd | `shop_order_cancelled` | On | On | Order becomes `cancelled`, or the hold ends | Once per order | `alert:order_cancelled:<order>:cancelled:mailbox` | T "Bestelling van <naam> is geannuleerd. Klik hieronder voor meer details.", O, A |
-| bestelling mislukt | `shop_order_failed` | On | On | An online order ended without payment, or Mollie says `failed` | | `alert:order_failed:<order>:<attempt>:mailbox` | T "Betaling voor de bestelling van <naam> is mislukt. Klik hieronder voor meer details.", O, A |
+| bestelling mislukt | `shop_order_failed` | On | On | Mollie says `failed` while the hold still runs | Not when the hold ends: then only `shop_order_cancelled` goes out | `alert:order_failed:<order>:<attempt>:mailbox` | T "Betaling voor de bestelling van <naam> is mislukt. Klik hieronder voor meer details.", O, A |
 | nieuw beheeradres bevestigen | `shop_mailbox_confirm` | On | On | The owner fills in another address for shop alerts | To the new address; the old one counts until it is confirmed | `alert:mailbox_confirm:shop:<link>:mailbox` | T, B "Bevestigen", S |
 | beheeradres gewijzigd | `shop_mailbox_changed` | On | On | The new address is confirmed | To the old address | `alert:mailbox_changed:shop:<link>:mailbox` | T "Meldingen van de winkel gaan vanaf nu naar <adres>." |
 | nieuw account | `shop_account_new` | On | On | A customer account is made | Not for moved accounts | `alert:account_new:<customer>:created:mailbox` | W name, email, registered on; B "Klant bekijken" |
 | terugbetaling mislukt | `shop_refund_failed` | On | On | A refund is refused, has no answer for 20 minutes, or Mollie fails it later | | `alert:refund_failed:<order>:<refund>:mailbox` | T, W amount and reason, B "Bestelling bekijken en handmatig terugbetalen" |
 | nieuwsbrief-afmelding verwerken | `shop_opt_out_failed` | On | On | P22: an opt-out did not reach Brevo | After its last try | `alert:opt_out_failed:<customer>:<opt-out>:mailbox` | T which address must be removed at Brevo, B |
-| lage voorraad | `shop_stock_low` | Not known; no dish has stock numbers | On | Stock falls to `ordering.lowStockAt` | The dish or choice has a stock number | `alert:stock_low:<variant>:<change>:mailbox` | D with the number left, B "Gerecht bekijken" |
-| uitverkocht | `shop_stock_out` | Same | On | Stock becomes 0 | Same | `alert:stock_out:<variant>:<change>:mailbox` | D, T "Zet het product ook uit op Thuisbezorgd.", B |
-| nabestelling | `shop_stock_below` | Same | On | An order took more than there was, such as after a late payment (M19) | Same | `alert:stock_below:<variant>:<order>:mailbox` | D with number and order, B |
+| lage voorraad | `shop_stock_low` | On, from 2 left. No dish has a stock number now | On | Stock falls to `ordering.lowStockAt` | The dish or choice has a stock number | `alert:stock_low:<variant>:<change>:mailbox` | D with the number left, B "Gerecht bekijken" |
+| uitverkocht | `shop_stock_out` | On, at 0 | On | Stock becomes 0 | Same | `alert:stock_out:<variant>:<change>:mailbox` | D, T "Zet het product ook uit op Thuisbezorgd.", B |
+| nabestelling | `shop_stock_below` | On, no switch | On | An order took more than there was, such as after a late payment (M19) | Same | `alert:stock_below:<variant>:<order>:mailbox` | D with number and order, B |
 | betaalmethode ingeschakeld | `shop_payment_way_on` | On | On | `save-settings` switches a way of paying on in `ordering` | | `alert:payment_way_on:<way>:<version of the setting>:mailbox` | T "De betaalmethode <naam> is zojuist ingeschakeld. Heb jij dit niet gedaan? Log dan in en zet hem uit.", B |
 | Mino Punten-boeking mislukt | `shop_points_failed` | On | On | A points entry cannot be written | | `alert:points_failed:<order>:<cause>:mailbox` | T, W with the cause, B "Bestelling en puntensaldo controleren" |
 | Mino Punten-saldo onvoldoende | `shop_points_short` | On | On | Fewer points than the order needs | Again only when the shortage changes | `alert:points_short:<order>:<shortage>:mailbox` | T, W "nodig <a> punten, beschikbaar <b> punten", B |
@@ -219,25 +243,25 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins, to check on the
 
 | Name | Ends or replaced | By what | Kind | Today | Start |
 | --- | --- | --- | --- | --- | --- |
-| Beheer: WordPress-update mislukt | Ends | A failed release is shown by the release script and Uptime Kuma (P29) | | Not known | |
-| Beheer: genoemd in een notitie | Ends | WordPress' own notes on a page, for editors. Payload has no such notes, and nobody but the owner edits pages | | Not known | |
-| Beheer: WooCommerce-rapport klaar | Replaced | Medusa's own notice in the dashboard when an export is ready, on the channel `feed`; reports of P19 are downloaded at once | | Not known | On |
-| Beheer: WooCommerce-app aangemeld | Ends with the app | A new sign-in of staff is in the action log (P03); Telegram and the dashboard do the app's work | | Not known | |
-| Beheer: afbeeldingen verkleind | Ends | `next/image` makes sizes when asked, so there is nothing to report | | Not known | |
-| Beheer: weekoverzicht van de e-mail | Ends as a mail | "Status" shows sent and failed messages of the past 7 days, and a message that keeps failing gives an alert (P04, P28) | | Not known | |
-| WordPress: gegevens opvragen bevestigen | Replaced | Table H | `privacy_confirm_copy` | Not known | On |
-| WordPress: gegevens wissen bevestigen | Replaced | Table H | `privacy_confirm_erase` | Not known | On |
-| WordPress: gegevens klaar | Replaced | Table H | `privacy_copy_ready` | Not known | On |
-| WordPress: gegevens gewist | Replaced | Table H | `privacy_erased` | Not known | On |
-| Beheer: gegevensverzoek bevestigd | Replaced | Table H | `shop_privacy_request` | Not known | On |
+| Beheer: WordPress-update mislukt | Ends | A failed release is shown by the release script and Uptime Kuma (P29) | | On, no switch | |
+| Beheer: genoemd in een notitie | Ends | WordPress' own notes on a page, for editors. Payload has no such notes, and nobody but the owner edits pages | | On, no switch | |
+| Beheer: WooCommerce-rapport klaar | Replaced | Medusa's own notice in the dashboard when an export is ready, on the channel `feed`; reports of P19 are downloaded at once | | On, no switch | On |
+| Beheer: WooCommerce-app aangemeld | Ends with the app | A new sign-in of staff is in the action log (P03); Telegram and the dashboard do the app's work | | On, no switch | |
+| Beheer: afbeeldingen verkleind | Ends | `next/image` makes sizes when asked, so there is nothing to report | | On, no switch | |
+| Beheer: weekoverzicht van de e-mail | Ends as a mail | "Status" shows sent and failed messages of the past 7 days, and a message that keeps failing gives an alert (P04, P28) | | Could not be read; it ends either way | |
+| WordPress: gegevens opvragen bevestigen | Replaced | Table H | `privacy_confirm_copy` | On, no switch | On |
+| WordPress: gegevens wissen bevestigen | Replaced | Table H | `privacy_confirm_erase` | On, no switch | On |
+| WordPress: gegevens klaar | Replaced | Table H | `privacy_copy_ready` | On, no switch | On |
+| WordPress: gegevens gewist | Replaced | Table H | `privacy_erased` | On, no switch | On |
+| Beheer: gegevensverzoek bevestigd | Replaced | Table H | `shop_privacy_request` | On, no switch | On |
 | Beheer: WordPress nieuw account | Replaced | `shop_account_new` in table E. Today's code already stops the double one | `shop_account_new` | Off when our own went out | |
-| Beheer: wachtwoord gewijzigd | Replaced | Table H | `shop_password_changed` | Not known | On |
-| Beheer: nieuwe beoordeling | Replaced | One mail for both review lines: in the new shop every review waits for approval, so there is one moment | `shop_review_new` | Not known | On |
-| Beheer: beoordeling goedkeuren | Replaced | Same | `shop_review_new` | Not known | On |
-| Beheer: plugins bijgewerkt | Ends | There are no plugins; versions change only with a release | | Not known | |
-| Beheer: plugin-update mislukt | Ends | Same | | Not known | |
-| Beheer: WordPress bijgewerkt | Ends | Same | | Not known | |
-| Beheer: technisch probleem | Replaced | The mail for alerts of the shop itself, see "Alerts to staff"; next to it Sentry for a new error and Uptime Kuma (FR-084, P29) | `shop_technical` | Not known | On |
+| Beheer: wachtwoord gewijzigd | Replaced | Table H | `shop_password_changed` | On, no switch | On |
+| Beheer: nieuwe beoordeling | Replaced | One mail for both review lines: in the new shop every review waits for approval, so there is one moment | `shop_review_new` | On | On |
+| Beheer: beoordeling goedkeuren | Replaced | Same | `shop_review_new` | On | On |
+| Beheer: plugins bijgewerkt | Ends | There are no plugins; versions change only with a release | | On, for one plugin that updates by itself | |
+| Beheer: plugin-update mislukt | Ends | Same | | On, for the same plugin | |
+| Beheer: WordPress bijgewerkt | Ends | Same | | On | |
+| Beheer: technisch probleem | Replaced | The mail for alerts of the shop itself, see "Alerts to staff"; next to it Sentry for a new error and Uptime Kuma (FR-084, P29) | `shop_technical` | On, no switch | On |
 | Kassabon, gedeeltelijk terugbetaald | Replaced | As `receipt_refunded`, with "Je bestelling bij <winkel> is gedeeltelijk terugbetaald." | `receipt_part_refunded` | Off | Off |
 | Annulering aangevraagd | Replaced | Table H | `withdrawal_received` | Off | Off |
 | Beheer: annulering aangevraagd | Replaced | Table H | `shop_withdrawal` | Off | Off |
@@ -268,6 +292,31 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins, to check on the
 | `stock_alert_back` | Same | The dish can be ordered again | Confirmed, not stopped, not sent yet | `account:stock_alert_back:<alert>` | T, D, B "Gerecht bekijken", S with the stop link |
 | `payment_returned` | Customer | A double payment, or one for a cancelled order, is paid back by itself (M3, FR-026) | | `order:<id>:payment_returned:<refund>` | G, T "We kregen een betaling te veel van je. <bedrag> gaat terug naar je rekening.", W |
 | `shop_email_by_hand` | Shop's mailbox | An old address could not be put back after "Dit was ik niet" | E-mailadres handmatig terugzetten: the third of "Also sent today, missing in the test list (3)" (`EmailUndo::askStaff`) | `alert:email_by_hand:<customer>:<link>:mailbox` | T, W, B |
+
+**The new texts, written out.** `T` in the tables stands for these sentences.
+
+| Kind | Text |
+| --- | --- |
+| `privacy_confirm_erase` | "Je vroeg om je gegevens te wissen. Bevestig dat jij dit bent." and "Bedragen en gerechten van je bestellingen moeten we 7 jaar bewaren voor de belasting. Je naam en contactgegevens halen we daar wel uit." |
+| `privacy_copy_ready` | "De kopie van je gegevens staat klaar. Je kunt het bestand 7 dagen lang downloaden." |
+| `privacy_erased` | "Je gegevens zijn gewist. We bewaren alleen de bedragen en gerechten van je bestellingen, omdat de Belastingdienst dat vraagt. Je naam en contactgegevens staan daar niet meer bij." |
+| `stock_alert_confirm` | "Wil je een bericht als dit gerecht er weer is? Bevestig dan je e-mailadres." |
+| `stock_alert_confirmed` | "We sturen je een bericht zodra dit gerecht weer te bestellen is." |
+| `stock_alert_back` | "Goed nieuws: dit gerecht is weer te bestellen." |
+| `shop_mailbox_confirm` | "Dit adres is ingevuld voor meldingen van <winkel>. Bevestig het, dan komen de meldingen voortaan hier binnen." |
+| `shop_refund_failed` | "De terugbetaling van <bedrag> voor bestelling #<nr> is niet gelukt. Controleer de bestelling en betaal het bedrag zo nodig zelf terug." |
+| `shop_opt_out_failed` | "<adres> heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit niet over. Haal het adres daar zelf van de lijst." |
+| `shop_stock_low` | "Er zijn nog <aantal> stuks van <gerecht>." |
+| `shop_stock_below` | "Van <gerecht> zijn er <aantal> te weinig voor bestelling #<nr>. Bel de klant als het niet meer lukt." |
+| `shop_points_failed`, `shop_points_skipped` | "De punten van bestelling #<nr> konden niet worden geboekt. Controleer de bestelling en het puntensaldo." |
+| `shop_points_short`, `shop_points_negative` | "De klant van bestelling #<nr> heeft te weinig punten.", "Een klant heeft een saldo onder nul." |
+| `shop_email_by_hand` | "Een klant klikte op ‘Dit was ik niet’, maar het oude e-mailadres kon niet worden teruggezet. Doe dit zelf bij de klant." |
+| `shop_payment_outside` | "Bij Mollie is <bedrag> teruggehaald of terugbetaald voor bestelling #<nr>, buiten het dashboard om. De bestelling houdt haar status." |
+| `shop_payment_late`, `shop_payment_check` | "Er kwam een betaling binnen voor bestelling #<nr> die niet vanzelf past.", with what to do as in the chat (P17) |
+| `shop_technical`, `shop_setup_problem`, `shop_telegram`, `shop_message_failed` | Title and text of the same alert in the chat (P17), so both say the same |
+| `shop_withdrawal`, `withdrawal_received` | As in `admin-order-withdrawal-requested.twig` and its customer mail today |
+
+**Why a person gets a mail.** Order and account mails follow from what the person did. A review request says so in its last line and has a stop link. A stock alert and the newsletter come only after confirming. No link in a mail holds an email address, name or phone number: only a number with a key or a code.
 
 ### SMS
 
@@ -352,13 +401,13 @@ At `shop.order.picked_up` the workflow `plan-review-request` plans a row in `rev
 | --- | --- | --- |
 | Picked up | Not picked up | No |
 | Has an address that is not blocked | No address | Yes |
-| Not picked up in bulk to close old orders | Closed in bulk | Yes |
+| Not handed over together with others (`order_record`, written by `hand-over` for several orders at once, as `_mino_bulk_closed` today) | Closed in bulk | Yes |
 | Saw the notice at the checkout and did not object | No consent | Yes |
 | No refusal for this address, also from the old shop | Stopped | Yes |
 | At least one dish that can be reviewed, or a Google link | Nothing to ask | No |
 | Not asked within the pause (30 days at the start) | Asked recently | No |
 
-A result that is final is written once. The others are looked at again until the 7 days are over. Two orders of the same address on one day: the second sees the first, because each is done under a lock on the address. When the waiting time is set to 7 days or more, the settings refuse it, because then nobody would ever qualify. The staff text per result stays as in `ReviewRequestOutcome`, for `/reviews` and the dashboard.
+A step that the owner puts back removes the plan; the next pickup plans it again. A result that is final is written once. The others are looked at again until the 7 days are over. Two orders of the same address on one day: the second sees the first, because each is done under a lock on the address. When the waiting time is set to 7 days or more, the settings refuse it, because then nobody would ever qualify. The staff text per result stays as in `ReviewRequestOutcome`, for `/reviews` and the dashboard.
 
 **Dishes**: at most 5 different ones, only visible dishes. The link goes to the dish page at the reviews, with `utm_source=review_request` and `utm_medium=email`, and a key that marks the review as a real buyer's (FR-006).
 
@@ -385,6 +434,19 @@ Off at the start, as now. P11 makes the form and `POST /stock-alerts`, which sav
 
 A press has its own action number, so a double click sends once and a second press sends again. A kind that is switched off can still be sent by hand. Sending is logged as `order.mail` with the result. Without a usable address the SMS of that kind is offered when there is one; otherwise the button says "geen e-mailadres". The history of the order shows each message with kind, channel, time and result, and never the text of a sign-in link.
 
+## Safety net per event
+
+Medusa tries a failed listener again (L009), but not for ever. As in the [contract](../001-nextjs-shop/contracts/events-and-messages.md#when-a-listener-fails):
+
+| Event | Found again by |
+| --- | --- |
+| `shop.refund.changed`, refund mails | The job `reminders` also looks at refunds of the last 7 days that Mollie accepted or that were recorded by hand, without their mail |
+| `shop.order.picked_up`, planning a review request | The job `review-requests` first plans every order that was picked up in the last 7 days and has no row |
+| `shop.dish.changed`, stock alert | The job `reminders` also looks at confirmed stock alerts that are not sent, of dishes that can be ordered |
+| `auth.password_reset`, `auth.verification_requested` for staff | Nothing: the person sees no mail and asks again |
+
+Each start uses the same key as the listener, so a message never goes out twice. Orders from before the switch are left alone, except the reminder of an order that is still to come.
+
 ## Switches
 
 The setting `messages` has one switch per kind, in the groups "Bestellingen", "Account", "Sms" and "Meldingen aan de winkel", with the Dutch label of the registry. Every kind can be switched off (FR-062). For a kind that something else needs, the page asks once more and says what stops working: the links that somebody asks for (`sign_in_link` and its variants, `password_reset`, `email_confirm`, `email_change_confirm`, `staff_*`, `privacy_*`, `stock_alert_confirm`), the notice to an old address (`email_change_notice`), and `shop_mailbox_confirm`. While such a kind is off, `queueMessage` answers `off` and the page that asked says that the link cannot be sent now, never that it was sent.
@@ -394,7 +456,7 @@ The setting `messages` has one switch per kind, in the groups "Bestellingen", "A
 | Command | Does |
 | --- | --- |
 | `bun run mails` | Shows every mail, light and dark, HTML and text, every SMS and every Telegram text, with invented data |
-| `mails list`, `mails send to=<address> [only=<kinds>] [order=<number>]`, `mails export`, through the command runner of P28 | `list` shows the names, `export` writes the mails to files. `send` sends each one to one address, one per second, with "Test <number>" in front of the subject. It goes past `message` and past the switches, uses example links that do nothing, and refuses an address that is not of staff |
+| `mails list`, `mails send to=<address> [only=<kinds>] [order=<number>]`, `mails export`, through the command runner of P28 | `list` shows the names, `export` writes the mails to files. `send` sends each one to one address, one per second, with "[Test 07]" in front of the subject. From the local shop the logo and photos go along in the mail itself, because a mail program cannot open a local address, as now. It goes past `message` and past the switches, uses example links that do nothing, and refuses an address that is not of staff |
 
 The names in `mails list` are today's names, so the owner can lay both lists next to each other. A test compares this list with the registry: a kind without invented data stops it.
 
@@ -427,9 +489,9 @@ Every mail has the shop's name and address as sender, and the shop's own mailbox
 | --- | --- |
 | C1, C34 | Tables A to H: every name has a row, every start value follows today |
 | C2 to C4 | "What is used first", "Own code"; no new package |
-| C5 | Stop page and form from shadcn; mails cannot use shadcn (technical-direction.md) |
+| C5 | Stop page and form from shadcn; mails cannot use shadcn (technical-direction.md), but use the same Tailwind theme |
 | C6, C7 | Tests are written in the tasks, not run |
-| C11, C27 | Today's design, "je", no red |
+| C11, C27 | Today's design in Tailwind, "je", no red |
 | C17, C18, C35 | "Mailbox", SMS table, Bird through P04 |
 | C19 | `payment_link` after entering or changing: only from the owner's workflows |
 | C21 | "Review requests" |
@@ -443,7 +505,6 @@ Every mail has the shop's name and address as sender, and the shop's own mailbox
 | --- | --- | --- |
 | How each mail looks in Gmail, Outlook and Apple Mail, light and dark | Final round, "Every mail on a phone", with the test command | The layout is adjusted in one file |
 | Stop button of Gmail with our own header | Final round | Only `/api/afmelden` changes |
-| Which mails of table G are on today | The owner or the live settings; the start values are chosen so that nothing disappears | One switch |
 
 ## Settled in the contracts
 
@@ -454,5 +515,4 @@ Every mail has the shop's name and address as sender, and the shop's own mailbox
 | State `pending` at Mollie; the link kind `shop_mailbox` | [data-model.md](../001-nextjs-shop/data-model.md), `mollie_payment` and `one_time_link` |
 | `/api/afmelden`, the old stop link for `POST`, `/afmelden/`, `/voorraadmelding/` | [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) |
 | `/stock-alerts/confirm`, `/stock-alerts/stop`, `/refusals`, `/orders/:id/withdraw` | [store-api.md](../001-nextjs-shop/contracts/store-api.md). P13 builds the last one |
-
-**Open in the contracts:** the address that the link in `shop_mailbox_confirm` opens. The workflow `change-mailbox` and the link kind are fixed; no page or address takes the code.
+| The page for the link in `shop_mailbox_confirm`: `/winkelmail/`, with `POST /mailbox/confirm` | [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md#addresses-for-visitors) and [store-api.md](../001-nextjs-shop/contracts/store-api.md) |

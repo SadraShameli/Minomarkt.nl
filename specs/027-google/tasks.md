@@ -39,14 +39,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Tests: `route.test.ts` in the same folder
 - [ ] **P27-T005 [P] Prices and names for the menu**
   - Files: `apps/medusa/src/workflows/google/menu-price.ts`, `apps/medusa/src/workflows/google/menu-labels.ts`
-  - Does: the group that drives the price, options cheapest first, cheapest answer of the others, amounts in units and nanos, cutting names and texts
+  - Does: the text of a dish through `dish-text.ts` of P11-T002; the group that drives the price, options cheapest first, cheapest answer of the others, amounts in units and nanos, cutting names and texts
   - Lines: `Google menu`
   - Waits for: P02-T001 to T011; P03-T022; P11-T002
   - Done when: a pizza with three sizes and three crusts gives one dish with two options
   - Tests: `menu-price.test.ts`, `menu-labels.test.ts`: no groups, equal prices, a switched off answer, condition, several answers, no answer left, a very long choice
 - [ ] **P27-T006 Build and send the menu**
   - Files: `apps/medusa/src/workflows/google/build-menu.ts`, `apps/medusa/src/workflows/google/sync-google-menu.ts`, `apps/medusa/src/jobs/google-menu.ts`
-  - Does: the table "From the menu page to Google", the six steps with their checks, preview without sending, `google_failed` once per fault
+  - Does: the table "From the menu page to Google", also the text of a category, the texts of "What staff read", the six steps with their checks, preview without sending, `google_failed` once per fault
   - Lines: `Google menu`; `FR-060`
   - Waits for: P02-T001 to T011; P03-T022; P04-T007, T009; P27-T001, T004, T005
   - Done when: nothing is replaced unless every check fits, and a failed run leaves the menu at Google as it was
@@ -63,14 +63,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 - [ ] **P27-T008 [P] A dish for Merchant Center**
   - Files: `apps/medusa/src/workflows/google/build-product.ts`
-  - Does: the table of fields, with the id `gla_<google_id>`, and each field that the lead found inside Google for WooCommerce (L004)
+  - Does: the table of fields, with the id `gla_<google_id>`. L004 is done and found no field filled in inside Google for WooCommerce
   - Lines: `Dishes to Merchant Center`; `FR-060`
   - Waits for: P02-T001 to T011; P03-T022; P11-T002; L004
-  - Done when: the same dish gives the same entry each time, and a dish without `google_id` gives an error with its name; every field of L004 has its place or its written reason
+  - Done when: the same dish gives the same entry each time, and a dish without `google_id` gives an error with its name
   - Tests: `build-product.test.ts`: offer now and planned, no long text, 12 photos, categories with parents, switched off, sold out, required choice without an answer
 - [ ] **P27-T009 Sending and removing**
   - Files: `apps/medusa/src/workflows/google/send-product.ts`, `apps/medusa/src/workflows/google/remove-product.ts`, `apps/medusa/src/workflows/google/compare-products.ts`, `apps/medusa/src/subscribers/merchant/dish-changed.ts`, `apps/medusa/src/outside-copies/merchant.ts`
-  - Does: `send-product` and `remove-product`, started by the subscriber, by the sender for the job `outside-copies` and by the hourly comparison in `google-menu`: insert with a version, delete, the data source, fingerprint and time in `outside_copy`, sending again after 25 days, comparing the whole list every hour, also when the menu is switched off, reading Google's verdict in the first hourly run of each day
+  - Does: `send-product` and `remove-product`, started by the subscriber, by the sender for the job `outside-copies` and by the hourly comparison in `google-menu`: insert with a version, delete, the data source, fingerprint and time in `outside_copy`, sending again after 25 days, comparing the whole list every hour, also when the menu is switched off, which is the safety net for a lost `shop.dish.changed`, reading Google's verdict in the first hourly run of each day
   - Lines: `Dishes to Merchant Center`; `FR-060`
   - Waits for: P02-T001 to T011; P03-T022; P10-T004; P27-T001, T006, T008
   - Done when: an unchanged dish makes no call, 409 counts as done, one refused dish stops no other, and 115 changes at once keep to 10 calls at a time

@@ -34,6 +34,7 @@ Others finish lines that this part helps with: the settings of Google (P28), the
 4. **Given** the profile holds more than one menu, or a menu that came from another address, **When** the job runs, **Then** nothing is overwritten and staff read what to check by hand.
 5. **Given** the menu page is empty or cannot be read, **When** the job runs, **Then** the menu at Google stays as it is and staff get one alert.
 6. **Given** the owner wants to see it first, **When** they ask for the preview, **Then** they see what would be sent, and nothing goes to Google.
+7. **Given** a dish without a short text, **When** the menu is sent, **Then** Google shows its ingredients, the same text as the card on the site.
 
 ### 3. Merchant Center
 
@@ -43,6 +44,7 @@ Others finish lines that this part helps with: the settings of Google (P28), the
 4. **Given** a dish that did not change for weeks, **When** its entry is 25 days old, **Then** it is sent again, because Google drops an entry after 30 days.
 5. **Given** the first day after the switch, **When** all dishes are sent, **Then** each has the same id as before the switch and none stands there twice.
 6. **Given** Google refuses one dish, **When** the others are sent, **Then** they arrive, and the refused one is shown with Google's reason.
+7. **Given** the message about a changed dish got lost, **When** the next hour is over, **Then** Merchant Center has the change all the same.
 
 ### 4. Only the live shop
 
@@ -56,7 +58,7 @@ Others finish lines that this part helps with: the settings of Google (P28), the
 - The menu changes while a job is running: one job at a time; the next hour sends the newest.
 - Two changes of one dish shortly after each other: the newest wins at Google, also when they arrive in the other order.
 - Google is down for a day: the shop works, the entries wait, and one alert goes out, not one per dish.
-- A package: it has an id in the statistics and stands on Google's search pages, but it was never in Merchant Center or on the Google menu, and that stays so.
+- A package: it has an id in the statistics and stands on Google's search pages, but it was never in Merchant Center or on the Google menu, and that stays so: today's plugin knows only dishes, and a package has no own number there.
 - A new dish made after the switch: it gets an id that no old dish had.
 
 ## What counts as done

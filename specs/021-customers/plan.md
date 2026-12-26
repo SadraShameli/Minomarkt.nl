@@ -12,9 +12,9 @@ Medusa's customers, promotions and dashboard do most of the work. We add what th
 | --- | --- | --- |
 | List and page of a customer | Medusa's own, with widgets | `@medusajs/dashboard` 2.25.5 has the zones `customer.details` and `customer.details.side` |
 | Search | Medusa's `q` on customers: first and last name, email, phone, company are searchable | `@medusajs/customer` 2.25.5, `models/customer.js` |
-| Changing a customer | `updateCustomersWorkflow` | `@medusajs/core-flows` 2.25.5 |
+| Changing a customer | `updateCustomersWorkflow`, which also takes a new email address; `createCustomerAddressesWorkflow`, `updateCustomerAddressesWorkflow`, `deleteCustomerAddressesWorkflow` | `@medusajs/core-flows` 2.25.5 |
 | Removing an account | `deleteCustomersWorkflow`, after an own step removed every sign-in identity of the customer through the Auth Module | Same. `removeCustomerAccountWorkflow` is not used: it removes only the first identity, and stops with "Auth identity not found" when there is none |
-| Coupon | `createPromotionsWorkflow`, `updatePromotionsWorkflow`, `updatePromotionsStatusWorkflow`, `createCampaignsWorkflow`, `updateCampaignsWorkflow` | Same |
+| Coupon | `createPromotionsWorkflow`, `updatePromotionsWorkflow`, `updatePromotionsStatusWorkflow`, `createCampaignsWorkflow`, `updateCampaignsWorkflow`, `deletePromotionsWorkflow`; Medusa's page "Promoties" with widgets | Same; the page in `@medusajs/dashboard` |
 | Points | The points service with lots, `packages/money` | [P02](../003-money/plan.md) |
 | Reviews | Pattern of Medusa's official Product Reviews guide | research.md |
 | Pages | `defineRouteConfig`; `DataTable`, `ActionMenu`, `RouteDrawer`, `RouteFocusModal`, `Form`, `SectionRow` from `@medusajs/dashboard/components`; `Container`, `Heading`, `Tabs`, `Badge`, `Input`, `Textarea`, `Switch`, `DatePicker`, `Prompt`, `Alert`, `toast` from `@medusajs/ui` | The package's own guide, `AGENTS.md`: public since 2.21.0 |
@@ -22,7 +22,19 @@ Medusa's customers, promotions and dashboard do most of the work. We add what th
 | Messages, alerts, job | `queueMessage`, `raiseAlert`, `defineJob`, `forgetReceiver` | [P04](../005-messages-base/plan.md) |
 | Form for a coupon | react-hook-form and zod, which Medusa's dashboard uses too | Its `package.json` |
 
-Medusa's own promotion pages stay readable for the owner, but writing goes through our page: Medusa's form has no minimum, no limit over account, email and phone, and would let someone set its own limits (M15).
+### Medusa's own coupon screens
+
+Decided per screen, read in the source of the dashboard 2.25.5. The place, the menu item, the address and the zones are Medusa's; we fill in what it lacks. There is no page of our own next to it.
+
+| Medusa's screen | Used | Why not all of it |
+| --- | --- | --- |
+| Menu item and page `/promotions` | Yes. The words "Promoties" become "Kortingscodes" through our own translations, which the dashboard lays over its own (`dashboard-app.tsx`, `deepMerge`) | |
+| List `PromotionListTable` | Hidden through the layout of `promotion.list`; the widget `coupon-list` stands there, with Medusa's `DataTable` | It has three columns, code, method and status, and no place for another one (`use-promotion-table-columns.tsx`). The owner needs discount, use, last day, minimum and "Verlopen" |
+| Page of one coupon `/promotions/:id` | Yes, with the widgets `coupon-details` in `promotion.details`, and `coupon-use` in `promotion.details.side` | Its five sections are hidden (`PromotionGeneralSection`, the three `PromotionConditionsSection` and `CampaignSection`): their buttons open the form below, or change rules and campaigns that are not the owner's: every coupon has exactly one rule, `shop_coupons`, which `save-coupon` writes and P02's hook fills, and Medusa's limits stay empty (M15) |
+| Forms for making and changing | No. "Nieuwe kortingscode" and "Wijzigen" open our `Drawer` | The form cannot be extended: only the forms of products and a few others ask `getFormFields`. It has fields that must stay empty: automatic, a limit of its own, allocation, tax-inclusive, maximum number. It has no minimum, no limit per person over account, email and phone, and no email addresses |
+| Campaigns | Hidden from the menu | Each coupon has one campaign without a budget, made by `save-coupon` |
+
+**Its addresses for writing** (`POST /admin/promotions`, `POST` and `DELETE /admin/promotions/:id`) are ours too: they run `save-coupon` with the fields that it knows, refuse every other one by name, and start nothing without a confirmation. The addresses below them for rules, and those of campaigns, stay refused by `ADMIN_RULES`. So the form that somebody opens by hand cannot go around the rules.
 
 ## Files
 
@@ -44,12 +56,16 @@ shop/apps/medusa/src/
 ├── api/admin/shop/
 │   ├── people/{find,export,erase}/route.ts, people/requests/route.ts
 │   ├── customers/[id]/{route,password-link/route,points/route,sign-out/route,address-block/route}.ts
+│   ├── customers/[id]/addresses/{route,[address]/route}.ts
 │   ├── points/route.ts, coupons/route.ts, coupons/[id]/route.ts, coupons/[id]/stop/route.ts
 │   └── reviews/route.ts, reviews/[id]/route.ts
+├── api/admin/promotions/      route.ts, [id]/route.ts: Medusa's addresses, ours
 ├── api/rules/customers.ts
 └── admin/
-    ├── routes/{klantgegevens,kortingscodes,beoordelingen,punten}/page.tsx, parts next to it
-    ├── widgets/customer-{points,dishes,messages,allergens,account}.tsx
+    ├── routes/{klantgegevens,beoordelingen,punten}/page.tsx, parts next to it
+    ├── widgets/customer-{points,dishes,messages,allergens,account}.tsx,
+    │           coupon-{list,details,use}.tsx
+    ├── components/coupons/     form.tsx
     ├── lib/customers/api.ts
     └── i18n/customers.ts
 shop/tests/browser/customers/
@@ -69,13 +85,16 @@ Only plain zone names; their order is set in the layout per role ([admin-api.md]
 | --- | --- |
 | `customer-points`, `customer-dishes`, `customer-allergens` | `customer.details` |
 | `customer-messages` (message choices, blocked address), `customer-account` | `customer.details.side` |
+| `coupon-list` | `promotion.list` |
+| `coupon-details` | `promotion.details` |
+| `coupon-use` | `promotion.details.side` |
 
 ## Points
 
 | Function or workflow | Does | Lock and key |
 | --- | --- | --- |
-| `correct-points` | Row `manual` with reason and person | `points:<customer>`; key is the confirmation |
-| `expire-points` | Job at 03:00: for each customer with a balance, the points service says how much expired; one row `expired` | Same lock; key `expire:<customer>:<day>` |
+| `correct-points` | Row `manual` with reason and person, and when given the order and the day of expiry | `points:<customer>`; key is the confirmation |
+| `expire-points` | Job at 03:00: for each customer with a balance, the points service says how much expired; one row `expired`. Its first step is `check-order-points` for every order of the past 7 days, for events that were lost | Same lock; key `expire:<customer>:<day>` |
 | `check-order-points` | After `shop.order.received`, `picked_up`, `ended`, `shop.refund.changed`: asks the points service what the order should have booked and compares. Equal: nothing. Different: books with the key the money workflow would have used. Not possible: `points_failed`, `points_short`, `points_negative` or `points_skipped` | Same lock |
 
 The rules stand once, in P02's service. `check-order-points` is a listener, so it may start twice and gives the same result. P02 books points inside its own workflows, such as `hand-over`; this check comes after each event and books nothing that is already right. So FR-015 has one place that shows it.
@@ -89,7 +108,7 @@ Nothing stores a balance. The list "Punten" adds up in PostgreSQL per customer, 
 | Code, percentage or amount | Medusa promotion, standard, on the order's items, incl. VAT |
 | From, until | Medusa campaign, one per coupon, without a budget |
 | On or off | Promotion status `active` or `inactive` |
-| Minimum, stands alone, per person, in total, welcome, note | `coupon_rule` |
+| Every condition, `CouponConditions` in [shared-types.md](../001-nextjs-shop/contracts/shared-types.md): minimum and maximum, not with offers, only or not for dishes and categories, email addresses, number of pieces, stands alone, per person, in total; welcome, note | `coupon_rule`. Medusa's own rules stay empty, so one place decides |
 
 `save-coupon` makes or changes both in one workflow with undo, under the lock `coupon:<promotion id>`; for a new one `coupon-code:<code>`. Medusa's own limits stay empty (M15). The amounts are calculated by `applyAmounts`, never by Medusa. A code is compared without capitals. The live coupon is moved by P30; for the local shop there is an invented one.
 
@@ -99,11 +118,13 @@ Nothing stores a balance. The list "Punten" adds up in PostgreSQL per customer, 
 
 `approve-review` takes a decision: `approved`, `refused` or `waiting`. `answer-review` saves or removes the answer. Both send `shop.dish.changed` for that dish, so the site and the average are fresh within a minute. The average is calculated by P11 from approved rows. "Echte koper" is filled when the review is sent (P11) and is only shown here.
 
-`review-received.ts` listens to `shop.review.received` and raises `review_new`. A second start raises nothing new, because the key holds the review.
+`review-received.ts` listens to `shop.review.received` and raises `review_new`. A second start raises nothing new, because the key holds the review. The job `privacy-requests` also looks for waiting reviews without that alert.
 
 ## Correcting an account
 
-`correct-customer` runs under the lock `address:<email_key>` of P14 for a change of address: check that no account has it, change the customer, change the identity of the password sign-in, end sessions with `endSessions` of P14, close open links, queue `email_changed` to the old address. It also makes an account for a guest with an address, without a password, and queues `account_created_set_password`. That starts at the same `POST /customers/:id`, with the id of the customer record that Medusa keeps for such a guest. Medusa's own page already leaves the address of an account locked, and its address in the interface is replaced: it answers `needs_confirmation` and points here ([admin-api.md](../001-nextjs-shop/contracts/admin-api.md)).
+`correct-customer` runs under the lock `address:<email_key>` of P14 for a change of address: check that no account has it, change the customer through `updateCustomersWorkflow` (only Medusa's address for the shop refuses `email`, the workflow takes it), change the identity of the password sign-in, end sessions with `endSessions` of P14, close open links, queue `email_changed` to the old address. It also makes an account for a guest with an address, without a password, and queues `account_created_set_password`. That starts at the same `POST /customers/:id`, with the id of the customer record that Medusa keeps for such a guest. Medusa's own page already leaves the address of an account locked, and its address in the interface is replaced: it answers `needs_confirmation` and points here ([admin-api.md](../001-nextjs-shop/contracts/admin-api.md)).
+
+The address book uses Medusa's three address workflows, with the schema of P14, and makes exactly one default. The widget "Account" shows it with "Adres toevoegen", "Wijzigen", "Verwijderen" and "Standaard maken"; each one confirms.
 
 ## Erasing
 
@@ -122,8 +143,12 @@ Nothing stores a balance. The list "Punten" adds up in PostgreSQL per customer, 
 | messages | `forgetReceiver` of P04 |
 | telegram | `forget-card` of [P17](../017-telegram/plan.md) for each order |
 | brevo | `forgetContact` of P22 |
-| lettermint, algolia | Open in the contracts: no function is named yet that erases at these two. What this shop itself holds of them goes with `messages` and `order-extras` |
+| lettermint | `forgetReceiver` of P04 also erases at Lettermint, as far as it allows ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p04)) |
+| algolia, measuring | `forgetMeasuring` of P26: the measuring values of the orders, and the visitor token at Algolia ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-other-parts)) |
+| coupons | The address in a condition of `coupon_rule`, replaced by its `email_key` |
 | medusa-guest | The customer record without an account |
+| carts | Open carts with the customer, email address or phone number: deleted. Medusa keeps contact and note on the cart |
+| confirmations | Questions of the past 7 days whose content names the person: emptied |
 
 Order of work: find, mail `privacy_erased` and wait until it was sent or has failed for good, outside services, own tables, account last, so a second start still finds the person. A source that fails is noted on `privacy_request` and tried again by the job `privacy-requests` every 15 minutes, at most 7 days, then the alert `erase_failed`. The result on `privacy_request` holds sources and numbers, no contact, once it is finished.
 
@@ -131,7 +156,7 @@ Order of work: find, mail `privacy_erased` and wait until it was sent or has fai
 
 A request from the site starts at `shop.privacy.confirmed` (P14): `privacy-confirmed.ts` starts `export-person` or `erase-person`. A second start finds the state on `privacy_request` and does nothing.
 
-The data file is made from the same sources. HTML is one template without outside files; JSON has the same content. Staff download it at once. For a customer it is stored encrypted for 7 days and opened by a link of the kind `privacy`, which ends with the file. The mail is `privacy_copy_ready`.
+The data file is made from the same sources. HTML is one template without outside files; JSON has the same content. Staff download it at once. For a customer it is stored encrypted on `privacy_request` for 7 days. The mail `privacy_copy_ready` has a link of the kind `privacy` to `/mijn-gegevens/`; its button calls `POST /store/shop/privacy/file`. The link is not used up by a download, only by its end, and the limit "Site form" counts every try.
 
 ## Roles
 
@@ -139,7 +164,7 @@ The data file is made from the same sources. HTML is one template without outsid
 | --- | --- | --- |
 | `POST /people/find`, `/people/export`, `GET /people/requests`, `/points`, `/reviews` | Staff | No |
 | `POST /people/erase` | Staff | Yes |
-| `POST /customers/:id`, `/password-link`, `/points`, `/sign-out`, `/address-block` | Owner | Yes |
+| `POST /customers/:id`, `/password-link`, `/points`, `/sign-out`, `/address-block`, `/addresses`, `/addresses/:address` and its `DELETE` | Owner | Yes |
 | `GET` and `POST /coupons`, `/coupons/:id`, `/coupons/:id/stop` | Owner | Changes: yes |
 | `POST /reviews/:id` | Owner | No |
 
@@ -161,7 +186,8 @@ Searches go by `POST`, so a name or phone number is never in an address or a ser
 
 | Own code | Why |
 | --- | --- |
-| Pages "Kortingscodes", "Punten", "Beoordelingen", "Klantgegevens" | Medusa has no points, reviews or limits per person, and no search for guests without an address |
+| Pages "Punten", "Beoordelingen", "Klantgegevens" | Medusa has no points or reviews, and no search for guests without an address |
+| List, blocks and form for coupons inside Medusa's page | The table "Medusa's own coupon screens" |
 | `erase-person`, `export-person` | Medusa can delete a customer, but not a person: orders, notes, receipts and services stay |
 | `check-order-points` | Medusa's Loyalty guide stores one total and has no proof that it is right |
 
@@ -169,7 +195,17 @@ Searches go by `POST`, so a name or phone number is never in an address or a ser
 
 [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md), [data-model.md](../001-nextjs-shop/data-model.md) (`people`, `points`, `coupons`, `reviews`), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md) (`POST /privacy`), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md).
 
-**Open in the contracts:** the address where a customer opens the copy of their data.
+The page where a customer opens the copy of their data is `/mijn-gegevens/` ([machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md#addresses-for-visitors)).
+
+## Safety net per event
+
+As in the [contract](../001-nextjs-shop/contracts/events-and-messages.md#when-a-listener-fails).
+
+| Event | When its listener failed for good |
+| --- | --- |
+| The events of an order, for points | The first step of `expire-points` at 03:00, also when points never expire |
+| `shop.privacy.confirmed`, and the ones that free a waiting request | `privacy-requests`, every 15 minutes, starts every confirmed request that did not start and every waiting one that is free |
+| `shop.review.received` | `privacy-requests` raises `review_new` for a waiting review without it |
 
 ## Constitution check
 

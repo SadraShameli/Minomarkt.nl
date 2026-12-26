@@ -42,7 +42,7 @@ shop/apps/medusa/src/
 │   ├── screens/<name>.ts      one file per screen that a button opens
 │   └── forms/<name>.ts        note, points, coupon, move, period
 ├── workflows/telegram/        telegram-setup, save-telegram-update, sync-card, repair-cards, forget-card, move-chat
-├── subscribers/telegram/      order card, staff log, updates, membership
+├── subscribers/telegram/      order card, updates, membership
 ├── jobs/order-alerts.ts
 └── api/
     ├── wp-json/mino/v1/telegram/webhook/[channel]/route.ts
@@ -50,7 +50,7 @@ shop/apps/medusa/src/
     └── rules/telegram.ts
 shop/packages/emails/src/chat/       buttons.ts, codes.ts, texts, and one file per alert:
                                      topic, sound, text, buttons, still useful; general.ts for the
-                                     alerts without an own file; report.ts. Shown by "bun run mails"
+                                     alerts without an own file; staff-log.ts for the topic "Log"; report.ts. Shown by "bun run mails"
 shop/tests/telegram/                 tests with a pretend Telegram
 ```
 
@@ -145,7 +145,7 @@ A part that sees something raises it with `raiseAlert`, in the same workflow. Th
 
 The setting `messages` says per alert whether it goes to the chat. The start values are in the same contract.
 
-**Open in the contracts:** what starts a line in the topic "Log". Its key is fixed, but no event or step is named. P17-T032 holds the text and the choice of actions.
+**The line in the topic "Log"** is queued by `log-action` of P03, in the same step as the action ([contract](../001-nextjs-shop/contracts/events-and-messages.md#messages)). This part makes only its text, in `chat/staff-log.ts`.
 
 ## Contracts
 
@@ -189,6 +189,7 @@ The setting `messages` says per alert whether it goes to the chat. The start val
 | --- | --- |
 | Commands, screens, texts | They are this shop's rules. Searched on npm and GitHub in research.md: the Medusa plugins for Telegram have 4 stars or few users |
 | Button content | Buttons sent outside a grammY context; the menu plugin cannot do that |
+| The same text for a card, a screen and the command line | Telegram's HTML has only a few tags; `screen.ts` writes bold, italic, code, fold-out parts and links, and cuts them safely |
 | Card with fingerprint | No library keeps one message per order and chat |
 | Storage for conversations | grammY asks for an adapter; its ready ones bring a second database connection. Ours is three small functions on `telegram_session` |
 

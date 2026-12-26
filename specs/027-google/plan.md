@@ -13,7 +13,7 @@ Read in the current code: `src/ThirdParty/Google/{OAuth,Http,BusinessProfile}`, 
 | Need | Used | Checked and refused |
 | --- | --- | --- |
 | Signing in at Google, new tokens, sending | `google-auth-library` 11.4.1: `OAuth2Client` with PKCE, `request` | The whole `googleapis` package: much larger (research.md, section 2) |
-| Menu on the profile | Google's address `accounts.locations/updateFoodMenus` through that client | `@googleapis/mybusinessbusinessinformation` (140,915 downloads) has the location but not the menus |
+| Menu on the profile | Google's address `accounts.locations/updateFoodMenus` through that client | `@googleapis/mybusinessbusinessinformation` (140,915 downloads) has the location but not the menus. Every call to Google's business profile goes through this one client, also the figures of P19, so `@googleapis/businessprofileperformance` is not used either |
 | Dishes in Merchant Center | Merchant API v1, `productInputs` insert and delete, through that client | `@googleapis/merchantapi` (14,544 downloads in the past month) and `@google-shopping/products` (38,440, version 0.15): little used (C3), for two calls |
 | Which dishes, when | Medusa's Product Feed guide as pattern, `shop.dish.changed`, `listen`, `outside-copy.ts`, `defineJob`, `raiseAlert` (P04) | A feed file that Google fetches: changes arrive after a day, today they arrive at once |
 | Settings, encryption, versions | P03's store of settings, group `google` | |
@@ -68,7 +68,7 @@ shop/tests/browser/google/
 
 Each permission works by itself. One that is missing stops only its own work, and P28 shows the four apart with `connectionState`.
 
-`googleClient(permission)` is the only way to Google for P19 and this part. It refuses when the permission is missing, the client changed, or the shop is not live. The fingerprint is a hash of client id, secret and address of the shop, so a copied database never uses the connection. Access tokens stay in memory. A call stops after 30 seconds. Errors name the action and the status, never the answer's text or a token.
+`googleClient(permission)` is the only way to Google for P19 and this part. P19 asks for a limit of 10 seconds per call. It refuses when the permission is missing, the client changed, or the shop is not live. The fingerprint is a hash of client id, secret and address of the shop, so a copied database never uses the connection. Access tokens stay in memory. A call stops after 30 seconds. Errors name the action and the status, never the answer's text or a token.
 
 An ended connection raises `keys_unreadable` with "Verbind Google opnieuw", once a day at most for the service Google.
 
@@ -92,10 +92,10 @@ The job `google-menu` runs every hour, starts `sync-google-menu` and, as today, 
 | Google's field | From |
 | --- | --- |
 | Menu name, `sourceUrl` | Title and address of the menu page: the page link "Menupagina" in `page-links` of Payload |
-| Sections | The block "Menu book" of that page: its chosen categories and order, then every category that is not in the list, without the ones that are not shown on the menu. A category with a parent is named "Parent: Name", unless both are equal. Empty ones stay away |
+| Sections | The block "Menu book" of that page: its chosen categories and order, then every category that is not in the list, without the ones that are not shown on the menu. A category with a parent is named "Parent: Name", unless both are equal. The text of the category is the section's `description`, 1,000 characters, as now. Empty ones stay away |
 | Items | Dishes in the order of the page; published, not hidden, no preorder. A dish that is switched off stays, as now |
 | `displayName` | Name, 140 characters; with a choice "Name (choice)", where the name is cut and never the choice |
-| `description` | The short text of the dish, plain, 1,000 characters. Language `nl` |
+| `description` | The text of a card, by P11's function `dish-text.ts` ([011-menu/plan.md](../011-menu/plan.md)): the short text, or without one the names of the ingredients. Plain, 1,000 characters. Language `nl` |
 | `price` | `currencyCode` EUR, `units` whole euros, `nanos` the cents times ten million. Including VAT, from Medusa's price of today |
 | `dietaryRestriction` | `VEGETARIAN`, `VEGAN`, `HALAL`, `GLUTEN_FREE`, only when the dish has that diet |
 | `spiciness` | `MEDIUM` with the tag "Pittig" |
@@ -123,17 +123,18 @@ One entry per dish, API Merchant v1, language `nl`, feed label `NL`.
 | `availability` | `IN_STOCK` or `OUT_OF_STOCK`: switched off, sold out, or a choice that is required and has no answer |
 | `productTypes` | Path of each category, "Parent > Name", at most 10 |
 
-No shipping, because the shop has none. Prices are the basic price of the dish, as the plugin sends today. Packages were never sent and are not sent. Fields that someone filled in inside the plugin, and local stock sent by hand, are read once from the live shop by the lead (L004). P27-T008 gives each field found there its place in this table, or writes down why nothing uses it.
+No shipping, because the shop has none. Prices are the basic price of the dish, as the plugin sends today. Packages were never sent and are not sent. The lead looked in the live shop on 26 December 2026 (L004, done): no dish has a field that someone filled in inside the plugin, such as brand, GTIN, colour or age group, and there are no mapping rules. So this table is complete, and the plugin's fields for clothes and sizes are not made.
 
 | Moment | Does |
 | --- | --- |
 | `shop.dish.changed` | `send-product` builds the entry. Same fingerprint as in `outside_copy`: nothing. Otherwise insert, which replaces the old entry |
 | Not published, hidden or removed | `remove-product`: delete, and the row in `outside_copy` is closed |
 | Job `outside-copies`, every 5 minutes | Rows with an error, after 5, 10, 20 and 40 minutes and then every hour, without an end; rows older than 25 days. The rules stand in `outside-copies/merchant.ts`, made with `defineOutsideCopy` |
-| Hourly, first step of the job `google-menu`, also when the menu itself is switched off | Compares the list of dishes with `outside_copy`, for a change that came in another way |
+| Hourly, first step of the job `google-menu`, also when the menu itself is switched off | Compares every dish that may be sold with its fingerprint in `outside_copy`, and every row there with the dishes, and starts `send-product` or `remove-product` for what differs. This is the safety net when `shop.dish.changed` was lost, or a price changed in another way |
 
 - `versionNumber` is the time of the change in Medusa. Google answers 409 to an older one, which counts as done.
 - At most 10 calls at once; 429 and 5xx wait as Google asks.
+- Entries of Merchant Center end after 30 days; ours are sent again at 25 days.
 - Google accepts the entry first and judges it afterwards. The state per dish is read in the first hourly run of each day (`products.get`) and shown under "Status" (P28) as a number of refused dishes with Google's reason.
 - Entries belong to a data source of the kind API. It is found by language and label, or made at the first send. The account is `google.merchantAccountId`; the name of the source is kept in `google.merchantDataSource`. The plugin's old source must be ended first, or each dish stands there twice: that is step 6 of the evening ([switch-plan.md](../001-nextjs-shop/switch-plan.md)).
 
@@ -173,6 +174,22 @@ No shipping, because the shop has none. Prices are the basic price of the dish, 
 - [x] Customer data: none. Only dishes, prices and pages go to Google here.
 - [x] One source: names and prices from Medusa, the choice of categories from Payload.
 
+## What staff read
+
+| Moment | Text |
+| --- | --- |
+| Last run went well | "Google heeft de menukaart geaccepteerd: n categorieën, n gerechten", with the time |
+| Preview | "Voorbeeld. Er is niets naar Google gestuurd: n categorieën, n gerechten" |
+| Switched off, or a number missing | "De menukaart gaat niet naar Google: de koppeling staat uit" or "... de Google-instellingen zijn niet compleet" |
+| Location does not fit | "De locatie is niet geschikt voor een Google-menukaart" |
+| More than one menu | "Google heeft meerdere menukaarten. Controleer ze eerst met de hand" |
+| Menu from another address | "De menukaart bij Google komt van een ander adres. Controleer die eerst met de hand" |
+| Menu page is gone, has no block or two, or no dishes | "De menupagina ontbreekt, heeft niet precies één menublok of heeft geen zichtbare gerechten" |
+| A dish without one price | "<gerecht> heeft geen vaste prijs voor Google", with a link to the dish |
+| Choice name too long | "De keuzes van <gerecht> zijn te lang voor Google" |
+| Google refuses or is silent | "Google: <actie> is mislukt (<code of 'geen verbinding'>). Controleer de rechten en verbind Google zo nodig opnieuw" |
+| Already running | "De menukaart wordt al bijgewerkt. Probeer het later opnieuw" |
+
 ## Not proven
 
 | Point | Checked by |
@@ -188,6 +205,6 @@ No shipping, because the shop has none. Prices are the basic price of the dish, 
 | Addresses and staff action | `google.connect`, `POST /google/connect`, `GET /google/callback`, `GET /google/menu` ([admin-api.md](../001-nextjs-shop/contracts/admin-api.md)) |
 | Settings | `google.merchantAccountId`, `google.merchantDataSource`, `google.refreshToken`, `google.permissions` ([data-model.md](../001-nextjs-shop/data-model.md#settings)) |
 | End of the plugin's connection, and connecting once more | [switch-plan.md](../001-nextjs-shop/switch-plan.md), step 6; the owner's fifth item in [plan.md](../001-nextjs-shop/plan.md) |
-| Fields inside Google for WooCommerce | The lead's task L004, then P27-T008 |
+| Fields inside Google for WooCommerce | L004 is done: none are filled in |
 | `googleClient` for P19 | P27-T001 is merged early ([roadmap.md](../001-nextjs-shop/roadmap.md)) |
 | Job `outside-copies` | P04 owns the job, this part the file `outside-copies/merchant.ts` |

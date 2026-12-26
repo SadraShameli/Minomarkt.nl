@@ -42,7 +42,7 @@ FR-049 belongs to P02, which builds the rules of a change. This part builds the 
 | --- | --- | --- |
 | Afhalen | Own page | Staff. The tab "Dagen" can be read by staff and changed by the owner |
 | Bestelling | Our sections on Medusa's own order page | Staff, with the owner's buttons only for the owner |
-| Zoeken in bestellingen | Our search above Medusa's own order list | Staff |
+| Bestellingen | Our list and search on the page "Bestellingen" of the dashboard, in the place of Medusa's own list | Staff |
 | Bestelling invoeren | Own page | Owner |
 | Bestelling wijzigen | Own page, opened from an order | Owner |
 
@@ -51,7 +51,7 @@ FR-049 belongs to P02, which builds the rules of a change. This part builds the 
 | Tab | Shows |
 | --- | --- |
 | Vandaag | Number of orders, total, average, number per state, and the orders of today under their pickup time. A choice between "Openstaand", "Afgerond" and "Alles" |
-| Openstaand | All orders that are received, being prepared or ready, in the groups of today: "Afhaaltijd verstreken, nog niet klaar", "Afhaaltijd verstreken, klaar en wacht op klant", "Vandaag", "Na vandaag", "Zonder afhaaltijd", "Eerder blijven staan". Filters: "Nu" (late, or pickup within two hours), "Later vandaag", "Toekomstig", "Zonder tijd", "Eerder" |
+| Openstaand | All orders that are received, being prepared or ready, with their number and total value on top, in the groups of today: "Afhaaltijd verstreken, nog niet klaar", "Afhaaltijd verstreken, klaar en wacht op klant", "Vandaag", "Na vandaag", "Zonder afhaaltijd", "Eerder blijven staan". Filters: "Nu" (late, or pickup within two hours), "Later vandaag", "Toekomstig", "Zonder tijd", "Eerder" |
 | Dagen | Per day from today: hours, each time with "3 van de 5 plaatsen vrij" or "vol", closed days with reason and person, days with other hours, and the pickup settings to read |
 
 A card on this page holds: number, state, pickup time, name and phone, dishes with their choices, the customer's note in bold, amount, "Betaald via iDEAL" or "Nog te ontvangen € 18,50", a mark when there is a staff note, and the buttons of the table below. It opens the order page. An order that is waiting for payment is not on the tabs, but the times it holds do count in "Dagen".
@@ -65,15 +65,35 @@ Our sections, from top to bottom:
 | Section | Holds |
 | --- | --- |
 | Status | State, pickup time, the buttons below, and everything that needs attention: a payment that was not booked, a chargeback, a place above the limit, a refund that waits or failed, a shortage of points or stock |
-| Gerechten en bedragen | Each dish with number, choices and package as ordered; its allergens, of dish and choices together, or "niet gecontroleerd"; full price, package discount, coupon, points and net amount per line; deposit; total; VAT per rate; what was refunded per line |
+| Gerechten en bedragen | Each dish with number, choices and package as ordered; its allergens, of dish and choices together, or "niet gecontroleerd"; full price, package discount, coupon, points and net amount per line; deposit; total; VAT per rate; what was refunded per line. Below it the points of this order: spent, expected or earned, given back and taken off |
 | Betaling en terugbetalingen | Each payment at Mollie with number, way, amount, state and time; cash with person and time; each refund with amount, way, state, reason and person; chargebacks; the buttons for the owner |
-| Klant | Name, phone with "Kopieer" and a link to call, email, a link to the customer and to earlier orders with the same phone or email, name and phone of another collector on old orders, and where the order came from |
+| Klant | Name, phone with "Kopieer" and a link to call, email, a link to the customer and to earlier orders with the same phone or email, name and phone of another collector on old orders, and where the order came from. "Bezwaar marketing", when the customer objected at the checkout. The allergens this customer avoids, in bold; they also stand above the dishes, and a dish on this order that holds one is marked. A guest has none, so nothing is shown |
 | Notities | The customer's note and all staff notes, with a field to add one |
 | Berichten | Section of P20 |
 | Bonnen | Section of P18 |
-| Geschiedenis | One list, newest first: states, moves, notes, changes, payments, refunds, chargebacks, messages, prints and staff actions, each with time and person or "systeem" |
+| Geschiedenis | One list, newest first: states, moves, notes, changes, payments, refunds, chargebacks, points, use of a coupon, messages, prints and staff actions, each with time and person or "systeem" |
 
 Medusa's own sections on this page are hidden for everyone. Their buttons are refused by our rules, and their states "not paid" and "not fulfilled" do not match ours.
+
+### Texts for an empty list, waiting and faults
+
+Taken over from today's screens where they exist.
+
+| Moment | Text |
+| --- | --- |
+| "Vandaag" without orders | "Er staan nog geen bestellingen gepland om vandaag af te halen." |
+| A tab or filter without orders | "Geen open bestellingen in dit overzicht." |
+| No order is ready to hand over | "Geen bestellingen klaar om af te halen." |
+| Search without a result | "Geen resultaten voor deze zoekterm. Probeer een deel van de naam of zoek met het bestelnummer of telefoonnummer." |
+| An order that does not exist | "Bestelling #n niet gevonden. Controleer het bestelnummer of zoek op naam, telefoonnummer of gerecht." |
+| No notes | "Bij deze bestelling staan nog geen notities." |
+| A closed day without orders | "Er staan geen actieve bestellingen op deze dag." |
+| A day without free times | "Geen vrije afhaalmomenten op deze dag." |
+| No closings planned | "Er staan geen extra sluitingen gepland." |
+| While a list loads | Medusa's grey bars in the shape of the list |
+| No connection | "Geen verbinding. Deze lijst is van 17:42." with "Opnieuw proberen" |
+| A list cannot be read | "Dit overzicht kon niet worden geladen. Probeer het opnieuw." |
+| An expired confirmation | "Deze bevestiging is verlopen." The window opens again with fresh figures |
 
 ## Buttons per state
 
@@ -84,9 +104,9 @@ Medusa's own sections on this page are hidden for everyone. Their buttons are re
 | Wacht op betaling (`waiting_for_payment`) | "Bestelling annuleren…" | "Bestelling wijzigen…", "Contactgegevens wijzigen…" |
 | Betaling verlopen (`payment_expired`) | "Bestelling annuleren…" | "Contactgegevens wijzigen…" |
 | Ontvangen (`received`) | "Voorbereiden", "15 min later", "Bestelling annuleren…" | "Afhaaltijd verzetten…", "Bestelling wijzigen…", "Contactgegevens wijzigen…", "Terugbetalen…" |
-| In voorbereiding (`preparing`) | "Klaar voor afhalen", "15 min later", "Bestelling annuleren…" | The same as received |
-| Klaar (`ready`) | "Opgehaald", "Niet opgehaald", "Bestelling annuleren…" | "Afhaaltijd verzetten…", "Contactgegevens wijzigen…", "Terugbetalen…" |
-| Opgehaald (`picked_up`) | None | "Terugbetalen…" |
+| In voorbereiding (`preparing`) | "Klaar voor afhalen", "15 min later", "Bestelling annuleren…" | The same as received, and "Stap terugzetten…" |
+| Klaar (`ready`) | "Opgehaald", "Niet opgehaald", "Bestelling annuleren…" | "Afhaaltijd verzetten…", "Contactgegevens wijzigen…", "Terugbetalen…", "Stap terugzetten…" |
+| Opgehaald (`picked_up`) | None | "Terugbetalen…", "Stap terugzetten…" |
 | Niet opgehaald (`not_picked_up`) | "Toch opgehaald", "Bestelling annuleren…" | "Contactgegevens wijzigen…", "Terugbetalen…" |
 | Annuleren loopt (`cancel_requested`) | "Annuleren opnieuw proberen" | "Zelf terugbetaald vastleggen…" |
 | Geannuleerd (`cancelled`) | None | Only when a refund failed afterwards: "Terugbetaling opnieuw proberen", "Zelf terugbetaald vastleggen…" |
@@ -97,7 +117,40 @@ Medusa's own sections on this page are hidden for everyone. Their buttons are re
 | Terugbetalen… | Nothing is left to refund | "Er is niets meer terug te betalen", or for an order that is not paid yet "Nog niet betaald. Wijzig of annuleer de bestelling" |
 | 15 min later | The order has no pickup time | "Geen afhaaltijd bekend" |
 
-After "ready" the dishes cannot be changed: they are made. A dish that is given back is a refund. This follows from Medusa's fulfilment and from the steps in money-rules.md, where nothing goes from ready back to preparing.
+A delay is only for an order that is still being made: a ready order waits for the customer, so the owner moves it when a new time was agreed. After "ready" the dishes cannot be changed either: they are made. A dish that is given back is a refund. An order that is waiting for payment holds its time for the set minutes and is not delayed or moved.
+
+Steps of [money-rules.md](../001-nextjs-shop/money-rules.md#order-states) that no person starts have no button: "payment expired", "received" after a payment, and "waiting for payment" after a new attempt of the customer.
+
+## Putting a wrong step right
+
+Today staff can choose any state in WooCommerce, so a mistake can be undone. In the new shop the owner does it with "Stap terugzetten…" (`order.correct_step`), one step back at a time.
+
+| From | Back to | What the window says will happen |
+| --- | --- | --- |
+| Opgehaald | Klaar | Cash that was recorded is taken back: "Weer te ontvangen: € 18,50". Points that were earned go off until the pickup |
+| Klaar | In voorbereiding | The stock that was used is held for this order again |
+| In voorbereiding | Ontvangen | Only the state changes |
+
+1. The window shows the order, both states and the effects, and asks a reason of at most 200 characters. It is always needed.
+2. "Ja, zet terug naar ‘Klaar’" confirms it. The confirmation works once and for five minutes.
+3. The customer hears nothing. A message that already went out, such as "ready", is not sent a second time when the step is done again. The window says so: "De klant kreeg al bericht dat de bestelling klaar is. Bel zelf als dat niet klopt."
+4. A receipt mail or statistic that already went out is not repeated either.
+5. The history shows the step back with person, time and reason. Nothing old is removed: every correction is a new row.
+
+Refused, with the reason: when something was refunded after the pickup ("Er is al geld teruggegeven"), and when the state changed meanwhile.
+
+## Several orders at once
+
+On "Openstaand" and in the list of orders, staff tick orders and choose one step in the bar below: "Voorbereiden", "Klaar voor afhalen", "Opgehaald", "Niet opgehaald" or "Annuleren…". Today WooCommerce has these on its list too.
+
+| Rule | Detail |
+| --- | --- |
+| One confirmation | It names every order with its time and name. "Controleer selectie (4)" opens it |
+| Each order by itself | Every order goes through its own workflow, one after the other. One that fails stops no other |
+| Skipped orders | The answer names each one with the reason: another state meanwhile, a pickup time that has not ended, not planned for today |
+| Opgehaald | Only orders that are ready and planned for today, as now. Each of them is noted as "handed over together with others", so it gets no review request |
+| Annuleren | The question shows the number of orders and **the total that goes back**, per way of paying: "€ 62,00 via iDEAL, € 18,50 zelf teruggeven". Below it the orders with their amount. After confirming the answer says per order: cancelled, "Annuleren loopt" with what to do, or skipped |
+| At most | 50 orders in one go |
 
 The words for the states on this page are the ones staff know from the current shop.
 
@@ -113,6 +166,8 @@ Every button sends what the person saw: the state, and for a move or delay also 
 | Both move the order | Moved | The same text with the new time. The window stays open with the current time |
 | Both confirm a cancel | Cancelled, money back once | "Al geannuleerd door Sam om 17:42." |
 | Two owners confirm a refund on the same order | Refunded | "Er is intussen iets terugbetaald. Bekijk het nieuwe voorstel." The new preview opens, nothing is refunded |
+| One presses "Opgehaald", the owner puts the step back | Whichever comes first is done | "Dit kan niet meer. De bestelling staat nu op ‘Klaar’." with the button for the state of now |
+| Two people start a step for several orders that overlap | The first does the shared orders | The second does the rest; the shared ones are named as "al gedaan door Sam om 17:42" |
 | Two owners save a change | Changed | "De bestelling is intussen gewijzigd." The page loads the order again and shows what the second person had typed |
 | A list to hand over holds an order that someone already gave out | All others are done | The skipped orders are named with the reason |
 | One person presses twice | Done once | The button is off while it runs; the same confirmation works once |
@@ -146,6 +201,18 @@ Only the owner, only in the dashboard (C19).
 - **Waiting.** Mollie refuses a second equal refund within an hour. The preview says so when that will happen, with the time it is tried again. Nobody has to do anything.
 - **Failed or no answer.** "Terugbetaling opnieuw proberen" first asks Mollie whether the refund exists. "Zelf terugbetaald vastleggen…" asks for the day and a reason and records it without Mollie.
 
+| State of a refund | Words | What the person can do |
+| --- | --- | --- |
+| `requested` | "Aangevraagd" | Nothing yet. After 20 minutes without an answer the text becomes "Mollie geeft geen antwoord. We proberen het vanzelf opnieuw" |
+| `waiting` | "Wacht op Mollie, nieuwe poging om 18:40" | Nothing |
+| `at_mollie` | "Bij Mollie, onderweg naar de klant" | Nothing |
+| `done` | "Terugbetaald" with the day, or "Zelf teruggegeven" with person and day | Nothing |
+| `failed` | "Mislukt" with Mollie's reason | "Terugbetaling opnieuw proberen" or "Zelf terugbetaald vastleggen…" |
+
+- **After an order became cheaper.** The money that goes back then is the difference of that change. It stands in the list as "Verschil na wijziging", and is not counted a second time in "already refunded".
+- **A refund made in Mollie's own screens** shows as "Gedaan bij Mollie", without a person. The state of the order stays.
+- **A payment that was sent back by itself**, because it came twice or for a cancelled order, stands in the list as "Vanzelf teruggestuurd". It does not lower what is left to refund.
+
 ## Entering an order
 
 Only the owner. One page with four parts and the amounts beside them, kept while the page is open.
@@ -159,7 +226,7 @@ Only the owner. One page with four parts and the amounts beside them, kept while
 
 "Controleer bestelling" gives the preview from the server: lines, discounts, deposit, VAT per rate, total, pickup time, way of paying and what the customer receives. "Bestelling plaatsen" confirms it. The order then goes the same way as an order from the site, with the owner as the person who made it. After placing, the order page opens. With a payment link it says "Wacht op betaling" and until when the time is held.
 
-A dish that sells out between preview and confirming gives the new preview with the reason. Nothing is placed.
+A dish that sells out between preview and confirming gives the new preview with the reason. Nothing is placed. A preview holds nothing: no pickup place, stock, coupon or points. They are taken at the moment of confirming.
 
 ## Changing an order
 
@@ -168,7 +235,7 @@ Only the owner, while the order waits for payment, is received or is being prepa
 1. "Bestelling wijzigen…" opens the page with the order as it is. Prices on it are the prices of the order; a dish that is added has today's price.
 2. The owner changes numbers and choices, removes lines and adds dishes. The coupon and points on the order are shown and cannot be changed here.
 3. "Controleer wijziging" shows the old and the new order next to each other, per line: added, removed, changed.
-4. Below it: old total, new total, already paid, and one clear line: "De klant betaalt € 3,50 bij", "De klant krijgt € 3,50 terug" or "Het bedrag blijft gelijk". Also VAT per rate, points, and "Het pakket is niet meer compleet. De pakketkorting van € 4,00 vervalt" when that is so.
+4. Below it: old total, new total, already paid, and one clear line: "De klant betaalt € 3,50 bij", "De klant krijgt € 3,50 terug" or "Het bedrag blijft gelijk". For an order that is paid in the shop the line is "Te betalen bij het afhalen: € 21,50 (was € 25,00)"; for one that waits for payment "Nieuwe betaallink voor € 21,50. De oude link sluit". Also VAT per rate, points, and "Het pakket is niet meer compleet. De pakketkorting van € 4,00 vervalt" when that is so.
 5. When the customer must pay more on a paid order, the owner chooses "Met een betaallink" or "Bij het afhalen". For an order that waits for payment, the text says that the old payment closes and a new link goes out. For less on a paid order it says how the money goes back.
 6. "Wijziging opslaan" confirms this preview. With the tick "Stuur de klant de nieuwe gegevens" the customer gets the changed order by mail. The changed order gets a new receipt; one that waits in the print queue does not print any more (P18).
 
@@ -203,6 +270,10 @@ Only the owner, while the order waits for payment, is received or is being prepa
 25. **Given** a package from which one dish is removed, **When** the owner looks at the preview, **Then** it says that the package discount ends, with the new total.
 26. **Given** staff who are not the owner, **When** they send any owner action, **Then** it is refused and in the log, whatever the screen shows.
 27. **Given** a customer at the counter who asks about an allergen, **When** staff open the order, **Then** every line shows its allergens, also a dish inside a package, or "niet gecontroleerd".
+28. **Given** an order that was marked "Opgehaald" by mistake, **When** the owner puts the step back with a reason, **Then** it is ready again, the cash counts as still to receive, the points are pending, the customer gets no message, and the history shows both steps.
+29. **Given** three received orders, **When** staff tick them and choose "Voorbereiden", **Then** one confirmation moves all three, and an order that a colleague already moved is named.
+30. **Given** a kitchen that has to close, **When** staff tick five orders and choose "Annuleren…", **Then** the question shows five orders and the total that goes back, each order is cancelled through the normal cancel, and one whose refund is refused is named with "Annuleren loopt".
+31. **Given** a customer who saved allergens to avoid, **When** staff open an order of that customer, **Then** the allergens stand in bold above the dishes and the matching dish is marked.
 
 ## Edge cases
 
@@ -215,6 +286,8 @@ Only the owner, while the order waits for payment, is received or is being prepa
 | Signed out while a window is open | Sign in, and nothing was done |
 | A payment came late for a full or impossible time | "Laat betaald" under "Status", with the choice to make it anyway or to call and move |
 | An online payment on a cash order | The card says "Betaald, niets meer ontvangen" at once |
+| The customer of a cash order opened an online payment and stopped | Nothing changes: the state stays, and the card keeps saying what to collect. The attempt stands under "Betaling en terugbetalingen" |
+| A difference after a change is still open at the pickup | The card says "Nog te ontvangen € 3,50" before "Opgehaald", and that step records it. When the order is not picked up, the difference no longer counts as still to receive |
 | Pickup time moved after the reminder | The reminder and alerts follow the new time (P20, P17) |
 | An order of which the personal data was erased | Amounts, VAT and dishes show, name and phone say "Verwijderd" |
 | More than 100 open orders on a day | All are shown; the list has pages per time, never a silent end |
