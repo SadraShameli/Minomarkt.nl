@@ -1,0 +1,169 @@
+import { Role } from '@minomarkt/shared/values/people';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { removeStaff } from '../../../src/workflows/staff/remove-staff.ts';
+import { saveStaff } from '../../../src/workflows/staff/save-staff.ts';
+import type { StaffChanges } from '../../../src/workflows/staff/staff-rules.ts';
+import { flows } from './pretend-flows.ts';
+import {
+    ACT,
+    memberRow,
+    OWNER,
+    type PretendStaff,
+    pretendStaff,
+} from './pretend-staff.ts';
+
+vi.mock(
+    '@medusajs/medusa/core-flows',
+    async () => (await import('./pretend-flows.ts')).coreFlows,
+);
+vi.mock('../../../src/workflows/access/log-action.ts', async () => ({
+    logAction: (await import('./pretend-flows.ts')).logAction,
+}));
+
+let shop: PretendStaff;
+
+function save(staffId: string, changes: StaffChanges) {
+    return saveStaff(shop.scope).run({ input: { ...ACT, changes, staffId } });
+}
+
+function remove(staffId: string) {
+    return removeStaff(shop.scope).run({ input: { ...ACT, staffId } });
+}
+
+function memberOf(id: string) {
+    return shop.members.find((member) => member.id === id);
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    shop = pretendStaff([
+        memberRow(OWNER.id, { role: Role.Owner }),
+        memberRow('staff_cook'),
+    ]);
+});
+
+describe('changing staff', () => {
+    it('keeps the session after another name or a higher role', async () => {
+        await save('staff_cook', { name: 'Other Name', role: Role.Owner });
+        expect(memberOf('staff_cook')).toMatchObject({
+            name: 'Other Name',
+            role: Role.Owner,
+            sessions_valid_after: null,
+        });
+    });
+
+    it.each<StaffChanges>([{ on: false }, { role: Role.Staff }])(
+        'ends every session after %o',
+        async (changes) => {
+            shop.members.push(memberRow('staff_second', { role: Role.Owner }));
+            await save('staff_second', changes);
+            expect(
+                memberOf('staff_second')?.sessions_valid_after,
+            ).toBeInstanceOf(Date);
+        },
+    );
+
+    it('refuses to take power from oneself', async () => {
+        shop.members.push(memberRow('staff_second', { role: Role.Owner }));
+        await expect(
+            save(OWNER.id, { role: Role.Staff }),
+        ).rejects.toMatchObject({ code: 'shop:not_allowed' });
+        expect(memberOf(OWNER.id)?.role).toBe(Role.Owner);
+    });
+
+    it('keeps the last owner', async () => {
+        shop.members.push(memberRow('staff_second', { role: Role.Owner }));
+        Object.assign(memberOf(OWNER.id) ?? {}, { on: false });
+        await expect(
+            save('staff_second', { on: false }),
+        ).rejects.toMatchObject({ code: 'shop:not_possible_now' });
+        await expect(remove('staff_second')).rejects.toMatchObject({
+            code: 'shop:not_possible_now',
+        });
+    });
+
+    it('takes no Telegram number of somebody else', async () => {
+        await save('staff_cook', { telegramNumbers: ['1001'] });
+        await expect(
+            save(OWNER.id, { name: 'New Name', telegramNumbers: ['1001'] }),
+        ).rejects.toMatchObject({ code: 'shop:details_missing' });
+        expect(memberOf(OWNER.id)?.name).toBe('Invented Person');
+        await save('staff_cook', { telegramNumbers: ['1002'] });
+        expect(
+            shop.accounts.map(({ telegram_user_id }) => telegram_user_id),
+        ).toEqual(['1002']);
+    });
+});
+
+describe('another email address', () => {
+    it('counts only after it is confirmed', async () => {
+        flows.requestVerification.mockResolvedValue({ verified_at: null });
+        const { result } = await save('staff_cook', {
+            email: 'new@example.test',
+        });
+        expect(result).toEqual({ waitsForEmail: true });
+        expect(flows.requestVerification).toHaveBeenCalledExactlyOnceWith({
+            auth_identity_id: 'authid_1',
+            code_provider: 'token',
+            entity_id: 'new@example.test',
+            entity_type: 'email',
+        });
+        expect(memberOf('staff_cook')?.email).toBe('staff_cook@example.test');
+    });
+
+    it('counts at once when it was confirmed before', async () => {
+        shop.ways.push({
+            entity_id: 'staff_cook@example.test',
+            id: 'way_1',
+            provider: 'emailpass',
+        });
+        flows.requestVerification.mockResolvedValue({
+            verified_at: '2026-12-26T12:00:00.000Z',
+        });
+        await save('staff_cook', { email: 'before@example.test' });
+        expect(memberOf('staff_cook')?.email).toBe('before@example.test');
+        expect(shop.ways[0]?.entity_id).toBe('before@example.test');
+    });
+
+    it('is refused when somebody uses it', async () => {
+        await expect(
+            save('staff_cook', { email: 'staff_owner@example.test' }),
+        ).rejects.toMatchObject({ code: 'shop:address_in_use' });
+    });
+});
+
+describe('removing staff', () => {
+    it('keeps the row, frees the rest and ends the sessions', async () => {
+        await save('staff_cook', { telegramNumbers: ['1001'] });
+        shop.requests.push({ assigned_to: 'staff_cook', id: 'request_1' });
+        await remove('staff_cook');
+        expect(memberOf('staff_cook')).toMatchObject({
+            name: 'Invented Person',
+            on: false,
+            removed_at: expect.any(Date),
+            sessions_valid_after: expect.any(Date),
+        });
+        expect(shop.accounts).toEqual([]);
+        expect(shop.requests[0]?.assigned_to).toBeNull();
+        expect(flows.removeUser).toHaveBeenCalledExactlyOnceWith({
+            userId: 'user_staff_cook',
+        });
+    });
+
+    it('ends an open invitation', async () => {
+        shop.members.push(memberRow('staff_new', { user_id: null }));
+        shop.invites.push({ email: 'staff_new@example.test', id: 'invite_1' });
+        await remove('staff_new');
+        expect(flows.deleteInvites).toHaveBeenCalledExactlyOnceWith({
+            ids: ['invite_1'],
+        });
+        expect(flows.removeUser).not.toHaveBeenCalled();
+    });
+
+    it('refuses oneself', async () => {
+        await expect(remove(OWNER.id)).rejects.toMatchObject({
+            code: 'shop:not_allowed',
+        });
+    });
+});

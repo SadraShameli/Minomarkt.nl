@@ -36,3 +36,25 @@ export async function forEachRow<Found extends Row>(
     }
     return removed;
 }
+
+export async function inBatches(
+    readNext: () => Promise<readonly Row[]>,
+    work: (ids: string[]) => Promise<unknown>,
+): Promise<number> {
+    let handled = 0;
+    let found = ROWS_AT_ONCE;
+    while (found === ROWS_AT_ONCE) {
+        const ids = (await readNext()).map(({ id }) => id);
+        if (ids.length > 0) {
+            await work(ids);
+        }
+        found = ids.length;
+        handled += found;
+    }
+    return handled;
+}
+
+export const ONE_BATCH = {
+    select: ['id'],
+    take: ROWS_AT_ONCE,
+} satisfies { select: ['id']; take: number };

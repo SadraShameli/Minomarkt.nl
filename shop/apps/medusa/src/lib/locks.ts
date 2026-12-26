@@ -41,7 +41,7 @@ export type SmallLock = ReturnType<(typeof SmallLock)[keyof typeof SmallLock]>;
 
 function withLock<Result>(
     kind: LockKind,
-    id: string,
+    id: string | string[],
     steps: () => Result,
 ): Result {
     const ownerId = transform({}, () => randomUUID());
@@ -59,7 +59,7 @@ function withLock<Result>(
 }
 
 export function withCartLock<Result>(
-    cartId: string,
+    cartId: string | string[],
     steps: () => Result,
 ): Result {
     return withLock(LockKind.Cart, cartId, steps);

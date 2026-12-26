@@ -43,7 +43,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 10 | Payments, refunds, their numbers at Mollie | Medusa payments, `mollie_payment`, `cash_payment`, `refund_record`, `amount_row` |
 | 11 | Points, also pending ones | `points_entry`; the balance per customer must be equal |
 | 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts, refused measuring | `reviews`, `people`. For open signups the hash of the whole old `mino_nieuwsbrief` code is stored, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
-| 13 | Form requests | `requests` |
+| 13 | Form requests | `requests`. See "Form requests and newsletter signups" |
 | 14 | Staff, Telegram accounts and chats, action log | Medusa users, `staff`, `telegram` |
 | 15 | Print stations and history | `printing`, with station id and key hash unchanged |
 | 16 | "Already sent" marks of messages, prints and statistics | `message` and `outside_copy`, with the same keys the new shop would use |
@@ -51,6 +51,19 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and the way back must never meet a used number |
 
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
+
+### Form requests and newsletter signups
+
+The new shop compares these fields with new forms (P22), so P30 fills them for every moved request:
+
+| Field | Filled with |
+| --- | --- |
+| `repeat_key` | `personKeys` of `lib/person-key.ts`: the phone number for `catering`, the email address for `contact` and `newsletter`. Without it an address that signed up before counts as new |
+| `email`, `phone` | The address without spaces and in small letters; the number through `cleanPhone`. Also from fields that are no longer asked, so a person is found by them |
+| `answers` | Under the new `name` of the field. A field that only old requests have keeps its old number as name, such as `"3"`; `RequestForms` has its label |
+| `created_at`, `last_touched_at` | The moments of the old shop |
+
+Every newsletter request gets its row in `newsletter_signup` with the state of the old shop, also the ones that ended. An invitation of an account that was not confirmed yet becomes a signup without a request. The subject of every moved `newsletter` link is the id of its signup, and its `code_hash` is made with `hashLinkCode('newsletter', <whole old code>)`. No event is written for a moved request, because the job `newsletter-signups` takes a request with a fresh event and without a signup for a lost one, and would send a mail.
 
 ## What was learned with invented orders
 

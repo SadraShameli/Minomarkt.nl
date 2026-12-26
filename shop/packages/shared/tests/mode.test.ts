@@ -33,7 +33,7 @@ const testCases: readonly Case[] = [
     [OutsideService.KeyCheck, undefined, true],
     [OutsideService.GoogleSignIn, undefined, true],
     [OutsideService.AddressLookup, undefined, true],
-    [OutsideService.ErrorReports, undefined, true],
+    [OutsideService.ErrorReports, undefined, false],
 ];
 
 beforeEach(() => {

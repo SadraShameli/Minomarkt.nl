@@ -7,10 +7,14 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import type { AddDishInput } from '@minomarkt/shared/shapes/cart';
 
-import { withCartLock } from '../../lib/locks.ts';
+import {
+    addingLines,
+    changeCartOnce,
+    changeOf,
+    nextPosition,
+} from './change-cart.ts';
 import { requireLines } from './check-line.ts';
 import { readOpenCart } from './read-cart.ts';
-import { nextPosition, planLines, saveLines } from './save-lines.ts';
 
 const planAddedDish = createStep(
     'plan-added-dish',
@@ -22,15 +26,21 @@ const planAddedDish = createStep(
         const lines = await requireLines(container, cart, [
             { choices, dishId, package: null, pieces },
         ]);
-        return new StepResponse(planLines(cart, lines, nextPosition(cart)));
+        const position = nextPosition(cart);
+        return new StepResponse(
+            changeOf(
+                cartId,
+                addingLines(cart, lines, (index) => position + index),
+            ),
+        );
     },
 );
 
 export const addDish = createWorkflow(
     'add-dish',
     (input: WorkflowData<AddDishInput>) => {
-        const lineId = withCartLock(input.cartId, () =>
-            saveLines(planAddedDish(input)),
+        const lineId = changeCartOnce(input, () =>
+            planAddedDish(input),
         );
         return new WorkflowResponse({ lineId });
     },

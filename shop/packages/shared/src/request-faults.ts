@@ -21,6 +21,8 @@ export type RequestFault = ProblemValues<
     typeof ProblemCode.DetailsMissing
 >['fields'][number];
 
+const DATE_AS_TYPED = /^\d{2}\/\d{2}\/\d{4}$/;
+
 export type TypedAnswers = Readonly<Record<string, unknown>>;
 
 const ANSWERS: Readonly<Record<FormKind, z.ZodType>> = {
@@ -30,8 +32,10 @@ const ANSWERS: Readonly<Record<FormKind, z.ZodType>> = {
 };
 
 export function dayOfTyped(typed: string): Day | null {
-    const day = Day.safeParse(typed.trim().split('/').toReversed().join('-'));
-    return day.success ? day.data : null;
+    const date = typed.trim();
+    return DATE_AS_TYPED.test(date)
+        ? (Day.safeParse(date.split('/').toReversed().join('-')).data ?? null)
+        : null;
 }
 
 export function firstRequestDay(): Day {
