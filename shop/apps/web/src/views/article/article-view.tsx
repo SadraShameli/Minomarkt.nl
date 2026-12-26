@@ -1,4 +1,5 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
 import { SplitTitle } from '~/components/motion/split-title';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
@@ -15,15 +16,24 @@ import { unbroken } from '~/lib/unbroken';
 import {
     type ArticleView as Article,
     readArticles,
+    readPageById,
     readPageLinks,
+    readRedirects,
 } from '~/server/content';
-import { readMenu } from '~/server/shop';
+import { readMenu, readSettings } from '~/server/shop';
 
 import { ArticleCards } from '../parts/article-card';
 import { changedOn, readingTime } from '../parts/article-facts';
 import { readCards } from '../parts/read-cards';
 import { ReadingLine } from '../parts/reading-line';
 import type { SearchParams } from '../types';
+import { articleDishes } from './article-dishes';
+import {
+    type ArticleInvitation,
+    cateringInvitation,
+    orderInvitation,
+} from './article-invitation';
+import { ArticleOrder } from './article-order';
 import { ArticleText } from './article-text';
 import { relatedArticles } from './related-articles';
 
@@ -59,6 +69,44 @@ async function readTrail({ address, title }: Article) {
         title: link.name,
         url: link.address ?? undefined,
     }));
+}
+
+async function readInvitation(
+    { id }: Article,
+    settings: SiteSettings,
+): Promise<ArticleInvitation> {
+    const { catering, order } = await readPageLinks();
+    const page = catering === null ? null : await readPageById(catering.id);
+    return (
+        cateringInvitation(id, page?.needsPassword === false ? page : null) ??
+        orderInvitation(
+            order?.address ?? ORDER_PAGE.address,
+            settings.company.address,
+        )
+    );
+}
+
+async function ArticleEnd({ article }: { readonly article: Article }) {
+    const [menu, settings, redirects] = await Promise.all([
+        readMenu(),
+        readSettings(),
+        readRedirects(),
+    ]);
+    if (isProblem(settings)) {
+        return null;
+    }
+    const invitation = await readInvitation(article, settings);
+    return (
+        <ArticleOrder
+            depositMode={settings.ordering.depositMode}
+            dishes={
+                invitation.isOrder && !isProblem(menu)
+                    ? articleDishes(article.text, menu, redirects)
+                    : []
+            }
+            invitation={invitation}
+        />
+    );
 }
 
 function ArticleFacts({ article }: { readonly article: Article }) {
@@ -136,6 +184,7 @@ export async function ArticleView({
                         page={{ ...article, blocks: [] }}
                         searchParams={searchParams}
                     />
+                    <ArticleEnd article={article} />
                     {related.length > 0 && (
                         <Panel>
                             <SplitTitle className={RELATED_TITLE}>
