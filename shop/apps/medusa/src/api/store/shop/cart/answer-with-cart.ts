@@ -11,22 +11,14 @@ import { readNotes } from '../../../../workflows/cart/write-notes.ts';
 import { readCartView } from '../../../../workflows/cart-reading/read-cart-view.ts';
 import { requireOwnCart } from '../../../../workflows/checkout/own-cart.ts';
 import { readInput } from '../../../read-input.ts';
-import {
-    fieldsOf,
-    visitorActor,
-    type VisitorRequest,
-} from '../visitor.ts';
+import { actorOf, fieldsOf, type VisitorRequest } from '../visitor.ts';
 
 const REFUSED = 409;
 
-export function fromVisitor({
-    auth_context,
-}: Pick<VisitorRequest, 'auth_context'>): Omit<ActorInput, 'key'> {
-    const customerId = auth_context?.actor_id;
-    return {
-        actor: visitorActor(customerId ? { customerId } : null),
-        channel: Channel.Site,
-    };
+export function fromVisitor(
+    request: Pick<VisitorRequest, 'auth_context'>,
+): Omit<ActorInput, 'key'> {
+    return { actor: actorOf(request), channel: Channel.Site };
 }
 
 export async function requireCartOfVisitor({
