@@ -82,7 +82,7 @@ beforeEach(async () => {
 });
 
 describe('signing in with a password', () => {
-    it('moves an old password at the first time', async () => {
+    it('1.4 moves an old password at the first time', async () => {
         await accounts.addOldPassword(email, customerId);
         const first = await signIn(` ${OLD_PASSWORD} `, email.toUpperCase());
         expect(first).toMatchObject({

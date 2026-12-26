@@ -109,9 +109,9 @@ function replacePassword(
     );
     endOpenLinks(
         transform({ input }, ({ input: { account } }) => ({
-            customerId: account.customerId,
             kinds: [LinkKind.SetPassword],
             since: null,
+            subjects: [account.customerId],
         })),
     );
     endSessions(input.account.customerId);

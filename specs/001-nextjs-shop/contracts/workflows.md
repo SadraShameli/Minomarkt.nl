@@ -192,7 +192,6 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
 | `set-availability` | Staff | Off, off until tomorrow, on; for a dish, a choice, or a choice on one dish | P10 |
-| `return-availability` | Job, 00:00 and every 15 minutes | What was off until tomorrow, unless someone changed it | P10 |
 | `save-dish` | Owner | Refuses publishing without a VAT rate; asks first when the allergens were not checked (FR-003); saves the version | P10 |
 | `copy-dish`, `set-dish-stock`, `save-dish-choices` | Owner | Copy as draft; stock number; choices of one dish | P10 |
 | `save-choice-group`, `save-package`, `save-term`, `join-terms`, `save-category`, `save-order` | Owner | One subject each. `save-term` sends `shop.address.changed` when the address changes | P10 |
@@ -204,7 +203,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `replace-photo` | Payload, owner | One new photo everywhere: product images, categories, packages, terms, and the settings `company.logo` and `restaurant.photo` | P06 |
 | `refresh-search`, `count-sales-rank` | Jobs, `shop.settings.changed` with a new search key | A full rebuild through Medusa's own reindex; best-seller order of the last 90 days | P15 |
 
-The job `publish-planned` (P10) has no workflow of its own: its function `publishPlanned` starts `save-dish` and `save-package`, dishes first.
+Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-dish` and `save-package` through its function `publishPlanned`, dishes first. `return-availability`, at 00:00 and every 15 minutes, switches on what was off until tomorrow, unless someone changed it: `returnAvailability` does that in one statement per table.
 
 ### Customers and accounts
 
@@ -219,6 +218,8 @@ The job `publish-planned` (P10) has no workflow of its own: its function `publis
 | `save-details`, `save-messages`, `save-pickup-time` | Customer | Details and preferences | P14 |
 | `claim-orders` | Customer; the owner for one named order of a guest (`customer.claim`), with confirmation and the points shown first | Guest orders with the confirmed address, and their points. Not confirmed yet: sends the link first. An order of another account is refused | P14 |
 | `ask-claim-link` | `claim-orders` of the customer, when the address is not confirmed yet | The link of the kind `claim_orders` and its mail `email_confirm`. Using it at `/account/link/use` notes the address as confirmed, signs in, and then adds the orders | P14 |
+| `use-claim-link` | `/account/link/use` with a link of the kind `claim_orders` | Notes the address as confirmed and signs in; `claim-orders` follows by itself | P14 |
+| `tell-staff-where-to-sign-in` | `ask-sign-in-link`, for the address of a staff member without a customer account | The mail `sign_in_link_staff`, without a link that signs in | P14 |
 | `make-account-from-order` | Event `shop.order.received`, when the order has "wants an account" | A guest order whose customer asked for an account gets one, with the mail `sign_in_link_checkout`. An address that has an account already only marks the order for claiming | P14 |
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |

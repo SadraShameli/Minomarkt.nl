@@ -48,6 +48,18 @@ export const AvailabilityQuestion = z.object({
 
 export type AvailabilityQuestion = z.infer<typeof AvailabilityQuestion>;
 
+const PAIR_BORDER = ':';
+
+export interface ChoiceOfDish {
+    readonly choiceId: string;
+    readonly dishId: string;
+}
+
+export function readPairId(id: string): ChoiceOfDish | null {
+    const [dishId, choiceId] = id.split(PAIR_BORDER);
+    return dishId && choiceId ? { choiceId, dishId } : null;
+}
+
 export interface Switch {
     readonly available: boolean | null;
     readonly off_until: Date | null;
@@ -64,3 +76,11 @@ export function stateOfSwitch({
         ? AvailabilityState.Off
         : AvailabilityState.OffUntilTomorrow;
 }
+
+export const SetAvailabilityBody = z.strictObject({
+    id: Id,
+    seen: z.enum(AvailabilityState),
+    wanted: z.enum(AvailabilityState),
+});
+
+export type SetAvailabilityBody = z.infer<typeof SetAvailabilityBody>;

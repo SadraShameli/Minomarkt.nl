@@ -165,7 +165,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Test systems and the guide
 
-- [ ] **P29-T024** [P] Prove that test systems reach nobody.
+- [x] **P29-T024** [P] Prove that test systems reach nobody.
   - Files: `tests/integration/running/test-mode.test.ts`, `tests/e2e/running/test-mode.spec.ts`
   - Holds: one case for Mollie, Lettermint, Bird, Telegram, Brevo, Google, Merchant Center, Algolia, Tag Manager and robots, each with live keys in the settings and the mode `test`; also Postcode.eu, Sentry and Clarity, which get nothing in `test` except the question whether a key works
   - Lines: FR-086

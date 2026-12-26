@@ -18,10 +18,10 @@ import { actorOf } from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { saveNumbersStep } from './save-numbers.ts';
+import type { NewStaff } from './staff-input.ts';
 import { withStaffLock } from './staff-lock.ts';
 import {
     firstNameOf,
-    type NewStaff,
     refuseUsedEmail,
     type StaffAct,
     staffOf,

@@ -69,8 +69,15 @@ async function readAddress(
 
 async function isWanted(
     scope: MedusaContainer,
-    email: string,
+    { email, emailKey }: KeptAddress,
 ): Promise<boolean> {
+    const [signup] = await peopleOf(scope).listNewsletterSignups(
+        { email_key: emailKey, state: SignupState.Accepted },
+        { select: ['id'], take: 1 },
+    );
+    if (signup) {
+        return true;
+    }
     const customers = await findCustomers(scope, email);
     const [profile] =
         customers.length === 0
@@ -105,7 +112,7 @@ async function underAddress<Result>(
               SmallLock.newsletter(found.emailKey),
               async () => {
                   const kept = await readAddress(scope, signupId);
-                  return kept === null || (await isWanted(scope, kept.email))
+                  return kept === null || (await isWanted(scope, kept))
                       ? null
                       : work(kept.email);
               },

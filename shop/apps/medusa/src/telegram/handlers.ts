@@ -7,9 +7,11 @@ import {
 } from '@minomarkt/emails/chat/buttons';
 import { italic } from '@minomarkt/emails/chat/markup';
 import { Notice, Sign } from '@minomarkt/emails/chat/texts';
+import { Channel } from '@minomarkt/shared/values/people';
 import type { Middleware, MiddlewareFn } from 'grammy';
 
 import { readProblem } from '../lib/problem.ts';
+import { requireRole } from '../modules/staff/access/require-staff.ts';
 import { AskedKind, requireLowestRole } from './access.ts';
 import { HOME_BUTTON, textScreen } from './answer.ts';
 import {
@@ -135,9 +137,15 @@ async function press(
             if (handler === undefined) {
                 return textScreen(Notice.ButtonUnknown);
             }
-            return button.kind === ButtonKind.Action
-                ? handler.start(context, button)
-                : confirmWork(context, handler, button.subject);
+            if (button.kind === ButtonKind.Confirm) {
+                return confirmWork(context, handler, button.subject);
+            }
+            const { action } = handler;
+            if (action !== undefined) {
+                const { person, scope } = context.shop;
+                await requireRole(scope, person, action, Channel.Telegram);
+            }
+            return handler.start(context, button);
         }
     }
 }

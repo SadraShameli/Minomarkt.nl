@@ -264,12 +264,15 @@ function savedLine(
     };
 }
 
-function stoppedLine(
-    { channel, key, person }: SaveCouponInput,
+function endedLine(
+    { change, channel, key, person }: SaveCouponInput,
     { code, promotionId }: CouponRow,
 ): LogActionInput {
     return {
-        action: StaffAction.CouponStop,
+        action:
+            change.work === CouponWork.Delete
+                ? StaffAction.CouponRemove
+                : StaffAction.CouponStop,
         channel,
         details: { code },
         key,
@@ -342,7 +345,7 @@ const planCouponStep = createStep(
         const isRemoved = change.work === CouponWork.Delete;
         const plan: PlannedCoupon = {
             ...nothing,
-            line: stoppedLine(input, row),
+            line: endedLine(input, row),
             promotionId,
             removed: isRemoved
                 ? {

@@ -166,7 +166,7 @@ async function readOwnersChats(scope: MedusaContainer): Promise<Set<string>> {
     );
 }
 
-async function chatsForAudience(
+export async function chatsForAudience(
     scope: MedusaContainer,
     chats: readonly OpenChat[],
     audience: ChatAudience,

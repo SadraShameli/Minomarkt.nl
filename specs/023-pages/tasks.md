@@ -194,7 +194,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2, scenarios 3 to 5, hold; the WhatsApp link is the one of the settings, the same as in the footer
   - Tests: `contact-options.test.ts`: each channel missing, own text on the phone button; `tests/e2e/pages-of-the-site/contact.spec.ts`: WhatsApp and route open in a new tab
 
-- [ ] **P23-T022 [P] Catering: page**
+- [x] **P23-T022 [P] Catering: page**
   - Files: `apps/web/src/views/catering/catering-view.tsx`, `request-steps.ts`, `catering-bar.tsx`
   - Does: opening with `RequestStart` of P22, whose date and number fill the request form, occasions, request with `RequestForm` of P22, "Zo werkt het" by story 3, scenario 2, with the address from the settings in step 3, phone link, questions, reviews, and the own bar with "Bel ons" in P05's `PageBar`
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cateringpagina`
@@ -211,7 +211,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Articles
 
-- [ ] **P23-T024 [P] List of articles**
+- [x] **P23-T024 [P] List of articles**
   - Files: `apps/web/src/views/knowledge-base/knowledge-base-view.tsx`, `article-list.tsx`, `list-address.ts`, `loupe.tsx`
   - Does: opening with the loupe, bar with word and topics, number, 5 per page with the first one large when the row is not full, pages, empty state. Works without scripts
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Kennisbank pagina`, `Knowledge base`
@@ -219,7 +219,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for topics and pages; the loupe rests within 5 seconds
   - Tests: `list-address.test.ts`: `_kb_category`, `_paged`, unknown topic, page too high; `tests/e2e/pages-of-the-site/articles.spec.ts`: topic, back button, without scripts
 
-- [ ] **P23-T025 Finding an article by a word**
+- [x] **P23-T025 Finding an article by a word**
   - Files: `apps/web/src/views/knowledge-base/find-articles.ts`, `article-list.tsx`
   - Does: the word goes to the search of P15 on the server, with parts of words and synonyms; topics that give nothing with that word are off
   - Lines: `FR-057`

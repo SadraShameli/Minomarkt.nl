@@ -1,25 +1,30 @@
-import { TELEGRAM_MODULE } from '../../../modules/telegram/index.ts';
-import type { TelegramService } from '../../../modules/telegram/service.ts';
 import { forgetCard } from '../../telegram/forget-card.ts';
 import {
-    done,
     nothingToExport,
     type PersonSource,
     PersonSourceName,
 } from './source.ts';
 
+const ORDERS_AT_ONCE = 100;
+
 export const telegram: PersonSource = {
     erase: async (scope, { orderIds }) => {
-        const cards = await scope
-            .resolve<TelegramService>(TELEGRAM_MODULE)
-            .listTelegramCards(
-                { order_id: [...orderIds] },
-                { select: ['id', 'order_id'], take: null },
-            );
-        for (const orderId of new Set(cards.map((card) => card.order_id))) {
-            await forgetCard(scope).run({ input: { orderId } });
+        let erased = 0;
+        let failed = 0;
+        for (
+            let start = 0;
+            start < orderIds.length;
+            start += ORDERS_AT_ONCE
+        ) {
+            const { result } = await forgetCard(scope).run({
+                input: {
+                    orderIds: orderIds.slice(start, start + ORDERS_AT_ONCE),
+                },
+            });
+            erased += result.done;
+            failed += result.failed;
         }
-        return done(cards.length);
+        return { erased, isDone: failed === 0 };
     },
     export: nothingToExport,
     name: PersonSourceName.Telegram,

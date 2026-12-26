@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountPart,
     PointsExpiry,
@@ -121,6 +122,15 @@ describe('the night of points', () => {
         const night = await expireAllPoints(shop.scope);
         expect(night.customersFailed).toBeGreaterThan(0);
         expect(await expired()).toHaveLength(1);
+        expect(
+            await shop.scope
+                .resolve<SystemService>(SYSTEM_MODULE)
+                .listMessages({
+                    kind: AlertKind.PointsFailed,
+                    place: 'dashboard',
+                    subject: `customer:${wrong}`,
+                }),
+        ).toHaveLength(1);
         expect((await points.readBalance(wrong)).balance).toBe(100);
         await points.deletePointsEntries(
             (await points.listPointsEntries({ customer_id: wrong })).map(
