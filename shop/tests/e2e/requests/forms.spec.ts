@@ -7,6 +7,7 @@ import { FlowTag } from '../../flows.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     fillContact,
+    fillTrap,
     formWith,
     inDays,
     inventEmail,
@@ -141,18 +142,49 @@ test('2.1 a filled trap gives the normal thanks, and lands in spam', async ({
 }) => {
     const name = inventName();
     await fillContact(page, { name });
-    await page
-        .getByLabel('Laat dit veld leeg')
-        .first()
-        .evaluate((field: HTMLInputElement) => {
-            field.value = 'spam';
-        });
+    await fillTrap(page);
     await formWith(page, 'Versturen')
         .getByRole('button', { name: 'Versturen' })
         .click();
     await expect(page.getByText('Bedankt!')).toBeVisible();
     await ownerPage.goto('/app/aanvragen?view=spam');
     await expect(ownerPage.getByText(name)).toBeVisible();
+});
+
+test('2.2 and 3.2 a request without a proof is checked, until a valid one comes', async ({
+    newVisitor,
+    ownerPage,
+    page,
+}) => {
+    const content = { email: inventEmail(), name: inventName() };
+    const words = encodeURIComponent(content.name);
+    await page.route('**/api/requests/challenge', (route) => route.abort());
+    await sendContact(page, content);
+    await ownerPage.goto(`/app/aanvragen?view=doubtful&words=${words}`);
+    await expect(ownerPage.getByText(content.name)).toBeVisible();
+    await sendContact(await newVisitor(), content);
+    await ownerPage.goto(`/app/aanvragen?words=${words}`);
+    await expect(ownerPage.getByText(content.name)).toHaveCount(1);
+});
+
+test('3.3 a valid request after spam is a new one', async ({
+    newVisitor,
+    ownerPage,
+    page,
+}) => {
+    const content = { email: inventEmail(), name: inventName() };
+    const words = encodeURIComponent(content.name);
+    await fillContact(page, content);
+    await fillTrap(page);
+    await formWith(page, 'Versturen')
+        .getByRole('button', { name: 'Versturen' })
+        .click();
+    await expect(page.getByText('Bedankt!')).toBeVisible();
+    await sendContact(await newVisitor(), content);
+    for (const view of ['spam', 'inbox']) {
+        await ownerPage.goto(`/app/aanvragen?view=${view}&words=${words}`);
+        await expect(ownerPage.getByText(content.name)).toHaveCount(1);
+    }
 });
 
 test('3.1 the same message twice stays one request', async ({

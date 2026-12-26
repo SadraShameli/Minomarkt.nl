@@ -44,6 +44,14 @@ export async function fillContact(
     await form.getByLabel('Bericht').fill(message);
 }
 
+export async function fillTrap(page: Page): Promise<void> {
+    await formWith(page, 'Versturen')
+        .locator('input[name="mino_website"]')
+        .evaluate((field: HTMLInputElement) => {
+            field.value = 'spam';
+        });
+}
+
 export async function sendContact(
     page: Page,
     content: Parameters<typeof fillContact>[1],

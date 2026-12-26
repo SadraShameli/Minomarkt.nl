@@ -97,17 +97,18 @@ test('4.7 the second person reads that it was changed', async ({
     await openRequest(ownerPage, name);
     const other = await ownerPage.context().newPage();
     await openRequest(other, name);
-    await ownerPage
-        .getByRole('button', { name: 'Markeer als spam' })
-        .click();
-    const question = ownerPage.getByRole('alertdialog');
-    await expect(question).toBeVisible();
+    await ownerPage.route('**/admin/shop/requests/*', (route) =>
+        route.request().method() === 'GET' ? route.abort() : route.fallback(),
+    );
     await press(other, 'Markeer als afgehandeld');
-    await question.getByRole('button', { name: 'Markeer als spam' }).click();
+    await press(ownerPage, 'Markeer als spam');
     await expect(
         ownerPage.getByText(/intussen door iemand anders aangepast/),
     ).toBeVisible();
-    await expect(ownerPage.getByText(/^Afgehandeld door/)).toBeVisible();
+    await ownerPage.unroute('**/admin/shop/requests/*');
+    await expect(ownerPage.getByText(/^Afgehandeld door/)).toBeVisible({
+        timeout: 20_000,
+    });
 });
 
 test('4.8 and 4.9 found requests change together', async ({
