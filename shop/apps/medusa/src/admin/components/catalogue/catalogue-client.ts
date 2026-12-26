@@ -30,7 +30,7 @@ export const CATALOGUE_KEY = ['shop', 'catalogue'] as const;
 
 const MEDUSA_KEYS = ['categories', 'product_variants', 'products'] as const;
 
-const CHANGE = 'change.';
+const WRAPPER = /^(?:change|term)\./;
 
 const Named = z.object({ id: z.string(), name: z.string() });
 
@@ -213,9 +213,7 @@ export function wrongFieldsOf(problem: ShopProblem | null): WrongField[] {
     return problem?.code === ProblemCode.DetailsMissing
         ? problem.values.fields.map(({ fault, field }) => ({
               isEmpty: fault === DetailFault.Required,
-              name: field.startsWith(CHANGE)
-                  ? field.slice(CHANGE.length)
-                  : field,
+              name: field.replace(WRAPPER, ''),
           }))
         : [];
 }
