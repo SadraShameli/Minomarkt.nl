@@ -1,3 +1,5 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     StepResponse,
@@ -18,19 +20,34 @@ import type {
     CartNotes,
     HandledAction,
 } from '@minomarkt/shared/shapes/cart';
-import type { LineChoices } from '@minomarkt/shared/shapes/choices';
+import { z } from 'zod';
 
 import { withCartLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { CHECKED_LINES } from '../hooks/cart-lines.ts';
 import { CHECKED_COUPONS } from './check-coupon.ts';
 import { type AcceptedLine, isSameDish } from './check-line.ts';
-import { type LineNotes, readCart, type ShopCart } from './read-cart.ts';
+import {
+    LineNotes,
+    NEW_NOTES,
+    readCart,
+    type ShopCart,
+} from './read-cart.ts';
 import { changeNotes, readNotes } from './write-notes.ts';
 
 const MOST_REMEMBERED = 50;
 
+const StoredLines = z.array(
+    z.object({
+        id: z.string(),
+        cart_id: z.string(),
+        quantity: z.number(),
+        metadata: LineNotes.pick({ choices: true, position: true }),
+    }),
+);
+
 export interface CartContact {
+    customer_id?: string;
     email?: string | null;
     shipping_address?: {
         first_name?: string;
@@ -38,6 +55,15 @@ export interface CartContact {
         last_name?: string;
         phone?: string;
     };
+}
+
+export interface RewrittenLine {
+    readonly data: {
+        readonly cart_id?: string;
+        readonly metadata?: Partial<Pick<LineNotes, 'choices' | 'position'>>;
+        readonly quantity?: number;
+    };
+    readonly lineId: string;
 }
 
 export interface CartChange {
@@ -52,12 +78,13 @@ export interface CartChange {
     readonly changed: {
         readonly lineId: string;
         readonly update: {
-            readonly metadata?: { readonly choices: LineChoices };
             readonly quantity: number;
             readonly unit_price?: string;
         };
     } | null;
     readonly contact: CartContact;
+    readonly emptiedCartId: string | null;
+    readonly rewritten: readonly RewrittenLine[];
     readonly notes: Partial<CartNotes>;
     readonly refresh: {
         readonly newVat: boolean;
@@ -83,6 +110,8 @@ export function changeOf(
         cartId,
         changed: null,
         contact: {},
+        emptiedCartId: null,
+        rewritten: [],
         notes: {},
         refresh: null,
         removedIds: [],
@@ -165,6 +194,40 @@ const writeNotes = createStep(
     },
 );
 
+async function updateLines(
+    scope: MedusaContainer,
+    lines: readonly RewrittenLine[],
+): Promise<void> {
+    await scope.resolve(Modules.CART).updateLineItems(
+        lines.map(({ data, lineId }) => ({
+            data,
+            selector: { id: lineId },
+        })),
+    );
+}
+
+const rewriteLines = createStep(
+    'rewrite-lines',
+    async (lines: RewrittenLine[], { container }) => {
+        const before = StoredLines.parse(
+            await container.resolve(Modules.CART).listLineItems(
+                { id: lines.map(({ lineId }) => lineId) },
+                { select: ['id', 'cart_id', 'quantity', 'metadata'] },
+            ),
+        );
+        await updateLines(container, lines);
+        return new StepResponse(
+            undefined,
+            before.map(({ id, ...data }): RewrittenLine => ({ data, lineId: id })),
+        );
+    },
+    async (before, { container }) => {
+        if (before) {
+            await updateLines(container, before);
+        }
+    },
+);
+
 const rememberAnswer = createStep(
     'remember-answer',
     async (
@@ -230,6 +293,24 @@ function saveChange(change: WorkflowData<CartChange | undefined>): void {
             updateCartsStep(
                 partOf(({ cartId, contact }) => [{ id: cartId, ...contact }]),
             );
+        },
+    );
+    whenChange(
+        'another-cart-is-emptied',
+        ({ emptiedCartId }) => emptiedCartId !== null,
+        () => {
+            writeNotes(
+                partOf(({ emptiedCartId }) =>
+                    changeOf(emptiedCartId ?? '', { notes: NEW_NOTES }),
+                ),
+            ).config({ name: 'empty-notes' });
+        },
+    );
+    whenChange(
+        'lines-are-rewritten',
+        ({ rewritten }) => rewritten.length > 0,
+        () => {
+            rewriteLines(partOf(({ rewritten }) => [...rewritten]));
         },
     );
     whenChange(

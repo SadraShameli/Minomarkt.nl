@@ -67,7 +67,6 @@ const planChangedLine = createStep(
                 changed: {
                     lineId,
                     update: {
-                        metadata: { choices: accepted.choices },
                         quantity: equal.reduce(
                             (sum, other) => sum + other.pieces,
                             accepted.pieces,
@@ -76,6 +75,12 @@ const planChangedLine = createStep(
                     },
                 },
                 removedIds: equal.map(({ id }) => id),
+                rewritten: [
+                    {
+                        data: { metadata: { choices: accepted.choices } },
+                        lineId,
+                    },
+                ],
             }),
         );
     },
