@@ -55,7 +55,13 @@ const LONGEST_KEPT_SECONDS = 60;
 const WORDS_OF_SUMMARY = 30;
 const MOST_UNKNOWN_ADDRESSES = 2000;
 
-const PAGE_PARTS = { blocks: true, meta: true, photo: true, text: true };
+const PAGE_PARTS = {
+    blocks: true,
+    createdAt: true,
+    meta: true,
+    photo: true,
+    text: true,
+};
 
 const PUBLISHED: Where = { _status: { equals: 'published' } };
 const BY_HAND = '_order';
