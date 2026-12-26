@@ -29,7 +29,7 @@ function addressesOf(
         REDIS_URL: `redis://127.0.0.1:${ports.REDIS_PORT}`,
         RENDER_URL: `http://127.0.0.1:${ports.RENDER_PORT}`,
         SITE_ADDRESS: `https://localhost:${ports.GATEWAY_SITE_PORT}`,
-        SITE_URL: `http://127.0.0.1:${ports.SITE_PORT}`,
+        SITE_URL: `http://localhost:${ports.SITE_PORT}`,
     };
 }
 

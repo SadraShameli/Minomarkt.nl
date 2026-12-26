@@ -116,7 +116,7 @@ export function describePrograms(
                     'run',
                     'dev',
                     '--hostname',
-                    '127.0.0.1',
+                    'localhost',
                     '--port',
                     settings.SITE_PORT,
                 ],
