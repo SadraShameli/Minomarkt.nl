@@ -61,7 +61,6 @@ const settings = {
 
 const MILK = {
     address: 'melk',
-    drawing: null,
     id: 'milk',
     kind: TermKind.Allergen,
     name: 'Melk',

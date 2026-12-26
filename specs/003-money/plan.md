@@ -90,7 +90,7 @@ Every table of [workflows.md](../001-nextjs-shop/contracts/workflows.md) names t
 | --- | --- |
 | Cart, Ordering and paying, `cancel-order` and refunds, Changing and entering orders, Stock of choices | All, except `reopen-cart` (P13) |
 | Order steps | All, with `stop-ordering` and `start-ordering`, except `set-day-hours` and `make-order-pass` (P28) and `add-note` (P16) |
-| Dishes and customers | `set-vat-rate`. P10 gets the steps `require-vat-rate`, `write-price-change` and `write-version` |
+| Dishes and customers | `set-vat-rate`. P10 gets the steps `write-price-change` and `write-version`, and `readVatClasses` |
 
 What other parts build on: P10 on those three steps, P21 on the points service with lots, P19 on `set-vat-rate`, for which it builds the address `/tax/rates`, P28 on `stop-ordering` and `start-ordering`, for which it builds the address `/ordering`, P13 on `coolingOff`.
 

@@ -5,6 +5,9 @@ type AddedOrders = Omit<
     'linkSent'
 >;
 
+export const LINK_SENT =
+    'Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.';
+
 const NOTHING_LEFT = 'Je eerdere bestellingen staan al in je account.';
 
 function pointsText(points: number): string {

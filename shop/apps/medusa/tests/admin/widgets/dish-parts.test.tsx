@@ -97,7 +97,6 @@ const TERMS = [
     choiceCount: 0,
     description: null,
     dishCount: 0,
-    drawing: null,
     name: term.id,
     position: 0,
 }));

@@ -78,6 +78,7 @@ function show(loaded: CartAnswer, showsExtras = true): string {
                 showsExtras={showsExtras}
                 showsPickupNote={false}
                 title="Winkelmandje"
+                toldCoupons={[]}
                 trail={[]}
             />,
         ).container.textContent ?? ''

@@ -4,7 +4,7 @@ import { CONTENT_ACCESS } from '~/content/access/content';
 import { LinkKind, linkTarget, newTab } from '~/content/fields/link';
 import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
-import { VERSIONS_THAT_GO_LIVE } from '~/content/versions';
+import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
 
 export const MenuPlace = {
     Main: 'main',
@@ -72,7 +72,7 @@ const ITEM_ROW = {
 
 export const menus: CollectionConfig = {
     access: CONTENT_ACCESS,
-    admin: { defaultColumns: ['title', 'updatedAt'], useAsTitle: 'title' },
+    admin: { defaultColumns: ['title', '_status', 'updatedAt'], useAsTitle: 'title' },
     disableDuplicate: true,
     fields: [
         {
@@ -176,5 +176,5 @@ export const menus: CollectionConfig = {
     ],
     labels: { plural: "Menu's", singular: 'Menu' },
     slug: 'menus',
-    versions: VERSIONS_THAT_GO_LIVE,
+    versions: VERSIONS_WITH_DRAFTS,
 };

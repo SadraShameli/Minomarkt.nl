@@ -4,8 +4,10 @@ import {
     endsSoon,
     forgetCart,
     keepCart,
+    keepToldCoupons,
     readCartId,
     readCartOfVisitor,
+    readToldCoupons,
 } from '~/features/cart/server/cart-cookie';
 
 import { EXAMPLE_CART } from '../../checkout/example-cart';
@@ -98,4 +100,20 @@ describe('the cookies of the cart', () => {
             [{ ...COUNT, maxAge: 0, value: '' }],
         ]);
     });
+
+    it('remembers for one visit which coupons were told', async () => {
+        await keepToldCoupons(['LENTE']);
+        const [[told]] = store.set.mock.calls;
+        expect(told).toMatchObject({ httpOnly: true, maxAge: 1800 });
+        store.get.mockReturnValue(told);
+        expect(await readToldCoupons()).toEqual(['LENTE']);
+    });
+
+    it.each([undefined, { value: '' }, { value: '{}' }])(
+        'finds no told coupon in %o',
+        async (cookie) => {
+            store.get.mockReturnValue(cookie);
+            expect(await readToldCoupons()).toEqual([]);
+        },
+    );
 });

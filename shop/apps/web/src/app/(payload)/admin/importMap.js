@@ -23,6 +23,7 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { FieldDescription as FieldDescription_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MenuItemLabel as MenuItemLabel_13874c80b6d91329acb89938374c7574 } from '../../../content/admin/menu-item-label'
+import { EarlierPhoto as EarlierPhoto_45aff18e075ddfb2ad5b8e6570129088 } from '../../../content/admin/earlier-photo'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { MakeRedirectInList as MakeRedirectInList_43c691a3597004ff1db9631101808924 } from '../../../content/admin/make-redirect'
@@ -61,6 +62,7 @@ export const importMap = {
   "@payloadcms/ui#FieldDescription": FieldDescription_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "/content/admin/menu-item-label#MenuItemLabel": MenuItemLabel_13874c80b6d91329acb89938374c7574,
+  "/content/admin/earlier-photo#EarlierPhoto": EarlierPhoto_45aff18e075ddfb2ad5b8e6570129088,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/content/admin/make-redirect#MakeRedirectInList": MakeRedirectInList_43c691a3597004ff1db9631101808924,

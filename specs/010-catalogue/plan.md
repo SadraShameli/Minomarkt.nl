@@ -141,7 +141,7 @@ The page Beschikbaarheid shows what is off first, then a search over all dishes 
 
 ### One way to save a dish
 
-P02 gives `requireVatRate`, `writePriceChange` and `writeVersion`; nothing here does that a second time.
+P02 gives `readVatClasses`, `writePriceChange` and `writeVersion`; nothing here does that a second time.
 
 Our widgets save through `save-dish` with only the fields of that widget and the moment at which the dish was read. It writes Medusa's records with Medusa's workflows as steps, then our tables, then the version. Medusa's own screens stay in use, and the hook `products.ts` keeps their versions.
 
@@ -206,15 +206,15 @@ Medusa's own price screen, `save-dish`, offers, restoring and the import all end
 | Beschikbaarheid | Staff | What is off with person and time, search, the three buttons, reminder |
 | Keuzes | Owner | Groups with number of dishes; editor with answers, order, condition, allergens, ingredient; which dishes use it |
 | Pakketten | Owner | List in its order; editor with dishes, amounts, rule and the price at once |
-| Kenmerken | Owner | Allergens, ingredients and diets: name, address, text, drawing, place, number of dishes; joining two that mean the same |
+| Kenmerken | Owner | Allergens, ingredients and diets: name, address, text, place, number of dishes; joining two that mean the same |
 
 | Widget | Zone |
 | --- | --- |
 | Actions above the list: new dish, order, import, export | `product.list` |
-| Prijs en btw, Aanbieding, Voorraad en beschikbaarheid, Tonen, Voorbestelling | `product.details.side` |
+| Tonen, Voorbestelling | `product.details.side` |
 | Van-prijs en controle | `price_list.details` |
 | Prijsgeschiedenis | `price_list.details.side` |
-| Foto's, Keuzes, Kenmerken, Extra's, Teksten, Google, Versies | `product.details` |
+| Foto's, Prijs en btw, Aanbieding, Voorraad en beschikbaarheid, Keuzes, Kenmerken, Extra's, Teksten, Google, Versies, in this order. On a phone Medusa puts the right column below the whole left one, so what changes often stands here | `product.details` |
 | Category details | `product_category.details.side` |
 
 The place of a widget in its zone comes from the layout per role of P03 (P03-T015).
@@ -237,7 +237,7 @@ Every form keeps what was typed when saving fails, shows the mistake at its fiel
 | --- | --- | --- |
 | Choice group editor | Medusa's Product Builder guide; npm "medusa product options", "configurator" (research.md) | The guide has required text fields only |
 | Package editor | Bundled Products guide; medusa-bundled-products (2 stars) | One rule instead of four |
-| Terms | Medusa's tags, types and collections | No address, text, drawing or place, and one list for everything |
+| Terms | Medusa's tags, types and collections | No address, text or place, and one list for everything |
 | Versions, copy | Medusa's docs and core flows | None |
 | Import with preview | Medusa's import | See "Import" |
 | Off until tomorrow | Restock guide, stock settings | No end time |
@@ -262,6 +262,6 @@ Every form keeps what was typed when saving fails, shows the mistake at its fiel
 | The page Kenmerken | admin-api.md, "Pages in Medusa's dashboard" |
 | Unchecked allergens ask first, a missing VAT rate refuses | workflows.md, `save-dish`; FR-003 |
 | `replace-photo` is made by P06 | workflows.md, "Catalogue" |
-| `requireVatRate`, `writePriceChange`, `writeVersion` | between-parts.md, "From P02" |
+| `readVatClasses`, `writePriceChange`, `writeVersion` | between-parts.md, "From P02" |
 | Medusa's price list screens, and our routes on its addresses | admin-api.md, "Medusa's own addresses" |
 | `json-2-csv` | research.md, section 5; the lead installs it (L008) |

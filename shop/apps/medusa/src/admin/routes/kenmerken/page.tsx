@@ -9,45 +9,21 @@ import {
     toast,
 } from '@medusajs/ui';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
 import type { ListedTerm } from '../../../workflows/catalogue/read/read-terms.ts';
-import { askShop } from '../../components/access/ask-shop.ts';
 import { OwnerOnly } from '../../components/access/owner-only.tsx';
 import {
-    CATALOGUE_KEY,
+    useCatalogueSave,
     useTerms,
 } from '../../components/catalogue/catalogue-client.ts';
 import { OrderList } from '../../components/catalogue/order-list.tsx';
 import { SaveBar } from '../../components/catalogue/save-bar.tsx';
-import {
-    readTerm,
-    termAddress,
-    TermDrawer,
-    wantedOf,
-} from '../../components/catalogue/term-form.tsx';
+import { TermDrawer } from '../../components/catalogue/term-form.tsx';
 
 const KINDS = Object.values(TermKind);
-
-async function savePlace(id: string, position: number): Promise<boolean> {
-    const term = await readTerm(id);
-    const { isDone } = await askShop(termAddress(id), {
-        body: { state: term.state, term: { ...wantedOf(term), position } },
-    });
-    return isDone;
-}
-
-async function savePlaces(terms: readonly ListedTerm[]): Promise<boolean> {
-    for (const [position, term] of terms.entries()) {
-        if (term.position !== position && !(await savePlace(term.id, position))) {
-            return false;
-        }
-    }
-    return true;
-}
 
 function TermRow({
     onOpen,
@@ -86,9 +62,8 @@ interface TermListProps {
 
 function TermList({ kind, onOpen, terms }: TermListProps) {
     const [moved, setMoved] = useState<readonly string[] | null>(null);
-    const [isSaving, setIsSaving] = useState(false);
     const [words, setWords] = useState('');
-    const queryClient = useQueryClient();
+    const { isSaving, save } = useCatalogueSave();
     const { t } = useTranslation('catalogue');
     const sought = words.trim().toLocaleLowerCase('nl');
     const placeOf = ({ id }: ListedTerm): number => {
@@ -105,15 +80,14 @@ function TermList({ kind, onOpen, terms }: TermListProps) {
 
     async function saveOrder(event: FormEvent): Promise<void> {
         event.preventDefault();
-        setIsSaving(true);
-        const isSaved = await savePlaces(shown).catch(() => false);
-        await queryClient.invalidateQueries({ queryKey: CATALOGUE_KEY });
-        setIsSaving(false);
-        setMoved(null);
+        const { isSaved } = await save({
+            address: '/admin/shop/catalogue-order',
+            body: { ids: shown.map(({ id }) => id), subject: kind },
+            title: t('terms.order', { kind: t(`terms.kinds.${kind}`) }),
+        });
         if (isSaved) {
+            setMoved(null);
             toast.success(t('form.saved'));
-        } else {
-            toast.warning(t('terms.orderFailed'));
         }
     }
 

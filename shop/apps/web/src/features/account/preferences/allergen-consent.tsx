@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, useTransition } from 'react';
 
 import { MessageType, showMessage } from '~/components/messages';
+import { NativeForm } from '~/components/page/native-form';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import {
@@ -18,6 +19,8 @@ import {
 import { submitAllergens } from '~/features/dish/allergen-action';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
+
+import { answerAllergensWithoutScripts } from './allergens-without-scripts';
 
 const TITLE = 'Mogen we je allergenen bewaren?';
 const KEPT = 'Je allergenen blijven bewaard.';
@@ -47,6 +50,12 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
     const [isAnswered, setIsAnswered] = useState(false);
     const [isSending, startSending] = useTransition();
     const text = questionText(allergens);
+    const yes: SaveAllergensInput = {
+        allergenIds: allergens.map((allergen) => allergen.id),
+        consent: true,
+        consentText: `${TITLE} ${text}`,
+    };
+    const no: SaveAllergensInput = { consent: false };
 
     function answer(wish: SaveAllergensInput): void {
         if (isSending) {
@@ -91,28 +100,38 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
                 {text}
             </CardContent>
             <CardFooter className="grid gap-space-12 min-[481px]:grid-cols-2 desktop:w-fit">
-                <Button
-                    aria-disabled={isSending}
-                    onClick={() =>
-                        answer({
-                            allergenIds: allergens.map(
-                                (allergen) => allergen.id,
-                            ),
-                            consent: true,
-                            consentText: `${TITLE} ${text}`,
-                        })
-                    }
-                    variant="dark"
+                <NativeForm
+                    action={answerAllergensWithoutScripts.bind(
+                        null,
+                        yes,
+                        KEPT,
+                    )}
+                    onSend={() => answer(yes)}
                 >
-                    Ja, bewaar ze
-                </Button>
-                <Button
-                    aria-disabled={isSending}
-                    onClick={() => answer({ consent: false })}
-                    variant="dark"
+                    <Button
+                        aria-disabled={isSending}
+                        type="submit"
+                        variant="dark"
+                    >
+                        Ja, bewaar ze
+                    </Button>
+                </NativeForm>
+                <NativeForm
+                    action={answerAllergensWithoutScripts.bind(
+                        null,
+                        no,
+                        REMOVED,
+                    )}
+                    onSend={() => answer(no)}
                 >
-                    Nee, verwijder ze
-                </Button>
+                    <Button
+                        aria-disabled={isSending}
+                        type="submit"
+                        variant="dark"
+                    >
+                        Nee, verwijder ze
+                    </Button>
+                </NativeForm>
             </CardFooter>
         </Card>
     );

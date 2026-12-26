@@ -4,7 +4,7 @@ import {
     SocialIcon,
 } from '@minomarkt/shared/shapes/site-settings';
 import { ChatEvent, ChatTopic } from '@minomarkt/shared/values/message-kinds';
-import { DepositMode } from '@minomarkt/shared/values/order';
+import { DepositMode, PaperLayout } from '@minomarkt/shared/values/order';
 import { FormKind } from '@minomarkt/shared/values/requests';
 
 import type { CouponKey } from './coupons.ts';
@@ -55,6 +55,11 @@ export type PickupDay = {
     opens: ClockTime | null;
     closes: ClockTime | null;
     reason: string;
+};
+
+export type PrintStation = {
+    name: string;
+    paper: PaperLayout;
 };
 
 export type TelegramChat = {
@@ -116,6 +121,11 @@ export const pickupDays: readonly PickupDay[] = [
     { daysFromNow: 5, isClosed: true, opens: null, closes: null, reason: 'Schoonmaak van de proefkeuken' },
     { daysFromNow: 6, isClosed: false, opens: '14:00', closes: '18:00', reason: 'Kortere dag' },
 ];
+
+export const printStation: PrintStation = {
+    name: 'Proefprinter bij de balie',
+    paper: PaperLayout.Thermal,
+};
 
 export const telegramChats: readonly TelegramChat[] = [
     { chatId: '-1000000000001', label: 'Proefkeuken', topics: Object.values(ChatTopic), events: Object.values(ChatEvent), forms: Object.values(FormKind), isSilent: false, isOn: true },

@@ -1,7 +1,6 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { type ReactNode, useEffect, useId, useState } from 'react';
@@ -10,11 +9,6 @@ import { Controller, useForm } from 'react-hook-form';
 import type * as z from 'zod';
 
 import { wholeEmailWord } from '~/components/page/title-measure';
-import {
-    AccountMoment,
-    accountProblemText,
-} from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
@@ -22,6 +16,7 @@ import { Field, FieldLabel } from '~/components/ui/field';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
+import { NativeCheckbox } from '../frame/native-checkbox';
 import { returnAddress } from '../frame/sections';
 import { submitPassword, submitSignInLink } from './actions';
 import { CardPart } from './auth-card';
@@ -29,14 +24,18 @@ import { AUTH_FORM, AUTH_LINK } from './auth-look';
 import { EmailInput } from './email-field';
 import { PasswordPart } from './password-part';
 import { LinkEntry, PasswordEntry, type SignInEntry } from './schema';
-
-const NO_LINK_TODAY: readonly ProblemCode[] = [
-    ProblemCode.MailLimit,
-    ProblemCode.MessageOff,
-];
+import {
+    needsPassword,
+    signInFault,
+    type SignInState,
+    SignInWay,
+    WAY_FIELD,
+} from './sign-in-state';
 
 export interface SignInCardProps {
+    readonly action: (data: FormData) => void;
     readonly address?: string;
+    readonly earlier: SignInState;
     readonly googleButton?: ReactNode;
     readonly notice?: string;
     readonly onLinkSent: () => void;
@@ -44,14 +43,18 @@ export interface SignInCardProps {
 }
 
 export function SignInCard({
+    action,
     address,
+    earlier,
     googleButton,
     notice,
     onLinkSent,
     returnTo,
 }: SignInCardProps) {
     const id = useId();
-    const [isPasswordShown, setIsPasswordShown] = useState(false);
+    const [isPasswordShown, setIsPasswordShown] = useState(
+        earlier.isPasswordShown,
+    );
     const schema: z.ZodType<SignInEntry, SignInEntry> = isPasswordShown
         ? PasswordEntry
         : LinkEntry;
@@ -65,10 +68,18 @@ export function SignInCard({
         setError,
         setFocus,
     } = useForm<SignInEntry>({
-        defaultValues: { staySignedIn: false },
+        defaultValues: { email: earlier.email, staySignedIn: false },
         resolver: zodResolver(schema),
     });
-    const { errors, isSubmitting } = formState;
+    const { errors, isSubmitted, isSubmitting } = formState;
+    const earlierFault = isSubmitted ? null : earlier.fault;
+
+    function errorOf(name: 'email' | 'password'): string | undefined {
+        return (
+            errors[name]?.message ??
+            (earlierFault?.field === name ? earlierFault.text : undefined)
+        );
+    }
 
     useEffect(() => {
         if (getValues('password')) {
@@ -85,20 +96,11 @@ export function SignInCard({
     };
 
     const showProblem = (problem: Refusal): void => {
-        const isPassword = problem.code === ProblemCode.SignInFailed;
-        const message =
-            accountProblemText(problem, AccountMoment.SignIn) ??
-            (problem.code === ProblemCode.InvalidEmail
-                ? 'Vul een geldig e-mailadres in.'
-                : GENERAL_FAULT);
-        if (!isPasswordShown && NO_LINK_TODAY.includes(problem.code)) {
+        const { field, text } = signInFault(problem);
+        if (!isPasswordShown && needsPassword(problem)) {
             flushSync(() => setIsPasswordShown(true));
         }
-        setError(
-            isPassword ? 'password' : 'email',
-            { message },
-            { shouldFocus: true },
-        );
+        setError(field, { message: text }, { shouldFocus: true });
     };
 
     const send = async (entry: SignInEntry): Promise<void> => {
@@ -133,10 +135,10 @@ export function SignInCard({
                 </CardPart>
             )}
             <form
+                action={action}
                 aria-busy={isSubmitting}
                 className={AUTH_FORM}
                 data-sign-in-form=""
-                method="post"
                 noValidate
                 onSubmit={(event) => {
                     if (isSubmitting) {
@@ -146,10 +148,13 @@ export function SignInCard({
                     void handleSubmit(send)(event);
                 }}
             >
+                <input name="address" type="hidden" value={address ?? ''} />
+                <input name="returnTo" type="hidden" value={returnTo} />
                 <CardPart>
                     <EmailInput
                         {...register('email')}
-                        error={errors.email?.message}
+                        defaultValue={earlier.email}
+                        error={errorOf('email')}
                         id={`${id}-email`}
                     />
                 </CardPart>
@@ -175,40 +180,62 @@ export function SignInCard({
                             ...register('password', {
                                 onChange: () => setIsPasswordShown(true),
                             }),
-                            error: errors.password?.message,
+                            error: errorOf('password'),
                             id: `${id}-password`,
                         }}
                         isBusy={isSubmitting}
                         isShown={isPasswordShown}
                         staySignedIn={
-                            <Controller
-                                control={control}
-                                name="staySignedIn"
-                                render={({
-                                    field: { onChange, value, ...field },
-                                }) => (
-                                    <Field
-                                        className="min-h-touch items-center"
-                                        orientation="horizontal"
-                                    >
-                                        <Checkbox
-                                            {...field}
-                                            checked={value}
-                                            id={`${id}-stay`}
-                                            onCheckedChange={onChange}
-                                        />
-                                        <FieldLabel>
-                                            Ingelogd blijven
-                                        </FieldLabel>
-                                    </Field>
-                                )}
-                            />
+                            <>
+                                <NativeCheckbox
+                                    isChecked={false}
+                                    name="staySignedIn"
+                                >
+                                    Ingelogd blijven
+                                </NativeCheckbox>
+                                <Controller
+                                    control={control}
+                                    name="staySignedIn"
+                                    render={({
+                                        field: {
+                                            name,
+                                            onChange,
+                                            value,
+                                            ...field
+                                        },
+                                    }) => (
+                                        <Field
+                                            className="min-h-touch items-center noscript:hidden"
+                                            orientation="horizontal"
+                                        >
+                                            <Checkbox
+                                                {...field}
+                                                checked={value}
+                                                id={`${id}-stay`}
+                                                onCheckedChange={onChange}
+                                            />
+                                            <FieldLabel>
+                                                Ingelogd blijven
+                                            </FieldLabel>
+                                        </Field>
+                                    )}
+                                />
+                            </>
                         }
                     />
                     <button
-                        className={cn(AUTH_LINK, 'justify-self-start noscript:hidden')}
-                        onClick={() => change(!isPasswordShown)}
-                        type="button"
+                        className={cn(AUTH_LINK, 'justify-self-start')}
+                        name={WAY_FIELD}
+                        onClick={(event) => {
+                            event.preventDefault();
+                            change(!isPasswordShown);
+                        }}
+                        type="submit"
+                        value={
+                            isPasswordShown
+                                ? SignInWay.ShowLink
+                                : SignInWay.ShowPassword
+                        }
                     >
                         <span className="link-line-always text-left">
                             {wholeEmailWord(

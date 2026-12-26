@@ -175,6 +175,7 @@ export function AddressFields({
                     aria-describedby={describedBy || undefined}
                     aria-invalid={error !== undefined}
                     aria-required={isRequired}
+                    defaultValue={formState.defaultValues?.[name]}
                     id={`${id}-${name}`}
                     onChange={(event) => {
                         void field.onChange(event);
