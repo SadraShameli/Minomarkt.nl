@@ -1,6 +1,7 @@
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 
+import type { PricedLine } from './discounts.ts';
 import { at, divideAmount, Rounding, shareOf, sum } from './divide.ts';
 import { vatInside, WHOLE_IN_HUNDREDTHS } from './vat.ts';
 
@@ -15,6 +16,11 @@ export type PackagedLine = {
     pieces: number;
     dishCents: number;
     packageKey: string | null;
+};
+
+export type CopySaving = {
+    savingCents: number;
+    basicPrices: readonly number[];
 };
 
 export type DividedSaving = {
@@ -63,6 +69,36 @@ export function basicPricesInCopy(
     });
     const isComplete = [...needed.values()].every((pieces) => pieces === 0);
     return isComplete ? prices : null;
+}
+
+export function savingOfCopy(
+    lines: readonly (PackagedLine & PricedLine)[],
+    copy: PackageCopy,
+): CopySaving {
+    const whole = basicPricesInCopy(lines, copy) ?? [];
+    const planned = packageSaving(sum(whole), copy.price);
+    if (planned === 0) {
+        return { savingCents: 0, basicPrices: [] };
+    }
+    const basicPrices = lines.map(({ grossCents, pieces, pieceCents }, index) =>
+        at(whole, index) === 0
+            ? 0
+            : shareOf(
+                  at(whole, index),
+                  grossCents,
+                  pieces * pieceCents,
+                  Rounding.HalfUp,
+              ),
+    );
+    return {
+        savingCents: shareOf(
+            planned,
+            sum(basicPrices),
+            sum(whole),
+            Rounding.HalfUp,
+        ),
+        basicPrices,
+    };
 }
 
 export function divideSaving(

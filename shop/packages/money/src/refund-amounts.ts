@@ -22,6 +22,7 @@ import { pointsAfterRefund, type PointsBalance } from './points.ts';
 export type OrderedLine = LineAmounts & {
     refundedPieces: number;
     refunded: AmountColumns;
+    refundedCoupons: LineAmounts['coupons'];
 };
 
 export type PaymentLeft = { paymentId: string; leftCents: number };
@@ -57,7 +58,7 @@ type Discounts = Pick<
     'couponCents' | 'packageCents' | 'pointsCents'
 >;
 
-function between(value: number, lowest: number, highest: number): number {
+export function between(value: number, lowest: number, highest: number): number {
     return Math.max(lowest, Math.min(highest, value));
 }
 
@@ -123,7 +124,7 @@ function shareOfPieces(left: LineAmounts, pieces: number): AmountColumns {
     );
 }
 
-export function withColumns(
+function withColumns(
     line: LineAmounts,
     pieces: number,
     columns: AmountColumns,
@@ -148,6 +149,43 @@ export function withColumns(
     };
 }
 
+export function addCoupons(
+    first: LineAmounts['coupons'],
+    second: LineAmounts['coupons'],
+): LineAmounts['coupons'] {
+    const centsPerCode = new Map<string, number>();
+    for (const { code, cents } of [...first, ...second]) {
+        centsPerCode.set(code, (centsPerCode.get(code) ?? 0) + cents);
+    }
+    return [...centsPerCode]
+        .map(([code, cents]) => ({ code, cents }))
+        .filter(({ cents }) => cents !== 0);
+}
+
+export function subtractCoupons(
+    first: LineAmounts['coupons'],
+    second: LineAmounts['coupons'],
+): LineAmounts['coupons'] {
+    return addCoupons(
+        first,
+        second.map(({ code, cents }) => ({ code, cents: 0 - cents })),
+    );
+}
+
+function withoutPart(
+    line: LineAmounts,
+    part: AmountColumns & Pick<LineAmounts, 'coupons' | 'pieces'>,
+): LineAmounts {
+    return {
+        lineId: line.lineId,
+        part: line.part,
+        vatRate: line.vatRate,
+        pieces: line.pieces - part.pieces,
+        ...subtractColumns(line, part),
+        coupons: subtractCoupons(line.coupons, part.coupons),
+    };
+}
+
 function isEmpty(line: LineAmounts): boolean {
     return line.pieces === 0 && isWithoutAmounts(line);
 }
@@ -155,11 +193,11 @@ function isEmpty(line: LineAmounts): boolean {
 export function leftOfLines(lines: readonly OrderedLine[]): LineAmounts[] {
     return lines
         .map((line) =>
-            withColumns(
-                line,
-                line.pieces - line.refundedPieces,
-                subtractColumns(line, line.refunded),
-            ),
+            withoutPart(line, {
+                ...line.refunded,
+                pieces: line.refundedPieces,
+                coupons: line.refundedCoupons,
+            }),
         )
         .filter((line) => !isEmpty(line));
 }
@@ -198,19 +236,26 @@ function takePieces(
     left: readonly LineAmounts[],
     wanted: readonly { lineId: string; pieces: number }[],
 ): LineAmounts[] {
-    const lineIds = new Set(left.map(({ lineId }) => lineId));
-    if (wanted.some(({ lineId }) => !lineIds.has(lineId))) {
-        throw new RangeError('nothing_left_of_the_line');
-    }
-    return left.flatMap((line) => {
-        const pieces = sum(
-            wanted
-                .filter(({ lineId }) => lineId === line.lineId)
-                .map((one) => one.pieces),
-        );
-        if (pieces > line.pieces) {
+    const piecesOf = (
+        lines: readonly { lineId: string; pieces: number }[],
+        lineId: string,
+    ): number[] =>
+        lines
+            .filter((line) => line.lineId === lineId)
+            .map(({ pieces }) => pieces);
+
+    for (const { lineId } of wanted) {
+        if (
+            sum(piecesOf(wanted, lineId)) > Math.max(0, ...piecesOf(left, lineId))
+        ) {
             throw new RangeError('more_pieces_than_are_left');
         }
+    }
+    return left.flatMap((line) => {
+        const pieces = Math.min(
+            line.pieces,
+            sum(piecesOf(wanted, line.lineId)),
+        );
         if (pieces === 0) {
             return [];
         }
@@ -231,11 +276,7 @@ function subtractLines(
             );
             return part === undefined
                 ? line
-                : withColumns(
-                      line,
-                      line.pieces - part.pieces,
-                      subtractColumns(line, part),
-                  );
+                : withoutPart(line, part);
         })
         .filter((line) => !isEmpty(line));
 }

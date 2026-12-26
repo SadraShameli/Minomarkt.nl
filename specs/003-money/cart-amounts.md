@@ -154,9 +154,12 @@ Rows as `amount_row` keeps them. A refund and a cheaper change have a minus.
 | 111 | `change` | 21%, dishes | 18.99 | 0 | 1.90 | 0 | 17.09 | 2.97 | Expected 15 become 32. No row for 9%: its lines stay equal |
 | 112 | `sale`, `order_day` | 9%, dishes | 24.00 | 0 | 0 | 0 | 24.00 | 1.98 | 24 expected. Tax day 30 December |
 | 112 | `sale`, `pickup_day` | 10%, dishes | 24.00 | 0 | 0 | 0 | 24.00 | 2.18 | 24 expected. Tax day 2 January |
+| 113 | `refund` | 9%, dishes | -2.95 | -0.30 | 0 | 0 | -2.65 | -0.22 | Expected 23 become 20 |
+| 114 | `change` | 9%, dishes | -7.95 | -2.33 | 0 | 0 | -5.62 | -0.47 | 18 earned over the whole order, before the refund is taken off |
 
 | # | New order | Total | VAT 9% | VAT 21% | Money |
 | --- | --- | --- | --- | --- | --- |
 | 109 | 1 Grill, 2 Mint tea, coupon 1.83, no package saving | 16.52 | 1.37 | 0 | 4.52 back, purpose `difference` |
 | 110 | 2 Soup, 1 Fries, offer 1.43 | 12.90 | 1.07 | 0 | 2.65 back, purpose `difference` |
 | 111 | 2 Soup, 1 Fries, 1 Mint tea, 1 Wine, offer 3.63 | 32.64 | 1.29 | 2.97 | 17.09 to pay |
+| 114 | 1 Grill, 2 Mint tea of which 1 refunded, package 0.30 on the refunded one | 18.05 | 1.49 | 0 | 5.62 back, purpose `difference` |

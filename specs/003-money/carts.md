@@ -190,6 +190,13 @@ The current shop refunds an amount without lines (`CancellationRefund.php:42`) a
 | 111 | Cart 48 paid, 1 Wine added | Discounts calculated again, open difference |
 | 112 | 1 Feast, ordered on 30 December, collected on 2 January, low rate 9% until and with 31 December and 10% from 1 January, for both values of `ordering.vatDay` | Rate by date (FR-053) |
 
+Two more examples came after the second reading. They are not part of the 112 and have `onlyNew`.
+
+| # | Order | Proves |
+| --- | --- | --- |
+| 113 | Cart 68 paid, 1 Mint tea refunded: €2.65 back | Share of a package saving on one piece |
+| 114 | Order 113, then the Toast removed: €5.62 back | What was refunded is frozen (R3): the other Mint tea costs €2.95, its full price |
+
 ## Conditions of a coupon
 
 Not part of the 112, because no coupon of today uses them. They are examples for the tests of P02-T015 and P02-T023, with amounts made in the same way.

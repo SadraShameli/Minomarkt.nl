@@ -3,27 +3,44 @@ import type {
     LineAmounts,
     RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
-import { AmountPart, AmountRowKind } from '@minomarkt/shared/values/order';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
+import {
+    AmountPart,
+    AmountRowKind,
+    DepositMode,
+} from '@minomarkt/shared/values/order';
 
 import {
+    addTotals,
+    type AmountsInput,
+    calculateGoods,
+    depositLine,
+    grossOfLine,
+    includedDeposit,
+    priceOfPiece,
+} from './calculate-amounts.ts';
+import {
+    addColumns,
     isWithoutAmounts,
     oppositeRows,
     subtractRows,
     sumColumns,
-    sumPerRate,
 } from './columns.ts';
+import { type Discount, DiscountKind } from './discounts.ts';
 import { at, divideAmount, sum } from './divide.ts';
-import { pointsEarned, type PointsRules, pointsSpent } from './points.ts';
+import { pointsDiscount, worthOfPoints } from './points.ts';
 import {
+    addCoupons,
     type OrderedLine,
     shareOfNet,
-    withColumns,
 } from './refund-amounts.ts';
 
+export type ChangedLine = OrderedLine & { packageKey: string | null };
+
 export type ChangeInput = {
-    lines: readonly OrderedLine[];
-    newAmounts: Amounts;
-    points: PointsRules;
+    lines: readonly ChangedLine[];
+    packages: Amounts['packages'];
+    newOrder: AmountsInput;
 };
 
 export type ChangeAmounts = {
@@ -37,99 +54,243 @@ export type LedgerRow = RateAmounts & {
     sourceId: string;
 };
 
-function keepRefunded(
-    oldLine: OrderedLine,
-    newLine: LineAmounts | undefined,
-): LineAmounts | null {
-    const { refunded, refundedPieces } = oldLine;
-    const wantedPieces = newLine?.pieces ?? 0;
-    if (oldLine.part === AmountPart.Goods && wantedPieces < refundedPieces) {
-        throw new RangeError('refunded_piece_cannot_be_removed');
+function findLine<Line extends LineAmounts>(
+    lines: readonly Line[],
+    lineId: string,
+    part: AmountPart,
+): Line | undefined {
+    return lines.find((line) => line.lineId === lineId && line.part === part);
+}
+
+function goodsLeft(
+    lines: readonly ChangedLine[],
+    { lines: newLines }: AmountsInput,
+) {
+    return newLines
+        .map((newLine) => {
+            const old = findLine(lines, newLine.lineId, AmountPart.Goods);
+            const pieces = newLine.pieces - (old?.refundedPieces ?? 0);
+            const refundedCents = old?.refunded.grossCents ?? 0;
+            return {
+                ...newLine,
+                pieces,
+                pieceCents: priceOfPiece(newLine),
+                grossCents: Math.max(0, grossOfLine(newLine) - refundedCents),
+            };
+        })
+        .filter(({ pieces }) => pieces > 0);
+}
+
+function depositsLeft(
+    lines: readonly ChangedLine[],
+    { lines: newLines, depositMode }: AmountsInput,
+): LineAmounts[] {
+    if (depositMode !== DepositMode.Separate) {
+        return [];
     }
-    const pieces = Math.max(wantedPieces, refundedPieces);
-    if (newLine !== undefined && newLine.netCents >= refunded.netCents) {
-        const netLeft = newLine.netCents - refunded.netCents;
-        const vatCents = Math.max(
-            refunded.vatCents,
-            Math.min(newLine.vatCents, refunded.vatCents + netLeft),
-        );
-        return {
-            ...newLine,
-            pieces,
-            vatCents,
-            baseCents: newLine.netCents - vatCents,
-        };
-    }
-    return newLine === undefined && isWithoutAmounts(refunded)
-        ? null
-        : withColumns(oldLine, pieces, refunded);
-}
-
-function isSameLine(first: LineAmounts, second: LineAmounts): boolean {
-    return first.lineId === second.lineId && first.part === second.part;
-}
-
-function grossOf(lines: readonly LineAmounts[], part: AmountPart): number {
-    return sum(
-        lines
-            .filter((line) => line.part === part)
-            .map(({ grossCents }) => grossCents),
-    );
-}
-
-export function changeAmounts({
-    lines: oldLines,
-    newAmounts,
-    points,
-}: ChangeInput): ChangeAmounts {
-    const kept = newAmounts.lines.map((newLine) => {
-        const oldLine = oldLines.find((line) => isSameLine(line, newLine));
-        return oldLine === undefined ? newLine : keepRefunded(oldLine, newLine);
+    return newLines.flatMap(({ lineId, pieces, depositCents }) => {
+        const old = findLine(lines, lineId, AmountPart.Deposit);
+        const left = pieces - (old?.refundedPieces ?? 0);
+        const cents = depositCents * pieces - (old?.refunded.grossCents ?? 0);
+        return depositCents > 0 && left > 0
+            ? [depositLine(lineId, left, Math.max(0, cents))]
+            : [];
     });
-    const removed = oldLines
-        .filter(
-            (oldLine) =>
-                !newAmounts.lines.some((line) => isSameLine(oldLine, line)),
-        )
-        .map((line) => keepRefunded(line, undefined));
-    const lines = [...kept, ...removed].filter((line) => line !== null);
+}
 
-    const total = sumColumns(lines);
-    const depositCents =
-        newAmounts.depositCents +
-        grossOf(lines, AmountPart.Deposit) -
-        grossOf(newAmounts.lines, AmountPart.Deposit);
-    const codes = new Set([
-        ...newAmounts.coupons.map(({ code }) => code),
-        ...lines.flatMap(({ coupons }) => coupons.map(({ code }) => code)),
-    ]);
-
-    return {
-        amounts: {
-            lines,
-            rates: sumPerRate(lines),
-            total,
-            coupons: [...codes].map((code) => ({
-                code,
-                cents: sum(
-                    lines.flatMap(({ coupons }) =>
-                        coupons
-                            .filter((coupon) => coupon.code === code)
-                            .map(({ cents }) => cents),
+function discountsLeft(
+    lines: readonly ChangedLine[],
+    { discountsAsAdded, points }: AmountsInput,
+    goodsCents: number,
+): Discount[] {
+    const refundedPoints = sumColumns(
+        lines.map(({ refunded }) => refunded),
+    ).pointsCents;
+    const refundedCoupons = addCoupons(
+        lines.flatMap((line) => line.refundedCoupons),
+        [],
+    );
+    return discountsAsAdded.map((discount) => {
+        if (discount.kind === POINTS_DISCOUNT) {
+            const left =
+                worthOfPoints(discount.points, points.valueHundredths) -
+                refundedPoints;
+            return {
+                code: POINTS_DISCOUNT,
+                kind: DiscountKind.Fixed,
+                amountCents: Math.max(
+                    0,
+                    Math.min(
+                        left,
+                        pointsDiscount(
+                            discount.points,
+                            goodsCents,
+                            points,
+                            true,
+                        ),
                     ),
                 ),
-                pieces:
-                    newAmounts.coupons.find((coupon) => coupon.code === code)
-                        ?.pieces ?? null,
-            })),
-            packages: newAmounts.packages,
-            goodsCents: grossOf(lines, AmountPart.Goods),
-            depositCents,
-            pointsSpent: pointsSpent(total.pointsCents, points.valueHundredths),
-            pointsEarned: pointsEarned(total.netCents - depositCents, points),
+            };
+        }
+        if (discount.kind !== DiscountKind.Fixed) {
+            return discount;
+        }
+        const used = refundedCoupons.find(({ code }) => code === discount.code);
+        return {
+            ...discount,
+            amountCents: Math.max(
+                0,
+                discount.amountCents - (used?.cents ?? 0),
+            ),
+        };
+    });
+}
+
+function checkRefunded(
+    lines: readonly ChangedLine[],
+    { lines: newLines }: AmountsInput,
+): void {
+    for (const line of lines) {
+        const { lineId, part, refunded, refundedPieces, refundedCoupons } =
+            line;
+        const wanted = newLines.find((newLine) => newLine.lineId === lineId);
+        if (
+            part === AmountPart.Goods &&
+            (wanted?.pieces ?? 0) < refundedPieces
+        ) {
+            throw new RangeError('refunded_piece_cannot_be_removed');
+        }
+        if (
+            sum(refundedCoupons.map(({ cents }) => cents)) !==
+            refunded.couponCents
+        ) {
+            throw new RangeError('refunded_coupon_without_its_code');
+        }
+    }
+}
+
+function addRefunded(
+    lines: readonly ChangedLine[],
+    left: readonly LineAmounts[],
+): LineAmounts[] {
+    const kept = left.map((line) => {
+        const old = findLine(lines, line.lineId, line.part);
+        return old === undefined
+            ? line
+            : {
+                  ...line,
+                  pieces: line.pieces + old.refundedPieces,
+                  ...addColumns(line, old.refunded),
+                  coupons: addCoupons(old.refundedCoupons, line.coupons),
+              };
+    });
+    const onlyRefunded = lines
+        .filter(({ lineId, part }) => !findLine(left, lineId, part))
+        .filter(
+            ({ refunded, refundedPieces }) =>
+                refundedPieces > 0 || !isWithoutAmounts(refunded),
+        )
+        .map((line) => ({
+            lineId: line.lineId,
+            part: line.part,
+            vatRate: line.vatRate,
+            pieces: line.refundedPieces,
+            ...line.refunded,
+            coupons: line.refundedCoupons,
+        }));
+    return [...kept, ...onlyRefunded];
+}
+
+function refundedSavings({
+    lines,
+    packages,
+}: ChangeInput): Amounts['packages'] {
+    const ofCopy = packages.map(({ key }) =>
+        sum(
+            lines
+                .filter(({ packageKey }) => packageKey === key)
+                .map(({ refunded }) => refunded.packageCents),
+        ),
+    );
+    const refundedCents = sumColumns(
+        lines.map(({ refunded }) => refunded),
+    ).packageCents;
+    const outside = divideAmount(
+        refundedCents - sum(ofCopy),
+        packages.map(({ savingCents }) => savingCents),
+    );
+    return packages.map(({ key }, index) => ({
+        key,
+        savingCents: at(ofCopy, index) + at(outside, index),
+    }));
+}
+
+function addSavings(
+    left: Amounts['packages'],
+    refunded: Amounts['packages'],
+): Amounts['packages'] {
+    const savings = new Map(left.map(({ key, savingCents }) => [
+        key,
+        savingCents,
+    ]));
+    for (const { key, savingCents } of refunded) {
+        if (savings.has(key) || savingCents > 0) {
+            savings.set(key, (savings.get(key) ?? 0) + savingCents);
+        }
+    }
+    return [...savings].map(([key, savingCents]) => ({ key, savingCents }));
+}
+
+function addCouponTotals(
+    lines: readonly LineAmounts[],
+    left: Amounts['coupons'],
+): Amounts['coupons'] {
+    const totals = addCoupons(
+        lines.flatMap(({ coupons }) => coupons),
+        [],
+    );
+    const codes = new Set([...left, ...totals].map(({ code }) => code));
+    return [...codes].map((code) => ({
+        code,
+        cents: totals.find((total) => total.code === code)?.cents ?? 0,
+        pieces: left.find((coupon) => coupon.code === code)?.pieces ?? null,
+    }));
+}
+
+export function changeAmounts(input: ChangeInput): ChangeAmounts {
+    const { lines: oldLines, newOrder } = input;
+    checkRefunded(oldLines, newOrder);
+
+    const restLines = goodsLeft(oldLines, newOrder);
+    const rest = calculateGoods({
+        lines: restLines,
+        packages: newOrder.packages,
+        points: newOrder.points,
+        discountsAsAdded: discountsLeft(
+            oldLines,
+            newOrder,
+            sum(restLines.map(({ grossCents }) => grossCents)),
+        ),
+    });
+    const lines = addRefunded(oldLines, [
+        ...rest.lines,
+        ...depositsLeft(oldLines, newOrder),
+    ]);
+    const amounts = addTotals(
+        {
+            lines,
+            coupons: addCouponTotals(lines, rest.coupons),
+            packages: addSavings(rest.packages, refundedSavings(input)),
         },
+        includedDeposit(newOrder),
+        newOrder.points,
+    );
+
+    return {
+        amounts,
         rows: subtractRows(lines, oldLines),
-        differenceCents: total.netCents - sumColumns(oldLines).netCents,
+        differenceCents:
+            amounts.total.netCents - sumColumns(oldLines).netCents,
     };
 }
 

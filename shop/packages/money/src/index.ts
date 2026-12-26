@@ -9,6 +9,7 @@ export {
 export {
     type ChangeAmounts,
     changeAmounts,
+    type ChangedLine,
     type ChangeInput,
     type LedgerRow,
     openRows,
@@ -24,6 +25,8 @@ export {
 } from './discounts.ts';
 export { divideAmount } from './divide.ts';
 export {
+    type FailedRefundInput,
+    giveBackRefund,
     type MoveAmounts,
     moveAmounts,
     type MoveInput,
