@@ -6,6 +6,8 @@ import { preload } from 'react-dom';
 import { SLOTS } from '~/app/(site)/slots';
 import { MessagePlace } from '~/components/messages';
 
+import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
+
 const LATIN_LETTERS = new URL(
     '@minomarkt/theme/fonts/gabarito-latin.woff2',
     import.meta.url,
@@ -34,7 +36,10 @@ export function PageBase({ children }: { children: ReactNode }) {
 
     return (
         <html data-scroll-behavior="smooth" lang="nl">
-            <head>{Early && <Early />}</head>
+            <head>
+                {Early && <Early />}
+                <EarlyPresses />
+            </head>
             <body>
                 {providers.reduceRight(
                     (inside, Provider) => (
@@ -42,6 +47,7 @@ export function PageBase({ children }: { children: ReactNode }) {
                     ),
                     page,
                 )}
+                <EarlyPressesAnswer />
             </body>
         </html>
     );
