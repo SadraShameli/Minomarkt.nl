@@ -10,9 +10,9 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | --- | --- | --- | --- | --- |
 | `GET /internal/alive` | Site, render | The program runs. Asks no database | P01 | Health check of the containers |
 | `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer: `{ commit, mode, database, redis }`. Render gives only commit and mode. It can take 5 seconds | P01 | P29 (release, watching) |
-| `POST /internal/refresh` | Site | Clears cache names, or all of them | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
+| `POST /internal/refresh` | Site | `{ all: true }`, `{ names }`, or `{ event, content }` of `shop.dish.changed` and `shop.settings.changed`, so only the site knows the cache names. Answers 204 | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
-| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload | P06 | P29 |
+| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload. Answers `{ finishedJobs, unknownAddresses }` | P06 | P29 |
 | `GET /internal/addresses` | Site | All addresses of pages, dishes, packages, categories, tags, terms and redirects | P25 | `proxy.ts`, through `answerFor` |
 | `POST /internal/moved` | Site | Old and new address of a dish, package, category, tag or term | P25 | P25's subscriber in Medusa |
 | `GET /internal/search-pages` | Site | Page and article records for the search | P15 | P15 in Medusa |
