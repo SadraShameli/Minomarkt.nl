@@ -46,6 +46,7 @@ interface ListState {
     readonly clear: (address: string) => void;
     readonly isWaiting: boolean;
     readonly move: (address: string, step: ListStep) => void;
+    readonly openResults: (address: string) => void;
     readonly setTyping: (isTyping: boolean) => void;
     readonly turnTo: (address: string) => void;
 }
@@ -87,6 +88,7 @@ export function List({
     const router = useRouter();
     const root = useRef<HTMLDivElement>(null);
     const owesStep = useRef(false);
+    const opensResults = useRef(false);
     const turnsPage = useRef(false);
     const goodAddress = useRef<string | null>(null);
     const [isMoving, startMoving] = useTransition();
@@ -120,6 +122,7 @@ export function List({
     const state: ListState = {
         asked: isGivenUp ? null : asked,
         clear: (address) => {
+            opensResults.current = false;
             turnsPage.current = false;
             move(address, ListStep.New);
             root.current
@@ -128,14 +131,31 @@ export function List({
         },
         isWaiting: !isGivenUp && (isMoving || isTyping),
         move: (address, step) => {
+            opensResults.current = false;
             turnsPage.current = false;
             move(address, step);
         },
+        openResults: (address) => {
+            opensResults.current = true;
+            turnsPage.current = false;
+            move(address, ListStep.New);
+        },
         setTyping,
         turnTo: (address) => {
+            opensResults.current = false;
             turnsPage.current = true;
             move(address, ListStep.New);
         },
+    };
+
+    const focusFirstResult = () => {
+        [
+            ...(root.current
+                ?.querySelector(RESULTS)
+                ?.querySelectorAll<HTMLElement>(FIRST_RESULT) ?? []),
+        ]
+            .find((result) => result.checkVisibility())
+            ?.focus({ preventScroll: true });
     };
 
     const showStart = () => {
@@ -143,14 +163,13 @@ export function List({
             behavior: hasReducedMotion() ? 'instant' : 'smooth',
             block: 'start',
         });
-        root.current
-            ?.querySelector(RESULTS)
-            ?.querySelector<HTMLElement>(FIRST_RESULT)
-            ?.focus({ preventScroll: true });
+        focusFirstResult();
     };
 
     const settle = useEffectEvent(() => {
+        const hasOpened = opensResults.current;
         const isTurned = turnsPage.current;
+        opensResults.current = false;
         turnsPage.current = false;
         owesStep.current = false;
         if (hasFailed) {
@@ -164,6 +183,8 @@ export function List({
         replaceMessages(MessageSource.List, []);
         if (isTurned) {
             showStart();
+        } else if (hasOpened) {
+            focusFirstResult();
         }
     });
 

@@ -33,6 +33,12 @@ test('a chosen kind stands alone, and in the address', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Gerechten' })).toHaveCount(
         0,
     );
+    await expect(
+        page
+            .getByRole('region', { name: 'Kennisbank' })
+            .getByRole('link', { name: 'Een aardappel vullen' })
+            .and(page.locator(':focus')),
+    ).toHaveCount(1);
     await page.reload();
     await expect(
         page.getByRole('region', { name: 'Kennisbank' }),
@@ -189,6 +195,9 @@ test('many dishes come in pages, and page 9 is the last one', async ({
     await expect(
         page
             .getByRole('region', { name: 'Gerechten' })
+            .getByRole('listitem')
+            .filter({ visible: true })
+            .first()
             .locator(':focus'),
     ).toHaveCount(1);
     await page.goto(`/?s=${word}&_site_type=product&_paged=9`);
