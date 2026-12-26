@@ -222,6 +222,18 @@
             margin-block-start: var(--spacing-space-10);
         }
 
+        &:where(.nestedListItem) {
+            counter-increment: none;
+        }
+
+        &:where(.nestedListItem)::before {
+            content: none;
+        }
+
+        &:where(.nestedListItem > *) {
+            margin-block-start: 0;
+        }
+
         &:where(summary, dt) {
             font-weight: 700;
         }
