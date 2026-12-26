@@ -27,7 +27,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: another package can add a kind with one file and one line in its own list, with full types and no `any`
   - Tests: `packages/emails/src/registry.test.ts`
 
-- [ ] **P04-T002 [P] `queueMessage`**
+- [x] **P04-T002 [P] `queueMessage`**
   - Files: `apps/medusa/src/workflows/messages/queue-message.ts`, `channels.ts`, `raise-alert.ts`
   - Does: the step with its undo, the channel table, the keys of the contract, the switch per kind, the event `shop.message.queued` that wakes the worker, and `raiseAlert(kind, subject, values)` with one row per place, by the table "Alerts to staff" of the contract. The receiver of an alert by mail is `messages.shopMailbox`
   - Lines: FR-065
@@ -35,7 +35,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a workflow can queue a message with one step; the same key twice gives one row; an undone workflow leaves no unsent row
   - Tests: `queue-message.test.ts`, `channels.test.ts` with every row of the channel table
 
-- [ ] **P04-T003 [P] Provider for Lettermint**
+- [x] **P04-T003 [P] Provider for Lettermint**
   - Files: `apps/medusa/src/modules/lettermint/index.ts`, `service.ts`, `errors.ts`
   - Does: sends with key, tags, both routes, reply address and own headers; the three modes of P01; every answer of the plan's table; the search by tag after a 409; removing an address from Lettermint's list
   - Lines: FR-065
@@ -43,7 +43,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each answer in the plan has one named result, and nothing personal reaches the log
   - Tests: `service.test.ts` against a pretend Lettermint, one case per answer
 
-- [ ] **P04-T004 [P] Provider for Bird**
+- [x] **P04-T004 [P] Provider for Bird**
   - Files: `apps/medusa/src/modules/bird/index.ts`, `service.ts`, `client.ts`, `schemas.ts`
   - Does: sends one SMS with key and reference, picks the host from the key, reads the state of an SMS, the three modes of P01, and every answer of the plan's table
   - Lines: FR-065
@@ -59,7 +59,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 1 and 2 of the spec hold for a stop at each step, and a failed alert never raises another
   - Tests: `send-message.test.ts` (stop before sending, stop after sending, two workers, late and useless, blocked in between), `backoff.test.ts`
 
-- [ ] **P04-T006 [P] Provider for Telegram alerts**
+- [x] **P04-T006 [P] Provider for Telegram alerts**
   - Files: `apps/medusa/src/modules/telegram-chat/index.ts`, `service.ts`
   - Does: one message to one chat and topic with grammY and auto-retry, silent or with sound, with buttons; raises `bot_blocked` for a chat that blocked the bot. No answer from Telegram: tried again like a mail. Telegram keeps no key, so an alert may then come twice, and never not at all
   - Lines: FR-065
@@ -67,7 +67,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: P17 can send an alert with text and buttons without its own transport
   - Tests: `service.test.ts` with a pretend Telegram
 
-- [ ] **P04-T007 [P] Jobs on Dutch time**
+- [x] **P04-T007 [P] Jobs on Dutch time**
   - Files: `apps/medusa/src/lib/jobs/run-job.ts`, `dutch-clock.ts`, `heartbeat.ts`, `apps/medusa/src/scripts/run-daily-jobs.ts`
   - Does: `defineJob`, one run per turn, catching up within one hour, `running.jobsStopped`, `job_failed` after three failures in a row, the report to Uptime Kuma, `runJobOnce(scope, name)`, and the command that runs the daily jobs once in the order of switch-plan.md, also when they are hours late
   - Lines: FR-065
@@ -115,7 +115,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the pages need no own query on `message` or `job_run`
   - Tests: `message-overview.test.ts`
 
-- [ ] **P04-T015 [P] The job for outside services**
+- [x] **P04-T015 [P] The job for outside services**
   - Files: `apps/medusa/src/jobs/outside-copies.ts`, `apps/medusa/src/outside-copies/README.md`
   - Does: every 5 minutes, with `defineJob`: reads the files of `outside-copies/`, takes the open rows of each service in `outside_copy`, starts its `send` when its waiting time is over, asks `findMissing` for subjects that have no row and makes one, notes the result, and closes a row past its greatest age. The README says what a file holds and which part makes which: `algolia` P15, `brevo` P22, `algolia_orders` and `google_analytics` P26, `merchant` P27
   - Lines: FR-065

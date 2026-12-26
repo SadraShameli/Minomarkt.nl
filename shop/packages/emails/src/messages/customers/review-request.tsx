@@ -63,6 +63,7 @@ export const reviewRequest = defineMessage({
                         Wil je laten weten wat je ervan vond?
                     </Paragraph>
                     <DishLinks
+                        shop={shop}
                         links={values.dishes.map(({ address, name, photo }) => ({
                             href: onSite(address, shop),
                             photo,

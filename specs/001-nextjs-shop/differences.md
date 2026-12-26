@@ -39,7 +39,11 @@ Everything else is meant to stay as it is today. If you notice something that is
 | An order to pay in the shop can still be paid online | Handy, and staff are told not to ask for money again |
 | Links to pay or see an order no longer ask to sign in or to type an email address | The link itself is the proof |
 | Someone who pays twice, or pays for a cancelled order, gets the money back by itself, with a message | You asked for it |
-| In rare orders the VAT changes by one or two cents per rate: a package with dishes of both VAT rates and a discount that is larger than one of the dishes. See "The two orders with other VAT" below | The old shop puts a part of the VAT at the wrong rate there, and even writes a VAT amount below zero. In these two orders the total stays the same. When discounts take nearly everything, the total itself can differ in rare cases, mostly by 1 cent. **Needs your written yes** (example orders 84 and 85, and these rare cases) |
+| Sometimes a customer pays 1 cent less for a package with a discount in percent. Example: a package of a Soup (€5.50) and a Mint tea (€2.95) with 10% off costs €7.61 today and €7.60 in the new shop | The discount is then exactly half a cent: €0.845. The new shop always rounds that up, in favour of the customer. The old shop sometimes rounds it down. **Needs your written yes** |
+| In rare orders the VAT is divided differently over 9% and 21%. Mostly that is a few cents, sometimes more than 30. It happens in a package with dishes of both rates, when the discounts are larger than the price of one of the dishes. See "Orders with other VAT" below | The old shop then puts a part of the VAT at the wrong rate, and even writes a VAT amount below zero. The customer pays the same. **Needs your written yes** |
+| When discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent. See "Orders with other VAT" below | The old shop then ends some cents too high or too low. **Needs your written yes** |
+| With a coupon of, for example, 29%, 35%, 57% or 58%, one cent of the discount can go to another dish in the order | The old shop makes a small mistake in counting there. The customer pays the same; the VAT can differ by 1 cent |
+| Discounts never take anything off the deposit, when you charge deposit as a separate amount. Example: the discounts cover all dishes and there is €0.90 deposit. The new shop asks €0.90, the old shop can ask nothing | You pay the deposit back when the bottle returns, so it is not a price to give a discount on. Deposit is off in the shop today, so nobody notices this now |
 
 ## Customers: account, cookies and mail
 
@@ -56,16 +60,18 @@ Everything else is meant to stay as it is today. If you notice something that is
 | Every mail also has a version in plain text | Some mail programs show nothing else |
 | After 10 wrong passwords for a closed page, or 120 menu files in 10 minutes, a visitor has to wait | Today nothing stops guessing or overloading the server |
 
-### The two orders with other VAT
+### Orders with other VAT
 
 | Example order | VAT today, 9% and 21% | VAT in the new shop, 9% and 21% | Difference |
 | --- | --- | --- | --- |
 | 84 | €0.10 and -€0.01 | €0.10 and €0.00 | 1 cent at 21% |
 | 85 | €0.13 and -€0.02 | €0.11 and €0.00 | 2 cents at each rate |
 
-All 112 example orders were made to find such cases. In the other 110 every amount must stay equal to the cent; the test round at the end checks each of them.
+These two are among the 112 example orders. In the other 110 every amount must stay equal to the cent; the test round at the end checks each of them.
 
-**The rare cases in which the total differs.** When a package discount, coupons and points together take nearly the whole price, the old shop can end some cents off. In about 3,800 carts made at random this happened 23 times. In 22 of them today's shop asks too much: 20 times 1 cent, once 2 cents and once 41 cents. Once it asks 4 cents too little. The new shop takes off exactly the discount, and never goes below zero. None of the 112 example orders has it.
+**The difference can be larger than in these two.** Example: a package of a Grill (€12.45, 9% VAT) and a Beer (€3.70, 21% VAT) with €8.00 off, and a coupon of €6.00. The customer pays €2.15 in both shops. Today the VAT is €0.27 at 9% and -€0.20 at 21%. In the new shop it is €0.18 and €0.00. The old shop takes more VAT off the beer than there is on it. Among many orders made at random, the difference was sometimes more than 30 cents.
+
+**The rare cases in which the amount to pay differs.** When a package discount, coupons and points together take nearly the whole price, the old shop can end some cents off. In about 3,800 carts made at random this happened 23 times. In 22 of them today's shop asks too much: 20 times 1 cent, once 2 cents and once 41 cents. Once it asks 4 cents too little. The new shop takes off exactly the discount, and never goes below zero. None of the 112 example orders has it.
 
 ## Staff
 
@@ -122,7 +128,7 @@ These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give),
 
 **At the go, in writing:**
 
-1. The VAT cents of example orders 84 and 85, and the rare carts in which the total differs by some cents: yes or no.
+1. The three lines about amounts with **Needs your written yes**: a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders, and the rare orders in which the amount to pay differs by some cents. Yes or no.
 2. Anything above with **Your choice** that you want differently. No answer means: as written.
 3. One yes for the list of young or little used packages in [research.md](research.md#every-young-or-little-used-package-c3).
 4. May the program that watches the shop, Uptime Kuma, run on Node.js in its own container on your second server?

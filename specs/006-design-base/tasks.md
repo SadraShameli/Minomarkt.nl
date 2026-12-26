@@ -66,28 +66,28 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T004
   - Done when: every current button has one variant with the same height, corner, letters and hover
 
-- [ ] **P05-T006 [P] Look of fields**
+- [x] **P05-T006 [P] Look of fields**
   - Files: `apps/web/src/components/ui/field.tsx`, `input.tsx`, `input-group.tsx`, `input-otp.tsx`, `textarea.tsx`, `label.tsx`, `select.tsx`, `native-select.tsx`, `combobox.tsx`, `checkbox.tsx`, `radio-group.tsx`, `switch.tsx`, `slider.tsx`, `calendar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/fields.tsx`
   - Does: the look of `layout/_field.scss`, `_field-grid.scss`, `_checkbox.scss`, `_choice-list.scss`, `_calendar.scss`; letters of at least 16 pixels in a field, error in 700 with a mark and tied to the field, calendar in Dutch from Monday
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: a form with each field looks as today in rest, focus, filled, wrong and off
 
-- [ ] **P05-T007 [P] Look of windows**
+- [x] **P05-T007 [P] Look of windows**
   - Files: `apps/web/src/components/ui/dialog.tsx`, `alert-dialog.tsx`, `drawer.tsx`, `sheet.tsx`, `popover.tsx`, `tooltip.tsx`, `hover-card.tsx`, `dropdown-menu.tsx`, `context-menu.tsx`, `menubar.tsx`, `command.tsx`, `apps/web/src/app/(site)/onderdelen/examples/windows.tsx`
   - Does: the look of `layout/_window.scss`: window in the middle on a computer, from below on a phone, dimmed page, round close button "Sluiten", foot that stays in view; the closing words in Dutch
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: opening, closing, Escape and focus work with Base UI alone, without own focus code, and the back button closes each window through `useBackCloses` of T004
 
-- [ ] **P05-T008 [P] Look of navigation and folding**
+- [x] **P05-T008 [P] Look of navigation and folding**
   - Files: `apps/web/src/components/ui/navigation-menu.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `tabs.tsx`, `accordion.tsx`, `collapsible.tsx`, `sidebar.tsx`, `scroll-area.tsx`, `carousel.tsx`, `resizable.tsx`, `apps/web/src/app/(site)/onderdelen/examples/navigation.tsx`
   - Does: the look of `shared/_trail.scss`, `_pager.scss`, `_questions.scss`, `_moving-row.scss`; Dutch names on arrows and pages. Of a group of questions one is open; it folds in 0.32 seconds, and the question that was clicked keeps its place on the screen while another one above it closes
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: each part looks as its current one and can be used with the keyboard
 
-- [ ] **P05-T009 [P] Look of cards, tables and signs**
+- [x] **P05-T009 [P] Look of cards, tables and signs**
   - Files: `apps/web/src/components/ui/card.tsx`, `item.tsx`, `table.tsx`, `separator.tsx`, `aspect-ratio.tsx`, `alert.tsx`, `empty.tsx`, `progress.tsx`, `skeleton.tsx`, `chart.tsx`, `apps/web/src/app/(site)/onderdelen/examples/cards.tsx`
   - Does: the look of cards, `shared/_opening-hours.scss`, `vendor/woocommerce/_notices.scss` and the warnings; alert without red
   - Lines: `SC-013`
@@ -137,7 +137,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each effect on `/onderdelen` looks as on the current site; without scripts and with reduced motion everything stands there
   - Tests: `effects.test.ts`: every effect has its time and step; `tests/e2e/design-base/movement.spec.ts`: without scripts, with reduced motion, and with focus on a waiting part
 
-- [ ] **P05-T015 [P] Details inside an entrance**
+- [x] **P05-T015 [P] Details inside an entrance**
   - Files: `apps/web/src/components/motion/details.ts`, `count-up.tsx`, `digits.tsx`, `bars.tsx`, `photo-opens.tsx`, `reveal.tsx`, `apps/web/src/app/(site)/onderdelen/examples/details.tsx`
   - Does: photos that open, numbers that count (a screen reader hears the end number once), digits that roll, bars that fill, marks that pop, lines that draw themselves, and `Reveal` for the 14 shared keyframes
   - Lines: `SC-013`
@@ -306,7 +306,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both root layouts are this part with another frame inside, and a line that the lead adds in `slots.tsx` works on the site and in the checkout
   - Tests: `page-base.test.tsx`: the early script stands before every other script, and an empty place leaves a working page
 
-- [ ] **P05-T036 [P] Words that belong together**
+- [x] **P05-T036 [P] Words that belong together**
   - Files: `apps/web/src/lib/unbroken.ts`, `apps/web/src/lib/unbroken.test.ts`, taken over from T004
   - Does: words that belong together never break over two lines: number and unit, "voor 2", times with "tot", "en" and "uur", day and date, month and year, street and number, the phone number, "De Mare" and "Coca-Cola". One function, with every rule of `src/Core/UnbrokenText.php` of today. The parts of P05 that show a text use it; other parts call it by its path
   - Lines: `SC-013`

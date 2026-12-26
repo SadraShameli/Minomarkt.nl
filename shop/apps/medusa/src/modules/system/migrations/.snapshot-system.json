@@ -764,6 +764,22 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
+        "failing_since": {
+          "name": "failing_since",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
         "error": {
           "name": "error",
           "type": "text",

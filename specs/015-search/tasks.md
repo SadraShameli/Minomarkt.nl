@@ -10,14 +10,14 @@
 
 ## Group A: What is searched
 
-- [ ] **P15-T001** [P] Words
+- [x] **P15-T001** [P] Words
   - **Files**: `shop/apps/medusa/src/workflows/search/synonyms.ts`, `shop/apps/medusa/src/workflows/search/dish-words.ts`, `shop/apps/medusa/src/workflows/search/dish-words.test.ts`
   - **Lines**: FR-005
   - **Waits for**: nothing more
   - **Does**: Takes over the groups of equal words, the one-way words, the meats, the parts and the kinds of dishes from today's `src/Search/SearchSynonyms.php` and `DishWords.php`, and the rules that split and join words.
   - **Done when**: The test holds the words of story 2 and at least 40 dish names with the extra words the current code gives.
 
-- [ ] **P15-T002** [P] Sales rank
+- [x] **P15-T002** [P] Sales rank
   - **Files**: `shop/apps/medusa/src/workflows/search/sales-rank.ts`, `shop/apps/medusa/src/workflows/search/sales-rank.test.ts`
   - **Lines**: Best-seller order in search, over 90 days
   - **Waits for**: nothing more
@@ -28,10 +28,10 @@
   - **Files**: `shop/apps/medusa/src/workflows/search/dish-document.ts`, `shop/apps/medusa/src/workflows/search/dish-document.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T001, P11-T002
-  - **Does**: Builds the document of plan.md from a dish or package, one shape for both lists, with the stored `sales_rank`. The parts of long words go only into the document for our own search; at Algolia the dictionary does that. Says for each id whether it may be found: drafts, hidden and deleted dishes may not; dishes that are off may.
+  - **Does**: Builds the document of plan.md from a dish or package, one shape for both lists, with the stored `sales_rank`. The parts of long words go into the documents of both lists, as today. Says for each id whether it may be found: drafts, hidden and deleted dishes may not; dishes that are off may.
   - **Done when**: Every field of the table is filled as today, and the test compares whole documents of a dish, a drink and a package.
 
-- [ ] **P15-T004** [P] Provider for Algolia, with settings and synonyms
+- [x] **P15-T004** [P] Provider for Algolia, with settings and synonyms
   - **Files**: `shop/apps/medusa/src/modules/algolia/index.ts`, `shop/apps/medusa/src/modules/algolia/service.ts`, `shop/apps/medusa/src/modules/algolia/service.test.ts`, `shop/apps/medusa/src/workflows/search/index-settings.ts`, `shop/apps/medusa/src/workflows/search/index-settings.test.ts`, `shop/apps/medusa/src/workflows/search/compounds.ts`
   - **Lines**: FR-005, Search refresh
   - **Waits for**: P15-T001

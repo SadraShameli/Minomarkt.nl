@@ -10,6 +10,7 @@ module.exports = utils.defineConfig({
         databaseUrl: environment.MEDUSA_DATABASE_URL,
         redisUrl,
         workerMode: environment.WORKER_MODE,
+        cookieOptions: { path: '/', sameSite: 'lax', secure: true },
         http: {
             storeCors: environment.SITE_ADDRESS,
             adminCors: environment.DASHBOARD_ADDRESS,
@@ -78,6 +79,33 @@ module.exports = utils.defineConfig({
                         id: 'caching-redis',
                         is_default: true,
                         options: { redisUrl },
+                    },
+                ],
+            },
+        },
+        {
+            resolve: '@medusajs/medusa/notification',
+            options: {
+                providers: [
+                    {
+                        resolve: './src/modules/lettermint',
+                        id: 'lettermint',
+                        options: { channels: ['email'] },
+                    },
+                    {
+                        resolve: './src/modules/bird',
+                        id: 'bird',
+                        options: { channels: ['sms'] },
+                    },
+                    {
+                        resolve: './src/modules/telegram-chat',
+                        id: 'telegram-chat',
+                        options: { channels: ['telegram'] },
+                    },
+                    {
+                        resolve: '@medusajs/medusa/notification-local',
+                        id: 'local',
+                        options: { channels: ['feed'] },
                     },
                 ],
             },

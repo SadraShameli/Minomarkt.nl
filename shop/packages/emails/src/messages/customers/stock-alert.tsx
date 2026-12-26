@@ -1,9 +1,11 @@
 import * as z from 'zod';
 
+import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { defineMessage, MessageGroup, type ShopDetails } from '../../define.ts';
 import {
@@ -69,7 +71,10 @@ export const stockAlertConfirm = defineMessage({
             <Paragraph>Wil je een bericht als dit gerecht er weer is? Bevestig dan je e-mailadres.</Paragraph>
             <Dish dish={dish} shop={shop} />
             <Action href={onSite(address, shop)}>Bevestigen</Action>
-            <SmallPrint>Deze link werkt nog 24 uur.</SmallPrint>
+            <SmallPrint>
+                Deze link werkt nog{' '}
+                {validityText(LINK_MINUTES[LinkKind.StockAlert])}.
+            </SmallPrint>
             <SmallPrint>
                 Je krijgt deze e-mail omdat iemand met dit e-mailadres een
                 voorraadmelding heeft aangevraagd. Was jij dit niet? Neem
