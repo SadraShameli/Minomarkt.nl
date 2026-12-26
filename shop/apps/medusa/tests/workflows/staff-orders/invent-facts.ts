@@ -1,0 +1,349 @@
+import type { Term } from '@minomarkt/shared/shapes/choices';
+import { TermKind } from '@minomarkt/shared/values/catalogue';
+import {
+    AmountPart,
+    BookingState,
+    OrderSource,
+    OrderState,
+    PaymentOutcome,
+    PaymentPurpose,
+    PaymentState,
+    PayMethod,
+    PointsKind,
+    PointsState,
+    RefundPurpose,
+    RefundSource,
+    RefundState,
+    RefundWay,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Channel, Role } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+
+import { PointsCause } from '../../../src/modules/points/service.ts';
+import type {
+    LogRow,
+    OrderFacts,
+    PointsRow,
+} from '../../../src/workflows/staff-orders/read/order-facts.ts';
+import type {
+    CashRow,
+    OnlinePayment,
+    RefundRow,
+} from '../../../src/workflows/staff-orders/read/order-money.ts';
+
+type Line = OrderFacts['money']['lines'][number];
+type StateChange = OrderFacts['changes'][number];
+
+export const ORDER = 'order_invented';
+export const SAM = { id: 'staff_sam', name: 'Sam' };
+
+export const at = (time: string): Date => new Date(`2027-01-09T${time}:00Z`);
+
+const stored = {
+    created_at: at('10:00'),
+    deleted_at: null,
+    updated_at: at('10:00'),
+};
+
+export function inventTerm(id: string): Term {
+    return {
+        address: id,
+        drawing: null,
+        id,
+        kind: TermKind.Allergen,
+        name: id,
+        position: 0,
+        text: '',
+    };
+}
+
+export function inventLine(values: Partial<Line> = {}): Line {
+    const net = values.net_cents ?? 1090;
+    return {
+        ...stored,
+        id: 'ordline_soup',
+        order_id: ORDER,
+        line_item_id: 'line_soup',
+        amount: 2,
+        name: 'Soep',
+        choices: null,
+        vat_rate: 900,
+        part: AmountPart.Goods,
+        gross_cents: net,
+        package_cents: 0,
+        coupon_cents: 0,
+        points_cents: 0,
+        net_cents: net,
+        vat_cents: 90,
+        refunded_amount: 0,
+        refunded_gross_cents: 0,
+        refunded_package_cents: 0,
+        refunded_coupon_cents: 0,
+        refunded_points_cents: 0,
+        refunded_net_cents: 0,
+        refunded_vat_cents: 0,
+        ...values,
+    };
+}
+
+export function inventPayment(
+    values: Partial<OnlinePayment> = {},
+): OnlinePayment {
+    return {
+        ...stored,
+        id: 'molpay_one',
+        mollie_id: 'tr_invented',
+        order_id: ORDER,
+        payment_session_id: null,
+        payment_id: null,
+        attempt: 1,
+        method: PayMethod.Ideal,
+        amount_cents: 1090,
+        state: PaymentState.Paid,
+        purpose: PaymentPurpose.Order,
+        key: 'mino-one',
+        pay_address: null,
+        can_be_closed: false,
+        outcome: PaymentOutcome.Booked,
+        made_at: at('10:01'),
+        paid_at: at('10:02'),
+        ended_at: at('10:02'),
+        ...values,
+    };
+}
+
+export function inventCash(values: Partial<CashRow> = {}): CashRow {
+    return {
+        ...stored,
+        id: 'cashpay_one',
+        order_id: ORDER,
+        payment_id: 'pay_one',
+        amount_cents: 1090,
+        received_at: at('17:00'),
+        person: SAM.id,
+        taken_back_at: null,
+        taken_back_by: null,
+        taken_back_reason: null,
+        ...values,
+    };
+}
+
+export function inventRefund(values: Partial<RefundRow> = {}): RefundRow {
+    return {
+        ...stored,
+        id: 'refrec_one',
+        order_id: ORDER,
+        mollie_payment_id: 'molpay_one',
+        cash_payment_id: null,
+        refund_id: null,
+        mollie_refund_id: null,
+        purpose: RefundPurpose.Order,
+        change_id: null,
+        retry_of: null,
+        amount_cents: 545,
+        way: RefundWay.Online,
+        key: 'mino-refund-one',
+        state: RefundState.Done,
+        source: RefundSource.Staff,
+        lines: null,
+        reason: 'Soep was op',
+        person: SAM.id,
+        requested_at: at('12:00'),
+        tried_at: at('12:01'),
+        accepted_at: at('12:02'),
+        done_at: at('12:03'),
+        failed_at: null,
+        ...values,
+    };
+}
+
+export function inventPoints(
+    kind: PointsKind,
+    points: number,
+    state: PointsState = PointsState.Final,
+    cause: string = PointsCause.PickedUp,
+): PointsRow {
+    return {
+        ...stored,
+        id: `pointsent_${kind}_${state}`,
+        customer_id: 'cus_invented',
+        order_id: ORDER,
+        kind,
+        cause,
+        points,
+        state,
+        cart_id: null,
+        hold_until: null,
+        point_value: null,
+        expires_at: null,
+        reason: null,
+        person: null,
+        key: `${kind}:${state}`,
+    };
+}
+
+export function inventChange(
+    from: OrderState | null,
+    to: OrderState,
+    time: string,
+    values: Partial<StateChange> = {},
+): StateChange {
+    return {
+        ...stored,
+        id: `ordstch_${time}_${to}`,
+        order_id: ORDER,
+        from_state: from,
+        to_state: to,
+        person: null,
+        channel: Channel.System,
+        changed_at: at(time),
+        cause: null,
+        reason: null,
+        ...values,
+    };
+}
+
+export function inventLog(
+    action: StaffAction,
+    details: Record<string, unknown>,
+    values: Partial<LogRow> = {},
+): LogRow {
+    return {
+        ...stored,
+        id: `log_${action}`,
+        key: `key_${action}`,
+        person: SAM.id,
+        role: Role.Staff,
+        channel: Channel.Telegram,
+        action,
+        subject: ORDER,
+        result: ActionResult.Done,
+        details,
+        time: at('11:00'),
+        ...values,
+    };
+}
+
+export function inventRecord(
+    values: Partial<OrderFacts['record']> = {},
+): OrderFacts['record'] {
+    return {
+        ...stored,
+        id: 'ordrec_one',
+        order_id: ORDER,
+        state: OrderState.Received,
+        visible_number: 1042,
+        access_key: 'invented-access-key',
+        way_to_pay: WayToPay.Online,
+        channel: Channel.Site,
+        email_key: null,
+        phone_key: null,
+        origin: OrderSource.Direct,
+        origin_detail: null,
+        hold_until: null,
+        preorder_day: null,
+        review_notice: true,
+        review_objection: false,
+        pickup_confirmed: true,
+        handed_over_together: false,
+        measuring: null,
+        google_review_asked_at: null,
+        wants_account: false,
+        withdrawal_asked_at: null,
+        placed_at: at('10:00'),
+        received_at: at('10:02'),
+        picked_up_at: null,
+        ended_at: null,
+        ...values,
+    };
+}
+
+export function inventBooking(
+    values: Partial<NonNullable<OrderFacts['booking']>> = {},
+): NonNullable<OrderFacts['booking']> {
+    return {
+        ...stored,
+        id: 'pickbook_one',
+        day: '2027-01-09',
+        starts_at: at('17:00'),
+        ends_at: at('17:15'),
+        cart_id: null,
+        order_id: ORDER,
+        hold_until: null,
+        state: BookingState.Active,
+        over_limit: false,
+        person: null,
+        ...values,
+    };
+}
+
+export function inventFacts({
+    money = {},
+    ...values
+}: Partial<Omit<OrderFacts, 'money'>> & {
+    readonly money?: Partial<OrderFacts['money']>;
+} = {}): OrderFacts {
+    return {
+        alerts: [],
+        allergens: new Map([
+            ['line_soup', { allergens: [], allergensChecked: true }],
+        ]),
+        allergensToAvoid: [],
+        booking: inventBooking(),
+        changes: [],
+        coupons: [],
+        customerId: null,
+        documents: [],
+        logs: [],
+        messages: [],
+        notes: [],
+        order: {
+            email: 'anna@example.test',
+            items: [
+                {
+                    adjustments: [],
+                    id: 'line_soup',
+                    metadata: null,
+                    product_id: 'dish_soup',
+                    variant_sku: 'SOEP',
+                },
+            ],
+            shipping_address: {
+                first_name: 'Anna',
+                last_name: 'Voorbeeld',
+                phone: '+31612345678',
+            },
+        },
+        people: new Map([[SAM.id, SAM]]),
+        points: [],
+        prints: [],
+        products: new Map([
+            [
+                'dish_soup',
+                {
+                    dish_details: { mail_note: null },
+                    handle: 'soep',
+                    id: 'dish_soup',
+                    images: [],
+                    metadata: { google_id: '77' },
+                    status: 'published',
+                },
+            ],
+        ]),
+        record: inventRecord(),
+        ...values,
+        money: {
+            cash: [],
+            chargebacks: [],
+            ledger: [],
+            lines: [inventLine()],
+            online: [inventPayment()],
+            refunds: [],
+            ...money,
+        },
+    };
+}

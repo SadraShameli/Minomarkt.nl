@@ -46,6 +46,12 @@ export const pages: CollectionConfig = {
                 disableListFilter: true,
                 position: 'sidebar',
             },
+            hooks: {
+                beforeValidate: [
+                    ({ value }) =>
+                        typeof value === 'string' ? value.trim() : value,
+                ],
+            },
             label: 'Wachtwoord',
             name: 'password',
             type: 'text',

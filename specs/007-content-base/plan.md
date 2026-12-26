@@ -139,8 +139,8 @@ Payload moves the child up when a folder is moved into a folder below it, and le
 
 | Collection | Fields | Address and list |
 | --- | --- | --- |
-| `pages` | title, address, blocks, photo, password, search title, search description | Address unique; order by hand |
-| `articles` | title, address, summary, text (rich text with blocks), photo, topic, date, search title, search description | Under `/kennisbank/` |
+| `pages` | title, address, text (rich text with blocks, for pages such as the legal ones), blocks, photo, password, search title, search description | Address unique; order by hand |
+| `articles` | title, address, summary, text (rich text with blocks), photo, topic, date, search title, search description | Under `/kennisbank/`; newest first, not by hand |
 | `topics` | name, address | Order by hand |
 | `questions` | question, answer (rich text), group | Order by hand |
 | `question-groups` | name | Order by hand |
@@ -153,7 +153,7 @@ Payload moves the child up when a folder is moved into a folder below it, and le
 | `unknown-addresses` | address, times, first seen, last seen | Read and delete only; a button makes a redirect of it |
 | `users` | Medusa id, name | Hidden |
 
-A menu item has: text, target (page, article, category, package, own address), picture (`Menuafbeelding`), `Tekst overzichtslink`, `Link onderaan submenu`, `Pakketten in submenu`, `Menusecties in submenu`, and items below it, one level deep as today.
+A menu item has: text, target (page, article, category, package, own address), text below it (`Beschrijving`), picture (`Menuafbeelding`), `Tekst overzichtslink`, `Link onderaan submenu`, `Pakketten in submenu`, `Menusecties in submenu`, and items below it, one level deep as today.
 
 Fields of today that nothing reads any more ("Featured" on every kind) are not made: a search in the code found no use. Pages, articles, topics, questions, quotes, logos, menus, designs and photos have a hidden `oldId`, because FR-074 asks for the old number of each record.
 

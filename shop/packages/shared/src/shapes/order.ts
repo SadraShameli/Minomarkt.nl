@@ -439,7 +439,7 @@ export type HandOverInput = z.infer<typeof HandOverInput>;
 export const CorrectStepInput = OrderStepInput.extend({ reason: Reason });
 export type CorrectStepInput = z.infer<typeof CorrectStepInput>;
 
-export const DelayOrderInput = OrderStepInput;
+export const DelayOrderInput = OrderStepInput.required({ seenStart: true });
 export type DelayOrderInput = z.infer<typeof DelayOrderInput>;
 
 export const MoveOrderInput = OrderStepInput.extend({

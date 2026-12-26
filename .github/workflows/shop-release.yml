@@ -1,0 +1,97 @@
+name: Release the shop
+
+on:
+    push:
+        branches: [release]
+        paths: ['shop/**']
+        tags: ['shop-release-*']
+    workflow_dispatch:
+        inputs:
+            action:
+                description: Go back to the good version before this one
+                required: true
+                type: choice
+                options: [go-back]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: shop-release
+    cancel-in-progress: false
+
+jobs:
+    images:
+        if: github.event_name == 'push' && github.ref_type == 'branch' && vars.SHOP_LIVE == 'true'
+        permissions:
+            contents: read
+            packages: write
+        uses: ./.github/workflows/shop-images.yml
+        with:
+            commit: ${{ github.sha }}
+
+    release:
+        needs: images
+        if: >-
+            !cancelled() &&
+            (
+                needs.images.result == 'success' ||
+                (needs.images.result == 'skipped' && (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'))
+            )
+        runs-on: ubuntu-latest
+        timeout-minutes: 350
+        permissions:
+            contents: read
+            packages: read
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+              with:
+                  persist-credentials: false
+
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+              with:
+                  bun-version: 1.5.0
+
+            - name: Install the packages
+              working-directory: shop
+              run: bun install --frozen-lockfile --silent
+
+            - name: Reach the server for this run only
+              uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
+              with:
+                  oauth-client-id: ${{ secrets.TAILSCALE_CLIENT_ID }}
+                  oauth-secret: ${{ secrets.TAILSCALE_CLIENT_SECRET }}
+                  tags: tag:shop-release
+
+            - name: Release or go back
+              working-directory: shop
+              env:
+                  CHROMIUM_PATH: /usr/bin/google-chrome
+                  DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+                  DOKPLOY_ENVIRONMENT_ID: ${{ secrets.DOKPLOY_ENVIRONMENT_ID }}
+                  DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+                  GITHUB_TOKEN: ${{ github.token }}
+                  SHOP_SERVER: ${{ secrets.SHOP_SERVER }}
+              run: |
+                  case $GITHUB_EVENT_NAME:$GITHUB_REF in
+                      workflow_dispatch:*)
+                          exec bun infra/release/go-back.ts --place=live
+                          ;;
+                      push:refs/tags/shop-release-first-*)
+                          form=--first
+                          ;;
+                      push:refs/tags/*)
+                          form=
+                          ;;
+                      push:refs/heads/release)
+                          form=--branch=release
+                          ;;
+                      *)
+                          echo '::error::This start is not known'
+                          exit 1
+                          ;;
+                  esac
+                  exec bun infra/release/release.ts --place=live --commit="$(git rev-parse HEAD)" ${form:+"$form"}

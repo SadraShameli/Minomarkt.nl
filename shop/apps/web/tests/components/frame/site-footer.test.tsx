@@ -1,0 +1,113 @@
+import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
+import { render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { SiteFooter } from '~/components/frame/site-footer';
+
+const COMPANY: CompanyForSite = {
+    address: {
+        city: 'Voorbeeldstad',
+        latitude: null,
+        locality: '',
+        longitude: null,
+        postcode: '1234 AB',
+        street: 'Voorbeeldstraat 1',
+    },
+    email: 'winkel@example.test',
+    kvk: '',
+    legalName: 'Voorbeeldwinkel',
+    logo: { address: '/logo.webp', alternativeText: '', id: '1' },
+    phone: '0201234567',
+    socials: [
+        {
+            icon: 'whatsapp',
+            name: 'WhatsApp van de winkel',
+            url: 'https://chat.example.test/',
+        },
+    ],
+    vat: '',
+};
+
+vi.mock('~/components/photo/photo', () => ({
+    Photo: ({ photo }: { photo: { alternativeText: string } }) => (
+        <span role="img" aria-label={photo.alternativeText} />
+    ),
+}));
+
+function show(changed: Partial<ComponentProps<typeof SiteFooter>> = {}) {
+    return render(
+        <SiteFooter
+            company={COMPANY}
+            hours={null}
+            legalLinks={[]}
+            links={[]}
+            newsletter={{ text: '', title: 'Nieuwsbrief' }}
+            newsletterForm={<p>Formulier</p>}
+            partners={[
+                { id: '1', link: null, name: 'Zonder link', picture: null },
+            ]}
+            routeAddress={null}
+            shopName="Voorbeeldwinkel"
+            showsLogo
+            showsSocials
+            year="2027"
+            {...changed}
+        />,
+    );
+}
+
+function titles(): (null | string)[] {
+    return screen
+        .getAllByRole('heading', { level: 2 })
+        .map(({ textContent }) => textContent);
+}
+
+afterEach(() => {
+    document.body.replaceChildren();
+});
+
+describe('SiteFooter', () => {
+    it('shows every part', () => {
+        show();
+        expect(titles()).toEqual([
+            'Bezoek ons',
+            'Contact',
+            'Volg ons',
+            'Pakketpunt',
+            'Nieuwsbrief',
+        ]);
+        expect(
+            screen.getByRole('img', { name: 'Voorbeeldwinkel' }),
+        ).toBeTruthy();
+    });
+
+    it('takes away exactly the part of each switch', () => {
+        show({ showsSocials: false });
+        expect(titles()).not.toContain('Volg ons');
+        expect(titles()).toHaveLength(4);
+        document.body.replaceChildren();
+
+        show({ partners: [] });
+        expect(titles()).not.toContain('Pakketpunt');
+        expect(titles()).toHaveLength(4);
+        document.body.replaceChildren();
+
+        show({ newsletter: null });
+        expect(titles()).not.toContain('Nieuwsbrief');
+        expect(screen.queryByText('Formulier')).toBeNull();
+        document.body.replaceChildren();
+
+        show({ showsLogo: false });
+        expect(titles()).toHaveLength(5);
+        expect(
+            screen.queryByRole('img', { name: 'Voorbeeldwinkel' }),
+        ).toBeNull();
+    });
+
+    it('stands without the company', () => {
+        show({ company: null });
+        expect(titles()).toEqual(['Pakketpunt', 'Nieuwsbrief']);
+        expect(screen.getByText('© 2027 Voorbeeldwinkel')).toBeTruthy();
+    });
+});

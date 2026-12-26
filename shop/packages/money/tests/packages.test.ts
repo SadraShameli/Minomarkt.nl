@@ -1,7 +1,7 @@
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { describe, expect, it } from 'vitest';
 
-import { sum } from '../src/divide.ts';
+import { divideAmount, sum } from '../src/divide.ts';
 import {
     basicPricesInCopy,
     divideSaving,
@@ -94,7 +94,11 @@ describe('divideSaving', () => {
     it('gives equal rests to the first line', () => {
         const prices = [1245, 1245, 333];
         expect(
-            divideSaving(282, prices, prices, [true, true, true]).taken,
+            divideSaving(282, divideAmount(282, prices), prices, [
+                true,
+                true,
+                true,
+            ]).taken,
         ).toEqual([125, 124, 33]);
     });
 
@@ -102,7 +106,7 @@ describe('divideSaving', () => {
         expect(
             divideSaving(
                 300,
-                [100, 100, 0],
+                [150, 150, 0],
                 [50, 200, 500],
                 [true, true, false],
             ),
@@ -117,7 +121,12 @@ describe('divideSaving', () => {
             const basic = inCopy.map((yes) => (yes ? random(1, 2_000) : 0));
             const left = times(size, () => random(0, 2_000));
             const saving = random(1, sum(basic));
-            const { taken } = divideSaving(saving, basic, left, inCopy);
+            const { taken } = divideSaving(
+                saving,
+                divideAmount(saving, basic),
+                left,
+                inCopy,
+            );
 
             expect(sum(taken)).toBe(Math.min(saving, sum(left)));
             taken.forEach((cents, index) => {
@@ -133,7 +142,12 @@ describe('vatOfSaving', () => {
     const rates = [900, 2100];
 
     it('counts on the exact share when nothing moves', () => {
-        const divided = divideSaving(184, prices, prices, [true, true]);
+        const divided = divideSaving(
+            184,
+            divideAmount(184, prices),
+            prices,
+            [true, true],
+        );
         expect([...vatOfSaving(184, prices, divided, rates)]).toEqual([
             [900, 11],
             [2100, 8],
@@ -141,7 +155,12 @@ describe('vatOfSaving', () => {
     });
 
     it('counts on the cents taken when they move to another rate', () => {
-        const divided = divideSaving(900, prices, [800, 220], [true, true]);
+        const divided = divideSaving(
+            900,
+            divideAmount(900, prices),
+            [800, 220],
+            [true, true],
+        );
         expect(divided.taken).toEqual([680, 220]);
         expect([...vatOfSaving(900, prices, divided, rates)]).toEqual([
             [900, 56],

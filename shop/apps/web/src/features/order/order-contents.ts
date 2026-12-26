@@ -106,7 +106,9 @@ export function isPackage(entry: OrderEntry): entry is OrderedCopies {
     return 'dishes' in entry;
 }
 
-export function orderEntries({ amounts, lines }: Contents): OrderEntry[] {
+export function orderEntries(view: Contents): OrderEntry[] {
+    const { amounts } = view;
+    const lines = view.lines.filter(({ pieces }) => pieces > 0);
     const copies = new Map<string, Copy>();
     for (const line of lines) {
         const key = line.package?.key;

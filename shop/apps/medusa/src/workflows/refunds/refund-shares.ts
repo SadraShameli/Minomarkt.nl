@@ -1,7 +1,11 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { LineAmounts } from '@minomarkt/shared/shapes/amounts';
-import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
+import {
+    type AmountPart,
+    RefundPurpose,
+    RefundState,
+} from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -26,6 +30,8 @@ type RefundedColumns = Pick<
     | 'refunded_points_cents'
     | 'refunded_vat_cents'
 >;
+
+export type SharedColumns = RefundedColumns & Pick<LineRow, 'vat_cents'>;
 
 export function sharesOf({ lines, purpose }: RefundRow): LineAmounts[] {
     return purpose === RefundPurpose.Order
@@ -58,10 +64,26 @@ export function refundedColumns(
     };
 }
 
+export interface CorrectedVat {
+    readonly lineId: string;
+    readonly part: AmountPart;
+    readonly vatCents: number;
+}
+
+export async function restoreLines(
+    scope: MedusaContainer,
+    before: readonly SharedColumns[],
+): Promise<void> {
+    await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .updateOrderLineAmounts([...before]);
+}
+
 export async function saveRefundedShares(
     scope: MedusaContainer,
     orderId: string,
-): Promise<void> {
+    correctedVat: readonly CorrectedVat[] = [],
+): Promise<SharedColumns[]> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const [lines, refunds] = await Promise.all([
         orders.listOrderLineAmounts({ order_id: orderId }),
@@ -70,19 +92,42 @@ export async function saveRefundedShares(
             .listRefundRecords({ order_id: orderId }),
     ]);
     await orders.updateOrderLineAmounts(
-        lines.map((line) => refundedColumns(line, refunds)),
+        lines.map((line) => ({
+            ...refundedColumns(line, refunds),
+            vat_cents:
+                correctedVat.find(
+                    ({ lineId, part }) =>
+                        lineId === line.line_item_id && part === line.part,
+                )?.vatCents ?? line.vat_cents,
+        })),
     );
+    return lines.map((line) => ({
+        id: line.id,
+        vat_cents: line.vat_cents,
+        refunded_amount: line.refunded_amount,
+        refunded_gross_cents: line.refunded_gross_cents,
+        refunded_package_cents: line.refunded_package_cents,
+        refunded_coupon_cents: line.refunded_coupon_cents,
+        refunded_points_cents: line.refunded_points_cents,
+        refunded_net_cents: line.refunded_net_cents,
+        refunded_vat_cents: line.refunded_vat_cents,
+    }));
 }
 
 export const saveRefundedSharesStep = createStep(
     'save-refunded-shares',
-    async (orderId: string, { container }) => {
-        await saveRefundedShares(container, orderId);
-        return new StepResponse(orderId, orderId);
-    },
-    async (orderId, { container }) => {
-        if (orderId) {
-            await saveRefundedShares(container, orderId);
-        }
+    async (
+        {
+            correctedVat,
+            orderId,
+        }: { orderId: string; correctedVat: readonly CorrectedVat[] },
+        { container },
+    ) =>
+        new StepResponse(
+            orderId,
+            await saveRefundedShares(container, orderId, correctedVat),
+        ),
+    async (before, { container }) => {
+        await restoreLines(container, before ?? []);
     },
 );

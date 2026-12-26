@@ -38,7 +38,12 @@ import {
     MessageType,
     MOST_MESSAGES,
 } from './messages';
-import { floorClearOfControls, measureRoom, openWindow } from './place';
+import {
+    floorClearOfControls,
+    floorOfBars,
+    measureRoom,
+    openWindow,
+} from './place';
 import { OPEN_STACK_GAP, STACK_POSES } from './stack';
 
 type StandingToast = ReturnType<
@@ -55,7 +60,7 @@ interface MessagePlaceStyle extends CSSProperties {
     '--stack-turn'?: string;
     '--stack-x'?: string;
     '--stack-y'?: string;
-    '--toast-floor'?: string;
+    '--messages-floor'?: string;
 }
 
 const MARKS = {
@@ -64,6 +69,7 @@ const MARKS = {
     [MessageType.Success]: IconName.Check,
 } as const;
 
+const SHARED_FLOOR = '--toast-floor';
 const SHORTEST_MS = 1200;
 const KEPT_WHILE_LEAVING = 2 * MOST_MESSAGES;
 const LAYOUT_MOVES = [
@@ -108,6 +114,44 @@ function useHost(isUsed: boolean): Host {
     }, [isUsed]);
 
     return host;
+}
+
+function followLayout(plan: () => void): () => void {
+    const moves = new AbortController();
+    const options = { capture: true, passive: true, signal: moves.signal };
+    LAYOUT_MOVES.forEach((type) =>
+        window.addEventListener(type, plan, options),
+    );
+    window.visualViewport?.addEventListener('resize', plan, options);
+
+    return () => moves.abort();
+}
+
+function useSharedFloor(own: RefObject<HTMLElement | null>): void {
+    useEffect(() => {
+        const { style } = document.documentElement;
+        let frame = 0;
+        const write = () => {
+            frame = 0;
+            if (own.current) {
+                style.setProperty(
+                    SHARED_FLOOR,
+                    `${floorOfBars(own.current)}px`,
+                );
+            }
+        };
+        const plan = () => {
+            frame ||= window.requestAnimationFrame(write);
+        };
+        plan();
+        const stop = followLayout(plan);
+
+        return () => {
+            stop();
+            window.cancelAnimationFrame(frame);
+            style.removeProperty(SHARED_FLOOR);
+        };
+    }, [own]);
 }
 
 function usePageHidden(): boolean {
@@ -322,19 +366,10 @@ function MessageStack({
                 settle();
             });
         };
-        const moves = new AbortController();
-        const options = {
-            capture: true,
-            passive: true,
-            signal: moves.signal,
-        };
-        LAYOUT_MOVES.forEach((type) =>
-            window.addEventListener(type, plan, options),
-        );
-        window.visualViewport?.addEventListener('resize', plan, options);
+        const stop = followLayout(plan);
 
         return () => {
-            moves.abort();
+            stop();
             window.cancelAnimationFrame(frame);
         };
     }, [isStanding]);
@@ -360,7 +395,7 @@ function MessageStack({
 
     const placeStyle: MessagePlaceStyle = {
         ...style,
-        '--toast-floor': `${place.floor}px`,
+        '--messages-floor': `${place.floor}px`,
     };
 
     function closeFront(event: KeyboardEvent) {
@@ -464,6 +499,7 @@ function Messages() {
     const { toasts } = useToastManager<MessageData>();
     const { element: host, visit } = useHost(toasts.length > 0);
     const own = useRef<HTMLDivElement>(null);
+    useSharedFloor(own);
 
     return (
         <ToastPortal container={host ?? undefined} key={visit}>

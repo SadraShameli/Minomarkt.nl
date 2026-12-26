@@ -5,8 +5,11 @@ import { writeErrorSettings } from '../../../src/workflows/running/write-error-s
 
 const { set } = vi.hoisted(() => ({ set: vi.fn() }));
 
-vi.mock('../../../src/lib/redis.ts', () => ({
-    withRedis: (work: (redis: unknown) => unknown) => work({ set }),
+vi.mock('../../../../../packages/observing/src/redis.ts', () => ({
+    withRedis: (_: string, work: (redis: unknown) => unknown) => work({ set }),
+}));
+vi.mock('../../../src/environment.ts', () => ({
+    readEnvironment: () => ({ REDIS_URL: 'redis://127.0.0.1:1' }),
 }));
 vi.mock('../../../src/modules/system/settings/read.ts', () => ({
     readSettings: async () => ErrorsSettings.parse({ serverTraces: 0.1 }),

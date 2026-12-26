@@ -10,6 +10,7 @@ import {
 import { MeasuringChoice } from '../values/people.ts';
 import { Amounts } from './amounts.ts';
 import {
+    ActionKey,
     Cents,
     Id,
     LONGEST_EMAIL,
@@ -43,6 +44,7 @@ export const RemovedLine = z.object({
                 pieces: Pieces,
                 choices: LineChoices,
                 package: PackageLine.nullable(),
+                position: z.int().nonnegative(),
             }),
         )
         .min(1),
@@ -50,6 +52,9 @@ export const RemovedLine = z.object({
     removedAt: Moment,
 });
 export type RemovedLine = z.infer<typeof RemovedLine>;
+
+export const HandledAction = z.object({ key: ActionKey, answer: Id });
+export type HandledAction = z.infer<typeof HandledAction>;
 
 export const CartNotes = z.object({
     pickup: ChosenTime.nullable(),
@@ -59,6 +64,7 @@ export const CartNotes = z.object({
     discountOrder: z.array(z.string()),
     rememberedWelcome: z.boolean(),
     removedLines: z.array(RemovedLine),
+    handledActions: z.array(HandledAction),
     pickupConfirmed: z.boolean(),
     reviewNoticeShown: z.boolean(),
     reviewRefused: z.boolean(),
