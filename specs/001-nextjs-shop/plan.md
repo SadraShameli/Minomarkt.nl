@@ -14,7 +14,7 @@ One site for customers (Next.js, with Payload for the pages inside it) and one s
 
 ## Technical Context
 
-**Language and versions**: TypeScript 6.0.3, Bun 1.5.0, React 19.3.1, Next.js 16.5.3, Medusa 2.25.5, Payload 3.97.0. Every version is pinned exactly; the full list with sources is in [research.md](research.md), section 5.
+**Language and versions**: TypeScript 7.1.2, Bun 1.5.0, React 19.3.1, Next.js 16.5.3, Medusa 2.25.5, Payload 3.97.0. Every version is pinned exactly; the full list with sources is in [research.md](research.md), section 5.
 
 **Main libraries**: as decided in [technical-direction.md](technical-direction.md). No agent adds one without the evidence of constitution VI.
 

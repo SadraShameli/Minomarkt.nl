@@ -288,7 +288,7 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [@types/bun](https://www.npmjs.com/package/@types/bun) | 1.5.0, 2026-12-19 | 2023 | MIT | 51,546 | 139,220,144 |
 | [@types/react](https://www.npmjs.com/package/@types/react) | 19.3.4, 2026-12-14 | 2016 | MIT | 51,546 | 1,125,321,419 |
 | [@types/react-dom](https://www.npmjs.com/package/@types/react-dom) | 19.3.0, 2026-09-09 | 2016 | MIT | 51,546 | 942,366,362 |
-| [typescript](https://www.npmjs.com/package/typescript) | 6.0.3 chosen, 2026-04-16; 7.1.2 is newest, 2026-12-17 | 2012 | Apache-2.0 | 112,202 | 2,028,191,356 |
+| [typescript](https://www.npmjs.com/package/typescript) | 7.1.2, 2026-12-17; `@typescript/typescript6` 6.0.2 next to it for Medusa | 2012 | Apache-2.0 | 112,202 | 2,028,191,356 |
 | [vanilla-cookieconsent](https://www.npmjs.com/package/vanilla-cookieconsent) | 3.3.1, 2026-12-05 | 2021 | MIT | 5,828 | 3,437,122 |
 | [@vis.gl/react-google-maps](https://www.npmjs.com/package/@vis.gl/react-google-maps) | 1.10.2, 2026-10-30 | 2023 | MIT | 1,968 | 12,852,636 |
 | [vitest](https://www.npmjs.com/package/vitest) | 5.1.2, 2026-11-25 | 2021 | MIT | 17,686 | 870,587,416 |
@@ -322,7 +322,7 @@ What the added packages are for:
 | `babel-plugin-react-compiler` | Next.js' setting `reactCompiler`, as in sadra.nl: React remembers results by itself |
 
 - **Part of `@medusajs/medusa` itself**, so not listed apart: its modules for customers, notifications, analytics, search, locks, events and workflows on Redis, with `@medusajs/notification-local` and the PostgreSQL provider for search.
-- **TypeScript stays at 6.0.3**, because `medusa build` and Medusa's loader use its programming interface, which 7 no longer has in the same form. Type checking itself is done by `bun check`.
+- **TypeScript 7.1.2**, as in sadra.nl and TradingBot. Medusa supports it since 2.22.4 ([pull request 17660](https://github.com/medusajs/medusa/pull/17660)), read in our 2.25.5: `medusa build` runs its `tsc` when the version is 7 or higher, and reads `medusa-config.ts` with `@typescript/typescript6` 6.0.2 next to it, which stands only in `apps/medusa`. Next.js 16.5 uses `tsc` by default too. Type checking itself is done by `bun check`.
 - **Bun checks and formats** (`bun check`, `bun lint`, `bun fmt`), as in sadra.nl since December 2026. So ESLint, Prettier and `typescript-eslint` are not installed. Own rules are a small plugin in `lint/`, which `bunfig.toml` loads. Stylelint and Knip stay: Bun has neither.
 - **One version per package**: a version that two or more packages use stands once, in the `catalog` of the root `package.json`, as in TradingBot.
 - **recharts:** shadcn's `chart` asks for 3.8.0. We pin 3.11.3 for the site and the dashboard, so there is one version. Its look is checked when the page with all parts is opened.
