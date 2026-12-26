@@ -10,7 +10,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: FR-040 (which actions ask)
   - Waits for: P02-T001
   - Done when: a missing `StaffAction` is a type error, and the test compares roles and confirmations with the table of the contract, row by row
-- [ ] **P03-T002** [P] **Lock on the log.** One new migration in `modules/staff/migrations/`: a trigger that refuses changing and deleting a row of `action_log` younger than 7 years, and refuses emptying the table. With its way back.
+- [ ] **P03-T002** [P] **Lock on the log.** One new migration, `modules/staff/migrations/Migration<timestamp>.ts`, with a later timestamp than P02's, because all modules share one migrations table and run by name: a trigger that refuses changing and deleting a row of `action_log` younger than 7 years, and refuses emptying the table. With its way back.
   - Lines: base for FR-042 (P28)
   - Waits for: P02-T010
   - Done when: also Medusa's own soft delete of such a row is refused
@@ -116,7 +116,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: same
   - Waits for: P03-T021, P02-T004, P02-T010
   - Done when: an unknown or missing field gives the start value, and the test proves that no field outside that table and no closed key leaves through the site's address; a key that cannot be read raises `keys_unreadable` once a day per service
-- [ ] **P03-T023** **Saving and versions.** `workflows/settings/save-settings.ts`, `restore-settings.ts`, `save-settings.test.ts`, `api/admin/shop/settings/[group]/route.ts`, `api/admin/shop/settings/[group]/versions/route.ts`, `api/admin/shop/settings/[group]/versions/[number]/restore/route.ts`.
+- [ ] **P03-T023** **Saving and versions.** `workflows/settings/save-settings.ts`, `restore-settings.ts`, `save-settings.test.ts`, `api/admin/shop/settings/[group]/route.ts`, `api/admin/shop/settings/[group]/versions/route.ts`, `api/admin/shop/settings/[group]/versions/[id]/restore/route.ts`.
   - Lines: same
   - Waits for: P03-T003, P03-T005, P03-T022
   - Done when: two owners at once give one save and one `changed_meanwhile`; an empty key field keeps the key; `shop.settings.changed` names the group and the changed fields; after the save P28's `after-settings` starts; a restore keeps the keys and is a new version

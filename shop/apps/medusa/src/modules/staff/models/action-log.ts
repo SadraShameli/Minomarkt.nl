@@ -5,6 +5,7 @@ import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 export const ActionLog = model
     .define('action_log', {
         id: model.id({ prefix: 'log' }).primaryKey(),
+        key: model.text().unique(),
         person: model.text().nullable(),
         role: model.enum(Role).nullable(),
         channel: model.enum([

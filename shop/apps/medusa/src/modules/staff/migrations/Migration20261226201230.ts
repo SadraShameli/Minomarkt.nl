@@ -1,22 +1,24 @@
 import { Migration } from "@medusajs/framework/mikro-orm/migrations";
 
-export class Migration20261226200703 extends Migration {
+export class Migration20261226201230 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`alter table if exists "staff_account" drop constraint if exists "staff_account_telegram_user_id_unique";`);
     this.addSql(`alter table if exists "staff_member" drop constraint if exists "staff_member_user_id_unique";`);
     this.addSql(`alter table if exists "confirmation" drop constraint if exists "confirmation_code_hash_unique";`);
-    this.addSql(`create table if not exists "action_log" ("id" text not null, "person" text null, "role" text check ("role" in ('owner', 'staff')) null, "channel" text check ("channel" in ('dashboard', 'telegram', 'system')) not null, "action" text not null, "subject" text null, "result" text check ("result" in ('done', 'refused', 'cancelled', 'expired', 'failed')) not null, "details" jsonb null, "time" timestamptz not null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "action_log_pkey" primary key ("id"));`);
+    this.addSql(`alter table if exists "action_log" drop constraint if exists "action_log_key_unique";`);
+    this.addSql(`create table if not exists "action_log" ("id" text not null, "key" text not null, "person" text null, "role" text check ("role" in ('owner', 'staff')) null, "channel" text check ("channel" in ('dashboard', 'telegram', 'system')) not null, "action" text not null, "subject" text null, "result" text check ("result" in ('done', 'refused', 'cancelled', 'expired', 'failed')) not null, "details" jsonb null, "time" timestamptz not null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "action_log_pkey" primary key ("id"));`);
+    this.addSql(`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_action_log_key_unique" ON "action_log" ("key") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_action_log_deleted_at" ON "action_log" ("deleted_at") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_action_log_time" ON "action_log" ("time") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_action_log_subject_time" ON "action_log" ("subject", "time") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_action_log_person_time" ON "action_log" ("person", "time") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_action_log_action_time" ON "action_log" ("action", "time") WHERE deleted_at IS NULL;`);
 
-    this.addSql(`create table if not exists "confirmation" ("id" text not null, "code_hash" text not null, "action" text not null, "content" jsonb not null, "person" text not null, "expires_at" timestamptz not null, "used_at" timestamptz null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "confirmation_pkey" primary key ("id"));`);
+    this.addSql(`create table if not exists "confirmation" ("id" text not null, "code_hash" text not null, "action" text not null, "subject" text null, "content" jsonb not null, "person" text not null, "expires_at" timestamptz not null, "used_at" timestamptz null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "confirmation_pkey" primary key ("id"));`);
     this.addSql(`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_confirmation_code_hash_unique" ON "confirmation" ("code_hash") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_confirmation_deleted_at" ON "confirmation" ("deleted_at") WHERE deleted_at IS NULL;`);
-    this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_confirmation_person_action" ON "confirmation" ("person", "action") WHERE deleted_at IS NULL;`);
+    this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_confirmation_person_action_subject" ON "confirmation" ("person", "action", "subject") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_confirmation_expires_at" ON "confirmation" ("expires_at") WHERE deleted_at IS NULL;`);
 
     this.addSql(`create table if not exists "staff_member" ("id" text not null, "user_id" text null, "email" text not null, "role" text check ("role" in ('owner', 'staff')) not null, "name" text not null, "on" boolean not null default true, "sessions_valid_after" timestamptz null, "removed_at" timestamptz null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "staff_member_pkey" primary key ("id"));`);

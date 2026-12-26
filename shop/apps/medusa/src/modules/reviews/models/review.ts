@@ -8,7 +8,7 @@ export const Review = model
         order_line_id: model.text().nullable(),
         customer_id: model.text().nullable(),
         name: model.text().nullable(),
-        stars: model.number(),
+        stars: model.number().nullable(),
         text: model.text().nullable(),
         state: model.enum(ReviewState).default(ReviewState.Waiting),
         answer: model.text().nullable(),

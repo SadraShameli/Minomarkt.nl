@@ -1,11 +1,11 @@
 import { Migration } from "@medusajs/framework/mikro-orm/migrations";
 
-export class Migration20261226200710 extends Migration {
+export class Migration20261226201232 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`alter table if exists "review_request" drop constraint if exists "review_request_order_id_unique";`);
     this.addSql(`alter table if exists "review" drop constraint if exists "review_old_id_unique";`);
-    this.addSql(`create table if not exists "review" ("id" text not null, "dish_id" text not null, "order_line_id" text null, "customer_id" text null, "name" text null, "stars" integer not null, "text" text null, "state" text check ("state" in ('waiting', 'approved', 'refused')) not null default 'waiting', "answer" text null, "person" text null, "received_at" timestamptz not null, "decided_at" timestamptz null, "answered_at" timestamptz null, "old_id" text null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "review_pkey" primary key ("id"), constraint review_check check (stars BETWEEN 1 AND 5));`);
+    this.addSql(`create table if not exists "review" ("id" text not null, "dish_id" text not null, "order_line_id" text null, "customer_id" text null, "name" text null, "stars" integer null, "text" text null, "state" text check ("state" in ('waiting', 'approved', 'refused')) not null default 'waiting', "answer" text null, "person" text null, "received_at" timestamptz not null, "decided_at" timestamptz null, "answered_at" timestamptz null, "old_id" text null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "review_pkey" primary key ("id"), constraint review_check check (stars BETWEEN 1 AND 5));`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_review_deleted_at" ON "review" ("deleted_at") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_review_dish_id_state" ON "review" ("dish_id", "state") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_review_state_received_at" ON "review" ("state", "received_at") WHERE deleted_at IS NULL;`);

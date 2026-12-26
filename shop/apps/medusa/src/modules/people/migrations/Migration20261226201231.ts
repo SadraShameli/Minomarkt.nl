@@ -1,10 +1,11 @@
 import { Migration } from "@medusajs/framework/mikro-orm/migrations";
 
-export class Migration20261226200709 extends Migration {
+export class Migration20261226201231 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`alter table if exists "saved_dish" drop constraint if exists "saved_dish_customer_id_dish_id_unique";`);
     this.addSql(`alter table if exists "one_time_link" drop constraint if exists "one_time_link_code_hash_unique";`);
+    this.addSql(`alter table if exists "newsletter_signup" drop constraint if exists "newsletter_signup_old_id_unique";`);
     this.addSql(`alter table if exists "customer_profile" drop constraint if exists "customer_profile_customer_id_unique";`);
     this.addSql(`create table if not exists "blocked_address" ("id" text not null, "email_key" text not null, "reason" text check ("reason" in ('does_not_exist', 'complaint')) not null, "time" timestamptz not null, "released_by" text null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "blocked_address_pkey" primary key ("id"));`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_blocked_address_deleted_at" ON "blocked_address" ("deleted_at") WHERE deleted_at IS NULL;`);
@@ -21,11 +22,12 @@ export class Migration20261226200709 extends Migration {
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_message_refusal_phone_key_kind" ON "message_refusal" ("phone_key", "kind") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_message_refusal_stop_key" ON "message_refusal" ("stop_key") WHERE deleted_at IS NULL;`);
 
-    this.addSql(`create table if not exists "newsletter_signup" ("id" text not null, "request_id" text null, "contact" text null, "email_key" text not null, "list" text null, "state" text check ("state" in ('pending', 'processing', 'confirming', 'accepted', 'failed', 'cancelled')) not null default 'pending', "attempts" integer not null default 0, "next_attempt_at" timestamptz null, "last_answer" text null, "consent_text" text null, "consent_at" timestamptz null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "newsletter_signup_pkey" primary key ("id"));`);
+    this.addSql(`create table if not exists "newsletter_signup" ("id" text not null, "request_id" text null, "contact" text null, "email_key" text not null, "list" text null, "state" text check ("state" in ('pending', 'processing', 'confirming', 'accepted', 'failed', 'cancelled')) not null default 'pending', "attempts" integer not null default 0, "next_attempt_at" timestamptz null, "last_answer" text null, "consent_text" text null, "consent_at" timestamptz null, "old_id" text null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "newsletter_signup_pkey" primary key ("id"));`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_newsletter_signup_deleted_at" ON "newsletter_signup" ("deleted_at") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_newsletter_signup_request_id" ON "newsletter_signup" ("request_id") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_newsletter_signup_email_key" ON "newsletter_signup" ("email_key") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_newsletter_signup_state_next_attempt_at" ON "newsletter_signup" ("state", "next_attempt_at") WHERE deleted_at IS NULL;`);
+    this.addSql(`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_newsletter_signup_old_id_unique" ON "newsletter_signup" ("old_id") WHERE old_id IS NOT NULL AND deleted_at IS NULL;`);
 
     this.addSql(`create table if not exists "one_time_link" ("id" text not null, "kind" text check ("kind" in ('sign_in', 'email_change', 'email_undo', 'set_password', 'claim_orders', 'newsletter', 'privacy', 'stock_alert', 'shop_mailbox')) not null, "code_hash" text not null, "subject" text null, "target" text null, "expires_at" timestamptz null, "used_at" timestamptz null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "one_time_link_pkey" primary key ("id"));`);
     this.addSql(`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_one_time_link_code_hash_unique" ON "one_time_link" ("code_hash") WHERE deleted_at IS NULL;`);

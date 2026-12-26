@@ -22,6 +22,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "person": {
           "name": "person",
           "type": "text",
@@ -216,6 +232,15 @@
       "schema": "public",
       "indexes": [
         {
+          "keyName": "IDX_action_log_key_unique",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_action_log_key_unique\" ON \"action_log\" (\"key\") WHERE deleted_at IS NULL"
+        },
+        {
           "keyName": "IDX_action_log_deleted_at",
           "columnNames": [],
           "composite": false,
@@ -316,6 +341,22 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "subject": {
+          "name": "subject",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
           "unique": false,
           "length": null,
           "precision": null,
@@ -460,13 +501,13 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_confirmation_deleted_at\" ON \"confirmation\" (\"deleted_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_confirmation_person_action",
+          "keyName": "IDX_confirmation_person_action_subject",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_confirmation_person_action\" ON \"confirmation\" (\"person\", \"action\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_confirmation_person_action_subject\" ON \"confirmation\" (\"person\", \"action\", \"subject\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "IDX_confirmation_expires_at",
