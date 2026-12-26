@@ -17,6 +17,8 @@ describe('the alert before a pickup', () => {
         const { buttons, text } = writtenAlert(AlertKind.OrderDue);
         expect(text).toContain('Maak bestelling #1042 klaar');
         expect(text).toContain('De klant kan over 60 minuten afhalen.');
+        expect(text).toContain('⏰');
+        expect(text).toContain('Afhalen 9 jan 2027 18:00–18:15');
         expect(buttons.map(({ content }) => content)).toEqual([
             '2:a:os:1042.received.preparing:',
             '2:s:oc:1042:',

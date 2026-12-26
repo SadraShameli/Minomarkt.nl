@@ -84,11 +84,12 @@ Facts in block O, each only when it is filled: way of receiving, name and phone 
 - **A mail program without our letter type** shows Arial or Helvetica; the sizes and lines are the same, so nothing moves. Without photos the name stands there and the photo's place keeps its colour.
 - **Screen reader**: photos of dishes have an empty text, because the name stands next to them; the logo reads the shop's name; a button reads its own words and never "klik hier"; the page language is Dutch.
 - **Subject**: starts with "[Mino Grill & Toast]" for order and shop mails, as now. The name comes from the setting `company`.
-- **Sentences without use** ("Thanks for reading" and the like) are not made, as now. Two of them have a useful half that stays as the last line, where WooCommerce has them today (`FillerSentence.php`): "Als je hulp nodig hebt met je bestelling, neem dan contact met ons op via <e-mailadres>." in "Bestelling ontvangen" and "In de wacht", and "Als je vragen hebt, reageer dan op deze e-mail en wij helpen je verder." in "Bestelgegevens" and the receipts.
+- **Sentences without use** ("Thanks for reading" and the like) are not made, as now. The useful half stays as the last line, where WooCommerce has it today (`FillerSentence.php`): "Als je hulp nodig hebt met je bestelling, neem dan contact met ons op via <e-mailadres>." in "Bestelling ontvangen", "Bestelling afgerond", "In de wacht", "Betaling mislukt", "Betaallink", "Bestelgegevens", "Notitie bij bestelling" and both mails about money back. The receipts end with "Als je vragen hebt, reageer dan op deze e-mail en wij helpen je verder."
+- **Contact details of who ordered** (A) stand in every mail about an order, as WooCommerce does today, except in the shop's own "Geannuleerd", "Geannuleerd, niet betaald" and "Afhaalherinnering".
 - **For the shop** the table of dishes also shows the product number behind the name, and the order number is a link to the order in the dashboard.
 - **Text of a dish in the confirmation.** WooCommerce has a field "Aankoopnotitie" per dish; its text stands below the dish in the mails of a paid order. No dish uses it now. It stays (C1): the field is P10's, block O shows it.
 
-**Subject and title.** The title stands in the dark head. These are today's own ones; the mails of WooCommerce keep the Dutch subject and title that they have now, and P20-T020 lays them side by side.
+**Subject and title.** The title stands in the dark head. These are today's own ones; the mails of WooCommerce keep the Dutch subject and title that they have now, with the shop's name in front and the order number in it. [comparison.md](comparison.md) lays them side by side, with the reason for each difference.
 
 | Kind | Subject, after the shop's name | Title |
 | --- | --- | --- |
@@ -198,7 +199,7 @@ The second of "Also sent today, missing in the test list (3)", for staff who ask
 
 | Name | Kind | Today | Start | Moment | Key | Blocks and text |
 | --- | --- | --- | --- | --- | --- | --- |
-| Inloggen op je account (`MagicLink::explainToStaff`) | `sign_in_link_staff` | On | On | A sign-in link is asked for the address of a staff member who has no customer account | `account:sign_in_link_staff:<request>` | T "Je vroeg een inloglink aan. Voor een medewerkersaccount werkt die link niet.", B "Naar inloggen" |
+| Inloggen op je account (`MagicLink::explainToStaff`) | `sign_in_link_staff` | On | On | A sign-in link is asked for the address of a staff member who has no customer account | `account:sign_in_link_staff:<request>` | T "Je vroeg een inloglink aan. Voor een medewerkersaccount werkt die link niet. Log in met je wachtwoord.", B "Naar inloggen" |
 
 ### E. To the shop's mailbox
 
