@@ -3,6 +3,7 @@ export {
     algoliaMeasuring,
     followAlgoliaMeasuring,
 } from './algolia-insights';
+export { CustomerReviews } from './customer-reviews';
 export {
     measureAddPaymentInfo,
     measureAddToCart,
