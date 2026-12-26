@@ -213,6 +213,22 @@ export class CartStore {
         }
     }
 
+    public startWith(loaded: CartAnswer): void {
+        const cookie = readCountCookie();
+        const known = loaded.kept
+            ? encodeURIComponent(countMark(loaded.kept.cart))
+            : null;
+        if (
+            loaded.kept === undefined ||
+            cookie !== known ||
+            this.queue.isRunning
+        ) {
+            this.readAgain();
+        } else {
+            this.receive(loaded);
+        }
+    }
+
     public change(
         wish: CartWish,
         busyIds: readonly Id[] = [],
@@ -282,6 +298,17 @@ export class CartStore {
                     this.wishedDishes.delete(dishId);
                 }
             },
+        );
+    }
+
+    public readAgain(): void {
+        this.hasToRead = true;
+        void this.follow(
+            { ids: [], kind: RunningKind.Reading },
+            this.queue.run({
+                name: READING,
+                send: () => this.send(() => null),
+            }),
         );
     }
 
@@ -427,17 +454,6 @@ export class CartStore {
                 reportError(error);
             }
         }
-    }
-
-    private readAgain(): void {
-        this.hasToRead = true;
-        void this.follow(
-            { ids: [], kind: RunningKind.Reading },
-            this.queue.run({
-                name: READING,
-                send: () => this.send(() => null),
-            }),
-        );
     }
 
     private publish(): void {
