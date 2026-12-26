@@ -120,7 +120,7 @@ afterEach(() => {
 });
 
 describe('erasing a person', () => {
-    it('waits for an open order, and then runs', async () => {
+    it('scenario 11: waits for an open order, and then runs', async () => {
         const phone = newPhone();
         const orderId = await makeOrder(shop.scope, {
             phone,
@@ -153,7 +153,7 @@ describe('erasing a person', () => {
         expect(await nameOn(orderId)).toBe('Verwijderde klant');
     }, LONG);
 
-    it('gives the same end when it stops at each source', async () => {
+    it('scenario 12: gives the same end when it stops at each source', async () => {
         for (const { name } of PERSON_SOURCES) {
             const phone = newPhone();
             const orderId = await makeOrder(shop.scope, { phone });
