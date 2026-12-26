@@ -187,7 +187,7 @@ describe('"this was not me"', () => {
         expect(await addressOfAccount()).toBe(oldEmail);
     });
 
-    it('asks staff when the old address has another account', async () => {
+    it('3.5 asks staff when the old address has another account', async () => {
         const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
         await confirm(await makeCode(LinkKind.EmailChange, newEmail));
         await accounts.makeAccount(oldEmail);
