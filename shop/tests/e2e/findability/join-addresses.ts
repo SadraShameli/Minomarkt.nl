@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 export const Source = {
     Links: 'links',
+    PrintedCodes: 'printed_codes',
     Redirects: 'redirects',
     SearchConsole: 'search_console',
     Sitemap: 'sitemap',
@@ -33,6 +34,12 @@ export type KnownAddresses = Readonly<Record<Source, readonly string[]>>;
 
 const PLAN = fileURLToPath(
     new URL('../../../../specs/025-findability/plan.md', import.meta.url),
+);
+const PRINTED_CODES = fileURLToPath(
+    new URL(
+        '../../../../content/qr-codes/2026-10-27/qr-codes.csv',
+        import.meta.url,
+    ),
 );
 const LIST = fileURLToPath(new URL('addresses.json', import.meta.url));
 
@@ -92,6 +99,11 @@ export function redirectsIn(
             to,
         ]),
     );
+}
+
+export function printedCodesIn(table: string): string[] {
+    const [, ...rows] = table.trim().split('\n');
+    return rows.map((row) => row.slice(row.indexOf(',') + 1).trim());
 }
 
 export function locationsIn(sitemap: string): string[] {
@@ -252,6 +264,9 @@ if (import.meta.main) {
         site,
         joinSources({
             [Source.Links]: LINKS,
+            [Source.PrintedCodes]: printedCodesIn(
+                await readFile(PRINTED_CODES, 'utf8'),
+            ),
             [Source.Redirects]: [...planned].flat(),
             [Source.SearchConsole]: (await readFile(exported, 'utf8'))
                 .split('\n')
