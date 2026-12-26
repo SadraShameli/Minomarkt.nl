@@ -5,6 +5,7 @@ import { useId, useState } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import type { MotionStyle } from '~/components/motion/timing';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -17,6 +18,10 @@ import {
 import { MenuDish } from './menu-dish';
 
 export const CATEGORY_MARK = 'data-menu-category';
+export const WHOLE_MARK = 'data-menu-whole';
+
+const DRAWN_WHEN_NEAR =
+    '[contain-intrinsic-height:auto_calc(var(--dishes)*108px)] [content-visibility:auto] [overflow-clip-margin:12px] in-data-menu-whole:[content-visibility:visible] print:[content-visibility:visible]';
 
 const FOLDED = '[@media(scripting:enabled)]:hidden';
 const FOLDED_ON_PHONE = '[@media(scripting:enabled)]:max-desktop:hidden';
@@ -65,6 +70,7 @@ export function MenuCategory({
     const [isOpen, setIsOpen] = useState(false);
     const titleId = `${anchor}-title`;
     const detailsId = useId();
+    const roomOfDishes: MotionStyle = { '--dishes': String(dishes.length) };
 
     return (
         <section
@@ -155,9 +161,11 @@ export function MenuCategory({
             </div>
             <ul
                 className={cn(
+                    DRAWN_WHEN_NEAR,
                     layout === CategoryLayout.TwoColumns &&
                         'desktop:grid desktop:grid-cols-2 desktop:items-stretch desktop:gap-x-12 min-[1361px]:block',
                 )}
+                style={roomOfDishes}
             >
                 {dishes.map((dish) => (
                     <MenuDish dish={dish} key={dish.id} layout={layout} />

@@ -19,7 +19,8 @@ import { showListStart } from './catalogue-wish';
 import { CategoryKinds } from './category-list';
 import { ChosenFilters } from './chosen-filters';
 import type { CatalogueFilter } from './filter-dishes';
-import { FilterSheet, PlainFilters } from './filter-sheet';
+import { PlainFilters } from './filter-parts';
+import { FilterPlace } from './filter-place';
 
 export interface ListedDish {
     readonly category: string | undefined;
@@ -111,7 +112,7 @@ export function CatalogueList({
                     label="Paginering van gerechten"
                 />
             </ListResults>
-            <FilterSheet
+            <FilterPlace
                 count={isEmpty ? count : `Toon ${count}`}
                 filters={filters}
             />

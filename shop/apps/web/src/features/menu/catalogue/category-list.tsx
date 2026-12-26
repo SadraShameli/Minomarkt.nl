@@ -24,7 +24,7 @@ import {
     isActiveRow,
     shortKindName,
 } from './category-rows';
-import { FilterButton } from './filter-sheet';
+import { FilterButton } from './filter-parts';
 import { GLIDE_AREA, GLIDES_FROM, GLIDING_MARKER } from './gliding';
 import { CatalogueSearch } from './search-field';
 import {

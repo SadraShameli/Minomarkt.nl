@@ -20,9 +20,9 @@ import {
 } from '~/features/menu/catalogue/filter-dishes';
 import {
     FilterButton,
-    FilterSheet,
     pressOption,
-} from '~/features/menu/catalogue/filter-sheet';
+} from '~/features/menu/catalogue/filter-parts';
+import { FilterSheet } from '~/features/menu/catalogue/filter-sheet';
 import {
     CatalogueParameter,
     EVERYTHING,
