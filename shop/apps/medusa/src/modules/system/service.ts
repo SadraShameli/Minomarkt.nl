@@ -1,6 +1,11 @@
 import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
 import type { Context, DAL } from '@medusajs/framework/types';
 import { generateEntityId, MedusaService } from '@medusajs/framework/utils';
+import {
+    MessageChannel,
+    type MessageResult,
+    MessageState,
+} from '@minomarkt/shared/values/message-kinds';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { JobRun } from './models/job-run';
@@ -30,6 +35,64 @@ const WRITE_SETTING = `
         "encrypted_keys" = excluded."encrypted_keys",
         "updated_at" = now()
 `;
+
+const CLAIM_JOB_RUN = `
+    insert into "job_run" ("id", "job", "turn", "started_at")
+    values (?, ?, ?, now())
+    on conflict ("job", "turn") where "deleted_at" is null
+    do update set
+        "started_at" = now(),
+        "finished_at" = null,
+        "result" = null,
+        "error" = null,
+        "updated_at" = now()
+    where ?::boolean
+        and not "job_run"."complete"
+        and (
+            "job_run"."finished_at" is not null
+            or "job_run"."started_at" < now() - interval '1 hour'
+        )
+    returning "id"
+`;
+
+const ADD_MESSAGE = `
+    insert into "message" (
+        "id", "key", "kind", "channel", "place", "receiver", "subject",
+        "person", "values", "state", "result", "due_at", "sent_at"
+    ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    on conflict ("key") where "deleted_at" is null do nothing
+    returning "id"
+`;
+
+const REMOVE_UNSENT_MESSAGE = `
+    delete from "message"
+    where "id" = ? and ("state" not in (?, ?) or "channel" = ?)
+`;
+
+export interface NewMessage {
+    readonly channel: MessageChannel;
+    readonly dueAt: Date;
+    readonly key: string;
+    readonly kind: string;
+    readonly person: string | null;
+    readonly place: string | null;
+    readonly receiver: string | null;
+    readonly result: MessageResult | null;
+    readonly sentAt: Date | null;
+    readonly state: MessageState;
+    readonly subject: string;
+    readonly values: string | null;
+}
+
+export interface AddedMessage extends NewMessage {
+    readonly id: string;
+}
+
+export interface JobTurn {
+    readonly job: string;
+    readonly repeatsFailed: boolean;
+    readonly turn: string;
+}
 
 export const SettingOutcome = {
     ChangedMeanwhile: 'changed_meanwhile',
@@ -84,6 +147,71 @@ export class SystemService extends MedusaService({
     constructor(container: { baseRepository: DAL.RepositoryService }) {
         super(container);
         this.baseRepository_ = container.baseRepository;
+    }
+
+    addMessages(messages: readonly NewMessage[]): Promise<AddedMessage[]> {
+        return this.baseRepository_.transaction<SqlEntityManager>(
+            async (manager) => {
+                const added: AddedMessage[] = [];
+                for (const message of messages) {
+                    const [row] = await manager.execute<{ id: string }[]>(
+                        ADD_MESSAGE,
+                        [
+                            generateEntityId(undefined, 'msg'),
+                            message.key,
+                            message.kind,
+                            message.channel,
+                            message.place,
+                            message.receiver,
+                            message.subject,
+                            message.person,
+                            message.values,
+                            message.state,
+                            message.result,
+                            message.dueAt,
+                            message.sentAt,
+                        ],
+                    );
+                    if (row) {
+                        added.push({ ...message, id: row.id });
+                    }
+                }
+                return added;
+            },
+        );
+    }
+
+    async removeUnsentMessages(ids: readonly string[]): Promise<void> {
+        await this.baseRepository_.transaction<SqlEntityManager>(
+            async (manager) => {
+                for (const id of ids) {
+                    await manager.execute(REMOVE_UNSENT_MESSAGE, [
+                        id,
+                        MessageState.Sending,
+                        MessageState.Sent,
+                        MessageChannel.Dashboard,
+                    ]);
+                }
+            },
+        );
+    }
+
+    async claimJobRun({
+        job,
+        repeatsFailed,
+        turn,
+    }: JobTurn): Promise<string | null> {
+        const claimed = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ id: string }[]>(CLAIM_JOB_RUN, [
+                generateEntityId(undefined, 'jobrun'),
+                job,
+                turn,
+                repeatsFailed,
+            ]),
+        );
+        return claimed[0]?.id ?? null;
     }
 
     changeSetting({

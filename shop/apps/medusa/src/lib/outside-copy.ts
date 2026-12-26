@@ -8,6 +8,7 @@ import { add, type Duration } from 'date-fns';
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { OutsideCopy } from '../modules/system/models/outside-copy.ts';
 import type { SystemService } from '../modules/system/service.ts';
+import { describeError } from './describe-error.ts';
 
 export type OutsideCopyRow = InferTypeOf<typeof OutsideCopy>;
 
@@ -143,16 +144,6 @@ function isPastAge(
         tried = add(tried, waitAfter(waits, attempt));
     }
     return tried > add(start, maximumAge);
-}
-
-function describeError(error: unknown): string {
-    if (!(error instanceof Error)) {
-        return 'Unknown error';
-    }
-    const status = 'status' in error ? error.status : undefined;
-    return typeof status === 'number'
-        ? `${error.name} ${status}`
-        : error.name;
 }
 
 export async function noteFailed(
