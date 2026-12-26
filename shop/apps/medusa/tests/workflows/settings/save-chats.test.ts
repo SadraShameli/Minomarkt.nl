@@ -1,0 +1,130 @@
+import { asValue } from '@medusajs/framework/awilix';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Role } from '@minomarkt/shared/values/people';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+import {
+    saveChats,
+    type WantedChat,
+} from '../../../src/workflows/settings/save-chats.ts';
+
+const calls = vi.hoisted(() => ({
+    createTelegramChats: vi.fn(),
+    emit: vi.fn(),
+    listTelegramChats: vi.fn(),
+    logAction: vi.fn(),
+    readSettings: vi.fn(),
+    softDeleteTelegramChats: vi.fn(),
+    updateTelegramChats: vi.fn(),
+}));
+
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    readSettings: calls.readSettings,
+}));
+vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+    const sdk = await import('@medusajs/framework/workflows-sdk');
+    return {
+        logAction: sdk.createStep('log-action', async (line: unknown) => {
+            calls.logAction(line);
+            return new sdk.StepResponse(null);
+        }),
+    };
+});
+
+const owner: StaffPerson = {
+    id: 'staff_1',
+    userId: 'user_1',
+    name: 'Invented Owner',
+    email: 'owner@example.test',
+    role: Role.Owner,
+    telegramNumbers: [],
+    secondStepDone: true,
+};
+const STORED = {
+    bot: 'main',
+    chat_id: '-1001',
+    events: ['received'],
+    forms: [],
+    id: 'tgchat_1',
+    label: 'Keuken',
+    last_fault: 'blocked',
+    on: true,
+    silent: false,
+    topics: { orders: 4 },
+};
+const CHAT: WantedChat = {
+    bot: 'main',
+    chatId: '-1001',
+    events: ['received'],
+    forms: [],
+    id: 'tgchat_1',
+    label: 'Keuken',
+    on: true,
+    silent: false,
+};
+
+let scope: MedusaContainer;
+
+function save(...chats: WantedChat[]) {
+    return saveChats(scope).run({
+        input: { chats, key: 'invented-key', person: owner },
+    });
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    scope = createMedusaContainer();
+    scope.register(TELEGRAM_MODULE, asValue(calls));
+    scope.register(Modules.EVENT_BUS, asValue(calls));
+    calls.listTelegramChats.mockResolvedValue([STORED]);
+    calls.createTelegramChats.mockResolvedValue([]);
+    calls.readSettings.mockResolvedValue({
+        bots: [{ enabled: true, id: 'main' }],
+    });
+});
+
+describe('the chats of Telegram', () => {
+    it('writes nothing when nothing changed', async () => {
+        const { result } = await save(CHAT);
+        expect(result).toEqual({ isChanged: false });
+        expect(calls.logAction).not.toHaveBeenCalled();
+    });
+
+    it('keeps the topics, but not for another chat number', async () => {
+        await save({ ...CHAT, label: 'Balie' });
+        const [[named]] = calls.updateTelegramChats.mock.calls;
+        expect(named[0]).toMatchObject({ id: 'tgchat_1', label: 'Balie' });
+        expect(named[0]).not.toHaveProperty('topics');
+        await save({ ...CHAT, chatId: '-1002' });
+        expect(calls.updateTelegramChats.mock.calls[1]?.[0][0]).toMatchObject({
+            last_fault: null,
+            topics: null,
+        });
+    });
+
+    it('refuses a number twice at one bot', async () => {
+        await expect(
+            save(CHAT, { ...CHAT, id: null }),
+        ).rejects.toMatchObject({
+            code: 'shop:details_missing',
+            message: expect.stringContaining('1.chatId'),
+        });
+        expect(calls.createTelegramChats).not.toHaveBeenCalled();
+    });
+
+    it('needs one chat for a bot that is on', async () => {
+        await expect(save({ ...CHAT, on: false })).rejects.toMatchObject({
+            code: 'shop:details_missing',
+        });
+        calls.readSettings.mockResolvedValue({
+            bots: [{ enabled: false, id: 'main' }],
+        });
+        await save();
+        expect(calls.softDeleteTelegramChats).toHaveBeenCalledWith([
+            'tgchat_1',
+        ]);
+    });
+});
