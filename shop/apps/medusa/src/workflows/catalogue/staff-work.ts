@@ -20,6 +20,7 @@ import type { GonePart } from './gone-parts.ts';
 export const CatalogueWork = {
     ChangeProduct: 'change-product',
     CopyDish: 'copy-dish',
+    EndOffer: 'end-offer',
     JoinTerms: 'join-terms',
     RemoveProduct: 'remove-product',
     RemoveGroup: 'remove-choice-group',
@@ -29,6 +30,7 @@ export const CatalogueWork = {
     SaveGroup: 'save-choice-group',
     SavePackage: 'save-package',
     SaveTerm: 'save-term',
+    SetOffer: 'set-offer',
 } as const;
 
 export type CatalogueWork =
