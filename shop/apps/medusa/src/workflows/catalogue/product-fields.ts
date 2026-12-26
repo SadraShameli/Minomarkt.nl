@@ -44,7 +44,7 @@ export function refuseField(field: string): never {
     });
 }
 
-async function requireFreeHandle(
+export async function requireFreeHandle(
     scope: MedusaContainer,
     productId: string,
     handle: string,

@@ -35,7 +35,7 @@ const PAPER =
 const LOW_FOLD =
     '[@media(min-width:1001px)_and_(max-height:760px)]:overflow-x-hidden [@media(min-width:1001px)_and_(max-height:760px)]:overflow-y-auto [@media(min-width:1001px)_and_(max-height:760px)]:overscroll-contain [@media(min-width:1001px)_and_(max-height:760px)]:[scrollbar-color:var(--color-primary-500)_transparent] [@media(min-width:1001px)_and_(max-height:760px)]:[scrollbar-width:thin]';
 const FOLD =
-    'max-[1000px]:col-span-full max-[1000px]:row-start-1 max-[1000px]:min-h-0 max-[1000px]:w-0 max-[1000px]:min-w-full min-[1001px]:flex min-[1001px]:h-auto min-[1001px]:min-h-0 min-[1001px]:flex-col min-[1001px]:transition-none';
+    'max-[1000px]:col-span-full max-[1000px]:row-start-1 max-[1000px]:min-h-0 max-[1000px]:w-0 max-[1000px]:min-w-full min-[1001px]:flex min-[1001px]:h-auto min-[1001px]:min-h-0 min-[1001px]:flex-col min-[1001px]:overflow-visible min-[1001px]:transition-none';
 const DETAILS =
     'flex min-h-0 flex-col max-[1000px]:max-h-[calc(100dvh-210px)] max-[1000px]:overflow-hidden max-[1000px]:pt-space-12 max-[1000px]:pr-space-12 [@media(min-width:1001px)_and_(max-height:760px)]:flex-none';
 const LINES =

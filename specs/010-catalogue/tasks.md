@@ -97,7 +97,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dishes, Dish
   - Waits for: P10-T004, P10-T008, P10-T010
   - Done when: each alert comes once, and again only when the dish was put right in between; a lost event still gives its alert
-- [ ] **P10-T015** Write export and import, with tests against a started Medusa.
+- [x] **P10-T015** Write export and import, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/{export-dishes,look-at-import,import-dishes,dish-columns}.ts`, `M/workflows/catalogue/import.test.ts`, `M/api/admin/shop/dishes/export/route.ts`, `M/api/admin/shop/dishes/import/route.ts`, `M/api/admin/shop/dishes/import/look/route.ts`
   - Holds: the table "Import" of the plan
   - Lines: Dish, Dishes
@@ -112,7 +112,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Category, Package
   - Waits for: P10-T001
   - Done when: every form of this part can be made from these and Medusa's components, by keyboard and on a phone
-- [ ] **P10-T017** [P] Make the widgets at a dish: price, offer, stock, showing and preorder.
+- [x] **P10-T017** [P] Make the widgets at a dish: price, offer, stock, showing and preorder.
   - Files: `M/admin/widgets/{dish-price-vat,dish-offer,dish-stock-availability,dish-visibility,dish-preorder}.tsx`
   - Holds: price and product number; offer price with start and end, its "was" price, stopping it, and the link to its list when more dishes are in it; low limit, one per order and below zero; the warning of today at a preorder without a number; publishing with the question about allergens; the planned time; the preview link; deposit of today's three kinds; per piece or per kilo
   - Lines: Dish, Dishes, "Set stock numbers, or change a choice for one dish"
@@ -124,7 +124,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Dishes
   - Waits for: P10-T002, P10-T005, P10-T016, P06-T006
   - Done when: every row of the table "Dish" can be changed somewhere
-- [ ] **P10-T019** [P] Make the widget with the choices of a dish.
+- [x] **P10-T019** [P] Make the widget with the choices of a dish.
   - Files: `M/admin/widgets/dish-choices.tsx`
   - Holds: groups with their order; per answer: as in the group, on, off, price, name, stock; which answer starts as chosen
   - Lines: Choices of a dish, "Set stock numbers, or change a choice for one dish"
@@ -151,7 +151,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Choice group, Choice groups
   - Waits for: P10-T006, P10-T016
   - Done when: every row of the table "Choice group" can be changed, and the page names the dishes that use the group
-- [ ] **P10-T024** [P] Make the page Pakketten.
+- [x] **P10-T024** [P] Make the page Pakketten.
   - Files: `M/admin/routes/pakketten/page.tsx`, `M/admin/routes/pakketten/[id]/page.tsx`, `M/admin/components/catalogue/{package-form,package-price}.tsx`
   - Lines: Package, Packages
   - Waits for: P10-T012, P10-T016, P10-T021

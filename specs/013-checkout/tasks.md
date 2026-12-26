@@ -183,7 +183,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018
   - Waits for: nothing more
   - Done when: the test covers an address with a key, without one, with other words, and a number that is not a number
-- [ ] **P13-T028** Open the cart of an unpaid order again.
+- [x] **P13-T028** Open the cart of an unpaid order again.
   - Files: `apps/medusa/src/workflows/checkout/reopen-cart.ts`, `reopen-cart.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/change/route.ts`
   - Holds: `reopen-cart` with the six steps of the plan; the check of T004 on who asks; only in `waiting_for_payment` and `payment_expired`; `make-cart`, `add-dish`, `add-package`, `set-details`, `add-coupon`, `set-points`, `settle-payment` and `cancel-order` of P02, which closes the open attempt itself; the locks of order and cart one after the other; the limit "Reorder"
   - Lines: FR-010; FR-018

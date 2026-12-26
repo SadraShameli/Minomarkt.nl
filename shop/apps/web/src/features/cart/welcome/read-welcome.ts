@@ -14,7 +14,6 @@ import type { PageLink } from '~/components/page/arrow-link';
 import type { TrailLink } from '~/components/page/trail';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import { PAGE_LINKS } from '~/content/page-link-list';
-import { BreadcrumbKind } from '~/features/findability';
 import {
     type ContentBlock,
     readPage,
@@ -26,7 +25,7 @@ import { actionOf } from '~/views/parts/actions';
 import { LinkValue, ShopItemIds, Words } from '~/views/parts/block-values';
 import { openingOf, type OpeningWords } from '~/views/parts/opening-of';
 import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
-import { readTrail } from '~/views/parts/read-trail';
+import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { answerOrNull } from '~/views/parts/shop-answer';
 import type { PageContent } from '~/views/types';
 
@@ -121,7 +120,7 @@ export async function readWelcome(
     block: ContentBlock,
     page: PageContent,
 ): Promise<WelcomeData | null> {
-    const { address, blocks, id, title: pageTitle } = page;
+    const { blocks, id } = page;
     const hero = firstBlock(blocks, 'shop-hero');
     const selection = firstBlock(blocks, 'product-selection');
     const facts = firstBlock(blocks, 'ordering-facts');
@@ -130,11 +129,7 @@ export async function readWelcome(
         readPageLinks(),
         readSettings().then(answerOrNull),
         readSteps(),
-        readTrail({
-            above: [],
-            current: { address, name: pageTitle },
-            kind: BreadcrumbKind.Page,
-        }),
+        readPageBreadcrumb(page).then(trailOf),
     ]);
     if (settings === null) {
         return null;

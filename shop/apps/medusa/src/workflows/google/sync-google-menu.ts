@@ -21,6 +21,7 @@ import { askGoogle, googleClient } from '../../lib/google/client.ts';
 import {
     GoogleAction,
     GoogleFault,
+    isWithoutConnection,
     readGoogleFault,
     throwGoogleFault,
 } from '../../lib/google/errors.ts';
@@ -52,17 +53,6 @@ const COPY = {
     service: OutsideCopyService.BusinessProfile,
     subject: 'menu',
 } as const;
-
-const WITHOUT_CONNECTION: readonly GoogleFault[] = [
-    GoogleFault.ClientChanged,
-    GoogleFault.ClientMissing,
-    GoogleFault.ClientRefused,
-    GoogleFault.Ended,
-    GoogleFault.HeldBack,
-    GoogleFault.NotConnected,
-    GoogleFault.PermissionMissing,
-    GoogleFault.Unreadable,
-];
 
 const Location = z.object({
     metadata: z
@@ -260,9 +250,9 @@ async function runSync(scope: MedusaContainer): Promise<MenuRun> {
         (error: unknown) => ({ error }),
     );
     if ('error' in opened) {
-        const fault = readGoogleFault(opened.error)?.fault;
-        if (fault !== undefined && WITHOUT_CONNECTION.includes(fault)) {
-            return { fault, state: MenuRunState.NotConnected };
+        const fault = readGoogleFault(opened.error);
+        if (isWithoutConnection(fault)) {
+            return { fault: fault.fault, state: MenuRunState.NotConnected };
         }
     }
     const openClient = async (): Promise<OAuth2Client> => {

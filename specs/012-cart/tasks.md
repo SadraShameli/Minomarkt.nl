@@ -168,14 +168,14 @@
   - **Does**: Empty with drawing and button; "Lekker erbij" when filled and the switch is on; "Favorieten" when empty, the dishes chosen on the home page; both as P11's row on `MovingRow` with "Bekijk alle gerechten".
   - **Done when**: The rows change with the cart without moving what the customer is looking at.
 
-- [ ] **P12-T023** Cart page
+- [x] **P12-T023** Cart page
   - **Files**: `shop/apps/web/src/features/cart/page/cart-screen.tsx`, `shop/apps/web/src/features/cart/page/cart-bar.tsx`, `shop/apps/web/src/features/cart/page/cart-notices.tsx`
   - **Lines**: FR-010, FR-011, Cart
   - **Waits for**: P12-T018, P12-T019, P12-T020, P12-T021, P12-T022
   - **Does**: Puts everything together, with title, number, introduction, the link "Verder winkelen" back to the order page, notice of a preorder, notice of an order that is not paid, what was removed since last time, the bar on a phone, soft shapes while the cart is read, and a text that is read out after each change: "Winkelmandje bijgewerkt: 3 producten, Totaal € 31,50".
   - **Done when**: Every state in "States of the cart page" can be seen on the local shop.
 
-- [ ] **P12-T024** [P] Block Cart
+- [x] **P12-T024** [P] Block Cart
   - **Files**: `shop/apps/web/src/blocks/cart/config.ts`, `shop/apps/web/src/blocks/cart/cart.tsx`
   - **Lines**: Cart
   - **Waits for**: P12-T023
@@ -221,7 +221,7 @@
   - **Does**: Sends `add_to_cart`, `remove_from_cart`, `view_cart`, `coupon_applied` and `coupon_rejected` with today's names and content through the functions of `features/measuring` (P26), after the shop accepted the change and with the difference in amount. A package counts as one item with its own id.
   - **Done when**: An undo, a change of choices and a refused change give the right event or none.
 
-- [ ] **P12-T030** [P] Speed of the cart
+- [x] **P12-T030** [P] Speed of the cart
   - **Files**: `shop/tests/load/cart.ts`
   - **Lines**: SC-004
   - **Waits for**: P12-T004, P12-T009
