@@ -1,9 +1,10 @@
-import { toast, usePrompt } from '@medusajs/ui';
+import { toast } from '@medusajs/ui';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ProblemValues, ShopProblem } from '@minomarkt/shared/problems';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { askQuestion } from './ask-question.tsx';
 import { askShop } from './ask-shop.ts';
 import type { ShopAnswer } from './ask-shop.ts';
 
@@ -25,7 +26,6 @@ type Outcome =
 
 export function useConfirmedAction() {
     const [isRunning, setIsRunning] = useState(false);
-    const prompt = usePrompt();
     const { t } = useTranslation('access');
 
     function explain(problem: ShopProblem | null): void {
@@ -59,15 +59,14 @@ export function useConfirmedAction() {
             asked.problem?.code === ProblemCode.NeedsConfirmation
         ) {
             const { code, lines } = asked.problem.values;
-            const isConfirmed = await prompt({
+            const isConfirmed = await askQuestion({
                 cancelText: cancelText ?? t('confirm.cancel'),
                 confirmText:
                     (typeof confirmText === 'function'
                         ? confirmText(asked.problem.values)
                         : confirmText) ?? t('confirm.confirm'),
-                description: lines.join(' '),
+                lines,
                 title,
-                variant: 'confirmation',
             });
             if (!isConfirmed) {
                 await askShop('/admin/shop/confirmations/cancel', {
