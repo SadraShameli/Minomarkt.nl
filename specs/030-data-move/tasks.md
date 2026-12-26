@@ -59,13 +59,13 @@ Each task makes one export and one writer.
   - Lines: Dishes, choices, stock, packages, categories, allergens, ingredients, diets, preorders, deposits
   - Waits for: P30-T006, P10-T006, P10-T012
   - Done when: group, dish and own price per dish give the same price as the old shop for every choice of every dish
-- [ ] **P30-T009** Pages, articles, questions, quotes, logos, menus, designs and legal texts (row 6).
+- [x] **P30-T009** Pages, articles, questions, quotes, logos, menus, designs and legal texts (row 6).
   - Files: private `export/06`, `write/06`
   - Holds: one mapping per block of the 26; drafts, passwords, planned dates; the two new legal texts of P29 take the place of the old ones
   - Lines: Pages, articles, questions, menus, photos with folders, menu designs, legal texts; Quotes, partner logos, preferred pickup times, personal refusal of measuring
   - Waits for: P30-T005, P30-T008, P29-T021
   - Done when: every text, link and photo of the old page is found back, and an unknown block stops the run
-- [ ] **P30-T010** Redirects, former addresses and search titles (row 6).
+- [x] **P30-T010** Redirects, former addresses and search titles (row 6).
   - Files: private `export/06-addresses`, `write/06-addresses`
   - Holds: the 22 redirects stand in [the plan of P25](../025-findability/plan.md)
   - Holds: also every `_wp_old_slug` in the database, of which that plan names the 26 that Google knows, and its 12 "New redirects at the switch"
