@@ -1,4 +1,9 @@
 export {
+    type AlgoliaMeasuring,
+    algoliaMeasuring,
+    followAlgoliaMeasuring,
+} from './algolia-insights';
+export {
     measureAddPaymentInfo,
     measureAddToCart,
     measureAddToWishlist,
