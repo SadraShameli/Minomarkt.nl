@@ -263,9 +263,9 @@ describe('a line with another price than today', () => {
 
 describe('taking the amounts back', () => {
     const service = {
+        listCarts: vi.fn(),
         listLineItems: vi.fn(),
         restoreLineItemAdjustments: vi.fn(),
-        retrieveCart: vi.fn(),
         softDeleteLineItemAdjustments: vi.fn(),
         updateCarts: vi.fn(),
         updateLineItems: vi.fn(),
@@ -297,9 +297,9 @@ describe('taking the amounts back', () => {
         service.listLineItems.mockResolvedValue([
             { id: 'line_soup', unit_price: unitPrice },
         ]);
-        service.retrieveCart.mockResolvedValue({
-            metadata: { shop: { ...NEW_NOTES, discountOrder } },
-        });
+        service.listCarts.mockResolvedValue([
+            { metadata: { shop: { ...NEW_NOTES, discountOrder } } },
+        ]);
     }
 
     it('takes back only its own work', async () => {

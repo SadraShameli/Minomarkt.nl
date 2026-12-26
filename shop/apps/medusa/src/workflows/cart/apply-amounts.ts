@@ -12,10 +12,7 @@ import {
     toEuros,
 } from '@minomarkt/money';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
-import {
-    CartNotes,
-    POINTS_DISCOUNT,
-} from '@minomarkt/shared/shapes/cart';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -34,6 +31,7 @@ import {
     type SavedPrice,
     type ShopCart,
 } from './read-cart.ts';
+import { changeNotes, readNotes } from './write-notes.ts';
 
 const DiscountText = {
     Points: 'Punten',
@@ -77,10 +75,6 @@ export interface WrittenAmounts {
 }
 
 const LineWithPrice = z.object({ id: z.string(), unit_price: z.number() });
-
-const CartWithNotes = z.object({
-    metadata: z.object({ shop: CartNotes.optional() }).nullable(),
-});
 
 const DepositProduct = z.object({
     id: z.string(),
@@ -351,16 +345,11 @@ async function undoDiscountOrder(
     if (discountOrder === null) {
         return;
     }
-    const service = scope.resolve(Modules.CART);
-    const { metadata } = CartWithNotes.parse(
-        await service.retrieveCart(cartId, { select: ['id', 'metadata'] }),
-    );
-    const notes = metadata?.shop;
-    if (notes && isSameOrder(notes.discountOrder, discountOrder.after)) {
-        await service.updateCarts(cartId, {
-            metadata: {
-                shop: { ...notes, discountOrder: discountOrder.before },
-            },
+    const notes = await readNotes(scope, cartId);
+    if (isSameOrder(notes.discountOrder, discountOrder.after)) {
+        await changeNotes(scope, {
+            cartId,
+            notes: { discountOrder: discountOrder.before },
         });
     }
 }
@@ -487,8 +476,9 @@ export async function applyAmounts(
         const before = cart.notes.discountOrder;
         const after = discountOrderOf(cart, coupons);
         if (!isSameOrder(before, after)) {
-            await service.updateCarts(cartId, {
-                metadata: { shop: { ...cart.notes, discountOrder: after } },
+            await changeNotes(scope, {
+                cartId,
+                notes: { discountOrder: after },
             });
             written.discountOrder = { after, before };
         }

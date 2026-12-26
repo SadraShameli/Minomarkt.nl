@@ -36,6 +36,7 @@ export const NEW_NOTES: CartNotes = {
     discountOrder: [],
     rememberedWelcome: false,
     removedLines: [],
+    handledActions: [],
     pickupConfirmed: false,
     reviewNoticeShown: false,
     reviewRefused: false,

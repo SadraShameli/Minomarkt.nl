@@ -9,8 +9,6 @@ import { throwProblem } from '../../lib/problem.ts';
 import { checkCoupons, SHOP_COUPONS } from '../cart/check-coupon.ts';
 import { readCart } from '../cart/read-cart.ts';
 
-export const CHECKED_COUPONS = { shop_checked_coupons: true } as const;
-
 const NO_COUPON = 'none';
 
 const CheckedCoupons = z.object({ shop_checked_coupons: z.literal(true) });
