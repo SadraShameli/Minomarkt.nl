@@ -1,6 +1,8 @@
 import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
 import { BlockReason } from '@minomarkt/shared/values/people';
 
+import { PointsFilter } from '../../workflows/customers/points-filter.ts';
+
 export const customers = {
     failed: 'Dit kan nu niet worden geladen.',
     gone: 'Deze klant bestaat niet meer.',
@@ -63,7 +65,15 @@ export const customers = {
         expiry_other: '{{count}} punten op {{day}}',
         expiryUnknown:
             'Dit kan nu niet worden berekend. Er vervalt niets tot dit is opgelost.',
+        expiryUnknownShort: 'Onbekend',
+        filters: {
+            [PointsFilter.All]: 'Alle saldi',
+            [PointsFilter.Negative]: 'Negatief',
+            [PointsFilter.Expiring]: 'Vervalt binnen 30 dagen',
+            [PointsFilter.Pending]: 'Met punten in wacht',
+        },
         guest: 'Een gast spaart geen punten.',
+        history: 'Geschiedenis',
         held: 'Vastgehouden voor een onbetaalde bestelling',
         kinds: {
             [PointsKind.Earned]: 'Gespaard',
@@ -73,6 +83,14 @@ export const customers = {
             [PointsKind.Restored]: 'Teruggegeven',
             [PointsKind.Reversed]: 'Teruggedraaid',
         },
+        list: {
+            actions: 'Acties',
+            balance: 'Saldo',
+            customer: 'Klant',
+            nextExpiry: 'Vervalt hierna',
+            pending: 'In wacht',
+        },
+        nobody: 'Er zijn geen klanten in dit overzicht.',
         negative: 'wordt verrekend met nieuwe punten',
         nextExpiry: 'Vervalt hierna',
         noExpiry: 'Er vervalt niets',
@@ -81,7 +99,39 @@ export const customers = {
             [PointsState.Held]: 'vastgehouden',
             [PointsState.Pending]: 'in wacht',
         },
+        sum_one: '{{count}} klant, samen {{points}} punten',
+        sum_other: '{{count}} klanten, samen {{points}} punten',
         title: 'Punten',
+    },
+    correct: {
+        cancel: 'Annuleren',
+        confirm_one: 'Ja, boek {{count}} punt',
+        confirm_other: 'Ja, boek {{count}} punten',
+        done_one: 'Geboekt. Het saldo is nu {{count}} punt.',
+        done_other: 'Geboekt. Het saldo is nu {{count}} punten.',
+        faults: {
+            expiresOn: 'Kies een dag na vandaag.',
+            order: 'Deze klant heeft geen bestelling met dit nummer.',
+            points: 'Vul een heel getal in van -100.000 tot 100.000, niet 0.',
+            reason: 'Vul een reden in van hoogstens 120 tekens.',
+            tooFew: 'Zo komt het saldo onder nul. Trek minder punten af.',
+        },
+        fields: {
+            expiresOn: 'Vervalt op',
+            order: 'Bestelnummer',
+            points: 'Hoeveel punten?',
+            reason: 'Waarvoor?',
+        },
+        hints: {
+            expiresOn: 'Niet verplicht. Zonder dag vervallen deze punten nooit.',
+            order: 'Niet verplicht.',
+            points: 'Gebruik een min om punten af te trekken, zoals -50.',
+            reason: 'Alleen het team ziet dit.',
+        },
+        next: 'Verder',
+        open: 'Punten corrigeren…',
+        question: 'Punten corrigeren?',
+        title: 'Punten corrigeren',
     },
     dishes: {
         empty: 'Er zijn geen bewaarde gerechten.',
