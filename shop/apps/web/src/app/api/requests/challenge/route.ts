@@ -1,4 +1,5 @@
-import { isProblem, readChallenge } from '~/server/shop';
+import { readChallenge } from '~/server/shop';
+import { isProblem } from '~/server/shop-shapes';
 
 import { NEVER_KEPT, refuse } from '../refuse';
 

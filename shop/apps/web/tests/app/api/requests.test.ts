@@ -9,11 +9,7 @@ const { noteRequestStart, readChallenge } = vi.hoisted(() => ({
     readChallenge: vi.fn(),
 }));
 
-vi.mock('~/server/shop', () => ({
-    isProblem: (answer: object) => 'code' in answer,
-    noteRequestStart,
-    readChallenge,
-}));
+vi.mock('~/server/shop', () => ({ noteRequestStart, readChallenge }));
 
 const CHALLENGE = { parameters: { nonce: 'invented' }, signature: 'invented' };
 
