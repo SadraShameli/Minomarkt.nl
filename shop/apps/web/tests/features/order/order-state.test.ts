@@ -19,7 +19,7 @@ import {
 } from '~/features/order/order-state';
 
 const PHONE = '020 000 1042';
-const EURO = '€\u00A0';
+const EURO = '€';
 
 const around: OrderAround = {
     isSignedIn: false,

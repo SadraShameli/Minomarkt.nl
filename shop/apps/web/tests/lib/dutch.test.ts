@@ -9,7 +9,6 @@ import {
     startText,
 } from '~/lib/dutch';
 
-const FIXED_SPACE = '\u00A0';
 
 describe('Dutch amounts and moments', () => {
     it.each([
@@ -17,7 +16,7 @@ describe('Dutch amounts and moments', () => {
         [5, '0,05'],
         [123_456, '1.234,56'],
     ])('writes %i cents', (cents, text) => {
-        expect(amountText(cents)).toBe(`€${FIXED_SPACE}${text}`);
+        expect(amountText(cents)).toBe(`€${text}`);
     });
 
     it.each([

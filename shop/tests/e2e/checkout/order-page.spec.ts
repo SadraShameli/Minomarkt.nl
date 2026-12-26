@@ -100,7 +100,7 @@ test('a part that was refunded stands next to the total', async ({
     await new StaffOrder(ownerPage, placed.number).refundAmount(REFUND_CENTS);
     await order.open(placed);
     await expect(order.main).toContainText(
-        /Terugbeta(?:ald|ling onderweg)\s*€\s1,00/,
+        /Terugbeta(?:ald|ling onderweg)\s*€1,00/,
     );
     await order.says(OrderTitle.Placed);
 });

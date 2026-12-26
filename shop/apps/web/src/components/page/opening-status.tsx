@@ -38,6 +38,19 @@ export function useClock(): Date | null {
     return moment;
 }
 
+export function OpeningText({
+    days,
+    describe = ({ text }) => text,
+    now,
+    otherDays,
+}: Omit<Props, 'className' | 'label'>) {
+    const moment = useClock();
+    const hours = { days, otherDays };
+    return moment
+        ? describe(openingAt(hours, moment))
+        : openingOfDay(hours, new Date(now));
+}
+
 export function OpeningStatus({
     className,
     days,

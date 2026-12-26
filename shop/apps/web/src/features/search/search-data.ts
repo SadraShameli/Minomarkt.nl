@@ -10,7 +10,6 @@ import type { DrawingName } from '~/components/drawings';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import {
     addressOfSelection,
-    amountText,
     canBeOrdered,
     categoryRows,
     dishCountText,
@@ -21,6 +20,7 @@ import {
     type PricedDish,
     priceNow,
 } from '~/features/menu';
+import { amountText } from '~/lib/dutch';
 import { readPage, readPageLinks } from '~/server/content';
 import { addressOf } from '~/server/content-address';
 import { readMenu } from '~/server/shop';

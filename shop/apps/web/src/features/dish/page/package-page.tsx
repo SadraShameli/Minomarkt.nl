@@ -16,7 +16,6 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { type Step, StepList } from '~/components/page/step-list';
 import type { TrailLink } from '~/components/page/trail';
 import {
-    amountText,
     DishAllergens,
     DishLabels,
     DishNotices,
@@ -29,6 +28,7 @@ import {
     RowTitle,
 } from '~/features/menu';
 import { pickupWindowText } from '~/features/pickup-status';
+import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { NamedDrawing } from '~/views/parts/named-drawing';

@@ -10,7 +10,7 @@ import {
 
 import { POINTS } from './points-settings';
 
-const EURO = '€\u00A0';
+const EURO = '€';
 const REVERSAL =
     'Wordt een bestelling geannuleerd of terugbetaald, dan draaien we de punten terug.';
 

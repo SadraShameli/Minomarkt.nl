@@ -132,10 +132,10 @@ it('adds up the package as the shop does', () => {
     const receipt = textOf(
         screen.getByRole('complementary', { name: 'Prijsoverzicht' }),
     );
-    expect(receipt).toContain('2× Cola€ 5,00');
-    expect(receipt).toContain('Los besteld€ 15,00');
-    expect(receipt).toContain('Pakketvoordeel−€ 2,00');
-    expect(receipt).toContain('Pakketprijs€ 13,00');
+    expect(receipt).toContain('2× Cola€5,00');
+    expect(receipt).toContain('Los besteld€15,00');
+    expect(receipt).toContain('Pakketvoordeel−€2,00');
+    expect(receipt).toContain('Pakketprijs€13,00');
 });
 
 it('starts pickup with choosing only when there is something to choose', () => {

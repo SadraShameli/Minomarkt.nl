@@ -12,10 +12,8 @@ const HUNDREDTHS_IN_EURO = 10_000;
 
 const rate = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2 });
 const exactEuros = new Intl.NumberFormat('nl-NL', {
-    currency: 'EUR',
     maximumFractionDigits: 4,
     minimumFractionDigits: 2,
-    style: 'currency',
 });
 
 export interface PointsStep {
@@ -70,7 +68,7 @@ function redeemingText(settings: PointsForSite): string {
     const value = settings.pointValueHundredths / HUNDREDTHS_IN_EURO;
     return sentences(
         minimumText(settings),
-        `Elk punt is ${exactEuros.format(value)} waard.`,
+        `Elk punt is €${exactEuros.format(value)} waard.`,
         'Je wisselt ze in bij het afrekenen.',
     );
 }

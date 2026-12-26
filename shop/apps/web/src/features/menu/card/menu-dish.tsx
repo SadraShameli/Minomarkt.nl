@@ -12,11 +12,11 @@ import {
     prepareWindow,
     WindowKind,
 } from '~/features/dish';
+import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { LABELS } from '../dish-labels';
-import { amountText } from '../dish-price';
 import { useVisitor } from '../visitor';
 import { type CardDish, type CardSize, CategoryLayout } from './card-data';
 

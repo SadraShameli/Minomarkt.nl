@@ -8,7 +8,7 @@ import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import type { TrailLink } from '~/components/page/trail';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
-import { PickupStatus } from '~/features/pickup-status';
+import { PickupText } from '~/features/pickup-status';
 import { cn } from '~/lib/utils';
 
 import { OpeningGlide } from './opening-glide';
@@ -42,14 +42,24 @@ export function CatalogueOpening({
                 <Enter
                     beat={beat}
                     className={cn(
-                        'mt-4 flex max-w-[calc(100%-var(--bag-width)-12px)] flex-col items-start gap-1.5 text-[16px] leading-[1.3] font-semibold desktop:mt-6 desktop:max-w-none desktop:gap-x-space-28 desktop:gap-y-0 min-[1341px]:flex-row min-[1341px]:flex-wrap min-[1341px]:items-center',
+                        'mt-4 flex max-w-[calc(100%-var(--bag-width)-12px)] flex-col items-start gap-1.5 font-semibold max-desktop:text-[16px] max-desktop:leading-[1.3] desktop:mt-6 desktop:max-w-none desktop:gap-x-space-28 desktop:gap-y-0 min-[1341px]:flex-row min-[1341px]:flex-wrap min-[1341px]:items-center',
                         hasIntro
                             ? 'max-[599px]:min-h-[max(92px,calc(var(--bag-width)*1.17-42px))]'
                             : 'max-desktop:min-h-[92px]',
                     )}
                     effect={EntranceEffect.Rise}
                 >
-                    <PickupStatus status={status} />
+                    {status.pickupHours.length > 0 && (
+                        <p className="flex items-start gap-2 desktop:items-center desktop:gap-space-10 min-[1001px]:max-[1141px]:min-h-[2lh]">
+                            <Icon
+                                className="mt-px size-[18px] flex-none desktop:mt-0 desktop:size-size-24"
+                                name={IconName.Clock}
+                            />
+                            <span>
+                                <PickupText status={status} />
+                            </span>
+                        </p>
+                    )}
                     {deliveryUrl !== '' && (
                         <a
                             className="group inline-flex min-h-touch items-center gap-space-9 font-bold"

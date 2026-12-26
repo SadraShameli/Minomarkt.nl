@@ -16,7 +16,6 @@ import { OrderPageLink } from '~/components/page/order-page-link';
 import { Button } from '~/components/ui/button';
 import {
     AmountField,
-    amountText,
     canBeOrdered,
     DirectOrderField,
     DishPrice,
@@ -28,6 +27,7 @@ import {
     useOrderActions,
     useVisitor,
 } from '~/features/menu';
+import { amountText } from '~/lib/dutch';
 import { holdPress } from '~/lib/press-guard';
 import { cn } from '~/lib/utils';
 
