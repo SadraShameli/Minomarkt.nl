@@ -8,12 +8,13 @@ import {
     readArticles,
     readGlobal,
     readMenuDesigns,
+    noteUnknownAddress,
     readMenus,
+    readOldPhoto,
     readPage,
     readPageById,
     readPageLinks,
     readPages,
-    readPhotosByOldAddress,
     readQuestions,
     readRedirects,
     readSite,
@@ -109,6 +110,7 @@ const CLOSED = {
     password: 'sesam',
     title: 'Geheim',
 };
+const OLD_PHOTO = '/wp-content/uploads/2025/01/pizza.jpg';
 const PHOTO = {
     alternativeText: 'Pizza',
     height: 800,
@@ -499,12 +501,77 @@ describe('the other doors', () => {
             { ...ABOUT, oldId: 12 },
             { ...PLANNED, oldId: 13 },
         ];
-        stored.media = [{ ...PHOTO, oldAddress: '2025/01/pizza.jpg' }, PHOTO];
+        stored.media = [{ ...PHOTO, oldAddress: OLD_PHOTO, oldId: 40 }];
         await expect(readAddressesOfOldRecords()).resolves.toEqual(
             new Map([[12, '/over-ons/']]),
         );
-        const photos = await readPhotosByOldAddress();
-        expect([...photos.keys()]).toEqual(['2025/01/pizza.jpg']);
-        expect(photos.get('2025/01/pizza.jpg')).toMatchObject({ id: '7' });
+        await expect(
+            readOldPhoto({ oldAddress: OLD_PHOTO }),
+        ).resolves.toMatchObject({ id: '7' });
+        await expect(readOldPhoto({ oldId: 40 })).resolves.toMatchObject({
+            id: '7',
+        });
+        await expect(readOldPhoto({ oldId: 41 })).resolves.toBeNull();
+    });
+});
+
+describe('an unknown address', () => {
+    const payload = {
+        count: vi.fn(),
+        create: vi.fn(),
+        db: { updateOne: vi.fn() },
+        delete: vi.fn(),
+        find,
+    };
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        getPayload.mockResolvedValue(payload);
+        payload.count.mockResolvedValue({ totalDocs: 1 });
+        payload.db.updateOne.mockResolvedValue(null);
+    });
+
+    it('is counted again when it is known', async () => {
+        payload.db.updateOne.mockResolvedValue({ id: 1 });
+        await noteUnknownAddress('/weg/');
+        expect(payload.db.updateOne).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ times: { $inc: 1 } }),
+                where: { address: { equals: '/weg/' } },
+            }),
+        );
+        expect(payload.create).not.toHaveBeenCalled();
+    });
+
+    it('is stored the first time', async () => {
+        await noteUnknownAddress('/weg/');
+        expect(payload.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ address: '/weg/', times: 1 }),
+            }),
+        );
+        expect(payload.delete).not.toHaveBeenCalled();
+    });
+
+    it('is counted when someone else stored it just before', async () => {
+        payload.create.mockRejectedValue(new Error('Not unique'));
+        payload.db.updateOne
+            .mockResolvedValueOnce(null)
+            .mockResolvedValueOnce({ id: 1 });
+        await expect(noteUnknownAddress('/weg/')).resolves.toBeUndefined();
+        payload.db.updateOne.mockResolvedValue(null);
+        await expect(noteUnknownAddress('/weg/')).rejects.toThrow('unique');
+    });
+
+    it('pushes out the one seen least and longest ago', async () => {
+        payload.count.mockResolvedValue({ totalDocs: 2001 });
+        find.mockResolvedValue({ docs: [{ id: 5 }] });
+        await noteUnknownAddress('/weg/');
+        expect(find).toHaveBeenCalledWith(
+            expect.objectContaining({ limit: 1, sort: ['times', 'lastSeen'] }),
+        );
+        expect(payload.delete).toHaveBeenCalledWith(
+            expect.objectContaining({ where: { id: { in: [5] } } }),
+        );
     });
 });

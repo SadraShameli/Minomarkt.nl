@@ -18,6 +18,7 @@ export const environment = createEnv({
         REDIS_URL: z.url({ protocol: /^rediss?$/ }),
         SITE_ADDRESS: webAddress,
         SITE_KEY: z.string().min(32),
+        SITE_URL: webAddress,
     },
     skipValidation: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD,
 });
