@@ -289,11 +289,17 @@ describe('a draft', () => {
 
     it('is for the owner only', async () => {
         await expect(readDraft('pages', '2')).resolves.toMatchObject({
-            id: '2',
-            title: 'Gepland',
+            page: { id: '2', title: 'Gepland' },
         });
         isOwner.mockResolvedValue(false);
         await expect(readDraft('pages', '2')).resolves.toBeNull();
+    });
+
+    it('may be an article that is not finished', async () => {
+        findByID.mockResolvedValue({ ...DRAFT, date: DAY, id: 3 });
+        await expect(readDraft('articles', '3')).resolves.toMatchObject({
+            article: { address: '', id: '3', summary: '', text: null },
+        });
     });
 
     it.each([

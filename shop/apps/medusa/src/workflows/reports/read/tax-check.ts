@@ -1,43 +1,23 @@
-import type { Day } from '@minomarkt/shared/shapes/basics';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
-    AmountRowKind,
+    type AmountRowKind,
     OrderState,
     PaymentOutcome,
     RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
+import { z } from 'zod';
 
-import type { KindSum } from '../../../modules/ledger/service.ts';
+import type { OrderRow } from '../../../modules/orders/history.ts';
 import type { StoredRow } from '../../place/write-amount-rows.ts';
 import { sharesOf } from '../../refunds/refund-shares.ts';
 import {
     moneyForStaff,
     type MoneyRows,
 } from '../../staff-orders/read/order-money.ts';
-import { netOf, REFUND_KINDS } from './money-facts.ts';
-
-export const TaxCheckName = {
-    Sum: 'Optelling van de periode',
-    Net: 'Bedrag van de bestelling',
-    Vat: 'Btw van de bestelling',
-    Kept: 'Geld dat is gebleven',
-    Refunds: 'Terugbetalingen',
-} as const;
-
-export type TaxCheckName = (typeof TaxCheckName)[keyof typeof TaxCheckName];
-
-export interface TaxDifference {
-    readonly expectedCents: number;
-    readonly foundCents: number;
-    readonly name: TaxCheckName;
-    readonly orderId: string | null;
-}
-
-export interface OrderToCheck {
-    readonly money: MoneyRows;
-    readonly orderId: string;
-    readonly state: OrderState;
-}
+import { CHARGEBACK_KINDS, REFUND_KINDS } from './money-facts.ts';
+import type { Period } from './period.ts';
 
 const ENDED_WITHOUT_PICKUP: readonly OrderState[] = [
     OrderState.Cancelled,
@@ -49,175 +29,187 @@ const ACCEPTED: readonly RefundState[] = [
     RefundState.Done,
 ];
 
-const ON_THE_WAY: readonly RefundState[] = [
+const NOT_ACCEPTED_YET: readonly RefundState[] = [
     RefundState.Requested,
     RefundState.Waiting,
 ];
 
-function add<Row>(
-    rows: readonly Row[],
-    centsOf: (row: Row) => number,
+const SUMS_PER_ORDER = `
+    select "order_id",
+        sum("net_cents")::int as "net_cents",
+        sum("base_cents")::int as "base_cents",
+        sum("vat_cents")::int as "vat_cents"
+    from "amount_row"
+    where "tax_day" between ? and ? and "deleted_at" is null
+    group by "order_id"`;
+
+const Sums = z.object({
+    rows: z.array(
+        z.object({
+            order_id: z.string(),
+            net_cents: z.number(),
+            base_cents: z.number(),
+            vat_cents: z.number(),
+        }),
+    ),
+});
+
+export const CheckedAmount = {
+    Added: 'Optellen van de bedragen',
+    Cost: 'Wat de bestelling kost',
+    CostVat: 'Btw van de bestelling',
+    Kept: 'Wat er echt is ontvangen',
+    Refunded: 'Wat er is terugbetaald',
+    ChargedBack: 'Wat de bank heeft teruggehaald',
+} as const;
+
+export type CheckedAmount =
+    (typeof CheckedAmount)[keyof typeof CheckedAmount];
+
+export interface TaxDifference {
+    readonly expectedCents: number;
+    readonly foundCents: number;
+    readonly orderId: string;
+    readonly what: CheckedAmount;
+}
+
+type SumColumn = 'base_cents' | 'net_cents' | 'vat_cents';
+
+function sumOf(rows: readonly StoredRow[], column: SumColumn): number {
+    return rows.reduce((total, row) => total + row[column], 0);
+}
+
+function costOf(
+    { lines, refunds }: MoneyRows,
+    column: 'net' | 'vat',
 ): number {
-    return rows.reduce((total, row) => total + centsOf(row), 0);
-}
-
-function differencesOf(
-    orderId: string | null,
-    checks: readonly (readonly [TaxCheckName, number, number])[],
-): TaxDifference[] {
-    return checks
-        .filter(([, expectedCents, foundCents]) => expectedCents !== foundCents)
-        .map(([name, expectedCents, foundCents]) => ({
-            expectedCents,
-            foundCents,
-            name,
-            orderId,
-        }));
-}
-
-function sumKey({
-    kind,
-    part,
-    vatRate,
-}: Pick<KindSum, 'kind' | 'part' | 'vatRate'>): string {
-    return `${kind}:${part}:${vatRate}`;
-}
-
-export function checkSums(
-    rows: readonly StoredRow[],
-    sums: readonly KindSum[],
-): TaxDifference[] {
-    const perOrder = [
-        ...Map.groupBy(rows, ({ order_id }) => order_id).values(),
-    ].flatMap((own) =>
-        [
-            ...Map.groupBy(own, ({ kind, part, vat_rate }) =>
-                sumKey({ kind, part, vatRate: vat_rate }),
-            ),
-        ].map(([key, group]) => ({
-            key,
-            netCents: netOf(group),
-            vatCents: add(group, ({ vat_cents }) => vat_cents),
-        })),
+    const left = lines.reduce(
+        (total, line) =>
+            total +
+            line[`${column}_cents`] -
+            line[`refunded_${column}_cents`],
+        0,
     );
-    const keys = new Set([
-        ...perOrder.map(({ key }) => key),
-        ...sums.map(sumKey),
-    ]);
-    return [...keys].flatMap((key) => {
-        const found = perOrder.filter((row) => row.key === key);
-        const wanted = sums.filter((sum) => sumKey(sum) === key);
-        return differencesOf(null, [
-            [
-                TaxCheckName.Sum,
-                add(wanted, ({ netCents }) => netCents),
-                add(found, ({ netCents }) => netCents),
-            ],
-            [
-                TaxCheckName.Sum,
-                add(wanted, ({ vatCents }) => vatCents),
-                add(found, ({ vatCents }) => vatCents),
-            ],
-        ]);
-    });
+    const waiting = refunds
+        .filter(({ state }) => NOT_ACCEPTED_YET.includes(state))
+        .flatMap(sharesOf)
+        .reduce((total, share) => total + share[`${column}Cents`], 0);
+    return left + waiting;
 }
 
-export function acceptedRefunds(
-    { cash, online, refunds }: MoneyRows,
-    purpose: RefundPurpose,
-): MoneyRows['refunds'] {
-    const ofSale = new Set([
-        ...cash.map(({ id }) => id),
-        ...online
+function promisedDifference({ refunds }: MoneyRows): number {
+    return refunds
+        .filter(
+            ({ purpose, state }) =>
+                purpose === RefundPurpose.Difference &&
+                NOT_ACCEPTED_YET.includes(state),
+        )
+        .reduce((total, { amount_cents }) => total + amount_cents, 0);
+}
+
+function acceptedRefunds({ online, refunds }: MoneyRows): number {
+    const booked = new Set(
+        online
             .filter(({ outcome }) => outcome === PaymentOutcome.Booked)
             .map(({ id }) => id),
-    ]);
-    return refunds.filter(
-        (refund) =>
-            refund.purpose === purpose &&
-            ACCEPTED.includes(refund.state) &&
-            ofSale.has(
-                refund.mollie_payment_id ?? refund.cash_payment_id ?? '',
+    );
+    return refunds
+        .filter(
+            ({ cash_payment_id, mollie_payment_id, purpose, state }) =>
+                purpose === RefundPurpose.Order &&
+                ACCEPTED.includes(state) &&
+                (cash_payment_id !== null ||
+                    booked.has(mollie_payment_id ?? '')),
+        )
+        .reduce((total, { amount_cents }) => total + amount_cents, 0);
+}
+
+export function checkSources(
+    { order_id: orderId, state }: Pick<OrderRow, 'order_id' | 'state'>,
+    money: MoneyRows,
+): TaxDifference[] {
+    const { chargebacks, ledger } = money;
+    const ofKinds = (kinds: readonly AmountRowKind[]): StoredRow[] =>
+        ledger.filter(({ kind }) => kinds.includes(kind));
+    const withoutBank = ledger.filter(
+        ({ kind }) => !CHARGEBACK_KINDS.includes(kind),
+    );
+    const compare = (
+        what: CheckedAmount,
+        expectedCents: number,
+        foundCents: number,
+    ): TaxDifference => ({ expectedCents, foundCents, orderId, what });
+    const refunded = compare(
+        CheckedAmount.Refunded,
+        0 - acceptedRefunds(money),
+        sumOf(ofKinds(REFUND_KINDS), 'net_cents'),
+    );
+    if (ENDED_WITHOUT_PICKUP.includes(state)) {
+        const { backCents, paidCents } = moneyForStaff(state, money);
+        return [
+            compare(
+                CheckedAmount.Kept,
+                paidCents - backCents - promisedDifference(money),
+                sumOf(ledger, 'net_cents'),
             ),
-    );
-}
-
-function checkKeptMoney({
-    money,
-    orderId,
-    state,
-}: OrderToCheck): TaxDifference[] {
-    const { backCents, paidCents } = moneyForStaff(state, money);
-    const promisedBack = add(
-        money.refunds.filter(
-            ({ purpose, state: refundState }) =>
-                purpose === RefundPurpose.Difference &&
-                ON_THE_WAY.includes(refundState),
-        ),
-        ({ amount_cents }) => amount_cents,
-    );
-    return differencesOf(orderId, [
-        [
-            TaxCheckName.Kept,
-            paidCents - backCents - promisedBack,
-            netOf(money.ledger),
-        ],
-    ]);
-}
-
-function checkLines({ money, orderId }: OrderToCheck): TaxDifference[] {
-    const { chargebacks, ledger, lines, refunds } = money;
-    const notYetBack = refunds
-        .filter(({ state }) => ON_THE_WAY.includes(state))
-        .flatMap(sharesOf);
-    const leftCents =
-        add(lines, (line) => line.net_cents - line.refunded_net_cents) +
-        add(notYetBack, ({ netCents }) => netCents);
-    const chargedBackCents = Math.min(
-        leftCents,
-        add(
-            chargebacks.filter(({ reversed_on }) => reversed_on === null),
-            ({ amount_cents }) => amount_cents,
-        ),
-    );
-    const vatCents =
-        add(lines, (line) => line.vat_cents - line.refunded_vat_cents) +
-        add(notYetBack, (share) => share.vatCents);
-    return differencesOf(orderId, [
-        [TaxCheckName.Net, leftCents - chargedBackCents, netOf(ledger)],
-        ...(chargedBackCents === 0
-            ? [
-                  [
-                      TaxCheckName.Vat,
-                      vatCents,
-                      add(ledger, ({ vat_cents }) => vat_cents),
-                  ] as const,
-              ]
-            : []),
-    ]);
-}
-
-export function checkOrder(order: OrderToCheck): TaxDifference[] {
-    const { money, orderId, state } = order;
-    const refundedCents = add(
-        acceptedRefunds(money, RefundPurpose.Order),
-        ({ amount_cents }) => amount_cents,
-    );
-    const inRows =
-        0 -
-        netOf(money.ledger.filter(({ kind }) => REFUND_KINDS.includes(kind)));
+            refunded,
+        ];
+    }
+    const costCents = costOf(money, 'net');
+    const byBank = chargebacks
+        .filter(({ reversed_on }) => reversed_on === null)
+        .reduce((total, { amount_cents }) => total + amount_cents, 0);
     return [
-        ...(ENDED_WITHOUT_PICKUP.includes(state)
-            ? checkKeptMoney(order)
-            : checkLines(order)),
-        ...differencesOf(orderId, [
-            [TaxCheckName.Refunds, refundedCents, inRows],
-        ]),
+        compare(
+            CheckedAmount.Cost,
+            costCents,
+            sumOf(withoutBank, 'net_cents'),
+        ),
+        compare(
+            CheckedAmount.CostVat,
+            costOf(money, 'vat'),
+            sumOf(withoutBank, 'vat_cents'),
+        ),
+        refunded,
+        compare(
+            CheckedAmount.ChargedBack,
+            0 - Math.min(byBank, Math.max(0, costCents)),
+            sumOf(ofKinds(CHARGEBACK_KINDS), 'net_cents'),
+        ),
     ];
 }
 
-export function firstSaleDay(ledger: readonly StoredRow[]): Day | null {
-    return (
-        ledger.find(({ kind }) => kind === AmountRowKind.Sale)?.tax_day ?? null
+export async function checkSums(
+    scope: MedusaContainer,
+    { from, to }: Period,
+    rows: readonly StoredRow[],
+): Promise<TaxDifference[]> {
+    const found: unknown = await scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        .raw(SUMS_PER_ORDER, [from, to]);
+    const inDatabase = new Map(
+        Sums.parse(found).rows.map((row) => [row.order_id, row]),
     );
+    const inCode = Map.groupBy(rows, ({ order_id }) => order_id);
+    const orderIds = new Set([...inCode.keys(), ...inDatabase.keys()]);
+    const columns: readonly SumColumn[] = [
+        'net_cents',
+        'base_cents',
+        'vat_cents',
+    ];
+    return [...orderIds].flatMap((orderId) =>
+        columns.map((column) => ({
+            expectedCents: inDatabase.get(orderId)?.[column] ?? 0,
+            foundCents: sumOf(inCode.get(orderId) ?? [], column),
+            orderId,
+            what: CheckedAmount.Added,
+        })),
+    );
+}
+
+export function isDifferent({
+    expectedCents,
+    foundCents,
+}: TaxDifference): boolean {
+    return expectedCents !== foundCents;
 }

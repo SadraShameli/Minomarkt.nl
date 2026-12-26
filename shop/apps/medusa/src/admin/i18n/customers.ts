@@ -1,5 +1,7 @@
 import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
-import { BlockReason } from '@minomarkt/shared/values/people';
+import { BlockReason, ReviewState } from '@minomarkt/shared/values/people';
+
+import { PointsFilter } from '../../workflows/customers/points-filter.ts';
 
 export const customers = {
     failed: 'Dit kan nu niet worden geladen.',
@@ -63,7 +65,15 @@ export const customers = {
         expiry_other: '{{count}} punten op {{day}}',
         expiryUnknown:
             'Dit kan nu niet worden berekend. Er vervalt niets tot dit is opgelost.',
+        expiryUnknownShort: 'Onbekend',
+        filters: {
+            [PointsFilter.All]: 'Alle saldi',
+            [PointsFilter.Negative]: 'Negatief',
+            [PointsFilter.Expiring]: 'Vervalt binnen 30 dagen',
+            [PointsFilter.Pending]: 'Met punten in wacht',
+        },
         guest: 'Een gast spaart geen punten.',
+        history: 'Geschiedenis',
         held: 'Vastgehouden voor een onbetaalde bestelling',
         kinds: {
             [PointsKind.Earned]: 'Gespaard',
@@ -73,6 +83,14 @@ export const customers = {
             [PointsKind.Restored]: 'Teruggegeven',
             [PointsKind.Reversed]: 'Teruggedraaid',
         },
+        list: {
+            actions: 'Acties',
+            balance: 'Saldo',
+            customer: 'Klant',
+            nextExpiry: 'Vervalt hierna',
+            pending: 'In wacht',
+        },
+        nobody: 'Er zijn geen klanten in dit overzicht.',
         negative: 'wordt verrekend met nieuwe punten',
         nextExpiry: 'Vervalt hierna',
         noExpiry: 'Er vervalt niets',
@@ -81,7 +99,78 @@ export const customers = {
             [PointsState.Held]: 'vastgehouden',
             [PointsState.Pending]: 'in wacht',
         },
+        sum_one: '{{count}} klant, samen {{points}} punten',
+        sum_other: '{{count}} klanten, samen {{points}} punten',
         title: 'Punten',
+    },
+    correct: {
+        cancel: 'Annuleren',
+        confirm_one: 'Ja, boek {{count}} punt',
+        confirm_other: 'Ja, boek {{count}} punten',
+        done_one: 'Geboekt. Het saldo is nu {{count}} punt.',
+        done_other: 'Geboekt. Het saldo is nu {{count}} punten.',
+        faults: {
+            expiresOn: 'Kies een dag na vandaag.',
+            order: 'Deze klant heeft geen bestelling met dit nummer.',
+            points: 'Vul een heel getal in van -100.000 tot 100.000, niet 0.',
+            reason: 'Vul een reden in van hoogstens 120 tekens.',
+            tooFew: 'Zo komt het saldo onder nul. Trek minder punten af.',
+        },
+        fields: {
+            expiresOn: 'Vervalt op',
+            order: 'Bestelnummer',
+            points: 'Hoeveel punten?',
+            reason: 'Waarvoor?',
+        },
+        hints: {
+            expiresOn: 'Niet verplicht. Zonder dag vervallen deze punten nooit.',
+            order: 'Niet verplicht.',
+            points: 'Gebruik een min om punten af te trekken, zoals -50.',
+            reason: 'Alleen het team ziet dit.',
+        },
+        next: 'Verder',
+        open: 'Punten corrigeren…',
+        question: 'Punten corrigeren?',
+        title: 'Punten corrigeren',
+    },
+    reviews: {
+        allDishes: 'Alle gerechten',
+        allStars: 'Alle sterren',
+        answer: {
+            cancel: 'Annuleren',
+            change: 'Antwoord wijzigen',
+            hint: 'Dit staat onder de beoordeling zodra die is goedgekeurd.',
+            remove: 'Antwoord wissen',
+            save: 'Opslaan',
+            title: 'Antwoord van de winkel',
+            write: 'Beantwoorden',
+        },
+        decide: {
+            [ReviewState.Approved]: 'Goedkeuren',
+            [ReviewState.Refused]: 'Weigeren',
+            [ReviewState.Waiting]: 'Terug naar te controleren',
+        },
+        decided: {
+            [ReviewState.Approved]: 'goedgekeurd door {{person}} op {{day}}',
+            [ReviewState.Refused]: 'geweigerd door {{person}} op {{day}}',
+        },
+        erased: 'De tekst is gewist.',
+        noName: 'Zonder naam',
+        noStars: 'Zonder sterren',
+        none: 'Er zijn geen beoordelingen in dit overzicht.',
+        nothingWaiting: 'Geen beoordelingen te controleren',
+        nothingYet: 'Er zijn nog geen beoordelingen.',
+        realBuyer: 'Echte koper',
+        rule: 'Weiger een beoordeling alleen om wat er over mensen staat, om reclame, of omdat het niet over dit gerecht gaat. Nooit omdat er weinig sterren zijn: de site legt uit hoe we controleren.',
+        stars_one: '{{count}} ster',
+        stars_other: '{{count}} sterren',
+        states: {
+            [ReviewState.Approved]: 'Goedgekeurd',
+            [ReviewState.Refused]: 'Geweigerd',
+            [ReviewState.Waiting]: 'Te controleren',
+        },
+        title: 'Beoordelingen',
+        unchecked: 'Niet gecontroleerd',
     },
     dishes: {
         empty: 'Er zijn geen bewaarde gerechten.',

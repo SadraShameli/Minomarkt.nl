@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,12 @@ export const StaffPerson = {
 } as const;
 
 export type StaffPerson = (typeof StaffPerson)[keyof typeof StaffPerson];
+
+export interface StaffAccount {
+    readonly email: string;
+    readonly name: string;
+    readonly password: string;
+}
 
 const PASSWORD_SETTINGS = {
     eigenaar: 'LOCAL_OWNER_PASSWORD',
@@ -55,10 +61,14 @@ export function sessionFile(person: StaffPerson): string {
     return join(OUTPUT_FOLDER, `session-${person}.json`);
 }
 
-function secretFile(person: StaffPerson): string {
+function secretFile({ name }: StaffAccount): string {
     return fileURLToPath(
-        new URL(`../.env.second-step-${person}`, import.meta.url),
+        new URL(`../.env.second-step-${name}`, import.meta.url),
     );
+}
+
+export async function forgetSecondStep(person: StaffAccount): Promise<void> {
+    await rm(secretFile(person), { force: true });
 }
 
 async function answerOf<Answer>(
@@ -89,11 +99,11 @@ async function sendFreshCode(
     return response;
 }
 
-async function readSecret(person: StaffPerson): Promise<string> {
+async function readSecret(person: StaffAccount): Promise<string> {
     const file = secretFile(person);
     if (!existsSync(file)) {
         throw new Error(
-            `The second step of ${emailOf(person)} was set up outside these tests. Use a local shop with fresh start data.`,
+            `The second step of ${person.email} was set up outside these tests. Use a local shop with fresh start data.`,
         );
     }
     return (await readFile(file, 'utf8')).trim();
@@ -102,13 +112,13 @@ async function readSecret(person: StaffPerson): Promise<string> {
 async function setUpSecondStep(
     request: APIRequestContext,
     address: string,
-    person: StaffPerson,
+    person: StaffAccount,
     token: string,
 ): Promise<void> {
     const headers = withToken(token);
     const { mfa_factor: factor, secret } = await answerOf(
         await request.post(`${address}/auth/mfa/factors`, {
-            data: { label: emailOf(person), provider: 'totp' },
+            data: { label: person.email, provider: 'totp' },
             headers,
         }),
         factorAnswer,
@@ -121,21 +131,21 @@ async function setUpSecondStep(
         }),
     );
     if (!response.ok()) {
-        throw new Error(`The second step of ${person} was not accepted.`);
+        throw new Error(`The second step of ${person.name} was not accepted.`);
     }
 }
 
-export async function signInStaff(
+export async function signInAs(
     request: APIRequestContext,
-    person: StaffPerson,
+    person: StaffAccount,
 ): Promise<void> {
     const address = readSetting('DASHBOARD_ADDRESS');
     const signIn = async (): Promise<z.infer<typeof signInAnswer>> =>
         answerOf(
             await request.post(`${address}/auth/user/emailpass`, {
                 data: {
-                    email: emailOf(person),
-                    password: passwordOf(person),
+                    email: person.email,
+                    password: person.password,
                 },
             }),
             signInAnswer,
@@ -147,7 +157,7 @@ export async function signInStaff(
     }
     const { mfa_challenge: challenge, token } = first;
     if (challenge === undefined) {
-        throw new Error(`Medusa asks ${person} for no second step.`);
+        throw new Error(`Medusa asks ${person.name} for no second step.`);
     }
     const response = await sendFreshCode(await readSecret(person), (code) =>
         request.post(`${address}/auth/mfa/challenges/${challenge.id}/verify`, {
@@ -160,6 +170,17 @@ export async function signInStaff(
         headers: withToken(complete.token),
     });
     if (!session.ok()) {
-        throw new Error(`${person} got no session.`);
+        throw new Error(`${person.name} got no session.`);
     }
+}
+
+export async function signInStaff(
+    request: APIRequestContext,
+    person: StaffPerson,
+): Promise<void> {
+    await signInAs(request, {
+        email: emailOf(person),
+        name: person,
+        password: passwordOf(person),
+    });
 }

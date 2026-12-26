@@ -25,7 +25,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Dishes
   - Waits for: P10-T002
   - Done when: the tests cover each refusal of the spec, a save halfway that fails, and two people at once
-- [ ] **P10-T004** [P] Tell the shop about changes, with unit tests.
+- [x] **P10-T004** [P] Tell the shop about changes, with unit tests.
   - Files: `M/subscribers/catalogue/changed.ts`, `M/subscribers/catalogue/changed.test.ts`
   - Lines: Dishes, FR-035
   - Waits for: P10-T001
@@ -72,12 +72,12 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Start and end of offer prices, Dish
   - Waits for: P10-T003, P10-T004
   - Done when: scenarios 24 to 26, 34 and 35 have a test, with an offer that starts and ends while a cart is open; each route of Medusa is asked with the body that its own form sends; a normal price below a running offer asks first, ends the offer, and undoes both when the save fails
-- [ ] **P10-T011** [P] Publish at the planned time, with tests against a started Medusa.
+- [x] **P10-T011** [P] Publish at the planned time, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/publish-planned.ts`, `M/workflows/catalogue/publish-planned.test.ts`, `M/jobs/publish-planned.ts`
   - Lines: Dish, Package
   - Waits for: P10-T003, P10-T012
   - Done when: a dish that may not be published stays a draft and gives one alert
-- [ ] **P10-T012** Write packages, with tests against a started Medusa.
+- [x] **P10-T012** Write packages, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/save-package.ts`, `M/workflows/catalogue/save-package.test.ts`, `M/api/admin/shop/packages/route.ts`, `M/api/admin/shop/packages/[id]/route.ts`, `M/api/admin/shop/packages/price/route.ts`
   - Holds: every row of the table "Package"; the four rules through `packages/money`; percentage from 0 to 100; at least one dish; amounts of 1 and more
   - Lines: Package, Packages

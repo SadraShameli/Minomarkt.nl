@@ -85,6 +85,15 @@ const newsletterRequest: MailRequest = {
     page: '/',
 };
 
+const doubtfulRequests = [
+    {
+        name: 'Twijfelachtig',
+        values: {
+            request: { ...contactRequest, box: RequestBox.Doubtful },
+        },
+    },
+];
+
 export const alertSamples: AlertSamples = {
     [AlertKind.OrderNew]: [
         { name: usual, values: { order: inventShopOrder() } },
@@ -281,6 +290,21 @@ export const alertSamples: AlertSamples = {
     [AlertKind.RequestNew]: [
         { name: 'Contact', values: { request: contactRequest } },
         { name: 'Catering', values: { request: cateringRequest } },
+        ...doubtfulRequests,
+        {
+            name: 'Lang bericht',
+            values: {
+                request: {
+                    ...contactRequest,
+                    answers: [
+                        {
+                            label: 'Bericht',
+                            value: 'Een lang bericht. '.repeat(250).trim(),
+                        },
+                    ],
+                },
+            },
+        },
     ],
     [AlertKind.ReviewNew]: [
         {
@@ -539,15 +563,10 @@ for (const alert of Object.values(AlertKind)) {
 
 export const shopSamples: Samples<MailOrSmsKind> = {
     ...mailSamples,
-    [MessageKind.ShopFormNew]: alertSamples[AlertKind.RequestNew],
-    [MessageKind.ShopFormDoubtful]: [
-        {
-            name: usual,
-            values: {
-                request: { ...contactRequest, box: RequestBox.Doubtful },
-            },
-        },
-    ],
+    [MessageKind.ShopFormNew]: alertSamples[AlertKind.RequestNew].filter(
+        ({ values }) => values.request.box === RequestBox.Active,
+    ),
+    [MessageKind.ShopFormDoubtful]: doubtfulRequests,
     [MessageKind.ShopFormNewsletter]: [
         { name: usual, values: { request: newsletterRequest } },
         {

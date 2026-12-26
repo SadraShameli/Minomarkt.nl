@@ -1,23 +1,24 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import {
     type PlacedOrder,
     PlaceOrderInput,
 } from '@minomarkt/shared/shapes/order';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import { Channel } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '../../../../../../lib/problem.ts';
-import { readCustomer } from '../../../../../../modules/people/access/require-customer.ts';
 import { originOf } from '../../../../../../workflows/account/order-origin.ts';
 import { orderAndPay } from '../../../../../../workflows/checkout/order-and-pay.ts';
-import { requireOwnCart } from '../../../../../../workflows/checkout/own-cart.ts';
 import { readInput } from '../../../../../read-input.ts';
 import {
-    fieldsOf,
-    visitorActor,
+    actionOf,
     type VisitorRequest,
 } from '../../../visitor.ts';
+import {
+    answerWithCart,
+    requireCartOfVisitor,
+} from '../../answer-with-cart.ts';
 
 function requireTime(pickup: unknown): void {
     if (pickup === undefined || pickup === null) {
@@ -29,26 +30,20 @@ function requireTime(pickup: unknown): void {
 }
 
 export async function POST(
-    { auth_context, body, params, scope }: VisitorRequest,
-    response: MedusaResponse<PlacedOrder>,
+    request: VisitorRequest,
+    response: MedusaResponse<PlacedOrder | Refusal>,
 ): Promise<void> {
-    const cartId = params.id ?? '';
-    const customer = await readCustomer(scope, auth_context);
-    await requireOwnCart(scope, {
-        cartId,
-        customerId: customer?.customerId ?? null,
+    const { scope } = request;
+    const cartId = await requireCartOfVisitor(request);
+    await answerWithCart(scope, response, cartId, async () => {
+        const action = actionOf(request);
+        requireTime(action.pickup);
+        const input = readInput(PlaceOrderInput, {
+            ...action,
+            cartId,
+            overTheLimit: false,
+        });
+        const origin = await originOf(scope, cartId, input.origin);
+        return orderAndPay(scope, { ...input, origin });
     });
-    const fields = fieldsOf(body);
-    requireTime(fields.pickup);
-    const input = readInput(PlaceOrderInput, {
-        ...fields,
-        actor: visitorActor(customer),
-        cartId,
-        channel: Channel.Site,
-        overTheLimit: false,
-    });
-    const origin = await originOf(scope, cartId, input.origin);
-    response
-        .set('cache-control', 'no-store')
-        .json(await orderAndPay(scope, { ...input, origin }));
 }

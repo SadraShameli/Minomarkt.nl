@@ -1,0 +1,113 @@
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { CartSubject } from '@minomarkt/shared/values/order';
+import { describe, expect, it } from 'vitest';
+
+import type { CheckedCoupon } from '../../../src/workflows/cart/check-coupon.ts';
+import {
+    changesOf,
+    lostCodes,
+} from '../../../src/workflows/cart-reading/cart-changes.ts';
+
+const dish = { id: 'toast', name: 'Toast' };
+const group = { id: 'sauce', name: 'Saus' };
+
+function coupon(
+    code: string,
+    problem: ShopProblem | null = null,
+): CheckedCoupon {
+    return { code, discount: null, problem, promotionId: code };
+}
+
+const tooLow: ShopProblem = {
+    code: ProblemCode.CouponMinimum,
+    values: { amountCents: 1500, code: 'ZOMER' },
+};
+
+const waitsForEmail: ShopProblem = {
+    code: ProblemCode.CouponEmail,
+    values: { address: 'missing', code: 'VRIEND' },
+};
+
+describe('the coupons that fell away', () => {
+    it('are those that no longer count, without the points', () => {
+        expect(
+            lostCodes(
+                ['ZOMER', 'points', 'VRIEND', 'HERFST', 'WEG'],
+                [
+                    coupon('ZOMER', tooLow),
+                    coupon('VRIEND', waitsForEmail),
+                    coupon('HERFST'),
+                ],
+            ),
+        ).toEqual(['ZOMER', 'WEG']);
+    });
+
+    it('are named with their reason', () => {
+        expect(
+            changesOf({ lines: [], packages: [] }, [
+                coupon('ZOMER', tooLow),
+                coupon('WEG'),
+            ]),
+        ).toEqual([
+            { subject: CartSubject.Coupon, name: 'ZOMER', problem: tooLow },
+        ]);
+    });
+});
+
+describe('what is gone from the menu', () => {
+    const gone: ShopProblem = {
+        code: ProblemCode.DishGone,
+        values: { dish },
+    };
+    const choiceOff: ShopProblem = {
+        code: ProblemCode.ChoiceOff,
+        values: { choice: { id: 'garlic', name: 'Knoflooksaus' }, dish, group },
+    };
+    const mustChoose: ShopProblem = {
+        code: ProblemCode.ChoiceRequired,
+        values: { dish, group },
+    };
+    const packageGone: ShopProblem = {
+        code: ProblemCode.PackageGone,
+        values: {},
+    };
+
+    it('is named per dish, choice and package', () => {
+        expect(
+            changesOf(
+                {
+                    lines: [
+                        { name: 'Toast', problems: [gone] },
+                        { name: 'Toast', problems: [choiceOff] },
+                    ],
+                    packages: [
+                        {
+                            lines: [{ name: 'Toast', problems: [mustChoose] }],
+                            name: 'Lunchpakket',
+                            problems: [packageGone],
+                        },
+                    ],
+                },
+                [],
+            ).map(({ name, subject }) => [subject, name]),
+        ).toEqual([
+            [CartSubject.Dish, 'Toast'],
+            [CartSubject.Choice, 'Knoflooksaus'],
+            [CartSubject.Choice, 'Saus'],
+            [CartSubject.Package, 'Lunchpakket'],
+        ]);
+    });
+
+    it('is not a dish that is only off or short of stock', () => {
+        const problems: ShopProblem[] = [
+            { code: ProblemCode.DishOff, values: { dish } },
+            {
+                code: ProblemCode.NotEnoughStock,
+                values: { item: dish, left: 1 },
+            },
+        ];
+        expect(
+            changesOf({ lines: [{ name: 'Toast', problems }], packages: [] }, []),
+        ).toEqual([]);
+    });
+});

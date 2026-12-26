@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { pickupText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/emails/lib/dutch';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
-import { ShopProblem } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/problems';
+import { ActionKey } from '@minomarkt/shared/shapes/basics';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Channel } from '@minomarkt/shared/values/people';
+import { OrderState } from '@minomarkt/shared/values/order';
 import {
     ActionResult,
     StaffAction,
@@ -18,14 +18,23 @@ import { readProblem } from '../../lib/problem.ts';
 import { StepKind } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
-import {
-    askConfirmation,
-    useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
+import { askConfirmation } from '../../modules/staff/access/confirm.ts';
 import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
+import {
+    handOverTogether,
+    requireReadyForToday,
+} from '../orders/hand-over.ts';
+import { requireTimePassed } from '../orders/not-picked-up.ts';
 import { readAllowedStep } from '../place/change-state.ts';
+import {
+    type Asker,
+    Confirmed,
+    orderLine,
+    readConfirmed,
+} from './confirmation.ts';
 import { readInShort } from './read/order-in-short.ts';
-import { SeenOrder, StaffStep, takeStep } from './staff-steps.ts';
+import { type SeveralAnswer, SkippedOrder } from './shapes.ts';
+import { SeenOrder, takeStep } from './staff-steps.ts';
 
 export const MOST_ORDERS = 50;
 
@@ -39,41 +48,52 @@ const Orders = z
             orders.length,
     );
 
+const StepOfMany = z.enum([
+    OrderState.Preparing,
+    OrderState.Ready,
+    OrderState.NotPickedUp,
+]);
+type StepOfMany = z.infer<typeof StepOfMany>;
+
 export const StepManyBody = z.union([
-    z.strictObject({ confirmation: z.string().min(1).max(200) }),
-    z.strictObject({ orders: Orders, to: StaffStep }),
+    Confirmed,
+    z.strictObject({ orders: Orders, to: StepOfMany }),
 ]);
 export type StepManyBody = z.infer<typeof StepManyBody>;
 
-const SkippedOrder = z.object({
-    number: z.string(),
-    orderId: z.string(),
-    problem: ShopProblem.nullable(),
-});
-export type SkippedOrder = z.infer<typeof SkippedOrder>;
+export const HandOverBody = z.union([
+    Confirmed,
+    z.strictObject({ orders: Orders }),
+]);
+export type HandOverBody = z.infer<typeof HandOverBody>;
 
-const AgreedSteps = z.object({
-    key: z.string(),
+const AgreedOrders = z.object({
+    key: ActionKey,
     orders: Orders,
     skipped: z.array(SkippedOrder),
-    to: StaffStep,
 });
-type AgreedSteps = z.infer<typeof AgreedSteps>;
+type AgreedOrders = z.infer<typeof AgreedOrders>;
 
-export interface SeveralAnswer {
-    readonly done: readonly string[];
-    readonly skipped: readonly SkippedOrder[];
+const AgreedSteps = AgreedOrders.extend({ to: StepOfMany });
+
+interface Several {
+    readonly action: StaffAction;
+    readonly check: (order: SeenOrder) => Promise<unknown>;
+    readonly content?: Readonly<Record<string, unknown>>;
+    readonly title: (count: string) => string;
 }
 
 async function readOrders(
     scope: MedusaContainer,
-    orderIds: readonly string[],
+    orders: readonly SeenOrder[],
 ): Promise<ReadonlyMap<string, OrderInShort>> {
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords({ order_id: [...orderIds] });
-    const orders = await readInShort(scope, records);
-    return new Map(orders.map((order) => [order.id, order]));
+        .listOrderRecords({
+            order_id: orders.map(({ orderId }) => orderId),
+        });
+    const known = await readInShort(scope, records);
+    return new Map(known.map((order) => [order.id, order]));
 }
 
 async function problemOf(
@@ -85,87 +105,79 @@ async function problemOf(
     } catch (error) {
         const problem = readProblem(error);
         if (problem === null) {
-            captureException(error);
+            captureException(
+                new Error('A step for one of several orders stopped', {
+                    cause: error,
+                }),
+            );
         }
         return problem;
     }
 }
 
 async function eachOrder(
-    scope: MedusaContainer,
+    known: ReadonlyMap<string, OrderInShort>,
     orders: readonly SeenOrder[],
     work: (order: SeenOrder) => Promise<unknown>,
 ): Promise<SeveralAnswer> {
-    const known = await readOrders(
-        scope,
-        orders.map(({ orderId }) => orderId),
-    );
-    const done: string[] = [];
-    const skipped: SkippedOrder[] = [];
+    const answer: SeveralAnswer = { done: [], skipped: [] };
     for (const order of orders) {
         const { orderId } = order;
         const problem = await problemOf(() => work(order));
         if (problem === undefined) {
-            done.push(orderId);
+            answer.done.push(orderId);
         } else {
             const number = known.get(orderId)?.number ?? '';
-            skipped.push({ number, orderId, problem });
+            answer.skipped.push({ number, orderId, problem });
         }
     }
-    return { done, skipped };
+    return answer;
 }
 
-function lineOf({ name, number, pickup }: OrderInShort): string {
-    return [
-        `#${number}`,
-        pickup === null ? 'zonder afhaaltijd' : pickupText(pickup),
-        name || 'Verwijderd',
-    ].join(', ');
+function lineOf(order: OrderInShort): string {
+    return order.toCollectCents > 0
+        ? `${orderLine(order)} · nog te ontvangen ${amountText(order.toCollectCents)}`
+        : orderLine(order);
 }
 
-async function askToStep(
+function countText(count: number): string {
+    return count === 1 ? '1 bestelling' : `${count} bestellingen`;
+}
+
+async function askSeveral(
     scope: MedusaContainer,
-    person: StaffPerson,
+    { person }: Asker,
     orders: readonly SeenOrder[],
-    to: StaffStep,
+    { action, check, content = {}, title }: Several,
 ): Promise<SeveralAnswer> {
-    const checked = await eachOrder(scope, orders, ({ orderId, seenState }) =>
-        readAllowedStep(scope, {
-            kind: StepKind.Forward,
-            orderId,
-            seenState,
-            to,
-        }),
-    );
+    const known = await readOrders(scope, orders);
+    const checked = await eachOrder(known, orders, check);
     if (checked.done.length === 0) {
         return checked;
     }
     const wanted = orders.filter(({ orderId }) =>
         checked.done.includes(orderId),
     );
-    const known = await readOrders(scope, checked.done);
-    const count = wanted.length;
-    const content: AgreedSteps = {
+    const agreed: AgreedOrders = {
         key: randomUUID(),
         orders: wanted,
-        skipped: [...checked.skipped],
-        to,
+        skipped: checked.skipped,
     };
     return askConfirmation(
         scope,
         person,
-        StaffAction.OrderStepMany,
-        { ...content },
+        action,
+        { ...content, ...agreed },
         [
-            `${count === 1 ? '1 bestelling' : `${count} bestellingen`} naar '${ORDER_STATE_NAMES[to]}':`,
-            ...checked.done.flatMap((id) => {
-                const order = known.get(id);
-                return order ? [`${lineOf(order)}.`] : [];
+            title(countText(wanted.length)),
+            ...wanted.flatMap(({ orderId }) => {
+                const order = known.get(orderId);
+                return order ? [lineOf(order)] : [];
             }),
             ...(checked.skipped.length === 0
                 ? []
                 : [
-                      `Kan niet meer en wordt overgeslagen: ${checked.skipped
+                      `Kan nu niet en wordt overgeslagen: ${checked.skipped
                           .map(({ number }) => `#${number}`)
                           .join(', ')}.`,
                   ]),
@@ -174,30 +186,86 @@ async function askToStep(
     );
 }
 
-async function carryOut(
+function askToStep(
     scope: MedusaContainer,
-    person: StaffPerson,
-    { key, orders, skipped: skippedBefore, to }: AgreedSteps,
+    asker: Asker,
+    orders: readonly SeenOrder[],
+    to: StepOfMany,
 ): Promise<SeveralAnswer> {
-    const actor = actorOf(person);
-    const { done, skipped } = await eachOrder(scope, orders, ({ orderId, seenState }) =>
-        takeStep(scope, to, {
-            actor,
-            channel: Channel.Dashboard,
-            key: `${key}:${orderId}`,
-            orderId,
-            seenState,
-        }),
+    return askSeveral(scope, asker, orders, {
+        action: StaffAction.OrderStepMany,
+        check: async (order) => {
+            await readAllowedStep(scope, {
+                ...order,
+                kind: StepKind.Forward,
+                to,
+            });
+            if (to === OrderState.NotPickedUp) {
+                await requireTimePassed(scope, order.orderId);
+            }
+        },
+        content: { to },
+        title: (count) => `${count} op ‘${ORDER_STATE_NAMES[to]}’ zetten:`,
+    });
+}
+
+export function askToHandOver(
+    scope: MedusaContainer,
+    asker: Asker,
+    orders: readonly SeenOrder[],
+): Promise<SeveralAnswer> {
+    return askSeveral(scope, asker, orders, {
+        action: StaffAction.OrderHandOverMany,
+        check: async (order) => {
+            await readAllowedStep(scope, {
+                ...order,
+                kind: StepKind.Forward,
+                to: OrderState.PickedUp,
+            });
+            await requireReadyForToday(scope, order.orderId);
+        },
+        title: (count) => `${count} als opgehaald markeren:`,
+    });
+}
+
+export async function stepMany(
+    scope: MedusaContainer,
+    asker: Asker,
+    body: StepManyBody,
+): Promise<SeveralAnswer> {
+    if (!('confirmation' in body)) {
+        return askToStep(scope, asker, body.orders, body.to);
+    }
+    const action = StaffAction.OrderStepMany;
+    const { key, orders, skipped, to } = await readConfirmed(
+        scope,
+        asker,
+        action,
+        body,
+        AgreedSteps,
+    );
+    const actor = actorOf(asker.person);
+    const { channel } = asker;
+    const taken = await eachOrder(
+        await readOrders(scope, orders),
+        orders,
+        (order) =>
+            takeStep(scope, to, {
+                ...order,
+                actor,
+                channel,
+                key: `${key}:${order.orderId}`,
+            }),
     );
     const answer: SeveralAnswer = {
-        done,
-        skipped: [...skippedBefore, ...skipped],
+        done: taken.done,
+        skipped: [...skipped, ...taken.skipped],
     };
     await writeLog(scope, {
-        action: StaffAction.OrderStepMany,
-        channel: Channel.Dashboard,
+        action,
+        channel,
         details: {
-            orders: [...done],
+            orders: answer.done,
             skipped: answer.skipped.map(({ orderId }) => orderId),
             to,
         },
@@ -209,17 +277,57 @@ async function carryOut(
     return answer;
 }
 
-export async function stepMany(
+export async function carryOutHandOver(
     scope: MedusaContainer,
-    person: StaffPerson,
-    body: StepManyBody,
+    { channel, person }: Asker,
+    content: unknown,
+): Promise<SeveralAnswer> {
+    const { key, orders, skipped } = AgreedOrders.parse(content);
+    const known = await readOrders(scope, orders);
+    const answers = await handOverTogether(scope, {
+        actor: actorOf(person),
+        channel,
+        key,
+        orders,
+    });
+    return {
+        done: answers.flatMap(({ isDone, orderId }) =>
+            isDone ? [orderId] : [],
+        ),
+        skipped: [
+            ...skipped,
+            ...answers.flatMap(({ isDone, orderId, problem }) =>
+                isDone
+                    ? []
+                    : [
+                          {
+                              number: known.get(orderId)?.number ?? '',
+                              orderId,
+                              problem,
+                          },
+                      ],
+            ),
+        ],
+    };
+}
+
+export async function handOverMany(
+    scope: MedusaContainer,
+    asker: Asker,
+    body: HandOverBody,
 ): Promise<SeveralAnswer> {
     if (!('confirmation' in body)) {
-        return askToStep(scope, person, body.orders, body.to);
+        return askToHandOver(scope, asker, body.orders);
     }
-    const agreed = await useConfirmation(scope, person, body.confirmation, {
-        action: StaffAction.OrderStepMany,
-        channel: Channel.Dashboard,
-    });
-    return carryOut(scope, person, AgreedSteps.parse(agreed));
+    return carryOutHandOver(
+        scope,
+        asker,
+        await readConfirmed(
+            scope,
+            asker,
+            StaffAction.OrderHandOverMany,
+            body,
+            AgreedOrders,
+        ),
+    );
 }

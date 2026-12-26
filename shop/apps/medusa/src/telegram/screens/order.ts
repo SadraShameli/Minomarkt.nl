@@ -1,0 +1,63 @@
+import { ScreenCode } from '@minomarkt/emails/chat/buttons';
+import { Sign } from '@minomarkt/emails/chat/texts';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { Role } from '@minomarkt/shared/values/people';
+
+import { readProblem } from '../../lib/problem.ts';
+import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
+import { readOrder } from '../../workflows/staff-orders/read/read-order.ts';
+import { openPersonal } from '../access.ts';
+import { HOME_BUTTON } from '../answer.ts';
+import { orderScreen } from '../card.ts';
+import type { ShopContext } from '../context.ts';
+import { toScreen } from '../order-list.ts';
+import type { TelegramPart } from '../part.ts';
+import type { Screen } from '../screen.ts';
+
+export function orderNotFound(number: string): Screen {
+    return {
+        back: [
+            toScreen(ScreenCode.Search, `${Sign.Search} Zoeken`),
+            HOME_BUTTON,
+        ],
+        isPrivate: true,
+        isProtected: false,
+        sections: [
+            {
+                lines: [
+                    'Controleer het bestelnummer of zoek op naam, telefoonnummer of product.',
+                ],
+            },
+        ],
+        sign: Sign.Warning,
+        title: `Bestelling #${number} niet gevonden`,
+    };
+}
+
+export async function showOrder(
+    { shop }: ShopContext,
+    number: string,
+): Promise<Screen> {
+    try {
+        const { order_id: orderId } = await findRecord(shop.scope, number);
+        await openPersonal(shop, ScreenCode.Order, orderId);
+        return orderScreen(await readOrder(shop.scope, orderId), new Date());
+    } catch (error) {
+        if (readProblem(error)?.code !== ProblemCode.NotFound) {
+            throw error;
+        }
+        return orderNotFound(number);
+    }
+}
+
+const part: TelegramPart = {
+    screens: [
+        {
+            code: ScreenCode.Order,
+            open: (context, { subject }) => showOrder(context, subject),
+            role: Role.Staff,
+        },
+    ],
+};
+
+export default part;

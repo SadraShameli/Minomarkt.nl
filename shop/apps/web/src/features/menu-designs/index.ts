@@ -1,6 +1,7 @@
 export {
     categories,
     designFields,
+    designGroup,
     type DesignSettings,
     type DesignValues,
     image,

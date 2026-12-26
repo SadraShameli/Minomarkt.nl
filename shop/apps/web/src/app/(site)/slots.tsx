@@ -1,4 +1,12 @@
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ComponentType, ReactNode } from 'react';
+
+import { CartProvider } from '~/features/cart';
+import { ConsentPlace } from '~/features/consent/consent-place';
+import { OrderWindowPlace } from '~/features/dish';
+import { EarlyScript } from '~/features/measuring/early-script';
+import { VisitorPlace } from '~/features/menu/visitor-place';
+import { NewsletterForm } from '~/features/requests';
 
 type Piece = ComponentType | null;
 type Provider = ComponentType<{ children: ReactNode }>;
@@ -26,12 +34,12 @@ interface Slots {
 export const SLOTS: Slots = {
     account: null,
     cartCount: null,
-    consent: null,
-    early: null,
+    consent: ConsentPlace,
+    early: EarlyScript,
     menuSections: null,
     messagesFromCart: null,
-    newsletterForm: null,
-    orderWindow: null,
-    providers: [],
+    newsletterForm: NewsletterForm,
+    orderWindow: OrderWindowPlace,
+    providers: [NuqsAdapter, VisitorPlace, CartProvider],
     search: null,
 };

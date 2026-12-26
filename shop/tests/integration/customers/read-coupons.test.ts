@@ -10,9 +10,9 @@ import { COUPONS_MODULE } from '../../../apps/medusa/src/modules/coupons/index.t
 import type { CouponsService } from '../../../apps/medusa/src/modules/coupons/service.ts';
 import { CouponWork } from '../../../apps/medusa/src/workflows/customers/check-coupon-change.ts';
 import { CouponInput } from '../../../apps/medusa/src/workflows/customers/coupon-input.ts';
+import { CouponState } from '../../../apps/medusa/src/workflows/customers/coupon-state.ts';
 import {
     CouponQuestion,
-    CouponState,
     readCoupon,
     readCoupons,
 } from '../../../apps/medusa/src/workflows/customers/read/coupons.ts';
