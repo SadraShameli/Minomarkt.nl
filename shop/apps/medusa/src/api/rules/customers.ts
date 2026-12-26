@@ -131,7 +131,7 @@ export const customers: PartRules = {
         ownerRow(
             Method.Delete,
             '/admin/shop/coupons/:id',
-            StaffAction.CouponStop,
+            StaffAction.CouponRemove,
         ),
         ownerRow(
             Method.Post,
@@ -147,7 +147,7 @@ export const customers: PartRules = {
         ownerRow(
             Method.Delete,
             '/admin/promotions/:id',
-            StaffAction.CouponStop,
+            StaffAction.CouponRemove,
         ),
         {
             address: '/store/shop/privacy/file',

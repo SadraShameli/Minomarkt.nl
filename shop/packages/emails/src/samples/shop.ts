@@ -271,6 +271,13 @@ export const alertSamples: AlertSamples = {
     ],
     [AlertKind.PointsFailed]: [
         { name: usual, values: { ...order, booking: PointsKind.Earned } },
+        {
+            name: 'Bij een klant',
+            values: {
+                booking: PointsKind.Expired,
+                customerId: customer.customerId,
+            },
+        },
     ],
     [AlertKind.PointsSkipped]: [
         { name: usual, values: { ...order, booking: PointsKind.Redeemed } },
