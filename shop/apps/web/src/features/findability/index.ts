@@ -16,7 +16,9 @@ export {
 } from './descriptions';
 export { StructuredData } from './structured-data';
 export { cateringNode } from './structured-data/catering';
+export { dishNode } from './structured-data/dish';
 export { organizationNode } from './structured-data/organization';
+export { packageNode } from './structured-data/package';
 export { restaurantNode } from './structured-data/restaurant';
 export type { ShopFacts } from './structured-data/shop-facts';
 export { type DescribedPage, storeNode } from './structured-data/store';

@@ -1,0 +1,84 @@
+import type {
+    Category,
+    Dish,
+    DishReview,
+} from '@minomarkt/shared/shapes/catalogue';
+import type { ProductLeaf } from 'schema-dts';
+
+import { lowestPrice, offerNode, stateOfDish } from './offer';
+import { ratingNode, reviewNodes } from './reviews';
+import { fullAddress, SHOP_NAME, type ShopFacts } from './shop-facts';
+import { withoutEmpty } from './without-empty';
+
+interface ShownDish {
+    readonly address: string;
+    readonly categories: readonly Pick<Category, 'id' | 'kind' | 'name'>[];
+    readonly dish: Dish;
+    readonly reviews: readonly DishReview[];
+}
+
+export const SHOP_BRAND = { '@type': 'Brand', name: SHOP_NAME } as const;
+
+export function categoriesOf<Known extends Pick<Category, 'id'>>(
+    { categoryIds }: Pick<Dish, 'categoryIds'>,
+    categories: readonly Known[],
+): readonly Known[] {
+    return categoryIds.flatMap((categoryId) =>
+        categories.filter(({ id }) => id === categoryId),
+    );
+}
+
+export function dishNode(
+    { address, categories, dish, reviews }: ShownDish,
+    { siteAddress }: Pick<ShopFacts, 'siteAddress'>,
+): ProductLeaf {
+    const url = fullAddress(address, { siteAddress });
+    const ownCategories = categoriesOf(dish, categories);
+    const priceCents = lowestPrice(dish);
+    return withoutEmpty({
+        '@id': `${url}#product`,
+        '@type': 'Product',
+        aggregateRating: ratingNode(dish.rating, reviews),
+        brand: SHOP_BRAND,
+        category: ownCategories[0]?.name ?? null,
+        description: dish.text || dish.description,
+        image: [
+            ...new Set(
+                dish.photos.map((photo) =>
+                    fullAddress(photo.address, { siteAddress }),
+                ),
+            ),
+        ],
+        name: dish.name,
+        offers:
+            priceCents === null
+                ? null
+                : offerNode({
+                      address: url,
+                      lines: [
+                          {
+                              categoryKinds: ownCategories.map(
+                                  ({ kind }) => kind,
+                              ),
+                              name: dish.name,
+                              packaged: dish.packaged,
+                          },
+                      ],
+                      priceCents,
+                      siteAddress,
+                      state: stateOfDish(dish.availability),
+                      wasCents: null,
+                  }),
+        review: reviewNodes(reviews),
+        sku: dish.productNumber || dish.googleId,
+        url,
+        weight:
+            dish.weightGrams === null || dish.weightGrams === 0
+                ? null
+                : {
+                      '@type': 'QuantitativeValue',
+                      unitCode: 'GRM',
+                      value: dish.weightGrams,
+                  },
+    });
+}
