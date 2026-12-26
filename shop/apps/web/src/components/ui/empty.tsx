@@ -1,12 +1,17 @@
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "~/lib/utils"
 
-function Empty({ className, ...props }: React.ComponentProps<"div">) {
+function Empty({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"div"> & { variant?: "default" | "white" }) {
   return (
     <div
       data-slot="empty"
       className={cn(
-        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance",
+        "w-full min-w-0 rounded-[28px] px-5 py-6.5 text-primary-950 desktop:rounded-[44px] desktop:p-14",
+        variant === "white" ? "bg-white" : "bg-primary-100",
         className
       )}
       {...props}
@@ -18,19 +23,19 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-header"
-      className={cn("flex max-w-sm flex-col items-center gap-2", className)}
+      className={className}
       {...props}
     />
   )
 }
 
 const emptyMediaVariants = cva(
-  "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "mb-space-14 w-fit [&_svg]:pointer-events-none",
   {
     variants: {
       variant: {
-        default: "bg-transparent",
-        icon: "flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
+        default: "",
+        icon: "grid size-10 place-items-center rounded-pill bg-primary-950 text-white [&_svg]:size-size-22",
       },
     },
     defaultVariants: {
@@ -59,7 +64,7 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="empty-title"
       className={cn(
-        "text-sm font-medium tracking-tight",
+        "text-[calc(clamp(32px,3.6vw,52px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance",
         className
       )}
       {...props}
@@ -72,7 +77,7 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
     <div
       data-slot="empty-description"
       className={cn(
-        "text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+        "mt-space-14 text-pretty [&_a]:font-bold [&_a]:link-line-always",
         className
       )}
       {...props}
@@ -85,7 +90,7 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="empty-content"
       className={cn(
-        "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
+        "mt-space-24 flex flex-wrap items-center gap-space-14",
         className
       )}
       {...props}
