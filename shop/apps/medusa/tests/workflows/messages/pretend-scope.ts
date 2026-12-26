@@ -1,0 +1,121 @@
+import { asValue } from '@medusajs/framework/awilix';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    ContainerRegistrationKeys,
+    createMedusaContainer,
+    Modules,
+} from '@medusajs/framework/utils';
+import { vi } from 'vitest';
+
+import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
+import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+import type {
+    AddedMessage,
+    NewMessage,
+} from '../../../src/modules/system/service.ts';
+import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+
+export interface PretendChat {
+    readonly bot: string;
+    readonly chat_id: string;
+    readonly forms: readonly string[];
+    readonly id: string;
+}
+
+export interface Pretend {
+    readonly blocked: Set<string>;
+    readonly chats: PretendChat[];
+    readonly contact: Record<string, unknown>;
+    readonly emit: ReturnType<typeof vi.fn>;
+    readonly logger: { error: ReturnType<typeof vi.fn> };
+    readonly rows: AddedMessage[];
+    readonly scope: MedusaContainer;
+}
+
+export const CHATS: readonly PretendChat[] = [
+    {
+        bot: 'kitchen',
+        chat_id: '-1000000000001',
+        forms: ['catering', 'contact'],
+        id: 'tgchat_group',
+    },
+    { bot: 'kitchen', chat_id: '1001', forms: [], id: 'tgchat_owner' },
+    { bot: 'kitchen', chat_id: '1002', forms: [], id: 'tgchat_staff' },
+    { bot: 'off', chat_id: '1001', forms: [], id: 'tgchat_bot_off' },
+];
+
+export function makePretend(): Pretend {
+    const rows: AddedMessage[] = [];
+    const chats: PretendChat[] = [];
+    const blocked = new Set<string>();
+    const contact: Record<string, unknown> = {
+        email: 'anna@example.test',
+        shipping_address: { phone: '0612345678' },
+    };
+    const emit = vi.fn(async () => {});
+    const logger = { error: vi.fn() };
+    const scope = createMedusaContainer();
+    scope.register(
+        SYSTEM_MODULE,
+        asValue({
+            addMessages: async (messages: readonly NewMessage[]) => {
+                const added = messages
+                    .filter(({ key }) => !rows.some((row) => row.key === key))
+                    .map((message, index) => ({
+                        ...message,
+                        id: `msg_${rows.length + index + 1}`,
+                    }));
+                rows.push(...added);
+                return added;
+            },
+            listMessages: async ({ key }: { key: string[] }) =>
+                rows.filter((row) => key.includes(row.key)),
+            removeUnsentMessages: async (ids: readonly string[]) => {
+                const kept = rows.filter(
+                    ({ channel, id, state }) =>
+                        !ids.includes(id) ||
+                        (channel !== 'dashboard' &&
+                            (state === 'sending' || state === 'sent')),
+                );
+                rows.splice(0, rows.length, ...kept);
+            },
+        }),
+    );
+    scope.register(
+        PEOPLE_MODULE,
+        asValue({
+            listBlockedAddresses: async ({
+                email_key,
+            }: {
+                email_key: string;
+            }) => (blocked.has(email_key) ? [{ id: 'blocked_1' }] : []),
+        }),
+    );
+    scope.register(
+        TELEGRAM_MODULE,
+        asValue({ listTelegramChats: async () => chats }),
+    );
+    scope.register(
+        STAFF_MODULE,
+        asValue({
+            listStaffMembers: async () => [
+                { accounts: [{ telegram_user_id: '1001' }] },
+            ],
+        }),
+    );
+    scope.register(
+        ContainerRegistrationKeys.QUERY,
+        asValue({ graph: async () => ({ data: [contact] }) }),
+    );
+    scope.register(ContainerRegistrationKeys.LOGGER, asValue(logger));
+    scope.register(
+        Modules.EVENT_BUS,
+        asValue({
+            clearGroupedEvents: async () => {},
+            emit,
+            releaseGroupedEvents: async () => {},
+        }),
+    );
+    return { blocked, chats, contact, emit, logger, rows, scope };
+}
