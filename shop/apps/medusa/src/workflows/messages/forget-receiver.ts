@@ -53,7 +53,8 @@ function speaksOf(
     if (values === null) {
         return false;
     }
-    const content = JSON.stringify(openContent(values)).toLowerCase();
+    const { sms, values: own } = openContent(values);
+    const content = JSON.stringify([own, sms]).toLowerCase();
     return addresses.some((address) =>
         content.includes(address.toLowerCase()),
     );
