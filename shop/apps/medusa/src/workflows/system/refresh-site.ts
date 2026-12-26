@@ -27,8 +27,8 @@ const KEYS_PER_TURN = '500';
 
 const NO_CACHE = [
     'claim-orders:',
-    'code:',
-    'handle:',
+    'content-code:',
+    'content-handle:',
     'order-pass',
     `${LimitName.ReorderClick}:`,
 ].map((start) => `${CACHE_START}${start}`);

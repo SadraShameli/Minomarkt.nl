@@ -78,19 +78,23 @@ describe('emptying the caches', () => {
         calls.send
             .mockResolvedValueOnce(['7', ['mc:123', 'mc:order-pass']])
             .mockResolvedValueOnce([1])
-            .mockResolvedValueOnce(['0', ['mc:code:abc']]);
+            .mockResolvedValueOnce(['0', ['mc:content-code:abc']]);
         await refresh();
         expect(
             calls.send.mock.calls.filter(([command]) => command === 'UNLINK'),
         ).toEqual([['UNLINK', ['mc:123']]]);
     });
 
-    it.each(['limit:login_ip:1', 'sess:1', 'mc:handle:1', 'mc:claim-orders:1'])(
-        'never takes %s for a cache',
-        (key) => {
-            expect(isCache(key)).toBe(false);
-        },
-    );
+    it.each([
+        'limit:login_ip:1',
+        'sess:1',
+        'mc:claim-orders:1',
+        'mc:content-code:1',
+        'mc:content-handle:1',
+        'mc:reorder_click:1',
+    ])('never takes %s for a cache', (key) => {
+        expect(isCache(key)).toBe(false);
+    });
 
     it('names what did not answer', async () => {
         calls.fetch.mockRejectedValue(new Error('no answer'));
