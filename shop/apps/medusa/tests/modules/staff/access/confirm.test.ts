@@ -261,12 +261,8 @@ describe('useConfirmation', () => {
             useConfirmation(scope, OWNER, code, CANCEL),
         );
         expect(problem).toEqual({
-            code: ProblemCode.NotPossibleNow,
-            values: {
-                at: '2027-01-09T12:05:00.000Z',
-                person: null,
-                state: 'expired',
-            },
+            code: ProblemCode.ConfirmationExpired,
+            values: {},
         });
         expect(log).toEqual([
             expect.objectContaining({ result: 'expired', subject: '1042' }),
@@ -280,7 +276,7 @@ describe('useConfirmation', () => {
         const problem = await problemOf(
             useConfirmation(scope, OWNER, older, CANCEL),
         );
-        expect(problem?.code).toBe(ProblemCode.NotPossibleNow);
+        expect(problem?.code).toBe(ProblemCode.ConfirmationExpired);
         await expect(
             useConfirmation(scope, OWNER, newer, CANCEL),
         ).resolves.toEqual({ orderId: 'order_1' });

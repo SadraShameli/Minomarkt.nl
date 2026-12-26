@@ -112,13 +112,18 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 
 | Function | Path | Signature |
 | --- | --- | --- |
-| `requireStaff`, `requireRole` | `modules/staff/access/require-staff.ts` | `(scope, auth, action?) => Promise<StaffPerson>`, or a `ShopProblem` |
-| `requireTelegramPerson` | `modules/staff/access/telegram-person.ts` | `(scope, chatId, userId) => Promise<StaffPerson>` |
-| `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key)` |
+| `requireStaff` | `modules/staff/access/require-staff.ts` | `(scope, auth, action?) => Promise<StaffPerson>`. Not signed in, removed or an old session: Medusa's own 401. `second_step_needed` without a second step, `not_allowed` for a wrong role, which it also writes in the log |
+| `requireStaffSettingUp` | Same file | `(scope, auth) => Promise<StaffPerson>`. The same without the need for a second step, for the addresses under "Setting up" |
+| `requireRole`, `hasRole` | Same file | `(scope, person, action, channel) => Promise<StaffPerson>`, writes a refusal in the log; `(person, role) => boolean` |
+| `requireTelegramPerson`, `readTelegramPerson` | `modules/staff/access/telegram-person.ts` | `(scope, chatId, userId, bot) => Promise<StaffPerson>`, or `not_allowed`; the second, with the same input, gives `{ person, refusal }`, with `not_linked` or `chat_off` as refusal |
+| `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key) => Promise<{ id, name, paper }>`, or the same 401 for every reason; `(scope, stationId, jobId) => Promise<void>`, or `not_possible_now` |
+| `isSameSecret` | `lib/same-secret.ts` | `(given, expected) => boolean`, in constant time. An empty secret is never the same |
 | `requireCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId }>`. Compares the token with `sessions_valid_after` |
 | `encryptText`, `decryptText` | `modules/system/settings/cipher.ts` | `(value) => string`; `(stored) => string`, throws when it cannot be read. Text only: a file goes in as base64 |
-| `askConfirmation`, `useConfirmation`, `cancelConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines)`; `(scope, person, code) => content` |
-| `logAction` | `workflows/access/log-action.ts` | Step: `{ person, action, subject, result, details, key }`. Also queues the line in the topic "Log" (`staff_log`) |
+| `askConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines, { subject, orders? })`. Always ends with `needs_confirmation` |
+| `useConfirmation`, `cancelConfirmation` | Same file | `(scope, person, code, { action, channel }) => Promise<unknown>`: the stored content, to be checked with a schema; `(scope, person, code, channel) => Promise<void>`. Both refuse with `confirmation_used`, `confirmation_expired` or `not_allowed`, and write it in the log |
+| `logAction` | `workflows/access/log-action.ts` | Step: `{ person, channel, action, subject, result, details, key, title }`. `person` is the `Actor` of the workflow; the channel `site` writes nothing. `subject` is an id, order number or day, or null. `title` is the name of the dish or choice, only for `availability.set`, and only for the chat. `details` has only the fields of `LOG_DETAILS` in `modules/staff/access/log-details.ts`; another field stops the workflow. `changed: false` in it keeps the chat silent. Also queues the line in the topic "Log" (`staff_log`). When the workflow is undone it adds a row `failed` |
+| `writeLog`, `writeRefused`, `logView`, `actorOf` | `modules/staff/access/log.ts` | Outside a workflow: `(scope, entry)`, with the fields of `logAction` without `title`; `(scope, person, { action, channel, details, subject })`; `(scope, { person, channel, screen, subject })`, one row in 10 minutes; `(staffPerson) => Actor` |
 | `readSettings`, `readKey` | `modules/system/settings/read.ts` | `(group, { fresh? })`; `(group, name) => { ok, value }` or `{ ok: false, reason }` |
 | `countAttempt`, `isReached` | `api/limits/count.ts` | `(limit, subject) => Promise<{ allowed, waitSeconds }>` |
 | `useConfirmedAction`, `useStaff`, `OwnerOnly` | `admin/components/access/` | For dashboard screens |
