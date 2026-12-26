@@ -78,6 +78,15 @@ describe('forgetting what was measured of orders', () => {
         expect(measured()).toContain('one');
     });
 
+    it('keeps the token as long as the key is missing', async () => {
+        readKey.mockResolvedValue({ ok: false, reason: 'missing' });
+        const { measured, scope } = orders();
+        const answer = { isForgotten: false, status: null };
+        await expect(forgetMeasuring(scope, ['one'])).resolves.toEqual(answer);
+        await expect(forgetMeasuring(scope, ['one'])).resolves.toEqual(answer);
+        expect(measured()).toContain('one');
+    });
+
     it('asks nothing outside the live shop and says so', async () => {
         vi.stubEnv('SHOP_MODE', 'test');
         const { measured, scope } = orders();

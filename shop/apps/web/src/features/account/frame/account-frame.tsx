@@ -13,6 +13,7 @@ import {
     AccountTabs,
     hasTabs,
 } from './account-navigation';
+import { AccountQuestionPlace } from './account-question';
 import { SECTION_LOOKS } from './section-looks';
 import type { AccountSection } from './sections';
 
@@ -40,7 +41,6 @@ export interface AccountFrameProps {
     readonly drawing?: DrawingName;
     readonly introduction?: string;
     readonly opening?: ReactNode;
-    readonly question?: ReactNode;
     readonly section: AccountSection;
     readonly showsPoints: boolean;
     readonly tone?: PanelTone;
@@ -51,7 +51,6 @@ export function AccountFrame({
     drawing,
     introduction,
     opening,
-    question,
     section,
     showsPoints,
     tone,
@@ -62,11 +61,11 @@ export function AccountFrame({
 
     return (
         <Panels className={ACCOUNT_ROOM}>
-            <Panel className={cn(
-                    OPENING,
-                    picture && 'pb-[59px] desktop:pb-14',
-                )} tone={tone ?? look.tone}>
-                {question}
+            <Panel
+                className={cn(OPENING, picture && 'pb-[59px] desktop:pb-14')}
+                tone={tone ?? look.tone}
+            >
+                <AccountQuestionPlace />
                 <AccountNavigation
                     section={section}
                     showsPoints={showsPoints}

@@ -1,14 +1,14 @@
 import { asValue } from '@medusajs/framework/awilix';
+import { OrderState } from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { OrderEventName } from '../../../src/modules/google-analytics/schemas.ts';
 import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import {
-    EventAnswer,
-    readKeptMeasuring,
-} from '../../../src/workflows/measuring/measured-orders.ts';
-import { prepareAlgoliaOrder } from '../../../src/workflows/measuring/send-algolia-order.ts';
+import { EventAnswer } from '../../../src/workflows/measuring/measured-orders.ts';
 import { forgetVisitorNumber } from '../../../src/workflows/measuring/refuse-measuring.ts';
+import { prepareOrderEvent } from '../../../src/workflows/measuring/send-order-event.ts';
 import {
+    hoursAgo,
     makeRecord,
     NOT_CHOSEN,
     NOW,
@@ -62,23 +62,32 @@ describe('refusing to be measured afterwards', () => {
 
     it('sends nothing at a pickup afterwards', async () => {
         const order = new PretendOrder();
-        const record = makeRecord({ id: 'record', measuring: YES });
-        order.records = [record];
+        const record = makeRecord({
+            id: 'record',
+            picked_up_at: hoursAgo(1),
+            state: OrderState.PickedUp,
+        });
         order.scope.register({
             [ORDERS_MODULE]: asValue({
-                listOrderRecords: async () =>
-                    record.measuring === null ? [] : [record],
+                listOrderLineAmounts: async () => order.amounts,
+                listOrderRecords: async (filters: Row) =>
+                    'measuring' in filters && record.measuring === null
+                        ? []
+                        : [record],
                 updateOrderRecords: async ({ data }: { data: Row }) =>
                     Object.assign(record, data),
             }),
         });
-        await forgetVisitorNumber(order.scope, YES.clientId);
-        expect(record.measuring).toBeNull();
-        expect(
-            readKeptMeasuring({ channel: 'site', measuring: null }),
-        ).toBeNull();
+        const pickup = { event: OrderEventName.Purchase, orderId: ORDER };
+        const before = await prepareOrderEvent(order.scope, pickup);
+        expect(before.event).not.toBeNull();
+
+        await forgetVisitorNumber(order.scope, NOT_CHOSEN.clientId);
         await expect(
-            prepareAlgoliaOrder(order.scope, { orderId: ORDER }),
-        ).resolves.toMatchObject({ result: { answer: EventAnswer.Never } });
+            prepareOrderEvent(order.scope, pickup),
+        ).resolves.toEqual({
+            event: null,
+            result: { answer: EventAnswer.Never },
+        });
     });
 });

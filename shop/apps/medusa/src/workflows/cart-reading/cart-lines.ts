@@ -118,6 +118,7 @@ export function toCartPackages(facts: LineFacts): CartPackage[] {
                 maximumPieces: line.pieces,
             };
         });
+        const problems = facts.isHeld ? [] : problemsOfPackage(copies, facts);
         const dishesCents = sum(lines.map(({ totalCents }) => totalCents));
         const savingCents = sum(
             copies.map(
@@ -138,19 +139,20 @@ export function toCartPackages(facts: LineFacts): CartPackage[] {
                 name: ordered.name,
                 photo: offered?.squarePhoto ?? offered?.photo ?? null,
                 pieces: copies.length,
-                maximumPieces: mostPieces(
-                    first.lines,
-                    copies.length,
-                    facts.rows.filter(({ id }) => !ownIds.has(id)),
-                    facts,
-                ),
+                maximumPieces:
+                    problems.length > 0
+                        ? copies.length
+                        : mostPieces(
+                              first.lines,
+                              copies.length,
+                              facts.rows.filter(({ id }) => !ownIds.has(id)),
+                              facts,
+                          ),
                 lines,
                 dishesCents,
                 savingCents,
                 totalCents: dishesCents - savingCents,
-                problems: facts.isHeld
-                    ? []
-                    : problemsOfPackage(copies, facts),
+                problems,
             },
         ];
     });

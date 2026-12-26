@@ -1,3 +1,4 @@
+import type { ReportCell } from '@minomarkt/emails/lib/report-value';
 import { toEuros } from '@minomarkt/money';
 import { momentText } from '@minomarkt/print/receipt/texts';
 import {
@@ -9,7 +10,6 @@ import {
 import { json2csv } from 'json-2-csv';
 
 import type { FileFrame } from './file-layout.tsx';
-import type { ReportCell } from './value-text.ts';
 
 const STARTS_A_FORMULA = /^\s*[=+\-@]/;
 const TITLE_ROW = 1;

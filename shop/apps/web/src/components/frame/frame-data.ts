@@ -2,7 +2,6 @@ import 'server-only';
 
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { dayOf } from '@minomarkt/shared/dates';
 import { captureException } from '@sentry/nextjs';
@@ -21,6 +20,7 @@ import {
     readMenus,
     readPageLinks,
 } from '~/server/content';
+import { routeAddress } from '~/components/map/shop-map';
 import { pickupSummary } from '~/components/page/opening-text';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
@@ -63,7 +63,6 @@ const FooterChoices = z.object({
 
 type FooterChoices = z.infer<typeof FooterChoices>;
 
-const ROUTE = 'https://google.com/maps/dir/';
 const MENU_ADDRESS = '/menu/';
 const CONTACT_ADDRESS = '/contact/';
 const NO_MENU: NavigationSource['menu'] = {
@@ -128,24 +127,6 @@ function linksOf(items: readonly MenuItemView[]): LinkView[] {
     return items
         .map(({ link }) => link)
         .filter(({ address }) => address !== '');
-}
-
-function routeTo(settings: null | SiteSettings): null | string {
-    if (!settings) {
-        return null;
-    }
-    const { googleMapsPlaceId, googleMapsPlaceName } = settings.keys;
-    const { city, postcode, street } = settings.company.address;
-    const destination = googleMapsPlaceName || `${street}, ${postcode} ${city}`;
-    const question = new URLSearchParams({
-        api: '1',
-        destination,
-        ...(googleMapsPlaceId && {
-            destination_place_id: googleMapsPlaceId,
-        }),
-    });
-
-    return `${ROUTE}?${question.toString()}`;
 }
 
 function partnersOf(
@@ -213,7 +194,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             links: linksOf(menus?.[MenuPlace.Footer] ?? FIXED_ITEMS),
             newsletter: newsletterOf(choices),
             partners: partnersOf(choices, logos),
-            routeAddress: routeTo(settings),
+            routeAddress: settings && routeAddress(settings.keys),
             shopName: SHOP_NAME,
             showsLogo: choices?.settings.showLogo ?? false,
             showsSocials: choices?.settings.showSocials ?? true,

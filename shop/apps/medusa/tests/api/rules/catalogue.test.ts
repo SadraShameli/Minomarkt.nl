@@ -160,6 +160,16 @@ describe('the addresses of the catalogue', () => {
     });
 
     it.each([
+        ['POST', '/admin/price-lists'],
+        ['POST', '/admin/price-lists/plist_1'],
+        ['DELETE', '/admin/price-lists/plist_1'],
+        ['POST', '/admin/price-lists/plist_1/prices/batch'],
+        ['POST', '/admin/price-lists/plist_1/products'],
+    ])('open %s %s to the owner', (method, address) => {
+        expect(findRule(method, address)?.role).toBe(Access.Owner);
+    });
+
+    it.each([
         ['POST', '/admin/products/prod_1/variants'],
         ['DELETE', '/admin/products/prod_1/variants/variant_1'],
         ['POST', '/admin/product-options'],

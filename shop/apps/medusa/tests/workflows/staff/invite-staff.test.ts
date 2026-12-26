@@ -101,7 +101,7 @@ describe('inviting staff', () => {
         });
         await expect(
             invite({ telegramNumbers: ['1001'] }),
-        ).rejects.toMatchObject({ code: 'shop:details_missing' });
+        ).rejects.toMatchObject({ code: 'shop:still_used' });
         expect(shop.members).toHaveLength(1);
     });
 

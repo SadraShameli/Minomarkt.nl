@@ -1,4 +1,8 @@
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import type { ReportView } from '@minomarkt/shared/shapes/report';
+import {
+    MessageKind,
+    ReportKind,
+} from '@minomarkt/shared/values/message-kinds';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import type { ChatKind } from '../define.ts';
@@ -13,8 +17,45 @@ const line = {
     title: null,
 };
 
+const report: ReportView = {
+    blocks: [
+        {
+            figures: [
+                {
+                    earlier: [
+                        {
+                            label: 'Vorige week',
+                            value: { kind: 'count', value: 9 },
+                        },
+                    ],
+                    label: 'Bestellingen',
+                    value: { kind: 'count', value: 12 },
+                },
+                {
+                    earlier: [],
+                    label: 'Bestelwaarde',
+                    value: { kind: 'cents', value: 18_250 },
+                },
+            ],
+            kind: 'figures',
+            title: 'Bestellingen',
+        },
+    ],
+    contents: 'Zonder geannuleerde bestellingen.',
+    dateName: 'Afhaaldag: 9 jan 2027',
+    madeAt: '2027-01-09T16:00:00.000Z',
+    title: 'Voorbeeldrapport',
+};
+
+const reportSamples = [{ name: 'Gewone dag', values: report }];
+
 export const chatSamples: Samples<ChatKind> = {
     ...alertSamples,
+    [ReportKind.Morning]: reportSamples,
+    [ReportKind.Evening]: reportSamples,
+    [ReportKind.GoogleDay]: reportSamples,
+    [ReportKind.GoogleWeek]: reportSamples,
+    [ReportKind.GoogleMonth]: reportSamples,
     [MessageKind.StaffLog]: [
         {
             name: 'Gerecht uit tot morgen',

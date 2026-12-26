@@ -154,7 +154,7 @@ describe('the deposits report', () => {
         expect(rowsOf(all, 'Gerechten met statiegeld')).toHaveLength(2);
     });
 
-    it.each(['dranken', 'cat_drinks'])(
+    it.each(['dranken', 'cat_drinks', 'Dranken'])(
         'lists the dishes without one in %s',
         async (category) => {
             const drinks = await report({ category });
