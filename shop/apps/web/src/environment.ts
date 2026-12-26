@@ -17,6 +17,7 @@ export const environment = createEnv({
         PAYLOAD_SECRET: z.string().min(32),
         PHOTOS_FOLDER: z.string().startsWith('/'),
         REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+        RENDER_URL: webAddress,
         SHOP_CHECK_KEY: z.string().min(32),
         SITE_ADDRESS: webAddress,
         SITE_KEY: z.string().min(32),
