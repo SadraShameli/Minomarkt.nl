@@ -19,6 +19,7 @@ Every agent that writes code for the new shop reads this file first, then the fi
    After every change of a Payload field run `payload migrate:create <name>` in `shop/apps/web` and commit its files: nothing makes those tables by itself any more. A local shop made before this stops at the start and prints the command to begin again once.
 7. No comments in any file. Names explain the code. No `any`, fixed values as `as const` or enums, colours only from the theme, never red, Dutch texts with "je".
 8. Simple code: no dead code, no options that nobody uses, no second way for the same thing.
+   Prices come only from `amountText` in `@minomarkt/shared/amounts` and look as today: "€16,00".
 
 ## Names that changed after the tasks were written
 

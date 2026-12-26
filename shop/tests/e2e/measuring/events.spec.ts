@@ -248,7 +248,7 @@ const MOMENTS: Readonly<
         await page.goto('/menu/');
         const field = page
             .getByRole('main')
-            .getByRole('searchbox', { name: 'Zoek een gerecht' });
+            .getByRole('searchbox', { name: 'Waar ben je naar op zoek?' });
         await field.pressSequentially('Burger');
         await page.waitForTimeout(SETTLED_MS);
         await field.fill('gast@example.test');

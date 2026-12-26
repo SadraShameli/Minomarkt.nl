@@ -41,7 +41,7 @@ test(
         await steps.order('bak-driehoog');
         await steps.openCart();
         await steps.says(
-            'Je hebt 80 Mino Punten. Wissel ze in voor € 4,00 korting.',
+            'Je hebt 80 Mino Punten. Wissel ze in voor €4,00 korting.',
         );
         await steps.summary.getByRole('button', { name: SPEND }).click();
         await steps.says('Je Mino Punten-korting is toegepast.');
@@ -54,7 +54,7 @@ test(
         await steps.says('Je Mino Punten-korting is verwijderd.');
         await steps.costs(PLAIN.priceCents);
         await steps.says(
-            'Je hebt 80 Mino Punten. Wissel ze in voor € 4,00 korting.',
+            'Je hebt 80 Mino Punten. Wissel ze in voor €4,00 korting.',
         );
     },
 );
@@ -110,7 +110,7 @@ test('one point below the minimum gives no button', async ({
     const steps = await startMember(page, messages, owner, 49);
     await steps.order('bak-driehoog');
     await steps.openCart();
-    await steps.says('Nog 1 punt tot € 2,50 korting');
+    await steps.says('Nog 1 punt tot €2,50 korting');
     await expect(
         steps.summary.getByRole('progressbar', {
             name: 'Voortgang naar je Mino Punten-korting',
@@ -126,7 +126,7 @@ test('4.6 a guest reads what an account would give', async ({ page }) => {
     await steps.order('bak-driehoog');
     await steps.openCart();
     await steps.says(
-        'Met een account spaar je 10 Mino Punten (€ 0,50) met deze bestelling.',
+        'Met een account spaar je 10 Mino Punten (€0,50) met deze bestelling.',
     );
     await steps.summary
         .getByRole('link', { name: 'Inloggen of account aanmaken' })

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey, Id } from '@minomarkt/shared/shapes/basics';

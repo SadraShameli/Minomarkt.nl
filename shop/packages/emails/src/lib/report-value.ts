@@ -1,10 +1,10 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import {
     type ReportValue,
     ReportValueKind,
 } from '@minomarkt/shared/shapes/report';
 
 import { shortDayText } from '../chat/texts.ts';
-import { amountText } from './dutch.ts';
 
 export type ReportCell = ReportValue | null;
 

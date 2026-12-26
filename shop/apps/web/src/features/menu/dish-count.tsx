@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -8,7 +9,7 @@ import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
-import { amountText, priceNow } from './dish-price';
+import { priceNow } from './dish-price';
 import { useOrderActions } from './order-actions';
 
 export type CountedDish = Pick<

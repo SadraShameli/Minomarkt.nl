@@ -96,7 +96,7 @@ describe('the money in the question', () => {
             '\u00A0',
             ' ',
         );
-        expect(text).toBe('€ 62,00 via iDEAL, € 18,50 zelf teruggeven');
+        expect(text).toBe('€62,00 via iDEAL, €18,50 zelf teruggeven');
     });
 });
 

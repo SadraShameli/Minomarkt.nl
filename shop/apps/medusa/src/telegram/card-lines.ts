@@ -1,12 +1,13 @@
 import { CHAT_MESSAGES, MESSAGES } from '@minomarkt/emails';
 import { bold, italic, type Line } from '@minomarkt/emails/chat/markup';
 import { shortMomentText, Sign } from '@minomarkt/emails/chat/texts';
-import { amountText, pickupText } from '@minomarkt/emails/lib/dutch';
+import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import {
     attentionText,
     historyText as textOfEntry,
 } from '@minomarkt/emails/lib/order-texts';
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type {
     HistoryEntry,

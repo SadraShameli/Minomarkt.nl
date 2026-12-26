@@ -1,4 +1,4 @@
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { ChangePreview } from '@minomarkt/shared/shapes/refund';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 

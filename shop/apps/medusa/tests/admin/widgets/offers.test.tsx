@@ -56,10 +56,10 @@ it('shows price, offer, saving and what customers see', async () => {
     const asked = showOffers({});
     expect(await cellsOf('Verzonnen schotel')).toEqual([
         'Verzonnen schotel',
-        '€ 10,00',
-        '€ 8,00',
-        '€ 2,00',
-        '€ 9,50',
+        '€10,00',
+        '€8,00',
+        '€2,00',
+        '€9,50',
     ]);
     expect(asked[0]?.address).toBe('/admin/shop/offers?list=plist_1');
     expect(
@@ -94,7 +94,7 @@ it('names a missing price, and no saving below zero', async () => {
     );
     expect((await cellsOf('Zonder prijs')).slice(1, 4)).toEqual([
         'offerList.noPrice',
-        '€ 8,00',
+        '€8,00',
         'offerList.noSaving',
     ]);
     expect((await cellsOf('Goedkoper'))[3]).toBe('offerList.noSaving');

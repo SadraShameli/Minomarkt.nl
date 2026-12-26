@@ -110,7 +110,7 @@ describe('choosing a way to pay', () => {
 describe('what stands with the last button', () => {
     it('is the total, the time, the way and the cooling-off period', () => {
         show();
-        expect(screen.getByText('€ 25,00')).toBeDefined();
+        expect(screen.getByText('€25,00')).toBeDefined();
         expect(
             screen.getByText('Afhalen op zaterdag 9 januari, 18:00 - 18:15.'),
         ).toBeDefined();

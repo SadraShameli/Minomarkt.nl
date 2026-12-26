@@ -27,6 +27,7 @@ export const Placing = z.object({
             name: z.string(),
             choices: LineChoices,
             amounts: LineAmounts,
+            depositInPriceCents: Cents,
         }),
     ),
 });

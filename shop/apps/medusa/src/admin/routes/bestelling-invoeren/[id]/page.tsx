@@ -7,7 +7,7 @@ import {
     Text,
     toast,
 } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';

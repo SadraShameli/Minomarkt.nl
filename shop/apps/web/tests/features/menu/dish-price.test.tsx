@@ -36,31 +36,31 @@ function textOf(
 
 describe('DishPrice', () => {
     it('writes cents as euros', () => {
-        expect(textOf({})).toBe('€ 9,50');
+        expect(textOf({})).toBe('€9,50');
     });
 
     it('says "vanaf" when the price depends on a choice', () => {
-        expect(textOf({ priceFrom: true })).toBe('vanaf € 9,50');
+        expect(textOf({ priceFrom: true })).toBe('vanaf €9,50');
     });
 
     it('shows an offer with the old price for a screen reader', () => {
         const offer = { endsAt: null, priceCents: 800, wasCents: 950 };
 
         expect(textOf({ offer })).toBe(
-            'Oorspronkelijke prijs: € 9,50 € 8,00',
+            'Oorspronkelijke prijs: €9,50 €8,00',
         );
     });
 
     it('leaves the old price out when it may not be shown', () => {
         const offer = { endsAt: null, priceCents: 800, wasCents: null };
 
-        expect(textOf({ offer })).toBe('€ 8,00');
+        expect(textOf({ offer })).toBe('€8,00');
     });
 
     it('counts the pieces and names the unit', () => {
         expect(
             textOf({ unit: DishUnit.Kilo }, { pieces: 3, showsUnit: true }),
-        ).toBe('€ 28,50 per kilo');
+        ).toBe('€28,50 per kilo');
     });
 
     it('shows nothing without a price', () => {

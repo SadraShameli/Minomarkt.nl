@@ -17,7 +17,7 @@ vi.mock('~/components/messages', () => ({
 function part(isWaiting: boolean, longest?: WaitingLimit) {
     return (
         <Waiting data-testid="part" isWaiting={isWaiting} longest={longest}>
-            <WaitingPart>€ 9,50</WaitingPart>
+            <WaitingPart>€9,50</WaitingPart>
         </Waiting>
     );
 }
@@ -49,7 +49,7 @@ it('says that it waits and keeps the old content', () => {
     const { getByRole, getByTestId } = render(part(true));
 
     expect(getByTestId('part').getAttribute('aria-busy')).toBe('true');
-    expect(getByTestId('part').textContent).toBe('€ 9,50');
+    expect(getByTestId('part').textContent).toBe('€9,50');
     expect(getByRole('status').textContent).toBe('Even geduld');
 });
 

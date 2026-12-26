@@ -84,11 +84,11 @@ describe('the old and the new order', () => {
             <ChangeCompare preview={preview} state={OrderState.Received} />,
         );
         const text = plain(container.textContent);
-        expect(text).toContain('De klant krijgt terug: € 4,00 via Mollie.');
+        expect(text).toContain('De klant krijgt terug: €4,00 via Mollie.');
         expect(text).toContain(
-            'Gezinsbox is niet meer compleet. De pakketkorting van € 4,00 vervalt.',
+            'Gezinsbox is niet meer compleet. De pakketkorting van €4,00 vervalt.',
         );
-        expect(text).toContain('€ 25,00');
-        expect(text).toContain('€ 21,00');
+        expect(text).toContain('€25,00');
+        expect(text).toContain('€21,00');
     });
 });

@@ -173,19 +173,20 @@ function couponTotals(amounts: readonly LineAmounts[]): Amounts['coupons'] {
 export function orderAmounts(
     lines: readonly OrderLine[],
     removed: readonly LineAmounts[],
+    depositCents: number,
     points: { readonly earned: number; readonly spent: number },
 ): Amounts {
     const amounts = [...lines.flatMap((line) => line.amounts), ...removed];
-    const ofPart = (part: AmountPart): AmountColumns =>
-        addColumns(amounts.filter((row) => row.part === part));
     return {
         lines: amounts,
         rates: sumPerRate(amounts),
         total: addColumns(amounts),
         coupons: couponTotals(amounts),
         packages: packagesOf(lines),
-        goodsCents: ofPart(AmountPart.Goods).grossCents,
-        depositCents: ofPart(AmountPart.Deposit).netCents,
+        goodsCents: addColumns(
+            amounts.filter(({ part }) => part === AmountPart.Goods),
+        ).grossCents,
+        depositCents,
         pointsSpent: points.spent,
         pointsEarned: points.earned,
     };

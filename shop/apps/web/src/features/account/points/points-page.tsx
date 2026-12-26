@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type {
     OwnPoints,
     PointsQuestion,
@@ -17,7 +18,6 @@ import { OrderPageLink } from '~/components/page/order-page-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Pager } from '~/components/page/pager';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';

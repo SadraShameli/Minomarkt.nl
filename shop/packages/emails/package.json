@@ -13,7 +13,6 @@
     },
     "dependencies": {
         "@date-fns/tz": "catalog:",
-        "@minomarkt/money": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@minomarkt/theme": "workspace:*",
         "date-fns": "catalog:",

@@ -327,12 +327,12 @@ describe('receiptDataSchema', () => {
                 {
                     qty: 2,
                     name: 'Invented Soup',
-                    amount: '€ 11,00',
+                    amount: '€11,00',
                     meta: [{ key: 'Saus', value: 'Knoflooksaus' }],
                 },
             ],
-            fees: [{ label: 'Waarvan btw 9%', amount: '€ 0,91' }],
-            total: '€ 11,00',
+            fees: [{ label: 'Waarvan btw 9%', amount: '€0,91' }],
+            total: '€11,00',
             note: '',
             i18n: { totalLabel: 'Totaal' },
         };
