@@ -243,8 +243,14 @@ async function runShop(
         );
         const loading = { ...settings, NODE_ENV: 'development', TZ: 'UTC' };
         await makeTables(loading, stop);
+        const MEDUSA_PUBLISHABLE_KEY =
+            (await databases.publishableKey(stop)) ?? '';
+        await keepSettings({ MEDUSA_PUBLISHABLE_KEY });
         console.log("Programma's starten...");
-        for (const program of describePrograms(settings)) {
+        for (const program of describePrograms({
+            ...settings,
+            MEDUSA_PUBLISHABLE_KEY,
+        })) {
             programs.push(
                 await RunningProgram.start(program, settings.SITE_KEY),
             );
@@ -252,10 +258,6 @@ async function runShop(
         await Promise.all(
             programs.map((program) => program.waitUntilUp(stop)),
         );
-        const publishableKey = await databases.publishableKey(stop);
-        if (publishableKey) {
-            await keepSettings({ MEDUSA_PUBLISHABLE_KEY: publishableKey });
-        }
         await makeContentTables(settings, stop);
         if (programs.some(({ isMedusa, isUp }) => isMedusa && isUp)) {
             await fillShop(loading, isEmptyShop, stop);
