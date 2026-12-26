@@ -141,6 +141,12 @@ export const catalogue = {
         noText: 'Foto zonder omschrijving',
         order: "Volgorde van de foto's",
     },
+    preview: {
+        blocked:
+            'Je browser hield het nieuwe tabblad tegen. Sta pop-ups toe en probeer het opnieuw.',
+        hint: 'Je ziet wat is opgeslagen. De link werkt een uur.',
+        open: 'Bekijk voorbeeld',
+    },
     problems: {
         aField: 'een veld',
         changed_meanwhile:
