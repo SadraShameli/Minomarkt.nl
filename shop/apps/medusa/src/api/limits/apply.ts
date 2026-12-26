@@ -49,7 +49,10 @@ const PAUSE_IN_MS = 200;
 const PAUSES = 50;
 
 const fields = z.record(z.string(), z.unknown());
-const keptAnswer = z.object({ body: z.unknown(), status: z.number() });
+const keptAnswer = z.object({
+    body: z.unknown().optional(),
+    status: z.number(),
+});
 
 export interface LimitedCall {
     readonly customerId?: string;

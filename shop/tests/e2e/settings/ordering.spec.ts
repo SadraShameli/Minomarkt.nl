@@ -7,7 +7,12 @@ import type { Page } from '@playwright/test';
 import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
 import { dashboard, readLog } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { openStore, type Store } from '../fixtures/store.ts';
+import { readSetting } from '../fixtures/settings.ts';
+import {
+    openStore,
+    type ReadyCart,
+    type Store,
+} from '../fixtures/store.ts';
 import {
     confirmIn,
     ON_SITE_WITHIN_MS,
@@ -18,9 +23,31 @@ import {
 } from './settings-page.ts';
 
 const MENU = '/producten/';
+const CHECKOUT = '/afrekenen/';
 const OFF = 'Online bestellen staat op dit moment uit.';
 const ORDER_BUTTON = /^Bestel(?:len)?\s/;
+const REOPENS_AT = '2035-01-09T12:00';
+const REOPENS =
+    'Je kunt weer bestellen vanaf dinsdag 9 januari om 12:00.';
+const CART_WORKS_MS = 7 * 24 * 60 * 60 * 1000;
 const ALLOW = 'Eén testbestelling toestaan';
+
+async function giveCart(
+    site: Page,
+    { cartId }: ReadyCart,
+): Promise<void> {
+    const keptUntil = Math.floor((Date.now() + CART_WORKS_MS) / 1000);
+    await site.context().addCookies([
+        {
+            httpOnly: true,
+            name: '__Host-mino_cart',
+            sameSite: 'Lax',
+            secure: true,
+            url: readSetting('SITE_ADDRESS'),
+            value: `${cartId}.${keptUntil}`,
+        },
+    ]);
+}
 
 async function openOrdering(page: Page): Promise<void> {
     await openGroup(page, SettingGroup.Ordering);
@@ -89,9 +116,18 @@ test.describe('stopping and starting ordering', () => {
             });
     });
 
-    test('refuses who is at the checkout and keeps the cart', async () => {
+    test('refuses who is at the checkout and keeps the cart', async ({
+        page: site,
+    }) => {
         const cart = await store.fillCart();
-        await stopOrdering(owner.page);
+        await giveCart(site, cart);
+        await site.goto(CHECKOUT);
+        const main = site.getByRole('main');
+        await expect(main.getByLabel('Voornaam').first()).toBeVisible();
+        await stopOrdering(owner.page, REOPENS_AT);
+        await site.reload();
+        await expect(main).toContainText(OFF);
+        await expect(main).toContainText(REOPENS);
         const refused = await store.tryToPlace(cart);
         expect(refused.ok()).toBe(false);
         expect(await refused.json()).toMatchObject({
@@ -120,11 +156,8 @@ test.describe('stopping and starting ordering', () => {
         await expect(buttons.first()).toBeVisible();
         const dishesBefore = await dishes.count();
 
-        await stopOrdering(owner.page, '2035-01-09T12:00');
-        await expectOnMenu(site, [
-            OFF,
-            'Je kunt weer bestellen vanaf dinsdag 9 januari om 12:00.',
-        ]);
+        await stopOrdering(owner.page, REOPENS_AT);
+        await expectOnMenu(site, [OFF, REOPENS]);
         await expect(buttons).toHaveCount(0);
         await expect(dishes).toHaveCount(dishesBefore);
 
@@ -140,12 +173,14 @@ test.describe('stopping and starting ordering', () => {
         mollie,
         page: site,
     }) => {
-        const { orderId, payAddress } = await store.order(WayToPay.Online);
-        if (payAddress === null) {
-            throw new Error('An order that is paid online has a pay page.');
-        }
+        const { address, orderId } = await store.order(WayToPay.Online);
         await stopOrdering(owner.page);
-        await site.goto(payAddress);
+        await site.goto(address);
+        await site
+            .getByRole('main')
+            .getByRole('link', { name: 'Verder met betalen' })
+            .first()
+            .click();
         await mollie.answer(PaymentChoice.Paid);
         await expect
             .poll(

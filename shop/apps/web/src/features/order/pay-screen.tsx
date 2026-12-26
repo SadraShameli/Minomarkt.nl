@@ -21,7 +21,11 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import type { AskedOrder } from './order-address';
-import { CONTACT_LINK, OrderButtonLink } from './order-links';
+import {
+    OrderButtonItems,
+    type UsableButton,
+    usableButtons,
+} from './order-buttons';
 import { OrderRow, orderState } from './order-state';
 import { OrderSummary } from './order-summary';
 import { cardSettingsOf } from './pay/card-settings';
@@ -32,6 +36,7 @@ import {
     type WaysThatAreOn,
 } from './pay/ways-to-pay';
 import { PayForm } from './pay-form';
+import type { ShopPages } from './shop-pages';
 
 const CLOSED_ROWS: readonly OrderRow[] = [
     OrderRow.ExpiredTimeOver,
@@ -40,11 +45,9 @@ const CLOSED_ROWS: readonly OrderRow[] = [
     OrderRow.ExpiredBankChecks,
 ];
 
-const CARD = 'rounded-[24px] desktop:rounded-[32px]';
-
 interface PayScreenProps {
     readonly order: AskedOrder;
-    readonly privacyUrl: string;
+    readonly pages: ShopPages;
     readonly settings: SiteSettings;
     readonly view: OrderView;
 }
@@ -73,9 +76,17 @@ function startOf(
     return option === undefined ? null : wayOf(option);
 }
 
-function Closed({ text }: { readonly text: string }) {
+function Closed({
+    buttons,
+    order,
+    text,
+}: {
+    readonly buttons: readonly UsableButton[];
+    readonly order: AskedOrder;
+    readonly text: string;
+}) {
     return (
-        <Card className={cn(CARD, 'justify-center')}>
+        <Card className="justify-center">
             <Alert>
                 <Icon name={IconName.Clock} />
                 <AlertContent>
@@ -83,7 +94,7 @@ function Closed({ text }: { readonly text: string }) {
                 </AlertContent>
             </Alert>
             <div className="flex flex-wrap items-center gap-x-space-28 gap-y-space-12">
-                <OrderButtonLink link={CONTACT_LINK} variant="dark" />
+                <OrderButtonItems buttons={buttons} order={order} />
             </div>
         </Card>
     );
@@ -95,7 +106,7 @@ function Moment({
     readonly pickup: NonNullable<OrderView['pickup']>;
 }) {
     return (
-        <Card className={cn(CARD, 'gap-1')}>
+        <Card className="gap-1">
             <h2 className="text-17">Afhaalmoment</h2>
             <p className="text-[clamp(26px,3vw,34px)] leading-[1.1] font-extrabold tracking-[-0.02em]">
                 <span className="inline-block first-letter:uppercase">
@@ -143,12 +154,12 @@ function Layout({
 
 export function payScreen({
     order,
-    privacyUrl,
-    settings: { company, keys, ordering, points },
+    pages,
+    settings: { company, keys, ordering, points, reviews },
     view,
 }: PayScreenProps): ReactNode {
     const { coolingOff, openCents, pickup, possible } = view;
-    const { row, text } = orderState(view, {
+    const { buttons, row, text } = orderState(view, {
         isSignedIn: false,
         phone: phoneInGroups(company.phone),
         pointsAreOn: points.enabled,
@@ -171,7 +182,7 @@ export function payScreen({
                         coolingOff={coolingOff}
                         order={order}
                         pickup={pickup}
-                        privacyUrl={privacyUrl}
+                        privacyUrl={pages.privacyUrl}
                         seller={company}
                         start={startOf(view, ways)}
                         totalCents={Math.max(0, openCents)}
@@ -183,7 +194,15 @@ export function payScreen({
     }
     return CLOSED_ROWS.includes(row) ? (
         <Layout isClosed view={view}>
-            <Closed text={text} />
+            <Closed
+                buttons={usableButtons(buttons, {
+                    googleUrl: reviews.googleUrl,
+                    order,
+                    pages,
+                })}
+                order={order}
+                text={text}
+            />
         </Layout>
     ) : null;
 }

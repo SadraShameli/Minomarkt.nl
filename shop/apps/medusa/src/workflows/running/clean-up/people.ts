@@ -89,7 +89,7 @@ export function forgetPrivacyContacts(
         () => people.listPrivacyRequests(old, ONE_BATCH),
         (ids) =>
             people.updatePrivacyRequests({
-                data: { contact: null, file: null },
+                data: { contact: null, file: null, result: null },
                 selector: { id: ids },
             }),
     );

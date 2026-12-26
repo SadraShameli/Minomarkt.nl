@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     forgetSharedLimits,
@@ -26,6 +27,7 @@ async function press(page: Page, action: string): Promise<void> {
 
 test('4.1 the page shows six views with a number', async ({ staffPage }) => {
     await openList(staffPage, {});
+    await expectAccessible(staffPage, { within: 'main' });
     for (const view of [
         'Inbox',
         'Ongelezen',

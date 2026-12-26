@@ -4,6 +4,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 
 import { FlowTag } from '../../flows.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     inNewsletterTurn,
@@ -49,6 +50,7 @@ test(
             'content',
             /noindex/,
         );
+        await expectAccessible(page);
     },
 );
 

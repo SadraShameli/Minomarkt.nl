@@ -1,8 +1,12 @@
 import { DesignPurpose } from '../designs/design';
+import { FileType } from '../format/file-type';
 import { countWord, type Word, word } from '../words';
+import { type DownloadFault, FaultReason } from './board-state';
 import {
+    type Board,
     type BoardDesign,
     type BoardScreen,
+    type ChosenDesign,
     type DesignFacts,
     isForTv,
 } from './screens';
@@ -72,4 +76,96 @@ export function oneText(design: DesignFacts, isChosen: boolean): string {
     }
 
     return word(isChosen ? 'card_remove_page' : 'card_add_page');
+}
+
+export function hintText([first]: readonly BoardDesign[]): string {
+    return word(
+        'receipt_hint',
+        first === undefined ? word('card_add') : addAllText(first),
+    );
+}
+
+export function shareText({ design, screens }: ChosenDesign): string {
+    const total = design.screens.length;
+    if (screens.length < total) {
+        return word('receipt_part', screens.length, countOf(design.screens));
+    }
+
+    return total === 1
+        ? countOf(screens)
+        : word('receipt_whole', countOf(screens));
+}
+
+export function filesText(
+    { design, screens }: ChosenDesign,
+    printKinds: readonly FileType[],
+): string {
+    const kinds = isForTv(design) ? [FileType.Png] : printKinds;
+
+    return joined(
+        kinds.map((kind) => {
+            const count = kind === FileType.Pdf ? 1 : screens.length;
+
+            return `${count} ${fileKindName(kind)}`;
+        }),
+    );
+}
+
+export function fileKindName(kind: FileType): string {
+    return kind.toUpperCase();
+}
+
+export function downloadTexts({
+    chosen,
+    screens,
+}: Pick<Board, 'chosen' | 'screens'>): {
+    readonly long: string;
+    readonly short: string;
+} {
+    if (chosen.length === 0) {
+        return {
+            long: word('download_all', screens.length),
+            short: word('download_all_short', screens.length),
+        };
+    }
+    const isMixed =
+        new Set(chosen.map(({ design }) => isForTv(design))).size > 1;
+
+    return {
+        long: word(
+            'download_some',
+            isMixed ? chosen.length : countOf(chosen),
+        ),
+        short: word('download_some', chosen.length),
+    };
+}
+
+function reasonText({
+    photo,
+    reason,
+}: Pick<DownloadFault, 'photo' | 'reason'>): string {
+    switch (reason) {
+        case FaultReason.Limit:
+            return word('failed_limit');
+        case FaultReason.Offline:
+            return word('failed_offline');
+        case FaultReason.Other:
+            return word('failed_other');
+        case FaultReason.Photo:
+            return photo
+                ? word('failed_photo_of', photo)
+                : word('failed_photo');
+    }
+}
+
+function namesOf(screens: readonly BoardScreen[]): string {
+    const names = screens.map(({ design, place }) =>
+        screens.length === 1 ? `${design.name} ${place}` : design.name,
+    );
+
+    return [...new Set(names)].join(', ');
+}
+
+export function faultText({ photo, reason, screens }: DownloadFault): string {
+    return `${namesOf(screens)}: ${reasonText({ photo, reason })}`;
 }

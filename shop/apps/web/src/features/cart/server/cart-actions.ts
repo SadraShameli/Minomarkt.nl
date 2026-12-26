@@ -1,5 +1,7 @@
 'use server';
 
+import { randomUUID } from 'node:crypto';
+
 import { ActionInput } from '@minomarkt/shared/shapes/answers';
 import {
     AddCouponInput,
@@ -15,6 +17,7 @@ import {
 } from '@minomarkt/shared/shapes/cart';
 import * as z from 'zod';
 
+import { DirectOrderField } from '~/features/menu/direct-order-field';
 import {
     addCoupon,
     addDish,
@@ -69,6 +72,15 @@ export async function submitDish(
             send: (cartId) => addDish(cartId, input),
         }),
     );
+}
+
+export async function submitDishForm(form: FormData): Promise<void> {
+    await submitDish({
+        choices: [],
+        dishId: String(form.get(DirectOrderField.DishId)),
+        key: randomUUID(),
+        pieces: Number(form.get(DirectOrderField.Pieces)),
+    });
 }
 
 export async function submitPackage(

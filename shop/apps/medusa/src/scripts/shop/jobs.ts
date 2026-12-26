@@ -1,7 +1,4 @@
-import { randomUUID } from 'node:crypto';
-
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
-import { Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     SettingGroup,
@@ -17,16 +14,15 @@ import {
     loadJobs,
     runJobOnce,
 } from '../../lib/jobs/run-job.ts';
-import { writeLog } from '../../modules/staff/access/log.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { readJobs } from '../../workflows/messages/message-overview.ts';
 import {
-    actorFrom,
     type CommandContext,
     defineCommand,
     defineWork,
     NoInput,
 } from '../shop-runner/define-command.ts';
+import { logWork } from '../shop-runner/log-work.ts';
 
 const RESULTS: Readonly<Record<JobOutcome, ActionResult>> = {
     [JobOutcome.AlreadyRan]: ActionResult.Refused,
@@ -73,28 +69,16 @@ function linesOf(name: string, answer: JobAnswer): string[] {
     }
 }
 
-async function runAndLog(
+function runAndLog(
     context: CommandContext,
     name: string,
 ): Promise<JobAnswer> {
-    const { scope } = context;
-    const person = actorFrom(context);
-    let result: ActionResult = ActionResult.Failed;
-    try {
-        const answer = await runJobOnce(scope, name);
-        result = RESULTS[answer.outcome];
-        return answer;
-    } finally {
-        await writeLog(scope, {
-            action: StaffAction.JobRun,
-            channel: Channel.System,
-            details: {},
-            key: randomUUID(),
-            person,
-            result,
-            subject: name,
-        });
-    }
+    return logWork(
+        context,
+        name,
+        () => runJobOnce(context.scope, name),
+        ({ outcome }) => RESULTS[outcome],
+    );
 }
 
 export default defineCommand({

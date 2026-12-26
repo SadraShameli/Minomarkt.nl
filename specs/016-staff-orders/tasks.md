@@ -89,7 +89,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 16 to 20 hold, and an answer never shows an amount that the server did not calculate
   - Tests: `refund.test.ts` (one dish, amount over two rates, all before pickup, all after pickup, cash, two payments, too much, old preview, two owners at once)
 
-- [ ] **P16-T010 [P] Entering and changing**
+- [x] **P16-T010 [P] Entering and changing**
   - Files: `api/admin/shop/orders/route.ts`, `api/admin/shop/orders/menu/route.ts`, `api/admin/shop/orders/[id]/change/preview/route.ts`, `api/admin/shop/orders/[id]/change/route.ts`
   - Does: preview and confirming of a new order through P02's `enter-order`, also while online ordering is stopped; the dishes, choices and packages to choose from; preview and saving of a change through `change-order`, and of name, phone and email through `change-contact`
   - Lines: Enter or change an order by hand
@@ -147,7 +147,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: nothing can be confirmed that was not in the last preview, and VAT, points and stock stand above the button
   - Tests: `refund-modal.test.tsx` (lines, amount, all, stock not answered, old preview, cash)
 
-- [ ] **P16-T017 [P] Sections on the order page**
+- [x] **P16-T017 [P] Sections on the order page**
   - Files: `admin/widgets/order-status.tsx`, `admin/widgets/order-amounts.tsx`, `admin/widgets/order-payments.tsx`, `admin/widgets/order-customer.tsx`, `admin/widgets/order-notes.tsx`, `admin/widgets/order-history.tsx`
   - Does: the spec's sections from one shared query, with points of attention first and the allergens at each line; at "Klant" the allergens the customer avoids, bold and also above the dishes, and "Bezwaar marketing"; below the amounts the points of the order; each refund with the words of the spec's table. State, amounts and history in the zone `order.details`; payments, customer and notes in `order.details.side`
   - Lines: FR-046, FR-048, Add an order note
@@ -155,7 +155,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 4, 13, 15, 28 and 31 can be followed, and the six widgets ask the server once
   - Tests: `order-payments.test.tsx` with every refund state, `order-status.test.tsx` with every point of attention
 
-- [ ] **P16-T018 [P] The list of orders with its search**
+- [x] **P16-T018 [P] The list of orders with its search**
   - Files: `admin/widgets/order-search.tsx`
   - Does: in the zone `order.list`, in the place of Medusa's table: columns of the plan, search row, filters, pages and ticking rows with `DataTable`; the steps for several orders of T014; the button to the order export of P19; the choice stands in the address, so going back keeps it
   - Lines: FR-046
@@ -163,7 +163,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 14 and 29 can be followed, no state of Medusa shows, and there is one list and no second export
   - Tests: `order-search.test.tsx`
 
-- [ ] **P16-T019 [P] Entering and changing: the pages**
+- [x] **P16-T019 [P] Entering and changing: the pages**
   - Files: `admin/routes/bestelling-invoeren/page.tsx`, `admin/routes/bestelling-invoeren/[id]/page.tsx`, `admin/components/orders/order-form/customer.tsx`, `dishes.tsx`, `choices.tsx`, `pickup.tsx`, `payment.tsx` in `order-form/`, `admin/components/orders/change-compare.tsx`
   - Does: the four parts, the choice rules from `packages/shared`, the preview, the comparison of old and new with the one line about money, the choice between link and pickup, and the tick that sends the customer the new details (`order_details`)
   - Lines: Enter or change an order by hand
@@ -173,7 +173,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ### Joining
 
-- [ ] **P16-T020 Buttons to the new pages, and the section of P20**
+- [x] **P16-T020 Buttons to the new pages, and the section of P20**
   - Files: `admin/widgets/order-status.tsx`, `admin/routes/afhalen/page.tsx`, `admin/widgets/order-messages-place.tsx`
   - Does: puts P20's `OrderMessages` on the order page; joins "Bestelling wijzigen…", "Terugbetalen…" and "Bestelling invoeren" to their screens for the owner, and removes anything the tasks left unused
   - Lines: FR-032, Refund one dish or an amount, Enter or change an order by hand

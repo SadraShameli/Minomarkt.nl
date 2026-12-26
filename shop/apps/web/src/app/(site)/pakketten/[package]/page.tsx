@@ -12,10 +12,12 @@ import {
     BreadcrumbKind,
     breadcrumbNode,
     breadcrumbOf,
+    organizationNode,
     packageMetadata,
     packageNode,
     restaurantNode,
     StructuredData,
+    websiteNode,
 } from '~/features/findability';
 import { addressOf } from '~/server/content-address';
 import { readPreviewCode } from '~/server/preview';
@@ -82,6 +84,8 @@ export default async function ShownPackagePage({ params }: PackageAddress) {
             <StructuredData
                 address={address}
                 nodes={[
+                    organizationNode(shop),
+                    websiteNode(shop),
                     packageNode(
                         {
                             address,

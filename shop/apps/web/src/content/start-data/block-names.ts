@@ -62,6 +62,10 @@ function named(block: PageBlock): Values {
     switch (block.block) {
         case 'accordion':
             return accordion(block);
+        case 'account-dashboard': {
+            const { text, title, ...rest } = block;
+            return { ...rest, heading: title, intro: text };
+        }
         case 'counter': {
             const { figures, ...rest } = block;
             return {
@@ -118,6 +122,10 @@ function named(block: PageBlock): Values {
                     label: word,
                 })),
             };
+        }
+        case 'welcome-offer': {
+            const { benefits, ...rest } = block;
+            return { ...rest, benefits: benefits.map((text) => ({ text })) };
         }
         default:
             return { ...block };

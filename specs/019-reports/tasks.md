@@ -197,19 +197,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T025, P03-T013, P03-T016
   - Done when: Day, month, quarter and own period; a difference stands above the figures and opens the order
 
-- [ ] **P19-T030** [P] VAT percentages with their start day: the address and the block on the page "Btw", on top of `set-vat-rate` of P02
+- [x] **P19-T030** [P] VAT percentages with their start day: the address and the block on the page "Btw", on top of `set-vat-rate` of P02
   - Files: `shop/apps/medusa/src/api/admin/shop/tax/rates/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/rates/route.test.ts`, `shop/apps/medusa/src/admin/routes/btw/parts/rates.tsx`
   - Lines: FR-051
   - Waits for: P02-T001 to T011; P03-T005; P19-T025, T027, P02-T025, P03-T013, P03-T016
   - Done when: Scenario 13; only the owner can read and change; `tax.rate` asks to confirm and is in the action log; a day that is not after today is refused
 
-- [ ] **P19-T028** [P] Browser tests: staff today, owner period, tax report with refund, Mollie difference, all three files, refused period
+- [x] **P19-T028** [P] Browser tests: staff today, owner period, tax report with refund, Mollie difference, all three files, refused period
   - Files: `shop/tests/e2e/reports/figures.spec.ts`, `shop/tests/e2e/reports/tax.spec.ts`
   - Lines: FR-044; FR-051; FR-052
   - Waits for: P01-T018; P02-T001 to T011; P03-T005; P19-T026, T027, T030
   - Done when: Written, not run. Scenarios 1 to 3, 9, 11, 12 and 14 to 16 are named tests
 
-- [ ] **P19-T029** Reading the whole part against the spec, today's reports in `src/Order/OrderStatsCompiler.php`, `src/Admin/Screen` and `src/Analytics`; fixing what is missing
+- [x] **P19-T029** Reading the whole part against the spec, today's reports in `src/Order/OrderStatsCompiler.php`, `src/Admin/Screen` and `src/Analytics`; fixing what is missing
   - Files: The files above
   - Lines: FR-044; FR-045; FR-051; FR-052
   - Waits for: P02-T001 to T011; P03-T005; P19-T001 to T028, T030 to T032

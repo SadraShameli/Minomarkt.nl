@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { Modules } from '@medusajs/framework/utils';
 import { priceOfPiece } from '@minomarkt/money';
 import { checkChoices } from '@minomarkt/shared/choices/check-choices';
 import {
@@ -396,7 +396,7 @@ export async function readAllergensToAvoid(
     return profile?.allergens ?? [];
 }
 
-async function nameMissingDish(
+export async function nameMissingDish(
     scope: MedusaContainer,
     problem: ShopProblem,
 ): Promise<ShopProblem> {
@@ -404,16 +404,39 @@ async function nameMissingDish(
         return problem;
     }
     const { id } = problem.values.dish;
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({ entity: 'product', fields: ['title'], filters: { id } });
-    const [product] = data;
-    return product
-        ? {
-              code: ProblemCode.DishOff,
+    const [product] = await scope
+        .resolve(Modules.PRODUCT)
+        .listProducts(
+            { id },
+            { select: ['deleted_at', 'id', 'title'], withDeleted: true },
+        );
+    return product === undefined
+        ? problem
+        : {
+              code: product.deleted_at
+                  ? ProblemCode.DishGone
+                  : ProblemCode.DishOff,
               values: { dish: { id, name: product.title } },
-          }
-        : problem;
+          };
+}
+
+async function acceptLines(
+    scope: MedusaContainer,
+    change: Omit<LineChange, 'limits' | 'sale'>,
+): Promise<readonly AcceptedLine[]> {
+    const { cart, wanted } = change;
+    const [sale, limits] = await Promise.all([
+        readSaleNow(scope, [
+            ...new Set([...cart.lines, ...wanted].map(({ dishId }) => dishId)),
+        ]),
+        readSettings(SettingGroup.Ordering),
+    ]);
+    const checked = checkLines({ ...change, limits, sale });
+    if ('problem' in checked) {
+        const { code, values } = await nameMissingDish(scope, checked.problem);
+        return throwProblem(code, values);
+    }
+    return checked.lines;
 }
 
 export async function requireLines(
@@ -422,24 +445,27 @@ export async function requireLines(
     wanted: readonly WantedLine[],
     leavingIds: readonly string[] = [],
 ): Promise<readonly AcceptedLine[]> {
-    const [sale, limits, allergenIdsToAvoid] = await Promise.all([
-        readSaleNow(scope, [
-            ...new Set([...cart.lines, ...wanted].map(({ dishId }) => dishId)),
-        ]),
-        readSettings(SettingGroup.Ordering),
-        readAllergensToAvoid(scope, cart),
-    ]);
-    const checked = checkLines({
-        allergenIdsToAvoid,
+    return acceptLines(scope, {
+        allergenIdsToAvoid: await readAllergensToAvoid(scope, cart),
         cart,
         leavingIds,
-        limits,
-        sale,
         wanted,
     });
-    if ('problem' in checked) {
-        const { code, values } = await nameMissingDish(scope, checked.problem);
-        return throwProblem(code, values);
-    }
-    return checked.lines;
+}
+
+export async function requireLinesToOrder(
+    scope: MedusaContainer,
+    { lines }: Pick<ShopCart, 'lines'>,
+): Promise<void> {
+    await acceptLines(scope, {
+        allergenIdsToAvoid: [],
+        cart: { lines: [] },
+        leavingIds: [],
+        wanted: lines.map((line) => ({
+            choices: answersFrom(line.choices),
+            dishId: line.dishId,
+            package: line.package,
+            pieces: line.pieces,
+        })),
+    });
 }

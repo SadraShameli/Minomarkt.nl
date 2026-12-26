@@ -7,7 +7,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
-import { Quote } from '../../layout/blocks.tsx';
+import { OrderHelp, Quote } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
 import { withShopName } from '../../lib/subject.ts';
 import { always } from '../../lib/useful.ts';
@@ -23,13 +23,17 @@ export const orderNote = defineMessage({
         note: z.string().min(1).max(LONGEST_NOTE),
     }),
     subject: ({ order }, shop) =>
-        withShopName(`Notitie bij bestelling #${order.number}`, shop),
+        withShopName(
+            `Er is een opmerking toegevoegd aan je bestelling #${order.number}`,
+            shop,
+        ),
     body: ({ note, order }, shop) => (
         <CustomerOrderMail
+            closing={<OrderHelp shop={shop} />}
             order={order}
             shop={shop}
             text="Er is een notitie toegevoegd aan je bestelling:"
-            title="Er is een notitie bij je bestelling"
+            title="Een notitie is toegevoegd aan je bestelling"
         >
             <Quote>{note}</Quote>
         </CustomerOrderMail>

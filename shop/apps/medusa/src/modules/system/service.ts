@@ -154,7 +154,7 @@ const CLAIM_OUTSIDE_COPY = `
     ) values (?, ?, ?, now() + interval '10 minutes')
     on conflict ("service", "subject") where "deleted_at" is null
     do update set
-        "asked_again" = "copy"."lease_until" >= now(),
+        "asked_again" = coalesce("copy"."lease_until" >= now(), false),
         "lease_until" = case
             when "copy"."lease_until" >= now() then "copy"."lease_until"
             else now() + interval '10 minutes'

@@ -16,6 +16,7 @@ import { type OrderActions, OrderActionsContext } from '~/features/menu';
 import { type CartSnapshot, CartStore } from './cart-store';
 import { WishKind } from './cart-wishes';
 import { measureCartEvent } from './measure-cart';
+import { submitDishForm } from './server/cart-actions';
 import { useWaitingLinks } from './waiting-link';
 
 export interface Cart extends CartSnapshot {
@@ -33,6 +34,7 @@ function orderActionsOf({
     return {
         addDish: (order) =>
             store.change({ kind: WishKind.AddDish, order }, [order.dishId]),
+        addDishWithoutScripts: submitDishForm,
         addPackage: (order) =>
             store.change({ kind: WishKind.AddPackage, order }, [
                 order.packageId,

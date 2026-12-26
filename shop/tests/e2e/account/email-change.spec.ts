@@ -5,6 +5,7 @@ import {
 import type { Page } from '@playwright/test';
 
 import { FlowTag } from '../../flows.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
@@ -83,6 +84,7 @@ test(
             ),
         ).toBeVisible();
         await account.expectSignedOut();
+        await expectAccessible(owner.page);
         const chosen = inventPassword();
         await owner.typeNewPassword(chosen);
         await messages.waitFor({

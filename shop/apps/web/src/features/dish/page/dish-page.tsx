@@ -9,6 +9,7 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
 import {
@@ -39,6 +40,16 @@ const ALL_DISHES = {
     title: 'Bekijk alle gerechten',
     url: '/producten/',
 } as const;
+
+function linkOf(button: Dish['relatedButton']): PageLink {
+    return button === null
+        ? ALL_DISHES
+        : {
+              opensNewTab: button.opensNewTab,
+              title: button.text,
+              url: button.address,
+          };
+}
 
 export function packagesWith(
     { id }: Pick<Dish, 'id'>,
@@ -135,12 +146,7 @@ export function DishPage({
                         <DishRow
                             depositMode={settings.ordering.depositMode}
                             dishes={related}
-                            link={{
-                                ...ALL_DISHES,
-                                title:
-                                    dish.relatedButton.trim() ||
-                                    ALL_DISHES.title,
-                            }}
+                            link={linkOf(dish.relatedButton)}
                             listName={ListName.RelatedProducts}
                             text={dish.relatedText.trim() || undefined}
                             title={

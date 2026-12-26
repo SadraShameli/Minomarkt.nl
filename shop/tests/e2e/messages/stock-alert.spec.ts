@@ -4,11 +4,11 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import type { KeptMessages } from '../fixtures/messages.ts';
-import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     dishOf,
@@ -17,6 +17,11 @@ import {
     ONE_PROJECT,
     shopIdOf,
 } from '../menu/shop-data.ts';
+import {
+    readGroup,
+    saveGroup,
+    sendConfirmed,
+} from '../settings/settings-page.ts';
 
 const DISH = 'bak-groentedek';
 const PAGE = '/voorraadmelding/';
@@ -28,41 +33,22 @@ const KINDS = [
     MessageKind.StockAlertBack,
 ] as const;
 
-const Messages = z.object({
-    content: z.object({ kinds: z.record(z.string(), z.boolean()) }),
-    version: z.string().nullable(),
-});
-
-function dashboard(path: string): string {
-    return new URL(path, readSetting('DASHBOARD_ADDRESS')).href;
-}
+const Kinds = z.record(z.string(), z.boolean());
 
 async function switchAlerts(owner: Page, isOn: boolean): Promise<void> {
-    const address = dashboard('/admin/shop/settings/messages');
-    const present = await owner.request.get(address);
-    const { content, version } = Messages.parse(await present.json());
+    const { content } = await readGroup(owner, SettingGroup.Messages);
     const changed = Object.fromEntries(KINDS.map((kind) => [kind, isOn]));
-    const saved = await owner.request.post(address, {
-        data: {
-            content: { kinds: { ...content.kinds, ...changed } },
-            version,
-        },
+    await saveGroup(owner, SettingGroup.Messages, {
+        kinds: { ...Kinds.parse(content.kinds), ...changed },
     });
-    expect(saved.ok()).toBe(true);
 }
 
 async function setDish(owner: Page, wanted: 'off' | 'on'): Promise<void> {
-    const saved = await owner.request.post(
-        dashboard('/admin/shop/availability'),
-        {
-            data: {
-                id: await shopIdOf(owner, dishOf(DISH)),
-                seen: wanted === 'on' ? 'off' : 'on',
-                wanted,
-            },
-        },
-    );
-    expect(saved.ok()).toBe(true);
+    await sendConfirmed(owner, '/admin/shop/availability', {
+        id: await shopIdOf(owner, dishOf(DISH)),
+        seen: wanted === 'on' ? 'off' : 'on',
+        wanted,
+    });
 }
 
 async function linkIn(

@@ -73,21 +73,33 @@ describe('the rest of the dish page', () => {
     it('leaves out what a dish does not have', () => {
         expect(show({})).toEqual(['Gerelateerde gerechten']);
         expect(
-            screen.getByRole('link', { name: 'Bekijk alle gerechten' }),
-        ).toHaveAttribute('href', '/producten/');
+            screen
+                .getByRole('link', { name: 'Bekijk alle gerechten' })
+                .getAttribute('href'),
+        ).toBe('/producten/');
     });
 
     it('shows usage, number and the own texts of the row', () => {
         expect(
             show({
                 productNumber: 'A-12',
+                relatedButton: {
+                    address: '/product-category/dranken/',
+                    opensNewTab: false,
+                    text: 'Bekijk de dranken',
+                },
                 relatedText: 'Lekker erbij.',
                 relatedTitle: 'Maak het compleet',
                 usage: 'Verwarm 5 minuten.',
             }),
         ).toEqual(['Gebruiksaanwijzing', 'Maak het compleet']);
-        expect(screen.getByText(/Productnummer: A-12/)).toBeInTheDocument();
-        expect(screen.getByText('Lekker erbij.')).toBeInTheDocument();
+        expect(screen.getByText(/Productnummer: A-12/)).toBeDefined();
+        expect(
+            screen
+                .getByRole('link', { name: 'Bekijk de dranken' })
+                .getAttribute('href'),
+        ).toBe('/product-category/dranken/');
+        expect(screen.getByText('Lekker erbij.')).toBeDefined();
     });
 
     it.each([

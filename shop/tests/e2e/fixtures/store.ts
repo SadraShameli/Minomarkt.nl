@@ -107,9 +107,14 @@ export class Store {
                 await this.findPackage(packageAddress),
             );
         }
-        const pickup = chooseTime(await this.freeTimes(cartId));
+        const { otherDays } = await this.status();
+        const pickup = chooseTime(
+            (await this.freeTimes(cartId)).filter(
+                (time) => !otherDays.some(({ day }) => day === time.day),
+            ),
+        );
         if (pickup === undefined) {
-            throw new Error('The invented shop has no free time.');
+            throw new Error('The invented shop has no free ordinary time.');
         }
         const { amounts } = await this.send(`/${cartId}/details`, CartView, {
             details: {
@@ -121,6 +126,10 @@ export class Store {
             },
         });
         return { cartId, pickup, totalCents: amounts.total.netCents, way };
+    }
+
+    public tryCoupon(cartId: string, code: string): Promise<APIResponse> {
+        return this.post(`/${cartId}/coupon`, { code });
     }
 
     public tryToPlace(

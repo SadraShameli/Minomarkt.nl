@@ -28,6 +28,7 @@ import {
     readPageQuestions,
 } from '../parts/questions';
 import { quotesOf } from '../parts/quotes-of';
+import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
 import { Rest } from '../parts/rest';
 import { ReviewSlider } from '../parts/review-slider';
 import type { ViewProps } from '../types';
@@ -94,13 +95,14 @@ export async function CateringView({ page, searchParams }: ViewProps) {
             ? { ...formValues, form: kind }
             : null;
 
-    const [answer, amounts, privacyUrl, pageQuestions, quotes] =
+    const [answer, amounts, privacyUrl, pageQuestions, quotes, trail] =
         await Promise.all([
             readSettings(),
             request && readPortions(request),
             readPrivacyUrl(),
             readPageQuestions(questions),
             reviews === null ? [] : quotesOf(reviews),
+            readPageBreadcrumb(page).then(trailOf),
         ]);
     const settings = isProblem(answer) ? null : answer;
     const phoneUrl = settings?.company.phone
@@ -124,6 +126,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
         ? opening.actions.filter((action) => action !== toForm)
         : opening.actions;
     const [platterBeat, startBeat] = beatsOf([
+        EntranceEffect.Rise,
         EntranceEffect.Title,
         ...[opening.text !== '', actions.length > 0]
             .filter(Boolean)
@@ -158,6 +161,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
                     text={opening.text}
                     title={opening.title}
                     tone={PanelTone.Sand}
+                    trail={trail}
                 />
                 {shownOccasions && shownOccasions.parts.length > 0 && (
                     <Panel id={idOf(occasions)}>

@@ -4,7 +4,12 @@ const FAULT_NAME = 'GoogleMenuFault';
 
 export const MenuFault = {
     ChoicesTooLong: 'choices_too_long',
+    LocationWrong: 'location_wrong',
     NoFixedPrice: 'no_fixed_price',
+    OtherAddress: 'other_address',
+    PageWrong: 'page_wrong',
+    SeveralMenus: 'several_menus',
+    SiteSilent: 'site_silent',
 } as const;
 
 export type MenuFault = (typeof MenuFault)[keyof typeof MenuFault];

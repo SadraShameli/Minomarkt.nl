@@ -70,6 +70,13 @@ export const DishCard = z.object({
 });
 export type DishCard = z.infer<typeof DishCard>;
 
+export const RelatedButton = z.object({
+    text: z.string().min(1),
+    address: z.string().min(1),
+    opensNewTab: z.boolean(),
+});
+export type RelatedButton = z.infer<typeof RelatedButton>;
+
 export const Dish = DishCard.extend({
     description: z.string(),
     usage: z.string(),
@@ -85,7 +92,7 @@ export const Dish = DishCard.extend({
     vatClass: z.enum(VatClass).nullable(),
     relatedTitle: z.string(),
     relatedText: z.string(),
-    relatedButton: z.string(),
+    relatedButton: RelatedButton.nullable(),
     extraDishIds: z.array(Id),
     salesRank: z.int().nullable(),
     searchTitle: z.string(),
