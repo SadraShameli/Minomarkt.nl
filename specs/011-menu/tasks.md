@@ -54,7 +54,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Badges "Vegetarisch", "Pittig" and "Allergie"; "Uitverkocht"; preorder texts; Alerts for "Bevat ..., Je wilt dit vermijden", "Niet op voorraad", "Bestel tot ..." and allergens that are not checked.
   - **Done when**: The table "States of a dish" is complete, with icons and text and never colour alone.
 
-- [ ] **P11-T007** [P] Heart
+- [x] **P11-T007** [P] Heart
   - **Files**: `shop/apps/web/src/features/menu/save-dish.tsx`, `shop/apps/medusa/src/api/store/shop/me/dishes/route.ts`, `shop/apps/medusa/src/workflows/menu/save-dish-for-customer.ts`
   - **Lines**: FR-006
   - **Waits for**: P11-T004, P05-T004 to P05-T009
@@ -82,7 +82,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Card with photo, "Je bespaart ...", title, small photos of the dishes with "2×", package price, struck price of the dishes apart, and "Stel samen" or "In winkelmandje". Tones sand, dark and terracotta in turn, wide and turned cards as in the current list, one single card larger. The row uses the same Carousel.
   - **Done when**: The card fits the list, a row and a row with one package.
 
-- [ ] **P11-T011** [P] Choice groups
+- [x] **P11-T011** [P] Choice groups
   - **Files**: `shop/apps/web/src/features/dish/choice-group.tsx`, `shop/apps/web/src/features/dish/choice-state.ts`, `shop/apps/web/src/features/dish/choice-state.test.ts`
   - **Lines**: FR-002, FR-003, FR-004
   - **Waits for**: P11-T004, P05-T004 to P05-T009

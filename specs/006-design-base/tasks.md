@@ -298,7 +298,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: P26 can connect it from its own files without a change here, and an event of before the connection is neither lost nor sent twice
   - Tests: `measure.test.ts`: before and after connecting, a refusal in between, order of events
 
-- [ ] **P05-T035 One base for the site and the checkout**
+- [x] **P05-T035 One base for the site and the checkout**
   - Files: `apps/web/src/components/frame/page-base.tsx`, `apps/web/src/app/(site)/slots.tsx`
   - Does: `PageBase` of the plan, which gives `lang="nl"`, theme, fonts, the place `early` as first script of the head, `providers` around everything, the messages, `messagesFromCart` and `consent`. `slots.tsx` starts with every place of the plan empty. T029 and P13-T014 put their own frame in it, and nothing of this stands in a layout itself. It calls `early-presses.tsx` of T037 by its path
   - Lines: `SC-013`

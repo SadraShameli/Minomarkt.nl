@@ -135,7 +135,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dishes, Dish
   - Waits for: P10-T015, P10-T016
   - Done when: the order on the site follows, and an import can be read on a phone before agreeing
-- [ ] **P10-T021** [P] Make the preview code and `checkPreviewCode`, which P11 uses, with unit tests.
+- [x] **P10-T021** [P] Make the preview code and `checkPreviewCode`, which P11 uses, with unit tests.
   - Files: `M/workflows/catalogue/preview-code.ts`, `M/workflows/catalogue/preview-code.test.ts`, `M/api/admin/shop/dishes/[id]/preview/route.ts`
   - Lines: Dish, Package
   - Waits for: P10-T001

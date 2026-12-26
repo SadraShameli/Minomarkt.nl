@@ -82,7 +82,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018
   - Waits for: nothing more
   - Done when: the test checks title, text and buttons of every row, and every pair of `OrderState` and `PayState` that can exist ends in a row
-- [ ] **P13-T013** [P] Build the lines, amounts and steps of an order.
+- [x] **P13-T013** [P] Build the lines, amounts and steps of an order.
   - Files: `apps/web/src/features/order/order-lines.tsx`, `order-amounts.tsx`, `order-steps.tsx`, `order-slot.tsx`, `index.ts`
   - Holds: `OrderLines`, `OrderAmounts` and `OrderSteps`; dishes and packages with choices, photo and price of that time; discounts, points, deposit, VAT per rate, refunds; four steps with `aria-current`, the drawings of the spec and the moment of ordering at the first one; package discounts inside the subtotal with the saving at the package, as in the cart, and as a line of their own only for an old order whose dishes do not say to which package they belong; the places for P18, P11 and P26; `index.ts` with every name of the plan's "Doors for other parts"
   - Lines: FR-018
