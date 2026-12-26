@@ -15,7 +15,11 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ExpireHoldInput } from '@minomarkt/shared/shapes/order';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState, PaymentState } from '@minomarkt/shared/values/order';
+import {
+    OrderState,
+    PaymentOutcome,
+    PaymentState,
+} from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
 import { withCartLock, withOrderLock } from '../../lib/locks.ts';
@@ -55,6 +59,7 @@ import { freePlaceAndCoupons } from '../refunds/free-holds.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
 import { freeDishStock } from '../stock/dish-stock.ts';
 import {
+    type AttemptRow,
     closeOneAttempt,
     isOpenAttempt,
     lookUpAttempt,
@@ -97,6 +102,13 @@ export function mayPayAgain(pickup: ChosenTime | null, now: Date): boolean {
     return pickup !== null && momentOf(pickup.day, pickup.start) > now;
 }
 
+export function isPaidButNotSettled({
+    outcome,
+    state,
+}: Pick<AttemptRow, 'outcome' | 'state'>): boolean {
+    return state === PaymentState.Paid && outcome === PaymentOutcome.None;
+}
+
 const closeForExpiry = createStep(
     { name: 'close-for-expiry', maxRetries: 0 },
     async ({ orderId }: OrderOfHold, { container }) => {
@@ -112,9 +124,7 @@ const closeForExpiry = createStep(
             });
         }
         const attempts = await readAttempts(container, orderId);
-        let isPaid = attempts.some(
-            (attempt) => attempt.state === PaymentState.Paid,
-        );
+        let isPaid = attempts.some(isPaidButNotSettled);
         for (const attempt of attempts.filter(isOpenAttempt)) {
             const known =
                 attempt.state === PaymentState.Creating
@@ -124,7 +134,7 @@ const closeForExpiry = createStep(
                 throwProblem(ProblemCode.PaymentUnanswered, {});
             }
             const closed = await closeOneAttempt(container, known);
-            isPaid ||= closed.state === PaymentState.Paid;
+            isPaid ||= isPaidButNotSettled(closed);
         }
         return new StepResponse({
             attemptId: attempts[0]?.id ?? null,

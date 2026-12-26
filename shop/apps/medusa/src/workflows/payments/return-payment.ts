@@ -53,7 +53,12 @@ const readReturn = createStep(
         return new StepResponse({
             alerts: [alert],
             message: {
-                key: `order:${orderId}:${MessageKind.PaymentReturned}:${refundId}`,
+                key: [
+                    'order',
+                    orderId,
+                    MessageKind.PaymentReturned,
+                    refundId,
+                ].join(':'),
                 kind: MessageKind.PaymentReturned,
                 subject: { type: SubjectType.Order, id: orderId },
                 values: {

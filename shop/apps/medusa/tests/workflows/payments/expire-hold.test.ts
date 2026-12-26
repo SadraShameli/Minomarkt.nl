@@ -1,10 +1,15 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { OrderState } from '@minomarkt/shared/values/order';
+import {
+    OrderState,
+    PaymentOutcome,
+    PaymentState,
+} from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '../../../src/lib/problem.ts';
 import {
     hasEnded,
+    isPaidButNotSettled,
     mayPayAgain,
 } from '../../../src/workflows/payments/expire-hold.ts';
 import { isCouponGone } from '../../../src/workflows/payments/take-again.ts';
@@ -36,6 +41,16 @@ describe('hasEnded', () => {
         expect(
             hasEnded({ ...waiting, state: OrderState.Received }, NOW),
         ).toBe(false);
+    });
+});
+
+describe('isPaidButNotSettled', () => {
+    it('holds back the end only until the payment was judged (45)', () => {
+        const state = PaymentState.Paid;
+        const { None, PaidBack, Shown } = PaymentOutcome;
+        expect(isPaidButNotSettled({ outcome: None, state })).toBe(true);
+        expect(isPaidButNotSettled({ outcome: Shown, state })).toBe(false);
+        expect(isPaidButNotSettled({ outcome: PaidBack, state })).toBe(false);
     });
 });
 
