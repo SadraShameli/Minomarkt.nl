@@ -33,9 +33,9 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | --- | --- | --- |
 | 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
 | 2 | Photos with folders, logos, drawings | Payload `media` |
-| 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show |
+| 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show. See "Old dates stay". The link above related dishes (`fallbacks_fallback_related_link`) keeps all three values: title in `related_button`, url in `related_address`, as an address of the new site when it points to the shop itself, and target `_blank` in `related_new_tab` |
 | 4 | Choice groups and their use per dish | `choices` module, products "Keuzes" |
-| 5 | Packages | Products of the type "pakket" with the old number in `metadata.google_id`, `packages` module |
+| 5 | Packages | Products of the type "pakket" with the old number in `metadata.google_id`, `packages` module. Their old dates stay, too |
 | 6 | Pages, articles, questions, quotes, menus, designs, redirects, old addresses, search titles | Payload |
 | 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords: the old hash with a small sign-in provider that checks it once and saves a new one. Google's account number per customer. Open undo links with their old hash. The billing address becomes the default address when the address book has none. Addresses are made one after the other in their old order, because the account shows them by their number; saved dishes get rising times in their old order, because `saved_dish` has no place. Allergens move with an empty time of consent; they keep warning, and P14 asks at the next account visit |
 | 8 | Coupons with use per person | Promotions, `coupon_rule`, `coupon_use` |
@@ -52,7 +52,32 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 **Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
 
+**The two legal texts** come from `shop/infra/legal`, not from the old shop. Each becomes the rich text of its page:
+
+| In the file | In the text of the page |
+| --- | --- |
+| First paragraph, all in `<em>` | Stays the first paragraph, all in italics: the page shows it as the introduction |
+| `<details>`, one or more in a row | One block `accordion` with `useQuestions` off and an item per `<details>`: `summary` is the question, the rest the answer. No title, text, photo or button |
+| `<div data-block="cookie-list">` | Block `cookie-list` |
+| `<div data-block="consent-switches">` | Block `consent-switches` with the anchor `toestemming`, to which the privacy page links |
+
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
+
+### Old dates stay
+
+The sitemap and the menu give Google `updatedAt` of each dish, package and category (P25-T014). It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
+
+| Date in the new shop | Filled with |
+| --- | --- |
+| `product.updated_at` of dishes and packages | `post_modified_gmt` of the old product or package |
+| `product_category.updated_at` | WordPress keeps no date of a category: the newest old date of its dishes, or the oldest date of all dishes when it has none |
+| `updated_at` of terms, choice groups, choices, their use per dish, and the dishes in a package | The old date of the group or package they came from. When the old shop has none: the oldest date of the dishes that use them |
+| `valid_from` and `valid_to` of a price | The real days of the change, as in row 3. When the start is not known: the old date of the dish, never the day of the move |
+| `catalogue_version.saved_at` | The move leaves no version with the day of the move: a version it makes gets the old date of its dish or package |
+| `updatedAt` of pages and articles in Payload | `post_modified_gmt`, for the same reason |
+| `updatedAt` of the global `packages-page` in Payload | The newest old date of the packages; the sitemap uses it for `/pakketten/` |
+
+The comparison reads `GET /menu` and `/sitemap.xml` afterwards. No date may be later than the newest old one; one that is stops the move, as every other difference.
 
 ### Form requests and newsletter signups
 
@@ -76,8 +101,11 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 - **VAT:** Medusa calculates VAT again when it reads an order. With the plain rate of 9% or 21%, 10 of 41 ordinary orders differed by a cent, and all 19 with a package discount differed. So the tax line gets the exact rate (old VAT divided by the amount without VAT), and the real rate and the old cents in its `data`. Our reports use `amount_row`.
 - **Another collector:** name and phone of somebody else who collects go to `metadata.collector` (`{ name, phone }`) on the shipping address of the order. The address itself holds the customer.
 - **Refunded orders:** Medusa lowers an order's total after a refund. The comparison therefore counts the refund back.
+- **Received:** `order_record.received_at` is filled for every old order that the old shop received, also when it was cancelled later: the moment it was paid, or placed when it was to be paid in the shop. Without it a cancelled order is missing in "Totaal" of the reports, because it then looks like one that was never received. It stays empty for an order that was never paid and never received.
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
 - **Passwords:** the old password works once and is then replaced by a new hash.
+- **Number of a customer in the old shop:** goes to `metadata.old_customer_number` of the customer in Medusa. `erase-person` (P21) copies it to `privacy_request.old_customer_number` before the customer goes, because the way back finds the person in the old shop with it. A customer without this number is found there by `email_key` or `phone_key` only.
+- **Google accounts of customers:** one sign-in identity per connection, with the provider `google`, Google's account number as `entity_id`, `customer_id` in `app_metadata`, and the mark `from_old_shop: true` in `user_metadata`. Without the mark the connection is removed when a link confirms the customer's address for the first time (P14).
 - **Back to WooCommerce:** all order hooks are switched off during the script, also the one that counts sales per dish (`ProductSales`), or dishes get wrong sales numbers.
 
 The scripts of this try-out are with the private copies, as a start.

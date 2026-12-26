@@ -89,7 +89,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 16 to 20 hold, and an answer never shows an amount that the server did not calculate
   - Tests: `refund.test.ts` (one dish, amount over two rates, all before pickup, all after pickup, cash, two payments, too much, old preview, two owners at once)
 
-- [ ] **P16-T010 [P] Entering and changing**
+- [x] **P16-T010 [P] Entering and changing**
   - Files: `api/admin/shop/orders/route.ts`, `api/admin/shop/orders/menu/route.ts`, `api/admin/shop/orders/[id]/change/preview/route.ts`, `api/admin/shop/orders/[id]/change/route.ts`
   - Does: preview and confirming of a new order through P02's `enter-order`, also while online ordering is stopped; the dishes, choices and packages to choose from; preview and saving of a change through `change-order`, and of name, phone and email through `change-contact`
   - Lines: Enter or change an order by hand
@@ -123,7 +123,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenario 9 can be followed, and a time that became full stays visible with the reason
   - Tests: `move-drawer.test.tsx`, `contact-drawer.test.tsx`
 
-- [ ] **P16-T014 [P] Page "Afhalen": today and open**
+- [x] **P16-T014 [P] Page "Afhalen": today and open**
   - Files: `admin/routes/afhalen/page.tsx`, `admin/routes/afhalen/board/today.tsx`, `admin/routes/afhalen/board/open.tsx`, `admin/routes/afhalen/hand-over/selection.tsx`, `admin/components/orders/several-orders.tsx`
   - Does: the two tabs, `useLive`, the age of the list when the connection is gone, choosing orders with `CommandBar`: on "Openstaand" "Voorbereiden", "Klaar voor afhalen", "Opgehaald", "Niet opgehaald" and "Annuleren…", each with one confirmation that lists them; the answer with skipped orders. `several-orders.tsx` is also used by the list of T018
   - Lines: FR-032, FR-033, Mark several orders picked up, Delay an order by 15 minutes
@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 1 to 8, 29 and 30 can be followed on a tablet and a computer, and a refresh keeps focus and choice
   - Tests: `selection.test.tsx`
 
-- [ ] **P16-T015 [P] Tab "Dagen"**
+- [x] **P16-T015 [P] Tab "Dagen"**
   - Files: `admin/routes/afhalen/days/days.tsx`, `admin/routes/afhalen/days/close-day.tsx`, `admin/routes/afhalen/days/affected-orders.tsx`
   - Does: places per time, closing with reason, reopening, the affected orders with phone, "Verzetten" and "Klant ingelicht"; staff read, the owner changes
   - Lines: Close a pickup day, Reopen a pickup day, FR-034
@@ -147,7 +147,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: nothing can be confirmed that was not in the last preview, and VAT, points and stock stand above the button
   - Tests: `refund-modal.test.tsx` (lines, amount, all, stock not answered, old preview, cash)
 
-- [ ] **P16-T017 [P] Sections on the order page**
+- [x] **P16-T017 [P] Sections on the order page**
   - Files: `admin/widgets/order-status.tsx`, `admin/widgets/order-amounts.tsx`, `admin/widgets/order-payments.tsx`, `admin/widgets/order-customer.tsx`, `admin/widgets/order-notes.tsx`, `admin/widgets/order-history.tsx`
   - Does: the spec's sections from one shared query, with points of attention first and the allergens at each line; at "Klant" the allergens the customer avoids, bold and also above the dishes, and "Bezwaar marketing"; below the amounts the points of the order; each refund with the words of the spec's table. State, amounts and history in the zone `order.details`; payments, customer and notes in `order.details.side`
   - Lines: FR-046, FR-048, Add an order note
@@ -155,7 +155,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 4, 13, 15, 28 and 31 can be followed, and the six widgets ask the server once
   - Tests: `order-payments.test.tsx` with every refund state, `order-status.test.tsx` with every point of attention
 
-- [ ] **P16-T018 [P] The list of orders with its search**
+- [x] **P16-T018 [P] The list of orders with its search**
   - Files: `admin/widgets/order-search.tsx`
   - Does: in the zone `order.list`, in the place of Medusa's table: columns of the plan, search row, filters, pages and ticking rows with `DataTable`; the steps for several orders of T014; the button to the order export of P19; the choice stands in the address, so going back keeps it
   - Lines: FR-046

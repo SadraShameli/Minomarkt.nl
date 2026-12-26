@@ -132,14 +132,13 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days
   - Waits for: P29-T018
   - Done when: each kind has a test for the day before and the day after its period
-- [ ] **P29-T020** [P] Join all kinds in the one job.
+- [x] **P29-T020** [P] Join all kinds in the one job.
   - Files: `apps/medusa/src/jobs/clean-up.ts`, `apps/medusa/src/workflows/running/clean-up/{index,elsewhere}.ts`, `apps/medusa/src/workflows/running/clean-up/elsewhere.test.ts`
   - Holds: the order of the steps; the site's own clean-up through `POST /internal/clean-up`; `forgetReceiver`, `clearOldContent` and `forget-card`; a count per kind in `job_run`; one failed kind does not stop the others and gives the alert `job_failed`
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days
   - Waits for: P29-T018, P29-T019, P04-T010, P06-T022, P17-T015, P18-T006
   - Done when: every table with personal data in data-model.md is in one step, or is named with the reason why it stays
-  - Joined: orders, carts, guests, loose addresses, `forgetReceiver`, `clearOldContent`, the site's `POST /internal/clean-up`, requests, signups, stock alerts, privacy requests, links, confirmations, Telegram's sessions and messages, measuring, Mollie's messages, errors of copies, search words, report files, turns of jobs and the action log
-  - Still to join in `elsewhere.ts` and in the list of `index.ts`: `forget-card` in `workflows/telegram/forget-card.ts` for orders that ended 90 days ago (P17-T015)
+  - Joined: `forget-card` and `forget-messages` of P17, orders, carts, guests, loose addresses, `forgetReceiver`, `clearOldContent`, the site's `POST /internal/clean-up`, requests, signups, stock alerts, privacy requests, links, confirmations, Telegram's sessions and messages, measuring, Mollie's messages, errors of copies, search words, report files, turns of jobs and the action log
   - Stays, with the reason: `message_refusal` and `blocked_address` hold a keyed hash and must keep working; `review` until the customer asks; `points_entry`, `customer_profile` and `saved_dish` as long as the account; `coupon_rule` as long as the coupon; `staff_member` and `staff_account`, so the log keeps the name; `telegram_chat` as long as the chat is used
 - [x] **P29-T021** [P] Write the list of services and the two legal texts.
   - Files: `infra/legal/{services.ts,privacybeleid.html,cookiebeleid.html}`

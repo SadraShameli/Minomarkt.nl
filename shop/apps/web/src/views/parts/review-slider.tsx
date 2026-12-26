@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, type PanInfo } from 'motion/react';
+import { motion } from 'motion/react';
 import { useRef, useState } from 'react';
 
 import { EntranceEffect, play } from '~/components/motion/effects';
@@ -16,46 +16,24 @@ import { cn } from '~/lib/utils';
 
 import { PanelTitle } from './panel-title';
 import type { ShownQuote } from './quotes-of';
+import { followFinger, isSwiped } from './swipe';
 
 const NAMES = {
     next: 'Volgende beoordeling',
     previous: 'Vorige beoordeling',
 };
 
-const SWIPE = {
-    enoughOfWidth: 0.2,
-    fast: 450,
-    most: 24,
-    softness: 90,
-} as const;
-
 const PHOTO_SHAPE = 1.5;
 const PHOTO_SIZES = '(max-width: 50em) 156px, min(40vw - 54px, 518px)';
 
 const ITEM =
-    'grid grid-cols-[minmax(0,1fr)_var(--spacing-size-104)] items-center gap-x-[11px] gap-y-[9px] border-b-2 border-primary-300 py-4 last:border-0 desktop:col-start-1 desktop:row-start-1 desktop:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desktop:grid-rows-[1fr_auto_auto_1fr] desktop:gap-x-16 desktop:gap-y-0 desktop:border-0 desktop:py-0 desktop:transition-[opacity,visibility] desktop:duration-350 noscript:visible! noscript:row-auto! noscript:opacity-100! noscript:not-first:mt-space-48';
+    'grid grid-cols-[minmax(0,1fr)_var(--spacing-size-104)] items-center gap-x-[11px] gap-y-[9px] border-b-2 border-primary-300 py-4 last:border-0 desktop:col-start-1 desktop:row-start-1 desktop:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desktop:grid-rows-[1fr_auto_auto_1fr] desktop:gap-x-16 desktop:gap-y-0 desktop:border-0 desktop:py-0 motion-safe:desktop:transition-[opacity,visibility] motion-safe:desktop:duration-350 noscript:visible! noscript:row-auto! noscript:opacity-100! noscript:not-first:mt-space-48';
 
 const FOLLOWS_FINGER =
     'translate-x-(--review-drag,0px) transition-[translate] duration-300 ease-soft in-data-dragged:transition-none';
 
 const PHOTO =
     'relative col-start-2 row-start-2 size-[90px] overflow-clip rounded-[19px] [--framed-photo:clamp(190px,min(31vw,100svh-440px),440px)] desktop:row-span-full desktop:h-(--framed-photo) desktop:w-[min(100%,var(--framed-photo)*1.5)] desktop:self-center desktop:justify-self-end desktop:rounded-[44px]';
-
-function followFinger(distance: number): number {
-    return (
-        Math.sign(distance) *
-        SWIPE.most *
-        (1 - Math.exp(-Math.abs(distance) / SWIPE.softness))
-    );
-}
-
-function isSwiped({ offset, velocity }: PanInfo, width: number): boolean {
-    return (
-        Math.abs(offset.x) > width * SWIPE.enoughOfWidth ||
-        (Math.abs(velocity.x) > SWIPE.fast &&
-            Math.sign(velocity.x) === Math.sign(offset.x))
-    );
-}
 
 function moveIn(item: Element | undefined): void {
     if (!item || hasReducedMotion()) {

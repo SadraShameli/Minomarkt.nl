@@ -73,7 +73,7 @@ export function sampleDish(id: string, changes: Partial<Dish> = {}): Dish {
         priceFrom: false,
         productNumber: null,
         rating: null,
-        relatedButton: '',
+        relatedButton: null,
         relatedText: '',
         relatedTitle: '',
         salesRank: null,

@@ -77,7 +77,7 @@ const NOT_ANSWERED: readonly PrivacyState[] = [
     PrivacyState.Working,
 ];
 
-const NOT_FINISHED: readonly OrderState[] = [
+export const NOT_FINISHED: readonly OrderState[] = [
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
     OrderState.Received,
@@ -86,7 +86,7 @@ const NOT_FINISHED: readonly OrderState[] = [
     OrderState.CancelRequested,
 ];
 
-const REFUND_ENDED: readonly RefundState[] = [
+export const REFUND_ENDED: readonly RefundState[] = [
     RefundState.Done,
     RefundState.Failed,
 ];

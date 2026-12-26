@@ -51,7 +51,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Pickup and order limits": Afhaal-instellingen, Slot-duur (minuten), Max bestellingen per slot, Minimum voorbereidingstijd (minuten), Onbetaalde bestelling houdt slot vast (minuten), Hoeveel dagen vooruit tonen
   - Waits for: P28-T003, P28-T004
   - Done when: every number has the limits of today
-- [ ] **P28-T011** **Days with other hours.** `admin/components/settings/groups/pickup-days.tsx`, `workflows/settings/set-day-hours.ts`, `api/admin/shop/pickup/days/[day]/hours/route.ts`, `set-day-hours.test.ts`.
+- [x] **P28-T011** **Days with other hours.** `admin/components/settings/groups/pickup-days.tsx`, `workflows/settings/set-day-hours.ts`, `api/admin/shop/pickup/days/[day]/hours/route.ts`, `set-day-hours.test.ts`.
   - Lines: same table: Uitzonderingsdagen (feestdagen, vakanties), Datum, Gesloten, Open (indien afwijkend), Sluit (indien afwijkend)
   - Waits for: P28-T010, P02-T052, P16-T005
   - Done when: a closed day keeps reason and person (FR-034), the orders of the day are shown first, and reopening brings the other hours back
@@ -124,7 +124,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-042; "Commands for: action log"
   - Waits for: P28-T001
   - Done when: result, person, channel, action, order and period can be combined, only an owner gets in, and there is no address that writes, changes or deletes. A filter on an order also finds actions on several orders at once
-- [ ] **P28-T027** **The log page.** `admin/routes/settings/logboek/page.tsx`.
+- [x] **P28-T027** **The log page.** `admin/routes/settings/logboek/page.tsx`.
   - Lines: FR-042
   - Waits for: P28-T026
   - Done when: refused, cancelled, expired, failed and views of personal data can each be filtered, and an order number opens that order
@@ -132,7 +132,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-039; "Newsletter, search, Google menu, error reports" (live value: that they are on and work)
   - Waits for: P28-T001
   - Done when: the tests cover a job that never ran, a late job, a service that does not answer within 3 seconds, an unreadable key, a switched-on function without a key, four permissions of Google of which one is missing, and a staff member who gets only the messages that keep failing
-- [ ] **P28-T029** **The status page.** `admin/routes/settings/status/page.tsx`, `admin/components/status/attention.tsx`, `jobs.tsx`, `messages.tsx`, `telegram.tsx`, `printers.tsx`, `connections.tsx`. The block "Snelheidsmeting" is T044.
+- [x] **P28-T029** **The status page.** `admin/routes/settings/status/page.tsx`, `admin/components/status/attention.tsx`, `jobs.tsx`, `messages.tsx`, `telegram.tsx`, `printers.tsx`, `connections.tsx`. The block "Snelheidsmeting" is T044.
   - Lines: FR-039; "Newsletter, search, Google menu, error reports"
   - Waits for: P28-T028, P28-T021, P04-T012
   - Done when: urgent things stand on top in words with what to do, the owner can try a failed message again, stopped jobs stand on top, and nothing is red
@@ -149,7 +149,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T020
   - Done when: the tests cover ordering that is on (no pass is made), a staff member who is refused, a second link that ends the first, 61 minutes, two orders at once with one code of which one wins, a checkout that was refused and keeps the code, and a log row that never holds the code
-- [ ] **P28-T044** [P] **Snelheidsmeting.** `admin/components/status/speed.tsx`, `speed.test.tsx`, `api/admin/shop/speed/route.ts`, `api/admin/shop/speed/start/route.ts`, `stop/route.ts`, `[id]/route.ts`, `[id]/file/route.ts` in the same folder. The block of the plan's status table, on the functions of P29.
+- [x] **P28-T044** [P] **Snelheidsmeting.** `admin/components/status/speed.tsx`, `speed.test.tsx`, `api/admin/shop/speed/route.ts`, `api/admin/shop/speed/start/route.ts`, `stop/route.ts`, `[id]/route.ts`, `[id]/file/route.ts` in the same folder. The block of the plan's status table, on the functions of P29.
   - Lines: FR-039; Page to start, stop and remove measurements of slow pages
   - Waits for: P28-T001, P28-T029, P29-T022
   - Done when: the owner can do everything that today's page "Snelheidsmeting" can, also "alleen langzamer dan", removing asks first, staff are refused, and the block shows the measurement of a command too
@@ -184,7 +184,7 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Done when: `mails list`, `mails send` and `mails export` run through the runner, `mails send` accepts only the address of a staff member, and `google-menu test` prints the menu without calling Google
 - [ ] **P28-T036** [P] **Telegram and its screens.** `telegram.ts`, `screen.ts`, with tests.
   - Lines: "Commands for": Telegram commands and webhook, screens as text
-  - Waits for: P28-T030, P17-T011, P17-T031
+  - Waits for: P28-T030, P17-T011, P17-T014, P17-T020 to P17-T025, P17-T029 to P17-T031
   - Done when: all 33 screens can be written as text, with the role of the named person
 - [ ] **P28-T037** [P] **Content.** `shop/apps/web/src/content/tools/legal-texts.ts`, `photos.ts`, `legal-texts.test.ts`, `photos.test.ts`, and the three script names for the lead.
   - Lines: "Commands for": content upgrade, legal texts, photos
@@ -193,15 +193,15 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
 
 ## Group G: Browser tests
 
-- [ ] **P28-T038** [P] **Settings.** `shop/tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; an earlier version; a day with other hours; staff refused.
+- [x] **P28-T038** [P] **Settings.** `shop/tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; an earlier version; a day with other hours; staff refused.
   - Lines: FR-039, FR-055 as far as settings go
   - Waits for: P28-T005 to P28-T019, P28-T042
   - Done when: story 1 is followed step by step
-- [ ] **P28-T039** [P] **Ordering off and on.** `shop/tests/e2e/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again; the hour of opening on the site; the owner's test order with its link, while another browser still reads that ordering is off, and a second order with the same link that is refused.
+- [x] **P28-T039** [P] **Ordering off and on.** `shop/tests/e2e/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again; the hour of opening on the site; the owner's test order with its link, while another browser still reads that ordering is off, and a second order with the same link that is refused.
   - Lines: FR-023
   - Waits for: P28-T020, P28-T043, P01-T018, P11-T020, P12-T023, P13-T020, P16-T014
   - Done when: story 2 is followed step by step
-- [ ] **P28-T040** [P] **Staff, log and status.** `shop/tests/e2e/settings/staff.spec.ts`, `log.spec.ts`, `status.spec.ts`.
+- [x] **P28-T040** [P] **Staff, log and status.** `shop/tests/e2e/settings/staff.spec.ts`, `log.spec.ts`, `status.spec.ts`.
   - Lines: FR-041, FR-042
   - Waits for: P28-T024, P28-T027, P28-T029
   - Done when: stories 3, 4 and 5 are followed step by step, with a pretend bot, printer and mail service

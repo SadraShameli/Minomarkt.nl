@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
+
+import { AccountQuestion } from '~/features/account/frame/account-question';
+import { GoogleAnswer } from '~/features/account/google/google-answer';
+import { AllergenQuestion } from '~/features/account/server/allergen-question';
 
 export const metadata: Metadata = {
     robots: { follow: false, index: false },
@@ -7,5 +11,16 @@ export const metadata: Metadata = {
 };
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
-    return children;
+    return (
+        <AccountQuestion
+            question={
+                <Suspense>
+                    <AllergenQuestion />
+                </Suspense>
+            }
+        >
+            <main>{children}</main>
+            <GoogleAnswer />
+        </AccountQuestion>
+    );
 }

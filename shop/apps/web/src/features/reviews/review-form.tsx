@@ -7,7 +7,6 @@ import {
     LONGEST_REVIEW,
     LONGEST_REVIEWER_NAME,
 } from '@minomarkt/shared/shapes/people';
-import { useInView } from 'motion/react';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Controller, useForm } from 'react-hook-form';
@@ -46,13 +45,12 @@ import {
     textOfProblem,
 } from './review-schema';
 
-const KEY_PARAMETER = 'key';
-const NEAR_VIEW = '600px 0px';
 const CARD =
     'block rounded-[28px] bg-primary-100 px-4 py-5 text-primary-950 ring-0 desktop:rounded-[36px] desktop:p-9';
 
-interface ReviewFormProps {
+export interface ReviewFormProps {
     readonly dishId: string;
+    readonly orderKey: string | undefined;
     readonly privacyUrl: string;
 }
 
@@ -68,27 +66,6 @@ interface TextFieldProps extends ComponentProps<typeof Input> {
     readonly error: string | undefined;
     readonly id: string;
     readonly label: string;
-}
-
-function useOrderKey(): string | undefined {
-    const [orderKey, setOrderKey] = useState<string>();
-
-    useEffect(() => {
-        const afterRouter = window.setTimeout(() => {
-            const address = new URL(window.location.href);
-            const key = address.searchParams.get(KEY_PARAMETER);
-            if (key !== null) {
-                setOrderKey(key);
-                address.searchParams.delete(KEY_PARAMETER);
-                window.history.replaceState(null, '', address);
-            }
-        });
-        return () => {
-            window.clearTimeout(afterRouter);
-        };
-    }, []);
-
-    return orderKey;
 }
 
 function StarChoice({
@@ -192,14 +169,15 @@ function Thanks() {
     );
 }
 
-export function ReviewForm({ dishId, privacyUrl }: ReviewFormProps) {
+export function ReviewForm({
+    dishId,
+    orderKey,
+    privacyUrl,
+}: ReviewFormProps) {
     const [isSignedIn, setIsSignedIn] = useState(false);
     const [isSent, setIsSent] = useState(false);
-    const place = useRef<HTMLFormElement>(null);
     const trap = useRef<HTMLInputElement>(null);
     const isSending = useRef(false);
-    const orderKey = useOrderKey();
-    const isNear = useInView(place, { margin: NEAR_VIEW, once: true });
     const schema: z.ZodType<ReviewEntry, ReviewEntry> = isSignedIn
         ? CustomerEntry
         : GuestEntry;
@@ -211,12 +189,10 @@ export function ReviewForm({ dishId, privacyUrl }: ReviewFormProps) {
     const { errors, isSubmitting } = formState;
 
     useEffect(() => {
-        if (isNear) {
-            hasCustomerSession().then(setIsSignedIn, () => {
-                setIsSignedIn(false);
-            });
-        }
-    }, [isNear]);
+        hasCustomerSession().then(setIsSignedIn, () => {
+            setIsSignedIn(false);
+        });
+    }, []);
 
     function showProblem(problem: ShopProblem): void {
         const texts =
@@ -287,7 +263,6 @@ export function ReviewForm({ dishId, privacyUrl }: ReviewFormProps) {
                 onSubmit={(event) => {
                     void handleSubmit(send)(event);
                 }}
-                ref={place}
             >
                 <h3
                     className="text-[25px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px]"

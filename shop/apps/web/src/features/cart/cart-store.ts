@@ -26,9 +26,12 @@ export interface CartSnapshot {
     readonly amounts: ReadonlyMap<Id, number>;
     readonly busyIds: readonly Id[];
     readonly cart: CartView | null;
+    readonly changesDishes: boolean;
     readonly count: number;
+    readonly isChanging: boolean;
     readonly isWaiting: boolean;
     readonly orderAddress: string | null;
+    readonly wishedPieces: ReadonlyMap<Id, number>;
 }
 
 interface Outcome extends CartAnswer {
@@ -43,15 +46,36 @@ interface WishedDish {
 
 type Plan = (cart: CartView | null) => CartWish | null;
 
+const RunningKind = {
+    Discounts: 'discounts',
+    Dishes: 'dishes',
+    Reading: 'reading',
+} as const;
+
+interface Running {
+    readonly ids: readonly Id[];
+    readonly kind: (typeof RunningKind)[keyof typeof RunningKind];
+}
+
 const READING = 'read';
+
+const DISCOUNT_WISHES: readonly WishKind[] = [
+    WishKind.AddCoupon,
+    WishKind.RememberWelcome,
+    WishKind.RemoveCoupon,
+    WishKind.SetPoints,
+];
 
 const NOTHING_KNOWN: CartSnapshot = {
     amounts: new Map(),
     busyIds: [],
     cart: null,
+    changesDishes: false,
     count: 0,
+    isChanging: false,
     isWaiting: false,
     orderAddress: null,
+    wishedPieces: new Map(),
 };
 
 const NO_ANSWER: CartAnswer = {
@@ -113,8 +137,6 @@ async function inTime(ask: () => Promise<CartAnswer>): Promise<CartAnswer> {
 }
 
 export class CartStore {
-    private busy: (readonly Id[])[] = [];
-
     private hasToRead = false;
 
     private kept: KeptCart | null = null;
@@ -130,6 +152,8 @@ export class CartStore {
         },
         isRefused: ({ problem, wish }) => problem !== null && wish !== null,
     });
+
+    private running: Running[] = [];
 
     private seenCookie: string | null = null;
 
@@ -189,12 +213,33 @@ export class CartStore {
         }
     }
 
+    public startWith(loaded: CartAnswer): void {
+        const cookie = readCountCookie();
+        const known = loaded.kept
+            ? encodeURIComponent(countMark(loaded.kept.cart))
+            : null;
+        if (
+            loaded.kept === undefined ||
+            cookie !== known ||
+            this.queue.isRunning
+        ) {
+            this.readAgain();
+        } else {
+            this.receive(loaded);
+        }
+    }
+
     public change(
         wish: CartWish,
         busyIds: readonly Id[] = [],
     ): Promise<OrderAnswer> {
         return this.follow(
-            busyIds,
+            {
+                ids: busyIds,
+                kind: DISCOUNT_WISHES.includes(wish.kind)
+                    ? RunningKind.Discounts
+                    : RunningKind.Dishes,
+            },
             this.queue.run({
                 name: nameOf(wish),
                 send: () => this.send(() => wish),
@@ -234,7 +279,7 @@ export class CartStore {
         };
         this.wishedDishes.set(dishId, wished);
         return this.follow(
-            [dishId],
+            { ids: [dishId], kind: RunningKind.Dishes },
             this.queue.want({
                 name: dishId,
                 send: () =>
@@ -254,6 +299,40 @@ export class CartStore {
                 }
             },
         );
+    }
+
+    public readAgain(): void {
+        this.hasToRead = true;
+        void this.follow(
+            { ids: [], kind: RunningKind.Reading },
+            this.queue.run({
+                name: READING,
+                send: () => this.send(() => null),
+            }),
+        );
+    }
+
+    public followCookie(): void {
+        const cookie = readCountCookie();
+        if (cookie === this.seenCookie || this.queue.isRunning) {
+            return;
+        }
+        if (cookie === null) {
+            const address = this.kept?.cart.openOrder?.address;
+            this.receive({
+                kept: null,
+                problem:
+                    address === undefined
+                        ? null
+                        : {
+                              code: ProblemCode.CartAlreadyOrdered,
+                              values: { address },
+                          },
+            });
+            return;
+        }
+        this.seenCookie = cookie;
+        this.readAgain();
     }
 
     public settled(): Promise<boolean> {
@@ -279,7 +358,7 @@ export class CartStore {
     ): Promise<OrderAnswer> {
         this.wishedPieces.set(id, pieces);
         return this.follow(
-            [],
+            { ids: [id], kind: RunningKind.Dishes },
             this.queue.want({ name: id, send: () => this.send(plan) }),
             () => {
                 if (this.wishedPieces.get(id) === pieces) {
@@ -290,14 +369,14 @@ export class CartStore {
     }
 
     private async follow(
-        busyIds: readonly Id[],
+        change: Running,
         sending: Promise<Outcome>,
         end?: () => void,
     ): Promise<OrderAnswer> {
-        this.busy = [...this.busy, busyIds];
+        this.running = [...this.running, change];
         this.publish();
         const { problem } = await sending;
-        this.busy = this.busy.filter((ids) => ids !== busyIds);
+        this.running = this.running.filter((one) => one !== change);
         end?.();
         this.publish();
         return (
@@ -377,78 +456,35 @@ export class CartStore {
         }
     }
 
-    private readAgain(): void {
-        this.hasToRead = true;
-        void this.follow(
-            [],
-            this.queue.run({
-                name: READING,
-                send: () => this.send(() => null),
-            }),
-        );
-    }
-
-    private followCookie(): void {
-        const cookie = readCountCookie();
-        if (cookie === this.seenCookie || this.queue.isRunning) {
-            return;
-        }
-        if (cookie === null) {
-            const address = this.kept?.cart.openOrder?.address;
-            this.receive({
-                kept: null,
-                problem:
-                    address === undefined
-                        ? null
-                        : {
-                              code: ProblemCode.CartAlreadyOrdered,
-                              values: { address },
-                          },
-            });
-            return;
-        }
-        this.seenCookie = cookie;
-        this.readAgain();
-    }
-
-    private shownCart(): CartView | null {
-        if (this.kept === null || this.wishedPieces.size === 0) {
-            return this.kept?.cart ?? null;
-        }
-        const { cart } = this.kept;
-        return {
-            ...cart,
-            lines: cart.lines.map((line) => ({
-                ...line,
-                pieces: this.wishedPieces.get(line.id) ?? line.pieces,
-            })),
-            packages: cart.packages.map((copy) => ({
-                ...copy,
-                pieces: this.wishedPieces.get(copy.key) ?? copy.pieces,
-            })),
-        };
-    }
-
     private publish(): void {
-        const cart = this.shownCart();
-        const amounts = new Map(
-            (cart?.lines ?? []).map(({ dishId }) => [
+        const cart = this.kept?.cart ?? null;
+        const amounts = new Map<Id, number>();
+        for (const { dishId, id, pieces } of cart?.lines ?? []) {
+            amounts.set(
                 dishId,
-                amountIn(cart, dishId),
-            ]),
-        );
+                (amounts.get(dishId) ?? 0) +
+                    (this.wishedPieces.get(id) ?? pieces),
+            );
+        }
         for (const [dishId, wished] of this.wishedDishes) {
             amounts.set(dishId, this.amountOf(wished));
         }
         this.snapshot = {
             amounts,
-            busyIds: this.busy.flat(),
+            busyIds: this.running.flatMap(({ ids }) => ids),
             cart,
+            changesDishes: this.running.some(
+                ({ kind }) => kind === RunningKind.Dishes,
+            ),
             count: this.hasToRead
                 ? countIn(this.seenCookie)
                 : (cart?.count ?? 0),
+            isChanging: this.running.some(
+                ({ kind }) => kind !== RunningKind.Reading,
+            ),
             isWaiting: this.queue.isRunning,
             orderAddress: this.orderAddress,
+            wishedPieces: new Map(this.wishedPieces),
         };
         this.watchers.forEach((tell) => {
             tell();

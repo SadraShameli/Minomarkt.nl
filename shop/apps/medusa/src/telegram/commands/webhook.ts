@@ -1,3 +1,4 @@
+import { ActionCode } from '@minomarkt/emails/chat/buttons';
 import type { Section } from '@minomarkt/emails/chat/markup';
 import { Sign } from '@minomarkt/emails/chat/texts';
 import { Channel } from '@minomarkt/shared/values/people';
@@ -6,6 +7,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { requireRole } from '../../modules/staff/access/require-staff.ts';
 import { telegramSetup } from '../../workflows/telegram/telegram-setup.ts';
 import { HOME_BUTTON } from '../answer.ts';
+import type { ShopContext } from '../context.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
 import {
@@ -74,20 +76,34 @@ export function setupScreen(bots: readonly BotReport[]): Screen {
     };
 }
 
+async function connect({
+    shop: { person, scope },
+}: ShopContext): Promise<Screen> {
+    const { result } = await telegramSetup(scope).run({
+        input: { channel: Channel.Telegram, person },
+    });
+    return setupScreen(result.bots);
+}
+
 const part: TelegramPart = {
+    actions: [
+        {
+            action: StaffAction.TelegramConnect,
+            code: ActionCode.TelegramConnect,
+            start: connect,
+        },
+    ],
     command: {
         name: 'webhook',
-        open: async ({ shop: { person, scope } }) => {
+        open: async (context) => {
+            const { person, scope } = context.shop;
             await requireRole(
                 scope,
                 person,
                 StaffAction.TelegramConnect,
                 Channel.Telegram,
             );
-            const { result } = await telegramSetup(scope).run({
-                input: { channel: Channel.Telegram, person },
-            });
-            return setupScreen(result.bots);
+            return connect(context);
         },
     },
 };

@@ -29,6 +29,7 @@ export const catalogue: PartRules = {
         {
             roles: Object.values(Role),
             widgets: hide(
+                'core:MetadataSection',
                 'core:ProductMediaSection',
                 'core:ProductOptionSection',
                 'core:ProductSalesChannelSection',
@@ -49,11 +50,13 @@ export const catalogue: PartRules = {
         ),
         ...reads(
             Access.Owner,
+            '/admin/shop/categories/:id',
             '/admin/shop/choice-groups',
             '/admin/shop/choice-groups/:id',
             '/admin/shop/dishes/export',
             '/admin/shop/offers',
             '/admin/shop/offers/:id',
+            '/admin/shop/price-history',
             '/admin/shop/terms',
             '/admin/shop/terms/:id',
             '/admin/shop/versions',
@@ -78,6 +81,10 @@ export const catalogue: PartRules = {
         },
         ...edits(
             Method.Post,
+            '/admin/price-lists',
+            '/admin/price-lists/:id',
+            '/admin/price-lists/:id/prices/batch',
+            '/admin/price-lists/:id/products',
             '/admin/product-categories',
             '/admin/product-categories/:id',
             '/admin/product-categories/:id/products',
@@ -104,6 +111,7 @@ export const catalogue: PartRules = {
         ),
         ...edits(
             Method.Delete,
+            '/admin/price-lists/:id',
             '/admin/product-categories/:id',
             '/admin/product-tags/:id',
             '/admin/products/:id',

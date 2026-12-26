@@ -92,7 +92,7 @@ describe('the order button', () => {
 
     it('opens a package only when something must be chosen', async () => {
         const button = await press({ dishes: [PIZZA], offered: PACKAGE });
-        expect(button).toHaveTextContent('Stel samen');
+        expect(button.textContent).toContain('Stel samen');
         expect(openWindow).toHaveBeenCalledOnce();
     });
 

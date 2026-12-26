@@ -310,6 +310,18 @@ function toCategory(
     };
 }
 
+function inChosenOrder<Item extends { readonly id: Id }>(
+    items: readonly Item[],
+    chosenIds: readonly Id[],
+): Item[] {
+    return [
+        ...[...new Set(chosenIds)].flatMap((chosenId) =>
+            items.filter(({ id }) => id === chosenId),
+        ),
+        ...items.filter(({ id }) => !chosenIds.includes(id)),
+    ];
+}
+
 export function cardCategories(
     menu: Menu,
     settings: MenuCardSettings,
@@ -317,7 +329,10 @@ export function cardCategories(
     const groups = groupsById(menu);
     const groupsOf = (ids: readonly Id[]): ChoiceGroup[] =>
         ids.flatMap((id) => groups.get(id) ?? []);
-    return menu.categories
+    const chosenIds = (settings.categories ?? []).map(
+        ({ categoryId }) => categoryId,
+    );
+    return inChosenOrder(menu.categories, chosenIds)
         .filter(
             ({ hiddenPlaces }) => !hiddenPlaces.includes(CategoryPlace.Menu),
         )
@@ -332,7 +347,7 @@ export function cardCategories(
                 chosen !== undefined && chosen.dishIds.length > 0
                     ? chosen.dishIds.includes(id)
                     : categoryIds.includes(category.id);
-            const dishes = menu.dishes
+            const dishes = inChosenOrder(menu.dishes, chosen?.dishIds ?? [])
                 .filter(
                     (dish) =>
                         isWanted(dish) &&

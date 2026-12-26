@@ -38,6 +38,7 @@ interface DishCardProps {
     readonly depositMode: DepositMode;
     readonly dish: DishCardShape;
     readonly heading?: 'h2' | 'h3';
+    readonly isEarly?: boolean;
     readonly isFirst?: boolean;
     readonly listName: ListName;
     readonly photoPlace?: PhotoPlace;
@@ -106,6 +107,7 @@ export function DishCard({
     depositMode,
     dish,
     heading: Heading = 'h3',
+    isEarly = false,
     isFirst = false,
     listName,
     photoPlace,
@@ -158,6 +160,7 @@ export function DishCard({
                         '[--photo-corner:17px] desktop:[--photo-corner:23px]',
                         !canBeOrdered(dish) && 'opacity-45',
                     )}
+                    isEarly={isEarly}
                     isFirst={isFirst}
                     photo={dish.photo}
                     sizes={sizes}

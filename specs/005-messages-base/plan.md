@@ -108,6 +108,7 @@ Phone numbers are cleaned with `libphonenumber-js` from `packages/shared`.
 | Answer | Handling |
 | --- | --- |
 | Lettermint: no answer, 5xx, 429 | Next attempt. With 429 or 5xx and `retryAfter`, never earlier than that |
+| No key filled in | Next attempt and the alert `keys_unreadable` at once |
 | Lettermint: 401, 403 | Next attempt and the alert `keys_unreadable` at once |
 | Lettermint: 422 | Wrong address: closed, staff see it. Anything else is our own fault: Sentry and `message_failed` |
 | Lettermint: 409 | Look up by tag, see above |

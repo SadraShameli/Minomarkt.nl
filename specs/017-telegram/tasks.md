@@ -112,85 +112,85 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T004; P17-T010, T012
   - Done when: A number that does not exist is named; the customers part appears only for the owner; a search word is never in a button
 
-- [ ] **P17-T018** [P] `/notitie` and `/notities` with the form
+- [x] **P17-T018** [P] `/notitie` and `/notities` with the form
   - Files: `shop/apps/medusa/src/telegram/commands/notitie.ts`, `shop/apps/medusa/src/telegram/commands/notities.ts`, `shop/apps/medusa/src/telegram/forms/note.ts`, `shop/apps/medusa/src/telegram/forms/note.test.ts`
   - Lines: /notitie; /notities
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T003; P17-T008, T010
   - Done when: A note of 1,001 characters is refused with the limit; `/notities` also shows the lines of the shop itself, as "systeem"; the person and channel are saved with it
 
-- [ ] **P17-T019** [P] `/opgehaald`: tick, check, confirm
+- [x] **P17-T019** [P] `/opgehaald`: tick, check, confirm
   - Files: `shop/apps/medusa/src/telegram/commands/opgehaald.ts`, `shop/apps/medusa/src/telegram/screens/hand-over-many.ts`, `shop/apps/medusa/src/telegram/screens/hand-over-many.test.ts`
   - Lines: /opgehaald
   - Waits for: P02-T001 to T011, T051; P03-T010, T012, T019; P17-T007, T010
   - Done when: An order that changed meanwhile is skipped and named with the reason
 
-- [ ] **P17-T020** [P] `/voorraad`, `/uit` and `/aan` with the screen of one item
+- [x] **P17-T020** [P] `/voorraad`, `/uit` and `/aan` with the screen of one item
   - Files: `shop/apps/medusa/src/telegram/commands/voorraad.ts`, `shop/apps/medusa/src/telegram/commands/uit.ts`, `shop/apps/medusa/src/telegram/commands/aan.ts`, `shop/apps/medusa/src/telegram/screens/availability-item.ts`, `shop/apps/medusa/src/telegram/screens/availability-item.test.ts`
   - Lines: /voorraad; /uit; /aan
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P10-T009; P17-T010
   - Done when: An old button of a changed item changes nothing; the reminder for Thuisbezorgd is on every item
 
-- [ ] **P17-T021** [P] `/preorders` and `/statiegeld`
+- [x] **P17-T021** [P] `/preorders` and `/statiegeld`
   - Files: `shop/apps/medusa/src/telegram/commands/preorders.ts`, `shop/apps/medusa/src/telegram/commands/statiegeld.ts`, `shop/apps/medusa/src/telegram/commands/statiegeld.test.ts`
   - Lines: /preorders; /statiegeld
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T010; P19-T014, T015
   - Done when: Both show the figures of P19 without calculating
 
-- [ ] **P17-T022** [P] Any `ReportView` of P19 as a message, for a command and for every `ReportKind` that a job sends, and `/ochtend`, `/avond`, `/reviews`
+- [x] **P17-T022** [P] Any `ReportView` of P19 as a message, for a command and for every `ReportKind` that a job sends, and `/ochtend`, `/avond`, `/reviews`
   - Files: `shop/apps/medusa/src/telegram/screens/report.ts`, `shop/packages/emails/src/chat/report.ts`, `shop/apps/medusa/src/telegram/commands/ochtend.ts`, `shop/apps/medusa/src/telegram/commands/avond.ts`, `shop/apps/medusa/src/telegram/commands/reviews.ts`, `shop/apps/medusa/src/telegram/screens/report.test.ts`
   - Lines: /ochtend; /avond; /reviews
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T010; P19-T007, T016
   - Done when: The message of 09:00 and 21:00 and the command use the same function; the line that names the date is always there
 
-- [ ] **P17-T023** [P] `/cijfers` with periods, own period and files; `/analyse`
+- [x] **P17-T023** [P] `/cijfers` with periods, own period and files; `/analyse`
   - Files: `shop/apps/medusa/src/telegram/commands/cijfers.ts`, `shop/apps/medusa/src/telegram/commands/analyse.ts`, `shop/apps/medusa/src/telegram/forms/period.ts`, `shop/apps/medusa/src/telegram/commands/cijfers.test.ts`
   - Lines: /cijfers; /analyse
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T008, T022; P19-T006, T011, T024
   - Done when: Staff get only today, also with a typed period; the files arrive in the own chat
 
-- [ ] **P17-T024** [P] `/puntenstats` with what expires soon
+- [x] **P17-T024** [P] `/puntenstats` with what expires soon
   - Files: `shop/apps/medusa/src/telegram/commands/puntenstats.ts`, `shop/apps/medusa/src/telegram/commands/puntenstats.test.ts`
   - Lines: /puntenstats
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T010; P19-T013
   - Done when: 1 to 365 days; when points never expire the screen says so
 
-- [ ] **P17-T025** [P] `/afhalen`, orders of a closed day, `/sluiten` and reopening
+- [x] **P17-T025** [P] `/afhalen`, orders of a closed day, `/sluiten` and reopening
   - Files: `shop/apps/medusa/src/telegram/commands/afhalen.ts`, `shop/apps/medusa/src/telegram/commands/sluiten.ts`, `shop/apps/medusa/src/telegram/screens/closed-day.ts`, `shop/apps/medusa/src/telegram/screens/closed-day.test.ts`
   - Lines: /afhalen; /sluiten
   - Waits for: P02-T001 to T011, T052; P03-T010, T012, T019; P16-T005; P17-T007, T010
   - Done when: The orders are in a private message; closing a closed day says so; the reason and person are shown
 
-- [ ] **P17-T026** [P] `/verzet` with choosing a time, a full time and typed values
+- [x] **P17-T026** [P] `/verzet` with choosing a time, a full time and typed values
   - Files: `shop/apps/medusa/src/telegram/commands/verzet.ts`, `shop/apps/medusa/src/telegram/screens/free-times.ts`, `shop/apps/medusa/src/telegram/forms/move.ts`, `shop/apps/medusa/src/telegram/screens/free-times.test.ts`
   - Lines: /verzet
   - Waits for: P02-T001 to T011, T052; P03-T010, T012, T019; P16-T005; P17-T007, T008, T010
   - Done when: A full time needs the second confirmation, also when it filled up between the two
 
-- [ ] **P17-T027** [P] `/klant` and `/punten`
+- [x] **P17-T027** [P] `/klant` and `/punten`
   - Files: `shop/apps/medusa/src/telegram/commands/klant.ts`, `shop/apps/medusa/src/telegram/commands/punten.ts`, `shop/apps/medusa/src/telegram/screens/customer.ts`, `shop/apps/medusa/src/telegram/forms/points.ts`, `shop/apps/medusa/src/telegram/screens/customer.test.ts`
   - Lines: /klant; /punten
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T008, T010; P21-T001, T002, T008
   - Done when: A guest without an email address is found by phone; the same confirmation books once; below zero is refused
 
-- [ ] **P17-T028** [P] `/coupon` with list, making and switching off
+- [x] **P17-T028** [P] `/coupon` with list, making and switching off
   - Files: `shop/apps/medusa/src/telegram/commands/coupon.ts`, `shop/apps/medusa/src/telegram/screens/coupon.ts`, `shop/apps/medusa/src/telegram/forms/coupon.ts`, `shop/apps/medusa/src/telegram/forms/coupon.test.ts`
   - Lines: /coupon
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T008, T010; P21-T012, T013
   - Done when: A code in use, a wrong discount and a day in the past are refused at the right question; the welcome code has no "Schakel uit"; the screen of one coupon shows every condition it has
 
-- [ ] **P17-T029** [P] `/printer` with the receipt of one order
+- [x] **P17-T029** [P] `/printer` with the receipt of one order
   - Files: `shop/apps/medusa/src/telegram/commands/printer.ts`, `shop/apps/medusa/src/telegram/screens/receipt.ts`, `shop/apps/medusa/src/telegram/screens/receipt.test.ts`
   - Lines: /printer
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T006, T010; P18-T009, T010
   - Done when: An uncertain job has no button to print again
 
-- [ ] **P17-T030** [P] `/formulieren` with folders, periods, assigning and all changes
+- [x] **P17-T030** [P] `/formulieren` with folders, periods, assigning and all changes
   - Files: `shop/apps/medusa/src/telegram/commands/formulieren.ts`, `shop/apps/medusa/src/telegram/screens/request.ts`, `shop/apps/medusa/src/telegram/screens/request.test.ts`
   - Lines: /formulieren
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T010; P22-T007, T008
   - Done when: Staff see no change button; a form that is not chosen is not found, also by number
 
-- [ ] **P17-T031** [P] `/beheer`, `/cache`, `/wie`, `/log` and "Systeemstatus"
+- [x] **P17-T031** [P] `/beheer`, `/cache`, `/wie`, `/log` and "Systeemstatus"
   - Files: `shop/apps/medusa/src/telegram/commands/beheer.ts`, `shop/apps/medusa/src/telegram/commands/cache.ts`, `shop/apps/medusa/src/telegram/commands/wie.ts`, `shop/apps/medusa/src/telegram/commands/log.ts`, `shop/apps/medusa/src/telegram/screens/status.ts`, `shop/apps/medusa/src/telegram/commands/log.test.ts`
   - Lines: /beheer; /cache; /wie; /log
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T010; P28-T021, T025, T026, T028
@@ -204,7 +204,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T006, T009; P20-T001
   - Done when: One row per chat and event; a deleted topic falls back to the group; "Log" never goes to an own chat, has a text for each of its seven actions and no personal data; every value of `AlertKind` has an own or the general text, and `figures_differ` and `erase_failed` reach only owners' chats
 
-- [ ] **P17-T033** [P] Job for orders due in 60 minutes or overdue
+- [x] **P17-T033** [P] Job for orders due in 60 minutes or overdue
   - Files: `shop/apps/medusa/src/jobs/order-alerts.ts`, `shop/packages/emails/src/chat/order-due.ts`, `shop/packages/emails/src/chat/order-overdue.ts`, `shop/apps/medusa/src/jobs/order-alerts.test.ts`
   - Lines: Alert 60 minutes before pickup, and when an order is overdue; Order due in 60 minutes, or overdue
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T005, T012, T032
@@ -234,7 +234,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T030, T032; P21-T015
   - Done when: Only chosen forms; a doubtful request starts with why; long answers are cut with a link to the dashboard
 
-- [ ] **P17-T038** [P] Alerts about the bot itself, unreadable keys and messages that keep failing
+- [x] **P17-T038** [P] Alerts about the bot itself, unreadable keys and messages that keep failing
   - Files: `shop/apps/medusa/src/subscribers/telegram/membership.ts`, `shop/packages/emails/src/chat/bot.ts`, `shop/packages/emails/src/chat/keys.ts`, `shop/packages/emails/src/chat/message-failed.ts`, `shop/apps/medusa/src/subscribers/telegram/membership.test.ts`
   - Lines: Telegram bot removed or blocked, or made administrator; Telegram group with a new number; Dish without a VAT rate, preorder dish without a stock limit, keys that cannot be read
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T011, T015, T032
@@ -248,7 +248,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T004
   - Done when: `bun run local` shows cards, alerts and all commands without a real bot; nothing goes to Telegram
 
-- [ ] **P17-T040** [P] Tests of whole flows with the pretend Telegram: scenarios 1 to 13, every command for both roles, faults of the plan
+- [x] **P17-T040** [P] Tests of whole flows with the pretend Telegram: scenarios 1 to 13, every command for both roles, faults of the plan
   - Files: `shop/tests/telegram/cards.test.ts`, `shop/tests/telegram/commands.test.ts`, `shop/tests/telegram/alerts.test.ts`, `shop/tests/telegram/faults.test.ts`
   - Lines: FR-037; FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T012 to T039

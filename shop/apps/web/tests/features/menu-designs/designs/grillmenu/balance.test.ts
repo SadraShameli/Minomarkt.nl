@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+    balanceColumns,
+    type Section,
+} from '~/features/menu-designs/designs/grillmenu/balance';
+
+import { sampleItem } from '../../menu/sample-item';
+
+function section(id: string, dishes: number, description = ''): Section {
+    return {
+        id,
+        items: Array.from({ length: dishes }, (_, place) =>
+            sampleItem(`${id}-${place}`, { description }),
+        ),
+        name: id,
+    };
+}
+
+function namesIn(sections: readonly Section[]): string[][] {
+    return balanceColumns(sections).map((column) =>
+        column.map(({ name }) => name),
+    );
+}
+
+describe('two columns in balance', () => {
+    it('are empty without a section', () => {
+        expect(namesIn([])).toEqual([[], []]);
+    });
+
+    it('keep one section on the right, below the first frame', () => {
+        expect(namesIn([section('Pizza', 6)])).toEqual([[], ['Pizza']]);
+    });
+
+    it('get one of two equal sections each', () => {
+        expect(namesIn([section('Pizza', 6), section('Wraps', 6)])).toEqual([
+            ['Pizza'],
+            ['Wraps'],
+        ]);
+    });
+
+    it('put all short sections beside a very long one', () => {
+        expect(
+            namesIn([
+                section('Pizza', 40),
+                section('Wraps', 5),
+                section('Pide', 5),
+            ]),
+        ).toEqual([['Pizza'], ['Wraps', 'Pide']]);
+    });
+
+    it('count the lines of a text below a dish', () => {
+        const long = 'x'.repeat(150);
+        expect(
+            namesIn([
+                section('Pizza', 5, long),
+                section('Wraps', 5),
+                section('Pide', 5),
+            ]),
+        ).toEqual([['Pizza'], ['Wraps', 'Pide']]);
+    });
+
+    it('keep the order of the owner', () => {
+        const sections = ['a', 'b', 'c', 'd'].map((id) => section(id, 4));
+        expect(namesIn(sections).flat()).toEqual(['a', 'b', 'c', 'd']);
+    });
+});

@@ -11,21 +11,29 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import { toEuros } from '@minomarkt/money';
+import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
+import { VatClass } from '@minomarkt/shared/values/order';
 
+import { Availability } from '../../../../infra/start-data/data/choices.ts';
 import {
     categories,
     type CategoryKey,
     type Dish,
+    type DishKey,
     dishes,
     PublishState,
     type TagKey,
     tags,
 } from '../../../../infra/start-data/data/dishes.ts';
+import { DISH_MODULE } from '../modules/dish';
+import type { DishService } from '../modules/dish/service';
+import { dateOf, pick, readDishIds } from './example-shop';
 
 type Container = ExecArgs['container'];
 
 const ONLY_OPTION = 'Uitvoering';
 const ONLY_VALUE = 'Standaard';
+const MIDNIGHT = '00:00';
 
 const PRODUCT_STATES = {
     [PublishState.Draft]: ProductStatus.DRAFT,
@@ -36,13 +44,6 @@ interface Places {
     readonly categoryIds: ReadonlyMap<CategoryKey, string>;
     readonly salesChannelId: string;
     readonly tagIds: ReadonlyMap<TagKey, string>;
-}
-
-function pick<Key>(
-    ids: ReadonlyMap<Key, string>,
-    keys: readonly Key[],
-): string[] {
-    return keys.flatMap((key) => ids.get(key) ?? []);
 }
 
 async function ensureCategories(
@@ -125,11 +126,16 @@ async function readSalesChannel(container: Container): Promise<string> {
     return id;
 }
 
+const FIRST_OLD_NUMBER = 1001;
+
 function describeProduct(dish: Dish, places: Places) {
     return {
         category_ids: pick(places.categoryIds, dish.categories),
         description: dish.text,
         handle: dish.address,
+        metadata: {
+            google_id: String(FIRST_OLD_NUMBER + dishes.indexOf(dish)),
+        },
         options: [{ title: ONLY_OPTION, values: [ONLY_VALUE] }],
         sales_channels: [{ id: places.salesChannelId }],
         status: PRODUCT_STATES[dish.state],
@@ -171,6 +177,102 @@ async function ensureDishes(
                 products: missing.map((dish) => describeProduct(dish, places)),
             },
         });
+    }
+}
+
+function describeDetails(
+    dish: Dish,
+    position: number,
+    dishIds: ReadonlyMap<DishKey, string>,
+    now: Date,
+) {
+    const today = dayOf(now);
+    return {
+        allergens_checked_at: dish.areAllergensChecked ? now : null,
+        available: dish.availability !== Availability.Off,
+        deposit_cents: dish.depositCents ?? 0,
+        extras: pick(dishIds, dish.extras),
+        hidden: dish.isHidden,
+        low_stock_at: dish.lowStockAt,
+        mail_note: dish.noteInMail || null,
+        off_until:
+            dish.availability === Availability.OffUntilTomorrow
+                ? momentOf(addDays(today, 1), MIDNIGHT)
+                : null,
+        one_per_order: dish.isOncePerOrder,
+        order_until: dish.preorder ? dateOf(dish.preorder.orderUntil) : null,
+        packaged: dish.isPackaged,
+        position,
+        preorder_day: dish.preorder
+            ? addDays(today, dish.preorder.pickupInDays)
+            : null,
+        publish_at: dish.publishAt ? dateOf(dish.publishAt) : null,
+        related_address: dish.related?.button.address ?? null,
+        related_button: dish.related?.button.text ?? null,
+        related_new_tab: dish.related?.button.opensNewTab ?? false,
+        related_text: dish.related?.text ?? null,
+        related_title: dish.related?.title ?? null,
+        search_description: dish.searchDescription || null,
+        search_title: dish.searchTitle || null,
+        unit: dish.unit,
+        usage_text: dish.usage || null,
+    };
+}
+
+async function ensureDetails(
+    container: Container,
+    dishIds: ReadonlyMap<DishKey, string>,
+): Promise<void> {
+    const service = container.resolve<DishService>(DISH_MODULE);
+    const known = await service.listDishDetails(
+        { product_id: [...dishIds.values()] },
+        { select: ['id', 'product_id'], take: dishes.length },
+    );
+    const withDetails = new Set(known.map((row) => row.product_id));
+    const now = new Date();
+    await service.createDishDetails(
+        dishes.flatMap((dish, position) => {
+            const id = dishIds.get(dish.key);
+            return id === undefined || withDetails.has(id)
+                ? []
+                : [
+                      {
+                          ...describeDetails(dish, position, dishIds, now),
+                          product_id: id,
+                      },
+                  ];
+        }),
+    );
+}
+
+async function ensureVat(
+    container: Container,
+    dishIds: ReadonlyMap<DishKey, string>,
+): Promise<void> {
+    const service = container.resolve(Modules.TAX);
+    const rates = await service.listTaxRates({
+        code: Object.values(VatClass),
+    });
+    const known = await service.listTaxRateRules(
+        { reference_id: [...dishIds.values()] },
+        { take: dishes.length },
+    );
+    const withVat = new Set(known.map((rule) => rule.reference_id));
+    const missing = dishes.flatMap(({ key, vat }) => {
+        const id = dishIds.get(key);
+        const rate = rates.find(({ code }) => code === vat);
+        return id === undefined || rate === undefined || withVat.has(id)
+            ? []
+            : [
+                  {
+                      reference: 'product',
+                      reference_id: id,
+                      tax_rate_id: rate.id,
+                  },
+              ];
+    });
+    if (missing.length > 0) {
+        await service.createTaxRateRules(missing);
     }
 }
 
@@ -253,6 +355,9 @@ export default async function loadCatalogue({
         salesChannelId: await readSalesChannel(container),
         tagIds: await ensureTags(container),
     });
+    const dishIds = await readDishIds(container);
+    await ensureDetails(container, dishIds);
+    await ensureVat(container, dishIds);
     if (shippingProfile) {
         await ensureShippingProfile(container, shippingProfile.id);
     }

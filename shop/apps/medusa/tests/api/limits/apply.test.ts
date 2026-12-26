@@ -76,7 +76,9 @@ const services: Readonly<Record<string, object>> = {
         get: ({ key }: { key: string }) =>
             Promise.resolve(kept.get(key) ?? null),
         set: ({ data, key }: { data: object; key: string }) =>
-            Promise.resolve(void kept.set(key, data)),
+            Promise.resolve(
+                void kept.set(key, JSON.parse(JSON.stringify(data))),
+            ),
     },
     [Modules.CUSTOMER]: {
         retrieveCustomer: () =>
@@ -547,6 +549,15 @@ describe('order again', () => {
         expect(countOf(LimitName.Reorder, VISITOR)).toBe(1);
     });
 
+    it('gives the second click an answer that has no text', async () => {
+        const first = await ask(rule, { address });
+        const second = ask(rule, { address });
+        first.response.status(204).json(undefined);
+        const { goesOn, response } = await second;
+        expect(goesOn).toBe(false);
+        expect(response.statusCode).toBe(204);
+    });
+
     it('does not mix two orders', async () => {
         await ask(rule, { address });
         const other = await ask(rule, {
@@ -568,6 +579,12 @@ describe('the dashboard', () => {
         method: Method.Post,
         role: Access.Staff,
     };
+    const find: Rule = {
+        address: '/admin/shop/people/find',
+        limit: [LimitName.AdminPersonalData],
+        method: Method.Post,
+        role: Access.Staff,
+    };
 
     function limits(rule: Rule, headers: Asked['headers'] = {}) {
         return limitsOf({ request: requestOf(rule, { headers }), rule });
@@ -583,6 +600,18 @@ describe('the dashboard', () => {
         expect(limits(delay, { 'x-own-refresh': '1' })).toEqual([
             LimitName.AdminInteraction,
         ]);
+    });
+
+    it('counts a search that is sent as a change once, as a view', async () => {
+        expect(limits(find)).toEqual([LimitName.AdminPersonalData]);
+        expect(limits(find, { 'x-own-refresh': '1' })).toEqual([
+            LimitName.AdminPersonalData,
+        ]);
+        for (let turn = 0; turn < 20; turn += 1) {
+            const { goesOn } = await ask(find, { staffId: 'staff_1' });
+            expect(goesOn).toBe(true);
+        }
+        expect((await ask(find, { staffId: 'staff_1' })).goesOn).toBe(false);
     });
 
     it('counts per person and screen', async () => {

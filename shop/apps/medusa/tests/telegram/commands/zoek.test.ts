@@ -16,6 +16,7 @@ import {
     readArgument,
     saveArgument,
 } from '../../../src/telegram/session-store.ts';
+import { readAvailability } from '../../../src/workflows/catalogue/read/read-availability.ts';
 import { findPeople } from '../../../src/workflows/customers/read/find-people.ts';
 import { findRecord } from '../../../src/workflows/staff-orders/read/find-record.ts';
 import { findOrders } from '../../../src/workflows/staff-orders/read/find-orders.ts';
@@ -31,6 +32,10 @@ vi.mock('../../../src/telegram/session-store.ts', () => ({
     readArgument: vi.fn(),
     saveArgument: vi.fn(),
 }));
+vi.mock(
+    '../../../src/workflows/catalogue/read/read-availability.ts',
+    () => ({ readAvailability: vi.fn() }),
+);
 vi.mock('../../../src/workflows/customers/read/find-people.ts', () => ({
     findPeople: vi.fn(),
 }));
@@ -48,6 +53,17 @@ vi.mock(
 );
 
 const scope = {} as MedusaContainer;
+const dish = {
+    id: 'prod_1',
+    kind: 'dish',
+    name: 'Falafel',
+    offBy: null,
+    offSince: null,
+    offUntil: null,
+    place: null,
+    state: 'on',
+    stock: null,
+} as const;
 const person = {
     contact: {
         email: 'anna@example.test',
@@ -72,6 +88,11 @@ beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(saveArgument).mockResolvedValue('~abcdefghijkl');
     vi.mocked(findPeople).mockResolvedValue([person] as never);
+    vi.mocked(readAvailability).mockResolvedValue({
+        deliveryUrl: '',
+        found: [],
+        off: [],
+    });
     vi.mocked(findOrders).mockImplementation(async (_, { page }) => ({
         orders: Array.from({ length: page === 1 ? 20 : 10 }, (_order, place) =>
             inventShort(1000 + page * 20 + place),
@@ -114,6 +135,7 @@ describe('/zoek', () => {
         expect(screen?.items).toHaveLength(8);
         expect(screen?.pages).toMatchObject({ page: 1, total: 3 });
         expect(findOrders).toHaveBeenCalledTimes(2);
+        expect(JSON.stringify(screen?.rows)).toContain('2:s:st:all:');
     });
 
     it('never puts a typed word in a button', async () => {
@@ -139,6 +161,24 @@ describe('/zoek', () => {
         expect(owner && toText(owner)).toContain(
             'Anna Voorbeeld · 3 bestellingen',
         );
+    });
+
+    it('shows at most 3 dishes with on or off', async () => {
+        vi.mocked(readAvailability).mockResolvedValue({
+            deliveryUrl: '',
+            found: [
+                dish,
+                { ...dish, id: 'choice_1', place: 'Saus', state: 'off' },
+                { ...dish, id: 'prod_2', stock: 0 },
+                { ...dish, id: 'prod_3', name: 'Falafelschotel' },
+            ],
+            off: [],
+        });
+        const screen = await open('falafel');
+        const text = screen ? toText(screen) : '';
+        expect(text).toContain('🟢 Falafel\n⚪ Falafel · Saus\n⚪ Falafel');
+        expect(text).not.toContain('Falafelschotel');
+        expect(text).toContain('Voorraad: “falafel”');
     });
 
     it('says when the words are gone after 7 days', async () => {

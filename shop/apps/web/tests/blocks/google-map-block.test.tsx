@@ -85,8 +85,8 @@ describe('the block with the map', () => {
         expect(await shownWith(block)).toEqual(expected);
     });
 
-    it('keeps its own words when the settings cannot be read', async () => {
+    it('keeps the last good page when the shop gives no answer', async () => {
         readSettings.mockResolvedValue({ code: 'busy', values: {} });
-        expect(await shownWith({})).toEqual(['map', 'text', 'title']);
+        await expect(shownWith({})).rejects.toThrow('busy');
     });
 });

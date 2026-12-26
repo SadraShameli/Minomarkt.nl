@@ -1,4 +1,5 @@
 import type { Dish, Photo } from '@minomarkt/shared/shapes/catalogue';
+import { FilterName } from '@minomarkt/shared/shapes/measuring';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -12,6 +13,7 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
 import { DishPhoto } from '../dish-photo';
+import { MeasureResults } from '../measure-lists';
 import { looksInList, PackageCard } from '../package-card';
 import { PHOTO_SIZES } from '../photo-sizes';
 import {
@@ -53,7 +55,6 @@ export function PackagesScreen({
                         >
                             <DishPhoto
                                 className="w-[min(max(100svh-444px,300px),47vw,480px)] [--photo-corner:44px]"
-                                isFirst
                                 photo={{
                                     ...photo,
                                     alternativeText:
@@ -90,6 +91,14 @@ export function PackagesScreen({
                         }
                         url={PACKAGES_PATH}
                     />
+                    <MeasureResults
+                        filters={{
+                            [FilterName.BundleCategory]: view.active,
+                            [FilterName.BundleSearch]:
+                                view.word === '' ? [] : [view.word],
+                        }}
+                        results={view.packages.map(({ id }) => id).join()}
+                    />
                     <ListResults>
                         {view.packages.length === 0 ? (
                             <ListEmpty
@@ -118,10 +127,7 @@ export function PackagesScreen({
                                                   <PackageCard
                                                       dishes={dishes}
                                                       heading="h2"
-                                                      isFirst={
-                                                          index === 0 &&
-                                                          photo === null
-                                                      }
+                                                      isFirst={index === 0}
                                                       look={look}
                                                       offered={offered}
                                                   />

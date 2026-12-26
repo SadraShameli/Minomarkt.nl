@@ -16,6 +16,7 @@ import {
     readPageLinks,
     readPages,
     readOldPhoto,
+    redirectToShopItem,
     readQuestions,
     readRedirects,
     readSearchPages,
@@ -81,6 +82,11 @@ vi.mock('~/content/lists/made', () => {
             { name: 'title', type: 'text' },
             { hidden: true, name: 'secret', type: 'text' },
             button,
+            {
+                fields: [{ name: 'word', type: 'text' }],
+                name: 'rows',
+                type: 'array',
+            },
             { name: 'photo', relationTo: 'media', type: 'upload' },
             {
                 hasMany: true,
@@ -355,6 +361,17 @@ describe('a text', () => {
         ]);
     });
 
+    it('shows a list in a block whose rows have no number', async () => {
+        const fields = {
+            blockType: 'opening',
+            id: 'a',
+            rows: [{ word: 'Vers' }],
+        };
+        await expect(
+            answerWith({ fields, type: 'block' }),
+        ).resolves.toMatchObject([{ fields: { rows: [{ word: 'Vers' }] } }]);
+    });
+
     it('leaves out a photo that is gone', async () => {
         await expect(
             answerWith(
@@ -549,12 +566,18 @@ describe('the other doors', () => {
         stored.redirects = [
             { ...row, from: '/a/', to: { type: 'reference' } },
             { ...row, from: '/b/', to: { reference: null, type: 'reference' } },
+            {
+                ...row,
+                from: '/e/',
+                to: { reference: { relationTo: 'pages' }, type: 'reference' },
+            },
             { ...row, from: '/c/', to: { type: 'custom', url: '/d/' } },
         ];
         const redirects = await readRedirects();
         expect(redirects.map(({ goal }) => goal)).toEqual([
             { collection: null, record: null, type: 'content' },
             { collection: null, record: null, type: 'content' },
+            { collection: 'pages', record: null, type: 'content' },
             { address: '/d/', type: 'address' },
         ]);
     });
@@ -664,5 +687,83 @@ describe('the search', () => {
         const [{ where }] = find.mock.calls.at(-1) ?? [];
         expect(where.and).toHaveLength(2);
         expect(where.and[0].or).toContainEqual({ title: { like: 'kip' } });
+    });
+});
+
+describe('a redirect to something in the shop', () => {
+    const OLD = '/product-category/oud/';
+    const NEW = '/product-category/nieuw/';
+    const MOVED = {
+        id: 'pcat_1',
+        kind: 'category',
+        newPath: NEW,
+        oldPath: OLD,
+    } as const;
+    const DATA = {
+        from: OLD,
+        madeBy: 'itself',
+        on: true,
+        to: { category: 'pcat_1', shopKind: 'category', type: 'shop' },
+    };
+    const rows = new Map<string, { id: number; madeBy: string; on: boolean }>();
+    const payload = { create: vi.fn(), find: vi.fn(), update: vi.fn() };
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        rows.clear();
+        getPayload.mockResolvedValue(payload);
+        payload.find.mockImplementation(
+            ({ where }: { where: { from: { equals: string } } }) => {
+                const row = rows.get(where.from.equals);
+                return Promise.resolve({ docs: row ? [row] : [] });
+            },
+        );
+    });
+
+    it('is made once', async () => {
+        await redirectToShopItem(MOVED);
+        expect(payload.create).toHaveBeenCalledExactlyOnceWith({
+            collection: 'redirects',
+            data: DATA,
+        });
+        rows.set(OLD, { id: 1, madeBy: 'itself', on: true });
+        await redirectToShopItem(MOVED);
+        expect(payload.create).toHaveBeenCalledTimes(1);
+        expect(payload.update).toHaveBeenCalledExactlyOnceWith({
+            collection: 'redirects',
+            data: DATA,
+            id: 1,
+        });
+    });
+
+    it('switches off a redirect at the new address', async () => {
+        rows.set(NEW, { id: 2, madeBy: 'itself', on: true });
+        await redirectToShopItem(MOVED);
+        expect(payload.update).toHaveBeenCalledExactlyOnceWith({
+            collection: 'redirects',
+            data: { on: false },
+            id: 2,
+        });
+    });
+
+    it('leaves a redirect of the owner, unless it is off', async () => {
+        rows.set(OLD, { id: 3, madeBy: 'owner', on: true });
+        await redirectToShopItem(MOVED);
+        expect(payload.update).not.toHaveBeenCalled();
+        rows.set(OLD, { id: 3, madeBy: 'owner', on: false });
+        await redirectToShopItem(MOVED);
+        expect(payload.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('is changed when someone else made it just before', async () => {
+        payload.create.mockImplementation(() => {
+            rows.set(OLD, { id: 4, madeBy: 'itself', on: true });
+            return Promise.reject(new Error('Not unique'));
+        });
+        await redirectToShopItem(MOVED);
+        expect(payload.update).toHaveBeenCalledTimes(1);
+        rows.clear();
+        payload.create.mockRejectedValue(new Error('No database'));
+        await expect(redirectToShopItem(MOVED)).rejects.toThrow('No database');
     });
 });

@@ -1,13 +1,16 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { Role } from '@minomarkt/shared/values/people';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import jobs from '../../../src/scripts/shop/jobs.ts';
 
-const { loadJobs, readJobs, runJobOnce, settings } = vi.hoisted(() => ({
+const { loadJobs, readJobs, runJobOnce, settings, writeLog } = vi.hoisted(() => ({
     loadJobs: vi.fn(),
     readJobs: vi.fn(),
     runJobOnce: vi.fn(),
     settings: { jobsStopped: false },
+    writeLog: vi.fn(),
 }));
 
 vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
@@ -20,6 +23,12 @@ vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
     loadJobs,
     runJobOnce,
 }));
+vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+    ...(await load<
+        typeof import('../../../src/modules/staff/access/log.ts')
+    >()),
+    writeLog,
+}));
 vi.mock('../../../src/modules/system/settings/read.ts', () => ({
     readSettings: async () => settings,
 }));
@@ -27,7 +36,19 @@ vi.mock('../../../src/workflows/messages/message-overview.ts', () => ({
     readJobs,
 }));
 
-const context = { page: 1, person: null, scope: {} as MedusaContainer };
+const context = {
+    page: 1,
+    person: {
+        email: 'owner@example.test',
+        id: 'staff_owner',
+        name: 'Invented Owner',
+        role: Role.Owner,
+        secondStepDone: true,
+        telegramNumbers: [],
+        userId: 'user_owner',
+    },
+    scope: {} as MedusaContainer,
+};
 const NAME = { name: 'sync-payments' };
 const { list, run } = jobs.works;
 
@@ -96,7 +117,10 @@ describe('jobs run', () => {
     it('runs one job once, also while all jobs are stopped', async () => {
         settings.jobsStopped = true;
         runJobOnce.mockResolvedValue({ outcome: 'done', result: { seen: 2 } });
-        expect(run).toMatchObject({ changes: true, needsConfirm: true });
+        expect(run).toMatchObject({
+            action: StaffAction.JobRun,
+            changes: true,
+        });
         expect(await run?.run(context, NAME)).toEqual({
             lines: ['sync-payments is klaar.', '{"seen":2}'],
         });
@@ -104,14 +128,40 @@ describe('jobs run', () => {
             context.scope,
             'sync-payments',
         );
+        expect(writeLog).toHaveBeenCalledExactlyOnceWith(
+            context.scope,
+            expect.objectContaining({
+                action: 'job.run',
+                person: expect.objectContaining({ staffId: 'staff_owner' }),
+                result: 'done',
+                subject: 'sync-payments',
+            }),
+        );
     });
 
     it.each([
-        [{ outcome: 'already_ran' }, 'Er is niets gestart'],
-        [{ error: 'Error 500', outcome: 'failed' }, 'mislukt: Error 500'],
-    ])('fails on %o', async (answer, text) => {
+        [{ outcome: 'already_ran' }, 'Er is niets gestart', 'refused'],
+        [
+            { error: 'Error 500', outcome: 'failed' },
+            'mislukt: Error 500',
+            'failed',
+        ],
+    ])('fails on %o', async (answer, text, result) => {
         runJobOnce.mockResolvedValue(answer);
         await expect(run?.run(context, NAME)).rejects.toThrow(text);
+        expect(writeLog).toHaveBeenCalledExactlyOnceWith(
+            context.scope,
+            expect.objectContaining({ result }),
+        );
+    });
+
+    it('is also in the log when it breaks off', async () => {
+        runJobOnce.mockRejectedValue(new Error('No database'));
+        await expect(run?.run(context, NAME)).rejects.toThrow('No database');
+        expect(writeLog).toHaveBeenCalledExactlyOnceWith(
+            context.scope,
+            expect.objectContaining({ result: 'failed' }),
+        );
     });
 
     it('names the jobs that exist', async () => {

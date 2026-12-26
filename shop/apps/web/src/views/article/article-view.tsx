@@ -6,11 +6,6 @@ import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import {
-    BreadcrumbKind,
-    breadcrumbOf,
-    type Crumb,
-} from '~/features/findability';
 import { dateText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import {
@@ -25,6 +20,7 @@ import { readMenu, readSettings } from '~/server/shop';
 import { ArticleCards } from '../parts/article-card';
 import { changedOn, readingTime } from '../parts/article-facts';
 import { readCards } from '../parts/read-cards';
+import { readArticleBreadcrumb, trailOf } from '../parts/read-trail';
 import { ReadingLine } from '../parts/reading-line';
 import type { SearchParams } from '../types';
 import { articleDishes } from './article-dishes';
@@ -47,29 +43,7 @@ const RELATED_TITLE =
 
 const RELATED_LIST = 'desktop:max-xl:[&_article:nth-child(3)]:hidden';
 
-const ORDER_PAGE: Crumb = { address: '/producten/', name: 'Eten bestellen' };
-
-function crumbFrom(
-    page: { readonly address: string | null; readonly name: string } | null,
-): Crumb | null {
-    return page?.address ? { address: page.address, name: page.name } : null;
-}
-
-async function readTrail({ address, title }: Article) {
-    const { articles, order } = await readPageLinks();
-    const { links } = breadcrumbOf(
-        {
-            articlesPage: crumbFrom(articles),
-            current: { address, name: title },
-            kind: BreadcrumbKind.Article,
-        },
-        crumbFrom(order) ?? ORDER_PAGE,
-    );
-    return links.map((link) => ({
-        title: link.name,
-        url: link.address ?? undefined,
-    }));
-}
+const ORDER_PAGE = '/producten/';
 
 async function readInvitation(
     { id }: Article,
@@ -80,7 +54,7 @@ async function readInvitation(
     return (
         cateringInvitation(id, page?.needsPassword === false ? page : null) ??
         orderInvitation(
-            order?.address ?? ORDER_PAGE.address,
+            order?.address ?? ORDER_PAGE,
             settings.company.address,
         )
     );
@@ -143,9 +117,9 @@ export async function ArticleView({
     readonly searchParams: SearchParams;
 }) {
     const { photo, title } = article;
-    const [menu, trail, related] = await Promise.all([
+    const [menu, breadcrumb, related] = await Promise.all([
         readMenu(),
-        readTrail(article),
+        readArticleBreadcrumb(article),
         readArticles().then((articles) =>
             readCards(relatedArticles(article, articles)),
         ),
@@ -177,7 +151,7 @@ export async function ArticleView({
                         }
                         title={title}
                         tone={PanelTone.Dark}
-                        trail={trail}
+                        trail={trailOf(breadcrumb)}
                     />
                     <ArticleText
                         dishes={isProblem(menu) ? [] : menu.dishes}

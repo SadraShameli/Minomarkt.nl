@@ -2,6 +2,7 @@ import {
     BlockquoteFeature,
     BlocksFeature,
     BoldFeature,
+    EXPERIMENTAL_TableFeature,
     FixedToolbarFeature,
     HeadingFeature,
     HorizontalRuleFeature,
@@ -47,6 +48,7 @@ export function richText({
                 OrderedListFeature(),
                 BlockquoteFeature(),
                 HorizontalRuleFeature(),
+                EXPERIMENTAL_TableFeature(),
                 LinkFeature({
                     enabledCollections: ['pages', 'articles'],
                     fields: ({ defaultFields }) =>

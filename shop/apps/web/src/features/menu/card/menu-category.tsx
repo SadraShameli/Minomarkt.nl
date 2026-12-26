@@ -5,6 +5,7 @@ import { useId, useState } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import type { MotionStyle } from '~/components/motion/timing';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -17,6 +18,10 @@ import {
 import { MenuDish } from './menu-dish';
 
 export const CATEGORY_MARK = 'data-menu-category';
+export const WHOLE_MARK = 'data-menu-whole';
+
+const DRAWN_WHEN_NEAR =
+    '[contain-intrinsic-height:auto_calc(var(--dishes)*108px)] [content-visibility:auto] [overflow-clip-margin:12px] in-data-menu-whole:[content-visibility:visible] print:[content-visibility:visible]';
 
 const FOLDED = '[@media(scripting:enabled)]:hidden';
 const FOLDED_ON_PHONE = '[@media(scripting:enabled)]:max-desktop:hidden';
@@ -55,25 +60,34 @@ function Fact({
 
 export function MenuCategory({
     category,
+    isFiltered,
 }: {
     readonly category: CardCategory;
+    readonly isFiltered: boolean;
 }) {
     const { address, anchor, details, dishes, facts, layout, name, summary } =
         category;
     const [isOpen, setIsOpen] = useState(false);
     const titleId = `${anchor}-title`;
     const detailsId = useId();
+    const roomOfDishes: MotionStyle = { '--dishes': String(dishes.length) };
 
     return (
         <section
             aria-labelledby={titleId}
-            className="scroll-mt-(--menu-landing) [--menu-line:var(--menu-rule,color-mix(in_srgb,var(--menu-ink)_20%,transparent))] [--menu-soft:var(--menu-tint,color-mix(in_srgb,var(--menu-ink)_9%,transparent))] desktop:grid desktop:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] desktop:gap-x-18 desktop:max-[1360px]:grid-cols-1 desktop:max-[1360px]:gap-space-28 [&+&]:mt-[43px] desktop:[&+&]:mt-22"
+            className={cn(
+                'scroll-mt-(--menu-landing) [--menu-line:var(--menu-rule,color-mix(in_srgb,var(--menu-ink)_20%,transparent))] [--menu-soft:var(--menu-tint,color-mix(in_srgb,var(--menu-ink)_9%,transparent))] desktop:grid desktop:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] desktop:gap-x-18 desktop:max-[1360px]:grid-cols-1 desktop:max-[1360px]:gap-space-28',
+                !isFiltered && '[&+&]:mt-[43px] desktop:[&+&]:mt-22',
+            )}
             id={anchor}
             {...{ [CATEGORY_MARK]: '' }}
         >
             <div className="mb-4 desktop:sticky desktop:top-(--menu-landing) desktop:mb-0 desktop:self-start desktop:max-[1360px]:static min-[1361px]:[container-type:inline-size]">
                 <Enter
-                    className="text-[length:min(39px,calc((84vw-34px)/7))] leading-[0.92] font-extrabold tracking-[-0.03em] text-balance outline-none desktop:text-[length:clamp(40px,4.3vw,62px)] min-[1361px]:text-[length:min(4.3vw,14.6cqi,62px)]"
+                    className={cn(
+                        'text-[length:min(39px,calc((84vw-34px)/7))] leading-[0.92] font-extrabold tracking-[-0.03em] text-balance outline-none desktop:text-[length:clamp(40px,4.3vw,62px)] min-[1361px]:text-[length:min(4.3vw,14.6cqi,62px)]',
+                        isFiltered && 'max-desktop:text-[29px]',
+                    )}
                     effect={EntranceEffect.Heading}
                     id={titleId}
                     render={<h2 />}
@@ -89,7 +103,7 @@ export function MenuCategory({
                         </span>
                     </Link>
                 </Enter>
-                {summary !== '' && (
+                {!isFiltered && summary !== '' && (
                     <Enter
                         className="mt-[9px] text-[16px] leading-[1.4] text-(--menu-quiet) desktop:mt-[18px] desktop:text-[18px] desktop:leading-[1.45]"
                         effect={EntranceEffect.Text}
@@ -123,7 +137,7 @@ export function MenuCategory({
                         )}
                     </Enter>
                 )}
-                {facts.length > 0 && (
+                {!isFiltered && facts.length > 0 && (
                     <Enter
                         className={cn(
                             'mt-space-12 grid w-fit gap-2 rounded-corner-20 bg-(--menu-soft) px-space-16 pt-space-13 pb-space-14 text-16 leading-[1.35] desktop:mt-[18px]',
@@ -147,9 +161,11 @@ export function MenuCategory({
             </div>
             <ul
                 className={cn(
+                    DRAWN_WHEN_NEAR,
                     layout === CategoryLayout.TwoColumns &&
                         'desktop:grid desktop:grid-cols-2 desktop:items-stretch desktop:gap-x-12 min-[1361px]:block',
                 )}
+                style={roomOfDishes}
             >
                 {dishes.map((dish) => (
                     <MenuDish dish={dish} key={dish.id} layout={layout} />

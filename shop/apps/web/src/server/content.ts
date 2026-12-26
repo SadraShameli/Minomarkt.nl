@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { MovedAddress } from '@minomarkt/shared/shapes/moved-address';
 import type {
     PhotoList,
     PhotoQuestion,
@@ -26,7 +27,11 @@ import { ShopItemKind } from '~/content/fields/shop-items';
 import { passOnPhoto } from '~/content/hooks/photo-changed';
 import { blocks, designs } from '~/content/lists/made';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
-import { MadeBy, RedirectTarget } from '~/content/redirect-values';
+import {
+    cleanOldAddress,
+    MadeBy,
+    RedirectTarget,
+} from '~/content/redirect-values';
 import { isOwner } from '~/content/sign-in/is-owner';
 import {
     mayBeFound,
@@ -202,7 +207,10 @@ const RedirectRow = z.object({
     madeBy: z.enum(MadeBy),
     to: z.looseObject({
         reference: z
-            .object({ relationTo: z.string(), value: z.unknown() })
+            .object({
+                relationTo: z.string(),
+                value: z.unknown().optional(),
+            })
             .nullish(),
         shopKind: z.enum(ShopItemKind).nullish(),
         type: z.enum(RedirectTarget),
@@ -1144,4 +1152,72 @@ export async function searchContent(
         .array(FoundRow)
         .parse(docs)
         .map(({ doc }) => ({ collection: doc.relationTo, id: doc.value }));
+}
+
+const StoredRedirect = z.object({
+    id: z.union([z.number(), z.string()]),
+    madeBy: z.enum(MadeBy),
+    on: Tick,
+});
+
+async function findRedirectFrom(payload: Payload, from: string) {
+    const { docs } = await payload.find({
+        collection: 'redirects',
+        depth: 0,
+        limit: 1,
+        where: { from: { equals: from } },
+    });
+    return docs[0] === undefined ? null : StoredRedirect.parse(docs[0]);
+}
+
+export async function redirectToShopItem({
+    id,
+    kind,
+    newPath,
+    oldPath,
+}: MovedAddress): Promise<void> {
+    const payload = await getPayload({ config, cron: true });
+    const from = cleanOldAddress(oldPath);
+    const now = cleanOldAddress(newPath);
+    const atNewAddress = await findRedirectFrom(payload, now);
+    if (atNewAddress?.on === true) {
+        await payload.update({
+            collection: 'redirects',
+            data: { on: false },
+            id: atNewAddress.id,
+        });
+    }
+    if (from === now) {
+        return;
+    }
+    const data = {
+        from,
+        madeBy: MadeBy.Itself,
+        on: true,
+        to: { [kind]: id, shopKind: kind, type: RedirectTarget.Shop },
+    };
+    const change = async (): Promise<boolean> => {
+        const known = await findRedirectFrom(payload, from);
+        if (known === null) {
+            return false;
+        }
+        if (!known.on || known.madeBy !== MadeBy.Owner) {
+            await payload.update({
+                collection: 'redirects',
+                data,
+                id: known.id,
+            });
+        }
+        return true;
+    };
+    if (await change()) {
+        return;
+    }
+    try {
+        await payload.create({ collection: 'redirects', data });
+    } catch (error) {
+        if (!(await change())) {
+            throw error;
+        }
+    }
 }

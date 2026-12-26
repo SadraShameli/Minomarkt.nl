@@ -137,7 +137,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 ### Screens
 
-- [ ] **P18-T014 Page "Bonnen": queue and preview**
+- [x] **P18-T014 Page "Bonnen": queue and preview**
   - Files: `apps/medusa/src/admin/routes/bonnen/page.tsx`, `job-list.tsx`, `receipt-preview.tsx` in the same folder
   - Does: search, filters, sorting, every field of a job, buttons, preview on both papers, steps of a job, the notices of now, news every 5 seconds
   - Lines: Release, retry or cancel a print job, Hold and release, preview, retry, cancel, reprint, and a check before an uncertain job is tried again
@@ -145,7 +145,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: everything on the current page has its place, on a computer and a tablet, and a refresh keeps choice and focus
   - Tests: `job-list.test.tsx`, with the question for an uncertain job
 
-- [ ] **P18-T015 [P] Stations and settings**
+- [x] **P18-T015 [P] Stations and settings**
   - Files: `apps/medusa/src/admin/routes/bonnen/stations.tsx`, `pair-drawer.tsx`, `print-settings.tsx` in the same folder
   - Does: online or offline after 45 seconds, fault of the connector, pairing with number and key to copy once, withdrawing, default paper and station, automatic release, saved as the settings group `printing`, the warning about a missing VAT number
   - Lines: Pair or withdraw a printer station, pair and revoke a station, default printer and paper size, station online or not, automatic release, Printing, VAT number of the shop
@@ -153,7 +153,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 13 to 15 can be followed, staff see stations but no owner button, and the key is gone after closing
   - Tests: `pair-drawer.test.tsx` (copy fails), `stations.test.tsx` at 45 and 46 seconds
 
-- [ ] **P18-T016 [P] Sound**
+- [x] **P18-T016 [P] Sound**
   - Files: `apps/medusa/src/admin/routes/bonnen/announcements.ts`, `apps/medusa/src/admin/routes/bonnen/sound-switch.tsx`
   - Does: the current tone (880 Hz, 0.18 seconds) through Web Audio, also once as a sample when it is switched on, once per group of new jobs, off until switched on, with its warning
   - Lines: sound
@@ -161,7 +161,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: a job that was seen makes no sound again, and leaving the page closes the sound
   - Tests: `announcements.test.ts`
 
-- [ ] **P18-T017 [P] Section on the order page**
+- [x] **P18-T017 [P] Section on the order page**
   - Files: `apps/medusa/src/admin/widgets/order-prints.tsx`, `apps/medusa/src/admin/lib/printing/invoice-drawer.tsx`
   - Does: jobs with state and buttons, "Bon opnieuw afdrukken", downloads in both papers and kinds, refund receipts, the form for an invoice with company, address, VAT number and reference
   - Lines: Print a receipt again, Download a receipt, reprint, FR-054
@@ -171,7 +171,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 ### For the customer and joining
 
-- [ ] **P18-T018 [P] The customer's own receipt**
+- [x] **P18-T018 [P] The customer's own receipt**
   - Files: `apps/medusa/src/api/store/shop/orders/[id]/receipt/route.ts`, `apps/web/src/app/(site)/afrekenen/order-received/[number]/bon/route.ts`, `apps/web/src/features/receipt/index.ts`, `apps/web/src/features/receipt/receipt-links.tsx`
   - Does: the PDF of a receipt, refund receipt or invoice for who has the private key or, through P03's `requireCustomer`, the right account; the links that P13 and P14 put in their slot, from shadcn's Button
   - Lines: FR-054
@@ -179,7 +179,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenario 23 holds, and the answer is never cached, indexed or measured
   - Tests: `customer-receipt.test.ts` (right key, wrong key, unknown order, another account, order that waits for payment)
 
-- [ ] **P18-T019 Guide and browser tests**
+- [x] **P18-T019 Guide and browser tests**
   - Files: `packages/connector/README.md`, `tests/e2e/printing/queue.spec.ts`, `connector.spec.ts`, `stations.spec.ts`, `receipts.spec.ts` in the same folder
   - Does: the guide with the new start command, pairing, starting after signing in on Windows and macOS, the oldest Chrome or Edge that draws the stylesheet of Tailwind, moving a paired computer to the new folder, and what to do when a job is uncertain; browser tests of the page; the unchanged connector with the pretend printer of `bun run printer`. Written, not run
   - Lines: FR-043, FR-054, The connector's code and the pairing of the computers in the shop

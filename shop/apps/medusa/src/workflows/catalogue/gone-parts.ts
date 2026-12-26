@@ -7,16 +7,17 @@ import { DISH_MODULE } from '../../modules/dish/index.ts';
 import type { DishService } from '../../modules/dish/service.ts';
 import type { DishVersion } from './write-version.ts';
 
-const GoneKind = {
+export const GoneKind = {
     Category: 'category',
     Choice: 'choice',
     ChoiceGroup: 'choice_group',
     Dish: 'dish',
+    Photo: 'photo',
     Tag: 'tag',
     Term: 'term',
 } as const;
 
-type GoneKind = (typeof GoneKind)[keyof typeof GoneKind];
+export type GoneKind = (typeof GoneKind)[keyof typeof GoneKind];
 
 export interface GonePart {
     readonly id: string;
@@ -123,6 +124,9 @@ export function withoutGone(
         ),
         details: dish.details && {
             ...dish.details,
+            ...(gone.some(({ kind }) => kind === GoneKind.Term)
+                ? { allergens_checked_at: null, allergens_checked_by: null }
+                : {}),
             extras: dish.details.extras.filter(isLeft(GoneKind.Dish)),
         },
         tag_ids: dish.tag_ids.filter(isLeft(GoneKind.Tag)),

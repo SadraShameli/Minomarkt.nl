@@ -12,7 +12,7 @@ The lead does this part. Scripts, copies and reports stand in the private folder
   - Lines: FR-075
   - Waits for: nothing
   - Done when: each of the 18 rows has at least three invented records, one of them difficult
-- [ ] **P30-T002** [P] Write the base that every script uses.
+- [x] **P30-T002** [P] Write the base that every script uses.
   - Files: private `write/base`, `export/base`, `compare/base`
   - Holds: empty databases from a template; events, messages, jobs and outside calls closed; the report read, written, skipped with the reason; a list from old to new number; stop at the first unknown thing; a list of every table, option and extra field in the copy, so one that the plan's table does not name stops the run
   - Lines: FR-075, FR-076
@@ -29,30 +29,30 @@ The lead does this part. Scripts, copies and reports stand in the private folder
 
 Each task makes one export and one writer.
 
-- [ ] **P30-T004** [P] Settings, opening hours, closed days (row 1).
+- [x] **P30-T004** [P] Settings, opening hours, closed days (row 1).
   - Files: private `export/01`, `write/01`
   - Holds: also, from the prepared shop, `google.refreshToken`, `google.permissions`, `google.measurementSecret`, the new keys of Lettermint, Bird and Postcode.eu and the VAT number, read and written with the same `SETTINGS_KEY`; Mollie's live key, stored and not used in `test`; `running.jobsStopped` on, `ordering.enabled` off and `ordering.reopensAt`
   - Lines: Closed days, days with other hours, all settings
   - Waits for: P30-T002, P03-T023
   - Done when: each setting of the inventory, also the ones under "Also in use, missing above" and the fields of data-model.md "Settings", is written or named as "not used any more"; the chosen pages stand in Payload's `page-links`; the values equal "Live values"; and every key and permission of the prepared shop can be read back
-- [ ] **P30-T005** [P] Photos with folders, logos and drawings (row 2).
+- [x] **P30-T005** [P] Photos with folders, logos and drawings (row 2).
   - Files: private `export/02`, `write/02`
   - Lines: Pages, articles, questions, menus, photos with folders, menu designs, legal texts
   - Waits for: P30-T002
   - Done when: every folder has its parent and photos, no file holds location data, and a second run copies only new files
-- [ ] **P30-T006** Terms, categories, dishes, stock, deposits and preorders (row 3).
+- [x] **P30-T006** Terms, categories, dishes, stock, deposits and preorders (row 3).
   - Files: private `export/03`, `write/03`
   - Holds: also the fields filled in inside Google for WooCommerce, from the list of L004, and the old number in `metadata.google_id`; WooCommerce's standard category does not move, its address goes to `/producten/` (P25)
   - Lines: Dishes, choices, stock, packages, categories, allergens, ingredients, diets, preorders, deposits
   - Waits for: P30-T004, P30-T005, L004, P10-T003
   - Done when: each dish has its VAT rate, its order in the list, and the number that Google knows
-- [ ] **P30-T007** Prices with their dates (row 3).
+- [x] **P30-T007** Prices with their dates (row 3).
   - Files: private `export/03-prices`, `write/03-prices`
   - Holds: read from the kept database copies of the last 30 days, one after the other
   - Lines: Every price with the dates it was valid, as far as the backups of the last 30 days show it
   - Waits for: P30-T006
   - Done when: each dish has a price without a gap from the oldest copy until now, and the report says from which day
-- [ ] **P30-T008** Choice groups and packages (rows 4 and 5).
+- [x] **P30-T008** Choice groups and packages (rows 4 and 5).
   - Files: private `export/04`, `write/04`, `export/05`, `write/05`
   - Lines: Dishes, choices, stock, packages, categories, allergens, ingredients, diets, preorders, deposits
   - Waits for: P30-T006, P10-T006, P10-T012
@@ -103,7 +103,7 @@ Each task makes one export and one writer.
   - Lines: Marketing opt-outs with the key that makes them usable, newsletter consent, signups waiting for confirmation, stock alerts; reviews, also those waiting for approval
   - Waits for: P30-T013
   - Done when: every refusal stops the same people as before, and a stop link and a newsletter link of an old mail work
-- [ ] **P30-T017** [P] Form requests (row 13).
+- [x] **P30-T017** [P] Form requests (row 13).
   - Files: private `export/13`, `write/13`
   - Lines: Form requests; Name and phone of another collector on old orders, and form fields that new forms no longer ask
   - Waits for: P30-T002
@@ -145,7 +145,7 @@ Each task makes one export and one writer.
   - Lines: FR-081
   - Waits for: P30-T021
   - Done when: invented orders made in the new shop, in every state, stand in the old one with the same number and cents; an erased customer and an erased guest are gone there too; a changed price, a dish that is off, a closed day, a signup and a review are there; and no hook or mail ran
-- [ ] **P30-T024** [P] Write the closing of the old shop.
+- [x] **P30-T024** [P] Write the closing of the old shop.
   - Files: private `evening/close-old`, `evening/open-old`, `evening/closed-page`
   - Holds: closed page with the hour of opening, stop for jobs, wait for running ones, 503 for everything, also Mollie; and the opposite
   - Lines: FR-078

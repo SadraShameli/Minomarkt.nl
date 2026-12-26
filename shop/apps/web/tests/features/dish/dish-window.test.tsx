@@ -26,7 +26,10 @@ vi.mock('~/components/problem-text/cart', () => ({
     cartProblemText: ({ code }: { readonly code: string }) => code,
 }));
 vi.mock('~/features/dish/stock-alert', () => ({ StockAlert: () => null }));
-vi.mock('~/features/measuring', () => ({}));
+vi.mock('~/features/measuring', () => ({
+    dishItem: vi.fn(),
+    measureViewItem: vi.fn(),
+}));
 vi.mock('~/features/menu/save-dish', () => ({ SaveDish: () => null }));
 vi.mock('~/features/menu/visitor', () => ({
     useVisitor: () => ({
@@ -134,7 +137,11 @@ describe('the dish window', () => {
         });
 
         expect(onDone).not.toHaveBeenCalled();
-        expect(screen.getByRole('radio', { name: /large/ })).toBeChecked();
+        expect(
+            screen
+                .getByRole('radio', { name: /large/ })
+                .getAttribute('aria-checked'),
+        ).toBe('true');
     });
 
     it('cannot be ordered with an allergen to avoid', () => {
@@ -143,8 +150,10 @@ describe('the dish window', () => {
 
         expect(screen.queryByRole('button', { name: /^Bestellen/ })).toBeNull();
         expect(
-            screen.getByRole('link', { name: 'Bekijk alle gerechten' }),
-        ).toHaveAttribute('href', '/producten/');
+            screen
+                .getByRole('link', { name: 'Bekijk alle gerechten' })
+                .getAttribute('href'),
+        ).toBe('/producten/');
     });
 });
 

@@ -137,7 +137,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002, T038; P04-T007, T009; P26-T014
   - Done when: only orders with a yes are sent
   - Tests: `send-algolia-order.test.ts`: with and without a click, two indexes, no token
-- [ ] **P26-T018 [P] Refusing afterwards**
+- [x] **P26-T018 [P] Refusing afterwards**
   - Files: `apps/medusa/src/workflows/measuring/refuse-measuring.ts`, `apps/medusa/src/workflows/measuring/forget.ts`, `apps/web/src/app/api/measuring/refusal/route.ts`
   - Does: the site's route that the browser calls and that passes the number on to `/refusals` of P20; removing the measuring values of every order with that number; `forgetMeasuring(orderIds)` for P21, which removes the measuring values of these orders and the visitor token at Algolia; only the right form of a number is taken
   - Lines: `FR-061`
@@ -153,7 +153,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Lines: `SC-011`; `From Tag Manager: contact_click (phone, email, WhatsApp, directions)`; `From Tag Manager: scroll_depth (25, 50, 75, 100)`
   - Waits for: P01-T006; P02-T002
   - Done when: someone who never saw the container can check it line by line, and both shares of SC-011 come out of the same steps
-- [ ] **P26-T020 Browser tests**
+- [x] **P26-T020 Browser tests**
   - Files: `tests/e2e/measuring/consent.spec.ts`, `tests/e2e/measuring/events.spec.ts`, `tests/e2e/measuring/map.spec.ts`, `tests/e2e/measuring/cookies.spec.ts`
   - Does: every scenario of the spec with a pretend Google, Microsoft and Algolia that write down each request: what loads per choice, every event with its details from a visit that uses the whole shop, page views with filters, private pages, the cookies and storage met against the list, and what Mollie's card fields store in Mollie's test mode
   - Lines: `FR-061`; `Functional: Shop, sign-in, page cache, Google sign-in, Mollie`; `Google map`; `Consent switches`; `Cookie list`

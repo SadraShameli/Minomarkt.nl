@@ -10,6 +10,8 @@ ignorePatterns = [
     "**/content/lists/made*",
     "**/migrations/",
     "infra/legal/*.html",
+    "packages/connector/src/print-connector/",
+    "packages/print/src/printing/",
     "packages/theme/src/colors.css",
 ]
 printWidth = 80
@@ -26,6 +28,8 @@ ignorePatterns = [
     "next-env.d.ts",
     "**/content/lists/made*",
     "apps/web/src/app/(payload)/",
+    "packages/connector/src/print-connector/",
+    "packages/print/src/printing/",
     "payload-types.ts",
 ]
 inlineConfig = false

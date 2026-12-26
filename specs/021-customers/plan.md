@@ -133,28 +133,32 @@ The address book uses Medusa's three address workflows, with the schema of P14, 
 
 `erase-person` is a list of sources, each one file with `find`, `export` and `erase`. A part that adds personal data adds a source, and a test compares the list with the tables.
 
-| Source | Uses |
-| --- | --- |
-| account | All sign-in identities through the Auth Module, then `deleteCustomersWorkflow`; `endSessions` of P14 |
-| people | profile, saved dishes, links, signups, stock alerts |
-| orders | The Order Module directly. `updateOrderWorkflow` refuses a cancelled order (read in `update-order.d.ts`), and those must be erased too |
-| order-extras | `order_note`, `order_record`: note, collector, measuring numbers |
-| documents, prints | `forgetPerson` of [P18](../018-printing/plan.md) |
-| points | Customer taken off the entries |
-| reviews | Name and text emptied, state `refused` |
-| requests | `findRequestsOfPerson`, `eraseRequestsOfPerson` of [P22](../022-requests/plan.md) |
-| messages | `forgetReceiver` of P04 |
-| telegram | `forget-card` of [P17](../017-telegram/plan.md) for each order |
-| brevo | `forgetContact` of P22 |
-| lettermint | `forgetReceiver` of P04 also erases at Lettermint, as far as it allows ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p04)) |
-| algolia, measuring | `forgetMeasuring` of P26: the measuring values of the orders, and the visitor token at Algolia ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-other-parts)) |
-| coupons | The address in a condition of `coupon_rule`, replaced by its `email_key` |
-| medusa-guest | The customer record without an account |
-| carts | Open carts with the customer, email address or phone number: deleted with `removeCarts` of P29. Medusa keeps contact and note on the cart |
-| loose addresses | Last of all, `removeLooseAddresses(scope, new Date())` of P29: Medusa makes a new address at every change of an order or cart and leaves the old row with name and phone number ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-other-parts)) |
-| confirmations | Questions of the past 7 days whose content names the person: emptied |
+`PERSON_SOURCES` in `erase/index.ts` is the list, in the order of work. `tests/integration/customers/erase-person-data.test.ts` compares it with every table of the database that holds text: a new table fails that test until somebody puts it with a source or with the tables without a person.
 
-Order of work: find, mail `privacy_erased` and wait until it was sent or has failed for good, outside services, own tables, account last, so a second start still finds the person. A source that fails is noted on `privacy_request` and tried again by the job `privacy-requests` every 15 minutes, at most 7 days, then the alert `erase_failed`. The result on `privacy_request` holds sources and numbers, no contact, once it is finished. It leaves the old customer number, `email_key` and `phone_key` on `privacy_request`, so the way back can repeat the erasing.
+| Source | Does |
+| --- | --- |
+| brevo | `forgetContact` of P22, before the requests; the open work for Brevo in `outside_copy` |
+| requests | `eraseRequestsOfPerson` of P22, and what is left of the signups |
+| measuring | `forgetMeasuring(scope, orderIds)` of P26: the visitor token at Algolia, and then the measuring values of the orders. Not done while Algolia does not answer; the values stay for the next start, so no other source empties them |
+| telegram | `forget-card` of P17 with these orders |
+| messages | `forgetReceiver` of P04, per address and per phone number. Nothing is asked of Lettermint: it has no call for it, and its own 28 days count ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p04)) |
+| documents | `forgetPerson` of [P18](../018-printing/plan.md) for receipts and prints |
+| points | The entries of one customer go together to one made-up number, because the column may not be empty; the typed reason is emptied |
+| reviews | Found by customer and by `email_key`. Name, text, answer and `email_key` emptied, state `refused`; the dish gets fresh stars |
+| coupons | The address in a condition of `coupon_rule` becomes its `email_key`, and goes out of the note; the customer goes off `coupon_use` |
+| people | Saved dishes, links, stock alerts, and contact and file of earlier copies in `privacy_request` |
+| order_extras | Notes deleted; typed reasons of refunds and cash emptied; planned review requests stopped; `email_key` and `phone_key` of `order_record` emptied, so a new account with the same address does not get the old orders |
+| orders | Directly in the tables, because `updateOrderWorkflow` refuses a cancelled order (read in `update-order.d.ts`). The contact stands in more places than the order: its addresses, the address of the fulfilment, Medusa's history of changes (`order_change_action.details`), `payment_session.context`, the note of a refund, and the cart it was made from. The country stays, for VAT |
+| account | Sessions, every sign-in identity, customer with and without an account, addresses, payer at a payment service. **`deleteCustomersWorkflow` only hides the rows**, so they are deleted after it. An identity that is also of a staff member only loses the customer |
+| traces | `confirmation`, `telegram_update`, `telegram_session`, `workflow_execution` and `search_word` that name the person, and every finished `report_file` |
+| carts | Open carts, under their lock, with `removeCarts` of P29. **Never a cart that became an order**: `removeCarts` also deletes its payments. Such a cart is emptied by "orders" |
+| loose_addresses | Last of all, `removeLooseAddresses(scope, new Date())` of P29: Medusa makes a new address at every change of an order or cart and leaves the old row with name and phone number |
+
+**Who is found.** `findPersonData` takes the customer, every order of that account, and orders of a guest with the same email address. An account's phone number is not proven, so orders that share only the number are never taken by themselves: they come back as `samePhone`, for staff to choose. `provenPhone`, after staff ticked that they checked the number, takes orders without an email address too. A request from the site passes no phone number and never shows `samePhone`.
+
+**Starting again.** After the first run the person cannot be found again, because orders and account are empty. So `erase-person` keeps the found `PersonData`, encrypted, on `privacy_request` until everything is done, and starts again with only the sources that are not.
+
+Order of work: find, mail `privacy_erased` and wait until it was sent or has failed for good, outside services, own tables, account, open carts and loose addresses. A source that fails is noted on `privacy_request` and tried again by the job `privacy-requests` every 15 minutes, at most 7 days, then the alert `erase_failed`. The result on `privacy_request` holds sources and numbers, no contact, once it is finished. It leaves the old customer number, `email_key` and `phone_key` on `privacy_request`, so the way back can repeat the erasing.
 
 "Not finished" is: `waiting_for_payment`, `payment_expired`, `received`, `preparing`, `ready`, `cancel_requested`, or a `refund_record` that is not `done` or `failed`. `not_picked_up` counts as finished, as today. `order-finished.ts` starts `release-waiting-requests` at `shop.order.picked_up`, `shop.order.ended` and `shop.refund.changed`.
 

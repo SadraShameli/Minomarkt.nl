@@ -6,8 +6,14 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
+import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
 import { COUPONS_MODULE } from '../../../apps/medusa/src/modules/coupons/index.ts';
 import type { CouponsService } from '../../../apps/medusa/src/modules/coupons/service.ts';
 import { SHOP_COUPONS } from '../../../apps/medusa/src/workflows/cart/check-coupon.ts';
@@ -258,6 +264,15 @@ describe('changing a coupon', () => {
             confirmation: code,
         });
         expect(await findCouponRow(shop.scope, id)).toBeNull();
+        expect(
+            await shop.scope
+                .resolve<StaffService>(STAFF_MODULE)
+                .listActionLogs({
+                    action: StaffAction.CouponRemove,
+                    result: ActionResult.Done,
+                    subject: id,
+                }),
+        ).toHaveLength(1);
 
         const used = await make(couponOf());
         await coupons.createCouponUses({

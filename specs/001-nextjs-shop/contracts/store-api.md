@@ -45,7 +45,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 
 | Address | Does | Part | Used by | Limit |
 | --- | --- | --- | --- | --- |
-| `POST /cart` | Makes a cart, at the first dish, package or remembered offer | P12 | P12, P14 | Ajax nonce |
+| `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Ajax nonce |
 | `GET /cart/:id` | `CartView`. When its order is not paid yet, the same `CartView` with `openOrder`; when its order is received or later, `cart_already_ordered` with the private address | P12 | P12, P13 | |
 | `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
 | `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle |
@@ -152,7 +152,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `POST /search/words` | `SearchWordInput` in `search.ts` | `Received` |
 | `POST /stock-alerts` | `StockAlertInput` in `own-dishes.ts` | `Received` |
 | `POST /stock-alerts/confirm`, `/stock-alerts/stop`, `/mailbox/confirm` | `CodeInput` in `answers.ts` | `Received` |
-| `POST /cart`, `/cart/:id/join` | `ActionInput` | `CartAnswer`: the cart's id with its `CartView` |
+| `POST /cart`, `/cart/:id/join` | `ActionInput` | `CartAnswer`: the cart's id with its `CartView`. After joining it can be another id, that of the account's cart: the site puts it in the cookie and goes on with it |
 | `POST /cart/:id/dishes`, `/lines/:line`, `/packages`, `/packages/:key`, `/coupon`, `/coupon/remove`, `/points`, `/details` | `AddDishInput`, `ChangeLineInput`, `AddPackageInput`, `ChangePackageInput`, `AddCouponInput`, `RemoveCouponInput`, `SetPointsInput`, `SetDetailsInput` | `CartView` |
 | `POST /cart/:id/lines/:line/remove`, `/lines/:line/restore`, `/packages/:key/remove`, `/welcome` | `ActionInput` | `CartView` |
 | `POST /cart/:id/place` | `PlaceOrderInput` | `PlacedOrder` |
@@ -166,7 +166,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `POST /orders/:id/again` | `OrderAgainInput` in `checkout.ts` | `OrderedAgain` in `checkout.ts` |
 | `GET /orders/:id/receipt` | `?key=&document=`, the id of an `OrderReceipt`; without it the newest receipt | PDF |
 | `POST /account/sign-in` | `PasswordSignInInput` in `sign-in.ts`, as all shapes of `/account` | `SignedIn`: token, until when the cookie stays (empty: until the browser closes), new account or not |
-| `POST /account/link`, `/link/look`, `/link/use` | `SignInLinkInput`, `CodeInput`, `CodeInput` | `Received`, `LinkView`, `SignedInByLink` |
+| `POST /account/link`, `/link/look`, `/link/use` | `SignInLinkInput`, `CodeInput`, `CodeInput` | `Received`, `LinkView`, `SignedInByLink`: with `addedOrders`, and `passwordCode` when a password from before the address was proven was removed |
 | `POST /account/google/start`, `/finish`, `/disconnect` | `GoogleStartInput`, `GoogleFinishInput`, nothing | `GoogleStart`, `GoogleFinished`, `Received` |
 | `POST /account/password`, `/password/set`, `/password/change` | `PasswordLinkInput`, `SetPasswordInput`, `ChangePasswordInput` | `Received`, `Session`, `Session` |
 | `POST /account/email`, `/email/confirm`, `/email/undo` | `EmailChangeInput`, `CodeInput`, `CodeInput` | `Received`, `Received`, `EmailUndone` |
@@ -265,6 +265,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | Name | Where | Purpose | Period | Part |
 | --- | --- | --- | --- | --- |
 | `mino-checkout-draft` | Tab | What was typed in the checkout, until the server has it | Until the order, or the tab closes | P13 |
+| `mino-order-again` | Tab | What came of ordering again, until the cart shows it | Until the cart shows it, or the tab closes | P14 |
 | `mino-form-draft` | Tab | What was typed in an account form when the session ended | 1 hour, or the tab closes | P14 |
 | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` | Browser | Choices on the page Menu TV | Until cleared | P24 |
 | `sentryReplaySession` | Tab | Keeps a Sentry recording together, only after a yes to statistics | Until the tab closes | P29 |

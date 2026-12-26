@@ -11,6 +11,7 @@ import {
     RestoreVersionBody,
     startRestoring,
 } from '../../../../../../workflows/catalogue/restore-version.ts';
+import { confirmedOr } from '../../../../../../workflows/catalogue/schemas.ts';
 import { readInput } from '../../../../../read-input.ts';
 
 export async function POST(
@@ -23,7 +24,7 @@ export async function POST(
             scope,
             person,
             readInput(Id, params.id),
-            readInput(RestoreVersionBody, body),
+            readInput(confirmedOr(RestoreVersionBody, body), body),
         ),
     );
 }

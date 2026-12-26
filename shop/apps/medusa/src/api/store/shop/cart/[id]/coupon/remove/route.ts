@@ -14,7 +14,12 @@ export async function POST(
     response: MedusaResponse<CartView | Refusal>,
 ): Promise<void> {
     const { scope } = request;
-    await changeCart(request, response, RemoveCouponInput, {}, (input) =>
-        removeCoupon(scope).run({ input }),
+    await changeCart(
+        request,
+        response,
+        RemoveCouponInput,
+        {},
+        (input) => removeCoupon(scope).run({ input }),
+        { mayLoseCoupons: false },
     );
 }

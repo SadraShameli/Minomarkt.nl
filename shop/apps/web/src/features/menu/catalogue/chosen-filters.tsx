@@ -7,7 +7,7 @@ import { Icon, IconName } from '~/components/icons';
 import { Badge } from '~/components/ui/badge';
 
 import { showListStart, useCatalogueWish } from './catalogue-wish';
-import { FILTER_BUTTON_MARK } from './filter-sheet';
+import { FILTER_BUTTON_MARK } from './filter-parts';
 import { addressOfSelection, EVERYTHING, type Selection } from './selection';
 
 const CHIP = '[data-chosen-filter]';
