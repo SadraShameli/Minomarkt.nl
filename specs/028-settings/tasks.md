@@ -174,7 +174,7 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands for": orders, closing and moving pickup, preorders, print, reminders
   - Waits for: P28-T030, P02-T052, P16-T002, P16-T004, P17-T022, P18-T010, P20-T012, P20-T013
   - Done when: `pickup close` shows the orders of that day, and `reminders customers test` names the orders and sends nothing
-- [x] **P28-T034** [P] **Customers.** `customers.ts`, `coupons.ts`, `points.ts`, `reviews.ts`, `requests.ts`, `newsletter.ts`, with tests.
+- [ ] **P28-T034** [P] **Customers.** `customers.ts`, `coupons.ts`, `points.ts`, `reviews.ts`, `requests.ts`, `newsletter.ts`, with tests.
   - Lines: "Commands for": coupons, customer lookup, points correction, expiry and figures, review requests, forms, newsletter signups and template
   - Waits for: P28-T030, P19-T013, P19-T019, P21-T002, P21-T008, P21-T009, P21-T013, P21-T015, P22-T008, P22-T015
   - Done when: none of them shows a person without `person=`, and the same `reference` of a points correction is booked once

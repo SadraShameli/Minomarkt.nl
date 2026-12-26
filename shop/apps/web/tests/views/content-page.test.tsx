@@ -35,9 +35,6 @@ vi.mock('~/views/index', () => ({
     pickView: () => 'plain',
     VIEWS: { plain: 'plain-view' },
 }));
-vi.mock('~/views/password/password-view', () => ({
-    PasswordView: 'password-view',
-}));
 
 const CLOSED = { ...openPage({ title: 'Besloten' }), needsPassword: true };
 
