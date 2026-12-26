@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 
 import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
+import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import {
     OrderForStaff,
     PlacedOrder,
@@ -284,6 +285,26 @@ export class Desk {
             throw new Error(`The invented menu has no ${address}.`);
         }
         return dish.id;
+    }
+
+    public async choices(
+        address: string,
+        labels: readonly string[],
+    ): Promise<ChoiceAnswers> {
+        const { dishes } = await this.store.menu();
+        const groups =
+            dishes.find((one) => one.address === address)?.choiceGroups ?? [];
+        return groups.flatMap(({ choices, id: groupId }) => {
+            const choiceIds = choices
+                .filter(({ label }) => labels.includes(label))
+                .map(({ id }) => id);
+            return choiceIds.length === 0 ? [] : [{ choiceIds, groupId }];
+        });
+    }
+
+    public async stockOf(address: string): Promise<number | null> {
+        const { dishes } = await this.store.menu();
+        return dishes.find((one) => one.address === address)?.stock ?? null;
     }
 
     public async pickUpAt(

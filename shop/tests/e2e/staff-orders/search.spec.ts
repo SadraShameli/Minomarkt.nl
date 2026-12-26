@@ -2,7 +2,8 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { OrderState } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 
-import { inDatabase } from '../access/own-staff.ts';
+import { orders } from '../../../infra/start-data/data/orders.ts';
+import { forgetDishOfOrder } from '../account/customer-rows.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { dishOf } from '../menu/shop-data.ts';
 import {
@@ -108,27 +109,56 @@ test('scenario 14: the newest order stands first, and the choice stays after goi
     ).toHaveText('Ontvangen');
 });
 
-test('scenario 15: an order keeps name, price and VAT of a dish that is gone', async ({
+test('scenario 14: an order of the old shop is found by its old number', async ({
     desk,
     staffPage,
 }) => {
-    const dish = dishOf('calzone-vuurtoren');
-    const order = await desk.order({ dishAddresses: [dish.address] });
-    const before = await desk.read(order);
-    await inDatabase(
-        (sql) => sql`
-            update "order_line_item" set "product_id" = null, "variant_id" = null
-            where "id" in (
-                select "item_id" from "order_item"
-                where "order_id" = ${order.orderId}
-            )
-        `,
-    );
-    await openOrder(staffPage, order);
-    const amounts = section(staffPage, 'Gerechten en bedragen');
+    const old = orders.find(({ oldNumber }) => oldNumber !== null);
+    const number = String(old?.oldNumber);
+    await find(staffPage, { words: number });
+    await expect(linkTo(staffPage, { number })).toBeVisible();
     await expect(
-        amounts.getByRole('row').filter({ hasText: dish.name }),
-    ).toContainText(euros(before.amounts.total.netCents));
+        staffPage.getByRole('link', { name: /^Bestelling #\d+ openen$/ }),
+    ).toHaveCount(1);
+    await linkTo(staffPage, { number }).click();
+    await expect(section(staffPage, 'Klant')).toContainText('Otto Oudewinkel');
+    expect((await desk.read({ orderId: number })).number).toBe(number);
+});
+
+test('scenario 15: an order keeps name, choices, price and VAT of a dish that is gone', async ({
+    desk,
+    staffPage,
+}) => {
+    const dish = dishOf('pizza-zonnewijzer');
+    const { pickup } = await desk.store.fillCart();
+    const orderId = await desk.enter({
+        contact: {
+            email: null,
+            firstName: 'Femke',
+            lastName: '',
+            phone: '0612345678',
+        },
+        dishes: [
+            {
+                choices: await desk.choices(dish.address, ['Dik', 'Kaas']),
+                dishId: await desk.dishId(dish.address),
+                pieces: 1,
+            },
+        ],
+        pickup,
+        way: 'cash',
+    });
+    const before = await desk.read({ orderId });
+    await forgetDishOfOrder(orderId, dish.address);
+    await openOrder(staffPage, { orderId });
+    const amounts = section(staffPage, 'Gerechten en bedragen');
+    const row = amounts.getByRole('row').filter({ hasText: dish.name });
+    await expect(row).toContainText('Dik, Kaas');
+    await expect(row).toContainText(euros(before.amounts.total.netCents));
     await expect(amounts).toContainText('Btw 9%');
-    expect((await desk.read(order)).amounts).toEqual(before.amounts);
+    const after = await desk.read({ orderId });
+    expect(after.amounts).toEqual(before.amounts);
+    expect(after.lines.map(({ choices }) => choices)).toEqual(
+        before.lines.map(({ choices }) => choices),
+    );
 });
