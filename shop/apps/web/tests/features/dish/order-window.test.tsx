@@ -1,5 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { act, use } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,11 +6,13 @@ import {
     focusAfterClosing,
     OPENER_MARK,
     OrderWindow,
+} from '~/features/dish/order-window';
+import {
     OrderWindowHead,
     OrderWindowLayout,
     OrderWindowTitle,
     WindowSide,
-} from '~/features/dish/order-window';
+} from '~/features/dish/window-layout';
 
 let isDesktop = true;
 
@@ -65,7 +66,7 @@ describe('OrderWindow', () => {
 
             const title = screen.getByRole('heading', { name: 'Kapsalon' });
             await waitFor(() => expect(title).toHaveFocus());
-            await userEvent.keyboard('{Escape}');
+            fireEvent.keyDown(title, { key: 'Escape' });
             expect(onClose).toHaveBeenCalledTimes(1);
         },
     );
