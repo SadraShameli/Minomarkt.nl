@@ -120,6 +120,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key) => Promise<{ id, name, paper }>`, or the same 401 for every reason; `(scope, stationId, jobId) => Promise<void>`, or `not_possible_now` |
 | `isSameSecret` | `lib/same-secret.ts` | `(given, expected) => boolean`, in constant time. An empty secret is never the same |
 | `requireCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId }>`. Compares the token with `sessions_valid_after` |
+| `readCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId } or null>`, for an address that a guest may use too: a session that ended elsewhere counts as a guest |
 | `encryptText`, `decryptText` | `modules/system/settings/cipher.ts` | `(value) => string`; `(stored) => string`, throws when it cannot be read. Text only: a file goes in as base64 |
 | `askConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines, { subject, orders? })`. Always ends with `needs_confirmation` |
 | `useConfirmation`, `cancelConfirmation` | Same file | `(scope, person, code, { action, channel }) => Promise<unknown>`: the stored content, to be checked with a schema; `(scope, person, code, channel) => Promise<void>`. Both refuse with `confirmation_used`, `confirmation_expired` or `not_allowed`, and write it in the log |
