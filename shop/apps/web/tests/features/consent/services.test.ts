@@ -31,6 +31,7 @@ const IN_CONTRACT = [
     'mino_signed_in',
     '__Host-mino_account_link',
     '__Host-mino_google_state',
+    'mino_message',
     'mino_page_*',
     'mino_cookies',
     'mino_consent',

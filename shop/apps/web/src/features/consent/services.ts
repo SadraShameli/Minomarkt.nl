@@ -95,6 +95,11 @@ export const SERVICES: readonly ConsentService[] = [
                 'Tot je de link gebruikt, hooguit 1 uur',
             ),
             cookie(
+                'mino_message',
+                'Brengt een bericht naar de volgende pagina als je browser geen scripts uitvoert',
+                '15 seconden',
+            ),
+            cookie(
                 'mino_page_*',
                 'Onthoudt dat je het wachtwoord van een beveiligde pagina hebt ingevuld',
                 '10 dagen',
