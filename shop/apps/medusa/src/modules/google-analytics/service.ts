@@ -84,7 +84,8 @@ export class GoogleAnalyticsProvider extends AbstractAnalyticsProviderService {
         const { params, ...moment } = properties;
         if (!mayLeave(OutsideService.Statistics)) {
             this.logger.info(
-                `Not sent to Google Analytics in this mode: ${event} of order ${params.transaction_id}`,
+                `Not sent to Google Analytics in this mode: ${event} ` +
+                    `of order ${params.transaction_id}`,
             );
             return;
         }
