@@ -67,9 +67,9 @@ test('two removals can both be undone', async ({ page }) => {
     await expect(cart.lines).toHaveCount(2);
     await cart.bin(cart.line(cake)).click();
     await expect(cart.lines).toHaveCount(1);
-    await cart.undo(wrap).click();
+    await cart.takeBack(wrap);
     await expect(cart.line(wrap)).toBeVisible();
-    await cart.undo(cake).click();
+    await cart.takeBack(cake);
     await expect(cart.lines).toHaveCount(3);
     await expect(cart.lines.last()).toContainText(cake);
 });
@@ -135,6 +135,6 @@ test('an undo brings back a coupon that fell away', async ({ page }) => {
     await expect(
         cart.message('Kortingscode "PROEFBURGER" is uit je winkelmandje'),
     ).toBeVisible();
-    await cart.undo(name).click();
+    await cart.takeBack(name);
     await expect(takeOff).toBeVisible();
 });
