@@ -18,7 +18,7 @@ shop/infra/
 ├── docker/postgres.Dockerfile
 ├── postgres/            settings, start.sh, backup.sh, photos.sh, restore-test.sh, first/
 ├── release/             dokploy.ts, applications.ts, make-applications.ts, release.ts, step.ts, go-back.ts
-├── restore/             missing-payments.ts, compare.ts
+├── restore/             compare.ts
 ├── watch/               compose.yaml, check-shop.ts, monitors.md
 ├── legal/               services.ts, privacybeleid.html, cookiebeleid.html
 └── running.md           the guide for release, way back, restore and alarms
@@ -66,7 +66,7 @@ Patterns taken from the owner's projects: asking Dokploy again but never startin
 
 The image starts through `start.sh`. When `RESTORE_ID` has a value that the disk has not seen, it puts the copy back first: the newest, or the moment in `RESTORE_TO`. Then it writes that id on the disk, so a restart never puts back twice. A disk that already holds data also needs `RESTORE_REPLACES_DATA=yes`; the old files are moved aside, not deleted.
 
-After a restore the lead starts one command, `scripts/after-restore.ts`, which runs the workflow `after-restore`, in this order: Redis is emptied; jobs stay off with `running.jobsStopped`, the setting that the switch also uses; the counter of order numbers goes up by 100, so a lost number is never given twice; `missing-payments.ts` lists every payment at Mollie from 10 minutes before the restored moment that the shop does not know; the payments that do have an order are booked by `sync-payments`; the others are shown to staff with amount, time and description, with the alert `restore_check`; then jobs go on.
+After a restore the lead starts one command, `scripts/after-restore.ts`, which runs the workflow `after-restore`, in this order: Redis is emptied; jobs stay off with `running.jobsStopped`, the setting that the switch also uses; the counter of order numbers goes up by 100, so a lost number is never given twice; `missing-payments.ts` lists every payment at Mollie from 10 minutes before the restored moment that the shop does not know; the payments that do have an order are booked by `sync-payments`; the others are shown to staff with amount, time and description, with the alert `restore_check`; then jobs go on. At the end the programs restart one after the other (`restart` of P28), because the times of the jobs stand in Redis too. The list is made in `workflows/running/missing-payments.ts`: Medusa's build cannot use a file from `infra/`.
 
 A new server: `make-applications.ts` makes every Dokploy application from one typed list, the settings come from the owner's own store, the photos come back with restic, the address records are changed by the owner's word.
 
