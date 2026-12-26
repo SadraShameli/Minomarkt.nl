@@ -24,6 +24,10 @@ export const Confirmed = z.strictObject({
 
 export type Confirmed = z.infer<typeof Confirmed>;
 
+export const PageQuestion = z.object({
+    page: z.coerce.number().int().positive().default(1),
+});
+
 export const NothingElse = z.strictObject({});
 
 export interface StaffAct {

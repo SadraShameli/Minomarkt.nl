@@ -53,5 +53,15 @@ export const customers: PartRules = {
             method: Method.Delete,
             role: Access.Owner,
         },
+        {
+            address: '/admin/shop/coupons',
+            method: Method.Get,
+            role: Access.Owner,
+        },
+        {
+            address: '/admin/shop/coupons/:id',
+            method: Method.Get,
+            role: Access.Owner,
+        },
     ],
 };
