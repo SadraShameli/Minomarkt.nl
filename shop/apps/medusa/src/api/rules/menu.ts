@@ -11,5 +11,11 @@ export const menu: PartRules = {
             method: Method.Post,
             role: Access.Site,
         },
+        {
+            address: '/store/shop/stock-alerts',
+            limit: [LimitName.SiteForm],
+            method: Method.Post,
+            role: Access.Site,
+        },
     ],
 };
