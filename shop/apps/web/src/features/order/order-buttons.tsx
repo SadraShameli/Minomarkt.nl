@@ -25,7 +25,6 @@ type ButtonLook = Pick<ComponentProps<typeof Button>, 'size' | 'variant'>;
 
 interface DoneHereProps extends ButtonLook {
     readonly children: ReactNode;
-    readonly className: string;
     readonly order: AskedOrder;
 }
 
@@ -36,7 +35,6 @@ export interface UsableButton {
 }
 
 const AS_TEXT: ButtonLook = { size: 'link', variant: 'link' };
-const NEEDS_SCRIPTS = 'noscript:hidden';
 
 const PAYMENTS: readonly OrderAction[] = [
     OrderAction.ContinuePaying,
@@ -44,10 +42,14 @@ const PAYMENTS: readonly OrderAction[] = [
     OrderAction.Pay,
 ];
 
+function AgainWithScripts(button: DoneHereProps) {
+    return <OrderAgainButton className="noscript:hidden" {...button} />;
+}
+
 const DONE_HERE: Readonly<
     Partial<Record<OrderAction, ComponentType<DoneHereProps>>>
 > = {
-    [OrderAction.Again]: OrderAgainButton,
+    [OrderAction.Again]: AgainWithScripts,
     [OrderAction.Cancel]: CancelOrder,
     [OrderAction.Change]: ChangeOrder,
     [OrderAction.Withdraw]: WithdrawOrder,
@@ -96,7 +98,7 @@ function OrderButtonItem({
     const look = isText ? AS_TEXT : { variant };
     return (
         DoneHere && (
-            <DoneHere className={NEEDS_SCRIPTS} order={order} {...look}>
+            <DoneHere order={order} {...look}>
                 {isText ? <ArrowLabel>{label}</ArrowLabel> : label}
             </DoneHere>
         )
