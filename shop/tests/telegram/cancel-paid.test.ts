@@ -1,6 +1,6 @@
 import { Notice } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
+import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import {

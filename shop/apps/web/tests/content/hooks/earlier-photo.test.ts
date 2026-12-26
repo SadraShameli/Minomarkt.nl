@@ -96,6 +96,9 @@ describe('a replaced photo', () => {
         expect(payload.create).toHaveBeenCalledWith(
             expect.objectContaining({
                 collection: 'earlier-photos',
+                context: expect.objectContaining({
+                    exactBytes: Buffer.from('oude foto'),
+                }),
                 data: {
                     alternativeText: 'Pizza',
                     onlyDecoration: false,
@@ -130,6 +133,7 @@ describe('putting it back', () => {
         expect(answer.status).toBe(200);
         expect(payload.update).toHaveBeenCalledWith(
             expect.objectContaining({
+                context: { exactBytes: Buffer.from('oude foto') },
                 data: {
                     alternativeText: 'Pizza',
                     focalX: 20,

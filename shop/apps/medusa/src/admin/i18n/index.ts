@@ -1,9 +1,12 @@
-import { access, secondStep } from './access.ts';
+import '../calm-colours.css';
+
+import { access, signInTexts } from './access.ts';
 import { catalogue, dishPageTexts, offerTexts } from './catalogue.ts';
 import { content } from './content.ts';
 import { coupons, couponPageTexts } from './coupons.ts';
 import { customers } from './customers.ts';
 import { google } from './google.ts';
+import { medusaTexts } from './medusa.ts';
 import { messages } from './messages.ts';
 import { orders } from './orders.ts';
 import { printing } from './printing.ts';
@@ -39,7 +42,8 @@ export default {
     nl: {
         ...parts,
         translation: {
-            ...secondStep,
+            ...medusaTexts,
+            ...signInTexts,
             ...dishPageTexts,
             ...offerTexts,
             ...couponPageTexts,

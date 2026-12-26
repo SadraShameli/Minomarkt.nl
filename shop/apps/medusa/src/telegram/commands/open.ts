@@ -1,7 +1,7 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold, type Section } from '@minomarkt/emails/chat/markup';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { Role } from '@minomarkt/shared/values/people';
 

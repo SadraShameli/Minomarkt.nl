@@ -562,7 +562,6 @@ export const medusaAdmin: PartRules = {
         { address: '/admin/uploads/:id', methods: [Method.Delete, Method.Get] },
         { address: '/admin/uploads/presigned-urls', methods: [Method.Post] },
         { address: '/admin/users/:id', methods: [Method.Delete, Method.Post] },
-        { address: '/admin/users/:id/auth-providers', methods: [Method.Get] },
         { address: '/admin/users/:id/reset-password', methods: [Method.Post] },
         {
             address: '/admin/users/:id/roles',
@@ -1074,6 +1073,11 @@ export const medusaAdmin: PartRules = {
         },
         {
             address: '/admin/users/:id',
+            method: Method.Get,
+            role: Access.Owner,
+        },
+        {
+            address: '/admin/users/:id/auth-providers',
             method: Method.Get,
             role: Access.Owner,
         },

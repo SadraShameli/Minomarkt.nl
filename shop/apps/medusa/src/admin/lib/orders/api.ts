@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { timeOf } from '@minomarkt/shared/dates';
 import {
     ProblemCode,
@@ -40,7 +41,6 @@ export type OrderAnswer<Content> =
 
 type StateOfNow = ProblemValues<typeof ProblemCode.AlreadyDone>;
 
-const CENTS_IN_EURO = 100;
 const ORDERS = '/admin/shop/orders';
 const DAYS = '/admin/shop/pickup/days';
 
@@ -96,13 +96,6 @@ function stateText({ at, person, state }: StateOfNow) {
     };
 }
 
-function euros(cents: number): string {
-    return new Intl.NumberFormat('nl-NL', {
-        currency: 'EUR',
-        style: 'currency',
-    }).format(cents / CENTS_IN_EURO);
-}
-
 function hasText(code: string): code is keyof typeof orders.problems {
     return Object.hasOwn(orders.problems, code);
 }
@@ -141,7 +134,7 @@ function explain(
         case ProblemCode.RefundTooMuch:
             return {
                 key: 'problems.refund_too_much',
-                values: { amount: euros(problem.values.maximumCents) },
+                values: { amount: amountText(problem.values.maximumCents) },
             };
         case ProblemCode.TimeFull:
         case ProblemCode.TimeNotOffered:

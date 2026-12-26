@@ -1,7 +1,8 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminPromotion, DetailWidgetProps } from '@medusajs/framework/types';
 import { Button, Container, Heading, Text } from '@medusajs/ui';
-import { amountText, momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

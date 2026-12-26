@@ -1,7 +1,8 @@
 import { ChatBubbleLeftRight } from '@medusajs/icons';
 import { Container, Text } from '@medusajs/ui';
-import { amountText, pickupText } from '@minomarkt/emails/lib/dutch';
+import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { PayState, WayToPay } from '@minomarkt/shared/values/order';

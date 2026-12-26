@@ -34,7 +34,7 @@ A result shows name, email, phone, number of orders and "gast" or "account". Ope
 
 | Block | Shows | Where |
 | --- | --- | --- |
-| Contact and orders | Name, email, phone, addresses, orders | Medusa's own page |
+| Contact and orders | Name, email, phone, addresses, orders with our own states | Widgets, the same as for a guest |
 | Punten | Balance, pending points per open order, points held by an unpaid order, next expiry; a negative balance with "wordt verrekend met nieuwe punten"; history: day, kind, points, order, reason, person. 20 per page | Widget |
 | Bewaarde gerechten | The dishes, with a link | Widget |
 | Berichten | Newsletter, review requests, reminder: on, off or refused, with the day. Whether measuring was refused | Widget |
@@ -63,7 +63,7 @@ Owner only, with a confirmation that shows old and new.
 
 ### The rules, as they are live (Live values: Points)
 
-1 point per euro, rounded down, € 0,05 per point, from 50 points, no maximum, never expire, taken back after a cancel. They are the start values of the setting group `points`; every other value of the settings also works (C1).
+1 point per euro, rounded down, €0,05 per point, from 50 points, no maximum, never expire, taken back after a cancel. They are the start values of the setting group `points`; every other value of the settings also works (C1).
 
 | Moment | What is booked | Who books |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ FR-015 is finished by this part: it checks the whole of this table. After each e
 | --- | --- |
 | Punten per euro | Any number from 0, also 0,5 |
 | Afronding | Down, or to the nearest whole point |
-| Waarde per punt | Any amount above € 0. It is kept on the order, so a later change does not touch old orders |
+| Waarde per punt | Any amount above €0. It is kept on the order, so a later change does not touch old orders |
 | Minimum om in te wisselen | 0 or more |
 | Maximale korting | None, a percentage of the dishes including VAT, or a fixed amount |
 | Vervaldatum | See "Expiry" |
@@ -123,7 +123,7 @@ Staff read: customers with a balance, sorted by points; filters "negatief", "ver
 
 ### The live coupon (Live values: Coupons)
 
-One: 10%, from € 15, once per person, not together with another coupon. It is the welcome offer. The new shop starts with it, with its use per person moved along. Its code is not in this repository.
+One: 10%, from €15, once per person, not together with another coupon. It is the welcome offer. The new shop starts with it, with its use per person moved along. Its code is not in this repository.
 
 ### The page "Kortingscodes"
 
@@ -132,8 +132,8 @@ This is Medusa's own page for promotions, with our Dutch name, our list, our for
 | Field | Rule |
 | --- | --- |
 | Code | 3 to 32 letters, numbers, `-` or `_`, starting with a letter or number. Capitals make no difference. Once in use, for ever: also a code that is switched off |
-| Korting | A percentage above 0 and at most 100, an amount above € 0 for the whole order, or an amount above € 0 per piece of the dishes that count |
-| Minimaal bestelbedrag | Empty or above € 0. Compared with dishes including VAT, before every discount, without deposit (M15) |
+| Korting | A percentage above 0 and at most 100, an amount above €0 for the whole order, or an amount above €0 per piece of the dishes that count |
+| Minimaal bestelbedrag | Empty or above €0. Compared with dishes including VAT, before every discount, without deposit (M15) |
 | Maximaal bestelbedrag | Empty or above the minimum. Compared with the same amount |
 | Niet met aanbiedingen | On or off. Dishes with an offer price do not count. With an amount for the whole order the code is refused when one is in the cart |
 | Alleen voor, niet voor | Dishes and categories, each list empty at the start. Only the dishes that count get the discount; without one the code is refused |
@@ -236,7 +236,7 @@ A person with an account and guest orders: both are found by the address and the
 
 1. **Given** a guest who ordered with only a phone number, **When** staff type a part of it, **Then** they are found with their orders.
 2. **Given** a customer with -20 points, **When** staff open them, **Then** the negative balance shows; after an order that earns 30 points the balance is 10 (FR-031).
-3. **Given** a paid order of € 23,80 with € 0,30 deposit, **When** it is picked up, **Then** 23 points count; after a refund of half the total 12 are left, because 11,5 is rounded to a whole point.
+3. **Given** a paid order of €23,80 with €0,30 deposit, **When** it is picked up, **Then** 23 points count; after a refund of half the total 12 are left, because 11,5 is rounded to a whole point.
 4. **Given** a correction of 50 points, **When** the owner presses the button twice, **Then** 50 points are booked once.
 5. **Given** two owners who correct the same customer at once, **When** both confirm, **Then** both corrections are in the history and the balance is right.
 6. **Given** points that expire after 365 days, of which a part was spent, **When** the night comes, **Then** only the rest of the oldest points expires.

@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { DocumentKind } from '@minomarkt/shared/values/order';
@@ -8,13 +9,10 @@ import {
     discountRows,
     type ReceiptRow,
     sellerRows,
+    settledRows,
     totalLabel,
 } from '../receipt/connector-data.ts';
-import {
-    amountText,
-    momentText,
-    RECEIPT_TEXTS,
-} from '../receipt/texts.ts';
+import { momentText, RECEIPT_TEXTS } from '../receipt/texts.ts';
 import { InvoiceHeading } from './invoice.tsx';
 import { RefundHeading } from './refund.tsx';
 import { VatTable } from './vat-table.tsx';
@@ -111,10 +109,21 @@ export function ThermalReceipt({ receipt }: { readonly receipt: Receipt }) {
             {discountRows(receipt).map((row) => (
                 <Row key={row.label} {...row} />
             ))}
-            <div className="my-[2px] flex justify-between gap-[8px] text-[14px] font-bold">
-                <span>{totalLabel(receipt)}</span>
-                <span>{amountText(total.netCents)}</span>
-            </div>
+            {[
+                {
+                    label: totalLabel(receipt),
+                    value: amountText(total.netCents),
+                },
+                ...settledRows(receipt),
+            ].map(({ label, value }) => (
+                <div
+                    className="my-[2px] flex justify-between gap-[8px] text-[14px] font-bold"
+                    key={label}
+                >
+                    <span>{label}</span>
+                    <span>{value}</span>
+                </div>
+            ))}
             <div className="mt-[4px] text-[10px]">
                 <VatTable rates={rates} />
             </div>

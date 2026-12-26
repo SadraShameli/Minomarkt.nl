@@ -40,7 +40,7 @@ export const coupons = {
             label: 'Alleen voor deze e-mailadressen',
         },
         amount: {
-            fault: 'Vul een bedrag boven € 0 in, of een percentage tot en met 100.',
+            fault: 'Vul een bedrag boven €0 in, of een percentage tot en met 100.',
             label: 'Korting',
         },
         code: {
@@ -69,7 +69,7 @@ export const coupons = {
             label: 'Voor hoogstens zoveel stuks',
         },
         minimum: {
-            fault: 'Vul een bedrag boven € 0 in.',
+            fault: 'Vul een bedrag boven €0 in.',
             hint: 'Telt de gerechten met btw, voor elke korting en zonder statiegeld.',
             label: 'Minimaal bestelbedrag (€)',
         },

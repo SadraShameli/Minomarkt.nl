@@ -1,7 +1,8 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 
 import { rateLabel } from '../receipt/connector-data.ts';
-import { amountText, RECEIPT_TEXTS } from '../receipt/texts.ts';
+import { RECEIPT_TEXTS } from '../receipt/texts.ts';
 
 export function VatTable({ rates }: Pick<Receipt, 'rates'>) {
     return (

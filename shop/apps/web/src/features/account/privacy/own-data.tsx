@@ -24,10 +24,10 @@ import {
     AlertDialogTitle,
 } from '~/components/ui/alert-dialog';
 import { Button, buttonVariants } from '~/components/ui/button';
-import { Card, CardContent, CardTitle } from '~/components/ui/card';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
+import { AccountPart, PartTitle } from '../account-part';
 import { submitPrivacy } from './actions';
 import { askedText } from './asked-text';
 import { privacyWithoutScripts } from './without-scripts';
@@ -67,11 +67,9 @@ export function OwnData() {
     }
 
     return (
-        <Card aria-busy={isBusy}>
-            <CardTitle>
-                <h2>Je gegevens</h2>
-            </CardTitle>
-            <CardContent className="grid gap-space-20">
+        <AccountPart>
+            <PartTitle>Je gegevens</PartTitle>
+            <div aria-busy={isBusy} className="grid gap-space-20">
                 <p>
                     Je kunt een kopie van je gegevens krijgen of je account
                     laten verwijderen. Je bevestigt het met een link in je{' '}
@@ -138,7 +136,7 @@ export function OwnData() {
                 >
                     {asked && wholeEmailWord(askedText(asked))}
                 </p>
-            </CardContent>
+            </div>
             <AlertDialog
                 onOpenChange={(isOpen) => {
                     if (!isBusy) {
@@ -169,6 +167,6 @@ export function OwnData() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </Card>
+        </AccountPart>
     );
 }

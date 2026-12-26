@@ -887,6 +887,17 @@ describe('what is refused', () => {
             .toBe(ProblemCode.NotEnoughStock);
     });
 
+    it('lets an order that went below stock keep what it has', () => {
+        const free = saleWith({ variant_soup: -2 });
+        const stock = withOwnStock(free.sale.stock, PATH_LINES, free.sale);
+        expect(stock.get('variant_soup')).toBe(1);
+        const facts = { ...free, sale: { ...free.sale, stock } };
+        const more = changeOf({ lines: [{ lineId: 'line_soup', pieces: 2 }] });
+        expect(problemOf(() => planChange(orderFor(), facts, more))).toBe(
+            ProblemCode.NotEnoughStock,
+        );
+    });
+
     it('adds a preorder dish only for the booked day', () => {
         const facts = (day: string) =>
             saleWith(

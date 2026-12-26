@@ -4,6 +4,7 @@ import type { CollectionConfig } from 'payload';
 
 import { nobody } from '~/content/access/nobody';
 import { ownerOnly } from '~/content/access/owner';
+import { keepExactSize, writeExactBytes } from '~/content/hooks/exact-bytes';
 import { environment } from '~/environment';
 
 export const EARLIER_PHOTOS = 'earlier-photos';
@@ -24,6 +25,10 @@ export const earlierPhotos: CollectionConfig = {
         { name: 'photoFocalX', type: 'number' },
         { name: 'photoFocalY', type: 'number' },
     ],
+    hooks: {
+        afterChange: [writeExactBytes],
+        beforeChange: [keepExactSize],
+    },
     labels: { plural: "Vorige foto's", singular: 'Vorige foto' },
     slug: EARLIER_PHOTOS,
     upload: {

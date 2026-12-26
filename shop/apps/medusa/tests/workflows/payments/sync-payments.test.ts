@@ -17,6 +17,7 @@ import type { StoredRow } from '../../../src/workflows/place/write-amount-rows.t
 import {
     endOfRefund,
     failedWithoutRows,
+    givenWithoutRows,
     isDueAgain,
     wasRefused,
 } from '../../../src/workflows/payments/sync-refunds.ts';
@@ -125,6 +126,22 @@ describe('failedWithoutRows', () => {
                 [row(AmountRowKind.Refund), row(AmountRowKind.RefundFailed)],
             ),
         ).toEqual([]);
+    });
+});
+
+describe('givenWithoutRows', () => {
+    const given = { id: 'refrec_1', state: RefundState.Done } as RefundRow;
+
+    it('finds a refund by hand that stopped before its rows (24)', () => {
+        expect(givenWithoutRows([given], [])).toEqual([given]);
+    });
+
+    it('leaves a refund that has its rows', () => {
+        const row = {
+            kind: AmountRowKind.Refund,
+            source_id: 'refrec_1',
+        } as StoredRow;
+        expect(givenWithoutRows([given], [row])).toEqual([]);
     });
 });
 

@@ -42,23 +42,46 @@ describe('the menu', () => {
         'core:nav:/kenmerken',
         'core:nav:/keuzes',
         'core:nav:/pakketten',
-        'nav-child:/customers:/customer-groups',
     ])('hides %s for staff only', (id) => {
         expect(hiddenFor('sidebar', Role.Staff)).toContain(id);
         expect(hiddenFor('sidebar', Role.Owner)).not.toContain(id);
     });
 
     it.each([
+        ['sidebar', 'nav-child:/customers:/customer-groups'],
         ['sidebar', 'nav-child:/orders:/draft-orders'],
         ['sidebar', 'nav-child:/products:/collections'],
         ['sidebar', 'nav-child:/promotions:/campaigns'],
         ['settings.sidebar', 'core:settings-nav:/settings/users'],
+        ['settings.sidebar', 'core:settings-nav:/settings/refund-reasons'],
         ['settings.sidebar', 'core:settings-nav:/settings/return-reasons'],
         ['settings.sidebar', 'core:settings-nav:/settings/translations'],
     ])('hides in %s the item %s for everyone', (zone, id) => {
         for (const role of Object.values(Role)) {
             expect(hiddenFor(zone, role)).toContain(id);
         }
+    });
+
+    it('has one order, with pickup first', () => {
+        const orders = Object.entries(widgetsFor('sidebar', Role.Owner))
+            .flatMap(([id, { order }]) =>
+                order === undefined ? [] : [{ id, order }],
+            )
+            .toSorted((one, other) => one.order - other.order)
+            .map(({ id }) => id);
+        expect(orders.slice(0, 2)).toEqual([
+            'core:nav:/afhalen',
+            'core:nav:/orders',
+        ]);
+        expect(widgetsFor('sidebar', Role.Staff)).toMatchObject({
+            'core:nav:/afhalen': { order: 1 },
+            'core:nav:/btw': { hidden: true },
+        });
+    });
+
+    it("has no bell for staff, who may not read Medusa's notifications", () => {
+        expect(hiddenFor('topbar', Role.Staff)).toContain('core:Notifications');
+        expect(hiddenFor('topbar', Role.Owner)).toEqual([]);
     });
 
     it("leaves staff only the profile of Medusa's settings", () => {

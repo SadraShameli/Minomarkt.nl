@@ -93,7 +93,7 @@ test('5.3 the offer goes below the minimum and comes back', async ({
     await expect(steps.takeOffButton(CODE)).toBeVisible();
     await steps.lessOf(PLAIN.name);
     await steps.says(
-        'Je welkomstkorting geldt vanaf € 20,00. Kom je daar weer boven, dan krijg je de korting vanzelf terug.',
+        'Je welkomstkorting geldt vanaf €20,00. Kom je daar weer boven, dan krijg je de korting vanzelf terug.',
     );
     await expect(steps.takeOffButton(CODE)).toHaveCount(0);
     await steps.costs(PLAIN.priceCents);

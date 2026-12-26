@@ -1,5 +1,5 @@
 import { Button, Drawer, Input, Label, Text } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
 import {
     Day,

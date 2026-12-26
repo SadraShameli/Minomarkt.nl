@@ -15,6 +15,7 @@ import { ownerOnly } from '~/content/access/owner';
 import { EARLIER_PHOTOS } from '~/content/collections/earlier-photos';
 import { environment } from '~/environment';
 
+import { withExactBytes } from './exact-bytes';
 import { NO_REFRESH } from './refresh';
 
 const MEDIA = 'media';
@@ -107,7 +108,7 @@ export const keepReplacedPhoto: CollectionAfterChangeHook = async ({
     const { bytes, photo } = held.data;
     await req.payload.create({
         collection: EARLIER_PHOTOS,
-        context: NO_REFRESH,
+        context: { ...NO_REFRESH, ...withExactBytes(bytes) },
         data: {
             alternativeText: photo.alternativeText,
             onlyDecoration: photo.onlyDecoration,
@@ -161,6 +162,7 @@ export const putEarlierPhotoBack: PayloadHandler = async (req) => {
     );
     await payload.update({
         collection: MEDIA,
+        context: withExactBytes(bytes),
         data: {
             alternativeText: earlier.alternativeText,
             focalX: earlier.photoFocalX,

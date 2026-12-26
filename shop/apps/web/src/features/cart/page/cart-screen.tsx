@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
@@ -29,7 +30,6 @@ import { Alert, AlertContent, AlertTitle } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
 import { OrderAgainMessages } from '~/features/order-again';
-import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 
 import type { CartAnswer } from '../cart-answer';

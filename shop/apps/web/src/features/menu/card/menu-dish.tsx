@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import Link from 'next/link';
 import { useRef } from 'react';
@@ -16,7 +17,6 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { LABELS } from '../dish-labels';
-import { amountText } from '../dish-price';
 import { useVisitor } from '../visitor';
 import { type CardDish, type CardSize, CategoryLayout } from './card-data';
 

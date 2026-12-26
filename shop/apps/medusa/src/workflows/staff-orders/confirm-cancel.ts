@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { amountText, pickupText } from '@minomarkt/emails/lib/dutch';
+import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { fullName } from '@minomarkt/emails/lib/values';
+import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import {
     ActionKey,
@@ -32,6 +33,7 @@ import {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
+import { pointsText } from '../../lib/count-text.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { readLastChange } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -254,7 +256,7 @@ async function linesOfOne(
         backText(facts),
         ...(pointsGivenBack === 0
             ? []
-            : [`De klant krijgt ${pointsGivenBack} punten terug.`]),
+            : [`De klant krijgt ${pointsText(pointsGivenBack)} terug.`]),
         ...(isWaiting || amounts.coupons.length === 0
             ? []
             : ['De kortingscode kan opnieuw worden gebruikt.']),

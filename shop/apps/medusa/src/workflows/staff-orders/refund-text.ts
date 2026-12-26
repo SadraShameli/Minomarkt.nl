@@ -1,5 +1,5 @@
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { RefundPreview } from '@minomarkt/shared/shapes/refund';
 import { RefundWay } from '@minomarkt/shared/values/order';

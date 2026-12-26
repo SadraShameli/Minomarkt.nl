@@ -277,7 +277,7 @@ A group with topics gets five, made by the bot: Bestellingen, Meldingen, Rapport
 - A message that is no longer useful is not sent: an `order_due` alert for an order that is ready, or an `order_overdue` alert for one that was picked up.
 - The clock changes: "60 minutes before" counts real minutes.
 - An alert or card with a button to a page of the dashboard opens that page after signing in.
-- An amount, date or time typed in another way is accepted as today: `7,50`, `€ 7.5`, `10%`, `morgen`, `3-10`, `2027-01-03`, `17.30`, `1730`.
+- An amount, date or time typed in another way is accepted as today: `7,50`, `€7.5`, `10%`, `morgen`, `3-10`, `2027-01-03`, `17.30`, `1730`.
 
 ## What is different from today, for the owner's list
 
