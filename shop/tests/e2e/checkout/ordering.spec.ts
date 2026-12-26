@@ -15,6 +15,7 @@ import { CheckoutPage, Way } from './checkout-page.ts';
 
 const DISH = 'taart-honingraat';
 const OTHER_DISH = 'limonade-vlierwolk';
+const DISH_WITH_WINDOW = 'burger-tractor';
 const NOTE = 'Zonder ui';
 const CHECKOUT = '**/afrekenen/';
 const ORDER_MARK = '"expectedTotalCents"';
@@ -306,7 +307,7 @@ test('window, cart, checkout and order agree on one total', async ({
     page,
 }) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage(DISH));
+    await steps.open(dishPage(DISH_WITH_WINDOW));
     const [inWindow = ''] =
         /€\s?\d+,\d{2}/.exec(await steps.submit.innerText()) ?? [];
     expect(inWindow).not.toBe('');

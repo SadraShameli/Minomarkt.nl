@@ -12,7 +12,7 @@ import {
     signInByCall,
 } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { dishPage, ONE_PROJECT } from '../menu/shop-data.ts';
+import { dishPage } from '../menu/shop-data.ts';
 import { CheckoutPage } from './checkout-page.ts';
 
 const PAGE = '/afrekenen/testbestelling/';
@@ -59,10 +59,6 @@ function orderButton(page: Page) {
 
 test.describe('while ordering is off', () => {
     test.describe.configure({ mode: 'serial', timeout: 180_000 });
-    test.skip(
-        ({}, { project }) => project.name !== ONE_PROJECT,
-        'Ordering is off for the whole shop, so one browser does this.',
-    );
 
     let owner: Page;
 
