@@ -39,6 +39,7 @@ import { readOrderMoney } from '../place/read-order-money.ts';
 import type { LineRow } from '../place/save-line-amounts.ts';
 import {
     rowsOfSource,
+    standingRows,
     type StoredRow,
 } from '../place/write-amount-rows.ts';
 import { bookRefund } from '../refunds/book-refund.ts';
@@ -360,7 +361,6 @@ export async function planRefundsByHand(
     const orderIds = [...new Set(refunds.map((refund) => refund.order_id))];
     const [rows, cancelled] = await Promise.all([
         scope.resolve<LedgerService>(LEDGER_MODULE).listAmountRows({
-            kind: AmountRowKind.Refund,
             order_id: orderIds,
         }),
         scope
@@ -370,7 +370,17 @@ export async function planRefundsByHand(
                 { select: ['id', 'order_id'] },
             ),
     ]);
-    const closed = new Set(cancelled.map((record) => record.order_id));
+    const standing = standingRows(rows);
+    const closed = new Set(
+        cancelled
+            .map((record) => record.order_id)
+            .filter(
+                (orderId) =>
+                    standing
+                        .filter((row) => row.order_id === orderId)
+                        .reduce((sum, row) => sum + row.net_cents, 0) <= 0,
+            ),
+    );
     return givenWithoutRows(refunds, rows)
         .filter((refund) => !closed.has(refund.order_id))
         .map(
