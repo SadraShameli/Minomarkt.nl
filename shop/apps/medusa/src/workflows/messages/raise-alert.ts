@@ -73,7 +73,7 @@ interface Alert extends AlertInput {
     readonly shop: ShopDetails;
 }
 
-function keyOf(kind: AlertKind, { event, id }: AlertSubject): string {
+export function alertKey(kind: AlertKind, { event, id }: AlertSubject): string {
     return ['alert', kind, id, event]
         .filter((part) => part !== undefined)
         .join(':');
@@ -254,7 +254,7 @@ export async function prepareAlert(
     ]);
     const alert: Alert = {
         ...input,
-        key: keyOf(kind, subject),
+        key: alertKey(kind, subject),
         now: new Date(),
         settings,
         shop,

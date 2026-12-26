@@ -48,11 +48,15 @@ export type TechnicalValues = AlertValues<
     | typeof AlertKind.RestoreCheck
 >;
 
+function minutesText(minutes: number): string {
+    return minutes === 1 ? '1 minuut' : `${minutes} minuten`;
+}
+
 export function dueText({ alert, minutes, number, state }: DueValues): AlertText {
     if (alert === AlertKind.OrderDue) {
         return {
             title: `Maak bestelling #${number} klaar`,
-            paragraphs: [`De klant kan over ${minutes} minuten afhalen.`],
+            paragraphs: [`De klant kan over ${minutesText(minutes)} afhalen.`],
         };
     }
 
@@ -60,8 +64,8 @@ export function dueText({ alert, minutes, number, state }: DueValues): AlertText
         title: `Bestelling #${number} is te laat`,
         paragraphs: [
             state === OrderState.Ready
-                ? `De bestelling staat klaar, maar de klant is ${minutes} minuten te laat.`
-                : `De bestelling is nog niet klaar. Het afhaalmoment is ${minutes} minuten voorbij.`,
+                ? `De bestelling staat klaar, maar de klant is ${minutesText(minutes)} te laat.`
+                : `De bestelling is nog niet klaar. Het afhaalmoment is ${minutesText(minutes)} voorbij.`,
         ],
     };
 }

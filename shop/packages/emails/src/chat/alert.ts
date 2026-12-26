@@ -65,6 +65,10 @@ function inBrowser(text: string, page: DashboardPage, part?: string): Link {
     return (shop) => ({ text, url: inDashboard(page, shop, part) });
 }
 
+export function asLinks(buttons: readonly ChatButton[]): Link[] {
+    return buttons.map((button) => () => button);
+}
+
 export function toOrder(number: string): Link {
     return toScreen(LinkText.Order, ScreenCode.Order, number);
 }
