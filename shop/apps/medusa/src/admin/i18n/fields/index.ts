@@ -1,0 +1,15 @@
+import { company } from './company.ts';
+
+const parts = { company };
+
+type Parts = typeof parts;
+
+function pick<Name extends 'blocks' | 'fields' | 'notices'>(name: Name) {
+    return Object.fromEntries(
+        Object.entries(parts).map(([group, part]) => [group, part[name]]),
+    ) as { readonly [Group in keyof Parts]: Parts[Group][Name] };
+}
+
+export const blocks = pick('blocks');
+export const fields = pick('fields');
+export const notices = pick('notices');
