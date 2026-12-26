@@ -27,7 +27,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a design is described by one list, from which both its fields and its type follow; no word stands in a component
   - Tests: `words.test.ts`: filling in, singular and plural; `design-fields.test.ts`: empty text, toggle never set, dish that is gone, wrong value
 
-- [ ] **P24-T002 [P] Block Menu book**
+- [x] **P24-T002 [P] Block Menu book**
   - Files: `apps/web/src/blocks/menu-book/config.ts`, `menu-book.tsx`, `menu-settings.ts`, `sections.ts`
   - Does: the ten fields of the plan, "Anchor" among them, with their conditions and today's help texts, turned into the settings of `MenuCard`; the list of sections for the header by the same rule of P11, which fills the place `menuSections`
   - Lines: `Menu book`
@@ -92,7 +92,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## The six designs
 
-- [ ] **P24-T010 [P] Classic for the TV**
+- [x] **P24-T010 [P] Classic for the TV**
   - Files: `apps/web/src/features/menu-designs/designs/classic/`
   - Does: three columns that fill as many screens as needed: headings, sizes, dishes, photo per category, allergens, capitals, background picture; the largest letters that keep the number of screens
   - Lines: `two designs for the shop TV`
@@ -108,7 +108,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each screen looks as today; a screen without dishes is left out
   - Tests: `screens.test.ts`: which screens show, title from categories, drinks in a free column and on their own
 
-- [ ] **P24-T012 [P] Tri-fold**
+- [x] **P24-T012 [P] Tri-fold**
   - Files: `apps/web/src/features/menu-designs/designs/trifold/`
   - Does: outside with flap, how to order with QR card and front; inside with three columns, dark panel and box; dishes that do not fit move by the rule of today's `InsideLayout`
   - Lines: `a tri-fold`
@@ -116,14 +116,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both sides look as today, and folding lines fall between the panels
   - Tests: `inside-layout.test.ts`: all fits, one column too long, empty column
 
-- [ ] **P24-T013 [P] Table menu**
+- [x] **P24-T013 [P] Table menu**
   - Files: `apps/web/src/features/menu-designs/designs/table/`
   - Does: the grill card and the kapsalon card, with photo, box, second list and drinks; says which kinds of dishes are on it
   - Lines: `a table menu`
   - Waits for: P24-T003, P24-T007, P24-T008, P24-T009
   - Done when: both cards look as today on A5
 
-- [ ] **P24-T014 [P] Grill menu**
+- [x] **P24-T014 [P] Grill menu**
   - Files: `apps/web/src/features/menu-designs/designs/grillmenu/`
   - Does: front with dark frame, photo beside the last category; back with three columns in balance, photo and last line
   - Lines: `a grill menu`
@@ -141,7 +141,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## The page Menu TV
 
-- [ ] **P24-T016 State of the board**
+- [x] **P24-T016 State of the board**
   - Files: `apps/web/src/features/menu-designs/board/board-state.ts`, `board-context.tsx`, `screens.ts`
   - Does: designs in groups with their screens, what is on the receipt, theme, kinds of print files and last download; in the address with nuqs, else from the browser's memory, else the start value
   - Lines: `Menu board`, `Light and dark choice on the menu board`, `own settings and downloads as image PDF or bundle`
@@ -149,7 +149,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: an address of today with `view`, `theme`, `print` and `selection` gives the same page; a screen that is gone falls off the receipt
   - Tests: `board-state.test.ts`: address before memory, unknown values, at least one kind of print file, screen that is gone
 
-- [ ] **P24-T017 [P] Groups and cards**
+- [x] **P24-T017 [P] Groups and cards**
   - Files: `apps/web/src/features/menu-designs/board/design-groups.tsx`, `design-card.tsx`, `screen-preview.tsx`, `fly-to-receipt.ts`
   - Does: rows that fill evenly, cards with small real screens, arrows, dashes, swipe and arrow keys, what is on it, "Zet op de bon", the flight to the receipt
   - Lines: `Menu board`, `Light and dark choice on the menu board`

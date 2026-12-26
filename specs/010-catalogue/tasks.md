@@ -66,7 +66,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: FR-035, Switch a dish or choice on or off
   - Waits for: P10-T004
   - Done when: scenarios 1 to 7 have a test, and Telegram (P17) can use `readAvailability` and the same workflow
-- [ ] **P10-T010** [P] Write offers, with tests against a started Medusa.
+- [x] **P10-T010** [P] Write offers, with tests against a started Medusa.
   - Files: `M/api/admin/price-lists/route.ts`, `M/api/admin/price-lists/[id]/route.ts`, `M/api/admin/price-lists/[id]/prices/batch/route.ts`, `M/api/admin/price-lists/[id]/products/route.ts`, `M/workflows/catalogue/{set-offer,end-offer,offer-overview}.ts`, `M/workflows/catalogue/offers.test.ts`, `M/api/admin/shop/offers/route.ts`, `M/api/admin/shop/offers/[id]/route.ts`, `M/jobs/offers.ts`, `M/workflows/catalogue/save-dish.ts` (one step only)
   - Holds: the section "Offers" of the plan, with one or more dishes per list; in `save-dish` the step that asks and ends the offer when the normal price drops to or below it; the four routes on Medusa's addresses with Medusa's own body and answer; the "was" price from the last 30 days, or the reason why there is none
   - Lines: Start and end of offer prices, Dish

@@ -167,7 +167,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: scenario 3 of the spec holds, and opening a link by itself changes nothing
   - Tests: `send-review-requests.test.ts` with one case per result, `refuse-messages.test.ts`, browser test `tests/e2e/messages/stop-link.spec.ts`
 
-- [ ] **P20-T014 [P] Stock alerts**
+- [x] **P20-T014 [P] Stock alerts**
   - Files: `apps/medusa/src/workflows/stock-alerts/confirm-stock-alert.ts`, `stop-stock-alert.ts`, `send-stock-alerts.ts`; `apps/medusa/src/subscribers/stock-alerts/dish-changed.ts`; `apps/medusa/src/api/store/shop/stock-alerts/confirm/route.ts`, `apps/medusa/src/api/store/shop/stock-alerts/stop/route.ts`; `apps/web/src/app/(site)/voorraadmelding/page.tsx`
   - Does: confirming the address, one mail when the dish is back, stopping. The form and saving the wish are P11's
   - Lines:
