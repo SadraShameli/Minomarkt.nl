@@ -15,8 +15,10 @@ import {
     dishMetadata,
     dishNode,
     DishTags,
+    organizationNode,
     restaurantNode,
     StructuredData,
+    websiteNode,
 } from '~/features/findability';
 import { addressOf } from '~/server/content-address';
 import { readPreviewCode } from '~/server/preview';
@@ -88,6 +90,8 @@ export default async function ShownDishPage({ params }: DishAddress) {
             <StructuredData
                 address={address}
                 nodes={[
+                    organizationNode(shop),
+                    websiteNode(shop),
                     dishNode(
                         {
                             address,
