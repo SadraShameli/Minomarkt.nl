@@ -6,7 +6,7 @@ import { ChosenPages } from './chosen-pages';
 import { FooterEdgeProvider } from './footer-edge';
 import { readFrame } from './frame-data';
 import { OrderBar } from './order-bar';
-import { PlaceBoundary } from './place-boundary';
+import { FaultBoundary, PlaceBoundary } from './place-boundary';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 import { CONTENT_ID, SkipLink } from './skip-link';
@@ -28,9 +28,9 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
                     {...footer}
                     newsletterForm={
                         NewsletterForm && (
-                            <PlaceBoundary>
+                            <FaultBoundary>
                                 <NewsletterForm />
-                            </PlaceBoundary>
+                            </FaultBoundary>
                         )
                     }
                 />

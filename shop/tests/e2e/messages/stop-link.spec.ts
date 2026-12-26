@@ -53,7 +53,7 @@ async function readKey(
     const panel = page.getByRole('dialog');
     await panel.getByRole('combobox').click();
     await page
-        .getByRole('option', { name: 'Bestelgegevens, betaald, per e-mail' })
+        .getByRole('option', { name: 'Bestelgegevens, per e-mail' })
         .click();
     await panel.getByRole('button', { name: 'Versturen' }).click();
     const { text } = await messages.waitFor({

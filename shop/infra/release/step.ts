@@ -6,6 +6,10 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { readMode, ShopMode } from '../../packages/shared/src/mode.ts';
+import {
+    PUBLISHABLE_KEY_QUESTION,
+    PUBLISHABLE_KEY_SETTING,
+} from '../publishable-key.ts';
 import { Program, StepCommand } from './applications.ts';
 
 const SHOP = resolve(import.meta.dirname, '../..');
@@ -101,6 +105,20 @@ async function run(
     }
 }
 
+async function readPublishableKey(): Promise<string> {
+    const { MEDUSA_DATABASE_URL } = z
+        .object({ MEDUSA_DATABASE_URL: z.url() })
+        .parse(process.env);
+    await using medusa = new Bun.SQL(MEDUSA_DATABASE_URL, { max: 1 });
+    const [found] = z
+        .array(z.object({ token: z.string().regex(/^pk_\w+$/) }))
+        .parse(await medusa.unsafe(PUBLISHABLE_KEY_QUESTION));
+    if (found === undefined) {
+        throw new StepProblem('Medusa made no publishable key');
+    }
+    return found.token;
+}
+
 async function changeTables(): Promise<void> {
     await run(
         'apps/medusa/.medusa/server',
@@ -111,11 +129,12 @@ async function changeTables(): Promise<void> {
         ],
         { WORKER_MODE: 'server' },
     );
-    await run(
-        'apps/web',
-        ['node_modules/.bin/payload', 'migrate', '--disable-transpile'],
-        { PAYLOAD_CONFIG_PATH: 'src/payload.config.ts' },
-    );
+    const publishableKey = await readPublishableKey();
+    await run('apps/web', ['run', 'content:upgrade'], {
+        [PUBLISHABLE_KEY_SETTING]: publishableKey,
+        PAYLOAD_CONFIG_PATH: 'src/payload.config.ts',
+    });
+    console.log(`Publishable key: ${publishableKey}`);
 }
 
 async function readOverHttp(

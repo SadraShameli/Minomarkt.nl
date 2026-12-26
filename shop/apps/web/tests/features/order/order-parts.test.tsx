@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { OrderAmounts } from '~/features/order/order-amounts';
 import { OrderLines } from '~/features/order/order-lines';
-import { OrderSlot } from '~/features/order/order-slot';
 import { orderState } from '~/features/order/order-state';
 import { OrderSteps } from '~/features/order/order-steps';
 
@@ -130,10 +129,4 @@ describe('the steps', () => {
         const { container } = render(<OrderSteps steps={[]} />);
         expect(container.childElementCount).toBe(0);
     });
-});
-
-it('gives another part a card with its title', () => {
-    render(<OrderSlot title="Bon">Bon bekijken</OrderSlot>);
-    expect(screen.getByRole('heading', { name: 'Bon' })).toBeDefined();
-    expect(screen.getByText('Bon bekijken')).toBeDefined();
 });

@@ -252,6 +252,34 @@ describe('stock of choices', () => {
         expect(numbers()).toEqual({ free: 1, stocked: 1 });
     });
 
+    it('moves to another line below zero, but takes nothing extra', async () => {
+        shop.stock(CHOICE_VARIANT, 1);
+        await hold(shop.scope).run({
+            input: { ...HOLD, allowBackorder: true },
+        });
+        const moved = (pieces: number) =>
+            hold(shop.scope).run({
+                input: {
+                    ...HOLD,
+                    lines: [
+                        {
+                            choiceIds: [CHOICE],
+                            dishId: DISH,
+                            lineId: 'ordli_other',
+                            pieces,
+                        },
+                    ],
+                },
+            });
+        await moved(2);
+        expect(numbers()).toEqual({ free: -1, stocked: 1 });
+        const error: unknown = await moved(3).catch(
+            (thrown: unknown) => thrown,
+        );
+        expect(readProblem(error)?.code).toBe(ProblemCode.NotEnoughStock);
+        expect(numbers()).toEqual({ free: -1, stocked: 1 });
+    });
+
     it('goes below zero for a late payment and tells staff', async () => {
         shop.stock(CHOICE_VARIANT, 1);
         await hold(shop.scope).run({

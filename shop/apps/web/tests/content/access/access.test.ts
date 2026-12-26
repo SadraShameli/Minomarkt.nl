@@ -79,8 +79,24 @@ describe('files', () => {
     it.each([['the owner', owner], ...OTHERS])(
         'are open one by one for %s',
         (_, req) => {
-            const question: AccessArgs = { isReadingStaticFile: true, req };
+            const question: AccessArgs = {
+                data: { filename: 'pizza.webp' },
+                isReadingStaticFile: true,
+                req,
+            };
             expect(ownerOrPublishedFile(question)).toBe(true);
+        },
+    );
+
+    it.each(['earlier/pizza.webp', '../pizza.webp', '', undefined])(
+        'are closed for a file in another folder: %s',
+        (filename) => {
+            const question: AccessArgs = {
+                data: { filename },
+                isReadingStaticFile: true,
+                req: owner,
+            };
+            expect(ownerOrPublishedFile(question)).toBe(false);
         },
     );
 

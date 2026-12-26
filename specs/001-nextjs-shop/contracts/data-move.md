@@ -31,7 +31,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 | Order | Old | New |
 | --- | --- | --- |
-| 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
+| 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. The moment at which somebody closed a day becomes `pickup_day.created_at`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
 | 2 | Photos with folders, logos, drawings | Payload `media` |
 | 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show. See "Old dates stay". The link above related dishes (`fallbacks_fallback_related_link`) keeps all three values: title in `related_button`, url in `related_address`, as an address of the new site when it points to the shop itself, and target `_blank` in `related_new_tab` |
 | 4 | Choice groups and their use per dish | `choices` module, products "Keuzes" |
@@ -65,6 +65,39 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
 
+### Fields that are easy to miss
+
+Found by the check of every line (L017). Each has its place here, and its writer in the tasks of P30.
+
+| In the old shop | In the new shop | Rule |
+| --- | --- | --- |
+| Allergens and linked ingredient of a choice (`options_<n>_allergens`, `options_<n>_ingredient`) | The link between `choice` and `dish_term` | Without it a customer gets no warning for that choice. Compared per choice |
+| "Off until tomorrow" of a dish or choice, `_mino_availability_pause_<key>` with token, end and version | `off_until` of `dish_details` or `choice` | Only when the old shop would switch it on again itself: it is still off, its stock is not counted, and a choice still has the name of then. Otherwise it stays off without an end. The old shop has no such pause per dish and choice, and keeps no person, so `off_by` stays empty |
+| Closed or not, `is_handled` | `form_request.closed_at` | The old shop has no moment of closing. It gets the moment of the last change (`updated_at`), which is never before the closing. When that is missing too: the day of the move. So the clean-up of one year never deletes a request too early |
+| Page a request was sent from, `source_url` | `form_request.page` | Only the path, without `?` and what follows |
+| `_mino_ready_dispatched` | `message` with the key `order:<id>:order_ready` | See "Messages the old shop already sent" |
+| `_mino_printed_at`, `_mino_print_pending` | Nothing of their own | The prints of row 15 say it already |
+| `_mino_ga_order_placed_sent`, `_mino_ga_purchase_sent` | `outside_copy`, service `google_analytics`, subject `<id>:order_placed` or `<id>:purchase`, with `sent_at` | Must be there before the jobs start: `outside-copies` looks 3 days back and would count the order twice |
+| `_mino_algolia_conversion_sent` | `outside_copy`, service `algolia_orders`, subject `<id>`, with `sent_at` | The same |
+| `_mino_ga_client_id`, `_mino_ga_session_id`, `_mino_ga_consent`, `_mino_algolia_user_token`, `_mino_algolia_measuring_allowed`, `_mino_algolia_attribution` | `order_record.measuring` | Only of the last 90 days. The Algolia token and clicks only when measuring was allowed. Without these an order that is open on the evening is not counted when it is picked up |
+| `_mino_loyalty_managed`, `_mino_loyalty_erased` | No field | Orders that the old shop gave no points may not earn them later. `expire-points` checks each night every order that changed in the last 7 days, also by `updated_at` of `refund_record`. So that date gets the old day of the refund. The comparison runs that check on the moved orders and expects no new entry |
+| `_mino_bulk_closed` | `order_record.handed_over_together` | Such an order gets no review request |
+| `_mino_pickup_notes` | `order_note` with `from_customer` | The note the customer wrote at the checkout |
+| `_mino_option_stock_review` | No field | An open order that has it stops the move and is named: someone checks the stock of its choices in the old shop first. On an old order it is dropped |
+| `_mino_account_link_pending` | No field | Dropped, as `_mino_account_opt_in` |
+| `_mino_auto_refunded` | No field | The refund itself moves with row 10 |
+| Answer of the shop, a comment below the review | `review.answer`, `answered_at` | More than one answer stands below each other |
+| Stock alert: confirmed, sent, stopped | `stock_alert.confirmed_at`, `sent_at`, `stopped_at` | An alert that was sent or stopped is never sent again |
+| Addresses in printed QR codes | The redirects and former addresses of row 6 | See "Addresses on printed QR codes" |
+
+**What the new shop does not have.** The public pages show none of these three, but a hidden dish or a choice that is off can still have one. The move stops, names the record and goes on only with a written decision.
+
+| Found | Decision |
+| --- | --- |
+| A choice with a surcharge below zero, also as its own price at one dish | Its new price, zero or more |
+| A dish with its reviews switched off | Reviews are open |
+| A tag with an own description that is not the shop's own sentence | The text is dropped |
+
 ### Addresses on printed QR codes
 
 Printed once and spread, so they must work as long as a bag or flyer is around. The list is `content/qr-codes/2026-10-27/qr-codes.csv`, with the pictures beside it. All six open `/welkom/`, each with `utm_source=qr`, `utm_campaign=welkom` and its own `utm_medium`:
@@ -94,6 +127,7 @@ The sitemap and the menu give Google `updatedAt` of each dish, package and categ
 | `updated_at` of terms, choice groups, choices, their use per dish, and the dishes in a package | The old date of the group or package they came from. When the old shop has none: the oldest date of the dishes that use them |
 | `valid_from` and `valid_to` of a price | The real days of the change, as in row 3. When the start is not known: the old date of the dish, never the day of the move |
 | `catalogue_version.saved_at` | The move leaves no version with the day of the move: a version it makes gets the old date of its dish or package |
+| `refund_record.updated_at` | The day of the refund. With the day of the move the nightly check of points takes every refunded old order for a changed one |
 | `updatedAt` of pages and articles in Payload | `post_modified_gmt`, for the same reason |
 | `updatedAt` of the global `packages-page` in Payload | The newest old date of the packages; the sitemap uses it for `/pakketten/` |
 

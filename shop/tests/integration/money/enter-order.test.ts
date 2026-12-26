@@ -14,6 +14,8 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { COUPONS_MODULE } from '../../../apps/medusa/src/modules/coupons/index.ts';
+import type { CouponsService } from '../../../apps/medusa/src/modules/coupons/service.ts';
 import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
 import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
@@ -211,6 +213,29 @@ describe('changing contact details', () => {
         expect(after?.phone_key).not.toBe(before?.phone_key);
         const [log] = await logOf(orderId, StaffAction.OrderChange);
         expect(JSON.stringify(log)).not.toContain('Bep');
+    });
+
+    it('takes the used coupon along to the new person', async () => {
+        const { orderId } = await enterOrder(shop.scope, await wantedOrder());
+        const coupons = shop.scope.resolve<CouponsService>(COUPONS_MODULE);
+        const before = await recordOf(orderId);
+        const use = await coupons.createCouponUses({
+            email_key: before?.email_key ?? null,
+            order_id: orderId,
+            phone_key: before?.phone_key ?? null,
+            promotion_id: 'promo_invented',
+        });
+        await changeContact(shop.scope, {
+            ...askedBy(owner),
+            contact,
+            orderId,
+        });
+        const after = await recordOf(orderId);
+        expect(after?.phone_key).not.toBe(before?.phone_key);
+        expect(await coupons.retrieveCouponUse(use.id)).toMatchObject({
+            email_key: null,
+            phone_key: after?.phone_key,
+        });
     });
 
     it('refuses a number that cannot be right', async () => {

@@ -33,6 +33,12 @@ services:
       timeout: 5s
       retries: 30
 
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${SHOP_SUBNET:?}
+
 volumes:
   postgres:
   redis:

@@ -10,7 +10,11 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { Parts } from '~/components/page/parts';
-import { type OrderAround, orderState } from '~/features/order';
+import {
+    differenceText,
+    type OrderAround,
+    orderState,
+} from '~/features/order';
 import { amountText, dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
@@ -93,6 +97,7 @@ function NextPickup({
 }: OrderCardProps & {
     readonly pickup: NonNullable<OrderView['pickup']>;
 }) {
+    const difference = differenceText(order);
     const { steps } = orderState(order, around);
 
     return (
@@ -128,6 +133,9 @@ function NextPickup({
                             amountText(order.amounts.total.netCents),
                         ]}
                     />
+                    {difference !== null && (
+                        <strong className="block">{difference}</strong>
+                    )}
                 </p>
                 <OrderAction className={ACTION} isWhite order={order} />
             </div>
@@ -137,6 +145,7 @@ function NextPickup({
 }
 
 function LatestOrder({ around, beat, order }: OrderCardProps) {
+    const difference = differenceText(order);
     const step = stepToTake(order);
     const { pickup, placedAt } = order;
     const total = amountText(order.amounts.total.netCents);
@@ -163,6 +172,9 @@ function LatestOrder({ around, beat, order }: OrderCardProps) {
                                 : [`Besteld op ${dateText(placedAt)}`, total]
                         }
                     />
+                    {difference !== null && (
+                        <strong className="block">{difference}</strong>
+                    )}
                 </p>
                 <OrderAction className={ACTION} order={order} />
             </div>

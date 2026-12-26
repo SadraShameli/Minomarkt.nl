@@ -6,8 +6,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CustomerAllergens from '../../../src/admin/widgets/customer-allergens.tsx';
+import CustomerContact from '../../../src/admin/widgets/customer-contact.tsx';
 import CustomerDishes from '../../../src/admin/widgets/customer-dishes.tsx';
 import CustomerMessages from '../../../src/admin/widgets/customer-messages.tsx';
+import CustomerOrders from '../../../src/admin/widgets/customer-orders.tsx';
 import CustomerPoints from '../../../src/admin/widgets/customer-points.tsx';
 
 const { askShop, run, staff } = vi.hoisted(() => ({
@@ -91,6 +93,7 @@ beforeEach(() => {
 });
 
 describe.each([
+    ['orders', CustomerOrders, 'orders.empty'],
     ['points', CustomerPoints, 'points.empty'],
     ['dishes', CustomerDishes, 'dishes.empty'],
     ['allergens', CustomerAllergens, 'allergens.empty'],
@@ -108,6 +111,15 @@ describe.each([
         await waitFor(() => {
             expect(askShop).toHaveBeenCalledTimes(2);
         });
+    });
+});
+
+describe('contact', () => {
+    it('says which part is not filled in', async () => {
+        show(CustomerContact, found());
+        expect(await screen.findByText('Noor Verzonnen')).toBeTruthy();
+        expect(screen.getByText('noor@example.test')).toBeTruthy();
+        expect(screen.getByText('people.notGiven')).toBeTruthy();
     });
 });
 

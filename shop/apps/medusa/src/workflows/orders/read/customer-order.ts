@@ -8,9 +8,7 @@ import { roundToCents } from '@minomarkt/money';
 import { coolingOff } from '@minomarkt/shared/cooling-off';
 import type {
     AmountColumns,
-    Amounts,
     LineAmounts,
-    RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
 import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
@@ -65,6 +63,11 @@ import {
 } from '../../checkout/order-possibilities.ts';
 import { lineAllergens } from '../../menu/line-allergens.ts';
 import { readOrderMoney } from '../../place/read-order-money.ts';
+import {
+    addColumns,
+    amountsOfRemovedLines,
+    orderAmounts,
+} from '../../staff-orders/read/order-lines.ts';
 import { orderAddresses } from '../order-addresses.ts';
 import { AddressNotes, collectorOf } from './collector.ts';
 
@@ -167,26 +170,6 @@ interface OrderedItem {
     readonly rows: readonly LineRow[];
 }
 
-const CENTS = [
-    'grossCents',
-    'packageCents',
-    'couponCents',
-    'pointsCents',
-    'netCents',
-    'baseCents',
-    'vatCents',
-] as const;
-
-const NO_CENTS: AmountColumns = {
-    grossCents: 0,
-    packageCents: 0,
-    couponCents: 0,
-    pointsCents: 0,
-    netCents: 0,
-    baseCents: 0,
-    vatCents: 0,
-};
-
 const MOVES: readonly StaffAction[] = [
     StaffAction.OrderDelay,
     StaffAction.OrderMove,
@@ -200,17 +183,6 @@ function momentOf(date: Date | null): string | null {
 
 function sum(values: readonly number[]): number {
     return values.reduce((total, value) => total + value, 0);
-}
-
-function addColumns(rows: readonly AmountColumns[]): AmountColumns {
-    return rows.reduce(
-        (total, row) =>
-            CENTS.reduce(
-                (next, name) => ({ ...next, [name]: total[name] + row[name] }),
-                NO_CENTS,
-            ),
-        NO_CENTS,
-    );
 }
 
 async function readStoredOrder(
@@ -297,7 +269,7 @@ function joinItems(
                 ({ line_item_id }) => line_item_id === item.id,
             );
             const goods = ofItem.find(({ part }) => part === AmountPart.Goods);
-            return goods === undefined
+            return goods === undefined || goods.amount === 0
                 ? []
                 : [
                       {
@@ -403,81 +375,10 @@ function lineOf(
         allergens: allergens?.allergens ?? [],
         allergensChecked: allergens?.allergensChecked ?? false,
         mailNote: dish?.details?.mail_note ?? '',
-        pieceCents:
-            goods.amount === 0
-                ? 0
-                : Math.round(goods.gross_cents / goods.amount),
+        pieceCents: Math.round(goods.gross_cents / goods.amount),
         amounts: rows.map((row) => amountsOfRow(row, item)),
         refundedPieces: goods.refunded_amount,
         refunded: refundedOf(rows),
-    };
-}
-
-function sumPerRate(lines: readonly LineAmounts[]): RateAmounts[] {
-    const groups = Map.groupBy(
-        lines,
-        ({ part, vatRate }) => `${part}:${vatRate}`,
-    );
-    return [...groups.values()]
-        .flatMap(([first, ...others]) =>
-            first === undefined
-                ? []
-                : [
-                      {
-                          part: first.part,
-                          vatRate: first.vatRate,
-                          ...addColumns([first, ...others]),
-                      },
-                  ],
-        )
-        .toSorted(
-            (one, other) =>
-                Number(one.part === AmountPart.Deposit) -
-                    Number(other.part === AmountPart.Deposit) ||
-                one.vatRate - other.vatRate,
-        );
-}
-
-function amountsOfOrder(
-    lines: readonly OrderLine[],
-    points: Pick<Amounts, 'pointsEarned' | 'pointsSpent'>,
-): Amounts {
-    const all = lines.flatMap(({ amounts }) => amounts);
-    const goods = all.filter(({ part }) => part === AmountPart.Goods);
-    const coupons = new Map<string, number>();
-    for (const { cents, code } of goods.flatMap((line) => line.coupons)) {
-        coupons.set(code, (coupons.get(code) ?? 0) + cents);
-    }
-    const savings = new Map<string, number>();
-    for (const { amounts, package: ordered } of lines) {
-        if (ordered !== null) {
-            savings.set(
-                ordered.key,
-                (savings.get(ordered.key) ?? 0) +
-                    sum(amounts.map(({ packageCents }) => packageCents)),
-            );
-        }
-    }
-    return {
-        lines: all,
-        rates: sumPerRate(all),
-        total: addColumns(all),
-        coupons: [...coupons].map(([code, cents]) => ({
-            code,
-            cents,
-            pieces: null,
-        })),
-        packages: [...savings].map(([key, savingCents]) => ({
-            key,
-            savingCents,
-        })),
-        goodsCents: sum(goods.map(({ grossCents }) => grossCents)),
-        depositCents: sum(
-            all
-                .filter(({ part }) => part === AmountPart.Deposit)
-                .map(({ grossCents }) => grossCents),
-        ),
-        ...points,
     };
 }
 
@@ -705,10 +606,14 @@ export async function readCustomerOrder(
         ),
     );
     const points = customerId === null ? null : pointsOfOrder(entries);
-    const amounts = amountsOfOrder(lines, {
-        pointsEarned: points === null ? 0 : points.earned || points.expected,
-        pointsSpent: points?.spent ?? 0,
-    });
+    const amounts = orderAmounts(
+        lines,
+        amountsOfRemovedLines({ money: { lines: rows, refunds } }),
+        {
+            earned: points?.earned || points?.expected || 0,
+            spent: points?.spent ?? 0,
+        },
+    );
     const answer = coolingOff(
         lines.map(({ dishId, name }) => {
             const dish = dishes.get(dishId ?? '');

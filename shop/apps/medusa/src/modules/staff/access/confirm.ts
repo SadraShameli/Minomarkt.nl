@@ -62,15 +62,29 @@ export async function askConfirmation(
     });
 }
 
-export async function subjectOfQuestion(
+export interface AskedQuestion {
+    readonly action: StaffAction;
+    readonly isAnswered: boolean;
+    readonly person: string;
+    readonly subject: string | null;
+}
+
+export async function readQuestion(
     scope: MedusaContainer,
     code: string,
-): Promise<string | null> {
+): Promise<AskedQuestion | null> {
     const [question] = await staffOf(scope).listConfirmations(
         { code_hash: hashOf(code) },
-        { select: ['subject'], take: 1 },
+        { take: 1 },
     );
-    return question?.subject ?? null;
+    return question
+        ? {
+              action: AnyAction.parse(question.action),
+              isAnswered: question.used_at !== null,
+              person: question.person,
+              subject: question.subject,
+          }
+        : null;
 }
 
 async function refuse(

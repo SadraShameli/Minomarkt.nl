@@ -2,14 +2,17 @@
 
 import { useEffect, useEffectEvent, useRef } from 'react';
 
+import { NativeForm } from '~/components/page/native-form';
 import { Button } from '~/components/ui/button';
 import type { OrderAccess } from '~/server/shop';
 
 import { useOrderAgain } from './use-order-again';
+import { orderAgainWithoutScripts } from './without-scripts';
 
 export function OrderAgainFromLink({ order }: { readonly order: OrderAccess }) {
     const hasStarted = useRef(false);
-    const { isBusy, orderAgain } = useOrderAgain({ fromLink: true, order });
+    const ordered = { fromLink: true, order };
+    const { isBusy, orderAgain } = useOrderAgain(ordered);
     const start = useEffectEvent(orderAgain);
 
     useEffect(() => {
@@ -20,13 +23,15 @@ export function OrderAgainFromLink({ order }: { readonly order: OrderAccess }) {
     }, []);
 
     return (
-        <Button
-            aria-disabled={isBusy}
-            onClick={() => {
+        <NativeForm
+            action={orderAgainWithoutScripts.bind(null, ordered)}
+            onSend={() => {
                 void orderAgain();
             }}
         >
-            {isBusy ? 'Even geduld' : 'Opnieuw bestellen'}
-        </Button>
+            <Button aria-disabled={isBusy} type="submit">
+                {isBusy ? 'Even geduld' : 'Opnieuw bestellen'}
+            </Button>
+        </NativeForm>
     );
 }

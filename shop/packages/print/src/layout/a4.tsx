@@ -7,6 +7,7 @@ import {
     detailRows,
     discountRows,
     sellerRows,
+    settledRows,
     totalLabel,
 } from '../receipt/connector-data.ts';
 import {
@@ -23,6 +24,7 @@ const HEADING = `${CELL} text-[9pt] font-semibold text-dark-450`;
 const AMOUNT = 'w-[30mm] text-right whitespace-nowrap tabular-nums';
 const TOTAL =
     'border-t-2 border-black px-[2mm] pt-[4mm] pb-[3mm] text-right text-[14pt] font-bold';
+const SETTLED = 'px-[2mm] pb-[3mm] text-right text-[14pt] font-bold';
 
 export const A4_BODY =
     'mx-auto my-0 w-[210mm] max-w-full bg-white p-[clamp(16px,4vw,14mm)] font-sheet text-[11pt]/[1.45] text-black print:m-0 print:w-auto print:max-w-none print:box-decoration-clone print:p-[14mm]';
@@ -149,6 +151,18 @@ export function A4Receipt({ receipt }: { readonly receipt: Receipt }) {
                             {amountText(total.netCents)}
                         </td>
                     </tr>
+                    {settledRows(receipt).map(({ label, value }) => (
+                        <tr className="break-inside-avoid" key={label}>
+                            <td className={SETTLED} colSpan={2}>
+                                {label}
+                            </td>
+                            <td
+                                className={`${SETTLED} whitespace-nowrap tabular-nums`}
+                            >
+                                {value}
+                            </td>
+                        </tr>
+                    ))}
                 </tfoot>
             </table>
             <section className="mt-[4mm] ml-auto w-[100mm] max-w-full break-inside-avoid text-[9pt] text-dark-450">

@@ -126,6 +126,25 @@ describe('the pages of the catalogue', () => {
     );
 });
 
+describe('the technical data of Medusa', () => {
+    it.each([
+        'price_list.details',
+        'product.details',
+        'product_category.details',
+        'product_tag.details',
+    ])('is hidden on %s', (zone) => {
+        const { default_configuration: layout } = layoutFor(
+            catalogue.layouts ?? [],
+            zone,
+            Role.Owner,
+        );
+        expect(layout?.configuration.widgets).toMatchObject({
+            'core:JsonViewSection': { hidden: true },
+            'core:MetadataSection': { hidden: true },
+        });
+    });
+});
+
 describe('the addresses of the catalogue', () => {
     it.each(addresses)('$method $address opens for the owner', async (row) => {
         signInAs(Role.Owner);

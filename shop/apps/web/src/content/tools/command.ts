@@ -7,6 +7,7 @@ import { CacheName } from '~/server/cache-names';
 
 import { placeLegalTexts } from './legal-texts';
 import { countPhotos, makeCopies } from './photos';
+import { upgradeTables } from './upgrade-tables';
 
 const TEST = 'test';
 const Seconds = z
@@ -49,8 +50,11 @@ function readWork([tool, ...words]: readonly string[]): Work | null {
         };
     }
     if (tool === 'upgrade') {
-        return async ({ db }) => {
-            await (isTest ? db.migrateStatus() : db.migrate());
+        return async (payload) => {
+            if (!isTest) {
+                return upgradeTables(payload);
+            }
+            await payload.db.migrateStatus();
             return [];
         };
     }

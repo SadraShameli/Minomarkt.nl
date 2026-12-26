@@ -4,7 +4,9 @@
 
 The site, the dashboard, Telegram, jobs and Mollie's messages change data only through these workflows. Two channels never have their own version of a rule. A route, command or job does four things: check who it is, check the input with a schema from `packages/shared`, start the workflow, and turn the answer into text.
 
-Every workflow is in one table of this file, with the part that makes it. The name is also its id in Medusa, so no two parts use the same name; the file may have a shorter one. Files with only steps or helper functions of one part are not listed.
+Every workflow is in one table of this file, with the part that makes it. The name is also its id in Medusa, so no two parts use the same name; the file may have a shorter one. Workflows that only one other workflow or function starts are in [Workflows inside another one](#workflows-inside-another-one). Files with only steps or helper functions of one part are not listed.
+
+Some rows are a function in the file of that name, not a workflow, because it starts more than one run or only reads: `handle-message`, `end-unpaid`, `sync-payments`, `enter-order`, `export-dishes`, `forget-contact` and `clean-up`. They stand here because other parts start them in the same way.
 
 ## Rules for every workflow
 
@@ -131,8 +133,10 @@ After the workflow, `start-payment` runs when something must be paid online. Ste
 | `change-way-of-paying` | Site, private order page. No staff action | Order | M4. To the shop: `take-again` first when the order had expired, closes the attempt and the waiting session, makes the cash payment; the order is received. To online, from `received`, `preparing` or `ready`: only `start-payment`; state and cash payment stay until Mollie says "paid" | P02 |
 | `handle-message` | Event `shop.mollie.message` | Order | Matches the saved message to an attempt and starts `settle-payment`. An unknown number is looked up once at Mollie; without our ids in it nothing happens | P02 |
 | `settle-payment` | Mollie's message, return from paying, job | Order | Reads the payment at Mollie and follows M3. An expired order: `take-again` first. An order that is to be paid in the shop: `close-cash-payment`, then a session of Mollie on the same payment collection. To book: puts the paying attempt on the session, then Medusa's `processPaymentWorkflow` as a step with "successful". That makes the payment, the capture and the order's transaction once, also when repeated: Medusa skips a transaction that exists. An amount that is owed after an order change is on the payment collection that Medusa made at the change, with the same step. Then state, sale rows, messages. Anything that may not be booked is shown, or saved with the outcome `paid_back`; the money goes back through `sendRefund` when the lock is free, as M3 says | P02 |
+| `save-mollie-message` | Mollie's address `/wp-json/mollie/v1/webhook` | None | Saves the message before the answer 200 and sends `shop.mollie.message` | P02 |
 | `record-cash` | Inside `hand-over` | The order's lock, from `hand-over` | Records exactly what `readOrderMoney` says is open, in `cash_payment` and at Medusa. An uncancelled cash payment of that amount: `capturePaymentWorkflow`. Otherwise, after a change or for an open difference: Medusa's `markPaymentCollectionAsPaid` on the newest open collection. That one accepts only `not_paid`, so an open link is closed first and a collection that says `awaiting` is set to `not_paid`. Captured before (a step was put back): only our own row | P02 |
 | `expire-hold` | Job, every minute | Order | M18: first asks Mollie, then frees place, stock, coupon and points. For a checkout without an order: only when Medusa has no link between that cart and an order | P02 |
+| `free-lost-order` | Job `expire-holds` | Order | An order of Medusa without an own record and without a link to its cart, so `repair-orders` cannot finish it: frees its stock and cancels it at Medusa | P02 |
 | `end-unpaid` | Job | Order | Cancels an unpaid order after its pickup time | P02 |
 | `sync-payments` | Job, every 5 minutes | Per order | M2: all open payments, refunds that are not done, payments with the outcome `paid_back` without a refund, what we owe because of a cheaper order without a refund, cancels that are not finished, and chargebacks and refunds made at Mollie. Reads both lists of Mollie back to the start of the last complete turn (`job_run`) minus 24 hours, or 180 days when there is none; a turn that stopped halfway does not count. Without a key of Mollie, or with one that may not be used in this mode, both lists are left out as long as the shop has no online payment; with one, the job fails | P02 |
 | `reopen-cart` | Site, private order page: "Bestelling wijzigen" | Order for the payment and the cancel, the new cart for its lines, never both at once | Only in `waiting_for_payment` and `payment_expired`, and for an order that ended before the shop received it: that one is not closed again. Refuses an unpaid order while ordering is off. Reads the payment, puts dishes, choices, packages and details in a cart, closes the order with `cancel-order` and the cause `changed`, then puts coupon, points and welcome offer on the cart. The six steps are in the plan of P13 | P13 |
@@ -174,9 +178,10 @@ A payment that goes back by itself (M3) takes the same way with its own key, out
 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
-| `change-order` | Owner. Only in `waiting_for_payment`, `received` and `preparing`; after "ready" a refund is the way | M13, in this order: preview; close the open payment, for a cash order with `close-cash-payment`; Medusa's order edit with the new lines; stock of choices; our discounts, written last **before** the confirm, because the confirm calculates the amount; Medusa's `confirmOrderEditRequestWorkflow`, which by itself updates or makes the payment collection (we never make a second one); **then we cancel a collection for which nothing is open any more, in whole cents**: Medusa leaves the old one when a cash order becomes zero or a difference turns negative, and can make one for a rest below a cent; a cash order gets no new cash payment, `record-cash` takes the new amount at pickup; a `change` row; then, after the workflow is finished, `start-payment` for more or `sendRefund` with the purpose `difference` for less | P02 |
+| `change-order` | Owner. Only in `waiting_for_payment`, `received` and `preparing`; after "ready" a refund is the way | M13, in this order: preview; close the open payment, for a cash order with `close-cash-payment`; Medusa's order edit with the new lines; stock of choices; our discounts, written last **before** the confirm, because the confirm calculates the amount; `confirmOrderChange` of Medusa's order module; `move-dish-stock`, which checks only what the order takes extra; and Medusa's `createOrUpdateOrderPaymentCollectionWorkflow`, which updates or makes the payment collection (we never make a second one); **then we cancel a collection for which nothing is open any more, in whole cents**: Medusa leaves the old one when a cash order becomes zero or a difference turns negative, and can make one for a rest below a cent; a cash order gets no new cash payment, `record-cash` takes the new amount at pickup; a `change` row; then, after the workflow is finished, `start-payment` for more or `sendRefund` with the purpose `difference` for less | P02 |
 | `enter-order` | Owner | Makes a cart for the customer and starts `place-order` with the owner as person and the channel `dashboard`. So there is one way to an order, with the same place, coupon, points and amounts. Medusa's draft orders are not used. `enterOrder` is a function with separate runs: the same key finds its cart again, and a refusal removes the cart. `previewEnteredOrder` gives the amounts and holds nothing. `queue-payment-link` sends the link | P02 |
-| `change-contact` | Owner | Name, phone, email. Not on a cancelled order. The keys on `order_record` follow | P02 |
+| `queue-payment-link` | `enter-order`, `change-order` | Puts the message with the link to pay in the queue | P02 |
+| `change-contact` | Owner | Name, phone, email. Not on a cancelled order. The keys on `order_record` and on the order's `coupon_use` rows follow | P02 |
 
 ## Order steps
 
@@ -210,11 +215,15 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
 | `set-availability` | Staff | Off, off until tomorrow, on; for a dish, a choice, or a choice on one dish | P10 |
-| `save-dish` | Owner | Refuses publishing without a VAT rate; asks first when the allergens were not checked (FR-003); saves the version | P10 |
+| `save-dish` | Owner, job `publish-planned` | Refuses publishing without a VAT rate, a price, a category or an address; asks first when the allergens were not checked (FR-003) and when a new price ends an offer; writes the version | P10 |
 | `copy-dish`, `set-dish-stock`, `save-dish-choices` | Owner | Copy as draft; stock number; choices of one dish | P10 |
 | `save-choice-group`, `save-package`, `save-term`, `join-terms`, `save-category`, `save-order` | Owner | One subject each. `save-term` sends `shop.address.changed` when the address changes | P10 |
+| `remove-choice-group` | Owner | Deletes a choice group with its choices and their stock items. Refused with the names of the dishes that use it, or of the groups that wait on one of its choices | P10 |
+| `remove-term` | Owner | Deletes an allergen, ingredient or diet. Refused with the names of the dishes and choices that use it; `join-terms` is the way for a double one | P10 |
+| `keep-category` | Medusa's events for a new and a changed category | A new category goes to the end of the list; the short name for the homepage is emptied when the name changes | P10 |
+| `mark-reported-addresses` | `reportMoved`: `shop.address.changed` and the job `moved-addresses` | Notes on a dish, package, category, tag or term which address the site knows, so a change is told once | P25 |
 | `set-offer`, `end-offer` | Owner, job | Offer price with dates: Medusa's price list, together with `price_change` | P10 |
-| `save-version`, `restore-version` | Owner | Versions of dishes and packages | P10 |
+| `restore-version` | Owner | Puts an earlier version of a dish or package back, and answers which parts no longer exist and were left out. Stock numbers and what is off stay as they are now. Asks first when it publishes a dish whose allergens were not checked. There is no workflow that only saves a version: every workflow that changes a dish or package runs the step `write-version` | P10 |
 | `import-dishes`, `export-dishes` | Owner | All rows or none; the file | P10 |
 | `check-choice-stock` | Job | Compares orders with the reservations of choices and repairs with the three steps above | P10 |
 | `set-vat-rate` | Owner | A percentage from a chosen day (FR-053) | P02 |
@@ -242,12 +251,18 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |
 | `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Site | Review that waits for approval; heart; allergens with consent; stock alert | P11 |
+| `ask-review-question` | Site, private order page | Answers once per received order that the page may ask for a review at Google, and notes the moment on the order | P13 |
 | `ask-withdrawal` | Site, private order page | Request to withdraw, with its two mails. Changes nothing on the order | P13 |
-| `correct-customer`, `send-password-link`, `sign-out-everywhere` | Owner | Corrections of an account and its addresses | P21 |
+| `correct-customer`, `send-password-link`, `sign-out-everywhere` | Owner | Corrections of an account | P21 |
+| `correct-customer-address`, `remove-customer-address` | Owner | Adds, changes or removes an address of an account | P21 |
+| `correct-customer-email` | Owner | Another email address: ends the open links and all sessions, and mails about it | P21 |
+| `make-account-for-guest` | Owner | An account for a guest, with a link for a password by mail | P21 |
+| `disconnect-google-by-staff` | Owner | Takes Google off an account and mails a link for a password | P21 |
 | `correct-points`, `expire-points` | Owner, job | With key and lock per customer; by hand an order and an expiry date may be given | P21 |
 | `check-order-points` | Events of an order | Compares the points of an order with what they should be, and repairs or gives an alert | P21 |
 | `save-coupon` | Owner | Promotion, campaign and `coupon_rule` as one, with the one rule `shop_coupons` on the promotion. Also behind Medusa's own address for promotions | P21 |
 | `approve-review`, `answer-review` | Owner | Approved, refused or back to waiting; saves or removes the answer | P21 |
+| `ask-to-erase-person` | Staff, with confirmation | Saves the request and sends `shop.privacy.confirmed`, so erasing by staff takes the same way as a customer's own request | P21 |
 | `erase-person`, `export-person` | Staff; `shop.privacy.confirmed` | Waits for open orders. Removes every sign-in identity, because Medusa's own workflow removes only the first | P21 |
 | `release-waiting-requests` | `shop.order.picked_up`, `shop.order.ended`, `shop.refund.changed`, job | Starts privacy requests that waited for an open order | P21 |
 | `refuse-measuring` | Site, through `/refusals` | Removes the measuring values of every order with that visitor number | P26 |
@@ -273,8 +288,11 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `retry-message` | Owner, page "Status" | Sends a failed message again and writes the log | P04 |
 | `block-address`, `release-address` | Lettermint's report, owner | `blocked_address`, also at Lettermint | P04 |
 | `forget-receiver` | `erase-person`, `clean-up` | Empties receiver and values in `message` and Medusa's notification | P04 |
+| `report-blocked-chat`, `clear-blocked-chat` | A Telegram message that is refused because the bot was blocked; the next one that arrives | One alert per time that a chat blocks the bot; takes the mark away again | P04 |
 | `announce` | Every event the dashboard shows | Passes the kind of change and ids to the open dashboards | P04 |
 | `send-order-message` | Staff | Sends an order message again, or a note to the customer | P20 |
+| `queue-refund-message` | `shop.refund.changed`, job `reminders` | One message per refund | P20 |
+| `queue-staff-message` | Medusa's events for a new password and for verifying an email address of staff | The mail to a staff member | P20 |
 | `send-reminders` | Job | Reminder before the pickup | P20 |
 | `plan-review-request`, `send-review-requests` | `shop.order.picked_up`, job | Review requests with all their checks | P20 |
 | `refuse-messages` | Site, through `/refusals` and `/api/afmelden` | Stops review requests or reminders for an address | P20 |
@@ -283,6 +301,7 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `confirm-mailbox` | Link in the mail, `POST /store/shop/mailbox/confirm` | The new address counts; the old one hears it. Only the newest request works | P20 |
 | `reset-second-step` | Owner | After a lost phone; ends every session | P03 |
 | `save-settings`, `restore-settings` | Owner | One group with version, encrypted keys and the event | P03 |
+| `report-unreadable-key` | Reading a setting whose key cannot be decrypted | One alert that the key must be typed again | P03 |
 | `after-settings` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key, the alert `payment_way_on`, the address of the stock location | P28 |
 | `save-chats` | Owner, `POST /admin/shop/telegram/chats` | The chats of the bots, saved apart from the settings of the bots; then `telegram-setup` | P28 |
 | `refresh-site`, `restart` | Owner | Empties caches; writes the mark in Redis that makes the programs restart one after the other ([between-parts.md](between-parts.md#internal-addresses)) | P28 |
@@ -291,6 +310,8 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `telegram-setup` | Owner, `after-settings` | Connection, commands and topics | P17 |
 | `save-telegram-update` | Telegram's address | Saves a message before the answer 200 | P17 |
 | `sync-card`, `repair-cards`, `forget-card` | Events of an order, job `order-alerts`, `clean-up` | The card of an order in a chat | P17 |
+| `follow-membership` | Telegram says that the bot was removed from a chat or made administrator | Notes it at the chat, with an alert | P17 |
+| `forget-messages` | `clean-up` | Takes personal data out of old Telegram messages | P17 |
 | `move-chat` | Telegram says that a group has a new number | Changes the chat | P17 |
 | `clean-up` | Job | Every period of data-model.md | P29 |
 | `after-restore` | Command, after a restore | The steps "Putting back" of the plan of P29 | P29 |
@@ -316,15 +337,44 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `sync-google-menu` | Job, command | The menu on the business profile | P27 |
 | `send-product`, `remove-product` | `shop.dish.changed`, jobs | A dish in Merchant Center | P27 |
 
+## Workflows inside another one
+
+No route, job or event starts these. They exist because Medusa cannot put one condition inside another, because a part must stay when what follows is refused, or because it needs a lock of its own. The inner workflows of `place-order` are at [`place-order`](#place-order).
+
+| Workflow | Started by | Does | Made by |
+| --- | --- | --- | --- |
+| `restore-dish-version`, `restore-package-version` | `restore-version` | The part for a dish and the part for a package: leaves out what no longer exists, looks up photos by their number, and writes it | P10 |
+| `put-attempt-on-session` | `start-payment`, `take-payment-at-medusa` | Number and state of the attempt on Medusa's payment session | P02 |
+| `take-payment-at-medusa` | `settle-payment` | The paying attempt on the session, and then Medusa's `processPaymentWorkflow` | P02 |
+| `close-cash-of-order`, `close-cash-for-change` | `settle-payment`; `change-order` | `close-cash-payment` when the order has an open cash payment | P02 |
+| `end-hold`, `expire-checkout` | `expire-hold` | Frees the hold of an order that was not paid; that of a cart without an order | P02 |
+| `resume-payments` | `sync-payments` | Goes on with attempts that stayed `creating` | P02 |
+| `save-outside-refund`, `book-saved-refund`, `book-locked-chargeback` | `sync-payments` | A refund made at Mollie itself: saved, then booked with `book-refund`; a chargeback with `book-chargeback` | P02 |
+| `end-refund` | `sync-payments` | What Mollie says about a refund at last: done or failed, with rows or alert | P02 |
+| `save-refunds`, `save-return` | `sendRefund` | Step 1: the records, for an order and for a payment that goes back by itself | P02 |
+| `send-one-refund`, `keep-refund-answer` | `sendRefund` | Steps 2 and 3, per record | P02 |
+| `return-payment` | The function `returnPayment`, for a payment that may not be booked | Message to the customer and alerts, after `sendRefund` | P02 |
+| `tell-cancel` | `finish-cancel` | Messages and alerts of a cancelled order | P02 |
+| `book-difference-of-change`, `queue-order-details` | `change-order` | Medusa's payment collection of the difference and the state; the message with the changed order | P02 |
+| `hand-over-order`, `leave-order-behind` | `hand-over`, `not-picked-up`, also for several orders | The step for one order, after an open payment was closed | P02 |
+| `take-pickup-back`, `hold-choice-stock-again` | `correct-step` | Picked up to ready: cash, place and points; ready to preparing: the stock of choices | P02 |
+| `raise-stock-low`, `raise-stock-out`, `raise-stock-below` | `reportStock`, after stock went down | The three alerts about stock, each once per order | P02 |
+| `refill-cart`, `add-old-discounts` | `reopen-cart` | The lines in the new cart; after the cancel, coupon, points and welcome offer | P13 |
+| `begin-erasing-person` | `erase-person` | Takes the request for one run. With an open order it stays waiting; otherwise the mail about it is queued before the address is gone | P21 |
+| `queue-log-line` | The step `log-action` | The line of a staff action in the topic "Log" of the Telegram group | P03 |
+| `queue-receipt-mail` | `mailReceipt` of P18, at the events of an order | The mail with a receipt | P18 |
+| `report-payment-way-on` | `after-settings` | The alert that a way to pay was switched on | P28 |
+| `remove-old-cart`, `remove-old-order` | `clean-up` | One old cart; one old order, each under its lock | P29 |
+
 ## Steps that other parts put in their workflow
 
-They are no workflows of their own. Their paths and signatures are in [between-parts.md](between-parts.md#calls-to-a-part-that-is-not-merged-yet).
+They are no workflows of their own: a step, or a function that puts several steps in the workflow that calls it (`apply-amounts` is `applyAmounts`, `close-cash-payment` is `closeCashPayment`, `take-again` is `takeAgain`). `raise-alert` is also a workflow, for a place that has none: `raiseAlertAlone`. Their paths and signatures are in [between-parts.md](between-parts.md#calls-to-a-part-that-is-not-merged-yet).
 
 | Step | Made by |
 | --- | --- |
 | `queue-message`, `raise-alert` | P04 |
 | `log-action` | P03 |
-| `apply-amounts`, `close-attempt`, `close-cash-payment`, `take-again`, `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`, `give-back-choice-stock`, `give-back-dish-stock`, `raise-stock-low`, `raise-stock-out`, `raise-stock-below`, `settle-order-points`, `require-vat-rate`, `write-price-change`, `write-version` | P02 |
+| `apply-amounts`, `close-attempt`, `close-cash-payment`, `take-again`, `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`, `give-back-choice-stock`, `give-back-dish-stock`, `settle-order-points`, `write-price-change`, `write-version` | P02 |
 
 ## VAT by date
 

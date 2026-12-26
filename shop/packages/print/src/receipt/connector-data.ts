@@ -3,7 +3,11 @@ import type {
     Receipt,
     ReceiptData,
 } from '@minomarkt/shared/shapes/receipt';
-import { AmountPart, DocumentKind } from '@minomarkt/shared/values/order';
+import {
+    AmountPart,
+    DocumentKind,
+    PayState,
+} from '@minomarkt/shared/values/order';
 
 import {
     amountText,
@@ -38,7 +42,7 @@ function isFilled({ value }: ReceiptRow): boolean {
 }
 
 function paymentRows(content: ReceiptContent): ReceiptRow[] {
-    const { kind, method, payState, way } = content;
+    const { kind, method, openCents, payState, way } = content;
     return kind === DocumentKind.RefundReceipt
         ? [
               {
@@ -50,9 +54,37 @@ function paymentRows(content: ReceiptContent): ReceiptRow[] {
               { label: RECEIPT_TEXTS.payment, value: wayText(way, method) },
               {
                   label: RECEIPT_TEXTS.payState,
-                  value: payStateText(payState),
+                  value: payStateText(payState, openCents),
               },
           ];
+}
+
+export function settledRows({
+    kind,
+    openCents,
+    paidCents,
+    payState,
+}: ReceiptContent): ReceiptRow[] {
+    if (kind === DocumentKind.RefundReceipt || payState === PayState.ToPay) {
+        return [];
+    }
+    if (openCents < 0) {
+        return [
+            {
+                label: RECEIPT_TEXTS.refundOnItsWay,
+                value: amountText(0 - openCents),
+            },
+        ];
+    }
+    return openCents === 0
+        ? []
+        : [
+              {
+                  label: RECEIPT_TEXTS.alreadyPaid,
+                  value: paidCents > 0 ? amountText(paidCents) : '',
+              },
+              { label: RECEIPT_TEXTS.toPay, value: amountText(openCents) },
+          ].filter(isFilled);
 }
 
 export function detailRows(content: ReceiptContent): ReceiptRow[] {
@@ -194,6 +226,7 @@ export function connectorData(content: ReceiptContent): ReceiptData {
         createdLabel: momentText(content.orderedAt),
         rows: [
             ...detailRows(content),
+            ...settledRows(content),
             ...buyerRows(content),
             ...sellerRows(content),
         ].map(cutRow),

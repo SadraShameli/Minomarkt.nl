@@ -1,4 +1,5 @@
 import type { MessageChoices } from '@minomarkt/shared/shapes/account';
+import { Fragment } from 'react';
 
 import {
     Field,
@@ -9,6 +10,7 @@ import {
 import { Switch } from '~/components/ui/switch';
 
 import { AccountPart, PartTitle } from '../account-part';
+import { NativeCheckbox } from '../frame/native-checkbox';
 
 const SWITCHES = [
     {
@@ -50,26 +52,35 @@ export function Messages({
                 {SWITCHES.filter(
                     ({ name }) => name !== 'newsletter' || isNewsletterOn,
                 ).map(({ name, text, title }) => (
-                    <Field
-                        className="relative items-center gap-space-24"
-                        key={name}
-                        orientation="horizontal"
-                    >
-                        <FieldContent>
-                            <FieldLabel className="cursor-pointer text-22 group-data-[orientation=horizontal]/field:leading-[1.2] group-data-[orientation=horizontal]/field:font-extrabold after:absolute after:inset-0">
+                    <Fragment key={name}>
+                        <NativeCheckbox isChecked={choices[name]} name={name}>
+                            <span className="block text-22 leading-[1.2] font-extrabold">
                                 {title}
-                            </FieldLabel>
-                            <FieldDescription className="mt-0 text-[16px] desktop:text-[18px] desktop:leading-[1.45]">
+                            </span>
+                            <span className="text-[16px] font-medium desktop:text-[18px]">
                                 {text}
-                            </FieldDescription>
-                        </FieldContent>
-                        <Switch
-                            checked={choices[name]}
-                            onCheckedChange={(isOn) =>
-                                onChoose({ [name]: isOn })
-                            }
-                        />
-                    </Field>
+                            </span>
+                        </NativeCheckbox>
+                        <Field
+                            className="relative items-center gap-space-24 noscript:hidden"
+                            orientation="horizontal"
+                        >
+                            <FieldContent>
+                                <FieldLabel className="cursor-pointer text-22 group-data-[orientation=horizontal]/field:leading-[1.2] group-data-[orientation=horizontal]/field:font-extrabold after:absolute after:inset-0">
+                                    {title}
+                                </FieldLabel>
+                                <FieldDescription className="mt-0 text-[16px] desktop:text-[18px] desktop:leading-[1.45]">
+                                    {text}
+                                </FieldDescription>
+                            </FieldContent>
+                            <Switch
+                                checked={choices[name]}
+                                onCheckedChange={(isOn) =>
+                                    onChoose({ [name]: isOn })
+                                }
+                            />
+                        </Field>
+                    </Fragment>
                 ))}
             </div>
         </AccountPart>

@@ -208,13 +208,14 @@ export function takePieces(
     item: StockItem,
     pieces: number,
     allowBackorder: boolean,
+    owed = 0,
 ): StockChange {
     const before = freePiecesAt(free, item);
     const after = before - pieces;
-    if (after < 0 && !allowBackorder && !item.allowBackorder) {
+    if (after < -owed && !allowBackorder && !item.allowBackorder) {
         throwProblem(ProblemCode.NotEnoughStock, {
             item: { id: item.id, name: item.name },
-            left: Math.max(0, before),
+            left: Math.max(0, before + owed),
         });
     }
     addFreePieces(free, item, -pieces);

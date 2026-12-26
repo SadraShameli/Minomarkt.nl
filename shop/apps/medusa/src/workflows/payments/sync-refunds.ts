@@ -15,6 +15,7 @@ import {
     RefundPurpose,
     RefundSource,
     RefundState,
+    RefundWay,
 } from '@minomarkt/shared/values/order';
 import { subDays } from 'date-fns';
 
@@ -336,6 +337,49 @@ export async function planFailedRefunds(
                     }),
         ),
     );
+}
+
+export function givenWithoutRows(
+    refunds: readonly RefundRow[],
+    rows: readonly StoredRow[],
+): RefundRow[] {
+    return refunds.filter(
+        ({ id }) => rowsOfSource(rows, AmountRowKind.Refund, id).length === 0,
+    );
+}
+
+export async function planRefundsByHand(
+    scope: MedusaContainer,
+): Promise<SyncWork[]> {
+    const refunds = await paymentsOf(scope).listRefundRecords({
+        purpose: RefundPurpose.Order,
+        requested_at: { $gte: subDays(new Date(), DAYS_TO_LOOK_FOR_CHANGES) },
+        state: RefundState.Done,
+        way: RefundWay.ByHand,
+    });
+    const orderIds = [...new Set(refunds.map((refund) => refund.order_id))];
+    const [rows, cancelled] = await Promise.all([
+        scope.resolve<LedgerService>(LEDGER_MODULE).listAmountRows({
+            kind: AmountRowKind.Refund,
+            order_id: orderIds,
+        }),
+        scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderRecords(
+                { order_id: orderIds, state: OrderState.Cancelled },
+                { select: ['id', 'order_id'] },
+            ),
+    ]);
+    const closed = new Set(cancelled.map((record) => record.order_id));
+    return givenWithoutRows(refunds, rows)
+        .filter((refund) => !closed.has(refund.order_id))
+        .map(
+            ({ id: refundId, order_id: orderId }) =>
+                () =>
+                    endRefund(scope).run({
+                        input: { orderId, refundId, state: RefundState.Done },
+                    }),
+        );
 }
 
 export async function planReturns(

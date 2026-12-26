@@ -13,6 +13,7 @@ import {
     readFreePieces,
     readStockItems,
     type StockChange,
+    type StockItem,
     type StockPlace,
     takePieces,
     underStockLock,
@@ -37,6 +38,16 @@ export interface GiveBackDishStock extends DishStockOfOrder {
     }[];
 }
 
+export interface DishPieces {
+    readonly lineId: string;
+    readonly pieces: number;
+    readonly variantId: string;
+}
+
+export interface MoveDishStock extends DishStockOfOrder {
+    readonly before: readonly DishPieces[];
+}
+
 interface DishLine {
     readonly lineId: string;
     readonly openPieces: number;
@@ -57,6 +68,21 @@ interface Reservation extends StockPlace {
     readonly id: string;
     readonly lineId: string;
     readonly pieces: number;
+}
+
+interface DishMove {
+    readonly extra: number;
+    readonly held: Reservation | undefined;
+    readonly item: StockItem;
+    readonly lineId: string;
+    readonly pieces: number;
+}
+
+interface MovedDishStock {
+    readonly changed: Reservation[];
+    readonly freed: Reservation[];
+    readonly made: string[];
+    readonly places: readonly StockPlace[];
 }
 
 interface FreedDishStock {
@@ -149,7 +175,7 @@ async function readDishLines(
 
 async function readReservations(
     scope: MedusaContainer,
-    lines: readonly DishLine[],
+    lines: readonly Pick<DishLine, 'lineId'>[],
 ): Promise<Reservation[]> {
     if (lines.length === 0) {
         return [];
@@ -322,6 +348,149 @@ export function holdDishStock(
         name: 'report-dish-stock',
     });
     return changes;
+}
+
+async function planMoves(
+    scope: MedusaContainer,
+    { before, orderId }: MoveDishStock,
+): Promise<DishMove[]> {
+    const now = (await readDishLines(scope, orderId)).map(
+        ({ lineId, openPieces, variantId }): DishPieces => ({
+            lineId,
+            pieces: openPieces,
+            variantId,
+        }),
+    );
+    const lines = new Map(
+        [...before, ...now].map((line) => [line.lineId, line]),
+    );
+    const piecesIn = (from: readonly DishPieces[], id: string): number =>
+        from.find(({ lineId }) => lineId === id)?.pieces ?? 0;
+    const [items, reservations] = await Promise.all([
+        readStockItems(
+            scope,
+            [...lines.values()].map(({ variantId }) => variantId),
+        ),
+        readReservations(scope, [...lines.values()]),
+    ]);
+    return [...lines.values()].flatMap(({ lineId, variantId }) => {
+        const item = items.get(variantId);
+        const pieces = piecesIn(now, lineId);
+        const extra = pieces - piecesIn(before, lineId);
+        return item === undefined || extra === 0
+            ? []
+            : [
+                  {
+                      extra,
+                      held: reservations.find((row) => row.lineId === lineId),
+                      item,
+                      lineId,
+                      pieces,
+                  },
+              ];
+    });
+}
+
+async function putMovesBack(
+    scope: MedusaContainer,
+    { changed, freed, made }: MovedDishStock,
+): Promise<void> {
+    const inventory = scope.resolve(Modules.INVENTORY);
+    if (made.length > 0) {
+        await inventory.deleteReservationItems([...made]);
+    }
+    if (freed.length > 0) {
+        await inventory.restoreReservationItems(idsOf(freed));
+    }
+    for (const { id, pieces } of changed) {
+        await inventory.updateReservationItems({
+            allow_backorder: true,
+            id,
+            quantity: pieces,
+        });
+    }
+}
+
+async function saveMoves(
+    scope: MedusaContainer,
+    moves: readonly DishMove[],
+    moved: MovedDishStock,
+): Promise<void> {
+    const inventory = scope.resolve(Modules.INVENTORY);
+    for (const { held, item, lineId, pieces } of moves) {
+        if (held === undefined) {
+            if (pieces > 0) {
+                const { id } = await inventory.createReservationItems({
+                    allow_backorder: true,
+                    inventory_item_id: item.itemId,
+                    line_item_id: lineId,
+                    location_id: item.locationId,
+                    quantity: pieces,
+                });
+                moved.made.push(id);
+            }
+        } else if (pieces === 0) {
+            await inventory.softDeleteReservationItems([held.id]);
+            moved.freed.push(held);
+        } else {
+            await inventory.updateReservationItems({
+                allow_backorder: true,
+                id: held.id,
+                quantity: pieces,
+            });
+            moved.changed.push(held);
+        }
+    }
+}
+
+const moveDishStockStep = createStep(
+    'move-dish-stock',
+    async (input: MoveDishStock, { container }) => {
+        const moves = await planMoves(container, input);
+        const places = moves.map(({ item }) => item);
+        const moved: MovedDishStock = {
+            changed: [],
+            freed: [],
+            made: [],
+            places,
+        };
+        const changes = await underStockLock(container, places, async () => {
+            const free = await readFreePieces(container, places);
+            const taken = [
+                ...Map.groupBy(moves, ({ item }) => item.itemId).values(),
+            ].flatMap((ofItem) => {
+                const extra = ofItem.reduce((sum, move) => sum + move.extra, 0);
+                const [first] = ofItem;
+                return first === undefined || extra <= 0
+                    ? []
+                    : [takePieces(free, first.item, extra, false)];
+            });
+            try {
+                await saveMoves(container, moves, moved);
+            } catch (error) {
+                await putMovesBack(container, moved);
+                throw error;
+            }
+            return taken;
+        });
+        return new StepResponse(changes, moved);
+    },
+    async (moved, { container }) => {
+        if (moved) {
+            await underStockLock(container, moved.places, () =>
+                putMovesBack(container, moved),
+            );
+        }
+    },
+);
+
+export function moveDishStock(
+    input: MoveDishStock | WorkflowData<MoveDishStock>,
+): void {
+    const changes = moveDishStockStep(input);
+    reportStock({ changes, orderId: input.orderId }).config({
+        name: 'report-moved-dish-stock',
+    });
 }
 
 const readTakenDishStockStep = createStep(

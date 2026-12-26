@@ -27,6 +27,7 @@ import {
     depositOnOwnLine,
     editDeposit,
     editLines,
+    leftOnRemovedLines,
     realIds,
     withRealIds,
 } from '../../../src/workflows/orders/change-order.ts';
@@ -571,6 +572,8 @@ describe('a change after a refund', () => {
             settlement: Settlement.PayBack,
         });
         expect(plan.lines.map(({ dishId }) => dishId)).toEqual(['soup']);
+        expect(leftOnRemovedLines(order.allLines, order.lines)).toBe(0);
+        expect(leftOnRemovedLines(plan.amounts.lines, plan.lines)).toBe(234);
     });
 
     it('keeps a refunded piece and gives the rest other choices', () => {
@@ -882,6 +885,17 @@ describe('what is refused', () => {
         ).toBe(550);
         expect(problemOf(() => planChange(orderFor(), facts, wanted(3))))
             .toBe(ProblemCode.NotEnoughStock);
+    });
+
+    it('lets an order that went below stock keep what it has', () => {
+        const free = saleWith({ variant_soup: -2 });
+        const stock = withOwnStock(free.sale.stock, PATH_LINES, free.sale);
+        expect(stock.get('variant_soup')).toBe(1);
+        const facts = { ...free, sale: { ...free.sale, stock } };
+        const more = changeOf({ lines: [{ lineId: 'line_soup', pieces: 2 }] });
+        expect(problemOf(() => planChange(orderFor(), facts, more))).toBe(
+            ProblemCode.NotEnoughStock,
+        );
     });
 
     it('adds a preorder dish only for the booked day', () => {

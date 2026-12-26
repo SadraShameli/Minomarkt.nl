@@ -6,6 +6,7 @@ import { PrivacyKind } from '@minomarkt/shared/values/people';
 import { useRef, useState, useTransition } from 'react';
 
 import { showMessage } from '~/components/messages';
+import { NativeForm } from '~/components/page/native-form';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
     AccountMoment,
@@ -22,25 +23,19 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '~/components/ui/alert-dialog';
-import { Button } from '~/components/ui/button';
-import { Card, CardContent, CardTitle } from '~/components/ui/card';
+import { Button, buttonVariants } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
+import { cn } from '~/lib/utils';
 
+import { AccountPart, PartTitle } from '../account-part';
 import { submitPrivacy } from './actions';
+import { askedText } from './asked-text';
+import { privacyWithoutScripts } from './without-scripts';
 
-const COPY_ASKED =
-    'Je ontvangt een e-mail met een link. Klik daarop om je kopie aan te vragen.';
-const ERASE_ASKED =
-    'Je ontvangt een e-mail met een link. Pas als je daarop klikt, verwijderen we je account.';
-const WAITS_FOR_ORDER =
-    'Er loopt nog een bestelling. We verwijderen je account zodra die klaar is.';
-
-function askedText({ kind, waitsForOrders }: PrivacyAsked): string {
-    if (kind === PrivacyKind.Copy) {
-        return COPY_ASKED;
-    }
-    return waitsForOrders ? `${ERASE_ASKED} ${WAITS_FOR_ORDER}` : ERASE_ASKED;
-}
+const ERASED =
+    'Je adressen, favorieten, allergenen en Mino Punten zijn dan weg. Dit kun je niet ongedaan maken.';
+const KEPT =
+    'De bedragen en gerechten van je bestellingen bewaren we 7 jaar voor de belasting, zonder je naam en contactgegevens.';
 
 export function OwnData() {
     const answerPlace = useRef<HTMLParagraphElement>(null);
@@ -72,26 +67,57 @@ export function OwnData() {
     }
 
     return (
-        <Card aria-busy={isBusy}>
-            <CardTitle>
-                <h2>Je gegevens</h2>
-            </CardTitle>
-            <CardContent className="grid gap-space-20">
+        <AccountPart>
+            <PartTitle>Je gegevens</PartTitle>
+            <div aria-busy={isBusy} className="grid gap-space-20">
                 <p>
                     Je kunt een kopie van je gegevens krijgen of je account
                     laten verwijderen. Je bevestigt het met een link in je{' '}
                     {wholeEmailWord('e-mail')}.
                 </p>
                 <div className="flex flex-wrap gap-space-12">
-                    <Button
-                        aria-disabled={isBusy}
-                        onClick={() => ask(PrivacyKind.Copy)}
-                        variant="dark"
+                    <NativeForm
+                        action={privacyWithoutScripts.bind(
+                            null,
+                            PrivacyKind.Copy,
+                        )}
+                        onSend={() => ask(PrivacyKind.Copy)}
                     >
-                        Vraag een kopie van je gegevens aan
-                    </Button>
+                        <Button
+                            aria-disabled={isBusy}
+                            type="submit"
+                            variant="dark"
+                        >
+                            Vraag een kopie van je gegevens aan
+                        </Button>
+                    </NativeForm>
+                    <details className="not-noscript:hidden">
+                        <summary
+                            className={cn(
+                                buttonVariants({ variant: 'secondary' }),
+                                'cursor-pointer list-none [&::-webkit-details-marker]:hidden',
+                            )}
+                        >
+                            Account verwijderen
+                        </summary>
+                        <NativeForm
+                            action={privacyWithoutScripts.bind(
+                                null,
+                                PrivacyKind.Erase,
+                            )}
+                            className="mt-space-12 grid max-w-[34em] justify-items-start gap-space-12"
+                            onSend={() => ask(PrivacyKind.Erase)}
+                        >
+                            <p>{ERASED}</p>
+                            <p>{KEPT}</p>
+                            <Button size="sm" type="submit" variant="dark">
+                                Account verwijderen
+                            </Button>
+                        </NativeForm>
+                    </details>
                     <Button
                         aria-disabled={isBusy}
+                        className="noscript:hidden"
                         onClick={() => {
                             if (!isBusy) {
                                 setIsQuestionOpen(true);
@@ -110,7 +136,7 @@ export function OwnData() {
                 >
                     {asked && wholeEmailWord(askedText(asked))}
                 </p>
-            </CardContent>
+            </div>
             <AlertDialog
                 onOpenChange={(isOpen) => {
                     if (!isBusy) {
@@ -121,16 +147,13 @@ export function OwnData() {
             >
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Account verwijderen?</AlertDialogTitle>
+                        <AlertDialogTitle>
+                            Account verwijderen?
+                        </AlertDialogTitle>
                         <AlertDialogDescription>
-                            Je adressen, favorieten, allergenen en Mino Punten
-                            zijn dan weg. Dit kun je niet ongedaan maken.
+                            {ERASED}
                         </AlertDialogDescription>
-                        <p>
-                            De bedragen en gerechten van je bestellingen
-                            bewaren we 7 jaar voor de belasting, zonder je naam
-                            en contactgegevens.
-                        </p>
+                        <p>{KEPT}</p>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogAction
@@ -144,6 +167,6 @@ export function OwnData() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </Card>
+        </AccountPart>
     );
 }

@@ -120,6 +120,48 @@ describe('readFrame', () => {
         expect(captureException).not.toHaveBeenCalled();
     });
 
+    it('links categories and packages to their own page', async () => {
+        const position = { position: 0 };
+        shop.readMenu.mockResolvedValue({
+            categories: ['dranken', 'pizza'].map((address) => ({
+                ...position,
+                address,
+                hiddenPlaces: [],
+                id: address,
+                name: address,
+            })),
+            dishes: [
+                {
+                    ...position,
+                    categoryIds: ['dranken', 'pizza'],
+                    hiddenFromList: false,
+                    photo: null,
+                },
+            ],
+            packages: [
+                { ...position, address: 'duo', name: 'Duo', squarePhoto: null },
+            ],
+        });
+        const pizza = itemTo('/product-category/pizza/');
+        content.readMenus.mockResolvedValue({
+            footer: [],
+            legal: [],
+            main: [
+                {
+                    ...itemTo('/producten/'),
+                    children: [{ atBottom: false, link: pizza.link, photo: null }],
+                    showPackages: true,
+                },
+            ],
+        });
+        const [item] = (await readFrame()).header.items;
+        expect(item?.links.map(({ url }) => url)).toEqual([
+            '/product-category/pizza/',
+            '/pakketten/duo/',
+            '/product-category/dranken/',
+        ]);
+    });
+
     it('follows the chosen pages', async () => {
         content.readPageLinks.mockResolvedValue({
             contact: { address: '/bezoek/' },

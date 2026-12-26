@@ -165,7 +165,7 @@ export function AddressFields({
                 key={name}
                 width={name === 'address_name' ? 'wide' : 'half'}
             >
-                <FieldLabel htmlFor={`${id}-${name}`}>
+                <FieldLabel>
                     {ADDRESS_LABELS[name]}
                     {isRequired && <span aria-hidden> *</span>}
                 </FieldLabel>
@@ -175,6 +175,7 @@ export function AddressFields({
                     aria-describedby={describedBy || undefined}
                     aria-invalid={error !== undefined}
                     aria-required={isRequired}
+                    defaultValue={formState.defaultValues?.[name]}
                     id={`${id}-${name}`}
                     onChange={(event) => {
                         void field.onChange(event);

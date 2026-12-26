@@ -32,6 +32,8 @@ import { z } from 'zod';
 import { withOrderLock } from '../../lib/locks.ts';
 import { personKeys } from '../../lib/person-key.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
+import type { CouponsService } from '../../modules/coupons/service.ts';
 import {
     readLastChange,
     readRecord,
@@ -142,24 +144,66 @@ const removeEmail = createStep(
     },
 );
 
+interface KeysOfRow {
+    readonly email_key: string | null;
+    readonly id: string;
+    readonly phone_key: string | null;
+}
+
+interface KeysBefore {
+    readonly record: KeysOfRow;
+    readonly uses: readonly KeysOfRow[];
+}
+
+async function writeKeys(
+    scope: MedusaContainer,
+    { record, uses }: KeysBefore,
+): Promise<void> {
+    await scope
+        .resolve<CouponsService>(COUPONS_MODULE)
+        .updateCouponUses([...uses]);
+    await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .updateOrderRecords(record);
+}
+
+function keysOf({ email_key, id, phone_key }: KeysOfRow): KeysOfRow {
+    return { email_key, id, phone_key };
+}
+
 const savePersonKeys = createStep(
     'save-person-keys-of-order',
     async ({ contact, orderId }: ChangeContactInput, { container }) => {
-        const orders = container.resolve<OrdersService>(ORDERS_MODULE);
-        const { email_key, id, phone_key } = await readRecord(orders, orderId);
+        const record = await readRecord(
+            container.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
+        const uses = await container
+            .resolve<CouponsService>(COUPONS_MODULE)
+            .listCouponUses({ order_id: orderId });
+        const before: KeysBefore = {
+            record: keysOf(record),
+            uses: uses.map(keysOf),
+        };
         const { emailKey, phoneKey } = personKeys(contact);
-        await orders.updateOrderRecords({
-            id,
+        const keys = {
             email_key: emailKey ?? null,
             phone_key: phoneKey ?? null,
-        });
-        return new StepResponse(undefined, { email_key, id, phone_key });
+        };
+        try {
+            await writeKeys(container, {
+                record: { ...keys, id: record.id },
+                uses: uses.map(({ id }) => ({ ...keys, id })),
+            });
+        } catch (error) {
+            await writeKeys(container, before);
+            throw error;
+        }
+        return new StepResponse(undefined, before);
     },
     async (before, { container }) => {
         if (before) {
-            await container
-                .resolve<OrdersService>(ORDERS_MODULE)
-                .updateOrderRecords(before);
+            await writeKeys(container, before);
         }
     },
 );

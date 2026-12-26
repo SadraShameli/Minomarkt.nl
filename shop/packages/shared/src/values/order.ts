@@ -362,6 +362,7 @@ export const CartSubject = {
     Choice: 'choice',
     Package: 'package',
     Coupon: 'coupon',
+    Points: 'points',
 } as const;
 
 export type CartSubject = (typeof CartSubject)[keyof typeof CartSubject];

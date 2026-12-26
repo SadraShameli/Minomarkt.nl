@@ -77,7 +77,7 @@ export function OrderCard({ actions, order, tick }: OrderCardProps) {
                         </Text>
                     </div>
                 </div>
-                <div className="flex items-center gap-x-2">
+                <div className="flex shrink-0 items-center gap-x-2">
                     {order.hasStaffNote && (
                         <ChatBubbleLeftRight
                             aria-label={t('card.note')}

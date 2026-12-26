@@ -4,10 +4,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { useRouter } from 'next/navigation';
-import { useEffect, useEffectEvent, useId } from 'react';
+import {
+    useActionState,
+    useEffect,
+    useEffectEvent,
+    useId,
+} from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { MessageType, showMessage } from '~/components/messages';
+import { showMessage } from '~/components/messages';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { Button } from '~/components/ui/button';
 import {
@@ -33,6 +38,7 @@ import { accountAddress, AccountSection } from '../frame/sections';
 import { PasswordField } from '../sign-in/password-field';
 import { type DetailsFaults, submitDetails } from './actions';
 import { showFault } from './follow-refusal';
+import { savedMessage } from './saved-text';
 import {
     ADDRESS_NAMES,
     checkedDetails,
@@ -41,6 +47,7 @@ import {
     detailsOf,
     NAME_LABELS,
 } from './schema';
+import { detailsWithoutScripts } from './without-scripts';
 
 const NAMES = [
     { autoComplete: 'given-name', name: 'firstName', width: 'half' },
@@ -57,10 +64,6 @@ const IN_ORDER = [
     ...ADDRESS_NAMES,
 ] as const;
 
-function savedText(newEmail: string): string {
-    return `Je gegevens zijn opgeslagen. Klik op de link in de ${wholeEmailWord('e-mail')} aan ${newEmail} om je nieuwe ${wholeEmailWord('e-mailadres')} te bevestigen. Tot die tijd blijft je oude adres gelden.`;
-}
-
 interface DetailsFormProps {
     readonly account: Account;
     readonly address: MedusaAddress | null;
@@ -69,12 +72,16 @@ interface DetailsFormProps {
 export function DetailsForm({ account, address }: DetailsFormProps) {
     const id = useId();
     const router = useRouter();
+    const [earlier, action] = useActionState(detailsWithoutScripts, null);
     const stored = detailsOf(account, address);
     const form = useForm<DetailsEntry>({
-        defaultValues: stored,
+        defaultValues: earlier?.entry ?? stored,
         resolver: zodResolver(checkedDetails(account)),
     });
-    const { errors, isSubmitting } = form.formState;
+    const { defaultValues, errors, isSubmitted, isSubmitting } =
+        form.formState;
+    const earlierFaults = isSubmitted ? {} : (earlier?.texts ?? {});
+    const emailError = errors.email?.message ?? earlierFaults.email;
     const draftOwner = {
         address: accountAddress(AccountSection.Details),
         customerId: account.customerId,
@@ -104,18 +111,10 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
     }
 
     function confirm(newEmail: string | null): void {
-        showMessage(
-            newEmail === null
-                ? {
-                      kind: MessageType.Success,
-                      text: 'Je gegevens zijn opgeslagen.',
-                  }
-                : {
-                      kind: MessageType.Info,
-                      stays: true,
-                      text: savedText(newEmail),
-                  },
-        );
+        showMessage({
+            ...savedMessage(newEmail),
+            stays: newEmail !== null,
+        });
         form.reset({
             ...form.getValues(),
             currentPassword: '',
@@ -156,9 +155,9 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
     return (
         <FormProvider {...form}>
             <form
+                action={action}
                 aria-busy={isSubmitting}
                 className={PARTS}
-                method="post"
                 noValidate
                 onSubmit={(event) => {
                     if (isSubmitting) {
@@ -168,6 +167,11 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
                     void form.handleSubmit(save)(event);
                 }}
             >
+                <input
+                    name="owner"
+                    type="hidden"
+                    value={account.customerId}
+                />
                 <AccountPart>
                     <div>
                         <PartTitle>Account</PartTitle>
@@ -177,14 +181,15 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
                     </div>
                     <FieldGroup>
                         {NAMES.map(({ autoComplete, name, width }) => {
-                            const error = errors[name]?.message;
+                            const error =
+                                errors[name]?.message ?? earlierFaults[name];
                             return (
                                 <Field
                                     data-invalid={error !== undefined}
                                     key={name}
                                     width={width}
                                 >
-                                    <FieldLabel htmlFor={`${id}-${name}`}>
+                                    <FieldLabel>
                                         {NAME_LABELS[name]}
                                         <span aria-hidden> *</span>
                                     </FieldLabel>
@@ -196,6 +201,7 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
                                         aria-invalid={error !== undefined}
                                         aria-required
                                         autoComplete={autoComplete}
+                                        defaultValue={defaultValues?.[name]}
                                         id={`${id}-${name}`}
                                     />
                                     <FieldError id={`${id}-${name}-error`}>
@@ -205,36 +211,40 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
                             );
                         })}
                         <Field
-                            data-invalid={errors.email !== undefined}
+                            data-invalid={emailError !== undefined}
                             width="wide"
                         >
-                            <FieldLabel htmlFor={`${id}-email`}>
+                            <FieldLabel>
                                 {wholeEmailWord('E-mailadres')}
                                 <span aria-hidden> *</span>
                             </FieldLabel>
                             <Input
                                 {...form.register('email')}
                                 aria-describedby={
-                                    errors.email && `${id}-email-error`
+                                    emailError && `${id}-email-error`
                                 }
-                                aria-invalid={errors.email !== undefined}
+                                aria-invalid={emailError !== undefined}
                                 aria-required
                                 autoCapitalize="none"
                                 autoComplete="email"
+                                defaultValue={defaultValues?.email}
                                 id={`${id}-email`}
                                 inputMode="email"
                                 spellCheck={false}
                                 type="text"
                             />
                             <FieldError id={`${id}-email-error`}>
-                                {errors.email?.message}
+                                {emailError}
                             </FieldError>
                         </Field>
                         {account.hasPassword && (
                             <PasswordField
                                 {...form.register('currentPassword')}
                                 autoComplete="current-password"
-                                error={errors.currentPassword?.message}
+                                error={
+                                    errors.currentPassword?.message ??
+                                    earlierFaults.currentPassword
+                                }
                                 hint={wholeEmailWord(
                                     'Alleen nodig als je je e-mailadres wijzigt.',
                                 )}
@@ -254,7 +264,10 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
                         </p>
                     </div>
                     <FieldGroup>
-                        <AddressFields names={ADDRESS_NAMES} />
+                        <AddressFields
+                            faults={earlierFaults}
+                            names={ADDRESS_NAMES}
+                        />
                     </FieldGroup>
                 </AccountPart>
                 <SaveRow>

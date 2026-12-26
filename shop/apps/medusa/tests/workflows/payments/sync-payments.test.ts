@@ -21,6 +21,7 @@ import type { LineRow } from '../../../src/workflows/place/save-line-amounts.ts'
 import type { StoredRow } from '../../../src/workflows/place/write-amount-rows.ts';
 import {
     endOfRefund,
+    givenWithoutRows,
     isDueAgain,
     unfinishedFailures,
     wasRefused,
@@ -162,6 +163,22 @@ describe('unfinishedFailures', () => {
                 [],
             ),
         ).toEqual([]);
+    });
+});
+
+describe('givenWithoutRows', () => {
+    const given = { id: 'refrec_1', state: RefundState.Done } as RefundRow;
+
+    it('finds a refund by hand that stopped before its rows (24)', () => {
+        expect(givenWithoutRows([given], [])).toEqual([given]);
+    });
+
+    it('leaves a refund that has its rows', () => {
+        const row = {
+            kind: AmountRowKind.Refund,
+            source_id: 'refrec_1',
+        } as StoredRow;
+        expect(givenWithoutRows([given], [row])).toEqual([]);
     });
 });
 

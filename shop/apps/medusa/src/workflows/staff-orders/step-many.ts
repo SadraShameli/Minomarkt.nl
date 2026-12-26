@@ -136,7 +136,7 @@ async function eachOrder(
 
 function lineOf(order: OrderInShort): string {
     return order.toCollectCents > 0
-        ? `${orderLine(order)} · nog te ontvangen ${amountText(order.toCollectCents)}`
+        ? `${orderLine(order)} · nog te ontvangen ${amountText(order.toCollectCents)}, contant`
         : orderLine(order);
 }
 

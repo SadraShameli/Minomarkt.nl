@@ -335,7 +335,7 @@ export const shopOptOutFailed = defineAlertMail({
     label: 'Nieuwsbrief-afmelding verwerken',
     startsOn: true,
     values: ALERT_VALUES[AlertKind.OptOutFailed],
-    content: ({ customerId, email }, shop) => ({
+    content: ({ customerId, email, isGivenUp }, shop) => ({
         button: {
             href: customerId
                 ? inDashboard(DashboardPage.Customers, shop, customerId)
@@ -343,9 +343,13 @@ export const shopOptOutFailed = defineAlertMail({
             text: 'Klant bekijken',
         },
         paragraphs: [
-            `${email} heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit niet over. Haal het adres daar zelf van de lijst.`,
+            isGivenUp
+                ? `${email} heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit niet over. De winkel probeert het niet meer. Haal het adres daar zelf van de lijst.`
+                : `${email} heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit na 1 dag nog niet over. De winkel blijft het proberen tot 7 dagen na de afmelding. Kijk of Brevo goed is gekoppeld.`,
         ],
-        title: 'Nieuwsbrief-afmelding handmatig verwerken',
+        title: isGivenUp
+            ? 'Nieuwsbrief-afmelding handmatig verwerken'
+            : 'Nieuwsbrief-afmelding wacht op Brevo',
     }),
     isStillUseful: always,
 });

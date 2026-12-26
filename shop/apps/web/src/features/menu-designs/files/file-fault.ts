@@ -1,31 +1,22 @@
-import * as z from 'zod';
-
-import { FaultReason } from '../board/board-state';
 import { word } from '../words';
 
-export const FileFault = z.object({
-    photo: z.string().optional(),
-    reason: z.enum([FaultReason.Photo, FaultReason.Other]),
-    text: z.string(),
-});
-export type FileFault = z.infer<typeof FileFault>;
+export interface FileFault {
+    readonly photo?: string;
+    readonly text: string;
+}
 
-export const NOT_MADE: FileFault = {
-    reason: FaultReason.Other,
-    text: word('failed_other'),
+export const NOT_MADE: FileFault = { text: word('failed_other') };
+
+export const TOO_MANY_FILES: FileFault = {
+    text: word('failed_limit'),
 };
 
 export function photoFault(photo: string): FileFault {
-    return photo === ''
-        ? { reason: FaultReason.Photo, text: word('failed_photo') }
-        : {
-              photo,
-              reason: FaultReason.Photo,
-              text: word('failed_photo_of', photo),
-          };
+    return {
+        photo,
+        text:
+            photo === ''
+                ? word('failed_photo')
+                : word('failed_photo_of', photo),
+    };
 }
-
-export const TOO_MANY_FILES: FileFault = {
-    reason: FaultReason.Other,
-    text: 'Te veel aanvragen. Probeer het later opnieuw.',
-};

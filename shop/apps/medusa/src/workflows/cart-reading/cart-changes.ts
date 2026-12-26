@@ -2,6 +2,7 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import {
     type CartChange,
     type CartLine,
+    type CartNotes,
     type CartPackage,
     POINTS_DISCOUNT,
 } from '@minomarkt/shared/shapes/cart';
@@ -43,6 +44,24 @@ function changeOfLine(name: string, problem: ShopProblem): CartChange[] {
         default:
             return [];
     }
+}
+
+export function missingPoints(
+    { discountOrder, pointsWanted }: CartNotes,
+    balance: number,
+): CartChange[] {
+    return pointsWanted === 0 && discountOrder.includes(POINTS_DISCOUNT)
+        ? [
+              {
+                  subject: CartSubject.Points,
+                  name: POINTS_DISCOUNT,
+                  problem: {
+                      code: ProblemCode.PointsTooFew,
+                      values: { balance },
+                  },
+              },
+          ]
+        : [];
 }
 
 export function lostCodes(

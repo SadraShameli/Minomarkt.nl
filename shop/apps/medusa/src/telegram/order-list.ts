@@ -68,6 +68,7 @@ export function orderListLine({
     pickup,
     placedAt,
     state,
+    toCollectCents,
     totalCents,
 }: OrderInShort): string {
     const isOpen = OPEN_STATES.includes(state);
@@ -82,6 +83,9 @@ export function orderListLine({
         ORDER_STATE_NAMES[state],
         isOpen ? shortName(name) : '',
         amountText(totalCents),
+        toCollectCents > 0
+            ? `nog te ontvangen ${amountText(toCollectCents)}`
+            : '',
     ]
         .filter(Boolean)
         .join(BETWEEN);

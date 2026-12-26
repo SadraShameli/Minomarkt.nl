@@ -1,6 +1,12 @@
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
-import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
-import { rm, writeFile } from 'node:fs/promises';
+import {
+    closeSync,
+    existsSync,
+    openSync,
+    readFileSync,
+    renameSync,
+} from 'node:fs';
+import { readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
@@ -17,6 +23,7 @@ const NOISE = new RegExp(
     `^\\s*$|^\\s+at |^\\s*(?:info|http):|\\bts-node\\b|${ALIVE_PATH}`,
 );
 const FILE = join(KEPT_FOLDER, 'processes.json');
+const FAILED_LOG = /-mislukt-\d+\.log$/;
 
 const rememberedSchema = z.array(
     z.object({ pid: z.int().positive(), startedAt: z.string() }),
@@ -49,6 +56,7 @@ export class CommandProblem extends Error {
     }
 }
 
+let failures = 0;
 let remembered: Remembered[] = [];
 
 function startTime(pid: number): string {
@@ -82,6 +90,23 @@ function readRemembered(): readonly Remembered[] {
         : [];
 }
 
+async function removeFailedLogs(): Promise<void> {
+    const folder = keptFolder('logs');
+    const names = await readdir(folder);
+    await Promise.all(
+        names
+            .filter((name) => FAILED_LOG.test(name))
+            .map((name) => rm(join(folder, name), { force: true })),
+    );
+}
+
+function failedWork(name: string, log: string): CommandProblem {
+    failures += 1;
+    const kept = join(keptFolder('logs'), `${name}-mislukt-${failures}.log`);
+    renameSync(log, kept);
+    return new CommandProblem(name, kept);
+}
+
 export async function takeOver(): Promise<boolean> {
     const [start, ...programs] = readRemembered();
     if (start !== undefined && isStillRunning(start)) {
@@ -90,7 +115,7 @@ export async function takeOver(): Promise<boolean> {
     await Promise.all(
         programs.filter(isStillRunning).map(({ pid }) => endGroup(pid)),
     );
-    keptFolder('logs');
+    await removeFailedLogs();
     remembered = [];
     await remember(process.pid);
     return true;
@@ -142,7 +167,7 @@ export async function startProcess({
     });
     if (started.pid === undefined) {
         await ended;
-        throw new CommandProblem(name, log);
+        throw failedWork(name, log);
     }
     await remember(started.pid);
     return {
@@ -171,7 +196,7 @@ export async function runToEnd(
     await stopProcess(started);
     stop?.throwIfAborted();
     if (started.result() !== 0) {
-        throw new CommandProblem(work.name, started.log);
+        throw failedWork(work.name, started.log);
     }
     return readFileSync(started.log, 'utf8');
 }

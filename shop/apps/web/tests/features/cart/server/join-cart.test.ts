@@ -6,7 +6,12 @@ import { joinCart } from '~/features/cart/server/join-cart';
 import { EXAMPLE_CART } from '../../checkout/example-cart';
 
 const { cookie, shop } = vi.hoisted(() => ({
-    cookie: { forgetCart: vi.fn(), keepCart: vi.fn(), readCartId: vi.fn() },
+    cookie: {
+        forgetCart: vi.fn(),
+        keepCart: vi.fn(),
+        keepToldCoupons: vi.fn(),
+        readCartId: vi.fn(),
+    },
     shop: { joinCarts: vi.fn(), makeCart: vi.fn() },
 }));
 
@@ -91,6 +96,9 @@ describe('joining the cart at sign-in', () => {
         expect(await joinCart()).toEqual([
             'Kortingscode "LENTE" is uit je winkelmandje gehaald: kortingscode "ZOMER" werkt niet samen met een andere kortingscode.',
             'Maximaal 100 producten per bestelling. Elk gerecht in een pakket telt mee.',
+        ]);
+        expect(cookie.keepToldCoupons).toHaveBeenCalledExactlyOnceWith([
+            'LENTE',
         ]);
     });
 });
