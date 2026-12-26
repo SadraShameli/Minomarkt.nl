@@ -12,7 +12,6 @@ import {
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { COUPONS_MODULE } from '../../../../src/modules/coupons/index.ts';
 import { DISH_MODULE } from '../../../../src/modules/dish/index.ts';
 import { DOCUMENTS_MODULE } from '../../../../src/modules/documents/index.ts';
 import { ORDERS_MODULE } from '../../../../src/modules/orders/index.ts';
@@ -175,6 +174,7 @@ function makeScope({
     const order = {
         customer,
         email: 'sam@example.test',
+        promotions: [{ code: 'TEST', id: 'promo_1' }],
         items: [
             {
                 id: 'deposit',
@@ -205,11 +205,9 @@ function makeScope({
                 data: {
                     order: [order],
                     product: product === null ? [] : [product],
-                    promotion: [],
                 }[entity],
             }),
         },
-        [COUPONS_MODULE]: { listCouponUses: async () => [] },
         [DISH_MODULE]: {
             listDishDetails: async () => [
                 { mail_note: 'Heet', packaged: null, product_id: 'prod_1' },
@@ -443,6 +441,14 @@ describe('around the order', () => {
         const { possible } = await read({
             record: { received_at: null, state: OrderState.PaymentExpired },
         });
+        expect(readRefusalToTakeAgain).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({
+                coupons: [{ code: 'TEST', promotionId: 'promo_1' }],
+                time: { endsAt: ENDS, startsAt: STARTS },
+            }),
+            expect.any(Date),
+        );
         expect(possible.pay).toEqual({ possible: false, reason });
         expect(possible.change).toEqual({ possible: true });
     });

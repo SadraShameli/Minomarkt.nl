@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto';
 
 import {
     ContainerRegistrationKeys,
+    generateJwtToken,
     Modules,
 } from '@medusajs/framework/utils';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import type { CartDetails } from '@minomarkt/shared/shapes/cart';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
@@ -18,6 +19,10 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
+import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
+import type { DishService } from '../../../apps/medusa/src/modules/dish/service.ts';
+import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
+import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
 import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
 import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
 import { TimeRule } from '../../../apps/medusa/src/modules/pickup/times.ts';
@@ -35,6 +40,7 @@ import { type StartedShop, startShop } from '../start.ts';
 const TOKEN = 'tkn_InventedCardToken1042';
 const TOO_MANY = 429;
 const TRIES = 5;
+const LONGEST_LOCK_MS = 60_000;
 
 const DETAILS: CartDetails = {
     email: 'anna@example.test',
@@ -47,6 +53,7 @@ const Found = z.object({ rows: z.array(z.object({ found: z.boolean() })) });
 
 let shop: StartedShop;
 let dishId: string;
+let otherDishId: string;
 let times = 0;
 let visitors = 0;
 
@@ -113,12 +120,58 @@ async function bodyFor(cartId: string, changes: object = {}) {
     };
 }
 
-async function send(cartId: string, body: object, visitor = nextVisitor()) {
+async function whileOrdering<Result>(
+    content: object,
+    work: () => Promise<Result>,
+): Promise<Result> {
+    const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+    const setting = await system.createSettings({
+        content: { ...content },
+        group: SettingGroup.Ordering,
+    });
+    try {
+        return await work();
+    } finally {
+        await system.deleteSettings(setting.id);
+    }
+}
+
+async function whileDish<Result>(
+    id: string,
+    changes: { available?: boolean; order_until?: Date; preorder_day?: string },
+    work: () => Promise<Result>,
+): Promise<Result> {
+    const dishes = shop.scope.resolve<DishService>(DISH_MODULE);
+    const [before] = await dishes.listDishDetails({ product_id: id });
+    if (!before) {
+        throw new Error(`Dish ${id} has no details`);
+    }
+    const { available, order_until, preorder_day } = before;
+    await dishes.updateDishDetails({ id: before.id, ...changes });
+    try {
+        return await work();
+    } finally {
+        await dishes.updateDishDetails({
+            id: before.id,
+            available,
+            order_until,
+            preorder_day,
+        });
+    }
+}
+
+async function send(
+    cartId: string,
+    body: object,
+    visitor = nextVisitor(),
+    headers: Readonly<Record<string, string>> = {},
+) {
     const response = await shop.ask(`/store/shop/cart/${cartId}/place`, {
         body: JSON.stringify(body),
         headers: {
             'content-type': 'application/json',
             'x-visitor-ip': visitor,
+            ...headers,
         },
         method: 'POST',
     });
@@ -157,17 +210,23 @@ async function tablesWith(text: string): Promise<string[]> {
 beforeAll(async () => {
     shop = await startShop();
     await loadCatalogue({ container: shop.scope, args: [] });
-    const [dish] = await shop.scope
-        .resolve(Modules.PRODUCT)
-        .listProducts({ status: 'published' }, { take: 1 });
+    const products = shop.scope.resolve(Modules.PRODUCT);
+    const [dish, otherDish] = await products.listProducts(
+        { status: 'published' },
+        { take: 2 },
+    );
     dishId = dish?.id ?? '';
+    otherDishId = otherDish?.id ?? '';
+    await products.updateProducts(dishId, { weight: 2000 });
     const taxes = shop.scope.resolve(Modules.TAX);
     const [low] = await taxes.listTaxRates({ code: VatClass.Low });
-    await taxes.createTaxRateRules({
-        reference: 'product',
-        reference_id: dishId,
-        tax_rate_id: low?.id ?? '',
-    });
+    await taxes.createTaxRateRules(
+        [dishId, otherDishId].map((reference_id) => ({
+            reference: 'product',
+            reference_id,
+            tax_rate_id: low?.id ?? '',
+        })),
+    );
 });
 
 afterAll(() => shop.stop());
@@ -200,10 +259,46 @@ describe('ordering through the address', () => {
         expect(status).toBe(200);
         const order = PlacedOrder.parse(answer);
         expect(order.payAddress).toBeNull();
-        expect(await tablesWith(order.orderId)).not.toEqual([]);
+        const attempts = await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .listMolliePayments({ order_id: order.orderId });
+        expect(attempts.map(({ method }) => method)).toEqual([
+            PayMethod.CreditCard,
+        ]);
+        expect(await tablesWith(order.orderId)).toContain('mollie_payment');
         expect(await tablesWith(TOKEN)).toEqual([]);
         expect(shop.server.lastOutput).not.toContain(TOKEN);
         expect(shop.worker.lastOutput).not.toContain(TOKEN);
+    });
+
+    it('takes the cart of an account only from its customer', async () => {
+        const customer = await shop.scope
+            .resolve(Modules.CUSTOMER)
+            .createCustomers({
+                email: 'account@example.test',
+                has_account: true,
+            });
+        const cartId = await newCart();
+        await shop.scope
+            .resolve(Modules.CART)
+            .updateCarts(cartId, { customer_id: customer.id });
+        const body = await bodyFor(cartId);
+        const token = generateJwtToken(
+            {
+                actor_id: customer.id,
+                actor_type: 'customer',
+                app_metadata: { customer_id: customer.id },
+                auth_identity_id: 'authid_invented',
+            },
+            { expiresIn: '1h', secret: shop.settings.JWT_SECRET },
+        );
+        expect((await send(cartId, body)).answer).toMatchObject({
+            code: ProblemCode.NotFound,
+        });
+        const { answer } = await send(cartId, body, nextVisitor(), {
+            authorization: `Bearer ${token}`,
+        });
+        expect(PlacedOrder.safeParse(answer).success).toBe(true);
     });
 
     it('never takes who asks, or a place over the limit, from the body', async () => {
@@ -277,19 +372,80 @@ describe('a refusal', () => {
         expect(answer).toMatchObject({ code: ProblemCode.NotFound });
     });
 
-    it('is ordering_off while ordering is off', async () => {
-        const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+    it.each<[ProblemCode, object]>([
+        [ProblemCode.OrderingOff, { enabled: false }],
+        [ProblemCode.TooManyItems, { maxItems: 1, maxPerDish: 1 }],
+        [ProblemCode.TooManyOfDish, { maxPerDish: 1 }],
+        [ProblemCode.TooHeavy, { maxWeightKg: 3 }],
+    ])('is %s when the settings say so', async (code, content) => {
         const cartId = await newCart();
-        const setting = await system.createSettings({
-            content: { enabled: false },
-            group: SettingGroup.Ordering,
-        });
-        try {
-            expect(await refusalOf(cartId)).toBe(ProblemCode.OrderingOff);
-        } finally {
-            await system.deleteSettings(setting.id);
-        }
+        const body = await bodyFor(cartId);
+        const { answer } = await whileOrdering(content, () =>
+            send(cartId, body),
+        );
+        expect(answer).toMatchObject({ code });
     });
+
+    const tomorrow = addDays(dayOf(new Date()), 1);
+
+    it.each([
+        [ProblemCode.DishOff, { available: false }],
+        [
+            ProblemCode.PreorderTooLate,
+            { order_until: new Date(0), preorder_day: tomorrow },
+        ],
+    ])('is %s when the dish changed', async (code, changes) => {
+        const cartId = await newCart();
+        const body = await bodyFor(cartId);
+        const { answer } = await whileDish(dishId, changes, () =>
+            send(cartId, body),
+        );
+        expect(answer).toMatchObject({ code });
+    });
+
+    it('is preorder_other_day with two days', async () => {
+        const cartId = await newCart();
+        await addDish(shop.scope).run({
+            input: {
+                ...guest(),
+                cartId,
+                choices: [],
+                dishId: otherDishId,
+                pieces: 1,
+            },
+        });
+        const body = await bodyFor(cartId);
+        const order_until = addMinutes(new Date(), 60);
+        const { answer } = await whileDish(
+            dishId,
+            { order_until, preorder_day: tomorrow },
+            () =>
+                whileDish(
+                    otherDishId,
+                    { order_until, preorder_day: addDays(tomorrow, 1) },
+                    () => send(cartId, body),
+                ),
+        );
+        expect(answer).toMatchObject({ code: ProblemCode.PreorderOtherDay });
+    });
+
+    it(
+        'is busy while somebody else holds the cart',
+        async () => {
+            const cartId = await newCart();
+            const body = await bodyFor(cartId);
+            const locking = shop.scope.resolve(Modules.LOCKING);
+            const ownerId = randomUUID();
+            await locking.acquire(cartId, { expire: 60, ownerId });
+            try {
+                const { answer } = await send(cartId, body);
+                expect(answer).toMatchObject({ code: ProblemCode.Busy });
+            } finally {
+                await locking.release(cartId, { ownerId });
+            }
+        },
+        LONGEST_LOCK_MS,
+    );
 });
 
 describe('the limit on ordering', () => {

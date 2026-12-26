@@ -390,8 +390,8 @@ export async function readRefusalToTakeAgain(
 ): Promise<ShopProblem | null> {
     return (
         (await refusalOfTime(scope, order, now)) ??
-        (await refusalOfPoints(scope, order)) ??
         (await refusalOfCoupons(scope, order)) ??
+        (await refusalOfPoints(scope, order)) ??
         (await refusalOfStock(scope, order))
     );
 }

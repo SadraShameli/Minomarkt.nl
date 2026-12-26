@@ -1,10 +1,8 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import {
-    type CartView,
-    SetDetailsInput,
-} from '@minomarkt/shared/shapes/cart';
+import { ActionInput } from '@minomarkt/shared/shapes/answers';
+import { CartDetails, type CartView } from '@minomarkt/shared/shapes/cart';
 import { Channel } from '@minomarkt/shared/values/people';
 
 import {
@@ -41,18 +39,20 @@ export async function POST(
         cartId,
         customerId: customer?.customerId ?? null,
     });
-    const input = readInput(SetDetailsInput, {
-        ...fieldsOf(body),
-        actor: visitorActor(customer),
-        cartId,
-        channel: Channel.Site,
-    });
+    const { key } = readInput(ActionInput, body);
+    const details = readInput(CartDetails, fieldsOf(body).details);
     const email =
         customer === null
-            ? input.details.email
+            ? details.email
             : await readAccountEmail(scope, customer);
     await setDetails(scope).run({
-        input: { ...input, details: { ...input.details, email } },
+        input: {
+            actor: visitorActor(customer),
+            cartId,
+            channel: Channel.Site,
+            details: { ...details, email },
+            key,
+        },
     });
     response
         .set('cache-control', 'no-store')
