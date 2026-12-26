@@ -31,11 +31,17 @@ const book: AddressBook = {
                 : [[address, goesTo]],
         ),
     ),
+    removed: new Set(),
+    temporary: new Set(),
 };
 
 function wantedAnswer({ answer, goesTo }: OldAddress): AddressAnswer {
     if (goesTo !== undefined) {
-        return { address: goesTo, kind: AddressAnswerKind.Moved };
+        return {
+            address: goesTo,
+            isTemporary: false,
+            kind: AddressAnswerKind.Moved,
+        };
     }
     return {
         kind:

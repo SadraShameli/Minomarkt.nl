@@ -98,6 +98,20 @@ Found by the check of every line (L017). Each has its place here, and its writer
 | A dish with its reviews switched off | Reviews are open |
 | A tag with an own description that is not the shop's own sentence | The text is dropped |
 
+### Search texts and redirects
+
+| Old | New, in Payload |
+| --- | --- |
+| Search title and description of a page or article | `meta.title`, `meta.description` of `pages`, `articles` |
+| Search title and description of a topic of the knowledge base | `meta.title`, `meta.description` of `topics` |
+| "noindex" set by hand at a page, article or topic | `meta.outOfGoogle: true`. Not for cart, checkout, account and the menu board: those are kept out by the site itself |
+| A redirect with 301 or 308 | `redirects`, `type: '308'` |
+| A redirect with 302, 303 or 307 | `redirects`, `type: '307'` |
+| An address that answers 410 | `redirects`, `to: { type: 'gone' }`, without `type` |
+| An address that answers 404 by a rule | Nothing: the new site does that by itself |
+
+A redirect that goes through another one is temporary when one of the two is.
+
 ### Addresses on printed QR codes
 
 Printed once and spread, so they must work as long as a bag or flyer is around. The list is `content/qr-codes/2026-10-27/qr-codes.csv`, with the pictures beside it. All six open `/welkom/`, each with `utm_source=qr`, `utm_campaign=welkom` and its own `utm_medium`:

@@ -327,8 +327,8 @@ export const pageLinks = {
 } as const;
 
 export const topics = [
-    { key: 'koken', name: 'Koken', address: 'koken' },
-    { key: 'samen', name: 'Samen eten', address: 'samen-eten' },
+    { key: 'koken', name: 'Koken', address: 'koken', searchTitle: 'Koken en bewaren' },
+    { key: 'samen', name: 'Samen eten', address: 'samen-eten', searchTitle: '' },
 ] as const;
 
 export const articles: readonly Article[] = [
@@ -454,13 +454,14 @@ export const siteTexts: {
 
 export const redirects: readonly {
     from: string;
-    to: ContentLink;
+    to: ContentLink | { kind: 'gone' };
     kind: 'permanent' | 'temporary';
     isOn: boolean;
 }[] = [
     { from: '/oude-winkel/', to: { kind: 'page', page: 'winkel' }, kind: 'permanent', isOn: true },
     { from: '/oude-pizzas/', to: { kind: 'category', category: 'pizzas' }, kind: 'permanent', isOn: true },
     { from: '/actie/', to: { kind: 'address', address: '/welkom/' }, kind: 'temporary', isOn: false },
+    { from: '/voorbije-actie/', to: { kind: 'gone' }, kind: 'permanent', isOn: true },
 ];
 
 export const unknownAddresses: readonly {

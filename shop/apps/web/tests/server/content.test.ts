@@ -21,6 +21,7 @@ import {
     readRedirects,
     readSearchPages,
     readSite,
+    readTopics,
     searchContent,
 } from '~/server/content';
 
@@ -232,6 +233,7 @@ describe('a page', () => {
         expect(page).toEqual({
             address: '/geheim/',
             id: '3',
+            isOutOfGoogle: false,
             needsPassword: true,
             title: 'Geheim',
             updatedAt: DAY,
@@ -473,6 +475,7 @@ describe('articles', () => {
                 address: '/kennisbank/kebab/',
                 date: DAY,
                 id: '1',
+                isOutOfGoogle: false,
                 photo: null,
                 summary: 'Eerste zin. Tweede zin.',
                 title: 'Kebab',
@@ -490,11 +493,16 @@ describe('articles', () => {
     });
 
     it('give text and search texts one by one', async () => {
-        const meta = { description: null, title: 'Zoektitel' };
+        const meta = {
+            description: null,
+            outOfGoogle: true,
+            title: 'Zoektitel',
+        };
         stored.articles = [{ ...ARTICLE, meta, summary: 'Kort' }];
         await expect(
             readArticle('/kennisbank/kebab/'),
         ).resolves.toMatchObject({
+            isOutOfGoogle: true,
             searchDescription: '',
             searchTitle: 'Zoektitel',
             summary: 'Kort',
@@ -626,12 +634,62 @@ describe('the other doors', () => {
                 to: { dish: 'prod_1', shopKind: 'dish', type: 'shop' },
             },
             { from: '/e/', madeBy: 'move', on: false, to: {} },
+            { ...row, from: '/f/', to: { type: 'gone' }, type: null },
+            {
+                ...row,
+                from: '/g/',
+                to: { type: 'custom', url: '/h/' },
+                type: '307',
+            },
         ];
         const redirects = await readRedirects();
+        expect(redirects.map(({ isTemporary }) => isTemporary)).toEqual([
+            false,
+            false,
+            false,
+            false,
+            true,
+        ]);
         expect(redirects.map(({ goal }) => goal)).toEqual([
             { address: '/b/', type: 'address' },
             { collection: 'pages', record: null, type: 'content' },
             { id: 'prod_1', kind: 'dish', type: 'shop' },
+            { type: 'gone' },
+            { address: '/h/', type: 'address' },
+        ]);
+    });
+
+    it('give the topics with their own search texts', async () => {
+        stored.topics = [
+            {
+                address: 'halal',
+                id: 1,
+                meta: {
+                    description: 'Alles over halal',
+                    outOfGoogle: false,
+                    title: 'Halal eten',
+                },
+                name: 'Halal',
+            },
+            { address: 'deeg', id: 2, name: 'Deeg' },
+        ];
+        await expect(readTopics()).resolves.toEqual([
+            {
+                address: 'halal',
+                id: '1',
+                isOutOfGoogle: false,
+                name: 'Halal',
+                searchDescription: 'Alles over halal',
+                searchTitle: 'Halal eten',
+            },
+            {
+                address: 'deeg',
+                id: '2',
+                isOutOfGoogle: false,
+                name: 'Deeg',
+                searchDescription: '',
+                searchTitle: '',
+            },
         ]);
     });
 
@@ -778,6 +836,7 @@ describe('a redirect to something in the shop', () => {
         madeBy: 'itself',
         on: true,
         to: { category: 'pcat_1', shopKind: 'category', type: 'shop' },
+        type: '308',
     };
     const rows = new Map<string, { id: number; madeBy: string; on: boolean }>();
     const payload = { create: vi.fn(), find: vi.fn(), update: vi.fn() };

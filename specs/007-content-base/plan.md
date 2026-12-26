@@ -24,7 +24,7 @@
 | Dangerous SVG | Payload refuses scripts, foreign content and `javascript:` in an SVG (read: `uploads/validateSvg.js`) | Cleaning before that check, with svgo |
 | All sizes, AVIF and WebP | `next/image` | The widths and one component |
 | Redirects | `@payloadcms/plugin-redirects`, which has Dutch texts | A target inside Medusa, see P25 |
-| Search title and description | `@payloadcms/plugin-seo`, which has Dutch texts | Nothing |
+| Search title and description of pages, articles and topics | `@payloadcms/plugin-seo`, which has Dutch texts | The checkbox "Niet in Google" (`meta.outOfGoogle`): `noindex`, and out of the sitemap and llms.txt |
 | Rich text | `@payloadcms/richtext-lexical` | The list of allowed parts |
 | Reading in the same process | Payload's Local API | One door, `server/content.ts` |
 | Caching | Next.js' cache with tags | The names of content.md |
@@ -149,7 +149,7 @@ Payload moves the child up when a folder is moved into a folder below it, and le
 | `menus` | place (main, footer, legal), items | One per place |
 | `menu-designs` | name, design, on, the settings of that design | Order by hand is the order on the menu board |
 | `media` | alternative text, only decoration, folder, focus point, old address | |
-| `redirects` | from, target (content, shop, own address), kind, made by, on | See P25 |
+| `redirects` | from, target (content, shop, own address, gone for good), lasting or temporary (308 or 307, empty when gone), made by, on | See P25 |
 | `unknown-addresses` | address, times, first seen, last seen | Read and delete only; a button makes a redirect of it |
 | `users` | Medusa id, name | Hidden |
 
