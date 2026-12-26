@@ -4,7 +4,9 @@ import type { ComponentType } from 'react';
 import { CompanyGroup } from './company.tsx';
 import { HoursGroup } from './hours.tsx';
 import { KeysGroup } from './keys.tsx';
+import { MessagesGroup } from './messages.tsx';
 import { NewsletterGroup } from './newsletter.tsx';
+import { OrderingGroup } from './ordering.tsx';
 import { PickupGroup } from './pickup.tsx';
 import { PointsGroup } from './points.tsx';
 import { RestaurantGroup } from './restaurant.tsx';
@@ -19,7 +21,9 @@ export const GROUP_PAGES: Readonly<
     [SettingGroup.Company]: CompanyGroup,
     [SettingGroup.Hours]: HoursGroup,
     [SettingGroup.Keys]: KeysGroup,
+    [SettingGroup.Messages]: MessagesGroup,
     [SettingGroup.Newsletter]: NewsletterGroup,
+    [SettingGroup.Ordering]: OrderingGroup,
     [SettingGroup.Pickup]: PickupGroup,
     [SettingGroup.Points]: PointsGroup,
     [SettingGroup.Restaurant]: RestaurantGroup,
