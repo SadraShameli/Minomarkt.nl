@@ -208,7 +208,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Account dashboard
   - Waits for: P14-T018, P14-T023, P14-T030, P06-T011
   - Done when: the block shows both fields when filled in and today's title when empty, and no other part imports a file behind `index.ts`
-- [ ] **P14-T033** Write the browser tests for the account.
+- [x] **P14-T033** Write the browser tests for the account.
   - Files: `tests/e2e/account/orders.spec.ts`, `claim.spec.ts`, `details.spec.ts`, `addresses.spec.ts`, `preferences.spec.ts`, `points-and-saved.spec.ts`, `own-data.spec.ts`
   - Holds: stories 4 to 8, on phone and computer; the question about moved allergens with yes, no and no answer; each old account address; a list with the keyboard only; text twice as large
   - Lines: FR-029; Address of a customer; Address by postcode; Account dashboard; Preferred pickup time in the account, chosen beforehand at the checkout
