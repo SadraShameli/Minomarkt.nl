@@ -133,6 +133,15 @@ const ordering = {
     title: 'Online bestellen',
 };
 
+const orderPass = {
+    allow: 'Eén testbestelling toestaan',
+    explanation:
+        'Bestel en betaal zelf één keer terwijl bestellen voor alle anderen uit blijft.',
+    once: 'Deze link zie je maar één keer. Hij werkt tot {{time}}.',
+    open: 'Link openen',
+    title: 'Testbestelling',
+};
+
 const photos = {
     choose: 'Foto kiezen',
     failed: 'De foto’s kunnen nu niet worden gelezen. Probeer het zo nog eens.',
@@ -170,6 +179,7 @@ export const settings = {
     groups,
     keyStates,
     ordering,
+    orderPass,
     photos,
     results: RESULT_NAMES,
     versions,
