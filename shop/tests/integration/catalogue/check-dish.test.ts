@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
+
 import type { SubscriberArgs } from '@medusajs/framework';
-import { Modules } from '@medusajs/framework/utils';
+import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { ShopEvent } from '@minomarkt/shared/events';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import {
@@ -48,14 +50,20 @@ async function save(
     return result.productId;
 }
 
-function newDish(change: DishChange = {}): Promise<string> {
+function newDraft(change: DishChange = {}): Promise<string> {
     return save(null, {
+        allergens_checked: true,
         category_ids: [categoryId],
+        handle: `verzonnen-${randomUUID()}`,
         price_cents: 950,
         title: 'Verzonnen gerecht',
         vat_class: VatClass.Low,
         ...change,
     });
+}
+
+async function newDish(change: DishChange = {}): Promise<string> {
+    return save(await newDraft(change), { status: ProductStatus.PUBLISHED });
 }
 
 async function setStock(
@@ -154,6 +162,20 @@ describe('a dish without a VAT rate', () => {
             pluginOptions: {},
         } as unknown as SubscriberArgs);
         expect(await statesOf(AlertKind.DishNoVat, dish)).toHaveLength(1);
+    });
+
+    it('is told for a planned dish, and not for a draft', async () => {
+        const draft = await newDraft();
+        const planned = await newDraft({
+            details: { publish_at: addDays(new Date(), 1).toISOString() },
+        });
+        await takeVatAway(draft);
+        await takeVatAway(planned);
+        await checkDishes(shop.scope, [draft, planned]);
+        expect(await statesOf(AlertKind.DishNoVat, draft)).toEqual([]);
+        expect(await statesOf(AlertKind.DishNoVat, planned)).toEqual([
+            MessageState.Sent,
+        ]);
     });
 
     it('is told by the job when the event was lost', async () => {
