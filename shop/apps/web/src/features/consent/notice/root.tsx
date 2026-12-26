@@ -69,6 +69,7 @@ export function ConsentRoot({ deliveryUrl, policyAddress }: Props) {
     const [openedWith, setOpenedWith] = useState<Choice | null>(null);
     const [status, setStatus] = useState('');
     const opener = useRef<HTMLElement | null>(null);
+    const isClosedInside = useRef(false);
 
     const isManaged = openedWith !== null && isSameChoice(openedWith, choice);
     const isAsking = choice === null && !isAnswered;
@@ -104,15 +105,24 @@ export function ConsentRoot({ deliveryUrl, policyAddress }: Props) {
     }, []);
 
     const save = (chosen: Choice): void => {
+        isClosedInside.current = true;
         saveChoice(chosen);
         setIsAnswered(true);
         setOpenedWith(null);
         setStatus(savedText(chosen));
     };
 
+    const close = (): void => {
+        isClosedInside.current = true;
+        setOpenedWith(null);
+    };
+
     const giveFocusBack = (): void => {
         const active = document.activeElement;
-        if (active !== null && active !== document.body) {
+        const isFocusLost = active === null || active === document.body;
+        const isOurs = isClosedInside.current && isFocusLost;
+        isClosedInside.current = false;
+        if (!isOurs) {
             return;
         }
         const target = opener.current?.checkVisibility({
@@ -138,7 +148,7 @@ export function ConsentRoot({ deliveryUrl, policyAddress }: Props) {
                             withoutSlash(path) === withoutSlash(policyAddress)
                         }
                         key="notice"
-                        onClose={() => setOpenedWith(null)}
+                        onClose={close}
                         onSave={save}
                         policyAddress={policyAddress}
                         present={isManaged ? choice : null}
