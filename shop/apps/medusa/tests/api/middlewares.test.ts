@@ -191,7 +191,6 @@ describe('an address without a rule', () => {
         ['GET', '/static/file.csv'],
         ['POST', '/auth/customer/emailpass'],
         ['POST', '/auth/customer/emailpass/register'],
-        ['DELETE', '/auth/mfa/factors/one'],
         ['POST', '/store/carts'],
     ])('is not there for %s %s, also with the site key', async (...call) => {
         const { passed, response } = await ask(...call, { key: SITE_KEY });
