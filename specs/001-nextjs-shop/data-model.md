@@ -186,7 +186,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table | Fields |
 | --- | --- |
-| `review` | dish, order line (for a real buyer), customer, name, stars (1 to 5; empty only for a moved review that had none), text, state (`waiting`, `approved`, `refused`), answer, person, times (`received_at`, `decided_at`, `answered_at`), `old_id` (unique) |
+| `review` | dish, order line (for a real buyer; unique, so one line gives one marked review), customer, `email_key` (of a guest, so their review can be found for a copy or erasing; the address itself is not kept), name (empty when a customer has none), stars (1 to 5; empty only for a moved review that had none), text, state (`waiting`, `approved`, `refused`), answer, person, times (`received_at`, `decided_at`, `answered_at`), `old_id` (unique) |
 | `review_request` | order (unique), due, sent, state |
 
 ### `requests`

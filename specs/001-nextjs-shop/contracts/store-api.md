@@ -36,7 +36,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 | `GET /status` | `ShopStatus`. With the header `x-order-pass`, set only by the site's server, the answer is for that visitor alone and is never kept | P13 | P05, P11, P13, P23 | |
 | `GET /search` | Medusa's own search on PostgreSQL, only when Algolia does not answer | P15 | P15 | Own search |
 | `POST /search/words` | Counts a word of the search page in `search_word`: day, word, number of results | P15 | P15 | Own search |
-| `POST /reviews` | Review | P11 | P11 | Product review |
+| `POST /reviews` | Review that waits for approval: `CustomerReview`, or `GuestReview` without a signed-in customer, with the hidden field `trap`. `orderKey` is the order's `access_key`, from the private page or the review link. Always answers `{ received: true }`, also for a wrong key or a filled `trap`; it never tells whether the review is marked. Refusals: `details_missing`, and `not_found` for a dish that is not on the site | P11 | P11 | Product review |
 | `POST /stock-alerts` | Asks for a stock alert | P11 | P11 | Site form |
 | `POST /stock-alerts/confirm`, `/stock-alerts/stop` | Confirms or stops it, with the code of the mail | P20 | P20 | Site form |
 

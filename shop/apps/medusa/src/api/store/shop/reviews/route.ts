@@ -4,14 +4,14 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import { CustomerReview, GuestReview } from '@minomarkt/shared/shapes/people';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
+import { personKeys } from '../../../../lib/person-key.ts';
 import { throwProblem } from '../../../../lib/problem.ts';
 import { requireCustomer } from '../../../../modules/people/access/require-customer.ts';
 import {
-    CustomerReview,
-    GuestReview,
     sendReview,
     type SendReviewInput,
 } from '../../../../workflows/menu/send-review.ts';
@@ -54,12 +54,16 @@ async function readReview(request: VisitorRequest): Promise<SendReviewInput> {
             review: readInput(CustomerReview, request.body),
         };
     }
-    const { dishId, name, orderKey, stars, text } = readInput(
+    const { dishId, email, name, orderKey, stars, text } = readInput(
         GuestReview,
         request.body,
     );
     return {
-        actor: { kind: ActorKind.Guest, name },
+        actor: {
+            emailKey: personKeys({ email }).emailKey ?? null,
+            kind: ActorKind.Guest,
+            name,
+        },
         review: { dishId, orderKey, stars, text },
     };
 }
