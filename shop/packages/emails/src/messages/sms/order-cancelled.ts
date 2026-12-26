@@ -7,6 +7,7 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
+import { greeting, simpleLetters } from '../../lib/sms-text.ts';
 import { whileOrderIs } from '../../lib/useful.ts';
 import { SmsValues } from '../../lib/values.ts';
 
@@ -20,7 +21,7 @@ export const orderCancelledSms = defineMessage({
     text: ({ name, number, unpaid }, shop) =>
         unpaid
             ? `Bestelling ${number} is geannuleerd, want de betaling is niet gelukt. Er is niets afgeschreven.`
-            : `Hallo ${name}! Bestelling ${number} bij ${shop.name} is geannuleerd. Vragen? Bel ${shop.phone}.`,
+            : `${greeting(name)} Bestelling ${number} bij ${simpleLetters(shop.name)} is geannuleerd. Vragen? Bel ${shop.phone}.`,
     isStillUseful: whileOrderIs(
         OrderState.PaymentExpired,
         OrderState.Cancelled,

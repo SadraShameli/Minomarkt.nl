@@ -3,6 +3,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
 import { listen } from '../../lib/listen.ts';
+import { maySendPasswordLink } from '../../workflows/staff/may-send-password-link.ts';
 import { findStaff } from '../../workflows/staff-messages/find-staff.ts';
 import { queueStaffMessage } from '../../workflows/staff-messages/queue-staff-message.ts';
 
@@ -42,9 +43,6 @@ const listener = listen(
         if (staff === null) {
             return;
         }
-        const { maySendPasswordLink } = await import(
-            '../../workflows/staff/may-send-password-link.ts'
-        );
         if (!(await maySendPasswordLink(scope, staff.userId))) {
             return;
         }

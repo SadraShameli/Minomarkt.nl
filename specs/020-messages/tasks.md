@@ -42,7 +42,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: every field of today's `OrderEmailField` and every total of today's mail is there, and amounts come only from `Amounts`
   - Tests: `order-content.test.ts`: cash, discount, package, deposit, both VAT rates, part refund, guest, a dish that no longer exists
 
-- [ ] **P20-T004 [P] Mails about an order: received to picked up**
+- [x] **P20-T004 [P] Mails about an order: received to picked up**
   - Files: in `packages/emails/src/messages/orders/`: `order-confirmed.tsx`, `order-received-short.tsx`, `order-reminder.tsx`, `order-ready.tsx`, `order-finished.tsx`, `order-details.tsx`, `order-note.tsx`
   - Lines, all in table A: To customers (34): Afhaalbevestiging; Afhaalbevestiging, contant betalen; Afhaalbevestiging met korting; Bestelling ontvangen; Afhaalherinnering; Klaar om op te halen; Bestelling afgerond; Bestelgegevens, betaald; Notitie bij bestelling
   - Lines under "Messages to customers":
@@ -80,7 +80,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: a receipt mail shows VAT per rate and the shop's details from the `Receipt` shape, and links to the receipt that P18 made
   - Tests: `orders/receipts.test.ts`
 
-- [ ] **P20-T007 [P] Mails about accounts**
+- [x] **P20-T007 [P] Mails about accounts**
   - Files: in `packages/emails/src/messages/customers/`: `password-changed.tsx`, `email-changed.tsx`, `account-created.tsx`, `account-created-set-password.tsx`, `password-reset.tsx`, `email-confirm.tsx`, `sign-in-link.tsx` (with the variants `sign_in_link_checkout`, `sign_in_link_new`, `sign_in_link_staff`), `email-change-confirm.tsx`, `email-change-notice.tsx`
   - Lines, all in table B: To customers (34): Wachtwoord gewijzigd; E-mailadres gewijzigd; Nieuw account, wachtwoord instellen; Nieuw account, eigen wachtwoord; Nieuw wachtwoord; E-mailadres bevestigen; Inloglink; Nieuw e-mailadres bevestigen; E-mailadres wijzigen: melding aan het oude adres; Inloglink na afrekenen (no screen of today starts it; it is built)
   - Lines under "Also sent today, missing in the test list (3)": Maak je account aan; Inloggen op je account
@@ -106,7 +106,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: a new staff member, a forgotten staff password and a new shop mailbox each work with the right mail, and the old mailbox stays until the new one is confirmed
   - Tests: `staff/staff.test.ts`, `change-mailbox.test.ts`
 
-- [ ] **P20-T009 [P] Mails to the shop**
+- [x] **P20-T009 [P] Mails to the shop**
   - Files: in `packages/emails/src/messages/shop/`: `shop-order.tsx` (new, cancelled, failed), `shop-alert.tsx` (every other alert of table E, `shop_email_by_hand`, and the table "Alerts to staff"), `shop-account-new.tsx`, `shop-stock.tsx`, `shop-review-new.tsx`, `shop-privacy-request.tsx`, `shop-technical.tsx`
   - Lines, all in table E: To the shop's mailbox (16): nieuwe bestelling; bestelling geannuleerd; bestelling mislukt; nieuw account; terugbetaling mislukt; nieuwsbrief-afmelding verwerken; lage voorraad; uitverkocht; nabestelling; betaalmethode ingeschakeld; Mino Punten-boeking mislukt; Mino Punten-saldo onvoldoende; negatief Mino Punten-saldo; Mino Punten-boeking overgeslagen
   - Lines in table G: Beheer: gegevensverzoek bevestigd; Beheer: WordPress nieuw account; Beheer: nieuwe beoordeling; Beheer: beoordeling goedkeuren; Beheer: technisch probleem
@@ -117,7 +117,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each has the reply address, button and start value of the plan, and names what happened and what to do (FR-038)
   - Tests: `shop/shop.test.ts`: every value of `AlertKind` has the mail kind and the start value of the contract
 
-- [ ] **P20-T010 [P] Mails for forms, newsletter, privacy and stock**
+- [x] **P20-T010 [P] Mails for forms, newsletter, privacy and stock**
   - Files: in `packages/emails/src/messages/customers/`: `form-receipt.tsx`, `newsletter-confirm.tsx`, `privacy-confirm.tsx` (copy and erase), `privacy-copy-ready.tsx`, `privacy-erased.tsx`, `stock-alert.tsx` (confirm, confirmed, back); in `messages/shop/`: `shop-form.tsx` (new, doubtful, newsletter); `packages/emails/src/messages/customers/newsletter-template.ts`
   - Does: the mails, and the file with the newsletter template for Brevo that P22 sends there
   - Lines in table C: To customers (34): Nieuwsbrief: aanmelding bevestigen (live verstuurt Brevo deze)
@@ -132,7 +132,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each row of tables C and F and the rows named here can be seen, and the newsletter mail has Brevo's own link in the button
   - Tests: `customers/requests.test.ts`
 
-- [ ] **P20-T011 [P] SMS**
+- [x] **P20-T011 [P] SMS**
   - Files: in `packages/emails/src/messages/sms/`: `order-ready.ts`, `order-delayed.ts`, `order-confirmed.ts`, `order-cancelled.ts`, `order-note.ts`
   - Does: the texts of the SMS table, also the ones for not paid and for a late payment. Together with P04's provider this makes SMS work, which it does not today
   - Lines:
@@ -185,7 +185,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: scenario 4 of the spec holds, for staff and owner, and the section shows what was sent, when and with which result
   - Tests: `send-order-message.test.ts` (every state, double click, no address, switched off), browser test `tests/e2e/messages/send-again.spec.ts`
 
-- [ ] **P20-T016 [P] Senders, reply address and the mailbox**
+- [x] **P20-T016 [P] Senders, reply address and the mailbox**
   - Files: `packages/emails/src/lib/sender.ts`, `packages/emails/src/lib/MAIL-RECORDS.md`
   - Does: one function that gives sender, reply address and route per kind. The document lists which sender records Lettermint, Brevo and the mailbox need, that the mailbox's own records stay, and what is checked on which day, without real addresses. Setting them waits for the owner's word
   - Lines:

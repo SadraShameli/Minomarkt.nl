@@ -69,7 +69,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 ## Content
 
-- [ ] **P06-T010** Write the shared fields, with their unit tests.
+- [x] **P06-T010** Write the shared fields, with their unit tests.
   - Files: `apps/web/src/content/fields/{address,link,button,photo,rich-text,shop-items,old-record}.ts`, `apps/web/src/content/fields/address.test.ts`, `apps/web/src/content/admin/{shop-items,missing-shop-items}.tsx`, `apps/web/src/content/hooks/missing-shop-items.ts`
   - Holds: cleaning and refusing an address; fixed addresses of the shop that no page may take; choosing dishes, categories and packages by name; the panel with pages that point to something that is gone
   - Lines: FR-055, All content

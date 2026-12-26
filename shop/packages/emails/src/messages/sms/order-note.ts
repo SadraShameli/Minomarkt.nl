@@ -7,6 +7,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
+import { shortenToFit, simpleLetters } from '../../lib/sms-text.ts';
 import { always } from '../../lib/useful.ts';
 
 export const orderNoteSms = defineMessage({
@@ -20,6 +21,11 @@ export const orderNoteSms = defineMessage({
         number: z.string(),
     }),
     text: ({ note, number }, shop) =>
-        `Bericht van ${shop.name} over bestelling ${number}: ${note}`,
+        shortenToFit(simpleLetters(note), (text, isShortened) => {
+            const about = `Bericht van ${simpleLetters(shop.name)} over bestelling ${number}: ${text}`;
+            return isShortened
+                ? `${about}... Bel ons voor de rest: ${shop.phone}`
+                : about;
+        }),
     isStillUseful: always,
 });

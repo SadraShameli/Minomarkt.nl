@@ -1,19 +1,20 @@
 import * as z from 'zod';
 
+import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { TextLink } from '../../layout/blocks.tsx';
 import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
 import { onSite, PRIVACY_PAGE } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { always, untilExpired } from '../../lib/useful.ts';
 import { LinkValues } from '../../lib/values.ts';
 
-const EXPIRY = 'Deze link verloopt over 15 minuten en werkt eenmalig.';
+const EXPIRY = `Deze link verloopt over ${validityText(LINK_MINUTES[LinkKind.SignIn])} en werkt eenmalig.`;
 
 export const signInLink = defineMessage({
     kind: MessageKind.SignInLink,
@@ -22,7 +23,7 @@ export const signInLink = defineMessage({
     label: 'Inloglink',
     startsOn: true,
     values: LinkValues,
-    subject: (_, shop) => withShopName('Je inloglink', shop),
+    subject: () => 'Je inloglink',
     body: ({ address }, shop) => (
         <LinkMail
             button="Inloggen"
@@ -43,7 +44,7 @@ export const signInLinkCheckout = defineMessage({
     label: 'Inloglink na afrekenen',
     startsOn: true,
     values: LinkValues,
-    subject: (_, shop) => withShopName('Je inloglink', shop),
+    subject: () => 'Je inloglink',
     body: ({ address }, shop) => (
         <LinkMail
             button="Inloggen"
@@ -64,7 +65,7 @@ export const signInLinkNew = defineMessage({
     label: 'Maak je account aan',
     startsOn: true,
     values: LinkValues,
-    subject: (_, shop) => withShopName('Maak je account aan', shop),
+    subject: () => 'Maak je account aan',
     body: ({ address }, shop) => (
         <LinkMail
             button="Account aanmaken"
@@ -94,7 +95,7 @@ export const signInLinkStaff = defineMessage({
     label: 'Inloggen op je account',
     startsOn: true,
     values: z.object({}),
-    subject: (_, shop) => withShopName('Inloggen op je account', shop),
+    subject: () => 'Inloggen op je account',
     body: (_, shop) => (
         <LinkMail
             button="Naar inloggen"

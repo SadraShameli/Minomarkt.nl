@@ -8,7 +8,6 @@ import {
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { Greeting, Paragraph } from '../../layout/blocks.tsx';
 import { Mail } from '../../layout/layout.tsx';
-import { withShopName } from '../../lib/subject.ts';
 import { always } from '../../lib/useful.ts';
 
 export const formReceipt = defineMessage({
@@ -18,7 +17,7 @@ export const formReceipt = defineMessage({
     label: 'Bevestiging aan de afzender',
     startsOn: true,
     values: z.object({}),
-    subject: (_, shop) => withShopName('We hebben je bericht ontvangen', shop),
+    subject: () => 'We hebben je bericht ontvangen',
     body: (_, shop) => (
         <Mail
             preview={`Bedankt voor je bericht aan ${shop.name}.`}
