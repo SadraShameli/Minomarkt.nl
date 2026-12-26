@@ -66,7 +66,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Watching
 
-- [ ] **P29-T010** [P] Write the package that cleans error reports.
+- [x] **P29-T010** [P] Write the package that cleans error reports.
   - Files: `packages/observing/{package.json,tsconfig.json}`, `packages/observing/src/{clean,sentry,settings,index}.ts`, `packages/observing/src/clean.test.ts`
   - Holds: the list of what may leave; the search in texts; the settings of group `errors` with P28's field names, followed through Redis. The private example `staff-sign-in/shop/apps/medusa/instrument.ts` may be the start
   - Lines: FR-071, FR-084

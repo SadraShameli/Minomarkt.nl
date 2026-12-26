@@ -1,9 +1,11 @@
 import utils = require('@medusajs/framework/utils');
+import mode = require('@minomarkt/shared/mode');
 import settings = require('./src/environment');
 import own = require('./src/modules/index');
 
 const environment = settings.readEnvironment();
 const redisUrl = environment.REDIS_URL;
+const searchPrefix = mode.readMode();
 
 module.exports = utils.defineConfig({
     projectConfig: {
@@ -11,10 +13,12 @@ module.exports = utils.defineConfig({
         redisUrl,
         workerMode: environment.WORKER_MODE,
         cookieOptions: { path: '/', sameSite: 'lax', secure: true },
+        sessionOptions: { name: '__Host-medusa', ttl: 10 * 60 * 60 * 1000 },
         http: {
             storeCors: environment.SITE_ADDRESS,
             adminCors: environment.DASHBOARD_ADDRESS,
             authCors: environment.DASHBOARD_ADDRESS,
+            authMethodsPerActor: { user: ['emailpass'] },
             jwtSecret: environment.JWT_SECRET,
             cookieSecret: environment.COOKIE_SECRET,
         },
@@ -34,7 +38,10 @@ module.exports = utils.defineConfig({
         {
             resolve: '@medusajs/medusa/auth',
             options: {
-                mfa: { encryption_key: environment.MFA_ENCRYPTION_KEY },
+                mfa: {
+                    disable_policy: 'session',
+                    encryption_key: environment.MFA_ENCRYPTION_KEY,
+                },
                 providers: [
                     {
                         resolve: '@medusajs/medusa/auth-emailpass',
@@ -106,6 +113,25 @@ module.exports = utils.defineConfig({
                         resolve: '@medusajs/medusa/notification-local',
                         id: 'local',
                         options: { channels: ['feed'] },
+                    },
+                ],
+            },
+        },
+        {
+            resolve: '@medusajs/medusa/search',
+            options: {
+                index_prefix: searchPrefix,
+                default_provider: 'search-postgres',
+                providers: [
+                    {
+                        resolve: '@medusajs/medusa/search-postgres',
+                        id: 'postgres',
+                        options: { language: 'dutch' },
+                    },
+                    {
+                        resolve: './src/modules/algolia',
+                        id: 'algolia',
+                        options: { index_prefix: searchPrefix },
                     },
                 ],
             },

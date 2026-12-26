@@ -54,7 +54,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Badges "Vegetarisch", "Pittig" and "Allergie"; "Uitverkocht"; preorder texts; Alerts for "Bevat ..., Je wilt dit vermijden", "Niet op voorraad", "Bestel tot ..." and allergens that are not checked.
   - **Done when**: The table "States of a dish" is complete, with icons and text and never colour alone.
 
-- [ ] **P11-T007** [P] Heart
+- [x] **P11-T007** [P] Heart
   - **Files**: `shop/apps/web/src/features/menu/save-dish.tsx`, `shop/apps/medusa/src/api/store/shop/me/dishes/route.ts`, `shop/apps/medusa/src/workflows/menu/save-dish-for-customer.ts`
   - **Lines**: FR-006
   - **Waits for**: P11-T004, P05-T004 to P05-T009
@@ -82,7 +82,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Card with photo, "Je bespaart ...", title, small photos of the dishes with "2×", package price, struck price of the dishes apart, and "Stel samen" or "In winkelmandje". Tones sand, dark and terracotta in turn, wide and turned cards as in the current list, one single card larger. The row uses the same Carousel.
   - **Done when**: The card fits the list, a row and a row with one package.
 
-- [ ] **P11-T011** [P] Choice groups
+- [x] **P11-T011** [P] Choice groups
   - **Files**: `shop/apps/web/src/features/dish/choice-group.tsx`, `shop/apps/web/src/features/dish/choice-state.ts`, `shop/apps/web/src/features/dish/choice-state.test.ts`
   - **Lines**: FR-002, FR-003, FR-004
   - **Waits for**: P11-T004, P05-T004 to P05-T009
@@ -175,7 +175,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Product selection: Titel (required), Tekst, Gerechten (1 to 12, in order) and a link; only visible dishes that can be ordered are shown. Bundle: Titel and Selecteer pakketten; empty means all published packages, in their order. Both have "Anchor" and store Medusa ids only, chosen with P06's field `shopItems`. The fields go through `forPages` of P23-T038.
   - **Done when**: An id that is gone shows nothing on the page and a note to staff in Payload.
 
-- [ ] **P11-T024** [P] Packages page settings
+- [x] **P11-T024** [P] Packages page settings
   - **Files**: `shop/apps/web/src/content/globals/packages-page.ts`
   - **Lines**: Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P06-T018
@@ -270,7 +270,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Form with an email address on a dish that is off, shown only when `stock_alert_confirm` is on in `messages` (off today). Limit "Site form". Writes `stock_alert` as not confirmed and queues `stock_alert_confirm` with a `one_time_link`; the mails and the confirming page are P20's.
   - **Done when**: The same address for the same dish is kept once, and the answer is the same whether it was known or not.
 
-- [ ] **P11-T037** [P] Allergens at pickup
+- [x] **P11-T037** [P] Allergens at pickup
   - **Files**: `shop/apps/medusa/src/workflows/menu/line-allergens.ts`, `shop/apps/medusa/src/workflows/menu/line-allergens.test.ts`
   - **Lines**: FR-003
   - **Waits for**: P11-T002

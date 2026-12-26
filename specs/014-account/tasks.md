@@ -26,7 +26,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T002, P02-T031, P06-T004
   - Done when: each step has a test, also two first sign-ins of one address at the same moment, which give one account
-- [ ] **P14-T004** [P] Make the links that work once, with their tests.
+- [x] **P14-T004** [P] Make the links that work once, with their tests.
   - Files: `apps/medusa/src/modules/people/service.ts`, `apps/medusa/src/workflows/account/one-time-links.ts`, `one-time-links.test.ts`
   - Holds: making, looking and using a row in `one_time_link`; time per kind (sign in 15 minutes, new address 1 hour, undo 7 days, password 24 hours); hash with the old name of the parameter in front, so moved undo links keep working; using is one update that one request wins; answers `link_used`, `link_expired`, `link_unknown`; other parts that make a link (P11, P20, P22) use the same functions of the service
   - Lines: FR-028

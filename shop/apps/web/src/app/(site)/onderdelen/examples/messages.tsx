@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    MessagePlace,
     MessageSource,
     MessageType,
     replaceMessages,
@@ -109,7 +108,6 @@ export function MessagesExample() {
                     Bestel online
                 </Button>
             </div>
-            <MessagePlace />
         </div>
     );
 }

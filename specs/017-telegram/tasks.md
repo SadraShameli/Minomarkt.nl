@@ -54,7 +54,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T003, T004
   - Done when: All ways of typing of the spec's edge cases are accepted; a wrong answer repeats the question with an example
 
-- [ ] **P17-T009** [P] Texts: codes of `ShopProblem`, notices, signs per state, dates and amounts in Dutch
+- [x] **P17-T009** [P] Texts: codes of `ShopProblem`, notices, signs per state, dates and amounts in Dutch
   - Files: `shop/packages/emails/src/chat/texts.ts`, `shop/packages/emails/src/chat/problems.ts`, `shop/packages/emails/src/chat/texts.test.ts`
   - Lines: FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019

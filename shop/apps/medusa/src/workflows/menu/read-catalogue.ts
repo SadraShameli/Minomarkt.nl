@@ -62,7 +62,7 @@ function inOrder(one: Placed, other: Placed): number {
     );
 }
 
-function toTerm(term: StoredCatalogue['terms'][number]): Term {
+export function toTerm(term: StoredCatalogue['terms'][number]): Term {
     return {
         id: term.id,
         kind: term.kind,
