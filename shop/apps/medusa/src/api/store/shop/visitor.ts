@@ -12,7 +12,12 @@ import type { AskedOrder } from '../../../workflows/checkout/read-order-view.ts'
 export type VisitorRequest<Body = unknown> = MedusaRequest<Body> &
     Partial<Pick<AuthenticatedMedusaRequest, 'auth_context'>>;
 
+const Fields = z.record(z.string(), z.unknown()).catch({});
 const Question = z.object({ key: z.string().catch('') });
+
+export function fieldsOf(body: unknown): Record<string, unknown> {
+    return Fields.parse(body);
+}
 
 export function askedOrderOf({
     auth_context,
