@@ -1,9 +1,8 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { Channel, Role } from '@minomarkt/shared/values/people';
+import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
@@ -35,35 +34,14 @@ import {
     SOUP_CENTS,
 } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
-
-type Person = Awaited<ReturnType<typeof inventStaff>>;
+import { askerOf, codeOf, type InventedPerson } from './asker.ts';
 
 const day = addDays(dayOf(new Date()), 2);
 
 let shop: StartedShop;
 let dish: InventedDish;
-let noor: Person;
-let sam: Person;
-
-function askerOf({ name, role, staffId }: Person) {
-    const person: StaffPerson = {
-        email: 'staff@example.test',
-        id: staffId,
-        name,
-        role,
-        secondStepDone: true,
-        telegramNumbers: [],
-        userId: `user_${role}`,
-    };
-    return { channel: Channel.Dashboard, person };
-}
-
-function codeOf(problem: ShopProblem | null) {
-    if (problem?.code !== ProblemCode.NeedsConfirmation) {
-        throw new Error(`No question, but ${problem?.code}`);
-    }
-    return { confirmation: problem.values.code };
-}
+let noor: InventedPerson;
+let sam: InventedPerson;
 
 function order(start: string, end: string) {
     return inventOrder(shop.scope, dish, { day, end, start });
