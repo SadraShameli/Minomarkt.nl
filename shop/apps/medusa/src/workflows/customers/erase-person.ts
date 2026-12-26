@@ -20,6 +20,8 @@ import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { addDays, addMinutes } from 'date-fns';
 import { z } from 'zod';
 
+import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+import type { OrdersService } from '../../modules/orders/service.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
@@ -90,6 +92,17 @@ const OldCustomer = z.object({
     }),
 });
 
+const MovedOrder = z.object({
+    metadata: z.object({ old_id: z.union([z.number(), z.string()]) }),
+});
+
+export const EraseResult = z.object({
+    oldOrders: texts,
+    orders: z.number(),
+});
+
+export type EraseResult = z.infer<typeof EraseResult>;
+
 function peopleOf(scope: MedusaContainer): PeopleService {
     return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
@@ -128,6 +141,38 @@ async function readOldNumber(
                     .old_customer_number ?? [],
         )[0] ?? null
     );
+}
+
+async function readOldOrders(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<string[]> {
+    if (orderIds.length === 0) {
+        return [];
+    }
+    const orders = await scope
+        .resolve(Modules.ORDER)
+        .listOrders(
+            { id: [...orderIds] },
+            { select: ['id', 'metadata'], take: orderIds.length },
+        );
+    const moved = orders
+        .filter((order) => MovedOrder.safeParse(order).success)
+        .map(({ id }) => id);
+    if (moved.length === 0) {
+        return [];
+    }
+    const records = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords(
+            { order_id: moved },
+            {
+                order: { visible_number: 'ASC' },
+                select: ['id', 'visible_number'],
+                take: moved.length,
+            },
+        );
+    return records.map(({ visible_number: number }) => String(number));
 }
 
 const takeTurnStep = createStep(
@@ -305,13 +350,18 @@ async function eraseNow(
         ),
     };
     if (Object.values(states).every((state) => state?.isDone)) {
+        const { orderIds } = plan.person;
+        const result: EraseResult = {
+            oldOrders: await readOldOrders(scope, orderIds),
+            orders: orderIds.length,
+        };
         await people.updatePrivacyRequests({
             contact: null,
             done_at: new Date(),
             file: null,
             id: requestId,
             next_attempt_at: null,
-            result: { orders: plan.person.orderIds.length },
+            result,
             source_states: states,
             state: PrivacyState.Done,
         });

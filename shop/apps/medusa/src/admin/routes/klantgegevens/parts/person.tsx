@@ -13,6 +13,7 @@ import { euroText } from '../../../components/customers/texts.ts';
 import { StateBadge } from '../../../components/orders/state-badge.tsx';
 import type { PersonOrder } from '../../../lib/customers/api.ts';
 import { momentText } from '../../../lib/moment-text.ts';
+import { GuestData } from './data.tsx';
 
 const PER_PAGE = 20;
 
@@ -55,9 +56,11 @@ function OrdersTable({ orders }: { readonly orders: readonly PersonOrder[] }) {
 
 export function GuestPage({
     onBack,
+    onErased,
     person,
 }: {
     readonly onBack: () => void;
+    readonly onErased: () => void;
     readonly person: string;
 }) {
     const { t } = useTranslation('customers');
@@ -75,7 +78,7 @@ export function GuestPage({
                 person={person}
                 title={t('people.contact')}
             >
-                {({ person: { contact, sameEmailAsAnother } }) => (
+                {({ person: { contact, customerId, sameEmailAsAnother } }) => (
                     <>
                         <dl className="divide-y">
                             <Row label={t('people.name')}>
@@ -92,6 +95,17 @@ export function GuestPage({
                         </dl>
                         {sameEmailAsAnother && (
                             <Line>{t('people.alsoAccount')}</Line>
+                        )}
+                        {customerId !== null && (
+                            <div className="px-6 py-4">
+                                <Button asChild size="small" variant="secondary">
+                                    <Link
+                                        to={`/customers/${encodeURIComponent(customerId)}`}
+                                    >
+                                        {t('people.shopPage')}
+                                    </Link>
+                                </Button>
+                            </div>
                         )}
                     </>
                 )}
@@ -116,6 +130,16 @@ export function GuestPage({
                         </>
                     )
                 }
+            </PersonBlock>
+            <PersonBlock pages={pages} person={person} title={t('data.title')}>
+                {({ person: { contact } }) => {
+                    const known = contact.email ?? contact.phone;
+                    return known === '' ? (
+                        <Line>{t('data.noContact')}</Line>
+                    ) : (
+                        <GuestData contact={known} onDone={onErased} />
+                    );
+                }}
             </PersonBlock>
         </div>
     );
