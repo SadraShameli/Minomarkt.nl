@@ -39,7 +39,7 @@ function linksTo(names: readonly string[]): NavigationLink[] {
     }));
 }
 
-export const EXAMPLE_ITEMS: readonly NavigationItem[] = [
+const EXAMPLE_ITEMS: readonly NavigationItem[] = [
     {
         id: 'panel-1',
         layout: 'dishes',
@@ -87,6 +87,7 @@ export const HeaderExample: Example = function HeaderExample() {
         <>
             <p>De bovenbalk staat boven aan het scherm.</p>
             <SiteHeader
+                contactUrl="/contact/"
                 items={EXAMPLE_ITEMS}
                 logo={null}
                 shopName="Voorbeeldwinkel"
