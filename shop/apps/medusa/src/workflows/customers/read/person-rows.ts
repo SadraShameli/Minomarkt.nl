@@ -5,7 +5,9 @@ import { z } from 'zod';
 
 const COUNTRY_OR_ZERO = '^(0031|31|0)0*';
 
-const PERSON_OF_GUEST_RECORD = `'email:' || lower("customer"."email")`;
+const LOWER_EMAIL = 'lower("customer"."email")';
+
+const PERSON_OF_GUEST_RECORD = `'email:' || ${LOWER_EMAIL}`;
 
 export const PERSON_OF_CUSTOMER = `case when "customer"."has_account"
     then "customer"."id" else ${PERSON_OF_GUEST_RECORD} end`;
@@ -16,13 +18,16 @@ export const DIGITS_OF_PHONE = (column: string): string =>
         '${COUNTRY_OR_ZERO}', ''
     )`;
 
-const PERSON_ORDERS = `"person_order" as (
+export const EMAIL_OF_ORDER = (column: string): string =>
+    `lower(nullif(trim(${column}), ''))`;
+
+const PERSON_ORDERS = `"person_order" as not materialized (
     select "order"."id", "order"."email", "address"."first_name",
         "address"."last_name", "address"."phone", "record"."state",
         "record"."placed_at",
         coalesce(
             "account"."id",
-            'email:' || lower(nullif(trim("order"."email"), '')),
+            'email:' || ${EMAIL_OF_ORDER('"order"."email"')},
             'phone:' || nullif(${DIGITS_OF_PHONE('"address"."phone"')}, ''),
             'order:' || "order"."id"
         ) as "person"
@@ -37,9 +42,30 @@ const PERSON_ORDERS = `"person_order" as (
     where "record"."deleted_at" is null
 )`;
 
+const NAMED = (kind: 'email' | 'order' | 'phone'): string => `
+    select substr("person", length('${kind}:') + 1) from "matched"
+    where "person" like '${kind}:%'`;
+
+const ORDERS_OF_MATCHED = `"candidate" as (
+    select "id" from "order"
+    where "customer_id" in (select "person" from "matched")
+    union
+    select "id" from "order"
+    where ${EMAIL_OF_ORDER('"email"')} in (${NAMED('email')})
+    union
+    select "order"."id" from "order_address" as "address"
+    join "order" on "order"."shipping_address_id" = "address"."id"
+    where ${DIGITS_OF_PHONE('"address"."phone"')} in (${NAMED('phone')})
+    union ${NAMED('order')}
+)`;
+
+const OF_MATCHED = `"id" in (select "id" from "candidate")
+    and "person" in (select "person" from "matched")`;
+
 const PEOPLE = (matched: string, order: string): string => `
     with ${PERSON_ORDERS},
-    "matched" as (${matched}),
+    "matched" as materialized (${matched}),
+    ${ORDERS_OF_MATCHED},
     "counted" as (
         select "person", count(*)::int as "orders",
             (count(*) filter (where "state" = ?))::int as "picked_up",
@@ -48,7 +74,7 @@ const PEOPLE = (matched: string, order: string): string => `
             (array_agg("id" order by "placed_at" desc, "id" desc))[1]
                 as "last_order"
         from "person_order"
-        where "person" in (select "person" from "matched")
+        where ${OF_MATCHED}
         group by "person"
     ),
     "found" as (
@@ -70,7 +96,14 @@ const PEOPLE = (matched: string, order: string): string => `
         left join lateral (
             select * from "customer"
             where "customer"."deleted_at" is null
-                and ${PERSON_OF_CUSTOMER} = "matched"."person"
+                and (
+                    ("customer"."has_account"
+                        and "customer"."id" = "matched"."person")
+                    or (not "customer"."has_account"
+                        and "matched"."person" like 'email:%'
+                        and ${LOWER_EMAIL} =
+                            substr("matched"."person", length('email:') + 1))
+                )
             order by "customer"."created_at", "customer"."id"
             limit 1
         ) as "known" on true
@@ -83,8 +116,15 @@ const PEOPLE = (matched: string, order: string): string => `
                 and "customer"."has_account" <> "found"."has_account"
         ) or (
             "found"."has_account" and exists (
-                select 1 from "person_order"
-                where "person" = 'email:' || lower("found"."email")
+                select 1 from "order"
+                left join "customer" as "account"
+                    on "account"."id" = "order"."customer_id"
+                    and "account"."has_account"
+                    and "account"."deleted_at" is null
+                where "order"."deleted_at" is null
+                    and "account"."id" is null
+                    and ${EMAIL_OF_ORDER('"order"."email"')} =
+                        lower("found"."email")
             )
         ) as "same_email"
     from "found"
@@ -139,9 +179,11 @@ const ORDER_OR_CUSTOMER = `
         and ("customer"."has_account" or "customer"."email" is not null)`;
 
 const ORDERS_OF_PERSON = `
-    with ${PERSON_ORDERS}
+    with ${PERSON_ORDERS},
+    "matched" as materialized (${ORDER_OR_CUSTOMER}),
+    ${ORDERS_OF_MATCHED}
     select "id", (count(*) over ())::int as "total" from "person_order"
-    where "person" in (${ORDER_OR_CUSTOMER})
+    where ${OF_MATCHED}
     order by "placed_at" desc, "id" desc
     limit ? offset ?`;
 
@@ -179,3 +221,17 @@ export async function readOrderIdsOfPerson(
     const { rows } = OrderIds.parse(found);
     return { ids: rows.map(({ id }) => id), total: rows[0]?.total ?? 0 };
 }
+
+export const SEARCH_INDEXES: readonly string[] = [
+    'create extension if not exists pg_trgm',
+    `create index if not exists "IDX_order_address_phone_digits"
+        on "order_address"
+        using gin ((${DIGITS_OF_PHONE('"phone"')}) gin_trgm_ops)`,
+    `create index if not exists "IDX_customer_phone_digits"
+        on "customer"
+        using gin ((${DIGITS_OF_PHONE('"phone"')}) gin_trgm_ops)`,
+    `create index if not exists "IDX_order_clean_email"
+        on "order" ((${EMAIL_OF_ORDER('"email"')}))`,
+    `create index if not exists "IDX_customer_lower_email"
+        on "customer" ((lower("email")))`,
+];

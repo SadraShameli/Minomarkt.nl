@@ -55,6 +55,10 @@ module.exports = utils.defineConfig({
                         resolve: './src/modules/sign-in-link',
                         id: 'sign-in-link',
                     },
+                    {
+                        resolve: './src/modules/google-sign-in',
+                        id: 'google',
+                    },
                 ],
             },
         },

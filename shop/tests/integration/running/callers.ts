@@ -1,0 +1,86 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+import { OutsideService } from '@minomarkt/shared/mode';
+
+import { SHOP_FOLDER } from '../places.ts';
+
+const OWN_PROGRAM = 'own_program';
+const PRINTER = 'printer';
+
+type Reach =
+    | OutsideService
+    | typeof OWN_PROGRAM
+    | typeof PRINTER;
+
+const OPENS_A_CALL =
+    /(?<![\w.])fetch\(|\b(?:algoliasearch|createMollieClient|insightsClient|liteClient)\(|new (?:Api|Bot|BrevoClient|Lettermint|OAuth2Client)\b|createElement\('script'\)|<Script\b|<APIProvider\b|import\('search-insights'\)/;
+
+const SOURCE = /^(?:apps|packages)\/[^/]+\/src\/.+\.tsx?$/;
+
+export const CALLERS: Readonly<Record<string, Reach>> = {
+    'apps/medusa/src/admin/components/access/ask-shop.ts': OWN_PROGRAM,
+    'apps/medusa/src/admin/lib/printing/api.ts': OWN_PROGRAM,
+    'apps/medusa/src/lib/brevo/client.ts': OutsideService.Brevo,
+    'apps/medusa/src/lib/google/client.ts': OutsideService.Google,
+    'apps/medusa/src/lib/jobs/heartbeat.ts': OutsideService.ErrorReports,
+    'apps/medusa/src/lib/postcode/client.ts': OutsideService.AddressLookup,
+    'apps/medusa/src/modules/algolia/client.ts': OutsideService.Algolia,
+    'apps/medusa/src/modules/bird/client.ts': OutsideService.Sms,
+    'apps/medusa/src/modules/google-analytics/service.ts':
+        OutsideService.Statistics,
+    'apps/medusa/src/modules/lettermint/service.ts': OutsideService.Mail,
+    'apps/medusa/src/modules/mollie/client.ts': OutsideService.Mollie,
+    'apps/medusa/src/modules/telegram-chat/service.ts':
+        OutsideService.Telegram,
+    'apps/medusa/src/subscribers/site/refresh.ts': OWN_PROGRAM,
+    'apps/medusa/src/telegram/bot.ts': OutsideService.Telegram,
+    'apps/medusa/src/telegram/connection.ts': OutsideService.Telegram,
+    'apps/medusa/src/workflows/content/ask-photos.ts': OWN_PROGRAM,
+    'apps/medusa/src/workflows/documents/render-document.ts': OWN_PROGRAM,
+    'apps/medusa/src/workflows/measuring/send-algolia-order.ts':
+        OutsideService.Statistics,
+    'apps/medusa/src/workflows/running/read-speed.ts':
+        OutsideService.ErrorReports,
+    'apps/medusa/src/workflows/search/page-documents.ts': OWN_PROGRAM,
+    'apps/medusa/src/workflows/settings/ask-service.ts':
+        OutsideService.KeyCheck,
+    'apps/web/src/components/map/map-canvas.tsx': OutsideService.Google,
+    'apps/web/src/content/ask-shop-about-photo.ts': OWN_PROGRAM,
+    'apps/web/src/content/hooks/refresh.ts': OWN_PROGRAM,
+    'apps/web/src/content/start-data/finder.ts': OWN_PROGRAM,
+    'apps/web/src/features/addresses/answer-for.ts': OWN_PROGRAM,
+    'apps/web/src/features/dish/window-data.ts': OWN_PROGRAM,
+    'apps/web/src/features/measuring/customer-reviews.tsx':
+        OutsideService.Statistics,
+    'apps/web/src/features/order/pay/mollie-script.ts': OutsideService.Mollie,
+    'apps/web/src/features/requests/spam-check.tsx': OWN_PROGRAM,
+    'apps/web/src/features/search/search-clicks.ts': OutsideService.Statistics,
+    'apps/web/src/features/search/search-client.ts': OutsideService.Algolia,
+    'apps/web/src/features/search/server/search-algolia.ts':
+        OutsideService.Algolia,
+    'apps/web/src/server/shop.ts': OWN_PROGRAM,
+    'packages/connector/src/print-connector/ConnectorClient.ts': OWN_PROGRAM,
+    'packages/connector/src/print-connector/IppClient.ts': PRINTER,
+};
+
+export function findCallers(): string[] {
+    return ['apps', 'packages']
+        .flatMap((folder) =>
+            readdirSync(join(SHOP_FOLDER, folder)).map((name) =>
+                join(SHOP_FOLDER, folder, name, 'src'),
+            ),
+        )
+        .flatMap((folder) =>
+            readdirSync(folder, { recursive: true, withFileTypes: true }),
+        )
+        .filter((entry) => entry.isFile())
+        .map(({ name, parentPath }) => join(parentPath, name))
+        .filter(
+            (path) =>
+                SOURCE.test(relative(SHOP_FOLDER, path)) &&
+                OPENS_A_CALL.test(readFileSync(path, 'utf8')),
+        )
+        .map((path) => relative(SHOP_FOLDER, path))
+        .toSorted();
+}

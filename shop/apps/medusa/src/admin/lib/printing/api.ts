@@ -148,13 +148,25 @@ export async function askPrinting<Content>(
           };
 }
 
+const UNAUTHORIZED = 401;
+
+export class BoardFault extends Error {
+    readonly isSessionOver: boolean;
+
+    constructor(status: number) {
+        super(`The print queue answered ${status}.`);
+        this.name = 'BoardFault';
+        this.isSessionOver = status === UNAUTHORIZED;
+    }
+}
+
 export async function readPrintBoard(isRefresh: boolean): Promise<PrintBoard> {
     const response = await fetch(PRINT_ADDRESSES.board, {
         credentials: 'include',
         headers: isRefresh ? { 'x-own-refresh': '1' } : {},
     });
     if (!response.ok) {
-        throw new Error(`The print queue answered ${response.status}.`);
+        throw new BoardFault(response.status);
     }
     return PrintBoard.parse(await response.json());
 }

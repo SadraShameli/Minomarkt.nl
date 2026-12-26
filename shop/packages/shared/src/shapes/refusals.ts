@@ -4,6 +4,9 @@ import { RefusalKind } from '../values/people.ts';
 
 export const MEASURING_REFUSAL = 'measuring';
 
+export const VisitorNumber = z.string().regex(/^\d{1,20}\.\d{1,20}$/);
+export type VisitorNumber = z.infer<typeof VisitorNumber>;
+
 export const RefusalInput = z.discriminatedUnion('kind', [
     z.object({
         kind: z.enum([RefusalKind.Review, RefusalKind.Reminder]),
@@ -11,7 +14,7 @@ export const RefusalInput = z.discriminatedUnion('kind', [
     }),
     z.object({
         kind: z.literal(MEASURING_REFUSAL),
-        clientId: z.string().min(1).max(100),
+        clientId: VisitorNumber,
     }),
 ]);
 export type RefusalInput = z.infer<typeof RefusalInput>;

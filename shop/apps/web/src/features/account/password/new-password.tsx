@@ -6,6 +6,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { wholeEmailWord } from '~/components/page/title-measure';
 import {
     AccountMoment,
     accountProblemText,
@@ -28,12 +29,14 @@ const DEAD_LINKS: readonly ProblemCode[] = [
 
 interface NewPasswordProps {
     readonly email: string;
+    readonly introduction: string;
     readonly onDeadLink: (reason: string) => void;
     readonly onSaved: () => void;
 }
 
 export function NewPasswordForm({
     email,
+    introduction,
     onDeadLink,
     onSaved,
 }: NewPasswordProps) {
@@ -67,7 +70,7 @@ export function NewPasswordForm({
     return (
         <CardPart>
             <p className={AUTH_INTRODUCTION}>
-                Kies een nieuw wachtwoord voor je account.
+                {wholeEmailWord(introduction)}
             </p>
             <form
                 aria-busy={isSubmitting}

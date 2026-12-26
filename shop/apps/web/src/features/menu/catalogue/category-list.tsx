@@ -16,7 +16,7 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { showInside } from '../show-inside';
-import { showListStart, useCatalogueWish } from './catalogue-wish';
+import { isStacked, showListStart, useCatalogueWish } from './catalogue-wish';
 import {
     addressesOf,
     type CategoryRow,
@@ -233,7 +233,7 @@ export function CategoryKinds({ className }: { readonly className?: string }) {
                                     'aria-current:bg-primary-950 aria-current:text-white supports-[anchor-scope:--chosen]:aria-current:bg-transparent',
                                     isActive && GLIDES_FROM,
                                 )}
-                                onChoose={() => showListStart(false)}
+                                onChoose={() => showListStart(isStacked())}
                                 to={inCategories({ word }, categories)}
                             >
                                 {unbroken(name)}

@@ -128,7 +128,10 @@ function convertersFor(
     };
 }
 
+export type AdaptConverters = (converters: JSXConverters) => JSXConverters;
+
 export interface SiteTextProps {
+    readonly adapt?: AdaptConverters;
     readonly className?: string;
     readonly entersByPart?: boolean;
     readonly showBlock?: ShowBlock;
@@ -136,6 +139,7 @@ export interface SiteTextProps {
 }
 
 export function SiteText({
+    adapt = (converters) => converters,
     className,
     entersByPart = false,
     showBlock,
@@ -150,9 +154,9 @@ export function SiteText({
                         defaultConverters,
                         showBlock,
                     );
-                    return entersByPart
-                        ? withEntrances(converters)
-                        : converters;
+                    return adapt(
+                        entersByPart ? withEntrances(converters) : converters,
+                    );
                 }}
                 data={text as unknown as SerializedEditorState}
             />
