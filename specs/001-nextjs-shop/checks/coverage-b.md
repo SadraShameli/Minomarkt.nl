@@ -1,16 +1,18 @@
 # Check B: requirements, success criteria and live values
 
-Lines 56 to 148 of [coverage.md](../coverage.md) without the lines of P13: FR-046 to FR-089, SC-002 to SC-014 and 20 live values. Each promise of the full text in [spec.md](../spec.md) was followed in the code, from page, address, command or job to the end. Checked by reading only: no test, type check, lint or build was run, and no shop or browser was started. "Built" says that the code is there, not that it was seen working.
+Lines 56 to 148 of [coverage.md](../coverage.md) without the lines of P13: FR-046 to FR-089, SC-002 to SC-014 and 20 live values. The full text in [spec.md](../spec.md) was laid next to the code that does it. Checked by reading: no test, type check, lint or build was run, and no shop or browser was started. Only the search for secrets was run. The scripts of the data move are private and were not read; a line that rests on one is open. "Built" says that the code is there, not that it was seen working.
 
 Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is `apps/web/src/`.
 
-**Open: 10 requirements, all 13 success criteria and 5 live values.** Of the criteria, 6 have their test ready and 7 have not. Most open lines wait for the move of the data (P30), for the owner, or for the final round. **Repaired: 2.**
+**Open: 15 requirements, all 13 success criteria and 9 live values.** Of the criteria, 6 have their test ready and 7 have not. Most open lines wait for the move of the data (P30), for the owner, or for the final round. **Repaired: 3.**
 
 ## What is open
 
 | What is missing | Lines | Task |
 | --- | --- | --- |
 | Moving pages, redirects, customers, coupons, orders, payments, points, reviews, staff, print stations, the marks "already sent" and open orders. The base, settings, photos, dishes, prices, choices, packages and form requests are ticked; their scripts are private and were not read here | FR-074, FR-075, FR-076, FR-077, SC-003, Coupons, Pages, Passwords, Staff | P30-T009 to T016, T018 to T021 |
+| The move of dishes, choices, packages and photos, and closing the old shop, are ticked but were not read here. The lead made them, so another reader should look | FR-078, Packages, Dishes, Choice groups, Photos | P30-T005, T006, T008, T024 |
+| The search for secrets over all files finds 140 places that are no named exception. 136 are in `shop/` or `specs/`, mostly phone numbers in tests and start data that look invented; 4 are in files of the current shop. The folder with plugins was left out. Each has to be judged: replaced by an invented form that the rules know, or named as an exception. A push of such a commit is refused until then | FR-073 | P29-T003 again |
 | The comparison of old and new, and the way back | FR-074, FR-081, SC-003, SC-012 | P30-T022, T023 |
 | The written evening. The steps stand in `switch-plan.md`, without commands and measured times | FR-079, SC-010 | P30-T025 |
 | Rehearsals, proof of certificates and mail, the kept copy | FR-079, FR-080, FR-081, SC-003 | P30-T026 to T029, T033, T034 |
@@ -20,7 +22,7 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | The VAT number of the shop is empty. The status page says so. Until the owner fills it in, receipts have no number and a full invoice is refused | FR-054, VAT number of the shop | Owner |
 | The bookkeeper has not confirmed the VAT date. The spec wanted that before building; the day of the order counts now, as today | FR-053 | Owner |
 | "No slower than today" is measured by no test or step for the home page and the menu; only Google's limits are | SC-005 | P11 or the final round |
-| The guide misses the watching server | FR-083 | P29-T026 |
+| The guide misses the watching server, and no restore was proven yet | FR-083 | P29-T026, final round part 13 |
 | Proof that can only come from the final round, the rehearsals or the first weeks | SC-002, SC-004, SC-005, SC-006, SC-008, SC-011, SC-013 | Lead |
 
 ## Requirements
@@ -34,15 +36,15 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-050 | `M/api/rules/medusa-admin.ts` | built | Medusa's own addresses that change or remove an order are closed. A correction is a new row; erasing is in `M/workflows/customers/erase/` |
 | FR-051 | `M/workflows/reports/read/tax.ts` | built | Page Btw: day, month, quarter, own period, and a file |
 | FR-052 | `M/workflows/reports/read/tax-check.ts` | built | Sum per period, and the comparison with Mollie on the same page |
-| FR-053 | `M/workflows/vat/set-vat-rate.ts` | built | Only a day after today. One setting decides the date of report and rate. The bookkeeper's answer is open |
-| FR-054 | `M/workflows/documents/make-document.ts` | built | Receipt, refund receipt and invoice. The VAT number itself is open |
-| FR-055 | `W/content/collections/`, `M/workflows/catalogue/` | built | Edit, preview, publish, restore, order, folders, redirects, unknown addresses, reviews, import and export. Copying is there for dishes and for content; a package has no copy button, as today |
+| FR-053 | `M/workflows/vat/set-vat-rate.ts` | open | Only a day after today. One setting decides the date of report and rate. The bookkeeper's answer is open The spec asks for that answer before building. |
+| FR-054 | `M/workflows/documents/make-document.ts` | open | Receipt, refund receipt and invoice are built. The seller's VAT number is empty, so receipts miss it and a full invoice is refused |
+| FR-055 | `W/content/collections/`, `M/workflows/catalogue/` | built | Edit, preview, publish, restore, order, folders, redirects, unknown addresses, reviews, import and export; copying of dishes and content. Repaired: a package could not be copied (0eace04d) |
 | FR-056 | `M/workflows/requests/take-request.ts` | built | Both forms with their fields, receipt, doubtful ones, inbox actions, and the forms per Telegram chat |
 | FR-057 | `W/app/(site)/` | open | Every page and all six designs with their files are built. The owner has not approved them. The reader made the catering page (P23-T022, T023), so another reader should look at that one |
 | FR-058 | `W/features/addresses/resolve.ts` | built | One step to the end. 297 known addresses stand in `tests/e2e/findability/addresses.json`. The redirects themselves come with P30-T010 |
 | FR-059 | `W/features/findability/` | built | Titles, descriptions, structured data, sitemap, social photo, `llms.txt`, change-password address, renames by `W/content/plugins/moved-addresses.ts` |
-| FR-060 | `M/workflows/google/sync-product.ts` | built | Ids `gla_` plus the old number at Merchant Center and the old number in the events. The old numbers come with the move. Private addresses are held back in `W/features/measuring/private-address.ts` |
-| FR-061 | `W/features/consent/` | built | No service for ads exists yet; an ad tag added later follows the marketing signals (C28, `docs/measuring.md`) |
+| FR-060 | `M/workflows/google/sync-product.ts` | built | Merchant Center gets `gla_` plus the old number; the events get the old number, and `bundle_` plus the old number for a package. The placed order and the sale at pickup are sent by the server, each once and only with the kept choice (`M/workflows/measuring/send-order-event.ts`). The old numbers come with the move. Private addresses are held back in `W/features/measuring/private-address.ts` |
+| FR-061 | `W/features/consent/` | built | Refuse and accept are two equal buttons on the first card, nothing is chosen beforehand, and the choice of the old shop is read. The map opens with its own yes. No service for ads exists yet; an ad tag added later follows the marketing signals (C28, `docs/measuring.md`) |
 | FR-062 | `packages/emails/src/messages/` | built | Mail with dark mode and plain text, SMS without an address, a switch per kind, sending again from the order. Mails that end with WordPress stand in `ended.ts` |
 | FR-063 | `M/workflows/review-requests/judge.ts` | built | Notice, objection, delay, 7 days, pause, and stopping with one click |
 | FR-064 | `M/workflows/messages/send-message.ts` | built | One key per event, five more tries, an alert, and "send again" on the status page |
@@ -51,20 +53,20 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-067 | `packages/shared/src/limits.ts` | built | All 38 limits of today with the same numbers, and two new ones. Each one is used |
 | FR-068 | `M/api/wp-json/` | built | Telegram, Brevo and the printer need their secret. A message of Mollie only starts reading the payment at Mollie |
 | FR-069 | `M/telegram/access.ts`, `M/modules/staff/access/print-station.ts` | built | Linked person and approved chat. Own key per station, kept as a hash, can be withdrawn |
-| FR-070 | `W/content/hooks/check-photo.ts` | built | Kind read from the content, size limit, written again as WebP without hidden data, scripts taken out of SVG. An order opens with its own key or the account |
-| FR-071 | `M/workflows/running/clean-up/` | built | Orders 7 years, requests 1 year, technical data 90 days, also Telegram, prints and the site. Periods at other services are set by hand, see `infra/running.md` |
+| FR-070 | `W/content/hooks/check-photo.ts` | built | Kind read from the content, size limit, written again as WebP without hidden data, scripts taken out of SVG. An order opens with its own key or the account Everybody else gets "not found". |
+| FR-071 | `M/workflows/running/clean-up/` | built | Orders 7 years, requests 1 year, technical data 90 days, also Telegram, prints and the site. Copies of the database end after about a month, of photos after 30 days, see `infra/postgres/`. Periods at other services are set by hand, see `infra/running.md` |
 | FR-072 | `infra/legal/` | built | All 19 services of `services.ts` stand in the privacy text, and both texts say "je". Payload gets them with `legal-texts.ts` |
-| FR-073 | `infra/secrets/pre-push` | built | Before a push on the computer, and again at GitHub |
+| FR-073 | `infra/secrets/pre-push` | open | The search runs before a push on the computer, and again at GitHub. For the files that are there now it is not finished, see above |
 | FR-074 | private scripts | open | See above |
 | FR-075 | private scripts | open | Base ticked, most kinds missing |
 | FR-076 | private scripts | open | Asking Mollie about unpaid orders is step 6 of `switch-plan.md`; the open orders are P30-T021 |
 | FR-077 | `M/api/wp-json/mollie/v1/webhook/route.ts` | open | The old address of Mollie works. The old payments must first be moved (P30-T014) |
-| FR-078 | private scripts | built | Closing and opening the old shop is ticked (P30-T024), but was not read here |
+| FR-078 | private scripts | open | Closing and opening the old shop is ticked (P30-T024). Not read here |
 | FR-079 | `specs/001-nextjs-shop/switch-plan.md` | open | Plan written, proof and commands missing |
 | FR-080 | none | open | P30-T034 |
 | FR-081 | none | open | P30-T023 and T033 |
 | FR-082 | `.github/workflows/deploy-theme.yml` | built | `shop/`, `specs/` and `.github/` start no deploy |
-| FR-083 | `infra/postgres/` | built | Changes and photos go to the second server, a restore test every quarter, missing payments in `M/workflows/running/missing-payments.ts`. Times are proven in part 13 of the final round |
+| FR-083 | `infra/postgres/` | open | Changes and photos go to the second server, a restore test every quarter, missing payments in `M/workflows/running/missing-payments.ts`. The proof before the switch is part 13 of the final round, and the guide is not finished |
 | FR-084 | `infra/watch/monitors.md`, `M/modules/system/status/collect.ts` | built | At most 300 seconds by its own table. Uptime Kuma still has to be set up |
 | FR-085 | `infra/release/release.ts` | built | Save, stop at a fault, look at the shop, go back to the last good version with the orders kept |
 | FR-086 | `packages/shared/src/mode.ts` | built | Without a setting the mode is `test`: only named receivers, only a test key, `noindex` on every answer |
@@ -101,16 +103,16 @@ Start values stand in `packages/shared/src/settings/`. "Built" means that the st
 | Paying | `ordering.ts` | built | Online and in the shop; iDEAL and card on, the others off |
 | Mollie | `M/modules/mollie/schemas.ts` | built | Only `tr_` payments |
 | Order limits | `ordering.ts` | built | 100, 20 and 50 kg |
-| VAT | `M/workflows/vat/set-vat-rate.ts`, `packages/money` | built | Prices with VAT, 9% and 21%, rounded per line |
+| VAT | `M/workflows/vat/set-vat-rate.ts`, `packages/money` | built | Prices with VAT, rounded per line. A new shop starts with 9% and 21% (`M/modules/ledger/migrations/`) |
 | Coupons | `welcome.ts` | open | The rules are built. The one coupon and the welcome offer that points to it come with P30-T012; until then the offer is off |
 | Points | `points.ts` | built | 1 per euro, down, €0.05, from 50, no maximum, never expire, taken back |
-| Packages | `M/workflows/catalogue/save-package.ts` | built | Moved by P30-T008 (ticked) |
-| Dishes | `M/workflows/catalogue/save-dish.ts` | built | Moved by P30-T006 (ticked) |
-| Choice groups | `M/workflows/catalogue/` | built | One or several answers, minimum, maximum and own price per dish. Moved by P30-T008 (ticked) |
+| Packages | `M/workflows/catalogue/save-package.ts` | open | The rules are built. Moving the 12 packages is ticked (P30-T008), not read here |
+| Dishes | `M/workflows/catalogue/save-dish.ts` | open | Everything of a dish is built. Moving the 115 dishes is ticked (P30-T006), not read here |
+| Choice groups | `M/workflows/catalogue/` | open | One or several answers, minimum, maximum and own price per dish are built. Moving the 18 groups is ticked (P30-T008), not read here |
 | Deposit | `ordering.ts` | built | Off |
 | Reviews | `reviews.ts` | built | New ones wait for approval, 12 hours, 30 days |
 | Pages | `W/app/(site)/` | open | All have a place. Their content comes with P30-T009 and T010 |
-| Photos | `W/content/collections/media.ts` | built | Moved by P30-T005 (ticked) |
+| Photos | `W/content/collections/media.ts` | open | Uploading and folders are built. Moving the 367 files is ticked (P30-T005), not read here |
 | Passwords | `M/modules/old-password/wordpress-hash.ts` | open | The `$wp` kind is read. The passwords come with P30-T011 |
 | Staff | `M/modules/staff/`, `telegram.ts` | open | Roles, chats, events and forms are built. The three people and chats come with P30-T018 |
 | Printing | `printing.ts` | built | No station, receipts wait for a release by hand |
