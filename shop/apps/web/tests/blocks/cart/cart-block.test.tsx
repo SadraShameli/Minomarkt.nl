@@ -1,0 +1,120 @@
+import { render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { Cart } from '~/blocks/cart/cart';
+import { BlockPlace } from '~/views/types';
+
+import { sampleDish, samplePackage } from '../../sample-dish';
+
+const { CartScreen, Packages, content, shop } = vi.hoisted(() => ({
+    CartScreen: vi.fn(() => null),
+    Packages: vi.fn(() => null),
+    content: { readPage: vi.fn(), readPageLinks: vi.fn() },
+    shop: { readMenu: vi.fn(), readSettings: vi.fn() },
+}));
+
+vi.mock('~/blocks/bundle/bundle', async () => ({
+    shownPackages: (_: unknown, packages: unknown) => packages,
+}));
+vi.mock('~/blocks/product-selection/product-selection', () => ({
+    shownDishes: (ids: string[], dishes: { id: string }[]) =>
+        dishes.filter(({ id }) => ids.includes(id)),
+}));
+vi.mock('~/features/cart/page/cart-screen', () => ({ CartScreen }));
+vi.mock('~/features/cart/server/load-cart', () => ({
+    loadCart: () => Promise.resolve({ kept: null, problem: null }),
+}));
+vi.mock('~/features/findability', () => ({
+    BreadcrumbKind: { Page: 'page' },
+}));
+vi.mock('~/features/menu', () => ({ PackageRow: Packages }));
+vi.mock('~/server/content', () => content);
+vi.mock('~/server/shop', () => shop);
+vi.mock('~/views/parts/read-trail', () => ({
+    readTrail: () => Promise.resolve([]),
+}));
+vi.mock('~/views/render-blocks', () => ({
+    Blocks: ({ blocks }: { blocks: { blockType: string }[] }) =>
+        blocks.map(({ blockType }) => blockType).join(),
+}));
+
+const CART = { blockType: 'cart', id: 'cart' };
+
+async function show(own: object = {}, others: object[] = []) {
+    const block = { ...CART, ...own };
+    const view = await Cart({
+        block,
+        page: {
+            address: '/cart/',
+            blocks: [block, ...others.map((one) => ({ ...CART, ...one }))],
+            id: 'page',
+            text: null,
+            title: 'Winkelmandje',
+        },
+        place: BlockPlace.Whole,
+        searchParams: Promise.resolve({}),
+    });
+    return render(view).container.textContent;
+}
+
+function shown() {
+    return (CartScreen.mock.lastCall as unknown as [object] | undefined)?.[0];
+}
+
+beforeEach(() => {
+    content.readPage.mockResolvedValue({
+        blocks: [
+            { blockType: 'product-selection', dishes: ['wrap'], id: 'chosen' },
+        ],
+        needsPassword: false,
+    });
+    content.readPageLinks.mockResolvedValue({ order: null, contact: null });
+    shop.readMenu.mockResolvedValue({
+        dishes: [sampleDish('wrap'), sampleDish('pizza')],
+        packages: [samplePackage()],
+    });
+    shop.readSettings.mockResolvedValue({ code: 'busy', values: {} });
+});
+
+afterEach(() => {
+    vi.clearAllMocks();
+});
+
+describe('the block Cart', () => {
+    it('gives the page the texts of the owner', async () => {
+        await show({
+            showsExtras: false,
+            text: 'Klopt alles?',
+            title: 'Jouw mandje',
+        });
+        expect(shown()).toMatchObject({
+            introduction: 'Klopt alles?',
+            orderUrl: '/producten/',
+            showsExtras: false,
+            title: 'Jouw mandje',
+        });
+    });
+
+    it('works with empty fields', async () => {
+        await show();
+        expect(shown()).toMatchObject({
+            introduction: '',
+            showsExtras: true,
+            title: 'Winkelmandje',
+        });
+    });
+
+    it('passes the favourites of the home page', async () => {
+        await show();
+        expect(shown()).toMatchObject({ favourites: [{ id: 'wrap' }] });
+    });
+
+    it('shows the packages and the other blocks of the page', async () => {
+        const text = await show({}, [
+            { blockType: 'bundle', id: 'packages' },
+            { blockType: 'accordion', id: 'questions' },
+        ]);
+        expect(Packages).toHaveBeenCalledOnce();
+        expect(text).toBe('accordion');
+    });
+});
