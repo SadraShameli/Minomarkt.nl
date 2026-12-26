@@ -181,6 +181,8 @@ const OF_OTHER_PARTS: readonly ProblemCode[] = [
     'already_done',
     'not_possible_now',
     'changed_meanwhile',
+    'still_used',
+    'condition_circle',
     'link_used',
     'link_expired',
     'link_unknown',
