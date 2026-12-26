@@ -1,0 +1,16 @@
+# Checklist: Places, Stock, Coupons and Points
+
+- [ ] CHK001 Is counting places described well enough to give the same answer as today, also for overlapping times? [T032]
+- [ ] CHK002 Is it clear when a place, a portion, a coupon and points are taken, and by which key? [T037]
+- [ ] CHK003 Has each of the four an end time for a checkout that fails halfway? [T032 to T034, T037]
+- [ ] CHK004 Is it written per ending what is given back: expiry, cancel, not picked up, refund of a part? [T036, T044, T049, T051]
+- [ ] CHK005 Is it clear who may go over the limit, and that this is shown? [T041, T052]
+- [ ] CHK006 Is the order of locks the same everywhere? [plan "Locks"]
+- [ ] CHK007 Is the stock of a choice kept apart from the stock of the dish on the same line? [T036]
+- [ ] CHK008 Is it clear what "ready" does with a dish that has no reservation? [plan "Stock"; T050]
+- [ ] CHK009 Does the count per person use account, email and phone together, also after personal data is erased? [T033]
+- [ ] CHK010 Is it clear how the welcome offer differs from a normal limit per person? [T023, T030]
+- [ ] CHK011 Are lots, expiry and debt of points described as they work today? [T034]
+- [ ] CHK012 Are earned points shown as pending until pickup, and final after it? [T055]
+- [ ] CHK013 Is the preorder rule complete: one day, the deadline, no stock limit? [T028, T032]
+- [ ] CHK014 Do the limits count the dishes in packages? [T028; carts 96 to 101]
