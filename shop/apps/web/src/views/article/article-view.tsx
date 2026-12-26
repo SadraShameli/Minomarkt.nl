@@ -1,3 +1,5 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+
 import { SplitTitle } from '~/components/motion/split-title';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -15,6 +17,7 @@ import {
     readArticles,
     readPageLinks,
 } from '~/server/content';
+import { readMenu } from '~/server/shop';
 
 import { ArticleCards } from '../parts/article-card';
 import { changedOn, readingTime } from '../parts/article-facts';
@@ -92,7 +95,8 @@ export async function ArticleView({
     readonly searchParams: SearchParams;
 }) {
     const { photo, title } = article;
-    const [trail, related] = await Promise.all([
+    const [menu, trail, related] = await Promise.all([
+        readMenu(),
         readTrail(article),
         readArticles().then((articles) =>
             readCards(relatedArticles(article, articles)),
@@ -105,7 +109,9 @@ export async function ArticleView({
                 <Panels>
                     <PageOpening
                         className={OPENING}
-                        introduction={[<ArticleFacts article={article} key="facts" />]}
+                        introduction={[
+                            <ArticleFacts article={article} key="facts" />,
+                        ]}
                         layout={OpeningLayout.Framed}
                         photo={
                             photo && (
@@ -126,6 +132,7 @@ export async function ArticleView({
                         trail={trail}
                     />
                     <ArticleText
+                        dishes={isProblem(menu) ? [] : menu.dishes}
                         page={{ ...article, blocks: [] }}
                         searchParams={searchParams}
                     />

@@ -1,3 +1,5 @@
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+
 import { Panel } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
@@ -8,16 +10,25 @@ import { READING_TEXT_MARK } from '../parts/reading-line';
 import { CONTENTS_LAYOUT } from '../plain/plain-view';
 import { PageText } from '../render-blocks';
 import type { PageContent, SearchParams } from '../types';
+import { linkDishNames } from './dish-links';
 
 const TEXT = 'min-w-0 text-pretty';
 
 interface ArticleTextProps {
+    readonly dishes: readonly Dish[];
     readonly page: PageContent;
     readonly searchParams: SearchParams;
 }
 
-export function ArticleText({ page, searchParams }: ArticleTextProps) {
-    const { sections, ...marked } = markSections(page);
+export function ArticleText({
+    dishes,
+    page,
+    searchParams,
+}: ArticleTextProps) {
+    const { sections, ...marked } = markSections({
+        ...page,
+        text: page.text && linkDishNames(page.text, dishes),
+    });
     const hasContents = sections.length > 0;
 
     return (
