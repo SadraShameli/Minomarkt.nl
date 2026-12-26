@@ -246,7 +246,8 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
-| `send-message` | `shop.message.queued`, job `messages`, "try again" | Sends one row of `message` | P04 |
+| `send-message` | `shop.message.queued`, job `messages` | Sends one row of `message` | P04 |
+| `retry-message` | Owner, page "Status" | Sends a failed message again and writes the log | P04 |
 | `block-address`, `release-address` | Lettermint's report, owner | `blocked_address`, also at Lettermint | P04 |
 | `forget-receiver` | `erase-person`, `clean-up` | Empties receiver and values in `message` and Medusa's notification | P04 |
 | `announce` | Every event the dashboard shows | Passes the kind of change and ids to the open dashboards | P04 |

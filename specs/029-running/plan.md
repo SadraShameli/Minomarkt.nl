@@ -130,6 +130,7 @@ One job at 04:00, one step per kind, at most 500 records at a time. Each step us
 | --- | --- | --- |
 | The rows of "How long data stays" in data-model.md | As there | As there |
 | `message` and Medusa's notifications | 90 days | Receiver and content go; the key stays, so nothing is sent twice |
+| `job_run`, also the rows `mail-events` with the numbers of Lettermint's reports | 90 days | Deleted |
 | Used or expired links, confirmations, sessions of Telegram, `telegram_update` | 7 days | Deleted, except `newsletter` links, which stay as long as their signup |
 | Carts | `ordering.cartDays`, with an account `ordering.cartDaysAccount` | Deleted, unless it became an order |
 | Newsletter signups that were never confirmed | 30 days | Deleted |
