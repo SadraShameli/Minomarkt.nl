@@ -30,7 +30,7 @@ export type OutsideSender = {
         subject: string,
     ) => Promise<SentCopy | null>;
     waits: readonly [Duration, ...Duration[]];
-    maximumAge: Duration | null;
+    maximumAge: Duration | null | ((subject: string) => Duration);
     findMissing?: (
         since: Date,
         scope: MedusaContainer,
@@ -164,9 +164,12 @@ export async function noteFailed(
     const attempts = isFirst ? 1 : row.attempts + 1;
     const failingSince = (isFirst ? null : row.failing_since) ?? now;
     const nextAttempt = add(now, waitAfter(sender.waits, attempts));
+    const maximumAge =
+        typeof sender.maximumAge === 'function'
+            ? sender.maximumAge(subject)
+            : sender.maximumAge;
     const isClosed =
-        sender.maximumAge !== null &&
-        nextAttempt > add(failingSince, sender.maximumAge);
+        maximumAge !== null && nextAttempt > add(failingSince, maximumAge);
     if (isClosed) {
         await sender.whenClosed?.(scope, subject);
     }
