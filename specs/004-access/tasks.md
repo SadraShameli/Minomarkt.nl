@@ -82,7 +82,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: base for FR-039 (P28)
   - Waits for: P03-T004, P03-T005
   - Done when: the parts under "What staff see" are hidden per role, no button for an export or import of Medusa is left, and a personal layout cannot be saved
-- [ ] **P03-T016** [P] **Text files of the dashboard.** `admin/i18n/index.ts`, `admin/i18n/access.ts`, and one empty file per part with dashboard pages: `content.ts`, `catalogue.ts`, `orders.ts`, `telegram.ts`, `printing.ts`, `reports.ts`, `messages.ts`, `customers.ts`, `requests.ts`, `google.ts`, `settings.ts`. Dutch is the default. Holds the missing Dutch line of Medusa's second-step screen.
+- [x] **P03-T016** [P] **Text files of the dashboard.** `admin/i18n/index.ts`, `admin/i18n/access.ts`, and one empty file per part with dashboard pages: `content.ts`, `catalogue.ts`, `orders.ts`, `telegram.ts`, `printing.ts`, `reports.ts`, `messages.ts`, `customers.ts`, `requests.ts`, `google.ts`, `settings.ts`. Dutch is the default. Holds the missing Dutch line of Medusa's second-step screen.
   - Lines: base for FR-039 (P28)
   - Waits for: nothing
   - Done when: a part adds a text by changing only its own file
@@ -108,7 +108,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group G: Store of settings
 
-- [ ] **P03-T021** [P] **Keys.** `modules/system/settings/cipher.ts`, `cipher.test.ts`. AES-256-GCM with a new random start per value, and the mark of the main key.
+- [x] **P03-T021** [P] **Keys.** `modules/system/settings/cipher.ts`, `cipher.test.ts`. AES-256-GCM with a new random start per value, and the mark of the main key.
   - Lines: base for FR-055 (P23) and the settings of P28
   - Waits for: nothing
   - Done when: the tests cover a changed letter, another main key, and an empty value

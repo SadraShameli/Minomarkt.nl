@@ -45,7 +45,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T001
   - **Done when**: no shape has a loose text where a fixed value exists, and no `any`
 
-- [ ] **P02-T003** [P] (A) Problems, events, dates and phone numbers
+- [x] **P02-T003** [P] (A) Problems, events, dates and phone numbers
   - **Files**: `packages/shared/src/problems.ts`, `events.ts`, `dates.ts`, `dates.test.ts`, `phone.ts`, `phone.test.ts`
   - **Lines**: FR-016
   - **Rules**: M12

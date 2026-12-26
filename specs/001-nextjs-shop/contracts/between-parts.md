@@ -110,6 +110,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `requireTelegramPerson` | `modules/staff/access/telegram-person.ts` | `(scope, chatId, userId) => Promise<StaffPerson>` |
 | `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key)` |
 | `requireCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId }>`. Compares the token with `sessions_valid_after` |
+| `encryptText`, `decryptText` | `modules/system/settings/cipher.ts` | `(value) => string`; `(stored) => string`, throws when it cannot be read. Text only: a file goes in as base64 |
 | `askConfirmation`, `useConfirmation`, `cancelConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines)`; `(scope, person, code) => content` |
 | `logAction` | `workflows/access/log-action.ts` | Step: `{ person, action, subject, result, details, key }`. Also queues the line in the topic "Log" (`staff_log`) |
 | `readSettings`, `readKey` | `modules/system/settings/read.ts` | `(group, { fresh? })`; `(group, name) => { ok, value }` or `{ ok: false, reason }` |
