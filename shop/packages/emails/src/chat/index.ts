@@ -1,10 +1,18 @@
 import type { ChatMessage } from '../define.ts';
 import { accountNew } from './account.ts';
+import {
+    botBlocked,
+    botPromoted,
+    botRemoved,
+    chatRenumbered,
+} from './bot.ts';
 import { chargeback } from './chargeback.ts';
 import { dishNoVat, preorderNoLimit, publishRefused } from './dish-check.ts';
 import { emailByHand } from './email-by-hand.ts';
 import { generalAlerts } from './general.ts';
+import { keysUnreadable } from './keys.ts';
 import { latePayment } from './late-payment.ts';
+import { messageFailed } from './message-failed.ts';
 import { optOutFailed } from './opt-out-failed.ts';
 import { orderFailed } from './order-failed.ts';
 import { outsideRefund } from './outside-refund.ts';
@@ -52,5 +60,11 @@ export const chatMessages: readonly ChatMessage[] = [
     emailByHand,
     requestNew,
     reviewNew,
+    messageFailed,
+    botRemoved,
+    botBlocked,
+    botPromoted,
+    chatRenumbered,
+    keysUnreadable,
     ...generalAlerts,
 ];

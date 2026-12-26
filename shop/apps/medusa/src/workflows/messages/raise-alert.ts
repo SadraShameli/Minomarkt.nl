@@ -142,6 +142,7 @@ async function readChats(
     const chats = await readOpenChats(scope);
     switch (kind) {
         case AlertKind.BotBlocked:
+        case AlertKind.BotRemoved:
             return chats.filter(({ last_fault }) => last_fault !== kind);
         case AlertKind.RequestNew: {
             const { form } = ALERT_VALUES[kind].parse(values).request;

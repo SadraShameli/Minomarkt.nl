@@ -5,13 +5,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ChatAudience, type ChatMessage } from '../define.ts';
 import { DashboardPage } from '../lib/addresses.ts';
-import {
-    dueText,
-    messageFailedText,
-    setupText,
-    technicalText,
-    telegramText,
-} from '../lib/alert-texts.ts';
+import { dueText, technicalText } from '../lib/alert-texts.ts';
 import { momentText } from '../lib/dutch.ts';
 import { PAY_METHOD_NAMES } from '../lib/names.ts';
 import { IN_THE_KITCHEN, untilExpired, whileOrderIs } from '../lib/useful.ts';
@@ -22,7 +16,6 @@ import {
     toPage,
     toSettings,
 } from './alert.ts';
-import { ButtonText } from './texts.ts';
 
 export const generalAlerts: readonly ChatMessage[] = [
     defineAlert(AlertKind.OrderNew, {
@@ -117,50 +110,6 @@ export const generalAlerts: readonly ChatMessage[] = [
                 'Bekijk het verzoek en antwoord de klant.',
             ],
             title: `Herroeping van bestelling #${number} aangevraagd`,
-        }),
-    }),
-    defineAlert(AlertKind.MessageFailed, {
-        label: 'Bericht blijft mislukken',
-        tell: (values) => ({
-            ...messageFailedText(values),
-            links: [toPage(DashboardPage.Status)],
-        }),
-    }),
-    defineAlert(AlertKind.BotRemoved, {
-        label: 'Bot verwijderd uit een chat',
-        tell: (values) => ({
-            ...telegramText(values),
-            links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.BotBlocked, {
-        label: 'Bot geblokkeerd',
-        tell: (values) => ({
-            ...telegramText(values),
-            links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.BotPromoted, {
-        label: 'Bot is beheerder van een chat',
-        tell: (values) => ({
-            ...telegramText(values),
-            links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.ChatRenumbered, {
-        label: 'Groep heeft een nieuw nummer',
-        tell: (values) => ({
-            ...telegramText(values),
-            links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.KeysUnreadable, {
-        label: 'Koppeling werkt niet',
-        tell: (values) => ({
-            ...setupText(values),
-            links: [
-                toSettings(SettingGroup.Keys, ButtonText.OpenDashboard),
-            ],
         }),
     }),
     defineAlert(AlertKind.MailboxConfirm, {
