@@ -20,6 +20,7 @@ import {
     type StockPlace,
     takePieces,
     underStockLock,
+    withAdjustedStock,
 } from './stock-levels.ts';
 
 export interface StockLine {
@@ -239,26 +240,28 @@ async function saveHold(
         metadata: { givenBack: target.givenBack, used: target.used },
         quantity: target.held,
     };
-    if (stored !== undefined && isEmpty) {
-        await inventory.softDeleteReservationItems([stored.id]);
-    } else if (stored !== undefined) {
-        await inventory.updateReservationItems({ ...content, id: stored.id });
-    } else if (!isEmpty) {
-        await inventory.createReservationItems({
-            ...content,
-            external_id: target.externalId,
-            inventory_item_id: target.itemId,
-            location_id: target.locationId,
-        });
-    }
     const returned = (stored?.used ?? 0) - target.used;
-    if (returned !== 0) {
-        await inventory.adjustInventory(
-            target.itemId,
-            target.locationId,
-            returned,
-        );
-    }
+    await withAdjustedStock(
+        scope,
+        [{ ...target, pieces: returned }],
+        async () => {
+            if (stored !== undefined && isEmpty) {
+                await inventory.softDeleteReservationItems([stored.id]);
+            } else if (stored !== undefined) {
+                await inventory.updateReservationItems({
+                    ...content,
+                    id: stored.id,
+                });
+            } else if (!isEmpty) {
+                await inventory.createReservationItems({
+                    ...content,
+                    external_id: target.externalId,
+                    inventory_item_id: target.itemId,
+                    location_id: target.locationId,
+                });
+            }
+        },
+    );
 }
 
 function isSameHold(one: ChoiceHold, other: ChoiceHold): boolean {
@@ -412,8 +415,8 @@ const holdChoiceStockStep = createStep(
         { allowBackorder, lines, orderId }: HoldChoiceStock,
         { container },
     ) => {
-        const allLines = lines ?? (await readStockLines(container, orderId));
-        const wanted = allLines.flatMap((line) =>
+        const present = await readStockLines(container, orderId);
+        const wanted = (lines ?? present).flatMap((line) =>
             line.pieces > 0
                 ? [...new Set(line.choiceIds)].map((choiceId) => ({
                       choiceId,
@@ -422,10 +425,11 @@ const holdChoiceStockStep = createStep(
                   }))
                 : [],
         );
-        const stored = await readHolds(
-            container,
-            allLines.map(({ lineId }) => lineId),
-        );
+        const stored = await readHolds(container, [
+            ...new Set(
+                [...present, ...(lines ?? [])].map(({ lineId }) => lineId),
+            ),
+        ]);
         const planned = planHolds(
             wanted,
             stored,
