@@ -177,6 +177,22 @@ const photos = {
     search: 'Zoek op naam',
 };
 
+const system = {
+    away: 'Niet terug na 5 minuten. De programma’s erna blijven gewoon draaien.',
+    back: 'Terug',
+    medusa: 'Winkelsysteem en dashboard',
+    needsRestart: 'Deze wijziging telt pas als de winkel opnieuw is gestart.',
+    refresh: 'Caches legen',
+    refreshed: 'De caches zijn leeg.',
+    refreshedInPart: 'Dit gaf geen antwoord: {{places}}.',
+    restart: 'Winkel opnieuw starten',
+    shop: 'winkelsysteem',
+    site: 'site',
+    waiting: 'Wacht op zijn beurt',
+    web: 'Site',
+    worker: 'Taken op de achtergrond',
+};
+
 const versions = {
     empty: 'leeg',
     explanation:
@@ -207,5 +223,6 @@ export const settings = {
     page,
     photos,
     results: RESULT_NAMES,
+    system,
     versions,
 };
