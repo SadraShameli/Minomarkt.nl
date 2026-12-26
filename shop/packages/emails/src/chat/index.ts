@@ -30,6 +30,7 @@ import {
     pointsSkipped,
 } from './points.ts';
 import { refundFailed } from './refund-failed.ts';
+import { reportMessages } from './report-message.ts';
 import { requestNew } from './request.ts';
 import { reviewNew } from './review.ts';
 import { smsFailed } from './sms-failed.ts';
@@ -71,4 +72,5 @@ export const chatMessages: readonly ChatMessage[] = [
     chatRenumbered,
     keysUnreadable,
     ...generalAlerts,
+    ...reportMessages,
 ];
