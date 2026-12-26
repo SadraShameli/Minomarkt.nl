@@ -116,6 +116,7 @@ final class ExampleSettings
         'woocommerce_price_num_decimals' => '2',
         'woocommerce_prices_include_tax' => 'yes',
         'woocommerce_tax_based_on' => 'base',
+        'woocommerce_tax_display_cart' => 'incl',
         'woocommerce_tax_round_at_subtotal' => 'no',
         'woocommerce_weight_unit' => 'kg',
     ];
@@ -127,7 +128,7 @@ final class ExampleSettings
         }
 
         $points = $cart['points'];
-        $welcome = array_find($cart['discounts'], static fn (array $discount): bool => $discount['welcome'] ?? false);
+        $welcomeCode = self::welcomeCode($cart);
         ExampleFields::set('options', [
             'loyalty_enabled' => 1,
             'loyalty_earn_rate' => $points['earnRate'],
@@ -135,16 +136,28 @@ final class ExampleSettings
             'loyalty_point_value' => $points['pointValueHundredths'] / 10000,
             'loyalty_min_redeem_points' => $points['minimumPoints'],
             'loyalty_max_redeem_mode' => $points['maximumKind'],
-            'loyalty_max_redeem_value' => $points['maximumKind'] === 'fixed' ? $points['maximumValue'] / 100 : $points['maximumValue'],
+            'loyalty_max_redeem_value' => self::maximumValue($points),
             'shopping_is_shopping_enabled' => 1,
             'shopping_deposit_mode' => $cart['depositMode'],
             'pickup_max_total_items' => 100,
             'pickup_max_total_weight_kg' => 50,
             'pickup_max_items_per_product' => 20,
-            'welcome_offer_enabled' => $welcome === null ? 0 : 1,
-            'welcome_offer_coupon' => $welcome === null ? '' : ExampleCoupons::code($welcome['code']),
+            'welcome_offer_enabled' => $welcomeCode === '' ? 0 : 1,
+            'welcome_offer_coupon' => $welcomeCode,
         ]);
         WP_CLI::add_wp_hook('acf/pre_load_value', ExampleFields::read(...), PHP_INT_MAX, 3);
+    }
+
+    private static function welcomeCode(array $cart): string
+    {
+        $welcome = array_find($cart['discounts'], static fn (array $discount): bool => $discount['welcome'] ?? false);
+
+        return $welcome === null ? '' : ExampleCoupons::code($welcome['code']);
+    }
+
+    private static function maximumValue(array $points): float
+    {
+        return $points['maximumKind'] === 'fixed' ? $points['maximumValue'] / 100.0 : (float) $points['maximumValue'];
     }
 
     public static function check(array $cart): void
@@ -159,6 +172,9 @@ final class ExampleSettings
             && $loyalty->pointValue() === $points['pointValueHundredths'] / 10000
             && $loyalty->minRedeemPoints() === $points['minimumPoints']
             && $loyalty->maxRedeemMode()->value === $points['maximumKind']
+            && $loyalty->maxRedeemValue() === self::maximumValue($points)
+            && $options->welcomeOffer()->isEnabled() === (self::welcomeCode($cart) !== '')
+            && $options->welcomeOffer()->couponCode() === self::welcomeCode($cart)
             && $options->shopping()->isShoppingEnabled()
             && $options->shopping()->depositMode()->value === $cart['depositMode']
             && [$pickup->maxTotalItems(), $pickup->maxTotalWeightKg(), $pickup->maxItemsPerProduct()] === [100, 50, 20];
@@ -598,7 +614,7 @@ final class CurrentShopCommand
         $readings = [];
         foreach ($carts as $cart) {
             putenv(self::EXAMPLE . '=' . json_encode([...$examples, 'cart' => $cart], JSON_THROW_ON_ERROR));
-            $run = WP_CLI::launch_self('example-carts one', [], [], false, true, ['require' => __FILE__]);
+            $run = WP_CLI::launch_self('example-carts one', [], ['require' => __FILE__], false, true);
             $start = strrpos($run->stdout, self::RESULT);
             if ($run->return_code !== 0 || $start === false) {
                 WP_CLI::error(sprintf('Cart %d: %s', $cart['number'], trim($run->stderr . $run->stdout)));

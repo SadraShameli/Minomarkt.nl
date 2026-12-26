@@ -1,3 +1,6 @@
+import { asValue } from '@medusajs/framework/awilix';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
 import {
     addDays,
     addMinutes,
@@ -36,6 +39,7 @@ const rules = {
 
 let shop: StartedShop;
 let pickup: PickupService;
+let withoutRedisLock: MedusaContainer;
 let day = addDays(dayOf(new Date()), 1);
 
 function holdFor(minutes: number): Date {
@@ -82,19 +86,30 @@ async function endHold({ id }: Booking): Promise<void> {
 beforeAll(async () => {
     shop = await startShop();
     pickup = shop.scope.resolve<PickupService>(PICKUP_MODULE);
+    withoutRedisLock = shop.scope.createScope();
+    withoutRedisLock.register(
+        Modules.LOCKING,
+        asValue({
+            execute: (_: string, work: () => Promise<unknown>) => work(),
+        }),
+    );
 });
 
 afterAll(() => shop.stop());
 
-describe('the last place of a time', () => {
+describe.each([
+    ['with', () => shop.scope, 1],
+    ['without', () => withoutRedisLock, 7],
+])("the last place of a time, %s Redis' lock", (_, scopeOf, daysOn) => {
     beforeAll(() => {
-        day = addDays(dayOf(new Date()), 1);
+        day = addDays(dayOf(new Date()), daysOn);
     });
 
     it('goes to one of twenty carts that ask at once', async () => {
-        const carts = Array.from({ length: 20 }, (_, index) => `cart_${index}`);
         const results = await Promise.allSettled(
-            carts.map((cartId) => take(cartId)),
+            Array.from({ length: 20 }, (_, index) =>
+                pickup.take(scopeOf(), request(`cart_${daysOn}_${index}`)),
+            ),
         );
         const refused = results.flatMap((result) =>
             result.status === 'rejected'
@@ -104,11 +119,88 @@ describe('the last place of a time', () => {
         expect(refused).toEqual(Array(19).fill(ProblemCode.TimeFull));
         expect(await pickup.listPickupBookings({ day })).toHaveLength(1);
     });
+
+    it('goes to one of two orders that move to it at once', async () => {
+        const target = addDays(day, 1);
+        const orders = [`order_${daysOn}_one`, `order_${daysOn}_two`];
+        const starts = ['13:00', '14:00'];
+        for (const [index, orderId] of orders.entries()) {
+            const start = starts[index] ?? '15:00';
+            await pickup.take(scopeOf(), {
+                ...request(orderId),
+                owner: { orderId },
+                wanted: {
+                    rule: TimeRule.Any,
+                    startsAt: momentOf(day, start),
+                    endsAt: addMinutes(momentOf(day, start), 30),
+                },
+                holdUntil: null,
+            });
+        }
+        const problems = await Promise.all(
+            orders.map((orderId) =>
+                problemOf(
+                    pickup.move(scopeOf(), {
+                        ...rules,
+                        orderId,
+                        wanted: {
+                            rule: TimeRule.Offered,
+                            chosen: {
+                                day: target,
+                                start: '18:00',
+                                end: '18:30',
+                            },
+                            onlyDay: null,
+                        },
+                        mayGoOver: null,
+                    }),
+                ),
+            ),
+        );
+        expect(problems).toContain(undefined);
+        expect(problems).toContain(ProblemCode.TimeFull);
+        expect(
+            await pickup.listPickupBookings({ day: target }),
+        ).toHaveLength(1);
+    });
+
+    it('never frees a hold that is renewed on another day', async () => {
+        const cartId = `cart_${daysOn}_renewed`;
+        const old = await pickup.take(scopeOf(), {
+            ...request(cartId),
+            wanted: {
+                rule: TimeRule.Any,
+                startsAt: momentOf(day, '16:00'),
+                endsAt: momentOf(day, '16:30'),
+            },
+        });
+        await endHold(old);
+        const target = addDays(day, 1);
+        const [renewed] = await Promise.allSettled([
+            pickup.take(scopeOf(), {
+                ...request(cartId),
+                wanted: {
+                    rule: TimeRule.Offered,
+                    chosen: { day: target, start: '19:00', end: '19:30' },
+                    onlyDay: null,
+                },
+            }),
+            pickup.freeEnded(scopeOf(), { cartId }),
+        ]);
+        expect(renewed.status).toBe('fulfilled');
+        expect(
+            await pickup.listPickupBookings({
+                cart_id: cartId,
+                day: target,
+                state: BookingState.Active,
+            }),
+        ).toHaveLength(1);
+    });
 });
 
 describe('a booking', () => {
     beforeAll(() => {
-        day = addDays(dayOf(new Date()), 2);
+        day = addDays(dayOf(new Date()), 12);
     });
 
     it('is one row for a cart that asks twice', async () => {
@@ -214,7 +306,7 @@ describe('a booking', () => {
 
 describe('a closed day', () => {
     beforeAll(() => {
-        day = addDays(dayOf(new Date()), 6);
+        day = addDays(dayOf(new Date()), 16);
     });
 
     it('is refused as soon as it is closed', async () => {

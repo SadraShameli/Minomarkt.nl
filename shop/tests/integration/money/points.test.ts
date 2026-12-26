@@ -229,6 +229,41 @@ describe('the points of an order', () => {
         expect((await points.readBalance(customerId)).balance).toBe(100);
     });
 
+    it('change while held only through hold', async () => {
+        const customerId = await customerWith(100);
+        const owner = { orderId: newId('order'), cartId: null };
+        await hold(customerId, 60, owner);
+        await expect(
+            points.giveBack(shop.scope, {
+                ...owner,
+                customerId,
+                key: newId('key'),
+                cause: PointsCause.OrderChanged,
+                points: 20,
+            }),
+        ).rejects.toThrow('Change held points with hold');
+        expect((await points.readBalance(customerId)).free).toBe(40);
+        await hold(customerId, 45, owner);
+        expect((await points.readBalance(customerId)).free).toBe(55);
+    });
+
+    it('change while pending only through earn', async () => {
+        const customerId = newId('cus');
+        const orderId = newId('order');
+        await earn(customerId, orderId, 23, PointsState.Pending);
+        await expect(
+            points.reverse(shop.scope, {
+                customerId,
+                orderId,
+                key: newId('key'),
+                cause: PointsCause.Refunded,
+                points: 5,
+            }),
+        ).rejects.toThrow('pending points with earn');
+        await earn(customerId, orderId, 18, PointsState.Pending);
+        expect((await points.readBalance(customerId)).pending).toBe(18);
+    });
+
     it('wait until the pickup, and wait again after a step back', async () => {
         const customerId = newId('cus');
         const orderId = newId('order');

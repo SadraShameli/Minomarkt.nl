@@ -1,0 +1,8 @@
+import type { NextConfig } from 'next';
+
+export const PHOTO_SETTINGS = {
+    deviceSizes: [480, 640, 900, 1200, 1600, 2048],
+    formats: ['image/avif', 'image/webp'],
+    imageSizes: [],
+    localPatterns: [{ pathname: '/api/media/file/**', search: '' }],
+} satisfies NextConfig['images'];

@@ -18,7 +18,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
 
 ## Tasks
 
-- [ ] **P20-T001 All kinds, their values and invented data**
+- [x] **P20-T001 All kinds, their values and invented data**
   - Files: `packages/emails/src/messages/index.ts`, one file per kind under `messages/orders/`, `customers/`, `shop/`, `staff/`, `sms/` with kind, schema, group, label, start value and `isStillUseful`; `packages/emails/src/samples/`; `apps/medusa/src/api/rules/messages.ts`
   - Does: the rows of `ADMIN_RULES` for every address of this part, also the stop links, the stock alerts and the mailbox, so that no address of T008, T013 and T014 stays closed; every value of `MessageKind`, and every mail in the table "Alerts to staff" of the contract, with the content of the plan's tables A to H and SMS, so that other parts can queue at once. The lead merges this task before the others
   - Lines: FR-062

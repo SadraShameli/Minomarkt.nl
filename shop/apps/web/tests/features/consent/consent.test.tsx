@@ -142,6 +142,20 @@ describe('saving a choice', () => {
         expect(runsUntilRefused(Statistics)).toBe(false);
     });
 
+    it('refuses in a browser that blocks all storage', async () => {
+        vi.spyOn(document, 'cookie', 'set').mockImplementation(() => undefined);
+        vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+            throw new DOMException('blocked', 'SecurityError');
+        });
+        const { onConsentChange, runsUntilRefused, saveChoice } =
+            await loadConsent();
+        const changed = vi.fn();
+        onConsentChange(changed);
+        saveChoice({ statistics: false, marketing: false });
+        expect(runsUntilRefused(Statistics)).toBe(false);
+        expect(changed).toHaveBeenCalledOnce();
+    });
+
     it('starts nothing on a yes that cannot be saved', async () => {
         vi.spyOn(document, 'cookie', 'set').mockImplementation(() => undefined);
         const { currentConsent, saveChoice, whenAllowed } = await loadConsent();

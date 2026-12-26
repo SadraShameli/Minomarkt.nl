@@ -113,7 +113,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T031
   - Done when: every file of `assets/icons/line` and every brand icon of `assets/icons` has its name here, looked at side by side
 
-- [ ] **P05-T012 [P] All drawings**
+- [x] **P05-T012 [P] All drawings**
   - Files: `apps/web/src/components/drawings/*.tsx`, `index.ts`, `drawing.tsx`, `motions/index.ts`, `apps/web/src/app/(site)/onderdelen/examples/drawings.tsx`
   - Does: the 69 drawings of the plan (41, 10, 15 and 3) with theme colours and a name on each moving part; `index.ts` gives the list with Dutch names for the choice in the content admin; `motions/index.ts` names the 38 movements, each with a file that does nothing at the start
   - Lines: `SC-013`

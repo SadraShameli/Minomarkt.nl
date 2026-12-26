@@ -1,0 +1,200 @@
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+
+import type { AlertValues } from './alerts.ts';
+import { amountText, dateText, dayText, momentText } from './dutch.ts';
+import {
+    BACKUP_PART_NAMES,
+    KEY_FAULT_TEXTS,
+    SERVICE_NAMES,
+} from './names.ts';
+
+export interface AlertText {
+    title: string;
+    paragraphs: readonly string[];
+}
+
+export type SetupValues = AlertValues<
+    | typeof AlertKind.DishNoVat
+    | typeof AlertKind.PreorderNoLimit
+    | typeof AlertKind.KeysUnreadable
+>;
+
+export type TelegramValues = AlertValues<
+    | typeof AlertKind.BotRemoved
+    | typeof AlertKind.BotBlocked
+    | typeof AlertKind.BotPromoted
+    | typeof AlertKind.ChatRenumbered
+>;
+
+export type TechnicalValues = AlertValues<
+    | typeof AlertKind.ChoiceStockWrong
+    | typeof AlertKind.SearchRefreshRefused
+    | typeof AlertKind.GoogleFailed
+    | typeof AlertKind.FiguresDiffer
+    | typeof AlertKind.EraseFailed
+    | typeof AlertKind.JobFailed
+    | typeof AlertKind.BackupLate
+    | typeof AlertKind.RestoreCheck
+>;
+
+export function setupText(values: SetupValues): AlertText {
+    switch (values.alert) {
+        case AlertKind.DishNoVat:
+            return {
+                title: 'Gerecht zonder btw-tarief',
+                paragraphs: [
+                    `${values.name} heeft geen btw-tarief.`,
+                    'Vul het tarief in bij het gerecht.',
+                ],
+            };
+        case AlertKind.PreorderNoLimit:
+            return {
+                title: 'Pre-order zonder maximum',
+                paragraphs: [
+                    `${values.name} is een pre-order zonder voorraad, dus er is geen maximum.`,
+                    'Vul bij het gerecht in hoeveel je er kunt maken.',
+                ],
+            };
+        case AlertKind.KeysUnreadable:
+            return {
+                title: `${SERVICE_NAMES[values.service]} werkt niet`,
+                paragraphs: [
+                    KEY_FAULT_TEXTS[values.fault],
+                    'Controleer de koppeling bij de instellingen.',
+                ],
+            };
+    }
+}
+
+export function telegramText(values: TelegramValues): AlertText {
+    switch (values.alert) {
+        case AlertKind.BotRemoved:
+            return {
+                title: 'Telegram-bot verwijderd',
+                paragraphs: [
+                    `De bot is verwijderd uit ${values.chat}. Daar komen geen bestellingen en meldingen meer binnen.`,
+                    'Voeg de bot opnieuw toe als dit niet de bedoeling was.',
+                ],
+            };
+        case AlertKind.BotBlocked:
+            return {
+                title: 'Telegram-bot geblokkeerd',
+                paragraphs: [
+                    `De bot kan niets meer sturen naar ${values.chat}. Daar komen geen bestellingen en meldingen meer binnen.`,
+                    'Hef de blokkade op in Telegram.',
+                ],
+            };
+        case AlertKind.BotPromoted:
+            return {
+                title: 'Telegram-bot is beheerder',
+                paragraphs: [
+                    `De bot is beheerder van ${values.chat}. De onderwerpen worden nu gemaakt.`,
+                ],
+            };
+        case AlertKind.ChatRenumbered:
+            return {
+                title: 'Telegram-groep heeft een nieuw nummer',
+                paragraphs: [
+                    `${values.chat} heeft een nieuw nummer gekregen. Dat is vanzelf aangepast, je hoeft niets te doen.`,
+                ],
+            };
+    }
+}
+
+export function technicalText(values: TechnicalValues): AlertText {
+    switch (values.alert) {
+        case AlertKind.ChoiceStockWrong:
+            return {
+                title: 'Voorraad van een keuze klopt niet',
+                paragraphs: [
+                    `De voorraad van ${values.choice} bij ${values.name} kon niet worden hersteld${
+                        values.orderNumber
+                            ? ` voor bestelling #${values.orderNumber}`
+                            : ''
+                    }.`,
+                    'Controleer het aantal bij het gerecht.',
+                ],
+            };
+        case AlertKind.SearchRefreshRefused:
+            return {
+                title: 'Zoeklijst niet vernieuwd',
+                paragraphs: [
+                    `De nieuwe zoeklijst had ${values.found} regels, de huidige heeft er ${values.present}. Daarom blijft de huidige staan.`,
+                    'Controleer of alle gerechten en pagina’s er nog zijn.',
+                ],
+            };
+        case AlertKind.GoogleFailed:
+            return {
+                title: 'Google niet bijgewerkt',
+                paragraphs: [
+                    `${values.dish ?? 'Het menu'} kon niet naar Google worden gestuurd.`,
+                    'We proberen het vanzelf opnieuw. Controleer de koppeling met Google als dit blijft gebeuren.',
+                ],
+            };
+        case AlertKind.FiguresDiffer:
+            return {
+                title: 'Cijfers kloppen niet',
+                paragraphs: [
+                    `Twee manieren van optellen verschillen ${amountText(values.differenceCents)} over ${dayText(values.from)} tot en met ${dayText(values.until)}.`,
+                    'Gebruik deze cijfers nog niet voor de aangifte.',
+                ],
+            };
+        case AlertKind.EraseFailed:
+            return {
+                title: 'Gegevens nog niet gewist',
+                paragraphs: [
+                    `Het verzoek van ${dateText(values.confirmedAt)} om gegevens te wissen is na 7 dagen nog niet klaar.`,
+                    'Bekijk het verzoek en probeer het opnieuw.',
+                ],
+            };
+        case AlertKind.JobFailed:
+            return {
+                title: 'Taak mislukt',
+                paragraphs: [
+                    `De taak ${values.job}${
+                        values.part ? ` (${values.part})` : ''
+                    } is mislukt op ${momentText(values.failedAt)}.`,
+                    'Bekijk de status van de taken.',
+                ],
+            };
+        case AlertKind.BackupLate:
+            return {
+                title: 'Reservekopie loopt achter',
+                paragraphs: [
+                    `Dit onderdeel loopt achter: ${BACKUP_PART_NAMES[values.part]}. ${
+                        values.lastGoodAt
+                            ? `De laatste keer dat het lukte was ${momentText(values.lastGoodAt)}.`
+                            : 'Het is nog niet eerder gelukt.'
+                    }`,
+                    'Bekijk de status van de reservekopieën.',
+                ],
+            };
+        case AlertKind.RestoreCheck:
+            return {
+                title: 'Betalingen zonder bestelling',
+                paragraphs: [
+                    `Na het terugzetten van de kopie ${
+                        values.payments === 1
+                            ? 'is er 1 betaling'
+                            : `zijn er ${values.payments} betalingen`
+                    } zonder bestelling.`,
+                    'Controleer ze bij Mollie en neem contact op met de klant.',
+                ],
+            };
+    }
+}
+
+export function messageFailedText({
+    message,
+    orderNumber,
+}: AlertValues<typeof AlertKind.MessageFailed>): AlertText {
+    return {
+        title: 'Bericht niet verstuurd',
+        paragraphs: [
+            `Het bericht "${message}"${
+                orderNumber ? ` bij bestelling #${orderNumber}` : ''
+            } kon na meerdere pogingen niet worden verstuurd.`,
+            'Bekijk de status en probeer het daar opnieuw.',
+        ],
+    };
+}

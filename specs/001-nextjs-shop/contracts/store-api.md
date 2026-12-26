@@ -84,6 +84,7 @@ The card token is used once. It is never stored, logged or sent to Sentry.
 | `POST /orders/:id/returned` | Back from Mollie: `settle-payment` at once | P13 | |
 | `POST /orders/:id/withdraw` | Request to withdraw. Off at the start, switch `ordering.withdrawalEnabled` | P13 | Site form |
 | `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder, Reorder click |
+| `POST /orders/:id/review-question?key=` | Answers `{ ask: true }` only the first time for an order that is received: then the page may ask for a review at Google. Fills "Asked for a Google review at" of `order_record` | P13 | |
 | `GET /orders/:id/receipt?key=` | Receipt as PDF, never cached | P18 | |
 
 ### Account
@@ -208,6 +209,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `mino-checkout-draft` | Tab | What was typed in the checkout, until the server has it | Until the order, or the tab closes | P13 |
 | `mino-form-draft` | Tab | What was typed in an account form when the session ended | 1 hour, or the tab closes | P14 |
 | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` | Browser | Choices on the page Menu TV | Until cleared | P24 |
+| `sentryReplaySession` | Tab | Keeps a Sentry recording together, only after a yes to statistics | Until the tab closes | P29 |
 
 No other storage is used. A private page sets no cookie for measuring.
 

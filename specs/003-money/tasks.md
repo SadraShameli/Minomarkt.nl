@@ -241,7 +241,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T008, T013
   - **Done when**: an order keeps its rate when it is changed after a new rate came in
 
-- [ ] **P02-T026** [P] (A) Versions and price history
+- [x] **P02-T026** [P] (A) Versions and price history
   - **Files**: `medusa/workflows/hooks/products.ts`, `medusa/workflows/hooks/prices.ts`, `medusa/workflows/catalogue/write-price-change.ts`, `medusa/workflows/catalogue/write-version.ts`, `medusa/workflows/catalogue/require-vat-rate.ts`, `medusa/jobs/check-prices.ts`, `medusa/workflows/catalogue/write-price-change.test.ts`
   - **Lines**: FR-008
   - **Rules**: M9
@@ -313,7 +313,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T007, T013
   - **Done when**: the same key twice gives one entry, and the balance always equals the history
 
-- [ ] **P02-T035** [P] (B) Mollie
+- [x] **P02-T035** [P] (B) Mollie
   - **Files**: `medusa/modules/mollie/client.ts`, `modules/mollie/provider.ts`, `modules/mollie/index.ts`, `modules/mollie/schemas.ts`, `modules/mollie/client.test.ts`, `modules/mollie/provider.test.ts`
   - **Lines**: Mollie, Paying, FR-068
   - **Rules**: M2, M4, M6, M7
@@ -321,7 +321,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T008, T013, T014
   - **Done when**: no path sends money for a key of Medusa itself, and "no answer" can never be read as "failed"
 
-- [ ] **P02-T036** [P] (B) Stock of dishes and choices
+- [x] **P02-T036** [P] (B) Stock of dishes and choices
   - **Files**: `medusa/workflows/stock/choice-stock.ts`, `medusa/workflows/stock/dish-stock.ts`, `medusa/workflows/stock/choice-stock.test.ts`
   - **Lines**: SC-006
   - **Rules**: M19
