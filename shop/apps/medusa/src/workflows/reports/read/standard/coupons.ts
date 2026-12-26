@@ -60,11 +60,7 @@ async function readDiscounts(
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
             entity: 'order',
-            fields: [
-                'id',
-                'items.adjustments.amount',
-                'items.adjustments.code',
-            ],
+            fields: ['id', 'items.*', 'items.adjustments.*'],
             filters: { id: [...orderIds] },
         });
     const orders = new Map(

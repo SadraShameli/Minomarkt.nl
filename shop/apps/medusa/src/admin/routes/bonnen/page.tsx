@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { isActive } from '../../../modules/printing/job-machine.ts';
+import { OwnerOnly } from '../../components/access/owner-only.tsx';
 import { momentText } from '../../lib/moment-text.ts';
 import { FileKind, PRINT_ADDRESSES } from '../../lib/printing/api.ts';
 import {
@@ -22,6 +23,7 @@ import {
 } from '../../lib/printing/show-jobs.ts';
 import { usePrintBoard } from '../../lib/printing/use-print-board.ts';
 import { JobList } from './job-list.tsx';
+import { PrintSettings } from './print-settings.tsx';
 import { ReceiptPreview } from './receipt-preview.tsx';
 import { SoundSwitch } from './sound-switch.tsx';
 import { Stations } from './stations.tsx';
@@ -103,7 +105,7 @@ export default function PrintingPage() {
             {board && (
                 <Stations board={board} now={now} onChanged={refetch} />
             )}
-            <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Container
                     className={`overflow-hidden p-0 ${selectedId === null ? '' : 'max-lg:hidden'}`}
                 >
@@ -155,6 +157,11 @@ export default function PrintingPage() {
                     />
                 </div>
             </div>
+            {board && (
+                <OwnerOnly>
+                    <PrintSettings stations={board.stations} />
+                </OwnerOnly>
+            )}
         </div>
     );
 }

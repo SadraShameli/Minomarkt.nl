@@ -31,18 +31,14 @@ const SENT = {
 } as const;
 
 const PLACED: OrderAnswer = {
-    placed: {
-        address: '/afrekenen/order-received/1/?key=abc',
-        number: '1',
-        orderId: 'order_1',
-        payAddress: null,
-    },
+    next: '/afrekenen/order-received/1/?key=abc',
 };
 const BUSY: ShopProblem = { code: ProblemCode.Busy, values: {} };
 const NO_ANSWER: OrderAnswer = { kept: undefined, problem: BUSY };
 const DISH = { id: 'dish_1', name: 'Kapsalon' };
 
-const submit = vi.fn();
+const submit =
+    vi.fn<(sent: typeof SENT) => Promise<OrderAnswer | null>>();
 
 beforeEach(() => {
     vi.useFakeTimers();
@@ -54,7 +50,7 @@ afterEach(() => {
 });
 
 async function ask(): Promise<OrderAnswer | null> {
-    const asking = askForOrder(submit, { ...SENT, agreedChanges: [] });
+    const asking = askForOrder(submit, SENT);
     await vi.runAllTimersAsync();
     return asking;
 }

@@ -124,6 +124,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /board`, `/orders/search`, `/orders/:id` | Board, search, `OrderForStaff`. View | Staff | P16 |
 | `GET /orders/:id/messages` | What was sent about an order, with time, way and result; the messages that fit it now, each by mail, by SMS or not possible; and by which way a note goes. No address and no text of a message. `OrderMessagesView` in `workflows/order-messages/shapes.ts` | Staff | P20 |
 | `GET /orders/menu` | Dishes, choices and packages for entering an order | Owner | P16 |
+| `POST /orders/:id/delay` | `OrderForStaff` and `isTold`: whether the customer gets a text message about the new time. When it is `false`, the screen asks to call the customer | Staff | P16 |
 | `GET /pickup/days`, `/pickup/days/:day` | Days with hours, places and customers still to tell | Staff | P16 |
 | `GET /printing/board`, `/printing/test` | Jobs and stations; a test receipt | Staff | P18 |
 | `GET /figures` | Sales figures. Staff get today only; `periodAllowed` refuses every other period with `not_allowed` | Staff | P19 |
@@ -131,6 +132,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /figures/file?id=` | A report file or order export that was made in the background, only for the person who asked for it, for 24 hours | Staff; the order export: owner | P19 |
 | `GET /speed`, `/speed/:id/file` | The measurements of slow pages with number and size, and what runs now; one as a file | Owner | P28 |
 | `GET /tax`, `/tax/mollie`, `/tax/rates` | Tax report, comparison with Mollie, percentages with their start | Owner | P19 |
+| `POST /people/find` | People by words, one person, or what is kept about an address. View, also for a search: without the words, once per 10 minutes as in Telegram | Staff | P21 |
 | `GET /people/requests`, `/points`, `/reviews` | Privacy requests, points per customer, reviews. View | Staff | P21 |
 | `GET /coupons`, `/coupons/:id` | Coupons | Owner | P21 |
 | `GET /requests`, `/requests/:id`, `POST /requests/:id/read` | Requests; opening one marks it as read, for staff and owner, without a question. View | Staff | P22 |

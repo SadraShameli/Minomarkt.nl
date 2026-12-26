@@ -4,11 +4,13 @@ import addresses from './addresses.json' with { type: 'json' };
 import {
     Answer,
     describeAnswer,
-    GoneBecause,
     joinSources,
     locationsIn,
+    newAtSwitch,
     publicAddress,
     redirectsIn,
+    RedirectTable,
+    REMOVED_BY_OWNER,
     requireSameRedirects,
     Source,
 } from './join-addresses.ts';
@@ -20,9 +22,9 @@ const PLAN = `### The 22 redirects of today
 | \`/oud/\` | \`/nieuw/\` |
 | \`/eerder/\` | \`/nu/\` |
 
-### Something else
+### New redirects at the switch
 
-| \`/niet-dit/\` | \`/of-dat/\` |
+| \`/straks/\` | \`/later/\` |
 `;
 
 describe('an address for the list', () => {
@@ -59,8 +61,11 @@ describe('an address for the list', () => {
 });
 
 describe('the sources', () => {
-    it('are the redirects of the plan and no other table', () => {
-        expect([...redirectsIn(PLAN)]).toEqual([
+    it('are the two tables of the plan, each by itself', () => {
+        expect([...redirectsIn(PLAN, RedirectTable.AtSwitch)]).toEqual([
+            ['/straks/', '/later/'],
+        ]);
+        expect([...redirectsIn(PLAN, RedirectTable.Today)]).toEqual([
             ['/oud/', '/nieuw/'],
             ['/eerder/', '/nu/'],
         ]);
@@ -106,11 +111,27 @@ describe('the answer of an address', () => {
             sources: [],
         });
         expect(answerOf('/afhalen/dorp/', null)).toMatchObject({
-            because: GoneBecause.AreaPage,
+            because: REMOVED_BY_OWNER,
         });
-        expect(answerOf('/product/oud/', null)).toMatchObject({
-            because: GoneBecause.NoLongerSold,
+    });
+
+    it('is never only gone, except for a page the owner removed', () => {
+        expect(() => describeAnswer('/product/oud/', [], null)).toThrow(
+            '/product/oud/',
+        );
+    });
+
+    it('is new at the switch only when the old shop has none', () => {
+        expect(newAtSwitch('/oud/', [], null, '/nieuw/')).toEqual({
+            address: '/oud/',
+            answer: Answer.Moved,
+            goesTo: '/nieuw/',
+            isNewAtSwitch: true,
+            sources: [],
         });
+        expect(() => newAtSwitch('/oud/', [], '/oud/', '/nieuw/')).toThrow(
+            '/oud/',
+        );
     });
 
     it('has to be the one of the plan', () => {
@@ -145,11 +166,12 @@ describe('the list in git', () => {
         ).toEqual([]);
     });
 
-    it('has a reason at everything that is gone', () => {
+    it('has nothing gone but what the owner removed', () => {
         expect(
             addresses.filter(
                 ({ answer, because }) =>
-                    (answer === Answer.Gone) !== (because !== undefined),
+                    (answer === Answer.Gone) !==
+                    (because === REMOVED_BY_OWNER),
             ),
         ).toEqual([]);
     });

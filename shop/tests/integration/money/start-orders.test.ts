@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { dayOf } from '@minomarkt/shared/dates';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
@@ -24,6 +25,9 @@ import loadPackages from '../../../apps/medusa/src/start-data/130-packages.ts';
 import loadDishDetails from '../../../apps/medusa/src/start-data/140-dish-details.ts';
 import loadCoupons from '../../../apps/medusa/src/start-data/145-coupons.ts';
 import loadOrders from '../../../apps/medusa/src/start-data/150-orders.ts';
+import { readCustomerOrder } from '../../../apps/medusa/src/workflows/orders/read/customer-order.ts';
+import { readPrinting } from '../../../apps/medusa/src/workflows/printing/read/printing.ts';
+import { readCodedLines } from '../../../apps/medusa/src/workflows/refunds/coded-lines.ts';
 import { startMollie } from '../../../infra/local/mollie/server.ts';
 import { orders } from '../../../infra/start-data/data/orders.ts';
 import { type StartedShop, startShop } from '../start.ts';
@@ -128,4 +132,33 @@ it('adds nothing at the next load', async () => {
     await loadOrders({ args: [], container: shop.scope });
 
     expect(await countEverything()).toEqual(before);
+});
+
+it('count a discount once, however often the order was refunded', async () => {
+    const records = await shop.scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords({});
+    let withDiscount = 0;
+    for (const { order_id: orderId } of records) {
+        const { amounts } = await readCustomerOrder(shop.scope, orderId);
+        const lines = await readCodedLines(shop.scope, orderId);
+        const centsOf = (
+            coupons: readonly { readonly cents: number; readonly code: string }[],
+        ) =>
+            coupons
+                .filter(({ code }) => code !== POINTS_DISCOUNT)
+                .reduce((sum, { cents }) => sum + cents, 0);
+        const { couponCents } = amounts.total;
+        expect(centsOf(amounts.coupons)).toBe(couponCents);
+        expect(centsOf(lines.flatMap(({ coupons }) => coupons))).toBe(
+            couponCents,
+        );
+        withDiscount += couponCents > 0 ? 1 : 0;
+    }
+    expect(withDiscount).toBeGreaterThan(0);
+});
+
+it('can all be shown in the print queue', async () => {
+    const { jobs } = await readPrinting(shop.scope);
+    expect(jobs.filter(({ order }) => order === null)).toEqual([]);
 });

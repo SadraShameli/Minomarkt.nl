@@ -42,13 +42,25 @@ test('every old address of the list opens the right page', async ({
     }
     await Promise.all(Array.from({ length: AT_ONCE }, work));
     expect(wrong).toEqual([]);
+    expect(
+        await openOnce(request, `${origin}//afhalen//`),
+        'the server in front takes double slashes out',
+    ).toEqual({ goesTo: '/producten/', status: 308 });
+});
+
+test('Next.js takes double slashes out when nothing in front does', async ({
+    request,
+}) => {
+    expect(await openOnce(request, onSite('//oude-winkel//'))).toEqual({
+        goesTo: '/oude-winkel/',
+        status: 308,
+    });
 });
 
 for (const [from, to] of [
     ['/oude-winkel/', '/winkel/'],
     ['/oude-winkel', '/winkel/'],
     ['/Oude-Winkel', '/winkel/'],
-    ['//oude-winkel//', '/winkel/'],
     ['/oude%2Dwinkel/', '/winkel/'],
     ['/oude-pizzas', PIZZAS],
     [
