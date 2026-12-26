@@ -6,8 +6,10 @@ import {
     readAddressesOfOldRecords,
     readArticle,
     readArticles,
+    readDraft,
     readGlobal,
     readMenuDesigns,
+    noteUnknownAddress,
     readMenus,
     readPage,
     readPageById,
@@ -16,15 +18,20 @@ import {
     readPhotosByOldAddress,
     readQuestions,
     readRedirects,
+    readSearchPages,
     readSite,
+    searchContent,
 } from '~/server/content';
 
 type Row = Readonly<Record<string, unknown>>;
 
-const { find, findGlobal, getPayload, readMenu, tagsOf } = vi.hoisted(() => ({
+const { find, findByID, findGlobal, getPayload, isOwner, readMenu, tagsOf } =
+    vi.hoisted(() => ({
     find: vi.fn(),
+    findByID: vi.fn(),
     findGlobal: vi.fn(),
     getPayload: vi.fn(),
+    isOwner: vi.fn(),
     readMenu: vi.fn(),
     tagsOf: new Map<string, readonly string[]>(),
 }));
@@ -43,6 +50,7 @@ vi.mock('payload', async (load) => ({
     ...(await load<typeof import('payload')>()),
     getPayload,
 }));
+vi.mock('~/content/sign-in/is-owner', () => ({ isOwner }));
 vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/payload.config', () => ({
     default: Promise.resolve({
@@ -109,6 +117,7 @@ const CLOSED = {
     password: 'sesam',
     title: 'Geheim',
 };
+const OLD_PHOTO = '/wp-content/uploads/2025/01/pizza.jpg';
 const PHOTO = {
     alternativeText: 'Pizza',
     height: 800,
@@ -146,6 +155,7 @@ function fits(row: Row, where: Row): boolean {
 }
 
 beforeEach(() => {
+    findByID.mockReset();
     tagsOf.clear();
     stored = { pages: [ABOUT, PLANNED, CLOSED] };
     globals = {};
@@ -259,6 +269,32 @@ describe('a page', () => {
             ],
         });
         expect(JSON.stringify(page)).not.toContain('secret');
+    });
+});
+
+describe('a draft', () => {
+    beforeEach(() => {
+        isOwner.mockResolvedValue(true);
+        findByID.mockResolvedValue({ ...PLANNED, address: null });
+        getPayload.mockResolvedValue({ find, findByID, findGlobal });
+    });
+
+    it('is for the owner only', async () => {
+        await expect(readDraft('pages', '2')).resolves.toMatchObject({
+            id: '2',
+            title: 'Gepland',
+        });
+        isOwner.mockResolvedValue(false);
+        await expect(readDraft('pages', '2')).resolves.toBeNull();
+    });
+
+    it.each([
+        ['users', '1'],
+        ['media', '1'],
+        ['pages', 'x'],
+    ])('is never asked of %s %s', async (collection, id) => {
+        await expect(readDraft(collection, id)).resolves.toBeNull();
+        expect(findByID).not.toHaveBeenCalled();
     });
 });
 
@@ -499,12 +535,104 @@ describe('the other doors', () => {
             { ...ABOUT, oldId: 12 },
             { ...PLANNED, oldId: 13 },
         ];
-        stored.media = [{ ...PHOTO, oldAddress: '2025/01/pizza.jpg' }, PHOTO];
+        stored.media = [{ ...PHOTO, oldAddress: OLD_PHOTO }, PHOTO];
         await expect(readAddressesOfOldRecords()).resolves.toEqual(
             new Map([[12, '/over-ons/']]),
         );
         const photos = await readPhotosByOldAddress();
-        expect([...photos.keys()]).toEqual(['2025/01/pizza.jpg']);
-        expect(photos.get('2025/01/pizza.jpg')).toMatchObject({ id: '7' });
+        expect([...photos.keys()]).toEqual([OLD_PHOTO]);
+        expect(photos.get(OLD_PHOTO)).toMatchObject({ id: '7' });
+    });
+});
+
+describe('an unknown address', () => {
+    const payload = {
+        count: vi.fn(),
+        create: vi.fn(),
+        db: { updateOne: vi.fn() },
+        delete: vi.fn(),
+        find,
+    };
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        getPayload.mockResolvedValue(payload);
+        payload.count.mockResolvedValue({ totalDocs: 1 });
+        payload.db.updateOne.mockResolvedValue(null);
+    });
+
+    it('is counted again when it is known', async () => {
+        payload.db.updateOne.mockResolvedValue({ id: 1 });
+        await noteUnknownAddress('/weg/');
+        expect(payload.db.updateOne).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ times: { $inc: 1 } }),
+                where: { address: { equals: '/weg/' } },
+            }),
+        );
+        expect(payload.create).not.toHaveBeenCalled();
+    });
+
+    it('is stored the first time', async () => {
+        await noteUnknownAddress('/weg/');
+        expect(payload.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ address: '/weg/', times: 1 }),
+            }),
+        );
+        expect(payload.delete).not.toHaveBeenCalled();
+    });
+
+    it('is counted when someone else stored it just before', async () => {
+        payload.create.mockRejectedValue(new Error('Not unique'));
+        payload.db.updateOne
+            .mockResolvedValueOnce(null)
+            .mockResolvedValueOnce({ id: 1 });
+        await expect(noteUnknownAddress('/weg/')).resolves.toBeUndefined();
+        payload.db.updateOne.mockResolvedValue(null);
+        await expect(noteUnknownAddress('/weg/')).rejects.toThrow('unique');
+    });
+
+    it('pushes out the one seen least and longest ago', async () => {
+        payload.count.mockResolvedValue({ totalDocs: 2001 });
+        find.mockResolvedValue({ docs: [{ id: 5 }] });
+        await noteUnknownAddress('/weg/');
+        expect(find).toHaveBeenCalledWith(
+            expect.objectContaining({ limit: 1, sort: ['times', 'lastSeen'] }),
+        );
+        expect(payload.delete).toHaveBeenCalledWith(
+            expect.objectContaining({ where: { id: { in: [5] } } }),
+        );
+    });
+});
+
+describe('the search', () => {
+    it('gets every open page and article, and no others', async () => {
+        stored.articles = [
+            {
+                ...LIVE,
+                address: 'kebab',
+                id: 1,
+                text: textOf(words('Eerste zin.')),
+                title: 'Kebab',
+            },
+        ];
+        const pages = await readSearchPages();
+        expect(pages.map(({ address, id }) => [id, address])).toEqual([
+            ['pages-1', '/over-ons/'],
+            ['articles-1', '/kennisbank/kebab/'],
+        ]);
+    });
+
+    it('wants every word somewhere in a record', async () => {
+        find.mockResolvedValueOnce({
+            docs: [{ doc: { relationTo: 'articles', value: 7 }, id: 2 }],
+        });
+        await expect(searchContent(['kip', 'halal'])).resolves.toEqual([
+            { collection: 'articles', id: '7' },
+        ]);
+        const [{ where }] = find.mock.calls.at(-1) ?? [];
+        expect(where.and).toHaveLength(2);
+        expect(where.and[0].or).toContainEqual({ title: { like: 'kip' } });
     });
 });

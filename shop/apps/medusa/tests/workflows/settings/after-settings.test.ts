@@ -47,6 +47,9 @@ vi.mock('../../../src/workflows/settings/read/owner-settings.ts', () => ({
 vi.mock('../../../src/workflows/settings/save-settings.ts', () => ({
     saveSettings: () => ({ run: calls.saveSettings }),
 }));
+vi.mock('../../../src/telegram/setup.ts', () => ({
+    SetupFault: { HeldBack: 'held_back', KeyRefused: 'key_refused' },
+}));
 vi.mock('../../../src/workflows/telegram/telegram-setup.ts', () => ({
     telegramSetup: () => ({ run: calls.telegramSetup }),
 }));
@@ -92,6 +95,7 @@ function storeKeys(keys: Readonly<Record<string, string>>) {
 beforeEach(() => {
     vi.resetAllMocks();
     calls.readSettingRow.mockResolvedValue(null);
+    calls.telegramSetup.mockResolvedValue({ result: { bots: [] } });
 });
 
 describe('the secret of a webhook', () => {
@@ -132,6 +136,19 @@ describe('a bot', () => {
         const [saved] = calls.saveSettings.mock.invocationCallOrder;
         const [setUp] = calls.telegramSetup.mock.invocationCallOrder;
         expect(saved).toBeLessThan(setUp ?? 0);
+    });
+
+    it('says so when Telegram refuses, but not in a test shop', async () => {
+        const answer = (fault: string) =>
+            calls.telegramSetup.mockResolvedValue({
+                result: { bots: [{ bot: 'main', chats: [], fault }] },
+            });
+        const setUp = () =>
+            follow(SettingGroup.Telegram, BOT, BOT, ['main:token']);
+        answer('key_refused');
+        await expect(setUp()).rejects.toThrow('key_refused');
+        answer('held_back');
+        await setUp();
     });
 
     it('is left alone when it is off or its key stayed', async () => {

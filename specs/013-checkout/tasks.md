@@ -20,7 +20,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-019; Pickup
   - Waits for: P02-T032
   - Done when: scenarios 2.1 to 2.6 have tests, also for both changes of the clock, and the number of days equals the setting
-- [ ] **P13-T003** [P] Save the details and place the order.
+- [x] **P13-T003** [P] Save the details and place the order.
   - Files: `apps/medusa/src/api/store/shop/cart/[id]/details/route.ts`, `cart/[id]/place/route.ts`, `cart/[id]/place/place.test.ts`
   - Holds: schemas from `packages/shared`; the address of the account for a signed-in customer; `set-details`; `place-order`, then `start-payment`; the `PayMethod` and the card token, which is kept nowhere; `OrderOrigin` and `OrderMeasuring` from the site; the private address in the answer; the owner's pass on to `place-order`, when the site sends one; the limit "Checkout submit" after the other checks
   - Lines: FR-017; FR-021
@@ -38,7 +38,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018; FR-020; FR-021
   - Waits for: P13-T004, P02-T043, P02-T049
   - Done when: each button of the state tables has a test for "allowed" and for "not any more"
-- [ ] **P13-T006** [P] Build the request to withdraw.
+- [x] **P13-T006** [P] Build the request to withdraw.
   - Files: `apps/medusa/src/workflows/checkout/ask-withdrawal.ts`, `ask-withdrawal.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/withdraw/route.ts`
   - Holds: `ask-withdrawal`; the switch `ordering.withdrawalEnabled`, off at the start; once per order, with its moment on the order; note on the order; the message `withdrawal_received` through `queueMessage` and the alert `withdrawal` through `raiseAlert`, which sends the mail `shop_withdrawal`; the limit "Site form"; the order itself does not change
   - Lines: FR-018
@@ -58,7 +58,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-017; FR-019
   - Waits for: nothing more
   - Done when: the test goes through all codes of these groups, so a new code without a text is noticed
-- [ ] **P13-T009** [P] Show open or closed with the hint.
+- [x] **P13-T009** [P] Show open or closed with the hint.
   - Files: `apps/web/src/features/pickup-status/pickup-status.tsx`, `order-hint.ts`, `order-hint.test.ts`, `index.ts`
   - Holds: `PickupStatus` on `OpeningStatus` of P05; the hint from 75 minutes before the last moment, also on a day with other hours; the text when ordering is off; `daysAhead` for texts of the shop
   - Lines: The hint "order before ... for today" near closing time; FR-007
@@ -91,31 +91,31 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 
 ## Site: the checkout
 
-- [ ] **P13-T014** [P] Build the frame of the checkout.
+- [x] **P13-T014** [P] Build the frame of the checkout.
   - Files: `apps/web/src/app/(checkout)/layout.tsx`, `apps/web/src/features/checkout/checkout-header.tsx`, `checkout-steps.tsx`, `steps-done.ts`, `steps-done.test.ts`
   - Holds: an own root layout that is `PageBase` of P05 with the frame of the checkout inside. So the early script of P26, the providers of P11 and P12, the messages and the cookie notice are the same as on the site, and none of them is named here; logo, three links that go to their part and follow the page, a check when a part is filled in, with "ingevuld" for a screen reader; no navigation, bar or footer; the same steps without links on the pay page
   - Lines: FR-017
   - Waits for: P05-T019, P05-T035
   - Done when: it looks like today's on a phone and a computer, and at 320 pixels with large text the steps go to a second row
-- [ ] **P13-T015** [P] Keep what is typed.
+- [x] **P13-T015** [P] Keep what is typed.
   - Files: `apps/web/src/features/checkout/draft.ts`, `draft.test.ts`, `save-details.ts`
   - Holds: sending when a field is left, half a second after a choice; the copy in the tab; which of the two is newer; emptying after the order
   - Lines: FR-017
   - Waits for: P13-T003
   - Done when: the test reloads at every moment between typing and saving and loses nothing
-- [ ] **P13-T016** Build the details.
+- [x] **P13-T016** Build the details.
   - Files: `apps/web/src/features/checkout/details-part.tsx`, `saved-addresses.tsx`, `review-notice.tsx`, `schema.ts`, `schema.test.ts`
   - Holds: the fields of the spec; filling in from the account or the default address; saved addresses behind their setting, the default first, and the one that equals what is filled in chosen beforehand; the line with the address of a signed-in customer; the notice with "Liever niet"
   - Lines: FR-017
   - Waits for: P13-T008, P13-T015, P14-T017
   - Done when: the right keyboard opens for each field on a phone, the browser can fill them in, and a mistake is read out with its field
-- [ ] **P13-T017** Build choosing day and time.
+- [x] **P13-T017** Build choosing day and time.
   - Files: `apps/web/src/features/checkout/pickup-part.tsx`, `day-tiles.tsx`, `time-select.tsx`, `fresh-times.ts`, `fresh-times.test.ts`
   - Holds: tiles as a radio group; the list with "(vol)"; keeping the time when another day has it; reading again after 60 seconds or when the page comes back; a time that is gone, named under the list; the note of a preorder; no times left; the note field
   - Lines: FR-019; Pickup
   - Waits for: P13-T002, P13-T008, P13-T015
   - Done when: scenarios 2.2 and 2.4 to 2.7 can be seen, and the days can be chosen with the arrow keys
-- [ ] **P13-T018** Build your order beside it.
+- [x] **P13-T018** Build your order beside it.
   - Files: `apps/web/src/features/checkout/summary.tsx`, `summary-dishes.tsx`
   - Holds: dishes and packages behind "Producten bekijken"; amount lines, coupon and points from P12; staying in view on a computer; the page does not jump when it opens
   - Lines: FR-022

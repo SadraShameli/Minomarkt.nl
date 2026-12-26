@@ -45,6 +45,7 @@ function keysOf(kept: Readonly<Record<string, string>>) {
             KEY_BYTES,
         ),
         SITE_KEY: made('SITE_KEY', KEY_BYTES),
+        SHOP_CHECK_KEY: made('SHOP_CHECK_KEY', KEY_BYTES),
         SETTINGS_KEY: made('SETTINGS_KEY', KEY_BYTES),
         PERSON_KEY: made('PERSON_KEY', KEY_BYTES),
         JWT_SECRET: made('JWT_SECRET', KEY_BYTES),

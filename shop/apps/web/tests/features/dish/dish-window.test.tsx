@@ -1,0 +1,163 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Term } from '@minomarkt/shared/shapes/choices';
+import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { DepositMode } from '@minomarkt/shared/values/order';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { DishWindow, ingredientsOf } from '~/features/dish/dish-window';
+import { OrderWindow } from '~/features/dish/order-window';
+import {
+    type OrderActions,
+    OrderActionsContext,
+} from '~/features/menu/order-actions';
+
+import { sampleChoice, sampleDish, sampleGroup } from '../../sample-dish';
+
+const { addDish, reload, visitor } = vi.hoisted(() => ({
+    addDish: vi.fn(),
+    reload: vi.fn(),
+    visitor: { conflicts: [] as string[], mayOrder: true },
+}));
+
+vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
+vi.mock('~/components/problem-text/cart', () => ({
+    cartProblemText: ({ code }: { readonly code: string }) => code,
+}));
+vi.mock('~/features/dish/stock-alert', () => ({ StockAlert: () => null }));
+vi.mock('~/features/measuring', () => ({}));
+vi.mock('~/features/menu/save-dish', () => ({ SaveDish: () => null }));
+vi.mock('~/features/menu/visitor', () => ({
+    useVisitor: () => ({
+        allergens: [],
+        conflictsOf: () => visitor.conflicts,
+        mayOrder: visitor.mayOrder,
+        reload,
+    }),
+}));
+
+const DISH = sampleDish('kapsalon', {
+    choiceGroups: [
+        sampleGroup('size', [
+            sampleChoice('small', { startAnswer: true }),
+            sampleChoice('large', { priceCents: 250 }),
+        ]),
+    ],
+});
+
+const actions: OrderActions = {
+    addDish,
+    addPackage: vi.fn(),
+    amountOf: () => 0,
+    changeDish: vi.fn(),
+    changePackage: vi.fn(),
+    countOf: () => 0,
+    isBusy: () => false,
+    setAmount: vi.fn(),
+};
+
+function show(onDone = vi.fn()) {
+    render(
+        <OrderActionsContext value={actions}>
+            <OrderWindow isOpen onClose={vi.fn()} opener={null}>
+                <DishWindow
+                    depositMode={DepositMode.Off}
+                    dish={DISH}
+                    hasStockAlert={false}
+                    onDone={onDone}
+                    startAt={{ current: null }}
+                />
+            </OrderWindow>
+        </OrderActionsContext>,
+    );
+    return onDone;
+}
+
+function ingredient(name: string): Term {
+    return {
+        address: name,
+        drawing: null,
+        id: name,
+        kind: TermKind.Ingredient,
+        name,
+        position: 0,
+        text: '',
+    };
+}
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    visitor.conflicts = [];
+    visitor.mayOrder = true;
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+    vi.stubGlobal('matchMedia', () => ({
+        addEventListener: vi.fn(),
+        matches: true,
+        removeEventListener: vi.fn(),
+    }));
+});
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+});
+
+describe('the dish window', () => {
+    it('adds once when the button is pressed twice', async () => {
+        addDish.mockResolvedValue({ lines: [] });
+        const onDone = show();
+        const order = screen.getByRole('button', { name: /^Bestellen/ });
+        await act(async () => {
+            fireEvent.click(order);
+            fireEvent.click(order);
+        });
+
+        expect(addDish).toHaveBeenCalledExactlyOnceWith({
+            choices: [{ choiceIds: ['small'], groupId: 'size' }],
+            dishId: 'kapsalon',
+            pieces: 1,
+        });
+        expect(onDone).toHaveBeenCalledOnce();
+    });
+
+    it('stays open with every choice after a refusal', async () => {
+        addDish.mockResolvedValue({
+            code: ProblemCode.DishOff,
+            values: { dish: { id: 'kapsalon', name: 'kapsalon' } },
+        });
+        const onDone = show();
+        fireEvent.click(screen.getByRole('radio', { name: /large/ }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: /^Bestellen/ }));
+        });
+
+        expect(onDone).not.toHaveBeenCalled();
+        expect(screen.getByRole('radio', { name: /large/ })).toBeChecked();
+    });
+
+    it('cannot be ordered with an allergen to avoid', () => {
+        visitor.conflicts = ['Melk'];
+        show();
+
+        expect(screen.queryByRole('button', { name: /^Bestellen/ })).toBeNull();
+        expect(
+            screen.getByRole('link', { name: 'Bekijk alle gerechten' }),
+        ).toHaveAttribute('href', '/producten/');
+    });
+});
+
+describe('the ingredients of a dish', () => {
+    const terms = [ingredient('Tomaat'), ingredient('Kaas')];
+
+    it('leaves them out when the text already is that list', () => {
+        expect(
+            ingredientsOf({ description: '', terms, text: 'Tomaat en kaas.' }),
+        ).toBeNull();
+        expect(
+            ingredientsOf({
+                description: 'Een verse pizza.',
+                terms,
+                text: 'Tomaat, kaas',
+            }),
+        ).toBe('Tomaat, Kaas');
+    });
+});

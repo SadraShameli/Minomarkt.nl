@@ -6,14 +6,17 @@ import {
 } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '../../../src/lib/problem.ts';
 import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
+import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
 import {
     addNote,
     AddNoteBody,
     type AddNoteInput,
+    writeNote,
 } from '../../../src/workflows/staff-orders/add-note.ts';
 
 const { log } = vi.hoisted(() => ({ log: vi.fn() }));
@@ -30,6 +33,7 @@ vi.mock('../../../src/workflows/access/log-action.ts', async () => {
 
 interface Note {
     readonly id: string;
+    readonly order_id: string;
     readonly person: string;
     readonly text: string;
     readonly visible_to_customer: boolean;
@@ -49,6 +53,7 @@ const INPUT: AddNoteInput = {
 };
 
 const emit = vi.fn(async () => {});
+const addLogRow = vi.fn(async () => true);
 let notes: Note[];
 let scope: MedusaContainer;
 
@@ -68,10 +73,19 @@ beforeEach(() => {
             },
             listOrderNotes: async ({ id }: { id: string }) =>
                 notes.filter((note) => note.id === id),
-            listOrderRecords: async ({ order_id }: { order_id: string }) =>
-                order_id === INPUT.orderId ? [{ order_id }] : [],
+            listOrderRecords: async ({
+                order_id,
+                visible_number,
+            }: {
+                order_id?: string;
+                visible_number?: number;
+            }) =>
+                order_id === INPUT.orderId || visible_number === 1042
+                    ? [{ order_id: INPUT.orderId }]
+                    : [],
         }),
     );
+    scope.register(STAFF_MODULE, asValue({ addLogRow }));
     scope.register(
         Modules.LOCKING,
         asValue({ acquire: async () => {}, release: async () => true }),
@@ -121,13 +135,25 @@ describe('add-note', () => {
         expect(JSON.stringify(log.mock.calls)).not.toContain(INPUT.text);
     });
 
-    it('refuses a note for an order that does not exist', async () => {
-        const { errors } = await addNote(scope).run({
-            input: { ...INPUT, orderId: 'order_unknown' },
-            throwOnError: false,
-        });
-        expect(readProblem(errors[0]?.error)?.code).toBe(ProblemCode.NotFound);
+    it('finds the order by the number that staff type', async () => {
+        const { orderId, ...note } = INPUT;
+        expect(await writeNote(scope, '1042', note)).toBe(orderId);
+        expect(notes).toMatchObject([{ order_id: orderId }]);
+        expect(log).toHaveBeenCalledWith(
+            expect.objectContaining({ subject: orderId }),
+        );
+    });
+
+    it('refuses and logs a note for an unknown order', async () => {
+        const { orderId: _orderId, ...note } = INPUT;
+        const error: unknown = await writeNote(scope, '7', note).catch(
+            (thrown: unknown) => thrown,
+        );
+        expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
         expect(notes).toEqual([]);
+        expect(addLogRow).toHaveBeenCalledWith(
+            expect.objectContaining({ result: ActionResult.Refused }),
+        );
     });
 });
 

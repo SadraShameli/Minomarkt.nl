@@ -93,6 +93,17 @@ Input: cart, expected total, chosen time, way of paying, agreed changes, key fro
 
 After the workflow, `start-payment` runs when something must be paid online. Steps 6 to 8 do **not** use Medusa's hooks `beforePaymentAuthorization` and `orderCreated`: Medusa marks them internal and does not list them as usable. A crash between 5 and 6 is found by the job `repair-orders`, every minute. It looks only at orders older than 3 minutes without an own record, takes the cart's lock, looks again, and then does steps 6 to 8 through Medusa's link between order and cart. When the place, coupon or points were freed meanwhile it takes them again with `take-again`, over the limit if needed, with the alert `late_payment`. `expire-holds` never frees a row whose cart has such a link. Steps 6 to 8 accept rows that already exist, so the job and a slow `place-order` never undo each other.
 
+`place-order` runs in parts, because Medusa's active engine cannot put one condition inside another. All four are only started by the workflow named here; no route starts them.
+
+| Workflow | Started by | Does | Made by |
+| --- | --- | --- | --- |
+| `order-cart` | `place-order`, for a cart without an order | Steps 2 to 8. Before step 5 it keeps amounts, origin and measuring in the cart's `metadata.placing`, so a repair calculates nothing again | P02 |
+| `finish-order` | `order-cart`, `repair-order` | Steps 6 to 8, and empties the notes of cart and order | P02 |
+| `receive-order` | `finish-order` | Step 7 and 8 for an order that is received at once | P02 |
+| `repair-order` | Job `repair-orders` | The cart's lock, then `finish-order`, over the limit when needed | P02 |
+
+`place-order` gets everything except the card token, which goes only to `start-payment`. It answers `PlacedOrder` with `mustStartPayment`: only then `start-payment` follows. A late payment skips a coupon whose rule was deleted.
+
 ### Payment workflows
 
 | Workflow | Started by | Locks | Does | Made by |
@@ -112,7 +123,7 @@ After the workflow, `start-payment` runs when something must be paid online. Ste
 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
-| `cancel-order` | Staff, also for several orders, each by itself; the customer in `waiting_for_payment` or `payment_expired`; `end-unpaid`; `reopen-cart`; refund of everything before pickup | Run 1 of the three below. The cause says who hears of it: `changed` sends no message and no alert | P02 |
+| `cancel-shop-order`, started with `startCancel` in `refunds/cancel-order.ts`; Medusa has a workflow `cancel-order` itself | Staff, also for several orders, each by itself; the customer in `waiting_for_payment` or `payment_expired`; `end-unpaid`; `reopen-cart`; refund of everything before pickup | Run 1 of the three below. The cause says who hears of it: `changed` sends no message and no alert | P02 |
 | `finish-cancel` | `cancel-order`, `sync-payments`, `refund-by-hand` | Run 3 of the three below | P02 |
 | `sendRefund` in `send-refund.ts` | `cancel-order`, `refund-order`, `change-order`, `settle-payment` for a payment that goes back, `sync-payments` | **The only function that sends money.** A function with separate runs, never a step in another workflow; see below | P02 |
 | `refund-order` | Owner: lines, a free amount, or all | Shows first (`preview`), then does it with the key of that preview, through `sendRefund` with the purpose `order`. Everything that is left before pickup: `cancel-order` instead. A refund of a difference never leads to a cancel | P02 |
@@ -124,7 +135,7 @@ After the workflow, `start-payment` runs when something must be paid online. Ste
 
 | Run | Does |
 | --- | --- |
-| 1 `cancel-order` | Saves `cancel_requested` with person, reason and cause. Closes an unfinished order change (`cancelBeginOrderEditWorkflow`) and the open attempt. Frees place, coupon use, spent points and stock of choices. Sends `shop.order.changed`, so waiting prints stop. Last step: `cancelOrderFulfillmentWorkflow` for an open fulfilment, because its own last step has no undo |
+| 1 `cancel-shop-order` | Saves `cancel_requested` with person, reason and cause. Closes an unfinished order change (`cancelBeginOrderEditWorkflow`) and the open attempt. Frees place, coupon use, spent points and stock of choices. Sends `shop.order.changed`, so waiting prints stop. Last step: `cancelOrderFulfillmentWorkflow` for an open fulfilment, because its own last step has no undo |
 | 2 `sendRefund` | Only when something is left to refund. A refusal or no answer is saved on the record and stops here, with the alert `refund_failed` (for no answer after 20 minutes) |
 | 3 `finish-cancel` | Only when nothing is on the way or refused and nothing is left. `reversed` rows for what is still open, state `cancelled`, message, alert `order_cancelled`, `shop.order.ended`. Last step: Medusa's `cancelOrderWorkflow` |
 
@@ -204,6 +215,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `ask-email-change`, `confirm-email-change`, `undo-email-change` | Customer | New address, its confirmation, "this was not me" | P14 |
 | `save-details`, `save-messages`, `save-pickup-time` | Customer | Details and preferences | P14 |
 | `claim-orders` | Customer; the owner for one named order of a guest (`customer.claim`), with confirmation and the points shown first | Guest orders with the confirmed address, and their points. Not confirmed yet: sends the link first. An order of another account is refused | P14 |
+| `ask-claim-link` | `claim-orders` of the customer, when the address is not confirmed yet | The link of the kind `claim_orders` and its mail `email_confirm`. Using it at `/account/link/use` notes the address as confirmed, signs in, and then adds the orders | P14 |
 | `make-account-from-order` | Event `shop.order.received`, when the order has "wants an account" | A guest order whose customer asked for an account gets one, with the mail `sign_in_link_checkout`. An address that has an account already only marks the order for claiming | P14 |
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |
@@ -226,7 +238,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | --- | --- | --- | --- |
 | `take-request`, `handle-request` | Site, owner | Form requests | P22 |
 | `signup`, `send-signup`, `confirm-signup` | Site, job, link in the mail | A newsletter signup until it is on the list | P22 |
-| `set-newsletter` | Account (P14) | On or off for a customer. Answers `on`, `invited`, `busy` or `failed` | P22 |
+| `set-newsletter` | Account (P14) | On or off for a customer. On answers `on`, `invited`, `busy` or `failed`, and leaves no signup waiting after the last two; off answers `null` | P22 |
 | `opt-out` | Brevo's message | Cancels signups, switches the account off, writes `message_refusal` | P22 |
 | `update-contact`, `forget-contact` | `shop.order.picked_up` with consent; `erase-person` | The contact at Brevo | P22 |
 | `prepare-template` | Command | The confirmation mail in Brevo | P22 |
@@ -235,7 +247,8 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
-| `send-message` | `shop.message.queued`, job `messages`, "try again" | Sends one row of `message` | P04 |
+| `send-message` | `shop.message.queued`, job `messages` | Sends one row of `message` | P04 |
+| `retry-message` | Owner, page "Status" | Sends a failed message again and writes the log | P04 |
 | `block-address`, `release-address` | Lettermint's report, owner | `blocked_address`, also at Lettermint | P04 |
 | `forget-receiver` | `erase-person`, `clean-up` | Empties receiver and values in `message` and Medusa's notification | P04 |
 | `announce` | Every event the dashboard shows | Passes the kind of change and ids to the open dashboards | P04 |

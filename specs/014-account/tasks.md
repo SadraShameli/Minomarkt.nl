@@ -71,19 +71,19 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
 
 ## Medusa: the account
 
-- [ ] **P14-T011** [P] Give the data for the overview, details, orders and points.
+- [x] **P14-T011** [P] Give the data for the overview, details, orders and points.
   - Files: `apps/medusa/src/workflows/account/read-account.ts`, `read-orders.ts`, `read-points.ts`, `read-orders.test.ts`, `read-points.test.ts`, `save-details.ts`, `apps/medusa/src/api/store/shop/me/route.ts`, `me/orders/route.ts`, `me/points/route.ts`
   - Holds: next pickup with 4 hours of patience; last 3 orders; search on number or dish; four kinds with the states of `ORDER_STEPS`; open orders first; pages of 10; balance, pending, history, next expiry, goal from the settings; saving names and display name; only rows of the signed-in customer
   - Lines: FR-029
   - Waits for: nothing more
   - Done when: the tests show that another customer's order never comes back, for a list, a search and a number
-- [ ] **P14-T012** [P] Save the choice of messages and the preferred time.
+- [x] **P14-T012** [P] Save the choice of messages and the preferred time.
   - Files: `apps/medusa/src/workflows/account/save-messages.ts`, `save-pickup-time.ts`, `save-messages.test.ts`, `save-pickup-time.test.ts`, `apps/medusa/src/api/store/shop/me/messages/route.ts`, `me/pickup-time/route.ts`
   - Holds: reminder and review requests in `message_refusal`; the newsletter through `set-newsletter` of P22 with its answers `on`, `invited`, `busy` and `failed`; times from the first opening to the last closing of the week in steps of the setting; a time that is no longer offered becomes "Geen voorkeur"; the value for `PickupDay` of the checkout
   - Lines: Preferred pickup time in the account, chosen beforehand at the checkout; FR-029
   - Waits for: nothing more
   - Done when: scenario 6.5 has a test up to the value the checkout gets, and a refusal by a stop link shows as off here
-- [ ] **P14-T013** [P] Add earlier guest orders.
+- [x] **P14-T013** [P] Add earlier guest orders.
   - Files: `apps/medusa/src/workflows/account/claim-orders.ts`, `claim-orders.test.ts`, `apps/medusa/src/api/store/shop/me/claim/route.ts`
   - Holds: only with a confirmed address, otherwise the mail `email_confirm`; orders without an account and with that address; lock per order, then the points of the customer; points of picked up orders final and of open ones pending, through module `points`, each once by its key; the three numbers of the answer; the same for one named order, started by the owner from the dashboard (P21), with first only the points that would follow
   - Lines: FR-029
@@ -95,13 +95,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P02-T028, P02-T029
   - Done when: each row of the table "Ordering again" has a test
-- [ ] **P14-T015** [P] Find an address by postcode.
+- [x] **P14-T015** [P] Find an address by postcode.
   - Files: `apps/medusa/src/lib/postcode/client.ts`, `schemas.ts`, `client.test.ts`, `apps/medusa/src/api/store/shop/postcode/route.ts`
   - Holds: postcode, number and addition; stops after 5 seconds; kept 30 days in Redis; key and secret from the settings, never in a log; answers for a wrong postcode, no number, not found and not working
   - Lines: Address by postcode
   - Waits for: P03-T022
   - Done when: each answer has a test with an invented reply, and without a key the form still works
-- [ ] **P14-T016** [P] Take a request for a copy or for removing.
+- [x] **P14-T016** [P] Take a request for a copy or for removing.
   - Files: `apps/medusa/src/workflows/account/privacy-request.ts`, `privacy-request.test.ts`, `apps/medusa/src/api/store/shop/privacy/route.ts`, `privacy/confirm/route.ts`
   - Holds: `ask-privacy` and `confirm-privacy`; row in `privacy_request`; the mails `privacy_confirm_copy` and `privacy_confirm_erase`; confirming by a link; then the state `confirmed`, the alert `privacy_request` and the event `shop.privacy.confirmed`, at which P21 does the work; waiting for open orders is shown
   - Lines: FR-029
@@ -110,7 +110,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
 
 ## Site: signing in
 
-- [ ] **P14-T017** [P] Build the frame of the account.
+- [x] **P14-T017** [P] Build the frame of the account.
   - Files: `apps/web/src/features/account/frame/account-frame.tsx`, `account-navigation.tsx`, `account-navigation-marker.tsx`, `order-title.tsx`, `header-account.tsx`, `apps/web/src/app/(site)/account/layout.tsx`, `apps/web/src/app/(site)/account/[...missing]/page.tsx`
   - Holds: row of five links and three tabs with `aria-current`; tone and drawing per page; "Uitloggen"; the account in the header for the place `account` of P05, which shows "Account" or "Inloggen" after the page is there; a place above every page for the question of T035; text for an unknown page
   - Lines: FR-029

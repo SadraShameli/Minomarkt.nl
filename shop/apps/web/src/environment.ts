@@ -10,14 +10,17 @@ export const environment = createEnv({
     server: {
         ALTCHA_SECRET: z.string().min(32),
         DASHBOARD_ADDRESS: webAddress,
+        MEASUREMENTS_FOLDER: z.string().startsWith('/').optional(),
         MEDUSA_PUBLISHABLE_KEY: z.string().min(1),
         MEDUSA_URL: webAddress,
         PAYLOAD_DATABASE_URL: z.url({ protocol: /^postgres(?:ql)?$/ }),
         PAYLOAD_SECRET: z.string().min(32),
         PHOTOS_FOLDER: z.string().startsWith('/'),
         REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+        SHOP_CHECK_KEY: z.string().min(32),
         SITE_ADDRESS: webAddress,
         SITE_KEY: z.string().min(32),
+        SITE_URL: webAddress,
     },
     skipValidation: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD,
 });

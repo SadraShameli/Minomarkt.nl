@@ -16,6 +16,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
+import { PointsCause } from '../../../../src/modules/points/service.ts';
 import type { OrderFacts } from '../../../../src/workflows/staff-orders/read/order-facts.ts';
 import { assembleOrder } from '../../../../src/workflows/staff-orders/read/read-order.ts';
 import {
@@ -251,6 +252,23 @@ describe('the person of an order', () => {
         expect(order.amounts.total.netCents).toBe(1090);
     });
 
+    it('names who collects an old order', () => {
+        const { order } = inventFacts();
+        const collector = { name: 'Bo Verzonnen', phone: '+31612345679' };
+        expect(read().collector).toBeNull();
+        expect(
+            read({
+                order: {
+                    ...order,
+                    shipping_address: {
+                        ...order.shipping_address,
+                        metadata: { collector },
+                    },
+                },
+            }).collector,
+        ).toEqual(collector);
+    });
+
     it('counts points that were spent, earned and given back', () => {
         expect(
             read({
@@ -280,6 +298,42 @@ describe('the person of an order', () => {
         ).toMatchObject({
             amounts: { pointsEarned: 20 },
             points: { earned: 0, expected: 20 },
+        });
+    });
+});
+
+describe('points that go back and forth', () => {
+    const { Earned, Redeemed, Restored, Reversed } = PointsKind;
+
+    it('counts once after a step was put back', () => {
+        const points = [
+            inventPoints(Earned, 20),
+            inventPoints(Reversed, -20, PointsState.Final, PointsCause.StepBack),
+            inventPoints(Earned, 20),
+        ];
+        expect(read({ points }).points).toMatchObject({
+            earned: 20,
+            takenOff: 0,
+        });
+        expect(read({ points: points.slice(0, 2) }).points).toMatchObject({
+            earned: 0,
+            takenOff: 0,
+        });
+    });
+
+    it('counts once when a customer comes after all', () => {
+        const points = [
+            inventPoints(Redeemed, -100),
+            inventPoints(Restored, 100),
+            inventPoints(Redeemed, -100),
+        ];
+        expect(read({ points })).toMatchObject({
+            amounts: { pointsSpent: 100 },
+            points: { givenBack: 0, spent: 100 },
+        });
+        expect(read({ points: points.slice(0, 2) }).points).toMatchObject({
+            givenBack: 100,
+            spent: 100,
         });
     });
 });
@@ -393,9 +447,26 @@ describe('what needs attention', () => {
 
     it('is a payment after the pickup time', () => {
         const online = [inventPayment({ paid_at: at('17:30') })];
-        const order = read({ money: { online } });
+        const record = inventRecord({ received_at: at('17:31') });
+        const order = read({ money: { online }, record });
         expect(order.late).toBe(LatePayment.Over);
         expect(kindsOf(order)).toEqual([AttentionKind.LatePayment]);
+    });
+
+    it('is not late when a cash order is paid online at the counter', () => {
+        const order = read({
+            alerts: [
+                {
+                    created_at: at('17:05'),
+                    kind: AlertKind.PaidOnlineAfterAll,
+                    subject: `order:${ORDER}`,
+                },
+            ],
+            money: { online: [inventPayment({ paid_at: at('17:05') })] },
+            record: CASH,
+        });
+        expect(order.late).toBeNull();
+        expect(kindsOf(order)).toEqual([AttentionKind.PaidOnlineAfterAll]);
     });
 
     it.each([

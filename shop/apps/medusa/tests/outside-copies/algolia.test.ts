@@ -1,0 +1,156 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { MedusaError } from '@medusajs/framework/utils';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import algolia, {
+    CHANGED_DOCUMENTS,
+    FULL_REBUILD,
+} from '../../src/outside-copies/algolia.ts';
+
+const { raise, readOutsideCopy, refresh } = vi.hoisted(() => ({
+    raise: vi.fn(),
+    readOutsideCopy: vi.fn(),
+    refresh: vi.fn(),
+}));
+
+vi.mock('../../src/lib/outside-copy.ts', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    readOutsideCopy,
+}));
+
+vi.mock('../../src/workflows/messages/raise-alert.ts', () => ({
+    raiseAlert: vi.fn(),
+    raiseAlertAlone: () => ({ run: raise }),
+}));
+
+vi.mock(
+    '../../src/workflows/search/refresh-search.ts',
+    async (importOriginal) => ({
+        ...(await importOriginal<object>()),
+        refreshSearch: () => ({ run: refresh }),
+    }),
+);
+
+const NOW = new Date('2027-01-09T12:00:00.000Z');
+const LAST = new Date('2027-01-09T11:55:00.000Z');
+const reindex = vi.fn();
+const scope = {
+    resolve: () => ({ reindex }),
+} as unknown as MedusaContainer;
+
+function outcome(values: object = {}) {
+    return { result: { failed: [], rebuilt: [], refused: [], ...values } };
+}
+
+function refusal(status: number): Error {
+    return Object.assign(new Error('Refused'), { status });
+}
+
+beforeEach(() => {
+    vi.useFakeTimers({ now: NOW });
+    raise.mockReset();
+    readOutsideCopy.mockReset().mockResolvedValue({ sent_at: LAST });
+    refresh.mockReset().mockResolvedValue(outcome());
+    reindex.mockReset().mockResolvedValue({});
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
+describe('the turn of every 5 minutes', () => {
+    it('sends what changed since the last good turn', async () => {
+        await expect(algolia.send(scope, CHANGED_DOCUMENTS)).resolves.toEqual({
+            fingerprint: null,
+            sentAt: NOW,
+            againAt: new Date('2027-01-09T12:04:00.000Z'),
+        });
+        expect(reindex).toHaveBeenCalledExactlyOnceWith({
+            index: 'site',
+            since: LAST,
+        });
+    });
+
+    it('starts no full rebuild when Algolia is away', async () => {
+        reindex.mockRejectedValue(new Error('No answer'));
+        await expect(
+            algolia.send(scope, CHANGED_DOCUMENTS),
+        ).rejects.toThrow('No answer');
+        expect(refresh).not.toHaveBeenCalled();
+        expect(raise).not.toHaveBeenCalled();
+    });
+
+    it('makes the whole list when none is in use yet', async () => {
+        reindex.mockRejectedValue(
+            new MedusaError(MedusaError.Types.NOT_ALLOWED, 'No version'),
+        );
+        await algolia.send(scope, CHANGED_DOCUMENTS);
+        expect(refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it('is always waiting, without end', async () => {
+        await expect(algolia.findMissing?.(NOW, scope)).resolves.toEqual([
+            CHANGED_DOCUMENTS,
+        ]);
+        expect(algolia.maximumAge).toBeNull();
+    });
+});
+
+describe('a full rebuild', () => {
+    it('is done when both lists are new', async () => {
+        await expect(algolia.send(scope, FULL_REBUILD)).resolves.toEqual({
+            fingerprint: null,
+        });
+    });
+
+    it('is not tried again when it was refused', async () => {
+        refresh.mockResolvedValue(outcome({ refused: [{ list: 'site' }] }));
+        await expect(algolia.send(scope, FULL_REBUILD)).resolves.toBeNull();
+    });
+
+    it('fails when a list was not made', async () => {
+        refresh.mockResolvedValue(
+            outcome({
+                failed: [{ error: 'Error', list: 'site', status: null }],
+            }),
+        );
+        await expect(algolia.send(scope, FULL_REBUILD)).rejects.toThrow(
+            '"site" was not rebuilt',
+        );
+        expect(raise).not.toHaveBeenCalled();
+    });
+});
+
+describe('a key that Algolia refuses', () => {
+    it.each([
+        [403, 'refused'],
+        [402, 'no_credit'],
+    ])('gives the alert of status %i once a day', async (status, fault) => {
+        reindex.mockRejectedValue(refusal(status));
+        for (const _turn of [1, 2]) {
+            await expect(
+                algolia.send(scope, CHANGED_DOCUMENTS),
+            ).rejects.toThrow('Refused');
+        }
+        expect(raise).toHaveBeenCalledTimes(2);
+        expect(raise.mock.calls[0]).toEqual(raise.mock.calls[1]);
+        expect(raise).toHaveBeenCalledWith({
+            input: {
+                kind: AlertKind.KeysUnreadable,
+                subject: { type: 'service', id: 'algolia:2027-01-09' },
+                values: { fault, service: 'algolia' },
+            },
+        });
+    });
+
+    it('is told too when a full rebuild finds it', async () => {
+        refresh.mockResolvedValue(
+            outcome({
+                failed: [{ error: 'Error 403', list: 'site', status: 403 }],
+            }),
+        );
+        await expect(algolia.send(scope, FULL_REBUILD)).rejects.toThrow();
+        expect(raise).toHaveBeenCalledTimes(1);
+    });
+});

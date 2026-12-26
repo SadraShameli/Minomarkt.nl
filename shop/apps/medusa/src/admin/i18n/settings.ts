@@ -1,10 +1,9 @@
-import {
-    ActionResult,
-    SettingGroup,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import type { LoggedAction } from '../../modules/staff/access/log-details.ts';
+import {
+    ACTION_NAMES,
+    RESULT_NAMES,
+} from '../../modules/staff/access/log-texts.ts';
 
 interface GroupText {
     readonly explanation: string;
@@ -88,69 +87,6 @@ const groups = {
     },
 } as const satisfies Readonly<Record<SettingGroup, GroupText>>;
 
-const actions = {
-    [StaffAction.AvailabilitySet]: 'Gerecht of keuze aan- of uitgezet',
-    [StaffAction.SystemRefresh]: 'Caches geleegd',
-    [StaffAction.SystemRestart]: 'Programma’s opnieuw gestart',
-    [StaffAction.TelegramCommands]: 'Telegram-opdrachten vernieuwd',
-    [StaffAction.TelegramConnect]: 'Telegram-verbinding vernieuwd',
-    [StaffAction.CouponMake]: 'Kortingscode gemaakt of gewijzigd',
-    [StaffAction.CouponStop]: 'Kortingscode gestopt',
-    [StaffAction.RequestHandle]: 'Aanvraag behandeld',
-    [StaffAction.PointsCorrect]: 'Punten gecorrigeerd',
-    [StaffAction.OrderCancel]: 'Bestelling geannuleerd',
-    [StaffAction.OrderDelay]: 'Bestelling vertraagd',
-    [StaffAction.OrderNote]: 'Notitie bij een bestelling',
-    [StaffAction.OrderStep]: 'Status van een bestelling gewijzigd',
-    [StaffAction.OrderStepMany]: 'Status van meer bestellingen gewijzigd',
-    [StaffAction.OrderCorrectStep]: 'Status van een bestelling hersteld',
-    [StaffAction.OrderCancelMany]: 'Meer bestellingen geannuleerd',
-    [StaffAction.OrderHandOverMany]: 'Meer bestellingen meegegeven',
-    [StaffAction.PickupClose]: 'Afhaaldag gesloten',
-    [StaffAction.PickupReopen]: 'Afhaaldag weer geopend',
-    [StaffAction.PickupHours]: 'Andere tijden voor een afhaaldag',
-    [StaffAction.OrderMove]: 'Bestelling verzet',
-    [StaffAction.PrintAgain]: 'Bon opnieuw geprint',
-    [StaffAction.ReceiptDownload]: 'Bon gedownload',
-    [StaffAction.FiguresDownload]: 'Cijfers gedownload',
-    [StaffAction.FiguresPeriod]: 'Cijfers van een andere periode bekeken',
-    [StaffAction.OrderRefund]: 'Geld terugbetaald',
-    [StaffAction.OrderEnter]: 'Bestelling ingevoerd',
-    [StaffAction.OrderChange]: 'Bestelling gewijzigd',
-    [StaffAction.TaxDownload]: 'Btw-overzicht gedownload',
-    [StaffAction.TaxRate]: 'Btw-tarief gewijzigd',
-    [StaffAction.PersonExport]: 'Klantgegevens gedownload',
-    [StaffAction.PersonView]: 'Klantgegevens bekeken',
-    [StaffAction.PersonErase]: 'Klantgegevens gewist',
-    [StaffAction.OrderingSwitch]: 'Online bestellen aan- of uitgezet',
-    [StaffAction.OrderingPass]: 'Testbestelling toegestaan',
-    [StaffAction.SpeedMeasure]: 'Snelheidsmeting',
-    [StaffAction.OrderMail]: 'Bericht over een bestelling verstuurd',
-    [StaffAction.MessageRetry]: 'Bericht opnieuw geprobeerd',
-    [StaffAction.ReviewHandle]: 'Beoordeling behandeld',
-    [StaffAction.CustomerCorrect]: 'Klantaccount aangepast',
-    [StaffAction.CustomerClaim]: 'Bestellingen aan een account gekoppeld',
-    [StaffAction.DishStock]: 'Voorraad gewijzigd',
-    [StaffAction.DishChoice]: 'Keuzes van een gerecht gewijzigd',
-    [StaffAction.CatalogueEdit]: 'Gerecht of categorie gewijzigd',
-    [StaffAction.PrintStation]: 'Printer gewijzigd',
-    [StaffAction.PrintJob]: 'Printopdracht behandeld',
-    [StaffAction.StaffChange]: 'Medewerker gewijzigd',
-    [StaffAction.SettingsChange]: 'Instellingen gewijzigd',
-    [StaffAction.GoogleConnect]: 'Google verbonden',
-    [StaffAction.LogView]: 'Logboek bekeken',
-    'address.open': 'Pagina zonder toegang geopend',
-    'chat.message': 'Telegram-bericht zonder toegang',
-} as const satisfies Readonly<Record<LoggedAction, string>>;
-
-const results = {
-    [ActionResult.Done]: 'Gelukt',
-    [ActionResult.Refused]: 'Geweigerd',
-    [ActionResult.Cancelled]: 'Geannuleerd',
-    [ActionResult.Expired]: 'Verlopen',
-    [ActionResult.Failed]: 'Mislukt',
-} as const satisfies Readonly<Record<ActionResult, string>>;
-
 const faults = {
     invalid: 'Dit klopt niet. Controleer wat je hebt ingevuld.',
     required: 'Vul dit in.',
@@ -214,7 +150,7 @@ const blocks = {};
 const fields = {};
 
 export const settings = {
-    actions,
+    actions: ACTION_NAMES,
     blocks,
     faults,
     fields,
@@ -222,6 +158,6 @@ export const settings = {
     groups,
     keyStates,
     photos,
-    results,
+    results: RESULT_NAMES,
     versions,
 };

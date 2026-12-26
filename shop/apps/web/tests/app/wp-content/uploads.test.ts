@@ -40,4 +40,11 @@ describe('the old folder of photos', () => {
         const response = await GET(new NextRequest(ADDRESS));
         expect(response.status).toBe(404);
     });
+
+    it('does not call a fault an unknown photo', async () => {
+        readOldPhoto.mockRejectedValue(new Error('No answer'));
+        await expect(GET(new NextRequest(ADDRESS))).rejects.toThrow(
+            'No answer',
+        );
+    });
 });

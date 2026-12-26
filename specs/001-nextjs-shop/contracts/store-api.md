@@ -8,6 +8,7 @@
 - The site passes the visitor's address in `x-visitor-ip`, for the limits on attempts. Medusa trusts it only together with the secret `x-site-key`. This also counts for the machine addresses that the site passes on: `proxy.ts` first removes both headers from **every** incoming request, and then sets them itself on **every** rewrite to Medusa. Without that all callers count as one visitor, and ten wrong secrets would close Telegram for everybody.
 - A Server Action or route on the site checks its input with the shared schema, calls one address below, and returns a `CartView`, an `OrderView` or a `ShopProblem`.
 - Every address that reads a customer uses `requireCustomer` (P03): Medusa's `authenticate`, and then the token's moment against `sessions_valid_after` in the database. Medusa itself does not end a token before its time. For **Medusa's own** addresses `/store/customers/me` and everything below it, P03's middleware does the same check, because Medusa's route only uses `authenticate` (read in `store/customers/middlewares.js`).
+- An address for a guest **or** a customer, such as `GET /pickup`, `GET /orders/:id` and `POST /reviews`, has the role `Access.GuestOrCustomer` in its rule. The middleware does the same check, and a session that ended elsewhere counts as a guest instead of a refusal.
 
 ## Medusa's own addresses: closed unless on this list
 
@@ -234,6 +235,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `__Host-mino_order_pass` | The owner's own test order while ordering is off | 60 minutes, or until the order exists | No | Functional | P13 |
 | `mino_cart_count` | Number of items and a changing mark, for the header and other tabs | Same | Yes | Functional | P12 |
 | `__Host-mino_customer` | Keeps a customer signed in | 14 days with "Ingelogd blijven", otherwise session, at most 2 days | No | Functional | P14, written through `server/session.ts` |
+| `mino_signed_in` | Tells the page that somebody is signed in, so a guest causes no request. Holds only `1` | Same as `__Host-mino_customer` | Yes | Functional | P14, written with it through `server/session.ts` |
 | `__Host-mino_account_link` | Holds the code of a link from a mail, so it leaves the address bar | Until the link is used, at most 1 hour | No | Functional | P14 |
 | `__Host-mino_google_state` | Ties a sign-in with Google to this browser | 20 minutes | No | Functional | P14 |
 | `mino_page_<page id>` | Opens a page behind a password | 10 days | No | Functional | P06 |

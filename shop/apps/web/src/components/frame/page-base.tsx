@@ -6,6 +6,8 @@ import { preload } from 'react-dom';
 import { SLOTS } from '~/app/(site)/slots';
 import { MessagePlace } from '~/components/messages';
 
+import { PlaceBoundary } from './place-boundary';
+
 const LATIN_LETTERS = new URL(
     '@minomarkt/theme/fonts/gabarito-latin.woff2',
     import.meta.url,
@@ -27,13 +29,25 @@ export function PageBase({ children }: { children: ReactNode }) {
         <>
             {children}
             <MessagePlace />
-            {MessagesFromCart && <MessagesFromCart />}
-            {Consent && <Consent />}
+            {MessagesFromCart && (
+                <PlaceBoundary>
+                    <MessagesFromCart />
+                </PlaceBoundary>
+            )}
+            {Consent && (
+                <PlaceBoundary>
+                    <Consent />
+                </PlaceBoundary>
+            )}
         </>
     );
 
     return (
-        <html data-scroll-behavior="smooth" lang="nl">
+        <html
+            className="has-[[data-site-footer]]:bg-primary-200"
+            data-scroll-behavior="smooth"
+            lang="nl"
+        >
             <head>{Early && <Early />}</head>
             <body>
                 {providers.reduceRight(

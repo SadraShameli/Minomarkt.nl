@@ -15,8 +15,10 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | Medusa's own addresses | Staff | Owner |
 | --- | --- | --- |
 | Setting up: `users/me`, `feature-flags`, `plugins`, `modules`, `layouts/:zone/configuration` | Read, also without a second step. Own name: write | Same |
+| `GET /admin/stores` | Read, also without a second step: Medusa's menu stops with an error without it, before anyone reaches the page that sets the step up | Same |
+| `DELETE /auth/mfa/factors/:id` | Only a second step of their own that was never finished: Medusa's page removes that one before it starts again. One that is on: refused | Same |
 | `POST /admin/invites/accept` | Open to an invited person | |
-| `stores` | Read: Medusa's menu stops with an error without it | Read |
+| `GET /admin/stores/:id` | Read | Read |
 | Orders: list, one, changes, preview | Read | Read |
 | Every export and import of Medusa itself: orders, products, customers | Refused | Refused. Medusa writes such a file with its File Module. We set up none, and the one it then takes by itself puts the file under `/static`, open to anyone who knows the name (read in `local-file.js` and `express-loader.js`). Their buttons are hidden. The order export is on the page "Cijfers" (P19), dishes on the list of dishes (P10), a person on "Klantgegevens" (P21) |
 | Orders: cancel | Replaced | Replaced |
@@ -84,7 +86,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Open ordering for one own test order, while it is off for everyone else | `ordering.pass` | Owner | Yes | `POST /ordering/pass` | `make-order-pass` | No | P28 |
 | Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id` | The functions of P29 in [between-parts.md](between-parts.md#from-other-parts) | No | P28 |
 | Send an order mail again, or a note to the customer | `order.mail` | Staff | No | `POST /orders/:id/messages` | `send-order-message` | No | P20 |
-| Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `send-message` | No | P28 |
+| Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `retry-message` | No | P28 |
 | Approve or answer a review | `review.handle` | Owner | No | `POST /reviews/:id` | `approve-review`, `answer-review` | No | P21 |
 | Correct an account and its addresses, send a password link, sign out everywhere, release a blocked email address | `customer.correct` | Owner | Yes | `POST /customers/:id`, `/customers/:id/password-link`, `/customers/:id/sign-out`, `/customers/:id/address-block`, `/customers/:id/addresses`; `POST` and `DELETE /customers/:id/addresses/:address` | `correct-customer`, `send-password-link`, `sign-out-everywhere`, `release-address` | No | P21 |
 | Put a guest's order on an account | `customer.claim` | Owner | Yes, with the points that come along | `POST /customers/:id/orders` | `claim-orders` | No | P21 |
@@ -112,7 +114,8 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | --- | --- | --- | --- |
 | `GET /me` | Own person, role, second step ready | Staff, also without a second step | P03 |
 | `POST /confirmations/cancel` | Cancels a question, so the log shows it (FR-042) | Staff | P03 |
-| `POST /content-link` | Code for the content admin | Owner | P03 |
+| `GET /content-link` | Address of the content admin, for the menu item "Inhoud" | Owner | P03 |
+| `POST /content-link` | Code for the content admin, with the state of the site. Answers the address to go to | Owner | P03 |
 | `GET /settings/:group`, `/settings/:group/versions` | Content without keys; earlier versions | Owner | P03 |
 | `GET /live` | The live connection | Staff | P04 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |

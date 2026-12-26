@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
     createWorkflow,
@@ -11,6 +12,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     ActionKey,
     type Id,
@@ -24,9 +26,14 @@ import {
 import { z } from 'zod';
 
 import { withOrderLock } from '../../lib/locks.ts';
+import { readProblem } from '../../lib/problem.ts';
+import { readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
-import type { StaffActor } from '../../modules/staff/access/log.ts';
+import {
+    type StaffActor,
+    writeRefused,
+} from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
 import { findRecord } from './read/find-record.ts';
 
@@ -57,8 +64,8 @@ export function noteIdOf(orderId: string, key: string): string {
 const saveNote = createStep(
     'save-staff-note',
     async ({ actor, key, orderId, text }: AddNoteInput, { container }) => {
-        await findRecord(container, orderId);
         const orders = container.resolve<OrdersService>(ORDERS_MODULE);
+        await readRecord(orders, orderId);
         const id = noteIdOf(orderId, key);
         const [known] = await orders.listOrderNotes({ id }, { take: 1 });
         if (known) {
@@ -86,18 +93,21 @@ const saveNote = createStep(
 export const addNote = createWorkflow(
     'add-note',
     (input: WorkflowData<AddNoteInput>) => {
-        const note = withOrderLock(input.orderId, () => saveNote(input));
-        logAction(
-            transform({ input, note }, (given) => ({
-                action: StaffAction.OrderNote,
-                channel: given.input.channel,
-                details: { noteId: given.note.id },
-                key: given.input.key,
-                person: given.input.actor,
-                result: ActionResult.Done,
-                subject: given.input.orderId,
-            })),
-        );
+        const note = withOrderLock(input.orderId, () => {
+            const saved = saveNote(input);
+            logAction(
+                transform({ input, saved }, (given) => ({
+                    action: StaffAction.OrderNote,
+                    channel: given.input.channel,
+                    details: { noteId: given.saved.id },
+                    key: given.input.key,
+                    person: given.input.actor,
+                    result: ActionResult.Done,
+                    subject: given.input.orderId,
+                })),
+            );
+            return saved;
+        });
         when('note-is-new', { note }, (given) => given.note.isNew).then(() => {
             emitEventStep({
                 eventName: ShopEvent.OrderChanged,
@@ -107,3 +117,26 @@ export const addNote = createWorkflow(
         return new WorkflowResponse(note);
     },
 );
+
+export async function writeNote(
+    scope: MedusaContainer,
+    idOrNumber: string,
+    note: Omit<AddNoteInput, 'orderId'>,
+): Promise<string> {
+    try {
+        const { order_id: orderId } = await findRecord(scope, idOrNumber);
+        await addNote(scope).run({ input: { ...note, orderId } });
+        return orderId;
+    } catch (error) {
+        const problem = readProblem(error)?.code;
+        if (problem === ProblemCode.NotFound) {
+            await writeRefused(scope, note.actor, {
+                action: StaffAction.OrderNote,
+                channel: note.channel,
+                details: { problem },
+                subject: null,
+            });
+        }
+        throw error;
+    }
+}

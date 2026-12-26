@@ -10,6 +10,8 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 
 import { chosenTimeOf } from '../../../modules/pickup/times.ts';
+import { PointsCause } from '../../../modules/points/service.ts';
+import { collectorOf } from '../../orders/read/collector.ts';
 import { attentionOf, lateOf } from './attention.ts';
 import { findRecord } from './find-record.ts';
 import { historyOf } from './history.ts';
@@ -28,28 +30,45 @@ function momentOf(date: Date | null): string | null {
     return date?.toISOString() ?? null;
 }
 
-export function pointsOfOrder(entries: readonly PointsRow[]): PointsOfOrder {
-    const total = (
-        kind: PointsKind,
-        states: readonly PointsState[],
-    ): number =>
-        Math.abs(
-            entries
-                .filter(
-                    (entry) =>
-                        entry.kind === kind && states.includes(entry.state),
-                )
-                .reduce((sum, { points }) => sum + points, 0),
-        );
+function totalOf(entries: readonly PointsRow[]): number {
+    return entries.reduce((sum, { points }) => sum + points, 0);
+}
+
+export function pointsOfOrder(
+    oldestFirst: readonly PointsRow[],
+): PointsOfOrder {
+    const counting = oldestFirst.filter(
+        ({ state }) => state !== PointsState.Void,
+    );
+    const lastSpent = counting.findLastIndex(
+        ({ kind }) => kind === PointsKind.Redeemed,
+    );
+    const ofKind = (kind: PointsKind): PointsRow[] =>
+        counting.filter((entry) => entry.kind === kind);
+    const restored = ofKind(PointsKind.Restored);
+    const spentAgain = restored.filter(
+        (entry) => counting.indexOf(entry) < lastSpent,
+    );
+    const earned = ofKind(PointsKind.Earned);
+    const reversed = ofKind(PointsKind.Reversed);
+    const steppedBack = reversed.filter(
+        ({ cause }) => cause === PointsCause.StepBack,
+    );
+    const isPending = ({ state }: PointsRow): boolean =>
+        state === PointsState.Pending;
     return {
-        spent: total(PointsKind.Redeemed, [
-            PointsState.Held,
-            PointsState.Final,
-        ]),
-        expected: total(PointsKind.Earned, [PointsState.Pending]),
-        earned: total(PointsKind.Earned, [PointsState.Final]),
-        givenBack: total(PointsKind.Restored, [PointsState.Final]),
-        takenOff: total(PointsKind.Reversed, [PointsState.Final]),
+        spent: Math.max(
+            0,
+            -totalOf(ofKind(PointsKind.Redeemed)) - totalOf(spentAgain),
+        ),
+        expected: totalOf(earned.filter(isPending)),
+        earned: Math.max(
+            0,
+            totalOf(earned.filter((entry) => !isPending(entry))) +
+                totalOf(steppedBack),
+        ),
+        givenBack: totalOf(restored) - totalOf(spentAgain),
+        takenOff: Math.abs(totalOf(reversed) - totalOf(steppedBack)),
     };
 }
 
@@ -110,7 +129,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             madeOn: made_on.toISOString(),
         })),
         customerId: facts.customerId,
-        collector: null,
+        collector: collectorOf(order.shipping_address),
         channel: record.channel,
         enteredBy:
             record.channel === Channel.Dashboard

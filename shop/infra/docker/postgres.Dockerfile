@@ -14,6 +14,8 @@ RUN apt-get update \
 COPY --from=restic /usr/bin/restic /usr/local/bin/restic
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 
+RUN install --directory --owner=1000 --group=1000 /photos
+
 ENV COPIES_FOLDER=/run/copies \
     PHOTOS_FOLDER=/photos \
     PGBACKREST_STANZA=shop \
