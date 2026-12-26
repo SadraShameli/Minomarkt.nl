@@ -6,15 +6,23 @@ export type ShopAnswer =
 
 export async function askShop(
     address: `/admin/shop/${string}`,
-    { body, method = body === undefined ? 'GET' : 'POST' }: {
+    {
+        body,
+        isOwnRefresh = false,
+        method = body === undefined ? 'GET' : 'POST',
+    }: {
         readonly body?: Readonly<Record<string, unknown>>;
+        readonly isOwnRefresh?: boolean;
         readonly method?: 'DELETE' | 'GET' | 'POST';
     } = {},
 ): Promise<ShopAnswer> {
     const response = await fetch(address, {
         body: body === undefined ? undefined : JSON.stringify(body),
         credentials: 'include',
-        headers: body === undefined ? {} : { 'content-type': 'application/json' },
+        headers: {
+            ...(body !== undefined && { 'content-type': 'application/json' }),
+            ...(isOwnRefresh && { 'x-own-refresh': '1' }),
+        },
         method,
     });
     const answer: unknown = await response.json().catch(() => null);

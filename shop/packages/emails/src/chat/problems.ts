@@ -153,8 +153,10 @@ const TEXTS: Texts = {
     [ProblemCode.AlreadyDone]: (now) => `Dit was al gedaan.${whoAndWhen(now)}`,
     [ProblemCode.NotPossibleNow]: (now) =>
         `Dit kan nu niet.${whoAndWhen(now)}`,
-    [ProblemCode.ChangedMeanwhile]: (now) =>
-        `Dit is intussen veranderd.${whoAndWhen(now)} Open het opnieuw.`,
+    [ProblemCode.ChangedMeanwhile]: ({ start, ...now }) =>
+        start === null
+            ? `Dit is intussen veranderd.${whoAndWhen(now)} Open het opnieuw.`
+            : `De afhaaltijd is al veranderd naar ${timeOf(parseISO(start))}. Open het opnieuw.`,
     [ProblemCode.StillUsed]: ({ by }) =>
         `Dit wordt nog gebruikt door ${namesOf(by)}.`,
     [ProblemCode.ConditionCircle]: ({ groups }) =>

@@ -49,6 +49,7 @@ import {
 } from '../../messages/message-overview.ts';
 import { SubjectType, subjectText } from '../../messages/person-message.ts';
 import { AlertPlace } from '../../messages/raise-alert.ts';
+import { AddressNotes } from '../../orders/read/collector.ts';
 import { readCustomerOf } from '../../orders/read-order-points.ts';
 import { choicesOf } from './order-lines.ts';
 import { type MoneyRows, readMoneyRows } from './order-money.ts';
@@ -80,7 +81,12 @@ const rowsOf = <Row extends z.ZodType>(row: Row) =>
 export const MedusaOrder = z.object({
     email: text,
     shipping_address: z
-        .object({ first_name: text, last_name: text, phone: text })
+        .object({
+            first_name: text,
+            last_name: text,
+            metadata: AddressNotes,
+            phone: text,
+        })
         .nullish(),
     items: rowsOf(
         z.object({
@@ -167,6 +173,7 @@ async function readMedusaOrder(
                 'email',
                 'shipping_address.first_name',
                 'shipping_address.last_name',
+                'shipping_address.metadata',
                 'shipping_address.phone',
                 'items.*',
                 'items.adjustments.*',

@@ -27,7 +27,7 @@ export interface BarEdge {
 }
 
 interface BarRoom {
-    readonly edge?: BarEdge;
+    readonly edge: BarEdge | null;
     readonly holds: boolean;
 }
 
@@ -140,7 +140,7 @@ function rivalRegions(): Region[] {
         .filter((region) => region !== null);
 }
 
-function pageEnds(edge: BarEdge | undefined): Region[] {
+function pageEnds(edge: BarEdge | null): Region[] {
     const { innerHeight, scrollY } = window;
     const footer = document.querySelector(FOOTER);
     const top =

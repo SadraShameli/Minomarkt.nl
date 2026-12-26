@@ -107,6 +107,8 @@ export const orders = {
         busy: 'Deze bestelling wordt net bijgewerkt. Probeer het zo opnieuw.',
         changed_meanwhile:
             'De bestelling is intussen gewijzigd. Je ziet nu de nieuwe gegevens.',
+        changed_meanwhile_start:
+            'De afhaaltijd is al veranderd naar {{start}}.',
         changed_meanwhile_state:
             "De bestelling is intussen gewijzigd en staat nu op '{{state}}'.",
         confirmation_expired: 'Deze bevestiging is verlopen.',

@@ -123,6 +123,12 @@ function explain(
         }
         case ProblemCode.NotPossibleNow:
         case ProblemCode.ChangedMeanwhile: {
+            if ('start' in problem.values && problem.values.start !== null) {
+                return {
+                    key: 'problems.changed_meanwhile_start',
+                    values: { start: timeOf(new Date(problem.values.start)) },
+                };
+            }
             const values = stateText(problem.values);
             return {
                 key:
@@ -176,10 +182,10 @@ export function refusalOf(problem: ShopProblem | null): OrderRefusal {
 export async function askOrders<Content>(
     address: `/admin/shop/${string}`,
     content: z.ZodType<Content>,
-    body?: Readonly<Record<string, unknown>>,
+    options: Parameters<typeof askShop>[1] = {},
 ): Promise<OrderAnswer<Content>> {
     try {
-        const asked = await askShop(address, { body });
+        const asked = await askShop(address, options);
         if (asked.isDone) {
             return {
                 answer: content.parse(asked.answer),

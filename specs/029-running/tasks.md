@@ -72,7 +72,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-071, FR-084
   - Waits for: P01-T003, P03-T022
   - Done when: an invented name, phone number, email address, private link, cookie and internet address are each caught by a test
-- [ ] **P29-T011** [P] Send the errors of all programs.
+- [x] **P29-T011** [P] Send the errors of all programs.
   - Files: `apps/medusa/instrument.ts`, `apps/render/instrument.ts`, `apps/web/src/instrumentation.ts`, `apps/web/src/instrumentation-client.ts`, `apps/web/src/app/global-error.tsx`, `apps/medusa/src/subscribers/errors/settings-changed.ts`
   - Holds: the subscriber on `shop.settings.changed` that puts new values of the group `errors` in Redis; `--preload` for Medusa, worker and render; the site through Sentry's own Next.js package; replay with everything hidden and only after a yes; the general sentence for customers with the "try again" button
   - Lines: FR-084, FR-072
@@ -153,7 +153,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: Measuring slow pages: start, Measuring slow pages: stop
   - Waits for: P29-T010
   - Done when: after the end time nothing is measured, also after a restart, and an error in measuring never reaches a visitor
-- [ ] **P29-T023** [P] Write the report and the commands.
+- [x] **P29-T023** [P] Write the report and the commands.
   - Files: `apps/medusa/src/scripts/measure.ts`, `apps/medusa/src/workflows/running/read-speed.ts`, `apps/medusa/src/workflows/running/read-speed.test.ts`
   - Holds: start, stop, state, report, compare with an earlier time, export, remove; per address the number, middle value, slowest 5% and database time from Sentry; the slowest functions from the files; waiting prints and failed jobs; only addresses with a chosen part, number of rows (15), and removing one measurement or all
   - Lines: Measuring slow pages: report and export, Measuring slow pages: figures per address, Measuring slow pages: waiting prints and failed jobs

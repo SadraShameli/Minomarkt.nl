@@ -188,7 +188,7 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 ### Preview
 
 - Pages and articles: `/voorbeeld/<collection>/<id>/`, only with the owner's session, never cached, `noindex`, shown inside Payload next to the form.
-- Dishes and packages: `/voorbeeld/?code=`, with a signed code from the dashboard (P10) that names one dish and ends after one hour. It turns on Next.js' draft mode and keeps the code in the cookie `__Host-mino_preview` for one hour. `shop.ts` sends the code along for that dish only, and Medusa checks it. Draft mode without a valid code shows nothing extra.
+- Dishes and packages: `/voorbeeld/?code=&kind=dish&address=kebab` (or `kind=package`), because only Medusa can read the code, with a signed code from the dashboard (P10) that names one dish and ends after one hour. It turns on Next.js' draft mode and keeps the code in the cookie `__Host-mino_preview` for one hour. `shop.ts` sends the code along for that dish only, and Medusa checks it. Draft mode without a valid code shows nothing extra.
 
 ### Page behind a password
 
