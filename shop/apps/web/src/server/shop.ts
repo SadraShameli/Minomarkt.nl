@@ -116,6 +116,7 @@ import { cache } from 'react';
 import * as z from 'zod';
 
 import { environment } from '~/environment';
+import { visitorAddress } from '~/lib/visitor-address';
 
 import { CacheName } from './cache-names';
 import { readSession } from './session';
@@ -302,7 +303,7 @@ function askForEverybody<Shape extends z.ZodType>(
 
 async function readKeepingOfVisitor(): Promise<Keeping> {
     const [incoming, token] = await Promise.all([headers(), readSession()]);
-    const visitor = incoming.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+    const visitor = visitorAddress(incoming);
     return {
         cache: 'no-store',
         headers: {

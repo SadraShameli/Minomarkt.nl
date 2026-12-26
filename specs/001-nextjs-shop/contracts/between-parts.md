@@ -157,6 +157,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `PageBase` | P05 | `shop/apps/web/src/components/frame/page-base.tsx` (P05-T035): everything both outer layouts share, see below | P05, P13 |
 | `forgetMeasuring` | P26 | `shop/apps/medusa/src/workflows/measuring/forget.ts`: `(orderIds)` removes the measuring values of these orders and the visitor token at Algolia | P21 |
 | All functions per event, `openPrivatePage`, `algoliaMeasuring`, half a card in view | P26 | `shop/apps/web/src/features/measuring/index.ts` (P26-T001, merged early) | P11 to P15, P22, P23 |
+| `isPrivateAddress` | P26 | `shop/apps/web/src/features/measuring/private-address.ts`: `(address) => boolean`. By its own path, so `proxy.ts` loads nothing else of that feature | `proxy.ts` |
 | `checkPreviewCode` | P10 | `workflows/catalogue/preview-code.ts` | P11 |
 | `makeLink`, `lookAtLink`, `useLink` | P14 | `modules/people/service.ts` | P11, P20, P22 |
 | `useConsent`, `whenAllowed`, `allowMap` | P26 | `shop/apps/web/src/features/consent/index.ts` | P13, P23 |
