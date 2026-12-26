@@ -1,0 +1,125 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Term } from '@minomarkt/shared/shapes/choices';
+import {
+    AllergenConsent,
+    type OwnAllergens,
+} from '@minomarkt/shared/shapes/own-dishes';
+import { TermKind } from '@minomarkt/shared/values/catalogue';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+} from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+
+import {
+    AllergenSettings,
+    CONSENT_NOTE,
+    CONSENT_QUESTION,
+} from '~/features/dish/allergen-settings';
+
+const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
+    keepAllergens: vi.fn(),
+    showMessage: vi.fn(),
+    submitAllergens: vi.fn(),
+}));
+
+vi.mock('~/features/dish/allergen-action', () => ({ submitAllergens }));
+vi.mock('~/features/menu', () => ({ useVisitor: () => ({ keepAllergens }) }));
+vi.mock('~/components/messages', () => ({
+    MessageType: { Error: 'error', Success: 'success' },
+    showMessage,
+}));
+
+function term(id: string, name: string): Term {
+    return {
+        address: id,
+        drawing: null,
+        id,
+        kind: TermKind.Allergen,
+        name,
+        position: 0,
+        text: '',
+    };
+}
+
+const MILK = term('milk', 'Melk');
+const GLUTEN = term('gluten', 'Gluten');
+
+function show(own: OwnAllergens): void {
+    render(<AllergenSettings allergens={[GLUTEN, MILK]} own={own} />);
+}
+
+async function press(name: string): Promise<void> {
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name }));
+    });
+}
+
+afterEach(() => {
+    cleanup();
+    vi.resetAllMocks();
+});
+
+it('asks for consent first and sends nothing without it', async () => {
+    show({ allergens: [], consent: AllergenConsent.None });
+    const box = screen.getByRole('checkbox', { name: CONSENT_QUESTION });
+    expect(box).not.toBeChecked();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Melk' }));
+    await press('Allergenen opslaan');
+    expect(submitAllergens).not.toHaveBeenCalled();
+    expect(screen.getByText(/Geef eerst toestemming/)).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Melk' })).toBeChecked();
+});
+
+it('saves after a yes, with the text that was shown', async () => {
+    submitAllergens.mockResolvedValue({
+        allergens: [MILK],
+        consent: AllergenConsent.Given,
+    });
+    show({ allergens: [], consent: AllergenConsent.None });
+    fireEvent.click(screen.getByRole('checkbox', { name: CONSENT_QUESTION }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Melk' }));
+    await press('Allergenen opslaan');
+    expect(submitAllergens).toHaveBeenCalledExactlyOnceWith({
+        allergenIds: ['milk'],
+        consent: true,
+        consentText: `${CONSENT_QUESTION} ${CONSENT_NOTE}`,
+    });
+    expect(keepAllergens).toHaveBeenCalledWith([MILK]);
+    expect(
+        screen.queryByRole('checkbox', { name: CONSENT_QUESTION }),
+    ).toBeNull();
+});
+
+it('withdraws at once and says so', async () => {
+    submitAllergens.mockResolvedValue({
+        allergens: [],
+        consent: AllergenConsent.None,
+    });
+    show({ allergens: [MILK], consent: AllergenConsent.Given });
+    await press('Toestemming intrekken');
+    expect(submitAllergens).toHaveBeenCalledWith({ consent: false });
+    expect(keepAllergens).toHaveBeenCalledWith([]);
+    expect(showMessage).toHaveBeenCalledWith({
+        kind: 'success',
+        text: 'Je allergenen zijn verwijderd. We waarschuwen je niet meer.',
+    });
+    expect(screen.getByRole('checkbox', { name: 'Melk' })).not.toBeChecked();
+    expect(
+        screen.queryByRole('button', { name: 'Toestemming intrekken' }),
+    ).toBeNull();
+});
+
+it('keeps the warnings when the shop refuses', async () => {
+    submitAllergens.mockResolvedValue({
+        code: ProblemCode.NotAllowed,
+        values: {},
+    });
+    show({ allergens: [MILK], consent: AllergenConsent.Given });
+    await press('Toestemming intrekken');
+    expect(keepAllergens).not.toHaveBeenCalled();
+    expect(screen.getByRole('checkbox', { name: 'Melk' })).toBeChecked();
+});
