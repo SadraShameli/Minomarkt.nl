@@ -5,6 +5,12 @@ import { hide, inOrder } from '../../modules/staff/access/layouts.ts';
 import { Access, Method } from './types.ts';
 import type { Address, PartRules, StaffRule } from './types.ts';
 
+const PAGES_WITH_DATA = [
+    'price_list.details',
+    'product_category.details',
+    'product_tag.details',
+] as const;
+
 const IMPORT_BODY = { sizeLimit: '3mb' } as const;
 
 function reads(role: Role, ...addresses: readonly Address[]): StaffRule[] {
@@ -60,6 +66,16 @@ export const catalogue: PartRules = {
             },
             zone: 'product.details',
         },
+        {
+            roles: Object.values(Role),
+            widgets: { 'widget:dish-list-actions': { order: -1 } },
+            zone: 'product.list',
+        },
+        ...PAGES_WITH_DATA.map((zone) => ({
+            roles: Object.values(Role),
+            widgets: hide('core:JsonViewSection', 'core:MetadataSection'),
+            zone,
+        })),
     ],
     rules: [
         ...reads(

@@ -10,12 +10,12 @@ import {
 import { signInWithoutScripts } from '~/features/account/sign-in/without-scripts';
 
 const mocks = vi.hoisted(() => ({
-    redirect: vi.fn(),
+    goWithMessages: vi.fn(),
     submitPassword: vi.fn(),
     submitSignInLink: vi.fn(),
 }));
 
-vi.mock('next/navigation', () => mocks);
+vi.mock('~/components/messages/pass-messages', () => mocks);
 vi.mock('~/features/account/sign-in/actions', () => mocks);
 
 const EMAIL = 'noor@example.test';
@@ -88,7 +88,10 @@ it.each([
         password: 'verzonnen woord',
         staySignedIn: true,
     });
-    expect(mocks.redirect).toHaveBeenCalledExactlyOnceWith(address);
+    expect(mocks.goWithMessages).toHaveBeenCalledExactlyOnceWith(
+        address,
+        [],
+    );
 });
 
 it('stays with the password after a wrong one, and never sends it back', async () => {

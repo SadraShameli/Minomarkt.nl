@@ -95,6 +95,7 @@ function DishUsage({
 
 export function DishPage({
     menu,
+    orderUrl,
     page: { dish, related, reviews },
     privacyUrl,
     settings,

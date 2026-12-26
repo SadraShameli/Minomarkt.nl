@@ -2,8 +2,9 @@
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
-import { redirect } from 'next/navigation';
 import type * as z from 'zod';
+
+import { goWithMessages } from '~/components/messages/pass-messages';
 
 import { readText } from '../form-text';
 import { returnAddress } from '../frame/sections';
@@ -71,10 +72,11 @@ export async function signInWithoutScripts(
         };
     }
     return isPasswordShown
-        ? redirect(
+        ? goWithMessages(
               address !== null && OWN_PAGE.test(address)
                   ? address
                   : returnAddress(returnTo),
+              [],
           )
         : { ...state, isSent: true };
 }

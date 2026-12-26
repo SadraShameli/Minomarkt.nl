@@ -43,6 +43,18 @@ describe('messageText', () => {
             ALL_ON,
             'sms',
         ],
+        [
+            'SMS when only the mail is off',
+            { ...received, contact: { ...contact, email: null } },
+            { [MessageKind.OrderCancelledSms]: true },
+            'sms',
+        ],
+        [
+            'no SMS to a customer with an address',
+            received,
+            { [MessageKind.OrderCancelledSms]: true },
+            'geen bericht',
+        ],
         ['nothing when it is off', received, {}, 'geen bericht'],
         [
             'nothing new after it expired',

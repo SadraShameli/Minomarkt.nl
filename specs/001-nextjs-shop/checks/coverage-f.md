@@ -22,15 +22,22 @@ The same for all lines, so not repeated:
 
 Each has a test, written and not run.
 
-## Remarks, no open line
+## Remarks, decided and built
 
-1. The alert "order cancelled" goes out once per order, as the contract says. An order whose hold ended, that is then paid after all and cancelled later, gives no second mail to the shop. The order card in Telegram does change.
-2. The SMS for a customer without an address follows the switch of the mail as well: when "Afhaalbevestiging" is off, its SMS is off too, also when its own switch is on. Same for "Geannuleerd" and "Geannuleerd, niet betaald".
-3. The plan gives a customer with an account the link "Pas je meldingen aan" in the stock mails. The code never fills it (`accountAddress` is always empty), so everybody gets the link to stop. The account has no page for stock alerts.
+1. The alert "order cancelled" went out once per order. It now goes out once per cancellation: an order that is paid after its hold ended and cancelled later gives the shop a second mail.
+2. The SMS for a customer without an address followed the switch of the mail as well. The mail and the SMS of a confirmation, a cancellation, an unpaid order and a note now each follow their own switch only.
+3. The link "Pas je meldingen aan" in the stock mails is gone from the plan and the code: the account has no page for stock alerts, so everybody gets the link to stop.
 
 ## Own part
 
-The account messages marked "Own part" are queued by P14, whose server side was made by the reader of this file. Somebody else should look at those lines once.
+The 25 lines about accounts were queued by the reader of this file. Reader J, who did not write them, followed each one on 26 December 2026 from today's code to the new code: who queues it, when, once, to whom, with which words, and which switch stops it. All 25 are built. Two faults were found and repaired, each with a test, written and not run:
+
+| What was wrong | Commit |
+| --- | --- |
+| Each request for a sign-in link or a password used up one of the 30 account mails of a day, also when no mail went out. 30 made-up addresses could stop the mails for everybody. Now a mail counts when it is queued, as today | `c2c0e7e3` |
+| Who signs up through a link has no name yet, so the shop read "Nieuw account: " with nothing behind it, and a sentence that began with an empty name. Now the address stands there | `b20a73e5` |
+
+Two remarks: a staff member without a customer account who asks for a new password on the site gets no mail, where today's shop sends one; the dashboard has its own link for that. And the welcome mail always goes out, where today's shop leaves it out once the 30 of the day are used.
 
 ## Alerts to staff
 
@@ -48,9 +55,9 @@ The account messages marked "Own part" are queued by P14, whose server side was 
 | Welcome offer used a second time (as a note on the order) | [order-received.ts](../../../shop/apps/medusa/src/workflows/place/order-received.ts) | built | Note once, alert without its own chat message, mail off as today |
 | New form request, and new review to approve | [take-request.ts](../../../shop/apps/medusa/src/workflows/requests/take-request.ts) | built | Review: `customers/tell-new-review.ts`, found again by the job `privacy-requests` |
 | Telegram bot removed or blocked, or made administrator; Telegram group with a new number | [follow-membership.ts](../../../shop/apps/medusa/src/workflows/telegram/follow-membership.ts) | built | Blocked: `messages/report-blocked-chat.ts`; new number: `telegram/move-chat.ts` |
-| New customer account | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | Every way an account is made goes through `makeAccount`. Queued by my own part, see "Own part" |
+| New customer account | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | Every new account through `makeAccount`, once per customer, to the shop's mailbox; switch `shop_account_new`. A customer without a name gave an empty name in subject and text: repaired in `b20a73e5`. Checked by reader J |
 | Newsletter opt-out that did not reach Brevo | [send-opt-out.ts](../../../shop/apps/medusa/src/workflows/newsletter/send-opt-out.ts) | built | After 7 days of tries, once |
-| Email address that must be put back by hand | [email-undo.ts](../../../shop/apps/medusa/src/workflows/account/email-undo.ts) | built | Own part |
+| Email address that must be put back by hand | [email-undo.ts](../../../shop/apps/medusa/src/workflows/account/email-undo.ts) | built | When another account has the old address, once per link, to the shop's mailbox; switch `shop_email_by_hand`. Checked by reader J |
 | Dish sold below its stock | [report-stock.ts](../../../shop/apps/medusa/src/workflows/stock/report-stock.ts) | built | The order page did not show it: repaired in `68b699da` |
 | Dish without a VAT rate, preorder dish without a stock limit, keys that cannot be read | [check-dish.ts](../../../shop/apps/medusa/src/workflows/catalogue/check-dish.ts) | built | At a change and every 15 minutes, until solved. Keys: `settings/report-unreadable-key.ts`, once a day per service |
 
@@ -72,14 +79,14 @@ The account messages marked "Own part" are queued by P14, whose server side was 
 | By SMS: order delayed | [delay-order.ts](../../../shop/apps/medusa/src/workflows/orders/delay-order.ts) | built | Once per delay |
 | By SMS: for a guest without email also the confirmation with a link | [channels.ts](../../../shop/apps/medusa/src/workflows/messages/channels.ts) | built | `queueMessage` takes the SMS when no address can be used. See remark 2 |
 | By SMS: and a cancellation | [channels.ts](../../../shop/apps/medusa/src/workflows/messages/channels.ts) | built | Also for an unpaid order. See remark 2 |
-| Account: new account | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | Own part |
-| Account: sign-in link | [ask-sign-in-link.ts](../../../shop/apps/medusa/src/workflows/account/ask-sign-in-link.ts) | built | Own part |
-| Account: forgotten password | [passwords.ts](../../../shop/apps/medusa/src/workflows/account/passwords.ts) | built | Own part |
-| Account: new email address to confirm | [email-change.ts](../../../shop/apps/medusa/src/workflows/account/email-change.ts) | built | To the new address. Own part |
-| Account: "this was not me" link to the old address | [email-change.ts](../../../shop/apps/medusa/src/workflows/account/email-change.ts) | built | Queued before the confirming mail. Own part |
-| Account: "your password was changed" | [passwords.ts](../../../shop/apps/medusa/src/workflows/account/passwords.ts) | built | Own part |
+| Account: new account | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | After signing in by link or Google for the first time, once per customer; switch `account_created`. Not for an account made from an order, as today. Checked by reader J |
+| Account: sign-in link | [ask-sign-in-link.ts](../../../shop/apps/medusa/src/workflows/account/ask-sign-in-link.ts) | built | At a request for an address with an account, once per link, to that address, 15 minutes; switch `sign_in_link`. Checked by reader J |
+| Account: forgotten password | [passwords.ts](../../../shop/apps/medusa/src/workflows/account/passwords.ts) | built | At a request, only for an address with an account, once per link, 24 hours; switch `password_reset`. Every request used up one of the 30 mails of the day, also for an unknown address: repaired in `c2c0e7e3`. Checked by reader J |
+| Account: new email address to confirm | [email-change.ts](../../../shop/apps/medusa/src/workflows/account/email-change.ts) | built | To the new address, once per link, 60 minutes, after the mail to the old address; switch `email_change_confirm`. When it is off, or the day is full, the change does not start. Checked by reader J |
+| Account: "this was not me" link to the old address | [email-change.ts](../../../shop/apps/medusa/src/workflows/account/email-change.ts) | built | To the old address, first, once per link, 7 days; switch `email_change_notice`. Without this mail the change does not start, as today. Checked by reader J |
+| Account: "your password was changed" | [passwords.ts](../../../shop/apps/medusa/src/workflows/account/passwords.ts) | built | After a link and after a change in the account, once per change, to the customer; switch `password_changed`. The shop hears it only after a link, as today. Checked by reader J |
 | Account: "your email address was changed" | [correct-customer.ts](../../../shop/apps/medusa/src/workflows/customers/correct-customer.ts) | built | To the old address; after an undo `account/email-undo.ts` |
-| Privacy: confirming a request to see or erase data | [privacy-request.ts](../../../shop/apps/medusa/src/workflows/account/privacy-request.ts) | built | Own part |
+| Privacy: confirming a request to see or erase data | [privacy-request.ts](../../../shop/apps/medusa/src/workflows/account/privacy-request.ts) | built | Asked in the account, once per link, to the address of the account, 24 hours; switch `privacy_confirm_copy` or `privacy_confirm_erase`. A second request while the link still works sends no second mail. Checked by reader J |
 | Privacy: and its result | [export-person.ts](../../../shop/apps/medusa/src/workflows/customers/export-person.ts) | built | Erased: `customers/erase-person.ts`, queued before the address goes |
 | Looked at on the live shop: receipt or invoice mail | [receipt-mail.ts](../../../shop/apps/medusa/src/workflows/documents/receipt-mail.ts) | built | Off as today; started by `subscribers/printing/order-picked-up.ts` |
 | Looked at on the live shop: order on hold | [settle-payment.ts](../../../shop/apps/medusa/src/workflows/payments/settle-payment.ts) | built | When Mollie says "pending" |
@@ -114,17 +121,17 @@ The account messages marked "Own part" are queued by P14, whose server side was 
 | To customers (34): Notitie bij bestelling | [send-order-message.ts](../../../shop/apps/medusa/src/workflows/order-messages/send-order-message.ts) | built | Goes past the switch, because staff press it |
 | To customers (34): Kassabon | [receipt-mail.ts](../../../shop/apps/medusa/src/workflows/documents/receipt-mail.ts) | built | Off as today; started by `subscribers/printing/order-picked-up.ts` |
 | To customers (34): Kassabon, terugbetaald | [receipt-mail.ts](../../../shop/apps/medusa/src/workflows/documents/receipt-mail.ts) | built | From `subscribers/printing/refund-done.ts`; off as today |
-| To customers (34): Wachtwoord gewijzigd | [passwords.ts](../../../shop/apps/medusa/src/workflows/account/passwords.ts) | built | Own part |
+| To customers (34): Wachtwoord gewijzigd | [passwords.ts](../../../shop/apps/medusa/src/workflows/account/passwords.ts) | built | After a link and after a change in the account, once per change, to the customer; switch `password_changed`. The shop hears it only after a link, as today. Checked by reader J |
 | To customers (34): E-mailadres gewijzigd | [correct-customer.ts](../../../shop/apps/medusa/src/workflows/customers/correct-customer.ts) | built | To the old address; after an undo `account/email-undo.ts` |
 | To customers (34): Nieuw account, wachtwoord instellen | [correct-customer.ts](../../../shop/apps/medusa/src/workflows/customers/correct-customer.ts) | built | `makeGuestAccount` |
-| To customers (34): Nieuw account, eigen wachtwoord | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | Own part |
-| To customers (34): Nieuw wachtwoord | [passwords.ts](../../../shop/apps/medusa/src/workflows/account/passwords.ts) | built | Own part |
-| To customers (34): E-mailadres bevestigen | [claim-orders.ts](../../../shop/apps/medusa/src/workflows/account/claim-orders.ts) | built | Own part |
-| To customers (34): Inloglink | [ask-sign-in-link.ts](../../../shop/apps/medusa/src/workflows/account/ask-sign-in-link.ts) | built | Own part |
-| To customers (34): Nieuw e-mailadres bevestigen | [email-change.ts](../../../shop/apps/medusa/src/workflows/account/email-change.ts) | built | To the new address. Own part |
-| To customers (34): E-mailadres wijzigen: melding aan het oude adres | [email-change.ts](../../../shop/apps/medusa/src/workflows/account/email-change.ts) | built | Queued before the confirming mail. Own part |
+| To customers (34): Nieuw account, eigen wachtwoord | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | After signing in by link or Google for the first time, once per customer; switch `account_created`. The line with the user name is gone, because an account has none. Checked by reader J |
+| To customers (34): Nieuw wachtwoord | [passwords.ts](../../../shop/apps/medusa/src/workflows/account/passwords.ts) | built | At a request, only for an address with an account, once per link, 24 hours; switch `password_reset`. Every request used up one of the 30 mails of the day, also for an unknown address: repaired in `c2c0e7e3`. Checked by reader J |
+| To customers (34): E-mailadres bevestigen | [claim-orders.ts](../../../shop/apps/medusa/src/workflows/account/claim-orders.ts) | built | When a customer adds earlier guest orders with an address that is not confirmed yet, once per link, 24 hours; switch `email_confirm`. Checked by reader J |
+| To customers (34): Inloglink | [ask-sign-in-link.ts](../../../shop/apps/medusa/src/workflows/account/ask-sign-in-link.ts) | built | At a request for an address with an account, once per link, to that address, 15 minutes; switch `sign_in_link`. Checked by reader J |
+| To customers (34): Nieuw e-mailadres bevestigen | [email-change.ts](../../../shop/apps/medusa/src/workflows/account/email-change.ts) | built | To the new address, once per link, 60 minutes, after the mail to the old address; switch `email_change_confirm`. When it is off, or the day is full, the change does not start. Checked by reader J |
+| To customers (34): E-mailadres wijzigen: melding aan het oude adres | [email-change.ts](../../../shop/apps/medusa/src/workflows/account/email-change.ts) | built | To the old address, first, once per link, 7 days; switch `email_change_notice`. Without this mail the change does not start, as today. Checked by reader J |
 | To customers (34): Nieuwsbrief: aanmelding bevestigen (live verstuurt Brevo deze) | [send-signup.ts](../../../shop/apps/medusa/src/workflows/newsletter/send-signup.ts) | built | Brevo sends our template; `scripts/shop/newsletter.ts` puts it there |
-| To customers (34): Inloglink na afrekenen (no screen of today starts it; it is built) | [make-account-from-order.ts](../../../shop/apps/medusa/src/workflows/account/make-account-from-order.ts) | built | At `shop.order.received`; found again by `order-accounts`. Own part |
+| To customers (34): Inloglink na afrekenen (no screen of today starts it; it is built) | [make-account-from-order.ts](../../../shop/apps/medusa/src/workflows/account/make-account-from-order.ts) | built | At `shop.order.received`, and every hour by `order-accounts`; once, only for an address without an account; switch `sign_in_link_checkout`. When it is off no account is made and the order keeps waiting, where today's code made the account anyway. No screen asks for it. Checked by reader J |
 | To customers (34): WordPress: inloggegevens | [invite-staff.ts](../../../shop/apps/medusa/src/workflows/staff/invite-staff.ts) | built | `staff_invite`. The receiver had a name that `queueMessage` does not know, so inviting stopped with an error: repaired in `a1c801d1` |
 | To customers (34): WordPress: nieuw wachtwoord | [password.ts](../../../shop/apps/medusa/src/subscribers/staff-messages/password.ts) | built | `staff_password_reset` |
 | To customers (34): WordPress: nieuw e-mailadres bevestigen | [verification.ts](../../../shop/apps/medusa/src/subscribers/staff-messages/verification.ts) | built | `staff_email_confirm`, to the new address |
@@ -133,7 +140,7 @@ The account messages marked "Own part" are queued by P14, whose server side was 
 | To the shop's mailbox (16): bestelling mislukt | [settle-payment.ts](../../../shop/apps/medusa/src/workflows/payments/settle-payment.ts) | built | Once per attempt |
 | To the shop's mailbox (16): nieuw beheeradres bevestigen | [change-mailbox.ts](../../../shop/apps/medusa/src/workflows/shop-mailbox/change-mailbox.ts) | built | To the new address |
 | To the shop's mailbox (16): beheeradres gewijzigd | [confirm-mailbox.ts](../../../shop/apps/medusa/src/workflows/shop-mailbox/confirm-mailbox.ts) | built | Queued before the change, so it goes to the old address |
-| To the shop's mailbox (16): nieuw account | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | Every way an account is made goes through `makeAccount`. Queued by my own part, see "Own part" |
+| To the shop's mailbox (16): nieuw account | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | Every new account through `makeAccount`, once per customer, to the shop's mailbox; switch `shop_account_new`. A customer without a name gave an empty name in subject and text: repaired in `b20a73e5`. Checked by reader J |
 | To the shop's mailbox (16): terugbetaling mislukt | [send-refund.ts](../../../shop/apps/medusa/src/workflows/refunds/send-refund.ts) | built | Refused; failed later and no answer for 20 minutes in `payments/sync-refunds.ts` |
 | To the shop's mailbox (16): nieuwsbrief-afmelding verwerken | [send-opt-out.ts](../../../shop/apps/medusa/src/workflows/newsletter/send-opt-out.ts) | built | After 7 days of tries, once |
 | To the shop's mailbox (16): lage voorraad | [report-stock.ts](../../../shop/apps/medusa/src/workflows/stock/report-stock.ts) | built | Raised by placing and changing an order. Photo of the dish was missing: repaired in `13840591` |
@@ -153,12 +160,12 @@ The account messages marked "Own part" are queued by P14, whose server side was 
 | From WordPress, WooCommerce or plugins (29): Beheer: WooCommerce-app aangemeld |  | different on purpose: [comparison](../../020-messages/comparison.md) | Ends with WordPress |
 | From WordPress, WooCommerce or plugins (29): Beheer: afbeeldingen verkleind |  | different on purpose: [comparison](../../020-messages/comparison.md) | Ends with WordPress |
 | From WordPress, WooCommerce or plugins (29): Beheer: weekoverzicht van de e-mail |  | different on purpose: [comparison](../../020-messages/comparison.md) | Ends with WordPress |
-| From WordPress, WooCommerce or plugins (29): WordPress: gegevens opvragen bevestigen | [privacy-request.ts](../../../shop/apps/medusa/src/workflows/account/privacy-request.ts) | built | Own part |
-| From WordPress, WooCommerce or plugins (29): WordPress: gegevens wissen bevestigen | [privacy-request.ts](../../../shop/apps/medusa/src/workflows/account/privacy-request.ts) | built | Own part |
+| From WordPress, WooCommerce or plugins (29): WordPress: gegevens opvragen bevestigen | [privacy-request.ts](../../../shop/apps/medusa/src/workflows/account/privacy-request.ts) | built | Asked in the account, once per link, to the address of the account, 24 hours; switch `privacy_confirm_copy`. A second request while the link still works sends no second mail. Checked by reader J |
+| From WordPress, WooCommerce or plugins (29): WordPress: gegevens wissen bevestigen | [privacy-request.ts](../../../shop/apps/medusa/src/workflows/account/privacy-request.ts) | built | Asked in the account, once per link, to the address of the account, 24 hours; switch `privacy_confirm_erase`. A second request while the link still works sends no second mail. Checked by reader J |
 | From WordPress, WooCommerce or plugins (29): WordPress: gegevens klaar | [export-person.ts](../../../shop/apps/medusa/src/workflows/customers/export-person.ts) | built |  |
 | From WordPress, WooCommerce or plugins (29): WordPress: gegevens gewist | [erase-person.ts](../../../shop/apps/medusa/src/workflows/customers/erase-person.ts) | built | Queued before the address goes |
-| From WordPress, WooCommerce or plugins (29): Beheer: gegevensverzoek bevestigd | [privacy-request.ts](../../../shop/apps/medusa/src/workflows/account/privacy-request.ts) | built | Own part |
-| From WordPress, WooCommerce or plugins (29): Beheer: WordPress nieuw account | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | Every way an account is made goes through `makeAccount`. Queued by my own part, see "Own part" |
+| From WordPress, WooCommerce or plugins (29): Beheer: gegevensverzoek bevestigd | [privacy-request.ts](../../../shop/apps/medusa/src/workflows/account/privacy-request.ts) | built | After the button behind the link, once per request, to the shop's mailbox; switch `shop_privacy_request`. Checked by reader J |
+| From WordPress, WooCommerce or plugins (29): Beheer: WordPress nieuw account | [finish-sign-in.ts](../../../shop/apps/medusa/src/workflows/account/finish-sign-in.ts) | built | Every new account through `makeAccount`, once per customer, to the shop's mailbox; switch `shop_account_new`. A customer without a name gave an empty name in subject and text: repaired in `b20a73e5`. Checked by reader J |
 | From WordPress, WooCommerce or plugins (29): Beheer: wachtwoord gewijzigd | [passwords.ts](../../../shop/apps/medusa/src/workflows/account/passwords.ts) | built | For a customer. For a staff member nothing raised it: added in `1f37b01a`, `subscribers/staff-messages/password-changed.ts`; not for an owner |
 | From WordPress, WooCommerce or plugins (29): Beheer: nieuwe beoordeling | [tell-new-review.ts](../../../shop/apps/medusa/src/workflows/customers/tell-new-review.ts) | built | Photo of the dish: `13840591` |
 | From WordPress, WooCommerce or plugins (29): Beheer: beoordeling goedkeuren | [tell-new-review.ts](../../../shop/apps/medusa/src/workflows/customers/tell-new-review.ts) | built | One mail: every review waits for approval |
@@ -176,6 +183,6 @@ The account messages marked "Own part" are queued by P14, whose server side was 
 | From WordPress, WooCommerce or plugins (29): Voorraadmelding bevestigd | [confirm-stock-alert.ts](../../../shop/apps/medusa/src/workflows/stock-alerts/confirm-stock-alert.ts) | built | Off as today. See remark 3 |
 | From WordPress, WooCommerce or plugins (29): Weer op voorraad | [send-stock-alerts.ts](../../../shop/apps/medusa/src/workflows/stock-alerts/send-stock-alerts.ts) | built | At `shop.dish.changed` and by `reminders`; off as today. See remark 3 |
 | From WordPress, WooCommerce or plugins (29): Beoordeling vragen, van WooCommerce | [send-review-requests.ts](../../../shop/apps/medusa/src/workflows/review-requests/send-review-requests.ts) | different on purpose: [comparison](../../020-messages/comparison.md) | Only the shop's own request (FR-063) |
-| Also sent today, missing in the test list (3): Maak je account aan | [ask-sign-in-link.ts](../../../shop/apps/medusa/src/workflows/account/ask-sign-in-link.ts) | built | Own part |
-| Also sent today, missing in the test list (3): Inloggen op je account | [ask-sign-in-link.ts](../../../shop/apps/medusa/src/workflows/account/ask-sign-in-link.ts) | built | `sign_in_link_staff`. Own part |
-| Also sent today, missing in the test list (3): E-mailadres handmatig terugzetten | [email-undo.ts](../../../shop/apps/medusa/src/workflows/account/email-undo.ts) | built | Own part |
+| Also sent today, missing in the test list (3): Maak je account aan | [ask-sign-in-link.ts](../../../shop/apps/medusa/src/workflows/account/ask-sign-in-link.ts) | built | At a request for an address without an account, once per link, 15 minutes, with the privacy page; switch `sign_in_link_new`. Not when this visitor already made too many accounts, as today. Checked by reader J |
+| Also sent today, missing in the test list (3): Inloggen op je account | [ask-sign-in-link.ts](../../../shop/apps/medusa/src/workflows/account/ask-sign-in-link.ts) | built | `sign_in_link_staff`: at a request for the address of a staff member without a customer account, once per request, without a link that signs in; its own switch. Checked by reader J |
+| Also sent today, missing in the test list (3): E-mailadres handmatig terugzetten | [email-undo.ts](../../../shop/apps/medusa/src/workflows/account/email-undo.ts) | built | When another account has the old address, once per link, to the shop's mailbox; switch `shop_email_by_hand`. Checked by reader J |

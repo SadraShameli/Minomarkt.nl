@@ -109,6 +109,12 @@ describe('the staff address', () => {
         );
     });
 
+    it('lets a command in its terminal start as a server', () => {
+        expect(describeOne(Program.Medusa).found.settings).toMatchObject({
+            WORKER_MODE: 'server',
+        });
+    });
+
     it('reaches the site only for the photos', async () => {
         await make();
         const { domains } = dokploy.find('web');

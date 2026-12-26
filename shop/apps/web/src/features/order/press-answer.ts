@@ -1,10 +1,10 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 
+import type { PassedMessage } from '~/components/messages/passed-message';
 import { cartProblemText } from '~/components/problem-text/cart';
 import { orderingOffText } from '~/components/problem-text/checkout';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import type { AgainMessage } from '~/features/order-again/result-messages';
 
 export const AfterPress = {
     LookAgain: 'look_again',
@@ -23,7 +23,7 @@ export type PressAnswer =
       }
     | {
           readonly after: typeof AfterPress.ToCart;
-          readonly messages: readonly AgainMessage[];
+          readonly messages: readonly PassedMessage[];
       };
 
 const BANK_CHECKS =

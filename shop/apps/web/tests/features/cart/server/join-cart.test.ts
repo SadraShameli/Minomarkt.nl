@@ -89,7 +89,7 @@ describe('joining the cart at sign-in', () => {
             }),
         );
         expect(await joinCart()).toEqual([
-            'Kortingscode "LENTE" is uit je winkelmandje gehaald: Kortingscode "ZOMER" is al toegepast en werkt niet samen met een andere kortingscode.',
+            'Kortingscode "LENTE" is uit je winkelmandje gehaald: kortingscode "ZOMER" werkt niet samen met een andere kortingscode.',
             'Maximaal 100 producten per bestelling. Elk gerecht in een pakket telt mee.',
         ]);
     });

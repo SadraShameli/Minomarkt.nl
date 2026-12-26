@@ -122,9 +122,10 @@ export function CategoryRows({
                         <CategoryLink
                             aria-current={isActive || undefined}
                             className={cn(
-                                'grid items-center leading-[1.1] font-bold transition-colors hover:bg-primary-900 focus-visible:-outline-offset-3 aria-current:bg-primary-100 aria-current:text-primary-950 aria-current:[--focus-ring:var(--color-primary-700)] supports-[anchor-scope:--chosen]:aria-current:bg-transparent',
+                                'grid items-center font-bold transition-colors hover:bg-primary-900 focus-visible:-outline-offset-3 aria-current:bg-primary-100 aria-current:text-primary-950 aria-current:[--focus-ring:var(--color-primary-700)] supports-[anchor-scope:--chosen]:aria-current:bg-transparent',
                                 isActive && GLIDES_FROM,
                                 linkClassName,
+                                'leading-[1.1]',
                             )}
                             data-drawing-area=""
                             onChoose={onChoose}

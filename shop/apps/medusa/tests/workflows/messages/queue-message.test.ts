@@ -187,6 +187,66 @@ describe('queueMessage', () => {
         });
     });
 
+    describe.each([
+        ['order_confirmed', 'order_confirmed_sms'],
+        ['order_cancelled', 'order_cancelled_sms'],
+        ['order_unpaid', 'order_cancelled_sms'],
+        ['order_note', 'order_note_sms'],
+    ] as const)('%s and %s', (kind, smsKind) => {
+        const message: QueueMessageInput = {
+            key: `order:order_1:${kind}`,
+            kind,
+            smsValues: valuesOf(smsKind),
+            subject,
+            values: valuesOf(kind),
+        };
+
+        it('sends the SMS without an address when the mail is off', async () => {
+            state.settings = pretendSettings({ kinds: { [kind]: false } });
+            shop.contact.email = null;
+            expect(await run(message)).toEqual({ id: 'msg_1' });
+            expect(shop.rows).toHaveLength(1);
+            expect(shop.rows[0]).toMatchObject({
+                channel: 'sms',
+                kind: smsKind,
+            });
+        });
+
+        it('sends no SMS to somebody with an address', async () => {
+            state.settings = pretendSettings({ kinds: { [kind]: false } });
+            expect(await run(message)).toBe('off');
+            expect(shop.rows).toHaveLength(0);
+        });
+
+        it('sends the mail when the SMS is off', async () => {
+            state.settings = pretendSettings({ kinds: { [smsKind]: false } });
+            await run(message);
+            expect(shop.rows).toHaveLength(1);
+            expect(shop.rows[0]).toMatchObject({ channel: 'email', kind });
+        });
+
+        it('shows staff that nothing went out without an address', async () => {
+            state.settings = pretendSettings({ kinds: { [smsKind]: false } });
+            shop.contact.email = null;
+            expect(await run(message)).toBe('no_address');
+            expect(shop.rows).toHaveLength(1);
+            expect(shop.rows[0]).toMatchObject({
+                kind,
+                result: 'no_address',
+                state: 'not_needed',
+            });
+        });
+
+        it('sends nothing when both are off', async () => {
+            state.settings = pretendSettings({
+                kinds: { [kind]: false, [smsKind]: false },
+            });
+            shop.contact.email = null;
+            expect(await run(message)).toBe('off');
+            expect(shop.rows).toHaveLength(0);
+        });
+    });
+
     it('sends no SMS at all when SMS is off, also by hand', async () => {
         state.settings = pretendSettings({}, false);
         expect(await run({ ...READY_SMS, byHand: true })).toBe('off');

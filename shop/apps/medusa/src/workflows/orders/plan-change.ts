@@ -655,6 +655,21 @@ function keyOf(preview: Omit<ChangePreview, 'key'>, facts: object): string {
         .digest('hex');
 }
 
+export function keyOfOrder({ lines, money, record }: OrderToChange): string {
+    const facts = {
+        lines: lines.map(({ id, pieces, refundedPieces }) => ({
+            id,
+            pieces,
+            refundedPieces,
+        })),
+        onTheWayCents: money.onTheWayCents,
+        openCents: money.openCents,
+        paidCents: money.paidCents,
+        state: record.state,
+    };
+    return createHash('sha256').update(JSON.stringify(facts)).digest('hex');
+}
+
 export function planChange(
     order: OrderToChange,
     facts: SaleForChange,
@@ -700,7 +715,10 @@ export function planChange(
         ),
         lines,
         preorderDay: preorderDayAfter(order, lines, facts),
-        preview: { key: keyOf(preview, state), ...preview },
+        preview: {
+            key: `${keyOfOrder(order)}:${keyOf(preview, state)}`,
+            ...preview,
+        },
         rows,
     };
 }

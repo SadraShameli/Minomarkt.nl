@@ -16,7 +16,7 @@ describe('unbroken', () => {
         ['Zaterdag 9 januari', 'Zaterdag\u00A09\u00A0januari'],
         ['januari 2027', 'januari\u00A02027'],
         ['Voorbeeldstraat 12', 'Voorbeeldstraat\u00A012'],
-        ['Bel 010 000 0000', 'Bel 010\u00A0000\u00A00000'],
+        ['Bel 020 000 0000', 'Bel 020\u00A0000\u00A00000'],
         ['Bij De Mare', 'Bij De\u00A0Mare'],
         ['Coca-Cola', 'Coca-\u2060Cola'],
     ])('holds "%s" together', (text, joined) => {

@@ -472,7 +472,8 @@ export const catalogue = {
     },
     export: 'Exporteren',
     import: {
-        agree: '{{amount}} gerechten opslaan',
+        agree_one: '{{count}} gerecht opslaan',
+        agree_other: '{{count}} gerechten opslaan',
         amounts: {
             changed: '{{amount}} gewijzigd.',
             new: '{{amount}} nieuw.',
@@ -566,6 +567,7 @@ export const catalogue = {
     packages: {
         amount: 'Aantal van {{name}}',
         back: 'Terug naar alle pakketten',
+        copy: 'Kopie maken',
         dishOff: 'Niet online',
         dishes: 'Volgorde van de gerechten',
         edit: 'Pakket aanpassen',

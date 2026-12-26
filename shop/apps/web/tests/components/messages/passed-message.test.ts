@@ -25,9 +25,15 @@ it('fits in a cookie and always keeps the conclusion', () => {
         text: `Verzonnen gerecht ${place} is niet toegevoegd.`,
     }));
     const written = writePassed([...long, DONE]);
-    expect(encodeURIComponent(written).length).toBeLessThanOrEqual(3500);
+    expect(encodeURIComponent(written).length).toBeLessThanOrEqual(3000);
     expect(readPassed(written).at(-1)).toEqual(DONE);
     expect(readPassed(written)[0]).toEqual(long[0]);
+});
+
+it('reads a bare sentence as information', () => {
+    expect(readPassed('["Verzonnen zin."]')).toEqual([
+        { kind: 'info', text: 'Verzonnen zin.' },
+    ]);
 });
 
 it.each([undefined, '', 'geen lijst', '{"text":"x"}'])(

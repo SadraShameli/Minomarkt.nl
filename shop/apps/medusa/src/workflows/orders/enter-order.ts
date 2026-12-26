@@ -30,6 +30,7 @@ import { readSettings } from '../../modules/system/settings/read.ts';
 import { addCoupon } from '../cart/add-coupon.ts';
 import { addDish } from '../cart/add-dish.ts';
 import { addPackage } from '../cart/add-package.ts';
+import { againWhenShort } from '../cart/again-when-short.ts';
 import { calculateCart } from '../cart/apply-amounts.ts';
 import { makeCart } from '../cart/make-cart.ts';
 import { readCart } from '../cart/read-cart.ts';
@@ -96,14 +97,18 @@ async function fillCart(
         key: `${input.key}:${part}`,
     });
     for (const [index, dish] of dishes.entries()) {
-        await addDish(scope).run({
-            input: { ...change(`dish-${index}`), ...dish },
-        });
+        await againWhenShort(() =>
+            addDish(scope).run({
+                input: { ...change(`dish-${index}`), ...dish },
+            }),
+        );
     }
     for (const [index, copy] of packages.entries()) {
-        await addPackage(scope).run({
-            input: { ...change(`package-${index}`), ...copy },
-        });
+        await againWhenShort(() =>
+            addPackage(scope).run({
+                input: { ...change(`package-${index}`), ...copy },
+            }),
+        );
     }
     await setDetails(scope).run({
         input: {
@@ -204,25 +209,22 @@ async function placeEnteredCart(
         if (!(await hasOrder())) {
             await fillCart(scope, cartId, input);
         }
-        const { result } = await placeOrder(scope).run({
-            input: {
-                actor: input.actor,
-                agreedChanges: [],
-                cartId,
-                channel: input.channel,
-                expectedTotalCents: input.expectedTotalCents,
-                key: input.key,
-                measuring: null,
-                method: input.method,
-                orderPass: null,
-                origin: { detail: '', source: OrderSource.Admin },
-                overTheLimit: input.overTheLimit,
-                pickup: input.pickup,
-                pickupConfirmed: true,
-                way: input.way,
-            },
+        return await placeOrder(scope, {
+            actor: input.actor,
+            agreedChanges: [],
+            cartId,
+            channel: input.channel,
+            expectedTotalCents: input.expectedTotalCents,
+            key: input.key,
+            measuring: null,
+            method: input.method,
+            orderPass: null,
+            origin: { detail: '', source: OrderSource.Admin },
+            overTheLimit: input.overTheLimit,
+            pickup: input.pickup,
+            pickupConfirmed: true,
+            way: input.way,
         });
-        return result;
     } catch (error) {
         if (!(await hasOrder())) {
             await removeCarts(scope, [cartId]);

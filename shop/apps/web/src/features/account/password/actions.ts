@@ -14,7 +14,7 @@ import {
 import { askPasswordLink, setPassword } from '~/server/shop';
 
 import { clearLinkCode, readLinkCode } from '../link/link-cookie';
-import { keepSession } from '../server/start-session';
+import { enterSession } from '../server/start-session';
 
 export async function submitPasswordLink(
     entry: PasswordLinkInput,
@@ -42,6 +42,6 @@ export async function submitNewPassword(
         return answer;
     }
     await clearLinkCode();
-    await keepSession(answer);
+    await enterSession(answer);
     return { received: true };
 }

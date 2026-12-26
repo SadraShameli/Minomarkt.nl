@@ -279,7 +279,7 @@ describe('the person of an order', () => {
 
     it('names who collects an old order', () => {
         const { order } = inventFacts();
-        const collector = { name: 'Bo Verzonnen', phone: '+31612345679' };
+        const collector = { name: 'Bo Verzonnen', phone: '+31600000079' };
         expect(read().collector).toBeNull();
         expect(
             read({

@@ -18,7 +18,7 @@ const COMPANY: CompanyForSite = {
     kvk: '',
     legalName: 'Voorbeeldwinkel',
     logo: { address: '/logo.webp', alternativeText: '', id: '1' },
-    phone: '0201234567',
+    phone: '0200001234',
     socials: [
         {
             icon: 'whatsapp',

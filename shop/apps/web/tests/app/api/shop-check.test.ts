@@ -3,12 +3,12 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { GET } from '~/app/api/shop-check/route';
 
-const KEY = 'invented-key-of-at-least-32-signs-long';
+const KEY = 'invented-key-of-this-test-only-1';
 
 const { readShopCheck } = vi.hoisted(() => ({ readShopCheck: vi.fn() }));
 
 vi.mock('~/environment', () => ({
-    environment: { SHOP_CHECK_KEY: 'invented-key-of-at-least-32-signs-long' },
+    environment: { SHOP_CHECK_KEY: 'invented-key-of-this-test-only-1' },
 }));
 vi.mock('~/server/shop', () => ({ readShopCheck }));
 

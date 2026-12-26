@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { EndUnpaidInput } from '@minomarkt/shared/shapes/order';
-import { CancelCause, OrderState } from '@minomarkt/shared/values/order';
+import { CancelCause } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
 import { readProblem } from '../../lib/problem.ts';
@@ -10,11 +10,7 @@ import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { startCancel } from '../refunds/cancel-order.ts';
 import { askMollie } from './settle-payment.ts';
-
-export const UNPAID_STATES: readonly OrderState[] = [
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-];
+import { isUnpaid } from './unpaid-order.ts';
 
 export async function endUnpaid(
     scope: MedusaContainer,
@@ -32,7 +28,7 @@ export async function endUnpaid(
         scope.resolve<OrdersService>(ORDERS_MODULE),
         orderId,
     );
-    if (!UNPAID_STATES.includes(state)) {
+    if (!isUnpaid(state)) {
         return false;
     }
     await startCancel(scope, {

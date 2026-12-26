@@ -37,18 +37,37 @@ export async function readRememberedCode(
     return notes.rememberedWelcome ? readWelcomeCode(scope) : null;
 }
 
+export function wantsPoints({
+    customer,
+    notes,
+}: Pick<ShopCart, 'customer' | 'notes'>): boolean {
+    return customer !== null && notes.pointsWanted > 0;
+}
+
+export function isOnCart(
+    { notes }: Pick<ShopCart, 'notes'>,
+    code: string,
+): boolean {
+    return notes.discountOrder.includes(code);
+}
+
 export async function checkWithRemembered(
     scope: MedusaContainer,
     cart: ShopCart,
     codes: readonly string[],
 ): Promise<CheckedCoupon[]> {
     const remembered = await readRememberedCode(scope, cart);
+    if (remembered !== null && isOnCart(cart, remembered)) {
+        return checkCoupons(scope, cart, [...codes, remembered]);
+    }
     const typed = await checkCoupons(
         scope,
         cart,
         codes.filter((code) => code !== remembered),
     );
-    return remembered === null || typed.some(staysOnCart)
+    return remembered === null ||
+        wantsPoints(cart) ||
+        typed.some(staysOnCart)
         ? typed
         : [...typed, ...(await checkCoupons(scope, cart, [remembered]))];
 }

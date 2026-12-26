@@ -16,7 +16,7 @@ const BUSINESS: Business = {
     logo: null,
     name: 'Voorbeeld',
     openingGroups: [],
-    phone: '020 123 4567',
+    phone: '020 000 1234',
     siteHost: 'shop.example.test',
     storePhoto: null,
     streetAndCity: 'Voorbeeldstraat 1, Voorbeeldstad',

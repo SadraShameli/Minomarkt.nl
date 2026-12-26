@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-export const PASSED_COOKIE = 'mino_message';
+export const MESSAGES_COOKIE = 'mino_messages';
 
 export const PassedMessage = z.object({
     kind: z.enum(['error', 'info', 'success']),
@@ -9,28 +9,34 @@ export const PassedMessage = z.object({
 });
 export type PassedMessage = z.infer<typeof PassedMessage>;
 
-const PassedMessages = z.array(PassedMessage);
+const Sentence = z
+    .string()
+    .min(1)
+    .max(1000)
+    .transform((text): PassedMessage => ({ kind: 'info', text }));
 
-const MOST_SIGNS = 3500;
+const PassedMessages = z.array(z.union([PassedMessage, Sentence])).max(50);
 
-function hasRoom(messages: readonly PassedMessage[]): boolean {
-    return (
-        encodeURIComponent(JSON.stringify(messages)).length <= MOST_SIGNS
-    );
+const MOST_LETTERS = 3000;
+
+export function isTooLong(
+    messages: readonly (PassedMessage | string)[],
+): boolean {
+    return encodeURIComponent(JSON.stringify(messages)).length > MOST_LETTERS;
 }
 
 export function writePassed(messages: readonly PassedMessage[]): string {
     const conclusion = messages.slice(-1);
     const kept: PassedMessage[] = [];
     for (const message of messages.slice(0, -1)) {
-        if (hasRoom([...kept, message, ...conclusion])) {
+        if (!isTooLong([...kept, message, ...conclusion])) {
             kept.push(message);
         }
     }
     return JSON.stringify([...kept, ...conclusion]);
 }
 
-export function readPassed(value: string | undefined): PassedMessage[] {
+export function readPassed(value: string | null | undefined): PassedMessage[] {
     try {
         return PassedMessages.safeParse(JSON.parse(value ?? '[]')).data ?? [];
     } catch {

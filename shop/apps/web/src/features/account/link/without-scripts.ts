@@ -2,7 +2,6 @@
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { LinkKind } from '@minomarkt/shared/values/people';
-import { redirect } from 'next/navigation';
 
 import { goWithMessages } from '~/components/messages/pass-messages';
 
@@ -15,7 +14,8 @@ export async function linkWithoutScripts(kind: LinkKind): Promise<void> {
     const answer = await submitLink(kind);
     if (!isProblem(answer)) {
         if ('address' in answer) {
-            redirect(answer.address);
+            await goWithMessages(answer.address, []);
+            return;
         }
         await goWithMessages(accountAddress(AccountSection.Overview), [
             doneMessage(answer.done),

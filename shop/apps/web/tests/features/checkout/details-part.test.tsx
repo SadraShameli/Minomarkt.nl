@@ -25,7 +25,7 @@ const HOME: SavedAddress = {
     isDefault: true,
     lastName: 'Voorbeeld',
     lines: ['Voorbeeldstraat 1'],
-    phone: '0201234567',
+    phone: '0200001234',
     title: 'Thuis',
 };
 
@@ -42,7 +42,7 @@ function Part({
             firstName: 'Noor',
             lastName: 'Voorbeeld',
             note: '',
-            phone: '0201234567',
+            phone: '0200001234',
             pickup: null,
             pickupConfirmed: false,
             reviewRefused: false,

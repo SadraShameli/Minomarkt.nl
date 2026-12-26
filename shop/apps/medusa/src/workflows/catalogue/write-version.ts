@@ -16,7 +16,7 @@ import type { CatalogueVersion } from '../../modules/dish/models/catalogue-versi
 import type { DishService } from '../../modules/dish/service.ts';
 import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
 import type { PackagesService } from '../../modules/packages/service.ts';
-import { readVatClasses } from './require-vat-rate.ts';
+import { readVatClasses } from './read-vat-classes.ts';
 import { readSubjects, sendDishChanged } from './subjects.ts';
 import type { Subject } from './subjects.ts';
 import {

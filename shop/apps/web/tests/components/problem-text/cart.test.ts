@@ -229,6 +229,30 @@ describe('a coupon that fell away', () => {
         );
     });
 
+    it.each([
+        [
+            'ZOMER',
+            'Kortingscode "ZOMER" is uit je winkelmandje gehaald: kortingscode "Zomer10" werkt niet samen met een andere kortingscode.',
+        ],
+        [
+            'ZOMER10',
+            'Kortingscode "ZOMER10" is uit je winkelmandje gehaald: deze code werkt niet samen met een andere kortingscode.',
+        ],
+        [
+            'points',
+            'Je Mino Punten-korting is verwijderd: kortingscode "Zomer10" werkt niet samen met Mino Punten.',
+        ],
+    ])('names the code that stands alone, when %s goes', (gone, text) => {
+        const problem = {
+            code: 'coupon_stands_alone',
+            values: { code },
+        } as const;
+        expect(removedCouponText(gone, problem)).toBe(text);
+        expect(removedWelcomeText(problem)).toBe(
+            'Je welkomstkorting is verwijderd: kortingscode "Zomer10" werkt niet samen met een andere kortingscode.',
+        );
+    });
+
     it('has own texts for the welcome offer', () => {
         expect(
             removedWelcomeText({

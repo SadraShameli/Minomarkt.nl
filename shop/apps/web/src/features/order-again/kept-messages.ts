@@ -2,6 +2,8 @@ import * as z from 'zod';
 
 import { PassedMessage } from '~/components/messages/passed-message';
 
+import { takeFromCookie } from './message-cookie';
+
 const STORAGE_NAME = 'mino-order-again';
 
 const KeptMessages = z.array(PassedMessage);
@@ -14,7 +16,7 @@ export function keepMessages(messages: readonly PassedMessage[]): void {
     }
 }
 
-export function takeMessages(): readonly PassedMessage[] {
+function takeFromTab(): readonly PassedMessage[] {
     try {
         const kept: unknown = JSON.parse(
             window.sessionStorage.getItem(STORAGE_NAME) ?? '[]',
@@ -25,4 +27,8 @@ export function takeMessages(): readonly PassedMessage[] {
         reportError(error);
         return [];
     }
+}
+
+export function takeMessages(): readonly PassedMessage[] {
+    return [...takeFromTab(), ...takeFromCookie()];
 }

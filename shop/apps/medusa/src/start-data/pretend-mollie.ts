@@ -23,7 +23,8 @@ import { readKey } from '../modules/system/settings/read';
 import { readAttempts } from '../workflows/payments/attempts';
 import { expireHold } from '../workflows/payments/expire-hold';
 import { retryPayment } from '../workflows/payments/retry-payment';
-import { askMollie, settlePayment } from '../workflows/payments/settle-payment';
+import { askMollie } from '../workflows/payments/settle-payment';
+import { planChargebacks } from '../workflows/payments/sync-outside';
 import { startSaving } from '../workflows/settings/change-settings';
 import { readOwnerSettings } from '../workflows/settings/read/owner-settings';
 import { atMoment } from './clock';
@@ -112,7 +113,7 @@ async function tellMollie(
 async function lastPaymentOf(
     container: MedusaContainer,
     orderId: string,
-): Promise<{ attemptId: string; mollieId: string }> {
+): Promise<string> {
     const attempts = await readAttempts(container, orderId);
     const [last] = attempts.toSorted(
         (one, other) => other.attempt - one.attempt,
@@ -120,7 +121,7 @@ async function lastPaymentOf(
     if (!last?.mollie_id) {
         throw new Error(`Order ${orderId} has no payment at Mollie`);
     }
-    return { attemptId: last.id, mollieId: last.mollie_id };
+    return last.mollie_id;
 }
 
 async function choose(
@@ -128,7 +129,7 @@ async function choose(
     orderId: string,
     choice: PaymentChoice,
 ): Promise<void> {
-    const { mollieId } = await lastPaymentOf(container, orderId);
+    const mollieId = await lastPaymentOf(container, orderId);
     await tellMollie(`/pay/${mollieId}`, { choice });
 }
 
@@ -182,7 +183,7 @@ export async function setRefundAnswer(
     orderId: string,
     answer: RefundAnswer,
 ): Promise<void> {
-    const { mollieId } = await lastPaymentOf(container, orderId);
+    const mollieId = await lastPaymentOf(container, orderId);
     await tellMollie(`/pay/${mollieId}/actions`, {
         action: PageAction.RefundAnswer,
         answer: REFUND_ANSWERS[answer],
@@ -194,10 +195,12 @@ export async function chargeBack(
     orderId: string,
     cents: number,
 ): Promise<void> {
-    const { attemptId, mollieId } = await lastPaymentOf(container, orderId);
+    const mollieId = await lastPaymentOf(container, orderId);
     await tellMollie(`/pay/${mollieId}/actions`, {
         action: PageAction.ChargeBack,
         amount: toEuros(cents),
     });
-    await settlePayment(container, { orderId, paymentId: attemptId });
+    for (const book of await planChargebacks(container, new Date())) {
+        await book();
+    }
 }
