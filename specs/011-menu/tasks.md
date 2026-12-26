@@ -68,14 +68,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Card with photo, labels, heart, category when asked, name in at most 2 lines, text in at most 2 lines with `ShortText` of P05-T004, preorder text, price and "Bestellen". The whole card links to the dish; the button lies above it. On the order page, a dish without choices gets the counter: plus, amount, minus, and a bin at 1; a dish with choices shows how many are in the cart. Photo on the right on a phone, above on a computer.
   - **Done when**: It matches the current card at 390, 800 and 1280 px, and the counter follows `OrderActions` with the pressed amount shown at once.
 
-- [ ] **P11-T009** [P] Row of dishes
+- [x] **P11-T009** [P] Row of dishes
   - **Files**: `shop/apps/web/src/features/menu/dish-row.tsx`
   - **Lines**: Product selection, FR-006
   - **Waits for**: P11-T008, P05-T020
   - **Does**: `MovingRow` of the design base (shadcn Carousel) with title, text, "Vorige gerechten", "Volgende gerechten" and a link below. Swiping, keys and buttons work; the buttons are off at the ends; no loop. The photos load only near the screen.
   - **Done when**: It shows 1 to 12 dishes without an empty place and without moving the page.
 
-- [ ] **P11-T010** [P] Package card and row
+- [x] **P11-T010** [P] Package card and row
   - **Files**: `shop/apps/web/src/features/menu/package-card.tsx`, `shop/apps/web/src/features/menu/package-price.tsx`, `shop/apps/web/src/features/menu/package-row.tsx`
   - **Lines**: Bundle, FR-001
   - **Waits for**: P11-T001, P11-T005
