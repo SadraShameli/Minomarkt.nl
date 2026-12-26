@@ -5,7 +5,10 @@ function isText(value: unknown): value is TextView {
     return typeof value === 'object' && value !== null && 'root' in value;
 }
 
-export function wordsOf({ blocks, text }: Pick<OpenPage, 'blocks' | 'text'>): string {
+export function wordsOf({
+    blocks,
+    text,
+}: Pick<OpenPage, 'blocks' | 'text'>): string {
     return [text, ...blocks.map((block) => block.text)]
         .map((part) => {
             if (isText(part)) {

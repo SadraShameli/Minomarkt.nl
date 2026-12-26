@@ -13,6 +13,7 @@ const MODULE = /^apps\/medusa\/(?:src|tests)\/modules\/([^/]+)\//;
 const FILE_ENDING = /(?:\/index)?(?:\.[cm]?[jt]sx?)?$/;
 
 const OPEN_TO_FEATURES: ReadonlySet<string> = new Set([
+    'apps/web/src/features/menu-designs/menu/load-designs',
     'apps/web/src/features/menu/order-actions',
     'apps/web/src/features/search/server',
 ]);

@@ -284,6 +284,7 @@ Payments that started in the old shop are in it too, because they were moved to 
 | Cash order that was not picked up | Stays in "Nog te ontvangen" | Not in it any more, still in Bestelwaarde | The ledger takes it back (`reversed`) |
 | Refund that failed later | Stays in "Terugbetaald" | Taken off again | M8 |
 | Owner figures | To every chat | To owners | Inventory: "to the owners"; `/analyse` is for the owner |
+| First and last pickup time | Also of cancelled orders | Only of counting orders | A cancelled order is not picked up |
 | Chargeback | In no report | Own line | FR-027 |
 | File with all orders | WooCommerce's download, straight from the page | Made in the background, 24 hours, owner only | Names and phone numbers are in it |
 | Words that visitors search | Relevanssi's page, all time | "Zoekwoorden", 90 days | The search log is kept 90 days |

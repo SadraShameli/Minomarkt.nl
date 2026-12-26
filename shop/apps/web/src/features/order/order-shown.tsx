@@ -9,11 +9,6 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { phoneInGroups } from '~/components/page/contact-details';
 import { Panels } from '~/components/page/panels';
-import {
-    accountAddress,
-    AccountSection,
-    FOOD_ADDRESS,
-} from '~/features/account/frame/sections';
 import type { CustomerReviews } from '~/features/measuring';
 import { pickupText } from '~/lib/dutch';
 import { readSession } from '~/server/session';
@@ -21,9 +16,9 @@ import { readOrder, readSettings, settlePayment } from '~/server/shop';
 
 import { type Following, followingOf } from './following';
 import type { AskedOrder } from './order-address';
+import { usableButtons } from './order-buttons';
 import { OrderCards } from './order-cards';
 import { Unseen, unseenAfter } from './order-hidden';
-import { linksOf, type OrderPageLink } from './order-links';
 import { OrderOpening } from './order-opening';
 import {
     OrderAction,
@@ -33,6 +28,7 @@ import {
     orderState,
     type OrderStateView,
 } from './order-state';
+import { readShopPages, type ShopPages } from './shop-pages';
 
 type ReviewQuestion = Pick<
     ComponentProps<typeof CustomerReviews>,
@@ -119,23 +115,16 @@ function reviewOf(
           };
 }
 
-function furtherLinks(isSignedIn: boolean): OrderPageLink[] {
-    const orders = {
-        isPayment: false,
-        title: 'Bekijk mijn bestellingen',
-        url: accountAddress(AccountSection.Orders),
-    };
-    return isSignedIn ? [orders] : [];
-}
-
 export function showOrder({
     isSignedIn,
     order,
+    pages,
     settings,
     view,
 }: {
     readonly isSignedIn: boolean;
     readonly order: AskedOrder;
+    readonly pages: ShopPages;
     readonly settings: SiteSettings;
     readonly view: OrderView;
 }): ShownOrder {
@@ -148,7 +137,7 @@ export function showOrder({
         }),
     );
     const { buttons, row, steps } = state;
-    const places = { googleUrl: reviews.googleUrl, order };
+    const places = { googleUrl: reviews.googleUrl, order, pages };
     const hasSteps = steps.length > 0;
     const above = buttons.filter((button) => !isBelow(button, hasSteps));
     const below = buttons.filter((button) => isBelow(button, hasSteps));
@@ -156,21 +145,15 @@ export function showOrder({
         content: (
             <Panels>
                 <OrderOpening
-                    links={linksOf(above, places)}
+                    buttons={usableButtons(above, places)}
+                    order={order}
                     state={state}
                     view={view}
                 />
                 <OrderCards
+                    buttons={usableButtons(below, places)}
                     company={company}
-                    links={[
-                        ...furtherLinks(isSignedIn),
-                        ...linksOf(below, places),
-                        {
-                            isPayment: false,
-                            title: 'Verder winkelen',
-                            url: FOOD_ADDRESS,
-                        },
-                    ]}
+                    isSignedIn={isSignedIn}
                     places={places}
                     state={state}
                     view={view}
@@ -188,17 +171,24 @@ export async function readShownOrder(
     order: AskedOrder,
     { isReturning }: { readonly isReturning: boolean },
 ): Promise<ShownOrder | Unseen> {
-    const [view, settings, session] = await Promise.all([
+    const [view, settings, session, pages] = await Promise.all([
         isReturning ? readReturned(order) : readOrder(order),
         readSettings(),
         readSession(),
+        readShopPages(),
     ]);
     if (isProblem(view)) {
         return unseenAfter(view);
     }
     return isProblem(settings)
         ? Unseen.OutOfReach
-        : showOrder({ isSignedIn: session !== null, order, settings, view });
+        : showOrder({
+              isSignedIn: session !== null,
+              order,
+              pages,
+              settings,
+              view,
+          });
 }
 
 export function isShown(answer: ShownOrder | Unseen): answer is ShownOrder {

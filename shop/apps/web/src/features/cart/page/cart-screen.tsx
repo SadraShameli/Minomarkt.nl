@@ -1,0 +1,353 @@
+'use client';
+
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
+import type { DepositMode } from '@minomarkt/shared/values/order';
+import {
+    useEffect,
+    useEffectEvent,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
+
+import { Icon, IconName } from '~/components/icons';
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
+import { PageTitle } from '~/components/page/page-title';
+import { Panel, PanelTone } from '~/components/page/panels';
+import { Trail, type TrailLink } from '~/components/page/trail';
+import {
+    GlidingNumber,
+    Waiting,
+    WaitingLook,
+    WaitingPart,
+} from '~/components/page/waiting';
+import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { Alert, AlertContent, AlertTitle } from '~/components/ui/alert';
+import { Button } from '~/components/ui/button';
+import { Skeleton } from '~/components/ui/skeleton';
+import { OrderAgainMessages } from '~/features/order-again';
+import { amountText } from '~/lib/dutch';
+import { unbroken } from '~/lib/unbroken';
+
+import type { CartAnswer } from '../cart-answer';
+import { type Cart, useCart } from '../cart-provider';
+import type { CartEvent } from '../cart-wishes';
+import { measureCartPage } from '../measure-cart';
+import { closedText } from '../refusal-text';
+import { CartBar } from './cart-bar';
+import { CartExtras, CartFavourites } from './cart-extras';
+import { CartNotices } from './cart-notices';
+import { CART_TITLE_ID } from './cart-title';
+import { EmptyCart } from './empty-cart';
+import { useLineFocus } from './line-focus';
+import { LineList } from './line-list';
+import { Overview, type OverviewProps } from './overview';
+
+const LINES_WAITING = [0, 1, 2] as const;
+
+const COLUMNS =
+    'grid grid-cols-[minmax(0,1fr)] gap-space-24 min-[1001px]:grid-cols-[minmax(0,1fr)_minmax(0,440px)] min-[1001px]:items-start';
+
+const ScreenState = {
+    Empty: 'empty',
+    Failed: 'failed',
+    Filled: 'filled',
+    Reading: 'reading',
+} as const;
+
+type ScreenState = (typeof ScreenState)[keyof typeof ScreenState];
+
+export interface CartScreenProps extends Omit<OverviewProps, 'cart'> {
+    readonly depositMode: DepositMode;
+    readonly favourites: readonly DishCard[];
+    readonly introduction: string;
+    readonly loaded: CartAnswer;
+    readonly orderUrl: string;
+    readonly showsExtras: boolean;
+    readonly title: string;
+    readonly trail: readonly TrailLink[];
+}
+
+interface ShownCart {
+    readonly cart: CartView | null;
+    readonly isReading: boolean;
+    readonly state: ScreenState;
+}
+
+function countText(count: number): string {
+    return `${count} ${count === 1 ? 'product' : 'producten'}`;
+}
+
+function useShownCart(loaded: CartAnswer): ShownCart {
+    const { cart, count, isChanging, isWaiting, store }: Cart = useCart();
+    const [hasStarted, setHasStarted] = useState(false);
+    const isReading = isWaiting && !isChanging;
+    const isUnknown = !hasStarted || isReading;
+    const first = loaded.kept?.cart ?? null;
+    const shown = cart ?? (isUnknown ? first : null);
+
+    const start = useEffectEvent((): void => {
+        store.startWith(loaded);
+        setHasStarted(true);
+    });
+
+    useLayoutEffect(() => {
+        start();
+    }, []);
+
+    if (shown !== null && shown.count > 0) {
+        return { cart: shown, isReading, state: ScreenState.Filled };
+    }
+    if (isUnknown && loaded.kept === undefined) {
+        return { cart: null, isReading, state: ScreenState.Reading };
+    }
+    return {
+        cart: null,
+        isReading,
+        state:
+            shown === null && !isUnknown && count > 0
+                ? ScreenState.Failed
+                : ScreenState.Empty,
+    };
+}
+
+function useMeasuredPage(cart: CartView | null, isReading: boolean): void {
+    const isMeasured = useRef(false);
+
+    useEffect(() => {
+        if (cart !== null && !isReading && !isMeasured.current) {
+            isMeasured.current = true;
+            measureCartPage(cart);
+        }
+    }, [cart, isReading]);
+}
+
+function ChangeStatus() {
+    const { store } = useCart();
+    const [text, setText] = useState('');
+
+    const announce = useEffectEvent(({ after, problem }: CartEvent): void => {
+        if (problem !== null) {
+            return;
+        }
+        const total = amountText(after?.amounts.total.netCents ?? 0);
+        setText('');
+        window.requestAnimationFrame(() => {
+            setText(
+                `Winkelmandje bijgewerkt: ${countText(after?.count ?? 0)}, Totaal ${total}`,
+            );
+        });
+    });
+
+    useEffect(() => store.listen((event) => announce(event)), [store]);
+
+    return (
+        <p className="sr-only" role="status">
+            {text}
+        </p>
+    );
+}
+
+function Heading({
+    count,
+    introduction,
+    title,
+}: {
+    readonly count: number | null;
+    readonly introduction: string;
+    readonly title: string;
+}) {
+    const { changesDishes } = useCart();
+
+    return (
+        <header className="mb-5 grid gap-x-space-32 gap-y-2 desktop:mb-9 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
+            <PageTitle
+                className="outline-none"
+                id={CART_TITLE_ID}
+                tabIndex={-1}
+                title={title}
+            />
+            {count !== null && (
+                <Enter
+                    className="font-bold whitespace-nowrap tabular-nums desktop:text-[20px]"
+                    effect={EntranceEffect.Rise}
+                    render={<p />}
+                >
+                    <Waiting isWaiting={changesDishes} render={<span />}>
+                        <WaitingPart>
+                            <GlidingNumber>{countText(count)}</GlidingNumber>
+                        </WaitingPart>
+                    </Waiting>
+                </Enter>
+            )}
+            {introduction !== '' && (
+                <Enter
+                    className="max-w-[40em] desktop:col-span-full"
+                    effect={EntranceEffect.Rise}
+                    render={<p />}
+                >
+                    {unbroken(introduction)}
+                </Enter>
+            )}
+        </header>
+    );
+}
+
+function WaitingCart() {
+    return (
+        <div aria-busy className={COLUMNS}>
+            <div className="grid gap-space-12">
+                {LINES_WAITING.map((line) => (
+                    <Skeleton
+                        className="h-size-120 rounded-[24px] desktop:h-size-170 desktop:rounded-[32px]"
+                        key={line}
+                    />
+                ))}
+            </div>
+            <Skeleton className="h-size-320 rounded-[24px] desktop:rounded-[32px]" />
+        </div>
+    );
+}
+
+function FailedCart() {
+    const { store } = useCart();
+
+    return (
+        <Alert variant="destructive">
+            <Icon name={IconName.Alert} />
+            <AlertContent>
+                <p>{GENERAL_FAULT}</p>
+                <Button
+                    className="self-start"
+                    onClick={() => {
+                        store.readAgain();
+                    }}
+                    size="sm"
+                >
+                    Probeer het opnieuw
+                </Button>
+            </AlertContent>
+        </Alert>
+    );
+}
+
+function OrderedElsewhere() {
+    const { orderAddress } = useCart();
+
+    return (
+        orderAddress !== null && (
+            <Alert className="mb-space-24" variant="info">
+                <Icon name={IconName.Check} />
+                <AlertContent>
+                    <AlertTitle>
+                        Je hebt deze bestelling al geplaatst.
+                    </AlertTitle>
+                    <a className="self-start" href={orderAddress}>
+                        Bekijk je bestelling
+                    </a>
+                </AlertContent>
+            </Alert>
+        )
+    );
+}
+
+function FilledCart({
+    cart,
+    isReading,
+    orderUrl,
+    ...overview
+}: OverviewProps & {
+    readonly isReading: boolean;
+    readonly orderUrl: string;
+}) {
+    return (
+        <Waiting isWaiting={isReading} look={WaitingLook.Contents}>
+            <CartNotices cart={cart} />
+            <div className={COLUMNS}>
+                <Enter effect={EntranceEffect.Card}>
+                    <LineList cart={cart} />
+                    <ArrowLink
+                        className="mt-space-20"
+                        isBack
+                        link={{ title: 'Verder winkelen', url: orderUrl }}
+                    />
+                </Enter>
+                <div className="min-w-0 min-[1001px]:sticky min-[1001px]:top-29">
+                    <Overview cart={cart} {...overview} />
+                </div>
+            </div>
+            <CartBar
+                canCheckOut={closedText(cart) === null}
+                totalCents={cart.amounts.total.netCents}
+            />
+        </Waiting>
+    );
+}
+
+export function CartScreen({
+    depositMode,
+    favourites,
+    introduction,
+    loaded,
+    orderUrl,
+    showsExtras,
+    title,
+    trail,
+    ...overview
+}: CartScreenProps) {
+    const { cart, isReading, state } = useShownCart(loaded);
+    const allDishes: PageLink = {
+        title: 'Bekijk alle gerechten',
+        url: orderUrl,
+    };
+    const isEmpty = state === ScreenState.Empty;
+    useMeasuredPage(cart, isReading);
+    useLineFocus();
+
+    return (
+        <>
+            <Panel tone={PanelTone.Sand}>
+                <Trail links={trail} />
+                <OrderedElsewhere />
+                {isEmpty ? (
+                    <EmptyCart orderUrl={orderUrl} />
+                ) : (
+                    <Heading
+                        count={cart?.count ?? null}
+                        introduction={introduction}
+                        title={title}
+                    />
+                )}
+                {state === ScreenState.Reading && <WaitingCart />}
+                {state === ScreenState.Failed && <FailedCart />}
+                {cart !== null && (
+                    <FilledCart
+                        {...overview}
+                        cart={cart}
+                        isReading={isReading}
+                        orderUrl={orderUrl}
+                    />
+                )}
+                <ChangeStatus />
+                <OrderAgainMessages />
+            </Panel>
+            {isEmpty && (
+                <CartFavourites
+                    depositMode={depositMode}
+                    dishes={favourites}
+                    link={allDishes}
+                />
+            )}
+            {showsExtras && cart !== null && (
+                <CartExtras
+                    depositMode={depositMode}
+                    dishes={cart.extras}
+                    link={allDishes}
+                />
+            )}
+        </>
+    );
+}

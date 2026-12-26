@@ -14,6 +14,7 @@ import {
     type LineRow,
     orderedLineOf,
 } from '../../place/save-line-amounts.ts';
+import { withCodes } from '../../refunds/coded-lines.ts';
 import type { MedusaOrder, OrderFacts, ProductOfLine } from './order-facts.ts';
 
 type LineFacts = Pick<
@@ -118,6 +119,33 @@ export function orderLines(facts: LineFacts): OrderLine[] {
         .map(({ line }) => line);
 }
 
+export function amountsOfRemovedLines({
+    money,
+}: Pick<LineFacts, 'money'>): LineAmounts[] {
+    const removed = money.lines.filter(
+        (row) =>
+            row.gross_cents !== 0 &&
+            !money.lines.some(
+                ({ amount, line_item_id: lineId, part }) =>
+                    lineId === row.line_item_id &&
+                    part === AmountPart.Goods &&
+                    amount > 0,
+            ),
+    );
+    return withCodes(
+        removed.map(orderedLineOf),
+        new Map(),
+        money.refunds,
+    ).map(
+        ({
+            refunded: _refunded,
+            refundedCoupons: _refundedCoupons,
+            refundedPieces: _refundedPieces,
+            ...line
+        }) => line,
+    );
+}
+
 function packagesOf(lines: readonly OrderLine[]): Amounts['packages'] {
     const savings = new Map<string, number>();
     for (const { amounts, package: copy } of lines) {
@@ -142,9 +170,10 @@ function couponTotals(amounts: readonly LineAmounts[]): Amounts['coupons'] {
 
 export function orderAmounts(
     lines: readonly OrderLine[],
+    removed: readonly LineAmounts[],
     points: { readonly earned: number; readonly spent: number },
 ): Amounts {
-    const amounts = lines.flatMap((line) => line.amounts);
+    const amounts = [...lines.flatMap((line) => line.amounts), ...removed];
     const ofPart = (part: AmountPart): AmountColumns =>
         addColumns(amounts.filter((row) => row.part === part));
     return {

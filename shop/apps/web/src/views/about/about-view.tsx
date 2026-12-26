@@ -8,13 +8,11 @@ import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { aboutPageNode } from '~/features/findability';
 import type { ContentBlock } from '~/server/content';
 
 import { anchorsOf } from '../anchors';
 import { Words } from '../parts/block-values';
 import { DrawingList, PartValues } from '../parts/drawing-list';
-import { InformationPage } from '../parts/information-page';
 import { openingOf } from '../parts/opening-of';
 import { OpeningPhoto } from '../parts/opening-photo';
 import { firstBlock, otherBlocks } from '../parts/page-blocks';
@@ -23,6 +21,7 @@ import { PanelTitle } from '../parts/panel-title';
 import { galleryOf, PhotoStrip } from '../parts/photo-strip';
 import { type PageQuestions, readPageQuestions } from '../parts/questions';
 import { quotesOf } from '../parts/quotes-of';
+import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
 import { Rest } from '../parts/rest';
 import {
     readVisit,
@@ -121,73 +120,72 @@ export async function AboutView({ page, searchParams }: ViewProps) {
     const anchors = anchorsOf(page);
     const opening = openingOf(hero, page);
     const gallery = galleryOf(photos);
-    const [questions, quotes, visit] = await Promise.all([
+    const [questions, quotes, visit, trail] = await Promise.all([
         readPageQuestions(accordion),
         reviews ? quotesOf(reviews) : [],
         readVisit(map),
+        readPageBreadcrumb(page).then(trailOf),
     ]);
 
     return (
-        <>
-            <InformationPage makeNode={aboutPageNode} page={page} />
-            <Panels>
-                <PageOpening
-                    actions={opening.actions}
-                    layout={OpeningLayout.Framed}
-                    photo={
-                        opening.photo && (
-                            <OpeningPhoto
-                                photo={opening.photo}
-                                title={opening.title}
-                            />
-                        )
-                    }
-                    text={opening.text}
-                    title={opening.title}
-                />
-                {offer && <OfferPanel block={offer} />}
-                {gallery && (
-                    <Panel tone={PanelTone.Dark}>
-                        {gallery.photos.length === COLLAGE_PHOTOS ? (
-                            <Collage gallery={gallery} />
-                        ) : (
-                            <PhotoStrip gallery={gallery} />
-                        )}
-                    </Panel>
-                )}
-                {reviews && quotes.length > 0 && (
-                    <Panel tone={PanelTone.Sand}>
-                        <SliderQuote
-                            block={reviews}
-                            page={page}
-                            place={BlockPlace.Part}
-                            searchParams={searchParams}
+        <Panels>
+            <PageOpening
+                actions={opening.actions}
+                layout={OpeningLayout.Framed}
+                photo={
+                    opening.photo && (
+                        <OpeningPhoto
+                            photo={opening.photo}
+                            title={opening.title}
                         />
-                    </Panel>
-                )}
-                {accordion && questions && (
-                    <QuestionsPart
-                        id={anchors.get(accordion.id)}
-                        part={questions}
+                    )
+                }
+                text={opening.text}
+                title={opening.title}
+                trail={trail}
+            />
+            {offer && <OfferPanel block={offer} />}
+            {gallery && (
+                <Panel tone={PanelTone.Dark}>
+                    {gallery.photos.length === COLLAGE_PHOTOS ? (
+                        <Collage gallery={gallery} />
+                    ) : (
+                        <PhotoStrip gallery={gallery} />
+                    )}
+                </Panel>
+            )}
+            {reviews && quotes.length > 0 && (
+                <Panel tone={PanelTone.Sand}>
+                    <SliderQuote
+                        block={reviews}
+                        page={page}
+                        place={BlockPlace.Part}
+                        searchParams={searchParams}
                     />
-                )}
-                <Rest
-                    blocks={otherBlocks(blocks, [
-                        hero,
-                        offer,
-                        photos,
-                        reviews,
-                        accordion,
-                        map,
-                    ])}
-                    page={page}
-                    searchParams={searchParams}
-                    tone={PanelTone.Sand}
+                </Panel>
+            )}
+            {accordion && questions && (
+                <QuestionsPart
+                    id={anchors.get(accordion.id)}
+                    part={questions}
                 />
-                {map && visit && (
-                    <VisitPanel id={anchors.get(map.id)} visit={visit} />
-                )}
-            </Panels>
-        </>
+            )}
+            <Rest
+                blocks={otherBlocks(blocks, [
+                    hero,
+                    offer,
+                    photos,
+                    reviews,
+                    accordion,
+                    map,
+                ])}
+                page={page}
+                searchParams={searchParams}
+                tone={PanelTone.Sand}
+            />
+            {map && visit && (
+                <VisitPanel id={anchors.get(map.id)} visit={visit} />
+            )}
+        </Panels>
     );
 }

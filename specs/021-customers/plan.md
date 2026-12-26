@@ -141,7 +141,7 @@ The address book uses Medusa's three address workflows, with the schema of P14, 
 | requests | `eraseRequestsOfPerson` of P22, and what is left of the signups |
 | measuring | `forgetMeasuring(scope, orderIds)` of P26: the visitor token at Algolia, and then the measuring values of the orders. Not done while Algolia does not answer; the values stay for the next start, so no other source empties them |
 | telegram | `forget-card` of P17 with these orders |
-| messages | `forgetReceiver` of P04, per address and per phone number. Also for mail at Lettermint, as far as it allows ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p04)) |
+| messages | `forgetReceiver` of P04, per address and per phone number. Nothing is asked of Lettermint: it has no call for it, and its own 28 days count ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p04)) |
 | documents | `forgetPerson` of [P18](../018-printing/plan.md) for receipts and prints |
 | points | The entries of one customer go together to one made-up number, because the column may not be empty; the typed reason is emptied |
 | reviews | Found by customer and by `email_key`. Name, text, answer and `email_key` emptied, state `refused`; the dish gets fresh stars |

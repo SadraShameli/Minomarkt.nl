@@ -39,7 +39,7 @@ import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish.ts';
 import { refuseField } from './product-fields.ts';
 import { requireSameVersion } from './read-version.ts';
 import {
-    Confirmed,
+    type Confirmed,
     DishChange,
     type NewDish,
     ReadVersion,
@@ -74,11 +74,11 @@ export interface SavedDish {
     readonly productId: string;
 }
 
-export const SaveDishBody = z.union([
-    Confirmed,
-    z.strictObject({ change: DishChange, version: ReadVersion }),
-]);
-export type SaveDishBody = z.infer<typeof SaveDishBody>;
+export const SaveDishBody = z.strictObject({
+    change: DishChange,
+    version: ReadVersion,
+});
+export type SaveDishBody = Confirmed | z.infer<typeof SaveDishBody>;
 
 const SaveQuestion = z.object({
     change: DishChange,
@@ -114,7 +114,7 @@ export function withChange(
     };
 }
 
-async function requireLinks(
+export async function requireLinks(
     scope: MedusaContainer,
     productId: string,
     { details, term_ids }: DishChange,
@@ -304,15 +304,22 @@ async function offerLines(
     );
 }
 
+export async function linesBeforeSaving(
+    scope: MedusaContainer,
+    question: SaveQuestion,
+): Promise<string[]> {
+    return [
+        ...(await allergenLines(scope, question)),
+        ...(await offerLines(scope, question)),
+    ];
+}
+
 async function askFirst(
     scope: MedusaContainer,
     person: StaffPerson,
     question: SaveQuestion,
 ): Promise<void> {
-    const lines = [
-        ...(await allergenLines(scope, question)),
-        ...(await offerLines(scope, question)),
-    ];
+    const lines = await linesBeforeSaving(scope, question);
     if (lines.length > 0) {
         await askConfirmation(
             scope,

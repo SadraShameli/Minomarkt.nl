@@ -65,7 +65,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/dish-card.tsx`, `shop/apps/web/src/features/menu/dish-count.tsx`, `shop/apps/web/src/features/menu/dish-card.test.tsx`
   - **Lines**: FR-001, FR-002, FR-004
   - **Waits for**: P11-T001, P11-T005, P11-T006, P11-T007, P05-T011, P05-T014
-  - **Does**: Card with photo, labels, heart, category when asked, name in at most 2 lines, text in at most 2 lines with `ShortText` of P05-T004, preorder text, price and "Bestellen". The whole card links to the dish; the button lies above it. On the order page, a dish without choices gets the counter: plus, amount, minus, and a bin at 1; a dish with choices shows how many are in the cart. Photo on the right on a phone, above on a computer.
+  - **Does**: Card with photo, labels, heart, category when asked, name in at most 2 lines, text in at most 2 lines with `ShortText` of P05-T004, preorder text, price and "Bestellen". The whole card links to the dish; the button lies above it. On the order page up to 1000 pixels wide, a dish without choices gets the counter: plus, amount, minus, and a bin at 1; a dish with choices shows how many are in the cart. Photo on the right on a phone, above on a computer.
   - **Done when**: It matches the current card at 390, 800 and 1280 px, and the counter follows `OrderActions` with the pressed amount shown at once.
 
 - [x] **P11-T009** [P] Row of dishes
@@ -114,7 +114,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/index.ts`, `shop/apps/web/src/features/dish/index.ts`, `shop/apps/web/src/features/menu/order-button.tsx`
   - **Lines**: FR-001, FR-004
   - **Waits for**: P11-T004 to P11-T014, P05-T010
-  - **Does**: Exports what other parts may use, the window for the place `orderWindow` and `VisitorProvider` for the place `providers` in `slots.tsx`, and `OrderButton`, which opens the right window or adds directly, for a dish or a package. When the file of a window cannot be loaded it calls `showMissingPart` of P05.
+  - **Does**: Exports what other parts may use, the window for the place `orderWindow` and `VisitorProvider` for the place `providers` in `slots.tsx`, and `OrderButton`, which always opens the window for a dish, and for a package opens the window or adds it directly. When the file of a window cannot be loaded it calls `showMissingPart` of P05.
   - **Done when**: P12, P14, P15 and P23 need no other file of this part.
 
 ## Group B: Order page and lists
@@ -300,7 +300,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Stories 1, 2 and 5 on phone and computer, with keys only once, with reduced motion once, and closing in every way. Also what today's own tests guard (`tests/e2e/specs/window.spec.ts`, `ordering.spec.ts`): no sideways scrollbar in any step; the back button closes a window, the categories, the filters, the menu and the search on the same page and place; closing with the cross leaves no extra step in the history; a card that is still sliding in opens at the first tap; the same dish twice from one page counts twice.
   - **Done when**: Every scenario of the three stories has a test.
 
-- [ ] **P11-T041** [P] Browser tests: finding and reading
+- [x] **P11-T041** [P] Browser tests: finding and reading
   - **Files**: `shop/tests/e2e/menu/catalogue.spec.ts`, `shop/tests/e2e/menu/menu-card.spec.ts`, `shop/tests/e2e/menu/packages.spec.ts`, `shop/tests/e2e/menu/old-filter-addresses.spec.ts`
   - **Lines**: FR-001, Pages per diet, next to the ones per allergen and ingredient, Product overview, Bundle
   - **Waits for**: P11-T022, P11-T025, P11-T029

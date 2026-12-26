@@ -26,8 +26,12 @@ vi.mock('~/environment', () => ({
 vi.mock('~/server/content', () => door);
 vi.mock('~/server/page-password', () => ({ readOpenedPage }));
 vi.mock('~/server/shop', () => ({ readSettings }));
-vi.mock('~/views/index', () => ({
+vi.mock('~/views/block-boundary', () => ({ BlockBoundary: 'boundary' }));
+vi.mock('~/views/page-records', () => ({ PageRecords: 'page-records' }));
+vi.mock('~/views/password/password-view', () => ({
     PasswordView: 'password-view',
+}));
+vi.mock('~/views/index', () => ({
     pickView: () => 'plain',
     VIEWS: { plain: 'plain-view' },
 }));
@@ -35,7 +39,7 @@ vi.mock('~/views/index', () => ({
 const CLOSED = { ...openPage({ title: 'Besloten' }), needsPassword: true };
 
 function shownIn(element: Awaited<ReturnType<typeof ContentPage>>): unknown {
-    return element.props.children.type;
+    return element.props.children[0].type;
 }
 
 beforeEach(() => {
@@ -51,6 +55,12 @@ beforeEach(() => {
 describe('a page of Payload', () => {
     const show = () =>
         ContentPage({ address: '/x/', searchParams: NO_SEARCH });
+
+    it('shows the missing page at the address of the proxy', async () => {
+        await ContentPage({ address: '/~/', searchParams: NO_SEARCH });
+        expect(door.readPage).not.toHaveBeenCalled();
+        expect(notFound).not.toHaveBeenCalled();
+    });
 
     it('is not found before anything is shown', async () => {
         door.readPage.mockResolvedValue(null);
@@ -83,14 +93,17 @@ describe('what Google reads', () => {
                 text: textOf('Een tekst'),
             }),
         );
-        const { description } = await describeContentPage('/voorbeeld/');
+        const { description } = await describeContentPage(
+            '/voorbeeld/',
+            NO_SEARCH,
+        );
         expect(description).toBe('Een tekst en een blok en nog een');
     });
 
     it('is only the name of a closed page', async () => {
         door.readPage.mockResolvedValue(CLOSED);
         readOpenedPage.mockResolvedValue(openPage());
-        const metadata = await describeContentPage('/x/');
+        const metadata = await describeContentPage('/x/', NO_SEARCH);
         expect(metadata.robots).toEqual({ follow: false, index: false });
         expect(metadata.description).toBeUndefined();
     });
@@ -99,7 +112,22 @@ describe('what Google reads', () => {
         door.readPage.mockResolvedValue(
             openPage({ blocks: [blockOf('menu-board')] }),
         );
-        const { robots } = await describeContentPage('/menu-tv/');
+        const { robots } = await describeContentPage(
+            '/menu-tv/',
+            NO_SEARCH,
+        );
         expect(robots).toMatchObject({ index: false });
+    });
+
+    it.each([
+        ['knowledge-base', 'https://shop.example.test/voorbeeld/?_paged=2'],
+        ['counter', 'https://shop.example.test/voorbeeld/'],
+    ])('names the second page only of a list: %s', async (slug, canonical) => {
+        door.readPage.mockResolvedValue(openPage({ blocks: [blockOf(slug)] }));
+        const { alternates } = await describeContentPage(
+            '/voorbeeld/',
+            Promise.resolve({ _paged: '2' }),
+        );
+        expect(alternates?.canonical).toBe(canonical);
     });
 });

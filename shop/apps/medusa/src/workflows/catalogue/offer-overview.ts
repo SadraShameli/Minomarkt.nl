@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { PriceListStatus, PriceListType } from '@medusajs/framework/utils';
 import { toEuros } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { Cents, Id, Moment } from '@minomarkt/shared/shapes/basics';
+import { type Cents, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -22,6 +22,11 @@ import {
     type StoredOffer,
 } from './offer-rows.ts';
 import { readDishesOfVariants } from './offer-rules.ts';
+import {
+    NoWasPrice,
+    type OfferForOwner,
+    OfferState,
+} from './offer-shapes.ts';
 import { NO_PRICES, setOffer } from './set-offer.ts';
 import { asStaff } from './staff-work.ts';
 import {
@@ -31,41 +36,6 @@ import {
 } from './write-price-change.ts';
 
 const CURRENCY = 'eur';
-
-export const OfferState = {
-    Draft: 'draft',
-    Ended: 'ended',
-    Planned: 'planned',
-    Running: 'running',
-} as const;
-
-export type OfferState = (typeof OfferState)[keyof typeof OfferState];
-
-export const NoWasPrice = {
-    NotCheaper: 'not_cheaper',
-    TooNew: 'too_new',
-} as const;
-
-export type NoWasPrice = (typeof NoWasPrice)[keyof typeof NoWasPrice];
-
-const NamedDish = z.object({ id: Id, name: z.string() });
-
-export const OfferForOwner = z.object({
-    dish: NamedDish,
-    endsAt: Moment.nullable(),
-    id: Id,
-    listId: Id,
-    listName: z.string(),
-    offerCents: Cents,
-    otherDishes: z.array(NamedDish),
-    priceCents: Cents.nullable(),
-    startsAt: Moment.nullable(),
-    state: z.enum(OfferState),
-    wasCents: Cents.nullable(),
-    whyNoWasPrice: z.enum(NoWasPrice).nullable(),
-});
-
-export type OfferForOwner = z.infer<typeof OfferForOwner>;
 
 const Days = {
     ends_at: Moment.nullable(),
@@ -83,7 +53,12 @@ export const NewOfferBody = OfferChangeBody.extend({ dish_id: Id });
 
 export type NewOfferBody = z.infer<typeof NewOfferBody>;
 
-export const OffersQuestion = z.object({ dish: Id.optional() });
+export const OffersQuestion = z.object({
+    dish: Id.optional(),
+    list: Id.optional(),
+});
+
+export type OffersQuestion = z.infer<typeof OffersQuestion>;
 
 type WasPrice = Pick<OfferForOwner, 'wasCents' | 'whyNoWasPrice'>;
 
@@ -198,20 +173,24 @@ async function describeOffers(
 
 export async function readOffers(
     scope: MedusaContainer,
-    dishId?: string,
+    { dish, list: listId }: OffersQuestion = {},
 ): Promise<OfferForOwner[]> {
     const offers =
-        dishId === undefined
+        dish === undefined
             ? await readOffersInLists(
                   scope,
-                  (await readOfferLists(scope)).map(({ id }) => id),
+                  (await readOfferLists(scope, listId)).map(({ id }) => id),
               )
             : await readOffersOfVariants(scope, [
-                  await readDishVariantId(scope, dishId),
+                  await readDishVariantId(scope, dish),
               ]);
     const described = await describeOffers(
         scope,
-        offers.filter(({ list }) => list.type === PriceListType.SALE),
+        offers.filter(
+            ({ list }) =>
+                list.type === PriceListType.SALE &&
+                (listId === undefined || list.id === listId),
+        ),
     );
     return described.toSorted((one, other) =>
         (other.startsAt ?? '').localeCompare(one.startsAt ?? ''),

@@ -51,7 +51,7 @@ interface NewNumber {
 
 interface Change {
     readonly chat: string;
-    readonly membership: Membership | null;
+    readonly membership: Membership;
     readonly needsTopics: boolean;
 }
 
@@ -81,7 +81,7 @@ function changeOf({ my_chat_member: change }: Update): Change | null {
     const { chat, new_chat_member: now, old_chat_member: before } = change;
     const isAdministrator = now.status === ADMINISTRATOR;
     const wasAdministrator = before.status === ADMINISTRATOR;
-    let membership: Membership | null = null;
+    let membership: Membership = Membership.Changed;
     if (isOutside(now)) {
         membership = Membership.Removed;
     } else if (isAdministrator && !wasAdministrator) {
@@ -132,12 +132,12 @@ async function followUpdate(
         return;
     }
     const { chat, membership, needsTopics } = change;
-    if (membership !== null) {
-        await followMembership(scope).run({
-            input: { bot, chat, membership, updateId },
-        });
-    }
-    if (needsTopics) {
+    const {
+        result: { isKnown },
+    } = await followMembership(scope).run({
+        input: { bot, chat, membership, updateId },
+    });
+    if (isKnown && needsTopics) {
         await setUp(scope, bot);
     }
 }
