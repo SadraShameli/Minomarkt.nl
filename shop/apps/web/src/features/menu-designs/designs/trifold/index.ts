@@ -6,4 +6,5 @@ export const trifold: Design = {
     key: DesignKey.Trifold,
     purpose: DesignPurpose.Fold,
     screens: () => [{ content: null, key: 'buitenkant', title: '' }],
+    sizeWord: 'size_a4_folded',
 };
