@@ -159,9 +159,13 @@ export interface PretendOrder {
         readonly name: string;
         readonly pieces: number;
         readonly choices?: readonly unknown[];
+        readonly cents?: number;
+        readonly couponCents?: number;
         readonly lineId?: string;
         readonly part?: AmountPart;
         readonly refunded?: number;
+        readonly refundedCents?: number;
+        readonly vatCents?: number;
     }[];
     readonly notes?: readonly {
         readonly fromCustomer?: boolean;
@@ -234,22 +238,7 @@ function lineOf(
     place: number,
     dish: NonNullable<PretendOrder['dishes']>[number],
 ): Row {
-    const nothing = {
-        gross_cents: 0,
-        package_cents: 0,
-        coupon_cents: 0,
-        points_cents: 0,
-        net_cents: 0,
-        vat_cents: 0,
-        refunded_gross_cents: 0,
-        refunded_package_cents: 0,
-        refunded_coupon_cents: 0,
-        refunded_points_cents: 0,
-        refunded_net_cents: 0,
-        refunded_vat_cents: 0,
-    };
     return {
-        ...nothing,
         id: `ordline_${number}_${place}`,
         order_id: idOf(number),
         line_item_id: dish.lineId ?? `line_${number}_${place}`,
@@ -258,7 +247,19 @@ function lineOf(
         choices: dish.choices ?? [],
         vat_rate: 900,
         part: dish.part ?? AmountPart.Goods,
+        gross_cents: (dish.cents ?? 0) + (dish.couponCents ?? 0),
+        package_cents: 0,
+        coupon_cents: dish.couponCents ?? 0,
+        points_cents: 0,
+        net_cents: dish.cents ?? 0,
+        vat_cents: dish.vatCents ?? 0,
         refunded_amount: dish.refunded ?? 0,
+        refunded_gross_cents: dish.refundedCents ?? 0,
+        refunded_package_cents: 0,
+        refunded_coupon_cents: 0,
+        refunded_points_cents: 0,
+        refunded_net_cents: dish.refundedCents ?? 0,
+        refunded_vat_cents: 0,
         created_at: new Date(Date.UTC(2027, 0, 1, 0, 0, place)),
     };
 }
