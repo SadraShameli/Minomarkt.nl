@@ -184,7 +184,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Address of a customer; Address by postcode; FR-029
   - Waits for: P14-T015, P14-T017
   - Done when: scenarios 6.1 to 6.4 are tests or can be seen, and the form works when the search is down
-- [ ] **P14-T029** Build the preferences.
+- [x] **P14-T029** Build the preferences.
   - Files: `apps/web/src/features/account/preferences/preferences-page.tsx`, `messages.tsx`, `pickup-time.tsx`, `actions.ts`, `apps/web/src/app/(site)/account/voorkeuren/page.tsx`
   - Holds: allergens from `features/dish` (P11) with their consent; the three switches; the preferred time
   - Lines: Preferred pickup time in the account, chosen beforehand at the checkout; FR-029

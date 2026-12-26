@@ -184,7 +184,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T006, T010; P18-T009, T010
   - Done when: An uncertain job has no button to print again
 
-- [ ] **P17-T030** [P] `/formulieren` with folders, periods, assigning and all changes
+- [x] **P17-T030** [P] `/formulieren` with folders, periods, assigning and all changes
   - Files: `shop/apps/medusa/src/telegram/commands/formulieren.ts`, `shop/apps/medusa/src/telegram/screens/request.ts`, `shop/apps/medusa/src/telegram/screens/request.test.ts`
   - Lines: /formulieren
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T010; P22-T007, T008
@@ -204,7 +204,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T006, T009; P20-T001
   - Done when: One row per chat and event; a deleted topic falls back to the group; "Log" never goes to an own chat, has a text for each of its seven actions and no personal data; every value of `AlertKind` has an own or the general text, and `figures_differ` and `erase_failed` reach only owners' chats
 
-- [ ] **P17-T033** [P] Job for orders due in 60 minutes or overdue
+- [x] **P17-T033** [P] Job for orders due in 60 minutes or overdue
   - Files: `shop/apps/medusa/src/jobs/order-alerts.ts`, `shop/packages/emails/src/chat/order-due.ts`, `shop/packages/emails/src/chat/order-overdue.ts`, `shop/apps/medusa/src/jobs/order-alerts.test.ts`
   - Lines: Alert 60 minutes before pickup, and when an order is overdue; Order due in 60 minutes, or overdue
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T005, T012, T032
