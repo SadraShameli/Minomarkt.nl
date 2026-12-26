@@ -107,7 +107,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ### Screens
 
-- [ ] **P16-T012 [P] Card, buttons and cancel window**
+- [x] **P16-T012 [P] Card, buttons and cancel window**
   - Files: `admin/components/orders/order-card.tsx`, `admin/components/orders/order-actions.tsx`, `admin/components/orders/correct-step.tsx`
   - Does: the card of the spec and the buttons with their waiting, refused and done states; the cancel question and "Stap terugzetten…" with its reason and effects, with the server's lines through P03's `useConfirmedAction`. Built from `Container`, `Button` and `DropdownMenu`
   - Lines: FR-032, Change the order status, Cancel an order, with refund
@@ -115,7 +115,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each state shows its own buttons per role, a button is off while it runs, and a refused step shows who did it
   - Tests: `order-actions.test.tsx`
 
-- [ ] **P16-T013 [P] Moving and contact windows**
+- [x] **P16-T013 [P] Moving and contact windows**
   - Files: `admin/components/orders/move-drawer.tsx`, `admin/components/orders/contact-drawer.tsx`
   - Does: day and time with free places, old and new time, the second question for a full time, the sentence that the customer is not told; name, phone and email with their checks
   - Lines: Move an order to another time, Enter or change an order by hand, FR-034

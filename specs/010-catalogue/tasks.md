@@ -51,7 +51,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Choices of a dish, "Set stock numbers, or change a choice for one dish", FR-035
   - Waits for: P10-T003, P10-T006
   - Done when: the tests change price, name, stock and hiding for one dish and see another dish with the same group unchanged
-- [ ] **P10-T008** Write stock numbers, with tests against a started Medusa.
+- [x] **P10-T008** Write stock numbers, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/set-dish-stock.ts`, `M/workflows/catalogue/set-dish-stock.test.ts`, `M/api/admin/shop/dishes/[id]/stock/route.ts`
   - Holds: empty is unlimited; from unlimited to a number and back while orders are open; held amounts in the answer; own low limit and at most one per order in `dish_details`; "may go below zero" is Medusa's `allow_backorder` on the variant, refused for a preorder
   - Lines: "Set stock numbers, or change a choice for one dish", FR-035, Dish
