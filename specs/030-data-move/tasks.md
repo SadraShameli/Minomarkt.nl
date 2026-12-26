@@ -78,6 +78,7 @@ Each task makes one export and one writer.
   - Done when: the old hash and the Google number stand where the sign-in providers read them, staff accounts do not become customers, and the rehearsal signs in with both
 - [ ] **P30-T012** Coupons with their use (row 8).
   - Files: private `export/08`, `write/08`
+  - Holds: the end of a coupon moves as the exact moment, never as a day. WordPress ends a date at 00:00 of that day and the bot at 23:59:59; the new screen shows the last day on which the code still counts
   - Lines: Coupons with use per person
   - Waits for: P30-T011
   - Done when: someone who used the welcome offer is refused by account, by email and by phone, and each difference with the old counter is explained

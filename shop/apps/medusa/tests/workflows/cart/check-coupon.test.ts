@@ -233,6 +233,8 @@ describe('a refused coupon', () => {
         expect(answer(alone, lines)).toBeNull();
         expect(answer(alone, lines, { others: [other] })).toEqual(expected);
         expect(answer(other, lines, { others: [alone] })).toEqual(expected);
+        const second = ten({ stands_alone: true }, { code: 'OOK' });
+        expect(answer(second, lines, { others: [alone] })).toEqual(expected);
     });
 
     it('has no dish that counts', () => {

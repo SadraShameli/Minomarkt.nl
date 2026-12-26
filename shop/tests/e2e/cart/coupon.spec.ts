@@ -188,7 +188,7 @@ test(
 );
 
 test(
-    '4.4 a code that stands alone keeps out the next one',
+    '4.4 a code that stands alone keeps out the next one, or replaces it',
     { tag: FlowTag.LowerPrices },
     async ({ newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
@@ -207,7 +207,11 @@ test(
         await steps.takeOffButton(alone).click();
         await expect(steps.takeOffButton(alone)).toHaveCount(0);
         await steps.applied(other);
-        await steps.refused(alone, reason);
+        await steps.applied(alone);
+        await steps.says(
+            `Kortingscode "${other}" is uit je winkelmandje gehaald: kortingscode "${alone}" werkt niet samen met een andere kortingscode.`,
+        );
+        await expect(steps.takeOffButton(other)).toHaveCount(0);
     },
 );
 

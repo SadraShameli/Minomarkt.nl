@@ -72,7 +72,7 @@ The whole cart in one answer means one round trip per change. That is how SC-004
 | Who may read a cart | The cookie, and for a cart of an account also the sign-in. Anything else counts as unknown |
 | Undo | The answer of a removal holds the key of the line. The server keeps the removed lines on the cart, with their place and their coupons, until the order is placed |
 | Extras | First the linked dishes of what is in the cart, then drinks and desserts in turn per kind; not what is already in it; only visible dishes that can be ordered and have a photo; at most 6 |
-| Coupon order | Typed code first in any case; the welcome offer only when no other coupon is there; points next to every coupon |
+| Coupon order | In the order of adding; the welcome offer comes only when no other coupon and no points are there; points next to every coupon that does not stand alone |
 | Points in the overview | "Nog 12 punten tot € 2,50 korting" with a progress bar, "Je hebt 80 Mino Punten. Wissel ze in voor € 4,00 korting.", "Met deze bestelling spaar je 18 Mino Punten (€ 0,90)." |
 | Cooling-off period | `CartView` holds the answer of `coolingOff` in `packages/shared`: `none`, `part` with the names of the dishes, or `all`. The cart shows no text about it; the checkout does (P13) |
 | An ordered cart | The order is received or later: `GET /cart/:id` gives `cart_already_ordered` with the private address, and the site empties both cookies. Not paid yet: a normal `CartView` with `openOrder`. The first change goes to `POST /orders/:id/change` (P13), which gives a new cart and the new line per old line, and then to its own address |
@@ -92,7 +92,7 @@ The whole cart in one answer means one round trip per change. That is how SC-004
 | Minimum | `coupon_minimum` | Kortingscode "X" geldt vanaf € 15,00. |
 | Maximum | `coupon_maximum` | Kortingscode "X" geldt tot en met € 50,00. |
 | Used by this person, over account, email and phone; used up in total | `coupon_used` | Kortingscode "X" is al zo vaak gebruikt als mag. |
-| Stands alone | `coupon_stands_alone` | Kortingscode "X" is al toegepast en werkt niet samen met een andere kortingscode. X is the coupon that stands alone. |
+| Stands alone | `coupon_stands_alone` | Kortingscode "X" is al toegepast en werkt niet samen met een andere kortingscode. X is the coupon that stands alone and was there first. |
 | Only for certain dishes or categories, and none of them is in the cart | `coupon_not_for_these` | Kortingscode "X" geldt niet voor de producten in je winkelmandje. |
 | A fixed amount on the whole cart, not for certain dishes or categories, and one of them is in the cart | `coupon_not_for_all` | Kortingscode "X" geldt niet voor alle producten in je winkelmandje. |
 | Not with offers: a fixed amount with one offer in the cart, a percentage with only offers in it | `coupon_not_on_offer` | Kortingscode "X" geldt niet voor producten in de aanbieding. |
@@ -112,6 +112,8 @@ Every condition that WooCommerce offers today is here, also the ones the live co
 | Taken off by the customer | Kortingscode "X" is verwijderd. Je welkomstkorting is verwijderd. Je Mino Punten-korting is verwijderd. |
 | Used up by somebody else while paying | Kortingscode "X" is al zo vaak gebruikt als mag. Probeer het later opnieuw of neem contact met ons op. |
 | Fell away because of a change | Kortingscode "X" is uit je winkelmandje gehaald: and the reason. |
+| Replaced by code Y, which stands alone | Kortingscode "X" is uit je winkelmandje gehaald: kortingscode "Y" werkt niet samen met een andere kortingscode. Points: Je Mino Punten-korting is verwijderd: kortingscode "Y" werkt niet samen met Mino Punten. Welcome offer: Je welkomstkorting is verwijderd: kortingscode "Y" werkt niet samen met een andere kortingscode. |
+| Points next to a code that stands alone | Je Mino Punten kunnen op dit moment niet worden ingewisseld. |
 
 A code is shown as the customer typed it, otherwise in capitals. A person is only fully known in the checkout. The cart checks what it knows (the account); P02's `validate` hook checks everything again when the order is placed.
 
