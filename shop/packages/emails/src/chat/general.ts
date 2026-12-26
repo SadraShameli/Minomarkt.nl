@@ -26,6 +26,8 @@ import {
     toCustomer,
     toOrder,
     toPage,
+    toRequest,
+    toReviews,
     toSettings,
 } from './alert.ts';
 import { bold } from './markup.ts';
@@ -81,7 +83,7 @@ export const generalAlerts: readonly ChatMessage[] = [
         isSilent: true,
         label: 'Gerecht bijna op',
         tell: ({ dish, left }) => ({
-            links: [toDish(dish.id)],
+            links: [toPage(DashboardPage.Dishes, dish.id)],
             paragraphs: [
                 `Voorraad: ${left}. Zet het product op tijd ook uit op Thuisbezorgd.`,
             ],
@@ -91,7 +93,7 @@ export const generalAlerts: readonly ChatMessage[] = [
     defineAlert(AlertKind.StockOut, {
         label: 'Gerecht uitverkocht',
         tell: ({ dish }) => ({
-            links: [toDish(dish.id)],
+            links: [toPage(DashboardPage.Dishes, dish.id)],
             paragraphs: [
                 'Voorraad: 0. Zet het product ook uit op Thuisbezorgd.',
             ],
@@ -100,7 +102,7 @@ export const generalAlerts: readonly ChatMessage[] = [
     }),
     defineAlert(AlertKind.StockBelow, {
         label: 'Meer besteld dan er is',
-        tell: ({ dish, number, orderId, short }) => ({
+        tell: ({ dish, number, short }) => ({
             links: [toOrder(number)],
             paragraphs: [
                 `Er zijn er ${short} te weinig voor bestelling #${number}.`,
@@ -111,7 +113,7 @@ export const generalAlerts: readonly ChatMessage[] = [
     }),
     defineAlert(AlertKind.PointsFailed, {
         label: 'Puntenboeking mislukt',
-        tell: ({ booking, number, orderId }) => ({
+        tell: ({ booking, number }) => ({
             links: [toOrder(number)],
             paragraphs: pointsText(number, POINTS_BOOKING_NAMES[booking]),
             title: 'Mino Punten-boeking mislukt',
@@ -119,7 +121,7 @@ export const generalAlerts: readonly ChatMessage[] = [
     }),
     defineAlert(AlertKind.PointsSkipped, {
         label: 'Puntenboeking overgeslagen',
-        tell: ({ booking, number, orderId }) => ({
+        tell: ({ booking, number }) => ({
             links: [toOrder(number)],
             paragraphs: [
                 'Het saldo werd op dat moment door iets anders bijgewerkt.',
@@ -130,7 +132,7 @@ export const generalAlerts: readonly ChatMessage[] = [
     }),
     defineAlert(AlertKind.PointsShort, {
         label: 'Te weinig punten',
-        tell: ({ available, needed, number, orderId }) => ({
+        tell: ({ available, needed, number }) => ({
             links: [toOrder(number)],
             paragraphs: [
                 `Bestelling #${number}: nodig ${needed} punten, beschikbaar ${available} punten.`,
@@ -157,7 +159,7 @@ export const generalAlerts: readonly ChatMessage[] = [
     }),
     defineAlert(AlertKind.WelcomeTwice, {
         label: 'Welkomstkorting een tweede keer gebruikt',
-        tell: ({ earlierNumber, number, orderId }) => ({
+        tell: ({ earlierNumber, number }) => ({
             links: [toOrder(number)],
             paragraphs: [
                 `Deze klant heeft ook betaald voor bestelling #${earlierNumber}.`,
@@ -171,11 +173,7 @@ export const generalAlerts: readonly ChatMessage[] = [
         isSilent: true,
         label: 'Nieuwe inzending',
         tell: ({ request: { answers, box, form, id, phone, sentAt } }) => ({
-            link: {
-                page: DashboardPage.Requests,
-                part: id,
-                text: LinkText.Request,
-            },
+            links: [toRequest(id)],
             paragraphs: [
                 ...(box === RequestBox.Doubtful
                     ? [
@@ -198,7 +196,7 @@ export const generalAlerts: readonly ChatMessage[] = [
         isSilent: true,
         label: 'Nieuwe beoordeling',
         tell: ({ dish, name, realBuyer, stars, text }) => ({
-            link: { page: DashboardPage.Reviews, text: LinkText.Reviews },
+            links: [toReviews()],
             paragraphs: [
                 `${stars} van 5 sterren van ${name}, ${
                     realBuyer ? 'een echte koper' : 'niet als koper herkend'
@@ -268,7 +266,7 @@ export const generalAlerts: readonly ChatMessage[] = [
     }),
     defineAlert(AlertKind.Withdrawal, {
         label: 'Herroeping aangevraagd',
-        tell: ({ askedAt, number, orderId, periodOver }) => ({
+        tell: ({ askedAt, number, periodOver }) => ({
             links: [toOrder(number)],
             paragraphs: [
                 `Op ${momentText(askedAt)} vroeg de klant om deze bestelling te herroepen.`,
@@ -293,7 +291,7 @@ export const generalAlerts: readonly ChatMessage[] = [
     defineAlert(AlertKind.SmsFailed, {
         isPersonal: true,
         label: 'Sms niet verstuurd',
-        tell: ({ fault, message, number, orderId, phone }) => ({
+        tell: ({ fault, message, number, phone }) => ({
             links: [toOrder(number)],
             paragraphs: [
                 `De sms ‘${message}’ is niet aangekomen. ${SMS_FAULT_TEXTS[fault]}`,
