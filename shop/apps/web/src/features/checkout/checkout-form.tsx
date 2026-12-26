@@ -74,7 +74,6 @@ import {
     noAnswerText,
     shownRefusal,
 } from './place-order';
-import { safeNext } from './safe-next';
 import { saveDetails } from './save-details';
 import { CheckoutEntry } from './schema';
 import {
@@ -357,9 +356,9 @@ export function CheckoutForm({
             showMessages([noAnswerText(payment.way)]);
             return false;
         }
-        if ('placed' in answer) {
+        if ('next' in answer) {
             forgetDraft();
-            return leaveFor(answer.placed.payAddress, answer.placed.address);
+            return leaveFor(answer.next);
         }
         const { kept: present, problem } = answer;
         store.take({ kept: present, problem: null });
@@ -370,18 +369,8 @@ export function CheckoutForm({
         return refuse(problem);
     }
 
-    function leaveFor(...addresses: readonly (string | null)[]): boolean {
-        const next = addresses
-            .map(
-                (address) =>
-                    address && safeNext(address, window.location.href),
-            )
-            .find(Boolean);
-        if (!next) {
-            showMessages([GENERAL_FAULT]);
-            return false;
-        }
-        window.location.assign(next);
+    function leaveFor(address: string): boolean {
+        window.location.assign(address);
         return true;
     }
 
