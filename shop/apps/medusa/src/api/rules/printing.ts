@@ -29,7 +29,7 @@ export const printing: PartRules = {
         {
             address: '/store/shop/orders/:id/receipt',
             method: Method.Get,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/admin/shop/printing/board',

@@ -180,3 +180,17 @@ it('says why somebody has to sign in', () => {
     show('Je was intussen uitgelogd.');
     expect(screen.getByText('Je was intussen uitgelogd.')).toBeDefined();
 });
+
+it('shows the title and text of the page', () => {
+    render(
+        <SignInColumn
+            heading="Welkom terug"
+            intro="Fijn dat je er weer bent."
+            returnTo={AccountPlace.Dashboard}
+        />,
+    );
+    expect(
+        screen.getByRole('heading', { name: 'Welkom terug' }),
+    ).toBeDefined();
+    expect(screen.getByText('Fijn dat je er weer bent.')).toBeDefined();
+});

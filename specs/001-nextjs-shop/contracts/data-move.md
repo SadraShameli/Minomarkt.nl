@@ -52,6 +52,15 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 **Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
 
+**The two legal texts** come from `shop/infra/legal`, not from the old shop. Each becomes the rich text of its page:
+
+| In the file | In the text of the page |
+| --- | --- |
+| First paragraph, all in `<em>` | Stays the first paragraph, all in italics: the page shows it as the introduction |
+| `<details>`, one or more in a row | One block `accordion` with `useQuestions` off and an item per `<details>`: `summary` is the question, the rest the answer. No title, text, photo or button |
+| `<div data-block="cookie-list">` | Block `cookie-list` |
+| `<div data-block="consent-switches">` | Block `consent-switches` with the anchor `toestemming`, to which the privacy page links |
+
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
 
 ### Old dates stay

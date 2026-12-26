@@ -202,7 +202,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T016, P14-T017
   - Done when: both requests show that a mail is on its way, and the details page has a place for this part
-- [ ] **P14-T032** Make the page block and the door of this feature.
+- [x] **P14-T032** Make the page block and the door of this feature.
   - Files: `apps/web/src/blocks/account-dashboard/config.ts`, `account-dashboard.tsx`, `apps/web/src/features/account/index.ts`
   - Holds: the page `account` of Payload gives the block; fields Heading, Intro tekst and Anchor; the block only places the feature; `index.ts` gives `AccountFrame`, `SignInCard`, `HeaderAccount` and `accountAddress`
   - Lines: Account dashboard

@@ -49,6 +49,9 @@ vi.mock('~/features/dish', () => ({
     WindowKind: { Dish: 'dish' },
 }));
 vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
+vi.mock('~/features/menu/measure-lists', () => ({
+    MeasureResults: () => null,
+}));
 vi.mock('~/features/menu/card/search-card-action', () => ({ searchCard }));
 vi.mock('~/features/menu/visitor', () => ({ useVisitor: () => visitor }));
 vi.mock('~/lib/use-back-closes', () => ({ useBackCloses: () => undefined }));
