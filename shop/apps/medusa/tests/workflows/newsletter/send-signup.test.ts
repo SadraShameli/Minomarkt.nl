@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -72,6 +73,8 @@ const people = {
         confirmed.includes(wanted.confirmed_email) ? [{ id: 'cusprof_1' }] : [],
     listNewsletterSignups: async ({ id }: { id: string }) =>
         rows.filter((row) => row.id === id),
+    deleteMessageRefusals: async () => undefined,
+    listMessageRefusals: async () => [],
     makeLink: vi.fn(async () => ({ code: 'invented', id: 'link_1' })),
     updateNewsletterSignups: async ({ id, ...values }: Partial<Row>) => {
         rows = rows.map((row) => (row.id === id ? { ...row, ...values } : row));
@@ -81,7 +84,12 @@ const requests = {
     listFormRequests: async () => (isInInbox ? [{ id: 'formreq_1' }] : []),
 };
 const scope = {
-    resolve: (name: string) => (name === PEOPLE_MODULE ? people : requests),
+    resolve: (name: string) => {
+        if (name === Modules.CUSTOMER) {
+            return { listCustomers: async () => [] };
+        }
+        return name === PEOPLE_MODULE ? people : requests;
+    },
 } as unknown as MedusaContainer;
 
 function add(number: number, changes: Partial<Row> = {}): string {
