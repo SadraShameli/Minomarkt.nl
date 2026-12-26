@@ -1,13 +1,9 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { writeLog } from '../../modules/staff/access/log.ts';
 import type {
     GoogleMenu,
     GoogleMenuItem,
@@ -20,13 +16,13 @@ import {
 } from '../../workflows/google/menu-run.ts';
 import { syncGoogleMenu } from '../../workflows/google/sync-google-menu.ts';
 import {
-    actorFrom,
     type CommandContext,
     defineCommand,
     defineWork,
     NoInput,
     WITHOUT_WORD,
 } from '../shop-runner/define-command.ts';
+import { logWork } from '../shop-runner/log-work.ts';
 
 const SUBJECT = 'google-menu';
 
@@ -63,27 +59,16 @@ async function runMenu(
     return result;
 }
 
-async function sendAndLog(context: CommandContext): Promise<MenuRun> {
-    const { scope } = context;
-    const person = actorFrom(context);
-    let result: ActionResult = ActionResult.Failed;
-    try {
-        const run = await runMenu(scope, false);
-        if (run.state === MenuRunState.Sent) {
-            result = ActionResult.Done;
-        }
-        return run;
-    } finally {
-        await writeLog(scope, {
-            action: StaffAction.JobRun,
-            channel: Channel.System,
-            details: {},
-            key: randomUUID(),
-            person,
-            result,
-            subject: SUBJECT,
-        });
-    }
+function sendAndLog(context: CommandContext): Promise<MenuRun> {
+    return logWork(
+        context,
+        SUBJECT,
+        () => runMenu(context.scope, false),
+        ({ state }) =>
+            state === MenuRunState.Sent
+                ? ActionResult.Done
+                : ActionResult.Failed,
+    );
 }
 
 export default defineCommand({

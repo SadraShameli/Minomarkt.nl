@@ -31,6 +31,12 @@ interface FoundDataProps {
     readonly preview: DataPreview;
 }
 
+interface PersonDataProps {
+    readonly contact: string;
+    readonly found: ReturnType<typeof usePersonData>;
+    readonly onDone: () => void;
+}
+
 function Downloads({
     isDisabled,
     person,
@@ -188,11 +194,7 @@ function FoundData({
     );
 }
 
-export function PersonDataTab() {
-    const { t } = useTranslation('customers');
-    const field = useId();
-    const [typed, setTyped] = useState('');
-    const [contact, setContact] = useState('');
+function usePersonData(contact: string) {
     const [leaveOut, setLeaveOut] = useState<readonly string[]>([]);
     const { data, isError, isFetching, refetch } = useQuery({
         enabled: contact !== '',
@@ -201,12 +203,56 @@ export function PersonDataTab() {
         queryFn: () => readPreview(contact, leaveOut),
         queryKey: [...CUSTOMERS_KEY, 'data', contact, ...leaveOut],
     });
+    return { data, isError, isFetching, leaveOut, refetch, setLeaveOut };
+}
+
+function PersonData({ contact, found, onDone }: PersonDataProps) {
+    const { t } = useTranslation('customers');
+    const { data, isError, leaveOut, refetch, setLeaveOut } = found;
     const preview =
         contact !== '' && data && !data.isWrong ? data.preview : null;
     const isNothing =
         preview !== null &&
         preview.parts.length === 0 &&
         preview.orders.length === 0;
+    return (
+        <>
+            <div aria-live="polite">
+                {isError && <Fault onRetry={() => void refetch()} />}
+                {contact !== '' && data?.isWrong && (
+                    <Line>{t('data.wrong')}</Line>
+                )}
+                {isNothing && <Line>{t('data.nothing')}</Line>}
+            </div>
+            {preview !== null && !isNothing && (
+                <FoundData
+                    contact={contact}
+                    key={contact}
+                    leaveOut={leaveOut}
+                    onDone={onDone}
+                    onLeaveOut={setLeaveOut}
+                    preview={preview}
+                />
+            )}
+        </>
+    );
+}
+
+export function GuestData({
+    contact,
+    onDone,
+}: Pick<PersonDataProps, 'contact' | 'onDone'>) {
+    const found = usePersonData(contact);
+    return <PersonData contact={contact} found={found} onDone={onDone} />;
+}
+
+export function PersonDataTab() {
+    const { t } = useTranslation('customers');
+    const field = useId();
+    const [typed, setTyped] = useState('');
+    const [contact, setContact] = useState('');
+    const found = usePersonData(contact);
+    const { data, isFetching, setLeaveOut } = found;
 
     function search(event: FormEvent): void {
         event.preventDefault();
@@ -248,23 +294,7 @@ export function PersonDataTab() {
                         {t('data.search')}
                     </Button>
                 </form>
-                <div aria-live="polite">
-                    {isError && <Fault onRetry={() => void refetch()} />}
-                    {contact !== '' && data?.isWrong && (
-                        <Line>{t('data.wrong')}</Line>
-                    )}
-                    {isNothing && <Line>{t('data.nothing')}</Line>}
-                </div>
-                {preview !== null && !isNothing && (
-                    <FoundData
-                        contact={contact}
-                        key={contact}
-                        leaveOut={leaveOut}
-                        onDone={finish}
-                        onLeaveOut={setLeaveOut}
-                        preview={preview}
-                    />
-                )}
+                <PersonData contact={contact} found={found} onDone={finish} />
             </Container>
             <PrivacyRequests />
         </div>

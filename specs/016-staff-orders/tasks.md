@@ -163,7 +163,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 14 and 29 can be followed, no state of Medusa shows, and there is one list and no second export
   - Tests: `order-search.test.tsx`
 
-- [ ] **P16-T019 [P] Entering and changing: the pages**
+- [x] **P16-T019 [P] Entering and changing: the pages**
   - Files: `admin/routes/bestelling-invoeren/page.tsx`, `admin/routes/bestelling-invoeren/[id]/page.tsx`, `admin/components/orders/order-form/customer.tsx`, `dishes.tsx`, `choices.tsx`, `pickup.tsx`, `payment.tsx` in `order-form/`, `admin/components/orders/change-compare.tsx`
   - Does: the four parts, the choice rules from `packages/shared`, the preview, the comparison of old and new with the one line about money, the choice between link and pickup, and the tick that sends the customer the new details (`order_details`)
   - Lines: Enter or change an order by hand
@@ -173,7 +173,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ### Joining
 
-- [ ] **P16-T020 Buttons to the new pages, and the section of P20**
+- [x] **P16-T020 Buttons to the new pages, and the section of P20**
   - Files: `admin/widgets/order-status.tsx`, `admin/routes/afhalen/page.tsx`, `admin/widgets/order-messages-place.tsx`
   - Does: puts P20's `OrderMessages` on the order page; joins "Bestelling wijzigen…", "Terugbetalen…" and "Bestelling invoeren" to their screens for the owner, and removes anything the tasks left unused
   - Lines: FR-032, Refund one dish or an amount, Enter or change an order by hand

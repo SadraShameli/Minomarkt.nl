@@ -9,7 +9,6 @@ import {
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
 import { onSite } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { untilExpired } from '../../lib/useful.ts';
 import { PersonalLinkValues } from '../../lib/values.ts';
 
@@ -22,14 +21,14 @@ export const emailConfirm = defineMessage({
     values: PersonalLinkValues.extend({
         email: z.email().max(LONGEST_EMAIL),
     }),
-    subject: (_, shop) => withShopName('Bevestig je e-mailadres', shop),
+    subject: (_, shop) => `Bevestig je e-mailadres voor ${shop.name}`,
     body: ({ address, email, firstName }, shop) => (
         <LinkMail
             button="E-mailadres bevestigen"
             firstName={firstName}
             href={onSite(address, shop)}
             shop={shop}
-            smallPrint={NOT_ASKED}
+            smallPrint={`${NOT_ASKED} Je kunt deze e-mail negeren.`}
             text={`Zodra je bevestigt dat ${email} jouw e-mailadres is, koppelen we eerdere bestellingen aan je account.`}
             title="Bevestig je e-mailadres"
         />

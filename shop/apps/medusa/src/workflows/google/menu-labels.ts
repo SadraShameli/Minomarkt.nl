@@ -9,6 +9,17 @@ const LONGEST_NAME = 140;
 const LONGEST_TEXT = 1000;
 const SPACE = /\s+/gu;
 
+export const SPICY = 'MEDIUM';
+
+export const GoogleDiet = {
+    GlutenFree: 'GLUTEN_FREE',
+    Halal: 'HALAL',
+    Vegan: 'VEGAN',
+    Vegetarian: 'VEGETARIAN',
+} as const;
+
+export type GoogleDiet = (typeof GoogleDiet)[keyof typeof GoogleDiet];
+
 export interface MenuLabel {
     readonly description: string;
     readonly displayName: string;

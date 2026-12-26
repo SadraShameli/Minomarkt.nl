@@ -4,12 +4,16 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
 import { environment } from '~/environment';
+import { readPageFacts } from '~/features/dish/page/page-facts';
 import {
     categoryMetadata,
     type MetadataFacts,
     missingMetadata,
+    organizationNode,
+    StructuredData,
     tagMetadata,
     termMetadata,
+    websiteNode,
 } from '~/features/findability';
 import { readCatalogueBase } from '~/features/menu/catalogue/read-catalogue';
 import {
@@ -122,6 +126,7 @@ export async function PlacePage({
     if (found === null || place === null) {
         notFound();
     }
+    const { shop } = await readPageFacts();
 
     return (
         <main>
@@ -131,6 +136,10 @@ export async function PlacePage({
                 place={place}
                 placeTexts={placeTexts(found, town)}
                 searchParams={searchParams}
+            />
+            <StructuredData
+                address={pathOfPlace(place)}
+                nodes={[organizationNode(shop), websiteNode(shop)]}
             />
         </main>
     );

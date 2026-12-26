@@ -85,7 +85,7 @@ interface StoredHold extends ChoiceHold {
     readonly id: string;
 }
 
-interface WantedChoice {
+export interface WantedChoice {
     readonly choiceId: string;
     readonly externalId: string;
     readonly line: StockLine;
@@ -104,7 +104,7 @@ export function choiceReservationId(lineId: string, choiceId: string): string {
     return `${lineId}:${choiceId}`;
 }
 
-function givenBackPieces({ givenBack }: ChoiceHold): number {
+export function givenBackPieces({ givenBack }: ChoiceHold): number {
     return givenBack.reduce((sum, { pieces }) => sum + pieces, 0);
 }
 
@@ -173,12 +173,24 @@ export async function readStockLines(
     );
 }
 
-async function readHolds(
+export function wantedChoices(lines: readonly StockLine[]): WantedChoice[] {
+    return lines.flatMap((line) =>
+        line.pieces > 0
+            ? [...new Set(line.choiceIds)].map((choiceId) => ({
+                  choiceId,
+                  externalId: choiceReservationId(line.lineId, choiceId),
+                  line,
+              }))
+            : [],
+    );
+}
+
+export async function readEveryHold(
     scope: MedusaContainer,
     lineIds: readonly string[],
-): Promise<Map<string, StoredHold>> {
+): Promise<StoredHold[]> {
     if (lineIds.length === 0) {
-        return new Map();
+        return [];
     }
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
@@ -198,20 +210,23 @@ async function readHolds(
                 })),
             },
         });
-    return new Map(
-        ChoiceReservations.parse(data).map((row) => [
-            row.external_id,
-            {
-                externalId: row.external_id,
-                givenBack: row.metadata.givenBack,
-                held: row.quantity,
-                id: row.id,
-                itemId: row.inventory_item_id,
-                locationId: row.location_id,
-                used: row.metadata.used,
-            },
-        ]),
-    );
+    return ChoiceReservations.parse(data).map((row) => ({
+        externalId: row.external_id,
+        givenBack: row.metadata.givenBack,
+        held: row.quantity,
+        id: row.id,
+        itemId: row.inventory_item_id,
+        locationId: row.location_id,
+        used: row.metadata.used,
+    }));
+}
+
+async function readHolds(
+    scope: MedusaContainer,
+    lineIds: readonly string[],
+): Promise<Map<string, StoredHold>> {
+    const holds = await readEveryHold(scope, lineIds);
+    return new Map(holds.map((hold) => [hold.externalId, hold]));
 }
 
 export async function readHoldsOfOrder(
@@ -329,7 +344,7 @@ async function changeHolds(
     return previous;
 }
 
-async function readChoiceItems(
+export async function readChoiceItems(
     scope: MedusaContainer,
     wanted: readonly WantedChoice[],
 ): Promise<Map<string, StockItem>> {
@@ -416,15 +431,7 @@ const holdChoiceStockStep = createStep(
         { container },
     ) => {
         const present = await readStockLines(container, orderId);
-        const wanted = (lines ?? present).flatMap((line) =>
-            line.pieces > 0
-                ? [...new Set(line.choiceIds)].map((choiceId) => ({
-                      choiceId,
-                      externalId: choiceReservationId(line.lineId, choiceId),
-                      line,
-                  }))
-                : [],
-        );
+        const wanted = wantedChoices(lines ?? present);
         const stored = await readHolds(container, [
             ...new Set(
                 [...present, ...(lines ?? [])].map(({ lineId }) => lineId),

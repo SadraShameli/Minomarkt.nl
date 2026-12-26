@@ -40,6 +40,10 @@ export const withdrawalReceived = defineMessage({
                     { label: 'Aangevraagd op', value: momentText(askedAt) },
                 ]}
             />
+            <Paragraph>
+                We bekijken je verzoek en nemen contact met je op over de
+                volgende stappen, ook over het geld dat je terugkrijgt.
+            </Paragraph>
         </Mail>
     ),
     isStillUseful: always,

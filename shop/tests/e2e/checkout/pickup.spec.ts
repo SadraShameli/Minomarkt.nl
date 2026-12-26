@@ -6,6 +6,7 @@ import type { TestInfo } from '@playwright/test';
 import { pickupDays } from '../../../infra/start-data/data/settings.ts';
 import { FlowTag } from '../../flows.ts';
 import { inDatabase } from '../access/own-staff.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { CheckoutPage } from './checkout-page.ts';
 
@@ -172,6 +173,7 @@ test(
         await expect(checkout.form).toContainText(
             'Je bestelling bevat een voorbestelling. Afhalen kan alleen op',
         );
+        await expectAccessible(page);
     },
 );
 

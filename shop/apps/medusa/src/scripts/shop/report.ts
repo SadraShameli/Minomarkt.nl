@@ -1,6 +1,4 @@
 import { CHAT_MESSAGES } from '@minomarkt/emails';
-import { writePlain } from '@minomarkt/emails/chat/markup';
-import { reportSections } from '@minomarkt/emails/chat/report';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { ReportKind } from '@minomarkt/shared/values/message-kinds';
@@ -17,9 +15,8 @@ import {
     defineWork,
     NoInput,
 } from '../shop-runner/define-command.ts';
+import { reportLines } from '../shop-runner/report-lines.ts';
 import { startJob } from '../shop-runner/start-job.ts';
-
-const ALL_ROWS = Number.MAX_SAFE_INTEGER;
 
 interface DailyReport {
     readonly job: string;
@@ -50,9 +47,7 @@ async function showReport(
         readReceivers(scope, kind),
         read(scope),
     ]);
-    const { sections } = reportSections(view, 1, ALL_ROWS);
-    const text = writePlain([{ lines: [view.title] }, ...sections]);
-    return { lines: [receivers, '', ...text.split('\n')] };
+    return { lines: [receivers, '', ...reportLines(view)] };
 }
 
 function dailyReport(report: DailyReport): CommandWork {

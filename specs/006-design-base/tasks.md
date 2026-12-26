@@ -274,7 +274,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a filled example shows by itself; the live shop answers 404
   - Tests: `tests/e2e/design-base/parts-page.spec.ts`: 404 in the mode `live`
 
-- [ ] **P05-T032 Tool for the accessibility check**
+- [x] **P05-T032 Tool for the accessibility check**
   - Files: `tests/e2e/fixtures/accessibility.ts`
   - Does: one function that checks an open page with axe for WCAG 2.2 A and AA, and one that walks a flow with Tab and tells which element had no visible focus, no name or was covered. Every part uses it in its own flows
   - Lines: `SC-013`
@@ -282,7 +282,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a part can check a page with one line, and the report names page, element and rule
   - Tests: itself
 
-- [ ] **P05-T033 Check of the frame**
+- [x] **P05-T033 Check of the frame**
   - Files: `tests/e2e/design-base/accessibility.spec.ts`
   - Does: the tool on `/onderdelen` and on the frame, on phone and computer, with panel, phone menu, message and window open, at 200% letters, 320 pixels wide and with reduced motion
   - Lines: `SC-013`

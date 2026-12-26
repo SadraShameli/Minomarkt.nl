@@ -222,6 +222,10 @@ export function readRow(
             continue;
         }
         const cell = cells[title];
+        const from = sheet === null ? '' : cellOf(sheet, books);
+        if (cell === undefined && from === '') {
+            continue;
+        }
         if (cell === undefined) {
             faults.push({
                 column: title,
@@ -230,7 +234,6 @@ export function readRow(
             });
             continue;
         }
-        const from = sheet === null ? '' : cellOf(sheet, books);
         if (cleanCell(cell) === from) {
             continue;
         }

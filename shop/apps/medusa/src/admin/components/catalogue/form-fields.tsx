@@ -9,6 +9,7 @@ import {
     type ControlProps,
     FieldFrame,
 } from '../settings/field-frame.tsx';
+import { fieldKeyOf } from './catalogue-client.ts';
 
 const CENTS_IN_EURO = 100;
 
@@ -46,7 +47,7 @@ export function useCatalogueField(
             hint,
             isEmpty: value === '' || value === null || value === undefined,
             isWrong: fieldState.invalid,
-            textKey: `catalogue:fields.${textName}`,
+            textKey: `catalogue:${fieldKeyOf(textName)}`,
         },
         onBlur: field.onBlur,
         onChange: field.onChange,

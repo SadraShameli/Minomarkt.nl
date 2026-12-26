@@ -2,7 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PersonDataTab } from '../../../../src/admin/routes/klantgegevens/parts/data.tsx';
+import {
+    GuestData,
+    PersonDataTab,
+} from '../../../../src/admin/routes/klantgegevens/parts/data.tsx';
 
 const { askShop, run } = vi.hoisted(() => ({
     askShop: vi.fn(),
@@ -34,6 +37,7 @@ const REQUEST = {
     doneAt: '2027-01-09T12:05:00.000Z',
     id: 'privreq_1',
     kind: 'erase',
+    oldOrders: ['1001'],
     person: null,
     sources: [
         { erased: 2, isDone: true, name: 'orders' },
@@ -113,6 +117,20 @@ describe('the tab Gegevens', () => {
                     },
                 }),
             );
+        });
+    });
+
+    it('shows the same buttons on the page of a guest', async () => {
+        const onDone = vi.fn();
+        render(
+            <QueryClientProvider client={new QueryClient()}>
+                <GuestData contact="+31612345678" onDone={onDone} />
+            </QueryClientProvider>,
+        );
+        fireEvent.click(await screen.findByLabelText('data.checked'));
+        fireEvent.click(buttonOf('data.erase.button'));
+        await waitFor(() => {
+            expect(onDone).toHaveBeenCalledOnce();
         });
     });
 

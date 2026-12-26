@@ -1,22 +1,12 @@
-import { randomUUID } from 'node:crypto';
-
-import { Channel } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 
 import {
     type JobAnswer,
     JobOutcome,
     runJobOnce,
 } from '../../lib/jobs/run-job.ts';
-import { writeLog } from '../../modules/staff/access/log.ts';
-import {
-    actorFrom,
-    type CommandAnswer,
-    type CommandContext,
-} from './define-command.ts';
+import type { CommandAnswer, CommandContext } from './define-command.ts';
+import { logWork } from './log-work.ts';
 
 const RESULTS: Readonly<Record<JobOutcome, ActionResult>> = {
     [JobOutcome.AlreadyRan]: ActionResult.Refused,
@@ -45,33 +35,15 @@ function linesOf(name: string, answer: JobAnswer): string[] {
     }
 }
 
-async function runAndLog(
-    context: CommandContext,
-    name: string,
-): Promise<JobAnswer> {
-    const { scope } = context;
-    const person = actorFrom(context);
-    let result: ActionResult = ActionResult.Failed;
-    try {
-        const answer = await runJobOnce(scope, name);
-        result = RESULTS[answer.outcome];
-        return answer;
-    } finally {
-        await writeLog(scope, {
-            action: StaffAction.JobRun,
-            channel: Channel.System,
-            details: {},
-            key: randomUUID(),
-            person,
-            result,
-            subject: name,
-        });
-    }
-}
-
 export async function startJob(
     context: CommandContext,
     name: string,
 ): Promise<CommandAnswer> {
-    return { lines: linesOf(name, await runAndLog(context, name)) };
+    const answer = await logWork(
+        context,
+        name,
+        () => runJobOnce(context.scope, name),
+        ({ outcome }) => RESULTS[outcome],
+    );
+    return { lines: linesOf(name, answer) };
 }

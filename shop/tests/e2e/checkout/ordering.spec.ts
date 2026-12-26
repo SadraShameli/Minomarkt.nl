@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
 import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
 import { FlowTag } from '../../flows.ts';
 import { inDatabase } from '../access/own-staff.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
@@ -88,10 +89,12 @@ test(
         await checkout.start(DISH);
         await expect(checkout.time).not.toHaveValue('');
         await checkout.fill();
+        await expectAccessible(page);
         await checkout.phone.fill(phone);
         const number = await checkout.place();
         await checkout.isReceived();
         await expect(page.getByRole('main')).toContainText(number);
+        await expectAccessible(page);
         await expect(page.getByRole('main')).toContainText(
             'Je ontvangt een sms met een link naar deze pagina.',
         );
@@ -117,6 +120,7 @@ test(
         }
         const extra = steps.window.getByRole('checkbox').first();
         await extra.click();
+        await expectAccessible(page);
         await steps.submit.click();
         await steps.cartHolds(1);
 
@@ -143,6 +147,7 @@ test('typed details survive a reload at once, the box does not', async ({
     await page.reload();
     await checkout.holds({ ...chosen, isConfirmed: false });
     await page.goto('/cart/');
+    await expectAccessible(page);
     await checkout.open();
     await checkout.holds({ ...chosen, isConfirmed: false });
 });
@@ -157,6 +162,7 @@ test('a refused order keeps every choice, the note and the box', async ({
     const chosen = await checkout.choices();
     await loseTime(checkout);
     await checkout.holds(chosen);
+    await expectAccessible(page);
 
     await checkout.open();
     await checkout.holds({ ...chosen, isConfirmed: false });

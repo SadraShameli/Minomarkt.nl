@@ -40,7 +40,9 @@ const DETAILS = {
     position: 0,
     preorder_day: null,
     publish_at: null,
+    related_address: null,
     related_button: null,
+    related_new_tab: false,
     related_text: null,
     related_title: null,
     search_description: null,
@@ -231,6 +233,28 @@ describe('the texts of a dish', () => {
         );
         expect(await savedBy(asked)).toEqual({
             change: { details: { mail_note: 'Verwarm de soep rustig.' } },
+            version: 'version_1',
+        });
+    });
+});
+
+describe('the button under the related dishes', () => {
+    it('saves its link and the new tab', async () => {
+        const asked = show(DishTexts);
+        const address = await screen.findByLabelText(
+            'catalogue:fields.details.related_address.label',
+        );
+        fireEvent.change(address, {
+            target: { value: '/product-category/dranken/' },
+        });
+        fireEvent.click(screen.getByRole('switch'));
+        expect(await savedBy(asked)).toEqual({
+            change: {
+                details: {
+                    related_address: '/product-category/dranken/',
+                    related_new_tab: true,
+                },
+            },
             version: 'version_1',
         });
     });

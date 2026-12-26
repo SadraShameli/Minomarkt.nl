@@ -292,7 +292,7 @@ describe('the offer of a dish', () => {
             ],
         });
         expect(
-            await screen.findByText('dish.offer.noWas.too_new'),
+            await screen.findByText('offerList.noWas.too_new'),
         ).toBeDefined();
         expect(screen.queryByText('dish.offer.states.ended')).toBeNull();
     });

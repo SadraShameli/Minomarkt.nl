@@ -38,6 +38,9 @@ const NO_CONTACT = {
 
 const NO_CUSTOMER = { customer_id: null } as const;
 
+const ONLY_OLD_NUMBER = `case when "metadata" -> 'old_id' is not null
+    then jsonb_build_object('old_id', "metadata" -> 'old_id') end`;
+
 async function eraseContacts(
     scope: MedusaContainer,
     orderIds: readonly string[],
@@ -108,7 +111,11 @@ async function eraseContacts(
                 .where('action', 'UPDATE_ORDER_PROPERTIES')
                 .update({ details: '{}', internal_note: null });
             await carts().update({ ...NO_CUSTOMER, email: null, metadata: null });
-            await orders().update({ ...NO_CUSTOMER, email: null, metadata: null });
+            await orders().update({
+                ...NO_CUSTOMER,
+                email: null,
+                metadata: database.raw(ONLY_OLD_NUMBER),
+            });
         });
 }
 

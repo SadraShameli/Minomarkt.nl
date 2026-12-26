@@ -86,7 +86,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Checks
 
-- [ ] **P10-T013** [P] Check the stock of choices, with tests against a started Medusa.
+- [x] **P10-T013** [P] Check the stock of choices, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/check-choice-stock.ts`, `M/workflows/catalogue/check-choice-stock.test.ts`, `M/jobs/check-choice-stock.ts`
   - Lines: Check of the stock of choices
   - Waits for: P10-T007

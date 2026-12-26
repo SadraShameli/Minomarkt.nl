@@ -24,7 +24,7 @@ export function CustomerOrderMail({
     greets = true,
     order,
     shop,
-    showsContact = false,
+    showsContact = true,
     text,
     title,
 }: CustomerOrderMailProps) {
