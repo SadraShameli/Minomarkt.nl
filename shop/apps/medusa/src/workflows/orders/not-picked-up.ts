@@ -30,7 +30,7 @@ import { settleOrderPoints } from './order-points.ts';
 import { readOrderPoints } from './read-order-points.ts';
 import { finishStaffStep, requireStaffStep } from './staff-step.ts';
 
-async function requireTimePassed(
+export async function requireTimePassed(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
