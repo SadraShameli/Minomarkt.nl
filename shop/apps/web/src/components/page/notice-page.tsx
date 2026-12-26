@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -7,6 +9,7 @@ import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Phone } from '~/components/drawings/phone';
 import { Pizza } from '~/components/drawings/pizza';
 import { Icon, IconName } from '~/components/icons';
+import { useChosenPages } from '~/components/frame/chosen-pages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
@@ -18,21 +21,21 @@ import { Trail, type TrailLink } from './trail';
 const LINKS = [
     {
         movement: MovementName.CutPizza,
+        page: 'menu',
         Picture: Pizza,
         title: 'Menu',
-        url: '/menu/',
     },
     {
         movement: MovementName.Groceries,
+        page: 'shop',
         Picture: Groceries,
         title: 'Onze winkel',
-        url: '/winkel/',
     },
     {
         movement: MovementName.Phone,
+        page: 'contact',
         Picture: Phone,
         title: 'Contact',
-        url: '/contact/',
     },
 ] as const;
 
@@ -51,6 +54,8 @@ const LINK = [
 ].join(' ');
 
 function OtherPages({ enters }: { readonly enters: boolean }) {
+    const pages = useChosenPages();
+
     return (
         <Panel className="pt-[calc(var(--spacing-panel)+var(--radius-panel)+var(--sign-overhang))]">
             {enters ? (
@@ -59,7 +64,11 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
                 <h2 className={HEADING}>Verder op de site</h2>
             )}
             <ul className="mt-5 grid gap-[9px] desktop:mt-8 desktop:grid-cols-3 desktop:gap-5">
-                {LINKS.map(({ movement, Picture, title, url }) => {
+                {LINKS.map(({ movement, page, Picture, title }) => {
+                    const url = pages[page];
+                    if (url === null) {
+                        return null;
+                    }
                     const link = (
                         <Link className={LINK} href={url}>
                             <MovingDrawing
@@ -82,13 +91,13 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
                         <Enter
                             data-drawing-area=""
                             effect={EntranceEffect.Card}
-                            key={url}
+                            key={page}
                             render={<li />}
                         >
                             {link}
                         </Enter>
                     ) : (
-                        <li data-drawing-area="" key={url}>
+                        <li data-drawing-area="" key={page}>
                             {link}
                         </li>
                     );

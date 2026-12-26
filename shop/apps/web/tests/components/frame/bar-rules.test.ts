@@ -6,6 +6,7 @@ import {
     blockRegion,
     footerRegion,
     nextRetreat,
+    placeOfBar,
     RIVAL_LEAVES_AT,
     roomAbove,
     SHORTEST_STAY,
@@ -16,6 +17,7 @@ import {
 
 const SCREEN = 800;
 const FREE: BarPlace = { isFree: true, roomAbove: Infinity };
+const PAGES = { menu: '/kaart/', order: '/eten/' };
 const DELIVERY = 'https://delivery.example.test/';
 
 function box(top: number, height: number) {
@@ -120,6 +122,7 @@ describe('barLinks', () => {
         return barLinks({
             deliveryUrl,
             isOrderingOn,
+            pages: PAGES,
             pathname: '/contact/',
         }).map(({ text }) => text);
     }
@@ -135,12 +138,26 @@ describe('barLinks', () => {
     });
 
     it('goes to the dishes on the ordering page', () => {
-        const [onPage, elsewhere] = ['/producten/', '/contact/'].map(
+        const [onPage, elsewhere] = ['/eten/', '/contact/'].map(
             (pathname) =>
-                barLinks({ deliveryUrl: '', isOrderingOn: true, pathname })[0]
-                    ?.address,
+                barLinks({
+                    deliveryUrl: '',
+                    isOrderingOn: true,
+                    pages: PAGES,
+                    pathname,
+                })[0]?.address,
         );
         expect(onPage).toBe('#gerechten');
-        expect(elsewhere).toBe('/producten/');
+        expect(elsewhere).toBe('/eten/');
+    });
+
+    it.each([
+        ['/', 'home'],
+        ['/kaart/', 'menu'],
+        ['/eten/', 'catalogue'],
+        ['/product-category/pizza/', 'catalogue'],
+        ['/contact/', 'order_bar'],
+    ])('names the place %s', (pathname, place) => {
+        expect(placeOfBar(pathname, PAGES)).toBe(place);
     });
 });

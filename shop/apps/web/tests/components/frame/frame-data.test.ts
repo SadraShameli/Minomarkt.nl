@@ -120,6 +120,47 @@ describe('readFrame', () => {
         expect(captureException).not.toHaveBeenCalled();
     });
 
+    it('follows the chosen pages', async () => {
+        content.readPageLinks.mockResolvedValue({
+            contact: { address: '/bezoek/' },
+            menu: { address: '/kaart/' },
+            order: { address: '/eten/' },
+            shop: { address: '/toko/' },
+        });
+        expect((await readFrame()).pages).toEqual({
+            contact: '/bezoek/',
+            menu: '/kaart/',
+            order: '/eten/',
+            shop: '/toko/',
+        });
+    });
+
+    it('calls instead of a contact page that is gone', async () => {
+        content.readPageLinks.mockResolvedValue({
+            order: { address: '/eten/' },
+        });
+        shop.readSettings.mockResolvedValue({
+            ...settingsWith(DELIVERY),
+            company: { ...COMPANY, phone: '0201234567' },
+        });
+        expect((await readFrame()).pages).toEqual({
+            contact: 'tel:0201234567',
+            menu: '/eten/',
+            order: '/eten/',
+            shop: null,
+        });
+    });
+
+    it('takes the usual pages when the choices cannot be read', async () => {
+        content.readPageLinks.mockRejectedValue(new Error('no links'));
+        expect((await readFrame()).pages).toEqual({
+            contact: '/contact/',
+            menu: '/menu/',
+            order: '/producten/',
+            shop: '/winkel/',
+        });
+    });
+
     it('gives fixed links when the menus are missing', async () => {
         const fault = new Error('no menus');
         content.readMenus.mockRejectedValue(fault);

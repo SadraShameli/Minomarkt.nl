@@ -84,6 +84,7 @@ function openCheckout(): void {
             firstCart={CART}
             firstPickup={EXAMPLE_PICKUP}
             loaded={LOADED}
+            contactUrl="/bezoek/"
             privacyUrl="/privacybeleid/"
             seller={SELLER}
             ways={{
