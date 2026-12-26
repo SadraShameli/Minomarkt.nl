@@ -27,7 +27,8 @@ Live settings at the start: "sequential" on, prices with VAT, VAT per line, 1 po
 | Wine | €18.99 | 21% | |
 | Sample | €0.01 | 9% | |
 | Gift | €0.00 | 9% | |
-| Feast | €24.00 | 9% | Preorder where named |
+| Feast | €24.00 | 9% | Preorder where named, for Saturday |
+| Sunday feast | €24.00 | 9% | Preorder for Sunday. Only in cart 103: the pickup day belongs to the dish, so a second day takes a second dish |
 
 ## Lines, choices and VAT
 
@@ -172,7 +173,7 @@ Package P1: 1 Grill, 1 Toast, 2 Mint tea. P2: 2 Soup, 1 Beer. P3: 1 Grill, 1 Gri
 | 100 | Cart 99, then 1 Beer more | 101 pieces: `too_many_items` |
 | 101 | 5 Grill that weigh 9 kg each, then 1 more | 54 kg: `too_heavy` |
 | 102 | 1 Feast for Saturday, 1 Soup | One pickup day for the whole order |
-| 103 | 1 Feast for Saturday, then one for Sunday | `preorder_other_day` |
+| 103 | 1 Feast for Saturday, then 1 Sunday feast | `preorder_other_day` |
 | 104 | 1 Feast after its order time | `preorder_too_late` |
 
 ## Refunds and changes
