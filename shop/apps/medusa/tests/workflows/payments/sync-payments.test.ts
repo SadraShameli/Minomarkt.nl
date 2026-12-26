@@ -1,3 +1,4 @@
+import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import {
     AmountRowKind,
     RefundPurpose,
@@ -10,14 +11,18 @@ import {
     PATH_ORDER,
 } from '../../../../../packages/money/tests/orders.ts';
 import { RefundStatus } from '../../../src/modules/mollie/schemas.ts';
-import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
+import {
+    refundedColumns,
+    type RefundRow,
+} from '../../../src/workflows/refunds/refund-shares.ts';
 import { splitOutsideRefund } from '../../../src/workflows/payments/sync-outside.ts';
 import { startOfLists } from '../../../src/workflows/payments/sync-payments.ts';
+import type { LineRow } from '../../../src/workflows/place/save-line-amounts.ts';
 import type { StoredRow } from '../../../src/workflows/place/write-amount-rows.ts';
 import {
     endOfRefund,
-    failedWithoutRows,
     isDueAgain,
+    unfinishedFailures,
     wasRefused,
 } from '../../../src/workflows/payments/sync-refunds.ts';
 
@@ -106,23 +111,55 @@ describe('wasRefused', () => {
     });
 });
 
-describe('failedWithoutRows', () => {
-    const failed = { id: 'refrec_1', state: RefundState.Failed } as RefundRow;
+describe('unfinishedFailures', () => {
+    const failed = {
+        failed_at: minutesAgo(10),
+        id: 'refrec_1',
+        lines: null,
+        purpose: RefundPurpose.Order,
+        state: RefundState.Failed,
+    } as RefundRow;
     const row = (kind: AmountRowKind) =>
         ({ kind, source_id: 'refrec_1' }) as StoredRow;
+    const share = {
+        ...splitOutsideRefund(300, 0, LINES)[0]?.lines?.[0],
+    } as LineAmounts;
+    const withShare = {
+        ...failed,
+        lines: [share] as unknown as RefundRow['lines'],
+    };
+    const line = (refunds: readonly RefundRow[]) => {
+        const own = {
+            id: 'ordline_1',
+            line_item_id: share.lineId,
+            part: share.part,
+        };
+        return { ...own, ...refundedColumns(own, refunds) } as LineRow;
+    };
+    const counted = { ...withShare, state: RefundState.Requested };
 
     it('finds a failure that stopped before its opposite rows (23)', () => {
-        expect(failedWithoutRows([failed], [row(AmountRowKind.Refund)])).toEqual(
-            [failed],
-        );
+        expect(
+            unfinishedFailures([failed], [row(AmountRowKind.Refund)], []),
+        ).toEqual([failed]);
     });
 
-    it('leaves a refund that wrote nothing, or has its rows', () => {
-        expect(failedWithoutRows([failed], [])).toEqual([]);
+    it('finds a refusal whose shares still count as given back (22)', () => {
         expect(
-            failedWithoutRows(
+            unfinishedFailures([withShare], [], [line([counted])]),
+        ).toEqual([withShare]);
+    });
+
+    it('leaves a failure that is finished', () => {
+        expect(unfinishedFailures([failed], [], [])).toEqual([]);
+        expect(
+            unfinishedFailures([withShare], [], [line([withShare])]),
+        ).toEqual([]);
+        expect(
+            unfinishedFailures(
                 [failed],
                 [row(AmountRowKind.Refund), row(AmountRowKind.RefundFailed)],
+                [],
             ),
         ).toEqual([]);
     });
