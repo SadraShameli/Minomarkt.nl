@@ -121,6 +121,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /settings/:group`, `/settings/:group/versions` | Content without keys; earlier versions | Owner | P03 |
 | `GET /live` | The live connection | Staff | P04 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |
+| `GET /api/media/file/:file`, outside `/admin/shop` | Sends the browser on to the same photo on the site. Medusa's own lists ask the dashboard's address for it | Open: the photos are public | P06 |
 | `GET /board`, `/orders/search`, `/orders/:id` | Board, search, `OrderForStaff`. View | Staff | P16 |
 | `GET /orders/:id/messages` | What was sent about an order, with time, way and result; the messages that fit it now, each by mail, by SMS or not possible; and by which way a note goes. No address and no text of a message. `OrderMessagesView` in `workflows/order-messages/shapes.ts` | Staff | P20 |
 | `GET /orders/menu` | Dishes, choices and packages for entering an order | Owner | P16 |
@@ -160,7 +161,7 @@ All P10 and all for the owner, except the first two rows. Writing is `catalogue.
 | `POST /packages`, `/packages/:id`, `/packages/price` | Packages; the price while editing |
 | `GET` and `POST /offers`, `/offers/:id`, `DELETE /offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses. `?dish=` or `?list=` gives those of one dish or one price list |
 | `GET /price-history?list=` | Every earlier price and offer of the dishes in one price list, newest first |
-| `GET` and `POST /categories/:id`, `POST /catalogue-order` | Extra fields of a category; order of a list |
+| `GET` and `POST /categories/:id`, `POST /catalogue-order` | Extra fields of a category; order of a list: `{ ids, subject }` with every dish, every package or every term of one kind (`dish`, `package`, `allergen`, `ingredient`, `diet`) |
 | `GET /versions`, `POST /versions/:id/restore` | Earlier versions |
 
 An address that removes something uses `DELETE` on the same address and has the same row.
@@ -201,9 +202,8 @@ Use only the plain zone names below. Medusa 2.25.5 still accepts the old endings
 | Prints, receipts and invoice | `order.details` | P18 |
 | Search on dish, phone, pickup time, state and payment | `order.list` | P16 |
 | Actions above the list of dishes | `product.list` | P10 |
-| Photos, choices, terms, extras, texts, Google, versions | `product.details` | P10 |
-| Price and VAT, stock and availability, showing, preorder | `product.details.side` | P10 |
-| Offer of this dish | `product.details.side` | P10 |
+| Photos, price and VAT, offer, stock and availability, choices, terms, extras, texts, Google, versions, in this order | `product.details` | P10 |
+| Showing, preorder | `product.details.side` | P10 |
 | Points, saved dishes, allergens | `customer.details` | P21 |
 | Message choices, blocked address, account actions | `customer.details.side` | P21 |
 | Extra fields of a category | `product_category.details.side` | P10 |

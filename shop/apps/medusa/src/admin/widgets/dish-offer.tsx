@@ -347,5 +347,5 @@ export default function DishOffer({ data }: DetailWidgetProps<AdminProduct>) {
 
 export const config = defineWidgetConfig({
     id: 'dish-offer',
-    zone: 'product.details.side',
+    zone: 'product.details',
 });

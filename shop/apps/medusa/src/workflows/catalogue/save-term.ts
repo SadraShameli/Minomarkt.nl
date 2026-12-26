@@ -58,17 +58,19 @@ export interface SavedTerm {
     readonly termId: string;
 }
 
-export async function dishesWithTerm(
+export async function dishesWithTerms(
     scope: MedusaContainer,
-    termId: string,
+    termIds: readonly string[],
 ): Promise<string[]> {
-    const use = (await readTermUse(scope, [termId])).get(termId);
+    const uses = [...(await readTermUse(scope, termIds)).values()];
     return [
         ...new Set([
-            ...(use?.dishes.map(({ id }) => id) ?? []),
+            ...uses.flatMap(({ dishes }) => dishes.map(({ id }) => id)),
             ...(await dishesWithGroups(
                 scope,
-                use?.choices.map(({ groupId }) => groupId) ?? [],
+                uses.flatMap(({ choices }) =>
+                    choices.map(({ groupId }) => groupId),
+                ),
             )),
         ]),
     ];
@@ -177,7 +179,7 @@ const writeTerm = createStep(
 const findDishes = createStep(
     'find-dishes-with-term',
     async ({ termId }: { termId: string }, { container }) =>
-        new StepResponse(await dishesWithTerm(container, termId)),
+        new StepResponse(await dishesWithTerms(container, [termId])),
 );
 
 export const saveTerm = createWorkflow('save-term', (input: SaveTermInput) =>
