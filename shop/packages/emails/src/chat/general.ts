@@ -79,38 +79,6 @@ export const generalAlerts: readonly ChatMessage[] = [
             links: [toOrder(values.number)],
         }),
     }),
-    defineAlert(AlertKind.StockLow, {
-        isSilent: true,
-        label: 'Gerecht bijna op',
-        tell: ({ dish, left }) => ({
-            links: [toPage(DashboardPage.Dishes, dish.id)],
-            paragraphs: [
-                `Voorraad: ${left}. Zet het product op tijd ook uit op Thuisbezorgd.`,
-            ],
-            title: `${dish.name} is bijna op`,
-        }),
-    }),
-    defineAlert(AlertKind.StockOut, {
-        label: 'Gerecht uitverkocht',
-        tell: ({ dish }) => ({
-            links: [toPage(DashboardPage.Dishes, dish.id)],
-            paragraphs: [
-                'Voorraad: 0. Zet het product ook uit op Thuisbezorgd.',
-            ],
-            title: `${dish.name} is uitverkocht op de website`,
-        }),
-    }),
-    defineAlert(AlertKind.StockBelow, {
-        label: 'Meer besteld dan er is',
-        tell: ({ dish, number, short }) => ({
-            links: [toOrder(number)],
-            paragraphs: [
-                `Er zijn er ${short} te weinig voor bestelling #${number}.`,
-                'Bel de klant als het niet meer lukt.',
-            ],
-            title: `Te weinig voorraad: ${dish.name}`,
-        }),
-    }),
     defineAlert(AlertKind.PointsFailed, {
         label: 'Puntenboeking mislukt',
         tell: ({ booking, number }) => ({
@@ -333,22 +301,6 @@ export const generalAlerts: readonly ChatMessage[] = [
         tell: (values) => ({
             ...telegramText(values),
             links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.DishNoVat, {
-        isSilent: true,
-        label: 'Gerecht zonder btw-tarief',
-        tell: (values) => ({
-            ...setupText(values),
-            links: [toPage(DashboardPage.Dishes, values.dishId)],
-        }),
-    }),
-    defineAlert(AlertKind.PreorderNoLimit, {
-        isSilent: true,
-        label: 'Pre-order zonder maximum',
-        tell: (values) => ({
-            ...setupText(values),
-            links: [toPage(DashboardPage.Dishes, values.dishId)],
         }),
     }),
     defineAlert(AlertKind.KeysUnreadable, {
