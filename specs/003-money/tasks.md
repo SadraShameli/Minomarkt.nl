@@ -241,7 +241,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T008, T013
   - **Done when**: an order keeps its rate when it is changed after a new rate came in
 
-- [ ] **P02-T026** [P] (A) Versions and price history
+- [x] **P02-T026** [P] (A) Versions and price history
   - **Files**: `medusa/workflows/hooks/products.ts`, `medusa/workflows/hooks/prices.ts`, `medusa/workflows/catalogue/write-price-change.ts`, `medusa/workflows/catalogue/write-version.ts`, `medusa/workflows/catalogue/require-vat-rate.ts`, `medusa/jobs/check-prices.ts`, `medusa/workflows/catalogue/write-price-change.test.ts`
   - **Lines**: FR-008
   - **Rules**: M9
