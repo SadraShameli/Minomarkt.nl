@@ -14,6 +14,7 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import type { LinkView, LogoView } from '~/server/content';
 
+import { isFilledLogo } from './partner-logo';
 import {
     FooterGroup,
     FooterLine,
@@ -49,7 +50,6 @@ interface FooterStyle extends CSSProperties {
 }
 
 const WHATSAPP: SocialIcon = 'whatsapp';
-const FILLED_LOGOS: readonly string[] = ['DHL'];
 const AS_LAYER =
     'in-[body:has([data-footer-layer])]:mt-0 in-[body:has([data-footer-layer])]:pt-[97px] in-[body:has([data-footer-layer])]:before:hidden desktop:in-[body:has([data-footer-layer])]:flex desktop:in-[body:has([data-footer-layer])]:mt-0 desktop:in-[body:has([data-footer-layer])]:flex-col desktop:in-[body:has([data-footer-layer])]:overflow-clip desktop:in-[body:has([data-footer-layer])]:pt-[120px] desktop:in-[body:has([data-footer-layer])]:pb-0 low:in-[body:has([data-footer-layer])]:pt-[112px] upright:in-[body:has([data-footer-layer])]:pt-[100px] upright:in-[body:has([data-footer-layer])]:pb-14';
 const GRID_OF_LAYER =
@@ -222,7 +222,7 @@ function Partners({ partners }: Pick<SiteFooterProps, 'partners'>) {
             <FooterTitle className="max-desktop:mb-0">Pakketpunt</FooterTitle>
             <div className="flex gap-2">
                 {partners.map(({ id, link, name, picture }) => {
-                    const isFilled = FILLED_LOGOS.includes(name);
+                    const isFilled = isFilledLogo(name);
                     const logo = picture && (
                         <Photo
                             className={cn(
