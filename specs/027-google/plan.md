@@ -70,7 +70,7 @@ Each permission works by itself. One that is missing stops only its own work, an
 
 `googleClient(permission)` is the only way to Google for P19 and this part. P19 asks for a limit of 10 seconds per call. It refuses when the permission is missing, the client changed, or the shop is not live. The fingerprint is a hash of client id, secret and address of the shop, so a copied database never uses the connection. Access tokens stay in memory. A call stops after 30 seconds. Errors name the action and the status, never the answer's text or a token.
 
-An ended connection raises `keys_unreadable` with "Verbind Google opnieuw", once a day at most for the service Google.
+An ended connection raises `keys_unreadable` with "Verbind Google opnieuw" once, when it ends. The settings page and the report keep showing it.
 
 ## The menu on Google
 

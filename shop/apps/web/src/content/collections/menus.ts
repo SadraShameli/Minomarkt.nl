@@ -48,7 +48,8 @@ function itemFields(): Field[] {
         {
             admin: {
                 condition: inMainMenu,
-                description: 'Een korte zin onder de titel in het menu.',
+                description:
+                    'Deze zin wordt bewaard, maar staat nu nergens op de site.',
             },
             label: 'Beschrijving',
             name: 'description',
@@ -57,7 +58,7 @@ function itemFields(): Field[] {
         photo({
             condition: inMainMenu,
             description:
-                'Kies de afbeelding die naast de titel en beschrijving in het menu verschijnt.',
+                'De foto bij deze link in het menu. Alleen een onderliggend item toont zijn foto.',
             label: 'Menuafbeelding',
         }),
     ];
@@ -140,7 +141,7 @@ export const menus: CollectionConfig = {
                 switchField(
                     'showPackages',
                     'Pakketten in submenu',
-                    'Toon alle gepubliceerde pakketten als kaarten in het submenu van dit item.',
+                    'Toon alle gepubliceerde pakketten met hun foto in het submenu van dit item.',
                     inMainMenu,
                 ),
                 switchField(
@@ -156,7 +157,7 @@ export const menus: CollectionConfig = {
                         switchField(
                             'atBottom',
                             'Link onderaan submenu',
-                            'Toon deze link naast de overzichtslink, zonder afbeelding.',
+                            'Zet deze link als laatste in het submenu, na de pakketten en categorieën.',
                             inMainMenu,
                         ),
                     ],

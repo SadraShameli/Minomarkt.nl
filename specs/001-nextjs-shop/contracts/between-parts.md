@@ -12,8 +12,9 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer: `{ commit, mode, database, redis }`. Render gives only commit and mode. It can take 5 seconds | P01 | P29 (release, watching) |
 | `POST /internal/refresh` | Site | `{ all: true }`, `{ names }`, or `{ event, content }` of `shop.dish.changed` and `shop.settings.changed`, so only the site knows the cache names. Answers 204 | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
-| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload. Answers `{ finishedJobs, unknownAddresses }` | P06 | P29 |
+| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload, and passes on photos that Medusa missed. Answers `SiteCleanUp` of `shapes/site-clean-up.ts` | P06 | P29 |
 | `GET /internal/addresses` | Site | All addresses of pages, dishes, packages, categories, tags, terms and redirects | P25 | `proxy.ts`, through `answerFor` |
+| `POST /internal/addresses` | Site | One unknown address, to count it: `{ address }`, without what stands after `?` | P25 | `proxy.ts`, through `answerFor` |
 | `POST /internal/moved` | Site | Old and new address of a dish, package, category, tag or term | P25 | P25's subscriber in Medusa |
 | `GET /internal/search-pages` | Site | Page and article records for the search | P15 | P15 in Medusa |
 | `GET /internal/menu-book` | Site | Title, address, category ids and hand-picked dish ids of the one block "Menu book" on the menu page | P27 | P27 in Medusa |
@@ -169,7 +170,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `makeLink`, `lookAtLink`, `useLink` | P14 | `modules/people/service.ts` | P11, P20, P22 |
 | `useConsent`, `whenAllowed`, `allowMap` | P26 | `shop/apps/web/src/features/consent/index.ts` | P13, P23 |
 | `ShopMap` | P26 | `shop/apps/web/src/components/map/` | P13, P23 |
-| `OrderActions` | P11 defines, P12 fills | `shop/apps/web/src/features/menu/order-actions.ts`; also `countOf`: the number of items in the whole cart | P11, P12, P14, P15 |
+| `OrderActions` | P11 defines, P12 fills | `shop/apps/web/src/features/menu/order-actions.ts`; also `countOf`: the number of items in the whole cart, a package as one; and `piecesPerDish`: all pieces of each dish, also those in packages | P11, P12, P14, P15 |
 | `choiceText` | P11 | `packages/shared/src/choices/choice-text.ts`: how a chosen answer is written, for cart, orders, receipts and mails | P12, P13, P18, P20 |
 | `dish-text.ts` | P11 | `workflows/menu/dish-text.ts` (P11-T002): the text of a card | P27 |
 | `searchSite` | P15 | `shop/apps/web/src/features/search/server/index.ts` (P15-T008) | P11, P23 |
@@ -184,6 +185,8 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `/afrekenen/order-received/<number>/bon/?key=&document=` | P18 | `shop/apps/web/src/app/(site)/afrekenen/order-received/[number]/bon/route.ts`: passes `document` on to `GET /orders/:id/receipt` | P20 |
 | `OrderMessages` | P20 | `shop/apps/medusa/src/admin/components/order-messages.tsx`: `{ orderId }`, the section "Berichten" | P16 |
 | `maySendPasswordLink` | P28 | `workflows/staff/may-send-password-link.ts`: `(scope, userId) => Promise<boolean>`; counts the limit "Staff password mail" | P20 |
+| `removeLooseAddresses(scope, before?)` | P29 | `workflows/running/clean-up/addresses.ts`: removes addresses that no order or cart uses, made before that moment, without it older than 1 day. `erase-person` calls it with the moment of now, after it changed the orders and carts | P21 |
+| `removeCarts(scope, cartIds)` | P29 | `workflows/running/clean-up/carts.ts`: removes carts with their addresses, holds and payment collections. The caller holds the lock of each cart | P21 |
 | `forgetPerson` in both services, `clearOldContent` in the second | P18 | `modules/documents/service.ts`, `modules/printing/service.ts` | P21, P29 |
 | `forget-card` | P17 | `workflows/telegram/forget-card.ts` | P21, P29 |
 | `googleClient` | P27 | `lib/google/client.ts`: `(permission) => Promise<client>` or a refusal | P19 |

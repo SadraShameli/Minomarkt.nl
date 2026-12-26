@@ -7,6 +7,7 @@ import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts'
 import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
 import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { makeSession } from '../../../apps/medusa/src/workflows/account/customer-token.ts';
 import type { StartedShop } from '../start.ts';
 
 export const OLD_PASSWORD = 'geheim-woord';
@@ -25,12 +26,36 @@ export async function problemOf(work: Promise<unknown>) {
 }
 
 export function accountsOf(shop: StartedShop) {
+    let lastVisitor = 0;
     const auth = shop.scope.resolve(Modules.AUTH);
     const customers = shop.scope.resolve(Modules.CUSTOMER);
     const people = shop.scope.resolve<PeopleService>(PEOPLE_MODULE);
     const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
 
     return {
+        async tokenOf(customerId: string, staySignedIn = false) {
+            const session = { customerId, staySignedIn };
+            return (await makeSession(shop.scope, session)).token;
+        },
+        async post(path: string, body: object, token?: string) {
+            lastVisitor += 1;
+            const response = await shop.ask(`/store/shop/${path}`, {
+                body: JSON.stringify(body),
+                headers: {
+                    'content-type': 'application/json',
+                    'x-visitor-ip': `203.0.113.${lastVisitor % 250}`,
+                    ...(token && { authorization: `Bearer ${token}` }),
+                },
+                method: 'POST',
+            });
+            return { answer: await response.json(), status: response.status };
+        },
+        async isSignedIn(token: string) {
+            const response = await shop.ask('/store/customers/me', {
+                headers: { authorization: `Bearer ${token}` },
+            });
+            return response.status === 200;
+        },
         async addOldPassword(email: string, customerId: string) {
             await auth.createAuthIdentities({
                 app_metadata: { customer_id: customerId },

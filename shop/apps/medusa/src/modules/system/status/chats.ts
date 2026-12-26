@@ -28,6 +28,7 @@ interface Webhook {
     readonly connection: BotConnection;
     readonly lastError: string | null;
     readonly lastErrorAt: string | null;
+    readonly name: string | null;
     readonly waiting: number | null;
 }
 
@@ -51,7 +52,13 @@ export interface TelegramStatus {
 }
 
 function without(connection: BotConnection): Webhook {
-    return { connection, lastError: null, lastErrorAt: null, waiting: null };
+    return {
+        connection,
+        lastError: null,
+        lastErrorAt: null,
+        name: null,
+        waiting: null,
+    };
 }
 
 async function askWebhook(
@@ -61,7 +68,10 @@ async function askWebhook(
     if (connection === null) {
         return without(BotConnection.NoKey);
     }
-    const info = await connection.api.getWebhookInfo();
+    const [info, me] = await Promise.all([
+        connection.api.getWebhookInfo(),
+        connection.api.getMe(),
+    ]);
     const { last_error_date: failedAt, last_error_message: lastError } = info;
     return {
         connection:
@@ -73,6 +83,7 @@ async function askWebhook(
             failedAt === undefined
                 ? null
                 : new Date(failedAt * 1000).toISOString(),
+        name: me.username,
         waiting: info.pending_update_count,
     };
 }

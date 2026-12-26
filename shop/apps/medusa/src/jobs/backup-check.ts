@@ -47,7 +47,7 @@ async function checkCopies(
     }
     const copies = await readCopies(last);
     await alertWhenLate(scope, 'copy', BackupPart.Copy, copies.copy);
-    await alertWhenLate(scope, 'photos', BackupPart.Copy, copies.photos);
+    await alertWhenLate(scope, 'photos', BackupPart.Photos, copies.photos);
     await alertWhenLate(
         scope,
         'restore-test',

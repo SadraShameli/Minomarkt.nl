@@ -1,0 +1,37 @@
+const HIT_PATH = '/g/collect';
+const CLARITY_HOST = '.clarity.ms';
+const NOTHING = 204;
+
+let isHolding = false;
+let isGuarded = false;
+
+function isHit(address: string): boolean {
+    const url = URL.parse(address, window.location.href);
+    return (
+        url !== null &&
+        (url.pathname.endsWith(HIT_PATH) ||
+            url.hostname.endsWith(CLARITY_HOST))
+    );
+}
+
+function guardRequests(): void {
+    const send = window.fetch;
+    const beacon = navigator.sendBeacon;
+    window.fetch = (request, options) => {
+        const address = request instanceof Request ? request.url : request;
+        return isHolding && isHit(String(address))
+            ? Promise.resolve(new Response(null, { status: NOTHING }))
+            : send.call(window, request, options);
+    };
+    navigator.sendBeacon = (address, content) =>
+        (isHolding && isHit(String(address))) ||
+        beacon.call(navigator, address, content);
+}
+
+export function holdHits(holds: boolean): void {
+    isHolding = holds;
+    if (holds && !isGuarded) {
+        isGuarded = true;
+        guardRequests();
+    }
+}

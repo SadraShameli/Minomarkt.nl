@@ -109,6 +109,23 @@ describe('the way to Google', () => {
         });
     });
 
+    it('names one alert for one connection, on every day', async () => {
+        const settings = settingsOf([]);
+        calls.readSettings.mockResolvedValue(settings);
+        const subjectOnDay = async (day: string) => {
+            vi.useFakeTimers({ now: new Date(day), toFake: ['Date'] });
+            await faultOf(googleClient('business_profile'));
+            vi.useRealTimers();
+            return calls.raiseAlert.mock.lastCall?.[0].input.subject;
+        };
+        const first = await subjectOnDay('2027-01-09');
+        expect(await subjectOnDay('2027-01-10')).toEqual(first);
+        calls.readKey.mockImplementation(
+            keysOf({ clientSecret: 'secret', refreshToken: 'newer' }),
+        );
+        expect(await subjectOnDay('2027-01-11')).not.toEqual(first);
+    });
+
     it('signs in once for several calls', async () => {
         signedIn();
         await googleClient('business_profile');

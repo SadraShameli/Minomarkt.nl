@@ -138,7 +138,9 @@ function StarChoice({
                     </Label>
                 ))}
             </RadioGroup>
-            <FieldError id="review-stars-error">{error}</FieldError>
+            <Field>
+                <FieldError id="review-stars-error">{error}</FieldError>
+            </Field>
         </FieldSet>
     );
 }

@@ -3,6 +3,7 @@ export {
     BreadcrumbKind,
     breadcrumbOf,
     type BreadcrumbPage,
+    categoriesAbove,
     type Crumb,
     type TrailLink,
 } from './breadcrumb';

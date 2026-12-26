@@ -57,7 +57,7 @@ it('lets the addresses follow a new port', async () => {
 
     const second = await prepareSettings(file);
 
-    expect(second.SITE_URL).toBe(`http://127.0.0.1:${second.SITE_PORT}`);
+    expect(second.SITE_URL).toBe(`http://localhost:${second.SITE_PORT}`);
     expect(second.SITE_KEY).toBe(first.SITE_KEY);
     expect(second.MEDUSA_URL).toBe(first.MEDUSA_URL);
 });

@@ -5,7 +5,8 @@ import { DepositMode } from '@minomarkt/shared/values/order';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DishWindow, ingredientsOf } from '~/features/dish/dish-window';
+import { DishWindow } from '~/features/dish/dish-window';
+import { ingredientsOf } from '~/features/dish/ingredients';
 import { OrderWindow } from '~/features/dish/order-window';
 import {
     type OrderActions,
@@ -47,12 +48,14 @@ const DISH = sampleDish('kapsalon', {
 
 const actions: OrderActions = {
     addDish,
+    addDishWithoutScripts: vi.fn(),
     addPackage: vi.fn(),
     amountOf: () => 0,
     changeDish: vi.fn(),
     changePackage: vi.fn(),
     countOf: () => 0,
     isBusy: () => false,
+    piecesPerDish: () => new Map(),
     setAmount: vi.fn(),
 };
 

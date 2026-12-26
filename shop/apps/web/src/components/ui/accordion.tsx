@@ -82,7 +82,7 @@ function AccordionContent({
     >
       <div
         className={cn(
-          "max-w-[38em] pb-[18px] text-pretty desktop:pr-12 desktop:pb-7 [&_a]:font-bold [&_a]:link-line-always [&_p+p]:mt-space-10",
+          "max-w-[38em] pb-[18px] text-pretty desktop:pr-12 desktop:pb-7 [&_a:not([class])]:font-bold [&_a:not([class])]:link-line-always [&_p+p]:mt-space-10",
           className
         )}
       >

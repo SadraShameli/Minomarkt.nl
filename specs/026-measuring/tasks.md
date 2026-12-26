@@ -61,21 +61,21 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group C: What starts and stops
 
-- [ ] **P26-T008 The script before everything**
+- [x] **P26-T008 The script before everything**
   - Files: `apps/web/src/features/measuring/early.ts`, `apps/web/src/features/measuring/early-script.tsx`
   - Does: `dataLayer`, `gtag`, the seven signals as default, Google's own switch, the answer whether an address is private
   - Lines: `FR-061`; `Statistics: Google Analytics, order origin`
   - Waits for: P01-T006; P02-T002; P05-T029; P26-T001, T005
   - Done when: it is the same for every visitor, stands before Tag Manager on every page, also in the checkout with its own root layout, and holds no import
   - Tests: `early.test.ts`: each choice gives its seven signals, and the order of the commands is fixed; `consent.spec.ts` of T020 opens the checkout as first page and as second page
-- [ ] **P26-T009 Tag Manager, Clarity and refusing**
+- [x] **P26-T009 Tag Manager, Clarity and refusing**
   - Files: `apps/web/src/features/measuring/tag-manager.tsx`, `apps/web/src/features/measuring/connect.ts`, `apps/web/src/features/measuring/clarity.ts`
   - Does: connects `measure` of P05 to `dataLayer`, with the pushes of today per event; loads Tag Manager only when all conditions hold, sends `cmplz_event_statistics` once after a yes, sends updates at a change, and does the steps of a refusal in the order of the plan, with the call to the site's route for refusals
   - Lines: `FR-061`; `Statistics: Google Analytics, order origin`; `Statistics: Microsoft Clarity, Algolia clicks`; `From Tag Manager: contact_click (phone, email, WhatsApp, directions)`; `From Tag Manager: scroll_depth (25, 50, 75, 100)`
   - Waits for: P01-T006; P02-T002; P26-T008
   - Done when: nothing loads outside live, on a private address or when both kinds are refused, and no request leaves after a refusal
   - Tests: `connect.test.ts`: the exact pushes per event, events that waited; `tag-manager.test.tsx`, `clarity.test.ts`: every row of "What runs when", a refusal with hits waiting, yes after a refusal
-- [ ] **P26-T010 [P] Page views**
+- [x] **P26-T010 [P] Page views**
   - Files: `apps/web/src/features/measuring/page-views.ts`
   - Does: the rule for another page, the gate of the plan around `pushState` and `replaceState`, going back within a page, starting the counts again at each real page
   - Lines: `In the browser: view_item_list`; `In the browser: begin_checkout`; `In the browser: web_vital`

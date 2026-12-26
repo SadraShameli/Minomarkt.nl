@@ -63,7 +63,7 @@ export const OPEN_STATES: readonly OrderState[] = [
     OrderState.Ready,
 ];
 
-const WAY_NAMES: Readonly<Record<WayPaid, string>> = {
+export const WAY_NAMES: Readonly<Record<WayPaid, string>> = {
     ...PAY_METHOD_NAMES,
     [OtherWay.Cash]: 'Betalen bij afhalen',
     [OtherWay.Other]: 'Andere betaalmethode',

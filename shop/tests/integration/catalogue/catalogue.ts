@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules, ProductStatus } from '@medusajs/framework/utils';
+import {
+    ContainerRegistrationKeys,
+    generateJwtToken,
+    Modules,
+    ProductStatus,
+} from '@medusajs/framework/utils';
 import { createProductsWorkflow } from '@medusajs/medusa/core-flows';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
@@ -16,6 +21,7 @@ import { actorOf } from '../../../apps/medusa/src/modules/staff/access/log.ts';
 import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
 import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
 import type { CatalogueAct } from '../../../apps/medusa/src/workflows/catalogue/staff-work.ts';
+import type { StartedShop } from '../start.ts';
 
 export interface MadeProduct {
     readonly productId: string;
@@ -147,4 +153,54 @@ export async function problemOf(work: Promise<unknown>) {
         (thrown: unknown) => thrown,
     );
     return readProblem(error);
+}
+
+export async function signIn(
+    { ask, scope, settings }: Pick<StartedShop, 'ask' | 'scope' | 'settings'>,
+    role: Role,
+) {
+    const email = `${randomUUID()}@example.test`;
+    const user = await scope.resolve(Modules.USER).createUsers({ email });
+    await scope.resolve<StaffService>(STAFF_MODULE).createStaffMembers({
+        email,
+        name: 'Invented Person',
+        role,
+        user_id: user.id,
+    });
+    const identity = await scope
+        .resolve(Modules.AUTH)
+        .createAuthIdentities({ app_metadata: { user_id: user.id } });
+    await scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)('auth_mfa_factor')
+        .insert({
+            auth_identity_id: identity.id,
+            id: `authmfa_${randomUUID()}`,
+            provider: 'totp',
+            status: 'enabled',
+        });
+    const token = generateJwtToken(
+        {
+            actor_id: user.id,
+            actor_type: 'user',
+            app_metadata: { user_id: user.id },
+            auth_identity_id: identity.id,
+            mfa_challenge_completed_at: new Date().toISOString(),
+        },
+        { expiresIn: '1h', secret: settings.JWT_SECRET ?? '' },
+    );
+    return async (
+        method: 'DELETE' | 'GET' | 'POST',
+        path: string,
+        body?: unknown,
+    ): Promise<{ answer: unknown; status: number }> => {
+        const response = await ask(path, {
+            body: body === undefined ? undefined : JSON.stringify(body),
+            headers: {
+                authorization: `Bearer ${token}`,
+                'content-type': 'application/json',
+            },
+            method,
+        });
+        return { answer: await response.json(), status: response.status };
+    };
 }

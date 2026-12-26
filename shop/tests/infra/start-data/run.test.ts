@@ -98,7 +98,7 @@ it('names what is not there yet and goes on', async () => {
     });
 
     expect(missing).toContainEqual({ app: 'medusa', name: '110-terms' });
-    expect(missing).toContainEqual({ app: 'web', name: '030-pages' });
+    expect(missing).toContainEqual({ app: 'web', name: '160-pages' });
     expect(missing).not.toContainEqual({ app: 'medusa', name: '150-orders' });
     expect(done).toHaveLength(5);
 });

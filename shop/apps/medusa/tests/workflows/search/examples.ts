@@ -11,6 +11,7 @@ export function makeCategory(
 ): Category {
     return {
         id,
+        parentId: null,
         address: id,
         name: id,
         shortName: id,

@@ -42,6 +42,10 @@ const applicationSchema = z.object({
             enabled: z.boolean(),
             host: z.string(),
             https: z.boolean(),
+            middlewares: z
+                .array(z.string())
+                .nullable()
+                .transform((names) => names ?? []),
             path: z.string().nullable(),
             port: z.number().nullable(),
         }),
@@ -129,6 +133,14 @@ export class Dokploy {
         );
     }
 
+    readProxyFile(path: string): Promise<string | null> {
+        return this.#ask(
+            'settings.readTraefikFile',
+            { path },
+            z.string().nullable(),
+        );
+    }
+
     readLog(runId: string): Promise<string> {
         return this.#ask(
             'deployment.readLogs',
@@ -155,7 +167,8 @@ export class Dokploy {
             | 'mounts.update'
             | 'redirects.create'
             | 'schedule.create'
-            | 'schedule.update',
+            | 'schedule.update'
+            | 'settings.updateTraefikFile',
         fields: object,
     ): Promise<void> {
         await this.#tell(path, fields);

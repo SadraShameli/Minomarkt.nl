@@ -114,6 +114,7 @@ export const alertSamples: AlertSamples = {
             values: {
                 order: inventShopOrder({
                     heldUntil: '2027-01-09T11:20:00.000Z',
+                    openCents: 2830,
                     paidCents: 0,
                     payments: [],
                     payState: PayState.ToPay,

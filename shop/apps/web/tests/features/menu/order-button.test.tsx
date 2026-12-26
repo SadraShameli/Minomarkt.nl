@@ -40,12 +40,14 @@ const PACKAGE = samplePackage({
 
 const actions: OrderActions = {
     addDish,
+    addDishWithoutScripts: vi.fn(),
     addPackage,
     amountOf: () => 0,
     changeDish: vi.fn(),
     changePackage: vi.fn(),
     countOf: () => 0,
     isBusy: () => false,
+    piecesPerDish: () => new Map(),
     setAmount: vi.fn(),
 };
 

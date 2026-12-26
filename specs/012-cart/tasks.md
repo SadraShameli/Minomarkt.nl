@@ -68,7 +68,7 @@
 
 ## Group B: The cart on every page
 
-- [ ] **P12-T009** [P] Cookie and actions
+- [x] **P12-T009** [P] Cookie and actions
   - **Files**: `shop/apps/web/src/features/cart/server/cart-cookie.ts`, `shop/apps/web/src/features/cart/server/cart-actions.ts`, `shop/apps/web/src/features/cart/server/load-cart.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: P12-T004, P12-T005, P12-T006, P06-T016
@@ -82,7 +82,7 @@
   - **Does**: Today's Dutch texts for every code of the groups Dishes, Limits, and Coupons and points, also `choice_too_few`, `line_gone`, `package_gone`, `coupon_already_added`, `coupon_maximum`, `coupon_not_for_all`, `coupon_not_on_offer` and `coupon_email`, with name, amount and number filled in. P11 uses the same file for its windows. The welcome offer has its own texts.
   - **Done when**: The test goes through all codes of these groups, so a new code without a text is noticed.
 
-- [ ] **P12-T011** [P] Queue of changes
+- [x] **P12-T011** [P] Queue of changes
   - **Files**: `shop/apps/web/src/features/cart/change-queue.ts`, `shop/apps/web/src/features/cart/change-queue.test.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: nothing more

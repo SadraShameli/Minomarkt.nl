@@ -7,15 +7,19 @@ import { readFrame } from './frame-data';
 import { OrderBar } from './order-bar';
 import { PlaceBoundary } from './place-boundary';
 import { SiteFooter } from './site-footer';
+import { SiteHeader } from './site-header';
+import { CONTENT_ID, SkipLink } from './skip-link';
 
 export async function SiteFrame({ children }: { children: ReactNode }) {
-    const { bar, footer } = await readFrame();
+    const { bar, footer, header } = await readFrame();
     const { newsletterForm: NewsletterForm, orderWindow: OrderWindow } =
         SLOTS;
 
     return (
         <FooterEdgeProvider>
-            <div id="content" tabIndex={-1}>
+            <SkipLink />
+            <SiteHeader {...header} />
+            <div id={CONTENT_ID} tabIndex={-1}>
                 {children}
             </div>
             <SiteFooter
