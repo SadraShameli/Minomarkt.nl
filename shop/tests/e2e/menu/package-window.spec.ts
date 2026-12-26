@@ -5,8 +5,7 @@ import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from './order-steps.ts';
 import { dishOf, packageOf, packagePage } from './shop-data.ts';
 
-const PIECES_OF_DUO = 4;
-const PIECES_OF_FAMILY = 7;
+const ONE_PACKAGE = 1;
 
 const WindowAnswer = z.looseObject({
     dishes: z.array(
@@ -71,7 +70,7 @@ test('goes dish by dish and adds everything as one', async ({ page }) => {
     await expect(steps.submit).toContainText('Bestellen');
     await steps.submit.click();
     await steps.isGone();
-    await steps.cartHolds(PIECES_OF_FAMILY);
+    await steps.cartHolds(ONE_PACKAGE);
 });
 
 test('keeps every choice when going back', async ({ page }) => {
@@ -111,7 +110,7 @@ test('a package without required choices goes straight into the cart', async ({
         /Hele pakket in winkelmandje|In winkelmandje/,
     );
     await steps.orderButton().click();
-    await steps.cartHolds(PIECES_OF_DUO);
+    await steps.cartHolds(ONE_PACKAGE);
     await steps.isGone();
 });
 
@@ -165,5 +164,5 @@ test('is ordered with the keys only', async ({ page }) => {
     await steps.submit.focus();
     await page.keyboard.press('Enter');
     await steps.isGone();
-    await steps.cartHolds(3);
+    await steps.cartHolds(ONE_PACKAGE);
 });

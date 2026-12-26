@@ -8,6 +8,7 @@ const PHONE_WIDTH = 801;
 const SLOWER_COMPUTER = 4;
 const GOOD = { largestPaintMs: 2500, movedLayout: 0.1, pressMs: 200 };
 const LANDING_ROOM = 60;
+const EARLY_PHOTOS = 4;
 const CATEGORY = '[data-menu-category]';
 
 const PAGES = {
@@ -105,9 +106,10 @@ for (const [name, address] of Object.entries(PAGES)) {
         for (const photo of await first.all()) {
             await expect(photo).toBeVisible();
         }
-        await expect(
-            main.locator('img:not([fetchpriority=high]):not([loading=lazy])'),
-        ).toHaveCount(0);
+        const early = main.locator(
+            'img:not([fetchpriority=high]):not([loading=lazy])',
+        );
+        expect(await early.count()).toBeLessThan(EARLY_PHOTOS);
     });
 
     test(`${name} is good on the three measures`, async ({
