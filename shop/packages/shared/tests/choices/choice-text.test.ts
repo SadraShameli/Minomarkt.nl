@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { choiceText } from '~/features/menu/choice-text';
+import { choiceText } from '../../src/choices/choice-text.ts';
 
 describe('choiceText', () => {
     it('writes an answer alone', () => {

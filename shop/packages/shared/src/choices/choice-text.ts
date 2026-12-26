@@ -1,4 +1,4 @@
-import type { LineChoice } from '@minomarkt/shared/shapes/choices';
+import type { LineChoice } from '../shapes/choices.ts';
 
 const PLAIN_ANSWERS: readonly string[] = ['geen', 'ja', 'nee'];
 

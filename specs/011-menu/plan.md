@@ -95,7 +95,7 @@ Whether ordering is on comes with the settings of the cached page. Only when it 
 | Action on the dish page | Choices: window. No choices: straight into the cart with an amount. Not orderable: "Bekijk alle gerechten" |
 | Order of groups | Required groups first, then the others, each in their own order. A group that depends on another stands directly below that one. A group without choices, or one that is not published, is left out |
 | Start answer | The choice that is linked to an ingredient of this dish, in a group with one answer; else the default; else, for a required group, the first available one |
-| How a chosen answer is written | Alone, such as "Knoflooksaus"; "Geen", "Ja" and "Nee" with the name of their group in front. `choiceText` in `features/menu`, used by cart, order page, receipts and mails |
+| How a chosen answer is written | Alone, such as "Knoflooksaus"; "Geen", "Ja" and "Nee" with the name of their group in front. `choiceText` in `@minomarkt/shared/choices/choice-text`, used by cart, order page, receipts and mails |
 | Order of dishes | First the block's categories in their order, then the dish's own position |
 | Filters | Within one filter "or", between filters "and"; "Vegetarisch" and "Pittig" together mean both |
 | Address of one category | Its own page `/product-category/<category>/`; several categories stay in the parameter |

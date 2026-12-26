@@ -150,7 +150,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `useConsent`, `whenAllowed`, `allowMap` | P26 | `shop/apps/web/src/features/consent/index.ts` | P13, P23 |
 | `ShopMap` | P26 | `shop/apps/web/src/components/map/` | P13, P23 |
 | `OrderActions` | P11 defines, P12 fills | `shop/apps/web/src/features/menu/order-actions.ts`; also `countOf`: the number of items in the whole cart | P11, P12, P14, P15 |
-| `choiceText` | P11 | `features/menu/order-actions.ts`: how a chosen answer is written, for cart, orders, receipts and mails | P12, P13, P18, P20 |
+| `choiceText` | P11 | `packages/shared/src/choices/choice-text.ts`: how a chosen answer is written, for cart, orders, receipts and mails | P12, P13, P18, P20 |
 | `dish-text.ts` | P11 | `workflows/menu/dish-text.ts` (P11-T002): the text of a card | P27 |
 | `searchSite` | P15 | `shop/apps/web/src/features/search/server/index.ts` (P15-T008) | P11, P23 |
 | `PickupStatus`, `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps`, `PayPart` | P13 | `features/pickup-status/index.ts`, `features/order/index.ts` | P11, P14, P23 |

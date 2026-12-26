@@ -12,8 +12,8 @@
 
 P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early branch, before the rest of the part.
 
-- [ ] **P11-T001** Agreements of the part
-  - **Files**: `shop/apps/web/src/features/menu/order-actions.ts`, `shop/apps/web/src/features/menu/list-names.ts`, `shop/apps/web/src/features/menu/photo-sizes.ts`
+- [x] **P11-T001** Agreements of the part
+  - **Files**: `shop/apps/web/src/features/menu/order-actions.ts`, `shop/packages/shared/src/choices/choice-text.ts`, `shop/apps/web/src/features/menu/photo-sizes.ts`
   - **Lines**: FR-001, FR-004
   - **Waits for**: nothing more
   - **Does**: Defines `OrderActions` (see plan.md) with a React context and the hook `useOrderActions`, `choiceText` for a chosen answer (plan.md), and the list names for measuring: `catalogue`, `product_selection`, `related_products`, `search_results`, `wishlist`, and the `sizes` of every photo per place, taken from the current pages. Without a provider the hook gives an error, so a missing cart is noticed.
