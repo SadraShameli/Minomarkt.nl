@@ -7,6 +7,7 @@
     "exports": {
         ".": "./src/index.ts",
         "./clean": "./src/clean.ts",
+        "./redis": "./src/redis.ts",
         "./stores": "./src/stores.ts"
     },
     "scripts": {
