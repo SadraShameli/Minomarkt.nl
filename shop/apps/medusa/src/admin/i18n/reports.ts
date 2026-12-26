@@ -122,6 +122,7 @@ export const reports = {
     },
     tabs: {
         deposits: 'Statiegeld',
+        orders: 'Bestellingen downloaden',
         owner: 'Bezoekers en Google',
         period: 'Periode',
         points: 'Punten',

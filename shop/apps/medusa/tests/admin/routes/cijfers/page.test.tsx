@@ -99,7 +99,7 @@ describe('the page Cijfers', () => {
 
     it('shows the owner every tab', () => {
         show();
-        expect(screen.getAllByRole('tab')).toHaveLength(9);
+        expect(screen.getAllByRole('tab')).toHaveLength(10);
     });
 
     it('shows the figures, and a chart as a table too', async () => {
@@ -114,7 +114,7 @@ describe('the page Cijfers', () => {
     it('shows a long table in pages with links to orders', async () => {
         show();
         const order = await screen.findByRole('link', { name: '#1' });
-        expect(order.getAttribute('href')).toBe('/orders?q=1');
+        expect(order.getAttribute('href')).toBe('/orders?words=1');
         expect(screen.queryByRole('link', { name: '#51' })).toBeNull();
     });
 
@@ -199,7 +199,7 @@ describe('a file', () => {
         known.fetch.mockResolvedValue(
             Response.json({ id: 'repfile_1' }, { status: 202 }),
         );
-        show('/cijfers?tab=period');
+        show('/cijfers?tab=orders');
         const button = screen.getByRole('button', { name: 'files.orders' });
         expect(button.hasAttribute('disabled')).toBe(true);
         fireEvent.change(screen.getByLabelText('fields.from'), {
