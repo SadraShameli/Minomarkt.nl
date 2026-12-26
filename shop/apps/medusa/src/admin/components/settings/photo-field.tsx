@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { askShop } from '../access/ask-shop.ts';
 import { FieldFrame } from './field-frame.tsx';
 import { useSetting } from './fields.tsx';
+import { useSettingsPlace } from './settings-context.ts';
 
 const ALL_FOLDERS = 'all';
 
@@ -31,7 +32,13 @@ async function findPhotos(question: {
     return FoundPhotos.parse(asked.answer);
 }
 
+function useSiteAddress(): (address: string) => string {
+    const { siteAddress } = useSettingsPlace().facts;
+    return (address) => new URL(address, siteAddress).href;
+}
+
 function PhotoChoice({ onChoose }: { onChoose: (photo: Photo) => void }) {
+    const onSite = useSiteAddress();
     const [folder, setFolder] = useState(ALL_FOLDERS);
     const [page, setPage] = useState(1);
     const [word, setWord] = useState('');
@@ -95,7 +102,7 @@ function PhotoChoice({ onChoose }: { onChoose: (photo: Photo) => void }) {
                                 alt={photo.alternativeText}
                                 className="aspect-square w-full rounded-lg object-contain"
                                 loading="lazy"
-                                src={photo.address}
+                                src={onSite(photo.address)}
                             />
                             <Text size="small">
                                 {photo.alternativeText.trim() ||
@@ -132,6 +139,7 @@ function PhotoChoice({ onChoose }: { onChoose: (photo: Photo) => void }) {
 }
 
 export function PhotoField({ name }: { readonly name: string }) {
+    const onSite = useSiteAddress();
     const [isOpen, setIsOpen] = useState(false);
     const { frame, onChange, value } = useSetting(name);
     const { t } = useTranslation('settings');
@@ -144,7 +152,7 @@ export function PhotoField({ name }: { readonly name: string }) {
                         <img
                             alt={photo.alternativeText}
                             className="size-20 rounded-lg object-contain"
-                            src={photo.address}
+                            src={onSite(photo.address)}
                         />
                     )}
                     <Drawer onOpenChange={setIsOpen} open={isOpen}>

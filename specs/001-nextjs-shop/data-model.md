@@ -200,7 +200,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table | Fields |
 | --- | --- |
-| `staff_member` | user (empty until the invitation is accepted; unique), email address, role (`owner`, `staff`), name, on, `sessions_valid_after`, removed at. A removed row stays, so the log keeps the name |
+| `staff_member` | user (empty until the invitation is accepted; unique), email address, role (`owner`, `staff`), name, on, `sessions_valid_after`, last sign-in (`last_sign_in_at`, written at most once per session), removed at. A removed row stays, so the log keeps the name |
 | `staff_account` | staff member, Telegram user id (unique) |
 | `action_log` | key of the action (`key`, unique; a repeat writes no second row), person, role, channel (`dashboard`, `telegram`, `system`), action, subject, result (`done`, `refused`, `cancelled`, `expired`, `failed`), details without personal data, time. The database itself refuses to change or delete a row younger than its period |
 | `confirmation` | hash of the code (`code_hash`, unique), action, subject (may be empty), content, person, expires at, used at |
