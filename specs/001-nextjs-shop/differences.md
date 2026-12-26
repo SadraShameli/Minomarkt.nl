@@ -133,6 +133,9 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | A refund that failed later is no longer counted as paid back, and money taken back by a bank has its own line | Otherwise the figures do not match your bank |
 | The tax report counts from saved amounts and can be compared with Mollie | So a report never changes afterwards. The bookkeeper still has to answer three questions |
 | Menu files for print hold real letters instead of a picture, and are made on the server | Sharper on paper, and they come out right on an old phone |
+| Reviews can no longer be switched off for one dish | Every dish on the site has them on today |
+| A product tag such as "Pittig" has no text of its own to fill in. Its page keeps the sentence that the shop makes | The only tag page of today shows that same sentence |
+| The extra price of a choice can no longer be below zero | No choice on the site has a price below zero today |
 | Emptying the caches empties only the site's own cache | The others do not exist any more |
 | Some mails stop: about updates of WordPress and plugins, the weekly overview of mail, and the ones about shipping | WordPress stops, and the shop sends no parcels. "Status" in the dashboard shows what failed |
 | WPMU DEV no longer counts visitors | You chose Google Analytics as the only one |
