@@ -5,9 +5,7 @@ import { dayText, pickupText } from '@minomarkt/emails/lib/dutch';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { Moment } from '@minomarkt/shared/shapes/basics';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
 import {
     SettingGroup,
     StaffAction,
@@ -16,14 +14,13 @@ import { z } from 'zod';
 
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { chosenTimeOf } from '../../modules/pickup/times.ts';
-import {
-    askConfirmation,
-    useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
+import { askConfirmation } from '../../modules/staff/access/confirm.ts';
 import { actorOf } from '../../modules/staff/access/log.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { readMovableOrder } from '../orders/move-booking.ts';
 import { moveOrder, NOT_PICKED_UP_YET } from '../orders/move-order.ts';
+import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';
+import { readPickupDay } from './read/pickup-days.ts';
 
 const AskedMove = z.strictObject({
     pickup: ChosenTime,
@@ -31,10 +28,9 @@ const AskedMove = z.strictObject({
     seenState: z.enum(OrderState),
 });
 
-export const MoveBody = z.union([
-    z.strictObject({ confirmation: z.string().min(1).max(200) }),
-    AskedMove,
-]);
+export type AskedMove = z.infer<typeof AskedMove>;
+
+export const MoveBody = z.union([Confirmed, AskedMove]);
 export type MoveBody = z.infer<typeof MoveBody>;
 
 const AgreedMove = AskedMove.extend({
@@ -47,7 +43,7 @@ type AgreedMove = z.infer<typeof AgreedMove>;
 
 function ask(
     scope: MedusaContainer,
-    person: StaffPerson,
+    { person }: Asker,
     move: AgreedMove,
     lines: readonly string[],
 ): Promise<never> {
@@ -61,11 +57,29 @@ function ask(
     );
 }
 
-async function askToMove(
+async function placesText(
     scope: MedusaContainer,
-    person: StaffPerson,
     orderId: string,
-    asked: z.infer<typeof AskedMove>,
+    { day, start }: ChosenTime,
+): Promise<string[]> {
+    const { times } = await readPickupDay(scope, day, orderId);
+    const places = times.find((time) => time.start === start)?.places;
+    if (!places) {
+        return [];
+    }
+    const { maximum, taken } = places;
+    return [
+        taken < maximum
+            ? `Er zijn ${maximum - taken} van de ${maximum} plaatsen vrij op dit tijdstip.`
+            : 'Op dit tijdstip is geen plaats meer vrij.',
+    ];
+}
+
+export async function askToMove(
+    scope: MedusaContainer,
+    asker: Asker,
+    orderId: string,
+    asked: AskedMove,
 ): Promise<never> {
     const { booking } = await readMovableOrder(
         scope,
@@ -83,15 +97,16 @@ async function askToMove(
         otherPreorderDay: false,
         overTheLimit: false,
     };
-    return ask(scope, person, move, [
+    return ask(scope, asker, move, [
         `Van ${pickupText(now)} naar ${pickupText(asked.pickup)}.`,
+        ...(await placesText(scope, orderId, asked.pickup)),
         'De klant krijgt geen automatisch bericht.',
     ]);
 }
 
 async function askAgain(
     scope: MedusaContainer,
-    person: StaffPerson,
+    asker: Asker,
     move: AgreedMove,
     problem: ShopProblem | null,
 ): Promise<void> {
@@ -101,7 +116,7 @@ async function askAgain(
             ordersPerSlot === 1
                 ? 'De enige plaats is'
                 : `Alle ${ordersPerSlot} plaatsen zijn`;
-        await ask(scope, person, { ...move, overTheLimit: true }, [
+        await ask(scope, asker, { ...move, overTheLimit: true }, [
             `${places} bezet. Toch inplannen?`,
         ]);
     }
@@ -110,40 +125,51 @@ async function askAgain(
         !move.otherPreorderDay
     ) {
         const { day, dish } = problem.values;
-        await ask(scope, person, { ...move, otherPreorderDay: true }, [
+        await ask(scope, asker, { ...move, otherPreorderDay: true }, [
             `${dish.name} is een voorbestelling voor ${dayText(day)}. Toch naar een andere dag verzetten?`,
         ]);
     }
 }
 
-export async function moveWithQuestion(
+export async function carryOutMove(
     scope: MedusaContainer,
-    person: StaffPerson,
-    orderId: string,
-    body: MoveBody,
-): Promise<void> {
-    if (!('confirmation' in body)) {
-        return askToMove(scope, person, orderId, body);
-    }
-    const move = AgreedMove.parse(
-        await useConfirmation(scope, person, body.confirmation, {
-            action: StaffAction.OrderMove,
-            channel: Channel.Dashboard,
-        }),
-    );
-    if (move.orderId !== orderId) {
-        throwProblem(ProblemCode.NotFound, {});
-    }
+    asker: Asker,
+    content: unknown,
+): Promise<AgreedMove> {
+    const move = AgreedMove.parse(content);
     try {
         await moveOrder(scope).run({
             input: {
                 ...move,
-                actor: actorOf(person),
-                channel: Channel.Dashboard,
+                actor: actorOf(asker.person),
+                channel: asker.channel,
             },
         });
     } catch (error) {
-        await askAgain(scope, person, move, readProblem(error));
+        await askAgain(scope, asker, move, readProblem(error));
         throw error;
     }
+    return move;
+}
+
+export async function moveWithQuestion(
+    scope: MedusaContainer,
+    asker: Asker,
+    orderId: string,
+    body: MoveBody,
+): Promise<void> {
+    if (!('confirmation' in body)) {
+        return askToMove(scope, asker, orderId, body);
+    }
+    const move = await readConfirmed(
+        scope,
+        asker,
+        StaffAction.OrderMove,
+        body,
+        AgreedMove,
+    );
+    if (move.orderId !== orderId) {
+        throwProblem(ProblemCode.NotFound, {});
+    }
+    await carryOutMove(scope, asker, move);
 }

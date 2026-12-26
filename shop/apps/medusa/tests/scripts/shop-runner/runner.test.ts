@@ -190,6 +190,32 @@ describe('a command that changes something', () => {
     });
 });
 
+describe('a command for before there is staff', () => {
+    it('needs confirm, but no person', async () => {
+        loadNamedFiles.mockResolvedValue([
+            {
+                name: 'staff',
+                value: defineCommand({
+                    summary: 'Medewerkers',
+                    works: {
+                        owner: defineWork({
+                            changes: true,
+                            input: NoInput,
+                            needsConfirm: true,
+                            run: change,
+                            summary: 'Maakt de eerste eigenaar',
+                            test: show,
+                            withoutPerson: true,
+                        }),
+                    },
+                }),
+            },
+        ]);
+        await expect(run('staff', 'owner')).rejects.toThrow('confirm');
+        expect(await run('staff', 'owner', 'confirm')).toBe('gedaan');
+    });
+});
+
 describe('a command file that is not right', () => {
     it('without a test for its change stops the runner', async () => {
         const { correct } = points.works;

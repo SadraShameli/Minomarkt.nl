@@ -21,3 +21,12 @@ export const preorderNoLimit = defineAlert(AlertKind.PreorderNoLimit, {
         links: [toPage(DashboardPage.Dishes, values.dishId)],
     }),
 });
+
+export const publishRefused = defineAlert(AlertKind.PublishRefused, {
+    isSilent: true,
+    label: 'Gepland gerecht of pakket niet online gezet',
+    tell: (values) => ({
+        ...setupText(values),
+        links: [toPage(DashboardPage.Dishes, values.dishId)],
+    }),
+});

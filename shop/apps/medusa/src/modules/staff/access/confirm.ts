@@ -62,6 +62,17 @@ export async function askConfirmation(
     });
 }
 
+export async function subjectOfQuestion(
+    scope: MedusaContainer,
+    code: string,
+): Promise<string | null> {
+    const [question] = await staffOf(scope).listConfirmations(
+        { code_hash: hashOf(code) },
+        { select: ['subject'], take: 1 },
+    );
+    return question?.subject ?? null;
+}
+
 async function refuse(
     scope: MedusaContainer,
     person: StaffPerson,
