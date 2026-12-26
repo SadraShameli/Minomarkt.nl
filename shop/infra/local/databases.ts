@@ -1,6 +1,7 @@
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { PUBLISHABLE_KEY_QUESTION } from '../publishable-key.ts';
 import { runToEnd } from './processes.ts';
 import { chooseSubnet } from './project.ts';
 import type { LocalSettings } from './settings.ts';
@@ -10,8 +11,6 @@ const COMPOSE_FILE = join(import.meta.dirname, 'compose.yaml');
 
 const LAST_DATABASE =
     "SELECT 'complete' FROM pg_database WHERE datname = 'payload'";
-const PUBLISHABLE_KEY =
-    "SELECT token FROM api_key WHERE type = 'publishable' AND revoked_at IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT 1";
 
 export class Databases {
     private subnet: Promise<string> | undefined;
@@ -52,7 +51,7 @@ export class Databases {
     public async publishableKey(
         stop: AbortSignal,
     ): Promise<string | undefined> {
-        const answer = await this.ask('medusa', PUBLISHABLE_KEY, stop);
+        const answer = await this.ask('medusa', PUBLISHABLE_KEY_QUESTION, stop);
         return /pk_\w+/.exec(answer)?.[0];
     }
 
