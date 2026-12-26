@@ -48,13 +48,14 @@ afterEach(() => {
 
 describe('the start of the shop image', () => {
     it.each([
-        ['web', 'apps/web', '3000', '', 'web/node_modules/.bin/next'],
+        ['web', 'apps/web', '3000', '', 'web/node_modules/.bin/next', ''],
         [
             'medusa',
             'apps/medusa/.medusa/server',
             '9000',
             'server',
             'medusa/node_modules/.bin/medusa',
+            'instrument.mjs',
         ],
         [
             'worker',
@@ -62,16 +63,18 @@ describe('the start of the shop image', () => {
             '9000',
             'worker',
             'medusa/node_modules/.bin/medusa',
+            'instrument.mjs',
         ],
     ])(
         'starts %s with the watcher first',
-        (program, folder, port, mode, command) => {
+        (program, folder, port, mode, command, reports) => {
+            const second = reports && `--preload ${shop}/${folder}/${reports} `;
             expect(start(program).stdout.split('\n')).toEqual([
                 join(shop, folder),
                 program,
                 port,
                 mode,
-                `--bun --preload ${shop}/infra/docker/restart-watch.ts ${shop}/apps/${command} start`,
+                `--bun --preload ${shop}/infra/docker/restart-watch.ts ${second}${shop}/apps/${command} start`,
                 '',
             ]);
         },
