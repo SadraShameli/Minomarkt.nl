@@ -140,6 +140,12 @@ describe('countAttempt', () => {
             (await countAttempt(LimitName.NewsletterInviteTotal)).allowed,
         ).toBe(false);
     });
+
+    it('never counts together when the subject is forgotten', async () => {
+        await expect(countAttempt(LimitName.FormReceipt)).rejects.toThrow(
+            LimitName.FormReceipt,
+        );
+    });
 });
 
 describe('isReached', () => {
@@ -170,6 +176,15 @@ describe('giveBackAttempt', () => {
             (await countAttempt(LimitName.LoginUser, 'guest@example.test'))
                 .allowed,
         ).toBe(true);
+    });
+
+    it('gives no extra try in the next period', async () => {
+        const name = LimitName.LoginUser;
+        await countAttempt(name, VISITOR);
+        vi.advanceTimersByTime(LIMITS[name].seconds * 1000);
+        await giveBackAttempt(name, VISITOR);
+        await countTimes(name, VISITOR, LIMITS[name].number);
+        expect((await countAttempt(name, VISITOR)).allowed).toBe(false);
     });
 });
 
