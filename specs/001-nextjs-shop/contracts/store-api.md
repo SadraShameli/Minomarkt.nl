@@ -139,6 +139,10 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 - **Refusal.** `Refusal` in `answers.ts`: `{ code, values }`, and at a cart also `cart` with the present `CartView`. `isProblem(answer)` in the same file tells it from an answer, also in the browser.
 - **Nothing to tell.** `Received` in `answers.ts`: `{ received: true }`.
 
+**How long the site waits.** 45 seconds for `/cart/:id/place` and `/pay`, `/way`, `/change`, `/cancel` and `/returned` of an order, because a lock may take 30 seconds and Mollie 10. All others 10 seconds.
+
+**No answer is `busy`.** The site gives that code when Medusa does not answer in time, or answers something it cannot read. It then means "unknown", never "failed": what was asked may still have happened. The caller asks again with **the same** `key`, and gets the first answer when it did happen. A new `key` is only for a new wish of the customer.
+
 | Address | Sends | Answers |
 | --- | --- | --- |
 | `GET /menu`, `/settings`, `/status` | | `Menu`, `SiteSettings` in `site-settings.ts`, `ShopStatus` |

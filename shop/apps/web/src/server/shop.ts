@@ -115,6 +115,7 @@ import { CacheName } from './cache-names';
 import { readSession } from './session';
 
 const LONGEST_WAIT_MS = 10_000;
+const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
 const LONGEST_KEPT_SECONDS = 60;
 const MOST_REPORTED_ISSUES = 5;
 
@@ -136,6 +137,7 @@ interface Question {
     readonly method?: Method;
     readonly parts?: Readonly<Record<string, string>>;
     readonly query?: Readonly<Record<string, number | string | null>>;
+    readonly waitMs?: number;
 }
 
 interface Keeping extends Pick<RequestInit, 'cache' | 'next'> {
@@ -223,7 +225,12 @@ async function askMedusa<Result>(
     { headers: ofVisitor, ...keeping }: Keeping,
     read: (response: Response) => Promise<Result>,
 ): ShopAnswer<Result> {
-    const { body, headers: own, method = Method.Get } = question;
+    const {
+        body,
+        headers: own,
+        method = Method.Get,
+        waitMs = LONGEST_WAIT_MS,
+    } = question;
     try {
         const place = placeOf(question);
         if (place === null) {
@@ -243,7 +250,7 @@ async function askMedusa<Result>(
             },
             method,
             redirect: 'error',
-            signal: AbortSignal.timeout(LONGEST_WAIT_MS),
+            signal: AbortSignal.timeout(waitMs),
         });
         return response.ok
             ? await read(response)
@@ -493,7 +500,16 @@ export function placeOrder(
     id: Id,
     input: Sent<PlaceOrderInput, 'cartId' | 'overTheLimit'>,
 ) {
-    return tell(`${OWN}/cart/:id/place`, input, PlacedOrder, { id });
+    return askForVisitor(
+        {
+            address: `${OWN}/cart/:id/place`,
+            body: input,
+            method: Method.Post,
+            parts: { id },
+            waitMs: LONGEST_WAIT_FOR_ORDER_MS,
+        },
+        PlacedOrder,
+    );
 }
 
 export function checkOrderPass(input: CodeInput) {
@@ -512,6 +528,7 @@ function tellOrder<Shape extends z.ZodType>(
     { key, number }: OrderAccess,
     body: object,
     shape: Shape,
+    waitMs = LONGEST_WAIT_MS,
 ): ShopAnswer<z.output<Shape>> {
     return askForVisitor(
         {
@@ -520,6 +537,7 @@ function tellOrder<Shape extends z.ZodType>(
             method: Method.Post,
             parts: { id: number },
             query: { key },
+            waitMs,
         },
         shape,
     );
@@ -540,29 +558,59 @@ export function retryPayment(
     order: OrderAccess,
     input: Sent<RetryPaymentInput, 'orderId'>,
 ) {
-    return tellOrder('/pay', order, input, PlacedOrder);
+    return tellOrder(
+        '/pay',
+        order,
+        input,
+        PlacedOrder,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function changeWayOfPaying(
     order: OrderAccess,
     input: Sent<ChangeWayOfPayingInput, 'orderId'>,
 ) {
-    return tellOrder('/way', order, input, PlacedOrder);
+    return tellOrder(
+        '/way',
+        order,
+        input,
+        PlacedOrder,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function cancelOrder(order: OrderAccess, input: ActionInput) {
-    return tellOrder('/cancel', order, input, OrderView);
+    return tellOrder(
+        '/cancel',
+        order,
+        input,
+        OrderView,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function reopenCart(
     order: OrderAccess,
     input: ReopenCartInput,
 ) {
-    return tellOrder('/change', order, input, ChangedOrder);
+    return tellOrder(
+        '/change',
+        order,
+        input,
+        ChangedOrder,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function settlePayment(order: OrderAccess) {
-    return tellOrder('/returned', order, {}, OrderView);
+    return tellOrder(
+        '/returned',
+        order,
+        {},
+        OrderView,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function askWithdrawal(order: OrderAccess, input: ActionInput) {
