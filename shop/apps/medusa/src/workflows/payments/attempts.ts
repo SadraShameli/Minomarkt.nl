@@ -124,7 +124,7 @@ export async function makeAttempt(
     });
 }
 
-async function lookUpAttempt(
+export async function lookUpAttempt(
     scope: MedusaContainer,
     attempt: AttemptRow,
 ): Promise<AttemptRow> {
