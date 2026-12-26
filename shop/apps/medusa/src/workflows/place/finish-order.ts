@@ -205,7 +205,7 @@ function given(plan: FinishPlan): OrderToFinish {
     return plan.order;
 }
 
-const receiveOrder = createWorkflow(
+export const receiveOrder = createWorkflow(
     'receive-order',
     (input: WorkflowData<OrderReceivedInput>) => {
         orderReceived(input);

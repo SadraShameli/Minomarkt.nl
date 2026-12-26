@@ -68,7 +68,7 @@
 
 ## Group B: Keeping it up to date
 
-- [ ] **P15-T009** [P] Trying again, and new keys
+- [x] **P15-T009** [P] Trying again, and new keys
   - **Files**: `shop/apps/medusa/src/outside-copies/algolia.ts`, `shop/apps/medusa/src/outside-copies/algolia.test.ts`, `shop/apps/medusa/src/subscribers/algolia/settings-changed.ts`, `shop/apps/medusa/src/subscribers/algolia/settings-changed.test.ts`
   - **Lines**: FR-005, Search refresh
   - **Waits for**: P15-T010, P15-T011, P04-T007, P04-T009
@@ -82,7 +82,7 @@
   - **Does**: Reads the page records from `GET /internal/search-pages` inside the server's network and turns them into documents of `site` for `seed`: all of them for a full rebuild, the changed ones and a `delete` for each page that is gone for a partial one.
   - **Done when**: A changed page is found within 5 minutes; when the site gives no answer a full rebuild stops and a partial one deletes no page.
 
-- [ ] **P15-T011** [P] Rebuilding and best sellers every night
+- [x] **P15-T011** [P] Rebuilding and best sellers every night
   - **Files**: `shop/apps/medusa/src/jobs/best-sellers.ts`, `shop/apps/medusa/src/jobs/refresh-search.ts`, `shop/apps/medusa/src/workflows/search/refresh-search.ts`, `shop/apps/medusa/src/workflows/search/refresh-search.test.ts`, `shop/apps/medusa/src/workflows/search/count-sales-rank.ts`, `shop/apps/medusa/src/workflows/search/count-sales-rank.test.ts`
   - **Lines**: Best-seller order in search, over 90 days, Search refresh
   - **Waits for**: P15-T002, P15-T006, P15-T010

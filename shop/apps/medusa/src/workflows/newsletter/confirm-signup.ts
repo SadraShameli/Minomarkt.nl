@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -9,7 +8,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import type { CodeInput } from '@minomarkt/shared/shapes/answers';
 import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
-import { LinkKind, RefusalKind } from '@minomarkt/shared/values/people';
+import { LinkKind } from '@minomarkt/shared/values/people';
 import { RequestBox, SignupState } from '@minomarkt/shared/values/requests';
 
 import { BrevoResult, ContactStanding } from '../../lib/brevo/answers.ts';
@@ -19,8 +18,7 @@ import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
 import type { RequestsService } from '../../modules/requests/service.ts';
-
-const CONSENT_TEXT = 'Bevestig je aanmelding voor onze nieuwsbrief';
+import { ConsentText, switchAccountsOn } from './account-consent.ts';
 
 function peopleOf(scope: MedusaContainer): PeopleService {
     return scope.resolve<PeopleService>(PEOPLE_MODULE);
@@ -63,43 +61,6 @@ async function putOnList(email: string): Promise<boolean> {
     return standing.ok && standing.value === ContactStanding.Subscribed;
 }
 
-async function switchAccountOn(
-    scope: MedusaContainer,
-    email: string,
-    now: Date,
-): Promise<void> {
-    const people = peopleOf(scope);
-    const customers = await scope
-        .resolve(Modules.CUSTOMER)
-        .listCustomers({ email, has_account: true }, { select: ['id'] });
-    for (const { id } of customers) {
-        const consent = {
-            newsletter_consent: true,
-            newsletter_consent_at: now,
-            newsletter_consent_text: CONSENT_TEXT,
-        };
-        const [profile] = await people.listCustomerProfiles(
-            { customer_id: id },
-            { select: ['id'], take: 1 },
-        );
-        await (profile
-            ? people.updateCustomerProfiles({ ...consent, id: profile.id })
-            : people.createCustomerProfiles({ ...consent, customer_id: id }));
-    }
-}
-
-async function forgetRefusal(
-    scope: MedusaContainer,
-    emailKey: string,
-): Promise<void> {
-    const people = peopleOf(scope);
-    const refusals = await people.listMessageRefusals(
-        { email_key: emailKey, kind: RefusalKind.Newsletter },
-        { select: ['id'] },
-    );
-    await people.deleteMessageRefusals(refusals.map(({ id }) => id));
-}
-
 async function finish(
     scope: MedusaContainer,
     id: string,
@@ -122,11 +83,14 @@ async function finish(
         return SignupState.Pending;
     }
     const now = new Date();
-    await switchAccountOn(scope, signup.contact, now);
-    await forgetRefusal(scope, signup.email_key);
+    await switchAccountsOn(
+        scope,
+        { email: signup.contact, emailKey: signup.email_key },
+        { at: now, text: ConsentText.Link },
+    );
     await peopleOf(scope).updateNewsletterSignups({
         consent_at: now,
-        consent_text: CONSENT_TEXT,
+        consent_text: ConsentText.Link,
         id,
         next_attempt_at: null,
         state: SignupState.Accepted,

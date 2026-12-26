@@ -1,0 +1,177 @@
+import Link from 'next/link';
+
+import { Icon, IconName } from '~/components/icons';
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import {
+    NavigationMenu,
+    NavigationMenuItem,
+    NavigationMenuLink,
+    NavigationMenuList,
+} from '~/components/ui/navigation-menu';
+import { cn } from '~/lib/utils';
+
+import { AccountNavigationMarker } from './account-navigation-marker';
+import { accountAddress, AccountSection, currentMark } from './sections';
+import { SignOut } from './sign-out';
+
+const LINKS = [
+    {
+        icon: IconName.House,
+        label: 'Overzicht',
+        section: AccountSection.Overview,
+    },
+    {
+        icon: IconName.Receipt,
+        label: 'Bestellingen',
+        section: AccountSection.Orders,
+    },
+    {
+        icon: IconName.Coin,
+        label: 'Punten',
+        prefix: 'Mino',
+        section: AccountSection.Points,
+    },
+    {
+        icon: IconName.Heart,
+        label: 'Verlanglijst',
+        section: AccountSection.Saved,
+    },
+    {
+        icon: IconName.User,
+        label: 'Gegevens',
+        section: AccountSection.Details,
+    },
+] as const;
+
+const TABS = [
+    { label: 'Accountdetails', section: AccountSection.Details },
+    { label: 'Adressen', section: AccountSection.Addresses },
+    { label: 'Voorkeuren', section: AccountSection.Preferences },
+] as const;
+
+const ICON_WIDTH = 'w-[calc(clamp(46px,13vw,58px)*var(--drawing-scale))]';
+
+const LINK =
+    'relative flex min-w-touch flex-col items-center gap-[5px] rounded-md p-0 text-[14px] leading-[1.2] font-bold tracking-normal whitespace-nowrap transition-colors max-[379px]:text-[13px] max-[379px]:tracking-[-0.01em] max-[349px]:text-[12px] max-[349px]:tracking-[-0.03em] desktop:h-12 desktop:flex-row desktop:rounded-pill desktop:px-[clamp(14px,2.2vw,22px)] desktop:text-[18px] desktop:hover:bg-current/12 desktop:focus-visible:rounded-pill [&>span]:contents';
+
+const CHOSEN_LINK =
+    'desktop:text-(--account-marker-ink) desktop:hover:bg-transparent';
+
+const TAB =
+    'relative grid h-size-50 place-items-center rounded-pill text-[clamp(15px,4vw,16px)] font-bold tracking-[-0.01em] transition-colors hover:bg-primary-200 focus-visible:rounded-pill desktop:text-[18px]';
+
+interface AccountNavigationProps {
+    readonly section: AccountSection;
+    readonly showsPoints: boolean;
+}
+
+export function AccountNavigation({
+    section,
+    showsPoints,
+}: AccountNavigationProps) {
+    const links = LINKS.filter(
+        (link) => showsPoints || link.section !== AccountSection.Points,
+    );
+
+    return (
+        <div className="mb-[calc(8px+var(--account-room)*0.112)] flex items-center justify-between desktop:mb-[calc(16px+var(--account-room)*0.133)]">
+            <NavigationMenu
+                aria-label="Accountnavigatie"
+                className="isolate w-full max-w-none desktop:w-auto"
+            >
+                <NavigationMenuList className="flex-1 justify-between gap-0 max-[349px]:-mx-1.5 desktop:flex-none desktop:justify-start desktop:gap-1.5">
+                    {links.map(({ icon, label, section: target, ...link }) => {
+                        const mark = currentMark(target, section);
+                        const isChosen = mark !== undefined;
+                        return (
+                            <NavigationMenuItem key={target}>
+                                <NavigationMenuLink
+                                    aria-current={mark}
+                                    className={cn(LINK, isChosen && CHOSEN_LINK)}
+                                    render={
+                                        <Link href={accountAddress(target)} />
+                                    }
+                                >
+                                    {isChosen && (
+                                        <AccountNavigationMarker
+                                            className={cn(
+                                                'inset-x-0 top-0 mx-auto h-9 desktop:inset-0 desktop:h-auto desktop:w-auto',
+                                                ICON_WIDTH,
+                                            )}
+                                            name="account-navigation"
+                                        />
+                                    )}
+                                    <span
+                                        className={cn(
+                                            'grid h-9 place-items-center transition-colors duration-300 desktop:hidden [&_svg]:size-size-23',
+                                            ICON_WIDTH,
+                                            isChosen &&
+                                                'text-(--account-marker-ink)',
+                                        )}
+                                    >
+                                        <Icon name={icon} />
+                                    </span>
+                                    <span>
+                                        {'prefix' in link && (
+                                            <span className="hidden desktop:inline">
+                                                {link.prefix}{' '}
+                                            </span>
+                                        )}
+                                        {label}
+                                    </span>
+                                </NavigationMenuLink>
+                            </NavigationMenuItem>
+                        );
+                    })}
+                </NavigationMenuList>
+            </NavigationMenu>
+            <SignOut className="hidden desktop:block" />
+        </div>
+    );
+}
+
+export function hasTabs(section: AccountSection): boolean {
+    return TABS.some((tab) => tab.section === section);
+}
+
+interface AccountTabsProps {
+    readonly beat: number | undefined;
+    readonly section: AccountSection;
+}
+
+export function AccountTabs({ beat, section }: AccountTabsProps) {
+    return (
+        <Enter
+            aria-label="Mijn gegevens"
+            beat={beat}
+            className="relative isolate mt-4 grid max-w-[620px] grid-cols-[1.4fr_1fr_1.15fr] gap-1 rounded-pill bg-white p-[5px] desktop:mt-10 desktop:grid-cols-3 narrow:max-w-[min(620px,100%-212px)]"
+            effect={EntranceEffect.Rise}
+            render={<nav />}
+        >
+            {TABS.map(({ label, section: target }) => {
+                const isChosen = target === section;
+                return (
+                    <Link
+                        aria-current={isChosen ? 'page' : undefined}
+                        className={cn(
+                            TAB,
+                            isChosen &&
+                                'text-(--account-marker-ink) hover:bg-transparent',
+                        )}
+                        href={accountAddress(target)}
+                        key={target}
+                    >
+                        {isChosen && (
+                            <AccountNavigationMarker
+                                className="inset-0"
+                                name="account-tabs"
+                            />
+                        )}
+                        {label}
+                    </Link>
+                );
+            })}
+        </Enter>
+    );
+}

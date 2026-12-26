@@ -1,4 +1,4 @@
-import { SHOP_NAME } from './structured-data/shop-facts';
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 
 export const LONGEST_TITLE = 60;
 

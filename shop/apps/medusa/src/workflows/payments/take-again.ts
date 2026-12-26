@@ -34,6 +34,7 @@ import {
     type PointsService,
 } from '../../modules/points/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
+import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readLines } from '../place/save-line-amounts.ts';
 import { holdChoiceStock } from '../stock/choice-stock.ts';
@@ -276,6 +277,10 @@ async function takePlace(
     return held === null && taken.over_limit ? LatePayment.Full : null;
 }
 
+export function isCouponGone(error: unknown): boolean {
+    return readProblem(error)?.code === ProblemCode.CouponUnknown;
+}
+
 async function takeCoupons(
     scope: MedusaContainer,
     { holdUntil, mayGoOver, orderId }: TakeAgainInput,
@@ -302,9 +307,7 @@ async function takeCoupons(
                 mayGoOverLimit: mayGoOver,
             });
         } catch (error) {
-            const isDeleted =
-                readProblem(error)?.code === ProblemCode.CouponUnknown;
-            if (!mayGoOver || !isDeleted) {
+            if (!mayGoOver || !isCouponGone(error)) {
                 throw error;
             }
         }
@@ -401,8 +404,11 @@ export function alertsOfShortage({
               {
                   kind: AlertKind.PointsShort,
                   subject: {
-                      type: 'order',
-                      id: `${orderId}:${pointsShort.needed - pointsShort.available}`,
+                      type: SubjectType.Order,
+                      id: orderId,
+                      event: String(
+                          pointsShort.needed - pointsShort.available,
+                      ),
                   },
                   values: { orderId, number: orderNumber, ...pointsShort },
               },
