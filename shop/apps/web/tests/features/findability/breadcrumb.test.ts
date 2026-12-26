@@ -5,6 +5,7 @@ import {
     BreadcrumbKind,
     breadcrumbOf,
     type BreadcrumbPage,
+    categoriesAbove,
     type Crumb,
 } from '~/features/findability/breadcrumb';
 
@@ -148,6 +149,34 @@ describe('the breadcrumb', () => {
         );
         expect(breadcrumb).toEqual({ crumbs: [], links: [] });
         expect(breadcrumbNode(breadcrumb, SITE)).toBeNull();
+    });
+});
+
+describe('the categories above a category', () => {
+    const food = { address: 'eten', id: 'a', name: 'Eten', parentId: null };
+    const pizza = { address: 'pizza', id: 'b', name: 'Pizza', parentId: 'a' };
+    const calzone = {
+        address: 'calzone',
+        id: 'c',
+        name: 'Calzone',
+        parentId: 'b',
+    };
+
+    it('stand from the highest to the nearest', () => {
+        expect(categoriesAbove(calzone, [calzone, pizza, food])).toEqual([
+            { address: '/product-category/eten/', name: 'Eten' },
+            { address: '/product-category/pizza/', name: 'Pizza' },
+        ]);
+        expect(categoriesAbove(food, [food, pizza])).toEqual([]);
+    });
+
+    it('end at one that is gone and at a circle', () => {
+        expect(categoriesAbove(calzone, [pizza])).toEqual([
+            { address: '/product-category/pizza/', name: 'Pizza' },
+        ]);
+        expect(
+            categoriesAbove(pizza, [{ ...food, parentId: 'b' }, pizza]),
+        ).toEqual([{ address: '/product-category/eten/', name: 'Eten' }]);
     });
 });
 

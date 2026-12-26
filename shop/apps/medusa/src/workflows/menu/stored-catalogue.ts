@@ -3,6 +3,7 @@ import {
     ContainerRegistrationKeys,
     ProductStatus,
 } from '@medusajs/framework/utils';
+import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryKind,
     CategoryPlace,
@@ -11,7 +12,7 @@ import type { VatClass } from '@minomarkt/shared/values/order';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { HiddenProduct } from '../../lib/hidden-products.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '../../lib/hidden-products.ts';
 import { CHOICES_MODULE } from '../../modules/choices/index.ts';
 import type { ChoiceGroup } from '../../modules/choices/models/choice-group.ts';
 import type { Choice } from '../../modules/choices/models/choice.ts';
@@ -29,7 +30,6 @@ import type { PackagesService } from '../../modules/packages/service.ts';
 import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
 import type { ReviewsService } from '../../modules/reviews/service.ts';
 import { readVatClasses } from '../catalogue/require-vat-rate.ts';
-import { PACKAGE_TYPE } from '../catalogue/subjects.ts';
 import {
     type PriceOfVariant,
     type PriceRow,
@@ -49,6 +49,14 @@ const manyOf = <Row extends z.ZodType>(row: Row) =>
 
 const WithId = z.object({ id: z.string() });
 
+export const PhotoFacts = z.object({
+    alternativeText: Photo.shape.alternativeText.catch(''),
+    focus: Photo.shape.focus.catch(undefined),
+    height: Photo.shape.height.catch(undefined),
+    width: Photo.shape.width.catch(undefined),
+});
+export type PhotoFacts = z.infer<typeof PhotoFacts>;
+
 const StoredProduct = z.object({
     id: z.string(),
     title: z.string(),
@@ -67,7 +75,10 @@ const StoredProduct = z.object({
             url: z.string(),
             rank: z.number(),
             metadata: z
-                .object({ photo_id: z.coerce.string().optional() })
+                .object({
+                    ...PhotoFacts.shape,
+                    photo_id: z.coerce.string().optional(),
+                })
                 .nullish(),
         }),
     ),
@@ -85,6 +96,7 @@ const StoredCategory = z.object({
     description: text,
     handle: z.string(),
     rank: z.number(),
+    parent_category_id: z.string().nullable(),
     metadata: z
         .object({
             hidden_places: z.array(z.enum(CategoryPlace)).nullish(),
@@ -210,6 +222,7 @@ async function readCategories(
             'description',
             'handle',
             'rank',
+            'parent_category_id',
             'metadata',
         ],
         filters: { is_active: true, is_internal: false },

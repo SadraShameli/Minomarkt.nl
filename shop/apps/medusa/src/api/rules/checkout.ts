@@ -20,13 +20,13 @@ export const checkout: PartRules = {
             address: '/store/shop/cart/:id/details',
             limit: [LimitName.AjaxCart],
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/cart/:id/place',
             limit: [LimitName.CheckoutSubmit],
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/orders/:id',
@@ -34,10 +34,33 @@ export const checkout: PartRules = {
             role: Access.GuestOrCustomer,
         },
         {
+            address: '/store/shop/orders/:id/pay',
+            limit: [LimitName.Reorder],
+            method: Method.Post,
+            role: Access.GuestOrCustomer,
+        },
+        {
+            address: '/store/shop/orders/:id/way',
+            limit: [LimitName.Reorder],
+            method: Method.Post,
+            role: Access.GuestOrCustomer,
+        },
+        {
+            address: '/store/shop/orders/:id/cancel',
+            limit: [LimitName.Reorder],
+            method: Method.Post,
+            role: Access.GuestOrCustomer,
+        },
+        {
+            address: '/store/shop/orders/:id/returned',
+            method: Method.Post,
+            role: Access.GuestOrCustomer,
+        },
+        {
             address: '/store/shop/orders/:id/withdraw',
             limit: [LimitName.SiteForm],
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
     ],
 };

@@ -1,0 +1,225 @@
+import { randomUUID } from 'node:crypto';
+
+import { LinkKind } from '@minomarkt/shared/values/people';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+} from 'vitest';
+
+import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
+import { type StartedShop, startShop } from '../start.ts';
+import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
+
+let shop: StartedShop;
+let accounts: ReturnType<typeof accountsOf>;
+let oldEmail: string;
+let newEmail: string;
+let customerId: string;
+
+async function makeCode(
+    kind: typeof LinkKind.EmailChange | typeof LinkKind.EmailUndo,
+    target: string,
+) {
+    const { code } = await accounts.people.makeLink({
+        kind,
+        subject: customerId,
+        target,
+    });
+    return code;
+}
+
+async function ask(currentPassword: string | null, email = newEmail) {
+    return accounts.post(
+        'account/email',
+        { currentPassword, email },
+        await accounts.tokenOf(customerId),
+    );
+}
+
+function confirm(code: string) {
+    return accounts.post('account/email/confirm', { code });
+}
+
+function undo(code: string) {
+    return accounts.post('account/email/undo', { code });
+}
+
+function signIn(email: string, password = OLD_PASSWORD) {
+    return accounts.post('account/sign-in', {
+        email,
+        password,
+        staySignedIn: false,
+    });
+}
+
+async function addressOfAccount() {
+    return (await accounts.customers.retrieveCustomer(customerId)).email;
+}
+
+function openLinks(kind: LinkKind) {
+    return accounts.people.listOneTimeLinks({
+        kind,
+        subject: customerId,
+        used_at: null,
+    });
+}
+
+beforeAll(async () => {
+    shop = await startShop();
+    accounts = accountsOf(shop);
+});
+
+afterAll(async () => {
+    await shop?.stop();
+});
+
+beforeEach(async () => {
+    oldEmail = newAddress();
+    newEmail = newAddress();
+    customerId = await accounts.makeAccount(oldEmail);
+    await accounts.addPassword(oldEmail, customerId, OLD_PASSWORD);
+});
+
+describe('asking another address', () => {
+    it('writes to both addresses and keeps the old one until then', async () => {
+        expect(await ask(OLD_PASSWORD)).toEqual({
+            answer: { received: true },
+            status: 200,
+        });
+        expect(await accounts.kindsAbout(customerId)).toEqual([
+            'email_change_confirm',
+            'email_change_notice',
+        ]);
+        expect(await addressOfAccount()).toBe(oldEmail);
+        const [undoLink] = await openLinks(LinkKind.EmailUndo);
+        expect(undoLink?.target).toBe(oldEmail);
+    });
+
+    it.each([
+        [null, 400, 'details_missing'],
+        ['ander-woord', 401, 'wrong_password'],
+    ])('needs the current password, not %j', async (typed, status, code) => {
+        expect(await ask(typed)).toMatchObject({ answer: { code }, status });
+        expect(await openLinks(LinkKind.EmailChange)).toEqual([]);
+    });
+
+    it('ends the link of an earlier request', async () => {
+        await ask(OLD_PASSWORD);
+        await ask(OLD_PASSWORD, newAddress());
+        expect(await openLinks(LinkKind.EmailChange)).toHaveLength(1);
+        expect(await openLinks(LinkKind.EmailUndo)).toHaveLength(2);
+    });
+});
+
+describe('confirming another address', () => {
+    it('moves account, password and refusals together', async () => {
+        await accounts.people.createMessageRefusals({
+            email_key: personKeys({ email: oldEmail }).emailKey ?? null,
+            kind: 'review',
+            time: new Date(),
+        });
+        const code = await makeCode(LinkKind.EmailChange, newEmail);
+        expect((await confirm(code)).status).toBe(200);
+        expect(await addressOfAccount()).toBe(newEmail);
+        expect((await accounts.profileOf(customerId))?.confirmed_email).toBe(
+            newEmail,
+        );
+        expect((await signIn(newEmail)).status).toBe(200);
+        expect((await signIn(oldEmail)).status).toBe(401);
+        expect(
+            await accounts.people.listMessageRefusals({
+                email_key: personKeys({ email: newEmail }).emailKey ?? '',
+            }),
+        ).toHaveLength(1);
+        expect(await confirm(code)).toMatchObject({
+            answer: { code: 'link_used' },
+        });
+    });
+
+    it('changes nothing when the address has an account', async () => {
+        await accounts.makeAccount(newEmail);
+        const code = await makeCode(LinkKind.EmailChange, newEmail);
+        expect(await confirm(code)).toMatchObject({
+            answer: { code: 'address_in_use' },
+        });
+        expect(await addressOfAccount()).toBe(oldEmail);
+        expect((await signIn(oldEmail)).status).toBe(200);
+    });
+});
+
+describe('"this was not me"', () => {
+    it('puts the old address back and shuts every other way', async () => {
+        const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
+        await confirm(await makeCode(LinkKind.EmailChange, newEmail));
+        await accounts.addGoogle(newEmail, randomUUID(), customerId);
+        const token = await accounts.tokenOf(customerId);
+        const { answer } = await undo(undoCode);
+        expect(answer.result).toBe('put_back');
+        expect(await addressOfAccount()).toBe(oldEmail);
+        expect(await accounts.isSignedIn(token)).toBe(false);
+        expect(await accounts.providersOf(customerId)).toEqual([]);
+        expect((await signIn(newEmail)).status).toBe(401);
+        expect((await signIn(oldEmail)).status).toBe(401);
+        expect(await accounts.kindsAbout(customerId)).toContain(
+            'email_changed',
+        );
+        const chosen = await accounts.post('account/password/set', {
+            code: answer.passwordCode,
+            password: 'een nieuw woord',
+        });
+        expect(chosen.status).toBe(200);
+        expect((await signIn(oldEmail, 'een nieuw woord')).status).toBe(200);
+    });
+
+    it('cancels a change that was not confirmed yet', async () => {
+        const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
+        const code = await makeCode(LinkKind.EmailChange, newEmail);
+        const { answer } = await undo(undoCode);
+        expect(answer.result).toBe('cancelled');
+        expect(answer.passwordCode).not.toBeNull();
+        expect(await confirm(code)).toMatchObject({
+            answer: { code: 'link_used' },
+        });
+        expect(await addressOfAccount()).toBe(oldEmail);
+    });
+
+    it('asks staff when the old address has another account', async () => {
+        const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
+        await confirm(await makeCode(LinkKind.EmailChange, newEmail));
+        await accounts.makeAccount(oldEmail);
+        const token = await accounts.tokenOf(customerId);
+        expect((await undo(undoCode)).answer).toEqual({
+            passwordCode: null,
+            result: 'by_hand',
+        });
+        expect(await addressOfAccount()).toBe(newEmail);
+        expect(await accounts.isSignedIn(token)).toBe(false);
+        expect(await accounts.kindsAbout(customerId)).toContain(
+            'email_by_hand',
+        );
+    });
+});
+
+describe('an address that staff use too', () => {
+    it('stays the sign-in address of the staff member', async () => {
+        const [identity] = await accounts.auth.listAuthIdentities({
+            app_metadata: { customer_id: customerId },
+        });
+        const id = identity?.id ?? '';
+        await accounts.auth.updateAuthIdentities({
+            app_metadata: { user_id: 'user_invented' },
+            id,
+        });
+        await confirm(await makeCode(LinkKind.EmailChange, newEmail));
+        expect(await addressOfAccount()).toBe(newEmail);
+        expect(await accounts.providersOf(customerId)).toEqual([]);
+        const [own] = await accounts.auth.listProviderIdentities({
+            auth_identity_id: id,
+        });
+        expect(own?.entity_id).toBe(oldEmail);
+    });
+});

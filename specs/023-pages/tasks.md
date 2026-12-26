@@ -113,7 +113,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Routes
 
-- [ ] **P23-T012 [P] Routes of pages**
+- [x] **P23-T012 [P] Routes of pages**
   - Files: `apps/web/src/app/(site)/page.tsx`, `apps/web/src/app/(site)/[...path]/page.tsx`
   - Does: home and every other page by its address; `notFound()` before anything is sent; cache by `page:<id>`; preview through P06; pages with a password never from the public cache
   - Lines: `FR-057`, `Pages`
@@ -121,7 +121,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each of the 15 pages of the inventory is found at its own address on the local shop and gets the right view or screen block
   - Tests: `tests/e2e/pages-of-the-site/routes.spec.ts`: each page, unknown address, draft
 
-- [ ] **P23-T013 [P] Plain page**
+- [x] **P23-T013 [P] Plain page**
   - Files: `apps/web/src/views/plain/plain-view.tsx`, `apps/web/src/views/parts/contents.tsx`, `reading-line.tsx`, `headings.ts`
   - Does: opening with photo or cloche, contents from three headings on, the marker that follows the reading, the line on top, all blocks in order. As in `assets/scripts/reading`: a chosen link stays marked until the page has landed on its title, which then plays its entrance once more; the last title can always be reached by the marker; the list scrolls along when it is longer than the screen
   - Lines: `FR-057`
@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Home
 
-- [ ] **P23-T014 [P] Data of the home page**
+- [x] **P23-T014 [P] Data of the home page**
   - Files: `apps/web/src/views/home/home-data.ts`, `dish-groups.ts`
   - Does: the table "Home" of the plan: which block fills which layer, groups of dishes, one group for pizza, at most 6, photo needed, address sentence, drawing per quote
   - Lines: `FR-057`
@@ -164,7 +164,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Shop, about, contact and catering
 
-- [ ] **P23-T018 [P] Shared parts of these pages**
+- [x] **P23-T018 [P] Shared parts of these pages**
   - Files: `apps/web/src/views/parts/visit.tsx`, `questions.tsx`, `photo-strip.tsx`, `rest.tsx`
   - Does: hours, contact, status and map by the switches of the block Google map; questions with title, text, photo and link; the sliding photo row; the panel for blocks that are left
   - Lines: `FR-057`
@@ -227,7 +227,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for a word; without answer the list stays with a sentence above it
   - Tests: `find-articles.test.ts`: order of the search, no answer, nothing found
 
-- [ ] **P23-T027 [P] Article**
+- [x] **P23-T027 [P] Article**
   - Files: `apps/web/src/views/article/article-view.tsx`, `article-text.tsx`, `related-articles.ts`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: opening with photo and dates, contents and reading line, text with each allowed element and its entrance, "Meer uit de kennisbank"
   - Lines: `FR-057`
@@ -235,7 +235,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the 8 articles can be shown with every element they use; related ones follow the plan's rule
   - Tests: `related-articles.test.ts`: same topic first, last article, only two articles
 
-- [ ] **P23-T028 [P] Dish names as links**
+- [x] **P23-T028 [P] Dish names as links**
   - Files: `apps/web/src/views/article/dish-links.ts`, `article-text.tsx`
   - Does: walks through the text of Payload and makes a link of each dish name in bullet lists, by the rule of the plan. Names come from the cached menu, so a new dish works without saving the article
   - Lines: `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`
@@ -268,7 +268,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both pages look as today, also on paper
   - Tests: `tests/e2e/pages-of-the-site/legal.spec.ts`: contents, link to the switches from the privacy page, print view
 
-- [ ] **P23-T032 [P] Page behind a password**
+- [x] **P23-T032 [P] Page behind a password**
   - Files: `apps/web/src/views/password/password-view.tsx`, `open-page-action.ts`
   - Does: the notice page of P05 with lock, field and "Pagina openen"; `openPage` of P06; the sign shakes softly after a wrong word and the field keeps its focus
   - Lines: `FR-057`

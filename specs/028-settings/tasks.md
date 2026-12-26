@@ -43,7 +43,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: same table: API, Google Maps API Key, Google Maps Place ID, Google Maps Place Name, Postcode.eu API Key, Postcode.eu API Secret, Bird API Key, Bird afzender, SMS naar klanten
   - Waits for: P28-T003, P28-T004
   - Done when: the sender follows Bird's rule, Postcode.eu needs both or none, a missing Bird key with SMS on warns, a test shop refuses to take a live key of Mollie that somebody types, and shows a live key that moved as "ingesteld, wordt hier niet gebruikt", a missing key of Lettermint warns, and no closed key ever reaches the browser
-- [ ] **P28-T009** [P] **Ordering.** `ordering.tsx`, `ordering.test.tsx`. Also `ordering.waysToPay`, `ordering.payMethods`, `ordering.reopensAt`, `ordering.vatDay`, `ordering.lowStockAt`, `ordering.cartDays`, `ordering.cartDaysAccount` and `ordering.withdrawalEnabled`.
+- [x] **P28-T009** [P] **Ordering.** `ordering.tsx`, `ordering.test.tsx`. Also `ordering.waysToPay`, `ordering.payMethods`, `ordering.reopensAt`, `ordering.vatDay`, `ordering.lowStockAt`, `ordering.cartDays`, `ordering.cartDaysAccount` and `ordering.withdrawalEnabled`.
   - Lines: same table: Shop, Shopping, Enable Shopping, Toon "Geen servicekosten bij afhalen", Statiegeld tonen; table "Pickup and order limits": Bestellimieten, Max artikelen per bestelling, Max gewicht per bestelling (kg), Max per product, Afrekenen, Opgeslagen adressen tonen bij afrekenen
   - Waits for: P28-T003, P28-T004, P28-T020
   - Done when: a normal save cannot change `ordering.enabled`, "Apart op de bon" cannot be chosen before the bookkeeper's answer, the last way of paying cannot go off, and another VAT day warns that it counts for new orders only
@@ -67,7 +67,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Newsletter": Nieuwsbrief inschakelen, E-mailprovider, Webhook secret, Webhook-URL voor je e-mailprovider; table "Also in use, missing above": Brevo API-sleutel, Brevo lijst-ID
   - Waits for: P28-T003, P28-T004
   - Done when: the address for Brevo can be copied, only by an owner, and the moved secret stays the same
-- [ ] **P28-T015** [P] **Telegram.** `telegram.tsx`, `telegram.test.tsx`, `workflows/settings/save-chats.ts`, `save-chats.test.ts`.
+- [x] **P28-T015** [P] **Telegram.** `telegram.tsx`, `telegram.test.tsx`, `workflows/settings/save-chats.ts`, `save-chats.test.ts`.
   - Lines: table "Telegram and staff": Notificaties, Kanalen, Type, Inschakelen, Bot token, Ontvangers, Label, Chat ID, Ingeschakeld, Gebeurtenissen, Webhook secret, Webhook basis-URL (lokaal testen), Webhook, Formulierinzendingen in de chat
   - Waits for: P28-T003, P28-T004, P28-T025
   - Done when: a wrong bot key is refused before saving, the name of the bot is shown, a double chat number is refused, and the local address is neither shown nor used on the live shop
@@ -75,15 +75,15 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Search": Algolia, Algolia inschakelen, Application ID, Search API Key, Write API Key
   - Waits for: P28-T003, P28-T004
   - Done when: a key that may write is refused as search key, and the page says that a new application or key starts one full rebuild, which P15 does
-- [ ] **P28-T017** [P] **Error reports.** `errors.tsx`, `errors.test.tsx`.
+- [x] **P28-T017** [P] **Error reports.** `errors.tsx`, `errors.test.tsx`.
   - Lines: table "Error reports": General, Sentry inschakelen, Omgeving, Stuur PII mee, PHP, PHP DSN, Traces sample rate, Browser, Browser DSN, Browser traces sample rate, Session replay rate, Error replay rate
   - Waits for: P28-T003, P28-T004, P28-T021
   - Done when: switches and rates count at once, a new server address offers the restart, and an empty browser address uses the one of the server
-- [ ] **P28-T018** [P] **Google.** `google.tsx`, `google.test.tsx`. Also `google.tagManagerId`, `google.measurementId`, `google.measurementSecret`, `google.merchantAccountId` and `google.merchantDataSource`. The button uses `POST /admin/shop/google/connect`, the state comes from `connectionState`, both P27's.
+- [x] **P28-T018** [P] **Google.** `google.tsx`, `google.test.tsx`. Also `google.tagManagerId`, `google.measurementId`, `google.measurementSecret`, `google.merchantAccountId` and `google.merchantDataSource`. The button uses `POST /admin/shop/google/connect`, the state comes from `connectionState`, both P27's.
   - Lines: table "Google": Verbinding, OAuth Client ID, OAuth Client Secret, Bedrijfsprofiel, Menukaart synchroniseren inschakelen, Google-account-ID, Google-locatie-ID, Rapportcijfers, GA4-property-ID, Search Console-property, Klantlogin; table "Also in use, missing above": Client ID voor Inloggen met Google, Client secret voor Inloggen met Google
   - Waits for: P28-T003, P28-T004, P28-T021, P27-T002, P27-T003
   - Done when: each of the four permissions shows its own state, one that is missing leaves the other three working, the menu cannot be switched on without its own permission and both numbers, and the return address can be copied
-- [ ] **P28-T019** [P] **Messages on or off.** `messages.tsx`, `messages.test.tsx`. Also one switch per place for each alert, and `messages.shopMailbox`.
+- [x] **P28-T019** [P] **Messages on or off.** `messages.tsx`, `messages.test.tsx`. Also one switch per place for each alert, and `messages.shopMailbox`.
   - Lines: FR-039 (FR-062 is finished by P20)
   - Waits for: P28-T003, P28-T004, P20-T001
   - Done when: every kind of the registry has a switch without a list of its own here, and switching off the order confirmation warns that the customer gets nothing; a new mailbox shows that it waits for its confirmation (`change-mailbox` of P20)
@@ -94,7 +94,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T001, P28-T004, P02-T052
   - Done when: `place-order` refuses with `ordering_off` from that moment, `enter-order` and paying a placed order still work, the switch shows who and when, and stopping twice gives `already_done`
-- [ ] **P28-T021** **Empty the caches, and restart.** `workflows/system/refresh-site.ts`, `restart.ts`, `refresh-site.test.ts`, `api/admin/shop/system/refresh/route.ts`, `api/admin/shop/system/restart/route.ts`, `restart.test.ts`, `admin/components/settings/system-actions.tsx`. `restart` writes the mark `restart:wanted` in Redis with the order worker, site, server; P01-T024 does the looking and stopping.
+- [x] **P28-T021** **Empty the caches, and restart.** `workflows/system/refresh-site.ts`, `restart.ts`, `refresh-site.test.ts`, `api/admin/shop/system/refresh/route.ts`, `api/admin/shop/system/restart/route.ts`, `restart.test.ts`, `admin/components/settings/system-actions.tsx`. `restart` writes the mark `restart:wanted` in Redis with the order worker, site, server; P01-T024 does the looking and stopping.
   - Lines: "Empty the caches"
   - Waits for: P28-T001, P06-T019
   - Done when: every cache name of content.md is refreshed, sessions, limits, locks and codes stay, the answer names what did not answer, `/cache` of P17 uses the same workflow, and the tests of `restart` cover a program that does not come back, a second press, and Redis that is away
@@ -145,7 +145,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Waits for: P28-T003, P28-T004
   - Done when: the page shows who stopped the jobs and when, and "Status" says it on top
 
-- [ ] **P28-T043** **One own test order.** `workflows/system/make-order-pass.ts`, `modules/system/order-pass.ts`, `order-pass.test.ts`, `api/admin/shop/ordering/pass/route.ts`, `api/internal/order-pass/route.ts`, `admin/components/settings/order-pass.tsx`. `orderPassWorks` and `useOrderPass` for P02 and P13.
+- [x] **P28-T043** **One own test order.** `workflows/system/make-order-pass.ts`, `modules/system/order-pass.ts`, `order-pass.test.ts`, `api/admin/shop/ordering/pass/route.ts`, `api/internal/order-pass/route.ts`, `admin/components/settings/order-pass.tsx`. `orderPassWorks` and `useOrderPass` for P02 and P13.
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T020
   - Done when: the tests cover ordering that is on (no pass is made), a staff member who is refused, a second link that ends the first, 61 minutes, two orders at once with one code of which one wins, a checkout that was refused and keeps the code, and a log row that never holds the code

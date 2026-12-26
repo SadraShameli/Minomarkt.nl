@@ -7,6 +7,7 @@ import { SLOTS } from '~/app/(site)/slots';
 import { MessagePlace } from '~/components/messages';
 import { ReportSettings } from '~/features/error-reports';
 
+import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
 import { PlaceBoundary } from './place-boundary';
 
 const LATIN_LETTERS = new URL(
@@ -52,6 +53,7 @@ export function PageBase({ children }: { children: ReactNode }) {
             <head>
                 <ReportSettings />
                 {Early && <Early />}
+                <EarlyPresses />
             </head>
             <body>
                 {providers.reduceRight(
@@ -60,6 +62,7 @@ export function PageBase({ children }: { children: ReactNode }) {
                     ),
                     page,
                 )}
+                <EarlyPressesAnswer />
             </body>
         </html>
     );

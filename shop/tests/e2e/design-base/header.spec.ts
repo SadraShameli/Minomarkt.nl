@@ -5,7 +5,9 @@ const WIDE = { height: 800, width: 1081 };
 test.use({ viewport: WIDE });
 
 function partsOf(page: Page) {
-    const header = page.getByRole('banner');
+    const header = page.getByRole('group', {
+        name: 'Voorbeeld van de bovenbalk',
+    });
     return {
         header,
         item: (name: string) =>
@@ -20,6 +22,13 @@ function partsOf(page: Page) {
 
 test.beforeEach(async ({ page }) => {
     await page.goto('/onderdelen/');
+    await partsOf(page).header.evaluate((bar) => {
+        bar.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+});
+
+test('the page has one banner', async ({ page }) => {
+    await expect(page.getByRole('banner')).toHaveCount(1);
 });
 
 test('a click opens the panel, pointing does not', async ({ page }) => {

@@ -97,6 +97,12 @@ export function splitValues(values: string): string[] {
     return [...new Set(values.split(SEPARATOR).filter(Boolean))];
 }
 
+export function cleanWord(word: string): string {
+    return [...word.trim().replaceAll(/\s+/g, ' ')]
+        .slice(0, LONGEST_WORD)
+        .join('');
+}
+
 export function isSameList(
     one: readonly string[],
     other: readonly string[],
@@ -107,7 +113,7 @@ export function isSameList(
     );
 }
 
-const severalValues = createMultiParser<string[]>({
+export const severalValues = createMultiParser<string[]>({
     eq: isSameList,
     parse: (values) => splitValues(values.join(SEPARATOR)),
     serialize: (values) =>
@@ -320,9 +326,7 @@ export function selectionOf(
                 !isPlaceOfLabel(label, place),
         ),
         place,
-        word: [...values.word.trim().replaceAll(/\s+/g, ' ')]
-            .slice(0, LONGEST_WORD)
-            .join(''),
+        word: cleanWord(values.word),
     };
 }
 

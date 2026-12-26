@@ -28,6 +28,7 @@ import { useOrderActions } from './order-actions';
 import { useVisitor } from './visitor';
 
 const REST_MS = 80;
+const ADD_ALL = 'Hele pakket in winkelmandje';
 
 type OrderedDish = Pick<
     DishCard,
@@ -48,7 +49,6 @@ interface OrderDishProps extends ButtonLook {
 
 interface OrderPackageProps extends ButtonLook {
     readonly dishes: readonly DishInPackage[];
-    readonly isShort?: boolean;
     readonly offered: OrderedPackage;
 }
 
@@ -168,15 +168,11 @@ function OrderDish({
 function OrderPackage({
     children,
     dishes,
-    isShort = false,
     offered,
     ...look
 }: OrderPackageProps) {
     const { addPackage } = useOrderActions();
     const needsChoices = packageNeedsChoices(offered, dishes);
-    const addText = isShort
-        ? 'In winkelmandje'
-        : 'Hele pakket in winkelmandje';
 
     return (
         <OpeningButton
@@ -198,7 +194,7 @@ function OrderPackage({
                           })
             }
         >
-            {children ?? (needsChoices ? 'Stel samen' : addText)}
+            {children ?? (needsChoices ? 'Stel samen' : ADD_ALL)}
         </OpeningButton>
     );
 }

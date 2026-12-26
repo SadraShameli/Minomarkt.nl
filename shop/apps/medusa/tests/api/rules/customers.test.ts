@@ -1,9 +1,11 @@
 import { LimitName } from '@minomarkt/shared/limits';
+import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it } from 'vitest';
 
-import { findRule } from '../../../src/api/rules/index.ts';
+import { findRule, LAYOUTS } from '../../../src/api/rules/index.ts';
 import { Access } from '../../../src/api/rules/types.ts';
+import { layoutFor } from '../../../src/modules/staff/access/layouts.ts';
 
 describe('the addresses of customers', () => {
     it.each([
@@ -65,5 +67,44 @@ describe('the addresses of customers', () => {
     it('count a search as looking at personal data', () => {
         const rule = findRule('POST', '/admin/shop/people/find');
         expect(rule?.limit).toContain(LimitName.AdminPersonalData);
+    });
+});
+
+describe("Medusa's own page for promotions", () => {
+    function hiddenFor(zone: string, role: Role): string[] {
+        const { default_configuration: stored } = layoutFor(
+            LAYOUTS,
+            zone,
+            role,
+        );
+        return Object.entries(stored?.configuration.widgets ?? {})
+            .filter(([, { hidden }]) => hidden)
+            .map(([id]) => id);
+    }
+
+    it.each(Object.values(Role))('shows only our own blocks to %s', (role) => {
+        expect(hiddenFor('promotion.list', role)).toEqual([
+            'core:PromotionListTable',
+        ]);
+        expect(hiddenFor('promotion.details', role)).toEqual(
+            expect.arrayContaining([
+                'core:CampaignSection',
+                'core:PromotionConditionsSection:rules',
+                'core:PromotionConditionsSection:target-rules',
+                'core:PromotionGeneralSection',
+            ]),
+        );
+        expect(hiddenFor('sidebar', role)).toContain(
+            'nav-child:/promotions:/campaigns',
+        );
+    });
+
+    it('is not in the menu of staff', () => {
+        expect(hiddenFor('sidebar', Role.Staff)).toContain(
+            'core:nav:/promotions',
+        );
+        expect(hiddenFor('sidebar', Role.Owner)).not.toContain(
+            'core:nav:/promotions',
+        );
     });
 });

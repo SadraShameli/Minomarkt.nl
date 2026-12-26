@@ -1,4 +1,4 @@
-import type { CartLine } from '@minomarkt/shared/shapes/cart';
+import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import type { LineChoice } from '@minomarkt/shared/shapes/choices';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
@@ -84,19 +84,25 @@ function answer(groupId: string, choiceId: string): LineChoice {
     };
 }
 
-function orderedLine(dishId: string, choices: LineChoice[] = []): CartLine {
+function orderedLine(
+    itemId: string,
+    dishId: string,
+    choices: LineChoice[] = [],
+): CartPackage['lines'][number] {
     return {
         address: dishId,
         choices,
         depositCents: 0,
         dishId,
         googleId: dishId,
-        id: dishId,
+        id: itemId,
+        itemId,
         maximumPieces: 20,
         name: dishId,
         photo: null,
         pieceCents: 1000,
         pieces: 1,
+        position: 0,
         problems: [],
         totalCents: 1000,
         wasPieceCents: null,
@@ -159,20 +165,24 @@ describe('the price and the most packages', () => {
 
     it('stays within the limits per dish and per order', () => {
         const room = {
-            inCart: 0,
             maxItems: 100,
             maxPerDish: 20,
-            ofDish: () => 0,
+            piecesPerDish: new Map<string, number>(),
         };
         expect(mostPackages(PARTS, room)).toBe(10);
         expect(mostPackages(PARTS, { ...room, maxItems: 12 })).toBe(2);
         expect(
             mostPackages(PARTS, {
                 ...room,
-                ofDish: (id) => (id === 'cola' ? 14 : 0),
+                piecesPerDish: new Map([['cola', 14]]),
             }),
         ).toBe(3);
-        expect(mostPackages(PARTS, { ...room, inCart: 100 })).toBe(1);
+        expect(
+            mostPackages(PARTS, {
+                ...room,
+                piecesPerDish: new Map([['salade', 100]]),
+            }),
+        ).toBe(1);
     });
 });
 
@@ -182,9 +192,9 @@ describe('changing a package', () => {
             PARTS,
             {
                 lines: [
-                    orderedLine('kapsalon', [answer('sauce', 'garlic')]),
-                    orderedLine('pizza', [answer('size', 'gone')]),
-                    orderedLine('cola'),
+                    orderedLine('first', 'kapsalon', [answer('sauce', 'garlic')]),
+                    orderedLine('second', 'pizza', [answer('size', 'gone')]),
+                    orderedLine('third', 'cola'),
                 ],
             },
             [],

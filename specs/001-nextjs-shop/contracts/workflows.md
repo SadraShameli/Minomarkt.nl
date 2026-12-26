@@ -35,6 +35,7 @@ Every workflow is in one table of this file, with the part that makes it. The na
 | `request:<id>`, `request-sender:<form>:<key>`, `newsletter:<email_key>` | Form requests and the newsletter |
 | `card:<order>:<chat>`, `telegram:<chat>:<user>` | One Telegram card; one person's messages after each other |
 | `catalogue` | Saving dishes, choices, terms and packages. One lock for all, because they share groups, terms and the hidden product "Keuzes" |
+| `entered-order:<key>` | One order that the owner enters, with the key of its confirmation |
 | `google-menu` | One menu to Google at a time |
 
 ## Cart
@@ -156,8 +157,8 @@ A payment that goes back by itself (M3) takes the same way with its own key, out
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
 | `change-order` | Owner. Only in `waiting_for_payment`, `received` and `preparing`; after "ready" a refund is the way | M13, in this order: preview; close the open payment, for a cash order with `close-cash-payment`; Medusa's order edit with the new lines; stock of choices; our discounts, written last **before** the confirm, because the confirm calculates the amount; Medusa's `confirmOrderEditRequestWorkflow`, which by itself updates or makes the payment collection (we never make a second one); **then we cancel a collection for which nothing is open any more, in whole cents**: Medusa leaves the old one when a cash order becomes zero or a difference turns negative, and can make one for a rest below a cent; a cash order gets no new cash payment, `record-cash` takes the new amount at pickup; a `change` row; then, after the workflow is finished, `start-payment` for more or `sendRefund` with the purpose `difference` for less | P02 |
-| `enter-order` | Owner | Makes a cart for the customer and starts `place-order` with the owner as person and the channel `dashboard`. So there is one way to an order, with the same place, coupon, points and amounts. Medusa's draft orders are not used | P02 |
-| `change-contact` | Owner | Name, phone, email | P02 |
+| `enter-order` | Owner | Makes a cart for the customer and starts `place-order` with the owner as person and the channel `dashboard`. So there is one way to an order, with the same place, coupon, points and amounts. Medusa's draft orders are not used. `enterOrder` is a function with separate runs: the same key finds its cart again, and a refusal removes the cart. `previewEnteredOrder` gives the amounts and holds nothing. `queue-payment-link` sends the link | P02 |
+| `change-contact` | Owner | Name, phone, email. Not on a cancelled order. The keys on `order_record` follow | P02 |
 
 ## Order steps
 
@@ -287,7 +288,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `make-report`, `make-tax-report` | Staff, owner | A file of a report; a large one and the order export go to `report_file` in the background | P19 |
 | `send-report` | Jobs of 09:00 and 21:00 | A report to the chats, once per day | P19 |
 | `send-order-event`, `send-algolia-order` | Events of an order, job `outside-copies` | `order_placed` and `purchase` to Google; the order to Algolia | P26 |
-| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself | P27 |
+| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself. The return starts `finish-google-connection` through `finishConnection`, which also logs an attempt that was refused, cancelled or failed | P27 |
 | `sync-google-menu` | Job, command | The menu on the business profile | P27 |
 | `send-product`, `remove-product` | `shop.dish.changed`, jobs | A dish in Merchant Center | P27 |
 

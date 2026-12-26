@@ -41,6 +41,7 @@ it('removes old jobs and unknown addresses and gives the numbers', async () => {
     await expect(answer.json()).resolves.toEqual({
         finishedJobs: 2,
         photosPassedOn: 0,
+        photosWaiting: 0,
         unknownAddresses: 1,
     });
     expect(remove.mock.calls[0]?.[0].where.and[1]).toEqual({
@@ -57,11 +58,20 @@ it('fails loud when something stays', async () => {
     await expect(POST()).rejects.toThrow('still there');
 });
 
-it('sends photos again that Medusa did not hear about', async () => {
+it('passes on the photos that wait and counts the ones that stay', async () => {
     remove.mockResolvedValue({ docs: [], errors: [] });
-    find.mockResolvedValue({ docs: [{ id: 1 }, { id: 2 }] });
-    passOnPhoto.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    find.mockResolvedValue({ docs: [{ id: 1 }, { id: 2 }, { id: 3 }] });
+    passOnPhoto
+        .mockResolvedValueOnce(true)
+        .mockResolvedValueOnce(false)
+        .mockResolvedValueOnce(true);
     await expect((await POST()).json()).resolves.toMatchObject({
-        photosPassedOn: 1,
+        photosPassedOn: 2,
+        photosWaiting: 1,
     });
+    expect(find.mock.calls[0]?.[0]).toMatchObject({
+        collection: 'media',
+        where: { waitsForShop: { equals: true } },
+    });
+    expect(passOnPhoto.mock.calls.map(([, id]) => id)).toEqual([1, 2, 3]);
 });

@@ -1,17 +1,13 @@
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
-import * as z from 'zod';
+import {
+    type PhotoUse,
+    PhotoUses,
+    type ReplacedPhoto,
+} from '@minomarkt/shared/shapes/photos';
 
 import { environment } from '~/environment';
 
 const LONGEST_WAIT_MS = 10_000;
-
-const PhotoPlace = z.enum(['category', 'company', 'product', 'restaurant']);
-export type PhotoPlace = z.infer<typeof PhotoPlace>;
-
-const PhotoUses = z.object({
-    uses: z.array(z.object({ name: z.string(), place: PhotoPlace })),
-});
-export type PhotoUses = z.infer<typeof PhotoUses>['uses'];
 
 async function askMedusa(
     question: string,
@@ -36,7 +32,7 @@ async function askMedusa(
     return response.json();
 }
 
-export async function readPhotoUses(id: string): Promise<PhotoUses> {
+export async function readPhotoUses(id: string): Promise<PhotoUse[]> {
     const question = new URLSearchParams({ photo: id });
     return PhotoUses.parse(await askMedusa(`?${question}`)).uses;
 }
@@ -46,7 +42,7 @@ export async function sendNewPhoto(
     userId: string,
 ): Promise<void> {
     await askMedusa('', {
-        body: JSON.stringify({ photo, userId }),
+        body: JSON.stringify({ photo, userId } satisfies ReplacedPhoto),
         method: 'POST',
     });
 }

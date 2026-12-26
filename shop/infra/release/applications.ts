@@ -112,8 +112,11 @@ const MAY_BE_EMPTY: readonly string[] = [
     'TEST_RECEIVERS',
 ];
 
+const HEADERS_ONLY_INSIDE = ['x-middleware-rewrite'] as const;
+
 interface Address {
     readonly host: HostSetting;
+    readonly middlewares?: readonly string[];
     readonly paths: readonly string[];
     readonly port: number;
 }
@@ -162,6 +165,23 @@ type Settings = Application['settings'];
 
 export function nameOf(place: Place, program: Program): string {
     return `shop-${place}-${program}`;
+}
+
+export function headerRules(place: Place) {
+    const name = `shop-${place}-headers`;
+    return {
+        content: [
+            'http:',
+            '  middlewares:',
+            `    ${name}:`,
+            '      headers:',
+            '        customResponseHeaders:',
+            ...HEADERS_ONLY_INSIDE.map((header) => `          ${header}: ""`),
+            '',
+        ].join('\n'),
+        middleware: `${name}@file`,
+        path: `dynamic/${name}.yml`,
+    };
 }
 
 export function packageOf(image: ShopImage): string {
@@ -252,6 +272,7 @@ export function describeApplications(place: Place): readonly Application[] {
         folder: '/measurements',
         name: `shop-${place}-measurements`,
     };
+    const middlewares = [headerRules(place).middleware];
     const measuring: Settings = { MEASUREMENTS_FOLDER: measurements.folder };
     const usual = {
         addresses: [],
@@ -268,9 +289,21 @@ export function describeApplications(place: Place): readonly Application[] {
         {
             ...usual,
             addresses: [
-                { host: HostSetting.Site, paths: ['/'], port: 3000 },
+                {
+                    host: HostSetting.Site,
+                    middlewares,
+                    paths: ['/'],
+                    port: 3000,
+                },
                 ...(place === Place.Live
-                    ? [{ host: HostSetting.Second, paths: ['/'], port: 3000 }]
+                    ? [
+                          {
+                              host: HostSetting.Second,
+                              middlewares,
+                              paths: ['/'],
+                              port: 3000,
+                          },
+                      ]
                     : []),
             ],
             disks: [photos, measurements],

@@ -6,15 +6,8 @@ import { POST } from '../../../../../src/api/store/shop/cart/[id]/details/route.
 import type { VisitorRequest } from '../../../../../src/api/store/shop/visitor.ts';
 import { readProblem } from '../../../../../src/lib/problem.ts';
 
-const { readCustomer, run } = vi.hoisted(() => ({
-    readCustomer: vi.fn(),
-    run: vi.fn(),
-}));
+const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock(
-    '../../../../../src/modules/people/access/require-customer.ts',
-    () => ({ readCustomer }),
-);
 vi.mock('../../../../../src/workflows/cart/set-details.ts', () => ({
     setDetails: () => ({ run }),
 }));
@@ -29,8 +22,9 @@ vi.mock('../../../../../src/workflows/checkout/own-cart.ts', () => ({
 const json = vi.fn();
 const response = { set: () => ({ json }) } as unknown as MedusaResponse;
 
-function send(details: object) {
+function send(details: object, customerId?: string) {
     const request = {
+        auth_context: customerId && { actor_id: customerId },
         body: { details, key: 'invented-key-1' },
         params: { id: 'cart_1' },
         scope: {
@@ -46,7 +40,6 @@ function send(details: object) {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    readCustomer.mockResolvedValue(null);
 });
 
 describe('saving the details', () => {
@@ -65,8 +58,10 @@ describe('saving the details', () => {
     });
 
     it('takes the address of the account of a customer', async () => {
-        readCustomer.mockResolvedValue({ customerId: 'cus_1' });
-        await send({ email: 'other@example.test', firstName: 'Sam' });
+        await send(
+            { email: 'other@example.test', firstName: 'Sam' },
+            'cus_1',
+        );
         expect(run.mock.calls[0]?.[0].input).toMatchObject({
             actor: { customerId: 'cus_1', kind: 'customer' },
             details: { email: 'account@example.test', firstName: 'Sam' },
