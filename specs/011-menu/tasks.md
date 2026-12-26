@@ -221,7 +221,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group D: Dish and package pages
 
-- [ ] **P11-T030** [P] Dish page: opening
+- [x] **P11-T030** [P] Dish page: opening
   - **Files**: `shop/apps/web/src/features/dish/page/dish-opening.tsx`, `shop/apps/web/src/features/dish/page/dish-photos.tsx`, `shop/apps/web/src/features/dish/page/direct-order.tsx`, `shop/apps/web/src/features/dish/page/dish-bar.tsx`
   - **Lines**: FR-001, FR-002, FR-003, FR-004, SC-005
   - **Waits for**: P11-T015

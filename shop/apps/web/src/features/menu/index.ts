@@ -20,6 +20,7 @@ export {
 } from './dish-price';
 export { DishRow } from './dish-row';
 export {
+    DirectOrderField,
     type DishChange,
     type OrderActions,
     OrderActionsContext,

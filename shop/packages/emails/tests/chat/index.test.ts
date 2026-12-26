@@ -7,6 +7,7 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
+import { readButton } from '../../src/chat/buttons.ts';
 import { chatMessages } from '../../src/chat/index.ts';
 import { LONGEST_TEXT } from '../../src/chat/markup.ts';
 import { CHAT_MESSAGES } from '../../src/registry.ts';
@@ -70,9 +71,11 @@ describe('every sample', () => {
         expect(text.length).toBeLessThanOrEqual(LONGEST_TEXT);
         expect(text).not.toMatch(/undefined|null|NaN|\[object|wp-admin/);
         for (const button of buttons.flat()) {
-            expect(button).toMatchObject({
-                url: expect.stringMatching(/^https:\/\/dashboard\.example/),
-            });
+            if ('data' in button) {
+                expect(readButton(button.data)).not.toBeNull();
+            } else {
+                expect(button.url).toMatch(/^https:\/\/dashboard\.example/);
+            }
         }
     });
 
