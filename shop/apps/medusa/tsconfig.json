@@ -1,0 +1,25 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "emitDecoratorMetadata": true,
+        "experimentalDecorators": true,
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "noEmit": false,
+        "outDir": ".medusa/server",
+        "rewriteRelativeImportExtensions": true,
+        "rootDir": ".",
+        "verbatimModuleSyntax": false
+    },
+    "include": [
+        "*.ts",
+        "src",
+        "tests",
+        ".medusa/types"
+    ],
+    "exclude": [
+        "node_modules",
+        ".medusa/server",
+        ".medusa/admin"
+    ]
+}

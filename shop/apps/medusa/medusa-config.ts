@@ -1,0 +1,77 @@
+import utils = require('@medusajs/framework/utils');
+import settings = require('./src/environment');
+
+const environment = settings.readEnvironment();
+const redisUrl = environment.REDIS_URL;
+
+module.exports = utils.defineConfig({
+    projectConfig: {
+        databaseUrl: environment.MEDUSA_DATABASE_URL,
+        redisUrl,
+        workerMode: environment.WORKER_MODE,
+        http: {
+            storeCors: environment.SITE_ADDRESS,
+            adminCors: environment.DASHBOARD_ADDRESS,
+            authCors: environment.DASHBOARD_ADDRESS,
+            jwtSecret: environment.JWT_SECRET,
+            cookieSecret: environment.COOKIE_SECRET,
+        },
+    },
+    admin: {
+        disable: environment.WORKER_MODE === settings.WorkerMode.Worker,
+    },
+    plugins: [
+        {
+            resolve: '@medusajs/cloud',
+            options: { disabled: true },
+        },
+    ],
+    modules: [
+        {
+            resolve: '@medusajs/medusa/auth',
+            options: {
+                mfa: { encryption_key: environment.MFA_ENCRYPTION_KEY },
+                providers: [
+                    {
+                        resolve: '@medusajs/medusa/auth-emailpass',
+                        id: 'emailpass',
+                    },
+                ],
+            },
+        },
+        {
+            resolve: '@medusajs/medusa/event-bus-redis',
+            options: { redisUrl },
+        },
+        {
+            resolve: '@medusajs/medusa/workflow-engine-redis',
+            options: { redis: { redisUrl } },
+        },
+        {
+            resolve: '@medusajs/medusa/locking',
+            options: {
+                providers: [
+                    {
+                        resolve: '@medusajs/medusa/locking-redis',
+                        id: 'locking-redis',
+                        is_default: true,
+                        options: { redisUrl },
+                    },
+                ],
+            },
+        },
+        {
+            resolve: '@medusajs/medusa/caching',
+            options: {
+                providers: [
+                    {
+                        resolve: '@medusajs/medusa/caching-redis',
+                        id: 'caching-redis',
+                        is_default: true,
+                        options: { redisUrl },
+                    },
+                ],
+            },
+        },
+    ],
+});
