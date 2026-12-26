@@ -48,18 +48,6 @@ export const account: PartRules = {
             role: Access.Site,
         },
         {
-            address: '/store/shop/privacy',
-            limit: [LimitName.SiteForm],
-            method: Method.Post,
-            role: Access.Customer,
-        },
-        {
-            address: '/store/shop/privacy/confirm',
-            limit: [LimitName.SiteForm],
-            method: Method.Post,
-            role: Access.Site,
-        },
-        {
             address: '/store/shop/account/link',
             limit: [
                 LimitName.MagicLinkIp,
@@ -76,6 +64,30 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/account/link/use',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/privacy',
+            limit: [LimitName.SiteForm],
+            method: Method.Post,
+            role: Access.Customer,
+        },
+        {
+            address: '/store/shop/privacy/confirm',
+            limit: [LimitName.SiteForm],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/orders/:id/again',
+            limit: [LimitName.Reorder, LimitName.ReorderClick],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/sign-in',
+            limit: [LimitName.LoginIp, LimitName.LoginUser],
             method: Method.Post,
             role: Access.Site,
         },
