@@ -14,6 +14,23 @@ export {
     termDescription,
     textDescription,
 } from './descriptions';
+export { DishTags } from './dish-tags';
+export {
+    articleMetadata,
+    categoryMetadata,
+    closedMetadata,
+    contentPageMetadata,
+    dishMetadata,
+    menuBoardMetadata,
+    type MetadataFacts,
+    missingMetadata,
+    packageMetadata,
+    packagesMetadata,
+    searchMetadata,
+    siteMetadata,
+    tagMetadata,
+    termMetadata,
+} from './metadata';
 export { StructuredData } from './structured-data';
 export { cateringNode } from './structured-data/catering';
 export { dishNode } from './structured-data/dish';
