@@ -3,7 +3,7 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { render, screen, within } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { OrderHidden, Unseen } from '~/features/order/order-hidden';
@@ -62,6 +62,10 @@ beforeEach(() => {
     vi.resetAllMocks();
     readers.readSettings.mockResolvedValue(EXAMPLE_SETTINGS);
     readers.readSession.mockResolvedValue(null);
+});
+
+afterEach(() => {
+    vi.useRealTimers();
 });
 
 describe('the order on its page', () => {
@@ -141,10 +145,14 @@ describe('the order on its page', () => {
 
     it('says that the payment did not start after 20 seconds', () => {
         const view = exampleOf(OrderRow.PaymentBeingMade);
+        const start = Date.parse(view.placedAt);
+        const failure = /niet gelukt om de betaling te starten/;
+        vi.setSystemTime(start + 19_000);
         show(view);
-        expect(
-            screen.getByText(/niet gelukt om de betaling te starten/),
-        ).toBeDefined();
+        expect(screen.queryByText(failure)).toBeNull();
+        vi.setSystemTime(start + 20_000);
+        show(view);
+        expect(screen.getByText(failure)).toBeDefined();
     });
 
     it('asks a review question only for an order that goes on', () => {
