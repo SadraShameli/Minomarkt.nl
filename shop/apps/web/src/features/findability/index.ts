@@ -34,6 +34,10 @@ export {
 export { StructuredData } from './structured-data';
 export { cateringNode } from './structured-data/catering';
 export { dishNode } from './structured-data/dish';
+export {
+    aboutPageNode,
+    contactPageNode,
+} from './structured-data/information-page';
 export { organizationNode } from './structured-data/organization';
 export { packageNode } from './structured-data/package';
 export { restaurantNode } from './structured-data/restaurant';
