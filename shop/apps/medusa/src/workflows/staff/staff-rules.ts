@@ -1,40 +1,13 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
-import {
-    LONGEST_EMAIL,
-    LONGEST_NAME,
-} from '@minomarkt/shared/shapes/basics';
-import { type StaffPerson, TelegramNumber } from '@minomarkt/shared/shapes/staff';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { type Channel, Role } from '@minomarkt/shared/values/people';
-import * as z from 'zod';
 
 import { throwProblem } from '../../lib/problem.ts';
 import { STAFF_MODULE } from '../../modules/staff/index.ts';
 import type { StaffMember } from '../../modules/staff/models/staff-member.ts';
 import type { StaffService } from '../../modules/staff/service.ts';
-
-export const NewStaff = z.strictObject({
-    email: z.string().trim().toLowerCase().pipe(z.email().max(LONGEST_EMAIL)),
-    name: z.string().trim().min(1).max(LONGEST_NAME),
-    role: z.enum(Role),
-    telegramNumbers: z
-        .array(TelegramNumber)
-        .refine((numbers) => new Set(numbers).size === numbers.length)
-        .default([]),
-});
-
-export type NewStaff = z.infer<typeof NewStaff>;
-
-export const StaffChanges = z
-    .strictObject({
-        ...NewStaff.shape,
-        on: z.boolean(),
-        telegramNumbers: NewStaff.shape.telegramNumbers.unwrap(),
-    })
-    .partial();
-
-export type StaffChanges = z.infer<typeof StaffChanges>;
 
 export interface StaffAct {
     readonly channel: Channel;

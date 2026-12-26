@@ -23,6 +23,7 @@ import type { Screen } from '../../src/telegram/screen.ts';
 vi.mock('../../src/modules/staff/access/confirm.ts', () => ({
     askConfirmation: vi.fn(),
     cancelConfirmation: vi.fn(),
+    subjectOfQuestion: vi.fn(async () => 'cus_1'),
     useConfirmation: vi.fn(),
 }));
 
@@ -126,6 +127,30 @@ describe('pressing yes', () => {
         );
         const screen = await confirmWork(context, handler, SECRET);
         expect(toText(screen)).toContain('Iemand anders is hier net mee bezig');
+    });
+});
+
+describe('work that takes its own confirmation', () => {
+    const confirm = vi.fn(async () => done);
+    const own = {
+        afterConfirming: { confirm },
+        code: ActionCode.PointsCorrect,
+        start: async () => null,
+    };
+
+    it('gets the secret and what the question was about', async () => {
+        expect(await confirmWork(context, own, SECRET)).toBe(done);
+        expect(confirm).toHaveBeenCalledWith(context, SECRET, 'cus_1');
+        expect(useConfirmation).not.toHaveBeenCalled();
+    });
+
+    it('says that a question expired', async () => {
+        confirm.mockImplementationOnce(
+            refuseWith(ProblemCode.ConfirmationExpired),
+        );
+        expect(toText(await confirmWork(context, own, SECRET))).toContain(
+            'Deze bevestiging is verlopen.',
+        );
     });
 });
 

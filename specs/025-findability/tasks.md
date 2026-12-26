@@ -30,7 +30,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-058, FR-059
   - Waits for: P06-T011, P06-T015
   - Done when: scenarios 3 to 7 have a test, also when a draft is saved (nothing happens) and when a planned page goes live
-- [ ] **P25-T005** [P] Report renamed dishes, packages, categories, tags and terms, with tests against a started Medusa.
+- [x] **P25-T005** [P] Report renamed dishes, packages, categories, tags and terms, with tests against a started Medusa.
   - Files: `apps/medusa/src/subscribers/addresses/moved.ts`, `apps/medusa/src/subscribers/addresses/moved.test.ts`, `apps/medusa/src/jobs/moved-addresses.ts`, `apps/medusa/src/jobs/moved-addresses.test.ts`, `W/app/internal/moved/route.ts`, `W/app/internal/moved/moved.test.ts`
   - Holds: Medusa's events for products, categories and tags, compared with `metadata.reported_address`; `shop.address.changed` for terms; `x-site-key`; the same message twice gives one redirect; the job `moved-addresses`, every hour with `defineJob`, which sends every address again that differs from the reported one
   - Lines: FR-058, FR-059
@@ -83,7 +83,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-059
   - Waits for: P25-T011, P11-T003, P11-T034
   - Done when: scenario 17 has a test for each state, and the price equals what the page shows
-- [ ] **P25-T013** [P] Write menu, lists, article and questions, with unit tests.
+- [x] **P25-T013** [P] Write menu, lists, article and questions, with unit tests.
   - Files: `W/features/findability/structured-data/{menu,list,article,questions}.ts`, `W/features/findability/structured-data/lists.test.ts`
   - Holds: sections with their own sections; diets of today; the ingredients only when the page shows them; only what is on the page
   - Lines: FR-059

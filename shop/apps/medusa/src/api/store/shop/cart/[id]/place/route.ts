@@ -1,5 +1,6 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import {
     type PlacedOrder,
     PlaceOrderInput,
@@ -9,13 +10,15 @@ import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { throwProblem } from '../../../../../../lib/problem.ts';
 import { originOf } from '../../../../../../workflows/account/order-origin.ts';
 import { orderAndPay } from '../../../../../../workflows/checkout/order-and-pay.ts';
-import { requireOwnCart } from '../../../../../../workflows/checkout/own-cart.ts';
 import { readInput } from '../../../../../read-input.ts';
 import {
     actionOf,
-    customerIdOf,
     type VisitorRequest,
 } from '../../../visitor.ts';
+import {
+    answerWithCart,
+    requireCartOfVisitor,
+} from '../../answer-with-cart.ts';
 
 function requireTime(pickup: unknown): void {
     if (pickup === undefined || pickup === null) {
@@ -28,20 +31,19 @@ function requireTime(pickup: unknown): void {
 
 export async function POST(
     request: VisitorRequest,
-    response: MedusaResponse<PlacedOrder>,
+    response: MedusaResponse<PlacedOrder | Refusal>,
 ): Promise<void> {
-    const { params, scope } = request;
-    const cartId = params.id ?? '';
-    await requireOwnCart(scope, { cartId, customerId: customerIdOf(request) });
-    const action = actionOf(request);
-    requireTime(action.pickup);
-    const input = readInput(PlaceOrderInput, {
-        ...action,
-        cartId,
-        overTheLimit: false,
+    const { scope } = request;
+    const cartId = await requireCartOfVisitor(request);
+    await answerWithCart(scope, response, cartId, async () => {
+        const action = actionOf(request);
+        requireTime(action.pickup);
+        const input = readInput(PlaceOrderInput, {
+            ...action,
+            cartId,
+            overTheLimit: false,
+        });
+        const origin = await originOf(scope, cartId, input.origin);
+        return orderAndPay(scope, { ...input, origin });
     });
-    const origin = await originOf(scope, cartId, input.origin);
-    response
-        .set('cache-control', 'no-store')
-        .json(await orderAndPay(scope, { ...input, origin }));
 }

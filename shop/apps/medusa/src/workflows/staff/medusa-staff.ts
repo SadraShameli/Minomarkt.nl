@@ -17,7 +17,8 @@ import {
 import { throwProblem } from '../../lib/problem.ts';
 import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
 import { runStaffChange, StaffWork } from './change-staff.ts';
-import { type NewStaff, staffOf } from './staff-rules.ts';
+import type { NewStaff } from './staff-input.ts';
+import { staffOf } from './staff-rules.ts';
 
 export function wantedFromEmail(email: string): NewStaff {
     const address = email.trim().toLowerCase();

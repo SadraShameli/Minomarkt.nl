@@ -5,10 +5,16 @@ import { defineAlert, toCustomer, toOrder } from './alert.ts';
 
 export const pointsFailed = defineAlert(AlertKind.PointsFailed, {
     label: 'Puntenboeking mislukt',
-    tell: ({ booking, number }) => ({
-        links: [toOrder(number)],
+    tell: (values) => ({
+        links: [
+            'number' in values
+                ? toOrder(values.number)
+                : toCustomer(values.customerId),
+        ],
         paragraphs: [
-            `Bestelling #${number}: ‘${POINTS_BOOKING_NAMES[booking]}’ is niet gelukt.`,
+            `${
+                'number' in values ? `Bestelling #${values.number}` : 'Een klant'
+            }: ‘${POINTS_BOOKING_NAMES[values.booking]}’ is niet gelukt.`,
             'Controleer het puntensaldo van de klant en corrigeer het zo nodig.',
         ],
         title: 'Mino Punten-boeking mislukt',

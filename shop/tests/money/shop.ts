@@ -28,7 +28,6 @@ import {
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PACKAGE_TYPE } from '../../apps/medusa/src/lib/hidden-products.ts';
 import { CHOICES_MODULE } from '../../apps/medusa/src/modules/choices/index.ts';
 import type { ChoicesService } from '../../apps/medusa/src/modules/choices/service.ts';
 import { COUPONS_MODULE } from '../../apps/medusa/src/modules/coupons/index.ts';
@@ -56,6 +55,7 @@ import { makeCart } from '../../apps/medusa/src/workflows/cart/make-cart.ts';
 import { readCart } from '../../apps/medusa/src/workflows/cart/read-cart.ts';
 import { setDetails } from '../../apps/medusa/src/workflows/cart/set-details.ts';
 import { setPoints } from '../../apps/medusa/src/workflows/cart/set-points.ts';
+import { PACKAGE_TYPE } from '../../apps/medusa/src/lib/hidden-products.ts';
 import { startPayment } from '../../apps/medusa/src/workflows/payments/start-payment.ts';
 import type { OrderCartInput } from '../../apps/medusa/src/workflows/place/check-before-order.ts';
 import { placeOrder } from '../../apps/medusa/src/workflows/place/place-order.ts';

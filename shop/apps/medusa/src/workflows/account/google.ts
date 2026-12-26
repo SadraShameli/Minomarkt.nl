@@ -167,7 +167,7 @@ async function forgetUnlinked(
 
 export async function signInWithGoogle(
     scope: MedusaContainer,
-    { id, provider_identities }: AuthIdentityDTO,
+    { app_metadata, id, provider_identities }: AuthIdentityDTO,
     visitor: string | null,
 ): Promise<SignedIn> {
     const person = GooglePerson.safeParse(
@@ -175,19 +175,18 @@ export async function signInWithGoogle(
             ({ provider }) => provider === GOOGLE_PROVIDER,
         )?.user_metadata,
     );
-    if (!person.success) {
+    if (!person.success && customerIdOf(app_metadata) === null) {
         return throwProblem(ProblemCode.GoogleUnconfirmed, {});
     }
-    const { family_name, given_name } = person.data;
-    const email = cleanAddress(person.data.email);
+    const email = cleanAddress(person.data?.email);
     return underAddressLocks(scope, [email], async () => {
         try {
             const { result } = await signIn(scope).run({
                 input: {
                     authIdentityId: id,
                     email,
-                    firstName: given_name ?? '',
-                    lastName: family_name ?? '',
+                    firstName: person.data?.given_name ?? '',
+                    lastName: person.data?.family_name ?? '',
                     staySignedIn: false,
                     visitor,
                     way: SignInWay.Google,

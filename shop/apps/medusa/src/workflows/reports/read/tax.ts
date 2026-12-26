@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { dayOf } from '@minomarkt/shared/dates';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import {
     AmountRowKind,
@@ -13,6 +12,8 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { OrderRow } from '../../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
 import type { OrdersService } from '../../../modules/orders/service.ts';
+import { PAYMENTS_MODULE } from '../../../modules/payments/index.ts';
+import type { PaymentsService } from '../../../modules/payments/service.ts';
 import { readSettings } from '../../../modules/system/settings/read.ts';
 import {
     standingRows,
@@ -22,9 +23,15 @@ import {
     type MoneyRows,
     readMoneyRows,
 } from '../../staff-orders/read/order-money.ts';
-import { moneyFactsOf, netOf } from './money-facts.ts';
+import {
+    CHARGEBACK_KINDS,
+    moneyFactsOf,
+    netOf,
+    REFUND_KINDS,
+    SALE_KINDS,
+} from './money-facts.ts';
 import { OtherWay, type WayPaid } from './order-facts.ts';
-import { isIn, type Period } from './period.ts';
+import { momentsOf, type Period } from './period.ts';
 import { WAY_NAMES } from './staff-figures.ts';
 import { partName, perRate, rateCell, readTaxRows } from './standard/vat.ts';
 import {
@@ -56,12 +63,9 @@ const PARTS: readonly {
     readonly kinds: readonly AmountRowKind[];
     readonly title: string;
 }[] = [
-    { kinds: [Sale, Change], title: 'Omzet per tarief' },
-    { kinds: [Refund, RefundFailed], title: 'Terugbetaald' },
-    {
-        kinds: [Chargeback, ChargebackReversed],
-        title: 'Teruggehaald door de bank',
-    },
+    { kinds: SALE_KINDS, title: 'Omzet per tarief' },
+    { kinds: REFUND_KINDS, title: 'Terugbetaald' },
+    { kinds: CHARGEBACK_KINDS, title: 'Teruggehaald door de bank' },
     { kinds: [Reversed], title: 'Vervallen' },
     {
         kinds: Object.values(AmountRowKind),
@@ -69,7 +73,7 @@ const PARTS: readonly {
     },
 ];
 
-const KIND_NAMES = {
+export const KIND_NAMES = {
     [Sale]: 'Verkoop',
     [Change]: 'Wijziging',
     [Refund]: 'Terugbetaling',
@@ -91,7 +95,7 @@ const RATE_COLUMNS = [
     'Btw',
 ];
 
-const AMOUNTS = [
+export const AMOUNTS = [
     'gross_cents',
     'package_cents',
     'coupon_cents',
@@ -242,7 +246,21 @@ function waysBlock(orders: readonly TaxOrder[]): ReportBlock {
     );
 }
 
-function numbersOf(orders: readonly TaxOrder[], period: Period) {
+async function countDifferences(
+    scope: MedusaContainer,
+    period: Period,
+): Promise<number> {
+    const { from, until } = momentsOf(period);
+    const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
+    const refunds = await payments.listRefundRecords({
+        accepted_at: { $gte: from, $lt: until },
+        purpose: RefundPurpose.Difference,
+        state: [RefundState.AtMollie, RefundState.Done],
+    });
+    return refunds.length;
+}
+
+function numbersOf(orders: readonly TaxOrder[], cheaper: number) {
     const sold = orders.filter(({ rows }) =>
         standingRows(rows).some(({ kind }) => kind === Sale),
     ).length;
@@ -255,15 +273,6 @@ function numbersOf(orders: readonly TaxOrder[], period: Period) {
                         .map(({ source_id }) => source_id),
                 ),
             ],
-    ).length;
-    const cheaper = orders.flatMap(({ money }) =>
-        money.refunds.filter(
-            ({ accepted_at, purpose, state }) =>
-                purpose === RefundPurpose.Difference &&
-                state !== RefundState.Failed &&
-                accepted_at !== null &&
-                isIn(dayOf(accepted_at), period),
-        ),
     ).length;
     return { cheaper, refunds, sold };
 }
@@ -303,6 +312,10 @@ function correctionsBlock(
           ];
 }
 
+function counted(amount: number, name: string): string {
+    return `${amount} ${name}${amount === 1 ? '' : 'en'}`;
+}
+
 function checkBlocks(
     orders: readonly TaxOrder[],
     differences: readonly TaxDifference[],
@@ -312,7 +325,10 @@ function checkBlocks(
         return [
             textBlock(
                 'Controle',
-                `Klopt: ${sold} bestellingen en ${refunds + cheaper} terugbetalingen.`,
+                [
+                    `Klopt: ${counted(sold, 'bestelling')}`,
+                    `en ${counted(refunds + cheaper, 'terugbetaling')}.`,
+                ].join(' '),
             ),
         ];
     }
@@ -348,16 +364,17 @@ export async function readTax(
     period: Period,
     now: Date = new Date(),
 ): Promise<TaxReport> {
-    const [company, rows] = await Promise.all([
+    const [company, rows, cheaper] = await Promise.all([
         readSettings(SettingGroup.Company),
         readTaxRows(scope, period),
+        countDifferences(scope, period),
     ]);
     const orders = await readTaxOrders(scope, rows);
     const differences = [
         ...(await checkSums(scope, period, rows)),
         ...orders.flatMap(({ money, record }) => checkSources(record, money)),
     ].filter(isDifferent);
-    const numbers = numbersOf(orders, period);
+    const numbers = numbersOf(orders, cheaper);
     const view = buildReport({
         blocks: [
             ...checkBlocks(orders, differences, numbers),

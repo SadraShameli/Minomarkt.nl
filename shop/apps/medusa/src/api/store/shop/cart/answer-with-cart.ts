@@ -12,32 +12,27 @@ import { readCartView } from '../../../../workflows/cart-reading/read-cart-view.
 import { requireOwnCart } from '../../../../workflows/checkout/own-cart.ts';
 import { readInput } from '../../../read-input.ts';
 import {
+    actorOf,
+    customerIdOf,
     fieldsOf,
-    visitorActor,
     type VisitorRequest,
 } from '../visitor.ts';
 
 const REFUSED = 409;
 
-export function fromVisitor({
-    auth_context,
-}: Pick<VisitorRequest, 'auth_context'>): Omit<ActorInput, 'key'> {
-    const customerId = auth_context?.actor_id;
-    return {
-        actor: visitorActor(customerId ? { customerId } : null),
-        channel: Channel.Site,
-    };
+export function fromVisitor(
+    request: Pick<VisitorRequest, 'auth_context'>,
+): Omit<ActorInput, 'key'> {
+    return { actor: actorOf(request), channel: Channel.Site };
 }
 
-export async function requireCartOfVisitor({
-    auth_context,
-    params,
-    scope,
-}: VisitorRequest): Promise<string> {
-    const cartId = params.id ?? '';
-    await requireOwnCart(scope, {
+export async function requireCartOfVisitor(
+    request: VisitorRequest,
+): Promise<string> {
+    const cartId = request.params.id ?? '';
+    await requireOwnCart(request.scope, {
         cartId,
-        customerId: auth_context?.actor_id || null,
+        customerId: customerIdOf(request),
     });
     return cartId;
 }

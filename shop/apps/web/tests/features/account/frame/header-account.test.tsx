@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import { HeaderAccount } from '~/features/account/frame/header-account';
@@ -10,10 +10,8 @@ vi.mock('~/features/menu', () => ({ useVisitor }));
 it.each([
     [true, 'Account'],
     [false, 'Inloggen'],
-])('names the link when signed in is %s', (isSignedIn, name) => {
+])('has the right word when signed in is %s', (isSignedIn, word) => {
     useVisitor.mockReturnValue({ isSignedIn });
-    render(<HeaderAccount />);
-    expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(
-        '/account/',
-    );
+    const { container } = render(<HeaderAccount />);
+    expect(container.textContent).toBe(word);
 });

@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react';
+
+import { cn } from '~/lib/utils';
+
+interface SizeHeaderProps {
+    readonly children?: ReactNode;
+    readonly columns: readonly string[];
+    readonly hasLine?: boolean;
+}
+
+export function SizeHeader({
+    children,
+    columns,
+    hasLine = false,
+}: SizeHeaderProps) {
+    return (
+        <div
+            className={cn(
+                'flex items-center justify-between pb-[calc(6*var(--kit-fit-unit))]',
+                hasLine &&
+                    'mt-[calc(6*var(--kit-fit-unit))] mb-[calc(2*var(--kit-fit-unit))] border-b border-kit-line',
+            )}
+            data-slot="sizes"
+        >
+            <span className="min-w-0 flex-[1_1_0%]" data-slot="sizes-start">
+                {children}
+            </span>
+            <span className="flex gap-(--kit-price-gap)">
+                {columns.map((size) => (
+                    <span
+                        className="w-(--kit-price-column) text-right text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-bold whitespace-nowrap text-kit-heading"
+                        data-slot="size"
+                        key={size}
+                    >
+                        {size}
+                    </span>
+                ))}
+            </span>
+        </div>
+    );
+}

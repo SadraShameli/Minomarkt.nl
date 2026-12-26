@@ -38,7 +38,7 @@ afterEach(() => {
 describe('asking a link', () => {
     it('says the same for every address', async () => {
         submitPasswordLink.mockResolvedValue({ received: true });
-        render(<PasswordColumn email={null} reason={null} />);
+        render(<PasswordColumn email={null} reason={null} undone={null} />);
         fill(/E-mailadres/, EMAIL);
         press('Stuur de link');
         await screen.findByText(/Als er een account bestaat/);
@@ -48,7 +48,7 @@ describe('asking a link', () => {
     });
 
     it('asks an address of somebody who types a name', async () => {
-        render(<PasswordColumn email={null} reason={null} />);
+        render(<PasswordColumn email={null} reason={null} undone={null} />);
         fill(/E-mailadres/, 'samvoorbeeld');
         press('Stuur de link');
         await screen.findByText('Vul een geldig e-mailadres in.');
@@ -60,14 +60,14 @@ describe('asking a link', () => {
             code: ProblemCode.MailLimit,
             values: { period: 'day' },
         });
-        render(<PasswordColumn email={null} reason={null} />);
+        render(<PasswordColumn email={null} reason={null} undone={null} />);
         fill(/E-mailadres/, EMAIL);
         press('Stuur de link');
         await screen.findByText(/vandaag bijna geen e-mails/);
     });
 
     it('shows why an old link does not work', () => {
-        render(<PasswordColumn email={null} reason={DEAD} />);
+        render(<PasswordColumn email={null} reason={DEAD} undone={null} />);
         expect(screen.getByRole('alert').textContent).toBe(DEAD);
         expect(
             screen.getByRole('button', { name: 'Stuur de link' }),
@@ -78,7 +78,7 @@ describe('asking a link', () => {
 describe('choosing a new password', () => {
     it('gives a password manager the right address', () => {
         const { container } = render(
-            <PasswordColumn email={EMAIL} reason={null} />,
+            <PasswordColumn email={EMAIL} reason={null} undone={null} />,
         );
         expect(
             container
@@ -92,7 +92,7 @@ describe('choosing a new password', () => {
 
     it('says that it is saved', async () => {
         submitNewPassword.mockResolvedValue({ received: true });
-        render(<PasswordColumn email={EMAIL} reason={null} />);
+        render(<PasswordColumn email={EMAIL} reason={null} undone={null} />);
         typeTwice('een lang wachtwoord');
         await screen.findByText('Je wachtwoord is gewijzigd.');
         expect(submitNewPassword).toHaveBeenCalledExactlyOnceWith(
@@ -105,7 +105,7 @@ describe('choosing a new password', () => {
             code: ProblemCode.LinkUsed,
             values: {},
         });
-        render(<PasswordColumn email={EMAIL} reason={null} />);
+        render(<PasswordColumn email={EMAIL} reason={null} undone={null} />);
         typeTwice('een lang wachtwoord');
         await screen.findByText(DEAD);
         expect(

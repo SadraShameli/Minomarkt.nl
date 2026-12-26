@@ -71,7 +71,7 @@ const TEXTS: readonly [ShopProblem, string][] = [
     ],
     [
         { code: 'package_gone', values: {} },
-        'Dit pakket zit niet meer in je winkelmandje.',
+        'Dit pakket is niet meer beschikbaar.',
     ],
     [
         { code: 'too_many_items', values: { maximum: 100 } },
@@ -241,7 +241,7 @@ describe('a coupon that fell away', () => {
         expect(
             removedWelcomeText({ code: 'coupon_used', values: { code } }),
         ).toBe(
-            'De welkomstkorting geldt alleen voor je eerste online bestelling.',
+            'De welkomstkorting geldt alleen voor je eerste online bestelling. We hebben de code verwijderd; controleer het nieuwe totaal en bestel opnieuw.',
         );
     });
 });
