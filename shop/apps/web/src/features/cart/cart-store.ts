@@ -28,6 +28,7 @@ export interface CartSnapshot {
     readonly cart: CartView | null;
     readonly changesDishes: boolean;
     readonly count: number;
+    readonly isChanging: boolean;
     readonly isWaiting: boolean;
     readonly orderAddress: string | null;
 }
@@ -44,9 +45,15 @@ interface WishedDish {
 
 type Plan = (cart: CartView | null) => CartWish | null;
 
+const RunningKind = {
+    Discounts: 'discounts',
+    Dishes: 'dishes',
+    Reading: 'reading',
+} as const;
+
 interface Running {
-    readonly changesDishes: boolean;
     readonly ids: readonly Id[];
+    readonly kind: (typeof RunningKind)[keyof typeof RunningKind];
 }
 
 const READING = 'read';
@@ -64,6 +71,7 @@ const NOTHING_KNOWN: CartSnapshot = {
     cart: null,
     changesDishes: false,
     count: 0,
+    isChanging: false,
     isWaiting: false,
     orderAddress: null,
 };
@@ -209,8 +217,10 @@ export class CartStore {
     ): Promise<OrderAnswer> {
         return this.follow(
             {
-                changesDishes: !DISCOUNT_WISHES.includes(wish.kind),
                 ids: busyIds,
+                kind: DISCOUNT_WISHES.includes(wish.kind)
+                    ? RunningKind.Discounts
+                    : RunningKind.Dishes,
             },
             this.queue.run({
                 name: nameOf(wish),
@@ -251,7 +261,7 @@ export class CartStore {
         };
         this.wishedDishes.set(dishId, wished);
         return this.follow(
-            { changesDishes: true, ids: [dishId] },
+            { ids: [dishId], kind: RunningKind.Dishes },
             this.queue.want({
                 name: dishId,
                 send: () =>
@@ -296,7 +306,7 @@ export class CartStore {
     ): Promise<OrderAnswer> {
         this.wishedPieces.set(id, pieces);
         return this.follow(
-            { changesDishes: true, ids: [] },
+            { ids: [], kind: RunningKind.Dishes },
             this.queue.want({ name: id, send: () => this.send(plan) }),
             () => {
                 if (this.wishedPieces.get(id) === pieces) {
@@ -397,7 +407,7 @@ export class CartStore {
     private readAgain(): void {
         this.hasToRead = true;
         void this.follow(
-            { changesDishes: true, ids: [] },
+            { ids: [], kind: RunningKind.Reading },
             this.queue.run({
                 name: READING,
                 send: () => this.send(() => null),
@@ -462,11 +472,14 @@ export class CartStore {
             busyIds: this.running.flatMap(({ ids }) => ids),
             cart,
             changesDishes: this.running.some(
-                (change) => change.changesDishes,
+                ({ kind }) => kind === RunningKind.Dishes,
             ),
             count: this.hasToRead
                 ? countIn(this.seenCookie)
                 : (cart?.count ?? 0),
+            isChanging: this.running.some(
+                ({ kind }) => kind !== RunningKind.Reading,
+            ),
             isWaiting: this.queue.isRunning,
             orderAddress: this.orderAddress,
         };
