@@ -37,6 +37,7 @@ export function medusaSettings({
         DASHBOARD: 'off',
         DASHBOARD_ADDRESS: NOBODY_ANSWERS,
         MEDUSA_DATABASE_URL: databaseAddress,
+        MOLLIE_API_ENDPOINT: mode === ShopMode.Local ? NOBODY_ANSWERS : '',
         NODE_ENV: 'production',
         REDIS_URL: redisAddress,
         RENDER_URL: NOBODY_ANSWERS,
@@ -46,8 +47,5 @@ export function medusaSettings({
         TEST_RECEIVERS: '',
         TZ: 'UTC',
         WORKER_MODE: WorkerMode.Server,
-        ...(mode === ShopMode.Local && {
-            MOLLIE_API_ENDPOINT: NOBODY_ANSWERS,
-        }),
     };
 }

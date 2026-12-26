@@ -11,7 +11,11 @@ const config: KnipConfig = {
                 'lint/plugin.ts',
                 'tests/load/*.{js,ts}',
             ],
-            ignoreDependencies: [/^@medusajs\//],
+            ignoreDependencies: [
+                /^@medusajs\//,
+                'eslint-plugin-better-tailwindcss',
+                'tailwindcss',
+            ],
             project: ['*.ts', '{infra,lint,tests}/**/*.{js,ts,tsx}'],
         },
         'apps/medusa': {

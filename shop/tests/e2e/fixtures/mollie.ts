@@ -40,9 +40,15 @@ export class MolliePage {
             );
         }
         await this.page.locator('select[name="answer"]').selectOption(answer);
+        const saved = this.page.waitForResponse(
+            (response) =>
+                response.request().method() === 'POST' &&
+                new URL(response.url()).pathname.endsWith('/actions'),
+        );
         await this.page
             .locator('button[name="action"][value="refund_answer"]')
             .click();
+        await saved;
         await expect(this.page.locator('select[name="answer"]')).toHaveValue(
             answer,
         );

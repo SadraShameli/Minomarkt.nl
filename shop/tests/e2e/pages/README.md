@@ -1,6 +1,6 @@
 # Browser tests
 
-Each part has its own folder next to this one: `tests/e2e/<part>/<name>.spec.ts`. The names of the folders stand in `tests/flows.ts`.
+Each part has its own folder next to this one: `tests/e2e/<part>/<name>.spec.ts`. The name of the folder stands in the plan of the part. `tests/flows.ts` lists the folders that hold one of the 14 flows.
 
 | What | Where |
 | --- | --- |
