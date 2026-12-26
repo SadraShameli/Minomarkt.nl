@@ -1,0 +1,115 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+
+import { Role } from '@minomarkt/shared/values/people';
+import { describe, expect, it } from 'vitest';
+
+import { findRule, LAYOUTS } from '../../../../src/api/rules/index.ts';
+import {
+    hide,
+    layoutFor,
+} from '../../../../src/modules/staff/access/layouts.ts';
+
+const dashboard = join(
+    dirname(
+        createRequire(__filename).resolve(
+            '@medusajs/dashboard/package.json',
+        ),
+    ),
+    'src/components/layout',
+);
+
+function widgetsFor(zone: string, role: Role) {
+    return (
+        layoutFor(LAYOUTS, zone, role).default_configuration?.configuration
+            .widgets ?? {}
+    );
+}
+
+function hiddenFor(zone: string, role: Role): readonly string[] {
+    return Object.entries(widgetsFor(zone, role))
+        .filter(([, { hidden }]) => hidden)
+        .map(([id]) => id);
+}
+
+describe('the menu', () => {
+    it.each([
+        'core:nav:/price-lists',
+        'core:nav:/promotions',
+        'core:nav:/inhoud',
+        'nav-child:/customers:/customer-groups',
+    ])('hides %s for staff only', (id) => {
+        expect(hiddenFor('sidebar', Role.Staff)).toContain(id);
+        expect(hiddenFor('sidebar', Role.Owner)).not.toContain(id);
+    });
+
+    it.each([
+        ['sidebar', 'nav-child:/orders:/draft-orders'],
+        ['sidebar', 'nav-child:/products:/collections'],
+        ['sidebar', 'nav-child:/promotions:/campaigns'],
+        ['settings.sidebar', 'core:settings-nav:/settings/users'],
+        ['settings.sidebar', 'core:settings-nav:/settings/return-reasons'],
+        ['settings.sidebar', 'core:settings-nav:/settings/translations'],
+    ])('hides in %s the item %s for everyone', (zone, id) => {
+        for (const role of Object.values(Role)) {
+            expect(hiddenFor(zone, role)).toContain(id);
+        }
+    });
+
+    it("leaves staff only the profile of Medusa's settings", () => {
+        const code = readFileSync(
+            join(dashboard, 'settings-layout/settings-layout.tsx'),
+            'utf8',
+        );
+        const items = [...code.matchAll(/to: "(\/settings\/[\w-]+)"/g)].map(
+            ([, address]) => `core:settings-nav:${address}`,
+        );
+        const notInstalled = [
+            'core:settings-nav:/settings/audit-logs',
+            'core:settings-nav:/settings/policies',
+            'core:settings-nav:/settings/property-labels',
+            'core:settings-nav:/settings/roles',
+        ];
+        const hidden = hiddenFor('settings.sidebar', Role.Staff);
+        expect(
+            items.filter(
+                (id) => !hidden.includes(id) && !notInstalled.includes(id),
+            ),
+        ).toEqual(['core:settings-nav:/settings/profile']);
+    });
+});
+
+describe('a layout', () => {
+    it('joins what the parts say about one page', () => {
+        const all = Object.values(Role);
+        const { default_configuration: found } = layoutFor(
+            [
+                { roles: all, widgets: hide('one'), zone: 'order.details' },
+                {
+                    roles: [Role.Owner],
+                    widgets: { two: { order: 2 } },
+                    zone: 'order.details',
+                },
+                { roles: all, widgets: hide('three'), zone: 'order.list' },
+            ],
+            'order.details',
+            Role.Owner,
+        );
+        expect(found?.configuration.widgets).toEqual({
+            one: { hidden: true },
+            two: { order: 2 },
+        });
+    });
+
+    it('is never a personal one, and cannot be saved', () => {
+        const layout = layoutFor(LAYOUTS, 'sidebar', Role.Owner);
+        expect(layout.personal_configuration).toBeNull();
+        expect(layout.active_scope).toBe('default');
+        for (const method of ['POST', 'DELETE']) {
+            expect(
+                findRule(method, '/admin/layouts/sidebar/configuration'),
+            ).toBeNull();
+        }
+    });
+});
