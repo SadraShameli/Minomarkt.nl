@@ -131,5 +131,21 @@ export const account: PartRules = {
             method: Method.Post,
             role: Access.Site,
         },
+        {
+            address: '/store/shop/account/google/start',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/google/finish',
+            limit: [LimitName.GoogleSignInIp],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/google/disconnect',
+            method: Method.Post,
+            role: Access.Customer,
+        },
     ],
 };
