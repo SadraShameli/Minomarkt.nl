@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Home
 
-- [ ] **P23-T014 [P] Data of the home page**
+- [x] **P23-T014 [P] Data of the home page**
   - Files: `apps/web/src/views/home/home-data.ts`, `dish-groups.ts`
   - Does: the table "Home" of the plan: which block fills which layer, groups of dishes, one group for pizza, at most 6, photo needed, address sentence, drawing per quote
   - Lines: `FR-057`
@@ -194,7 +194,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2, scenarios 3 to 5, hold; the WhatsApp link is the one of the settings, the same as in the footer
   - Tests: `contact-options.test.ts`: each channel missing, own text on the phone button; `tests/e2e/pages-of-the-site/contact.spec.ts`: WhatsApp and route open in a new tab
 
-- [ ] **P23-T022 [P] Catering: page**
+- [x] **P23-T022 [P] Catering: page**
   - Files: `apps/web/src/views/catering/catering-view.tsx`, `request-steps.ts`, `catering-bar.tsx`
   - Does: opening with `RequestStart` of P22, whose date and number fill the request form, occasions, request with `RequestForm` of P22, "Zo werkt het" by story 3, scenario 2, with the address from the settings in step 3, phone link, questions, reviews, and the own bar with "Bel ons" in P05's `PageBar`
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cateringpagina`
@@ -202,7 +202,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 3, scenarios 1, 2 and 4, hold; without scripts the start form leads to the request
   - Tests: `request-steps.test.ts`: two, three and four sentences, sentence with a number and a dot; `tests/e2e/pages-of-the-site/catering.spec.ts`: values arrive in the form, the bar goes away at the form
 
-- [ ] **P23-T023 [P] Catering: amounts**
+- [x] **P23-T023 [P] Catering: amounts**
   - Files: `apps/web/src/views/catering/amounts.tsx`, `dome.tsx`
   - Does: dishes with advice from the form block, each photo under a dome that is lifted once it is in view, link to the chosen article
   - Lines: `FR-057`
@@ -211,7 +211,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Articles
 
-- [ ] **P23-T024 [P] List of articles**
+- [x] **P23-T024 [P] List of articles**
   - Files: `apps/web/src/views/knowledge-base/knowledge-base-view.tsx`, `article-list.tsx`, `list-address.ts`, `loupe.tsx`
   - Does: opening with the loupe, bar with word and topics, number, 5 per page with the first one large when the row is not full, pages, empty state. Works without scripts
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Kennisbank pagina`, `Knowledge base`
@@ -219,7 +219,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for topics and pages; the loupe rests within 5 seconds
   - Tests: `list-address.test.ts`: `_kb_category`, `_paged`, unknown topic, page too high; `tests/e2e/pages-of-the-site/articles.spec.ts`: topic, back button, without scripts
 
-- [ ] **P23-T025 Finding an article by a word**
+- [x] **P23-T025 Finding an article by a word**
   - Files: `apps/web/src/views/knowledge-base/find-articles.ts`, `article-list.tsx`
   - Does: the word goes to the search of P15 on the server, with parts of words and synonyms; topics that give nothing with that word are off
   - Lines: `FR-057`
@@ -227,7 +227,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for a word; without answer the list stays with a sentence above it
   - Tests: `find-articles.test.ts`: order of the search, no answer, nothing found
 
-- [ ] **P23-T027 [P] Article**
+- [x] **P23-T027 [P] Article**
   - Files: `apps/web/src/views/article/article-view.tsx`, `article-text.tsx`, `related-articles.ts`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: opening with photo and dates, contents and reading line, text with each allowed element and its entrance, "Meer uit de kennisbank"
   - Lines: `FR-057`
@@ -235,7 +235,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the 8 articles can be shown with every element they use; related ones follow the plan's rule
   - Tests: `related-articles.test.ts`: same topic first, last article, only two articles
 
-- [ ] **P23-T028 [P] Dish names as links**
+- [x] **P23-T028 [P] Dish names as links**
   - Files: `apps/web/src/views/article/dish-links.ts`, `article-text.tsx`
   - Does: walks through the text of Payload and makes a link of each dish name in bullet lists, by the rule of the plan. Names come from the cached menu, so a new dish works without saving the article
   - Lines: `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`
@@ -260,7 +260,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P23-T008, P23-T010, P23-T012, P24-T002
   - Done when: the page looks as today at 390, 800 and 1280 pixels, with the card of P11 between
 
-- [ ] **P23-T031 [P] Legal texts**
+- [x] **P23-T031 [P] Legal texts**
   - Files: `apps/web/src/views/legal/legal-view.tsx`, `legal-text.tsx`, `legal-print.css`
   - Does: shows the texts that P29 writes: opening with lock or cookie, first slanted sentence as introduction, "Beheer toestemming", contents, entrances per kind of line, the places for the blocks Consent switches and Cookie list, printing as a plain document with all folds open
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cookiebeleid`

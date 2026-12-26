@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
+import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -273,7 +273,9 @@ async function askFirst(
         !isChecked &&
         asksAboutAllergens(dish, {
             ...dish,
-            status: change.status ?? dish.status,
+            status: change.details?.publish_at
+                ? ProductStatus.PUBLISHED
+                : (change.status ?? dish.status),
         })
     ) {
         await askConfirmation(

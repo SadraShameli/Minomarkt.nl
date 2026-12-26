@@ -34,6 +34,7 @@ export interface MovedOrder {
     readonly full: boolean;
     readonly moveId: string;
     readonly newStart: Moment;
+    readonly number: string;
     readonly oldStart: Moment;
     readonly state: OrderState;
 }
@@ -98,6 +99,7 @@ export async function moveBooking(
             full: moved.over_limit,
             moveId: generateEntityId(undefined, 'move'),
             newStart: moved.starts_at.toISOString(),
+            number: String(record.visible_number),
             oldStart: starts_at.toISOString(),
             state: record.state,
         },

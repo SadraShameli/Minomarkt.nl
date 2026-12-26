@@ -1,7 +1,10 @@
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { nextNumber } from '../../../src/modules/documents/numbering.ts';
+import {
+    nextNumber,
+    skipNumbers,
+} from '../../../src/modules/documents/numbering.ts';
 
 const JANUARY = new Date('2027-01-09T12:00:00.000Z');
 
@@ -33,5 +36,25 @@ describe('the next number', () => {
             DocumentKind.Receipt,
             'BON-2028-%',
         ]);
+    });
+});
+
+describe('numbers that a restore may have lost', () => {
+    it.each([
+        [null, 'BON-2027-00100'],
+        [41, 'BON-2027-00141'],
+    ])('are passed over after %s', async (last, number) => {
+        const database = databaseWith(last);
+        await skipNumbers(database, DocumentKind.Receipt, JANUARY, 100);
+        expect(database.execute).toHaveBeenLastCalledWith(
+            expect.stringContaining('insert into "document"'),
+            [
+                expect.stringMatching(/^doc_/),
+                number,
+                DocumentKind.Receipt,
+                'after-restore',
+                JANUARY,
+            ],
+        );
     });
 });

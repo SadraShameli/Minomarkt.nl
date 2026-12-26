@@ -87,6 +87,22 @@ describe('the end of every way to sign in', () => {
         );
     });
 
+    it('keeps the moment of the last sign-in', async () => {
+        const before = new Date();
+        const authIdentityId = await identityOfLink();
+        await finish(authIdentityId);
+        const [customer] = await accounts.accountsWith(email);
+        const first = await accounts.profileOf(customer?.id ?? '');
+        expect(first?.last_sign_in_at?.getTime()).toBeGreaterThanOrEqual(
+            before.getTime(),
+        );
+        await finish(authIdentityId);
+        const second = await accounts.profileOf(customer?.id ?? '');
+        expect(second?.last_sign_in_at?.getTime()).toBeGreaterThan(
+            first?.last_sign_in_at?.getTime() ?? 0,
+        );
+    });
+
     it('goes on with an identity that has its account', async () => {
         const authIdentityId = await identityOfLink();
         await finish(authIdentityId);
@@ -125,7 +141,7 @@ describe('the end of every way to sign in', () => {
             await problemOf(
                 finish(authIdentity?.id ?? '', SignInWay.Password),
             ),
-        ).toBe('wrong_password');
+        ).toBe('sign_in_failed');
         expect(await accounts.accountsWith(email)).toEqual([]);
     });
 

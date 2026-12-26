@@ -18,6 +18,7 @@ export const DateName = {
     OrderDay: 'Besteldag',
     BookedDay: 'Boekdag',
     TaxDay: 'Btw-dag',
+    MollieDay: 'Dag van Mollie',
     EntryDay: 'Dag van de puntenboeking',
     ReviewDay: 'Dag van versturen of beoordelen',
     SearchDay: 'Dag van het zoeken',

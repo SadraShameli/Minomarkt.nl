@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { removeStaff } from '../../../src/workflows/staff/remove-staff.ts';
 import { saveStaff } from '../../../src/workflows/staff/save-staff.ts';
-import type { StaffChanges } from '../../../src/workflows/staff/staff-rules.ts';
+import type { StaffChanges } from '../../../src/workflows/staff/staff-input.ts';
 import { flows } from './pretend-flows.ts';
 import {
     ACT,

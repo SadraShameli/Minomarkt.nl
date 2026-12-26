@@ -75,6 +75,7 @@ export type CartNotes = z.infer<typeof CartNotes>;
 
 export const CartLine = z.object({
     id: Id,
+    position: z.int().nonnegative(),
     dishId: Id,
     googleId: Id,
     address: z.string(),
@@ -93,6 +94,7 @@ export type CartLine = z.infer<typeof CartLine>;
 
 export const CartPackage = z.object({
     key: Id,
+    position: z.int().nonnegative(),
     packageId: Id,
     googleId: Id,
     address: z.string(),
@@ -144,6 +146,7 @@ export const CartView = z.object({
     extras: z.array(DishCard).max(6),
     contact: Contact.partial(),
     note: z.string(),
+    mayAskReview: z.boolean(),
     reviewRefused: z.boolean(),
     way: z.enum(WayToPay).nullable(),
     method: z.enum(PayMethod).nullable(),

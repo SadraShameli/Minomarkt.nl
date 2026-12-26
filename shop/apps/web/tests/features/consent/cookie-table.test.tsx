@@ -8,15 +8,14 @@ const { enterFoldContent } = vi.hoisted(() => ({
     enterFoldContent: vi.fn(),
 }));
 
-vi.mock('~/features/consent/fold-content', () => ({
+vi.mock('~/components/motion/fold-content', () => ({
     enterFoldContent,
-    FOLD_PART_MARK: 'data-fold-part',
 }));
 vi.mock('~/lib/hold-place', () => ({ holdPlace: vi.fn() }));
 
 function foldOf(name: string): HTMLElement {
     const fold = document.querySelector<HTMLElement>(
-        `[data-service="${name}"]`,
+        `[data-fold="${name}"]`,
     );
     if (!fold) {
         throw new Error(`No fold for ${name}`);

@@ -26,7 +26,7 @@ import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index
 import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
 import { REVIEWS_MODULE } from '../../../apps/medusa/src/modules/reviews/index.ts';
 import type { ReviewsService } from '../../../apps/medusa/src/modules/reviews/service.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/workflows/catalogue/subjects.ts';
+import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import { readDish } from '../../../apps/medusa/src/workflows/menu/read-dish.ts';
 import { readMenu } from '../../../apps/medusa/src/workflows/menu/read-menu.ts';
 import { readPackage } from '../../../apps/medusa/src/workflows/menu/read-package.ts';

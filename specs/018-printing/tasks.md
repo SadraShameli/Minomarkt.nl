@@ -95,7 +95,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 16 and 17 hold, and a render container that is down gives the plan's text and loses no number
   - Tests: `receipt-route.test.ts` (each paper and kind, unknown order, closed order, no container)
 
-- [ ] **P18-T010 [P] Printing from staff**
+- [x] **P18-T010 [P] Printing from staff**
   - Files: `apps/medusa/src/workflows/printing/print-receipt.ts`, `handle-print-job.ts`, `save-station.ts`, `read/printing.ts` in the same folder
   - Does: first and new prints with `request_id`; release, retry and cancel; pairing and withdrawing; the default station and automatic release from the settings `printing`; the board with order data through `readPrinting`; the search for orders without a first job
   - Lines: Print a receipt again, Release, retry or cancel a print job, Pair or withdraw a printer station, Hold and release, automatic release, default printer and paper size, reprint, Printing
@@ -103,7 +103,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 1 to 3, 6 to 9 and 13 to 15 hold, and P17 and P28 can start the same workflows
   - Tests: `print-receipt.test.ts` (twice, active job, uncertain job, no station, cash, paid), `handle-print-job.test.ts` (two people, old confirmation), `printing.test.ts` (lost event, moved order without a job, broken order)
 
-- [ ] **P18-T011 [P] The connector's four addresses**
+- [x] **P18-T011 [P] The connector's four addresses**
   - Files: `apps/medusa/src/api/wp-json/mino/v1/print/connector/[action]/route.ts`, `apps/medusa/src/workflows/printing/connector/claim.ts`, `begin.ts`, `heartbeat.ts`, `result.ts` in the same folder
   - Does: the workflows `claim-print-job`, `begin-print-job`, `station-heartbeat` and `finish-print-job`; who is calling through P03's `requireStation` and `requireOwnJob`, checks of the input, the answers of the plan's table, the check of order and fingerprint at `claim` and `begin`, the address of the stylesheet from the settings
   - Lines: FR-043, The connector's code and the pairing of the computers in the shop
@@ -111,7 +111,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: every answer passes the connector's own schemas, and scenarios 4, 5, 7, 10, 11 and 12 hold
   - Tests: `connector.test.ts`: once, changed before and after taking, cancelled, late `begin`, late `result`, result without `begin`, wrong key, other station, too long a message, database gone
 
-- [ ] **P18-T012 [P] Listening to orders and refunds**
+- [x] **P18-T012 [P] Listening to orders and refunds**
   - Files: `apps/medusa/src/subscribers/printing/order-received.ts`, `order-changed.ts`, `order-ended.ts`, `order-picked-up.ts`, `refund-done.ts` in the same folder
   - Does: the first job and the receipt at `shop.order.received`; stopping a waiting job and making a new receipt at `shop.order.changed`; cancelling waiting jobs at `shop.order.ended`; the refund receipt at `shop.refund.changed` when it is done; the mails `receipt` at `shop.order.picked_up`, and `receipt_refunded` or `receipt_part_refunded` with a refund receipt, through `queueMessage`
   - Lines: FR-043, FR-054, automatic release
@@ -119,7 +119,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: each event may come twice and in any order without a second job, document or mail
   - Tests: `printing-events.test.ts` with every event twice, and changed before received
 
-- [ ] **P18-T013 [P] Addresses for the dashboard**
+- [x] **P18-T013 [P] Addresses for the dashboard**
   - Files: `apps/medusa/src/api/admin/shop/printing/board/route.ts`, `apps/medusa/src/api/admin/shop/printing/jobs/route.ts`, `apps/medusa/src/api/admin/shop/printing/jobs/[id]/release/route.ts`, `retry/route.ts` and `cancel/route.ts` beside it, `apps/medusa/src/api/admin/shop/printing/stations/route.ts`, `apps/medusa/src/api/admin/shop/printing/stations/[id]/revoke/route.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/invoice/route.ts`
   - Does: one thin route per action, with role, confirmation where the contract asks it, and the key of a new station shown once and never logged
   - Lines: Pair or withdraw a printer station, Release, retry or cancel a print job, Print a receipt again, FR-054, VAT number of the shop
@@ -127,7 +127,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: staff are refused at the owner's addresses, an uncertain job needs its confirmation, and an invoice without the shop's VAT number is refused
   - Tests: `printing-routes.test.ts` with both roles per address
 
-- [ ] **P18-T020 [P] Documents that were missed**
+- [x] **P18-T020 [P] Documents that were missed**
   - Files: `apps/medusa/src/jobs/missing-documents.ts`
   - Does: every 15 minutes, with `defineJob`: finds received orders without a print job, waiting jobs with an old fingerprint, refunds that are done without a refund receipt and picked up orders without their receipt mail while it is on, over the last 7 days and never from before the switch, and starts the steps of T012 with the same keys
   - Lines: FR-054

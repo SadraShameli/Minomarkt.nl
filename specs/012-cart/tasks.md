@@ -10,56 +10,56 @@
 
 ## Group A: Server side
 
-- [ ] **P12-T001** [P] The cart as one answer
+- [x] **P12-T001** [P] The cart as one answer
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-cart-view.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.test.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: nothing more
   - **Does**: `readCartView` builds `CartView` from Medusa's cart (`readCart` of P02) and P02's amounts: lines, packages with their dishes and copies together, coupons, points, limits, problems per line (off, short of stock, lost choice, allergen), preorder day with its deadline, first pickup time, the remembered welcome offer, way and method of paying, the chosen time, the answer of `coolingOff`, the key for the undo of a removed line, `openOrder` for a cart whose order is not paid yet (private address, held until), and what changed since the last visit: gone dishes, choices and packages, coupons that fell away with the reason.
   - **Done when**: The page needs no second question, and every state of spec.md can be told from the answer.
 
-- [ ] **P12-T002** [P] Extras
+- [x] **P12-T002** [P] Extras
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-extras.ts`, `shop/apps/medusa/src/workflows/cart-reading/read-extras.test.ts`
   - **Lines**: FR-010, Cart
   - **Waits for**: nothing more
   - **Does**: At most 6 dishes by the rule in plan.md.
   - **Done when**: Same extras in the same order as today for the same cart; the test holds a cart with linked dishes, one without, and one that already holds every drink.
 
-- [ ] **P12-T003** [P] Rules and limits of the addresses
+- [x] **P12-T003** [P] Rules and limits of the addresses
   - **Files**: `shop/apps/medusa/src/api/rules/cart.ts`
   - **Lines**: FR-011, FR-014
   - **Waits for**: P03-T005, P03-T008, P02-T063
   - **Does**: Open addresses of this part with their input schema, who may use a cart, and the limits "Ajax nonce" (making a cart), "Ajax cart" (lines and points), "Ajax bundle" and "Ajax coupon".
   - **Done when**: A cart of someone else and an unknown cart give the same answer.
 
-- [ ] **P12-T004** [P] Addresses: make, read, lines
+- [x] **P12-T004** [P] Addresses: make, read, lines
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/dishes/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/remove/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/restore/route.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T001, P12-T003
   - **Does**: Start `make-cart`, `add-dish`, `change-line`, `remove-line` and `restore-line`, and answer with the whole `CartView`; a refusal carries the current cart too. The address for restoring a line also takes the key of a removed package. A cart whose order is received gives `cart_already_ordered` with the private address; a cart whose order is not paid can still be read, and a change to it is refused with the same code, because the site opens it again first.
   - **Done when**: Each file does the four things of workflows.md and holds no rule of its own.
 
-- [ ] **P12-T005** [P] Addresses: packages
+- [x] **P12-T005** [P] Addresses: packages
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/[id]/packages/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/packages/[key]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/packages/[key]/remove/route.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T001, P12-T003
   - **Does**: Start `add-package`, `change-package` and `remove-package`.
   - **Done when**: A refusal names the dish that is not available.
 
-- [ ] **P12-T006** [P] Addresses: coupon, welcome, points, joining
+- [x] **P12-T006** [P] Addresses: coupon, welcome, points, joining
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/[id]/coupon/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/coupon/remove/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/welcome/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/points/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/join/route.ts`
   - **Lines**: FR-010, FR-014
   - **Waits for**: P12-T001, P12-T003
   - **Does**: Start `add-coupon`, `remove-coupon`, `remember-welcome`, `set-points` and `join-carts`.
   - **Done when**: Points and joining need the signed-in customer, taken from the token and never from the input.
 
-- [ ] **P12-T007** [P] Coupon conditions: tests
+- [x] **P12-T007** [P] Coupon conditions: tests
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/coupon-conditions.test.ts`
   - **Lines**: FR-014
   - **Waits for**: P12-T006
   - **Does**: Against a started Medusa: each condition of the table in plan.md, for a percentage and for a fixed amount, also the maximum, offers, chosen and excluded dishes and categories, email addresses with and without `*`, and the number of items; alone and together with points, a package and the welcome offer; the minimum with prices including VAT and without deposit; capitals; the offer that comes, goes below the minimum and comes back; removed by hand stays away.
   - **Done when**: Every row of the table has a test with its code.
 
-- [ ] **P12-T008** [P] Limits and lines: tests
+- [x] **P12-T008** [P] Limits and lines: tests
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/cart-limits.test.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-lines.test.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T004, P12-T005, P12-T006
@@ -89,7 +89,7 @@
   - **Does**: Joins quick changes within 0.18 seconds, sends one at a time, lets the last wish win, can be hurried, and tells when it is settled and whether something was refused.
   - **Done when**: The tests cover quick presses, a refusal in the middle, a removal during a change, and hurrying.
 
-- [ ] **P12-T012** Provider
+- [x] **P12-T012** Provider
   - **Files**: `shop/apps/web/src/features/cart/cart-provider.tsx`, `shop/apps/web/src/features/cart/index.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: P12-T009, P12-T010, P12-T011, P11-T001
@@ -140,21 +140,21 @@
   - **Does**: Lines fold away and back in with Motion, keep their place, and the page keeps its scroll place. A line cannot be removed twice. Several removals can each be undone.
   - **Done when**: Story 1, scenario 6, and its edge cases can be followed on the local shop.
 
-- [ ] **P12-T019** [P] Overview of amounts
+- [x] **P12-T019** [P] Overview of amounts
   - **Files**: `shop/apps/web/src/features/cart/page/overview.tsx`, `shop/apps/web/src/features/cart/page/amount-lines.tsx`
   - **Lines**: FR-010, Cart
   - **Waits for**: P12-T012, P05-T004 to P05-T009
   - **Does**: The lines of "Overview" in spec.md from `Amounts`, with the package discounts inside the subtotal, the facts, and "Naar afrekenen", or the reason why ordering is not possible now. Exports the amount lines for P13.
   - **Done when**: Lines, VAT and total come from one answer, only the amounts that can change fade, and the lines on the page add up to the total with a package, a coupon, points and a deposit together.
 
-- [ ] **P12-T020** [P] Coupon
+- [x] **P12-T020** [P] Coupon
   - **Files**: `shop/apps/web/src/features/cart/page/coupon-form.tsx`, `shop/apps/web/src/features/cart/page/coupon-form.test.tsx`
   - **Lines**: FR-014
   - **Waits for**: P12-T012, P05-T004 to P05-T009
   - **Does**: Field "Kortingscode", "Toepassen", Enter, code shown as a Badge with its discount and "Verwijder Kortingscode ...". Mistake next to the field. Also exported for the checkout.
   - **Done when**: A refused code stays in the field with its reason and the focus in place.
 
-- [ ] **P12-T021** [P] Points
+- [x] **P12-T021** [P] Points
   - **Files**: `shop/apps/web/src/features/cart/page/points-summary.tsx`, `shop/apps/web/src/features/cart/page/points-summary.test.tsx`
   - **Lines**: FR-014
   - **Waits for**: P12-T012, P05-T004 to P05-T009
