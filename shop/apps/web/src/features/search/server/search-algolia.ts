@@ -28,7 +28,7 @@ export interface FoundDocument {
     readonly id: string;
 }
 
-interface ListAtAlgolia {
+export interface ListAtAlgolia {
     readonly appId: string;
     readonly listName: string;
     readonly searchKey: string;

@@ -59,11 +59,12 @@ async function searchPages(
 
 export async function searchOurselves(
     word: string,
-    kinds: readonly ListGroup[],
+    kinds: readonly ListGroup[] = Object.values(ListGroup),
 ): Promise<FoundDocument[]> {
     const words = word.match(LETTERS_AND_NUMBERS) ?? [];
     if (
         word.length > MOST_SIGNS ||
+        words.length === 0 ||
         words.some(({ length }) => length > LONGEST_WORD)
     ) {
         return [];
