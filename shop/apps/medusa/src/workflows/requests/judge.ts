@@ -131,7 +131,7 @@ function hasLink({ answers }: RequestInput): boolean {
     return Object.values(answers).some((answer) => LINK.test(String(answer)));
 }
 
-async function useProof(
+async function takeProof(
     redis: Bun.RedisClient,
     signature: string,
 ): Promise<boolean> {
@@ -169,7 +169,7 @@ export async function judgeRequest({
     }
     try {
         return await withRedis(async (redis) => {
-            if (signature !== null && (await useProof(redis, signature))) {
+            if (signature !== null && (await takeProof(redis, signature))) {
                 return { box: RequestBox.Active, usedProof: signature };
             }
             return possibleStarter !== null &&
