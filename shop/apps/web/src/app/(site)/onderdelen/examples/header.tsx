@@ -1,10 +1,10 @@
 import type { Example } from '../example-list';
 
+import { HeaderBar } from '~/components/frame/header-bar';
 import type {
     NavigationItem,
     NavigationLink,
 } from '~/components/frame/navigation';
-import { SiteHeader } from '~/components/frame/site-header';
 
 const HERE = '/onderdelen/';
 
@@ -84,18 +84,20 @@ const EXAMPLE_ITEMS: readonly NavigationItem[] = [
 
 export const HeaderExample: Example = function HeaderExample() {
     return (
-        <>
-            <p>De bovenbalk staat boven aan het scherm.</p>
-            <SiteHeader
-                contactUrl="/contact/"
-                items={EXAMPLE_ITEMS}
-                logo={null}
-                shopName="Voorbeeldwinkel"
-                visit={{
-                    address: 'Voorbeeldstraat 12 in Voorbeeldstad',
-                    hours: 'Elke dag eten afhalen van 16:00 tot 21:00',
-                }}
-            />
-        </>
+        <HeaderBar
+            account="Account"
+            cartCount={null}
+            className="relative inset-x-auto top-auto scroll-mt-28 desktop:inset-x-auto desktop:top-auto"
+            contactUrl="/contact/"
+            items={EXAMPLE_ITEMS}
+            logo="Voorbeeldwinkel"
+            render={<div aria-label="Voorbeeld van de bovenbalk" role="group" />}
+            search={null}
+            shopName="Voorbeeldwinkel"
+            visit={{
+                address: 'Voorbeeldstraat 12 in Voorbeeldstad',
+                hours: 'Elke dag eten afhalen van 16:00 tot 21:00',
+            }}
+        />
     );
 };
