@@ -23,6 +23,7 @@ import {
 import { usePrintBoard } from '../../lib/printing/use-print-board.ts';
 import { JobList } from './job-list.tsx';
 import { ReceiptPreview } from './receipt-preview.tsx';
+import { Stations } from './stations.tsx';
 
 const FINISHED_SHOWN = 100;
 
@@ -96,6 +97,9 @@ export default function PrintingPage() {
                         )}
                     </Text>
                 </Alert>
+            )}
+            {board && (
+                <Stations board={board} now={now} onChanged={refetch} />
             )}
             <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <Container

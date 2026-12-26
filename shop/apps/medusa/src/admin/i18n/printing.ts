@@ -141,8 +141,6 @@ export const printing = {
         automatic: 'Nieuwe betaalde bestellingen automatisch vrijgeven',
         noVatNumber:
             'Het btw-nummer van de winkel is niet ingevuld. Bonnen worden zonder dat nummer gemaakt en een factuur maken kan nog niet.',
-        save: 'Opslaan',
-        saved: 'De printerinstellingen zijn opgeslagen.',
         station: 'Standaard printerstation',
         title: 'Printerinstellingen',
     },
