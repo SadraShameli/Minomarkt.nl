@@ -84,7 +84,10 @@ describe('the preorders report', () => {
         const preorders = await report([
             order(1, 3, { state: OrderState.Cancelled }),
             order(2, 2, { bookings: [{ day: '2027-01-11' }] }),
-            order(3, 1, { received: false }),
+            order(3, 1, {
+                received: false,
+                state: OrderState.WaitingForPayment,
+            }),
         ]);
         const [row] = rowsOf(preorders, 'Afhalen 12 jan 2027');
         expect(row?.slice(1, 3)).toEqual([0, 0]);

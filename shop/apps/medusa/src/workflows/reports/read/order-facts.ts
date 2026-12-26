@@ -4,6 +4,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     BookingState,
     OrderSource,
+    OrderState,
     PaymentOutcome,
     type PayMethod,
     WayToPay,
@@ -24,6 +25,13 @@ import type { MoneyRows } from '../../staff-orders/read/order-money.ts';
 import { isIn, momentsOf, type Period } from './period.ts';
 
 const ORDERS_AT_ONCE = 500;
+
+const MAYBE_NEVER_RECEIVED: readonly OrderState[] = [
+    OrderState.WaitingForPayment,
+    OrderState.PaymentExpired,
+    OrderState.CancelRequested,
+    OrderState.Cancelled,
+];
 
 export const ReportDate = {
     PickupDay: 'pickup_day',
@@ -207,7 +215,9 @@ async function readTurn(
                 period === null ||
                 (pickup !== null && isIn(pickup.day, period));
             const isReceived =
-                record.received_at !== null || date === ReportDate.BookedDay;
+                record.received_at !== null ||
+                !MAYBE_NEVER_RECEIVED.includes(record.state) ||
+                date === ReportDate.BookedDay;
             const isInTime =
                 placedBefore === null || record.placed_at < placedBefore;
             return isAsked && isReceived && isInTime;
