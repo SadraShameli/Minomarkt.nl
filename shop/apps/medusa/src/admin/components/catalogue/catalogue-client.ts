@@ -44,6 +44,8 @@ const MEDUSA_KEYS = [
 
 const BODY_PARTS = ['change.', 'group.', 'term.'] as const;
 
+const PLACE_IN_LIST = /\.\d+(?=\.)/g;
+
 const Named = z.object({ id: z.string(), name: z.string() });
 
 const count = z.number().int();
@@ -249,6 +251,10 @@ export function useSiteAddress(): (address: string) => string {
         data === undefined ? '' : new URL(address, data).href;
 }
 
+export function fieldKeyOf(name: string): string {
+    return `fields.${name.replace(PLACE_IN_LIST, '.each')}`;
+}
+
 export interface WrongField {
     readonly isEmpty: boolean;
     readonly name: string;
@@ -289,7 +295,7 @@ export function useCatalogueSave() {
                 return [
                     ...new Set(
                         wrongFieldsOf(problem).map(({ name }) =>
-                            t(`fields.${name}.label`, {
+                            t(`${fieldKeyOf(name)}.label`, {
                                 defaultValue: t('problems.aField'),
                             }),
                         ),
