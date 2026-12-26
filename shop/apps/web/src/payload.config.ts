@@ -57,7 +57,13 @@ export default buildConfig({
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },
         user: users.slug,
     },
-    collections: [pages, articles, topics, media, users],
+    collections: [
+        pages,
+        articles,
+        topics,
+        media,
+        users,
+    ],
     cors: [],
     csrf: [environment.SITE_ADDRESS],
     db: postgresAdapter({
