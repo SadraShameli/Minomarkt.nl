@@ -185,7 +185,7 @@ Chats are rows of `telegram_chat`, people are rows of `staff_member` and `staff_
 | Ingeschakeld | Chat staat aan | `telegram_chat.on` | On or off | On |
 | Gebeurtenissen | Gebeurtenissen | `telegram_chat.events` | Several of: Nieuwe bestelling, in voorbereiding, klaar voor afhalen, geannuleerd, opgehaald. Per chat (FR-037) | All five |
 | Webhook secret | Geheim van de webhook | `telegram.bots[].webhookSecret` | Made by the shop; nobody types it | New |
-| Webhook basis-URL (lokaal testen) | Webhook-adres voor lokaal testen | `telegram.bots[].localWebhookUrl` | `https` address. The live shop does not show or use it | Empty |
+| Webhook basis-URL (lokaal testen) | Webhook-adres voor lokaal testen | `telegram.bots[].localWebhookUrl` | `https` address. Only shown and used in the mode `local` | Empty |
 | Webhook | Verbinding | State from Telegram: connected or not, waiting messages, last error; buttons "Opdrachten vernieuwen" and "Verbinding vernieuwen" of P17 | | Connected at the switch |
 | Formulierinzendingen in de chat | Formulieren in de chat | `telegram_chat.forms` | Several of: catering, contact, nieuwsbrief. None means no message and no access in Telegram. Mail about forms stays | All three |
 | Beheerders | Medewerkers | Page "Medewerkers" | See "Staff" below | |

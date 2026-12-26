@@ -34,7 +34,8 @@ afterEach(() => {
 describe('Telegram', () => {
     it.each([
         ['live', false],
-        ['test', true],
+        ['test', false],
+        ['local', true],
     ])('in a %s shop shows the local address: %s', async (mode, isShown) => {
         await showGroup(SettingGroup.Telegram, { content, facts: { mode } });
         expect(screen.queryByLabelText(LOCAL) !== null).toBe(isShown);
