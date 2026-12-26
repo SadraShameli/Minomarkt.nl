@@ -90,7 +90,7 @@ function requireSeen(
     { offBy, offSince, state }: AvailabilityItem,
     { seen, wanted }: SetAvailabilityBody,
 ): void {
-    const now = { at: offSince, person: offBy, state };
+    const now = { at: offSince, person: offBy, start: null, state };
     if (state === wanted) {
         throwProblem(ProblemCode.AlreadyDone, now);
     }
@@ -245,11 +245,12 @@ export function startSettingAvailability(
     scope: MedusaContainer,
     person: StaffPerson,
     body: SetAvailabilityBody,
+    from: Partial<Pick<CatalogueAct, 'channel' | 'key'>> = {},
 ): Promise<AvailabilityItem> {
     return asStaff(
         scope,
         person,
-        { action: StaffAction.AvailabilitySet, subject: body.id },
+        { ...from, action: StaffAction.AvailabilitySet, subject: body.id },
         async (act) => {
             const { result } = await setAvailability(scope).run({
                 input: { ...act, ...body },

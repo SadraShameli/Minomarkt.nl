@@ -110,7 +110,7 @@
   - **Does**: Through `showMessage` of the design base, source `cart`, for the place `messagesFromCart`: added (with photo and link, no link on the cart page), removed with undo, coupon, welcome offer and points applied or taken off, and refused. The same text shows once. A refusal stays until it is closed; a confirmation leaves after 6 seconds, on a phone after 4. Messages of an old refusal go when the next change works.
   - **Done when**: Screen readers hear a confirmation politely and a refusal at once, and no message covers the bar at the bottom.
 
-- [ ] **P12-T015** [P] Links that wait
+- [x] **P12-T015** [P] Links that wait
   - **Files**: `shop/apps/web/src/features/cart/waiting-link.tsx`
   - **Lines**: FR-010
   - **Waits for**: P12-T012
@@ -191,14 +191,14 @@
 
 ## Group D: Welcome offer
 
-- [ ] **P12-T026** [P] Remembering the offer
+- [x] **P12-T026** [P] Remembering the offer
   - **Files**: `shop/apps/web/src/features/cart/welcome/remember-offer.tsx`
   - **Lines**: FR-014, Welcome offer
   - **Waits for**: P12-T009
   - **Does**: Small client part on the welcome page that starts the action once the page is really shown, not while it is loaded ahead.
   - **Done when**: The page itself can come from the cache, and a robot without scripts remembers nothing.
 
-- [ ] **P12-T027** [P] Ticket and benefits
+- [x] **P12-T027** [P] Ticket and benefits
   - **Files**: `shop/apps/web/src/features/cart/welcome/welcome-ticket.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-benefits.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-state.ts`, `shop/apps/web/src/features/cart/welcome/welcome-state.test.ts`
   - **Lines**: FR-014, Welcome offer
   - **Waits for**: P12-T012

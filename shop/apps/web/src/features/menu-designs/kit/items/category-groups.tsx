@@ -33,9 +33,16 @@ export function CategoryGroups({
         .filter(({ sizes }) => sizes.length > 0);
 
     return (
-        <div className="flex flex-col gap-[calc(var(--kit-category-gap,calc(32*var(--kit-unit)))*var(--kit-fit,1))]">
+        <div
+            className="flex flex-col gap-[calc(var(--kit-category-gap,calc(32*var(--kit-unit)))*var(--kit-fit,1))]"
+            data-slot="category-groups"
+        >
             {groups.map(({ id, name, sizes }, place) => (
-                <div className="flex flex-col" key={id}>
+                <div
+                    className="flex flex-col"
+                    data-slot="category-group"
+                    key={id}
+                >
                     {sizes.map(({ columns, items }, index) => {
                         const isFirst = index === 0;
                         const title = isFirst ? name : '';
@@ -47,7 +54,10 @@ export function CategoryGroups({
                                         hasLine={!isFirst}
                                     >
                                         {title !== '' && (
-                                            <span className="text-[length:max(var(--kit-letter-min),calc(var(--kit-kind-size,24px)*var(--kit-fit,1)*var(--kit-scale,1)))] font-bold text-kit-heading">
+                                            <span
+                                                className="text-[length:max(var(--kit-letter-min),calc(var(--kit-kind-size,24px)*var(--kit-fit,1)*var(--kit-scale,1)))] font-bold text-kit-heading"
+                                                data-slot="category-name"
+                                            >
                                                 {title}
                                             </span>
                                         )}
@@ -64,6 +74,7 @@ export function CategoryGroups({
                     {place === 0 && afterFirst}
                 </div>
             ))}
+            {groups.length === 0 && afterFirst}
         </div>
     );
 }

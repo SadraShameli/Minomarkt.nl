@@ -1,0 +1,162 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { CodeInput } from '@minomarkt/shared/shapes/answers';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
+
+import { throwProblem } from '../../lib/problem.ts';
+import { hashLinkCode } from '../../modules/people/link-code.ts';
+import { readMenu } from '../menu/read-menu.ts';
+import { queueMessage } from '../messages/queue-message.ts';
+import { mailDishOf } from './alert-dish.ts';
+import {
+    findAlert,
+    peopleOf,
+    requireStockAlerts,
+    STOCK_ALERT,
+    type StockAlertRow,
+    underAddressLock,
+} from './open-alert.ts';
+import { stopAddressOf } from './stop-code.ts';
+
+interface Confirmed {
+    readonly alertId: string;
+    readonly linkId: string;
+}
+
+function isWaiting(alert: StockAlertRow): boolean {
+    return (
+        alert.confirmed_at !== null &&
+        alert.sent_at === null &&
+        alert.stopped_at === null
+    );
+}
+
+async function wasConfirmedBefore(
+    scope: MedusaContainer,
+    code: string,
+): Promise<boolean> {
+    const [link] = await peopleOf(scope).listOneTimeLinks(
+        { code_hash: hashLinkCode(LinkKind.StockAlert, code) },
+        { take: 1 },
+    );
+    if (!link?.used_at || link.subject === null) {
+        return false;
+    }
+    const alert = await findAlert(scope, link.subject);
+    return alert !== null && isWaiting(alert);
+}
+
+async function confirmAlert(
+    scope: MedusaContainer,
+    code: string,
+): Promise<Confirmed | null> {
+    const people = peopleOf(scope);
+    const { id: linkId, subject } = await people.useLink({
+        code,
+        kind: LinkKind.StockAlert,
+    });
+    const alert = subject === null ? null : await findAlert(scope, subject);
+    if (alert === null) {
+        return throwProblem(ProblemCode.LinkUnknown, {});
+    }
+    return underAddressLock(scope, alert.email, async () => {
+        const present = await findAlert(scope, alert.id);
+        if (present === null || present.stopped_at !== null) {
+            return throwProblem(ProblemCode.LinkExpired, {});
+        }
+        if (present.confirmed_at !== null) {
+            return null;
+        }
+        await people.updateStockAlerts({
+            confirmed_at: new Date(),
+            id: alert.id,
+        });
+        return { alertId: alert.id, linkId };
+    });
+}
+
+const confirmStep = createStep(
+    'confirm-stock-alert-address',
+    async ({ code }: CodeInput, { container }) => {
+        await requireStockAlerts();
+        const confirmed = (await wasConfirmedBefore(container, code))
+            ? null
+            : await confirmAlert(container, code);
+        return new StepResponse(confirmed, confirmed);
+    },
+    async (confirmed, { container }) => {
+        if (confirmed) {
+            const people = peopleOf(container);
+            await people.updateStockAlerts({
+                confirmed_at: null,
+                id: confirmed.alertId,
+            });
+            await people.updateOneTimeLinks({
+                id: confirmed.linkId,
+                used_at: null,
+            });
+        }
+    },
+);
+
+const writeConfirmedStep = createStep(
+    'write-stock-alert-confirmed',
+    async (confirmed: Confirmed | null, { container }) => {
+        const alert =
+            confirmed === null
+                ? null
+                : await findAlert(container, confirmed.alertId);
+        if (confirmed === null || alert === null) {
+            return new StepResponse(null);
+        }
+        const { dishes } = await readMenu(container);
+        const dish = dishes.find(({ id }) => id === alert.dish_id);
+        if (!dish) {
+            return new StepResponse(null);
+        }
+        return new StepResponse({
+            key: `account:${MessageKind.StockAlertConfirmed}:${confirmed.linkId}`,
+            kind: MessageKind.StockAlertConfirmed,
+            receiver: alert.email,
+            subject: { id: alert.id, type: STOCK_ALERT },
+            values: {
+                accountAddress: null,
+                dish: mailDishOf(dish),
+                stopAddress: stopAddressOf(alert.id),
+            },
+        });
+    },
+);
+
+export const confirmStockAlert = createWorkflow(
+    'confirm-stock-alert',
+    (input: WorkflowData<CodeInput>) => {
+        const confirmed = confirmStep(input);
+        const message = writeConfirmedStep(confirmed);
+        when(
+            'stock-alert-is-new',
+            { message },
+            (given) => given.message !== null,
+        ).then(() => {
+            queueMessage(
+                transform({ message }, (given) => {
+                    if (given.message === null) {
+                        throw new Error('This alert was confirmed before.');
+                    }
+                    return given.message;
+                }),
+            );
+        });
+        return new WorkflowResponse(confirmed);
+    },
+);

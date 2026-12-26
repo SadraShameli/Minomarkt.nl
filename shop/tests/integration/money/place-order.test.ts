@@ -13,7 +13,6 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
     PayMethod,
-    VatClass,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
@@ -43,9 +42,9 @@ import {
 import { openPaymentSession } from '../../../apps/medusa/src/workflows/place/payment-session.ts';
 import { savePlacing } from '../../../apps/medusa/src/workflows/place/placing.ts';
 import { type StartedShop, startShop } from '../start.ts';
+import { findStartDishes } from './invented-order.ts';
 import { fillTime, inputFor, newCart, nextTime, place } from './ordering.ts';
 
-const DISH = 'Salade Boomgaard';
 const PASS = 'verzonnen-code';
 const PEOPLE_AT_ONCE = 10;
 
@@ -94,20 +93,7 @@ beforeAll(async () => {
     orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     pickup = shop.scope.resolve<PickupService>(PICKUP_MODULE);
     await loadCatalogue({ container: shop.scope, args: [] });
-    const [dish] = await shop.scope
-        .resolve(Modules.PRODUCT)
-        .listProducts({ title: DISH }, { take: 1 });
-    if (!dish) {
-        throw new Error(`The start data has no "${DISH}".`);
-    }
-    dishId = dish.id;
-    const taxes = shop.scope.resolve(Modules.TAX);
-    const [low] = await taxes.listTaxRates({ code: VatClass.Low });
-    await taxes.createTaxRateRules({
-        tax_rate_id: low?.id ?? '',
-        reference: 'product',
-        reference_id: dishId,
-    });
+    [dishId = ''] = await findStartDishes(shop.scope, 1);
 });
 
 afterAll(() => shop.stop());

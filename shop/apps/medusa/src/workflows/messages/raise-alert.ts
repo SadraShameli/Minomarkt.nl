@@ -73,7 +73,7 @@ interface Alert extends AlertInput {
     readonly shop: ShopDetails;
 }
 
-function keyOf(kind: AlertKind, { event, id }: AlertSubject): string {
+export function alertKey(kind: AlertKind, { event, id }: AlertSubject): string {
     return ['alert', kind, id, event]
         .filter((part) => part !== undefined)
         .join(':');
@@ -142,6 +142,7 @@ async function readChats(
     const chats = await readOpenChats(scope);
     switch (kind) {
         case AlertKind.BotBlocked:
+        case AlertKind.BotRemoved:
             return chats.filter(({ last_fault }) => last_fault !== kind);
         case AlertKind.RequestNew: {
             const { form } = ALERT_VALUES[kind].parse(values).request;
@@ -254,7 +255,7 @@ export async function prepareAlert(
     ]);
     const alert: Alert = {
         ...input,
-        key: keyOf(kind, subject),
+        key: alertKey(kind, subject),
         now: new Date(),
         settings,
         shop,

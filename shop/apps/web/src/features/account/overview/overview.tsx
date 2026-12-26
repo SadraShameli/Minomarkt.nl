@@ -4,6 +4,7 @@ import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { cn } from '~/lib/utils';
 import { readAddresses, readSavedDishes } from '~/server/shop';
 
 import { ACCOUNT_TEXT, AccountFrame } from '../frame/account-frame';
@@ -27,12 +28,14 @@ const [TITLE_BEAT, TEXT_BEAT, CARD_BEAT] = beatsOf([
 
 interface OverviewProps extends KnownCustomer {
     readonly isInsteadOfMissingPage?: boolean;
+    readonly text?: string;
 }
 
 export async function Overview({
     account,
     isInsteadOfMissingPage = false,
     settings,
+    text,
 }: OverviewProps) {
     const [addresses, saved] = await Promise.all([
         readAddresses(),
@@ -62,6 +65,16 @@ export async function Overview({
                             role="status"
                         >
                             {MISSING_PAGE}
+                        </Enter>
+                    )}
+                    {text && !isInsteadOfMissingPage && (
+                        <Enter
+                            beat={TEXT_BEAT}
+                            className={cn(ACCOUNT_TEXT, 'whitespace-pre-line')}
+                            effect={EntranceEffect.Rise}
+                            render={<p />}
+                        >
+                            {text}
                         </Enter>
                     )}
                     <FirstOrder

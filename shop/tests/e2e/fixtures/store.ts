@@ -21,8 +21,8 @@ import { z } from 'zod';
 
 import { readSetting } from './settings.ts';
 
-const PHONE_NUMBERS = 100_000_000;
-const PHONE_DIGITS = 8;
+const FIRST_PHONE = 610_000_000;
+const LAST_PHONE = 659_999_999;
 
 export interface ReadyCart {
     readonly cartId: string;
@@ -32,8 +32,7 @@ export interface ReadyCart {
 }
 
 function inventPhone(): string {
-    const digits = String(randomInt(PHONE_NUMBERS));
-    return `06${digits.padStart(PHONE_DIGITS, '0')}`;
+    return `0${randomInt(FIRST_PHONE, LAST_PHONE)}`;
 }
 
 export class Store {

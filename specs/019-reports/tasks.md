@@ -77,7 +77,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T009, T010
   - Done when: Scenario 7; one source that fails leaves the others
 
-- [ ] **P19-T012** [P] Job for the owner figures after the morning report
+- [x] **P19-T012** [P] Job for the owner figures after the morning report
   - Files: `shop/apps/medusa/src/jobs/google-figures.ts`, `shop/apps/medusa/src/jobs/google-figures.test.ts`
   - Lines: Google figures to the owners, after the morning report: yesterday every day, the past week on Thursday, the past month on the 4th
   - Waits for: P02-T001 to T011; P03-T005; P19-T008, T011
@@ -171,14 +171,14 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Files, addresses and pages
 
-- [ ] **P19-T024** Workflows for files: PDF, image and table; one layout as HTML for the render service; large tables in the background
+- [x] **P19-T024** Workflows for files: PDF, image and table; one layout as HTML for the render service; large tables in the background
   - Files: `shop/apps/medusa/src/workflows/reports/make-report.ts`, `shop/apps/medusa/src/workflows/reports/make-tax-report.ts`, `shop/apps/medusa/src/workflows/reports/table-file.ts`, `shop/apps/medusa/src/workflows/reports/stored-file.ts`, `shop/apps/medusa/src/workflows/reports/stored-file.test.ts`, `shop/apps/medusa/src/workflows/reports/file-layout.tsx`, `shop/apps/medusa/src/workflows/reports/file-layout.css`, `shop/apps/medusa/src/workflows/reports/table-file.test.ts`
   - Lines: Downloads: PDF; Downloads: image and table file; Download sales figures; Download the tax report
   - Holds: files of the background encrypted in `report_file` with person and end; the order export, always in the background
   - Waits for: P01-T007; P02-T001 to T011; P03-T005, T021; P19-T004, T021, T032
   - Done when: Scenarios 12 and 15; another person and a person who lost the role get nothing; after 24 hours the file is refused also when the clean-up has not run; a cell that looks like a formula is safe; the file is only for the person who asked; no name in a tax file; a difference of FR-052 raises `figures_differ` once
 
-- [ ] **P19-T025** Addresses with their roles
+- [x] **P19-T025** Addresses with their roles
   - Files: `shop/apps/medusa/src/api/admin/shop/figures/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/file/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/owner/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/requests/[name]/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/standard/[name]/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/file/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/mollie/route.ts`, `shop/apps/medusa/src/api/rules/reports.ts` (also with the rows of `/tax/rates`), `shop/apps/medusa/src/api/admin/shop/figures/route.test.ts`
   - Lines: See sales over a chosen period; Download sales figures; Download the tax report
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T011, T013 to T024, T031, T032

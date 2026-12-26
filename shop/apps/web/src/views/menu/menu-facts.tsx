@@ -1,0 +1,87 @@
+import * as z from 'zod';
+
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { ArrowLink } from '~/components/page/arrow-link';
+import { Panel } from '~/components/page/panels';
+import { unbroken } from '~/lib/unbroken';
+import type { ContentBlock } from '~/server/content';
+
+import { actionOf } from '../parts/actions';
+import { Words } from '../parts/block-values';
+import { PartValues } from '../parts/drawing-list';
+import { NamedDrawing } from '../parts/named-drawing';
+import { PanelTitle } from '../parts/panel-title';
+import { SiteText } from '../parts/site-text';
+
+const Values = z.object({ parts: PartValues, title: Words });
+
+const LIST =
+    'mt-5 grid grid-cols-[minmax(0,1fr)] gap-[9px] desktop:mt-space-32 desktop:gap-space-16 navigation:mt-space-84 navigation:grid-cols-3 navigation:gap-space-20';
+
+const ITEM =
+    'grid grid-cols-[minmax(0,1fr)_72px] items-start gap-x-space-12 rounded-[24px] bg-primary-100 pt-4 pr-3.5 pb-[9px] pl-[18px] desktop:grid-cols-[minmax(0,1fr)_var(--spacing-size-140)] desktop:rounded-corner-32 desktop:px-space-28 desktop:py-space-22 navigation:flex navigation:flex-col navigation:gap-0 navigation:pt-0 navigation:pb-space-20';
+
+const DRAWING =
+    'col-start-2 row-[1/4] h-19 self-center justify-self-center desktop:h-size-132 navigation:mt-[calc(-1*var(--spacing-space-46))] navigation:mb-space-14 navigation:self-start [&_svg]:h-full [&_svg]:w-auto [&_svg]:max-w-full';
+
+export function MenuFacts({
+    block,
+    id,
+}: {
+    readonly block: ContentBlock;
+    readonly id: string | undefined;
+}) {
+    const { parts, title } = Values.parse(block);
+
+    return (
+        parts.length > 0 && (
+            <Panel id={id}>
+                <PanelTitle>{title}</PanelTitle>
+                <ul className={LIST}>
+                    {parts.map(
+                        ({ button, drawing, id: key, text, title: name }) => {
+                            const link = actionOf(button);
+                            return (
+                                <Enter
+                                    className={ITEM}
+                                    data-drawing-area=""
+                                    effect={EntranceEffect.Card}
+                                    key={key}
+                                    render={<li />}
+                                >
+                                    {drawing && (
+                                        <div
+                                            className={DRAWING}
+                                            data-drawing=""
+                                        >
+                                            <NamedDrawing
+                                                className="h-full"
+                                                name={drawing}
+                                            />
+                                        </div>
+                                    )}
+                                    <h3 className="col-start-1 text-[23px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px]">
+                                        {unbroken(name)}
+                                    </h3>
+                                    <div className="col-start-1 mt-1.5 mb-0.5 desktop:mt-space-10 desktop:mb-2 desktop:text-[20px] navigation:flex-1">
+                                        <SiteText
+                                            className="typeset-answer"
+                                            text={text}
+                                        />
+                                    </div>
+                                    {link && (
+                                        <ArrowLink
+                                            className="col-start-1 max-navigation:justify-self-start max-navigation:whitespace-nowrap large-text:col-span-full large-text:whitespace-normal"
+                                            link={link}
+                                        />
+                                    )}
+                                </Enter>
+                            );
+                        },
+                    )}
+                </ul>
+            </Panel>
+        )
+    );
+}

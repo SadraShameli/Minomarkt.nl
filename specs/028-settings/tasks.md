@@ -149,7 +149,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T020
   - Done when: the tests cover ordering that is on (no pass is made), a staff member who is refused, a second link that ends the first, 61 minutes, two orders at once with one code of which one wins, a checkout that was refused and keeps the code, and a log row that never holds the code
-- [ ] **P28-T044** [P] **Snelheidsmeting.** `admin/components/status/speed.tsx`, `speed.test.tsx`, `api/admin/shop/speed/route.ts`, `api/admin/shop/speed/start/route.ts`, `stop/route.ts`, `[id]/route.ts`, `[id]/file/route.ts` in the same folder. The block of the plan's status table, on the functions of P29.
+- [x] **P28-T044** [P] **Snelheidsmeting.** `admin/components/status/speed.tsx`, `speed.test.tsx`, `api/admin/shop/speed/route.ts`, `api/admin/shop/speed/start/route.ts`, `stop/route.ts`, `[id]/route.ts`, `[id]/file/route.ts` in the same folder. The block of the plan's status table, on the functions of P29.
   - Lines: FR-039; Page to start, stop and remove measurements of slow pages
   - Waits for: P28-T001, P28-T029, P29-T022
   - Done when: the owner can do everything that today's page "Snelheidsmeting" can, also "alleen langzamer dan", removing asks first, staff are refused, and the block shows the measurement of a command too
@@ -184,7 +184,7 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Done when: `mails list`, `mails send` and `mails export` run through the runner, `mails send` accepts only the address of a staff member, and `google-menu test` prints the menu without calling Google
 - [ ] **P28-T036** [P] **Telegram and its screens.** `telegram.ts`, `screen.ts`, with tests.
   - Lines: "Commands for": Telegram commands and webhook, screens as text
-  - Waits for: P28-T030, P17-T011, P17-T031
+  - Waits for: P28-T030, P17-T011, P17-T014, P17-T020 to P17-T025, P17-T029 to P17-T031
   - Done when: all 33 screens can be written as text, with the role of the named person
 - [ ] **P28-T037** [P] **Content.** `shop/apps/web/src/content/tools/legal-texts.ts`, `photos.ts`, `legal-texts.test.ts`, `photos.test.ts`, and the three script names for the lead.
   - Lines: "Commands for": content upgrade, legal texts, photos

@@ -23,6 +23,10 @@ export const access = {
         general: 'Dat is niet gelukt. Ververs de pagina en probeer het opnieuw.',
         link_expired: 'Deze link werkt niet meer.',
         link_unknown: 'Deze link hoort niet bij jouw account.',
+        mail_limit:
+            'Er zijn vandaag te veel accountmails verstuurd. Probeer het morgen opnieuw.',
+        message_off:
+            'Deze mail staat uit in de instellingen. Zet die eerst aan.',
         not_allowed: 'Dit mag je niet doen.',
         not_found: 'Dit bestaat niet meer.',
         not_possible_now: 'Dit kan nu niet meer. Ververs de pagina.',

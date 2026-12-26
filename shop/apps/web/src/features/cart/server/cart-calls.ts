@@ -29,6 +29,7 @@ interface MovedIds {
 
 interface CartCall {
     readonly key: ActionKey;
+    readonly keepsOrder?: boolean;
     readonly makesCart?: boolean;
     readonly send: (cartId: Id, moved: MovedIds) => ShopAnswer<CartView>;
 }
@@ -60,6 +61,10 @@ export const NOTHING_CHANGED: CartAnswer = {
 
 function problemOf({ cart: _, ...problem }: Refusal): ShopProblem {
     return problem;
+}
+
+function isBusy(answer: object): boolean {
+    return 'code' in answer && answer.code === ProblemCode.Busy;
 }
 
 function refusedAt(
@@ -99,13 +104,15 @@ async function openAgain(
     if (order === null) {
         return { answer: NOTHING_CHANGED };
     }
-    const opened = await reopenCart(order, {
-        cartId: null,
-        key: `${key}-reopen`,
-    });
+    const reopen = () =>
+        reopenCart(order, { cartId: null, key: `${key}-reopen` });
+    const first = await reopen();
+    const opened = isBusy(first) ? await reopen() : first;
     if (isProblem(opened)) {
         return {
-            answer: refusedAt(visitor, { ...opened, cart: before }),
+            answer: isBusy(opened)
+                ? { kept: undefined, problem: opened }
+                : refusedAt(visitor, { ...opened, cart: before }),
         };
     }
     if (!('cartId' in opened)) {
@@ -157,7 +164,7 @@ async function changeInNewCart({ key, send }: CartCall): Promise<CartAnswer> {
 }
 
 export async function changeCart(call: CartCall): Promise<CartAnswer> {
-    const { key, makesCart = false, send } = call;
+    const { keepsOrder = false, key, makesCart = false, send } = call;
     const visitor = await readCartOfVisitor();
     if (visitor === null) {
         return makesCart ? changeInNewCart(call) : NO_CART;
@@ -175,6 +182,9 @@ export async function changeCart(call: CartCall): Promise<CartAnswer> {
     }
     if (answer.code !== ProblemCode.CartAlreadyOrdered) {
         return refusedAt(visitor, answer);
+    }
+    if (keepsOrder) {
+        return { kept: undefined, problem: null };
     }
     const { address } = answer.values;
     if (!answer.cart?.openOrder) {

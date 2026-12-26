@@ -1,0 +1,133 @@
+import type {
+    OwnOrders,
+    OwnOrdersQuestion,
+} from '@minomarkt/shared/shapes/account';
+
+import { DrawingName } from '~/components/drawings';
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { List, ListResults } from '~/components/page/list';
+import { ListBar } from '~/components/page/list-bar';
+import { ListEmpty } from '~/components/page/list-empty';
+import { ListStatus } from '~/components/page/list-status';
+import { Pager } from '~/components/page/pager';
+import { Panel, PanelTone } from '~/components/page/panels';
+import type { OrderAround } from '~/features/order';
+
+import { AccountEmpty } from '../frame/account-empty';
+import { AccountFrame } from '../frame/account-frame';
+import { AccountSection } from '../frame/sections';
+import { SignOutOnPhone } from '../frame/sign-out';
+import { clearLabel, emptyAdvice } from '../saved/saved-list';
+import { OrderCard } from './order-card';
+import {
+    kindWord,
+    lastOrdersPage,
+    orderChoices,
+    ordersListAddress,
+    OrdersParameter,
+} from './order-search';
+
+const EVERYTHING = ordersListAddress({});
+
+interface FoundOrdersProps {
+    readonly around: OrderAround;
+    readonly own: OwnOrders;
+    readonly question: OwnOrdersQuestion;
+}
+
+function FoundOrders({ around, own, question }: FoundOrdersProps) {
+    const { orders, perKind, total } = own;
+    const { kind, page, search } = question;
+    const asked = { kind: kindWord(kind), page, word: search };
+
+    return (
+        <List>
+            <Enter effect={EntranceEffect.Rise}>
+                <ListBar
+                    choices={{
+                        items: orderChoices(perKind, question),
+                        label: 'Soort',
+                        parameter: OrdersParameter.Kind,
+                    }}
+                    search={{
+                        parameter: OrdersParameter.Search,
+                        placeholder: 'Zoek op gerecht of nummer',
+                        value: search,
+                    }}
+                    url={EVERYTHING}
+                />
+            </Enter>
+            <Enter effect={EntranceEffect.Rise}>
+                <ListStatus
+                    clearLabel={clearLabel(asked)}
+                    count={
+                        total === 1 ? '1 bestelling' : `${total} bestellingen`
+                    }
+                    isClearShown={kind !== null || search !== ''}
+                    url={EVERYTHING}
+                />
+            </Enter>
+            <ListResults>
+                {orders.length > 0 ? (
+                    <ul className="grid gap-space-12">
+                        {orders.map((order) => (
+                            <OrderCard
+                                around={around}
+                                key={order.number}
+                                order={order}
+                            />
+                        ))}
+                    </ul>
+                ) : (
+                    <ListEmpty
+                        clearLabel={clearLabel(asked)}
+                        heading={<h2 />}
+                        text={emptyAdvice(asked)}
+                        title="Geen bestellingen gevonden"
+                        url={EVERYTHING}
+                    />
+                )}
+                <Pager
+                    addresses={Array.from(
+                        { length: lastOrdersPage(total) },
+                        (_, place) =>
+                            ordersListAddress({
+                                kind,
+                                page: place + 1,
+                                search,
+                            }),
+                    )}
+                    current={page}
+                    label="Paginering van bestellingen"
+                />
+            </ListResults>
+        </List>
+    );
+}
+
+interface OrderListProps extends FoundOrdersProps {
+    readonly showsPoints: boolean;
+}
+
+export function OrderList({ showsPoints, ...found }: OrderListProps) {
+    const { own, question } = found;
+    const hasNone =
+        own.total === 0 && question.kind === null && question.search === '';
+
+    return (
+        <AccountFrame section={AccountSection.Orders} showsPoints={showsPoints}>
+            <Panel tone={PanelTone.Light}>
+                {hasNone ? (
+                    <AccountEmpty
+                        drawing={DrawingName.AccountBurger}
+                        title="Nog geen bestellingen"
+                    />
+                ) : (
+                    <FoundOrders {...found} />
+                )}
+                <SignOutOnPhone />
+            </Panel>
+        </AccountFrame>
+    );
+}

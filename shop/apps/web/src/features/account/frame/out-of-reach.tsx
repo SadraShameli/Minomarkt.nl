@@ -7,24 +7,22 @@ import { ACCOUNT_TEXT } from './account-frame';
 
 export function AccountOutOfReach({ address }: { readonly address: string }) {
     return (
-        <main>
-            <Panels>
-                <Panel isTall tone={PanelTone.Sand}>
-                    <PageTitle title="Mijn account" />
-                    <p className={ACCOUNT_TEXT} role="alert">
-                        {GENERAL_FAULT}
-                    </p>
-                    <a
-                        className={buttonVariants({
-                            className: 'mt-space-24',
-                            variant: 'dark',
-                        })}
-                        href={address}
-                    >
-                        Probeer opnieuw
-                    </a>
-                </Panel>
-            </Panels>
-        </main>
+        <Panels>
+            <Panel isTall tone={PanelTone.Sand}>
+                <PageTitle title="Mijn account" />
+                <p className={ACCOUNT_TEXT} role="alert">
+                    {GENERAL_FAULT}
+                </p>
+                <a
+                    className={buttonVariants({
+                        className: 'mt-space-24',
+                        variant: 'dark',
+                    })}
+                    href={address}
+                >
+                    Probeer opnieuw
+                </a>
+            </Panel>
+        </Panels>
     );
 }

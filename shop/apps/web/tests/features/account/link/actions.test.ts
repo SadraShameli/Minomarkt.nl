@@ -7,6 +7,7 @@ import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { submitLink } from '~/features/account/link/actions';
+import { undoneText } from '~/features/account/password/undone';
 
 const mocks = vi.hoisted(() => ({
     clearLinkCode: vi.fn(),
@@ -30,21 +31,49 @@ beforeEach(() => {
     mocks.readLinkCode.mockResolvedValue('invented-code');
 });
 
+const SIGNED_IN = {
+    addedOrders: 0,
+    keepUntil: null,
+    newAccount: false,
+    passwordCode: null,
+    returnTo: AccountPlace.Checkout,
+    token: 'invented',
+};
+
 it.each([LinkKind.SignIn, LinkKind.ClaimOrders])(
     'signs in with %s and goes to the right place',
     async (kind) => {
-        const signedIn = {
-            keepUntil: null,
-            newAccount: false,
-            returnTo: AccountPlace.Checkout,
-            token: 'invented',
-        };
-        mocks.signInWithLink.mockResolvedValue(signedIn);
+        mocks.signInWithLink.mockResolvedValue(SIGNED_IN);
         expect(await submitLink(kind)).toEqual({ address: '/afrekenen/' });
-        expect(mocks.startSession).toHaveBeenCalledExactlyOnceWith(signedIn);
+        expect(mocks.startSession).toHaveBeenCalledExactlyOnceWith(SIGNED_IN);
         expect(mocks.clearLinkCode).toHaveBeenCalledOnce();
     },
 );
+
+it('asks a new password when an unproven one was removed', async () => {
+    mocks.signInWithLink.mockResolvedValue({
+        ...SIGNED_IN,
+        addedOrders: 2,
+        passwordCode: 'next-code',
+    });
+    expect(await submitLink(LinkKind.ClaimOrders)).toEqual({
+        address: '/account/wachtwoord-vergeten/?hersteld=confirmed',
+    });
+    expect(undoneText('confirmed')).toBe(
+        'Je e-mailadres is bevestigd. Kies een nieuw wachtwoord.',
+    );
+    expect(mocks.startSession).toHaveBeenCalledOnce();
+    expect(mocks.writeLinkCode).toHaveBeenCalledExactlyOnceWith('next-code');
+    expect(mocks.clearLinkCode).not.toHaveBeenCalled();
+});
+
+it('tells how many earlier orders were added', async () => {
+    mocks.signInWithLink.mockResolvedValue({ ...SIGNED_IN, addedOrders: 2 });
+    expect(await submitLink(LinkKind.ClaimOrders)).toEqual({
+        done: '2 eerdere bestellingen zijn aan je account toegevoegd.',
+    });
+    expect(mocks.clearLinkCode).toHaveBeenCalledOnce();
+});
 
 it('confirms another address', async () => {
     mocks.confirmEmailChange.mockResolvedValue({ received: true });

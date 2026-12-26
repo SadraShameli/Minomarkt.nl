@@ -194,7 +194,7 @@ describe('a receipt', () => {
         expect(kept).toEqual(first);
     });
 
-    it('is replaced when the order moved over a new VAT rate', async () => {
+    it('is replaced when the order moved over a new VAT rate (scenario 22)', async () => {
         const orderId = await newOrder();
         const first = await receiptOf(orderId);
         await changeLine(orderId, { vat_cents: 95, vat_rate: 2100 });
@@ -228,7 +228,7 @@ describe('a receipt', () => {
 });
 
 describe('a refund receipt', () => {
-    it('is one per refund and names the original', async () => {
+    it('is one per refund and names the original (scenario 18)', async () => {
         const orderId = await newOrder();
         const original = await receiptOf(orderId);
         const first = await refundReceiptOf(
@@ -295,7 +295,7 @@ describe('a refund receipt', () => {
 });
 
 describe('an invoice', () => {
-    it('needs the VAT number, and is named by a refund', async () => {
+    it('needs the VAT number, and is named by a refund (scenario 21)', async () => {
         const orderId = await newOrder();
         const question = {
             buyer: BUYER,
