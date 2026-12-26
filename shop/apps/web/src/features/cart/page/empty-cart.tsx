@@ -1,0 +1,64 @@
+import Link from 'next/link';
+
+import { DrawingName } from '~/components/drawings';
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { PageTitle } from '~/components/page/page-title';
+import { buttonVariants } from '~/components/ui/button';
+import {
+    Empty,
+    EmptyContent,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+} from '~/components/ui/empty';
+import { NamedDrawing } from '~/views/parts/named-drawing';
+
+import { CART_TITLE_ID } from './cart-title';
+
+export function EmptyCart({ orderUrl }: { readonly orderUrl: string }) {
+    return (
+        <Empty className="relative rounded-none bg-transparent p-0 desktop:grid desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-x-16 desktop:gap-y-8 desktop:p-0">
+            <div className="self-start">
+                <EmptyHeader>
+                    <PageTitle
+                        className="outline-none"
+                        id={CART_TITLE_ID}
+                        tabIndex={-1}
+                        title="Je winkelmandje is leeg"
+                    />
+                    <Enter
+                        className="mt-3 desktop:mt-6 desktop:text-[20px]"
+                        effect={EntranceEffect.Rise}
+                        render={<EmptyDescription />}
+                    >
+                        Kies iets lekkers uit onze gerechten.
+                    </Enter>
+                </EmptyHeader>
+                <Enter
+                    className="mt-4 desktop:mt-6"
+                    effect={EntranceEffect.Rise}
+                    render={<EmptyContent />}
+                >
+                    <Link className={buttonVariants()} href={orderUrl}>
+                        Eten bestellen
+                    </Link>
+                </Enter>
+            </div>
+            <Enter
+                aria-hidden
+                className="absolute right-0 -bottom-14 mb-0 w-[110px] rotate-5 desktop:relative desktop:bottom-auto desktop:mr-[clamp(0px,6vw,96px)] desktop:mb-[calc(-40px-var(--spacing-panel))] desktop:w-[clamp(220px,min(26vw,42svh),380px)] desktop:self-end"
+                data-drawing-area=""
+                effect={EntranceEffect.Drawing}
+                render={<EmptyMedia />}
+            >
+                <div data-drawing="">
+                    <NamedDrawing
+                        className="[&_svg]:h-auto [&_svg]:w-full"
+                        name={DrawingName.Takeaway}
+                    />
+                </div>
+            </Enter>
+        </Empty>
+    );
+}

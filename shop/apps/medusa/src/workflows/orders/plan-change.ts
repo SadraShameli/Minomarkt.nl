@@ -183,6 +183,13 @@ function wantedLines(
     change: OrderChange,
     packages: SaleForChange['packages'],
 ): WantedAtPlace[] {
+    const taken = new Set<number>();
+    let next = Math.max(-1, ...lines.map(({ position }) => position)) + 1;
+    const placeFor = (position: number): number => {
+        const place = taken.has(position) ? next++ : position;
+        taken.add(place);
+        return place;
+    };
     const ofLines = wishes.flatMap(
         ({ answers, line, pieces }): WantedAtPlace[] => {
             const more = answers === null ? line.pieces : line.refundedPieces;
@@ -191,7 +198,10 @@ function wantedLines(
                 : [
                       {
                           isMoreOfSame: answers === null,
-                          position: line.position,
+                          position:
+                              answers === null
+                                  ? line.position
+                                  : placeFor(line.position),
                           replaces: line,
                           wanted: {
                               choices: answers ?? answersFrom(line.choices),
@@ -220,7 +230,6 @@ function wantedLines(
                   ).flat();
         }),
     ];
-    const next = Math.max(-1, ...lines.map(({ position }) => position)) + 1;
     return [
         ...ofLines,
         ...added.map((wanted, index) => ({

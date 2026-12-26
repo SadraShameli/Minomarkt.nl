@@ -203,5 +203,13 @@ export const CategoryInput = z.strictObject({
 export type CategoryInput = z.infer<typeof CategoryInput>;
 
 export const Confirmed = z.strictObject({ confirmation: z.string().min(1) });
+export type Confirmed = z.infer<typeof Confirmed>;
+
+export function confirmedOr<Input>(
+    schema: z.ZodType<Input>,
+    body: unknown,
+): z.ZodType<Confirmed | Input> {
+    return Confirmed.safeParse(body).success ? Confirmed : schema;
+}
 
 export const ReadVersion = Id.nullable();

@@ -133,7 +133,7 @@ export function wayToTryAgain(
     return state === OrderState.CancelRequested ? null : AgainWay.New;
 }
 
-async function refuseNow(
+export async function refuseNow(
     scope: MedusaContainer,
     orderId: string,
     code:

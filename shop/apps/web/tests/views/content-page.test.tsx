@@ -56,6 +56,12 @@ describe('a page of Payload', () => {
     const show = () =>
         ContentPage({ address: '/x/', searchParams: NO_SEARCH });
 
+    it('shows the missing page at the address of the proxy', async () => {
+        await ContentPage({ address: '/~/', searchParams: NO_SEARCH });
+        expect(door.readPage).not.toHaveBeenCalled();
+        expect(notFound).not.toHaveBeenCalled();
+    });
+
     it('is not found before anything is shown', async () => {
         door.readPage.mockResolvedValue(null);
         await expect(show()).rejects.toThrow('NOT_FOUND');

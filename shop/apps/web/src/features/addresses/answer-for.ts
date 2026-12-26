@@ -1,6 +1,7 @@
 import { after, type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
+import { MISSING_PAGE } from '~/lib/missing-page';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 
 import { keepAddressBook } from './address-book';
@@ -13,7 +14,7 @@ const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
 
 const MAY_CHANGE_BACK = { 'cache-control': 'no-cache' } as const;
 
-export const MISSING_PAGE = '/~/';
+const NOT_FOUND = 404;
 
 async function askSite(init: RequestInit): Promise<Response> {
     const answer = await fetch(
@@ -74,6 +75,7 @@ async function findAnswer(
         after(() => remember(pathname));
         return NextResponse.rewrite(new URL(MISSING_PAGE, request.url), {
             request: { headers },
+            status: NOT_FOUND,
         });
     }
     return null;

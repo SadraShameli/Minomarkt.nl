@@ -3,12 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     BOARD_PARSERS,
     chosenValue,
+    DownloadPhase,
     followMemory,
     forAddress,
     lastDownloaded,
     MemoryName,
     PRINT,
+    progressOf,
     readMemory,
+    ScreenProgress,
     THEME,
     togglePrintKind,
     withoutScreens,
@@ -117,6 +120,27 @@ describe('the receipt of the menu board', () => {
             ['tv', ['klassiek']],
             ['print', ['kaart']],
         ]);
+    });
+});
+
+describe('the progress of a line on the receipt', () => {
+    const { Busy, Done, Failed, Waiting } = ScreenProgress;
+    const { screens } = printDesign('Kaart', '', '');
+
+    it.each([
+        [DownloadPhase.Idle, [], null],
+        [DownloadPhase.Busy, [Waiting, Waiting], Waiting],
+        [DownloadPhase.Busy, [Busy, Waiting], Busy],
+        [DownloadPhase.Busy, [Done, Waiting], Busy],
+        [DownloadPhase.Busy, [Done, Failed], Failed],
+        [DownloadPhase.Done, [Done, Done], Done],
+        [DownloadPhase.Failed, [Done], Waiting],
+    ])('while it is %s with %j', (phase, steps, expected) => {
+        const progress = new Map(
+            steps.map((step, index) => [`kaart:${index + 1}`, step]),
+        );
+
+        expect(progressOf(screens, { phase, progress })).toBe(expected);
     });
 });
 

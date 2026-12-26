@@ -7,5 +7,6 @@ export const ORDER_KEYS = {
     day: (day: string) => [...ORDERS, 'days', day] as const,
     menu: [...ORDERS, 'menu'],
     order: (id: string) => [...ORDERS, 'order', id] as const,
+    searches: [...ORDERS, 'search'],
     search: (question: string) => [...ORDERS, 'search', question] as const,
 } as const;

@@ -218,8 +218,10 @@ test.describe('staff', () => {
                 String(STRANGER),
             );
         } finally {
-            await sendConfirmed(page, CHATS, { chats });
             await doConfirmed(page, `${STAFF}/${cook.id}`, {}, 'delete');
+            const removed = await askBot(page, '/hulp');
+            await sendConfirmed(page, CHATS, { chats });
+            expect(removed).toContain('Toegang tot de Mino-bot');
         }
     });
 
@@ -266,6 +268,11 @@ test.describe('staff', () => {
             data: { confirmation: code },
         });
         expect(await refused.json()).toMatchObject({ code: 'not_allowed' });
+        const lower = await askQuestion(page, own, { role: Role.Staff });
+        const kept = await page.request.post(dashboard(own), {
+            data: { confirmation: lower.code },
+        });
+        expect(await kept.json()).toMatchObject({ code: 'not_allowed' });
 
         await chooseWork(page, leaving.person, 'Verwijderen');
         await expect(page.getByRole('alertdialog')).toContainText(

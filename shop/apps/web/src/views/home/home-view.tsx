@@ -40,7 +40,7 @@ async function BlocksWithoutPlace({
         return null;
     }
     const { catering } = await readPageLinks();
-    const placed = Object.values(homeBlocks(blocks, catering) ?? {});
+    const placed = Object.values(homeBlocks(blocks, catering));
     const others = otherBlocks(blocks, placed);
 
     return (
@@ -80,7 +80,7 @@ export function HomeLayers({ home }: { readonly home: HomeData }) {
                 </LayerPlace>
             )}
             <ShopLayer shop={home.shop} />
-            <CateringLayer catering={home.catering} />
+            {home.catering && <CateringLayer catering={home.catering} />}
             {home.reviews && <ReviewsLayer reviews={home.reviews} />}
             <StepsLayer articles={home.articles} steps={home.steps} />
         </LayerStack>
@@ -91,7 +91,7 @@ export async function HomeView(props: ViewProps) {
     const home = await readHomeData(props.page);
     if (home === null) {
         captureException(
-            new Error('The home page misses a block or data it needs'),
+            new Error('The home page has no block of its design'),
         );
 
         return <PlainView {...props} />;
@@ -99,6 +99,9 @@ export async function HomeView(props: ViewProps) {
 
     return (
         <>
+            {home.groups.length === 0 && (
+                <h1 className="sr-only">{home.title}</h1>
+            )}
             <HomeLayers home={home} />
             <BlocksWithoutPlace page={props.page} />
         </>

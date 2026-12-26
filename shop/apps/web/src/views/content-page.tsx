@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
@@ -8,6 +9,7 @@ import {
     menuBoardMetadata,
     missingMetadata,
 } from '~/features/findability';
+import { MISSING_PAGE } from '~/lib/missing-page';
 import { askedPage } from '~/features/menu/catalogue/selection';
 import {
     type OpenPage,
@@ -24,6 +26,10 @@ import { readMetadataFacts } from './parts/metadata-facts';
 import { wordsOf } from './parts/page-words';
 import { PasswordView } from './password/password-view';
 import type { SearchParams } from './types';
+
+const MissingView = dynamic(async () =>
+    (await import('./missing/missing-view')).MissingView,
+);
 
 const MENU_BOARD = 'menu-board';
 const LIST_BLOCKS: readonly string[] = ['knowledge-base', 'product-overview'];
@@ -78,6 +84,13 @@ export async function ContentPage({
     readonly address: string;
     readonly searchParams: SearchParams;
 }) {
+    if (address === MISSING_PAGE) {
+        return (
+            <main>
+                <MissingView />
+            </main>
+        );
+    }
     const page = await readShownPage(address);
     if (page === null) {
         notFound();

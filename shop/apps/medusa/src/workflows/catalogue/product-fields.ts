@@ -34,6 +34,10 @@ export function publishMoment(
     return status === ProductStatus.PUBLISHED ? null : moment;
 }
 
+export function onlyLater(moment: string | null): string | null {
+    return moment !== null && new Date(moment) > new Date() ? moment : null;
+}
+
 export function refuseField(field: string): never {
     return throwProblem(ProblemCode.DetailsMissing, {
         fields: [{ fault: DetailFault.Invalid, field }],

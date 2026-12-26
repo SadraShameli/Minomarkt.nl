@@ -8,11 +8,11 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
 import {
     OfferChangeBody,
-    type OfferForOwner,
     readOneOffer,
     startChangingOffer,
     startEndingOffer,
 } from '../../../../../workflows/catalogue/offer-overview.ts';
+import type { OfferForOwner } from '../../../../../workflows/catalogue/offer-shapes.ts';
 import { readInput } from '../../../../read-input.ts';
 
 export async function GET(

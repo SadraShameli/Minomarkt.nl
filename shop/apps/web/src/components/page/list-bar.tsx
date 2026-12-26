@@ -41,6 +41,7 @@ export interface ListChoices {
     readonly isSeveral?: boolean;
     readonly items: readonly ListChoice[];
     readonly label: string;
+    readonly opensResults?: boolean;
     readonly parameter: string;
 }
 
@@ -161,7 +162,7 @@ function Choices({
     readonly search?: ListSearch;
     readonly word: string;
 }) {
-    const { asked, move } = useList();
+    const { asked, move, openResults } = useList();
     const row = useRef<HTMLDivElement>(null);
     const { isSeveral = false, items, label, parameter } = choices;
     const active = askedValue(asked, parameter) ?? activeValue(choices);
@@ -169,6 +170,10 @@ function Choices({
     useChosenInView(row, active);
 
     const choose = ({ url, value }: ListChoice) => {
+        if (choices.opensResults) {
+            openResults(url);
+            return;
+        }
         const address =
             isSeveral && value !== ''
                 ? withValue(url, parameter, valueAfter(active, value))
