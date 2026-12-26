@@ -55,7 +55,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `Dish`, `DishCard` | What a page shows of a dish: price, offer, "from", photo, terms, allergens checked, state of availability | P11 | Site, search, Google, menu designs |
 | `DishReview` | An approved review: name and stars, both empty when unknown (old reviews may have no stars and never count in the average), text, real buyer or not, answer, moment | P11 | Site |
 | `CustomerReview`, `GuestReview` | What a visitor sends as a review: dish, 1 to 5 stars, text of at most 2000 signs, `orderKey`; a guest also a name of at most 245 signs and an email address. In `shapes/people.ts` | P11 | Site, Medusa |
-| `Menu` | All dishes with choices, terms, packages, and categories with kind, short name, place, hidden places and the ids of the 4 best sold dishes that are on sale | P11 | Site, menu designs |
+| `Menu` | All dishes with choices, terms, packages, and categories with parent, kind, short name, place, hidden places and the ids of the 4 best sold dishes that are on sale | P11 | Site, menu designs |
 | `ChoiceGroup`, `LineChoices` | Groups with rules; the answers on a line with name and price of that moment | P02 | Cart, checkout, receipts, order again |
 | `Package`, `PackageLine` | Package with items and rule; which lines form one package. `PackageLine` also holds the price rule and `items`, the full contents of that copy (dish and pieces), as they were when the package was added. So an old cart and an order keep their own contents. Empty in `OrderedPackage` for an order of the old shop | P02 | Same |
 | `CartView` | See below | P12 | Site |
