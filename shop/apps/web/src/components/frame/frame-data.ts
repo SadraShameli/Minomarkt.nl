@@ -25,21 +25,24 @@ import {
     readMenus,
     readPageLinks,
 } from '~/server/content';
+import { pickupSummary } from '~/components/page/opening-text';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
 import type { SiteFooterProps } from './site-footer';
 
 export interface HeaderData {
-    readonly company: CompanyForSite | null;
     readonly contactAddress: string;
-    readonly hours: SiteFooterProps['hours'];
-    readonly isOrderingOn: boolean;
+    readonly logo: CompanyForSite['logo'];
     readonly navigation: {
         readonly items: readonly MenuItemView[];
         readonly menu: Pick<Menu, 'categories' | 'dishes' | 'packages'>;
         readonly sections: readonly MenuSection[];
     };
     readonly shopName: string;
+    readonly visit: null | {
+        readonly address: string;
+        readonly hours: string;
+    };
 }
 
 export interface FrameData {
@@ -234,16 +237,18 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             year: dayOf(new Date()).slice(0, 4),
         },
         header: {
-            company,
             contactAddress: pageLinks?.contact?.address ?? CONTACT_ADDRESS,
-            hours,
-            isOrderingOn,
+            logo: company?.logo ?? null,
             navigation: {
                 items: menus?.[MenuPlace.Main] ?? FIXED_ITEMS,
                 menu: menu ?? NO_MENU,
                 sections: sections ?? [],
             },
             shopName: SHOP_NAME,
+            visit: company && {
+                address: `${company.address.street} in ${company.address.city}`,
+                hours: pickupSummary(hours?.days ?? []),
+            },
         },
     };
 });
