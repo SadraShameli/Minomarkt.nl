@@ -123,7 +123,9 @@ function report(
     orders: readonly PretendOrder[],
     question: PeriodQuestion = { choice: PeriodChoice.Today },
 ) {
-    return readStaffFigures(pretendShop(tablesOf(orders)), question, NOW);
+    return readStaffFigures(pretendShop(tablesOf(orders)), question, {
+        now: NOW,
+    });
 }
 
 describe('the figures of a day with every state', () => {

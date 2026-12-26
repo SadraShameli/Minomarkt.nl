@@ -9,6 +9,11 @@ import {
     OrderState,
 } from '@minomarkt/shared/values/order';
 
+import {
+    earlierPeriods,
+    readComparison,
+    sameTimeTitle,
+} from './compare.ts';
 import { addMoney, type OrderWithMoney } from './money-facts.ts';
 import {
     type OrderQuestion,
@@ -68,6 +73,11 @@ const PERIOD_WORDS: Readonly<Record<PeriodChoice, string>> = {
     [PeriodChoice.Total]: 'in de bestelgeschiedenis',
     [PeriodChoice.Own]: 'in deze periode',
 };
+
+export interface FiguresOptions {
+    readonly compared?: boolean;
+    readonly now?: Date;
+}
 
 export interface Sold {
     readonly orders: number;
@@ -453,9 +463,11 @@ function daysBlock(
 function blocksOf(
     figures: StaffFigures,
     period: Period | null,
+    comparison: readonly ReportBlock[],
 ): ReportBlock[] {
     return [
         salesBlock(figures),
+        ...comparison,
         cashBlock('Contant', figures),
         outcomeBlock(figures),
         timesBlock(figures),
@@ -467,23 +479,43 @@ function blocksOf(
     ];
 }
 
+function compare(
+    scope: MedusaContainer,
+    { choice }: PeriodQuestion,
+    figures: StaffFigures,
+    now: Date,
+    period: Period | null,
+): Promise<ReportBlock[]> {
+    return readComparison(
+        scope,
+        choice === PeriodChoice.Today ? sameTimeTitle(now) : 'Vergelijking',
+        figures,
+        earlierPeriods(choice, period, now),
+        now,
+    );
+}
+
 export async function readStaffFigures(
     scope: MedusaContainer,
     question: PeriodQuestion,
-    now: Date = new Date(),
+    { compared = true, now = new Date() }: FiguresOptions = {},
 ): Promise<ReportView> {
     const period = periodOf(question, now);
     const figures = await readFigures(scope, period, now);
+    const isEmpty = figures.totalOrders === 0;
+    const comparison =
+        isEmpty || !compared
+            ? []
+            : await compare(scope, question, figures, now, period);
     return buildReport({
-        blocks:
-            figures.totalOrders === 0
-                ? [
-                      textBlock(
-                          'Verkoop',
-                          `Er zijn geen bestellingen ${PERIOD_WORDS[question.choice]}.`,
-                      ),
-                  ]
-                : blocksOf(figures, period),
+        blocks: isEmpty
+            ? [
+                  textBlock(
+                      'Verkoop',
+                      `Er zijn geen bestellingen ${PERIOD_WORDS[question.choice]}.`,
+                  ),
+              ]
+            : blocksOf(figures, period, comparison),
         contents: ORDER_CONTENTS,
         date: DateName.PickupDay,
         madeAt: now,
