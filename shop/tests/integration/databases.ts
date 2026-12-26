@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
+import { RedisClient } from 'bun';
+
 import { chooseSubnet } from '../../infra/local/project.ts';
 import { findFreePort, LOCALHOST, SHOP_FOLDER } from './places.ts';
 import { runCommand, type Settings } from './run-command.ts';
@@ -105,6 +107,17 @@ export async function copyPreparedDatabase(
         name,
     );
     return `${place.postgresAddress}/${name}`;
+}
+
+export async function freeLocks(redisAddress: string): Promise<void> {
+    const redis = new RedisClient(redisAddress);
+    try {
+        for (const key of await redis.keys('medusa_lock:*')) {
+            await redis.del(key);
+        }
+    } finally {
+        redis.close();
+    }
 }
 
 export async function emptyRedis(

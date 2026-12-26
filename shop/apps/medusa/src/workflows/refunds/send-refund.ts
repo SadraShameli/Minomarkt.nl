@@ -23,7 +23,6 @@ import { roundToCents, toEuros } from '@minomarkt/money';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { SendRefundInput } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import { captureException } from '@sentry/bun';
@@ -45,6 +44,7 @@ import { bookRefund } from './book-refund.ts';
 import type { RefundRow } from './refund-shares.ts';
 import {
     type PaymentToReturn,
+    type RefundToSave,
     saveRefundRecords,
     saveReturnRecord,
 } from './save-refund-records.ts';
@@ -486,7 +486,7 @@ const keepAnswer = createWorkflow(
 
 const saveRefunds = createWorkflow(
     'save-refunds',
-    (input: WorkflowData<SendRefundInput>) =>
+    (input: WorkflowData<RefundToSave>) =>
         new WorkflowResponse(
             withWholeOrder(input.orderId, () => saveRefundRecords(input)),
         ),
@@ -602,7 +602,7 @@ export async function sendSavedRefunds(
 
 export async function sendRefund(
     scope: MedusaContainer,
-    input: SendRefundInput,
+    input: RefundToSave,
 ): Promise<SentRefund[]> {
     const { result } = await saveRefunds(scope).run({ input });
     return sendSavedRefunds(scope, result);

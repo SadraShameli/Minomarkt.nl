@@ -415,11 +415,14 @@ export function openChangeOf(
         isBooked: false,
         lines: {
             amounts: withRealIds(planned.amounts.lines, ids),
-            lines: planned.lines.map(({ choices, id, name }) => ({
-                choices,
-                id: ids[id] ?? id,
-                name,
-            })),
+            lines: planned.lines.map(
+                ({ choices, depositInPriceCents, id, name }) => ({
+                    choices,
+                    depositInPriceCents,
+                    id: ids[id] ?? id,
+                    name,
+                }),
+            ),
             preorderDay: planned.preorderDay,
         },
         newCents: planned.newCents,

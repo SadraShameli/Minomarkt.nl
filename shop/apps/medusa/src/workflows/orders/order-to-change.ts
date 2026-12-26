@@ -55,13 +55,13 @@ import {
     type OrderMoney,
     readOrderMoney,
 } from '../place/read-order-money.ts';
-import type { LineRow } from '../place/save-line-amounts.ts';
+import { depositOf, type LineRow } from '../place/save-line-amounts.ts';
 import { readCodedLines } from '../refunds/coded-lines.ts';
 import { readPosition } from './order-points.ts';
 
 export interface LineOnOrder {
     readonly choices: LineChoices;
-    readonly depositCents: number | null;
+    readonly depositCents: number;
     readonly dishCents: number;
     readonly dishId: string;
     readonly id: string;
@@ -81,6 +81,7 @@ export interface OrderToChange {
     readonly coupons: readonly Coupon[];
     readonly customerId: string | null;
     readonly deposit: { readonly cents: number; readonly id: string } | null;
+    readonly depositCents: number;
     readonly depositMode: DepositMode;
     readonly differenceOnTheWayCents: number;
     readonly discountsAsAdded: readonly string[];
@@ -248,17 +249,30 @@ export function orderOfDiscounts(
     ];
 }
 
-function depositPerPiece(
+export function depositPerPiece(
     rows: readonly LineRow[],
     lineId: string,
-): number | null {
-    const row = rows.find(
-        ({ line_item_id: id, part }) =>
-            id === lineId && part === AmountPart.Deposit,
+): number {
+    const ofLine = rows.filter(({ line_item_id: id }) => id === lineId);
+    const own = ofLine.find(
+        ({ amount, part }) => part === AmountPart.Deposit && amount > 0,
     );
-    return row === undefined || row.amount === 0
-        ? null
-        : Math.round(row.gross_cents / row.amount);
+    return own === undefined
+        ? (ofLine.find(({ part }) => part === AmountPart.Goods)
+              ?.deposit_in_price_cents ?? 0)
+        : Math.round(own.gross_cents / own.amount);
+}
+
+export function depositModeOf(
+    rows: readonly LineRow[],
+    today: DepositMode,
+): DepositMode {
+    if (rows.some(({ part }) => part === AmountPart.Deposit)) {
+        return DepositMode.Separate;
+    }
+    return rows.some((row) => row.deposit_in_price_cents > 0)
+        ? DepositMode.Included
+        : today;
 }
 
 async function readCoupons(
@@ -457,9 +471,8 @@ export async function readOrderToChange(
                       cents: roundToCents(depositItem.unit_price),
                       id: depositItem.id,
                   },
-        depositMode: rows.some(({ part }) => part === AmountPart.Deposit)
-            ? DepositMode.Separate
-            : ordering.depositMode,
+        depositCents: depositOf(rows),
+        depositMode: depositModeOf(rows, ordering.depositMode),
         differenceOnTheWayCents: refunds.reduce(
             (sum, { amount_cents: cents }) => sum + cents,
             0,

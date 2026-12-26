@@ -39,7 +39,12 @@ export const OpenChange = z.object({
     lines: z.object({
         amounts: z.array(LineAmounts),
         lines: z.array(
-            z.object({ choices: OrderedChoices, id: Id, name: z.string() }),
+            z.object({
+                choices: OrderedChoices,
+                depositInPriceCents: Cents,
+                id: Id,
+                name: z.string(),
+            }),
         ),
         preorderDay: Day.nullable(),
     }),

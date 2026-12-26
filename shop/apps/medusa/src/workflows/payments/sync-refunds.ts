@@ -481,6 +481,7 @@ async function payDifference(
     await sendRefund(scope, {
         orderId,
         amountCents,
+        onlyOwed: true,
         source: RefundSource.System,
         person: null,
         reason: '',
