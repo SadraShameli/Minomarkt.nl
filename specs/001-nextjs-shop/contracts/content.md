@@ -6,15 +6,17 @@
 | --- | --- |
 | Everything of a dish, category, choice and package: name, text, price, stock, terms, search title | Pages, articles, questions, quotes, logos, menus, menu designs, footer, page settings, redirects |
 | Which photo a dish has: the photo's number and address | The photo file itself, its folder and its alternative text |
-| Opening hours, company data and every shop setting | Only page settings |
+| Opening hours, company data and every shop setting, with the logo (`company.logo`) and the photo of the business (`restaurant.photo`) as number and address of a photo | Only page settings: links to pages (also the welcome page and "Over ons"), footer, packages page, error pages, the icon of the site and the standard picture for social media |
 
-- Payload refers to a dish, category or package by Medusa's id. The page reads name, price and photo at that moment. An id that no longer exists shows nothing and gives staff a note.
-- A widget at the dish in Medusa opens Payload's photos and stores the choice as the product's image, with the photo's number. `replace-photo` puts a new file under the same number, so it changes everywhere.
+- Payload refers to a dish, category, package or choice group by Medusa's id. The page reads name, price and photo at that moment. An id that no longer exists shows nothing and gives staff a note.
+- The dashboard reads Payload's photos through `GET /admin/shop/photos`, for the owner. A widget at the dish in Medusa opens them and stores the choice as the product's image, with the photo's number. `replace-photo` puts a new file under the same number, so it changes everywhere. In use, or no answer from Medusa: a photo cannot be deleted.
 - The dashboard never edits a page, and Payload never edits a dish.
 
 ## Reading
 
-`shop/apps/web/src/server/` holds the only two doors: `shop.ts` (Medusa, with the site key) and `content.ts` (Payload's own functions in the same process). Pages and actions use only these. Both use the cache names below.
+`shop/apps/web/src/server/` holds the only two doors: `shop.ts` (Medusa, with the site key) and `content.ts` (Payload's own functions in the same process). Pages and actions use only these. Both use the cache names below. `session.ts` is the only file that writes the cookie of a signed-in customer. All three are P06's.
+
+Medusa reads from the site only through the internal addresses in [between-parts.md](between-parts.md#internal-addresses): photos, page records for the search, and the categories of the menu page (`GET /internal/menu-book`, P27).
 
 | Cache name | Cleared by |
 | --- | --- |
@@ -28,9 +30,9 @@ A cached part never holds anything of one visitor. Cart, account and order parts
 
 Payload has no passwords of its own. Its admin accepts a staff member of Medusa through Payload's custom sign-in:
 
-1. Someone without a session is sent to the staff address, signs in there with the second step, and comes back with a code that works once and for 60 seconds.
-2. The site's server exchanges the code at Medusa for the person and the role, and sets its own cookie (`__Host-`, `HttpOnly`, `Secure`), tied to that person's Medusa session. Another person who signs in in the same browser never gets the first one's Payload session.
-3. At every request Payload asks Medusa whether the person is still on and which role they have (`requireStaff`).
+1. Someone without a session is sent to the staff address, signs in there with the second step, and comes back with a code that works once and for 60 seconds (`POST /admin/shop/content-link`).
+2. The site's server exchanges the code at Medusa (`POST /internal/staff/exchange`) for the person and the role, and sets its own cookie (`__Host-`, `HttpOnly`, `Secure`), tied to that person's Medusa session. Another person who signs in in the same browser never gets the first one's Payload session.
+3. At every request Payload asks Medusa (`POST /internal/staff/check`) whether the person is still on and which role they have (`requireStaff`). No answer within 3 seconds counts as "not signed in".
 
 Owners edit everything. Staff have no rights in Payload, because the inventory gives them no action there. This way worked on 26 December: the code worked once, also when sent ten times at once, not in another browser, and not without the second step; a removed person was refused at the next click. A cookie shared by both addresses is refused, because that cookie alone opened Medusa's staff addresses.
 
@@ -39,10 +41,33 @@ Owners edit everything. Staff have no rights in Payload, because the inventory g
 | | Dishes and packages | Pages |
 | --- | --- | --- |
 | Draft and publish | Medusa's product status | Payload |
-| Planned | `publish_at` with the job `publish-planned` | Payload's planned publishing |
+| Planned | `publish_at` with the job `publish-planned` | Payload's planned publishing. Its clock starts with the first question to Payload after a restart |
 | Earlier versions | `catalogue_version` | Payload's versions |
-| Preview | The site's preview mode, with a link that works for one hour | Payload's live preview |
+| Preview | The site's preview mode, with a signed code for one dish that works for one hour. `GET /dishes/:address` and `/packages/:address` take that code | Payload's live preview |
 
 ## Page blocks
 
 One folder per block in `shop/apps/web/src/blocks/<name>/`, with the fields (`config.ts`) and the part that shows it (`<Name>.tsx`). The 26 names and their fields are the list in inventory.md, "Page blocks". Blocks that are a screen (cart, checkout, account, menu) only place the feature; the feature lives in `src/features/`.
+
+| Agreement | Detail |
+| --- | --- |
+| What a block gets | `{ block, page, place }` and the search parameters. `page` has title, address and all blocks of the page. `place` is `whole` when the block is the page's screen, and `part` when it stands among others |
+| Screen blocks | Product overview, Cart, Checkout, Account dashboard, Welcome offer and Menu board. Such a block gets the whole page and shows the other blocks of that page itself |
+| Known pages | Home, shop, about, contact, catering, articles, menu and the legal pages have a view in `src/views/<name>/` (P23) that places their blocks. Other pages show each block in its plain look |
+| Fields | Every field that today's code has counts, also where the inventory does not name it. The list per block is in the plan of the part that makes it. Every block has "Anchor" |
+| Adding a block, global, plugin or menu design | One file in its folder. `make-lists.ts` of P06 reads the folders and writes the lists before the local start, the image build and the type check |
+
+| Blocks | Part |
+| --- | --- |
+| Accordion, Company details, Counter, Hero header compact, Image grid, Knowledge base, Latest articles, Ordering facts, Photo gallery, Shop hero, Slider quote, Split content, Split icon | P23 |
+| Product overview, Product selection, Bundle | P11 |
+| Cart, Welcome offer | P12 |
+| Checkout | P13 |
+| Account dashboard | P14 |
+| Form | P22 |
+| Menu board, Menu book | P24. The menu card that Menu book shows is `features/menu/card` of P11 |
+| Consent switches, Cookie list, Google map | P26 |
+
+The texts of the privacy and cookie page are written by P29, the cookie notice and the cookie list by P26. All say "je".
+
+Payload's migrations are made once by the lead, when all fields are merged. Locally Payload changes the tables itself.

@@ -18,24 +18,24 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 | Order | Old | New |
 | --- | --- | --- |
-| 1 | Settings, opening hours, closed days | `setting`, `pickup_day` |
+| 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
 | 2 | Photos with folders, logos, drawings | Payload `media` |
 | 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show |
 | 4 | Choice groups and their use per dish | `choices` module, products "Keuzes" |
-| 5 | Packages | Products of the type "pakket", `packages` module |
+| 5 | Packages | Products of the type "pakket" with the old number in `metadata.google_id`, `packages` module |
 | 6 | Pages, articles, questions, quotes, menus, designs, redirects, old addresses, search titles | Payload |
-| 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords: the old hash with a small sign-in provider that checks it once and saves a new one |
+| 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords: the old hash with a small sign-in provider that checks it once and saves a new one. Google's account number per customer. Open undo links with their old hash. The billing address becomes the default address when the address book has none. Allergens move with an empty time of consent; they keep warning, and P14 asks at the next account visit |
 | 8 | Coupons with use per person | Promotions, `coupon_rule`, `coupon_use` |
-| 9 | Orders with notes, history, origin, other collector | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again |
+| 9 | Orders with notes, history, origin, other collector, order key, the mark "wants an account" | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again. The old order key becomes the key of the private page. States: see "Order states" in the plan of P30 |
 | 10 | Payments, refunds, their numbers at Mollie | Medusa payments, `mollie_payment`, `refund_record`, `amount_row` |
 | 11 | Points, also pending ones | `points_entry`; the balance per customer must be equal |
-| 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts, refused measuring | `reviews`, `people` |
+| 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts, refused measuring | `reviews`, `people`. For open signups the hash of the whole old `mino_nieuwsbrief` code is stored, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
 | 13 | Form requests | `requests` |
 | 14 | Staff, Telegram accounts and chats, action log | Medusa users, `staff`, `telegram` |
 | 15 | Print stations and history | `printing`, with station id and key hash unchanged |
 | 16 | "Already sent" marks of messages, prints and statistics | `message` and `outside_copy`, with the same keys the new shop would use |
 | 17 | Receipts | `document` for orders of which a receipt can still be asked |
-| 18 | Counter of order numbers | Past the highest old number |
+| 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and the way back must never meet a used number |
 
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
 
@@ -44,6 +44,7 @@ Every row reports: read, written, skipped with the reason. Two customers with th
 60 old orders in, 10 new ones back, both run twice from empty: every total, VAT amount and refund equal to the cent, no mail sent.
 
 - **Number:** Medusa's order module gets the option `generateCustomDisplayId` that returns the given `custom_display_id`. Without it the number reads back empty; the comparison checks this for every order.
+- **Tax day:** `amount_row` gets the tax day that today's rule gives: the day of ordering.
 - **VAT:** Medusa calculates VAT again when it reads an order. With the plain rate of 9% or 21%, 10 of 41 ordinary orders differed by a cent, and all 19 with a package discount differed. So the tax line gets the exact rate (old VAT divided by the amount without VAT), and the real rate and the old cents in its `data`. Our reports use `amount_row`.
 - **Refunded orders:** Medusa lowers an order's total after a refund. The comparison therefore counts the refund back.
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.

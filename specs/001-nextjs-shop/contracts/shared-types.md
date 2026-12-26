@@ -2,7 +2,7 @@
 
 One package for everything two parts exchange: `shop/packages/shared`. TypeScript and zod 4, no other dependency than `libphonenumber-js` and the date library. Site, Medusa, dashboard pages, Telegram, emails and tests import from it. Nobody writes the same list or shape a second time.
 
-Owner: the money group of the foundation. A change is announced, and applied to every user of it in the same merge.
+Owner: P02, the money group of the foundation. Two files belong to others: `src/mode.ts` to P01 and `src/limits.ts` to P03. A change is announced, and applied to every user of it in the same merge.
 
 ## Rules
 
@@ -10,59 +10,109 @@ Owner: the money group of the foundation. A change is announced, and applied to 
 - Every shape that crosses a border (browser, Medusa, Telegram, Mollie, Payload, a job's content) is a zod schema, and its type comes from the schema.
 - No `any`. Outside data is `unknown` until a schema accepts it.
 - Amounts in these shapes are whole cents, in fields that end in `Cents`.
-- Texts for customers are not here. A `ShopProblem` has a code and values; the site, Telegram and the dashboard each have one file that turns codes into Dutch.
+- Texts for customers are not here. A `ShopProblem` has a code and values. The site turns codes into Dutch in one folder, `components/problem-text/`, with one file per part: `cart.ts` (P12), `checkout.ts` (P13), `account.ts` (P14). Telegram and the dashboard each have one file.
+- The package has no `index.ts`. Its `package.json` opens each file by its own path, so two parts never change one list.
+- Nothing secret is here, because the browser loads this package.
 
 ## Fixed values
 
 | Name | Values |
 | --- | --- |
+| `ShopMode` (P01) | `local`, `test`, `live`. Without a value it is `test`. Every call to the outside first asks `mayLeave` |
 | `OrderState` | `waiting_for_payment`, `payment_expired`, `received`, `preparing`, `ready`, `picked_up`, `not_picked_up`, `cancel_requested`, `cancelled` |
 | `PayState` | `to_pay`, `paid`, `part_refunded`, `refunded`, `charged_back`. Calculated, never stored |
 | `WayToPay` | `online`, `cash` |
+| `PayMethod` | `ideal`, `creditcard`, `bancontact`, `applepay`, `paypal`. Only with `online`. At the start `ideal` and `creditcard` are on |
 | `Role` | `owner`, `staff` |
 | `Channel` | `site`, `dashboard`, `telegram`, `system` |
 | `PriceRule` | `sum`, `percent`, `fixed_discount`, `fixed_price` |
-| `ChoiceKind` | `single`, `multiple` |
+| `DepositMode` | `off`, `separate`, `included` |
+| `VatDay` | `order_day`, `pickup_day` |
+| `ChoiceKind`, `TermKind`, `DishUnit` | `single` `multiple`; `allergen` `ingredient` `diet`; `piece` `kilo` |
 | `PointsKind` | `earned`, `redeemed`, `reversed`, `restored`, `expired`, `manual` |
 | `PointsExpiry`, `PointsMaximum`, `PointsRounding` | `never` `rolling` `inactivity`; `none` `percent` `fixed`; `floor` `round` |
-| `ConsentKind` | `functional`, `statistics`, `marketing` |
+| `ConsentKind`, `MeasuringChoice` | `functional`, `statistics`, `marketing`; `yes`, `not_chosen`, `refused` |
 | `FormKind`, `RequestBox` | `catering` `contact` `newsletter`; `active` `doubtful` `spam` `trash` |
+| `RequestAction` | `read`, `unread`, `spam`, `trash`, `restore`, `delete`, `assign`, `unassign`, `close`, `reopen` |
+| `SignupState` | `pending`, `processing`, `confirming`, `accepted`, `failed`, `cancelled` |
 | `JobState`, `PaperLayout` | Unchanged from the print connector |
 | `OrderSource` | The 14 values of today: `google_business`, `google_ads`, `search`, `instagram`, `facebook`, `tiktok`, `qr`, `email`, `reorder_link`, `campaign`, `referral`, `direct`, `admin`, `unknown` |
 | `ChatTopic` | `orders`, `alerts`, `reports`, `forms`, `log` |
-| `StaffAction` | One value per row of the inventory's "Staff actions"; see [admin-api.md](admin-api.md) |
-| `MessageKind` | One value per message; see [events-and-messages.md](events-and-messages.md) |
+| `MessageChannel`, `MessageState` | `email` `sms` `telegram` `dashboard`; `open` `sending` `sent` `failed` `not_needed` |
+| `StaffAction` | Every value in the table "Staff actions" of [admin-api.md](admin-api.md#staff-actions) |
+| `MessageKind` | Every value in the table "Every message" of [events-and-messages.md](events-and-messages.md#every-message) |
+| `AlertKind`, `ReportKind` | The tables "Alerts to staff" and "Reports" of the same file |
+| `CoolingOff` | `none`, `part`, `all` |
+| `BrowserEvent` | The 23 browser events of inventory.md with their details, from the plan of P26 |
 
-`ORDER_STEPS` is the map of allowed steps between order states, from [money-rules.md](../money-rules.md).
+`ORDER_STEPS` is the map of allowed steps between order states, from [money-rules.md](../money-rules.md). Each other column with fixed values in [data-model.md](../data-model.md) has a list with the values that stand there.
 
 ## Main shapes
 
-| Shape | Holds | Used by |
-| --- | --- | --- |
-| `Dish`, `DishCard` | What a page shows of a dish: price, offer, "from", photo, terms, state of availability | Site, search, Google, menu designs |
-| `ChoiceGroup`, `LineChoices` | Groups with rules; the answers on a line with name and price of that moment | Cart, checkout, receipts, order again |
-| `Package`, `PackageLine` | Package with items and rule; which lines form one package | Same |
-| `CartView` | Lines, amounts, problems, coupon, points, extras, way of paying | Site |
-| `Amounts` | What `calculateAmounts` returns: per line and per VAT rate gross, package, coupon, points, net, base and VAT, and the totals | Cart, orders, refunds, receipts, reports |
-| `PickupDay`, `PickupTime` | Day with times: free, full, not offered | Site, dashboard, Telegram |
-| `OrderView`, `OrderForStaff` | What a customer sees; what staff see | Order page, dashboard, Telegram, emails |
-| `RefundPreview` | Lines, amounts per VAT rate, points, stock choice, key | Dashboard |
-| `Receipt` | The content of a receipt or invoice; contains today's `receiptDataSchema` unchanged | Printing, emails, files |
-| `StaffPerson` | User, role, Telegram accounts | Every staff route |
-| `Settings.*` | One schema per group of settings, with the start values | Medusa, site |
-| `ShopEvent` | Name and content per event | Workflows, subscribers |
+| Shape | Holds | Made by | Used by |
+| --- | --- | --- | --- |
+| `Dish`, `DishCard` | What a page shows of a dish: price, offer, "from", photo, terms, allergens checked, state of availability | P11 | Site, search, Google, menu designs |
+| `Menu` | All dishes with choices, terms, packages, and categories with kind, short name, place, hidden places and the ids of the 4 best sold dishes that are on sale | P11 | Site, menu designs |
+| `ChoiceGroup`, `LineChoices` | Groups with rules; the answers on a line with name and price of that moment | P02 | Cart, checkout, receipts, order again |
+| `Package`, `PackageLine` | Package with items and rule; which lines form one package | P02 | Same |
+| `CartView` | See below | P12 | Site |
+| `CartNotes` | What is kept in the cart's `metadata.shop`; see the plan of P02 | P02 | P02, P12, P13 |
+| `Amounts` | What `calculateAmounts` returns: per line and per VAT rate gross, package, coupon, points, net, base and VAT, and the totals | P02 | Cart, orders, refunds, receipts, reports |
+| `ShopStatus` | Pickup and shop hours, days with other hours, days ahead, minutes of a time and of preparing, ordering on or off, the server's moment | P13 | Site |
+| `PickupDay`, `PickupTime` | Day with times: free, full, not offered | P13, P16 | Site, dashboard, Telegram |
+| `OrderView` | See below | P13 | Order page, account, emails |
+| `OrderForStaff` | Order page of the dashboard: lines with choices and **their allergens**, amounts, VAT, payments, refunds, chargebacks, contact, origin, notes, history, points of attention | P16 | Dashboard, Telegram |
+| `OrderAgain` | Added, skipped with the reason, packages that became separate dishes | P14 | P13, P14 |
+| `TotalChange` | List inside `total_changed`: line or discount, what changed (price, choice, discount, gone), old and new cents | P02 | P13 |
+| `RefundPreview`, `ChangePreview` | Lines, amounts per VAT rate, points, stock choice, difference, key | P02 | Dashboard |
+| `Receipt` | The content of a receipt or invoice; contains today's `receiptDataSchema` unchanged | P18 | Printing, emails, files |
+| `ReportView` | Title, name of the date, what is in it, made on, and blocks: `figures`, `table`, `bars`, `text`. A value has a kind: `cents`, `count`, `percent`, `text`, `day` | P19 | Dashboard, Telegram, files |
+| `StaffPerson` | User, role, Telegram accounts, second step done | P03 | Every staff route |
+| `PersonForStaff` | Contact, counts, balance, next expiry, blocked address, sign-in ways | P21 | Dashboard, Telegram |
+| `RequestForms`, `RequestInput`, `RequestForStaff` | Fields per form with label and check; what a visitor sends; what staff see | P22 | Site, dashboard, Telegram, emails |
+| `OrderOrigin`, `OrderMeasuring` | Source and detail; statistics (`MeasuringChoice`), marketing, Google's visitor and session number, Algolia's token and clicks | P26 | `place-order`, P26 |
+| `SiteSettings` | The fields of the settings that the site may know, see [store-api.md](store-api.md#settings-for-the-site) | P03 | Site |
+| `Settings.*` | One schema per group of settings, with the start values. The fields are the tables "Every setting" in the plan of P28 and "Settings" in [data-model.md](../data-model.md#settings) | P02 | Medusa, site |
+| `ShopEvent` | Name and content per event | P02 | Workflows, subscribers |
+
+### `CartView`
+
+Lines and packages, each with photo, choices, amount, prices, **its own problems** and, for a removed line, the key for the undo; amounts; coupons with their saving; remembered welcome offer; extras; way of paying and `PayMethod`; chosen time and first pickup time; preorder day with its deadline; points: balance, what can be spent, what is spent, what this order earns, what is still needed; the [cooling-off period](store-api.md#cooling-off-period); what changed since the last visit; problems of the whole cart.
+
+### `OrderView`
+
+Number, state, pay state, lines, amounts, VAT per rate; pickup day and time; contact details; last payment attempt with method and state; `hold until`; late (`over` or `full`) for a payment that came after its time; open difference; refunds with their state; chargeback; points; receipts that exist; the cooling-off period; what is possible now (pay, other way, cancel, order again, withdraw), each with the reason when it is not. It holds no internal note, no staff member and no key.
 
 ## `ShopProblem`
 
+A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` with `code: "shop:<code>"`, because Medusa turns an error into plain data between workflows. `readProblem(error)` recognises it; nobody uses `instanceof`.
+
 | Group | Codes |
 | --- | --- |
-| Ordering | `ordering_off`, `total_changed`, `cart_empty`, `cart_already_ordered`, `details_missing`, `invalid_phone`, `pickup_not_confirmed` |
-| Pickup | `time_missing`, `time_full`, `time_not_offered`, `day_closed`, `preorder_other_day`, `preorder_too_late`, `no_time_left` |
-| Dishes | `dish_off`, `choice_off`, `choice_required`, `choice_too_many`, `not_enough_stock`, `has_your_allergen`, `package_incomplete`, `dish_gone` |
+| Ordering | `ordering_off`, `total_changed`, `cart_empty`, `cart_already_ordered`, `details_missing`, `invalid_phone`, `invalid_email`, `pickup_not_confirmed` |
+| Pickup | `time_missing`, `time_invalid`, `time_full`, `time_not_offered`, `day_closed`, `preorder_other_day`, `preorder_too_late`, `no_time_left` |
+| Dishes | `dish_off`, `choice_off`, `choice_required`, `choice_too_few`, `choice_too_many`, `not_enough_stock`, `has_your_allergen`, `package_incomplete`, `dish_gone`, `line_gone`, `package_gone` |
 | Limits | `too_many_items`, `too_many_of_dish`, `too_heavy`, `too_many_attempts` |
-| Coupons and points | `coupon_unknown`, `coupon_expired`, `coupon_minimum`, `coupon_used`, `coupon_stands_alone`, `coupon_not_for_these`, `points_too_few`, `points_minimum`, `points_maximum` |
+| Coupons and points | `coupon_unknown`, `coupon_expired`, `coupon_minimum`, `coupon_used`, `coupon_stands_alone`, `coupon_not_for_these`, `coupon_already_added`, `points_too_few`, `points_minimum`, `points_maximum` |
 | Payment | `payment_not_possible`, `payment_unanswered`, `refund_too_much`, `refund_waiting`, `refund_refused` |
 | Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `already_done`, `not_possible_now`, `changed_meanwhile` |
-| Account | `link_used`, `link_expired`, `sign_in_failed`, `address_in_use`, `second_step_needed` |
+| Account | `link_used`, `link_expired`, `link_unknown`, `sign_in_failed`, `wrong_password`, `password_too_short`, `address_in_use`, `google_in_use`, `google_unconfirmed`, `second_step_needed`, `mail_limit`, `message_off` |
+| Address | `postcode_invalid`, `postcode_unknown`, `postcode_unavailable` |
+| General | `not_found`, `busy` |
+
+| Code | Values, besides what its name says |
+| --- | --- |
+| `cart_already_ordered` | Private address of the order |
+| `details_missing` | Per field: `required`, `too_long` with the maximum, `invalid` |
+| `total_changed` | Old and new total, list of `TotalChange` |
+| `too_many_attempts` | Seconds to wait, name of the limit |
+| `needs_confirmation` | Code, end time, lines to show |
+| `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time |
+| `coupon_expired` | `before` the start or `after` the end |
+| `coupon_stands_alone` | The code that stands alone |
+| `mail_limit` | `day` or `hour` |
+| `message_off` | The kind that the owner switched off, so the page never says that a mail was sent |
+| `not_found` | Nothing. A wrong key, an unknown order and an order of somebody else all give this |
+| `busy` | Nothing. The lock was not free within 30 seconds |
 
 An unknown error never reaches a customer as text. They read one general sentence, and staff see the error in Sentry.

@@ -1,0 +1,181 @@
+# Contract: Between the Parts
+
+What one part takes from another: the internal addresses, the reading functions that several screens share, and the functions that may be called before the other part is merged. Paths and names here are fixed. A part that needs something else asks the lead.
+
+## Internal addresses
+
+All need the header `x-site-key` and answer 404 without it. None is reachable from the internet. `/health` is Medusa's own.
+
+| Address | On | Does | Part | Used by |
+| --- | --- | --- | --- | --- |
+| `GET /internal/alive` | Site, render | The program runs. Asks no database | P01 | Health check of the containers |
+| `GET /internal/state` | Site, Medusa, render | Commit of the image; whether database and Redis answer | P01 | P29 (release, watching) |
+| `POST /internal/refresh` | Site | Clears cache names, or all of them | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
+| `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
+| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload | P06 | P29 |
+| `GET /internal/addresses` | Site | All addresses of pages, dishes, packages, categories, tags, terms and redirects | P25 | `proxy.ts`, through `answerFor` |
+| `POST /internal/moved` | Site | Old and new address of a dish, package, category, tag or term | P25 | P25's subscriber in Medusa |
+| `GET /internal/search-pages` | Site | Page and article records for the search | P15 | P15 in Medusa |
+| `GET /internal/menu-book` | Site | Title, address, category ids and hand-picked dish ids of the one block "Menu book" on the menu page | P27 | P27 in Medusa |
+| `GET /internal/menu-designs/:design` | Site | A menu design without the frame, for a picture or PDF | P24 | Render service |
+| `POST /internal/staff/exchange` | Medusa | A code of the hand-over for person and role | P03 | P06 |
+| `POST /internal/staff/check` | Medusa | Is this person still on, with which role | P03 | P06, at every request of Payload |
+| `GET` and `POST /internal/photos` | Medusa | Where a photo is used; starts `replace-photo` | P06 | P06 in Payload |
+| `GET /internal/check` | Medusa | "Good" or "not good" per part of the shop | P29 | `GET /api/shop-check` on the site |
+| `POST /pdf`, `POST /image` | Render | From HTML or a path of the site itself, with paper size or pixels and scale. Waits for `data-ready`; `data-failed` gives an error with its text. HTML at most 10 MB, answer at most 40 MB, 20 seconds | P01 | P18, P19, P24 |
+
+The worker loads no routes. Its state is the note that the job `worker-state` writes in Redis.
+
+The other addresses: the site's calls to Medusa in [store-api.md](store-api.md), the dashboard in [admin-api.md](admin-api.md), and what the internet can reach in [machine-addresses.md](machine-addresses.md).
+
+## Shared read functions
+
+Dashboard, Telegram, reports and commands read only through these. Each gets `scope` (Medusa's container) as its first argument and returns a shape of [shared-types.md](shared-types.md). None checks a role: the caller did that. All paths are under `shop/apps/medusa/src/`.
+
+| Function | Part | File | Input | Output | Used by |
+| --- | --- | --- | --- | --- | --- |
+| `readBoard` | P16 | `workflows/staff-orders/read/board.ts` | Day, group, filter | Orders per time and per group, figures on top | Afhalen, Telegram, P28 |
+| `findOrders` | P16 | `workflows/staff-orders/read/find-orders.ts` | Filters, page | `OrderForStaff` in short, total | Order list, Telegram, P28 |
+| `readOrder` | P16 | `workflows/staff-orders/read/read-order.ts` | Order id or visible number | `OrderForStaff` | Order page, Telegram card, P20 |
+| `readPickupDays`, `readPickupDay`, `readFreeTimes`, `readClosings` | P16 | `workflows/staff-orders/read/pickup-days.ts` | Days, or one day; order for a move | `PickupDay` with places, closings with reason and person | Afhalen, Telegram, P28 |
+| `readToTell` | P16 | `workflows/staff-orders/read/to-tell.ts` | Day | Orders whose customer must still hear of a closed day | Afhalen |
+| `readAvailability` | P10 | `workflows/catalogue/read/read-availability.ts` | Search words, or one id | What is off with person and time; one item with its state | Beschikbaarheid, Telegram, P19, P28 |
+| `readPrinting` | P18 | `workflows/printing/read/printing.ts` | Order or none, state | Stations and jobs | Bonnen, order page, Telegram, P28 |
+| `readStaffFigures` | P19 | `workflows/reports/read/staff-figures.ts` | Period, comparison | `ReportView` | Cijfers, Telegram, files |
+| `readOwnerFigures` | P19 | `workflows/reports/read/owner-figures.ts` | Day, week or month | `ReportView` | Cijfers, Telegram, job |
+| `readMorningReport`, `readEveningReport` | P19 | `workflows/reports/read/morning.ts`, `evening.ts` | Moment | `ReportView` | Jobs, Telegram, Cijfers |
+| `readPointsFigures`, `readDeposits`, `readPreorders`, `readReviewFigures` | P19 | `workflows/reports/read/points.ts`, `deposits.ts`, `preorders.ts`, `reviews.ts` | Period, category | `ReportView` | Cijfers, Telegram, P28 |
+| `readStandardReport`, `readTaxReport`, `compareWithMollie` | P19 | `workflows/reports/read/standard/`, `tax.ts`, `mollie.ts` | Name, period, sorting | `ReportView` | Cijfers, Btw, files |
+| `findPeople`, `readPerson`, `readPersonOrders`, `readPointsHistory` | P21 | `workflows/customers/read/find-people.ts`, `person.ts`, `person-orders.ts`, `points-history.ts` | Words; customer id or guest key; page | `PersonForStaff`, orders, entries | Klantgegevens, widgets, Telegram, P28 |
+| `readCoupons` | P21 | `workflows/customers/read/coupons.ts` | State, page | Coupons with state and use | Kortingscodes, Telegram, P28 |
+| `readRequests` | P22 | `workflows/requests/read-requests.ts` | View, form, period, words, page | `RequestForStaff` | Aanvragen, Telegram, P28 |
+| `readStaff`, `readLog` | P28 | `modules/staff/overview.ts`, `log-overview.ts` | Filters, page | Staff with accounts; rows of the log | Medewerkers, Logboek, Telegram |
+| `readStatus` | P28 | `modules/system/status/collect.ts` | None | Jobs, chats, printers, connections | Status, Telegram |
+| `readMessages`, `readMessagesOfOrder`, `readJobs` | P04 | `workflows/messages/message-overview.ts` | State, period; order id | Messages with kind, channel, time and result, never the text of a link; last run per job | P16, P20, P21, P28 |
+| `connectionState` | P27 | `lib/google/connection.ts` | None | State per permission of Google | P28 |
+| `readSearchList` | P15 | `workflows/search/read-search-list.ts` | None | Name of the Algolia list in use, kept for 60 seconds | P03 (`GET /settings`), P26 |
+
+These read for one screen or one customer and are not shared. They have other names, so nobody takes the wrong one:
+
+| Function | Part | Gives |
+| --- | --- | --- |
+| `readCart` | P02 | Medusa's cart with our rows, for the calculation |
+| `readCartView` | P12 | `CartView` for the site |
+| `readOrderView` | P13 | `OrderView` for a customer |
+| `readOrderMoney` | P02 | Paid, refunded, charged back, waiting, left to refund |
+| `lineAllergens` | P11 | Allergens per line, used by `readOrder` of P16 and by `readOrderView` |
+
+## Calls to a part that is not merged yet
+
+Import by path and name, and go on. Nothing is type checked before the final round, so no part waits for these. A part starts when the exact tasks that it waits for are merged. Parts that use P02 are merged into `nextjs-shop` only after P02's last reading (P02-T062). Paths without a folder in front are under `shop/apps/medusa/src/`.
+
+### From P01
+
+| Function | Path | Signature |
+| --- | --- | --- |
+| `mayLeave` | `shop/packages/shared/src/mode.ts` | `(service, receiver?) => boolean`. Every call to the outside asks it first |
+
+### From P02
+
+| Function | Path | Signature |
+| --- | --- | --- |
+| `withOrderLock`, `withCartLock`, `underSmallLock` | `lib/locks.ts` | Around the steps of a workflow; names from [workflows.md](workflows.md#rules-for-every-workflow) |
+| `ShopProblem`, `readProblem` | `shop/packages/shared/src/problems.ts`, `lib/problem.ts` | `throwProblem(code, values)`; `readProblem(error) => ShopProblem or null` |
+| `personKeys` | `lib/person-key.ts` | `({ email?, phone? }) => { emailKey?, phoneKey? }`. Not in `packages/shared`, because its key is secret and the browser loads that package |
+| `requireVatRate`, `writePriceChange`, `writeVersion` | `workflows/catalogue/require-vat-rate.ts`, `write-price-change.ts`, `write-version.ts` | Steps for P10 |
+| Points service | `modules/points/service.ts` | `hold`, `finish`, `giveBack`, `earn`, `reverse`, `add`, `expiringBy`, `nextExpiry`, each with a unique key |
+| Pickup service | `modules/pickup/service.ts`, `times.ts` | `take`, `free`, `move`, `giveOrder`, `extend`; one function for days and times, for the list and for the check |
+| `calculateAmounts`, `divideAmount`, `refundAmounts` | `shop/packages/money/src/` | Pure, whole cents |
+| `coolingOff` | `shop/packages/shared/src/cooling-off.ts` | `(lines) => { answer: CoolingOff, dishes }` |
+
+### From P03
+
+| Function | Path | Signature |
+| --- | --- | --- |
+| `requireStaff`, `requireRole` | `modules/staff/access/require-staff.ts` | `(scope, auth, action?) => Promise<StaffPerson>`, or a `ShopProblem` |
+| `requireTelegramPerson` | `modules/staff/access/telegram-person.ts` | `(scope, chatId, userId) => Promise<StaffPerson>` |
+| `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key)` |
+| `requireCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId }>`. Compares the token with `sessions_valid_after` |
+| `askConfirmation`, `useConfirmation`, `cancelConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines)`; `(scope, person, code) => content` |
+| `logAction` | `workflows/access/log-action.ts` | Step: `{ person, action, subject, result, details, key }` |
+| `readSettings`, `readKey` | `modules/system/settings/read.ts` | `(group, { fresh? })`; `(group, name) => { ok, value }` or `{ ok: false, reason }` |
+| `countAttempt`, `isReached` | `api/limits/count.ts` | `(limit, subject) => Promise<{ allowed, waitSeconds }>` |
+| `useConfirmedAction`, `useStaff`, `OwnerOnly` | `admin/components/access/` | For dashboard screens |
+
+`readSettings` and `readKey` need no container. They read with one small connection of their own, because a provider (Mollie, Lettermint, Bird, Algolia, statistics) lives in the container of its module and cannot reach our module `system` (read in `tax-provider.js` and `search/dist/loaders/providers.js`).
+
+### From P04
+
+| Function | Path | Signature |
+| --- | --- | --- |
+| `queueMessage` | `workflows/messages/queue-message.ts` | Step: `{ kind, subject: { type, id }, values, key, dueAt? } => { id }`, `off` or `no_address` |
+| `raiseAlert` | `workflows/messages/raise-alert.ts` | Step: `(kind, subject, values)`; one row per place |
+| `defineJob` | `lib/jobs/run-job.ts` | `({ name, times, work })` |
+| `listen` | `lib/listen.ts` | `(event, name, handler)` around every subscriber |
+| Fingerprints | `lib/outside-copy.ts` | Compare, note as sent, note as failed |
+| Sender of an outside service | `outside-copies/<service>.ts`, one file per part | `defineOutsideCopy({ service, send, waits, maximumAge })`; P04 gives the function, the part the file |
+| `forgetReceiver` | `workflows/messages/forget-receiver.ts` | `({ email?, phone?, before? })` |
+| `useLive` | `admin/lib/live.ts` | `(kinds, keys)`: reads the changed parts again |
+
+### From other parts
+
+| Function | Part | Path | Used by |
+| --- | --- | --- | --- |
+| `measure` | P05 | `shop/apps/web/src/lib/measure.ts`: `(event: BrowserEvent) => void`. Keeps events until P26 connects it, and does nothing without consent | P26 only |
+| All functions per event, `openPrivatePage`, `algoliaMeasuring`, half a card in view | P26 | `shop/apps/web/src/features/measuring/index.ts` (P26-T001, merged early) | P11 to P15, P22, P23 |
+| `useConsent`, `whenAllowed`, `allowMap` | P26 | `shop/apps/web/src/features/consent/index.ts` | P13, P23 |
+| `ShopMap` | P26 | `shop/apps/web/src/components/map/` | P13, P23 |
+| `OrderActions` | P11 defines, P12 fills | `shop/apps/web/src/features/menu/order-actions.ts` | P11, P12, P14, P15 |
+| `searchSite` | P15 | `shop/apps/web/src/features/search/server/index.ts` (P15-T008) | P11, P23 |
+| `PickupStatus`, `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps`, `PayPart` | P13 | `features/pickup-status/index.ts`, `features/order/index.ts` | P11, P14, P23 |
+| `SignInCard`, `AccountFrame`, `accountAddress` | P14 | `features/account/index.ts` | P13 |
+| `OrderAgainButton` | P14 | `features/order-again/index.ts` | P13, P14 |
+| `endSessions` | P14 | `workflows/account/customer-token.ts`: `(customerId)` | P21 |
+| `ReceiptLinks` | P18 | `features/receipt/index.ts` | P13, P14 |
+| `forgetPerson`, `clearOldContent` | P18 | `modules/documents/service.ts`, `modules/printing/service.ts` | P21, P29 |
+| `forget-card` | P17 | `workflows/telegram/forget-card.ts` | P21, P29 |
+| `googleClient` | P27 | `lib/google/client.ts`: `(permission) => Promise<client>` or a refusal | P19 |
+| `NewsletterForm`, `RequestForm`, `RequestStart` | P22 | `features/requests/index.ts` | P05, P23 |
+| `findRequestsOfPerson`, `eraseRequestsOfPerson`, `forgetContact` | P22 | `workflows/requests/person-requests.ts`, `workflows/newsletter/forget-contact.ts` | P21 |
+| `openPage` | P06 | `shop/apps/web/src/server/page-password.ts` | P23 |
+| `readSession`, `writeSession`, `clearSession` | P06 | `shop/apps/web/src/server/session.ts` | P11 to P14 |
+| `answerFor` | P25 | `shop/apps/web/src/features/addresses/index.ts`: `(request)` | `proxy.ts` (lead) |
+
+Files under `features/` without a folder in front are in `shop/apps/web/src/`.
+
+### Places in the site's frame
+
+`app/(site)/slots.tsx` starts with every place empty (P05). After that the lead puts one line per part in it. An empty place leaves a working page.
+
+| Place | Filled by |
+| --- | --- |
+| `providers`, around all pages | P11 (visitor), P12 (cart) |
+| `search` | P15 |
+| `cartCount`, `messagesFromCart` | P12 |
+| `account` | P14 |
+| `newsletterForm` | P22 |
+| `menuSections` | P24 |
+| `orderWindow` | P11 |
+| `consent` | P26 |
+
+## Who builds what in Medusa
+
+Tables are all made by P02 in the first merge. After that a module's service belongs to the part in this table; a new column stays P02's work and goes through the lead.
+
+| Module | Service | Module | Service |
+| --- | --- | --- | --- |
+| `dish`, `choices`, `packages` | P10 | `people` | P14 |
+| `pickup`, `coupons`, `points`, `orders`, `payments`, `ledger` | P02 | `reviews` | P21 |
+| `documents`, `printing` | P18 | `requests` | P22 |
+| `staff` | P03 | `telegram` | P17 |
+| `system` | P03 for settings, P04 for messages and jobs | | |
+
+| Provider | Part |
+| --- | --- |
+| `mollie`, `vat` | P02 |
+| `lettermint`, `bird`, `telegram-chat` | P04 |
+| `old-password`, `sign-in-link` | P14 |
+| `algolia` | P15 |
+| `google-analytics` | P26 |
+
+Region, tax region, pickup way, stock location, sales channel, publishable key and the hidden products "Keuzes" and "Statiegeld" are made once in every shop by `migration-scripts/shop-base.ts` of P02, also on the live server. The local start data does not make them again.

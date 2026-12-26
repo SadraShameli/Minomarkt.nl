@@ -4,9 +4,10 @@
 
 - The browser talks only to the site. The site's server talks to Medusa over the server's own network. **Medusa's shop addresses (`/store`, `/auth/customer`) are not reachable from the internet.**
 - Medusa's publishable key stays on the site's server.
-- The customer's sign-in token and the cart id are in cookies that scripts cannot read (`HttpOnly`, `Secure`, `SameSite=Lax`).
+- The customer's sign-in token and the cart id are in cookies that scripts cannot read ([Cookies and storage](#cookies-and-storage)).
 - The site passes the visitor's address in `x-visitor-ip`, for the limits on attempts. Medusa trusts it only together with the secret `x-site-key`.
 - A Server Action or route on the site checks its input with the shared schema, calls one address below, and returns a `CartView`, an `OrderView` or a `ShopProblem`.
+- Every address that reads a customer uses `requireCustomer` (P03): Medusa's `authenticate`, and then the token's moment against `sessions_valid_after` in the database. Medusa itself does not end a token before its time.
 
 ## Medusa's own addresses: closed unless on this list
 
@@ -16,52 +17,213 @@ A middleware refuses every address under `/store` that is not listed here. That 
 | --- | --- |
 | `GET /store/products`, `/store/products/:id`, `/store/product-categories`, `/store/product-tags` | Reading the menu |
 | `GET /store/regions` | Start of a cart |
-| `POST /store/customers`, `GET` and `POST /store/customers/me` | Account |
+| `GET` and `POST /store/customers/me` | Name and phone. The site's schema does not pass `metadata` on |
 | `GET`, `POST`, `DELETE /store/customers/me/addresses` | Addresses |
-| `/auth/customer/*`, `/auth/verification/*`, `/auth/token/refresh` | Password, Google, sign-in link, confirming an address |
 
-**Closed and replaced:** everything under `/store/carts`, `/store/orders`, `/store/payment-collections`, `/store/shipping-options`, `/store/returns`, `/store/search`. **Closed, not used:** collections, currencies, locales, types, variants, options, return reasons, payment providers.
+**Closed and replaced:** everything under `/store/carts`, `/store/orders`, `/store/payment-collections`, `/store/shipping-options`, `/store/returns`, `/store/search`, `POST /store/customers`, and for customers all of `/auth/customer/*`, `/auth/verification/*` and `/auth/token/refresh`. A token from those would go around our limits and our linking of accounts; the addresses under `/account` replace them. **Closed, not used:** collections, currencies, locales, types, variants, options, return reasons, payment providers.
 
 ## Own addresses
 
 All under `/store/shop`. "Limit" names the line in the inventory's "Limits on attempts".
 
-| Address | Does | Limit |
-| --- | --- | --- |
-| `GET /menu` | Everything the menu needs in one answer: dishes with choices, terms, categories, packages | |
-| `GET /dishes/:address`, `GET /packages/:address` | One dish or package with related ones and reviews | Product options |
-| `GET /status` | Open or closed, pickup and shop hours, last time to order, ordering on or off | |
-| `POST /cart`, `GET /cart/:id` | Make and read | Cart |
-| `POST /cart/:id/dishes`, `/lines/:line`, `/lines/:line/remove`, `/lines/:line/restore` | Lines | Cart |
-| `POST /cart/:id/packages`, `/packages/:key`, `/packages/:key/remove` | Packages | Bundle |
-| `POST /cart/:id/coupon`, `/coupon/remove`, `/welcome` | Coupon and welcome offer | Coupon |
-| `POST /cart/:id/points` | Points | Cart |
-| `POST /cart/:id/details` | Contact, time, note, way of paying | Cart |
-| `POST /cart/:id/join` | At sign-in | |
-| `POST /cart/:id/place` | `place-order`, then `start-payment`. Returns the order's private address and, for online, Mollie's pay address | Checkout submit |
-| `GET /pickup` | Days and times for this cart | Pickup slots |
-| `GET /orders/:id?key=` | Private order page: needs the key, or the signed-in owner. A wrong key gives the same answer as an unknown order | |
-| `POST /orders/:id/pay`, `/way`, `/cancel`, `/again` | Pay again, other way of paying, cancel while unpaid, order again | Reorder |
-| `POST /orders/:id/returned` | Back from Mollie: `settle-payment` at once | |
-| `GET /me`, `/me/orders`, `/me/points`, `/me/dishes`, `POST /me/dishes`, `/me/allergens`, `/me/messages`, `/me/claim`, `/me/reorder` | Account | Reorder |
-| `POST /account/link`, `/account/email`, `/account/email/undo`, `/account/password` | Sign-in link, change of address and undo, password by link | Magic link, email change, lost password |
-| `POST /reviews`, `/requests`, `/newsletter`, `/stock-alerts`, `/privacy` | Review, forms, newsletter, stock alert, copy or erase | Review, site form, form start |
-| `POST /refusals` | Stop link, refusal of measuring | Measuring refusal |
-| `GET /postcode` | Address by postcode | Postcode |
-| `GET /search` | Medusa's own search on PostgreSQL, only when Algolia does not answer | |
+### Menu, search and settings
 
-Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/limits.ts`, on `rate-limiter-flexible` with Redis.
+| Address | Does | Part | Used by | Limit |
+| --- | --- | --- | --- | --- |
+| `GET /menu` | Everything the menu needs in one answer: `Menu` | P11 | P11, P12, P15, P23, P24, P25 | |
+| `GET /dishes/:address`, `GET /packages/:address` | One dish or package with related ones and reviews. With a valid preview code also a draft, never cached | P11 | P11, P25 | Product options |
+| `GET /settings` | `SiteSettings` | P03 | P05, P06, P12, P13, P15, P23, P26 | |
+| `GET /status` | `ShopStatus` | P13 | P05, P11, P13, P23 | |
+| `GET /search` | Medusa's own search on PostgreSQL, only when Algolia does not answer | P15 | P15 | Own search |
+| `POST /search/words` | Counts a word of the search page in `search_word`: day, word, number of results | P15 | P15 | Own search |
+| `POST /reviews` | Review | P11 | P11 | Product review |
+| `POST /stock-alerts` | Asks for a stock alert | P11 | P11 | Site form |
+| `POST /stock-alerts/confirm`, `/stock-alerts/stop` | Confirms or stops it, with the code of the mail | P20 | P20 | Site form |
+
+### Cart and checkout
+
+| Address | Does | Part | Used by | Limit |
+| --- | --- | --- | --- | --- |
+| `POST /cart` | Makes a cart, at the first dish, package or remembered offer | P12 | P12, P14 | Ajax nonce |
+| `GET /cart/:id` | `CartView`. A cart that has an order gives `cart_already_ordered` with the private address | P12 | P12, P13 | |
+| `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
+| `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle |
+| `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Ajax coupon |
+| `POST /cart/:id/points` | Points | P12 | P12, P13 | Ajax cart |
+| `POST /cart/:id/join` | At sign-in | P12 | P14 | |
+| `POST /cart/:id/details` | Contact, time, note, way and method of paying | P13 | P13 | Ajax cart |
+| `POST /cart/:id/place` | `place-order`, then `start-payment`. Input: expected total, agreed changes, key of the page, `PayMethod`, for a card Mollie's card token, `OrderOrigin` and `OrderMeasuring`, both read from the cookies by the site's server. Returns the order's private address and, for online, Mollie's pay address | P13 | P13 | Checkout submit |
+| `GET /pickup` | Days and times for this cart | P13 | P13 | Pickup slots |
+
+The card token is used once. It is never stored, logged or sent to Sentry.
+
+### One order
+
+`:id` is the visible number. Each address needs the key of the private page, or the signed-in owner of the order. Anything else gives `not_found`.
+
+| Address | Does | Part | Limit |
+| --- | --- | --- | --- |
+| `GET /orders/:id?key=` | `OrderView` | P13 | |
+| `POST /orders/:id/pay`, `/orders/:id/way` | Pay again with a method, other way of paying | P13 | Reorder |
+| `POST /orders/:id/cancel` | Cancel, only in `waiting_for_payment` or `payment_expired` | P13 | Reorder |
+| `POST /orders/:id/returned` | Back from Mollie: `settle-payment` at once | P13 | |
+| `POST /orders/:id/withdraw` | Request to withdraw. Off at the start, switch `ordering.withdrawalEnabled` | P13 | Site form |
+| `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder, Reorder click |
+| `GET /orders/:id/receipt?key=` | Receipt as PDF, never cached | P18 | |
+
+### Account
+
+| Address | Does | Part | Limit |
+| --- | --- | --- | --- |
+| `POST /account/sign-in` | With a password | P14 | Login ip, Login user |
+| `POST /account/link` | Asks a sign-in link | P14 | Magic link ip, Magic link ip day, Magic link email |
+| `POST /account/link/look`, `/account/link/use` | What a link is for; uses it. Looking changes nothing | P14 | |
+| `POST /account/google/start`, `/account/google/finish`, `/account/google/disconnect` | Google | P14 | Google sign in ip on `finish` |
+| `POST /account/password` | Asks a link for a password | P14 | Lost password ip, Lost password identifier |
+| `POST /account/password/set`, `/account/password/change` | By link; with the current password | P14 | Login user on `change` |
+| `POST /account/email`, `/account/email/confirm`, `/account/email/undo` | Change of address, its confirmation and its undo | P14 | Email change, Magic link email |
+| `GET /me`, `POST /me`, `GET /me/orders`, `GET /me/points` | Account, name to show, orders, points | P14 | |
+| `POST /me/messages`, `/me/pickup-time` | Message choices, preferred time | P14 | |
+| `POST /me/claim` | Adds earlier guest orders. With an address that is not confirmed it sends the link first | P14 | Magic link email |
+| `GET` and `POST /me/dishes`, `GET` and `POST /me/allergens` | Saved dishes; allergens to avoid with consent | P11 | Ajax cart |
+| `GET /postcode` | Address by postcode | P14 | Postcode |
+| `POST /privacy`, `/privacy/confirm` | Asks a copy or erasing; confirms it with the code of the mail | P14 | Site form |
+
+`Register ip` and `Account mail total` count inside the workflows of P14.
+
+### Forms, newsletter and refusals
+
+| Address | Does | Part | Limit |
+| --- | --- | --- | --- |
+| `GET /requests/challenge`, `POST /requests/start` | Spam check; the moment a visitor without scripts started | P22 | Form start |
+| `POST /requests` | Catering or contact | P22 | Site form |
+| `POST /newsletter` | Newsletter | P22 | Site form |
+| `POST /newsletter/confirm` | The link in the mail | P22 | |
+| `POST /refusals` | Stop link of review requests and reminders (P20), refusal of measuring with Google's visitor number (`refuse-measuring` of P26) | P20 | Measuring refusal |
+
+Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Three limits are new in that table:
+
+| Limit | Number | Without counter | Counts |
+| --- | --- | --- | --- |
+| Page password | 10 in 15 minutes | Refuse | Wrong tries on the site (P06) |
+| Menu files | 120 in 10 minutes | Refuse | `/menu-bestanden/` on the site (P24) |
+| Own search | 300 in 1 hour | Let through | `GET /search`, `POST /search/words` (P15) |
+
+The site counts the first two itself, on the same Redis and with the same table. A refresh that a dashboard page makes by itself is not counted under "Admin personal data".
+
+## Cooling-off period
+
+FR-022 asks for a text that is right per kind of dish. The rule stands once, in `coolingOff(lines)` in `packages/shared` (P02), and `CartView` and `OrderView` hold its answer.
+
+| Dish | Answer |
+| --- | --- |
+| `dish_details.packaged` is "no", or empty and the kind of its category is not `drinks` | Fresh: no cooling-off period |
+| `dish_details.packaged` is "yes", or empty and the kind is `drinks` | Sealed drink or packaged goods: the period counts |
+
+The answer for a cart or order is `none`, `part` with the names of the dishes, or `all`. P13 writes the text for each, P10 has the field at the dish.
+
+## Settings for the site
+
+`GET /settings` gives only these fields. A new field of a group stays private until it is added here.
+
+| Group | Fields for the site |
+| --- | --- |
+| `company`, `hours`, `restaurant`, `pickup`, `points` | All |
+| `ordering` | On or off, limits, ways and methods of paying, deposit mode, pickup note, saved addresses, withdrawal |
+| `welcome` | On or off, minimum and percentage of the coupon, never the code |
+| `reviews` | Google's review link |
+| `newsletter`, `messages` | Whether the newsletter is on; whether `stock_alert_confirm` is on |
+| `google` | Tag Manager id, measurement id, customers' client id, Merchant Center number |
+| `search` | On or off, application id, search key, **name of the list that is in use now** |
+| `errors` | Browser address, shares, environment |
+| `keys` | Google Maps key, place and place name; Mollie's profile number and whether Mollie is in test mode |
 
 ## Fresh data
 
 | Data | How long the site may keep it |
 | --- | --- |
 | Cart, order, points, pickup times, sign-in | Never |
-| Dishes, choices, packages, settings, hours | Until Medusa reports a change to `POST /internal/refresh` on the site (shared secret, names of the tags), and never longer than 60 seconds |
+| Dishes, choices, packages, settings, hours, status | Until Medusa reports a change to `POST /internal/refresh` on the site (shared secret, names of the tags), and never longer than 60 seconds |
 | Pages | Until Payload saves, and never longer than 60 seconds |
 
-The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price.
+The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. The internal addresses of both programs are in [between-parts.md](between-parts.md#internal-addresses).
+
+## Cookies and storage
+
+The complete list. The cookie page (P26) shows it, and P26's clearing uses the same names. A part that needs another one adds it here first. "Session" means until the browser closes. Cookies with `__Host-` are `Secure`, for the whole address and for that address only. All are `SameSite=Lax`.
+
+### Cookies of the shop's address
+
+| Name | Purpose | Period | Read by scripts | Kind | Part |
+| --- | --- | --- | --- | --- | --- |
+| `__Host-mino_cart` | Which cart belongs to this visitor | `ordering.cartDays`: 2 days, with an account 7 | No | Functional | P12 |
+| `mino_cart_count` | Number of items and a changing mark, for the header and other tabs | Same | Yes | Functional | P12 |
+| `__Host-mino_customer` | Keeps a customer signed in | 14 days with "Ingelogd blijven", otherwise session, at most 2 days | No | Functional | P14, written through `server/session.ts` |
+| `__Host-mino_account_link` | Holds the code of a link from a mail, so it leaves the address bar | Until the link is used, at most 1 hour | No | Functional | P14 |
+| `__Host-mino_google_state` | Ties a sign-in with Google to this browser | 20 minutes | No | Functional | P14 |
+| `mino_page_<page id>` | Opens a page behind a password | 10 days | No | Functional | P06 |
+| `mino_cookies` | The cookie choice | 1 year | Yes | Functional | P26 |
+| `mino_consent` | The same choice in the old form, while the way back is open. Goes on day 8 | 1 year | Yes | Functional | P26 |
+| `mino_map` | Allows the map | 1 year | Yes | Marketing | P26 |
+| `mino_analytics_flash` | Counts a sign-in, new account, review or order again after a new page | 2 minutes | Yes | Statistics | P26 |
+| `mino_origin` | Where a visit came from | Session | Yes | Statistics | P26 |
+| `_ga`, `_ga_*` | Google Analytics | 2 years | Yes | Statistics | P26 |
+| `_clck`, `_clsk` | Clarity | 1 year, 1 day | Yes | Statistics | P26 |
+| `_ALGOLIA` | Visitor token of Algolia | 6 months | Yes | Statistics | P26 |
+| `mino_algolia_attribution` | The last 20 clicked dishes with their search | 14 days | Yes | Statistics | P26 |
+
+### Only for staff
+
+| Name | Purpose | Period | Part |
+| --- | --- | --- | --- |
+| `__Host-staff` | Session in the content admin | 10 hours | P06 |
+| `__Host-staff_state` | Ties the hand-over from the dashboard to this browser | 10 minutes | P06 |
+| `__Host-mino_preview` | The preview code of one dish | 1 hour | P06 |
+| `__prerender_bypass` | Next.js' own preview mode | Session | P06 |
+| `payload-*` | Language and theme of Payload's admin | 1 year | P06 |
+| `__Host-medusa` | Session on the staff address | 10 hours | P03 |
+
+### Storage in the browser
+
+| Name | Where | Purpose | Period | Part |
+| --- | --- | --- | --- | --- |
+| `mino-checkout-draft` | Tab | What was typed in the checkout, until the server has it | Until the order, or the tab closes | P13 |
+| `mino-form-draft` | Tab | What was typed in an account form when the session ended | 1 hour, or the tab closes | P14 |
+| `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` | Browser | Choices on the page Menu TV | Until cleared | P24 |
+
+No other storage is used. A private page sets no cookie for measuring.
+
+**Scripts of others.** The checkout loads Mollie's own script `js.mollie.com/v1/mollie.js` for the card fields, only when the customer chooses the card. Its frames belong to Mollie. What it stores is looked up in the final round, in Mollie's test mode, and added here and to the cookie page before going live. The map, Tag Manager, Clarity, Algolia's clicks and Google customer reviews load only as the cookie choice allows.
 
 ## Search
 
-The browser asks Algolia directly with the search-only key, as today. Clicks are measured only after consent. Sending dishes to Algolia is a subscriber in Medusa.
+The browser asks Algolia directly with the search-only key, as today. Clicks are measured only after consent. Medusa's Search Module keeps both lists up to date:
+
+| List | Provider | Holds | Used |
+| --- | --- | --- | --- |
+| `site` | `algolia`, our own provider on Medusa's `AbstractSearchProviderService` (P15) | Dishes, packages, pages and articles | Always, when `search.enabled` is on |
+| `dishes` | Medusa's own `search-postgres`, in Dutch | Dishes and packages | When Algolia does not answer within 2 seconds. Pages then come from Payload's search collection |
+
+**Why a provider and not an own subscriber.** Read on 26 December 2026 in Medusa 2.25.5 and its documentation. Medusa has an official guide for an own Search Module provider, and calls its older Algolia guide deprecated. The three things we need fit in it:
+
+| Need | How it fits |
+| --- | --- |
+| Synonyms | `settings.provider_options.algolia` of the index definition; the provider sets them when it makes a list |
+| Parts of words | Ordinary fields of a document, filled by the functions of P15 |
+| Best-seller order | The field `sales_rank` of `dish_details` and `package_details`, with Algolia's own ranking in `provider_options` |
+
+What Medusa then does for us: starts at events, fills a new list next to the old one and changes over at once, keeps the old list when a rebuild fails, and rebuilds when the settings change.
+
+| Agreement | Detail |
+| --- | --- |
+| Event | Both definitions name `shop.dish.changed` in `events` |
+| Name of the list | Medusa gives each rebuild an own name (`..._v2`). The provider returns that name in `provider_metadata.index` of a search. P15's `readSearchList` reads it, and `GET /settings` gives it to the browser |
+| Name in front | `index_prefix` holds the environment, and is never the old shop's |
+| Keys | The provider reads them with `readKey` at each call, so new keys count without a restart. The Search Module gives a provider no access to our settings by itself. Without a key, when search is off, or when `mayLeave` says no, it answers "succeeded" and sends nothing |
+| Asking a list | Through the Search Module itself, by the name of the list. Our own search gives ids; cards come from the menu |
+| Something failed | The job `outside-copies` starts a partial `reindex` with `since`, every 5 minutes. It also compares the pages |
+| Partial rebuild | `seed` with `since`, `filters` or `catchup` gives what changed, and a `delete` for each dish, package or page that may no longer be found. A site that gives no answer deletes nothing |
+| Too few records | Only at a full rebuild: `seed` stops with an error when it finds far fewer records than the list holds. The old list stays, and `search_refresh_refused` goes out |
+| When a full rebuild starts | 05:00, and at `shop.settings.changed` when `search.enabled` goes on or the application or a key changes, because nothing was sent before that |
+
+Searching the Algolia list from the site's server and browser goes through Algolia's own client, not through Medusa.

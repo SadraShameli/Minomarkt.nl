@@ -510,7 +510,7 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | To customers (34): Nieuw e-mailadres bevestigen | P20 |
 | To customers (34): E-mailadres wijzigen: melding aan het oude adres | P20 |
 | To customers (34): Nieuwsbrief: aanmelding bevestigen (live verstuurt Brevo deze) | P20 |
-| To customers (34): Inloglink na afrekenen | P20 |
+| To customers (34): Inloglink na afrekenen (no screen of today starts it; it is built) | P20 |
 | To customers (34): WordPress: inloggegevens | P20 |
 | To customers (34): WordPress: nieuw wachtwoord | P20 |
 | To customers (34): WordPress: nieuw e-mailadres bevestigen | P20 |
@@ -814,6 +814,7 @@ The line of a block stands for all its fields in inventory.md, also the ones add
 | Admin interaction | P03 |
 | Admin personal data | P03 |
 | Measuring refusal | P03 |
+| Own search | P03 |
 | Menu files | P03 |
 | Page password | P03 |
 
