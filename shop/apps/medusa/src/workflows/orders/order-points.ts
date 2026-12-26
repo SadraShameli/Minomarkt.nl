@@ -1,16 +1,6 @@
-import type {
-    InferTypeOf,
-    MedusaContainer,
-    WorkflowTransaction,
-} from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    transform,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
+import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import {
     pointsAfterRefund,
     pointsEarned,
@@ -36,7 +26,12 @@ import {
     PointsCause,
     type PointsService,
 } from '../../modules/points/service.ts';
-import { raiseAlert } from '../messages/raise-alert.ts';
+import {
+    type OrderAlert,
+    sendAlerts,
+    type SentAlert,
+    takeAlertsBack,
+} from './alerts.ts';
 
 type Entry = InferTypeOf<typeof PointsEntry>;
 
@@ -81,24 +76,7 @@ interface Shortage {
     readonly available: number;
 }
 
-type PointsAlertKind =
-    | typeof AlertKind.PointsFailed
-    | typeof AlertKind.PointsNegative
-    | typeof AlertKind.PointsShort
-    | typeof AlertKind.PointsSkipped;
-
-interface PointsAlert {
-    readonly kind: PointsAlertKind;
-    readonly subject: { readonly type: string; readonly id: string };
-    readonly values: Readonly<Record<string, number | string>>;
-}
-
-interface SentAlert {
-    readonly kind: PointsAlertKind;
-    readonly transaction: WorkflowTransaction;
-}
-
-interface BookedPoints {
+export interface BookedPoints {
     readonly customerId: string;
     readonly orderId: string;
     readonly before: readonly Entry[];
@@ -355,99 +333,140 @@ function lastChanged(
     return after.findLast(({ id, state }) => states.get(id) !== state);
 }
 
-async function bookPoints(
+async function readCustomerName(
+    scope: MedusaContainer,
+    customerId: string,
+): Promise<string> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'customer',
+            fields: ['first_name', 'last_name'],
+            filters: { id: customerId },
+        });
+    return [data[0]?.first_name, data[0]?.last_name].filter(Boolean).join(' ');
+}
+
+async function alertsOfBalance(
     scope: MedusaContainer,
     points: PointsService,
     input: BookingInput,
     before: readonly Entry[],
-): Promise<PointsAlert[]> {
-    const { customerId, orderId, orderNumber } = input;
-    const position = readPosition(before);
-    const target = readTarget(input, position);
-    await bookEarned(scope, points, input, before, position, target);
-    const shortage = await bookSpent(
-        scope,
-        points,
-        input,
-        before,
-        position,
-        target.spent,
-    );
-    const alerts: PointsAlert[] = [];
-    if (shortage) {
-        alerts.push({
-            kind: AlertKind.PointsShort,
-            subject: {
-                type: 'order',
-                id: `${orderId}:${shortage.needed - shortage.available}`,
-            },
-            values: { orderId, orderNumber, ...shortage },
-        });
-    }
+): Promise<OrderAlert[]> {
+    const { customerId, orderNumber } = input;
     const changed = lastChanged(before, await readEntries(points, input));
     const { balance } = await points.readBalance(customerId);
-    if (changed && balance < 0) {
-        alerts.push({
-            kind: AlertKind.PointsNegative,
-            subject: { type: 'customer', id: `${customerId}:${changed.id}` },
-            values: { balance, customerId, orderId, orderNumber },
-        });
-    }
-    return alerts;
+    return changed && balance < 0
+        ? [
+              {
+                  kind: AlertKind.PointsNegative,
+                  subject: {
+                      type: 'customer',
+                      id: `${customerId}:${changed.id}`,
+                  },
+                  values: {
+                      balance,
+                      customerId,
+                      name: await readCustomerName(scope, customerId),
+                      orderNumber,
+                  },
+              },
+          ]
+        : [];
+}
+
+function alertsOfShortage(
+    { orderId, orderNumber }: BookingInput,
+    shortage: Shortage | null,
+): OrderAlert[] {
+    return shortage
+        ? [
+              {
+                  kind: AlertKind.PointsShort,
+                  subject: {
+                      type: 'order',
+                      id: `${orderId}:${shortage.needed - shortage.available}`,
+                  },
+                  values: { orderId, number: orderNumber, ...shortage },
+              },
+          ]
+        : [];
 }
 
 function alertOfFailure(
     { cause, orderId, orderNumber }: BookingInput,
+    booking: PointsKind,
     error: unknown,
-): PointsAlert {
+): OrderAlert {
     const isLockTaken = readProblem(error)?.code === ProblemCode.Busy;
     if (!isLockTaken) {
         captureException(
             new Error('The points of an order were not booked', {
                 cause: error,
             }),
-            { tags: { cause } },
+            { tags: { booking, cause } },
         );
     }
     return {
         kind: isLockTaken ? AlertKind.PointsSkipped : AlertKind.PointsFailed,
         subject: { type: 'order', id: `${orderId}:${cause}` },
-        values: { cause, orderId, orderNumber },
+        values: { booking, orderId, number: orderNumber },
     };
 }
 
-function alertWorkflow(kind: PointsAlertKind) {
-    return createWorkflow(
-        `raise-${kind.replaceAll('_', '-')}`,
-        (alert: WorkflowData<PointsAlert>) => {
-            const subject = transform(
-                { alert },
-                (given) => given.alert.subject,
-            );
-            const values = transform({ alert }, (given) => given.alert.values);
-            raiseAlert(kind, subject, values);
-            return new WorkflowResponse(subject);
-        },
-    );
-}
-
-const ALERT_WORKFLOWS = {
-    [AlertKind.PointsFailed]: alertWorkflow(AlertKind.PointsFailed),
-    [AlertKind.PointsNegative]: alertWorkflow(AlertKind.PointsNegative),
-    [AlertKind.PointsShort]: alertWorkflow(AlertKind.PointsShort),
-    [AlertKind.PointsSkipped]: alertWorkflow(AlertKind.PointsSkipped),
-} as const satisfies Readonly<Record<PointsAlertKind, unknown>>;
-
-async function takeAlertsBack(
+async function bookPoints(
     scope: MedusaContainer,
-    sent: readonly SentAlert[],
-): Promise<void> {
-    for (const { kind, transaction } of sent.toReversed()) {
-        await ALERT_WORKFLOWS[kind](scope).cancel({ transaction });
-    }
+    points: PointsService,
+    input: BookingInput,
+    before: readonly Entry[],
+): Promise<OrderAlert[]> {
+    const position = readPosition(before);
+    const target = readTarget(input, position);
+    const isEarning =
+        target.earned + target.pending >= position.earned + position.pending;
+    const isSpending = target.spent >= position.spent + position.held;
+    const attempt = (
+        kind: PointsKind,
+        work: () => Promise<OrderAlert[]>,
+    ): Promise<OrderAlert[]> =>
+        work().catch((error: unknown) => [alertOfFailure(input, kind, error)]);
+
+    return [
+        ...(await attempt(
+            isEarning ? PointsKind.Earned : PointsKind.Reversed,
+            async () => {
+                await bookEarned(
+                    scope,
+                    points,
+                    input,
+                    before,
+                    position,
+                    target,
+                );
+                return [];
+            },
+        )),
+        ...(await attempt(
+            isSpending ? PointsKind.Redeemed : PointsKind.Restored,
+            async () => {
+                const shortage = await bookSpent(
+                    scope,
+                    points,
+                    input,
+                    before,
+                    position,
+                    target.spent,
+                );
+                return [
+                    ...alertsOfShortage(input, shortage),
+                    ...(await alertsOfBalance(scope, points, input, before)),
+                ];
+            },
+        )),
+    ];
 }
 
-async function undoBooking(
+export async function undoPoints(
     scope: MedusaContainer,
     { before, sent, ...owner }: BookedPoints,
 ): Promise<void> {
@@ -476,48 +495,38 @@ async function undoBooking(
     });
 }
 
+export async function settlePoints(
+    scope: MedusaContainer,
+    { customerId, ...order }: OrderPointsInput,
+): Promise<BookedPoints | null> {
+    if (customerId === null) {
+        return null;
+    }
+    const input: BookingInput = { ...order, customerId };
+    const points = scope.resolve<PointsService>(POINTS_MODULE);
+    const before = await readEntries(points, input);
+    const alerts = await bookPoints(scope, points, input, before);
+    const booked = { customerId, orderId: input.orderId, before };
+    try {
+        return { ...booked, sent: await sendAlerts(scope, alerts) };
+    } catch (error) {
+        await undoPoints(scope, { ...booked, sent: [] });
+        throw error;
+    }
+}
+
 export const settleOrderPoints = createStep(
     'settle-order-points',
-    async (
-        { customerId, ...order }: OrderPointsInput,
-        { container },
-    ): Promise<StepResponse<PointsAlertKind[], BookedPoints | null>> => {
-        if (customerId === null) {
-            return new StepResponse<PointsAlertKind[], BookedPoints | null>(
-                [],
-                null,
-            );
-        }
-        const input: BookingInput = { ...order, customerId };
-        const points = container.resolve<PointsService>(POINTS_MODULE);
-        const before = await readEntries(points, input);
-        const alerts = await bookPoints(
-            container,
-            points,
-            input,
-            before,
-        ).catch((error: unknown) => [alertOfFailure(input, error)]);
-        const sent: SentAlert[] = [];
-        const booked = { customerId, orderId: input.orderId, before, sent };
-        try {
-            for (const alert of alerts) {
-                const { transaction } = await ALERT_WORKFLOWS[alert.kind](
-                    container,
-                ).run({ input: alert });
-                sent.push({ kind: alert.kind, transaction });
-            }
-        } catch (error) {
-            await undoBooking(container, booked);
-            throw error;
-        }
-        return new StepResponse<PointsAlertKind[], BookedPoints | null>(
-            sent.map(({ kind }) => kind),
+    async (input: OrderPointsInput, { container }) => {
+        const booked = await settlePoints(container, input);
+        return new StepResponse(
+            (booked?.sent ?? []).map(({ kind }) => kind),
             booked,
         );
     },
     async (booked, { container }) => {
         if (booked) {
-            await undoBooking(container, booked);
+            await undoPoints(container, booked);
         }
     },
 );
