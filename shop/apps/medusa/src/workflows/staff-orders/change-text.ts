@@ -41,7 +41,7 @@ export function changeMoneyText(
     if (differenceCents < 0) {
         return `De bestelling wordt ${amountText(-differenceCents)} goedkoper.`;
     }
-    return `De klant betaalt ${amountText(differenceCents)} bij, ${
+    return `De klant betaalt ${amountText(differenceCents)} bij. Dat gaat ${
         way === WayToPay.Online ? 'met een betaallink' : 'bij het afhalen'
     }.`;
 }
