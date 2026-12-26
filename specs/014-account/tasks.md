@@ -62,7 +62,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T003, P14-T004, P14-T008
   - Done when: the six scenarios of story 3 have tests
-- [ ] **P14-T010** Write the rules for the addresses of this part.
+- [x] **P14-T010** Write the rules for the addresses of this part.
   - Files: `apps/medusa/src/api/rules/account.ts` (made empty by P03), `account.test.ts`
   - Holds: per address: method, whether it needs `requireCustomer`, and its limit by name from `packages/shared`
   - Lines: FR-028, FR-029
