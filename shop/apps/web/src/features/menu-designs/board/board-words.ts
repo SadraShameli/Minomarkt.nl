@@ -145,6 +145,8 @@ function reasonText({
     reason,
 }: Pick<DownloadFault, 'photo' | 'reason'>): string {
     switch (reason) {
+        case FaultReason.Limit:
+            return word('failed_limit');
         case FaultReason.Offline:
             return word('failed_offline');
         case FaultReason.Other:
@@ -156,8 +158,14 @@ function reasonText({
     }
 }
 
-export function faultText({ photo, reason, screen }: DownloadFault): string {
-    const place = `${screen.design.name} ${screen.place}`;
+function namesOf(screens: readonly BoardScreen[]): string {
+    const names = screens.map(({ design, place }) =>
+        screens.length === 1 ? `${design.name} ${place}` : design.name,
+    );
 
-    return `${place}: ${reasonText({ photo, reason })}`;
+    return [...new Set(names)].join(', ');
+}
+
+export function faultText({ photo, reason, screens }: DownloadFault): string {
+    return `${namesOf(screens)}: ${reasonText({ photo, reason })}`;
 }
