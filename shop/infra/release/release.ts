@@ -18,7 +18,7 @@ import {
     tellProblem,
 } from './settings.ts';
 
-const CHECK_SHOP = resolve(import.meta.dirname, '../watch/check-shop.ts');
+const CHECK_SHOP = resolve(import.meta.dirname, '../../apps/render/watch/check-shop.ts');
 const CHECK_MILLISECONDS = 5 * 60_000;
 
 export const ReleaseForm = {

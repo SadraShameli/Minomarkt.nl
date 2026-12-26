@@ -1,0 +1,192 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { Thing } from 'schema-dts';
+
+import { questionsOf } from '~/blocks/accordion/questions-of';
+import { menuSettings } from '~/blocks/menu-book/menu-settings';
+import { menuBookOf } from '~/blocks/menu-book/sections';
+import {
+    aboutPageNode,
+    articleNode,
+    breadcrumbNode,
+    cateringNode,
+    contactPageNode,
+    menuNode,
+    organizationNode,
+    pageTitle,
+    questionsNode,
+    restaurantNode,
+    type ShopFacts,
+    storeNode,
+    StructuredData,
+    textDescription,
+    websiteNode,
+} from '~/features/findability';
+import { cardCategories } from '~/features/menu/card';
+import {
+    type ArticleView,
+    type ContentBlock,
+    type OpenPage,
+    readPage,
+    readPageLinks,
+    readSite,
+} from '~/server/content';
+import { plainText } from '~/server/content-view';
+import { readMenu } from '~/server/shop';
+
+import { blocksOnPage } from './anchors';
+import { firstBlock } from './parts/page-blocks';
+import { wordsOf } from './parts/page-words';
+import { readShopFacts } from './parts/read-shop-facts';
+import { readArticleBreadcrumb, readPageBreadcrumb } from './parts/read-trail';
+import { pickView, ViewName } from './pick-view';
+import type { PageContent } from './types';
+
+const QUESTIONS = 'accordion';
+const ORDER_LIST = 'product-overview';
+
+const BLOCKS_WITHOUT_RECORDS: readonly string[] = [
+    'account-dashboard',
+    'cart',
+    'checkout',
+    'menu-board',
+];
+
+async function readQuestionsNode(page: Pick<PageContent, 'blocks' | 'text'>) {
+    const lists = await Promise.all(
+        blocksOnPage(page)
+            .filter(({ blockType }) => blockType === QUESTIONS)
+            .map(questionsOf),
+    );
+    const answers = new Map(
+        lists
+            .flat()
+            .map(({ answer, question }) => [question, plainText(answer.root)]),
+    );
+    return questionsNode(
+        [...answers].map(([question, answer]) => ({ answer, question })),
+    );
+}
+
+async function menuNodes(
+    book: ContentBlock,
+    shop: ShopFacts,
+): Promise<Thing[]> {
+    const menu = await readMenu();
+    const node = isProblem(menu)
+        ? null
+        : menuNode(cardCategories(menu, menuSettings(book)), menu, shop);
+    return node === null
+        ? [restaurantNode(shop)]
+        : [restaurantNode(shop, node['@id']), node];
+}
+
+async function informationOf(page: OpenPage) {
+    const { address, madeAt, photo, searchDescription, title, updatedAt } =
+        page;
+    return {
+        address,
+        changedAt: updatedAt,
+        description: textDescription({
+            searchDescription,
+            summary: '',
+            text: wordsOf(page),
+        }),
+        headline: pageTitle({ name: title, searchTitle: page.searchTitle }),
+        madeAt: madeAt ?? null,
+        name: title,
+        photo: photo ?? (await readSite()).socialPhoto,
+    };
+}
+
+async function ownNodes(
+    page: OpenPage,
+    shop: ShopFacts,
+): Promise<Thing[]> {
+    const { address, photo, title } = page;
+    const information = await informationOf(page);
+    const { description } = information;
+    switch (pickView(page, await readPageLinks())) {
+        case ViewName.About:
+            return [restaurantNode(shop), aboutPageNode(information, shop)];
+        case ViewName.Catering:
+            return [
+                restaurantNode(shop),
+                cateringNode(shop, { address, description, title }),
+            ];
+        case ViewName.Contact:
+            return [restaurantNode(shop), contactPageNode(information, shop)];
+        case ViewName.Store:
+            return [storeNode(shop, { address, description, photo, title })];
+        default: {
+            const book = menuBookOf(page);
+            return book === null
+                ? [restaurantNode(shop)]
+                : menuNodes(book, shop);
+        }
+    }
+}
+
+export async function PageRecords({ address }: { readonly address: string }) {
+    const page = await readPage(address);
+    if (
+        page === null ||
+        page.needsPassword ||
+        page.blocks.some(({ blockType }) =>
+            BLOCKS_WITHOUT_RECORDS.includes(blockType),
+        )
+    ) {
+        return null;
+    }
+    const shop = await readShopFacts();
+    if (shop === null) {
+        return null;
+    }
+    const isLegal = pickView(page, await readPageLinks()) === ViewName.Legal;
+    const hasOwnRecords = firstBlock(page.blocks, ORDER_LIST) !== null;
+    const [own, questions, breadcrumb] = await Promise.all([
+        hasOwnRecords ? [] : ownNodes(page, shop),
+        isLegal ? null : readQuestionsNode(page),
+        hasOwnRecords ? null : readPageBreadcrumb(page),
+    ]);
+
+    return (
+        <StructuredData
+            address={address}
+            nodes={[
+                organizationNode(shop),
+                websiteNode(shop),
+                ...own,
+                questions,
+                breadcrumb && breadcrumbNode(breadcrumb, shop.siteAddress),
+            ]}
+        />
+    );
+}
+
+export async function ArticleRecords({
+    article,
+}: {
+    readonly article: ArticleView;
+}) {
+    const shop = await readShopFacts();
+    if (shop === null) {
+        return null;
+    }
+    const [questions, breadcrumb] = await Promise.all([
+        readQuestionsNode({ blocks: [], text: article.text }),
+        readArticleBreadcrumb(article),
+    ]);
+
+    return (
+        <StructuredData
+            address={article.address}
+            nodes={[
+                organizationNode(shop),
+                websiteNode(shop),
+                articleNode(article, shop),
+                questions,
+                breadcrumbNode(breadcrumb, shop.siteAddress),
+            ]}
+        />
+    );
+}

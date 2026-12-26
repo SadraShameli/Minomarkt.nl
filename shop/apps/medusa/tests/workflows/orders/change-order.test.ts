@@ -57,6 +57,7 @@ import { withCodes } from '../../../src/workflows/refunds/coded-lines.ts';
 import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
 
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+    raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
 }));
 vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({
@@ -609,6 +610,44 @@ describe('a change after a refund', () => {
             { change: LineChange.Changed, newPieces: 3, oldPieces: 3 },
         ]);
         expect(plan.preview.differenceCents).toBe(-100);
+    });
+});
+
+describe('two lines at the same place', () => {
+    const garlic = {
+        choiceId: 'garlic',
+        groupId: 'sauce',
+        groupTitle: 'Saus',
+        label: 'Knoflook',
+        priceCents: 50,
+    };
+    const chosen = { choices: [garlic], orderedChoices: [garlic], position: 1 };
+    const lines = [
+        lineFor('soup', chosen),
+        lineFor('soup', { ...chosen, id: 'line_soup_2', pieces: 2 }),
+    ];
+    const plan = planChange(
+        orderFor({ lines }),
+        saleWith(),
+        changeOf({
+            lines: lines.map(({ id, pieces }) => ({
+                choices: [],
+                lineId: id,
+                pieces,
+            })),
+            newDishes: [{ choices: [], dishId: 'stew', pieces: 1 }],
+        }),
+    );
+
+    it('gives every new line its own place', () => {
+        expect(plan.lines.map(({ position }) => position)).toEqual([1, 2, 3]);
+    });
+
+    it('refuses one item of Medusa for two lines', () => {
+        const same = plan.lines.map((line) => ({ ...line, position: 1 }));
+        expect(() =>
+            realIds([], same, [{ id: 'item', metadata: { position: 1 } }]),
+        ).toThrow('Two new lines have the same place.');
     });
 });
 

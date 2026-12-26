@@ -11,6 +11,7 @@ import {
     renderMail,
     type SmsMessage,
 } from '@minomarkt/emails';
+import { Look, mailInLook } from '@minomarkt/emails/lib/look';
 import {
     chatSamples,
     type Sample,
@@ -20,7 +21,7 @@ import {
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
-import { listPage, Look, mailInLook, messagePage } from './page.ts';
+import { listPage, messagePage } from './page.ts';
 import type { KeptLink, Shown, TemplateLink, Variant } from './page.ts';
 import { shop } from './shop.ts';
 

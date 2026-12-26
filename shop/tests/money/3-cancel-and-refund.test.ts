@@ -585,9 +585,10 @@ describe('money check 3: after a change of the order', () => {
 
     it('scenario 39: a cheaper order goes down once, then to zero', async () => {
         const orderId = await paidOrder();
-        const [, second] = await readLines(shop.scope, orderId);
+        const lines = await readLines(shop.scope, orderId);
+        const soupLine = lines.find(({ netCents }) => netCents === SOUP_CENTS);
         await changeDishes(shop, owner, orderId, {
-            lines: [{ lineId: second?.lineId ?? '', pieces: 0 }],
+            lines: [{ lineId: soupLine?.lineId ?? '', pieces: 0 }],
         });
         expect(await countOf(orderId, AmountRowKind.Change)).toBe(-SOUP_CENTS);
         expect(await countOf(orderId, AmountRowKind.Refund)).toBe(0);

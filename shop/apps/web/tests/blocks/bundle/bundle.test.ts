@@ -27,6 +27,19 @@ describe('the block with packages', () => {
         ).toEqual(['second', 'first']);
     });
 
+    it('stops at 6 packages', () => {
+        const many = Array.from({ length: 8 }, (_, position) =>
+            samplePackage({ id: `package-${position}`, position }),
+        );
+        expect(shownPackages([], many)).toHaveLength(6);
+        expect(
+            shownPackages(
+                many.map(({ id }) => id),
+                many,
+            ),
+        ).toHaveLength(6);
+    });
+
     it('shows nothing when every chosen one is gone', () => {
         expect(shownPackages(['gone'], PACKAGES)).toEqual([]);
     });

@@ -86,18 +86,18 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Checks
 
-- [ ] **P10-T013** [P] Check the stock of choices, with tests against a started Medusa.
+- [x] **P10-T013** [P] Check the stock of choices, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/check-choice-stock.ts`, `M/workflows/catalogue/check-choice-stock.test.ts`, `M/jobs/check-choice-stock.ts`
   - Lines: Check of the stock of choices
   - Waits for: P10-T007
   - Done when: the tests repair a missing, a double and a left-over reservation, change nothing the second time, and give the alert `choice_stock_wrong` once
-- [ ] **P10-T014** [P] Alert for dishes that need attention, with tests against a started Medusa.
+- [x] **P10-T014** [P] Alert for dishes that need attention, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/check-dish.ts`, `M/workflows/catalogue/check-dish.test.ts`, `M/subscribers/catalogue/dish-alerts.ts`, `M/jobs/offers.ts` (the first step only)
   - Holds: at every `shop.dish.changed`, and as the first step of the job `offers` for events that were lost: dish without a VAT rate (`dish_no_vat`) and preorder without a stock number (`preorder_no_limit`); `raiseAlert` of P04. Low, empty and below stock belong to P02
   - Lines: Dishes, Dish
   - Waits for: P10-T004, P10-T008, P10-T010
   - Done when: each alert comes once, and again only when the dish was put right in between; a lost event still gives its alert
-- [ ] **P10-T015** Write export and import, with tests against a started Medusa.
+- [x] **P10-T015** Write export and import, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/{export-dishes,look-at-import,import-dishes,dish-columns}.ts`, `M/workflows/catalogue/import.test.ts`, `M/api/admin/shop/dishes/export/route.ts`, `M/api/admin/shop/dishes/import/route.ts`, `M/api/admin/shop/dishes/import/look/route.ts`
   - Holds: the table "Import" of the plan
   - Lines: Dish, Dishes
@@ -112,19 +112,19 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Category, Package
   - Waits for: P10-T001
   - Done when: every form of this part can be made from these and Medusa's components, by keyboard and on a phone
-- [ ] **P10-T017** [P] Make the widgets at a dish: price, offer, stock, showing and preorder.
+- [x] **P10-T017** [P] Make the widgets at a dish: price, offer, stock, showing and preorder.
   - Files: `M/admin/widgets/{dish-price-vat,dish-offer,dish-stock-availability,dish-visibility,dish-preorder}.tsx`
   - Holds: price and product number; offer price with start and end, its "was" price, stopping it, and the link to its list when more dishes are in it; low limit, one per order and below zero; the warning of today at a preorder without a number; publishing with the question about allergens; the planned time; the preview link; deposit of today's three kinds; per piece or per kilo
   - Lines: Dish, Dishes, "Set stock numbers, or change a choice for one dish"
   - Waits for: P10-T008, P10-T009, P10-T010, P10-T016, P10-T021, P06-T001
   - Done when: scenarios 8 to 13, 24, 25, 32 and 33 can be followed
-- [ ] **P10-T018** [P] Make the widgets at a dish: photos, terms, extras, texts, Google and versions.
+- [x] **P10-T018** [P] Make the widgets at a dish: photos, terms, extras, texts, Google and versions.
   - Files: `M/admin/widgets/{dish-photos,dish-terms,dish-extras,dish-texts,dish-google,dish-versions}.tsx`
   - Holds: alternative text shown from Payload; "Tekst in de bevestiging"; "allergenen gecontroleerd" with person and date; "Verzegeld of verpakt" with yes, no and "Volgens de categorie", and a help text on what it changes for the customer; length of the search title and description
   - Lines: Dish, Dishes
   - Waits for: P10-T002, P10-T005, P10-T016, P06-T006
   - Done when: every row of the table "Dish" can be changed somewhere
-- [ ] **P10-T019** [P] Make the widget with the choices of a dish.
+- [x] **P10-T019** [P] Make the widget with the choices of a dish.
   - Files: `M/admin/widgets/dish-choices.tsx`
   - Holds: groups with their order; per answer: as in the group, on, off, price, name, stock; which answer starts as chosen
   - Lines: Choices of a dish, "Set stock numbers, or change a choice for one dish"
@@ -151,23 +151,23 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Choice group, Choice groups
   - Waits for: P10-T006, P10-T016
   - Done when: every row of the table "Choice group" can be changed, and the page names the dishes that use the group
-- [ ] **P10-T024** [P] Make the page Pakketten.
+- [x] **P10-T024** [P] Make the page Pakketten.
   - Files: `M/admin/routes/pakketten/page.tsx`, `M/admin/routes/pakketten/[id]/page.tsx`, `M/admin/components/catalogue/{package-form,package-price}.tsx`
   - Lines: Package, Packages
   - Waits for: P10-T012, P10-T016, P10-T021
   - Done when: scenarios 22 and 23 can be followed, with versions, planning and preview
-- [ ] **P10-T025** [P] Make the widgets at Medusa's own price list page, which is called "Aanbiedingen".
+- [x] **P10-T025** [P] Make the widgets at Medusa's own price list page, which is called "Aanbiedingen".
   - Files: `M/admin/widgets/offer-check.tsx`, `M/admin/widgets/offer-history.tsx`
   - Holds: per dish the normal price, the offer, the saving, the "was" price that customers see or why there is none yet; a sentence on what this screen refuses: customer groups, amounts, regions and the type "Overschrijving"; the price history of the dishes in the list
   - Lines: Start and end of offer prices, Dish
   - Waits for: P10-T010, P10-T016
   - Done when: scenarios 24 to 26, 34 and 35 can be followed in Medusa's own screens
-- [ ] **P10-T026** [P] Make the page Kenmerken.
+- [x] **P10-T026** [P] Make the page Kenmerken.
   - Files: `M/admin/routes/kenmerken/page.tsx`, `M/admin/components/catalogue/term-form.tsx`
   - Lines: Dish, Choice group
   - Waits for: P10-T005, P10-T016
   - Done when: allergens, ingredients and diets can be made, changed, ordered, joined and deleted
-- [ ] **P10-T027** [P] Make the widget at a category, with tests against a started Medusa.
+- [x] **P10-T027** [P] Make the widget at a category, with tests against a started Medusa.
   - Files: `M/admin/widgets/category-details.tsx`, `M/workflows/catalogue/save-category.ts`, `M/workflows/catalogue/save-category.test.ts`, `M/api/admin/shop/categories/[id]/route.ts`, `M/subscribers/catalogue/category-upkeep.ts`
   - Holds: every row of the table "Category" with today's help texts; new category last; a changed name empties the short name
   - Lines: Category
@@ -176,7 +176,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Data and tests
 
-- [ ] **P10-T028** [P] Load the invented catalogue.
+- [x] **P10-T028** [P] Load the invented catalogue.
   - Files: `M/start-data/{110-terms,120-choices,130-packages,140-dish-details,145-coupons}.ts`
   - Holds: the numbers 110 to 149 of the start data, from P01's lists; coupons with every condition of `coupon_rule`, also the welcome offer, because the orders of P02 use them; a sealed drink, a packaged dish and a fresh one; the four package rules, a condition, an own price and own stock, an offer, a preorder, a deposit, both VAT rates, something off until tomorrow
   - Lines: Dishes, Packages, Choice groups

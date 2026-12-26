@@ -11,7 +11,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
 import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
+import {
+    PointsCause,
+    type PointsService,
+} from '../../../apps/medusa/src/modules/points/service.ts';
 import { checkOrderPoints } from '../../../apps/medusa/src/workflows/customers/check-order-points.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
@@ -20,7 +23,7 @@ let shop: StartedShop;
 let orders: OrdersService;
 let points: PointsService;
 
-async function makePaidOrder(state: OrderState) {
+async function makePaidOrder(state: OrderState, goodsCents = 2350) {
     const customerId = await makeCustomer(shop.scope, {
         email: `${randomUUID()}@example.test`,
     });
@@ -38,8 +41,8 @@ async function makePaidOrder(state: OrderState) {
     await orders.createOrderLineAmounts([
         {
             ...line,
-            gross_cents: 2350,
-            net_cents: 2350,
+            gross_cents: goodsCents,
+            net_cents: goodsCents,
             part: AmountPart.Goods,
             vat_cents: 194,
         },
@@ -79,6 +82,24 @@ describe('checkOrderPoints', () => {
             { kind: PointsKind.Earned, points: 23, state: PointsState.Final },
         ]);
         expect((await points.readBalance(customerId)).balance).toBe(23);
+    });
+
+    it('scenario 2: settles a negative balance first', async () => {
+        const { customerId, orderId } = await makePaidOrder(
+            OrderState.PickedUp,
+            3000,
+        );
+        await points.createPointsEntries({
+            cause: PointsCause.Refunded,
+            customer_id: customerId,
+            key: randomUUID(),
+            kind: PointsKind.Reversed,
+            points: -20,
+            state: PointsState.Final,
+        });
+        expect((await points.readBalance(customerId)).balance).toBe(-20);
+        await check(orderId);
+        expect((await points.readBalance(customerId)).balance).toBe(10);
     });
 
     it('lets the points of a received order wait', async () => {

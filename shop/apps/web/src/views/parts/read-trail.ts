@@ -1,22 +1,70 @@
 import 'server-only';
 
 import type { TrailLink } from '~/components/page/trail';
+import { HOME_ADDRESS } from '~/content/fields/address';
 import {
-    type BreadcrumbPage,
+    BreadcrumbKind,
     breadcrumbOf,
+    type BreadcrumbPage,
     type Crumb,
 } from '~/features/findability';
-import { readPageLinks, type RecordView } from '~/server/content';
+import {
+    type ArticleSummary,
+    readPageLinks,
+    type RecordView,
+} from '~/server/content';
+
+import type { PageContent } from '../types';
+import { openingOf } from './opening-of';
+import { firstBlock } from './page-blocks';
+
+type Breadcrumb = ReturnType<typeof breadcrumbOf>;
 
 const ORDER_PAGE: Crumb = { address: '/producten/', name: 'Eten bestellen' };
 
-export function crumbOf(page: RecordView | null): Crumb | null {
+function crumbOf(page: RecordView | null): Crumb | null {
     return page?.address ? { address: page.address, name: page.name } : null;
 }
 
-export async function readTrail(page: BreadcrumbPage): Promise<TrailLink[]> {
+async function readBreadcrumb(page: BreadcrumbPage): Promise<Breadcrumb> {
     const { order } = await readPageLinks();
-    const { links } = breadcrumbOf(page, crumbOf(order) ?? ORDER_PAGE);
+    return breadcrumbOf(page, crumbOf(order) ?? ORDER_PAGE);
+}
+
+export async function readPageBreadcrumb({
+    address,
+    blocks,
+    id,
+    title,
+}: PageContent): Promise<Breadcrumb> {
+    if (address === HOME_ADDRESS) {
+        return readBreadcrumb({ kind: BreadcrumbKind.Home });
+    }
+    const { welcome } = await readPageLinks();
+    const name =
+        welcome?.id === id
+            ? openingOf(firstBlock(blocks, 'shop-hero'), { title }).title
+            : title;
+    return readBreadcrumb({
+        above: [],
+        current: { address, name },
+        kind: BreadcrumbKind.Page,
+    });
+}
+
+export async function readArticleBreadcrumb({
+    address,
+    title,
+}: Pick<ArticleSummary, 'address' | 'title'>): Promise<Breadcrumb> {
+    const { articles } = await readPageLinks();
+    return readBreadcrumb({
+        articlesPage: crumbOf(articles),
+        current: { address, name: title },
+        kind: BreadcrumbKind.Article,
+    });
+}
+
+export function trailOf({ links }: Breadcrumb): TrailLink[] {
     return links.map(({ address, name }) => ({
         title: name,
         url: address ?? undefined,

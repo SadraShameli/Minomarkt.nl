@@ -26,7 +26,7 @@ import {
 const DAYS_OF_REQUESTS = 7;
 const STARS_DECIMALS = 10;
 
-const SKIP_NAMES = {
+export const SKIP_NAMES = {
     [ReviewSkip.NotPickedUp]: 'Niet opgehaald',
     [ReviewSkip.NoAddress]: 'Geen bruikbaar e-mailadres',
     [ReviewSkip.HandedOverTogether]: 'Samen met andere afgesloten',

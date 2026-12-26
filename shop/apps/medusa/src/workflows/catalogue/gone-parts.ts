@@ -124,6 +124,9 @@ export function withoutGone(
         ),
         details: dish.details && {
             ...dish.details,
+            ...(gone.some(({ kind }) => kind === GoneKind.Term)
+                ? { allergens_checked_at: null, allergens_checked_by: null }
+                : {}),
             extras: dish.details.extras.filter(isLeft(GoneKind.Dish)),
         },
         tag_ids: dish.tag_ids.filter(isLeft(GoneKind.Tag)),

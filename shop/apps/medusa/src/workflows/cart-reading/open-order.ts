@@ -4,6 +4,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { OrderState } from '@minomarkt/shared/values/order';
 
 import { throwProblem } from '../../lib/problem.ts';
+import type { OrderRow } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
@@ -13,6 +14,18 @@ const UNPAID: readonly OrderState[] = [
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ];
+
+const CANCELLED: readonly OrderState[] = [
+    OrderState.CancelRequested,
+    OrderState.Cancelled,
+];
+
+export function givesCartBack({
+    received_at: receivedAt,
+    state,
+}: Pick<OrderRow, 'received_at' | 'state'>): boolean {
+    return CANCELLED.includes(state) && receivedAt === null;
+}
 
 export interface OpenOrder {
     readonly isHeld: boolean;
@@ -38,7 +51,7 @@ export async function readOpenOrder(
         String(record.visible_number),
         record.access_key,
     );
-    if (!UNPAID.includes(record.state)) {
+    if (!UNPAID.includes(record.state) && !givesCartBack(record)) {
         return throwProblem(ProblemCode.CartAlreadyOrdered, { address });
     }
     return {

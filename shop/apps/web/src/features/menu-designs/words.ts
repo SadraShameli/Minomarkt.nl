@@ -1,4 +1,9 @@
 export const WORDS = {
+    board_empty: 'Er staan nu geen ontwerpen klaar.',
+    board_failed: 'Het menu kon niet worden geladen.',
+    board_introduction:
+        'Kies een ontwerp en download het voor de tv of de printer. Altijd met de prijzen van nu.',
+    board_waiting: 'Even geduld',
     board_theme: 'Achtergrond',
     board_theme_light: 'Licht',
     board_theme_dark: 'Donker',
@@ -59,6 +64,8 @@ export const WORDS = {
     failed_photo: 'een foto laadt niet.',
     failed_photo_of: 'de foto van %s laadt niet.',
     failed_offline: 'er is geen internet.',
+    failed_limit:
+        'je hebt in korte tijd veel bestanden gemaakt. Probeer het later opnieuw.',
     failed_other: 'het bestand kon niet worden gemaakt.',
     viewer_previous: 'Vorige',
     viewer_next: 'Volgende',

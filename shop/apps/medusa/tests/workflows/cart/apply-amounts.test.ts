@@ -189,6 +189,13 @@ describe('the amounts of a cart', () => {
         expect(
             amountsOf(cartWith([grill]), [], SETTINGS).packages,
         ).toEqual([{ key: 'copy_1', savingCents: 0 }]);
+        const lost = amountsOf(
+            cartWith([grill, soup], { lostPackageKeys: ['copy_1'] }),
+            [],
+            SETTINGS,
+        );
+        expect(lost.packages).toEqual([{ key: 'copy_1', savingCents: 0 }]);
+        expect(lost.total.netCents).toBe(1795);
     });
 
     it('stops for a dish without a VAT line', () => {

@@ -41,6 +41,7 @@ export type ScreenProgress =
     (typeof ScreenProgress)[keyof typeof ScreenProgress];
 
 export const FaultReason = {
+    Limit: 'limit',
     Offline: 'offline',
     Other: 'other',
     Photo: 'photo',
@@ -51,7 +52,7 @@ export type FaultReason = (typeof FaultReason)[keyof typeof FaultReason];
 export interface DownloadFault {
     readonly photo?: string;
     readonly reason: FaultReason;
-    readonly screen: BoardScreen;
+    readonly screens: readonly BoardScreen[];
 }
 
 export interface DownloadState {
@@ -188,6 +189,27 @@ export function lastDownloaded(
     const known = new Set(screens.map(({ id }) => id));
 
     return listOf(inMemory ?? '').filter((id) => known.has(id));
+}
+
+export function progressOf(
+    screens: readonly BoardScreen[],
+    { phase, progress }: Pick<DownloadState, 'phase' | 'progress'>,
+): null | ScreenProgress {
+    const steps = screens.map(({ id }) => progress.get(id));
+    if (steps.includes(ScreenProgress.Failed)) {
+        return ScreenProgress.Failed;
+    }
+    if (steps.every((step) => step === undefined)) {
+        return null;
+    }
+    if (steps.every((step) => step === ScreenProgress.Done)) {
+        return ScreenProgress.Done;
+    }
+
+    return phase === DownloadPhase.Busy &&
+        steps.some((step) => step !== ScreenProgress.Waiting)
+        ? ScreenProgress.Busy
+        : ScreenProgress.Waiting;
 }
 
 const remembered = new Map<MemoryName, null | string>();

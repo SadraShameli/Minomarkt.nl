@@ -4,6 +4,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 
 import { FlowTag } from '../../flows.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { AccountPage, inventPassword } from './account-page.ts';
 
@@ -22,6 +23,7 @@ test(
         );
         await account.open();
         await account.expectSignedIn();
+        await expectAccessible(page);
         await elsewhere.expectSignedOut();
         await elsewhere.signIn(email, password);
         await messages.waitFor({

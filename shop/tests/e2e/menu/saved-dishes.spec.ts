@@ -2,6 +2,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Locator, Page } from '@playwright/test';
 
 import { AccountPage } from '../account/account-page.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { dishOf, dishPage } from './shop-data.ts';
 
@@ -66,6 +67,7 @@ test('a heart saves everywhere, and undo gives the old place back', async ({
     await page.goto(LIST);
     await expect.poll(() => savedAddresses(page)).toHaveLength(WANTED.length);
     const before = await savedAddresses(page);
+    await expectAccessible(page);
     await cardOf(page, 'rol-noorderwind')
         .getByRole('button', { name: HEART })
         .click();

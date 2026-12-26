@@ -18,13 +18,12 @@ export const orderReceivedShort = defineMessage({
     startsOn: false,
     values: OrderValues,
     subject: ({ order }, shop) =>
-        withShopName(`Bestelling #${order.number} ontvangen`, shop),
+        withShopName(`Je bestelling #${order.number} is ontvangen!`, shop),
     body: ({ order }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}
             order={order}
             shop={shop}
-            showsContact
             text={`We hebben je bestelling #${order.number} ontvangen en verwerken deze nu.`}
             title="Bedankt voor je bestelling"
         />

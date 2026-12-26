@@ -17,6 +17,7 @@ import {
     DashboardPage,
     inDashboard,
 } from '@minomarkt/emails/lib/addresses';
+import { PRINT_TEXTS } from '@minomarkt/emails/lib/order-texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { JobState, OrderState } from '@minomarkt/shared/values/order';
@@ -42,7 +43,6 @@ import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
 import { readInShort } from '../../workflows/staff-orders/read/order-in-short.ts';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
-import { PRINT_TEXTS } from '../card-lines.ts';
 import type { ShopContext } from '../context.ts';
 import {
     answerFirst,

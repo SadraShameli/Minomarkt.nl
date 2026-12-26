@@ -142,6 +142,10 @@ function returnsOf(
         : { countries: [COUNTRY], windowType: 'NO_RETURNS' };
 }
 
+export function offerIdOf(googleId: string): string {
+    return `${OFFER_PREFIX}${googleId}`;
+}
+
 export function buildProduct({
     categories,
     dish,
@@ -164,7 +168,7 @@ export function buildProduct({
     return {
         contentLanguage: CONTENT_LANGUAGE,
         feedLabel: FEED_LABEL,
-        offerId: `${OFFER_PREFIX}${googleId}`,
+        offerId: offerIdOf(googleId),
         productAttributes: {
             additionalImageLinks: others.slice(0, MOST_OTHER_PHOTOS),
             availability: isOrderable(dish)
