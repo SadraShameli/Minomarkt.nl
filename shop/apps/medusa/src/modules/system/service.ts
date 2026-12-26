@@ -6,7 +6,10 @@ import {
     type MessageResult,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
-import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import type {
+    OutsideCopyService,
+    SettingGroup,
+} from '@minomarkt/shared/values/staff-actions';
 
 import { JobRun } from './models/job-run';
 import { Message } from './models/message';
@@ -68,6 +71,20 @@ const REMOVE_UNSENT_MESSAGE = `
     delete from "message"
     where "id" = ? and ("state" not in (?, ?) or "channel" = ?)
 `;
+
+const ADD_OUTSIDE_COPY = `
+    insert into "outside_copy" (
+        "id", "service", "subject", "next_attempt_at"
+    ) values (?, ?, ?, ?)
+    on conflict ("service", "subject") where "deleted_at" is null do nothing
+    returning "id"
+`;
+
+export interface WaitingCopies {
+    readonly nextAttemptAt: Date;
+    readonly service: OutsideCopyService;
+    readonly subjects: readonly string[];
+}
 
 export interface NewMessage {
     readonly channel: MessageChannel;
@@ -192,6 +209,31 @@ export class SystemService extends MedusaService({
                         MessageChannel.Dashboard,
                     ]);
                 }
+            },
+        );
+    }
+
+    addOutsideCopies({
+        nextAttemptAt,
+        service,
+        subjects,
+    }: WaitingCopies): Promise<number> {
+        return this.baseRepository_.transaction<SqlEntityManager>(
+            async (manager) => {
+                let added = 0;
+                for (const subject of subjects) {
+                    const rows = await manager.execute<{ id: string }[]>(
+                        ADD_OUTSIDE_COPY,
+                        [
+                            generateEntityId(undefined, 'outcopy'),
+                            service,
+                            subject,
+                            nextAttemptAt,
+                        ],
+                    );
+                    added += rows.length;
+                }
+                return added;
             },
         );
     }

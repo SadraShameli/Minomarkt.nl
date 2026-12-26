@@ -39,6 +39,7 @@ function makeScope(changes: Row = {}): MedusaContainer {
                 sent_at: null,
                 attempts: 0,
                 next_attempt_at: null,
+                failing_since: null,
                 error: null,
                 ...values,
             });
@@ -151,6 +152,7 @@ describe('noting', () => {
         expect(await readOutsideCopy(scope, copy)).toMatchObject({
             attempts: 0,
             error: null,
+            failing_since: null,
             next_attempt_at: null,
         });
     });
@@ -185,6 +187,29 @@ describe('sending', () => {
         });
     });
 
+    it('stops asking when there is nothing to send', async () => {
+        const scope = makeScope();
+        await noteFailed(scope, makeSender(), copy.subject, new Error());
+        const nothing = makeSender({ send: async () => null });
+        await sendOutsideCopy(scope, nothing, copy.subject);
+        expect(await readOutsideCopy(scope, copy)).toMatchObject({
+            error: null,
+            failing_since: null,
+            next_attempt_at: null,
+        });
+    });
+
+    it('keeps the moment of the next round of an equal copy', async () => {
+        const scope = makeScope();
+        const againAt = minutesLater(60);
+        await noteSent(scope, { ...copy, fingerprint: 'same', againAt });
+        const nothing = makeSender({ send: async () => null });
+        await sendOutsideCopy(scope, nothing, copy.subject);
+        expect(await readOutsideCopy(scope, copy)).toMatchObject({
+            next_attempt_at: againAt,
+        });
+    });
+
     it('never calls a sent copy failed when noting fails', async () => {
         const createOutsideCopies = vi.fn(async () => {
             throw new Error('invented database fault');
@@ -212,7 +237,9 @@ describe('the greatest age', () => {
         });
         const send = () => sendOutsideCopy(scope, sender, copy.subject);
         expect(await send()).toBe(SendResult.Waiting);
+        vi.setSystemTime(minutesLater(5));
         expect(await send()).toBe(SendResult.Waiting);
+        vi.setSystemTime(minutesLater(15));
         expect(whenClosed).not.toHaveBeenCalled();
         expect(await send()).toBe(SendResult.Closed);
         expect(whenClosed).toHaveBeenCalledExactlyOnceWith(
@@ -221,9 +248,26 @@ describe('the greatest age', () => {
         );
         expect(await readOutsideCopy(scope, copy)).toMatchObject({
             error: 'Error',
+            failing_since: NOW,
             next_attempt_at: null,
         });
         expect(await send()).toBe(SendResult.Waiting);
+        expect(await readOutsideCopy(scope, copy)).toMatchObject({
+            attempts: 1,
+            failing_since: minutesLater(15),
+        });
+    });
+
+    it('counts real time, not the number of tries', async () => {
+        const scope = makeScope();
+        const sender = makeSender({ maximumAge: { minutes: 15 } });
+        const fail = () =>
+            noteFailed(scope, sender, copy.subject, new Error());
+        for (let attempt = 1; attempt <= 5; attempt += 1) {
+            expect(await fail()).toBe(SendResult.Waiting);
+        }
+        vi.setSystemTime(minutesLater(60));
+        expect(await fail()).toBe(SendResult.Closed);
     });
 
     it('stays open when the closing work fails', async () => {

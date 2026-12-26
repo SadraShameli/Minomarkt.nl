@@ -93,6 +93,7 @@ async function saveRow(
             | 'sent_at'
             | 'attempts'
             | 'next_attempt_at'
+            | 'failing_since'
             | 'error'
         >
     >,
@@ -123,27 +124,13 @@ export async function noteSent(
         sent_at: sentAt,
         attempts: 0,
         next_attempt_at: againAt,
+        failing_since: null,
         error: null,
     });
 }
 
 function waitAfter(waits: OutsideSender['waits'], attempt: number): Duration {
     return waits[Math.min(attempt, waits.length) - 1] ?? waits[0];
-}
-
-function isPastAge(
-    { waits, maximumAge }: OutsideSender,
-    attempts: number,
-): boolean {
-    if (maximumAge === null) {
-        return false;
-    }
-    const start = new Date(0);
-    let tried = start;
-    for (let attempt = 1; attempt <= attempts; attempt += 1) {
-        tried = add(tried, waitAfter(waits, attempt));
-    }
-    return tried > add(start, maximumAge);
 }
 
 export async function noteFailed(
@@ -154,21 +141,45 @@ export async function noteFailed(
 ): Promise<typeof SendResult.Waiting | typeof SendResult.Closed> {
     const copy = { service: sender.service, subject };
     const row = await readOutsideCopy(scope, copy);
+    const now = new Date();
     const wasClosed =
         row !== null && row.error !== null && row.next_attempt_at === null;
-    const attempts = row === null || wasClosed ? 1 : row.attempts + 1;
-    const isClosed = isPastAge(sender, attempts);
+    const isFirst = row === null || wasClosed;
+    const attempts = isFirst ? 1 : row.attempts + 1;
+    const failingSince = (isFirst ? null : row.failing_since) ?? now;
+    const nextAttempt = add(now, waitAfter(sender.waits, attempts));
+    const isClosed =
+        sender.maximumAge !== null &&
+        nextAttempt > add(failingSince, sender.maximumAge);
     if (isClosed) {
         await sender.whenClosed?.(scope, subject);
     }
     await saveRow(scope, copy, row, {
         attempts,
-        next_attempt_at: isClosed
-            ? null
-            : add(new Date(), waitAfter(sender.waits, attempts)),
+        next_attempt_at: isClosed ? null : nextAttempt,
+        failing_since: failingSince,
         error: describeError(error),
     });
     return isClosed ? SendResult.Closed : SendResult.Waiting;
+}
+
+async function closeWaiting(
+    scope: MedusaContainer,
+    copy: OutsideSubject,
+): Promise<void> {
+    const row = await readOutsideCopy(scope, copy);
+    const isDue =
+        row !== null &&
+        row.next_attempt_at !== null &&
+        row.next_attempt_at <= new Date();
+    if (row && (isDue || row.error !== null)) {
+        await saveRow(scope, copy, row, {
+            attempts: 0,
+            next_attempt_at: null,
+            failing_since: null,
+            error: null,
+        });
+    }
 }
 
 export async function sendOutsideCopy(
@@ -189,8 +200,9 @@ export async function sendOutsideCopy(
             );
         return result;
     }
-    if (sent) {
-        await noteSent(scope, { service: sender.service, subject, ...sent });
-    }
+    const copy = { service: sender.service, subject };
+    await (sent
+        ? noteSent(scope, { ...copy, ...sent })
+        : closeWaiting(scope, copy));
     return SendResult.Done;
 }
