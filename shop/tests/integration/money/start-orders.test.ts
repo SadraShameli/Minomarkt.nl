@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { dayOf } from '@minomarkt/shared/dates';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
@@ -139,8 +140,12 @@ it('count a discount once, however often the order was refunded', async () => {
     for (const { order_id: orderId } of records) {
         const { amounts } = await readCustomerOrder(shop.scope, orderId);
         const lines = await readCodedLines(shop.scope, orderId);
-        const centsOf = (coupons: readonly { readonly cents: number }[]) =>
-            coupons.reduce((sum, { cents }) => sum + cents, 0);
+        const centsOf = (
+            coupons: readonly { readonly cents: number; readonly code: string }[],
+        ) =>
+            coupons
+                .filter(({ code }) => code !== POINTS_DISCOUNT)
+                .reduce((sum, { cents }) => sum + cents, 0);
         const { couponCents } = amounts.total;
         expect(centsOf(amounts.coupons)).toBe(couponCents);
         expect(centsOf(lines.flatMap(({ coupons }) => coupons))).toBe(
