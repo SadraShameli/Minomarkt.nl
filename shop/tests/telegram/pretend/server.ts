@@ -331,12 +331,22 @@ export class PretendTelegram {
     }
 
     private toTelegram(message: PretendMessage): object {
-        const { chatId: chat, id, isProtected, onlyFor, text } = message;
+        const {
+            buttons,
+            chatId: chat,
+            id,
+            isProtected,
+            onlyFor,
+            text,
+        } = message;
         return {
             chat: this.chat(chat),
             date: Math.floor(Date.now() / 1000),
             message_id: id,
             text,
+            ...(buttons.length === 0
+                ? {}
+                : { reply_markup: { inline_keyboard: buttons } }),
             ...(isProtected ? { has_protected_content: true } : {}),
             ...(onlyFor === null
                 ? {}
