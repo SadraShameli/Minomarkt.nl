@@ -1,9 +1,5 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    RefundPurpose,
-    RefundSource,
-    RefundState,
-} from '@minomarkt/shared/values/order';
+import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -23,12 +19,8 @@ function refund(changes: Partial<SavedRefund> = {}): SavedRefund {
     return {
         amount_cents: 1000,
         id: 'refrec_1',
-        person: 'staff_1',
         purpose: RefundPurpose.Order,
-        reason: 'Verzonnen',
         requested_at: AT,
-        retry_of: null,
-        source: RefundSource.Staff,
         state: RefundState.AtMollie,
         ...changes,
     };
@@ -48,7 +40,7 @@ describe('the mail of a refund', () => {
     it('is one for a refund that is divided over two payments', () => {
         const refunds = [
             refund({ amount_cents: 1500 }),
-            refund({ id: 'refrec_2', requested_at: later(3) }),
+            refund({ id: 'refrec_2' }),
         ];
         const first = refundMessage(refunds, 'refrec_1', PAID);
         expect(first).toMatchObject({
@@ -104,7 +96,7 @@ describe('the mail of a refund', () => {
     it('is another one for a new try after a refusal', () => {
         const refunds = [
             refund({ state: RefundState.Failed }),
-            refund({ id: 'refrec_2', retry_of: 'refrec_1' }),
+            refund({ id: 'refrec_2', requested_at: later(1) }),
         ];
         expect(refundMessage(refunds, 'refrec_2', PAID)?.actionId).toBe(
             'refrec_2',
