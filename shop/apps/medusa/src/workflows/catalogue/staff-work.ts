@@ -28,6 +28,7 @@ export const CatalogueWork = {
     RestoreVersion: 'restore-version',
     SaveDish: 'save-dish',
     SaveGroup: 'save-choice-group',
+    SaveOrder: 'save-order',
     SavePackage: 'save-package',
     SaveTerm: 'save-term',
     SetOffer: 'set-offer',

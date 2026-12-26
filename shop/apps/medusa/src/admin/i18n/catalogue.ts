@@ -130,6 +130,27 @@ export const catalogue = {
             '{{length}} tekens. Google toont er meestal {{longest}}, de rest valt weg.',
         wait: 'Even geduld.',
     },
+    listOrder: {
+        dish: 'Gerechten',
+        empty: 'Hier staat nog niets.',
+        package: 'Pakketten',
+        title: 'Volgorde',
+    },
+    newDish: {
+        chooseFirst: 'Kies eerst een gerecht.',
+        copyHint:
+            'De kopie krijgt geen artikelnummer, voorraad en beoordelingen.',
+        draft: 'Het gerecht is eerst een concept. Klanten zien het pas als je het online zet.',
+        make: 'Maken',
+        nameFirst: 'Vul eerst een naam in.',
+        start: 'Hoe wil je beginnen?',
+        starts: {
+            copy: 'Met een kopie van een ander gerecht',
+            empty: 'Met een leeg gerecht',
+        },
+        title: 'Nieuw gerecht',
+        which: 'Welk gerecht?',
+    },
     offerList: {
         columns: {
             dish: 'Gerecht',
