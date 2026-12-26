@@ -80,6 +80,7 @@ async function refuseStale(
         state: null,
         person: person === null ? null : (people.get(person)?.name ?? null),
         at: time === null ? null : new Date(time).toISOString(),
+        start: null,
     });
 }
 

@@ -134,7 +134,12 @@ describe('a form of the settings', () => {
             Response.json(
                 {
                     code: ProblemCode.ChangedMeanwhile,
-                    values: { at: null, person: 'Invented', state: null },
+                    values: {
+                        at: null,
+                        person: 'Invented',
+                        start: null,
+                        state: null,
+                    },
                 },
                 { status: 409 },
             ),

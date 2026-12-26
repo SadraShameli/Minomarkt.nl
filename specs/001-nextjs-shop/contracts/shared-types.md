@@ -123,7 +123,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | `needs_confirmation` | Code, end time, lines to show; for several orders also their number and the total that goes back |
 | `confirmation_expired` | Nothing more. The question is older than 5 minutes, or a newer one replaced it |
 | `ordering_off` | When ordering opens again, when that is known |
-| `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time |
+| `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time of the change. `changed_meanwhile` also has `start`: the new pickup time when an order was moved meanwhile, otherwise empty |
 | `still_used` | Id and name of everything that still uses it, such as the packages with a dish, or the dishes with a choice group |
 | `condition_circle` | Id and name of the choice groups that wait for each other |
 | `coupon_expired` | `before` the start or `after` the end |
