@@ -89,7 +89,11 @@ function choiceProblem(
     return allergens.length > 0
         ? {
               code: ProblemCode.HasYourAllergen,
-              values: { dish: namedDish, allergens },
+              values: {
+                  dish: namedDish,
+                  choice: { id: choice.id, name: choice.label },
+                  allergens,
+              },
           }
         : null;
 }

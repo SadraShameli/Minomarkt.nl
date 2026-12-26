@@ -61,7 +61,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T001
   - **Done when**: every live value of the five lines is in a start value, every field of data-model.md "Settings" exists, and the shop's own address, numbers and keys are not in the code
 
-- [ ] **P02-T005** [P] (A) Rules of dish choices
+- [x] **P02-T005** [P] (A) Rules of dish choices
   - **Files**: `packages/shared/src/choices/visible-groups.ts`, `choices/check-choices.ts`, `choices/check-choices.test.ts`
   - **Lines**: FR-024
   - **Rules**: M9
@@ -133,7 +133,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T003
   - **Done when**: a problem from a workflow inside a workflow is still the same problem, and a second click waits instead of failing
 
-- [ ] **P02-T063** [P] (A) Cooling-off period per kind of dish
+- [x] **P02-T063** [P] (A) Cooling-off period per kind of dish
   - **Files**: `packages/shared/src/cooling-off.ts`, `packages/shared/src/cooling-off.test.ts`
   - **Lines**: base for FR-022 (P13)
   - **Rules**: none; the rule is "Cooling-off period" in store-api.md

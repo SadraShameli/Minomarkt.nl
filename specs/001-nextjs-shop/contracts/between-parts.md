@@ -123,6 +123,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 
 | Function | Path | Signature |
 | --- | --- | --- |
+| `defineMessage`, `defineChatMessage`, `renderMail`, `MESSAGES`, `CHAT_MESSAGES` | `@minomarkt/emails` | A text function gets `(values, shop: ShopDetails)`, and `isStillUseful` gets `(values, present: PresentState)`; both types stand in `packages/emails/src/define.ts`. `ShopDetails` is saved with the message when it is queued. The registry is chosen by the channel, never by the kind alone |
 | `queueMessage` | `workflows/messages/queue-message.ts` | Step: `{ kind, subject: { type, id }, values, key, dueAt? } => { id }`, `off` or `no_address` |
 | `raiseAlert` | `workflows/messages/raise-alert.ts` | Step: `(kind, subject, values)`; one row per place |
 | `defineJob` | `lib/jobs/run-job.ts` | `({ name, times, work })` |

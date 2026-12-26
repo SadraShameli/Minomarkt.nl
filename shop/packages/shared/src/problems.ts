@@ -184,6 +184,7 @@ export const ShopProblem = z.discriminatedUnion('code', [
     problem(ProblemCode.NotEnoughStock, { item: Named, left: count }),
     problem(ProblemCode.HasYourAllergen, {
         dish: Named,
+        choice: Named.nullable(),
         allergens: z.array(Named).min(1),
     }),
     problem(ProblemCode.PackageIncomplete, { package: Named }),

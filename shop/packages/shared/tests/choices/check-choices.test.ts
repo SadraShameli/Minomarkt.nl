@@ -292,6 +292,7 @@ describe('answers that are not possible', () => {
                         code: 'has_your_allergen',
                         values: {
                             dish,
+                            choice: { id: 'garlic', name: 'Label garlic' },
                             allergens: [{ id: 'milk', name: 'Melk' }],
                         },
                     },
