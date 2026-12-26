@@ -9,6 +9,7 @@ import {
     ScreenProgress,
 } from '~/features/menu-designs/board/board-state';
 import { createDownloadJob } from '~/features/menu-designs/files/download-job';
+import { photoFault } from '~/features/menu-designs/files/file-fault';
 import { FileType } from '~/features/menu-designs/format/file-type';
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 
@@ -161,7 +162,7 @@ describe('the download of the menu designs', () => {
         ask.mockImplementation((address) =>
             Promise.resolve(
                 address.includes('screens=2')
-                    ? Response.json({ photo: 'Kapsalon' }, { status: 502 })
+                    ? Response.json(photoFault('Kapsalon'), { status: 502 })
                     : new Response('ready'),
             ),
         );
