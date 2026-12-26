@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { Role } from '@minomarkt/shared/values/people';
 import { Api } from 'grammy';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STAFF_MODULE } from '../../src/modules/staff/index.ts';
 import { readKey } from '../../src/modules/system/settings/read.ts';
@@ -113,6 +113,10 @@ function named(method: string): Call['payload'][] {
         .map(({ payload }) => payload);
 }
 
+afterEach(() => {
+    vi.unstubAllEnvs();
+});
+
 beforeEach(() => {
     calls = [];
     refusals = new Map();
@@ -179,17 +183,26 @@ describe('the list of commands', () => {
 });
 
 describe('the address', () => {
+    const tunnel = {
+        id: 'kitchen',
+        localWebhookUrl: 'https://tunnel.example.test',
+    };
+
     it('stands on the shop, or on the address for local tests', () => {
+        vi.stubEnv('SHOP_MODE', 'local');
         expect(webhookAddress(BOT)).toBe(ADDRESS);
-        expect(
-            webhookAddress({
-                id: 'kitchen',
-                localWebhookUrl: 'https://tunnel.example.test',
-            }),
-        ).toBe(
+        expect(webhookAddress(tunnel)).toBe(
             'https://tunnel.example.test/wp-json/mino/v1/telegram/webhook/kitchen',
         );
     });
+
+    it.each(['test', 'live'])(
+        'ignores the address for local tests in the mode %s',
+        (mode) => {
+            vi.stubEnv('SHOP_MODE', mode);
+            expect(webhookAddress(tunnel)).toBe(ADDRESS);
+        },
+    );
 });
 
 describe('setting up a bot', () => {
@@ -325,6 +338,7 @@ describe('a bot that fails', () => {
     });
 
     it('is named without key, secret or https', async () => {
+        vi.stubEnv('SHOP_MODE', 'local');
         const local = { ...BOT, localWebhookUrl: 'http://example.test' };
         const faultOf = async (bot: typeof BOT) =>
             (await setUpBot(scope, bot, SetupWork.Connection)).fault;

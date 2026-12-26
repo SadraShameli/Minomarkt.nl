@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Button } from '~/components/ui/button';
 import { OrderButton, useVisitor } from '~/features/menu';
 
-import type { DishInPackage } from '../package-choices';
+import { type DishInPackage, packageNeedsChoices } from '../package-choices';
 
 interface PackageOrderProps {
     readonly className?: string;
@@ -27,9 +27,12 @@ export function PackageOrder({
         <OrderButton
             className={className}
             dishes={dishes}
-            isShort={isShort}
             offered={offered}
-        />
+        >
+            {isShort && !packageNeedsChoices(offered, dishes)
+                ? 'In winkelmandje'
+                : undefined}
+        </OrderButton>
     ) : (
         <Button
             className={className}

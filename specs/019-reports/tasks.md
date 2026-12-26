@@ -142,7 +142,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T036; P03-T005; P19-T003, T004
   - Done when: Dishes and choices without a number are "Onbeperkt"; VAT per rate reads the same rows as the tax report
 
-- [ ] **P19-T032** [P] Lines of the file with all orders
+- [x] **P19-T032** [P] Lines of the file with all orders
   - Files: `shop/apps/medusa/src/workflows/reports/read/order-export.ts`, `shop/apps/medusa/src/workflows/reports/read/order-export.test.ts`
   - Lines: Download sales figures; Downloads: image and table file
   - Waits for: P02-T001 to T011; P03-T005; P19-T001 to T003

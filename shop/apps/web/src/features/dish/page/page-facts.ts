@@ -1,7 +1,6 @@
 import 'server-only';
 
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
@@ -15,6 +14,7 @@ import {
 } from '~/features/findability';
 import { readPageLinks, readSite, type RecordView } from '~/server/content';
 import { readSettings, readStatus } from '~/server/shop';
+import { answerOrNull } from '~/views/parts/shop-answer';
 
 const ORDER_PAGE: Crumb = { address: '/producten/', name: 'Eten bestellen' };
 const MENU_ADDRESS = '/menu/';
@@ -23,13 +23,7 @@ const PRIVACY_ADDRESS = '/privacybeleid/';
 export function answered<Result extends object>(
     answer: Refusal | Result,
 ): Result {
-    if (!isProblem(answer)) {
-        return answer;
-    }
-    if (answer.code === ProblemCode.NotFound) {
-        notFound();
-    }
-    throw new Error(`The shop refused a page with ${answer.code}.`);
+    return answerOrNull(answer) ?? notFound();
 }
 
 function crumbOf(record: RecordView | null, usual: Crumb): Crumb {

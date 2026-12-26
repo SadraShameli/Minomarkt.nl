@@ -135,7 +135,10 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /requests`, `/requests/:id`, `POST /requests/:id/read` | Requests; opening one marks it as read, for staff and owner, without a question. View | Staff | P22 |
 | `GET /google/connect` | State of the connection with Google: each permission by itself, and the return address | Owner | P27 |
 | `GET /google/callback`, `/google/menu` | Return from Google; preview of the Google menu | Owner | P27 |
-| `GET /staff`, `/staff/:id` | Staff with accounts | Owner | P28 |
+| `GET /staff`, `/staff/:id` | Staff with accounts, second step, last sign-in and open invitation | Owner | P28 |
+| `POST /staff/email/confirm` | A new address of oneself counts, with the code of the mail; for the page `/app/verify` | Staff | P28 |
+| `GET /telegram/chats`, `POST /telegram/chats` | The chats of the bots; saving them is `settings.change` | Owner | P28 |
+| `GET`, `POST` and `DELETE` of Medusa's own `/admin/invites`, `POST` and `DELETE /admin/users/:id` | Run the workflows of staff. An invitation is given without its token; an invitation from Medusa's own screen makes a staff member with the role `staff` | Owner | P28 |
 | `GET /status` | Jobs, Telegram, printer, connections, messages. Staff get only the messages that keep failing | Staff | P28 |
 
 ### Catalogue
