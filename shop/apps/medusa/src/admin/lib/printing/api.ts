@@ -1,6 +1,6 @@
 import {
     ProblemCode,
-    type ShopProblem,
+    ShopProblem,
 } from '@minomarkt/shared/problems';
 import type { Buyer } from '@minomarkt/shared/shapes/receipt';
 import type { PaperLayout } from '@minomarkt/shared/values/order';
@@ -58,7 +58,12 @@ export const PRINT_ADDRESSES = {
         `${PRINTING}/test?${fileQuery(question)}` as const,
 } as const;
 
-export const PRINT_KEYS = { board: ['shop', 'printing', 'board'] } as const;
+const BOARD = ['shop', 'printing', 'board'] as const;
+
+export const PRINT_KEYS = {
+    board: BOARD,
+    order: (orderId: string) => [...BOARD, orderId] as const,
+} as const;
 
 export const PairedStation = z.object({
     station: z.object({ id: z.string(), name: z.string() }),
@@ -160,8 +165,14 @@ export class BoardFault extends Error {
     }
 }
 
-export async function readPrintBoard(isRefresh: boolean): Promise<PrintBoard> {
-    const response = await fetch(PRINT_ADDRESSES.board, {
+export async function readPrintBoard(
+    isRefresh: boolean,
+    orderId?: string,
+): Promise<PrintBoard> {
+    const question = orderId
+        ? `?${new URLSearchParams({ order: orderId })}`
+        : '';
+    const response = await fetch(`${PRINT_ADDRESSES.board}${question}`, {
         credentials: 'include',
         headers: isRefresh ? { 'x-own-refresh': '1' } : {},
     });
@@ -205,4 +216,41 @@ export function makeInvoice(
     return askPrinting(PRINT_ADDRESSES.invoice(orderId), MadeInvoice, {
         buyer,
     });
+}
+
+const FILE_NAME = /filename="([^"]+)"/;
+
+export async function downloadFile(
+    address: `/admin/shop/${string}`,
+): Promise<PrintAnswer<string>> {
+    const response = await fetch(address, { credentials: 'include' }).catch(
+        () => null,
+    );
+    if (response === null) {
+        return {
+            isAnswered: false,
+            isDone: false,
+            problem: { key: 'problems.general', values: {} },
+        };
+    }
+    if (!response.ok) {
+        const refusal: unknown = await response.json().catch(() => null);
+        return {
+            isAnswered: true,
+            isDone: false,
+            problem: explainPrintProblem(
+                ShopProblem.safeParse(refusal).data ?? null,
+            ),
+        };
+    }
+    const [, name = 'bon'] =
+        FILE_NAME.exec(response.headers.get('content-disposition') ?? '') ??
+        [];
+    const file = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.download = name;
+    link.href = file;
+    link.click();
+    URL.revokeObjectURL(file);
+    return { answer: name, isDone: true };
 }
