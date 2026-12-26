@@ -85,6 +85,10 @@ function customerOrderOf(
     };
 }
 
+export function smsValuesOf({ collector, contact, number }: CustomerOrder) {
+    return { name: collector?.name || contact.firstName, number };
+}
+
 export async function readMessageOrder(
     scope: MedusaContainer,
     orderId: string,
