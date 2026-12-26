@@ -121,7 +121,8 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `privacy_confirm_copy`, `privacy_confirm_erase` | The person | Link | P14 |
 | `privacy_copy_ready`, `privacy_erased` | The person | Request | P21 |
 | `stock_alert_confirm` | The person | Link | P11 |
-| `stock_alert_confirmed`, `stock_alert_back` | The person | Alert | P20 |
+| `stock_alert_confirmed` | The person | Link | P20 |
+| `stock_alert_back` | The person | Alert and moment of confirming | P20 |
 | `newsletter_confirm` | The person, sent by Brevo | At Brevo | P22 |
 | `form_receipt` | The sender | Request | P22 |
 | `staff_log` | Telegram, topic "Log" of a chat | `log:<action id>:<chat>` | P03; the text is P17's |

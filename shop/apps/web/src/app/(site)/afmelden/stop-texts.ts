@@ -1,44 +1,42 @@
 import { RefusalKind } from '@minomarkt/shared/values/people';
 
-import type { StopLink } from './stop-link';
-import { StopState } from './stop-state';
+import { LinkState } from '~/features/link-notice/link-answer';
+import type {
+    LinkText,
+    LinkTexts,
+} from '~/features/link-notice/link-notice';
 
-interface StopText {
-    readonly text: string;
-    readonly title: string;
-}
+import type { StopLink } from './stop-link';
 
 const STILL_SENT =
     'Berichten over je bestellingen blijf je gewoon ontvangen.';
 
-const FAILED: StopText = {
+const FAILED: LinkText = {
     text: 'Deze afmeldlink werkt niet. Neem contact met ons op, dan melden we je voor je af.',
     title: 'Afmelden niet gelukt',
 };
 
-export const STOP_TEXTS: Readonly<
-    Record<StopLink['kind'], Readonly<Record<StopState, StopText>>>
-> = {
+export const STOP_TEXTS: Readonly<Record<StopLink['kind'], LinkTexts>> = {
     [RefusalKind.Review]: {
-        [StopState.Asking]: {
+        [LinkState.Asking]: {
             text: `Wil je geen beoordelingsverzoeken van ons ontvangen? ${STILL_SENT}`,
             title: 'Afmelden\u00A0voor beoordelings\u00ADverzoeken',
         },
-        [StopState.Done]: {
+        [LinkState.Done]: {
             text: `We sturen je geen beoordelingsverzoeken. ${STILL_SENT}`,
             title: 'Je bent afgemeld',
         },
-        [StopState.Failed]: FAILED,
+        [LinkState.Failed]: FAILED,
     },
     [RefusalKind.Reminder]: {
-        [StopState.Asking]: {
+        [LinkState.Asking]: {
             text: 'Wil je geen afhaalherinneringen van ons ontvangen? Andere berichten over je bestellingen blijf je gewoon ontvangen.',
             title: 'Afmelden\u00A0voor afhaal\u00ADherinneringen',
         },
-        [StopState.Done]: {
+        [LinkState.Done]: {
             text: 'We sturen je geen afhaalherinneringen. Andere berichten over je bestellingen blijf je gewoon ontvangen.',
             title: 'Je bent afgemeld',
         },
-        [StopState.Failed]: FAILED,
+        [LinkState.Failed]: FAILED,
     },
 };
