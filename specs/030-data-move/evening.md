@@ -63,7 +63,7 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | `SHOP_LIVE` is `false`, and the description of `step` in Dokploy holds no `live` | Read at GitHub and in Dokploy | Lead |
 | Staff know: nobody works in the old dashboard after 20:45, and all tabs of it are closed | Said | **OWNER** |
 | The owner is signed in at Google Merchant Center, GitHub and the staff address in the browser that is used on the evening | Each page opens without a password | **OWNER**, once, before the evening |
-| The hour that visitors read (`OPENS`) is chosen. Planned opening is 09:45, and 11:15 is the latest of the plan | In writing | **OWNER** |
+| The hour that visitors read (`OPENS`) is chosen. Planned opening is 09:45, and 11:15 is the latest of the plan, so best not earlier than 11:15 | In writing | **OWNER** |
 
 ## A. The old shop closes
 
@@ -233,7 +233,7 @@ bun copy/shop.ts wp eval-file "$MOVE/evening/newest.php"
 
 ### 8. New databases, and what was prepared
 
-Planned 22:25 | at most 15 min | ready by 05:15 | measured: – | decides: lead
+Planned 22:25 | at most 15 min | ready by 05:05 | measured: – | decides: lead
 
 1. In Dokploy, press "Stop" at `web`, `medusa`, `worker` and `render` of the prepared shop, in that order. `postgres` and `redis` stay on. Pause its monitors in Uptime Kuma.
 2. Take the prepared databases from the server. **Never `write/databases.ts keep`**: that keeps the last run on this computer, without what staff and owner did.
@@ -260,7 +260,7 @@ New databases from the template are made by step 9 itself, each time it starts, 
 
 ### 9. The move
 
-Planned 22:40 | at most 90 min | ready by 06:45 | measured: – | decides: lead
+Planned 22:40 | at most 90 min | ready by 06:35 | measured: – | decides: lead
 
 ```bash
 cd "$MOVE"
@@ -281,7 +281,7 @@ The exports run again as a whole, because all files must be of one copy and one 
 
 ### 10. The comparison, and to the new server
 
-Planned 00:10 | at most 30 min | ready by 07:15 | measured: – | decides: lead
+Planned 00:10 | at most 50 min: 30 to compare, 20 to load | ready by 07:25, green by 07:05 | measured: – | decides: lead
 
 `WAITS` P30-T022: the comparison is still being written, and must first look at the fields of finding 6 of the reading.
 
@@ -290,7 +290,7 @@ cd "$MOVE" && bun compare/run.ts
 ```
 
 - **Good:** the last line is `GREEN`: all counts, and of every order total, VAT per rate, discount and refunds, are equal to the cent. `reports/vat-per-quarter.json` has two equal numbers per quarter.
-- **When it fails:** `reports/comparison.json` names each record by its old number. Repair the script and start again at step 8. One more turn takes at most 135 minutes. Red at 07:15: way back 1.
+- **When it fails:** `reports/comparison.json` names each record by its old number. Repair the script and start again at step 8. One more turn takes at most 135 minutes, without the time to repair. Red at 07:05: way back 1.
 
 As soon as it is green, while the owner reads step 11, the result goes to the new server. No program runs there. The prepared databases are put aside, not deleted:
 
@@ -341,18 +341,18 @@ inside postgres "bash -c 'cd /photos && find . -type f -exec stat -c \"%n %s\" {
 
 ### 11. The owner reads the result
 
-Planned 00:40 | at most 10 min | ready by 07:25 | measured: – | decides: **OWNER**
+Planned 00:40, beside the loading of step 10 | at most 10 min | ready by 07:25 | measured: – | decides: **OWNER**
 
 The lead sends the owner: green or red, the number of orders, customers and dishes in both shops, the order value and VAT of the last quarter in both, and the list of what was left out with the reason. No name and no address in a message.
 
 - **OWNER says "go on"**, or gave it in step 1 for the case that everything is green.
-- **When it fails:** red at 07:15, or the owner says no: way back 1.
+- **When it fails:** red at 07:05, or the owner says no: way back 1.
 
 ## C. The new shop goes live, still unseen
 
 ### 12. From `test` to `live`
 
-Planned 00:50 | at most 5 min | ready by 07:30 | measured: – | decides: lead
+Planned 01:00 | at most 5 min | ready by 07:30 | measured: – | decides: lead
 
 1. Write the present `MEDUSA_PUBLISHABLE_KEY` of Dokploy down in `evening/out/prepared-key`, because way back 1 needs it. Then read the key with which the site asks Medusa. It belongs to the database, so the one of the prepared shop does not count any more:
 
@@ -368,7 +368,7 @@ ask medusa <<<"SELECT token FROM api_key WHERE type = 'publishable' AND revoked_
 
 ### 13. The first release
 
-Planned 00:55 | at most 40 min | ready by 08:10 | measured: – | decides: lead, on the owner's word of step 11
+Planned 01:05 | at most 40 min | ready by 08:10 | measured: – | decides: lead, on the owner's word of step 11
 
 ```bash
 cd "$REPO" && test "$(git rev-parse HEAD)" = "$COMMIT"
@@ -386,7 +386,7 @@ It saves the data, changes the tables, starts the four programs, asks each for c
 
 ### 14. The look from inside
 
-Planned 01:35 | at most 25 min | ready by 08:35 | measured: – | decides: lead; **OWNER** signs in
+Planned 01:45 | at most 25 min | ready by 08:35 | measured: – | decides: lead; **OWNER** signs in
 
 For the looks in a browser, start one that knows the new server. The address records still lead to the old one:
 
@@ -409,7 +409,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Parts of the shop, also Mollie's live key | `unseen --header "x-check-key: $(cat "$MOVE/evening/check-key")" "https://$SITE/api/shop-check"`. The key stands in that file only, never in a command | `200`. The part `mollie` is good only when its live key gives a list of ways to pay |
 | Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
 | Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
-| SMS | `WAITS` P20: there is no command or button that sends one test SMS | **OWNER** has it |
+| SMS | `WAITS` P04: the command that sends one test SMS is being made | **OWNER** has it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
 | Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is missing or unreadable |
 
@@ -417,7 +417,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 
 ### 15. The last moment to go back without losing anything
 
-Planned 02:00 | at most 10 min | ready by 08:45 | measured: – | decides: **OWNER**
+Planned 02:10 | at most 10 min | ready by 08:45 | measured: – | decides: **OWNER**
 
 - **OWNER says "go on"**, or gave it in step 1 for the case that all of step 14 is good. An SMS or mail that did not arrive is not "all good".
 - **When it fails:** way back 1. The old shop is open within 15 minutes.
@@ -426,7 +426,7 @@ Planned 02:00 | at most 10 min | ready by 08:45 | measured: – | decides: **OWN
 
 ### 16. The address records
 
-Planned 02:10 | at most 15 min | ready by 09:00 | measured: – | decides: **OWNER** says yes to the DNS change
+Planned 02:20 | at most 15 min | ready by 09:00 | measured: – | decides: **OWNER** says yes to the DNS change
 
 The records of the shop's domain are changed through the API of the company that keeps them. The private file sets `zone`, the address of the domain there, and `dns`, a `curl` that signs in without showing the key. First the old state, which way back 2 needs:
 
@@ -462,7 +462,7 @@ curl --silent --show-error --include "https://$SITE/" | head -20
 
 ### 17. The connections
 
-Planned 02:25 | at most 20 min | ready by 09:20 | measured: – | decides: lead
+Planned 02:35 | at most 20 min | ready by 09:20 | measured: – | decides: lead
 
 One connection that fails stops nothing. Telegram or the printer must work before step 22.
 
@@ -700,7 +700,7 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 | 7 | P30-T026 | Loading a real copy, with the salts of the old shop |
 | 9 | P30-T026 | The last writer, `links`, that gives rows their old dates |
 | 9, 10 | P30-T022 and repairs 1, 5 to 10 | The whole comparison |
-| 14 | P20 | A way to send one test SMS |
+| 14 | P04 | The command that sends one test SMS |
 | 16 | P30-T029 | The exact commands for the address records, after reading them |
 | Way back 2, part 8, and way back 3 | P30-T023 | The commands, their times and their report |
 | All | P30-T027 and T028 | "Measured", and the exact words of every "good" |
