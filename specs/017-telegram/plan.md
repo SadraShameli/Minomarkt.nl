@@ -31,7 +31,10 @@ shop/apps/medusa/src/
 ├── telegram/
 │   ├── bot.ts                 one grammY bot per connection, middleware in fixed order
 │   ├── access.ts              person, chat, role; the screen with the own Telegram number
-│   ├── screen.ts              shape of a screen, pages, cutting at 4,096, private and protected
+│   ├── connection.ts          key, address and mode of one bot; every call asks mayLeave
+│   ├── context.ts, answer.ts, faults.ts   what a handler gets, short answers, errors without content
+│   ├── command-list.ts        name, old names, text, role, group and usage of the 33 commands
+│   ├── screen.ts              shape of a screen, pages, private and protected
 │   ├── screen-text.ts         a screen as plain text, for the command "screen" of P28
 │   ├── deliver.ts             private message in a group, own chat, "open the chat first"
 │   ├── card.ts                building and comparing the order card
@@ -48,13 +51,15 @@ shop/apps/medusa/src/
     ├── wp-json/mino/v1/telegram/webhook/[channel]/route.ts
     ├── admin/shop/telegram/{commands,connect}/route.ts
     └── rules/telegram.ts
-shop/packages/emails/src/chat/       buttons.ts, codes.ts, texts, and one file per alert:
+shop/packages/emails/src/chat/       markup.ts (bold, links, parts that fold out, cutting at 4,096;
+                                     used by screens, cards and alerts), buttons.ts, codes.ts, texts,
+                                     and one file per alert:
                                      topic, sound, text, buttons, still useful; general.ts for the
                                      alerts without an own file; staff-log.ts for the topic "Log"; report.ts. Shown by "bun run mails"
 shop/tests/telegram/                 tests with a pretend Telegram
 ```
 
-Unit tests stand next to the file they test.
+Unit tests stand in `tests/` of the app or package, under the same path.
 
 ## How a message from Telegram is handled
 
@@ -97,6 +102,21 @@ A confirmation holds the code of the table `confirmation`: 5 minutes, one person
 | 90 days after the end | `forget-card` edits it to number, state and total |
 
 Telegram lets a bot change its own normal messages without a time limit, but delete them only within 48 hours ([editMessageText](https://core.telegram.org/bots/api#editmessagetext), [deleteMessage](https://core.telegram.org/bots/api#deletemessage)). So old cards are edited and not deleted.
+
+## Personal data that stays in a chat (FR-071)
+
+Not only cards hold personal data. After 90 days the shop also changes these messages to a short text without personal data. Telegram allows that without a time limit for the bot's own normal messages.
+
+| Message | How it is found again | Period |
+| --- | --- | --- |
+| Order card | `telegram_card` | 90 days after the order ended |
+| Alert with personal data: every message of `CHAT_MESSAGES` with `isProtected` (form request, new account, failed SMS and others) | Its row in `message`: `place` is the id of our `telegram_chat`, `service_number` is Telegram's number of the message. No new storage | 90 days after `sent_at` |
+| Protected screen in someone's own chat (order, customer, request) and a file with personal data | `telegram_session` under `shown:<bot>:<chat>:<message>`, which ends after 90 days. It holds only these three numbers. `deliver.ts` writes it with `rememberShown` | 90 days after it was shown last |
+| Private message in a group | Not kept: Telegram lets it expire by itself | |
+
+`forget-card` does the cards, and the same clean-up runs `forget-messages` for the two others: it edits the text, takes the buttons away, and replaces a file by one without content. Only then is the row of `telegram_session` removed. A chat that is gone counts as done; an answer that Telegram is down is tried at the next clean-up.
+
+So the clean-up of P29 removes a row of `telegram_session` by its `expires_at`, never by its age, and leaves rows that start with `shown:` to this part. It keeps `place` and `service_number` of `message` when it empties receiver and content.
 
 ## Private messages in a group
 
@@ -181,7 +201,7 @@ The setting `messages` says per alert whether it goes to the chat. The start val
 - The bot's token and secret are read decrypted only in the worker and in the route, never logged. Calls in the error report lose the token in the address.
 - Personal screens are private, protected and logged. The log holds the subject, not the content.
 - Test systems use a pretend Telegram through grammY's `apiRoot`. Without a real token nothing can leave.
-- `telegram_session` is emptied after 7 days; a row of `telegram_update` 7 days after it was handled.
+- A row of `telegram_session` goes after its end time: 15 minutes for a form, 7 days for a long argument, 90 days for a screen that was shown; a row of `telegram_update` 7 days after it was handled.
 
 ## Own code, and why
 

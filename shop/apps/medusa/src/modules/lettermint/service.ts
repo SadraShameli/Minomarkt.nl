@@ -3,6 +3,7 @@ import type {
     ProviderSendNotificationResultsDTO,
 } from '@medusajs/framework/types';
 import { AbstractNotificationProviderService } from '@medusajs/framework/utils';
+import { MailRoute } from '@minomarkt/emails/lib/sender';
 import {
     mayLeave,
     OutsideService,
@@ -37,13 +38,6 @@ const KEY_FAULTS: ReadonlySet<SendFaultName> = new Set([
     SendFaultName.KeyMissing,
     SendFaultName.KeyRefused,
 ]);
-
-export const MailRoute = {
-    Broadcast: 'broadcast',
-    Transactional: 'transactional',
-} as const;
-
-export type MailRoute = (typeof MailRoute)[keyof typeof MailRoute];
 
 export const MailContent = z.object({
     headers: z.record(z.string(), z.string()),

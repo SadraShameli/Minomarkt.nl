@@ -1,9 +1,10 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { Banner } from '@payloadcms/ui';
 import type { ServerProps } from 'payload';
 
 import { findPlacesWithMissingItems } from '~/content/hooks/missing-shop-items';
 import { readNames } from '~/content/shop-item-names';
-import { isProblem, readMenu } from '~/server/shop';
+import { readMenu } from '~/server/shop';
 
 const NO_ANSWER =
     'De webshop geeft nu geen antwoord. Daarom kunnen we niet nakijken of alle gekozen gerechten, categorieën en pakketten nog bestaan.';
@@ -22,7 +23,7 @@ export async function MissingShopItems({ payload, user }: ServerProps) {
         return null;
     }
     return (
-        <section>
+        <section style={{ marginBlockEnd: 'calc(var(--base) * 2)' }}>
             <h2>Hier staat iets dat niet meer bestaat</h2>
             <p>
                 Bezoekers zien deze keuzes niet. Open de pagina, haal de keuze

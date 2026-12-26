@@ -151,7 +151,8 @@ function queryOf(scope: MedusaContainer) {
 
 async function readProducts(
     scope: MedusaContainer,
-    draftAddress: string | null,
+    draftId: string | null,
+    onlyIds: readonly string[] | null,
 ): Promise<StoredProduct[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product',
@@ -175,15 +176,17 @@ async function readProducts(
             'variants.id',
             'variants.sku',
         ],
-        filters:
-            draftAddress === null
+        filters: {
+            ...(onlyIds !== null && { id: [...onlyIds] }),
+            ...(draftId === null
                 ? { status: ProductStatus.PUBLISHED }
                 : {
                       $or: [
                           { status: ProductStatus.PUBLISHED },
-                          { handle: draftAddress },
+                          { id: draftId },
                       ],
-                  },
+                  }),
+        },
     });
     return z
         .array(StoredProduct)
@@ -207,10 +210,12 @@ async function readCategories(
 
 async function readChoiceTermIds(
     scope: MedusaContainer,
+    choiceIds: readonly string[],
 ): Promise<ReadonlyMap<string, readonly string[]>> {
     const { data } = await queryOf(scope).graph({
         entity: 'choice',
         fields: ['id', 'dish_terms.id'],
+        filters: { id: [...choiceIds] },
     });
     return new Map(
         z
@@ -296,27 +301,34 @@ export function variantOf(
 
 export async function readStoredCatalogue(
     scope: MedusaContainer,
-    draftAddress: string | null,
+    draftId: string | null,
     now: Date,
+    onlyIds: readonly string[] | null = null,
 ): Promise<StoredCatalogue> {
     const dishService = scope.resolve<DishService>(DISH_MODULE);
     const choiceService = scope.resolve<ChoicesService>(CHOICES_MODULE);
     const packageService = scope.resolve<PackagesService>(PACKAGES_MODULE);
-    const products = await readProducts(scope, draftAddress);
+    const products = await readProducts(scope, draftId, onlyIds);
     const isPackage = ({ type }: StoredProduct): boolean =>
         type?.value === PACKAGE_TYPE;
     const packages = products.filter(isPackage);
     const dishes = products.filter((product) => !isPackage(product));
     const dishIds = dishes.map(({ id }) => id);
     const packageIds = packages.map(({ id }) => id);
+    const dishGroups = await choiceService.listDishChoiceGroups({
+        product_id: dishIds,
+    });
+    const groupIds = [...new Set(dishGroups.map(({ group_id }) => group_id))];
+    const choices = await choiceService.listChoices(
+        onlyIds === null ? {} : { group_id: groupIds },
+        { order: { position: 'ASC' } },
+    );
 
     const [
         categories,
-        choices,
         choiceTermIds,
         details,
         dishChoices,
-        dishGroups,
         groups,
         packageDetails,
         packageItems,
@@ -325,12 +337,13 @@ export async function readStoredCatalogue(
         vatClasses,
     ] = await Promise.all([
         readCategories(scope),
-        choiceService.listChoices({}, { order: { position: 'ASC' } }),
-        readChoiceTermIds(scope),
+        readChoiceTermIds(
+            scope,
+            choices.map(({ id }) => id),
+        ),
         dishService.listDishDetails({ product_id: dishIds }),
         choiceService.listDishChoices({ product_id: dishIds }),
-        choiceService.listDishChoiceGroups({ product_id: dishIds }),
-        choiceService.listChoiceGroups({}),
+        choiceService.listChoiceGroups({ id: groupIds }),
         packageService.listPackageDetails({ product_id: packageIds }),
         packageService.listPackageItems(
             { package_id: packageIds },

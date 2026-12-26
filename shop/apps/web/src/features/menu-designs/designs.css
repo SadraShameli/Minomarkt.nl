@@ -1,0 +1,105 @@
+@theme inline {
+    --color-kit-accent: var(--kit-accent);
+    --color-kit-ground: var(--kit-ground);
+    --color-kit-heading: var(--kit-heading);
+    --color-kit-ink: var(--kit-ink);
+    --color-kit-line: var(--kit-line);
+    --color-kit-line-strong: var(--kit-line-strong);
+    --color-kit-panel: var(--kit-panel);
+    --color-kit-panel-raised: var(--kit-panel-raised);
+    --color-kit-quiet: var(--kit-quiet);
+    --color-kit-raised: var(--kit-raised);
+    --color-kit-tint: var(--kit-tint);
+    --color-kit-vegetarian: var(--kit-vegetarian);
+}
+
+@layer base {
+    [data-screen-theme] {
+        --kit-accent: var(--color-primary-500);
+        --kit-ground: var(--color-primary-50);
+        --kit-heading: var(--color-primary-700);
+        --kit-ink: var(--color-primary-950);
+        --kit-line: var(--color-primary-200);
+        --kit-line-strong: var(--color-primary-300);
+        --kit-panel: var(--color-primary-950);
+        --kit-panel-raised: var(--color-primary-900);
+        --kit-quiet: var(--color-primary-800);
+        --kit-raised: var(--color-white);
+        --kit-tint: var(--color-primary-100);
+        --kit-vegetarian: var(--color-primary-950);
+
+        print-color-adjust: exact;
+    }
+
+    [data-screen-theme='dark'] {
+        --kit-ground: var(--color-primary-950);
+        --kit-panel: var(--color-primary-900);
+        --kit-panel-raised: color-mix(
+            in srgb,
+            var(--color-white) 10%,
+            var(--color-primary-900)
+        );
+        --kit-raised: color-mix(
+            in srgb,
+            var(--color-white) 7%,
+            var(--color-primary-950)
+        );
+        --kit-tint: var(--kit-raised);
+    }
+
+    [data-screen-theme='dark'],
+    [data-kit-panel] {
+        --kit-heading: var(--color-primary-300);
+        --kit-ink: var(--color-white);
+        --kit-line: color-mix(in srgb, var(--color-white) 20%, transparent);
+        --kit-quiet: var(--color-primary-200);
+        --kit-vegetarian: var(--color-primary-100);
+    }
+
+    [data-screen-format] {
+        --kit-heading-min: 13px;
+        --kit-letter-min: 9.35px;
+        --kit-name-min: 10.2px;
+    }
+
+    [data-screen-format='tv'] {
+        --kit-heading-min: 0px;
+        --kit-letter-min: 0px;
+        --kit-name-min: 0px;
+    }
+}
+
+@page a4-landscape {
+    margin: 0;
+    size: 297mm 210mm;
+}
+
+@page a4-portrait {
+    margin: 0;
+    size: 210mm 297mm;
+}
+
+@page a5-portrait {
+    margin: 0;
+    size: 148mm 210mm;
+}
+
+@media print {
+    [data-screen-format='a4-landscape'] {
+        max-height: 210mm;
+        max-width: 297mm;
+        page: a4-landscape;
+    }
+
+    [data-screen-format='a4-portrait'] {
+        max-height: 297mm;
+        max-width: 210mm;
+        page: a4-portrait;
+    }
+
+    [data-screen-format='a5-portrait'] {
+        max-height: 210mm;
+        max-width: 148mm;
+        page: a5-portrait;
+    }
+}

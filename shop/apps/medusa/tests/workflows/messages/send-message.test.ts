@@ -1,0 +1,511 @@
+import type * as Emails from '@minomarkt/emails';
+import { samples } from '@minomarkt/emails/samples/index';
+import { captureException } from '@sentry/bun';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { personKeys } from '../../../src/lib/person-key.ts';
+import {
+    faultNamed,
+    SendFaultName,
+    throwSendFault,
+} from '../../../src/lib/sending.ts';
+import type { MessageRow } from '../../../src/workflows/messages/message-row.ts';
+import {
+    openContent,
+    sealContent,
+} from '../../../src/workflows/messages/saved-content.ts';
+import { sendOneMessage } from '../../../src/workflows/messages/send-message.ts';
+import { makeRoad, makeRow, type Road } from './pretend-road.ts';
+import {
+    KEY,
+    pretendEnvironment,
+    pretendSettings,
+} from './pretend-settings.ts';
+
+interface Raised {
+    readonly kind: string;
+    readonly subject: { event?: string; id: string };
+    readonly values: Readonly<Record<string, unknown>>;
+}
+
+const { raised, state } = vi.hoisted(() => ({
+    raised: [] as Raised[],
+    state: { settings: {} as Record<string, unknown> },
+}));
+
+vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('../../../src/environment.ts', () => ({
+    readEnvironment: () => pretendEnvironment,
+}));
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    readKey: async () => ({ ok: false }),
+    readSettings: async (group: string) => state.settings[group],
+}));
+vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+    raiseAlertAlone: () => ({
+        run: async ({ input }: { input: Raised }) => {
+            raised.push(input);
+        },
+    }),
+}));
+vi.mock('@minomarkt/emails', async (load) => {
+    const emails = await load<typeof Emails>();
+    const { z } = await import('zod');
+    return {
+        ...emails,
+        CHAT_MESSAGES: emails.makeRegistry([
+            emails.defineChatMessage({
+                audience: emails.ChatAudience.Everyone,
+                buttons: () => [[{ text: 'Open', url: 'https://example.test' }]],
+                isProtected: false,
+                isSilent: false,
+                isStillUseful: () => true,
+                kind: 'refund_failed',
+                label: 'Terugbetaling mislukt',
+                startsOn: true,
+                text: () => 'Terugbetaling mislukt',
+                topic: 'alerts',
+                values: z.object({}),
+            }),
+        ]),
+    };
+});
+
+const NOW = new Date('2027-01-09T12:00:00.000Z');
+const PHONE = '+31612345678';
+
+const shop = {
+    address: { city: 'Stad', postcode: '1234 AB', street: 'Straat 1' },
+    dashboardUrl: 'https://dashboard.example.test/app',
+    email: 'winkel@example.test',
+    kvk: '00000000',
+    logoUrl: null,
+    name: 'Voorbeeldwinkel',
+    phone: '+31200000000',
+    siteUrl: 'https://example.test',
+};
+
+let road: Road;
+
+function valuesOf(kind: keyof typeof samples): unknown {
+    return samples[kind]?.[0]?.values;
+}
+
+function addMail(values: Partial<MessageRow> = {}): MessageRow {
+    const row = makeRow({
+        values: sealContent({
+            shop,
+            sms: null,
+            values: valuesOf('order_ready'),
+        }),
+        ...values,
+    });
+    road.rows.push(row);
+    return row;
+}
+
+function addSms(): MessageRow {
+    return addMail({
+        channel: 'sms',
+        key: 'order:order_1:order_ready_sms',
+        kind: 'order_ready_sms',
+        receiver: PHONE,
+        values: sealContent({
+            shop,
+            sms: null,
+            values: valuesOf('order_ready_sms'),
+        }),
+    });
+}
+
+function addConfirmation(phone: string | null = PHONE): MessageRow {
+    road.order.state = 'received';
+    return addMail({
+        key: 'order:order_1:order_confirmed',
+        kind: 'order_confirmed',
+        values: sealContent({
+            shop,
+            sms: { phone, values: valuesOf('order_confirmed_sms') },
+            values: valuesOf('order_confirmed'),
+        }),
+    });
+}
+
+function refuseWith(
+    name: SendFaultName,
+    details: Parameters<typeof faultNamed>[1] = {},
+): void {
+    road.provider.mockImplementation(async () =>
+        throwSendFault(faultNamed(name, details)),
+    );
+}
+
+function minutesLater(minutes: number): Date {
+    return new Date(Date.now() + minutes * 60_000);
+}
+
+const send = (again?: boolean) =>
+    sendOneMessage(road.scope, { again, messageId: 'msg_1' });
+
+async function sendUntilClosed(row: MessageRow): Promise<void> {
+    for (let turn = 1; turn <= 8 && row.state === 'open'; turn += 1) {
+        vi.setSystemTime(row.due_at);
+        await send();
+    }
+}
+
+beforeEach(() => {
+    vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
+    vi.mocked(captureException).mockReset();
+    raised.splice(0);
+    state.settings = pretendSettings();
+    road = makeRoad();
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
+describe('sending', () => {
+    it('sends a mail with key, tag and sender and empties it', async () => {
+        const row = addMail();
+        expect(await send()).toBe('sent');
+        expect(road.provider).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                channel: 'email',
+                content: expect.objectContaining({
+                    html: expect.stringContaining('<'),
+                    replyTo: 'winkel@example.test',
+                }),
+                from: '"Voorbeeldwinkel" <winkel@example.test>',
+                idempotency_key: row.key,
+                provider_data: {
+                    key: row.key,
+                    message: 'msg_1',
+                    route: 'transactional',
+                },
+                template: 'order_ready',
+                to: 'anna@example.test',
+            }),
+        );
+        expect(row).toMatchObject({
+            sent_at: NOW,
+            service_number: 'service-1',
+            values: null,
+        });
+    });
+
+    it('sends an alert to its chat and topic, silent as the chat', async () => {
+        addMail({
+            channel: 'telegram',
+            key: 'alert:refund_failed:order_1:tgchat_group',
+            kind: 'refund_failed',
+            place: 'tgchat_group',
+            receiver: null,
+            values: sealContent({ shop, sms: null, values: {} }),
+        });
+        expect(await send()).toBe('sent');
+        expect(road.provider.mock.calls[0]?.[0]).toMatchObject({
+            content: { text: 'Terugbetaling mislukt' },
+            provider_data: { bot: 'kitchen', isSilent: true, topic: 7 },
+            to: '-1000000000001',
+        });
+    });
+
+    it('lets one of two workers send', async () => {
+        addMail();
+        await Promise.all([send(), send()]);
+        expect(road.provider).toHaveBeenCalledOnce();
+    });
+
+    it('waits for its moment', async () => {
+        addMail({ due_at: minutesLater(5) });
+        expect(await send()).toBe('open');
+        expect(road.provider).not.toHaveBeenCalled();
+    });
+
+    it('does not send what is too late to be useful', async () => {
+        road.order.state = 'picked_up';
+        const row = addMail();
+        expect(await send()).toBe('not_needed');
+        expect(road.provider).not.toHaveBeenCalled();
+        expect(row.values).toBeNull();
+    });
+});
+
+describe('a worker that stopped', () => {
+    it('before sending: the next one sends', async () => {
+        addMail({
+            attempts: 1,
+            lease_until: minutesLater(-1),
+            state: 'sending',
+        });
+        expect(await send()).toBe('sent');
+        expect(road.provider).toHaveBeenCalledOnce();
+    });
+
+    it('halfway: the next one sends with the same key', async () => {
+        const row = addMail({
+            attempts: 1,
+            lease_until: minutesLater(-1),
+            state: 'sending',
+        });
+        road.notifications.push({
+            created_at: minutesLater(-6),
+            external_id: null,
+            id: 'noti_1',
+            idempotency_key: row.key,
+            status: 'pending',
+        });
+        expect(await send()).toBe('sent');
+        expect(road.provider.mock.calls[0]?.[0].idempotency_key).toBe(
+            row.key,
+        );
+    });
+
+    it('after sending: the next one only closes', async () => {
+        const row = addMail({
+            attempts: 1,
+            lease_until: minutesLater(-1),
+            state: 'sending',
+        });
+        road.notifications.push({
+            created_at: minutesLater(-6),
+            external_id: 'service-9',
+            id: 'noti_1',
+            idempotency_key: row.key,
+            status: 'success',
+        });
+        expect(await send()).toBe('sent');
+        expect(road.provider).not.toHaveBeenCalled();
+        expect(row.service_number).toBe('service-9');
+    });
+
+    it('is not disturbed within its lease', async () => {
+        addMail({
+            attempts: 1,
+            lease_until: minutesLater(4),
+            state: 'sending',
+        });
+        await send();
+        expect(road.provider).not.toHaveBeenCalled();
+    });
+});
+
+describe('a service that does not answer', () => {
+    it('gets a mail six times, and then staff get one alert', async () => {
+        refuseWith(SendFaultName.NoAnswer, { status: 503 });
+        const row = addMail();
+        await sendUntilClosed(row);
+        expect(road.provider).toHaveBeenCalledTimes(6);
+        expect(row).toMatchObject({
+            last_error: 'no_answer 503',
+            state: 'failed',
+        });
+        expect(raised).toEqual([
+            {
+                kind: 'message_failed',
+                subject: { event: 'msg_1', id: 'order_1', type: 'order' },
+                values: {
+                    channel: 'email',
+                    lastTriedAt: expect.any(String),
+                    message: 'Klaar om op te halen',
+                    orderNumber: '1042',
+                },
+            },
+        ]);
+    });
+
+    it('gets an SMS no more after the 3 hours of its key', async () => {
+        refuseWith(SendFaultName.NoAnswer);
+        const row = addSms();
+        await sendUntilClosed(row);
+        expect(road.provider).toHaveBeenCalledTimes(5);
+        expect(row.state).toBe('failed');
+        expect(raised).toMatchObject([
+            {
+                kind: 'sms_failed',
+                values: { fault: 'refused', number: '1042', phone: PHONE },
+            },
+        ]);
+    });
+
+    it('remembers one unknown answer among clear refusals', async () => {
+        refuseWith(SendFaultName.TooMany);
+        road.provider.mockImplementationOnce(async () =>
+            throwSendFault(faultNamed(SendFaultName.NoAnswer)),
+        );
+        await sendUntilClosed(addSms());
+        expect(road.provider).toHaveBeenCalledTimes(5);
+    });
+
+    it('gets an SMS a sixth time after only clear refusals', async () => {
+        refuseWith(SendFaultName.TooMany);
+        await sendUntilClosed(addSms());
+        expect(road.provider).toHaveBeenCalledTimes(6);
+    });
+
+    it('waits as long as the service asks', async () => {
+        refuseWith(SendFaultName.TooMany, { waitSeconds: 900 });
+        const row = addMail();
+        expect(await send()).toBe('open');
+        expect(row.due_at).toEqual(minutesLater(15));
+    });
+});
+
+describe('a refusal', () => {
+    it.each([
+        [SendFaultName.KeyRefused, 'refused'],
+        [SendFaultName.NoCredit, 'no_credit'],
+    ])('for %s alerts at once and waits', async (name, fault) => {
+        refuseWith(name);
+        addSms();
+        expect(await send()).toBe('open');
+        expect(raised).toMatchObject([
+            {
+                kind: 'keys_unreadable',
+                subject: { id: 'bird:2027-01-09' },
+                values: { fault, service: 'bird' },
+            },
+        ]);
+    });
+
+    it('for a wrong number asks staff to call at once', async () => {
+        refuseWith(SendFaultName.ReceiverWrong);
+        addSms();
+        expect(await send()).toBe('failed');
+        expect(raised).toMatchObject([{ kind: 'sms_failed' }]);
+    });
+
+    it('for a wrong address closes the mail without an alert', async () => {
+        refuseWith(SendFaultName.ReceiverWrong);
+        addMail();
+        expect(await send()).toBe('failed');
+        expect(raised).toEqual([]);
+    });
+
+    it('for our own fault goes to Sentry and staff', async () => {
+        refuseWith(SendFaultName.Rejected);
+        addMail();
+        expect(await send()).toBe('failed');
+        expect(captureException).toHaveBeenCalledOnce();
+        expect(raised).toMatchObject([{ kind: 'message_failed' }]);
+    });
+
+    it('of an alert never raises another', async () => {
+        refuseWith(SendFaultName.Rejected);
+        addMail({ key: 'alert:refund_failed:order_1:mailbox' });
+        expect(await send()).toBe('failed');
+        expect(raised).toEqual([]);
+        expect(captureException).toHaveBeenCalledTimes(2);
+    });
+
+    it('in a test shop closes the message quietly', async () => {
+        refuseWith(SendFaultName.HeldBack);
+        addMail();
+        expect(await send()).toBe('not_needed');
+        expect(raised).toEqual([]);
+    });
+});
+
+describe('an address that was blocked in between', () => {
+    beforeEach(() => {
+        const { emailKey = '' } = personKeys(
+            { email: 'anna@example.test' },
+            KEY,
+        );
+        road.blocked.add(emailKey);
+    });
+
+    it('gets the SMS of the same message at once', async () => {
+        const row = addConfirmation();
+        expect(await send()).toBe('sent');
+        expect(road.provider).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                channel: 'sms',
+                idempotency_key: 'order:order_1:order_confirmed_sms',
+                to: PHONE,
+            }),
+        );
+        expect(row).toMatchObject({
+            key: 'order:order_1:order_confirmed_sms',
+            kind: 'order_confirmed_sms',
+        });
+    });
+
+    it('asks staff to call without a number', async () => {
+        const row = addConfirmation(null);
+        expect(await send()).toBe('not_needed');
+        expect(row.result).toBe('no_address');
+        expect(raised).toMatchObject([
+            { kind: 'sms_failed', values: { fault: 'no_number' } },
+        ]);
+    });
+
+    it('gets nothing when the message has no SMS', async () => {
+        const row = addMail();
+        expect(await send()).toBe('not_needed');
+        expect(row.result).toBe('no_address');
+        expect(road.provider).not.toHaveBeenCalled();
+    });
+});
+
+describe('a shop without an email address', () => {
+    beforeEach(() => {
+        const settings = pretendSettings();
+        state.settings = {
+            ...settings,
+            company: { ...settings.company, email: '' },
+        };
+    });
+
+    it('keeps its mail, alerts, and sends when it is filled', async () => {
+        const row = addMail({
+            values: sealContent({
+                shop: { ...shop, email: '' },
+                sms: null,
+                values: valuesOf('order_ready'),
+            }),
+        });
+        for (let turn = 1; turn <= 10; turn += 1) {
+            vi.setSystemTime(row.due_at);
+            expect(await send()).toBe('open');
+        }
+        expect(row).toMatchObject({ attempts: 0, last_error: 'no_sender' });
+        expect(raised[0]).toMatchObject({
+            kind: 'message_failed',
+            subject: { event: '2027-01-09', id: 'company.email' },
+        });
+        state.settings = pretendSettings();
+        vi.setSystemTime(row.due_at);
+        expect(await send()).toBe('sent');
+    });
+});
+
+describe('trying again by hand', () => {
+    it('starts a failed message from the beginning', async () => {
+        refuseWith(SendFaultName.Rejected);
+        const row = addMail();
+        await send();
+        road.provider.mockResolvedValue('service-2');
+        expect(await send(true)).toBe('sent');
+        expect(row.service_number).toBe('service-2');
+    });
+
+    it('sends an SMS whose earlier answer is unknown', async () => {
+        refuseWith(SendFaultName.NoAnswer);
+        const row = addSms();
+        await sendUntilClosed(row);
+        expect(openContent(row.values ?? '').mayBeSent).toBe(true);
+        road.provider.mockResolvedValue('service-2');
+        expect(await send(true)).toBe('sent');
+    });
+
+    it('refuses a message that did not fail', async () => {
+        addMail();
+        await expect(send(true)).rejects.toMatchObject({
+            code: 'shop:not_possible_now',
+        });
+        expect(road.provider).not.toHaveBeenCalled();
+    });
+});

@@ -81,24 +81,24 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055, All content, "Quote, partner logo, question, article"
   - Waits for: P06-T002, P06-T006, P06-T010
   - Done when: the owner can make, copy, order, plan, publish and restore a page and an article
-- [ ] **P06-T012** [P] Make questions, their groups, quotes and partner logos.
+- [x] **P06-T012** [P] Make questions, their groups, quotes and partner logos.
   - Files: `apps/web/src/content/collections/{questions,question-groups,quotes,logos}.ts`
   - Lines: "Quote, partner logo, question, article", FR-055, All content
   - Waits for: P06-T006, P06-T010
   - Done when: every field of that line in the inventory is there, with drafts, versions and own order
-- [ ] **P06-T013** [P] Make the three menus, with unit tests.
+- [x] **P06-T013** [P] Make the three menus, with unit tests.
   - Files: `apps/web/src/content/collections/menus.ts`, `apps/web/src/content/collections/menus.test.ts`
   - Holds: main, footer and legal, one of each; the fields `Tekst overzichtslink`, `Link onderaan submenu`, `Pakketten in submenu`, `Menusecties in submenu` and the picture, with today's help texts; items one level deep
   - Lines: Menu item, FR-055, All content
   - Waits for: P06-T006, P06-T010
   - Done when: a second main menu is refused and each field stands under the condition that it has today
-- [ ] **P06-T014** [P] Make the frame of the menu designs.
+- [x] **P06-T014** [P] Make the frame of the menu designs.
   - Files: `apps/web/src/content/collections/menu-designs.ts`
   - Holds: the six designs `classic`, `creme`, `trifold`, `table`, `grillmenu`, `menucard`; the settings of the chosen one from the made list; own order; drafts and versions
   - Lines: FR-055, All content
   - Waits for: P06-T002, P06-T010
   - Done when: a file of P24 in `content/designs/` shows its settings only at its own design
-- [ ] **P06-T015** [P] Make redirects and unknown addresses.
+- [x] **P06-T015** [P] Make redirects and unknown addresses.
   - Files: `apps/web/src/content/plugins/redirects.ts`, `apps/web/src/content/collections/unknown-addresses.ts`, `apps/web/src/content/admin/make-redirect.tsx`
   - Holds: Payload's redirects plugin with only 308; target in the content, in the shop (kind and Medusa id) or an own address; made by the owner, by itself or by the move; on and off; the button that turns an unknown address into a redirect
   - Lines: FR-055
@@ -113,13 +113,13 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055
   - Waits for: P06-T001, P02-T002, P02-T004
   - Done when: no other file of the site knows Medusa's address, and the tests cover no answer, an answer in another shape and a `ShopProblem`
-- [ ] **P06-T017** Write the door to Payload, with its unit tests.
+- [x] **P06-T017** Write the door to Payload, with its unit tests.
   - Files: `apps/web/src/server/content.ts`, `apps/web/src/server/content.test.ts`
   - Holds: a function per collection and global, also the icon and the social picture of `site`, by address, by id and as a list, for P05, P15, P23, P24 and P25; the usual address when a link of `page-links` is empty; cache names; the start of the clock for planned pages; no draft, password or hidden field in an answer
   - Lines: FR-055, All content
   - Waits for: P06-T011, P06-T012, P06-T013, P06-T014, P06-T015, P06-T018
   - Done when: the tests ask a draft, a planned page, a page with a password and a page that is gone, and get nothing that a visitor may not see
-- [ ] **P06-T018** [P] Make the globals `site` and `page-links`.
+- [x] **P06-T018** [P] Make the globals `site` and `page-links`.
   - Files: `apps/web/src/content/globals/{site,page-links}.ts`
   - Holds: `site` with the icon and the standard picture for social media, with a help text that says that logo and photo of the business are in the dashboard under Instellingen; `page-links` with the ten links of the plan, also the welcome page
   - Lines: FR-055, All content

@@ -1,0 +1,240 @@
+import { randomUUID } from 'node:crypto';
+import { parseEnv } from 'node:util';
+
+import { z } from 'zod';
+
+import { ShopMode } from '@minomarkt/shared/mode';
+import {
+    HostSetting,
+    imageOf,
+    nameOf,
+    type Place,
+    Program,
+    RELEASED_PROGRAMS,
+    type ReleasedProgram,
+    SAVE_SCHEDULE,
+    StepCommand,
+} from './applications.ts';
+import { type Dokploy, ReleaseProblem } from './dokploy.ts';
+
+const SAVE_MINUTES = 120;
+
+const ASK_COMMANDS: Readonly<Record<ReleasedProgram, StepCommand>> = {
+    render: StepCommand.AskRender,
+    worker: StepCommand.AskWorker,
+    medusa: StepCommand.AskMedusa,
+    web: StepCommand.AskWeb,
+};
+
+const commitSchema = z.string().regex(/^[0-9a-f]{40}$/);
+
+const goodSchema = z.object({
+    before: commitSchema.nullable(),
+    now: commitSchema,
+});
+
+const noteSchema = z.strictObject({
+    live: goodSchema.optional(),
+    test: goodSchema.optional(),
+});
+
+const settingsSchema = z.object({
+    [HostSetting.Site]: z.url({ protocol: /^https$/ }),
+    SHOP_MODE: z.enum([ShopMode.Live, ShopMode.Test]),
+});
+
+type Note = z.infer<typeof noteSchema>;
+
+export type GoodCommits = z.infer<typeof goodSchema>;
+
+interface KnownApplication {
+    readonly appName: string;
+    readonly id: string;
+}
+
+interface ShopParts {
+    readonly address: string;
+    readonly applications: ReadonlyMap<Program, KnownApplication>;
+    readonly dokploy: Dokploy;
+    readonly mode: ShopMode;
+    readonly note: Note;
+}
+
+export function isCommit(text: string | undefined): text is string {
+    return commitSchema.safeParse(text).success;
+}
+
+export function messageOf(error: unknown): string {
+    return error instanceof ReleaseProblem
+        ? error.message
+        : 'something unexpected went wrong';
+}
+
+export class RunningShop {
+    readonly address: string;
+    readonly mode: ShopMode;
+    readonly #applications: ReadonlyMap<Program, KnownApplication>;
+    readonly #dokploy: Dokploy;
+    readonly #note: Note;
+
+    private constructor(parts: ShopParts) {
+        this.address = parts.address;
+        this.mode = parts.mode;
+        this.#applications = parts.applications;
+        this.#dokploy = parts.dokploy;
+        this.#note = parts.note;
+    }
+
+    static async open(
+        dokploy: Dokploy,
+        environmentId: string,
+        place: Place,
+    ): Promise<RunningShop> {
+        const environment = await dokploy.readEnvironment(environmentId);
+        const settings = settingsSchema.safeParse(parseEnv(environment.env));
+        if (!settings.success) {
+            throw new ReleaseProblem(
+                'SITE_ADDRESS or SHOP_MODE is missing or wrong in Dokploy',
+            );
+        }
+        const applications = new Map<Program, KnownApplication>();
+        let note: Note = {};
+        for (const program of Object.values(Program)) {
+            const id = environment.applications.find(
+                ({ name }) => name === nameOf(place, program),
+            )?.applicationId;
+            if (id === undefined) {
+                throw new ReleaseProblem(
+                    `Dokploy has no application ${program}`,
+                );
+            }
+            const found = await dokploy.readApplication(id);
+            applications.set(program, { appName: found.appName, id });
+            if (program === Program.Step) {
+                note = readNote(found.description);
+            }
+        }
+        return new RunningShop({
+            address: settings.data[HostSetting.Site],
+            applications,
+            dokploy,
+            mode: settings.data.SHOP_MODE,
+            note,
+        });
+    }
+
+    get good(): GoodCommits | null {
+        return this.mode === ShopMode.Live
+            ? (this.#note.live ?? null)
+            : (this.#note.test ?? null);
+    }
+
+    get wasLive(): boolean {
+        return this.#note.live !== undefined;
+    }
+
+    async isDeploying(): Promise<boolean> {
+        for (const program of [...RELEASED_PROGRAMS, Program.Step]) {
+            if (await this.#dokploy.isDeploying(this.#find(program).id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    async save(): Promise<void> {
+        await this.#run(Program.Postgres, SAVE_SCHEDULE, SAVE_MINUTES);
+    }
+
+    async deploy(program: Program, commit: string): Promise<void> {
+        const { id } = this.#find(program);
+        await this.#dokploy.change('application.update', {
+            applicationId: id,
+            dockerImage: imageOf(program, commit),
+        });
+        await this.#dokploy.deploy(id, `Release ${commit} ${randomUUID()}`);
+    }
+
+    async startStep(commit: string): Promise<void> {
+        await this.deploy(Program.Step, commit);
+        await this.#dokploy.waitUntilUp(this.#find(Program.Step).appName);
+    }
+
+    async changeTables(): Promise<void> {
+        await this.#run(Program.Step, StepCommand.ChangeTables, 30);
+    }
+
+    async ask(program: ReleasedProgram): Promise<void> {
+        await this.#run(Program.Step, ASK_COMMANDS[program], 12);
+    }
+
+    async openPages(): Promise<readonly string[]> {
+        const run = await this.#run(Program.Step, StepCommand.OpenPages, 45);
+        const log = await this.#dokploy.readLog(run);
+        return [...log.matchAll(/^Page failed: (\/[\w\-/]*)$/gm)].flatMap(
+            ([, path]) => path ?? [],
+        );
+    }
+
+    async stop(program: Program): Promise<void> {
+        const { appName, id } = this.#find(program);
+        await this.#dokploy.stop(id);
+        await this.#dokploy.waitUntilStopped(
+            appName,
+            this.#find(Program.Postgres).appName,
+        );
+    }
+
+    async writeGood(good: GoodCommits): Promise<void> {
+        const note = JSON.stringify({ ...this.#note, [this.mode]: good });
+        const { id } = this.#find(Program.Step);
+        const isWritten = async (): Promise<boolean> =>
+            (await this.#dokploy.readApplication(id)).description === note;
+        try {
+            await this.#dokploy.change('application.update', {
+                applicationId: id,
+                description: note,
+            });
+        } catch (error) {
+            if (!(await isWritten())) {
+                throw error;
+            }
+        }
+    }
+
+    #find(program: Program): KnownApplication {
+        const found = this.#applications.get(program);
+        if (found === undefined) {
+            throw new ReleaseProblem(`Dokploy has no application ${program}`);
+        }
+        return found;
+    }
+
+    async #run(
+        program: Program,
+        name: string,
+        minutes: number,
+    ): Promise<string> {
+        const schedules = await this.#dokploy.readSchedules(
+            this.#find(program).id,
+        );
+        const schedule = schedules.find((known) => known.name === name);
+        if (schedule === undefined) {
+            throw new ReleaseProblem(`Dokploy has no command "${name}"`);
+        }
+        return this.#dokploy.runSchedule(schedule.scheduleId, minutes);
+    }
+}
+
+function readNote(text: string | null): Note {
+    if (!text) {
+        return {};
+    }
+    try {
+        return noteSchema.parse(JSON.parse(text));
+    } catch {
+        throw new ReleaseProblem(
+            'The note of the last good commit cannot be read',
+        );
+    }
+}

@@ -1,4 +1,34 @@
-export const access = {};
+export const access = {
+    confirm: {
+        cancel: 'Annuleren',
+        confirm: 'Bevestigen',
+    },
+    content: {
+        failed: 'De inhoud van de site kan nu niet worden geopend. Probeer het zo nog eens.',
+        menu: 'Inhoud',
+        ownerOnly: 'Alleen de eigenaar kan de inhoud van de site aanpassen.',
+        retry: 'Opnieuw proberen',
+        title: 'Inhoud',
+        wait: 'We openen de inhoud van de site.',
+    },
+    problems: {
+        already_done: 'Dit is al gedaan.',
+        busy: 'Iemand anders is hier net mee bezig. Probeer het zo nog eens.',
+        changed_meanwhile:
+            'Dit is intussen door iemand anders aangepast. Ververs de pagina en probeer het opnieuw.',
+        confirmation_used: 'Deze bevestiging is al gebruikt.',
+        general: 'Dat is niet gelukt. Ververs de pagina en probeer het opnieuw.',
+        not_allowed: 'Dit mag je niet doen.',
+        not_found: 'Dit bestaat niet meer.',
+        not_possible_now: 'Dit kan nu niet meer. Ververs de pagina.',
+        second_step_needed: 'Stel eerst tweestapsverificatie in op je profiel.',
+        too_many_attempts:
+            'Je hebt dit net te vaak gedaan. Wacht even en probeer het opnieuw.',
+    },
+    secondStep: {
+        reason: 'Zet eerst tweestapsverificatie aan. Daarna log je één keer opnieuw in met de code uit je app en kun je aan de slag.',
+    },
+};
 
 export const secondStep = {
     login: {

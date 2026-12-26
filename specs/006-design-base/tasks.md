@@ -96,7 +96,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Messages
 
-- [ ] **P05-T010 [P] Messages on screen**
+- [x] **P05-T010 [P] Messages on screen**
   - Files: `apps/web/src/components/ui/toast.tsx`, `apps/web/src/components/messages/messages.ts`, `message-place.tsx`, `index.ts`, `apps/web/src/app/(site)/onderdelen/examples/messages.tsx`
   - Does: `showMessage`, `replaceMessages`, `showMissingPart` and the place, by the table "Messages" of the plan: kinds, time, same message once, at most 4, undo, photo, link, tilted stack, count button, reading out, place above bar, window, field and keyboard, texts through `unbroken`, and the message for a part that could not be loaded
   - Lines: `SC-013`
@@ -168,7 +168,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Page parts
 
-- [ ] **P05-T019 [P] Panels, title and opening**
+- [x] **P05-T019 [P] Panels, title and opening**
   - Files: `apps/web/src/components/page/panels.tsx`, `page-title.tsx`, `words.tsx`, `page-opening.tsx`, `trail.tsx`, `arrow-link.tsx`, `page-actions.tsx`, `parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/openings.tsx`
   - Does: panels with their tones, order and the colour of the last panel under the footer; the title that fits by its longest word and its number of letters, in which "e-mail" never breaks at its hyphen; the opening in four layouts with its places; breadcrumb, links and actions
   - Lines: `SC-013`
@@ -176,7 +176,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the openings of Winkel (framed), Contact (plain), Catering (split) and Menu (collage) can be made from these parts with the same look
   - Tests: `page-title.test.ts`: longest word, size step, amount at the end, words with a hyphen
 
-- [ ] **P05-T020 [P] Rows and steps**
+- [x] **P05-T020 [P] Rows and steps**
   - Files: `apps/web/src/components/page/moving-row.tsx`, `step-buttons.tsx`, `step-list.tsx`, `category-cards.tsx`, `apps/web/src/app/(site)/onderdelen/examples/rows.tsx`
   - Does: a row on Embla that starts and stops at a card, hides its buttons when all fits and brings a focused card into view; the list of steps; the category cards, with the photo given as a ready element
   - Lines: `SC-013`
@@ -184,7 +184,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a row works with finger, trackpad, buttons and keyboard, and never loops
   - Tests: `tests/e2e/design-base/moving-row.spec.ts`: buttons at both ends, focus on a card out of view
 
-- [ ] **P05-T021 [P] Lists**
+- [x] **P05-T021 [P] Lists**
   - Files: `apps/web/src/components/page/list-bar.tsx`, `list-status.tsx`, `list-empty.tsx`, `pager.tsx`, `apps/web/src/app/(site)/onderdelen/examples/lists.tsx`
   - Does: the bar with search word and choices as a normal GET form that also works without scripts, the number found as a status, "Wis filters", the empty state, and pages with room for a phone, all by the table "Lists" of the plan; a choice that leads to nothing is grey and cannot be chosen
   - Lines: `SC-013`
@@ -192,7 +192,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a list of today (articles) can be made with the same look; choices that give nothing are off
   - Tests: `pager.test.ts`: which numbers and gaps show for 1, 7 and 30 pages on both screens; `tests/e2e/design-base/lists.spec.ts`: every row of the table "Lists"
 
-- [ ] **P05-T022 [P] Hours and contact**
+- [x] **P05-T022 [P] Hours and contact**
   - Files: `apps/web/src/components/page/opening-hours.tsx`, `opening-status.tsx`, `opening-text.ts`, `contact-details.tsx`, `apps/web/src/app/(site)/onderdelen/examples/hours.tsx`
   - Does: the table with equal days joined and today marked, the status that follows the clock each minute with days that differ, its text through `unbroken`, and the list of contact details with the phone number in groups of 3, 3 and 4 numbers; all from typed values
   - Lines: `SC-013`
@@ -226,7 +226,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2 works at 320, 390 and 1080 pixels and with letters at 200%
   - Tests: `tests/e2e/design-base/phone-menu.spec.ts`: one group open, back button, link to the current page
 
-- [ ] **P05-T026 [P] Order bar**
+- [x] **P05-T026 [P] Order bar**
   - Files: `apps/web/src/components/frame/order-bar.tsx`, `use-bar-room.ts`, `bar-rules.ts`, `page-bar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/order-bar.tsx`
   - Does: the bar with its two links or with what a page brings, and the rules when it hides. When ordering is off it leaves out "Bestel online". `PageBar` and `NoOrderBar` let a page replace or drop the bar, by the rule of the plan. It writes its height for the messages. The click on Thuisbezorgd carries the place where it stood, for measuring (P26)
   - Lines: `SC-013`
@@ -298,7 +298,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: P26 can connect it from its own files without a change here, and an event of before the connection is neither lost nor sent twice
   - Tests: `measure.test.ts`: before and after connecting, a refusal in between, order of events
 
-- [ ] **P05-T035 One base for the site and the checkout**
+- [x] **P05-T035 One base for the site and the checkout**
   - Files: `apps/web/src/components/frame/page-base.tsx`, `apps/web/src/app/(site)/slots.tsx`
   - Does: `PageBase` of the plan, which gives `lang="nl"`, theme, fonts, the place `early` as first script of the head, `providers` around everything, the messages, `messagesFromCart` and `consent`. `slots.tsx` starts with every place of the plan empty. T029 and P13-T014 put their own frame in it, and nothing of this stands in a layout itself. It calls `early-presses.tsx` of T037 by its path
   - Lines: `SC-013`

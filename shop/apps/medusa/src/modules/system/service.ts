@@ -107,10 +107,95 @@ const REOPEN_MESSAGE = `
     returning "id"
 `;
 
+const FORGET_MESSAGES = `
+    update "message" set
+        "receiver" = null,
+        "person" = null,
+        "values" = null,
+        "lease_until" = null,
+        "state" = case when "state" in (?, ?) then ? else "state" end,
+        "updated_at" = now()
+    where "id" in (
+        select "id" from "message"
+        where "created_at" < ? and (
+            "receiver" is not null
+            or "person" is not null
+            or "values" is not null
+        )
+        limit ?
+    )
+    returning "id"
+`;
+
 const EMPTY_SENT_MESSAGES = `
     update "message" set "values" = null, "updated_at" = now()
     where "state" = ? and "values" is not null and "sent_at" < ?
 `;
+
+const COUNT_SEARCH_WORD = `
+    insert into "search_word" ("id", "day", "words", "results")
+    values (?, ?, ?, ?)
+    on conflict ("day", "words") where "deleted_at" is null
+    do update set
+        "results" = excluded."results",
+        "times" = "search_word"."times" + 1,
+        "updated_at" = now()
+`;
+
+export interface SearchedWords {
+    readonly day: string;
+    readonly results: number;
+    readonly words: string;
+}
+
+const CLAIM_OUTSIDE_COPY = `
+    insert into "outside_copy" as "copy" (
+        "id", "service", "subject", "lease_until"
+    ) values (?, ?, ?, now() + interval '10 minutes')
+    on conflict ("service", "subject") where "deleted_at" is null
+    do update set
+        "asked_again" = "copy"."lease_until" >= now(),
+        "lease_until" = case
+            when "copy"."lease_until" >= now() then "copy"."lease_until"
+            else now() + interval '10 minutes'
+        end,
+        "updated_at" = now()
+    returning "asked_again" as "is_busy", xmax = 0 as "is_new"
+`;
+
+const RELEASE_OUTSIDE_COPY = `
+    update "outside_copy" set
+        "lease_until" = case
+            when "asked_again" and ?::boolean
+                then now() + interval '10 minutes'
+        end,
+        "asked_again" = false,
+        "updated_at" = now()
+    where "service" = ? and "subject" = ? and "deleted_at" is null
+    returning "lease_until" is not null as "goes_on"
+`;
+
+const REMOVE_EMPTY_COPY = `
+    delete from "outside_copy"
+    where "service" = ? and "subject" = ?
+        and "lease_until" is null
+        and "sent_at" is null
+        and "next_attempt_at" is null
+        and "error" is null
+`;
+
+export const CopyClaim = {
+    Busy: 'busy',
+    Known: 'known',
+    New: 'new',
+} as const;
+
+export type CopyClaim = (typeof CopyClaim)[keyof typeof CopyClaim];
+
+interface CopyName {
+    readonly service: OutsideCopyService;
+    readonly subject: string;
+}
 
 export interface WaitingCopies {
     readonly nextAttemptAt: Date;
@@ -304,6 +389,21 @@ export class SystemService extends MedusaService({
         return reopened.length === 1;
     }
 
+    async forgetOldMessages(before: Date, atOnce: number): Promise<number> {
+        const forgotten = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ id: string }[]>(FORGET_MESSAGES, [
+                MessageState.Open,
+                MessageState.Sending,
+                MessageState.NotNeeded,
+                before,
+                atOnce,
+            ]),
+        );
+        return forgotten.length;
+    }
+
     async emptySentMessages(sentBefore: Date): Promise<void> {
         await this.baseRepository_.transaction<SqlEntityManager>(
             (manager) =>
@@ -345,6 +445,49 @@ export class SystemService extends MedusaService({
         );
     }
 
+    async claimOutsideCopy({
+        service,
+        subject,
+    }: CopyName): Promise<CopyClaim> {
+        const [row] = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ is_busy: boolean; is_new: boolean }[]>(
+                CLAIM_OUTSIDE_COPY,
+                [generateEntityId(undefined, 'outcopy'), service, subject],
+            ),
+        );
+        if (!row || row.is_busy) {
+            return CopyClaim.Busy;
+        }
+        return row.is_new ? CopyClaim.New : CopyClaim.Known;
+    }
+
+    releaseOutsideCopy(
+        { service, subject }: CopyName,
+        {
+            mayGoOn,
+            removesEmpty,
+        }: { readonly mayGoOn: boolean; readonly removesEmpty: boolean },
+    ): Promise<boolean> {
+        return this.baseRepository_.transaction<SqlEntityManager>(
+            async (manager) => {
+                const [row] = await manager.execute<{ goes_on: boolean }[]>(
+                    RELEASE_OUTSIDE_COPY,
+                    [mayGoOn, service, subject],
+                );
+                const goesOn = row?.goes_on ?? false;
+                if (removesEmpty && !goesOn) {
+                    await manager.execute(REMOVE_EMPTY_COPY, [
+                        service,
+                        subject,
+                    ]);
+                }
+                return goesOn;
+            },
+        );
+    }
+
     addOutsideCopies({
         nextAttemptAt,
         service,
@@ -367,6 +510,22 @@ export class SystemService extends MedusaService({
                 }
                 return added;
             },
+        );
+    }
+
+    async countSearchWord({
+        day,
+        results,
+        words,
+    }: SearchedWords): Promise<void> {
+        await this.baseRepository_.transaction<SqlEntityManager>(
+            (manager) =>
+                manager.execute(COUNT_SEARCH_WORD, [
+                    generateEntityId(undefined, 'word'),
+                    day,
+                    words,
+                    results,
+                ]),
         );
     }
 

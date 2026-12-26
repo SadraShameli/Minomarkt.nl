@@ -81,7 +81,7 @@ describe('a forgotten password', () => {
                 key: 'account:staff_password_reset:invented-request',
                 kind: 'staff_password_reset',
                 subject: { id: 'staff_1', type: 'staff_member' },
-                to: { email: 'person@example.test' },
+                receiver: 'person@example.test',
                 values: {
                     address: `/reset-password?token=${token}`,
                     expiresAt: '2030-01-01T00:00:00.000Z',
@@ -119,9 +119,9 @@ describe('another address of a staff member', () => {
     it('asks the new address, with a key that hides the code', async () => {
         await ask();
         const [[{ input }]] = calls.queue.mock.calls as [
-            [{ input: { key: string; to: object; values: object } }],
+            [{ input: { key: string; receiver: string; values: object } }],
         ];
-        expect(input.to).toEqual({ email: 'new@example.test' });
+        expect(input.receiver).toBe('new@example.test');
         expect(input.values).toMatchObject({
             address: '/verify?code=invented-code',
         });
