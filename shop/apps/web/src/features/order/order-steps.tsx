@@ -1,0 +1,104 @@
+import { timeOf } from '@minomarkt/shared/dates';
+
+import { DRAWINGS } from '~/components/drawings';
+import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import { Icon, IconName } from '~/components/icons';
+import { dayText } from '~/lib/dutch';
+import { cn } from '~/lib/utils';
+
+import type { OrderStep } from './order-state';
+
+function StepDrawing({ drawing, isCurrent }: OrderStep) {
+    const { movement, Picture } = DRAWINGS[drawing];
+    const picture = <Picture className="h-full w-auto" />;
+    return (
+        <span
+            aria-hidden
+            className={cn(
+                'h-7 justify-self-center desktop:absolute desktop:-top-9 desktop:left-6 desktop:h-24 desktop:origin-bottom-left',
+                !isCurrent && 'desktop:scale-78',
+            )}
+        >
+            {movement === null ? (
+                picture
+            ) : (
+                <MovingDrawing
+                    className="h-full"
+                    isRepeating={isCurrent}
+                    movement={movement}
+                >
+                    {picture}
+                </MovingDrawing>
+            )}
+        </span>
+    );
+}
+
+function lookOf({ isCurrent, isDone }: OrderStep): string {
+    if (isCurrent) {
+        return 'bg-primary-950 text-white in-data-[tone=dark]:bg-white in-data-[tone=dark]:text-primary-950';
+    }
+    return isDone
+        ? 'bg-primary-300 text-primary-950'
+        : 'bg-primary-100 text-primary-950 in-data-[tone=dark]:bg-primary-900 in-data-[tone=dark]:text-white';
+}
+
+export function OrderSteps({
+    className,
+    steps,
+}: {
+    readonly className?: string;
+    readonly steps: readonly OrderStep[];
+}) {
+    return steps.length === 0 ? null : (
+        <ol
+            aria-label="Status van je bestelling"
+            className={cn(
+                'grid grid-cols-2 gap-2 desktop:grid-cols-4 desktop:gap-5 desktop:pt-9 narrow:gap-3',
+                className,
+            )}
+        >
+            {steps.map((step, place) => {
+                const isFinished =
+                    step.isDone ||
+                    (step.isCurrent && place === steps.length - 1);
+                return (
+                    <li
+                        aria-current={step.isCurrent ? 'step' : undefined}
+                        className={cn(
+                            'relative grid min-h-size-60 grid-cols-[26px_minmax(0,1fr)] items-center gap-1.5 rounded-[17px] px-space-9 py-1.5 desktop:min-h-40 desktop:grid-cols-1 desktop:items-end desktop:rounded-2xl desktop:px-6 desktop:pt-0 desktop:pb-6 narrow:px-4.5 narrow:pb-5',
+                            lookOf(step),
+                        )}
+                        data-drawing-area
+                        key={step.label}
+                    >
+                        <StepDrawing {...step} />
+                        <span>
+                            <strong className="block text-[15px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[26px] narrow:text-[21px]">
+                                {step.label}
+                            </strong>
+                            {step.moment !== null && (
+                                <time
+                                    className="block text-[14px] leading-[1.3] desktop:mt-1.5 desktop:text-[17px]"
+                                    dateTime={step.moment}
+                                >
+                                    {dayText(step.moment)} ·{' '}
+                                    {timeOf(new Date(step.moment))}
+                                </time>
+                            )}
+                        </span>
+                        {isFinished && (
+                            <span className="absolute -top-1.5 -right-1 grid size-5.5 place-items-center rounded-pill bg-primary-700 text-white desktop:top-4 desktop:right-5 desktop:size-9">
+                                <Icon
+                                    className="size-3/5 stroke-3"
+                                    name={IconName.Check}
+                                />
+                                <span className="sr-only">Klaar</span>
+                            </span>
+                        )}
+                    </li>
+                );
+            })}
+        </ol>
+    );
+}
