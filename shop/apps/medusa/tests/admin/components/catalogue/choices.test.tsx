@@ -43,7 +43,6 @@ const term = {
     choiceCount: 0,
     description: null,
     dishCount: 0,
-    drawing: null,
     position: 0,
 };
 

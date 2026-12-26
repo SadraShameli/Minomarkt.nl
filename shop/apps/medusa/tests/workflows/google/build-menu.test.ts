@@ -141,7 +141,6 @@ describe('the menu for Google', () => {
     it('sends the ingredients, diets and "pittig", also at a choice', () => {
         const diet = (address: string) => ({
             address,
-            drawing: null,
             id: address,
             kind: TermKind.Diet,
             name: address,

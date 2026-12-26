@@ -26,7 +26,6 @@ const TERMS = ['Gluten', 'Melk', 'Soja'].map((name, position) => ({
     choiceCount: 0,
     description: null,
     dishCount: position,
-    drawing: null,
     id: `term_${position + 1}`,
     kind: 'allergen',
     name,
@@ -100,7 +99,6 @@ describe('the page Kenmerken', () => {
                     term: {
                         address: 'gluten',
                         description: null,
-                        drawing: null,
                         name: 'Tarwe',
                     },
                 },
@@ -138,7 +136,7 @@ describe('the page Kenmerken', () => {
         ]);
     });
 
-    it('saves only the places that changed', async () => {
+    it('saves the whole order in one request', async () => {
         const asked = showWithShop(<TermsPage />, answerWith());
         const [, secondDown] = await screen.findAllByRole('button', {
             name: 'order.down',
@@ -149,14 +147,14 @@ describe('the page Kenmerken', () => {
         fireEvent.click(secondDown);
         fireEvent.click(screen.getByRole('button', { name: 'form.save' }));
         await waitFor(() => expect(success).toHaveBeenCalled());
-        expect(writesOf(asked)).toMatchObject([
+        expect(writesOf(asked)).toEqual([
             {
-                address: '/admin/shop/terms/term_3',
-                body: { term: { position: 1 } },
-            },
-            {
-                address: '/admin/shop/terms/term_2',
-                body: { term: { position: 2 } },
+                address: '/admin/shop/catalogue-order',
+                body: {
+                    ids: ['term_1', 'term_3', 'term_2'],
+                    subject: 'allergen',
+                },
+                method: 'POST',
             },
         ]);
     });

@@ -61,10 +61,6 @@ const photoList = [
     { key: 'logo-proefkeuken', file: 'logo-proefkeuken.svg', folder: 'tekeningen', alternativeText: 'Logo van de proefkeuken' },
     { key: 'logo-molen', file: 'logo-molen.svg', folder: 'tekeningen', alternativeText: 'Logo met een molen' },
     { key: 'logo-boot', file: 'logo-boot.svg', folder: 'tekeningen', alternativeText: 'Logo met een zeilboot' },
-    { key: 'kenmerk-gluten', file: 'kenmerk-gluten.svg', folder: 'tekeningen', alternativeText: null },
-    { key: 'kenmerk-melk', file: 'kenmerk-melk.svg', folder: 'tekeningen', alternativeText: null },
-    { key: 'kenmerk-ei', file: 'kenmerk-ei.svg', folder: 'tekeningen', alternativeText: null },
-    { key: 'kenmerk-vegetarisch', file: 'kenmerk-vegetarisch.svg', folder: 'tekeningen', alternativeText: null },
 ] as const satisfies readonly Photo[];
 
 export type PhotoKey = (typeof photoList)[number]['key'];

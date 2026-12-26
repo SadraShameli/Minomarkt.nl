@@ -327,7 +327,6 @@ export const catalogue = {
                 label: 'Eigen voorraad',
             },
         },
-        drawing: { label: 'Tekening' },
         group_ids: { label: 'Keuzegroepen' },
         handle: {
             fault: 'Dit webadres is al in gebruik of klopt niet. Gebruik alleen kleine letters, cijfers en streepjes.',
@@ -662,8 +661,6 @@ export const catalogue = {
         none: 'Er staat hier nog niets.',
         nothingFound: 'Niets gevonden.',
         order: 'Volgorde van {{kind}}',
-        orderFailed:
-            'De volgorde is niet helemaal opgeslagen. Controleer de lijst en probeer het opnieuw.',
         ownerOnly: 'Alleen de eigenaar kan kenmerken aanpassen.',
         remove: {
             action: 'Verwijderen',

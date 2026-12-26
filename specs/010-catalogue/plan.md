@@ -206,7 +206,7 @@ Medusa's own price screen, `save-dish`, offers, restoring and the import all end
 | Beschikbaarheid | Staff | What is off with person and time, search, the three buttons, reminder |
 | Keuzes | Owner | Groups with number of dishes; editor with answers, order, condition, allergens, ingredient; which dishes use it |
 | Pakketten | Owner | List in its order; editor with dishes, amounts, rule and the price at once |
-| Kenmerken | Owner | Allergens, ingredients and diets: name, address, text, drawing, place, number of dishes; joining two that mean the same |
+| Kenmerken | Owner | Allergens, ingredients and diets: name, address, text, place, number of dishes; joining two that mean the same |
 
 | Widget | Zone |
 | --- | --- |
@@ -237,7 +237,7 @@ Every form keeps what was typed when saving fails, shows the mistake at its fiel
 | --- | --- | --- |
 | Choice group editor | Medusa's Product Builder guide; npm "medusa product options", "configurator" (research.md) | The guide has required text fields only |
 | Package editor | Bundled Products guide; medusa-bundled-products (2 stars) | One rule instead of four |
-| Terms | Medusa's tags, types and collections | No address, text, drawing or place, and one list for everything |
+| Terms | Medusa's tags, types and collections | No address, text or place, and one list for everything |
 | Versions, copy | Medusa's docs and core flows | None |
 | Import with preview | Medusa's import | See "Import" |
 | Off until tomorrow | Restock guide, stock settings | No end time |
