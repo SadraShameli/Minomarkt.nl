@@ -121,7 +121,9 @@ export function orderLines(facts: LineFacts): OrderLine[] {
 
 export function amountsOfRemovedLines({
     money,
-}: Pick<LineFacts, 'money'>): LineAmounts[] {
+}: {
+    readonly money: Pick<OrderFacts['money'], 'lines' | 'refunds'>;
+}): LineAmounts[] {
     const removed = money.lines.filter(
         (row) =>
             row.gross_cents !== 0 &&
