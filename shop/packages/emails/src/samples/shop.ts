@@ -188,6 +188,17 @@ export const alertSamples: AlertSamples = {
                 alert: AlertKind.Chargeback,
                 amountCents: 2830,
                 day: '2027-01-20',
+                mustGoBack: false,
+            },
+        },
+        {
+            name: 'Terug van de bank na een annulering',
+            values: {
+                ...order,
+                alert: AlertKind.Chargeback,
+                amountCents: 2830,
+                day: '2027-01-27',
+                mustGoBack: true,
             },
         },
     ],

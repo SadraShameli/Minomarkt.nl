@@ -20,7 +20,11 @@ import {
     RefundWhat,
 } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { AmountRowKind, PaymentOutcome } from '@minomarkt/shared/values/order';
+import {
+    AmountRowKind,
+    OrderState,
+    PaymentOutcome,
+} from '@minomarkt/shared/values/order';
 
 import { throwProblem } from '../../lib/problem.ts';
 import { readRecord } from '../../modules/orders/history.ts';
@@ -31,6 +35,10 @@ import type { Chargeback } from '../../modules/payments/models/chargeback.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
+import {
+    type OrderMoney,
+    readOrderMoney,
+} from '../place/read-order-money.ts';
 import { readLines } from '../place/save-line-amounts.ts';
 import {
     ledgerRowOf,
@@ -102,6 +110,29 @@ export function rowsOfChargeback(
     };
 }
 
+export function leftAfterReversal(
+    { paymentsNewestFirst }: Pick<OrderMoney, 'paymentsNewestFirst'>,
+    { amount_cents, mollie_payment_id, reversed_on }: Pick<
+        ChargebackRow,
+        'amount_cents' | 'mollie_payment_id' | 'reversed_on'
+    >,
+): number {
+    const payment = paymentsNewestFirst.find(
+        ({ paymentId }) => paymentId === mollie_payment_id,
+    );
+    if (!payment) {
+        return 0;
+    }
+    const { chargedBackCents, onTheWayCents, paidCents, refundedCents } =
+        payment;
+    const stillBackCents =
+        chargedBackCents - (reversed_on === null ? amount_cents : 0);
+    return Math.max(
+        0,
+        paidCents - refundedCents - onTheWayCents - stillBackCents,
+    );
+}
+
 async function planBooking(
     scope: MedusaContainer,
     { chargebackId, reversedOn }: BookChargebackInput,
@@ -121,34 +152,45 @@ async function planBooking(
               { take: 1 },
           )
         : [];
-    if (!chargeback || !payment) {
+    if (!stored || !chargeback || !payment) {
         return throwProblem(ProblemCode.NotFound, {});
     }
     const orderId = payment.order_id;
-    const [record, lines, booked] = await Promise.all([
+    const [record, lines, booked, money] = await Promise.all([
         readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
         readLines(scope, orderId),
         readRows(scope, orderId),
+        readOrderMoney(scope, orderId),
     ]);
     const rows = rowsOfChargeback(chargeback, orderId, lines, booked);
+    const { reversed_on: returnedOn } = chargeback;
+    const leftCents = leftAfterReversal(money, stored);
+    const mustGoBack =
+        returnedOn !== null &&
+        record.state === OrderState.Cancelled &&
+        leftCents > 0;
     const alert: OrderAlert = {
         kind: AlertKind.Chargeback,
         subject: {
             type: SubjectType.Order,
             id: orderId,
-            event: chargeback.id,
+            event:
+                returnedOn === null
+                    ? chargeback.id
+                    : `${chargeback.id}:returned`,
         },
         values: {
             alert: AlertKind.Chargeback,
             orderId,
             number: String(record.visible_number),
-            amountCents: chargeback.amount_cents,
-            day: chargeback.charged_back_on,
+            amountCents: mustGoBack ? leftCents : chargeback.amount_cents,
+            day: returnedOn ?? chargeback.charged_back_on,
+            mustGoBack,
         },
     };
     return {
         orderId,
-        alerts: chargeback.reversed_on === null ? [alert] : [],
+        alerts: returnedOn === null || mustGoBack ? [alert] : [],
         rows:
             payment.outcome === PaymentOutcome.Booked
                 ? rows

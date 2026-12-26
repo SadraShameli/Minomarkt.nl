@@ -62,6 +62,16 @@ describe('actionsFor', () => {
         ]);
         expect(actionsFor(Cancelled, Role.Staff, true)).toEqual([]);
     });
+
+    it('lets the owner refund what the bank gave back after a cancel', () => {
+        const { Cancelled } = OrderState;
+        expect(actionsFor(Cancelled, Role.Owner, false, true)).toEqual([
+            A.Refund,
+            A.RecordRefund,
+        ]);
+        expect(actionsFor(Cancelled, Role.Owner)).toEqual([]);
+        expect(actionsFor(Cancelled, Role.Staff, false, true)).toEqual([]);
+    });
 });
 
 describe('whyNotNow', () => {
