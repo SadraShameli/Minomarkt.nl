@@ -4,7 +4,7 @@ Lines 56 to 148 of [coverage.md](../coverage.md) without the lines of P13: FR-04
 
 Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is `apps/web/src/`.
 
-**Open: 15 requirements, all 13 success criteria and 9 live values.** Of the criteria, 6 have their test ready and 7 have not. Most open lines wait for the move of the data (P30), for the owner, or for the final round. **Repaired: 3.**
+**Open: 14 requirements, all 13 success criteria and 9 live values.** Of the criteria, 6 have their test ready and 7 have not. Most open lines wait for the move of the data (P30), for the owner, or for the final round. **Repaired: 3.**
 
 ## What is open
 
