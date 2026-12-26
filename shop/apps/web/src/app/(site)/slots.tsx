@@ -1,6 +1,7 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ComponentType, ReactNode } from 'react';
 
+import { readMenuSections } from '~/blocks/menu-book/sections';
 import { CartProvider } from '~/features/cart';
 import { CartCount } from '~/features/cart/cart-count';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
@@ -39,7 +40,7 @@ export const SLOTS: Slots = {
     cartCount: CartCount,
     consent: ConsentPlace,
     early: EarlyScript,
-    menuSections: null,
+    menuSections: readMenuSections,
     messagesFromCart: CartMessagesPlace,
     newsletterForm: NewsletterForm,
     orderWindow: OrderWindowPlace,
