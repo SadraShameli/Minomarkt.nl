@@ -84,6 +84,7 @@ export function useDishesPrice(items: PackageItems) {
         enabled: items.length > 0,
         queryFn: () => calculateDishes(items),
         queryKey: ['shop', 'package-price', items],
+        refetchOnMount: 'always',
         retry: false,
         staleTime: SAME_PRICE_MS,
     });
