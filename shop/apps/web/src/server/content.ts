@@ -67,7 +67,13 @@ const MOST_UNKNOWN_ADDRESSES = 2000;
 const DAYS_OF_JOBS = 7;
 const DAYS_OF_UNKNOWN_ADDRESSES = 90;
 
-const PAGE_PARTS = { blocks: true, meta: true, photo: true, text: true };
+const PAGE_PARTS = {
+    blocks: true,
+    createdAt: true,
+    meta: true,
+    photo: true,
+    text: true,
+};
 
 const PUBLISHED: Where = { _status: { equals: 'published' } };
 const BY_HAND = '_order';
@@ -106,6 +112,7 @@ const PageRow = z.object({
 
 const PageDocument = z.object({
     blocks: Rows,
+    createdAt: z.string().optional(),
     meta: SearchTexts,
     photo: z.unknown(),
     text: z.unknown(),
@@ -221,7 +228,10 @@ const FoundRow = z.object({
     }),
 });
 
-const OldPhotoRow = z.object({ oldAddress: z.string().nullish() });
+const OldPhotoRow = z.object({
+    oldAddress: z.string().nullish(),
+    oldId: z.number().nullish(),
+});
 
 export interface PageSummary {
     readonly address: string;
@@ -237,6 +247,7 @@ export interface ClosedPage extends PageSummary {
 
 export interface OpenPage extends PageSummary {
     readonly blocks: readonly ContentBlock[];
+    readonly madeAt?: string;
     readonly needsPassword: false;
     readonly photo: PhotoView | null;
     readonly searchDescription: string;
@@ -318,7 +329,7 @@ export type PageLinksView = Readonly<Record<PageLink, RecordView | null>>;
 export type RedirectGoal =
     | { readonly address: string; readonly type: 'address' }
     | {
-          readonly collection: string;
+          readonly collection: string | null;
           readonly record: RecordView | null;
           readonly type: 'content';
       }
@@ -458,13 +469,20 @@ async function openPageOf(
     summary: PageSummary,
     page: unknown,
 ): Promise<OpenPage> {
-    const { blocks: rows, meta, photo, text } = PageDocument.parse(page);
+    const {
+        blocks: rows,
+        createdAt: madeAt,
+        meta,
+        photo,
+        text,
+    } = PageDocument.parse(page);
     const views = await Promise.all(
         rows.map((row) => viewOfBlock(row, fieldsOfBlock)),
     );
     return {
         ...summary,
         blocks: views.filter(notNull),
+        madeAt,
         needsPassword: false,
         photo: photoOf(photo),
         searchDescription: meta.description,
@@ -766,6 +784,8 @@ export async function readGlobal<Shape extends z.ZodType>(
     );
 }
 
+const NO_RECORD = { relationTo: null, value: null } as const;
+
 function goalOf({
     from,
     to,
@@ -773,11 +793,11 @@ function goalOf({
     if (to.type === RedirectTarget.OwnAddress && to.url) {
         return { address: to.url, type: 'address' };
     }
-    if (to.type === RedirectTarget.Content && to.reference) {
-        const { relationTo, value } = to.reference;
+    if (to.type === RedirectTarget.Content) {
+        const { relationTo, value } = to.reference ?? NO_RECORD;
         return {
             collection: relationTo,
-            record: recordFrom(relationTo, value),
+            record: relationTo === null ? null : recordFrom(relationTo, value),
             type: 'content',
         };
     }
@@ -871,26 +891,36 @@ export async function readDraft(
     );
 }
 
-export const readPhotosByOldAddress = cache(
-    async (): Promise<ReadonlyMap<string, PhotoView>> => {
-        const photos = await keep('old photos', [], (payload) =>
-            findAll(payload, {
-                collection: 'media',
-                showHiddenFields: true,
-                where: { oldAddress: { exists: true } },
-            }),
-        );
-        return new Map(
-            photos.flatMap((record) => {
-                const { oldAddress } = OldPhotoRow.parse(record);
-                const photo = photoOf(record);
-                return oldAddress && photo
-                    ? [[oldAddress, photo] as const]
-                    : [];
-            }),
-        );
-    },
-);
+const readOldPhotos = cache(async () => {
+    const photos = await keep('old photos', [], (payload) =>
+        findAll(payload, {
+            collection: 'media',
+            showHiddenFields: true,
+            where: {
+                or: [
+                    { oldAddress: { exists: true } },
+                    { oldId: { exists: true } },
+                ],
+            },
+        }),
+    );
+    return photos.map((record) => ({
+        ...OldPhotoRow.parse(record),
+        photo: photoOf(record),
+    }));
+});
+
+export async function readOldPhoto(
+    question: { readonly oldAddress: string } | { readonly oldId: number },
+): Promise<PhotoView | null> {
+    const photos = await readOldPhotos();
+    const found = photos.find((one) =>
+        'oldId' in question
+            ? one.oldId === question.oldId
+            : one.oldAddress === question.oldAddress,
+    );
+    return found?.photo ?? null;
+}
 
 export async function noteUnknownAddress(address: string): Promise<void> {
     const payload = await getPayload({ config, cron: true });

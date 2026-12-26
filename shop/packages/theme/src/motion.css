@@ -109,6 +109,13 @@
     }
 }
 
+@keyframes entrance-late {
+    from {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
 @keyframes entrance-today {
     from {
         background-color: var(--color-primary-100);
@@ -282,6 +289,7 @@
     --animate-enter-mark: enter-dot 500ms var(--ease-spring)
         calc(var(--enter-wait) + 700ms) backwards;
     --animate-draw-line: draw-line 1200ms var(--ease-soft) backwards;
+    --animate-late: entrance-late 0.3s 3s backwards;
     --animate-reveal: var(--reveal-name) var(--reveal-time) var(--ease-soft)
         var(--reveal-wait) backwards;
 }

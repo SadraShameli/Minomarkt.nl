@@ -1,0 +1,13 @@
+@import 'tailwindcss' source(none);
+@import '@minomarkt/theme/colors.css';
+
+@source '../layout';
+
+@theme {
+    --font-thermal: 'Courier New', monospace;
+}
+
+@page {
+    margin: 0;
+    size: auto;
+}

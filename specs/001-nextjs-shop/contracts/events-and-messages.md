@@ -15,7 +15,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | `shop.mollie.message` | Mollie's address, after saving (P02) | `handle-message` (P02) |
 | `shop.dish.changed` | One subscriber for product, choice, package, availability, price, stock (P10) | Site refresh (P06), both search lists (P15), Merchant Center (P27), stock alerts (P20), checks of the dish (P10) |
 | `shop.address.changed` | `save-term`, `join-terms` (P10); holds kind, id, old and new address | Redirect (P25) |
-| `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields | Site refresh (P06), new search keys (P15), error reports (P29), dashboard (P04) |
+| `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields. Closing, reopening and other hours of a day give the group `hours` with the field `otherDays` | Site refresh (P06), new search keys (P15), error reports (P29), dashboard (P04) |
 | `shop.request.received` | `take-request` (P22) | Dashboard (P04). The alert and the mail are queued by the workflow itself |
 | `shop.review.received` | `send-review` (P11) | Alert `review_new` (P21), dashboard (P04) |
 | `shop.privacy.confirmed` | `confirm-privacy` (P14) | `export-person` or `erase-person` (P21) |
@@ -103,7 +103,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `payment_returned` | Customer | Refund | P02 |
 | `order_details` | Customer | Change, or `again` | P02, P20 |
 | `order_reminder` | Customer | `first` or move | P20 |
-| `order_refunded`, `order_part_refunded` | Customer | Refund | P20 |
+| `order_refunded`, `order_part_refunded` | Customer | Refund: the first `refund_record` of the action. All records of one refund have the same `requested_at`, so a refund over two payments gives one mail. It goes out when no record of the action is open any more, and links to the private order page, where the refund receipt appears as soon as it is made | P20 |
 | `order_note` | Customer | Note | P20 |
 | `review_request` | Customer | None. Each link to a dish carries the order's `access_key`, the key of the private page, so `POST /reviews` can mark the review as a real buyer's | P20 |
 | `receipt`, `receipt_refunded`, `receipt_part_refunded` | Customer | Document | P18 |

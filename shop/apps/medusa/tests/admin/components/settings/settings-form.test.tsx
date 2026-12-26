@@ -36,6 +36,12 @@ function answerSettings(
     ask.mockResolvedValueOnce(
         Response.json({
             content: Settings[group].parse(content),
+            facts: {
+                brevoAddress: null,
+                mode: 'live',
+                mollieKey: null,
+                welcomeCoupons: [],
+            },
             keys,
             version,
         }),

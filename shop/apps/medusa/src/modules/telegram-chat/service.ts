@@ -14,6 +14,7 @@ import { captureException } from '@sentry/bun';
 import { Api, GrammyError, InlineKeyboard } from 'grammy';
 import { z } from 'zod';
 
+import { readEnvironment } from '../../environment.ts';
 import { keepMessage } from '../../lib/kept-message.ts';
 import {
     faultNamed,
@@ -73,8 +74,11 @@ interface Target {
     readonly topic: number | null;
 }
 
-function openChat(token: string): Api {
-    const api = new Api(token, { timeoutSeconds: LONGEST_ANSWER_SECONDS });
+function openChat(token: string, apiRoot: string | undefined): Api {
+    const api = new Api(token, {
+        timeoutSeconds: LONGEST_ANSWER_SECONDS,
+        ...(apiRoot === undefined ? {} : { apiRoot }),
+    });
     api.config.use(
         autoRetry({
             maxDelaySeconds: LONGEST_WAIT_SECONDS,
@@ -98,6 +102,18 @@ function keyboardOf({ buttons }: ChatContent): InlineKeyboard | undefined {
                   ),
               ),
           );
+}
+
+function pretendTelegram(): string | undefined {
+    return readMode() === ShopMode.Local
+        ? readEnvironment().TELEGRAM_API_ROOT
+        : undefined;
+}
+
+function requireChat(chat: string): void {
+    if (pretendTelegram() === undefined) {
+        requireLeave(OutsideService.Telegram, chat);
+    }
 }
 
 function addressOf(button: Button): string {
@@ -174,7 +190,7 @@ async function deliver(
             if (next === null) {
                 break;
             }
-            requireLeave(OutsideService.Telegram, next.chat);
+            requireChat(next.chat);
             target = next;
         }
     }
@@ -232,14 +248,21 @@ export class TelegramChatService extends AbstractNotificationProviderService {
                 subject: '',
                 text: content.text,
             });
-            return {};
+            if (pretendTelegram() === undefined) {
+                return {};
+            }
         }
-        requireLeave(OutsideService.Telegram, to);
+        requireChat(to);
         const token = await requireKey(
             SettingGroup.Telegram,
             botKeyName(details.bot, BotKey.Token),
         );
-        const result = await deliver(openChat(token), to, content, details);
+        const result = await deliver(
+            openChat(token, pretendTelegram()),
+            to,
+            content,
+            details,
+        );
         if (typeof result === 'string') {
             await noteChat(details.bot, to, false);
             return { id: result };

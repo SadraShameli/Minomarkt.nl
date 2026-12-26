@@ -11,6 +11,8 @@ import { type Connection, connectBot } from './connection.ts';
 import type { ShopContext } from './context.ts';
 import { answerShort, deliver } from './deliver.ts';
 import { isRefused, reportFault } from './faults.ts';
+import { endOldForm } from './forms/base.ts';
+import { makeWork } from './handlers.ts';
 import { refuseLate } from './late.ts';
 import { formStorage } from './session-store.ts';
 
@@ -74,6 +76,7 @@ export async function makeBot(
         showFaults,
         refuseLate,
         limitWork,
+        endOldForm,
         conversations({ storage: formStorage<ShopContext>(scope, id) }),
         ...work,
     );
@@ -83,7 +86,6 @@ export async function makeBot(
 export async function openBot(
     scope: MedusaContainer,
     id: string,
-    ...work: readonly Middleware<ShopContext>[]
 ): Promise<Bot<ShopContext> | null> {
     const connection = await connectBot(id);
     if (connection === null) {
@@ -94,7 +96,7 @@ export async function openBot(
     if (open?.token === connection.token) {
         return open.bot;
     }
-    const bot = await makeBot(scope, connection, ...work);
+    const bot = await makeBot(scope, connection, ...(await makeWork()));
     openBots.set(id, { bot, token: connection.token });
     return bot;
 }

@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
-    BookingState,
     OrderSource,
+    OrderState,
     PaymentOutcome,
     type PayMethod,
     WayToPay,
@@ -20,10 +20,18 @@ import { SYSTEM_MODULE } from '../../../modules/system/index.ts';
 import type { SystemService } from '../../../modules/system/service.ts';
 import { SubjectType, subjectText } from '../../messages/person-message.ts';
 import { AlertPlace } from '../../messages/raise-alert.ts';
+import { bookingOfNow } from '../../staff-orders/read/order-facts.ts';
 import type { MoneyRows } from '../../staff-orders/read/order-money.ts';
 import { isIn, momentsOf, type Period } from './period.ts';
 
 const ORDERS_AT_ONCE = 500;
+
+const MAYBE_NEVER_RECEIVED: readonly OrderState[] = [
+    OrderState.WaitingForPayment,
+    OrderState.PaymentExpired,
+    OrderState.CancelRequested,
+    OrderState.Cancelled,
+];
 
 export const ReportDate = {
     PickupDay: 'pickup_day',
@@ -122,23 +130,24 @@ function readIds(
 async function readPickups(
     scope: MedusaContainer,
     orderIds: string[],
-): Promise<ReadonlyMap<string | null, PickupOfOrder>> {
+): Promise<(orderId: string) => PickupOfOrder | null> {
     const bookings = await scope
         .resolve<PickupService>(PICKUP_MODULE)
         .listPickupBookings(
             { order_id: orderIds },
-            { order: { created_at: 'ASC', id: 'ASC' } },
+            { order: { created_at: 'DESC', id: 'DESC' } },
         );
-    const activeLast = [
-        ...bookings.filter(({ state }) => state === BookingState.Freed),
-        ...bookings.filter(({ state }) => state === BookingState.Active),
-    ];
-    return new Map(
-        activeLast.map(({ day, ends_at, order_id, starts_at }) => [
-            order_id,
-            { day, startsAt: starts_at, endsAt: ends_at },
-        ]),
-    );
+    const newestFirst = Map.groupBy(bookings, ({ order_id }) => order_id);
+    return (orderId) => {
+        const booking = bookingOfNow(newestFirst.get(orderId) ?? []);
+        return (
+            booking && {
+                day: booking.day,
+                startsAt: booking.starts_at,
+                endsAt: booking.ends_at,
+            }
+        );
+    };
 }
 
 async function readNoted(
@@ -186,7 +195,7 @@ async function readTurn(
     orderIds: string[],
     { date, period, placedBefore }: OrderQuestion,
 ): Promise<ReportOrder[]> {
-    const [records, pickups, noted] = await Promise.all([
+    const [records, pickupOf, noted] = await Promise.all([
         scope.resolve<OrdersService>(ORDERS_MODULE).listOrderRecords(
             { order_id: orderIds },
             { order: { placed_at: 'ASC', id: 'ASC' } },
@@ -198,7 +207,7 @@ async function readTurn(
         .map((record) => ({
             hasNote: noted.has(record.order_id),
             origin: record.origin ?? OrderSource.Unknown,
-            pickup: pickups.get(record.order_id) ?? null,
+            pickup: pickupOf(record.order_id),
             record,
         }))
         .filter(({ pickup, record }) => {
@@ -207,7 +216,9 @@ async function readTurn(
                 period === null ||
                 (pickup !== null && isIn(pickup.day, period));
             const isReceived =
-                record.received_at !== null || date === ReportDate.BookedDay;
+                record.received_at !== null ||
+                !MAYBE_NEVER_RECEIVED.includes(record.state) ||
+                date === ReportDate.BookedDay;
             const isInTime =
                 placedBefore === null || record.placed_at < placedBefore;
             return isAsked && isReceived && isInTime;

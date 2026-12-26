@@ -23,6 +23,7 @@ function makeCategory(kind: CategoryKind | null, id: string): Category {
         bestSoldDishIds: [],
         searchTitle: '',
         searchDescription: '',
+        updatedAt: '2027-01-04T09:00:00.000Z',
     };
 }
 

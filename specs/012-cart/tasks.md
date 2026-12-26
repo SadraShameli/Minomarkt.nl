@@ -75,7 +75,7 @@
   - **Does**: The cookies `__Host-mino_cart` and `mino_cart_count` with the periods of plan.md; one Server Action per change, each with the shared schema, one call and one answer; reading the cart for pages. A cart is made at the first dish only. When the cart has `openOrder`, an action first opens the cart again through `POST /orders/:id/change` of P13 and then does its change on the new line. When the order is received, both cookies go.
   - **Done when**: The cart id never reaches a script, and no action calls Medusa twice, except the first change after an unpaid order.
 
-- [ ] **P12-T010** [P] Texts for refusals
+- [x] **P12-T010** [P] Texts for refusals
   - **Files**: `shop/apps/web/src/components/problem-text/cart.ts`, `shop/apps/web/src/components/problem-text/cart.test.ts`
   - **Lines**: FR-011, FR-014
   - **Waits for**: nothing more

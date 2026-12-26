@@ -97,7 +97,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 21 to 25 hold; an order that is not confirmed holds no place, coupon, points or stock
   - Tests: `enter-order-route.test.ts` (guest, customer, full time, coupon, points, allergen, sold out after the preview), `change-route.test.ts` (dearer, cheaper, equal, paid, cash, waiting, broken package, wrong state, changed meanwhile, phone only on this order)
 
-- [ ] **P16-T011 [P] What is hidden on Medusa's order page**
+- [x] **P16-T011 [P] What is hidden on Medusa's order page**
   - Files: `api/rules/staff-orders.ts`
   - Does: gives P03's layout for `order.details` the ten sections of the plan that are hidden for both roles, and the order of our widgets and those of P18 and P20; and for `order.list` the hidden table of Medusa, whose export button cannot be hidden by itself
   - Lines: FR-046
