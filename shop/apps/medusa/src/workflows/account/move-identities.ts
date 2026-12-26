@@ -34,7 +34,7 @@ interface AddressMove {
     readonly to: string;
 }
 
-interface Undo {
+export interface IdentityUndo {
     readonly customerId: string;
     readonly deleted: AuthIdentityDTO[];
     readonly detachedIds: string[];
@@ -63,9 +63,9 @@ async function detach(
     return identities.map(({ id }) => id);
 }
 
-async function takeBack(
+export async function takeBack(
     scope: MedusaContainer,
-    { customerId, deleted, detachedIds, renamed }: Undo,
+    { customerId, deleted, detachedIds, renamed }: IdentityUndo,
 ): Promise<void> {
     const auth = scope.resolve(Modules.AUTH);
     await auth.updateProviderIdentities(renamed);
@@ -109,7 +109,7 @@ export const moveIdentities = createStep(
                 )
                 .map(({ id, provider }) => ({ id, identity, provider })),
         );
-        const undo: Undo = {
+        const undo: IdentityUndo = {
             customerId,
             deleted: [],
             detachedIds: [],
@@ -142,6 +142,23 @@ export const moveIdentities = createStep(
     },
 );
 
+export async function takeIdentities(
+    scope: MedusaContainer,
+    customerId: string,
+    identities: readonly AuthIdentityDTO[],
+): Promise<IdentityUndo> {
+    const deleted = identities.filter((identity) => !isOfStaff(identity));
+    await scope
+        .resolve(Modules.AUTH)
+        .deleteAuthIdentities(deleted.map(({ id }) => id));
+    return {
+        customerId,
+        deleted,
+        detachedIds: await detach(scope, identities.filter(isOfStaff)),
+        renamed: [],
+    };
+}
+
 export const keepOnlyLinks = createStep(
     'keep-only-sign-in-by-link',
     async (customerId: string, { container }) => {
@@ -151,17 +168,10 @@ export const keepOnlyLinks = createStep(
                     isOfProvider(identity, provider),
                 ),
         );
-        const deleted = others.filter((identity) => !isOfStaff(identity));
-        await container
-            .resolve(Modules.AUTH)
-            .deleteAuthIdentities(deleted.map(({ id }) => id));
-        const undo: Undo = {
-            customerId,
-            deleted,
-            detachedIds: await detach(container, others.filter(isOfStaff)),
-            renamed: [],
-        };
-        return new StepResponse(undefined, undo);
+        return new StepResponse(
+            undefined,
+            await takeIdentities(container, customerId, others),
+        );
     },
     async (undo, { container }) => {
         if (undo) {

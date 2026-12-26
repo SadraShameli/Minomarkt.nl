@@ -16,7 +16,11 @@ import {
 } from '~/server/shop';
 
 import { returnAddress } from '../frame/sections';
-import { passwordAddressAfterUndo } from '../password/undone';
+import { claimedText } from '../overview/claim-text';
+import {
+    PASSWORD_ADDRESS_AFTER_CONFIRMING,
+    passwordAddressAfterUndo,
+} from '../password/undone';
 import { startSession } from '../server/start-session';
 import { clearLinkCode, readLinkCode, writeLinkCode } from './link-cookie';
 
@@ -45,8 +49,21 @@ async function signIn(code: string): Promise<LinkAnswer> {
         return answer;
     }
     await startSession(answer);
+    const { addedOrders, passwordCode, returnTo } = answer;
+    if (passwordCode !== null) {
+        await writeLinkCode(passwordCode);
+        return { address: PASSWORD_ADDRESS_AFTER_CONFIRMING };
+    }
     await clearLinkCode();
-    return { address: returnAddress(answer.returnTo) };
+    return addedOrders > 0
+        ? {
+              done: claimedText({
+                  orders: addedOrders,
+                  pendingPoints: 0,
+                  points: 0,
+              }),
+          }
+        : { address: returnAddress(returnTo) };
 }
 
 async function confirmEmail(code: string): Promise<LinkAnswer> {

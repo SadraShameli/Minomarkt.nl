@@ -20,7 +20,7 @@ import {
     writeTarget,
 } from '../../../apps/medusa/src/workflows/account/ask-sign-in-link.ts';
 import { type StartedShop, startShop } from '../start.ts';
-import { accountsOf, newAddress } from './accounts.ts';
+import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
 
 let shop: StartedShop;
 let accounts: ReturnType<typeof accountsOf>;
@@ -53,6 +53,15 @@ async function makeCode(kind: 'claim_orders' | 'sign_in', customerId: string | n
                 : email,
     });
     return code;
+}
+
+async function signInWith(password: string): Promise<number> {
+    const { status } = await post('sign-in', {
+        email,
+        password,
+        staySignedIn: false,
+    });
+    return status;
 }
 
 async function mailsTo(address: string) {
@@ -148,6 +157,61 @@ describe('the link', () => {
         expect((await accounts.profileOf(id))?.confirmed_email).toBe(email);
         const again = await post('link/use', { code });
         expect(await again.json()).toMatchObject({ code: 'link_used' });
+    });
+
+    it('removes a password that was made before the address was proven', async () => {
+        const id = await accounts.makeAccount(email, false);
+        await accounts.addPassword(email, id, OLD_PASSWORD);
+        const earlier = await accounts.tokenOf(id);
+        const used = await post('link/use', {
+            code: await makeCode(LinkKind.SignIn, id),
+        });
+        const { passwordCode, token } = await used.json();
+        expect(await accounts.isSignedIn(token)).toBe(true);
+        expect(await accounts.isSignedIn(earlier)).toBe(false);
+        expect(await signInWith(OLD_PASSWORD)).toBe(401);
+        const chosen = await post('password/set', {
+            code: passwordCode,
+            password: 'een nieuw woord',
+        });
+        expect(chosen.status).toBe(200);
+        expect(await signInWith('een nieuw woord')).toBe(200);
+
+        const next = await post('link/use', {
+            code: await makeCode(LinkKind.SignIn, id),
+        });
+        expect(await next.json()).toMatchObject({ passwordCode: null });
+        expect(await signInWith('een nieuw woord')).toBe(200);
+    });
+
+    it.each([false, true])(
+        'keeps a password of the old shop, used before: %s',
+        async (isUsedBefore) => {
+            const id = await accounts.makeAccount(email, false);
+            await accounts.addOldPassword(email, id);
+            if (isUsedBefore) {
+                expect(await signInWith(OLD_PASSWORD)).toBe(200);
+            }
+            const earlier = await accounts.tokenOf(id);
+            const used = await post('link/use', {
+                code: await makeCode(LinkKind.SignIn, id),
+            });
+            expect(await used.json()).toMatchObject({ passwordCode: null });
+            expect(await accounts.isSignedIn(earlier)).toBe(true);
+            expect(await signInWith(OLD_PASSWORD)).toBe(200);
+        },
+    );
+
+    it('removes it too when the link was for earlier orders', async () => {
+        const id = await accounts.makeAccount(email, false);
+        await accounts.addPassword(email, id, OLD_PASSWORD);
+        const used = await post('link/use', {
+            code: await makeCode(LinkKind.ClaimOrders, id),
+        });
+        const { addedOrders, passwordCode } = await used.json();
+        expect(addedOrders).toBe(0);
+        expect(passwordCode).not.toBeNull();
+        expect(await signInWith(OLD_PASSWORD)).toBe(401);
     });
 
     it('makes the account of a new address after the press', async () => {
