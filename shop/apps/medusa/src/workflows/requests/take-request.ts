@@ -298,7 +298,7 @@ const planMailsStep = createStep(
                 subject: { id: request.id, type: 'request' },
             };
             return kind === MessageKind.FormReceipt
-                ? { ...mail, kind, to: { email: request.email }, values: {} }
+                ? { ...mail, kind, receiver: request.email, values: {} }
                 : { ...mail, kind, values: { request } };
         });
         return new StepResponse<TellPlan, CountedLimit[]>(

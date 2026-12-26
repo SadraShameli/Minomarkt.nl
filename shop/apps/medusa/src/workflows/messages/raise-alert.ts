@@ -57,7 +57,7 @@ export interface AlertSubject extends Subject {
 }
 
 export interface AlertOptions {
-    readonly receiver?: string;
+    readonly mailbox?: string;
 }
 
 export interface AlertInput extends AlertOptions {
@@ -107,7 +107,7 @@ async function mailboxMessages(
     scope: MedusaContainer,
     alert: Alert,
 ): Promise<NewMessage[]> {
-    const { key, kind, now, receiver, settings, shop, subject, values } = alert;
+    const { key, kind, mailbox, now, settings, shop, subject, values } = alert;
     const mailKind = ALERT_MAILS[kind];
     if (
         mailKind === null ||
@@ -118,7 +118,7 @@ async function mailboxMessages(
     }
     const message = MESSAGES.find(mailKind);
     const { email } = await readUsable(scope, {
-        email: receiver ?? settings.shopMailbox,
+        email: mailbox ?? settings.shopMailbox,
     });
     return [
         personMessage({

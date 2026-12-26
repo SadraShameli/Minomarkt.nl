@@ -85,6 +85,13 @@ describe('the dishes and packages of an order', () => {
         expect(packages.map(({ copies }) => copies)).toEqual([1, 1]);
     });
 
+    it('leaves out a dish that was taken off the order', () => {
+        const entries = orderEntries(
+            changeLine(mixedOrder(), 'soup', { pieces: 0 }),
+        );
+        expect(entries.every(isPackage)).toBe(true);
+    });
+
     it('shows dishes apart when an old order knows no package', () => {
         const entries = orderEntries(withoutPackages(mixedOrder()));
         expect(entries).toHaveLength(5);
