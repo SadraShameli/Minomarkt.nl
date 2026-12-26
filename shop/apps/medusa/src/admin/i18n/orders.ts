@@ -19,6 +19,8 @@ export const orders = {
         customerTold: 'Klant ingelicht',
     },
     answers: {
+        callCustomer:
+            'De klant krijgt geen sms. Bel de klant om de nieuwe tijd door te geven.',
         cancelled: 'De bestelling is geannuleerd.',
         cancelRunning:
             'Annuleren loopt. De terugbetaling is nog niet rond; kijk bij de bestelling wat je kunt doen.',
