@@ -56,7 +56,7 @@ function paymentRows(content: ReceiptContent): ReceiptRow[] {
 }
 
 export function detailRows(content: ReceiptContent): ReceiptRow[] {
-    const { belongsTo, buyer, customer, kind, pickup, replaces } = content;
+    const { belongsTo, customer, kind, pickup, replaces } = content;
     return [
         { label: DOCUMENT_NAMES[kind], value: content.number },
         { label: RECEIPT_TEXTS.date, value: dateText(content.madeOn) },
@@ -68,16 +68,6 @@ export function detailRows(content: ReceiptContent): ReceiptRow[] {
             label: RECEIPT_TEXTS.belongsTo,
             value: referenceText(reference),
         })),
-        { label: RECEIPT_TEXTS.buyer, value: buyer?.company ?? '' },
-        {
-            label: RECEIPT_TEXTS.address,
-            value:
-                buyer === null
-                    ? ''
-                    : `${buyer.street}, ${buyer.postcode} ${buyer.city}`,
-        },
-        { label: RECEIPT_TEXTS.buyerVat, value: buyer?.vat ?? '' },
-        { label: RECEIPT_TEXTS.reference, value: buyer?.reference ?? '' },
         { label: RECEIPT_TEXTS.customer, value: customer?.name ?? '' },
         { label: RECEIPT_TEXTS.phone, value: customer?.phone ?? '' },
         {
@@ -86,6 +76,20 @@ export function detailRows(content: ReceiptContent): ReceiptRow[] {
         },
         ...paymentRows(content),
     ].filter(isFilled);
+}
+
+export function buyerRows({ buyer }: Pick<ReceiptContent, 'buyer'>): ReceiptRow[] {
+    return buyer === null
+        ? []
+        : [
+              { label: RECEIPT_TEXTS.buyer, value: buyer.company },
+              {
+                  label: RECEIPT_TEXTS.address,
+                  value: `${buyer.street}, ${buyer.postcode} ${buyer.city}`,
+              },
+              { label: RECEIPT_TEXTS.buyerVat, value: buyer.vat ?? '' },
+              { label: RECEIPT_TEXTS.reference, value: buyer.reference ?? '' },
+          ].filter(isFilled);
 }
 
 export function sellerRows({ seller }: ReceiptContent): ReceiptRow[] {
@@ -188,7 +192,11 @@ export function connectorData(content: ReceiptContent): ReceiptData {
         brand: content.seller.name,
         number: content.orderNumber,
         createdLabel: momentText(content.orderedAt),
-        rows: [...detailRows(content), ...sellerRows(content)].map(cutRow),
+        rows: [
+            ...detailRows(content),
+            ...buyerRows(content),
+            ...sellerRows(content),
+        ].map(cutRow),
         items: content.lines.map((line) => ({
             qty: line.pieces ?? 1,
             name: line.name,

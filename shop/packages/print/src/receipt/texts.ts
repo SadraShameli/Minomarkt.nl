@@ -37,6 +37,7 @@ export const RECEIPT_TEXTS = {
     points: 'Mino Punten',
     quantityHeading: '#',
     reference: 'Kenmerk',
+    refundBody: 'Dit bedrag hebben we terugbetaald.',
     refundTotal: 'Totaal terugbetaald',
     replaces: 'Vervangt',
     test: 'TEST',
@@ -45,7 +46,6 @@ export const RECEIPT_TEXTS = {
     vat: 'Btw-nummer',
     vatAmount: 'Btw',
     vatInside: 'Waarvan btw',
-    vatRate: 'Tarief',
     withoutVat: 'Zonder btw',
 } as const;
 
