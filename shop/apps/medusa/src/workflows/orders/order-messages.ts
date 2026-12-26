@@ -125,11 +125,8 @@ export function unpaidKey(orderId: string, attemptId: string | null): string {
     return `order:${orderId}:${MessageKind.OrderUnpaid}:${attemptId ?? 'none'}`;
 }
 
-function smsOfCancel(
-    { contact, number }: CustomerOrder,
-    unpaid: boolean,
-) {
-    return { name: contact.firstName, number, unpaid };
+function smsOfCancel(order: CustomerOrder, unpaid: boolean) {
+    return { ...smsValuesOf(order), unpaid };
 }
 
 export function queueConfirmation(order: WorkflowData<MessageOrder>): void {
