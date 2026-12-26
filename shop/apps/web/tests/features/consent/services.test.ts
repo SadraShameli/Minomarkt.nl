@@ -28,6 +28,7 @@ const IN_CONTRACT = [
     '__Host-mino_order_pass',
     'mino_cart_count',
     '__Host-mino_customer',
+    'mino_signed_in',
     '__Host-mino_account_link',
     '__Host-mino_google_state',
     'mino_page_*',
