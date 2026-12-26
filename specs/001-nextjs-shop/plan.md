@@ -1,0 +1,282 @@
+# Implementation Plan: New Minomarkt Shop
+
+**Branch**: `nextjs-shop` (built there; written on `docs/nextjs-spec`) | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
+
+**Input**: The approved spec, [inventory.md](inventory.md), [money-rules.md](money-rules.md), [technical-direction.md](technical-direction.md), [owner-constraints.md](owner-constraints.md)
+
+This is the one plan for the whole shop: how it is built up, what each part may count on, and the foundation. Each part gets its own short spec, plan and tasks through `roadmap.md` afterwards.
+
+**Status**: written. It is final once the trials under "Not proven yet" are in.
+
+## Summary
+
+One site for customers (Next.js, with Payload for the pages inside it) and one shop system behind it (Medusa, with its own dashboard for staff). The browser talks only to the site; the site talks to Medusa. Every change to money, points, stock, pickup times and orders goes through one set of workflows in Medusa, whoever starts it. An order exists first and is paid afterwards, so nobody can pay without an order. Old data moves once, with scripts that are thrown away.
+
+## Technical Context
+
+**Language and versions**: TypeScript 6, Bun 1.5.0, React 19.3.1, Next.js 16.5.3, Medusa 2.25.5, Payload 3.97.0. Every version is pinned exactly; the full list with sources is in [research.md](research.md), section 5.
+
+**Main libraries**: as decided in [technical-direction.md](technical-direction.md). No agent adds one without the evidence of constitution VI.
+
+**Storage**: PostgreSQL 18 with two databases, `medusa` and `payload`. Redis 8 for events, workflows, locks, sessions and limits; it saves to disk and never throws work away. Photos on a lasting disk. Only Medusa writes the first database, only Payload the second. See [data-model.md](data-model.md).
+
+**Testing**: new unit tests next to the code, Medusa's own test kit for modules and workflows, browser tests with Playwright, load with k6. All run once at the end ([quickstart.md](quickstart.md)).
+
+**Runs on**: Dokploy, six containers. Browsers: the last two versions of Chrome, Safari, Firefox and Edge, and Safari on iOS from version 17.
+
+**Speed**: cart and checkout at most 0.32 seconds where the old cart took 0.64 to 0.81 (SC-004); Google's three page measures "good" on a phone (SC-005); 50 people ordering at once without a fault (SC-006).
+
+**Limits**: whole cents, no double payment or booking, no personal data in this repository, WCAG 2.2 AA, at most 5 minutes of data lost, open again within 2 hours.
+
+**Size**: 89 requirements, 115 dishes, 12 packages, 15 pages, 26 page blocks, 6 menu designs, 33 Telegram commands, 33 staff actions, 79 emails and 3 per form, 37 limits.
+
+## How it fits together
+
+```text
+Customer's browser ──> site (Next.js + Payload) ──inside──> Medusa server ──> PostgreSQL, Redis
+Mollie, Telegram, Brevo, Lettermint, print connector ──> site ──rewrite──> Medusa server
+Staff's browser ──> staff address ──> Medusa server (dashboard)
+Medusa worker: jobs, messages, Telegram, Google, Algolia ──> render container (PDF, image)
+```
+
+| Container | Runs | Memory limit to start with |
+| --- | --- | --- |
+| `web` | Next.js with Payload | 1.5 GB |
+| `medusa` | Medusa server with dashboard | 1.5 GB |
+| `worker` | Medusa worker: events, jobs, messages | 1 GB |
+| `render` | Bun with `puppeteer-core` and Chromium; inside only | 1 GB |
+| `postgres` | PostgreSQL 18 with pgBackRest | 2 GB |
+| `redis` | Redis 8 | 0.5 GB |
+
+Trial 11 sets the final limits. Images are built by GitHub Actions from `oven/bun:1.5.0-slim`, also in the build step, so there is no Node.js anywhere (C26).
+
+### The contracts
+
+| Contract | Fixes |
+| --- | --- |
+| [workflows.md](contracts/workflows.md) | Every change, its lock, its key, who may start it, and the way of paying |
+| [hooks.md](contracts/hooks.md) | The one handler per Medusa hook |
+| [shared-types.md](contracts/shared-types.md) | Fixed values, shapes, error codes |
+| [store-api.md](contracts/store-api.md) | Site to Medusa |
+| [admin-api.md](contracts/admin-api.md) | Roles, staff actions, dashboard pages, Telegram |
+| [events-and-messages.md](contracts/events-and-messages.md) | Events, once-only messages, jobs, statistics |
+| [machine-addresses.md](contracts/machine-addresses.md) | Every public address |
+| [content.md](contracts/content.md) | Payload next to Medusa, cache, staff sign-in |
+| [data-move.md](contracts/data-move.md) | Old to new |
+
+## Constitution Check
+
+Checked before writing and again after the contracts.
+
+- [x] **Owner constraints**: table below.
+- [x] **Existing solutions first**: candidates and numbers per part in [research.md](research.md); what is left as own code in "Own code" below.
+- [x] **Ready screens are used**: Medusa's dashboard is extended ([admin-api.md](contracts/admin-api.md)), Payload's admin is used as it is. shadcn per screen is in [technical-direction.md](technical-direction.md).
+- [x] **Nothing dropped**: every requirement has a home, table below; every inventory line gets a part in `roadmap.md`.
+- [x] **Money, stock, pickup times**: money-rules.md, [workflows.md](contracts/workflows.md), [hooks.md](contracts/hooks.md).
+- [x] **The live shop keeps working**: its folder is not touched, its deploy ignores `shop/`; way back in [switch-plan.md](switch-plan.md).
+- [x] **Customer data**: "How long data stays" in [data-model.md](data-model.md); old data never in git.
+- [x] **One source of truth**: "Who owns what" in [content.md](contracts/content.md); schemas in [shared-types.md](contracts/shared-types.md).
+- [x] **Look and words**: `shop/CLAUDE.md` and one Tailwind theme; trial 16.
+- [x] **Checks and authority**: [quickstart.md](quickstart.md).
+
+| Constraint | Where this plan keeps it |
+| --- | --- |
+| C1 | "Requirements and their home"; every fallback below keeps the function, none removes it |
+| C2, C4 | "Own code"; research.md |
+| C3 | research.md, section 5; no package outside that list |
+| C5 | technical-direction.md, "shadcn first"; `components/ui` holds shadcn's parts only |
+| C6, C7 | quickstart.md; the hook in `.claude/hooks`; no automatic check on GitHub besides the search for secrets |
+| C8 | "Who builds what"; at most 20 agents, each with its own folder |
+| C9 | The order of building below; no date is a reason to leave something out |
+| C10 | "How it fits together" |
+| C11 | `packages/theme`, made from the current colours and sizes before any page |
+| C12 | switch-plan.md |
+| C13, C36 | data-move.md |
+| C14 | One set of workflows for both, admin-api.md |
+| C15 | Folder `shop/`, branch `nextjs-shop` |
+| C16 | Emergency changes go to `release` and are taken over in the new shop the same day |
+| C17 | Lettermint sends; the mailbox's own records stay |
+| C18 | events-and-messages.md, "Channel for a customer" |
+| C19 | `order.refund`, `order.enter` and `order.change` are for the owner, in the dashboard only |
+| C20 | data-model.md, "How long data stays" |
+| C21 | `review_request`, `message_refusal`, notice in the checkout |
+| C22 | Findings are listed per review and closed before the next step |
+| C23, C24 | Open questions for the owner are only the four under "What only the owner can give" |
+| C25 | admin-api.md; pages and widgets inside Medusa's dashboard |
+| C26 | Bun images, `bunfig.toml`; "Own code" has no tool that needs Node.js. Pending trial 13 for the browser tests |
+| C27 | `shop/CLAUDE.md`; gitleaks before every push |
+| C28 | Four consent signals to Tag Manager; no link between Analytics and Ads |
+| C29 | No trial with money; the money checks open the final round |
+| C30 | `review`, with the order line for a real buyer |
+| C31 | Only Google Analytics counts visitors |
+| C32 | The branch is added to the existing history |
+| C33 | `settle-payment`, M3 |
+| C34 | Start values of `setting` |
+| C35 | SMS provider for Bird; the key goes in `setting`, before the final round |
+
+## Folder
+
+```text
+shop/
+├── CLAUDE.md                  rules for this folder: Tailwind, no comments, types, colours, Bun
+├── package.json, bunfig.toml, turbo.json, tsconfig.json
+├── apps/
+│   ├── medusa/
+│   │   ├── medusa-config.ts
+│   │   └── src/
+│   │       ├── modules/       dish, choices, packages, pickup, coupons, points, orders, payments,
+│   │       │                  ledger, documents, printing, people, reviews, requests, staff,
+│   │       │                  telegram, system, and the providers mollie, lettermint, bird,
+│   │       │                  telegram-chat, sign-in-link, old-password
+│   │       ├── links/
+│   │       ├── workflows/     one folder per group of contracts/workflows.md, and hooks/
+│   │       ├── api/           middlewares.ts, store/shop/, admin/shop/, wp-json/, live/
+│   │       ├── subscribers/   one folder per outside service
+│   │       ├── jobs/
+│   │       └── admin/         routes/, widgets/, i18n/, components/
+│   ├── web/
+│   │   └── src/
+│   │       ├── app/(site)/    pages; app/(payload)/ the content admin; proxy.ts the addresses
+│   │       ├── blocks/        one folder per page block
+│   │       ├── content/       collections, globals, access of Payload
+│   │       ├── features/      menu, dish, cart, checkout, order, account, search, consent,
+│   │       │                  requests, reviews, menu-designs, measuring
+│   │       ├── components/ui/ shadcn; components/ parts used by more than one feature
+│   │       └── server/        shop.ts, content.ts, session.ts
+│   └── render/                PDF and image
+├── packages/
+│   ├── shared/                contracts/shared-types.md, limits, dates
+│   ├── money/                 calculateAmounts, divideAmount, cents and euros
+│   ├── print/                 protocol and receipt layout, moved unchanged
+│   ├── connector/             the print connector, moved unchanged
+│   ├── emails/                all mail, SMS and Telegram texts
+│   └── theme/                 Tailwind theme and fonts
+├── tests/
+│   ├── browser/               one folder per part, pages/ and fixtures shared
+│   ├── carts/                 the 100 example carts with today's amounts
+│   └── load/
+└── infra/                     Dockerfiles, local compose, PostgreSQL with pgBackRest, release and restore scripts
+```
+
+**Who may use whom**: `packages/*` use no app. `web` never reads Medusa's database and `medusa` never Payload's. A feature uses another feature only through its `index.ts`. Modules in Medusa know no other module; workflows join them.
+
+## Foundation, in this order
+
+One small group builds this first, because everything else stands on it. A second agent then reads the money part line by line against Medusa's source.
+
+| Step | What | Waits for |
+| --- | --- | --- |
+| F1 | Folder, Bun workspaces, configuration, `shop/CLAUDE.md`, local start with one command | |
+| F2 | `packages/shared` and `packages/money`, with the 100 example carts written from the current code | F1 |
+| F3 | `packages/theme`, all shadcn components, header, footer, basic page | F1, trial 16 |
+| F4 | Modules `dish`, `choices`, `packages`, `pickup`, `coupons`, `points`, `orders`, `payments`, `ledger`, `system`, `staff`, with their tables and links | F2 |
+| F5 | Hooks and cart workflows | F4 |
+| F6 | Mollie provider, `place-order` and the payment workflows | F5 |
+| F7 | Cancel, refund, change, order steps, stock of choices | F6 |
+| F8 | Routes with their lists, roles, action log, confirmations, limits | F4 |
+| F9 | `queueMessage`, notification providers, `job_run`, live connection | F4 |
+| F10 | Payload with collections, sign-in, `server/shop.ts` and `server/content.ts` | F1, trial 17 |
+| F11 | Images, release and restore scripts, invented start data for building | F1 |
+
+F3, F10 and F11 run next to F2 to F9. The second reading starts when F7 is done; parts that need no money (pages, menu designs, emails, search, redirects) start as soon as F3, F4 and F10 are there.
+
+## Who builds what
+
+| Rule | Detail |
+| --- | --- |
+| One folder, one owner | A task names its files; two agents never have the same file. Shared files (`middlewares.ts`, `medusa-config.ts`, `proxy.ts`, `packages/*`) belong to the lead or the foundation group |
+| Lists instead of shared files | Commands, dashboard pages, page blocks, jobs, mail templates and settings are each one file in a folder, so adding one changes no other file |
+| Contracts first | A change to a contract is made in the document, announced, and applied everywhere in the same merge |
+| Tests with the code | Unit tests next to it, browser tests in the part's own folder. Written, not run |
+| Merging | The lead reads every branch and merges it into `nextjs-shop` |
+
+## Requirements and their home
+
+| Requirements | Main home |
+| --- | --- |
+| FR-001 to FR-007 menu and dishes | Modules `dish`, `choices`, `reviews`, `people`; features menu, dish, search |
+| FR-008 to FR-016 cart, prices, points | `packages/money`, hooks, modules `packages`, `coupons`, `points`; feature cart |
+| FR-017 to FR-027 checkout and paying | `place-order` and payment workflows, modules `orders`, `payments`, `pickup`; features checkout, order |
+| FR-028 to FR-031 customers | Module `people`, sign-in providers; feature account |
+| FR-032 to FR-045 staff | admin-api.md, modules `staff`, `telegram`, `printing`; order steps; reports from `ledger` |
+| FR-046 to FR-054 orders, refunds, tax | Refund and change workflows, `ledger`, `documents` |
+| FR-055 to FR-061 content and Google | content.md, machine-addresses.md; features consent and measuring; subscribers Google and Algolia |
+| FR-062 to FR-066 messages | events-and-messages.md, `packages/emails` |
+| FR-067 to FR-073 security and privacy | Limits, `requireStaff`, erase and clean-up, gitleaks |
+| FR-074 to FR-081 moving | data-move.md, switch-plan.md |
+| FR-082 to FR-088 running | `infra/`, jobs, Uptime Kuma, deploy rules of the current shop |
+| FR-089 tests | `tests/`, quickstart.md |
+
+| Success criteria | Shown by |
+| --- | --- |
+| SC-001, SC-004, SC-005, SC-006, SC-013 | Final round: browser tests, measurements, k6, keyboard and screen reader |
+| SC-002 | `tests/carts` |
+| SC-003, SC-010 | Rehearsals and the evening, data-move.md |
+| SC-007, SC-009, SC-014 | Pages approved by the owner, a day of test orders, the inventory checked line by line |
+| SC-008 | The list of addresses, machine-addresses.md |
+| SC-011 | Four weeks after the switch, in Google Analytics |
+| SC-012 | Tax report against the old orders, after a rehearsal |
+
+| Money rules | Built in |
+| --- | --- |
+| M1, M2, M3, M4, M7, M18 | Module `payments`, payment workflows |
+| M5 | "Rules for every workflow" |
+| M6, M8, M13, M16, M19 | Cancel, refund, change, order steps, stock of choices |
+| M9, M10, M15 | `packages/money`, hooks, module `coupons` |
+| M11, M12 | admin-api.md, events-and-messages.md |
+| M14, M17 | Module `pickup`, hook `validate`, `place-order` |
+
+## Own code, and why
+
+What was searched and refused, with numbers, is in [research.md](research.md).
+
+| Own code | Reason in one line |
+| --- | --- |
+| Mollie provider and payment table | No plugin handles an order that is not paid yet; the biggest has 33 stars |
+| `packages/money` | Medusa divides and rounds discounts differently, which moves cents and VAT |
+| Pickup times and bookings | Medusa has none |
+| Choice groups with conditions | Medusa's guide has only required text fields |
+| Four price rules of packages | The guide knows one |
+| Coupon use over account, email and phone | Medusa counts one attribute |
+| Points history | The official example stores one total, without expiry or pending points |
+| Cancel, refund and order steps around Medusa's | Medusa cancels also when the refund failed, and has no kitchen states |
+| Tax report and amount rows | Medusa's refunds have no VAT, and it has no report |
+| Roles and action log | Medusa's own are paid |
+| Dashboard pages | Medusa has no pickup board, printing, reports, requests or points |
+| Telegram commands and cards | The rules are this shop's; grammY does the transport |
+| Print queue | The connector in the shop must keep working unchanged |
+| Lettermint, Bird, sign-in link and old-password providers | Thin; Medusa has none for them |
+| Versions of dishes and packages | Medusa keeps none, and FR-055 asks to restore |
+| Page blocks, menu designs, drawings | The shop's own design |
+
+## Not proven yet
+
+| Trial | What depends on it | If it fails |
+| --- | --- | --- |
+| 9, 10 | data-move.md | Another way of writing the same records; the comparison stays |
+| 13 | Browser tests on Bun | Playwright's browser library, driven by a test tool that does run on Bun |
+| 15 | Print addresses | The part that differs moves into our own route |
+| 16 | `packages/theme` | The theme is adjusted until it matches |
+| 17 | Staff sign-in for Payload | See content.md |
+| 11, 12, 14 | Memory limits, releases, certificates and mail | They touch the server or the DNS, so they wait for the owner's word. They must be done before the first rehearsal |
+
+## What only the owner can give
+
+1. The bookkeeper's three answers (date for VAT, VAT on deposits, receipt or invoice), before F2 is finished if possible; until then today's rules count.
+2. The shop's VAT number, before the receipts are shown to customers.
+3. The Bird account and key, and the Postcode.eu key, before the final round.
+4. The word for trials 11, 12 and 14, for a copy of the live data, for the date of the switch and for every deploy.
+
+## Verification and Acceptance
+
+[quickstart.md](quickstart.md) has every check, in two groups: what may be started while building, and the one round at the end. Nothing in this plan has been run as code; it was read from the source of Medusa 2.25.5, except the two Bun trials in research.md.
+
+## Complexity Tracking
+
+| Decision | Why Needed | Simpler Alternative Rejected Because |
+| --- | --- | --- |
+| Two databases | Medusa and Payload each change their own tables | One database makes every update of one a risk for the other |
+| Order first, payment after | A payment must never exist without an order | Paying first loses money when making the order fails |
+| Own amount rows next to Medusa's totals | Medusa calculates totals again at every read, without VAT per refund | Reports from Medusa's totals can change afterwards and differ by cents |
+| `web` between Mollie, Telegram, the printer and Medusa | The addresses must stay on the shop's own address without a redirect | Opening Medusa to the internet makes more of it reachable |
+| A container only for PDF and images | Chromium needs memory in bursts and must not touch the shop | Inside the worker it can stop messages and jobs |

@@ -29,7 +29,7 @@
 
 ## Way back, for 7 days
 
-- An export brings new orders, payments, refunds, points, coupon use, message refusals, form requests and customers to the old shop, with the same numbers. This is own code: nothing ready does it.
+- An export brings new orders, payments, refunds, points, coupon use, message refusals, form requests and customers to the old shop, with the same numbers. The AI lead does this once with a throwaway script (C36); nothing ready does it.
 - Customers who made or changed a password in the new shop get a link to set it again, because WordPress cannot read Medusa's passwords.
 - The old shop and its deploy stay ready to start by hand until day 8. The old deploy file is removed after that.
 - Payments made in the new shop report to an address that the old shop answers too, so none is lost after going back.

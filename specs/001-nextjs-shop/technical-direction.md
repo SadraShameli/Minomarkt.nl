@@ -17,7 +17,7 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 | Staff screens | Medusa's own dashboard in Dutch, on its own address. Dishes, stock, coupons, orders, refunds and customers are ready. What it lacks (pickup board, printing, reports, form requests, points) is added inside it as Medusa admin pages and widgets with Medusa's own components |
 | Package manager | Bun, also for scripts and the live server |
 | Styling | Tailwind and shadcn for every page before launch. Bootstrap and the current SCSS do not move |
-| Data | Everything moves |
+| Data | Everything moves, once, by the AI lead with throwaway scripts that are not part of the shop (C36) |
 | Repository | This one, on a long-lived branch until the switch |
 | Launch | One switch, everything ready, target 9 January 2027. Nothing is ever dropped |
 | Mail | Lettermint sends the shop's emails. A normal mailbox receives people's mail, so its MX records stay with the mailbox provider |
@@ -138,7 +138,7 @@ The owner wants no money trials before building (C29). These are the remaining t
 
 | # | Trial | Passes when |
 | --- | --- | --- |
-| 9 | Import of old orders, refunds, points and passwords | Counts and sums equal, no message sent |
+| 9 | Moving old orders, refunds, points and passwords with a throwaway script | Counts and sums equal, no message sent |
 | 10 | Way back: new orders to a copy of the old shop | Orders, payments and points equal |
 | 11 | Bun on Linux with memory limits: 24 hours, load, puppeteer, sharp, Sentry, grammY and all other packages | Steady memory, no restart, cart within SC-004 |
 | 12 | Dokploy: image from GitHub, a bad version, a restore to one moment | Goes back by itself; at most 5 minutes lost, open within 2 hours, Medusa and Payload at the same moment |
@@ -191,8 +191,8 @@ This shop is too large for one task list, so it follows Spec Kit's own guides fo
 
 The owner wants up to 20 Opus 5.6 agents at medium effort, with the work planned ahead.
 
-1. **Foundation first, by a few agents:** Medusa with its own modules, Payload, sign-in, the Mollie provider, design parts and test setup. One small group first fixes amounts and rounding, order states, the payment table, the order lock, the pickup booking, once-only events and roles, because cart, checkout, staff, Telegram, printing, points, reports and the data move all wait for these. The design parts, Payload's pages, the menu designs, redirects and the reading half of the data move can start next to it.
-2. **Then side by side:** each agent owns one part with its own folder, such as menu, cart, checkout, account, staff orders, Telegram, printing, email, Google, content or the data move. Two agents never edit the same files.
+1. **Foundation first, by a few agents:** Medusa with its own modules, Payload, sign-in, the Mollie provider, design parts and test setup. One small group first fixes amounts and rounding, order states, the payment table, the order lock, the pickup booking, once-only events and roles, because cart, checkout, staff, Telegram, printing, points, reports and the data move all wait for these. The design parts, Payload's pages, the menu designs and redirects can start next to it. The lead writes the scripts for the data move there too (C36).
+2. **Then side by side:** each agent owns one part with its own folder, such as menu, cart, checkout, account, staff orders, Telegram, printing, email, Google or content. Two agents never edit the same files.
 3. **Tasks say so:** every task in `tasks.md` names its files, what it waits for and which agent group takes it.
 4. **One lead** reviews and merges every branch. Agent branches are called `nextjs-shop-<part>`, so the lock recognises them. Nobody runs a test, lint, format or type check while building.
 5. **One test round at the very end:** after every line is written, refactored and merged, and before going live. It is split over many agents at once: lint, types, unit tests, and browser tests per part. The old shop's tests are not run.

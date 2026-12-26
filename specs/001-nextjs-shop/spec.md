@@ -33,6 +33,7 @@ The current shop is replaced by a new one that does everything customers and sta
 - Q: Do review requests go out? → A: Yes, by email, with a notice and a way to refuse at checkout and a stop link in each mail.
 - Q: Who may write a review? → A: Everyone; reviews from real buyers are marked.
 - Q: Is anything tried with money before building? → A: No. Paying, refunds and VAT are checked in the one test round at the end.
+- Q: How do the old orders move? → A: Once, by the AI lead, with throwaway scripts; no import program in the shop.
 - Q: How much do we build ourselves? → A: As little as possible, and only what is absolutely needed. Medusa's features come first. The same goes for all custom code of the current shop and every library: research first, established solutions first. Hard constraint.
 - Q: How are screens made? → A: Staff use Medusa's own dashboard on a separate address; it is extended, never rebuilt. The site's own screens use shadcn's blocks and components as much as possible, also its logins. An own component only if there is absolutely no other way. Hard constraint.
 - Q: When do tests and lints run? → A: Only at the absolute end, after every single line of code is written and refactored, and before going live. New unit and browser tests are written with the code. Hard constraint.
@@ -314,7 +315,7 @@ A visitor asks for catering, sends a question or signs up for the newsletter. St
 **Moving and running**
 
 - **FR-074**: Everything under "Data that moves" in the inventory MUST move, each record with its old number kept for reference. Existing order numbers stay visible and searchable, and new numbers continue after the highest old one. An opt-out MUST still work after the move. A message, print or statistic that the old shop already sent MUST NOT be sent again.
-- **FR-075**: The move MUST be repeatable and MUST report every record that was skipped or changed.
+- **FR-075**: The move is one-time work with scripts that are thrown away afterwards, not a part of the shop (C36). It MUST give the same result each time it starts from an empty database, and MUST report every record that was skipped or changed.
 - **FR-076**: The move itself MUST NOT send a message, print a receipt or change points. Every unpaid order is checked with the payment provider before the last copy.
 - **FR-077**: Payments, refunds and chargebacks that started in the old shop MUST be processed in the new shop, also when their message arrives after the switch.
 - **FR-078**: From the start of the last copy, the old shop MUST accept no change and send no message. Only one shop may ever send messages, take payments or print. Visitors see when ordering opens again.

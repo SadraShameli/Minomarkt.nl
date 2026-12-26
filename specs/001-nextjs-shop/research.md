@@ -91,7 +91,7 @@ Most of the 38,756 script lines and 34,025 style lines are replaced or disappear
 | Part | Use | Checked and refused | Own code that is left, and why |
 | --- | --- | --- | --- |
 | Dishes, categories, stock | Medusa's official WooCommerce guide for the catalogue; it is a guide, not a ready importer | Magento example (older); small migrators (46 downloads, or from 2022) | Choices, allergens, deposits, packages. Photos go to Payload with the pages |
-| Orders, customers, refunds, points | Medusa's own services, which keep a given date. Its WooCommerce guide, served to agents through Medusa's docs tool, focuses on the catalogue and says it can also support orders and customers: ask it first | The normal order workflow recalculates tax; the normal refund would call Mollie | The import |
+| Orders, customers, refunds, points | Medusa's own services, which keep a given date. Its WooCommerce guide, served to agents through Medusa's docs tool, focuses on the catalogue and says it can also support orders and customers: ask it first | The normal order workflow recalculates tax; the normal refund would call Mollie | One-time throwaway scripts (C36) |
 | Old order numbers and VAT | Medusa's custom order number; old VAT amounts saved next to the tax line | Recalculating: can differ by a cent | Setting the counter past the highest old number |
 | Pages and articles | Payload's own import functions and the official WordPress block reader | payload-wordpress-migrator (67 downloads), wp2payload (1 star) | One mapping per block |
 | Repository | Medusa's starter layout with Turborepo, Next.js and Medusa side by side, installed with Bun | pnpm: refused by the owner (C26) | None. Bun is not in Medusa's documentation, but it is proven below |
@@ -154,7 +154,7 @@ Not tried: Linux and Dokploy, puppeteer, Sentry, uploads with sharp, a long run,
 - **Photo folders** must work at launch: Payload's own folders, which can hold folders. Payload calls them beta, so its version is pinned and every update checks them first. Old folders move one to one.
 - **Payload's admin** accepts Medusa's staff sign-in through Payload's own custom sign-in, so there is one staff account with one second step. `payload-totp` (170 stars) is refused (C3). To prove in a trial.
 - **Error reporting settings** are stored in Medusa and read while running: sampling and removing personal data follow at once, a new key after a restart from the dashboard. To prove in a trial: Sentry can read a stored rate for each trace.
-- **Way back after the switch:** own code, described in [switch-plan.md](switch-plan.md).
+- **Way back after the switch:** a one-time script (C36), described in [switch-plan.md](switch-plan.md).
 
 ## 5. Numbers and sources
 

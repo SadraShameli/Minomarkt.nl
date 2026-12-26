@@ -1,0 +1,74 @@
+# Quickstart: Starting and Checking the New Shop
+
+**Plan**: [plan.md](plan.md) | **Rule**: C6 in [owner-constraints.md](owner-constraints.md)
+
+The command names below are fixed now and made in foundation steps F1 and F11. Everything runs with Bun.
+
+## While building: start and look
+
+Needed: Bun 1.5.0 and Docker. Run from `shop/`.
+
+| Command | Does |
+| --- | --- |
+| `bun install` | Installs all parts |
+| `bun run local` | Starts PostgreSQL, Redis, Medusa, the worker, the site and the render container, with invented dishes, customers and orders |
+| `bun run local:empty` | The same with an empty shop |
+| `bun run mails` | Shows every mail, SMS and Telegram text |
+| `bun run printer` | A pretend printer for the connector |
+
+Payments use Mollie's test mode only in the final round. While building, a pretend Mollie on the own computer answers paid, failed, expired, late, double or not at all, chosen on its page. It is for looking at screens and proves nothing about money.
+
+Tests, lint, format, type check and test builds are blocked by the hook until the final round.
+
+## The final round
+
+Only after every line of the whole project is written, refactored and merged, and after the owner's word. `bun run final-round` starts everything side by side and gives one report. After fixes only the failed parts run again, then the whole round once more.
+
+| # | Part | Passes when |
+| --- | --- | --- |
+| 1 | Release image, built once | It starts and becomes healthy. This image goes live |
+| 2 | Money checks 1 to 8 of [technical-direction.md](technical-direction.md), in Mollie's test mode | All as described there |
+| 3 | The 100 example carts (SC-002) | Every amount equals the current shop to the cent |
+| 4 | Types, ESLint, Stylelint, Prettier, Knip | No finding |
+| 5 | Unit tests, and Medusa's kit for modules and workflows | All green |
+| 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit | All green |
+| 7 | 50 people ordering at once (SC-006) | No lost or double order, no overbooked time, no server error |
+| 8 | Speed (SC-004, SC-005) | Cart and checkout twice as fast; page measures good |
+| 9 | Keyboard, screen reader, WCAG 2.2 AA (SC-013) | No finding |
+| 10 | Every old address (SC-008) | Right page, at most one redirect |
+| 11 | Structured data per page type | No errors at Google's check |
+| 12 | Everything closed that must be closed: addresses of Medusa, other people's orders, roles, limits | Refused, and written down |
+| 13 | Restore, and going back to an earlier version | Within the limits of FR-083 and FR-085 |
+
+### Flows the browser tests follow
+
+Each is one story of [spec.md](spec.md), with its scenarios:
+
+1. Order a dish with a required choice and a paid extra; pay online; the order page says paid.
+2. The same with paying in the shop, without an email address: the SMS is queued.
+3. A payment that fails, is paid again, and is paid after the hold ended.
+4. Two people take the last place, and the last portion.
+5. A package, a coupon, points and the welcome offer; each refusal with its text.
+6. A preorder dish, and one for another day.
+7. New order to picked up, delayed, not picked up, and cancelled with a refund, in the dashboard and in Telegram.
+8. Refund one dish; enter an order; change a paid order.
+9. Print, print again, and a printer that does not answer.
+10. New account, sign-in link, Google, another email address and its undo, order again, saved dishes, allergens.
+11. The owner's ten everyday changes.
+12. Cookie choices, and what is loaded after each.
+13. Catering, contact and newsletter.
+14. The six menu designs and their files.
+
+## Looked at by people
+
+| What | Who |
+| --- | --- |
+| Every page type next to the current shop, phone and computer (SC-007) | Owner |
+| A full day of test orders (SC-009) | Staff |
+| Every mail on a phone, in light and dark | Lead |
+| The inventory, line by line (SC-014) | Lead, then owner |
+| A real receipt from the shop's own printer | Owner |
+
+## Only on the owner's word
+
+A copy of the live data, trials on the server or with DNS, every deploy, the date of the switch, one real payment on the evening, messages to real customers, and deleting old data.

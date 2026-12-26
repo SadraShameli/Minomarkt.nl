@@ -41,6 +41,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C33 | A double payment, or a payment for a cancelled order, is paid back by itself, with a message to staff and customer | Yes |
 | C34 | The live values in inventory.md are right; the new shop starts with them | Yes |
 | C35 | SMS goes through Bird. The owner makes the account and gives the key before the final test round | Yes |
+| C36 | The old orders, and with them all other old data, move once, by the AI lead with throwaway scripts. No import program, import screen or tests for it in the new shop. Every run starts from an empty database and is compared to the cent | Yes |
 
 ## Independent reviews
 
