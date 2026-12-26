@@ -7,7 +7,7 @@ const FILLED_IN = {
     firstName: 'Noor',
     lastName: '',
     note: '',
-    phone: '020 123 4567',
+    phone: '020 000 1234',
     pickup: { day: '2027-01-13', end: '18:15', start: '18:00' },
     pickupConfirmed: true,
     reviewRefused: false,

@@ -177,7 +177,7 @@ The private page calls `returned` once, on the server, before it shows anything,
 - `orders/[id]` takes the visible number. The number alone gives nothing.
 - `OrderView` holds nothing about staff: no internal note, person or reason.
 - Name, phone, email, note and key never go to a measuring event, a log or Sentry. The events of the checkout hold only what today's hold.
-- The checkout allows scripts and frames only from Mollie besides our own and the ones the cookie choice allows.
+- The checkout allows scripts and frames only from Mollie besides our own and the ones the cookie choice allows. `proxy.ts` writes this as a Content-Security-Policy with a new nonce per visit, in Next.js's own way (`lib/checkout-policy.ts`), on `/afrekenen/` and `/afrekenen/order-pay/`: the pages of the checkout's own layout, which always open with a full load. Tag Manager and Clarity are allowed until statistics are refused, Google's ads only after a yes to marketing, and on the private pay page neither. The header is about scripts, frames and workers only, so photos, reports to Sentry and other calls are not touched. Other pages have no nonce, so their caching stays
 - The amount to pay is never taken from the browser; the total that was shown is only compared.
 
 ## Measuring

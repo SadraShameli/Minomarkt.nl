@@ -197,6 +197,19 @@ async function readCoupons(
     );
 }
 
+export async function codeThatStandsAlone(
+    scope: MedusaContainer,
+    codes: readonly string[],
+): Promise<string | null> {
+    if (codes.length === 0) {
+        return null;
+    }
+    const coupons = await readCoupons(scope, codes);
+    return (
+        codes.find((code) => coupons.get(code)?.rule.stands_alone) ?? null
+    );
+}
+
 function isNamed(
     { categoryIds, dishId }: CouponLine,
     dishes: readonly string[],
@@ -367,9 +380,8 @@ export function checkCoupon(
         return { code: ProblemCode.CouponUsed, values: { code } };
     }
     const lonely =
-        rule.stands_alone && others.length > 0
-            ? coupon
-            : others.find((other) => other.rule.stands_alone);
+        others.find((other) => other.rule.stands_alone) ??
+        (rule.stands_alone && others.length > 0 ? coupon : undefined);
     if (lonely) {
         return {
             code: ProblemCode.CouponStandsAlone,

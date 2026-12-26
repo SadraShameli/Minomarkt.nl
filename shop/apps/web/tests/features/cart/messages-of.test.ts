@@ -183,6 +183,42 @@ describe('messages of the cart', () => {
         ).toEqual([text]);
     });
 
+    it('tells what a code that stands alone took out', () => {
+        const problem = {
+            code: 'coupon_stands_alone',
+            values: { code: 'ALLEEN' },
+        } as const;
+        const after = cart({
+            changes: ['ZOMER10', 'points'].map((name) => ({
+                name,
+                problem,
+                subject: 'coupon' as const,
+            })),
+            coupons: [{ ...COUPON, code: 'ALLEEN' }],
+        });
+        expect(
+            textsOf(
+                event(
+                    { code: 'ALLEEN', kind: 'add_coupon' },
+                    after,
+                    cart({ coupons: [COUPON] }),
+                ),
+            ),
+        ).toEqual([
+            'Kortingscode "ALLEEN" is toegepast.',
+            'Kortingscode "ZOMER10" is uit je winkelmandje gehaald: kortingscode "ALLEEN" werkt niet samen met een andere kortingscode.',
+            'Je Mino Punten-korting is verwijderd: kortingscode "ALLEEN" werkt niet samen met Mino Punten.',
+        ]);
+        expect(
+            textsOf({
+                ...event({ kind: 'set_points', points: 80 }, cart()),
+                problem,
+            }),
+        ).toEqual([
+            'Je Mino Punten kunnen op dit moment niet worden ingewisseld.',
+        ]);
+    });
+
     it('says nothing about a changed amount', () => {
         expect(
             textsOf(

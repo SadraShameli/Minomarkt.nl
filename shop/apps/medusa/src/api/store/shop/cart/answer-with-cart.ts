@@ -7,6 +7,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import type { z } from 'zod';
 
 import { readProblem } from '../../../../lib/problem.ts';
+import { againWhenShort } from '../../../../workflows/cart/again-when-short.ts';
 import { readNotes } from '../../../../workflows/cart/write-notes.ts';
 import { readCartView } from '../../../../workflows/cart-reading/read-cart-view.ts';
 import { requireOwnCart } from '../../../../workflows/checkout/own-cart.ts';
@@ -89,7 +90,7 @@ export async function changeCart<Input>(
             cartId,
         });
         const { discountOrder } = await readNotes(scope, cartId);
-        await start(input);
+        await againWhenShort(() => start(input));
         return readCartView(
             scope,
             cartId,

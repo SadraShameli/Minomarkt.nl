@@ -21,7 +21,7 @@ describe('cleanPhone', () => {
     });
 
     it('accepts a fixed line', () => {
-        expect(cleanPhone('020 123 4567')).toBe('+31201234567');
+        expect(cleanPhone('020 000 1234')).toBe('+31200001234');
     });
 
     it.each(['', '   ', '06', '061234567', '06123456789', 'bel 0612345678'])(
