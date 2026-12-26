@@ -66,8 +66,9 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/api/<collection>/...` of Payload | One published photo by its name is open to everyone. Everything else only for the owner. `/api/media` stands outside the `matcher` of `proxy.ts`: where a proxy runs, Next.js keeps only the first 10 MB of a body and cuts off the rest without an error (read in `body-streams.js`), and a photo may be 20 MB | P06 |
 | `/api/requests/challenge`, `/api/requests/start` | Spam check of the forms | P22 |
 | `/api/measuring/refusal` | Refusing statistics | P26 |
+| `/api/menu/dishes/<address>`, `/api/menu/packages/<address>` | `GET`: what the window of a dish or package needs, with the few settings it shows. Never kept by the browser; the site's server reads it through `readDish` and `readPackage`, and from the menu when the limit "Product options" is reached | P11 |
 
-Payload's collections never have the names `requests`, `measuring`, `afmelden`, `mail-events` or `shop-check`.
+Payload's collections never have the names `requests`, `measuring`, `menu`, `afmelden`, `mail-events` or `shop-check`.
 
 | Special address | Does | Part |
 | --- | --- | --- |
