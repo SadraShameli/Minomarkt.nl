@@ -71,9 +71,12 @@ export class Store {
             dishId: await this.findDish(),
             pieces: 1,
         });
-        const pickup = (await this.freeTimes(cartId)).at(-1);
+        const { otherDays } = await this.status();
+        const pickup = (await this.freeTimes(cartId)).findLast(
+            (time) => !otherDays.some(({ day }) => day === time.day),
+        );
         if (pickup === undefined) {
-            throw new Error('The invented shop has no free time.');
+            throw new Error('The invented shop has no free ordinary time.');
         }
         const { amounts } = await this.send(`/${cartId}/details`, CartView, {
             details: {

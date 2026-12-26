@@ -11,6 +11,7 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { throwProblem } from '../../lib/problem.ts';
 import { findGoneOfDish, withoutGone } from './gone-parts.ts';
 import { photosOfNow } from './photos-of-now.ts';
+import { onlyLater } from './product-fields.ts';
 import { readEarlierVersion, requireSameVersion } from './read-version.ts';
 import type { RestoredParts, RestorePart } from './staff-work.ts';
 import {
@@ -54,6 +55,7 @@ const planDishRestore = createStep(
         const stored = await readDishChoiceRows(container, productId);
         const left = withoutGone(earlier, gone);
         const choices = putChoicesBack(left.choices, stored.choices);
+        const details = left.details ?? before.details;
         const wanted = {
             ...left,
             choices: choices
@@ -64,7 +66,10 @@ const planDishRestore = createStep(
                     variant_id,
                 }))
                 .toSorted(byChoice),
-            details: left.details ?? before.details,
+            details: details && {
+                ...details,
+                publish_at: onlyLater(details.publish_at),
+            },
             photos: now.photos,
         };
         const plan: DishPlan = await planDish(

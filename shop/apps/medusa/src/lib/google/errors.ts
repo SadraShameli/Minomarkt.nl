@@ -29,6 +29,9 @@ export type GoogleFault = (typeof GoogleFault)[keyof typeof GoogleFault];
 
 export const GoogleAction = {
     Connect: 'connect',
+    ReadLocation: 'read_location',
+    ReadMenu: 'read_menu',
+    SendMenu: 'send_menu',
     SignIn: 'sign_in',
 } as const;
 
@@ -46,7 +49,10 @@ export type ThrownFault = z.infer<typeof ThrownFault>;
 const Answered = z.union([
     z
         .object({
-            response: z.object({ data: z.unknown(), status: z.number() }),
+            response: z.object({
+                data: z.unknown().optional(),
+                status: z.number(),
+            }),
         })
         .transform(({ response: { data, status } }) => ({ data, status })),
     z

@@ -182,7 +182,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `blocked_address` | `email_key`, reason (does not exist, complaint), time, released by |
 | `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time, `old_id` (unique) |
 | `stock_alert` | dish, email address, confirmed, sent, stopped |
-| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted) and its end, result without contact. It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
+| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted; for a copy the data, for erasing who it is about until it is done) and its end, result without contact. It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
 
 ### `reviews`
 
@@ -299,4 +299,4 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |
 | Backups | 35 days | Backup tool |
 
-Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo, Algolia and Lettermint as far as they hold them. Amounts, VAT and dishes stay.
+Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo and Algolia as far as they hold them. Lettermint has no call to delete a message; what it holds goes by itself after 28 days. Amounts, VAT and dishes stay.

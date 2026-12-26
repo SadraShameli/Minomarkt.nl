@@ -1,6 +1,14 @@
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
+import type { ShopPages } from '~/features/order/shop-pages';
+
 import { facts } from '../findability/structured-data/facts';
+
+export const EXAMPLE_PAGES: ShopPages = {
+    contactUrl: '/contact/',
+    orderUrl: '/producten/',
+    privacyUrl: '/privacybeleid/',
+};
 
 export const EXAMPLE_SETTINGS: SiteSettings = {
     ...facts.settings,

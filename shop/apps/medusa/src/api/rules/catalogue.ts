@@ -29,6 +29,7 @@ export const catalogue: PartRules = {
         {
             roles: Object.values(Role),
             widgets: hide(
+                'core:MetadataSection',
                 'core:ProductMediaSection',
                 'core:ProductOptionSection',
                 'core:ProductSalesChannelSection',
@@ -54,6 +55,7 @@ export const catalogue: PartRules = {
             '/admin/shop/dishes/export',
             '/admin/shop/offers',
             '/admin/shop/offers/:id',
+            '/admin/shop/price-history',
             '/admin/shop/terms',
             '/admin/shop/terms/:id',
             '/admin/shop/versions',

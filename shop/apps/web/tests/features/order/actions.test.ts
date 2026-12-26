@@ -89,6 +89,16 @@ describe('paying an order', () => {
         await expect(submitPayment(online)).resolves.toEqual({ problem });
     });
 
+    it('shows the order when Mollie gives no answer', async () => {
+        doors.retryPayment.mockResolvedValue({
+            code: ProblemCode.PaymentUnanswered,
+            values: {},
+        });
+        await expect(submitPayment(online)).resolves.toEqual({
+            next: PRIVATE_PAGE,
+        });
+    });
+
     it('sends nothing for a wrong number', async () => {
         const order = { ...ORDER, number: '../cart' };
         await expect(submitPayment({ ...online, order })).resolves.toBeNull();

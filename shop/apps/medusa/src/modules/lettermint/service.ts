@@ -39,7 +39,17 @@ const KEY_FAULTS: ReadonlySet<SendFaultName> = new Set([
     SendFaultName.KeyRefused,
 ]);
 
+const Picture = z.object({
+    content: z.base64(),
+    content_id: z.string().min(1),
+    content_type: z.string().min(1),
+    filename: z.string().min(1),
+});
+
+export type Picture = z.infer<typeof Picture>;
+
 export const MailContent = z.object({
+    attachments: z.array(Picture).optional(),
     headers: z.record(z.string(), z.string()),
     html: z.string().min(1),
     replyTo: z.string().min(1),
@@ -79,6 +89,7 @@ function mailOf({
     to,
 }: MailNotification): EmailMessage {
     return {
+        ...(content.attachments && { attachments: content.attachments }),
         from,
         headers: content.headers,
         html: content.html,
@@ -93,6 +104,14 @@ function mailOf({
         text: content.text,
         to: [to],
     };
+}
+
+function withOwnPictures({ attachments = [], html }: MailContent): string {
+    return attachments.reduce(
+        (shown, { content, content_id: id, content_type: type }) =>
+            shown.replaceAll(`cid:${id}`, `data:${type};base64,${content}`),
+        html,
+    );
 }
 
 function openProject(sendingToken: string): Lettermint {
@@ -170,7 +189,7 @@ export class LettermintService extends AbstractNotificationProviderService {
             await keepMessage(details.message, {
                 buttons: [],
                 channel: MessageChannel.Email,
-                html: content.html,
+                html: withOwnPictures(content),
                 kind: template,
                 receiver: to,
                 subject: content.subject,

@@ -16,7 +16,6 @@ import { buttonVariants } from '~/components/ui/button';
 import {
     OrderAmounts,
     type OrderAround,
-    OrderButtons,
     OrderExtra,
     type OrderExtraLine,
     OrderLines,
@@ -26,6 +25,7 @@ import {
     OrderSteps,
     OrderTone,
 } from '~/features/order';
+import { OrderButtons } from '~/features/order/order-buttons';
 import { ReceiptLinks } from '~/features/receipt';
 import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
@@ -182,7 +182,6 @@ function ExtraLines({
                     <OrderButtons
                         access={{ key: null, number: order.number }}
                         buttons={buttons}
-                        view={order}
                     />
                 </div>
             )}
@@ -317,7 +316,6 @@ export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
                                 <OrderButtons
                                     access={access}
                                     buttons={state.buttons}
-                                    view={order}
                                 />
                             </div>
                         </OrderCard>

@@ -7,11 +7,11 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
 import {
     NewOfferBody,
-    type OfferForOwner,
     OffersQuestion,
     readOffers,
     startMakingOffer,
 } from '../../../../workflows/catalogue/offer-overview.ts';
+import type { OfferForOwner } from '../../../../workflows/catalogue/offer-shapes.ts';
 import { readInput } from '../../../read-input.ts';
 
 export async function GET(
@@ -19,8 +19,8 @@ export async function GET(
     response: MedusaResponse<{ offers: OfferForOwner[] }>,
 ): Promise<void> {
     await requireStaff(scope, auth, StaffAction.CatalogueEdit);
-    const { dish } = readInput(OffersQuestion, query);
-    response.json({ offers: await readOffers(scope, dish) });
+    const question = readInput(OffersQuestion, query);
+    response.json({ offers: await readOffers(scope, question) });
 }
 
 export async function POST(
