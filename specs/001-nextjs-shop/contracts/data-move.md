@@ -76,6 +76,7 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 - **VAT:** Medusa calculates VAT again when it reads an order. With the plain rate of 9% or 21%, 10 of 41 ordinary orders differed by a cent, and all 19 with a package discount differed. So the tax line gets the exact rate (old VAT divided by the amount without VAT), and the real rate and the old cents in its `data`. Our reports use `amount_row`.
 - **Another collector:** name and phone of somebody else who collects go to `metadata.collector` (`{ name, phone }`) on the shipping address of the order. The address itself holds the customer.
 - **Refunded orders:** Medusa lowers an order's total after a refund. The comparison therefore counts the refund back.
+- **Received:** `order_record.received_at` is filled for every old order that the old shop received, also when it was cancelled later: the moment it was paid, or placed when it was to be paid in the shop. Without it a cancelled order is missing in "Totaal" of the reports, because it then looks like one that was never received. It stays empty for an order that was never paid and never received.
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
 - **Passwords:** the old password works once and is then replaced by a new hash.
 - **Back to WooCommerce:** all order hooks are switched off during the script, also the one that counts sales per dish (`ProductSales`), or dishes get wrong sales numbers.
