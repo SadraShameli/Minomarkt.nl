@@ -122,8 +122,9 @@ async function readLostCoupons(
     cart: ShopCart,
     codesBefore: readonly string[],
     { coupons }: CalculatedCart,
+    welcomeCode: string | null,
 ): Promise<CheckedCoupon[]> {
-    const lost = lostCodes(codesBefore, coupons);
+    const lost = lostCodes(codesBefore, coupons, welcomeCode);
     if (lost.length === 0) {
         return [];
     }
@@ -233,6 +234,7 @@ export async function readCartView(
         cart,
         [...new Set([...codesBefore, ...cart.notes.discountOrder])],
         calculated,
+        welcomeCode,
     );
     return CartView.parse({
         mark: markOf(cart, order),

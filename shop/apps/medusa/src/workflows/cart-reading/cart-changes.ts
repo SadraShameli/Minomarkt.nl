@@ -48,10 +48,14 @@ function changeOfLine(name: string, problem: ShopProblem): CartChange[] {
 export function lostCodes(
     codesBefore: readonly string[],
     coupons: readonly CheckedCoupon[],
+    welcomeCode: string | null,
 ): string[] {
     const staying = coupons.filter(staysOnCart).map(({ code }) => code);
     return codesBefore.filter(
-        (code) => code !== POINTS_DISCOUNT && !staying.includes(code),
+        (code) =>
+            code !== POINTS_DISCOUNT &&
+            code !== welcomeCode &&
+            !staying.includes(code),
     );
 }
 
