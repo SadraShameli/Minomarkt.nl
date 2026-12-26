@@ -74,7 +74,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the same text gets the same size as today, and nothing falls out of a column
   - Tests: `fit-search.test.ts`: fits at once, fits at the smallest, eight steps
 
-- [ ] **P24-T008 [P] Kit: dishes and lists**
+- [x] **P24-T008 [P] Kit: dishes and lists**
   - Files: `apps/web/src/features/menu-designs/kit/items/` with item row, item name, item list, grouped items, sizes, labels, extra price of a side, legend, section title, subtitle, chips, facts
   - Does: the parts of `assets/scripts/menu-book-tv/variants/kit` for text, in Tailwind
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`

@@ -60,7 +60,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## On, off and offers
 
-- [ ] **P10-T009** Write on and off, with tests against a started Medusa.
+- [x] **P10-T009** Write on and off, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/set-availability.ts`, `M/workflows/catalogue/read/read-availability.ts`, `M/workflows/catalogue/availability.test.ts`, `M/api/admin/shop/availability/route.ts`, `M/jobs/return-availability.ts`
   - Holds: the table "On and off" of the plan; search as today; next Dutch midnight also when the clock changes; person and time
   - Lines: FR-035, Switch a dish or choice on or off
