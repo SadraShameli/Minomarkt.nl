@@ -59,6 +59,11 @@ export const catalogue: PartRules = {
             },
             zone: 'product.details',
         },
+        {
+            roles: Object.values(Role),
+            widgets: { 'widget:dish-list-actions': { order: -1 } },
+            zone: 'product.list',
+        },
     ],
     rules: [
         ...reads(

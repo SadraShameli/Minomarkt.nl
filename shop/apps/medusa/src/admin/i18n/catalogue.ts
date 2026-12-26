@@ -472,7 +472,8 @@ export const catalogue = {
     },
     export: 'Exporteren',
     import: {
-        agree: '{{amount}} gerechten opslaan',
+        agree_one: '{{count}} gerecht opslaan',
+        agree_other: '{{count}} gerechten opslaan',
         amounts: {
             changed: '{{amount}} gewijzigd.',
             new: '{{amount}} nieuw.',
