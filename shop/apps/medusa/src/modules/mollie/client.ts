@@ -255,7 +255,7 @@ async function readRows<Row>(
     return done(rows);
 }
 
-async function readRowsSince<Row extends { createdAt: string }>(
+export async function readRowsSince<Row extends { createdAt: string }>(
     schema: z.ZodType<Row>,
     readPage: (mollie: MollieClient, part: PagePart) => Promise<PageAtMollie>,
     since: Date,
