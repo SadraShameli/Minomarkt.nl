@@ -8,18 +8,19 @@ import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { generateSync } from 'otplib';
 import { z } from 'zod';
 
+import { staff } from '../../../infra/start-data/data/customers.ts';
 import { OUTPUT_FOLDER, readSetting } from './settings.ts';
 
 export const StaffPerson = {
-    Owner: 'owner',
-    Staff: 'staff',
+    Owner: 'eigenaar',
+    Staff: 'medewerker',
 } as const;
 
 export type StaffPerson = (typeof StaffPerson)[keyof typeof StaffPerson];
 
 const PASSWORD_SETTINGS = {
-    owner: 'LOCAL_OWNER_PASSWORD',
-    staff: 'LOCAL_STAFF_PASSWORD',
+    eigenaar: 'LOCAL_OWNER_PASSWORD',
+    medewerker: 'LOCAL_STAFF_PASSWORD',
 } as const satisfies Readonly<Record<StaffPerson, string>>;
 
 const CODE_TIME = 30_000;
@@ -39,7 +40,11 @@ const factorAnswer = z.object({
 });
 
 export function emailOf(person: StaffPerson): string {
-    return `${person}@example.test`;
+    const found = staff.find(({ key }) => key === person);
+    if (found === undefined) {
+        throw new Error(`The invented data has no ${person}.`);
+    }
+    return found.email;
 }
 
 export function passwordOf(person: StaffPerson): string {

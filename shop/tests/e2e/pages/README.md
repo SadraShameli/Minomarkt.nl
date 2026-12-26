@@ -11,6 +11,7 @@ Each part has its own folder next to this one: `tests/e2e/<part>/<name>.spec.ts`
 ## A test
 
 ```ts
+import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
 import { FlowTag } from '../../flows.ts';
 import { expect, test } from '../fixtures/shop.ts';
 
@@ -19,7 +20,7 @@ test(
     { tag: FlowTag.PayOnline },
     async ({ mollie, page }) => {
         await page.goto('/menu/');
-        await mollie.answer('paid');
+        await mollie.answer(PaymentChoice.Paid);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     },
 );
@@ -34,11 +35,11 @@ A test that follows one of the 14 flows carries its `FlowTag`. The final round i
 | `page` | A visitor on the site |
 | `newVisitor()` | One more visitor, with an own cart and address |
 | `ownerPage`, `staffPage` | The dashboard, signed in. A test that signs out, changes a role or resets the second step makes an own person first: all tests share these two |
-| `mollie` | `answer()` works on the pretend and the real test page. `answerOnlyPretend()` is for late, double, no answer and refunds |
-| `messages` | The mails, SMS and Telegram texts that the local shop kept |
+| `mollie` | `answer()` works on the pretend page and on Mollie's real test page. Late, double, no answer and `answerRefunds()` exist only on the pretend page |
+| `messages` | The mails, SMS and Telegram texts that the local shop kept, the newest first. Use an own receiver per test, so no older message is found |
 
 Every page may call only this computer and Mollie. Any other call is stopped, and the test fails with its address.
 
 ## Before a run
 
-The shop runs with `bun run local`, and the messages with `bun run mails`. The tests read the addresses from `.env.local`.
+The shop runs with `bun run local`. The tests read the addresses from `.env.local`.
