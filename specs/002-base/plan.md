@@ -64,7 +64,8 @@ No shadcn and no Payload screen is in this part.
 | Asking a service only whether a key works (Telegram, Brevo, Algolia, Lettermint, Bird, Postcode.eu) | Nothing | Allowed: it reads and changes nothing | On |
 | Signing in at Google: connecting the shop's Google account, and customers' sign-in | Nothing | Allowed: Google only gives a permission. No menu, dish or figure goes out | On |
 
-| Looking up an address at Postcode.eu, and error reports to Sentry | Nothing | Allowed | On |
+| Looking up an address at Postcode.eu | Nothing | Allowed | On |
+| Error reports to Sentry, and the good turns of jobs to Uptime Kuma | Nothing | Nothing | On |
 
 The two rows with keys and signing in are there because the owner and staff prepare the new shop before the switch, while it still runs in `test` ([switch-plan.md](../001-nextjs-shop/switch-plan.md#before-the-evening)). They have own names, `key-check` and `google-sign-in`, so no other call can use them. The addresses of staff stand in `TEST_RECEIVERS`, so invitations and password links reach them.
 

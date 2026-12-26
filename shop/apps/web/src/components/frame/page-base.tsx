@@ -33,7 +33,11 @@ export function PageBase({ children }: { children: ReactNode }) {
     );
 
     return (
-        <html data-scroll-behavior="smooth" lang="nl">
+        <html
+            className="has-[[data-site-footer]]:bg-primary-200"
+            data-scroll-behavior="smooth"
+            lang="nl"
+        >
             <head>{Early && <Early />}</head>
             <body>
                 {providers.reduceRight(

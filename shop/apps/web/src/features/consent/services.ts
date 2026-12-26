@@ -81,6 +81,11 @@ export const SERVICES: readonly ConsentService[] = [
                 '14 dagen met "Ingelogd blijven", anders tot je de browser sluit, hooguit 2 dagen',
             ),
             cookie(
+                'mino_signed_in',
+                'Onthoudt dat je bent ingelogd, zonder gegevens over jou',
+                'Even lang als je ingelogd blijft',
+            ),
+            cookie(
                 '__Host-mino_account_link',
                 'Bewaart de link uit je e-mail tot je op de knop klikt',
                 'Tot je de link gebruikt, hooguit 1 uur',

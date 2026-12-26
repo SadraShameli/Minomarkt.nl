@@ -14,6 +14,7 @@ const settings = {
     REDIS_URL: 'redis://example.test:6379',
     SITE_ADDRESS: 'https://shop.example.test',
     SITE_KEY: SECRET,
+    SITE_URL: 'http://127.0.0.1:3000',
 } as const;
 
 function loadEnvironment() {
