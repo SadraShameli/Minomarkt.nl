@@ -12,9 +12,9 @@ import {
     type MetadataFacts,
 } from '~/features/findability';
 import { readPageLinks, readSite, type RecordView } from '~/server/content';
-import { readSettings, readStatus } from '~/server/shop';
+import { readSettings } from '~/server/shop';
+import { readShopFacts } from '~/views/parts/read-shop-facts';
 import { answerOrNull } from '~/views/parts/shop-answer';
-import { shopFactsOf } from '~/views/parts/shop-facts';
 
 const ORDER_PAGE: Crumb = { address: '/producten/', name: 'Eten bestellen' };
 const PRIVACY_ADDRESS = '/privacybeleid/';
@@ -42,21 +42,14 @@ export const readMetadataFacts = cache(async (): Promise<MetadataFacts> => {
 });
 
 export const readPageFacts = cache(async () => {
-    const [settings, status, site, links] = await Promise.all([
-        readSettings(),
-        readStatus(),
-        readSite(),
+    const [links, shop] = await Promise.all([
         readPageLinks(),
+        readShopFacts(),
     ]);
     return {
         orderPage: crumbOf(links.order, ORDER_PAGE),
         privacyUrl: links.privacy?.address ?? PRIVACY_ADDRESS,
-        shop: shopFactsOf({
-            links,
-            settings: answered(settings),
-            site,
-            status: answered(status),
-        }),
+        shop: shop ?? notFound(),
     };
 });
 

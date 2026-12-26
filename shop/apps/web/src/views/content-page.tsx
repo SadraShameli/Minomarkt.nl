@@ -90,10 +90,7 @@ export async function ContentPage({
                 <OpenPageView page={page} searchParams={searchParams} />
             )}
             <BlockBoundary name="page-records">
-                <PageRecords
-                    address={page.address}
-                    searchParams={searchParams}
-                />
+                <PageRecords address={page.address} />
             </BlockBoundary>
         </main>
     );

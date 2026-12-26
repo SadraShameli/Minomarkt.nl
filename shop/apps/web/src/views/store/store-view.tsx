@@ -21,6 +21,7 @@ import { OpeningPhoto } from '../parts/opening-photo';
 import { firstBlock, otherBlocks } from '../parts/page-blocks';
 import { PanelTitle } from '../parts/panel-title';
 import { galleryOf, PhotoStrip, StripKind } from '../parts/photo-strip';
+import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
 import { Rest } from '../parts/rest';
 import { SiteText } from '../parts/site-text';
 import {
@@ -190,7 +191,10 @@ export async function StoreView({ page, searchParams }: ViewProps) {
     const map = firstBlock(blocks, 'google-map');
     const opening = openingOf(hero, page);
     const gallery = galleryOf(photos);
-    const visit = await readVisit(map);
+    const [visit, trail] = await Promise.all([
+        readVisit(map),
+        readPageBreadcrumb(page).then(trailOf),
+    ]);
 
     return (
         <Panels>
@@ -221,6 +225,7 @@ export async function StoreView({ page, searchParams }: ViewProps) {
                 }
                 text={opening.text}
                 title={opening.title}
+                trail={trail}
             />
             {departments && <DepartmentsPanel block={departments} />}
             {gallery && (

@@ -28,8 +28,10 @@ vi.mock('~/server/page-password', () => ({ readOpenedPage }));
 vi.mock('~/server/shop', () => ({ readSettings }));
 vi.mock('~/views/block-boundary', () => ({ BlockBoundary: 'boundary' }));
 vi.mock('~/views/page-records', () => ({ PageRecords: 'page-records' }));
-vi.mock('~/views/index', () => ({
+vi.mock('~/views/password/password-view', () => ({
     PasswordView: 'password-view',
+}));
+vi.mock('~/views/index', () => ({
     pickView: () => 'plain',
     VIEWS: { plain: 'plain-view' },
 }));

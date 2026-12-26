@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OpenPage } from '~/server/content';
 import { ArticleRecords, PageRecords } from '~/views/page-records';
 
-import { facts, SITE } from '../features/findability/structured-data/facts';
-import { blockOf, NO_SEARCH, openPage, textOf } from './page';
+import { facts } from '../features/findability/structured-data/facts';
+import { blockOf, openPage, textOf } from './page';
 
 const { door, shop } = vi.hoisted(() => ({
     door: {
@@ -52,10 +52,10 @@ function typesOf(element: null | ReactElement<Shown>): unknown[] {
     return nodesOf(element).map((node) => node['@type']);
 }
 
-function recordsOf(changes: Partial<OpenPage>, searchParams = NO_SEARCH) {
+function recordsOf(changes: Partial<OpenPage>) {
     const page = openPage(changes);
     door.readPage.mockResolvedValue(page);
-    return PageRecords({ address: page.address, searchParams });
+    return PageRecords({ address: page.address });
 }
 
 beforeEach(() => {
@@ -108,40 +108,12 @@ describe('the records of a page', () => {
         ).not.toContain('FAQPage');
     });
 
-    it('list the dishes of the order page only without filters', async () => {
-        shop.readMenu.mockResolvedValue({
-            categories: [],
-            dishes: [
-                {
-                    address: 'pizza',
-                    categoryIds: [],
-                    hiddenFromList: false,
-                    id: '1',
-                    name: 'Pizza',
-                },
-            ],
-        });
-        const order = {
-            address: '/producten/',
-            blocks: [blockOf('product-overview')],
-            id: 'order',
-        };
-        expect(nodesOf(await recordsOf(order))).toContainEqual(
-            expect.objectContaining({
-                '@type': 'CollectionPage',
-                mainEntity: expect.objectContaining({
-                    itemListElement: [
-                        expect.objectContaining({
-                            url: `${SITE}/product/pizza/`,
-                        }),
-                    ],
-                }),
-            }),
-        );
-        const filtered = Promise.resolve({ _product_search: 'soep' });
-        expect(typesOf(await recordsOf(order, filtered))).not.toContain(
-            'CollectionPage',
-        );
+    it('leave the list and the breadcrumb to the order page', async () => {
+        const blocks = [blockOf('product-overview')];
+        expect(typesOf(await recordsOf({ blocks, id: 'order' }))).toEqual([
+            'Organization',
+            'WebSite',
+        ]);
     });
 
     it.each(['account-dashboard', 'cart', 'checkout', 'menu-board'])(
@@ -153,14 +125,12 @@ describe('the records of a page', () => {
 
     it('are not there for a page with a password', async () => {
         door.readPage.mockResolvedValue({ ...openPage(), needsPassword: true });
-        expect(
-            await PageRecords({ address: '/x/', searchParams: NO_SEARCH }),
-        ).toBeNull();
+        expect(await PageRecords({ address: '/x/' })).toBeNull();
     });
 
-    it('stay away when the shop gives no answer', async () => {
+    it('fail loud when the shop gives no answer', async () => {
         shop.readStatus.mockResolvedValue({ code: 'busy', values: {} });
-        expect(await recordsOf({})).toBeNull();
+        await expect(recordsOf({})).rejects.toThrow('busy');
     });
 });
 
