@@ -94,6 +94,7 @@ const PageRow = z.object({
 
 const PageDocument = z.object({
     blocks: Rows,
+    createdAt: z.string().optional(),
     meta: SearchTexts,
     photo: z.unknown(),
     text: z.unknown(),
@@ -221,6 +222,7 @@ export interface ClosedPage extends PageSummary {
 
 export interface OpenPage extends PageSummary {
     readonly blocks: readonly ContentBlock[];
+    readonly madeAt?: string;
     readonly needsPassword: false;
     readonly photo: PhotoView | null;
     readonly searchDescription: string;
@@ -420,13 +422,20 @@ async function openPageOf(
     summary: PageSummary,
     page: unknown,
 ): Promise<OpenPage> {
-    const { blocks: rows, meta, photo, text } = PageDocument.parse(page);
+    const {
+        blocks: rows,
+        createdAt: madeAt,
+        meta,
+        photo,
+        text,
+    } = PageDocument.parse(page);
     const views = await Promise.all(
         rows.map((row) => viewOfBlock(row, fieldsOfBlock)),
     );
     return {
         ...summary,
         blocks: views.filter(notNull),
+        madeAt,
         needsPassword: false,
         photo: photoOf(photo),
         searchDescription: meta.description,

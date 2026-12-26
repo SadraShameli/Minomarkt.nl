@@ -105,7 +105,14 @@ const DAY = '2027-01-09T12:00:00.000Z';
 const LIVE = { _status: 'published', updatedAt: DAY };
 const DRAFT = { _status: 'draft', updatedAt: DAY };
 
-const ABOUT = { ...LIVE, address: 'over-ons', id: 1, title: 'Over ons' };
+const MADE = '2025-03-08T20:19:43.000Z';
+const ABOUT = {
+    ...LIVE,
+    address: 'over-ons',
+    createdAt: MADE,
+    id: 1,
+    title: 'Over ons',
+};
 const PLANNED = { ...DRAFT, address: 'gepland', id: 2, title: 'Gepland' };
 const CLOSED = {
     ...LIVE,
@@ -182,6 +189,7 @@ describe('a page', () => {
         expect(page).toMatchObject({
             address: '/over-ons/',
             id: '1',
+            madeAt: MADE,
             needsPassword: false,
             title: 'Over ons',
         });
