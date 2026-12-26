@@ -1395,6 +1395,22 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
+        "done_at": {
+          "name": "done_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
         "file": {
           "name": "file",
           "type": "text",
@@ -1587,6 +1603,15 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_privacy_request_file_ends_at\" ON \"privacy_request\" (\"file_ends_at\") WHERE deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_privacy_request_done_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_privacy_request_done_at\" ON \"privacy_request\" (\"done_at\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "privacy_request_pkey",

@@ -3,8 +3,8 @@ import { BROWSER_TESTS, findTests, SHOP_FOLDER } from './missing.ts';
 export const Stage = {
     Prepare: 'prepare',
     Together: 'together',
-    LocalShop: 'local shop',
-    ReleaseImage: 'release image',
+    Shop: 'shop',
+    TestShop: 'test shop',
     ByHand: 'by hand',
 } as const;
 
@@ -15,6 +15,8 @@ export interface Step {
     readonly command?: readonly [string, ...string[]];
     readonly folder?: string;
     readonly id: string;
+    readonly inTestMode?: true;
+    readonly isGate?: true;
     readonly lane?: string;
     readonly name: string;
     readonly needs?: readonly string[];
@@ -22,7 +24,6 @@ export interface Step {
     readonly stage: Stage;
 }
 
-export const IMAGE_STEP = 'image';
 export const RESULTS = '.local/final-round';
 
 export const PARTS: ReadonlyMap<number, string> = new Map([
@@ -104,7 +105,6 @@ function browserStep(
     step: Pick<Step, 'byHand' | 'id' | 'name' | 'part'>,
     files: readonly string[],
     browsers: readonly string[],
-    stage: Stage = Stage.LocalShop,
 ): Step {
     return {
         ...step,
@@ -113,10 +113,9 @@ function browserStep(
             ...files,
             ...browsers.map((browser) => `--project=${browser}`),
             `--output=${RESULTS}/${step.id}`,
-            ...(stage === Stage.LocalShop ? [] : ['--no-deps']),
         ),
         needs: files,
-        stage,
+        stage: Stage.Shop,
     };
 }
 
@@ -167,14 +166,16 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
         },
         {
             command: ['bun', 'infra/final-round/image/main.ts'],
-            id: IMAGE_STEP,
+            id: 'image',
+            isGate: true,
             name: 'Alle programma’s draaien op deze versie',
             part: 1,
-            stage: Stage.ReleaseImage,
+            stage: Stage.Shop,
         },
         {
             command: script('test:integration', 'tests/money'),
             id: 'money',
+            inTestMode: true,
             lane: 'medusa',
             name: 'Geldcontroles 1 tot en met 8',
             needs: MONEY_TESTS,
@@ -286,20 +287,31 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
             Browsers.Phone,
         ),
         {
+            command: ['bun', 'infra/final-round/image/main.ts'],
+            id: 'test-shop',
+            inTestMode: true,
+            isGate: true,
+            name: 'De testwinkel draait op deze versie',
+            part: 7,
+            stage: Stage.TestShop,
+        },
+        {
             command: script('test:load', 'tests/load/ordering.js'),
             id: 'ordering',
+            inTestMode: true,
             name: '50 bestellingen tegelijk',
             needs: ['tests/load/ordering.js'],
             part: 7,
-            stage: Stage.ReleaseImage,
+            stage: Stage.TestShop,
         },
         {
             command: ['bun', 'tests/load/check-after.ts'],
             id: 'orders-counted',
+            inTestMode: true,
             name: 'Geen bestelling kwijt of dubbel',
             needs: ['tests/load/check-after.ts'],
             part: 7,
-            stage: Stage.ReleaseImage,
+            stage: Stage.TestShop,
         },
         {
             command: script('test:load', 'tests/load/cart.ts'),
@@ -307,13 +319,12 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
             name: 'Winkelmandje twee keer zo snel',
             needs: ['tests/load/cart.ts'],
             part: 8,
-            stage: Stage.ReleaseImage,
+            stage: Stage.Shop,
         },
         browserStep(
             { id: 'page-speed', name: 'Snelheid van de pagina’s', part: 8 },
             [PAGE_SPEED],
             Browsers.Phone,
-            Stage.ReleaseImage,
         ),
         handStep(
             8,

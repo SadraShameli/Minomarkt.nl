@@ -20,8 +20,6 @@ export const LONGEST_TEXT = 100;
 export const SHOP_CURRENCY = 'EUR';
 export const SHORTEST_ENGAGEMENT_MS = 1;
 
-const MOST_ITEMS = 200;
-
 const text = z.string().min(1).max(LONGEST_TEXT);
 const euros = z.number().nonnegative();
 
@@ -46,7 +44,7 @@ export const OrderEvent = z.strictObject({
             currency: z.literal(SHOP_CURRENCY),
             value: euros,
             payment_type: z.enum(PaymentType).optional(),
-            items: z.array(Item).min(1).max(MOST_ITEMS),
+            items: z.array(Item).min(1),
             engagement_time_msec: z.literal(SHORTEST_ENGAGEMENT_MS),
             session_id: z.string().regex(/^\d+$/).optional(),
         }),

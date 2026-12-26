@@ -48,6 +48,11 @@ export const access: PartRules = {
             role: Access.Site,
         },
         {
+            address: '/internal/state',
+            method: Method.Get,
+            role: Access.Site,
+        },
+        {
             address: '/internal/staff/exchange',
             method: Method.Post,
             role: Access.Site,

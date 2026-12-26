@@ -58,6 +58,22 @@ describe('the steps', () => {
         expect(new Set(steps.map(({ id }) => id)).size).toBe(steps.length);
     });
 
+    it('look at the version before anything else in a shop', () => {
+        for (const stage of [Stage.Shop, Stage.TestShop]) {
+            const first = steps.find((step) => step.stage === stage);
+
+            expect(first?.isGate).toBe(true);
+        }
+    });
+
+    it('use the mode test only for money and many people at once', () => {
+        const parts = steps
+            .filter(({ inTestMode }) => inTestMode)
+            .map(({ part }) => part);
+
+        expect(new Set(parts)).toEqual(new Set([2, 7]));
+    });
+
     it('can all be started or ticked by hand', () => {
         for (const { byHand, command } of steps) {
             expect(command ?? byHand).toBeDefined();
@@ -124,10 +140,10 @@ describe('a round that is not green', () => {
         expect(report).toContain('--done restore');
     });
 
-    it('stays open while the release image does not run', () => {
-        const report = writeReport(roundWith({ image: null }));
+    it('stays open while there is no shop in the mode test', () => {
+        const report = writeReport(roundWith({ ordering: null }));
 
-        expect(report).toMatch(/\| 1 \| .* \| Nog open \|/);
+        expect(report).toMatch(/\| 7 \| .* \| Nog open \|/);
         expect(report).toContain('shop/.env.release');
     });
 

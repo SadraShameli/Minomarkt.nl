@@ -82,6 +82,8 @@ export interface CheckedCoupon {
     readonly promotionId: string | null;
 }
 
+const Address = z.string().trim().toLowerCase().pipe(z.email());
+
 const StoredPromotions = z.array(
     z.object({
         id: z.string(),
@@ -355,12 +357,20 @@ export function discountOf(
         : { ...counted, kind, amountCents: value };
 }
 
+export function staysOnCart({ problem }: CheckedCoupon): boolean {
+    return (
+        problem === null ||
+        (problem.code === ProblemCode.CouponEmail &&
+            problem.values.address === CouponAddress.Missing)
+    );
+}
+
 function cleanAddresses({ customer, email }: ShopCart): string[] {
     return [
         ...new Set(
             [email, customer?.email].flatMap((address) => {
-                const cleaned = address?.trim().toLowerCase();
-                return cleaned ? [cleaned] : [];
+                const cleaned = Address.safeParse(address);
+                return cleaned.success ? [cleaned.data] : [];
             }),
         ),
     ];
@@ -471,16 +481,17 @@ export async function checkCoupons(
             others: accepted,
             use,
         });
-        if (problem === null) {
-            accepted.push(coupon);
-        }
-        answers.push({
+        const checked: CheckedCoupon = {
             code,
             discount:
                 problem === null ? discountOf(coupon, cart.lines) : null,
             problem,
             promotionId: coupon.promotionId,
-        });
+        };
+        if (staysOnCart(checked)) {
+            accepted.push(coupon);
+        }
+        answers.push(checked);
     }
     return answers;
 }

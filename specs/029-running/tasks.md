@@ -99,13 +99,13 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Releasing
 
-- [ ] **P29-T015** [P] Describe the applications.
+- [x] **P29-T015** [P] Describe the applications.
   - Files: `infra/release/{applications,dokploy,make-applications}.ts`, `infra/release/dokploy.test.ts`
   - Holds: `web`, `medusa`, `worker`, `render`, `postgres`, `redis` and `step`, for live and test; memory limits of the overall plan; process limit; health check; the disks: photos (site and PostgreSQL), database, room for changes that wait to be sent, Redis, files of measuring; the whole "Update config" for each, because Dokploy fills in nothing once a part of it is given: "start first" with rollback for `web`, `medusa` and `render`, "stop first" with rollback for `worker`, "stop first" for PostgreSQL and Redis; started again after every stop, also a normal one; the list of paths that the staff address lets through, and 404 for the rest; the redirect of the owner's second domain to the shop, temporary as now, by the server in front; time to stop of 2 minutes for Medusa, longer than a call to Mollie; schedules for the copies, the restore test and the steps of a release; names of settings without values; Dokploy's own alerts for memory and disk
   - Lines: FR-085, FR-086; The second domain of the owner that sends visitors to the shop, for now with a temporary redirect
   - Waits for: P01-T022
   - Done when: `dokploy.test.ts` compares the paths of the staff address with machine-addresses.md and finds `/static`, `/store`, `/internal`, `/hooks` and `/health` closed; `worker` is never started before the old one stopped; a new server gets all applications from this list, and a question to Dokploy is repeated while a start never is
-- [ ] **P29-T016** [P] Write the release and the way back.
+- [x] **P29-T016** [P] Write the release and the way back.
   - Files: `infra/release/{release,step,go-back}.ts`, `infra/release/release.test.ts`
   - Holds: the seven steps of the plan; the form `first` of the plan's "The first release", with the check at the new server's address and stopping the programs as its way back; opening every category, dish and package once after the check; `check-shop.ts` of T013 called by its path, `infra/watch/check-shop.ts`, so this task does not wait for the pages; output without addresses or answers of Dokploy
   - Lines: FR-085

@@ -1,0 +1,409 @@
+import {
+    authenticate,
+    defineMiddlewares,
+    errorHandler,
+    getAuthContextFromJwtToken,
+} from '@medusajs/framework/http';
+import type {
+    AuthContext,
+    MedusaNextFunction,
+    MedusaRequest,
+    MedusaResponse,
+    MiddlewareRoute,
+} from '@medusajs/framework/http';
+import {
+    ContainerRegistrationKeys,
+    MedusaError,
+} from '@medusajs/framework/utils';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Channel, Role } from '@minomarkt/shared/values/people';
+import { captureException } from '@sentry/bun';
+
+import { readProblem, throwProblem } from '../lib/problem.ts';
+import { throwUnauthorized } from '../lib/session.ts';
+import { requireCustomer } from '../modules/people/access/require-customer.ts';
+import {
+    actorOf,
+    logView,
+    writeRefused,
+} from '../modules/staff/access/log.ts';
+import {
+    LOG_DETAILS,
+    LoggedAction,
+    LogSubject,
+} from '../modules/staff/access/log-details.ts';
+import {
+    hasRole,
+    requireStaff,
+    requireStaffSettingUp,
+} from '../modules/staff/access/require-staff.ts';
+import { applyLimits } from './limits/apply.ts';
+import { hasSiteKey } from './limits/visitor.ts';
+import { findRule, RULES } from './rules/index.ts';
+import { Access, Method } from './rules/types.ts';
+import type { Rule, StaffRule } from './rules/types.ts';
+
+const DASHBOARD = '/app';
+const STAFF = '/admin';
+const OWN_STAFF = '/admin/shop';
+const SITE_ONLY = ['/internal', '/store'];
+const SIGN_IN_BY_NAME = '/auth/user';
+
+const STAFF_ACTOR = 'user';
+const CUSTOMER_ACTOR = 'customer';
+
+const READING: readonly string[] = [Method.Get, 'HEAD'];
+
+const UNAVAILABLE = 503;
+const UNAVAILABLE_TEXT =
+    'De winkel is even niet bereikbaar. Probeer het zo nog eens.';
+
+const REFUSED = 400;
+
+const STATUS_OF: Readonly<Partial<Record<ProblemCode, number>>> = {
+    [ProblemCode.AlreadyDone]: 409,
+    [ProblemCode.Busy]: 409,
+    [ProblemCode.ChangedMeanwhile]: 409,
+    [ProblemCode.ConfirmationUsed]: 409,
+    [ProblemCode.NeedsConfirmation]: 409,
+    [ProblemCode.NotAllowed]: 403,
+    [ProblemCode.NotFound]: 404,
+    [ProblemCode.SecondStepNeeded]: 403,
+    [ProblemCode.SignInFailed]: 401,
+    [ProblemCode.TooManyAttempts]: 429,
+    [ProblemCode.WrongPassword]: 401,
+};
+
+type Call = MedusaRequest & { auth_context?: AuthContext };
+
+interface Visit {
+    readonly address: string;
+    readonly rule: Rule | null;
+}
+
+interface Caller {
+    readonly customerId?: string;
+    readonly person?: StaffPerson;
+}
+
+function decode(path: string): string | null {
+    try {
+        return `/${path
+            .split('/')
+            .filter((segment) => segment !== '')
+            .map(decodeURIComponent)
+            .join('/')}`;
+    } catch {
+        return null;
+    }
+}
+
+export function readVisit({
+    method,
+    path,
+}: Pick<MedusaRequest, 'method' | 'path'>): Visit {
+    const address = decode(path);
+    if (address === null) {
+        return { address: path, rule: null };
+    }
+    const rule = findRule(method, address);
+    return {
+        address,
+        rule: rule === findRule(method, path) ? rule : null,
+    };
+}
+
+function isUnder(address: string, start: string): boolean {
+    return `${address.toLowerCase()}/`.startsWith(`${start}/`);
+}
+
+function isUnauthorized(error: unknown): boolean {
+    return (
+        MedusaError.isMedusaError(error) &&
+        error.type === MedusaError.Types.UNAUTHORIZED
+    );
+}
+
+function readWho(
+    request: Call,
+    response: MedusaResponse,
+    actor: string,
+): Promise<void> {
+    const read = authenticate(actor, ['session', 'bearer'], {
+        allowUnauthenticated: true,
+    });
+    return new Promise((resolve, reject) => {
+        Promise.resolve(
+            read(request, response, (fault?: unknown) =>
+                fault === undefined ? resolve() : reject(fault),
+            ),
+        ).catch(reject);
+    });
+}
+
+function readToken({ headers, scope }: Call): AuthContext | null {
+    const { http } = scope.resolve(ContainerRegistrationKeys.CONFIG_MODULE)
+        .projectConfig;
+    return getAuthContextFromJwtToken(
+        headers.authorization,
+        http.jwtSecret ?? '',
+        ['bearer'],
+        ['*'],
+        http.jwtPublicKey,
+        http.jwtVerifyOptions ?? http.jwtOptions,
+    );
+}
+
+async function stillCounts(
+    { scope }: Call,
+    auth: AuthContext,
+): Promise<boolean> {
+    if (auth.actor_type !== STAFF_ACTOR) {
+        return false;
+    }
+    if (!auth.actor_id) {
+        return true;
+    }
+    try {
+        await requireStaffSettingUp(scope, auth);
+        return true;
+    } catch (error) {
+        if (isUnauthorized(error)) {
+            return false;
+        }
+        throw error;
+    }
+}
+
+async function refuseOldSignIn(request: Call): Promise<void> {
+    const kept: AuthContext | undefined = request.session?.auth_context;
+    if (kept && !(await stillCounts(request, kept))) {
+        delete request.session.auth_context;
+    }
+    const token = readToken(request);
+    if (token && !(await stillCounts(request, token))) {
+        throwUnauthorized();
+    }
+}
+
+async function logRefusal(
+    { method, scope }: Call,
+    address: string,
+    person: StaffPerson,
+): Promise<void> {
+    if (READING.includes(method) && !isUnder(address, OWN_STAFF)) {
+        return;
+    }
+    const details = LOG_DETAILS[LoggedAction.AddressOpen].safeParse({
+        address,
+        method,
+        problem: ProblemCode.NotAllowed,
+    });
+    if (details.success) {
+        await writeRefused(scope, actorOf(person), {
+            action: LoggedAction.AddressOpen,
+            channel: Channel.Dashboard,
+            details: details.data,
+            subject: null,
+        });
+    }
+}
+
+async function requireRuleRole(
+    request: Call,
+    address: string,
+    { action, role }: StaffRule,
+): Promise<StaffPerson> {
+    const person = await requireStaff(
+        request.scope,
+        request.auth_context,
+        action,
+    );
+    if (!hasRole(person, role)) {
+        await logRefusal(request, address, person);
+        throwProblem(ProblemCode.NotAllowed, {});
+    }
+    return person;
+}
+
+async function refuseUnknown(
+    request: Call,
+    response: MedusaResponse,
+    address: string,
+): Promise<false> {
+    if (!isUnder(address, STAFF)) {
+        response.sendStatus(404);
+        return false;
+    }
+    const person = await requireStaffSettingUp(
+        request.scope,
+        request.auth_context,
+    );
+    await logRefusal(request, address, person);
+    return throwProblem(ProblemCode.NotAllowed, {});
+}
+
+async function readCaller(
+    request: Call,
+    response: MedusaResponse,
+    address: string,
+    rule: Rule,
+): Promise<Caller> {
+    switch (rule.role) {
+        case Role.Owner:
+        case Role.Staff:
+        case Access.SettingUp: {
+            if (!request.auth_context) {
+                await readWho(request, response, STAFF_ACTOR);
+            }
+            const person =
+                rule.role === Access.SettingUp
+                    ? await requireStaffSettingUp(
+                          request.scope,
+                          request.auth_context,
+                      )
+                    : await requireRuleRole(request, address, rule);
+            return { person };
+        }
+        case Access.Customer:
+            await readWho(request, response, CUSTOMER_ACTOR);
+            return requireCustomer(request.scope, request.auth_context);
+        case Access.StaffSignIn:
+            if (
+                !isUnder(rule.address, SIGN_IN_BY_NAME) &&
+                rule.method !== Method.Delete
+            ) {
+                await refuseOldSignIn(request);
+            }
+            return {};
+        case Access.Invited:
+        case Access.Machine:
+        case Access.Open:
+        case Access.Site:
+            return {};
+    }
+}
+
+function needsSiteKey(address: string, { role }: Rule): boolean {
+    return (
+        role === Access.Site ||
+        role === Access.Customer ||
+        SITE_ONLY.some((start) => isUnder(address, start))
+    );
+}
+
+function subjectOfView(address: string, rule: Rule): string | undefined {
+    const place = rule.address
+        .split('/')
+        .findIndex((segment) => segment.startsWith(':'));
+    return LogSubject.safeParse(address.split('/')[place]).data;
+}
+
+async function logIfView(
+    { scope }: Call,
+    address: string,
+    rule: Rule,
+    person: StaffPerson | undefined,
+): Promise<void> {
+    if (!person || !('view' in rule) || !rule.view) {
+        return;
+    }
+    const screen = rule.address.slice(1).replaceAll('/', '-');
+    await logView(scope, {
+        channel: Channel.Dashboard,
+        person: actorOf(person),
+        screen,
+        subject: subjectOfView(address, rule) ?? screen,
+    });
+}
+
+async function mayPass(
+    request: Call,
+    response: MedusaResponse,
+): Promise<boolean> {
+    const { address, rule } = readVisit(request);
+    if (isUnder(address, DASHBOARD)) {
+        return true;
+    }
+    if (rule === null) {
+        return refuseUnknown(request, response, address);
+    }
+    if (needsSiteKey(address, rule) && !hasSiteKey(request)) {
+        response.sendStatus(404);
+        return false;
+    }
+    const { customerId, person } = await readCaller(
+        request,
+        response,
+        address,
+        rule,
+    );
+    const isWithinLimits = await applyLimits({
+        customerId,
+        request,
+        response,
+        rule,
+        staffId: person?.id,
+    });
+    if (isWithinLimits) {
+        await logIfView(request, address, rule, person);
+    }
+    return isWithinLimits;
+}
+
+export async function guard(
+    request: Call,
+    response: MedusaResponse,
+    next: MedusaNextFunction,
+): Promise<void> {
+    let passes: boolean;
+    try {
+        passes = await mayPass(request, response);
+    } catch (error) {
+        if (readProblem(error) || isUnauthorized(error)) {
+            throw error;
+        }
+        captureException(error);
+        response.status(UNAVAILABLE).json({ message: UNAVAILABLE_TEXT });
+        return;
+    }
+    if (passes) {
+        next();
+    }
+}
+
+export function bodyRoutes(rules: readonly Rule[]): MiddlewareRoute[] {
+    return rules.flatMap(({ address, body, method }) =>
+        body === undefined
+            ? []
+            : [{ bodyParser: body, matcher: address, methods: [method] }],
+    );
+}
+
+const answerOtherErrors = errorHandler();
+
+export function answerError(
+    error: unknown,
+    request: MedusaRequest,
+    response: MedusaResponse,
+    next: MedusaNextFunction,
+): Promise<void> | void {
+    if (error instanceof URIError) {
+        response.sendStatus(REFUSED);
+        return;
+    }
+    const problem = readProblem(error);
+    if (problem === null) {
+        return answerOtherErrors(error, request, response, next);
+    }
+    response.status(STATUS_OF[problem.code] ?? REFUSED).json(problem);
+}
+
+export default defineMiddlewares({
+    errorHandler: answerError,
+    routes: [
+        { matcher: '/', middlewares: [guard] },
+        ...bodyRoutes(RULES),
+    ],
+});
