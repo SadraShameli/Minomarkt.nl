@@ -355,14 +355,9 @@ The lead sends the owner: green or red, the number of orders, customers and dish
 
 Planned 01:00 | at most 5 min | ready by 07:30 | measured: – | decides: lead
 
-1. Write the present `MEDUSA_PUBLISHABLE_KEY` of Dokploy down in `evening/out/prepared-key`, because way back 1 needs it. Then read the key with which the site asks Medusa. It belongs to the database, so the one of the prepared shop does not count any more:
-
-```bash
-ask medusa <<<"SELECT token FROM api_key WHERE type = 'publishable' AND revoked_at IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT 1"
-```
-
-2. In Dokploy, in the environment of the shop: `MEDUSA_PUBLISHABLE_KEY` gets that key, and `SHOP_MODE` gets `live`. Save. All five programs `web`, `medusa`, `worker`, `render` and `step` read both from there.
-3. Open the environment again and read both lines back. Look that the settings of each of the five programs still say `${{environment.SHOP_MODE}}`, and that the description of `step` holds no `live`.
+1. Write the present `MEDUSA_PUBLISHABLE_KEY` of Dokploy down in `evening/out/prepared-key`, because way back 1 needs it. The key belongs to the database. The release of step 13 reads the new one and writes it in Dokploy by itself, so leave the line as it is.
+2. In Dokploy, in the environment of the shop: `SHOP_MODE` gets `live`. Save. All five programs `web`, `medusa`, `worker`, `render` and `step` read it from there.
+3. Open the environment again and read the line back. Look that the settings of each of the five programs still say `${{environment.SHOP_MODE}}`, and that the description of `step` holds no `live`.
 
 - **Good:** all of that. No program runs, so nothing can start in the wrong mode; the new value counts from step 13.
 - **When it fails:** set it again.
@@ -379,7 +374,7 @@ gh run list --repo "$GITHUB_REPO" --workflow shop-release.yml --limit 1
 gh run watch --repo "$GITHUB_REPO" <number of that run>
 ```
 
-It saves the data, changes the tables, starts the four programs, asks each for commit and mode, and looks at the home page, menu, cart and checkout at the new server's own address, with the shop's host name and ordering off.
+It saves the data, changes the tables, writes the publishable key of the new database in Dokploy, starts the four programs, asks each for commit and mode, and looks at the home page, menu, cart and checkout at the new server's own address, with the shop's host name and ordering off.
 
 - **Good:** the last line is `The shop runs <COMMIT>`. `inside postgres 'gosu postgres pgbackrest info'` shows a copy of tonight.
 - **"The form first is refused":** the description of `step` still names a live version of an earlier evening. Take `live` out of it, look why it was there, and start again with another tag.

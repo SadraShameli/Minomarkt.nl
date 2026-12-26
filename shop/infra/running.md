@@ -108,7 +108,7 @@ GitHub, "Release the shop", "Run workflow", `go-back`. All four programs get the
 
 ### The first release
 
-Only on the evening of the switch and in part 13, by a tag `shop-release-first-<name>`. It looks at the new server's own address, expects ordering to be off, and **stops all programs** when something fails, because there is nothing to go back to. It is refused once the shop was live.
+Only on the evening of the switch and in part 13, by a tag `shop-release-first-<name>`. It looks at the new server's own address, expects ordering to be off, and **stops all programs** when something fails, because there is nothing to go back to. It is refused once the shop was live. `MEDUSA_PUBLISHABLE_KEY` may still be empty: every release reads the key from the database after Medusa's tables are made, and writes it in the environment before the programs start.
 
 ## Restore
 
