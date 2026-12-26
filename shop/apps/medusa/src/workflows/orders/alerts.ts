@@ -14,6 +14,7 @@ import {
 
 type OrderAlertKind =
     | typeof AlertKind.Chargeback
+    | typeof AlertKind.OrderCancelled
     | typeof AlertKind.OrderNew
     | typeof AlertKind.PointsFailed
     | typeof AlertKind.PointsNegative

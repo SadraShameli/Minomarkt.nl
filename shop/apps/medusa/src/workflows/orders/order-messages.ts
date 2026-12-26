@@ -111,6 +111,23 @@ export const readMessageOrderStep = createStep(
     ) => new StepResponse(await readMessageOrder(container, orderId, state)),
 );
 
+export interface UnpaidMessage {
+    readonly attemptId: string | null;
+    readonly isWanted: boolean;
+    readonly mayPay: boolean;
+}
+
+export function unpaidKey(orderId: string, attemptId: string | null): string {
+    return `order:${orderId}:${MessageKind.OrderUnpaid}:${attemptId ?? 'none'}`;
+}
+
+function smsOfCancel(
+    { contact, number }: CustomerOrder,
+    unpaid: boolean,
+) {
+    return { name: contact.firstName, number, unpaid };
+}
+
 export function queueConfirmation(order: WorkflowData<MessageOrder>): void {
     const mail = transform({ order }, ({ order: { customer, orderId } }) => ({
         subject: { type: SubjectType.Order, id: orderId },
@@ -144,5 +161,64 @@ export function queueConfirmation(order: WorkflowData<MessageOrder>): void {
                 kind: MessageKind.OrderReceivedShort,
             })),
         ).config({ name: 'queue-order-received-short' });
+    });
+}
+
+export function queueCancelled(
+    order: WorkflowData<MessageOrder>,
+    isWanted: WorkflowData<boolean>,
+): void {
+    when('cancel-of-received-order', { isWanted }, (given) =>
+        given.isWanted,
+    ).then(() => {
+        const cancelled = queueMessage(
+            transform({ order }, ({ order: { customer, orderId } }) => ({
+                subject: { type: SubjectType.Order, id: orderId },
+                values: { order: customer },
+                smsValues: smsOfCancel(customer, false),
+                key: `order:${orderId}:${MessageKind.OrderCancelled}`,
+                kind: MessageKind.OrderCancelled,
+            })),
+        ).config({ name: 'queue-order-cancelled' });
+        when(
+            'cancel-message-is-off',
+            { cancelled },
+            (queued) => queued.cancelled === MESSAGE_OFF,
+        ).then(() => {
+            queueMessage(
+                transform({ order }, ({ order: { customer, orderId } }) => ({
+                    subject: { type: SubjectType.Order, id: orderId },
+                    values: { order: customer },
+                    key: `order:${orderId}:${MessageKind.OrderCancelledShort}`,
+                    kind: MessageKind.OrderCancelledShort,
+                })),
+            ).config({ name: 'queue-order-cancelled-short' });
+        });
+    });
+}
+
+export function queueUnpaid(
+    order: WorkflowData<MessageOrder>,
+    unpaid: WorkflowData<UnpaidMessage>,
+): void {
+    when('cancel-of-unpaid-order', { unpaid }, (given) =>
+        given.unpaid.isWanted,
+    ).then(() => {
+        queueMessage(
+            transform({ order, unpaid }, (given) => {
+                const { customer, orderId, payAddress } = given.order;
+                const { attemptId, mayPay } = given.unpaid;
+                return {
+                    subject: { type: SubjectType.Order, id: orderId },
+                    values: {
+                        order: customer,
+                        payAddress: mayPay ? payAddress : null,
+                    },
+                    smsValues: smsOfCancel(customer, true),
+                    key: unpaidKey(orderId, attemptId),
+                    kind: MessageKind.OrderUnpaid,
+                };
+            }),
+        ).config({ name: 'queue-order-unpaid' });
     });
 }
