@@ -302,13 +302,15 @@ export function useLayers(
     }, []);
 
     const footerTop = useCallback((): number => {
-        const footer = footerOf();
-        const edge = footer ? edges.current.get(footer) : undefined;
-
-        return Math.max(
-            edge ?? 0,
-            footer?.getBoundingClientRect().top ?? 0,
+        const above = layers.current.at(-2)?.panel;
+        const cut = parseFloat(
+            above?.style.getPropertyValue('--layer-cut') ?? '',
         );
+        const edge = above
+            ? above.getBoundingClientRect().bottom - (cut || 0)
+            : 0;
+
+        return Math.max(edge, footerOf()?.getBoundingClientRect().top ?? 0);
     }, []);
 
     const heldHeight = useCallback((): number => {
