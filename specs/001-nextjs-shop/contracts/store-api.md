@@ -224,7 +224,7 @@ What Medusa then does for us: starts at events, fills a new list next to the old
 | Keys | The provider reads them with `readKey` at each call, so new keys count without a restart. The Search Module gives a provider no access to our settings by itself. Without a key, when search is off, or when `mayLeave` says no, it answers "succeeded" and sends nothing |
 | Asking a list | Through the Search Module itself, by the name of the list. Our own search gives ids; cards come from the menu |
 | Something failed | The job `outside-copies` starts a partial `reindex` with `since`, every 5 minutes. It also compares the pages |
-| Partial rebuild | `seed` with `since`, `filters` or `catchup` gives what changed, and a `delete` for each dish, package or page that may no longer be found. A site that gives no answer deletes nothing |
+| Partial rebuild | `seed` with `filters` or `catchup.since` gives what changed, and a `delete` for each dish, package or page that may no longer be found. A site that gives no answer deletes nothing |
 | Too few records | Only at a full rebuild: `seed` stops with an error when it finds far fewer records than the list holds. The old list stays, and `search_refresh_refused` goes out |
 | When a full rebuild starts | 05:00, and at `shop.settings.changed` when `search.enabled` goes on or the application or a key changes, because nothing was sent before that |
 

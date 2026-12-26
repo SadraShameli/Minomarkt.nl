@@ -49,7 +49,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/afrekenen/order-received/<number>/?key=`, `/afrekenen/order-pay/<number>/?key=` | Private order page and pay link, as in old messages | P13 |
 | `/afrekenen/order-received/<number>/bon/?key=` | The receipt as PDF | P18 |
 | `/account/`, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/`, `/account/voorkeuren/`, `/account/loyaliteit/`, `/account/verlanglijst/`, `/account/adres/` | Account | P14 |
-| `/account/lost-password/`, `/account/link/open`, `/account/link/`, `/account/google/`, `/account/opnieuw/` | Password, where a link in a mail arrives (it moves the code into a cookie), the page after it, return from Google, order again from a link | P14 |
+| `/account/wachtwoord-vergeten/`, `/account/lost-password/`, `/account/link/open`, `/account/link/`, `/account/google/`, `/account/opnieuw/` | Password, where a link in a mail arrives (it moves the code into a cookie), the page after it, return from Google, order again from a link | P14 |
 | `/?s=` | Search. `proxy.ts` shows the page `/zoeken/` there with a rewrite, so the home page can come from the cache | P15 |
 | `/nieuwsbrief/bevestigd/` | Result of the link in the newsletter mail | P22 |
 | `/afmelden/` | Stop review requests or reminders; one button | P20 |
@@ -80,7 +80,7 @@ Payload's collections never have the names `requests`, `measuring`, `afmelden`, 
 | `mino_review_optout` with `key`, for `GET` and `POST` | Goes to `/afmelden/`; a `POST` stops at once | P20 |
 | `/wp-admin/admin-post.php?action=mino_reorder` | "Order again" in old mails: goes to `/account/opnieuw/` | P14 |
 | `/account/orders/`, `/account/view-order/<number>/`, `/account/edit-account/`, `/account/edit-address/`, `/account/customer-logout/` | Old account addresses: go to the new ones. Signing out asks one press | P14 |
-| `/bestelling-ontvangen/<number>/` | Goes to the private order page. The lead looks on the live shop which of the two is in use | P13 |
+| `/bestelling-ontvangen/<number>/` | Goes to the private order page. Not in use on the live shop on 26 December 2026, where `/afrekenen/order-received/<number>/` answers; it stays for old links | P13 |
 | `/kennisbank-onderwerp/<topic>/` | Redirect to `/kennisbank/?_kb_category=<topic>`, as today | P25 |
 | `/wp-content/uploads/...` | Goes to the photo with that old address | P25 |
 | The 22 redirects of now, and all old addresses of renamed pages | Collection `redirects`, permanent, in one step | P25 |

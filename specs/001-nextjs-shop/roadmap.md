@@ -131,7 +131,7 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | P05-T029 | P06-T017 |
 | P05-T032 | L008 |
 | **P06 Content base**, all | P01-T006, T009 |
-| P06-T009 | P03-T005 |
+| P06-T009 | P03-T005, T023 |
 | P06-T016 | P02-T002, T004 |
 | P06-T024 | P01-T018; P03-T017 |
 | **P10 Catalogue**, all | P02-T001 to T011, T026, T036; P03-T005, T007, T012, T013, T023 |
@@ -198,6 +198,7 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | P14-T029 | P11-T033; P22-T013 |
 | P14-T030 | P12-T012 |
 | P14-T032 | P06-T011 |
+| P14-T034 | P04-T009 |
 | **P15 Search**, all | P02-T001 to T011 |
 | P15-T003 | P11-T002 |
 | P15-T005 | P06-T017 |

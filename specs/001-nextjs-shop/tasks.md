@@ -48,7 +48,7 @@ These tasks come back at every merge.
   - Waits for: P01-T005, P02-T011
   - Done when: Each line has the part that asked for it in the pull request, and the program starts
 - [ ] **L010** Own `proxy.ts` and `next.config.ts`
-  - Does: In `proxy.ts`: `answerFor` of P25, the addresses of Mollie, Telegram, Brevo, Lettermint and the printer, `/print/` stylesheets, `/api/mail-events`, `/api/afmelden`, `/?s=` to `/zoeken/`, `/?mino_nieuwsbrief=`, old stop links as `GET` and `POST`, and `Referrer-Policy` for private addresses. In `next.config.ts`: the photo settings of P06, and the list maker of P06 before every start and image
+  - Does: In `proxy.ts`: `answerFor` of P25, the addresses of Mollie, Telegram, Brevo, Lettermint and the printer, `/print/` stylesheets, `/api/mail-events`, `/api/afmelden`, `/?s=` to `/zoeken/`, `/?mino_nieuwsbrief=`, `/?mino_auth=`, `/?mino_email_link=` and `/?mino_email_undo=` to `/account/link/open`, old stop links as `GET` and `POST`, and `Referrer-Policy` for private addresses. In `next.config.ts`: the photo settings of P06, and the list maker of P06 before every start and image
   - Waits for: P01-T006, P25-T003
   - Done when: Every row of machine-addresses.md has its line, and no machine address is redirected
 - [ ] **L011** Own the layout after P05

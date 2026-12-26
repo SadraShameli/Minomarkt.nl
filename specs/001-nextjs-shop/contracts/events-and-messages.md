@@ -14,7 +14,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | `shop.refund.changed` | `refund-order`, `refund-by-hand`, `book-refund`, `sync-payments` (P02) | Dashboard (P04), Telegram card (P17), refund mails (P20), refund receipt (P18), points checked and waiting privacy requests (P21) |
 | `shop.mollie.message` | Mollie's address, after saving (P02) | `handle-message` (P02) |
 | `shop.dish.changed` | One subscriber for product, choice, package, availability, price, stock (P10) | Site refresh (P06), both search lists (P15), Merchant Center (P27), stock alerts (P20), checks of the dish (P10) |
-| `shop.address.changed` | `save-term` (P10); holds kind, id, old and new address | Redirect (P25) |
+| `shop.address.changed` | `save-term`, `join-terms` (P10); holds kind, id, old and new address | Redirect (P25) |
 | `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields | Site refresh (P06), new search keys (P15), error reports (P29), dashboard (P04) |
 | `shop.request.received` | `take-request` (P22) | Dashboard (P04). The alert and the mail are queued by the workflow itself |
 | `shop.review.received` | `send-review` (P11) | Alert `review_new` (P21), dashboard (P04) |
@@ -172,6 +172,7 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | `privacy-requests` | Every 15 minutes | | P21 |
 | `google-menu` | Every hour | Google menu. Its first step compares the dishes in Merchant Center | P27 |
 | `check-prices` | Every hour | | P02 |
+| `moved-addresses` | Every hour | Sends again every address that differs from `reported_address`, so no redirect is lost when the site did not answer | P25 |
 | `expire-points` | 03:00 | Points expiry | P21 |
 | `best-sellers` | 04:00 | Best-seller order | P15 |
 | `clean-up` | 04:00 | Clean-up | P29 |
