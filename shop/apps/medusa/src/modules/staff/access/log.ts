@@ -1,0 +1,140 @@
+import { createHash, randomUUID } from 'node:crypto';
+
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ActionKey } from '@minomarkt/shared/shapes/basics';
+import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
+import {
+    ActorKind,
+    Channel,
+    type Role,
+} from '@minomarkt/shared/values/people';
+import { ActionResult } from '@minomarkt/shared/values/staff-actions';
+
+import { STAFF_MODULE } from '../index.ts';
+import type { StaffService } from '../service.ts';
+import {
+    LOG_DETAILS,
+    type LogDetails,
+    LoggedAction,
+    LogSubject,
+} from './log-details.ts';
+
+const VIEW_COUNTS_FOR_IN_MS = 10 * 60_000;
+
+export type StaffActor = Extract<Actor, { kind: typeof ActorKind.Staff }>;
+
+interface EntryOf<Action extends LoggedAction> {
+    readonly action: Action;
+    readonly channel: Channel;
+    readonly details: LogDetails<Action>;
+    readonly key: string;
+    readonly person: Actor;
+    readonly result: ActionResult;
+    readonly subject: string | null;
+}
+
+export type LogEntry = {
+    [Action in LoggedAction]: EntryOf<Action>;
+}[LoggedAction];
+
+export type RefusedEntry = {
+    [Action in LoggedAction]: Pick<
+        EntryOf<Action>,
+        'action' | 'channel' | 'details' | 'subject'
+    >;
+}[LoggedAction];
+
+export function actorOf({
+    id,
+    name,
+    role,
+}: Pick<StaffPerson, 'id' | 'name' | 'role'>): StaffActor {
+    return { kind: ActorKind.Staff, name, role, staffId: id };
+}
+
+function rowKeyOf({ action, key, result, subject }: LogEntry): string {
+    return createHash('sha256')
+        .update(
+            JSON.stringify([action, subject, ActionKey.parse(key), result]),
+        )
+        .digest('hex');
+}
+
+function personOf(person: Actor): { person: string | null; role: Role | null } {
+    return person.kind === ActorKind.Staff
+        ? { person: person.staffId, role: person.role }
+        : { person: null, role: null };
+}
+
+export async function writeLog(
+    scope: MedusaContainer,
+    entry: LogEntry,
+): Promise<boolean> {
+    if (entry.channel === Channel.Site) {
+        return false;
+    }
+    return scope.resolve<StaffService>(STAFF_MODULE).addLogRow({
+        ...personOf(entry.person),
+        action: entry.action,
+        channel: entry.channel,
+        details: LOG_DETAILS[entry.action].parse(entry.details),
+        key: rowKeyOf(entry),
+        result: entry.result,
+        subject: LogSubject.nullable().parse(entry.subject),
+        time: new Date(),
+    });
+}
+
+export async function writeRefused(
+    scope: MedusaContainer,
+    person: Actor,
+    entry: RefusedEntry,
+): Promise<void> {
+    await writeLog(scope, {
+        ...entry,
+        key: randomUUID(),
+        person,
+        result: ActionResult.Refused,
+    });
+}
+
+export async function logView(
+    scope: MedusaContainer,
+    {
+        channel,
+        person,
+        screen,
+        subject,
+    }: {
+        readonly channel: Channel;
+        readonly person: StaffActor;
+        readonly screen: string;
+        readonly subject: string;
+    },
+): Promise<void> {
+    const now = Date.now();
+    const [seen] = await scope
+        .resolve<StaffService>(STAFF_MODULE)
+        .listActionLogs(
+            {
+                action: LoggedAction.PersonView,
+                person: person.staffId,
+                result: ActionResult.Done,
+                subject,
+                time: { $gt: new Date(now - VIEW_COUNTS_FOR_IN_MS) },
+            },
+            { select: ['id'], take: 1 },
+        );
+    if (seen) {
+        return;
+    }
+    await writeLog(scope, {
+        action: LoggedAction.PersonView,
+        channel,
+        details: { screen },
+        key: `view:${person.staffId}:${Math.floor(now / VIEW_COUNTS_FOR_IN_MS)}`,
+        person,
+        result: ActionResult.Done,
+        subject,
+    });
+}
