@@ -13,6 +13,13 @@ import type { NewMessage } from '../../modules/system/service.ts';
 import { type Contact, type Usable, usableOf } from './channels.ts';
 import { sealContent } from './saved-content.ts';
 
+export const SubjectType = {
+    Customer: 'customer',
+    Order: 'order',
+} as const;
+
+export type SubjectType = (typeof SubjectType)[keyof typeof SubjectType];
+
 export interface Subject {
     readonly id: string;
     readonly type: string;
@@ -32,6 +39,11 @@ interface PersonMessage {
 
 export function subjectText({ id, type }: Subject): string {
     return `${type}:${id}`;
+}
+
+export function subjectOf(text: string): Subject {
+    const [type = '', ...id] = text.split(':');
+    return { id: id.join(':'), type };
 }
 
 export async function readUsable(
