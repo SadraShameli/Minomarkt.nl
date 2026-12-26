@@ -100,13 +100,41 @@ test('an item without lower items is a link', async ({ page }) => {
     ).toHaveAttribute('href', '/catering/');
 });
 
+test('the script turns the link into a button, without a jump', async ({
+    browser,
+    page,
+}) => {
+    const { item } = partsOf(page);
+    await expect(item('Menu')).toHaveAttribute('aria-expanded', 'false');
+    const plain = await browser.newPage({
+        javaScriptEnabled: false,
+        viewport: WIDE,
+    });
+    await plain.goto(page.url());
+    const link = partsOf(plain)
+        .header.getByRole('navigation', { name: 'Hoofdnavigatie' })
+        .getByRole('link', { exact: true, name: 'Menu' });
+    const [before, after] = await Promise.all([
+        link.boundingBox(),
+        item('Menu').boundingBox(),
+    ]);
+    expect(after?.width).toBeCloseTo(before?.width ?? 0, 1);
+    expect(after?.height).toBeCloseTo(before?.height ?? 0, 1);
+    await plain.close();
+});
+
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 
     test('a main item goes to its page', async ({ page }) => {
-        await expect(partsOf(page).item('Menu')).toHaveAttribute(
-            'href',
-            '/menu/',
-        );
+        const { header, item } = partsOf(page);
+        const link = header
+            .getByRole('navigation', { name: 'Hoofdnavigatie' })
+            .getByRole('link', { exact: true, name: 'Menu' });
+        await expect(link).toHaveAttribute('href', '/menu/');
+        await expect(link).not.toHaveAttribute('aria-expanded');
+        await expect(item('Menu')).toHaveCount(0);
+        await link.click();
+        await expect(page).toHaveURL(/\/menu\/$/);
     });
 });

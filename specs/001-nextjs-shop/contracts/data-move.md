@@ -88,7 +88,7 @@ Found by the check of every line (L017). Each has its place here, and its writer
 | `_mino_auto_refunded` | No field | The refund itself moves with row 10 |
 | Answer of the shop, a comment below the review | `review.answer`, `answered_at` | More than one answer stands below each other |
 | Stock alert: confirmed, sent, stopped | `stock_alert.confirmed_at`, `sent_at`, `stopped_at` | An alert that was sent or stopped is never sent again |
-| Addresses in printed QR codes | The redirects and former addresses of row 6 | The owner names every printed code, or it is read from the print itself. The list stands in the private folder and is opened address by address in the comparison |
+| Addresses in printed QR codes | The redirects and former addresses of row 6 | See "Addresses on printed QR codes" |
 
 **What the new shop does not have.** The public pages show none of these three, but a hidden dish or a choice that is off can still have one. The move stops, names the record and goes on only with a written decision.
 
@@ -97,6 +97,24 @@ Found by the check of every line (L017). Each has its place here, and its writer
 | A choice with a surcharge below zero, also as its own price at one dish | Its new price, zero or more |
 | A dish with its reviews switched off | Reviews are open |
 | A tag with an own description that is not the shop's own sentence | The text is dropped |
+
+### Addresses on printed QR codes
+
+Printed once and spread, so they must work as long as a bag or flyer is around. The list is `content/qr-codes/2026-10-27/qr-codes.csv`, with the pictures beside it. All six open `/welkom/`, each with `utm_source=qr`, `utm_campaign=welkom` and its own `utm_medium`:
+
+| Printed on | `utm_medium` |
+| --- | --- |
+| Bag for delivery through Thuisbezorgd | `tas-thuisbezorgd` |
+| Bag for pickup | `tas-afhalen` |
+| Counter | `toonbank` |
+| Pizza box | `pizzadoos` |
+| Window poster | `raamposter` |
+| Flyer | `flyer` |
+
+- `/welkom/` moves as the page chosen at "Welkomstpagina" and keeps its address. If the owner renames it, the redirect made by itself must keep the part behind `?`, or orders lose where they came from.
+- The menu design with the folded card has a QR code too. It is drawn from the setting for the delivery address and opens another website, so nothing moves for it. Receipts carry no QR code.
+- No redirect of the old shop is for a printed code. The two tagged links of the Google profile open `/` and `/menu/`; they are links, not printed.
+- `tests/e2e/findability/addresses.json` has the six with the source `printed_codes`.
 
 ### Old dates stay
 
@@ -126,6 +144,24 @@ The job `reminders` and the job `order-alerts` look at every order that is still
 | `_mino_staff_overdue_alerted` | `alert:order_overdue:<id>:<start of the pickup time, as toISOString() writes it>:dashboard` | `order_overdue`, `dashboard`, `dashboard` |
 
 `subject` is `order:<id>`; `sent_at` and `due_at` are the moment in the mark; `values`, `receiver` and `person` stay empty. When the action log moves too, and it has an `order.move` of this order with `newStart` more than 4 hours after its own time (60 minutes for `order_due`), the id of the last such row stands in the place of `first`, and between `<id>` and `dashboard` for `order_due`. No row is needed for review requests: `send-review-requests` leaves an order without a row in `review_request` alone when it has `metadata.old_id`.
+
+### Marks that were already sent
+
+Each mark of the old shop gets the row the new shop itself would have made, with the same key, so nothing goes out twice. `<id>` is the id of the moved order in Medusa. A row in `message` has the state `sent`, the old moment in `sent_at` and no receiver; a row in `outside_copy` has `sent_at` and no next attempt. Where the old shop keeps only yes, the moment is the one on which the order was placed.
+
+| Mark in the old shop | Row in the new shop | Key or subject | Made in the new shop by |
+| --- | --- | --- | --- |
+| `_mino_pickup_reminder_sent` | `message`, `order_reminder` | `order:<id>:order_reminder:first` | `order-messages/send-reminders.ts` |
+| `_mino_ready_dispatched` | `message`, `order_ready` | `order:<id>:order_ready` | `orders/make-ready.ts` |
+| `_mino_staff_prep_alerted` | `message`, `order_due` | `alert:order_due:<id>:dashboard` | `jobs/order-alerts.ts` |
+| `_mino_staff_overdue_alerted` | `message`, `order_overdue` | `alert:order_overdue:<id>:<start of the pickup time in UTC, as 2026-12-26T16:00:00.000Z>:dashboard` | `jobs/order-alerts.ts` |
+| `_mino_review_request_outcome` = `sent` | `message`, `review_request`, and `review_request` of the order | `order:<id>:review_request` | `review-requests/send-review-requests.ts` |
+| `_mino_ga_order_placed_sent` | `outside_copy`, `google_analytics` | `<id>:order_placed` | `measuring/send-order-event.ts` |
+| `_mino_ga_purchase_sent` | `outside_copy`, `google_analytics` | `<id>:purchase` | `measuring/send-order-event.ts` |
+| `_mino_algolia_conversion_sent` | `outside_copy`, `algolia_orders` | `<id>` | `measuring/send-algolia-order.ts` |
+| `_mino_printed_at`, `_mino_print_pending` | None: the prints of row 15 say it | | |
+
+For the two alerts the row of the dashboard is enough: the job looks only for that one before it tells Telegram and the mailbox.
 
 ### Form requests and newsletter signups
 

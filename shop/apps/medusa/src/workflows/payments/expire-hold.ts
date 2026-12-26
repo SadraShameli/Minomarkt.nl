@@ -43,7 +43,9 @@ import {
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import {
+    NEVER_RECEIVED,
     type OrderAlert,
+    orderCancelledAlert,
     raiseOrderAlerts,
     sendAlerts,
 } from '../orders/alerts.ts';
@@ -180,14 +182,7 @@ const endHold = createWorkflow(
         );
         raiseOrderAlerts(
             transform({ message }, (given): OrderAlert[] => [
-                {
-                    kind: AlertKind.OrderCancelled,
-                    subject: {
-                        type: SubjectType.Order,
-                        id: given.message.orderId,
-                    },
-                    values: { order: given.message.shop },
-                },
+                orderCancelledAlert(given.message, NEVER_RECEIVED),
             ]),
         );
         emitEventStep({ eventName: ShopEvent.OrderChanged, data: order });

@@ -282,14 +282,14 @@ function ImportSteps({ onDone }: { readonly onDone: () => void }) {
                             )}
                         </Text>
                     ) : (
-                        <div className="bg-ui-bg-base sticky bottom-0 py-3">
+                        <div className="bg-ui-bg-base sticky -bottom-10 py-3">
                             <Button
                                 isLoading={isSaving}
                                 onClick={() => void carryOut(read)}
                                 type="button"
                             >
                                 {t('import.agree', {
-                                    amount:
+                                    count:
                                         amountOf('new') + amountOf('changed'),
                                 })}
                             </Button>

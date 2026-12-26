@@ -7,7 +7,10 @@ import { useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { ButtonLink } from '~/components/page/button-link';
-import { removedCouponText } from '~/components/problem-text/cart';
+import {
+    removedCouponText,
+    shownCode,
+} from '~/components/problem-text/cart';
 import {
     Alert,
     AlertAction,
@@ -20,6 +23,8 @@ import { unbroken } from '~/lib/unbroken';
 import { refusalText } from '../refusal-text';
 
 const WIDE = 'w-auto max-w-none';
+const POINTS_CHANGED =
+    'Je Mino Punten-saldo is gewijzigd. Controleer je korting.';
 
 function changeText({
     name,
@@ -28,7 +33,9 @@ function changeText({
 }: CartView['changes'][number]): string {
     switch (subject) {
         case CartSubject.Coupon:
-            return removedCouponText(name.toUpperCase(), problem);
+            return removedCouponText(shownCode(name), problem);
+        case CartSubject.Points:
+            return POINTS_CHANGED;
         case CartSubject.Package:
             return `${name}: ${refusalText(problem)}`;
         default:

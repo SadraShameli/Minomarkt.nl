@@ -61,9 +61,9 @@ Every job reports after each good turn. Silence gives the alert. A job that runs
 | --- | --- | --- | --- |
 | Taak: berichten versturen | `messages` | 300 | Mail, sms en Telegram blijven liggen. Bel klanten met een bestelling die klaar is |
 | Taak: bestellingen herstellen | `repair-orders` | 300 | Vergelijk de lijst met bestellingen met Mollie |
-| Taak: vastgehouden tijden vrijgeven | `expire-holds` | 300 | Onbetaalde bestellingen houden een afhaaltijd bezet |
+| Taak: vastgehouden tijden vrijgeven | `expire-holds` | 300 | Sluit oude onbetaalde bestellingen met de hand, anders houden ze een afhaaltijd bezet |
 | Taak: seintjes bij bestellingen | `order-alerts` | 300 | Kijk zelf op het bord Afhalen welke bestelling bijna moet |
-| Taak: herinneringen | `reminders` | 600 | Klanten krijgen geen herinnering |
+| Taak: herinneringen | `reminders` | 600 | Klanten krijgen geen herinnering. Je hoeft zelf niets te doen tot het hersteld is |
 | Taak: aanmeldingen nieuwsbrief | `newsletter-signups` | 600 | Aanmeldingen wachten. Dit heeft geen haast |
 | Taak: voorraad van keuzes | `check-choice-stock` | 600 | Controleer de voorraad van keuzes met de hand |
 | Taak: betalingen vergelijken | `sync-payments` | 600 | Kijk bij Mollie of er betalingen zijn die hier ontbreken |
@@ -74,19 +74,19 @@ Every job reports after each good turn. Silence gives the alert. A job that runs
 | Taak: geplande pagina's | `publish-planned` | 4500 | Zet een geplande pagina met de hand live |
 | Taak: aanbiedingen | `offers` | 4500 | Controleer of aanbiedingen begonnen of gestopt zijn |
 | Taak: onbetaalde bestellingen sluiten | `end-unpaid` | 4500 | Oude onbetaalde bestellingen blijven open. Dit heeft geen haast |
-| Taak: privacyverzoeken | `privacy-requests` | 4500 | Kijk welke verzoeken openstaan |
+| Taak: privacyverzoeken | `privacy-requests` | 4500 | Kijk welke verzoeken openstaan en handel ze met de hand af |
 | Taak: ontbrekende bonnen | `missing-documents` | 4500 | Klanten missen soms een bon. Maak hem bij de bestelling |
-| Taak: uitnodigingen | `invitations` | 4500 | Een nieuwe medewerker kan nog niet inloggen |
+| Taak: uitnodigingen | `invitations` | 4500 | Een nieuwe medewerker kan nog niet inloggen. Stuur de uitnodiging opnieuw na het herstel |
 | Taak: accounts uit bestellingen | `order-accounts` | 7200 | Klanten wachten op hun account. Dit heeft geen haast |
-| Taak: menukaart bij Google | `google-menu` | 7200 | De menukaart bij Google loopt achter |
+| Taak: menukaart bij Google | `google-menu` | 7200 | Pas een belangrijke prijs of openingstijd met de hand aan bij Google. Verder heeft dit geen haast |
 | Taak: prijzen controleren | `check-prices` | 7200 | Vergelijk de prijzen op de site met het dashboard |
-| Taak: verhuisde adressen | `moved-addresses` | 7200 | Oude links kunnen een fout geven |
+| Taak: verhuisde adressen | `moved-addresses` | 7200 | Probeer een oude link. Geeft hij een fout, maak de doorverwijzing met de hand |
 | Taak: punten laten verlopen | `expire-points` | 90000 | Start de taak met de hand |
 | Taak: volgorde bestsellers | `best-sellers` | 90000 | De volgorde is van gisteren. Dit heeft geen haast |
 | Taak: opruimen | `clean-up` | 90000 | Start de taak met de hand: oude gegevens moeten weg |
-| Taak: zoeken vernieuwen | `refresh-search` | 90000 | Zoeken toont de stand van gisteren |
+| Taak: zoeken vernieuwen | `refresh-search` | 90000 | Zoeken toont de stand van gisteren. Start de taak met de hand |
 | Taak: ochtendrapport | `morning-report` | 90000 | Bekijk de cijfers in het dashboard |
-| Taak: beoordelingen vragen | `review-requests` | 90000 | Klanten krijgen geen vraag om een beoordeling |
+| Taak: beoordelingen vragen | `review-requests` | 90000 | Klanten krijgen geen vraag om een beoordeling. Dit heeft geen haast |
 | Taak: avondrapport | `evening-report` | 90000 | Bekijk de cijfers in het dashboard |
 
 All are push monitors with 0 extra tries. `worker-state` reports nothing: "Winkel controleren" sees it as the part `worker`.
@@ -103,10 +103,54 @@ FR-084 asks for an alert within 5 minutes. The longest time is: every, plus the 
 | The whole server is gone | Winkel controleren | 180 seconds |
 | Changes of the database do not leave the server | Winkel controleren, part `copies` | See `backup-check`: it looks at changes of 5 minutes old |
 
+## What to do
+
+First look whether it is still there: a green line in Uptime Kuma means that it repaired itself. The last column of "The shop" and "The jobs" stands in the alert; these are the steps for who repairs it. The guide is [running.md](../running.md).
+
+**Winkel controleren**
+
+1. Open the message. "404" means that the key in the header is wrong, no answer means that the server or `web` is gone.
+2. With 503 the answer names each part that is "not good". Follow that part in "Alarms" of the guide.
+3. Part `orders`: call the kitchen before anything else.
+
+**Bestellen in een echte browser**
+
+1. Read the text: menu, cart, checkout, mode, or the check itself.
+2. Order a dish yourself, up to the last button.
+3. It fails for you too: switch ordering off in the dashboard, so nobody pays in vain. After a release: the way back.
+4. It works for you: `docker compose logs --tail=20 check` on the second server names the reason. After a change of the site the check itself can be out of date: see "The watching server" in the guide.
+5. No text but silence: `docker compose ps` shows whether `check` runs. Start it again with `docker compose up --detach check`.
+
+**Dashboard**
+
+1. Open the staff address yourself. "Winkel controleren" is red too: start there.
+2. Only this one: read the log of `medusa` in Dokploy and restart it.
+3. A page of the proxy with 404: compare the addresses of `medusa` with `release/applications.ts`, and run `make-applications.ts` again.
+4. Meanwhile staff use Telegram.
+
+**Tweede domein**
+
+1. Open it. A fault of the certificate: look at the log of the proxy in Dokploy, and at the record of the domain.
+2. No redirect: run `make-applications.ts` again.
+
+**Kopie van de bewaking**
+
+1. `docker compose logs --tail=20 copies` names the fault.
+2. A full disk: make room in `WATCH_COPIES_FOLDER` or on that disk. `df -h` shows it.
+3. `docker compose restart copies` makes a copy at once. The monitor turns green after it.
+
+**Certificate expires**
+
+1. The proxy of Dokploy renews 30 days before the end, so this alert means that it failed for two weeks.
+2. Read the log of the proxy. Most often the key for the DNS check has ended: make a new one and restart the proxy.
+
+**Taak: ...**, the same for every job
+
+1. More than one job is red: look at "Winkel controleren", part `worker`. Restart `worker` in Dokploy.
+2. All jobs are red and the shop is green: someone stopped the jobs ("Status" says so on top), or the address in `JOB_MONITORS` is wrong.
+3. One job is red: "Status" shows its last fault. Do what its line in "The jobs" says, so customers do not notice.
+4. Repair the cause, and run it once: `shop` with `jobs run name=<job> person=<email address> confirm`.
+
 ## The copies of Uptime Kuma
 
-The service `copies` saves the data folder once a day with restic, encrypted, and keeps 30 days. To put it back: stop `kuma`, run `docker compose run --rm --entrypoint restic --volume <folder>:/back copies restore latest --target /back`, and put the files in the volume `kuma`.
-
-## Updating
-
-Change the version in `compose.yaml`, read the release notes, make a copy first (`docker compose restart copies`), then `docker compose up --detach kuma`. Then stop the shop's check for some minutes (`docker compose stop check`): an alert must come by Telegram and by mail.
+The service `copies` saves the data folder at its start and then once a day with restic, encrypted, and keeps 30 days. Putting it back, updating Uptime Kuma and following a release of the check stand in "The watching server" of the [guide](../running.md#the-watching-server).

@@ -173,5 +173,8 @@ export type SendRefundInput = z.infer<typeof SendRefundInput>;
 export const BookRefundInput = z.object({ refundId: Id });
 export type BookRefundInput = z.infer<typeof BookRefundInput>;
 
-export const BookChargebackInput = z.object({ chargebackId: Id });
+export const BookChargebackInput = z.object({
+    chargebackId: Id,
+    reversedOn: Day.nullable(),
+});
 export type BookChargebackInput = z.infer<typeof BookChargebackInput>;

@@ -21,7 +21,11 @@ export const access: PartRules = {
         {
             roles: [Role.Staff],
             widgets: hide(
+                'core:nav:/btw',
                 'core:nav:/inhoud',
+                'core:nav:/kenmerken',
+                'core:nav:/keuzes',
+                'core:nav:/pakketten',
                 'core:nav:/price-lists',
                 'core:nav:/promotions',
                 'nav-child:/customers:/customer-groups',

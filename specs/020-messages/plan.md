@@ -105,7 +105,7 @@ Facts in block O, each only when it is filled: way of receiving, name and phone 
 | `payment_returned` | "We betalen <bedrag> aan je terug" | "Je krijgt geld terug" |
 | `staff_invite` | "Uitnodiging voor het dashboard" | "Welkom bij het team" |
 
-**Texts in small print of the stock mails**, as now: "Je krijgt deze e-mail omdat je met dit e-mailadres een voorraadmelding hebt aangevraagd." with, for a customer with an account, "Pas je meldingen aan" and otherwise "Wil je dit niet? Meld je af"; in the first mail "Deze link werkt nog 24 uur" and "... Was jij dit niet? Neem contact met ons op als je deze e-mails blijft krijgen."
+**Texts in small print of the stock mails**, as now: "Je krijgt deze e-mail omdat je met dit e-mailadres een voorraadmelding hebt aangevraagd." with "Wil je dit niet? Meld je af", also for a customer with an account, because the account has no page for stock alerts; in the first mail "Deze link werkt nog 24 uur" and "... Was jij dit niet? Neem contact met ons op als je deze e-mails blijft krijgen."
 
 
 ## The messages
@@ -208,7 +208,7 @@ Heading in coverage.md: "To the shop's mailbox (16)". Receiver: the address for 
 | Name | Kind | Today | Start | Moment | Conditions | Key | Blocks and text |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | nieuwe bestelling | `shop_order_new` | On | On | Order becomes `received` | | `alert:order_new:<order>:received:mailbox` | T "Je hebt een nieuwe bestelling ontvangen van <naam>:", O with source and payment number, A |
-| bestelling geannuleerd | `shop_order_cancelled` | On | On | Order becomes `cancelled`, or the hold ends | Once per order | `alert:order_cancelled:<order>:cancelled:mailbox` | T "Bestelling van <naam> is geannuleerd. Klik hieronder voor meer details.", O, A |
+| bestelling geannuleerd | `shop_order_cancelled` | On | On | Order becomes `cancelled`, or the hold ends | Once per cancellation. An ended hold and the cancel that follows it are one; an order that is paid after that and cancelled later gives a second mail | `alert:order_cancelled:<order>:<request to cancel, or never_received>:mailbox` | T "Bestelling van <naam> is geannuleerd. Klik hieronder voor meer details.", O, A |
 | bestelling mislukt | `shop_order_failed` | On | On | Mollie says `failed` while the hold still runs | Not when the hold ends: then only `shop_order_cancelled` goes out | `alert:order_failed:<order>:<attempt>:mailbox` | T "Betaling voor de bestelling van <naam> is mislukt. Klik hieronder voor meer details.", O, A |
 | nieuw beheeradres bevestigen | `shop_mailbox_confirm` | On | On | The owner fills in another address for shop alerts | To the new address; the old one counts until it is confirmed | `alert:mailbox_confirm:shop:<link>:mailbox` | T, B "Bevestigen", S |
 | beheeradres gewijzigd | `shop_mailbox_changed` | On | On | The new address is confirmed | To the old address | `alert:mailbox_changed:shop:<link>:mailbox` | T "Meldingen van de winkel gaan vanaf nu naar <adres>." |
@@ -321,7 +321,7 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 
 ### SMS
 
-Start: on, as the switch is today. They go out as soon as the owner has given Bird's key (C35). The number of the customer is needed at every order (FR-017).
+Start: on, as the switch is today. They go out as soon as the owner has given Bird's key (C35). The number of the customer is needed at every order (FR-017). An SMS follows its own switch only, never the one of the mail beside it, and the other way round.
 
 | Kind | Line in coverage.md | For | Moment | Key | Text |
 | --- | --- | --- | --- | --- | --- |

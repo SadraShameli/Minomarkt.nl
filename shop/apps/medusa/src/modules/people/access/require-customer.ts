@@ -10,6 +10,7 @@ const CUSTOMER = 'customer';
 
 export interface SignedInCustomer {
     readonly customerId: string;
+    readonly email: string | null;
 }
 
 export async function readCustomer(
@@ -23,7 +24,7 @@ export async function readCustomer(
     const [[customer], [profile]] = await Promise.all([
         scope
             .resolve(Modules.CUSTOMER)
-            .listCustomers({ id: customerId }, { select: ['id'], take: 1 }),
+            .listCustomers({ id: customerId }, { select: ['id', 'email'], take: 1 }),
         scope
             .resolve<PeopleService>(PEOPLE_MODULE)
             .listCustomerProfiles(
@@ -33,7 +34,7 @@ export async function readCustomer(
     ]);
     return customer &&
         isIssuedAfter(auth, profile?.sessions_valid_after ?? null)
-        ? { customerId }
+        ? { customerId, email: customer.email ?? null }
         : null;
 }
 

@@ -10,6 +10,7 @@ import {
 import { PEOPLE_MODULE } from '../../../../src/modules/people/index.ts';
 
 const CUSTOMER = 'cus_invented';
+const EMAIL = 'invented@example.test';
 const SIGNED_OUT_AT = new Date('2027-01-09T12:00:00.400Z');
 const SECOND_OF_SIGN_OUT = Math.floor(SIGNED_OUT_AT.getTime() / 1000);
 
@@ -25,10 +26,10 @@ const AUTH: AuthContext = {
 const UNAUTHORIZED = { type: MedusaError.Types.UNAUTHORIZED };
 
 function makeScope({
-    customers = [{ id: CUSTOMER }],
+    customers = [{ email: EMAIL, id: CUSTOMER }],
     profiles = [{ id: 'cusprof_1', sessions_valid_after: SIGNED_OUT_AT }],
 }: {
-    customers?: { id: string }[];
+    customers?: { email: string; id: string }[];
     profiles?: { id: string; sessions_valid_after: Date | null }[];
 } = {}) {
     const listCustomerProfiles = vi.fn(async () => profiles);
@@ -47,6 +48,7 @@ describe('requireCustomer', () => {
         const { scope } = makeScope();
         expect(await requireCustomer(scope, AUTH)).toEqual({
             customerId: CUSTOMER,
+            email: EMAIL,
         });
     });
 
@@ -54,6 +56,7 @@ describe('requireCustomer', () => {
         const { scope } = makeScope({ profiles: [] });
         expect(await requireCustomer(scope, AUTH)).toEqual({
             customerId: CUSTOMER,
+            email: EMAIL,
         });
     });
 
@@ -63,6 +66,7 @@ describe('requireCustomer', () => {
         });
         expect(await requireCustomer(scope, AUTH)).toEqual({
             customerId: CUSTOMER,
+            email: EMAIL,
         });
     });
 
@@ -101,6 +105,7 @@ describe('readCustomer', () => {
         const { scope } = makeScope();
         expect(await readCustomer(scope, AUTH)).toEqual({
             customerId: CUSTOMER,
+            email: EMAIL,
         });
     });
 

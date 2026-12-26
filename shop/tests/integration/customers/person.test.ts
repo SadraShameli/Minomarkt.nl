@@ -126,7 +126,7 @@ describe('readPerson', () => {
 
     it.each([
         ['an address', { email: 'gast@example.test' }],
-        ['only a phone number', { phone: '+31687654321' }],
+        ['only a phone number', { phone: '+31600000021' }],
     ])('opens a guest with %s from any order', async (_, contact) => {
         const first = await makeOrder(shop.scope, {
             ...contact,

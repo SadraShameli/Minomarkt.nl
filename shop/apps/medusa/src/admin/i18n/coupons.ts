@@ -92,6 +92,7 @@ export const coupons = {
         },
         onlyCategoryIds: {
             fault: 'Een van deze categorieën bestaat niet meer.',
+            hint: 'Kies je ook gerechten hierboven? Dan moet er van allebei iets in het winkelmandje zitten.',
             label: 'Alleen voor deze categorieën',
         },
         onlyDishIds: {

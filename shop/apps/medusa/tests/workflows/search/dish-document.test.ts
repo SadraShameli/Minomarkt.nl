@@ -16,7 +16,6 @@ function makeTerm(kind: TermKind, name: string): Term {
         name,
         address: name,
         text: '',
-        drawing: null,
         position: 0,
     };
 }

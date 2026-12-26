@@ -60,11 +60,12 @@ test(
 );
 
 test(
-    '4.4 points, a package and a code that stands alone go together',
+    '4.4 points go with a package and a code, not with one that stands alone',
     { tag: FlowTag.LowerPrices },
     async ({ messages, newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
-        const code = await makeCoupon(owner.page, {
+        const code = await makeCoupon(owner.page);
+        const alone = await makeCoupon(owner.page, {
             conditions: { standsAlone: true },
         });
         const steps = await startMember(page, messages, owner, 80);
@@ -85,6 +86,17 @@ test(
         await steps.costs(total);
         await steps.openCheckout();
         await steps.costs(total);
+        await steps.openCart();
+        await steps.applied(alone);
+        await steps.says(
+            `Je Mino Punten-korting is verwijderd: kortingscode "${alone}" werkt niet samen met Mino Punten.`,
+        );
+        await expect(steps.row('Mino Punten')).toHaveCount(0);
+        await expect(steps.takeOffButton(code)).toHaveCount(0);
+        await steps.summary.getByRole('button', { name: SPEND }).click();
+        await steps.says(
+            'Je Mino Punten kunnen op dit moment niet worden ingewisseld.',
+        );
     },
 );
 

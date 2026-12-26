@@ -115,5 +115,5 @@ export default function DishStockAvailability({
 
 export const config = defineWidgetConfig({
     id: 'dish-stock-availability',
-    zone: 'product.details.side',
+    zone: 'product.details',
 });

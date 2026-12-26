@@ -69,7 +69,7 @@ Each task makes one export and one writer.
   - Files: private `export/06-addresses`, `write/06-addresses`
   - Holds: the 22 redirects stand in [the plan of P25](../025-findability/plan.md)
   - Holds: also every `_wp_old_slug` in the database, of which that plan names the 26 that Google knows, and its 12 "New redirects at the switch"
-  - Holds: also every address in a printed QR code; the list stands in the private folder, and each address is opened in the comparison
+  - Holds: also every address in a printed QR code, by "Addresses on printed QR codes" in data-move.md
   - Lines: Redirects, former addresses of pages and categories, and the addresses of printed QR codes; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T009
   - Done when: no redirect leads to another redirect, and the list for the check of SC-008 is made from it
@@ -81,6 +81,7 @@ Each task makes one export and one writer.
   - Done when: the old hash and the Google number stand where the sign-in providers read them, staff accounts do not become customers, and the rehearsal signs in with both
 - [ ] **P30-T012** Coupons with their use (row 8).
   - Files: private `export/08`, `write/08`
+  - Holds: the end of a coupon moves as the exact moment, never as a day. WordPress ends a date at 00:00 of that day and the bot at 23:59:59; the new screen shows the last day on which the code still counts
   - Lines: Coupons with use per person
   - Waits for: P30-T011
   - Done when: someone who used the welcome offer is refused by account, by email and by phone, and each difference with the old counter is explained

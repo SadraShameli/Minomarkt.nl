@@ -1,6 +1,6 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { startSession } from '~/features/account/server/start-session';
+import { enterSession, startSession } from '~/features/account/server/start-session';
 
 const { joinCart, store, writeSession } = vi.hoisted(() => ({
     joinCart: vi.fn(),
@@ -14,6 +14,10 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('~/features/cart/server/join-cart', () => ({ joinCart }));
 vi.mock('~/server/session', () => ({ writeSession }));
+
+beforeEach(() => {
+    joinCart.mockResolvedValue([]);
+});
 
 afterEach(() => {
     vi.resetAllMocks();
@@ -57,4 +61,21 @@ it('joins the cart once the session is there', async () => {
     });
     expect(joinCart).toHaveBeenCalledOnce();
     expect(writeSession).toHaveBeenCalledBefore(joinCart);
+});
+
+it('keeps what the customer must read for the next page', async () => {
+    const text = 'De korting "PROEF" is vervallen; bekijk je mandje.';
+    joinCart.mockResolvedValue([text]);
+    await enterSession({ keepUntil: null, token: 'invented' });
+    expect(store.set).toHaveBeenCalledExactlyOnceWith(
+        'mino_messages',
+        JSON.stringify([text]),
+        expect.objectContaining({ maxAge: 600, path: '/', secure: true }),
+    );
+});
+
+it('writes nothing when the cart did not change', async () => {
+    await enterSession({ keepUntil: null, token: 'invented' });
+    expect(joinCart).toHaveBeenCalledOnce();
+    expect(store.set).not.toHaveBeenCalled();
 });
