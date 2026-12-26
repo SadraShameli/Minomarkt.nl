@@ -157,7 +157,7 @@ All P10 and all for the owner, except the first two rows. Writing is `catalogue.
 | `POST /packages`, `/packages/:id`, `/packages/price` | Packages; the price while editing |
 | `GET` and `POST /offers`, `/offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses. `?dish=` or `?list=` gives those of one dish or one price list |
 | `GET /price-history?list=` | Every earlier price and offer of the dishes in one price list, newest first |
-| `POST /categories/:id`, `/catalogue-order` | Extra fields of a category; order of a list |
+| `POST /categories/:id`, `/catalogue-order` | Extra fields of a category; order of a list: `{ ids, subject }` with every dish, every package or every term of one kind (`dish`, `package`, `allergen`, `ingredient`, `diet`) |
 | `GET /versions`, `POST /versions/:id/restore` | Earlier versions |
 
 An address that removes something uses `DELETE` on the same address and has the same row.

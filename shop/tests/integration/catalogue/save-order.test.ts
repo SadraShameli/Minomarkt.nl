@@ -1,11 +1,15 @@
 import { ProductStatus } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { VersionSubject } from '@minomarkt/shared/values/catalogue';
+import { TermKind, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
 import { readDishList } from '../../../apps/medusa/src/workflows/catalogue/read/read-dishes.ts';
-import { saveOrder } from '../../../apps/medusa/src/workflows/catalogue/save-order.ts';
+import { readTermList } from '../../../apps/medusa/src/workflows/catalogue/read/read-terms.ts';
+import {
+    saveOrder,
+    type SaveOrderBody,
+} from '../../../apps/medusa/src/workflows/catalogue/save-order.ts';
 import { readMenu } from '../../../apps/medusa/src/workflows/menu/read-menu.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
@@ -20,11 +24,14 @@ let shop: StartedShop;
 let owner: StaffPerson;
 let dishIds: string[];
 
-async function save(ids: string[]): Promise<readonly string[]> {
+async function save(
+    ids: string[],
+    subject: SaveOrderBody['subject'] = VersionSubject.Dish,
+): Promise<readonly string[]> {
     const { result } = await saveOrder(shop.scope).run({
         input: {
             ...actOf(owner),
-            order: { ids, subject: VersionSubject.Dish },
+            order: { ids, subject },
         },
     });
     return result;
@@ -81,4 +88,31 @@ it('leaves the order as it was when it fails halfway', async () => {
     });
     fault.mockRestore();
     expect(await listedIds()).toEqual(before);
+});
+
+it('places the terms of one kind and leaves the others alone', async () => {
+    const dishes = dishesOf(shop.scope);
+    const [milk, nuts, vegan] = await dishes.createDishTerms([
+        { address: 'orde-melk', kind: TermKind.Allergen, name: 'Melk' },
+        { address: 'orde-noten', kind: TermKind.Allergen, name: 'Noten' },
+        {
+            address: 'orde-vegan',
+            kind: TermKind.Diet,
+            name: 'Vegan',
+            position: 5,
+        },
+    ]);
+    const wanted = [nuts?.id ?? '', milk?.id ?? ''];
+    await save(wanted, TermKind.Allergen);
+    const listed = await readTermList(shop.scope);
+    expect(
+        listed
+            .filter(({ kind }) => kind === TermKind.Allergen)
+            .map(({ id }) => id),
+    ).toEqual(wanted);
+    expect(listed.find(({ id }) => id === vegan?.id)?.position).toBe(5);
+    const problem = await problemOf(
+        save([...wanted, vegan?.id ?? ''], TermKind.Allergen),
+    );
+    expect(problem?.code).toBe(ProblemCode.ChangedMeanwhile);
 });
