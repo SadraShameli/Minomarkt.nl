@@ -27,7 +27,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: another package can add a kind with one file and one line in its own list, with full types and no `any`
   - Tests: `packages/emails/src/registry.test.ts`
 
-- [ ] **P04-T002 [P] `queueMessage`**
+- [x] **P04-T002 [P] `queueMessage`**
   - Files: `apps/medusa/src/workflows/messages/queue-message.ts`, `channels.ts`, `raise-alert.ts`
   - Does: the step with its undo, the channel table, the keys of the contract, the switch per kind, the event `shop.message.queued` that wakes the worker, and `raiseAlert(kind, subject, values)` with one row per place, by the table "Alerts to staff" of the contract. The receiver of an alert by mail is `messages.shopMailbox`
   - Lines: FR-065
