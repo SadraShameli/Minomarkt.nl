@@ -51,7 +51,7 @@ export function readPointsRules(settings: PointsForSite): PointsRules {
             ? toWholeParts(settings.earnRate, RATE_DECIMALS)
             : 0,
         rounding: settings.rounding,
-        valueHundredths: settings.enabled ? settings.pointValueCents : 0,
+        valueHundredths: settings.enabled ? settings.pointValueHundredths : 0,
         minimumPoints: settings.minimumPoints,
         maximum: readMaximum(settings),
     };

@@ -235,7 +235,7 @@ export const pointsCarts = exampleCarts([
         proves: '€5.50 given: 183.33 is rounded up to 184 points',
         items: [{ dish: DishKey.Soup }],
         discounts: [{ kind: DiscountKind.Points, points: 200 }],
-        points: { pointValueCents: 300 },
+        points: { pointValueHundredths: 300 },
         steps: [
             'Soup: 550',
             '200 points x 3 = 600',

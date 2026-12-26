@@ -132,7 +132,7 @@ final class ExampleSettings
             'loyalty_enabled' => 1,
             'loyalty_earn_rate' => $points['earnRate'],
             'loyalty_rounding' => $points['rounding'],
-            'loyalty_point_value' => $points['pointValueCents'] / 10000,
+            'loyalty_point_value' => $points['pointValueHundredths'] / 10000,
             'loyalty_min_redeem_points' => $points['minimumPoints'],
             'loyalty_max_redeem_mode' => $points['maximumKind'],
             'loyalty_max_redeem_value' => $points['maximumKind'] === 'fixed' ? $points['maximumValue'] / 100 : $points['maximumValue'],
@@ -156,7 +156,7 @@ final class ExampleSettings
         $isRight = $loyalty->isEnabled()
             && $loyalty->earnRate() === (float) $points['earnRate']
             && $loyalty->rounding()->value === $points['rounding']
-            && $loyalty->pointValue() === $points['pointValueCents'] / 10000
+            && $loyalty->pointValue() === $points['pointValueHundredths'] / 10000
             && $loyalty->minRedeemPoints() === $points['minimumPoints']
             && $loyalty->maxRedeemMode()->value === $points['maximumKind']
             && $options->shopping()->isShoppingEnabled()

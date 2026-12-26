@@ -148,7 +148,7 @@ The pages of this list (about, 404 texts, menu, shop, contact, catering, article
 | Verdien-rate (punten per €) | Punten per euro | `points.earnRate` | 0 or more, steps of 0.1 | 1 |
 | Afronding | Afronding | `points.rounding` | `floor` or `round` | `floor` |
 | Punten inwisselen | Punten inwisselen | Block 3 | | |
-| Waarde per punt (€) | Waarde per punt | `points.pointValueCents`, in hundredths of a cent as in `points_entry` | 0 or more, steps of €0.01 | €0.05 |
+| Waarde per punt (€) | Waarde per punt | `points.pointValueHundredths`, in hundredths of a cent as in `points_entry` | 0 or more, steps of €0.01 | €0.05 |
 | Minimum punten om in te wisselen | Minimum punten om in te wisselen | `points.minimumPoints` | 0 or more | 50 |
 | Maximale korting per bestelling | Maximale korting per bestelling | `points.maximumKind` | `none`, `percent` or `fixed` | `none` |
 | Maximum (percentage of vast bedrag) | Maximum | `points.maximumValue` | Shown unless `none`; a percentage is at most 100 | 0 |

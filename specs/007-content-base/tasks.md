@@ -42,7 +42,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 ## Photos
 
-- [ ] **P06-T006** Make the photo collection, with its unit tests.
+- [x] **P06-T006** Make the photo collection, with its unit tests.
   - Files: `apps/web/src/content/collections/media.ts`, `apps/web/src/content/hooks/clean-svg.ts`, `apps/web/src/content/hooks/clean-svg.test.ts`, `apps/web/src/content/collections/media.test.ts`
   - Holds: the table "Photos" of the plan; Dutch refusals; response headers for SVG; hidden `oldAddress` and `oldId`
   - Lines: FR-070, Photos, All content

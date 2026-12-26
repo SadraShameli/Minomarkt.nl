@@ -134,7 +134,7 @@ const DishChange = z.object({
 const PointsRules = z.object({
     earnRate: z.number().nonnegative().default(1),
     rounding: z.enum(PointsRounding).default(PointsRounding.Floor),
-    pointValueCents: z.int().positive().default(500),
+    pointValueHundredths: z.int().positive().default(500),
     minimumPoints: z.int().nonnegative().default(50),
     maximumKind: z.enum(PointsMaximum).default(PointsMaximum.None),
     maximumValue: z.int().nonnegative().default(0),
