@@ -11,11 +11,11 @@ import {
     readMenuDesigns,
     noteUnknownAddress,
     readMenus,
-    readOldPhoto,
     readPage,
     readPageById,
     readPageLinks,
     readPages,
+    readPhotosByOldAddress,
     readQuestions,
     readRedirects,
     readSite,
@@ -533,17 +533,13 @@ describe('the other doors', () => {
             { ...ABOUT, oldId: 12 },
             { ...PLANNED, oldId: 13 },
         ];
-        stored.media = [{ ...PHOTO, oldAddress: OLD_PHOTO, oldId: 40 }];
+        stored.media = [{ ...PHOTO, oldAddress: OLD_PHOTO }, PHOTO];
         await expect(readAddressesOfOldRecords()).resolves.toEqual(
             new Map([[12, '/over-ons/']]),
         );
-        await expect(
-            readOldPhoto({ oldAddress: OLD_PHOTO }),
-        ).resolves.toMatchObject({ id: '7' });
-        await expect(readOldPhoto({ oldId: 40 })).resolves.toMatchObject({
-            id: '7',
-        });
-        await expect(readOldPhoto({ oldId: 41 })).resolves.toBeNull();
+        const photos = await readPhotosByOldAddress();
+        expect([...photos.keys()]).toEqual([OLD_PHOTO]);
+        expect(photos.get(OLD_PHOTO)).toMatchObject({ id: '7' });
     });
 });
 
