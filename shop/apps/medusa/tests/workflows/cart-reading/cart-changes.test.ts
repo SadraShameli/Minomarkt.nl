@@ -29,16 +29,15 @@ const waitsForEmail: ShopProblem = {
 };
 
 describe('the coupons that fell away', () => {
-    it('are those that no longer count, without points and welcome offer', () => {
+    it('are those that no longer count, without the points', () => {
         expect(
             lostCodes(
-                ['ZOMER', 'points', 'VRIEND', 'HERFST', 'WEG', 'WELKOM'],
+                ['ZOMER', 'points', 'VRIEND', 'HERFST', 'WEG'],
                 [
                     coupon('ZOMER', tooLow),
                     coupon('VRIEND', waitsForEmail),
                     coupon('HERFST'),
                 ],
-                'WELKOM',
             ),
         ).toEqual(['ZOMER', 'WEG']);
     });

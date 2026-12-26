@@ -521,7 +521,15 @@ describe('the welcome offer', () => {
         const lowAgain = await visitor.change(`lines/${line?.id}`, {
             pieces: 1,
         });
-        expect(lowAgain).toMatchObject({ changes: [], coupons: [] });
+        expect(lowAgain).toMatchObject({
+            changes: [
+                {
+                    name: welcome.code,
+                    problem: { code: ProblemCode.CouponMinimum },
+                },
+            ],
+            coupons: [],
+        });
         expect(lowAgain.welcome.remembered).toBe(true);
         const back = await visitor.change(`lines/${line?.id}`, { pieces: 2 });
         expect(back.welcome.applied).toBe(true);
