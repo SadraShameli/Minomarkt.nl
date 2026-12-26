@@ -451,7 +451,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T036, T038
   - **Done when**: a dish that got a stock number after the order can become ready
 
-- [ ] **P02-T051** (A) Handing over, and not picked up
+- [x] **P02-T051** (A) Handing over, and not picked up
   - **Files**: `medusa/workflows/orders/hand-over.ts`, `orders/record-cash.ts`, `orders/not-picked-up.ts`, `orders/hand-over.test.ts`
   - **Lines**: FR-025, FR-026, Paying
   - **Rules**: M5, M6, M16, M19
@@ -475,7 +475,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T036, T040, T043, T047
   - **Done when**: money check 6 and scenarios 23 and 24 can be followed for more, less, zero and equal, with paths 11, 12, 14 to 18, 41, 46 and 47
 
-- [ ] **P02-T065** [P] (A) Putting a wrong step right
+- [x] **P02-T065** [P] (A) Putting a wrong step right
   - **Files**: `medusa/workflows/orders/correct-step.ts`, `orders/correct-step.test.ts`
   - **Lines**: FR-050
   - **Rules**: M5, M16, M19

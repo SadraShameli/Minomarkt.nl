@@ -182,7 +182,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Payload global with the four fields and today's standard texts as start values: "Pakketten en maaltijddeals", its introduction and its Google text. The photo is chosen by package.
   - **Done when**: An empty field falls back to the standard text, and saving clears the right cache name.
 
-- [ ] **P11-T025** [P] List of packages
+- [x] **P11-T025** [P] List of packages
   - **Files**: `shop/apps/web/src/features/menu/packages/packages-screen.tsx`, `shop/apps/web/src/features/menu/packages/packages-selection.ts`, `shop/apps/web/src/features/menu/packages/packages-selection.test.ts`, `shop/apps/web/src/app/(site)/pakketten/page.tsx`
   - **Lines**: FR-001, Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P11-T015, P11-T024
