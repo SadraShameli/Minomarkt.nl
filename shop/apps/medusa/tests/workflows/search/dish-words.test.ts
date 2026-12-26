@@ -112,6 +112,13 @@ describe('the extra words of a name', () => {
         });
     });
 
+    it('keeps the part of a word that Algolia must not split', () => {
+        expect(wordsOfName('Hamburger')).toEqual({
+            parts: [],
+            others: ['burger'],
+        });
+    });
+
     it.each(['vegan', 'veganistisch', 'halal'])(
         'never guesses anything for %s',
         (word) => {
