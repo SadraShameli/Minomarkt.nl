@@ -51,6 +51,17 @@ This file divides the shop into parts. It is not a list of phases: **all parts a
 
 The final round and the evening of the switch are in the overall `tasks.md` of this folder.
 
+## What a part's folder holds
+
+| File | Holds |
+| --- | --- |
+| `spec.md` | Short: what the part does for customers and staff, its lines from coverage.md, its scenarios with "given, when, then", its edge cases. It points to the overall spec and never repeats or changes a rule |
+| `plan.md` | The files it makes, what it uses from Medusa, Payload and shadcn first, which contracts it follows, own code with its reason, how each of its limits and faults is handled |
+| `tasks.md` | Numbered tasks, `P11-T001` and on. Each names its files, its lines from coverage.md, what it waits for, and when it is done. Tasks with `[P]` can run side by side. Test tasks stand next to the code they test |
+| `checklists/<subject>.md` | Questions that check whether the spec is complete and clear, per subject that matters for the part, such as money, access, design, privacy |
+
+Rules for these files: every line of the part in coverage.md is in at least one task, by its exact name; no file of another part is in a task; no "later", "optional", "if there is time" or "for now"; no task that runs a test, lint, format, type check or build; a gap in a contract is reported to the lead and not solved inside the part. The private examples in the project's `trials/` folder may be used as a start.
+
 ## Files that more than one part would touch
 
 | File | Owner | Others |
