@@ -51,7 +51,6 @@ export const ActionCode = {
     OrderMove: 'ps',
     OrderNote: 'on',
     OrderStep: 'os',
-    OrderTick: 'tk',
     PickupClose: 'pc',
     PickupReopen: 'po',
     PointsCorrect: 'la',
@@ -59,7 +58,6 @@ export const ActionCode = {
     ReceiptFile: 'pe',
     RequestHandle: 'fe',
     SystemRefresh: 'cc',
-    TelegramCommands: 'cm',
     TelegramConnect: 'wr',
 } as const;
 
