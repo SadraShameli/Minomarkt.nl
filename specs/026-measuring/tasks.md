@@ -109,7 +109,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group E: Orders
 
-- [ ] **P26-T014 [P] Origin and what an order keeps**
+- [x] **P26-T014 [P] Origin and what an order keeps**
   - Files: `apps/web/src/features/measuring/order-origin.ts`, `apps/web/src/features/measuring/order-measuring.ts`
   - Does: the cookie `mino_origin`, the table "Where an order came from", and reading choice, numbers of Google and Algolia's clicks on the site's server for `place-order`
   - Lines: `Statistics: Google Analytics, order origin`; `FR-061`

@@ -138,7 +138,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: `oven/bun:1.5.0-slim` in every stage; packages first and code after, so layers are kept; the step `make-files` before the programs are built, with its results in the image; own user without rights; the health script; start commands of `web`, `medusa` and `worker` that load `restart-watch.ts` first; the commit as a label, as a setting and as Next.js' `deploymentId`; Chromium and the fonts only in `render`
   - Waits for: P01-T008, P01-T024
   - Done when: no stage starts from a Node.js image, no build argument holds a secret or address, and one image starts as `web`, `medusa` and `worker`
-- [ ] **P01-T023** [P] Let GitHub Actions build them.
+- [x] **P01-T023** [P] Let GitHub Actions build them.
   - Files: `.github/workflows/shop-images.yml`
   - Holds: starts on a tag `shop-image-*`, which works from any branch, also when the file is not on the default branch, and can be called by the release of P29; every action pinned to its commit; the images named after the commit; no build when that commit has one already; rights only to read code and write packages
   - Waits for: P01-T022

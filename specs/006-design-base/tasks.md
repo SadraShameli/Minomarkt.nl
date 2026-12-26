@@ -66,7 +66,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T004
   - Done when: every current button has one variant with the same height, corner, letters and hover
 
-- [ ] **P05-T006 [P] Look of fields**
+- [x] **P05-T006 [P] Look of fields**
   - Files: `apps/web/src/components/ui/field.tsx`, `input.tsx`, `input-group.tsx`, `input-otp.tsx`, `textarea.tsx`, `label.tsx`, `select.tsx`, `native-select.tsx`, `combobox.tsx`, `checkbox.tsx`, `radio-group.tsx`, `switch.tsx`, `slider.tsx`, `calendar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/fields.tsx`
   - Does: the look of `layout/_field.scss`, `_field-grid.scss`, `_checkbox.scss`, `_choice-list.scss`, `_calendar.scss`; letters of at least 16 pixels in a field, error in 700 with a mark and tied to the field, calendar in Dutch from Monday
   - Lines: `SC-013`
@@ -87,7 +87,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T004
   - Done when: each part looks as its current one and can be used with the keyboard
 
-- [ ] **P05-T009 [P] Look of cards, tables and signs**
+- [x] **P05-T009 [P] Look of cards, tables and signs**
   - Files: `apps/web/src/components/ui/card.tsx`, `item.tsx`, `table.tsx`, `separator.tsx`, `aspect-ratio.tsx`, `alert.tsx`, `empty.tsx`, `progress.tsx`, `skeleton.tsx`, `chart.tsx`, `apps/web/src/app/(site)/onderdelen/examples/cards.tsx`
   - Does: the look of cards, `shared/_opening-hours.scss`, `vendor/woocommerce/_notices.scss` and the warnings; alert without red
   - Lines: `SC-013`
