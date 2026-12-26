@@ -27,6 +27,7 @@ import {
     depositOnOwnLine,
     editDeposit,
     editLines,
+    leftOnRemovedLines,
     realIds,
     withRealIds,
 } from '../../../src/workflows/orders/change-order.ts';
@@ -571,6 +572,8 @@ describe('a change after a refund', () => {
             settlement: Settlement.PayBack,
         });
         expect(plan.lines.map(({ dishId }) => dishId)).toEqual(['soup']);
+        expect(leftOnRemovedLines(order.allLines, order.lines)).toBe(0);
+        expect(leftOnRemovedLines(plan.amounts.lines, plan.lines)).toBe(234);
     });
 
     it('keeps a refunded piece and gives the rest other choices', () => {
