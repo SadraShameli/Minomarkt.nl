@@ -204,32 +204,35 @@ export const limitWork: MiddlewareFn<ShopContext> = async (
     await next();
 };
 
-export interface ScreenRule {
-    readonly code: ScreenCode;
-    readonly personalSubject?: string;
-    readonly role: Role;
+type Shop = Pick<ShopContext['shop'], 'person' | 'scope'>;
+
+export async function requireLowestRole(
+    { person, scope }: Shop,
+    role: Role,
+    subject: string,
+): Promise<void> {
+    if (hasRole(person, role)) {
+        return;
+    }
+    await writeRefused(scope, actorOf(person), {
+        action: LoggedAction.ChatMessage,
+        channel: Channel.Telegram,
+        details: { problem: ProblemCode.NotAllowed },
+        subject,
+    });
+    throwProblem(ProblemCode.NotAllowed, {});
 }
 
-export async function requireScreen(
-    { person, scope }: Pick<ShopContext['shop'], 'person' | 'scope'>,
-    { code: screen, personalSubject, role }: ScreenRule,
+export async function openPersonal(
+    { person, scope }: Shop,
+    screen: ScreenCode,
+    subject: string,
 ): Promise<void> {
-    if (!hasRole(person, role)) {
-        await writeRefused(scope, actorOf(person), {
-            action: LoggedAction.ChatMessage,
-            channel: Channel.Telegram,
-            details: { problem: ProblemCode.NotAllowed },
-            subject: screen,
-        });
-        throwProblem(ProblemCode.NotAllowed, {});
-    }
-    if (personalSubject !== undefined) {
-        await requireRoom(LimitName.AdminPersonalData, person, screen);
-        await logView(scope, {
-            channel: Channel.Telegram,
-            person: actorOf(person),
-            screen,
-            subject: personalSubject,
-        });
-    }
+    await requireRoom(LimitName.AdminPersonalData, person, screen);
+    await logView(scope, {
+        channel: Channel.Telegram,
+        person: actorOf(person),
+        screen,
+        subject,
+    });
 }

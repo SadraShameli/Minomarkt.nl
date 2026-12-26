@@ -1,0 +1,294 @@
+import { JobState, OrderState } from '@minomarkt/shared/values/order';
+
+export const LEASE_SECONDS = 120;
+
+export const JobRefusal = {
+    Changed: 'changed',
+    CheckPrinter: 'check_printer',
+    ContentChanged: 'content_changed',
+    LeaseInvalid: 'lease_invalid',
+    NotCancellable: 'not_cancellable',
+    OtherPrinter: 'other_printer',
+} as const;
+
+export type JobRefusal = (typeof JobRefusal)[keyof typeof JobRefusal];
+
+export const JOB_REFUSAL_TEXTS: Readonly<Record<JobRefusal, string>> = {
+    [JobRefusal.Changed]: 'De printtaak is gewijzigd. Vernieuw de wachtrij.',
+    [JobRefusal.CheckPrinter]:
+        'Controleer eerst de printer voordat je een onzekere taak opnieuw verstuurt.',
+    [JobRefusal.ContentChanged]:
+        'De bestelling is gewijzigd. Maak een nieuwe printopdracht.',
+    [JobRefusal.LeaseInvalid]: 'Deze reservering is niet geldig.',
+    [JobRefusal.NotCancellable]:
+        'Deze taak kan niet veilig worden geannuleerd.',
+    [JobRefusal.OtherPrinter]:
+        'Een herpoging gebruikt dezelfde printer en hetzelfde bonformaat.',
+};
+
+export const JOB_MESSAGES = {
+    begun: 'Verzending naar printer gestart',
+    cancelled: 'Geannuleerd',
+    claimed: 'Connector heeft de taak gereserveerd',
+    made: 'Printtaak aangemaakt',
+    orderChanged:
+        'Bestelling gewijzigd. Annuleer deze taak en maak een nieuwe afdrukopdracht.',
+    orderGone: 'Bestelling niet beschikbaar voor afdrukken.',
+    released: 'Vrijgegeven',
+    releasedAgain: 'Handmatig opnieuw vrijgegeven',
+    timeOver: 'Connector niet bereikbaar. Geen automatische herdruk.',
+} as const;
+
+export interface Job {
+    readonly attempt: number;
+    readonly fingerprint: string | null;
+    readonly leaseHash: string | null;
+    readonly leaseUntil: Date | null;
+    readonly message: string;
+    readonly printerNumber: string;
+    readonly state: JobState;
+    readonly stationId: string | null;
+}
+
+export interface JobEvent {
+    readonly attempt: number;
+    readonly message: string;
+    readonly state: JobState;
+    readonly time: Date;
+}
+
+export type JobStep =
+    | { readonly event: JobEvent | null; readonly job: Job; readonly ok: true }
+    | { readonly ok: false; readonly refusal: JobRefusal };
+
+const PRINTABLE: readonly OrderState[] = [
+    OrderState.Received,
+    OrderState.Preparing,
+    OrderState.Ready,
+    OrderState.PickedUp,
+    OrderState.NotPickedUp,
+];
+
+export const DONE_STATES: readonly JobState[] = [
+    JobState.Submitted,
+    JobState.Cancelled,
+];
+
+const RELEASABLE: readonly JobState[] = [
+    JobState.Held,
+    JobState.Failed,
+    JobState.Uncertain,
+];
+
+const CANCELLABLE: readonly JobState[] = [
+    JobState.Held,
+    JobState.Queued,
+    JobState.Failed,
+    JobState.Cancelled,
+];
+
+const RESULTS: readonly JobState[] = [
+    JobState.Submitted,
+    JobState.Failed,
+    JobState.Uncertain,
+];
+
+const WAITS_FOR_RESULT: readonly JobState[] = [
+    JobState.Claimed,
+    JobState.Submitting,
+    JobState.Uncertain,
+];
+
+export const IN_HAND: readonly JobState[] = [
+    JobState.Claimed,
+    JobState.Submitting,
+];
+
+export function mayPrint(state: OrderState): boolean {
+    return PRINTABLE.includes(state);
+}
+
+export function isActive({ state }: Pick<Job, 'state'>): boolean {
+    return !DONE_STATES.includes(state);
+}
+
+export function isInHand({ state }: Pick<Job, 'state'>): boolean {
+    return IN_HAND.includes(state);
+}
+
+function refuse(refusal: JobRefusal): JobStep {
+    return { ok: false, refusal };
+}
+
+function record(
+    job: Job,
+    state: JobState,
+    time: Date,
+    message: string,
+    changes: Partial<Job> = {},
+): JobStep {
+    const next: Job = { ...job, ...changes, message, state };
+    return {
+        ok: true,
+        event: { attempt: next.attempt, message, state, time },
+        job: next,
+    };
+}
+
+function leaseFrom(now: Date): Date {
+    return new Date(now.getTime() + LEASE_SECONDS * 1000);
+}
+
+function isOver({ leaseUntil }: Job, now: Date): boolean {
+    return leaseUntil === null || leaseUntil <= now;
+}
+
+export function release(
+    job: Job,
+    {
+        confirmed,
+        fingerprint,
+        now,
+        stationId,
+    }: {
+        readonly confirmed: boolean;
+        readonly fingerprint: string;
+        readonly now: Date;
+        readonly stationId: string;
+    },
+): JobStep {
+    if (
+        !RELEASABLE.includes(job.state) ||
+        (job.state === JobState.Uncertain && !confirmed)
+    ) {
+        return refuse(JobRefusal.CheckPrinter);
+    }
+    const isRetry = job.attempt > 0;
+    if (isRetry && stationId !== job.stationId) {
+        return refuse(JobRefusal.OtherPrinter);
+    }
+    return record(
+        job,
+        JobState.Queued,
+        now,
+        isRetry ? JOB_MESSAGES.releasedAgain : JOB_MESSAGES.released,
+        {
+            fingerprint: job.fingerprint ?? fingerprint,
+            leaseHash: null,
+            leaseUntil: null,
+            printerNumber: '',
+            stationId,
+        },
+    );
+}
+
+export function reject(job: Job, now: Date): JobStep {
+    return job.state === JobState.Queued || job.state === JobState.Claimed
+        ? record(job, JobState.Failed, now, JOB_MESSAGES.orderChanged, {
+              leaseUntil: null,
+          })
+        : refuse(JobRefusal.Changed);
+}
+
+export function claim(
+    job: Job,
+    {
+        fingerprint,
+        leaseHash,
+        now,
+    }: {
+        readonly fingerprint: string;
+        readonly leaseHash: string;
+        readonly now: Date;
+    },
+): JobStep {
+    if (
+        job.state !== JobState.Queued ||
+        (job.fingerprint !== null && job.fingerprint !== fingerprint)
+    ) {
+        return refuse(JobRefusal.ContentChanged);
+    }
+    return record(job, JobState.Claimed, now, JOB_MESSAGES.claimed, {
+        attempt: job.attempt + 1,
+        fingerprint,
+        leaseHash,
+        leaseUntil: leaseFrom(now),
+    });
+}
+
+export function authorize(
+    job: Job,
+    lease: { readonly attempt: number; readonly leaseHash: string },
+): JobRefusal | null {
+    return job.leaseHash !== null &&
+        job.leaseHash === lease.leaseHash &&
+        job.attempt === lease.attempt
+        ? null
+        : JobRefusal.LeaseInvalid;
+}
+
+export function begin(job: Job, now: Date): JobStep {
+    return job.state === JobState.Claimed && !isOver(job, now)
+        ? record(job, JobState.Submitting, now, JOB_MESSAGES.begun, {
+              leaseUntil: leaseFrom(now),
+          })
+        : refuse(JobRefusal.Changed);
+}
+
+export function extend(job: Job, now: Date): JobStep {
+    return isInHand(job) && !isOver(job, now)
+        ? {
+              ok: true,
+              event: null,
+              job: { ...job, leaseUntil: leaseFrom(now) },
+          }
+        : refuse(JobRefusal.Changed);
+}
+
+export function finish(
+    job: Job,
+    {
+        message,
+        now,
+        printerNumber,
+        state,
+    }: {
+        readonly message: string;
+        readonly now: Date;
+        readonly printerNumber: string;
+        readonly state: JobState;
+    },
+): JobStep {
+    if (!RESULTS.includes(state)) {
+        return refuse(JobRefusal.Changed);
+    }
+    if (job.state === state && job.printerNumber === printerNumber) {
+        return { ok: true, event: null, job };
+    }
+    const wasNotSent =
+        state === JobState.Submitted && job.state === JobState.Claimed;
+    return WAITS_FOR_RESULT.includes(job.state) && !wasNotSent
+        ? record(job, state, now, message, { leaseUntil: null, printerNumber })
+        : refuse(JobRefusal.Changed);
+}
+
+export function expire(job: Job, now: Date): JobStep {
+    if (!isInHand(job) || !isOver(job, now)) {
+        return { ok: true, event: null, job };
+    }
+    return record(
+        job,
+        job.state === JobState.Submitting
+            ? JobState.Uncertain
+            : JobState.Failed,
+        now,
+        JOB_MESSAGES.timeOver,
+        { leaseUntil: null },
+    );
+}
+
+export function cancel(job: Job, now: Date): JobStep {
+    return CANCELLABLE.includes(job.state)
+        ? record(job, JobState.Cancelled, now, JOB_MESSAGES.cancelled)
+        : refuse(JobRefusal.NotCancellable);
+}

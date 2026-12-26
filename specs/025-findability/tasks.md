@@ -92,7 +92,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 ## Files for programs
 
-- [ ] **P25-T014** [P] Make sitemap and robots file, with unit tests.
+- [x] **P25-T014** [P] Make sitemap and robots file, with unit tests.
   - Files: `W/app/sitemap.ts`, `W/app/robots.ts`, `W/app/sitemap.test.ts`
   - Lines: FR-059, SC-008
   - Waits for: P25-T009

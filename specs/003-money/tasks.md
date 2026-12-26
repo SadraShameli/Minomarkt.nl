@@ -371,7 +371,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T040, T064
   - **Done when**: every row of that table has a test, also for a message that comes twice, and paths 1 to 5, 10, 28, 29, 34 and 45 can be followed
 
-- [ ] **P02-T042** [P] (B) Mollie's message
+- [x] **P02-T042** [P] (B) Mollie's message
   - **Files**: `medusa/api/wp-json/mollie/v1/webhook/route.ts`, `medusa/api/rules/money.ts`, `medusa/workflows/payments/handle-message.ts`, `medusa/subscribers/payments/mollie-message.ts`, `medusa/workflows/payments/handle-message.test.ts`
   - **Lines**: FR-068, Mollie
   - **Rules**: M1, M2, M11

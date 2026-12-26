@@ -26,7 +26,7 @@ const UNIT =
 
 const { Picture: EmptyPlate } = DRAWINGS[DrawingName.EmptyPlate];
 
-function unitOf(name: string): string {
+export function unitOf(name: string): string {
     return name.toLowerCase().includes(KILO_IN_NAME) ? 'per kilo' : 'per stuk';
 }
 

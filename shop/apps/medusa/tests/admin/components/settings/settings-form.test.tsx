@@ -36,6 +36,15 @@ function answerSettings(
     ask.mockResolvedValueOnce(
         Response.json({
             content: Settings[group].parse(content),
+            facts: {
+                alertSwitches: [],
+                brevoAddress: null,
+                messageSwitches: [],
+                mode: 'live',
+                mollieKey: null,
+                waitingMailbox: null,
+                welcomeCoupons: [],
+            },
             keys,
             version,
         }),
@@ -134,7 +143,12 @@ describe('a form of the settings', () => {
             Response.json(
                 {
                     code: ProblemCode.ChangedMeanwhile,
-                    values: { at: null, person: 'Invented', state: null },
+                    values: {
+                        at: null,
+                        person: 'Invented',
+                        start: null,
+                        state: null,
+                    },
                 },
                 { status: 409 },
             ),

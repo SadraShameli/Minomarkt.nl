@@ -1,0 +1,281 @@
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+
+import { FlowTag } from '../../flows.ts';
+import { expect, test } from '../fixtures/shop.ts';
+import {
+    fillContact,
+    fillTrap,
+    formWith,
+    inDays,
+    inventEmail,
+    inventName,
+    NO_SCRIPT_REST_MS,
+    sendContact,
+} from './requests.ts';
+
+const SEND_CATERING = 'Aanvraag versturen';
+
+test('1.1 the catering form asks no email address', async ({ page }) => {
+    await page.goto('/catering/');
+    const form = formWith(page, SEND_CATERING);
+    for (const label of [
+        'Naam',
+        'Telefoon',
+        'Datum',
+        'Aantal personen',
+        'Wensen',
+    ]) {
+        await expect(form.getByLabel(label)).toBeVisible();
+    }
+    await expect(form.getByLabel('E-mailadres')).toHaveCount(0);
+});
+
+test('1.2 and 1.3 the contact form names each mistake and keeps the rest', async ({
+    page,
+}) => {
+    await fillContact(page, { email: 'gast', message: 'Blijft staan' });
+    const form = formWith(page, 'Versturen');
+    await form.getByRole('button', { name: 'Versturen' }).click();
+    await expect(form.getByText('Naam is een verplicht veld.')).toBeVisible();
+    await expect(
+        form.getByText('Vul een geldig e-mailadres in.'),
+    ).toBeVisible();
+    await expect(form.getByLabel('Naam')).toBeFocused();
+    await expect(form.getByLabel('Bericht')).toHaveValue('Blijft staan');
+});
+
+test('1.4 a date of today is refused, tomorrow can be chosen by keyboard', async ({
+    page,
+}) => {
+    await page.goto('/catering/');
+    const form = formWith(page, SEND_CATERING);
+    const date = form.getByLabel('Datum');
+    await date.fill(inDays(0));
+    await page.keyboard.press('Escape');
+    await form.getByRole('button', { name: SEND_CATERING }).click();
+    await expect(form.getByText('Kies een datum vanaf morgen.')).toBeVisible();
+    await date.fill('');
+    await date.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(date).toHaveValue(inDays(1));
+    await expect(date).toBeFocused();
+});
+
+test(
+    '1.5 a catering request reaches staff',
+    { tag: FlowTag.Forms },
+    async ({ page, staffPage }) => {
+        const name = inventName();
+        await page.goto('/catering/');
+        const form = formWith(page, SEND_CATERING);
+        await form.getByLabel('Naam').fill(name);
+        await form.getByLabel('Telefoon').fill('020 000 0042');
+        await form.getByLabel('Datum').fill(inDays(14));
+        await page.keyboard.press('Escape');
+        await form.getByLabel('Aantal personen').fill('25');
+        await form.getByRole('button', { name: SEND_CATERING }).click();
+        await expect(
+            page.getByText('We bellen je zo snel mogelijk.'),
+        ).toBeVisible();
+        await staffPage.goto('/app/aanvragen');
+        await expect(staffPage.getByText(name)).toBeVisible();
+    },
+);
+
+test(
+    '1.6 a contact message gives the sender a receipt',
+    { tag: FlowTag.Forms },
+    async ({ messages, page }) => {
+        const email = inventEmail();
+        await sendContact(page, { email, name: inventName() });
+        await expect(
+            page.getByRole('status').filter({ hasText: 'Bedankt!' }),
+        ).toBeFocused();
+        const receipt = await messages.waitFor({
+            channel: MessageChannel.Email,
+            kind: MessageKind.FormReceipt,
+            receiver: email,
+        });
+        expect(receipt.subject).toContain('We hebben je bericht ontvangen');
+    },
+);
+
+test('1.7 nothing typed is lost when the shop is silent', async ({ page }) => {
+    const name = inventName();
+    await fillContact(page, { name });
+    await page.route('**/contact/', (route) =>
+        route.request().method() === 'POST' ? route.abort() : route.fallback(),
+    );
+    const form = formWith(page, 'Versturen');
+    await form.getByRole('button', { name: 'Versturen' }).click();
+    await expect(
+        page.getByText(
+            'Versturen is niet gelukt. Probeer het opnieuw of bel ons.',
+        ),
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(form.getByLabel('Naam')).toHaveValue(name);
+});
+
+test('1.9 the start box fills the form', async ({ isMobile, page }) => {
+    test.skip(isMobile, 'The start box has no fields on a phone');
+    await page.goto('/catering/');
+    const start = page
+        .getByRole('main')
+        .locator('form')
+        .filter({ hasNot: page.getByLabel('Telefoon') })
+        .filter({ has: page.getByLabel('Datum') });
+    await start.getByLabel('Datum').fill(inDays(10));
+    await page.keyboard.press('Escape');
+    await start.getByLabel('Aantal personen').fill('30');
+    await start.getByRole('button').last().click();
+    const form = formWith(page, SEND_CATERING);
+    await expect(form.getByLabel('Datum')).toHaveValue(inDays(10));
+    await expect(form.getByLabel('Aantal personen')).toHaveValue('30');
+});
+
+test('2.1 a filled trap gives the normal thanks, and lands in spam', async ({
+    ownerPage,
+    page,
+}) => {
+    const name = inventName();
+    await fillContact(page, { name });
+    await fillTrap(page);
+    await formWith(page, 'Versturen')
+        .getByRole('button', { name: 'Versturen' })
+        .click();
+    await expect(page.getByText('Bedankt!')).toBeVisible();
+    await ownerPage.goto('/app/aanvragen?view=spam');
+    await expect(ownerPage.getByText(name)).toBeVisible();
+});
+
+test('2.2 and 3.2 a request without a proof is checked, until a valid one comes', async ({
+    newVisitor,
+    ownerPage,
+    page,
+}) => {
+    const content = { email: inventEmail(), name: inventName() };
+    const words = encodeURIComponent(content.name);
+    await page.route('**/api/requests/challenge', (route) => route.abort());
+    await sendContact(page, content);
+    await ownerPage.goto(`/app/aanvragen?view=doubtful&words=${words}`);
+    await expect(ownerPage.getByText(content.name)).toBeVisible();
+    await sendContact(await newVisitor(), content);
+    await ownerPage.goto(`/app/aanvragen?words=${words}`);
+    await expect(ownerPage.getByText(content.name)).toHaveCount(1);
+});
+
+test('3.3 a valid request after spam is a new one', async ({
+    newVisitor,
+    ownerPage,
+    page,
+}) => {
+    const content = { email: inventEmail(), name: inventName() };
+    const words = encodeURIComponent(content.name);
+    await fillContact(page, content);
+    await fillTrap(page);
+    await formWith(page, 'Versturen')
+        .getByRole('button', { name: 'Versturen' })
+        .click();
+    await expect(page.getByText('Bedankt!')).toBeVisible();
+    await sendContact(await newVisitor(), content);
+    for (const view of ['spam', 'inbox']) {
+        await ownerPage.goto(`/app/aanvragen?view=${view}&words=${words}`);
+        await expect(ownerPage.getByText(content.name)).toHaveCount(1);
+    }
+});
+
+test('3.1 the same message twice stays one request', async ({
+    newVisitor,
+    page,
+    staffPage,
+}) => {
+    const content = { email: inventEmail(), name: inventName() };
+    await sendContact(page, content);
+    await sendContact(await newVisitor(), content);
+    await staffPage.goto(
+        `/app/aanvragen?words=${encodeURIComponent(content.name)}`,
+    );
+    await expect(staffPage.getByText(content.name)).toHaveCount(1);
+});
+
+test('6.1 a link leads to the form with its title', async ({ page }) => {
+    await page.goto('/contact/');
+    const section = page
+        .getByRole('main')
+        .locator('[id]')
+        .filter({ has: formWith(page, 'Versturen') })
+        .last();
+    const anchor = await section.getAttribute('id');
+    await page.goto(`/contact/#${anchor}`);
+    await expect(formWith(page, 'Versturen')).toBeInViewport();
+});
+
+test('6.2 the advice about amounts stands above the form', async ({
+    page,
+}) => {
+    await page.goto('/catering/');
+    const main = page.getByRole('main');
+    await expect(main.getByText('Hoeveel heb je nodig?')).toBeVisible();
+    await expect(
+        main.getByText('Een schaal voor twee mensen'),
+    ).toBeVisible();
+    await expect(main.getByText('Een stuk per persoon')).toBeVisible();
+});
+
+test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('1.8 a mistake comes back with what was typed', async ({ page }) => {
+        await fillContact(page, { email: 'gast', message: 'Blijft staan' });
+        await formWith(page, 'Versturen')
+            .getByRole('button', { name: 'Versturen' })
+            .click();
+        const form = formWith(page, 'Versturen');
+        await expect(
+            form.getByText('Naam is een verplicht veld.'),
+        ).toBeVisible();
+        await expect(form.getByLabel('Bericht')).toHaveValue('Blijft staan');
+    });
+
+    test('2.4 a plain text goes to the inbox, one with a link is checked', async ({
+        ownerPage,
+        page,
+    }) => {
+        const plain = inventName();
+        const linked = inventName();
+        for (const [name, message] of [
+            [plain, 'Zijn jullie open?'],
+            [linked, 'Kijk op www.example.test'],
+        ] as const) {
+            await fillContact(page, { message, name });
+            await page.waitForTimeout(NO_SCRIPT_REST_MS);
+            await formWith(page, 'Versturen')
+                .getByRole('button', { name: 'Versturen' })
+                .click();
+            await expect(page.getByText('Bedankt!')).toBeVisible();
+        }
+        await ownerPage.goto('/app/aanvragen');
+        await expect(ownerPage.getByText(plain)).toBeVisible();
+        await ownerPage.goto('/app/aanvragen?view=doubtful');
+        await expect(ownerPage.getByText(linked)).toBeVisible();
+    });
+});
+
+test('2.5 the sixth form in 15 minutes is refused', async ({ page }) => {
+    test.setTimeout(120_000);
+    const email = inventEmail();
+    const content = { email, name: inventName() };
+    for (let turn = 0; turn < 5; turn += 1) {
+        await sendContact(page, content);
+    }
+    await fillContact(page, content);
+    const form = formWith(page, 'Versturen');
+    await form.getByRole('button', { name: 'Versturen' }).click();
+    await expect(
+        page.getByText('Te veel aanvragen. Probeer het later opnieuw.'),
+    ).toBeVisible();
+    await expect(form.getByLabel('Naam')).toHaveValue(content.name);
+});

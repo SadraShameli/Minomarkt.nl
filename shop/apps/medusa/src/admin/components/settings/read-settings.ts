@@ -1,3 +1,4 @@
+import { ShopMode } from '@minomarkt/shared/mode';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -6,8 +7,27 @@ import { KeyState } from './settings-context.ts';
 
 const Content = z.record(z.string(), z.unknown());
 
+const MessageSwitch = z.object({
+    group: z.string().nullable(),
+    kind: z.string(),
+    label: z.string(),
+});
+
+const Facts = z.object({
+    alertSwitches: z.array(MessageSwitch),
+    brevoAddress: z.string().nullable(),
+    messageSwitches: z.array(MessageSwitch),
+    mode: z.enum(ShopMode),
+    mollieKey: z.enum(['live', 'test']).nullable(),
+    waitingMailbox: z.string().nullable(),
+    welcomeCoupons: z.array(z.object({ code: z.string(), id: z.string() })),
+});
+
+export type Facts = z.infer<typeof Facts>;
+
 const LoadedSettings = z.object({
     content: Content,
+    facts: Facts,
     keys: z.record(z.string(), z.enum(KeyState)),
     version: z.string().nullable(),
 });

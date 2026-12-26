@@ -1,5 +1,5 @@
 export { OrderAmounts } from './order-amounts';
-export { OrderLines } from './order-lines';
+export { OrderLines, unitOf } from './order-lines';
 export { OrderSlot } from './order-slot';
 export {
     OrderAction,

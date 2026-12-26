@@ -33,6 +33,13 @@ export const ListGroup = {
 } as const;
 export type ListGroup = (typeof ListGroup)[keyof typeof ListGroup];
 
+export const GROUP_TITLES: Readonly<Record<ListGroup, string>> = {
+    [ListGroup.Dishes]: 'Gerechten',
+    [ListGroup.Packages]: 'Pakketten',
+    [ListGroup.Articles]: 'Kennisbank',
+    [ListGroup.Pages]: 'Pagina’s',
+};
+
 export const SearchPage = z.object({
     id: Id,
     group: z.enum([ListGroup.Articles, ListGroup.Pages]),

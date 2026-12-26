@@ -12,7 +12,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Package, Dishes
   - Waits for: nothing more
   - Done when: the tests ask each address as staff, as owner and without a session
-- [ ] **P10-T002** Write versions, with tests against a started Medusa.
+- [x] **P10-T002** Write versions, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/{save-version,restore-version,read-version}.ts`, `M/workflows/catalogue/versions.test.ts`, `M/api/admin/shop/versions/route.ts`, `M/api/admin/shop/versions/[id]/restore/route.ts`
   - Holds: the section "Versions" of the plan, on `writeVersion` of P02; differences per field; what is gone is left out and named
   - Lines: Dish, Package

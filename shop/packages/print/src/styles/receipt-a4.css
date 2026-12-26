@@ -1,0 +1,13 @@
+@import 'tailwindcss' source(none);
+@import '@minomarkt/theme/colors.css';
+
+@source '../layout';
+
+@theme {
+    --font-sheet: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@page {
+    margin: 0;
+    size: A4;
+}

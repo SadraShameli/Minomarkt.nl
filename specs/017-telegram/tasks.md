@@ -42,13 +42,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T004
   - Done when: Each of the three ways is used in the right order; a file never goes to a group
 
-- [ ] **P17-T007** [P] Confirmation screen, confirming, cancelling, expired and another person
+- [x] **P17-T007** [P] Confirmation screen, confirming, cancelling, expired and another person
   - Files: `shop/apps/medusa/src/telegram/confirm.ts`, `shop/apps/medusa/src/telegram/confirm.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T004
   - Done when: Scenarios 5, 6 and 7 of the spec; each outcome is in the action log
 
-- [ ] **P17-T008** [P] Forms in several steps: reading text, whole number, amount, discount, date and time as today; skip words, "stop", 15 minutes; every row of the spec's "Forms with questions": step counter, example in the answer field, own chat when it starts in a group
+- [x] **P17-T008** [P] Forms in several steps: reading text, whole number, amount, discount, date and time as today; skip words, "stop", 15 minutes; every row of the spec's "Forms with questions": step counter, example in the answer field, own chat when it starts in a group
   - Files: `shop/apps/medusa/src/telegram/forms/base.ts`, `shop/apps/medusa/src/telegram/forms/values.ts`, `shop/apps/medusa/src/telegram/forms/values.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T003, T004
@@ -60,7 +60,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019
   - Done when: Every code of `ShopProblem` has a text; no text names wp-admin
 
-- [ ] **P17-T010** Finding a command by its folder: name, old names with their hint, role, usage, nearest command for an unknown one, `/hulp` and `/menu`
+- [x] **P17-T010** Finding a command by its folder: name, old names with their hint, role, usage, nearest command for an unknown one, `/hulp` and `/menu`
   - Files: `shop/apps/medusa/src/telegram/commands/index.ts`, `shop/apps/medusa/src/telegram/commands/menu.ts`, `shop/apps/medusa/src/telegram/commands/hulp.ts`, `shop/apps/medusa/src/telegram/commands/index.test.ts`
   - Lines: /menu; /hulp
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T004, T006
@@ -80,7 +80,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P04-T009; P16-T002; P17-T001, T002, T006, T009
   - Done when: Scenarios 1, 3, 4 and 10; the posted card never shows "Recente activiteit"; an old event never puts back an old state; a finished order shows no personal data
 
-- [ ] **P17-T013** [P] Buttons on the card: next step, delay, not picked up, picked up after all; the answer to a button of the old shop
+- [x] **P17-T013** [P] Buttons on the card: next step, delay, not picked up, picked up after all; the answer to a button of the old shop
   - Files: `shop/apps/medusa/src/telegram/screens/order-actions.ts`, `shop/apps/medusa/src/telegram/screens/old-button.ts`, `shop/apps/medusa/src/telegram/screens/order-actions.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011, T050 to T052; P03-T010, T012, T019; P17-T012
@@ -198,7 +198,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Alerts
 
-- [ ] **P17-T032** Alerts: the list of kinds that P04 reads, one shape for topic, sound, text, buttons and "still useful"; one general text for every kind without an own file; the text of the line in the topic "Log", which `log-action` of P03 queues
+- [x] **P17-T032** Alerts: the list of kinds that P04 reads, one shape for topic, sound, text, buttons and "still useful"; one general text for every kind without an own file; the text of the line in the topic "Log", which `log-action` of P03 queues
   - Files: `shop/packages/emails/src/chat/index.ts`, `shop/packages/emails/src/chat/general.ts`, `shop/packages/emails/src/chat/staff-log.ts`, `shop/packages/emails/src/chat/index.test.ts`
   - Lines: FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T006, T009; P20-T001
@@ -242,7 +242,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Whole flows
 
-- [ ] **P17-T039** [P] Pretend Telegram for the local start: shows each chat, takes taps and typed text, can be down, slow or ask to wait
+- [x] **P17-T039** [P] Pretend Telegram for the local start: shows each chat, takes taps and typed text, can be down, slow or ask to wait
   - Files: `shop/tests/telegram/pretend/server.ts`, `shop/tests/telegram/pretend/page.html`
   - Lines: FR-037; FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T004

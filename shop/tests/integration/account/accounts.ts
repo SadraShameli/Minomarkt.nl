@@ -1,0 +1,110 @@
+import { randomUUID } from 'node:crypto';
+
+import { Modules } from '@medusajs/framework/utils';
+
+import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
+import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
+import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import type { StartedShop } from '../start.ts';
+
+export const OLD_PASSWORD = 'geheim-woord';
+const OLD_HASH = '$wp$2y$04$H4uWTDmo1E2W024siEQPQ./Vxi/yh0U1PjhsryUy9dOVTYYGUN9ZG';
+
+export function newAddress(): string {
+    return `noor-${randomUUID()}@example.test`;
+}
+
+export async function problemOf(work: Promise<unknown>) {
+    const error = await work.then(
+        () => null,
+        (reason: unknown) => reason,
+    );
+    return readProblem(error)?.code;
+}
+
+export function accountsOf(shop: StartedShop) {
+    const auth = shop.scope.resolve(Modules.AUTH);
+    const customers = shop.scope.resolve(Modules.CUSTOMER);
+    const people = shop.scope.resolve<PeopleService>(PEOPLE_MODULE);
+    const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+
+    return {
+        async addOldPassword(email: string, customerId: string) {
+            await auth.createAuthIdentities({
+                app_metadata: { customer_id: customerId },
+                provider_identities: [
+                    {
+                        entity_id: email,
+                        provider: 'old-password',
+                        provider_metadata: { password: OLD_HASH },
+                    },
+                ],
+            });
+        },
+        async addPassword(email: string, customerId: string, password: string) {
+            const { authIdentity } = await auth.register('emailpass', {
+                body: { email, password },
+            });
+            await auth.updateAuthIdentities({
+                app_metadata: { customer_id: customerId },
+                id: authIdentity?.id ?? '',
+            });
+        },
+        addGoogle(email: string, number: string, customerId?: string) {
+            return auth.createAuthIdentities({
+                app_metadata: customerId ? { customer_id: customerId } : {},
+                provider_identities: [
+                    {
+                        entity_id: number,
+                        provider: 'google',
+                        user_metadata: { email, given_name: 'Noor' },
+                    },
+                ],
+            });
+        },
+        async makeAccount(email: string, isConfirmed = true) {
+            const { id } = await customers.createCustomers({
+                email,
+                first_name: 'Noor',
+                has_account: true,
+            });
+            await people.changeProfile(id, {
+                confirmed_email: isConfirmed ? email : null,
+            });
+            return id;
+        },
+        async profileOf(customerId: string) {
+            const [profile] = await people.listCustomerProfiles({
+                customer_id: customerId,
+            });
+            return profile;
+        },
+        async providersOf(customerId: string) {
+            const identities = await auth.listAuthIdentities(
+                { app_metadata: { customer_id: customerId } },
+                { relations: ['provider_identities'] },
+            );
+            return identities
+                .flatMap(({ provider_identities }) =>
+                    (provider_identities ?? []).map(
+                        ({ entity_id, provider }) =>
+                            `${provider}:${entity_id}`,
+                    ),
+                )
+                .toSorted();
+        },
+        async kindsAbout(customerId: string) {
+            const messages = await system.listMessages({
+                subject: `customer:${customerId}`,
+            });
+            return [...new Set(messages.map(({ kind }) => kind))].toSorted();
+        },
+        accountsWith: (email: string) =>
+            customers.listCustomers({ email, has_account: true }),
+        auth,
+        customers,
+        people,
+    };
+}
