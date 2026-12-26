@@ -70,14 +70,17 @@ export function List({ children, className, ...props }: ComponentProps<'div'>) {
     const [isMoving, startMoving] = useTransition();
     const [asked, setAsked] = useOptimistic<string | null>(null);
     const [isTyping, setTyping] = useState(false);
-    const [problem, setProblem] = useState<string | null>(null);
+    const [isOffline, setOffline] = useState(false);
+    const [isLate, setLate] = useState(false);
+    const isGivenUp = isOffline || (isMoving && isLate);
 
     const move = (address: string, step: ListStep) => {
         if (!navigator.onLine) {
-            setProblem(NO_INTERNET);
+            setOffline(true);
             return;
         }
-        setProblem(null);
+        setOffline(false);
+        setLate(false);
         owesStep.current ||= step === ListStep.New;
         startMoving(() => {
             setAsked(address);
@@ -90,7 +93,7 @@ export function List({ children, className, ...props }: ComponentProps<'div'>) {
     };
 
     const state: ListState = {
-        asked,
+        asked: isGivenUp ? null : asked,
         clear: (address) => {
             turnsPage.current = false;
             move(address, ListStep.New);
@@ -98,12 +101,12 @@ export function List({ children, className, ...props }: ComponentProps<'div'>) {
                 ?.querySelector<HTMLElement>(FIRST_CHOICE)
                 ?.focus({ preventScroll: true });
         },
-        isWaiting: isMoving || isTyping,
+        isWaiting: !isGivenUp && (isMoving || isTyping),
         move: (address, step) => {
             turnsPage.current = false;
             move(address, step);
         },
-        problem,
+        problem: isOffline ? NO_INTERNET : isGivenUp ? TOO_LONG : null,
         setTyping,
         turnTo: (address) => {
             turnsPage.current = true;
@@ -114,7 +117,7 @@ export function List({ children, className, ...props }: ComponentProps<'div'>) {
     useEffect(() => {
         if (isMoving) {
             const timer = window.setTimeout(
-                () => setProblem(TOO_LONG),
+                () => setLate(true),
                 LONGEST_WAIT,
             );
             return () => window.clearTimeout(timer);
@@ -133,6 +136,12 @@ export function List({ children, className, ...props }: ComponentProps<'div'>) {
         }
         return undefined;
     }, [isMoving]);
+
+    useEffect(() => {
+        const forget = () => setOffline(false);
+        window.addEventListener('popstate', forget);
+        return () => window.removeEventListener('popstate', forget);
+    }, []);
 
     return (
         <ListContext value={state}>

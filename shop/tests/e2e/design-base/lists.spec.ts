@@ -106,6 +106,28 @@ test('without internet the old list stays, with a message', async ({
     await expect(count).toHaveText(/^10.artikelen$/);
 });
 
+test('a list that takes too long goes back, and still comes', async ({
+    page,
+}) => {
+    const { choice, count } = partsOf(page);
+    let answer = () => {};
+    const waits = new Promise<void>((resolve) => {
+        answer = resolve;
+    });
+    await page.route(/soort=Tips/, async (route) => {
+        await waits;
+        await route.continue();
+    });
+    await choice('Tips').click();
+    await expect(count).toHaveText(/^Dit duurt te lang\./, {
+        timeout: 25_000,
+    });
+    await expect(choice('Alles')).toHaveAttribute('aria-current', 'true');
+    answer();
+    await expect(count).toHaveText(/^10.artikelen$/);
+    await expect(choice('Tips')).toHaveAttribute('aria-current', 'true');
+});
+
 test('a chosen button that is cut off scrolls into the row', async ({
     isMobile,
     page,

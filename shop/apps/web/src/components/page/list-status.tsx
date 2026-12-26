@@ -33,7 +33,7 @@ export function ListStatus({
             )}
         >
             <p
-                aria-busy={isWaiting && problem === null}
+                aria-busy={isWaiting}
                 className={cn(WAITING_FADE, problem !== null && 'text-primary-800')}
                 role="status"
             >
