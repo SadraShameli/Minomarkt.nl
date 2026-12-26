@@ -10,7 +10,7 @@ import { SignInColumn } from './sign-in-column';
 
 interface SignInPageProps {
     readonly address?: string;
-    readonly hasEnded: boolean;
+    readonly notice?: string;
     readonly returnTo: AccountPlace;
 }
 
