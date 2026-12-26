@@ -8,7 +8,7 @@ import {
     payOptions,
     wayInSentence,
     wayOf,
-} from '~/features/order/pay/ways-to-pay';
+} from '~/features/order';
 import { addressOf } from '~/server/content-address';
 
 const MOST_ARTICLES = 50;
