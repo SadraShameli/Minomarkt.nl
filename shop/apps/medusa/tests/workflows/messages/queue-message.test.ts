@@ -14,7 +14,7 @@ import {
     type QueueMessageInput,
 } from '../../../src/workflows/messages/queue-message.ts';
 import { openContent } from '../../../src/workflows/messages/saved-content.ts';
-import { makePretend, type Pretend } from './pretend-scope.ts';
+import { CHATS, makePretend, type Pretend } from './pretend-scope.ts';
 import {
     KEY,
     pretendEnvironment,
@@ -187,6 +187,31 @@ describe('queueMessage', () => {
         });
     });
 
+    it('sends no SMS at all when SMS is off, also by hand', async () => {
+        state.settings = pretendSettings({}, false);
+        expect(await run({ ...READY_SMS, byHand: true })).toBe('off');
+        shop.contact.email = null;
+        expect(await run(CONFIRMED)).toBe('no_address');
+        expect(shop.rows).toHaveLength(1);
+        expect(shop.rows[0]).toMatchObject({ channel: 'email' });
+    });
+
+    it.each([
+        ['a chat that does not exist', 'tgchat_gone'],
+        ['a chat of a bot that is off', 'tgchat_bot_off'],
+    ])('queues no line for %s', async (_name, place) => {
+        shop.chats.push(...CHATS);
+        const answer = await run({
+            key: `log:action_1:${place}`,
+            kind: MessageKind.StaffLog,
+            place,
+            subject: { id: 'action_1', type: 'action' },
+            values: {},
+        });
+        expect(answer).toBe('off');
+        expect(shop.rows).toHaveLength(0);
+    });
+
     it('waits for its moment without waking the worker', async () => {
         await run({ ...READY_SMS, dueAt: '2099-01-09T12:00:00.000Z' });
         expect(shop.rows[0]?.dueAt).toEqual(
@@ -195,12 +220,12 @@ describe('queueMessage', () => {
         expect(shop.emit).not.toHaveBeenCalled();
     });
 
-    it('sends to the person that is named', async () => {
+    it('sends to the receiver that is named, not to the subject', async () => {
         await run({
             key: 'account:email_changed:change_1',
             kind: MessageKind.EmailChanged,
             subject: { id: 'cus_1', type: 'customer' },
-            to: { email: 'old@example.test' },
+            receiver: 'old@example.test',
             values: valuesOf('email_changed'),
         });
         expect(shop.rows[0]?.receiver).toBe('old@example.test');
