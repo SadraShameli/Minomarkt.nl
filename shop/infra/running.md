@@ -65,11 +65,20 @@ One Dokploy application per program. Their whole description, with disks, memory
 
 Settings and passwords stand in Dokploy, in the environment of the shop, and with the owner. A changed setting counts only after the program is deployed again. **Without the two passphrases `PGBACKREST_REPO1_CIPHER_PASS` and `RESTIC_PASSWORD` no copy can be read**, so the owner keeps them outside the server.
 
-Commands of the shop run in the terminal of the application `medusa`, in its start folder `/shop/apps/medusa/.medusa/server`:
+"Terminal" in this guide is the tab of that name of an application in Dokploy, with `bash`. "Start the command" means: the tab "Schedules" of that application, the button that runs it once, and then reading its log until it says that it is done.
+
+Commands of the shop run in the terminal of the application `medusa`:
 
 ```bash
+cd /shop/apps/medusa/.medusa/server
 bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/<name>.js <words>
 ```
+
+| `<name>` | For | Example of `<words>` |
+| --- | --- | --- |
+| `shop` | Everything the dashboard can do. Without words it lists its commands. A change needs who does it and `confirm` | `jobs run name=refresh-search person=<email address of the owner> confirm` |
+| `after-restore` | The steps after a restore, below | `restored=2027-01-09T21:30:00+01:00 confirm` |
+| `measure` | Measuring slow pages. Without words it lists its commands | `start minutes=15` |
 
 Every deploy, restore and change of a key on the live shop needs the owner's word.
 
@@ -105,44 +114,48 @@ First ask: is a restore needed? A wrong price, a deleted dish or a bad release i
 
 **The times are estimates until part 13 of the final round measured them.** Then the measured ones stand here.
 
+Have the page of the application `postgres` in Dokploy open, and pause the monitors in Uptime Kuma: they would all sound at once.
+
 ### On the same server
 
 | # | Do | Minutes |
 | --- | --- | --- |
-| 1 | Set the repository variable `SHOP_LIVE` to `false`. Write down the moment to go back to, in UTC and Dutch time. Stop `worker`, `web`, `medusa` and `render` in Dokploy, in that order | 5 |
+| 1 | Set the repository variable `SHOP_LIVE` to `false`. Write down the moment to go back to, in UTC and Dutch time. Stop `worker`, `web`, `medusa` and `render` in Dokploy, in that order: the button "Stop". Leave `postgres` and `redis` on | 5 |
 | 2 | In the environment: `RESTORE_ID` gets a name that was never used, such as `2027-01-09-a`. `RESTORE_TO` gets the moment, such as `2027-01-09 21:30:00+01`; empty means the newest. `RESTORE_REPLACES_DATA` gets `yes` | 3 |
-| 3 | Deploy `postgres` and follow its log until it is healthy. The old files are moved to `restores/replaced-<moment>` on its disk, not deleted | 30 |
+| 3 | Deploy `postgres` and follow its log until it is healthy. The old files are moved to `restores/replaced-<moment>` on its disk, not deleted. **Look at the log and the green state, not at the deploy**: Dokploy calls a deploy failed after 10 minutes, while the restore simply goes on. Deploy it only once | 30 |
 | 4 | Only when photos are gone too: `photos.sh put-back` in the terminal of `postgres` | 10 |
-| 5 | Only when the moment lies before the last release: deploy `step`, start its command `change-tables` in Dokploy, wait until it is done, and stop `step` | 5 |
-| 6 | Deploy `medusa`. In its terminal: `after-restore` with `restored=<the moment, such as 2027-01-09T21:30:00+01:00> confirm`. For the newest copy: the last moment at which the shop still worked | 10 |
-| 7 | Deploy `worker`, `render` and `web` | 10 |
-| 8 | Look at home page, menu, cart, checkout and the board "Afhalen". Read the page "Status" | 10 |
-| 9 | Go through the payments that step 6 named, see below. Start the command `save-before-release` of `postgres`, empty `RESTORE_REPLACES_DATA`, and set `SHOP_LIVE` back | 10 |
+| 5 | Only when the moment lies before the last release: deploy `step`, start its command `change-tables`, wait until it is done, and stop `step` | 5 |
+| 6 | Deploy `medusa` and wait until it is healthy. In its terminal the command `after-restore`, with the moment of step 1. Mind the other way of writing: here with a `T`, and `+01:00` at the end. For the newest copy: the last moment at which the shop still worked. **Copy what it prints**: the payments without an order stand nowhere else | 10 |
+| 7 | At once after it: deploy `worker`, `render` and `web`. `medusa` starts once more by itself when they are back | 10 |
+| 8 | Look at home page, menu, cart, checkout and the board "Afhalen". Read the page "Status". Put the monitors on again | 10 |
+| 9 | Go through the payments that step 6 named, see below. Start the command `save-before-release` of `postgres`. Run the jobs `refresh-search` and `google-menu` once, because the search list and Google still hold what came after the moment. Empty `RESTORE_REPLACES_DATA`, and set `SHOP_LIVE` back | 10 |
 
 Together 93 minutes, of which the shop is closed for about 75.
 
-What `after-restore` does: Redis is emptied, the jobs stop, 100 order numbers are skipped, payments that have an order are booked, payments without one are listed, the jobs go on and the programs restart. When it stops halfway the jobs stay off: repair the cause and start it again. It never makes an order or a refund.
+What `after-restore` does: Redis is emptied, so staff sign in again; the jobs stop; 100 numbers of orders, receipts, refund receipts and invoices are skipped, so a lost number is never given twice; payments that have an order are booked, payments without one are listed, the jobs go on and the programs restart. When it stops halfway the jobs stay off: repair the cause and start it again. That skips another 100 numbers, which does no harm. It never makes an order or a refund. The gap in the numbers of receipts and invoices is explained by the restore: write its day and moment down for the bookkeeping.
 
 **A payment without an order.** The customer paid, but the order was lost. Find the payment at Mollie by its number, look for the order in the mailbox of the shop, which got every new order, and call the customer. Then enter the order in the dashboard, or give the money back at Mollie. Tell the owner about each one.
 
 ### On a new, empty server
 
-Have ready: the owner's store with all settings, the address of the second server, and this repository.
+Have ready: the owner's store with all settings, the address of the second server, and a computer with Bun and this repository, in which `bun install --frozen-lockfile` has run in `shop/`.
+
+**The old server must stay off.** Take its network away at the provider first. When it comes back by itself, two databases write into the same copies and two workers send messages.
 
 | # | Do | Minutes |
 | --- | --- | --- |
-| 1 | Set `SHOP_LIVE` to `false`. Install Dokploy, make the project and environment, and connect it with the certificates by DNS | 25 |
-| 2 | Paste the settings of the owner's store into the environment. Add `RESTORE_ID`, and `RESTORE_TO` only for an older moment | 5 |
-| 3 | From `shop/`, with `DOKPLOY_URL`, `DOKPLOY_API_KEY` and `DOKPLOY_ENVIRONMENT_ID`: `bun infra/release/make-applications.ts --place=live --commit=<the last good commit>`. It names every setting that is missing | 5 |
+| 1 | Set `SHOP_LIVE` to `false`. Install Dokploy, make the project and environment, and give its proxy the certificates by DNS under the name in `CERTIFICATE_RESOLVER` | 25 |
+| 2 | Paste the settings of the owner's store into the environment. Add `RESTORE_ID` with a name that was never used, and `RESTORE_TO` only for an older moment | 5 |
+| 3 | From `shop/`, with `DOKPLOY_URL`, `DOKPLOY_API_KEY` and `DOKPLOY_ENVIRONMENT_ID`: `bun infra/release/make-applications.ts --place=live --commit=<the last good commit>`. The commit is `now` in the description of `step` on the old server, or the last release at GitHub that is green. It names every setting that is missing | 5 |
 | 4 | Deploy `redis`, then `postgres`, and follow the log until it is healthy | 30 |
-| 5 | At the same time in the terminal of `postgres`, as soon as it is healthy: `photos.sh put-back` | 5 |
-| 6 | Give `medusa`, `worker`, `web`, `render` and `step` in Dokploy the image of that commit. The names are in `imageOf` of `release/applications.ts` | 5 |
-| 7 | Deploy `medusa` and run `after-restore` as above. Then deploy `worker`, `render` and `web` | 15 |
-| 8 | Look at the shop at the new server, with the shop's host name pointed there on your own computer only | 5 |
+| 5 | In the terminal of `postgres`, as soon as it is healthy: `photos.sh put-back` | 5 |
+| 6 | While step 4 runs: give `medusa`, `worker`, `web`, `render` and `step` in Dokploy the image of that commit. They are `ghcr.io/<owner>/minomarkt-shop:<commit>`, and `minomarkt-render` for `render`. When the images are not public, fill in the login of the registry at each one, also at `postgres` before step 4 | 0 |
+| 7 | Steps 6 and 7 of the table above | 20 |
+| 8 | Look at the shop at the new server, with the shop's host name pointed there on your own computer only (its hosts file). Take that line out again | 5 |
 | 9 | On the owner's word: the address records point to the new server | 10 |
-| 10 | Write the good commit in the description of `step`, or the next release is refused: `{"live":{"before":null,"now":"<commit>"}}`. Give GitHub the new values of `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_ENVIRONMENT_ID` and `SHOP_SERVER`. Start `save-before-release`, and set `SHOP_LIVE` back | 10 |
+| 10 | Write the good commit in the description of `step`, or the next release is refused: `{"live":{"before":null,"now":"<commit>"}}`. Give GitHub the new values of `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_ENVIRONMENT_ID` and `SHOP_SERVER`. Then step 9 of the table above | 10 |
 
-Together 115 minutes. The payments without an order come after the opening.
+Together 115 minutes; the shop is open after 105. The address records count within their waiting time, so keep that at 5 minutes. The payments without an order come after the opening.
 
 ### The quarterly test
 
@@ -164,7 +177,7 @@ gosu postgres psql --dbname=monitor --command='TABLE monitor.restore_test'
 | `backup_late`, copy or photos | The last run of `save-database` or `save-photos` in Dokploy | Start that command by hand and read its output |
 | `backup_late`, restore test | The table of "The quarterly test" | Start `restore-test`. Differences are urgent: no copy may be trusted until it is explained |
 | `restore_check` | The list that `after-restore` printed | "A payment without an order" above |
-| `job_failed` | The log of `worker`, and the job on "Status" | Repair the cause. `jobs run name=<job> confirm` runs it once more. A part in the text, such as `clean-up (site)`, names what failed; the other parts are done |
+| `job_failed` | The log of `worker`, and the job on "Status" | Repair the cause. `shop` with `jobs run name=<job> person=<email address> confirm` runs it once more. A part in the text, such as `clean-up (site)`, names what failed; the other parts are done |
 | `keys_unreadable` | Which service, and why: missing, unreadable, refused, or no credit | Fill the key in again in the settings, or add credit. "Unreadable" for all at once means that `SETTINGS_KEY` changed: put the old one back |
 | `figures_differ` | The period in the alert | Do not send the tax report. Compare the period with Mollie, and find the order |
 | `erase_failed` | The request on "Klantgegevens" | It names the source that failed. Repair it and start again; the law gives one month |
@@ -184,7 +197,46 @@ The check of the shop, `/api/shop-check`, names a part that is "not good":
 | `messages` | A message waits 10 minutes or failed three times | "Status" shows which, and the service |
 | `prints` | A receipt waits 10 minutes, or it is not sure that it was printed | Look at the printer and its computer. Print again only after a look at the paper |
 | `jobs`, `copies` | As the alerts above | |
+| `memory` | A program, PostgreSQL or Redis uses 90% of its limit | See in Dokploy which one. Restart a program. When it comes back within days: measure with `measure`, or raise the limit in `release/applications.ts` |
 | `disk` | 80% is used | Old files in `restores/` after a restore are the first to go, on the owner's word |
+
+## The watching server
+
+Uptime Kuma, the check in a browser and their copies run on the second server, from `watch/compose.yaml`. Every monitor, with its numbers and what to do when it sounds, stands in [monitors.md](watch/monitors.md). All commands here run on the second server, in the folder with `compose.yaml` and its `.env`.
+
+**After a release that changed `apps/render/watch/`** the check still runs the old version: it stands in the image `render` and does not follow a release. Put the new commit in `SHOP_COMMIT` of `.env`, then:
+
+```bash
+docker compose pull check
+docker compose up --detach check
+docker compose logs --tail=5 check
+```
+
+The last line says "The shop is good" within 2 minutes. Whether it is needed: `git diff --stat <commit in .env> <new commit> -- shop/apps/render/watch` shows a file.
+
+**Updating Uptime Kuma**
+
+1. Read the release notes of every version in between. A first number that changes (2 to 3) changes its database: do that only when there is time to go back.
+2. Make a copy now: `docker compose restart copies`, and wait until `docker compose logs --tail=20 copies` says `snapshot ... saved`.
+3. Change the version in `watch/compose.yaml`, in this repository first, and copy the file to the second server.
+4. `docker compose pull kuma`, then `docker compose up --detach kuma`. Nobody watches for about a minute.
+5. Open it: all monitors are there and turn green within 5 minutes.
+6. Prove the alert: `docker compose stop check`. Within 7 minutes "Bestellen in een echte browser" comes by Telegram and by mail. Then `docker compose start check`.
+7. Something wrong: put the old version back in `compose.yaml`, and its data folder as below.
+
+**Putting its data folder back**
+
+```bash
+docker compose stop kuma check copies
+docker compose run --rm --no-deps copies 'restic snapshots'
+docker compose run --rm --no-deps --volume shop-watch_kuma:/back copies \
+  'restic restore <id of the copy>:/kuma --target /back --delete'
+docker compose up --detach
+```
+
+`latest` instead of the id takes the newest copy. The folder also holds the account, the bot and the tokens, so nothing has to be typed again. On a new second server: first `compose.yaml`, `.env` and the folder of `WATCH_COPIES_FOLDER` in their place, then `docker compose create`, then the same commands. When that folder is lost too, make the monitors again from `monitors.md`, and put the new tokens in `.env` and in `JOB_MONITORS`.
+
+The second server also holds the copies of the shop. When it is lost: give the shop a new place for them (`PGBACKREST_REPO1_SFTP_HOST`, `RESTIC_REPOSITORY`, `COPIES_KNOWN_HOSTS`), deploy `postgres`, and start `save-before-release` at once. Until then nothing outside the server holds the data.
 
 ## Changing a key
 
@@ -195,7 +247,7 @@ Keys of outside services, such as Mollie, Lettermint and Bird, are changed in th
 | Key | Deploy | What people notice |
 | --- | --- | --- |
 | `SITE_KEY` | `render`, `worker`, `medusa`, `web`, close after each other | Some minutes of faults, because the programs refuse each other. Do it at night |
-| `SHOP_CHECK_KEY` | `web` | Nothing. Change it at the watching server too |
+| `SHOP_CHECK_KEY` | `web` | Nothing. Change it in the monitor "Winkel controleren" at once, or it gives an alert after 3 minutes |
 | `JWT_SECRET` | `medusa`, `worker` | Every customer and staff member signs in again |
 | `COOKIE_SECRET` | `medusa`, `worker` | Staff sign in again |
 | `PAYLOAD_SECRET` | `web` | Pages behind a password ask for it again |
@@ -246,7 +298,7 @@ Before the switch P30 compares this table with what each service shows. A period
 
 ## Part 13 of the final round
 
-On the server, in the place `test`, with **invented data and the keys of test accounts only**. No copy of live data. It runs alone, after everything else. Write down what you saw and how long it took, then: `bun run final-round --done <step> "what you saw"`.
+On the server, in the place `test`, with **invented data and the keys of test accounts only**. No copy of live data. It runs alone, after everything else. Write down what you saw and how long it took, then: `bun run final-round --done <step> "what you saw"`. The steps are `first-release` (rows 1 to 5), `worker-order` (6), `bad-version` (7 and 8), `restart-button` (9), `restore` (10 to 13), `staff-address` (14), `large-photo` (15) and `day-under-load` (16 to 18).
 
 | # | Do | Good when |
 | --- | --- | --- |
@@ -266,4 +318,6 @@ On the server, in the place `test`, with **invented data and the keys of test ac
 | 14 | At the staff address ask for `/static/x`, `/store/products`, `/internal/state`, `/hooks/x` and `/health` | 404 each, from the server in front. `/app` opens |
 | 15 | A photo of 19 MB through the site | It is stored and shown |
 | 16 | A day under load, within the memory limits | No restart that nobody asked for, and steady memory |
-| 17 | Set `SHOP_MODE` to `test`, stop the programs, and remove the invented data | Nothing of it is left |
+| 17 | On the watching server: stop `web`, and start it again after the alert | An alert by Telegram **and** by mail within 5 minutes, and a message that it is good again |
+| 18 | On the watching server: put the data folder of Uptime Kuma back, as in "The watching server" | All monitors are there, without typing anything |
+| 19 | Set `SHOP_MODE` to `test`, stop the programs, and remove the invented data | Nothing of it is left |

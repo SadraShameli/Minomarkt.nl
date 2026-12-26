@@ -103,10 +103,54 @@ FR-084 asks for an alert within 5 minutes. The longest time is: every, plus the 
 | The whole server is gone | Winkel controleren | 180 seconds |
 | Changes of the database do not leave the server | Winkel controleren, part `copies` | See `backup-check`: it looks at changes of 5 minutes old |
 
+## What to do
+
+First look whether it is still there: a green line in Uptime Kuma means that it repaired itself. The words in the first two tables stand in the alert; these are the steps for who repairs it. The guide is [running.md](../running.md).
+
+**Winkel controleren**
+
+1. Open the message. "404" means that the key in the header is wrong, no answer means that the server or `web` is gone.
+2. With 503 the answer names each part that is "not good". Follow that part in "Alarms" of the guide.
+3. Part `orders`: call the kitchen before anything else.
+
+**Bestellen in een echte browser**
+
+1. Read the text: menu, cart, checkout, mode, or the check itself.
+2. Order a dish yourself, up to the last button.
+3. It fails for you too: switch ordering off in the dashboard, so nobody pays in vain. After a release: the way back.
+4. It works for you: `docker compose logs --tail=20 check` on the second server names the reason. After a change of the site the check itself can be out of date: see "The watching server" in the guide.
+5. No text but silence: `docker compose ps` shows whether `check` runs. Start it again with `docker compose up --detach check`.
+
+**Dashboard**
+
+1. Open the staff address yourself. "Winkel controleren" is red too: start there.
+2. Only this one: read the log of `medusa` in Dokploy and restart it.
+3. A page of the proxy with 404: compare the addresses of `medusa` with `release/applications.ts`, and run `make-applications.ts` again.
+4. Meanwhile staff use Telegram.
+
+**Tweede domein**
+
+1. Open it. A fault of the certificate: look at the log of the proxy in Dokploy, and at the record of the domain.
+2. No redirect: run `make-applications.ts` again.
+
+**Kopie van de bewaking**
+
+1. `docker compose logs --tail=20 copies` names the fault.
+2. A full disk: make room in `WATCH_COPIES_FOLDER` or on that disk. `df -h` shows it.
+3. `docker compose restart copies` makes a copy at once. The monitor turns green after it.
+
+**Certificate expires**
+
+1. The proxy of Dokploy renews 30 days before the end, so this alert means that it failed for two weeks.
+2. Read the log of the proxy. Most often the key for the DNS check has ended: make a new one and restart the proxy.
+
+**Taak: ...**, the same for every job
+
+1. More than one job is red: look at "Winkel controleren", part `worker`. Restart `worker` in Dokploy.
+2. All jobs are red and the shop is green: someone stopped the jobs ("Status" says so on top), or the address in `JOB_MONITORS` is wrong.
+3. One job is red: "Status" shows its last fault. Do what its line in "The jobs" says, so customers do not notice.
+4. Repair the cause, and run it once: `shop` with `jobs run name=<job> person=<email address> confirm`.
+
 ## The copies of Uptime Kuma
 
-The service `copies` saves the data folder once a day with restic, encrypted, and keeps 30 days. To put it back: stop `kuma`, run `docker compose run --rm --entrypoint restic --volume <folder>:/back copies restore latest --target /back`, and put the files in the volume `kuma`.
-
-## Updating
-
-Change the version in `compose.yaml`, read the release notes, make a copy first (`docker compose restart copies`), then `docker compose up --detach kuma`. Then stop the shop's check for some minutes (`docker compose stop check`): an alert must come by Telegram and by mail.
+The service `copies` saves the data folder at its start and then once a day with restic, encrypted, and keeps 30 days. Putting it back, updating Uptime Kuma and following a release of the check stand in "The watching server" of the [guide](../running.md#the-watching-server).
