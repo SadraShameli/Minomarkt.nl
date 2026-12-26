@@ -1,4 +1,10 @@
-export { OrderAmounts } from './order-amounts';
+export {
+    AmountRow,
+    OrderAmounts,
+    TotalRow,
+    vatLabel,
+} from './order-amounts';
+export { vatPerRate } from './order-contents';
 export { OrderLines, unitOf } from './order-lines';
 export { OrderSlot } from './order-slot';
 export {
