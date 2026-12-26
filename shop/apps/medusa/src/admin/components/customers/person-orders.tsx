@@ -19,7 +19,7 @@ function OrdersTable({ orders }: { readonly orders: readonly PersonOrder[] }) {
             <Table>
                 <Table.Header>
                     <Table.Row>
-                        {(['number', 'placedAt', 'state', 'total'] as const).map(
+                        {(['number', 'state', 'placedAt', 'total'] as const).map(
                             (name) => (
                                 <Table.HeaderCell key={name}>
                                     {t(`orders.columns.${name}`)}
@@ -36,11 +36,11 @@ function OrdersTable({ orders }: { readonly orders: readonly PersonOrder[] }) {
                                     #{order.number}
                                 </Link>
                             </Table.Cell>
-                            <Table.Cell className="whitespace-nowrap">
-                                {momentText(order.placedAt)}
-                            </Table.Cell>
                             <Table.Cell>
                                 <StateBadge state={order.state} />
+                            </Table.Cell>
+                            <Table.Cell className="whitespace-nowrap">
+                                {momentText(order.placedAt)}
                             </Table.Cell>
                             <Table.Cell>{euroText(order.totalCents)}</Table.Cell>
                         </Table.Row>
