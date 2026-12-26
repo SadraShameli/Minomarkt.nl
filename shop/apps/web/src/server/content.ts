@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { subDays } from 'date-fns';
 import { unstable_cache } from 'next/cache';
 import {
     flattenAllFields,
@@ -54,6 +55,8 @@ export type {
 const LONGEST_KEPT_SECONDS = 60;
 const WORDS_OF_SUMMARY = 30;
 const MOST_UNKNOWN_ADDRESSES = 2000;
+const DAYS_OF_JOBS = 7;
+const DAYS_OF_UNKNOWN_ADDRESSES = 90;
 
 const PAGE_PARTS = { blocks: true, meta: true, photo: true, text: true };
 
@@ -896,4 +899,46 @@ async function dropUnknownAddresses(payload: Payload): Promise<void> {
         collection: 'unknown-addresses',
         where: { id: { in: docs.map(({ id }) => id) } },
     });
+}
+
+async function deleteOld(
+    payload: Payload,
+    collection: string,
+    where: Where,
+): Promise<number> {
+    const { docs, errors } = await payload.delete({
+        collection,
+        depth: 0,
+        where,
+    });
+    if (errors.length > 0) {
+        throw new Error(
+            `${errors.length} old records of ${collection} are still there.`,
+        );
+    }
+    return docs.length;
+}
+
+export async function cleanUpContent(now: Date): Promise<{
+    readonly finishedJobs: number;
+    readonly unknownAddresses: number;
+}> {
+    const payload = await getPayload({ config, cron: true });
+    const before = (days: number) => subDays(now, days).toISOString();
+    return {
+        finishedJobs: await deleteOld(payload, 'payload-jobs', {
+            and: [
+                {
+                    or: [
+                        { completedAt: { exists: true } },
+                        { hasError: { equals: true } },
+                    ],
+                },
+                { updatedAt: { less_than: before(DAYS_OF_JOBS) } },
+            ],
+        }),
+        unknownAddresses: await deleteOld(payload, 'unknown-addresses', {
+            lastSeen: { less_than: before(DAYS_OF_UNKNOWN_ADDRESSES) },
+        }),
+    };
 }
