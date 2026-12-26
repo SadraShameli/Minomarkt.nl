@@ -202,7 +202,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 3, scenarios 1, 2 and 4, hold; without scripts the start form leads to the request
   - Tests: `request-steps.test.ts`: two, three and four sentences, sentence with a number and a dot; `tests/e2e/pages-of-the-site/catering.spec.ts`: values arrive in the form, the bar goes away at the form
 
-- [ ] **P23-T023 [P] Catering: amounts**
+- [x] **P23-T023 [P] Catering: amounts**
   - Files: `apps/web/src/views/catering/amounts.tsx`, `dome.tsx`
   - Does: dishes with advice from the form block, each photo under a dome that is lifted once it is in view, link to the chosen article
   - Lines: `FR-057`
