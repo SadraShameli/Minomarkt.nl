@@ -1,0 +1,74 @@
+import { type NextRequest, NextResponse } from 'next/server';
+
+import { environment } from '~/environment';
+import { PREVIEW_COOKIE } from '~/server/preview-cookie';
+
+import { keepAddressBook } from './address-book';
+import { isForOthers, resolveAddress } from './resolve';
+import { AddressAnswerKind } from './types';
+
+const LONGEST_WAIT_MS = 3000;
+const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
+
+export const MISSING_PAGE = '/~/';
+
+async function askAddresses(): Promise<unknown> {
+    const answer = await fetch(
+        new URL('/internal/addresses', environment.SITE_URL),
+        {
+            cache: 'no-store',
+            headers: { 'x-site-key': environment.SITE_KEY },
+            redirect: 'error',
+            signal: AbortSignal.timeout(LONGEST_WAIT_MS),
+        },
+    );
+    if (!answer.ok) {
+        throw new Error('No list of addresses');
+    }
+    return answer.json();
+}
+
+const keeper = keepAddressBook(askAddresses);
+
+async function findAnswer(request: NextRequest): Promise<NextResponse | null> {
+    const { pathname, search } = new URL(request.url);
+    const address = `${pathname}${search}`;
+    if (!READING_METHODS.includes(request.method) || isForOthers(address)) {
+        return null;
+    }
+    const known = keeper.read();
+    if (known === null) {
+        return null;
+    }
+    const first = resolveAddress(address, known);
+    const answer =
+        first.kind === AddressAnswerKind.Gone
+            ? resolveAddress(address, (await keeper.readAgain()) ?? known)
+            : first;
+    if (answer.kind === AddressAnswerKind.Moved) {
+        return NextResponse.redirect(
+            new URL(answer.address, request.url),
+            308,
+        );
+    }
+    if (
+        answer.kind === AddressAnswerKind.Gone &&
+        !request.cookies.has(PREVIEW_COOKIE)
+    ) {
+        return NextResponse.rewrite(new URL(MISSING_PAGE, request.url));
+    }
+    return null;
+}
+
+export async function answerFor(
+    request: NextRequest,
+): Promise<NextResponse | null> {
+    try {
+        return await findAnswer(request);
+    } catch (error) {
+        console.error(
+            `An address was not looked up: ${error instanceof Error ? error.name : 'unknown'}`,
+        );
+        return null;
+    }
+}
