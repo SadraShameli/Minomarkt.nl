@@ -35,8 +35,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { COUPONS_MODULE } from '../../../modules/coupons/index.ts';
-import type { CouponsService } from '../../../modules/coupons/service.ts';
 import { DISH_MODULE } from '../../../modules/dish/index.ts';
 import type { DishService } from '../../../modules/dish/service.ts';
 import { DOCUMENTS_MODULE } from '../../../modules/documents/index.ts';
@@ -66,10 +64,10 @@ import {
 } from '../../checkout/order-possibilities.ts';
 import { lineAllergens } from '../../menu/line-allergens.ts';
 import { readOrderMoney } from '../../place/read-order-money.ts';
-import { orderAddresses } from '../order-messages.ts';
+import { orderAddresses } from '../order-addresses.ts';
 
 export type CustomerOrder = OrderView &
-    Pick<MailOrder, 'address' | 'againAddress' | 'collector' | 'paidAt'>;
+    Pick<MailOrder, 'address' | 'againAddress' | 'paidAt'>;
 
 type LineRow = InferTypeOf<typeof OrderLineAmount>;
 type MollieRow = InferTypeOf<typeof MolliePayment>;
@@ -114,6 +112,9 @@ const StoredOrder = z.object({
                 })
                 .nullish(),
         })
+        .nullish(),
+    promotions: z
+        .array(z.object({ id: z.string(), code: z.string() }).nullish())
         .nullish(),
     items: z.array(Item).nullish(),
 });
@@ -233,6 +234,8 @@ async function readStoredOrder(
                     'shipping_address.last_name',
                     'shipping_address.phone',
                     'shipping_address.metadata',
+                    'promotions.id',
+                    'promotions.code',
                     'items.id',
                     'items.product_id',
                     'items.variant_id',
@@ -635,33 +638,6 @@ async function wasMoved(
     return move !== undefined;
 }
 
-async function readCouponsOfOrder(
-    scope: MedusaContainer,
-    orderId: string,
-    amounts: Amounts,
-): Promise<{ code: string; promotionId: string }[]> {
-    if (amounts.coupons.length === 0) {
-        return [];
-    }
-    const uses = await scope
-        .resolve<CouponsService>(COUPONS_MODULE)
-        .listCouponUses({ order_id: orderId });
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'promotion',
-            fields: ['id', 'code'],
-            filters: { id: uses.map(({ promotion_id }) => promotion_id) },
-        });
-    return z
-        .array(z.object({ id: z.string(), code: z.string() }))
-        .parse(data)
-        .filter(({ code }) =>
-            amounts.coupons.some((coupon) => coupon.code === code),
-        )
-        .map(({ code, id }) => ({ code, promotionId: id }));
-}
-
 export async function readCustomerOrder(
     scope: MedusaContainer,
     orderId: string,
@@ -762,10 +738,16 @@ export async function readCustomerOrder(
             ? await readRefusalToTakeAgain(
                   scope,
                   {
-                      coupons: await readCouponsOfOrder(
-                          scope,
-                          orderId,
-                          amounts,
+                      coupons: (stored.promotions ?? []).flatMap(
+                          (promotion) =>
+                              promotion
+                                  ? [
+                                        {
+                                            code: promotion.code,
+                                            promotionId: promotion.id,
+                                        },
+                                    ]
+                                  : [],
                       ),
                       customerId,
                       emailKey: record.email_key,
