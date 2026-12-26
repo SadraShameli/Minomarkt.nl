@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { expect, test } from '../fixtures/shop.ts';
+import { ONE_PROJECT } from '../menu/shop-data.ts';
 
 const Orders = z.object({ orders: z.array(z.object({ id: z.string() })) });
 
@@ -43,7 +44,11 @@ async function openMessages(page: Page, { id }: Order) {
 test('staff send the order details again, once per press', async ({
     messages,
     staffPage,
-}) => {
+}, { project }) => {
+    test.skip(
+        project.name !== ONE_PROJECT,
+        'Every browser finds the same order, and its mails are counted.',
+    );
     const order = await findOrder(
         staffPage,
         ({ contact, state }) =>
