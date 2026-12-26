@@ -6,8 +6,8 @@ import {
     addDish,
     cancelOrder,
     changeLine,
+    checkOrderPass,
     findAddress,
-    isProblem,
     makeCart,
     readCart,
     readDish,
@@ -20,6 +20,7 @@ import {
     searchShop,
     signInWithPassword,
 } from '~/server/shop';
+import { isProblem } from '~/server/shop-shapes';
 
 const { incoming, KEY, readHeaders, readSession, SITE_KEY } = vi.hoisted(
     () => ({
@@ -243,6 +244,17 @@ describe('an address', () => {
     it('leaves the key out for a signed-in owner', async () => {
         await readOrder({ key: null, number: '1001' });
         expect(lastAddress()).toBe(`${PLACE}/orders/1001`);
+    });
+
+    it('asks about the pass of the owner with the code in the body', async () => {
+        ask.mockResolvedValue(Response.json({ works: false }));
+        await expect(checkOrderPass({ code: SECRET })).resolves.toEqual({
+            works: false,
+        });
+        expect(lastAddress()).toBe(
+            'http://medusa.example.test:9000/internal/order-pass',
+        );
+        expect(lastBody()).toEqual({ code: SECRET });
     });
 
     it('reaches the own addresses of Medusa', async () => {
