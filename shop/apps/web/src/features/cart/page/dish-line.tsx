@@ -78,9 +78,9 @@ export function DishLine({
     readonly line: CartLine;
     readonly onRemove: () => void;
 }) {
-    const { busyIds, store } = useCart();
-    const { googleId, id, name, photo, pieceCents, pieces, wasPieceCents } =
-        line;
+    const { busyIds, store, wishedPieces } = useCart();
+    const { googleId, id, name, photo, pieceCents, wasPieceCents } = line;
+    const pieces = wishedPieces.get(id) ?? line.pieces;
 
     return (
         <div className={LAYOUT}>
@@ -117,7 +117,7 @@ export function DishLine({
                     onOpen={(opener) => {
                         void openWindow({
                             address: line.address,
-                            change: line,
+                            change: { ...line, pieces },
                             kind: WindowKind.Dish,
                             opener,
                         });
