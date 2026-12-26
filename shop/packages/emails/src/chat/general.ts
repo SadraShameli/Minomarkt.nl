@@ -1,8 +1,6 @@
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, PrivacyKind } from '@minomarkt/shared/values/people';
-import { RequestBox } from '@minomarkt/shared/values/requests';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ChatAudience, type ChatMessage } from '../define.ts';
@@ -22,11 +20,8 @@ import {
     toCustomer,
     toOrder,
     toPage,
-    toRequest,
-    toReviews,
     toSettings,
 } from './alert.ts';
-import { bold } from './markup.ts';
 import { ButtonText } from './texts.ts';
 
 export const generalAlerts: readonly ChatMessage[] = [
@@ -77,45 +72,6 @@ export const generalAlerts: readonly ChatMessage[] = [
                 'Er is niets geannuleerd. Beslis zelf of je de korting laat staan.',
             ],
             title: `Welkomstkorting op een extra bestelling: #${number}`,
-        }),
-    }),
-    defineAlert(AlertKind.RequestNew, {
-        isPersonal: true,
-        isSilent: true,
-        label: 'Nieuwe inzending',
-        tell: ({ request: { answers, box, form, id, phone, sentAt } }) => ({
-            links: [toRequest(id)],
-            paragraphs: [
-                ...(box === RequestBox.Doubtful
-                    ? [
-                          'Let op: deze inzending is twijfelachtig. Controleer hem voordat je antwoordt.',
-                      ]
-                    : []),
-                momentText(sentAt),
-                ...(phone === null ? [] : [`Telefoon: ${phone}`]),
-                ...answers.map(({ label, value }) => [
-                    bold(`${label}: `),
-                    value,
-                ]),
-            ],
-            title: `Nieuwe inzending: ${RequestForms[form].title}`,
-        }),
-        topic: ChatTopic.Forms,
-    }),
-    defineAlert(AlertKind.ReviewNew, {
-        isPersonal: true,
-        isSilent: true,
-        label: 'Nieuwe beoordeling',
-        tell: ({ dish, name, realBuyer, stars, text }) => ({
-            links: [toReviews()],
-            paragraphs: [
-                `${stars} van 5 sterren van ${name}, ${
-                    realBuyer ? 'een echte koper' : 'niet als koper herkend'
-                }.`,
-                ...(text === '' ? [] : [text]),
-                'Keur de beoordeling goed of af.',
-            ],
-            title: `Nieuwe beoordeling: ${dish.name}`,
         }),
     }),
     defineAlert(AlertKind.PasswordChanged, {

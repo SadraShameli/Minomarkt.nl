@@ -20,6 +20,8 @@ import {
     pointsSkipped,
 } from './points.ts';
 import { refundFailed } from './refund-failed.ts';
+import { requestNew } from './request.ts';
+import { reviewNew } from './review.ts';
 import { smsFailed } from './sms-failed.ts';
 import { staffLog } from './staff-log.ts';
 import { stockBelow, stockLow, stockOut } from './stock.ts';
@@ -47,5 +49,7 @@ export const chatMessages: readonly ChatMessage[] = [
     accountNew,
     optOutFailed,
     emailByHand,
+    requestNew,
+    reviewNew,
     ...generalAlerts,
 ];

@@ -3,6 +3,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { describe, expect, it } from 'vitest';
 
 import { CHAT_MESSAGES } from '../../src/registry.ts';
+import { shop } from '../shop.ts';
 import { writtenAlert } from './written.ts';
 
 const CUSTOMER = { content: '2:s:cu:cus_voorbeeld:', text: 'Bekijk klant' };
@@ -40,16 +41,7 @@ describe('alerts about customers', () => {
     it('leads to the dashboard for an address without an account', () => {
         const { buttons } = CHAT_MESSAGES.find(AlertKind.OptOutFailed).write(
             { customerId: null, email: 'noor@example.test' },
-            {
-                address: { city: '', postcode: '', street: '' },
-                dashboardUrl: 'https://dashboard.example.test',
-                email: '',
-                kvk: '',
-                logoUrl: null,
-                name: 'Voorbeeldwinkel',
-                phone: '',
-                siteUrl: 'https://example.test',
-            },
+            shop,
         );
         expect(buttons.flat()).toEqual([
             {
