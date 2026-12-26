@@ -51,7 +51,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-083
   - Waits for: P29-T006
   - Done when: it can write neither in the live folder nor in the copies, and a difference or a missing turn gives an alert
-- [ ] **P29-T008** [P] Find the payments that a restore lost.
+- [x] **P29-T008** [P] Find the payments that a restore lost.
   - Files: `infra/restore/missing-payments.ts`, `infra/restore/missing-payments.test.ts`, `apps/medusa/src/workflows/running/after-restore.ts`, `apps/medusa/src/scripts/after-restore.ts`
   - Holds: the steps after a restore in the plan's "Putting back", as the workflow `after-restore` with the command that starts it; `running.jobsStopped` on at the start and off at the end; the list for staff through the alert `restore_check`; never makes an order or refund by itself
   - Lines: FR-083

@@ -227,7 +227,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for a word; without answer the list stays with a sentence above it
   - Tests: `find-articles.test.ts`: order of the search, no answer, nothing found
 
-- [ ] **P23-T027 [P] Article**
+- [x] **P23-T027 [P] Article**
   - Files: `apps/web/src/views/article/article-view.tsx`, `article-text.tsx`, `related-articles.ts`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: opening with photo and dates, contents and reading line, text with each allowed element and its entrance, "Meer uit de kennisbank"
   - Lines: `FR-057`

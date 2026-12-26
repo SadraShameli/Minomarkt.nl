@@ -77,7 +77,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Package
   - Waits for: P10-T003, P10-T012
   - Done when: a dish that may not be published stays a draft and gives one alert
-- [ ] **P10-T012** Write packages, with tests against a started Medusa.
+- [x] **P10-T012** Write packages, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/save-package.ts`, `M/workflows/catalogue/save-package.test.ts`, `M/api/admin/shop/packages/route.ts`, `M/api/admin/shop/packages/[id]/route.ts`, `M/api/admin/shop/packages/price/route.ts`
   - Holds: every row of the table "Package"; the four rules through `packages/money`; percentage from 0 to 100; at least one dish; amounts of 1 and more
   - Lines: Package, Packages

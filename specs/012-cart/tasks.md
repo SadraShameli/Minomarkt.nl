@@ -10,14 +10,14 @@
 
 ## Group A: Server side
 
-- [ ] **P12-T001** [P] The cart as one answer
+- [x] **P12-T001** [P] The cart as one answer
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-cart-view.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.test.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: nothing more
   - **Does**: `readCartView` builds `CartView` from Medusa's cart (`readCart` of P02) and P02's amounts: lines, packages with their dishes and copies together, coupons, points, limits, problems per line (off, short of stock, lost choice, allergen), preorder day with its deadline, first pickup time, the remembered welcome offer, way and method of paying, the chosen time, the answer of `coolingOff`, the key for the undo of a removed line, `openOrder` for a cart whose order is not paid yet (private address, held until), and what changed since the last visit: gone dishes, choices and packages, coupons that fell away with the reason.
   - **Done when**: The page needs no second question, and every state of spec.md can be told from the answer.
 
-- [ ] **P12-T002** [P] Extras
+- [x] **P12-T002** [P] Extras
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-extras.ts`, `shop/apps/medusa/src/workflows/cart-reading/read-extras.test.ts`
   - **Lines**: FR-010, Cart
   - **Waits for**: nothing more

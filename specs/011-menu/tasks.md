@@ -191,7 +191,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group C: Menu card
 
-- [ ] **P11-T026** [P] Data of the menu card
+- [x] **P11-T026** [P] Data of the menu card
   - **Files**: `shop/apps/web/src/features/menu/card/card-data.ts`, `shop/apps/web/src/features/menu/card/card-data.test.ts`
   - **Lines**: FR-001, FR-003, FR-004
   - **Waits for**: P11-T015
