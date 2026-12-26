@@ -3,20 +3,24 @@ import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { defineOutsideCopy } from '../lib/outside-copy.ts';
 import {
     alertAboutOptOut,
+    type OptOut,
     sendOptOut,
 } from '../workflows/newsletter/send-opt-out.ts';
 
 const OPT_OUT = 'opt-out:';
 
-export function optOutSubject(customerId: string): string {
-    return `${OPT_OUT}${customerId}`;
+export function optOutSubject({ customerId, signupId }: OptOut): string {
+    return `${OPT_OUT}${customerId}:${signupId}`;
 }
 
-function customerOf(subject: string): string {
-    if (!subject.startsWith(OPT_OUT)) {
+function optOutOf(subject: string): OptOut {
+    const [customerId, signupId] = subject.startsWith(OPT_OUT)
+        ? subject.slice(OPT_OUT.length).split(':')
+        : [];
+    if (!customerId || !signupId) {
         throw new Error(`Brevo has no work called ${subject}`);
     }
-    return subject.slice(OPT_OUT.length);
+    return { customerId, signupId };
 }
 
 export default defineOutsideCopy({
@@ -29,7 +33,7 @@ export default defineOutsideCopy({
         { hours: 1 },
     ],
     maximumAge: { days: 7 },
-    send: (scope, subject) => sendOptOut(scope, customerOf(subject)),
+    send: (scope, subject) => sendOptOut(scope, optOutOf(subject)),
     whenClosed: (scope, subject) =>
-        alertAboutOptOut(scope, customerOf(subject)),
+        alertAboutOptOut(scope, optOutOf(subject)),
 });
