@@ -141,7 +141,9 @@ Next.js cannot change the status any more once it has started sending. A redirec
 | --- | --- |
 | Page | Next.js goes on |
 | Moved to another address | 308 to the full new address, with slash and with the old question mark part |
-| Gone or never there | The error page of P23 with status 404 |
+| Moved for a while: one of the steps is a temporary redirect | 307 to the full new address |
+| Gone for good: a redirect with the target "Nergens, dit is voorgoed weg" | The error page of P23 with status 410, and no note in "Onbekende adressen" |
+| Never there, or its target is not live | The error page of P23 with status 404 |
 | Not ours: files, `/admin`, `/api`, `/internal`, machine addresses, and the old addresses that another part answers itself (`/account/...`, `/wp-admin/admin-post.php`, `/bestelling-ontvangen/...`, links with `mino_`) | Untouched |
 
 Everything that changes an address is worked out before the answer is sent: capitals, double slashes, the missing slash, the redirect, a second redirect. So there is always one step.
@@ -239,6 +241,8 @@ Rules of today that stay: the `@id` of each node, so Google keeps knowing them; 
 The breadcrumb in the data and the one on the page come from one function, which P11 and P23 use as well. As today: a dish has Home, the order page and its first category in front; a category also the ones above it; the welcome page has the title of its opening; the home page has none. On the page the current page itself is left out as soon as there are two links in front of it, in the data it always stands.
 
 ### Sitemap and robots
+
+**Topics of the knowledge base** have no page of their own: `/kennisbank/?_kb_category=<topic>` is the list with a choice. Without search texts of its own its head stays that of the list, as today. With a search title or description it has its own head and canonical address, and it is in the sitemap when an article stands in it. "Niet in Google" makes it `noindex`.
 
 One sitemap: far below the 50,000 addresses for which a second is needed. `lastModified` is the date of the content, never of today. `robots.txt` closes `/cart/`, `/afrekenen/`, `/account/`, `/admin`, `/api/` except the photo files, `/voorbeeld/`, `/*?s=` and `/*?add-to-cart=`, and names the sitemap. Allergen, ingredient and diet pages are not closed there: a search engine must be able to read that they are `noindex`. Outside the mode `live` everything is closed and every answer says `noindex` (P01).
 

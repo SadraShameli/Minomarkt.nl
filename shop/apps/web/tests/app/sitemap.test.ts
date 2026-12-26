@@ -12,6 +12,7 @@ const { readers, SITE } = vi.hoisted(() => ({
         readMenu: vi.fn(),
         readPage: vi.fn(),
         readPages: vi.fn(),
+        readTopics: vi.fn(),
     },
     SITE: 'https://shop.example.test',
 }));
@@ -23,6 +24,7 @@ vi.mock('~/server/content', () => ({
     readGlobal: readers.readGlobal,
     readPage: readers.readPage,
     readPages: readers.readPages,
+    readTopics: readers.readTopics,
 }));
 vi.mock('~/server/shop', () => ({ readMenu: readers.readMenu }));
 
@@ -46,6 +48,7 @@ function page(address: string, changes: object = {}) {
         address,
         blocks: [],
         id: address,
+        isOutOfGoogle: false,
         needsPassword: false,
         photo: null,
         searchDescription: '',
@@ -90,6 +93,7 @@ beforeEach(() => {
     showPages();
     showMenu();
     readers.readArticles.mockResolvedValue([]);
+    readers.readTopics.mockResolvedValue([]);
     readers.readGlobal.mockResolvedValue({
         photoOfPackage: null,
         updatedAt: null,
@@ -222,6 +226,48 @@ describe('the sitemap', () => {
     ])('leaves out %s', async (address, blockType) => {
         showPages(page('/contact/'), screen(address, blockType));
         expect(await addresses()).toEqual(['/contact/', '/pakketten/']);
+    });
+
+    it('leaves out what the owner keeps out of Google', async () => {
+        showPages(page('/contact/'), page('/bedankt/', { isOutOfGoogle: true }));
+        readers.readArticles.mockResolvedValue([
+            { address: '/kennisbank/deeg/', isOutOfGoogle: true, photo: null },
+        ]);
+        expect(await addresses()).toEqual(['/contact/', '/pakketten/']);
+    });
+
+    it('has a topic with its own search texts and an article in it', async () => {
+        const topic = {
+            address: 'deeg',
+            id: '1',
+            isOutOfGoogle: false,
+            name: 'Deeg',
+            searchDescription: '',
+            searchTitle: 'Alles over deeg',
+        };
+        showPages(screen('/kennisbank/', 'knowledge-base'));
+        readers.readTopics.mockResolvedValue([
+            topic,
+            { ...topic, address: 'gewoon', searchTitle: '' },
+            { ...topic, address: 'verborgen', isOutOfGoogle: true },
+            { ...topic, address: 'leeg', id: '2' },
+        ]);
+        readers.readArticles.mockResolvedValue([
+            {
+                address: '/kennisbank/rijzen/',
+                isOutOfGoogle: false,
+                photo: null,
+                topic: { id: '1' },
+                updatedAt: LATER,
+            },
+        ]);
+        const all = await addresses();
+        expect(all.filter((address) => address.includes('?'))).toEqual([
+            '/kennisbank/?_kb_category=deeg',
+        ]);
+        expect(
+            (await entry('/kennisbank/?_kb_category=deeg'))?.lastModified,
+        ).toBe(LATER);
     });
 
     it('leaves out a page behind a password', async () => {

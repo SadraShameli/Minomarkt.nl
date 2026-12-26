@@ -18,13 +18,16 @@ function helpBelow(path: string, description: string) {
     ];
 }
 
+const OUT_OF_GOOGLE_HELP =
+    'Zet dit aan als Google en andere zoekmachines dit niet mogen tonen. Mensen met de link kunnen het gewoon openen.';
+
 const title = MetaTitleField({ overrides: { label: 'Titel in Google' } });
 const description = MetaDescriptionField({
     overrides: { label: 'Beschrijving in Google' },
 });
 
 export const seo = seoPlugin({
-    collections: ['pages', 'articles'],
+    collections: ['pages', 'articles', 'topics'],
     fields: () => [
         {
             ...title,
@@ -48,6 +51,13 @@ export const seo = seoPlugin({
                     ),
                 },
             },
+        },
+        {
+            admin: { description: OUT_OF_GOOGLE_HELP },
+            defaultValue: false,
+            label: 'Niet in Google',
+            name: 'outOfGoogle',
+            type: 'checkbox',
         },
     ],
 });

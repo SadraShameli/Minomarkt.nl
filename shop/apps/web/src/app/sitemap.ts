@@ -7,6 +7,7 @@ import * as z from 'zod';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
+import { hasOwnHead } from '~/features/findability/own-head';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import { mayBeFound } from '~/features/search/content/page-records';
 import {
@@ -16,12 +17,16 @@ import {
     readGlobal,
     readPage,
     readPages,
+    readTopics,
+    type TopicView,
 } from '~/server/content';
 import { addressOf } from '~/server/content-address';
 import { readMenu } from '~/server/shop';
+import { articlesAddress } from '~/views/knowledge-base/list-address';
 
 const PACKAGES_PAGE = '/pakketten/';
 const MENU_BOARD = 'menu-board';
+const KNOWLEDGE_BASE = 'knowledge-base';
 
 const PackagesPageFacts = z.object({
     photoOfPackage: z.string().nullable(),
@@ -53,8 +58,9 @@ function photosIn(value: unknown): Photo[] {
         : Object.values(value).flatMap(photosIn);
 }
 
-function isForSearch({ blocks }: OpenPage): boolean {
+function isForSearch({ blocks, isOutOfGoogle }: OpenPage): boolean {
     return (
+        !isOutOfGoogle &&
         mayBeFound({ blocks }) &&
         blocks.every(({ blockType }) => blockType !== MENU_BOARD)
     );
@@ -81,11 +87,46 @@ function listedPages(pages: readonly OpenPage[]): Listed[] {
 }
 
 function listedArticles(articles: readonly ArticleSummary[]): Listed[] {
-    return articles.map(({ address, photo, updatedAt }) => ({
-        address,
-        changed: updatedAt,
-        photos: [photo],
-    }));
+    return articles
+        .filter(({ isOutOfGoogle }) => !isOutOfGoogle)
+        .map(({ address, photo, updatedAt }) => ({
+            address,
+            changed: updatedAt,
+            photos: [photo],
+        }));
+}
+
+function listedTopics(
+    topics: readonly TopicView[],
+    articles: readonly ArticleSummary[],
+    pages: readonly OpenPage[],
+): Listed[] {
+    const list = pages
+        .filter(isForSearch)
+        .find(({ blocks }) =>
+            blocks.some(({ blockType }) => blockType === KNOWLEDGE_BASE),
+        );
+    if (list === undefined) {
+        return [];
+    }
+    return topics
+        .filter((topic) => hasOwnHead(topic) && !topic.isOutOfGoogle)
+        .flatMap(({ address, id }) => {
+            const within = articles.filter(({ topic }) => topic?.id === id);
+            return within.length === 0
+                ? []
+                : [
+                      {
+                          address: articlesAddress(list.address, {
+                              topic: address,
+                          }),
+                          changed: newestOf(
+                              within.map(({ updatedAt }) => updatedAt),
+                          ),
+                          photos: [],
+                      },
+                  ];
+        });
 }
 
 function listedPackagesPage(
@@ -165,10 +206,11 @@ function entryOf({
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     await connection();
-    const [menu, pages, articles, packagesPage] = await Promise.all([
+    const [menu, pages, articles, topics, packagesPage] = await Promise.all([
         readMenu(),
         readOpenPages(),
         readArticles(),
+        readTopics(),
         readGlobal('packages-page', PackagesPageFacts),
     ]);
     if (isProblem(menu)) {
@@ -178,6 +220,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...listedPages(pages),
         listedPackagesPage(packagesPage, menu),
         ...listedArticles(articles),
+        ...listedTopics(topics, articles, pages),
         ...listedMenu(menu),
     ]
         .filter(({ address }) => !isPrivateAddress(address))
