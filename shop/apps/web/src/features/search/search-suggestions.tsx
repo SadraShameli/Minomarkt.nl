@@ -4,6 +4,7 @@ import { ListGroup } from '@minomarkt/shared/shapes/search';
 import {
     type RefObject,
     useEffect,
+    useEffectEvent,
     useId,
     useMemo,
     useRef,
@@ -18,18 +19,17 @@ import {
     useSearchBox,
 } from 'react-instantsearch';
 
-import { Icon, IconName } from '~/components/icons';
 import { hasReducedMotion } from '~/components/motion/reduced';
+import type { MotionStyle } from '~/components/motion/timing';
 import {
     Combobox,
     ComboboxContent,
     ComboboxInput,
 } from '~/components/ui/combobox';
-import { InputGroupAddon, InputGroupButton } from '~/components/ui/input-group';
 import { cn } from '~/lib/utils';
 
+import { ClearButton, FieldLook, inputLook, SearchSign } from './field-look';
 import type { ListAtAlgolia } from './server/search-algolia';
-
 import { followSearchClicks, type SearchClicks } from './search-clicks';
 import { HITS_IN_FIELD, makeSearchClient } from './search-client';
 import {
@@ -49,21 +49,30 @@ const SHOWN_BEFORE_SCRIPTS = {};
 const TYPING_PAUSE_MS = 200;
 const WAITING_AFTER_MS = 150;
 const PHONE = '(width < 768px)';
+const NO_FAVOURITES: readonly Suggestion[] = [];
 const SIGN_THAT_COUNTS = /[\p{Letter}\p{Number}]/u;
 
 const FAILED_TEXT =
     'Zoeken lukt nu even niet. Probeer het zo nog eens, of kies een gerecht uit het menu.';
 
-const PANEL_INPUT =
-    'h-auto gap-[11px] rounded-none border-0 border-b-3 border-primary-950 bg-transparent pt-2 pb-space-12 hover:border-primary-950 has-[[data-slot=input-group-control]:focus-visible]:outline-0 desktop:gap-5 desktop:pt-0 [&_input]:min-h-touch [&_input]:px-0 [&_input]:text-[length:clamp(23px,7.1vw,25px)] [&_input]:leading-[1.2] [&_input]:font-extrabold [&_input]:tracking-[-0.03em] [&_input]:text-ellipsis desktop:[&_input]:text-[length:clamp(30px,4.4vw,64px)]';
+export interface SuggestedAnswer {
+    readonly dishIds: readonly string[];
+    readonly found: number;
+    readonly word: string;
+}
 
 export interface SearchSuggestionsProps {
     readonly className?: string;
     readonly emptyText: string;
-    readonly favourites: readonly Suggestion[];
+    readonly favourites?: readonly Suggestion[];
+    readonly hasFocus?: boolean;
     readonly label: string;
     readonly list: ListAtAlgolia | null;
-    readonly look: SuggestionLook;
+    readonly listAnchor?: RefObject<HTMLElement | null>;
+    readonly listSide?: 'bottom' | 'top';
+    readonly look: FieldLook;
+    readonly onAnswer?: (answer: SuggestedAnswer) => void;
+    readonly placeholder?: string;
     readonly prices: SuggestionPrices;
     readonly scroller?: RefObject<HTMLElement | null>;
     readonly startWord?: string;
@@ -85,14 +94,19 @@ function SuggestionField({
     className,
     clicks,
     emptyText,
-    favourites,
+    favourites = NO_FAVOURITES,
+    hasFocus = false,
     label,
+    listAnchor,
+    listSide,
     look,
+    onAnswer,
+    placeholder = label,
     prices,
     scroller,
     startWord = '',
 }: FieldProps) {
-    const isPanel = look === SuggestionLook.Panel;
+    const isPanel = look === FieldLook.Panel;
     const id = useId();
     const input = useRef<HTMLInputElement>(null);
     const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -124,7 +138,33 @@ function SuggestionField({
         ? failedOrEmpty
         : asked !== '' && isAnswered && countText(suggestions.length);
 
+    const letters: MotionStyle = {
+        '--letters': String((word || placeholder).length),
+    };
+
     useEffect(() => () => clearTimeout(pause.current), []);
+
+    const takeFocus = useEffectEvent(() => {
+        if (hasFocus) {
+            input.current?.focus({ preventScroll: true });
+        }
+    });
+    useEffect(() => takeFocus(), []);
+
+    const tellAnswer = useEffectEvent(() =>
+        onAnswer?.({
+            dishIds: suggestions
+                .filter(({ group }) => group === ListGroup.Dishes)
+                .map((suggestion) => suggestion.id),
+            found: suggestions.length,
+            word: asked,
+        }),
+    );
+    useEffect(() => {
+        if (asked === '' || (isAnswered && !hasFailed)) {
+            tellAnswer();
+        }
+    }, [asked, hasFailed, isAnswered]);
 
     const { index: listName, queryID: queryNumber } = results ?? {};
     useEffect(() => {
@@ -180,7 +220,7 @@ function SuggestionField({
             emptyText={hasNothing ? failedOrEmpty : null}
             groups={groups}
             isWaiting={isWaiting}
-            look={look}
+            look={isPanel ? SuggestionLook.Panel : SuggestionLook.Field}
             onChoose={choose}
             prices={prices}
             resultsAddress={asked === '' ? null : searchAddress(asked)}
@@ -203,7 +243,6 @@ function SuggestionField({
                 filter={null}
                 id={id}
                 inline={isPanel}
-                inputRef={input}
                 inputValue={word}
                 isItemEqualToValue={(one, other) => one.id === other.id}
                 items={groups}
@@ -226,56 +265,35 @@ function SuggestionField({
             >
                 <ComboboxInput
                     autoComplete="off"
-                    className={cn(
-                        '[&_input::-webkit-search-cancel-button]:hidden',
-                        isPanel && PANEL_INPUT,
-                    )}
+                    className={inputLook(look)}
                     enterKeyHint="search"
                     name="s"
                     onFocus={comeBack}
-                    placeholder={label}
+                    placeholder={placeholder}
+                    ref={input}
                     showTrigger={false}
+                    style={letters}
                     type="search"
                 >
-                    {isPanel && (
-                        <InputGroupAddon className="p-0">
-                            <Icon
-                                className="size-6.5 desktop:size-10"
-                                name={IconName.Search}
-                            />
-                        </InputGroupAddon>
-                    )}
-                    {(word !== '' || !isPanel) && (
-                        <InputGroupAddon align="inline-end">
-                            {word === '' ? (
-                                <Icon name={IconName.Search} />
-                            ) : (
-                                <InputGroupButton
-                                    aria-label="Zoekterm wissen"
-                                    onClick={() => {
-                                        type('');
-                                        input.current?.focus();
-                                    }}
-                                    size={isPanel ? 'sm' : 'icon-xs'}
-                                >
-                                    {isPanel ? (
-                                        <span className="link-line">
-                                            Wissen
-                                        </span>
-                                    ) : (
-                                        <Icon name={IconName.Close} />
-                                    )}
-                                </InputGroupButton>
-                            )}
-                        </InputGroupAddon>
+                    <SearchSign look={look} />
+                    {word !== '' && (
+                        <ClearButton
+                            look={look}
+                            onClear={() => {
+                                type('');
+                                input.current?.focus();
+                            }}
+                        />
                     )}
                 </ComboboxInput>
                 {isPanel ? (
                     <div className="mt-3 desktop:mt-6">{list}</div>
                 ) : (
                     <ComboboxContent
+                        anchor={listAnchor}
                         className="overflow-clip rounded-xl p-0 desktop:rounded-corner-36"
                         data-search-tips=""
+                        side={listSide}
                         sideOffset={12}
                     >
                         {list}

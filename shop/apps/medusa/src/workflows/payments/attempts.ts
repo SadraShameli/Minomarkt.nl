@@ -24,7 +24,7 @@ import type { OrderRow } from '../../modules/orders/history.ts';
 import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { MolliePayment } from '../../modules/payments/models/mollie-payment.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
-import { orderAddresses } from '../orders/order-messages.ts';
+import { orderAddresses } from '../orders/order-addresses.ts';
 
 const ATTEMPT_ID = 'molpay';
 const KEY_WORKS_MINUTES = 50;
@@ -94,6 +94,15 @@ export function saveAnswerOfMollie(
     });
 }
 
+export function mayStillBePaid({ outcome, state }: AttemptRow): boolean {
+    return (
+        outcome === PaymentOutcome.None &&
+        (OPEN_ATTEMPTS.includes(state) ||
+            state === PaymentState.Paid ||
+            state === PaymentState.Replaced)
+    );
+}
+
 function endAttempt(
     scope: MedusaContainer,
     { id }: AttemptRow,
@@ -136,6 +145,16 @@ export async function lookUpAttempt(
         isOlderThan(attempt, MAY_STILL_APPEAR_MINUTES)
         ? endAttempt(scope, attempt, PaymentState.Failed)
         : attempt;
+}
+
+export async function findReplacedAttempt(
+    scope: MedusaContainer,
+    attempt: AttemptRow,
+): Promise<AttemptRow> {
+    const found = await lookUpAttempt(scope, attempt);
+    return AT_MOLLIE.includes(found.state)
+        ? endAttempt(scope, found, PaymentState.Replaced)
+        : found;
 }
 
 async function askForPayment(

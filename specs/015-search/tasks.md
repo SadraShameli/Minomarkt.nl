@@ -38,7 +38,7 @@
   - **Does**: The provider of plan.md on Medusa's `AbstractSearchProviderService`, by the official guide: `upsertIndex`, `upsertDocuments`, `deleteDocuments`, `clearIndex`, `deleteIndex`, `listIndexes`, `search` and `waitForTask`. `mayLeave` and `readKey` at each call; without a key or when search is off it answers "succeeded" and sends nothing. `index-settings.ts` holds the settings, with `decompoundedAttributes` for Dutch, and `altCorrection1` synonyms for `provider_options.algolia`. `compounds.ts` turns the parts of T001 into entries of Algolia's dictionary `compounds`, and holds the function that takes them out again; `upsertIndex` writes them by the rules of plan.md, "Compound words". The lines for `medusa-config.ts` go to the lead (L009).
   - **Done when**: The settings equal today's, plus the splitting of words; each part of an entry stands in its word; an entry that is not ours is never changed; the test runs each function against an invented Algolia, also slow, refusing and without a key; a delete by something else than ids is refused; a list without our name in front is never touched.
 
-- [ ] **P15-T005** [P] Records of pages and articles
+- [x] **P15-T005** [P] Records of pages and articles
   - **Files**: `shop/apps/web/src/content/plugins/search.ts`, `shop/apps/web/src/features/search/content/page-records.ts`, `shop/apps/web/src/features/search/content/page-records.test.ts`, `shop/apps/web/src/app/internal/search-pages/route.ts`
   - **Lines**: FR-005
   - **Waits for**: P06-T017
@@ -59,7 +59,7 @@
   - **Does**: `GET /search` with word and kind, lengths of spec.md, the limit "Own search", and ids with the fields the panel shows. `POST /search/words`, with the same limit, adds a word of the search page to `search_word`: day, words in small letters, number of results, times.
   - **Done when**: No visitor, address or cookie is stored with a word, and a word that looks like an email address or phone number is not stored.
 
-- [ ] **P15-T008** Searching on the server
+- [x] **P15-T008** Searching on the server
   - **Files**: `shop/apps/web/src/features/search/server/index.ts`, `shop/apps/web/src/features/search/server/search-site.ts`, `shop/apps/web/src/features/search/server/search-algolia.ts`, `shop/apps/web/src/features/search/server/search-fallback.ts`, `shop/apps/web/src/features/search/server/search-site.test.ts`
   - **Lines**: FR-005, Search that keeps working when Algolia is down
   - **Waits for**: P15-T004, P15-T005, P15-T007, P06-T016
@@ -91,28 +91,28 @@
 
 ## Group C: In the browser
 
-- [ ] **P15-T012** [P] Search client
+- [x] **P15-T012** [P] Search client
   - **Files**: `shop/apps/web/src/features/search/search-client.ts`, `shop/apps/web/src/features/search/search-client.test.ts`, `shop/apps/web/src/features/search/fallback-action.ts`
   - **Lines**: FR-005, Search that keeps working when Algolia is down
   - **Waits for**: P15-T008
   - **Does**: One stable client for react-instantsearch on `algoliasearch/lite` with the search-only key and the name of the list, both from `GET /settings` through the server. After an error or 2 seconds it asks the Server Action and turns the answer into Algolia's form. A list that is gone counts as an error, and then the settings are read again. Without a yes to statistics it sends `analytics: false` and `clickAnalytics: false` and no visitor number.
   - **Done when**: The test covers the switch to the fallback and back, and shows that no counting is asked before a yes.
 
-- [ ] **P15-T013** [P] Clicks after a yes
+- [x] **P15-T013** [P] Clicks after a yes
   - **Files**: `shop/apps/web/src/features/search/search-clicks.ts`, `shop/apps/web/src/features/search/search-clicks.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T012, P26-T005, P26-T011
   - **Does**: Loads and starts Algolia's Insights through react-instantsearch only after a yes to statistics and stops it at a no. Sends "Result Viewed" and "Result Clicked". The answer whether it may measure, the visitor token and the place to keep a click come from `algoliaMeasuring` of P26, which owns the cookies `_ALGOLIA` and `mino_algolia_attribution`; this part writes no cookie.
   - **Done when**: Without a yes the script is not even loaded, a click is handed to P26 with its search and place, and after withdrawing nothing is sent any more.
 
-- [ ] **P15-T014** [P] Field with suggestions
+- [x] **P15-T014** [P] Field with suggestions
   - **Files**: `shop/apps/web/src/features/search/search-suggestions.tsx`, `shop/apps/web/src/features/search/suggestion-list.tsx`, `shop/apps/web/src/features/search/suggestion-groups.ts`, `shop/apps/web/src/features/search/suggestion-groups.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T012, P15-T013, P05-T006, P05-T011
   - **Does**: Combobox with `useSearchBox` and `useHits`: 0.2 seconds pause, at most 8 results in groups, the exact name first, marked letters as safe text, photo, short text with `ShortText` and names with `unbroken` of P05-T004, price from the shop, "Alle resultaten bekijken", empty text, waiting rows after 0.15 seconds that fade. Empty text in the header: "Geen gerechten gevonden. Probeer een ander woord, zoals döner of pizza."; on the search page and the page of a missing address: "Geen resultaten gevonden. Probeer een ander woord, zoals döner of pizza." Arrow keys, Enter, Escape, "Zoekterm wissen". Works in two ways: under the field, and inside the header's panel.
   - **Done when**: Story 1 can be followed on the local shop with keys and with a screen reader, on a phone above the keyboard.
 
-- [ ] **P15-T015** [P] Header panel and field for other pages
+- [x] **P15-T015** [P] Header panel and field for other pages
   - **Files**: `shop/apps/web/src/features/search/header-search.tsx`, `shop/apps/web/src/features/search/site-search-field.tsx`, `shop/apps/web/src/features/search/search-data.ts`, `shop/apps/web/src/features/search/index.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T014, P05-T010, P05-T024

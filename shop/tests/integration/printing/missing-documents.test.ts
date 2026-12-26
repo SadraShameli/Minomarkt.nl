@@ -1,0 +1,146 @@
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { addMinutes } from '@minomarkt/shared/dates';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { JobState } from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { findMissingDocuments } from '../../../apps/medusa/src/jobs/missing-documents.ts';
+import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
+import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
+import {
+    handleJob,
+    JobWork,
+} from '../../../apps/medusa/src/workflows/printing/handle-print-job.ts';
+import { printFirst } from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
+import { inventDish, type InventedDish } from '../money/invented-order.ts';
+import { type StartedShop, startShop } from '../start.ts';
+import {
+    addStation,
+    choosePrinting,
+    inventPerson,
+    jobsOf,
+    newSoupOrder,
+    printingOf,
+} from './samples.ts';
+
+let shop: StartedShop;
+let dish: InventedDish;
+
+beforeAll(async () => {
+    shop = await startShop();
+    dish = await inventDish(shop.scope);
+    const { id } = await addStation(printingOf(shop));
+    await choosePrinting(shop, { stationId: id });
+});
+
+afterAll(() => shop.stop());
+
+const minutesAgo = (minutes: number): Date =>
+    addMinutes(new Date(), 0 - minutes);
+
+function orders(): OrdersService {
+    return shop.scope.resolve<OrdersService>(ORDERS_MODULE);
+}
+
+async function changeRecord(
+    orderId: string,
+    changes: Partial<
+        Record<'created_at' | 'picked_up_at' | 'received_at', Date>
+    >,
+): Promise<void> {
+    const [record] = await orders().listOrderRecords({ order_id: orderId });
+    await orders().updateOrderRecords({ ...changes, id: record?.id ?? '' });
+}
+
+async function lostOrder(madeAt: Date): Promise<string> {
+    const orderId = await newSoupOrder(shop, dish);
+    await vi.waitFor(
+        async () => expect(await jobsOf(shop, orderId)).toHaveLength(1),
+        { timeout: 20_000 },
+    );
+    await printingOf(shop).deletePrintJobs(
+        (await jobsOf(shop, orderId)).map(({ id }) => id),
+    );
+    await changeRecord(orderId, {
+        created_at: madeAt,
+        received_at: minutesAgo(10),
+    });
+    return orderId;
+}
+
+async function runTwice(): Promise<void> {
+    await findMissingDocuments(shop.scope);
+    await findMissingDocuments(shop.scope);
+}
+
+async function receiptMails(orderId: string) {
+    return shop.scope
+        .resolve<SystemService>(SYSTEM_MODULE)
+        .listMessages({
+            key: { $like: `order:${orderId}:${MessageKind.Receipt}:%` },
+        });
+}
+
+describe('the job for missing documents', () => {
+    it('prints an order once of which the event was lost', async () => {
+        const orderId = await lostOrder(minutesAgo(11));
+        await runTwice();
+        expect(await jobsOf(shop, orderId)).toHaveLength(1);
+    });
+
+    it('leaves a moved order alone', async () => {
+        const orderId = await lostOrder(new Date());
+        await runTwice();
+        expect(await jobsOf(shop, orderId)).toHaveLength(0);
+    });
+
+    it('stops a waiting job of which the change was not heard', async () => {
+        const orderId = await newSoupOrder(shop, dish);
+        const job = await printFirst(shop.scope, orderId);
+        await handleJob(shop.scope, {
+            jobId: job?.id ?? '',
+            person: await inventPerson(shop, 'Sam'),
+            work: JobWork.Release,
+        });
+        await orders().createOrderNotes({
+            from_customer: true,
+            order_id: orderId,
+            text: 'Zonder ui',
+        });
+        await runTwice();
+        const [stopped] = await jobsOf(shop, orderId);
+        expect(stopped?.state).toBe(JobState.Failed);
+    });
+
+    it('mails the receipt of a pickup only while that mail is on', async () => {
+        const orderId = await newSoupOrder(shop, dish);
+        await printFirst(shop.scope, orderId);
+        await changeRecord(orderId, {
+            created_at: minutesAgo(30),
+            picked_up_at: minutesAgo(5),
+            received_at: minutesAgo(29),
+        });
+        await runTwice();
+        expect(await receiptMails(orderId)).toHaveLength(0);
+
+        const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+        const { id } = await system.createSettings({
+            content: { kinds: { [MessageKind.Receipt]: true } },
+            group: SettingGroup.Messages,
+        });
+        forgetSettings(SettingGroup.Messages);
+        await runTwice();
+        expect(await receiptMails(orderId)).toHaveLength(0);
+
+        await shop.scope
+            .resolve(ContainerRegistrationKeys.PG_CONNECTION)('setting')
+            .where({ id })
+            .update({ updated_at: minutesAgo(20) });
+        await runTwice();
+        expect(await receiptMails(orderId)).toHaveLength(1);
+    });
+});

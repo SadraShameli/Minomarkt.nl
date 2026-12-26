@@ -35,6 +35,7 @@ Every workflow is in one table of this file, with the part that makes it. The na
 | `request:<id>`, `request-sender:<form>:<key>`, `newsletter:<email_key>` | Form requests and the newsletter |
 | `card:<order>:<chat>`, `telegram:<chat>:<user>` | One Telegram card; one person's messages after each other |
 | `catalogue` | Saving dishes, choices, terms and packages. One lock for all, because they share groups, terms and the hidden product "Keuzes" |
+| `entered-order:<key>` | One order that the owner enters, with the key of its confirmation |
 | `google-menu` | One menu to Google at a time |
 
 ## Cart
@@ -156,8 +157,8 @@ A payment that goes back by itself (M3) takes the same way with its own key, out
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
 | `change-order` | Owner. Only in `waiting_for_payment`, `received` and `preparing`; after "ready" a refund is the way | M13, in this order: preview; close the open payment, for a cash order with `close-cash-payment`; Medusa's order edit with the new lines; stock of choices; our discounts, written last **before** the confirm, because the confirm calculates the amount; Medusa's `confirmOrderEditRequestWorkflow`, which by itself updates or makes the payment collection (we never make a second one); **then we cancel a collection for which nothing is open any more, in whole cents**: Medusa leaves the old one when a cash order becomes zero or a difference turns negative, and can make one for a rest below a cent; a cash order gets no new cash payment, `record-cash` takes the new amount at pickup; a `change` row; then, after the workflow is finished, `start-payment` for more or `sendRefund` with the purpose `difference` for less | P02 |
-| `enter-order` | Owner | Makes a cart for the customer and starts `place-order` with the owner as person and the channel `dashboard`. So there is one way to an order, with the same place, coupon, points and amounts. Medusa's draft orders are not used | P02 |
-| `change-contact` | Owner | Name, phone, email | P02 |
+| `enter-order` | Owner | Makes a cart for the customer and starts `place-order` with the owner as person and the channel `dashboard`. So there is one way to an order, with the same place, coupon, points and amounts. Medusa's draft orders are not used. `enterOrder` is a function with separate runs: the same key finds its cart again, and a refusal removes the cart. `previewEnteredOrder` gives the amounts and holds nothing. `queue-payment-link` sends the link | P02 |
+| `change-contact` | Owner | Name, phone, email. Not on a cancelled order. The keys on `order_record` follow | P02 |
 
 ## Order steps
 
@@ -196,12 +197,14 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `copy-dish`, `set-dish-stock`, `save-dish-choices` | Owner | Copy as draft; stock number; choices of one dish | P10 |
 | `save-choice-group`, `save-package`, `save-term`, `join-terms`, `save-category`, `save-order` | Owner | One subject each. `save-term` sends `shop.address.changed` when the address changes | P10 |
 | `set-offer`, `end-offer` | Owner, job | Offer price with dates: Medusa's price list, together with `price_change` | P10 |
-| `save-version`, `restore-version`, `publish-planned` | Owner, job | Versions and planned publishing of dishes and packages | P10 |
+| `save-version`, `restore-version` | Owner | Versions of dishes and packages | P10 |
 | `import-dishes`, `export-dishes` | Owner | All rows or none; the file | P10 |
 | `check-choice-stock` | Job | Compares orders with the reservations of choices and repairs with the three steps above | P10 |
 | `set-vat-rate` | Owner | A percentage from a chosen day (FR-053) | P02 |
 | `replace-photo` | Payload, owner | One new photo everywhere: product images, categories, packages, terms, and the settings `company.logo` and `restaurant.photo` | P06 |
 | `refresh-search`, `count-sales-rank` | Jobs, `shop.settings.changed` with a new search key | A full rebuild through Medusa's own reindex; best-seller order of the last 90 days | P15 |
+
+The job `publish-planned` (P10) has no workflow of its own: its function `publishPlanned` starts `save-dish` and `save-package`, dishes first.
 
 ### Customers and accounts
 
@@ -230,7 +233,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `release-waiting-requests` | `shop.order.picked_up`, `shop.order.ended`, `shop.refund.changed`, job | Starts privacy requests that waited for an open order | P21 |
 | `refuse-measuring` | Site, through `/refusals` | Removes the measuring values of every order with that visitor number | P26 |
 
-**About `make-account-from-order`.** Today's shop has this moment (`GuestCheckout.php`: an order becomes paid and has the mark `_mino_account_opt_in`), but no screen of today sets the mark. So the function and its mail exist and nothing starts them, as now. Orders that have the mark keep it at the move.
+**About `make-account-from-order`.** Today's shop has this moment (`GuestCheckout.php`: an order becomes paid and has the mark `_mino_account_opt_in`), but no screen of today sets the mark. So the function and its mail exist and nothing starts them, as now. Moved orders lose the mark, so nobody gets an account or a mail they do not expect.
 
 ### Requests and newsletter
 
@@ -257,12 +260,15 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `plan-review-request`, `send-review-requests` | `shop.order.picked_up`, job | Review requests with all their checks | P20 |
 | `refuse-messages` | Site, through `/refusals` and `/api/afmelden` | Stops review requests or reminders for an address | P20 |
 | `confirm-stock-alert`, `stop-stock-alert`, `send-stock-alerts` | Links in the mail, `shop.dish.changed` | Stock alerts | P20 |
-| `change-mailbox` | `save-settings`, link in the mail | The shop's mailbox for alerts counts after it is confirmed | P20 |
+| `change-mailbox` | `save-settings` | Asks the new address for the shop's alerts to confirm; the old one counts until then | P20 |
+| `confirm-mailbox` | Link in the mail, `POST /store/shop/mailbox/confirm` | The new address counts; the old one hears it. Only the newest request works | P20 |
 | `reset-second-step` | Owner | After a lost phone; ends every session | P03 |
 | `save-settings`, `restore-settings` | Owner | One group with version, encrypted keys and the event | P03 |
-| `after-settings`, `save-chats` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key; rows of chats and accounts | P28 |
+| `after-settings` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key, the alert `payment_way_on`, the address of the stock location | P28 |
+| `save-chats` | Owner, `POST /admin/shop/telegram/chats` | The chats of the bots, saved apart from the settings of the bots; then `telegram-setup` | P28 |
 | `refresh-site`, `restart` | Owner | Empties caches; writes the mark in Redis that makes the programs restart one after the other ([between-parts.md](between-parts.md#internal-addresses)) | P28 |
-| `invite-staff`, `link-invited-staff`, `save-staff`, `remove-staff` | Owner; accepted invitation | Staff with role and Telegram accounts | P28 |
+| `invite-staff`, `invite-staff-again`, `link-invited-staff`, `save-staff`, `remove-staff` | Owner; accepted invitation | Staff with role and Telegram accounts. An invited person is linked only when no invitation is open for that address any more | P28 |
+| `confirm-staff-email` | The staff member, with the code of the mail `staff_email_confirm` | The new address counts for signing in and for our row | P28 |
 | `telegram-setup` | Owner, `after-settings` | Connection, commands and topics | P17 |
 | `save-telegram-update` | Telegram's address | Saves a message before the answer 200 | P17 |
 | `sync-card`, `repair-cards`, `forget-card` | Events of an order, job `order-alerts`, `clean-up` | The card of an order in a chat | P17 |
@@ -287,7 +293,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `make-report`, `make-tax-report` | Staff, owner | A file of a report; a large one and the order export go to `report_file` in the background | P19 |
 | `send-report` | Jobs of 09:00 and 21:00 | A report to the chats, once per day | P19 |
 | `send-order-event`, `send-algolia-order` | Events of an order, job `outside-copies` | `order_placed` and `purchase` to Google; the order to Algolia | P26 |
-| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself | P27 |
+| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself. The return starts `finish-google-connection` through `finishConnection`, which also logs an attempt that was refused, cancelled or failed | P27 |
 | `sync-google-menu` | Job, command | The menu on the business profile | P27 |
 | `send-product`, `remove-product` | `shop.dish.changed`, jobs | A dish in Merchant Center | P27 |
 

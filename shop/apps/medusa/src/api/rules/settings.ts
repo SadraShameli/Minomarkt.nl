@@ -1,9 +1,22 @@
+import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { hide } from '../../modules/staff/access/layouts.ts';
 import { Access, Method } from './types.ts';
 import type { PartRules } from './types.ts';
 
 export const settings: PartRules = {
+    layouts: [
+        {
+            roles: [Role.Staff],
+            widgets: hide(
+                'core:settings-nav:/settings/logboek',
+                'core:settings-nav:/settings/medewerkers',
+                'core:settings-nav:/settings/winkel',
+            ),
+            zone: 'settings.sidebar',
+        },
+    ],
     rules: [
         {
             action: StaffAction.OrderingSwitch,
@@ -32,6 +45,11 @@ export const settings: PartRules = {
             action: StaffAction.SystemRefresh,
             address: '/admin/shop/system/refresh',
             method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            address: '/admin/shop/system/restart',
+            method: Method.Get,
             role: Access.Owner,
         },
         {
@@ -131,6 +149,17 @@ export const settings: PartRules = {
             action: StaffAction.LogView,
             address: '/admin/shop/log/file',
             method: Method.Get,
+            role: Access.Owner,
+        },
+        {
+            address: '/admin/shop/telegram/chats',
+            method: Method.Get,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.SettingsChange,
+            address: '/admin/shop/telegram/chats',
+            method: Method.Post,
             role: Access.Owner,
         },
         {

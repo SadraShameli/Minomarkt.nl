@@ -11,16 +11,14 @@ import type { PresentState, ShopDetails } from '../../define.ts';
 import { defineAlertMail } from '../../layout/alert-mail.tsx';
 import { DashboardPage, inDashboard } from '../../lib/addresses.ts';
 import {
-    type AlertText,
+    dueText,
+    type DueValues,
+    paymentCheckText,
     setupText,
     type SetupValues,
     telegramText,
 } from '../../lib/alert-texts.ts';
-import {
-    ALERT_VALUES,
-    type AlertValues,
-    SentBackCause,
-} from '../../lib/alerts.ts';
+import { ALERT_VALUES } from '../../lib/alerts.ts';
 import { amountText, dayText, pickupText } from '../../lib/dutch.ts';
 import {
     PAY_METHOD_NAMES,
@@ -29,34 +27,6 @@ import {
 } from '../../lib/names.ts';
 import { always, IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
 
-type DueValues = AlertValues<
-    typeof AlertKind.OrderDue | typeof AlertKind.OrderOverdue
->;
-
-type CheckValues = AlertValues<
-    | typeof AlertKind.PaidOnlineAfterAll
-    | typeof AlertKind.PaymentSentBack
-    | typeof AlertKind.PaymentCheck
->;
-
-function dueText({ alert, minutes, number, state }: DueValues): AlertText {
-    if (alert === AlertKind.OrderDue) {
-        return {
-            title: `Maak bestelling #${number} klaar`,
-            paragraphs: [`De klant kan over ${minutes} minuten afhalen.`],
-        };
-    }
-
-    return {
-        title: `Bestelling #${number} is te laat`,
-        paragraphs: [
-            state === OrderState.Ready
-                ? `De bestelling staat klaar, maar de klant is ${minutes} minuten te laat.`
-                : `De bestelling is nog niet klaar. Het afhaalmoment is ${minutes} minuten voorbij.`,
-        ],
-    };
-}
-
 function isStillDue(values: DueValues, present: PresentState): boolean {
     return values.alert === AlertKind.OrderDue
         ? whileOrderIs(OrderState.Received, OrderState.Preparing)(
@@ -64,41 +34,6 @@ function isStillDue(values: DueValues, present: PresentState): boolean {
               present,
           )
         : whileOrderIs(...IN_THE_KITCHEN)(values, present);
-}
-
-function checkText(values: CheckValues): AlertText {
-    switch (values.alert) {
-        case AlertKind.PaidOnlineAfterAll:
-            return {
-                title: `Bestelling #${values.number} is online betaald`,
-                paragraphs: [
-                    `Bestelling #${values.number} zou contant worden betaald, maar de klant heeft ${amountText(values.amountCents)} online betaald.`,
-                    'Laat de klant niet nog een keer betalen, ook niet als er contant op de bon staat.',
-                ],
-            };
-        case AlertKind.PaymentSentBack:
-            return {
-                title: `Betaling van bestelling #${values.number} teruggestuurd`,
-                paragraphs: [
-                    `${amountText(values.amountCents)} is vanzelf terugbetaald, omdat ${
-                        values.cause === SentBackCause.PaidTwice
-                            ? 'de bestelling al was betaald'
-                            : 'de bestelling was geannuleerd'
-                    }.`,
-                    'De klant krijgt hierover bericht. Je hoeft niets te doen.',
-                ],
-            };
-        case AlertKind.PaymentCheck:
-            return {
-                title: `Controleer de betaling van bestelling #${values.number}`,
-                paragraphs: [
-                    values.received
-                        ? `Er kwam een betaling binnen voor bestelling #${values.number} die niet vanzelf past. Verwacht: ${amountText(values.expectedCents)}. Ontvangen: ${amountText(values.received.amountCents, values.received.currency)}.`
-                        : `Mollie geeft geen antwoord over de betaling van ${amountText(values.expectedCents)} voor bestelling #${values.number}.`,
-                    'Controleer de betaling bij Mollie.',
-                ],
-            };
-    }
 }
 
 export const shopOrderDue = defineAlertMail({
@@ -214,7 +149,7 @@ export const shopPaymentCheck = defineAlertMail({
         ALERT_VALUES[AlertKind.PaymentCheck],
     ]),
     content: (values, shop) => ({
-        ...checkText(values),
+        ...paymentCheckText(values),
         button: {
             href: inDashboard(DashboardPage.Orders, shop, values.orderId),
             text: 'Bestelling bekijken',
@@ -449,6 +384,7 @@ export const shopSetupProblem = defineAlertMail({
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.DishNoVat],
         ALERT_VALUES[AlertKind.PreorderNoLimit],
+        ALERT_VALUES[AlertKind.PublishRefused],
         ALERT_VALUES[AlertKind.KeysUnreadable],
     ]),
     content: (values, shop) => ({

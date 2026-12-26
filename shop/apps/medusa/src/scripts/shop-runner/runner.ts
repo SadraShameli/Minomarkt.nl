@@ -31,7 +31,6 @@ const COMMANDS_FOLDER = join(__dirname, '../shop');
 
 const Word = {
     Confirm: 'confirm',
-    Help: 'help',
     Test: 'test',
 } as const;
 
@@ -191,15 +190,22 @@ async function findPerson(
         : refuse('Deze medewerker bestaat niet of staat uit.');
 }
 
+function needsPerson(work: CommandWork, isTest: boolean): boolean {
+    const isPersonal =
+        work.action !== undefined && STAFF_ACTIONS[work.action].personalData;
+    return (
+        isPersonal || (work.changes && !work.withoutPerson && !isTest)
+    );
+}
+
 async function readPerson(
     scope: MedusaContainer,
-    { action, changes }: CommandWork,
+    work: CommandWork,
     { choices: { person: email }, isTest }: Asked,
 ): Promise<StaffPerson | null> {
-    const isPersonal =
-        action !== undefined && STAFF_ACTIONS[action].personalData;
+    const { action } = work;
     if (email === undefined) {
-        return isPersonal || (changes && !isTest)
+        return needsPerson(work, isTest)
             ? refuse('Zeg erbij wie dit doet: person=<e-mailadres>.')
             : null;
     }
@@ -249,8 +255,7 @@ export async function runCommand(
     args: readonly string[],
 ): Promise<string> {
     const commands = await loadCommands();
-    const [first] = args;
-    if (first === undefined || first === Word.Help) {
+    if (args.length === 0) {
         return printAnswer(helpFor(commands), Format.Table);
     }
     const { rest, work } = findWork(commands, args);

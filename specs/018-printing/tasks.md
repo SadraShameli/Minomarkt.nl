@@ -29,7 +29,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: every moved file equals the old one, and the name of the key store, the address in the key's name and the place of the journal are the same, so a paired computer stays paired
   - Tests: `packages/connector/src/unchanged.test.ts` compares each file with a saved SHA-256
 
-- [ ] **P18-T002 [P] Content of a receipt and its fingerprint**
+- [x] **P18-T002 [P] Content of a receipt and its fingerprint**
   - Files: `packages/print/src/receipt/build-receipt.ts`, `connector-data.ts`, `fingerprint.ts`, `texts.ts` in the same folder
   - Does: `Receipt` from order, amounts and settings; the connector's data within `receiptDataSchema`, with shop data as rows and discounts, deposit and VAT as fees, each cut at 48 characters; the phone of another collector on old orders; the fingerprint over all that is printed
   - Lines: FR-054, VAT number of the shop
@@ -37,7 +37,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: every row of the spec's table "What is on a receipt" is in the content, on the text printer too, and amounts are only formatted, never calculated
   - Tests: `build-receipt.test.ts` (two rates, package, coupon, points, deposit, zero euros, no VAT number, old order), `connector-data.test.ts` against `claimSchema` and with a line of 49 characters, `fingerprint.test.ts` (each printed field changes it, the order's state does not)
 
-- [ ] **P18-T003 [P] The steps of a print job**
+- [x] **P18-T003 [P] The steps of a print job**
   - Files: `apps/medusa/src/modules/printing/job-machine.ts`
   - Does: all steps of the plan's table with their messages, without database or clock
   - Lines: FR-043, Hold and release, retry, cancel, and a check before an uncertain job is tried again
@@ -45,7 +45,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: it gives the same result as `PrintJob.php` for every state and step, apart from the fingerprint that is saved earlier
   - Tests: `job-machine.test.ts` with every state against every step, and the second 120
 
-- [ ] **P18-T004 [P] Layouts and stylesheets**
+- [x] **P18-T004 [P] Layouts and stylesheets**
   - Files: `packages/print/src/layout/thermal.tsx`, `a4.tsx`, `refund.tsx`, `invoice.tsx`, `vat-table.tsx`, `render.tsx` in the same folder, `packages/print/src/styles/receipt-thermal.css`, `packages/print/src/styles/receipt-a4.css`, `packages/print/src/styles/compile.ts`
   - Does: in Tailwind with the theme of P05, compiled by `compile.ts` to one plain stylesheet per paper size in `packages/print/dist/`, with the `@page` rule first; the current two layouts with the new lines for seller, number and VAT; refund receipt and invoice; the test receipt; HTML for screen, connector and file
   - Lines: FR-054, preview, test receipt
@@ -53,7 +53,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: 80 mm and A4 look as now with the new lines added, no size or colour stands outside Tailwind and the theme, each compiled stylesheet has `@page` as its first rule and asks for nothing from outside, and every text is escaped
   - Tests: `render.test.tsx` (code in a name and a note), `styles.test.ts`, which compiles to a folder of its own and never counts on `dist/` (first rule, no import, no address, every class of the layouts is there)
 
-- [ ] **P18-T005 [P] Rules, texts and client for the dashboard**
+- [x] **P18-T005 [P] Rules, texts and client for the dashboard**
   - Files: `apps/medusa/src/api/rules/printing.ts`, `apps/medusa/src/admin/lib/printing/api.ts`, `apps/medusa/src/admin/lib/printing/job-actions.ts`, `apps/medusa/src/admin/i18n/printing.ts`
   - Does: every address of this part with its role; the spec's table "Buttons per state"; the Dutch texts of `PrintConsoleLabels.php`; calls with their refusals; one `requestId` per new print until the board shows it
   - Lines: Release, retry or cancel a print job, Print a receipt again
@@ -63,7 +63,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 ### Server
 
-- [ ] **P18-T006 [P] Module for the queue and stations**
+- [x] **P18-T006 [P] Module for the queue and stations**
   - Files: `apps/medusa/src/modules/printing/service.ts`, `claim.ts`, `stations.ts` in the same folder
   - Does: saving jobs and steps with row locks, one job in hand per station, taking the oldest, ending what is over time, the board with all active and the last 100, stations with hashed keys, last seen and message, `clearOldContent`, and `forgetPerson` for print content
   - Lines: FR-043, station online or not, pair and revoke a station
@@ -71,7 +71,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: twenty calls at the same moment give one job to one caller, and a station that is withdrawn is refused at its next call
   - Tests: `claim.test.ts` (twenty at once, two stations, two in the same second), `stations.test.ts` (wrong key, other station's key, withdrawn)
 
-- [ ] **P18-T007 [P] Documents and their numbers**
+- [x] **P18-T007 [P] Documents and their numbers**
   - Files: `apps/medusa/src/modules/documents/service.ts`, `numbering.ts` in the same folder, `apps/medusa/src/workflows/documents/receipt-source.ts`, `apps/medusa/src/workflows/documents/make-document.ts`
   - Does: receipt, refund receipt and invoice from the saved amounts; the next number in the same transaction; the same content gives the same document; a changed order gets a new one that names the old; a refund of a difference reads the `change` rows; none for a payment that was never booked; `forgetPerson` for documents
   - Lines: FR-054
@@ -79,7 +79,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 18 to 20 and 22 hold, and a write that fails uses no number
   - Tests: `numbering.test.ts` (ten at once, a failed write, a new year), `make-document.test.ts` (again, changed order, moved over a new VAT rate, two refunds, refund of a difference, a payment that was sent back by itself, invoice then refund, erased person)
 
-- [ ] **P18-T008 [P] The stylesheet's address**
+- [x] **P18-T008 [P] The stylesheet's address**
   - Files: `apps/medusa/src/api/print/[file]/route.ts`
   - Does: the compiled files at `/print/receipt-thermal.css` and `/print/receipt-a4.css` as `text/css`; any other name is 404. The rewrite in `proxy.ts` is asked from the lead
   - Lines: FR-043
@@ -87,7 +87,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: the connector's own check on origin and kind accepts the answer
   - Tests: `route.test.ts`
 
-- [ ] **P18-T009 [P] Files: PDF and image**
+- [x] **P18-T009 [P] Files: PDF and image**
   - Files: `apps/medusa/src/workflows/documents/render-document.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/receipt/route.ts`, `apps/medusa/src/api/admin/shop/printing/test/route.ts`
   - Does: HTML, PDF or PNG on A4 or 80 mm, through the render container; preview without and print with the browser's print window; the test receipt; the file names of now; name and phone only while the order is open
   - Lines: Download a receipt, preview, test receipt
@@ -95,7 +95,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 16 and 17 hold, and a render container that is down gives the plan's text and loses no number
   - Tests: `receipt-route.test.ts` (each paper and kind, unknown order, closed order, no container)
 
-- [ ] **P18-T010 [P] Printing from staff**
+- [x] **P18-T010 [P] Printing from staff**
   - Files: `apps/medusa/src/workflows/printing/print-receipt.ts`, `handle-print-job.ts`, `save-station.ts`, `read/printing.ts` in the same folder
   - Does: first and new prints with `request_id`; release, retry and cancel; pairing and withdrawing; the default station and automatic release from the settings `printing`; the board with order data through `readPrinting`; the search for orders without a first job
   - Lines: Print a receipt again, Release, retry or cancel a print job, Pair or withdraw a printer station, Hold and release, automatic release, default printer and paper size, reprint, Printing
@@ -103,7 +103,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 1 to 3, 6 to 9 and 13 to 15 hold, and P17 and P28 can start the same workflows
   - Tests: `print-receipt.test.ts` (twice, active job, uncertain job, no station, cash, paid), `handle-print-job.test.ts` (two people, old confirmation), `printing.test.ts` (lost event, moved order without a job, broken order)
 
-- [ ] **P18-T011 [P] The connector's four addresses**
+- [x] **P18-T011 [P] The connector's four addresses**
   - Files: `apps/medusa/src/api/wp-json/mino/v1/print/connector/[action]/route.ts`, `apps/medusa/src/workflows/printing/connector/claim.ts`, `begin.ts`, `heartbeat.ts`, `result.ts` in the same folder
   - Does: the workflows `claim-print-job`, `begin-print-job`, `station-heartbeat` and `finish-print-job`; who is calling through P03's `requireStation` and `requireOwnJob`, checks of the input, the answers of the plan's table, the check of order and fingerprint at `claim` and `begin`, the address of the stylesheet from the settings
   - Lines: FR-043, The connector's code and the pairing of the computers in the shop
@@ -111,7 +111,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: every answer passes the connector's own schemas, and scenarios 4, 5, 7, 10, 11 and 12 hold
   - Tests: `connector.test.ts`: once, changed before and after taking, cancelled, late `begin`, late `result`, result without `begin`, wrong key, other station, too long a message, database gone
 
-- [ ] **P18-T012 [P] Listening to orders and refunds**
+- [x] **P18-T012 [P] Listening to orders and refunds**
   - Files: `apps/medusa/src/subscribers/printing/order-received.ts`, `order-changed.ts`, `order-ended.ts`, `order-picked-up.ts`, `refund-done.ts` in the same folder
   - Does: the first job and the receipt at `shop.order.received`; stopping a waiting job and making a new receipt at `shop.order.changed`; cancelling waiting jobs at `shop.order.ended`; the refund receipt at `shop.refund.changed` when it is done; the mails `receipt` at `shop.order.picked_up`, and `receipt_refunded` or `receipt_part_refunded` with a refund receipt, through `queueMessage`
   - Lines: FR-043, FR-054, automatic release
@@ -119,7 +119,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: each event may come twice and in any order without a second job, document or mail
   - Tests: `printing-events.test.ts` with every event twice, and changed before received
 
-- [ ] **P18-T013 [P] Addresses for the dashboard**
+- [x] **P18-T013 [P] Addresses for the dashboard**
   - Files: `apps/medusa/src/api/admin/shop/printing/board/route.ts`, `apps/medusa/src/api/admin/shop/printing/jobs/route.ts`, `apps/medusa/src/api/admin/shop/printing/jobs/[id]/release/route.ts`, `retry/route.ts` and `cancel/route.ts` beside it, `apps/medusa/src/api/admin/shop/printing/stations/route.ts`, `apps/medusa/src/api/admin/shop/printing/stations/[id]/revoke/route.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/invoice/route.ts`
   - Does: one thin route per action, with role, confirmation where the contract asks it, and the key of a new station shown once and never logged
   - Lines: Pair or withdraw a printer station, Release, retry or cancel a print job, Print a receipt again, FR-054, VAT number of the shop
@@ -127,7 +127,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: staff are refused at the owner's addresses, an uncertain job needs its confirmation, and an invoice without the shop's VAT number is refused
   - Tests: `printing-routes.test.ts` with both roles per address
 
-- [ ] **P18-T020 [P] Documents that were missed**
+- [x] **P18-T020 [P] Documents that were missed**
   - Files: `apps/medusa/src/jobs/missing-documents.ts`
   - Does: every 15 minutes, with `defineJob`: finds received orders without a print job, waiting jobs with an old fingerprint, refunds that are done without a refund receipt and picked up orders without their receipt mail while it is on, over the last 7 days and never from before the switch, and starts the steps of T012 with the same keys
   - Lines: FR-054

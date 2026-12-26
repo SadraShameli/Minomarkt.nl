@@ -125,7 +125,7 @@ describe('the end of every way to sign in', () => {
             await problemOf(
                 finish(authIdentity?.id ?? '', SignInWay.Password),
             ),
-        ).toBe('wrong_password');
+        ).toBe('sign_in_failed');
         expect(await accounts.accountsWith(email)).toEqual([]);
     });
 

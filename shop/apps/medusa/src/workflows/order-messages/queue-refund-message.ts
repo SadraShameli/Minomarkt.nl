@@ -10,25 +10,19 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import type { ShopEvent, ShopEventContent } from '@minomarkt/shared/events';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { DocumentKind, PaymentOutcome } from '@minomarkt/shared/values/order';
+import { PaymentOutcome } from '@minomarkt/shared/values/order';
 
 import { withOrderLock } from '../../lib/locks.ts';
-import { DOCUMENTS_MODULE } from '../../modules/documents/index.ts';
-import type { DocumentsService } from '../../modules/documents/service.ts';
 import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import {
-    type CustomerOrder,
-    readCustomerOrder,
-} from '../orders/read/customer-order.ts';
+import { readCustomerOrder } from '../orders/read/customer-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import type { RefundRow } from '../refunds/refund-shares.ts';
 import {
-    receiptAddress,
     type RefundMessage,
     refundMessage,
     refundMessageKey,
@@ -71,27 +65,6 @@ async function isQueued(
     return queued.length > 0;
 }
 
-export async function refundValues(
-    scope: MedusaContainer,
-    order: CustomerOrder,
-    { amountCents, changed, refundIds }: RefundMessage,
-) {
-    const [receipt] = await scope
-        .resolve<DocumentsService>(DOCUMENTS_MODULE)
-        .listDocuments(
-            { kind: DocumentKind.RefundReceipt, refund_id: [...refundIds] },
-            { order: { made_on: 'DESC' }, select: ['id'], take: 1 },
-        );
-    return {
-        amountCents,
-        changed,
-        order,
-        receiptAddress: receipt
-            ? receiptAddress(order.address, receipt.id)
-            : null,
-    };
-}
-
 const prepareRefundMessage = createStep(
     'prepare-refund-message',
     async ({ orderId, refundId }: RefundOfOrder, { container }) => {
@@ -103,13 +76,13 @@ const prepareRefundMessage = createStep(
         if (message === null || (await isQueued(container, orderId, message))) {
             return new StepResponse(null);
         }
-        const { actionId, kind } = message;
+        const { actionId, amountCents, changed, kind } = message;
         const order = await readCustomerOrder(container, orderId);
         return new StepResponse({
             key: refundMessageKey(orderId, kind, actionId),
             kind,
             subject: { id: orderId, type: SubjectType.Order },
-            values: await refundValues(container, order, message),
+            values: { amountCents, changed, order },
         });
     },
 );

@@ -41,6 +41,8 @@ const TESTS: Readonly<Record<string, Test>> = {
     $lt: (value, wanted) => numberOf(value) < numberOf(wanted),
     $lte: (value, wanted) => numberOf(value) <= numberOf(wanted),
     $ne: (value, wanted) => value !== wanted,
+    $nin: (value, wanted) =>
+        Array.isArray(wanted) && !wanted.includes(value),
 };
 
 function isRow(value: unknown): value is Row {
@@ -142,6 +144,10 @@ export interface PretendRow {
 }
 
 export interface PretendOrder {
+    readonly chargebacks?: readonly {
+        readonly cents: number;
+        readonly reversedOn?: string;
+    }[];
     readonly bookings?: readonly {
         readonly day: string;
         readonly ends?: string;
@@ -157,13 +163,19 @@ export interface PretendOrder {
         readonly name: string;
         readonly pieces: number;
         readonly choices?: readonly unknown[];
+        readonly cents?: number;
+        readonly couponCents?: number;
         readonly lineId?: string;
         readonly part?: AmountPart;
         readonly refunded?: number;
+        readonly refundedCents?: number;
+        readonly refundedVatCents?: number;
+        readonly vatCents?: number;
     }[];
     readonly notes?: readonly {
         readonly fromCustomer?: boolean;
         readonly person?: string;
+        readonly text?: string;
     }[];
     readonly number: number;
     readonly online?: readonly {
@@ -176,7 +188,9 @@ export interface PretendOrder {
     readonly placedAt?: string;
     readonly received?: boolean;
     readonly refunds?: readonly {
+        readonly acceptedAt?: string;
         readonly cents: number;
+        readonly lines?: readonly unknown[];
         readonly ofCash?: boolean;
         readonly purpose?: RefundPurpose;
         readonly state?: RefundState;
@@ -232,22 +246,7 @@ function lineOf(
     place: number,
     dish: NonNullable<PretendOrder['dishes']>[number],
 ): Row {
-    const nothing = {
-        gross_cents: 0,
-        package_cents: 0,
-        coupon_cents: 0,
-        points_cents: 0,
-        net_cents: 0,
-        vat_cents: 0,
-        refunded_gross_cents: 0,
-        refunded_package_cents: 0,
-        refunded_coupon_cents: 0,
-        refunded_points_cents: 0,
-        refunded_net_cents: 0,
-        refunded_vat_cents: 0,
-    };
     return {
-        ...nothing,
         id: `ordline_${number}_${place}`,
         order_id: idOf(number),
         line_item_id: dish.lineId ?? `line_${number}_${place}`,
@@ -256,7 +255,19 @@ function lineOf(
         choices: dish.choices ?? [],
         vat_rate: 900,
         part: dish.part ?? AmountPart.Goods,
+        gross_cents: (dish.cents ?? 0) + (dish.couponCents ?? 0),
+        package_cents: 0,
+        coupon_cents: dish.couponCents ?? 0,
+        points_cents: 0,
+        net_cents: dish.cents ?? 0,
+        vat_cents: dish.vatCents ?? 0,
         refunded_amount: dish.refunded ?? 0,
+        refunded_gross_cents: dish.refundedCents ?? 0,
+        refunded_package_cents: 0,
+        refunded_coupon_cents: 0,
+        refunded_points_cents: 0,
+        refunded_net_cents: dish.refundedCents ?? 0,
+        refunded_vat_cents: dish.refundedVatCents ?? 0,
         created_at: new Date(Date.UTC(2027, 0, 1, 0, 0, place)),
     };
 }
@@ -301,6 +312,7 @@ export function tablesOf(orders: readonly PretendOrder[]): Tables {
                 order_id: idOf(number),
                 person: note.person ?? null,
                 from_customer: note.fromCustomer ?? false,
+                text: note.text ?? 'Verzonnen',
             })),
         ),
         AmountRows: orders.flatMap(({ number, rows }) =>
@@ -312,6 +324,7 @@ export function tablesOf(orders: readonly PretendOrder[]): Tables {
         MolliePayments: orders.flatMap(({ number, online }) =>
             (online ?? []).map((payment, place) => ({
                 id: `molpay_${number}_${place}`,
+                mollie_id: `tr_${number}_${place}`,
                 order_id: idOf(number),
                 amount_cents: payment.cents,
                 method:
@@ -323,6 +336,15 @@ export function tablesOf(orders: readonly PretendOrder[]): Tables {
                 state: PaymentState.Paid,
                 made_at: new Date(payment.paidAt ?? PAID_AT),
                 paid_at: new Date(payment.paidAt ?? PAID_AT),
+            })),
+        ),
+        Chargebacks: orders.flatMap(({ chargebacks, number }) =>
+            (chargebacks ?? []).map((chargeback, place) => ({
+                id: `chargeb_${number}_${place}`,
+                mollie_payment_id: `molpay_${number}_0`,
+                amount_cents: chargeback.cents,
+                charged_back_on: DAY,
+                reversed_on: chargeback.reversedOn ?? null,
             })),
         ),
         CashPayments: orders.flatMap(({ cash, number }) =>
@@ -341,6 +363,8 @@ export function tablesOf(orders: readonly PretendOrder[]): Tables {
                 amount_cents: refund.cents,
                 mollie_payment_id: refund.ofCash ? null : `molpay_${number}_0`,
                 cash_payment_id: refund.ofCash ? `cashpay_${number}_0` : null,
+                accepted_at: new Date(refund.acceptedAt ?? PAID_AT),
+                lines: refund.lines ?? [],
                 purpose: refund.purpose ?? RefundPurpose.Order,
                 state: refund.state ?? RefundState.Done,
                 way: refund.ofCash ? RefundWay.ByHand : RefundWay.Online,

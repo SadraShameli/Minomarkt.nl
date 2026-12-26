@@ -1,5 +1,5 @@
 import { ProductStatus } from '@medusajs/framework/utils';
-import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
+import { Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { PackagePrice, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
@@ -79,7 +79,7 @@ export const DishInput = z.strictObject({
     allow_backorder: z.boolean(),
     category_ids: Ids,
     details: DishDetailsInput.partial(),
-    price_cents: Cents.positive(),
+    price_cents: z.int().positive(),
     product_number: OptionalLine,
     subtitle: OptionalText,
     tag_ids: Ids,
@@ -92,7 +92,10 @@ export type DishInput = z.infer<typeof DishInput>;
 export const DishChange = DishInput.partial();
 export type DishChange = z.infer<typeof DishChange>;
 
-export const NewDish = DishChange.required({ title: true });
+export const NewDish = DishChange.omit({ status: true }).required({
+    title: true,
+});
+export type NewDish = z.infer<typeof NewDish>;
 
 export const PackageInput = z.strictObject({
     ...Found,

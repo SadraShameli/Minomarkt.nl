@@ -431,7 +431,7 @@ The names stay as they are, so the move (P30) copies them one to one. "Categorie
 | `menucard_address_note` | Achterkant · Adres toelichting | text | ruim gratis parkeren |
 | `menucard_catering_title` | Achterkant · Catering titel | text | Catering |
 | `menucard_catering_text` | Achterkant · Catering tekst | text | Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen. |
-| `menucard_extra_note` | Achterkant · Slotregel met vinkje (leeg = verbergen) | text | DHL- en Mondial Relay-punt |
+| `menucard_extra_note` | Achterkant · Slotregel met vinkje (leeg = standaardtekst) | text | DHL- en Mondial Relay-punt |
 | `menucard_described_categories` | Categorieën met hun beschrijving onder de titel | categories |  |
 
 ## The words of the board and the designs

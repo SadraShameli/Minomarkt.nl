@@ -7,7 +7,8 @@ import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
 
-const PREVIEW_COOKIE = '__Host-mino_preview';
+import { PREVIEW_COOKIE } from './preview-cookie';
+
 const PREVIEW_SECONDS = 60 * 60;
 
 export const Preview = z.object({

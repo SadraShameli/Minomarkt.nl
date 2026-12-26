@@ -205,6 +205,10 @@ export function PackageCard({
             const dish = dishes.find((known) => known.id === dishId);
             return dish ? [{ dish, id, pieces }] : [];
         });
+    const choices = packed.map(({ dish: { choiceGroups, id } }) => ({
+        choiceGroups,
+        id,
+    }));
 
     return (
         <Card
@@ -304,14 +308,14 @@ export function PackageCard({
                     />
                     <OrderButton
                         className="px-space-20"
-                        dishes={dishes}
+                        dishes={choices}
                         offered={offered}
                         size="sm"
                         variant={
                             tone === PackageTone.Terra ? 'dark' : 'default'
                         }
                     >
-                        {packageNeedsChoices(offered, dishes)
+                        {packageNeedsChoices(offered, choices)
                             ? 'Stel samen'
                             : 'In winkelmandje'}
                         <span className="sr-only"> {offered.name}</span>

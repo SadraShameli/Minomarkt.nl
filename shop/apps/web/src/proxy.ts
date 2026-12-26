@@ -9,6 +9,7 @@ import {
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
+import { answerFor } from '~/features/addresses';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import { visitorAddress } from '~/lib/visitor-address';
 
@@ -188,7 +189,7 @@ function sendToSlash(request: NextRequest, path: string): NextResponse | null {
     return NextResponse.redirect(target, 308);
 }
 
-function answer(request: NextRequest): NextResponse {
+async function answer(request: NextRequest): Promise<NextResponse> {
     const path = decodePath(request.nextUrl.pathname);
     if (path === undefined) {
         return new NextResponse(null, { status: 400 });
@@ -200,13 +201,14 @@ function answer(request: NextRequest): NextResponse {
     return (
         passToMedusa(request, headers) ??
         showAtHome(request, headers) ??
+        (await answerFor(request, headers)) ??
         sendToSlash(request, path) ??
         NextResponse.next({ request: { headers } })
     );
 }
 
-export function proxy(request: NextRequest): NextResponse {
-    const response = answer(request);
+export async function proxy(request: NextRequest): Promise<NextResponse> {
+    const response = await answer(request);
     if (isPrivateAddress(request.url)) {
         response.headers.set('Referrer-Policy', 'strict-origin');
     }

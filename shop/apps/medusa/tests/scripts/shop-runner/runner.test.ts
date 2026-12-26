@@ -98,8 +98,8 @@ beforeEach(() => {
 });
 
 describe('finding a command', () => {
-    it.each([[[]], [['help']]])('lists all of them for %j', async (args) => {
-        const help = await run(...args);
+    it('lists all of them without a word', async () => {
+        const help = await run();
         expect(help).toContain('points correct');
         expect(help).toContain('Zoekt klanten');
     });
@@ -187,6 +187,32 @@ describe('a command that changes something', () => {
         await expect(run(...correct, OWNER, 'confirm')).rejects.toThrow(
             'Iemand anders is hier net mee bezig',
         );
+    });
+});
+
+describe('a command for before there is staff', () => {
+    it('needs confirm, but no person', async () => {
+        loadNamedFiles.mockResolvedValue([
+            {
+                name: 'staff',
+                value: defineCommand({
+                    summary: 'Medewerkers',
+                    works: {
+                        owner: defineWork({
+                            changes: true,
+                            input: NoInput,
+                            needsConfirm: true,
+                            run: change,
+                            summary: 'Maakt de eerste eigenaar',
+                            test: show,
+                            withoutPerson: true,
+                        }),
+                    },
+                }),
+            },
+        ]);
+        await expect(run('staff', 'owner')).rejects.toThrow('confirm');
+        expect(await run('staff', 'owner', 'confirm')).toBe('gedaan');
     });
 });
 

@@ -25,11 +25,11 @@ import type {
 } from '../../modules/pickup/service.ts';
 import { idOfActor } from '../place/change-state.ts';
 import { readPeople } from '../settings/read/owner-settings.ts';
-import { orRefuse } from './staff-step.ts';
+import { type AskedAction, orRefuse } from './staff-step.ts';
 
 const LAST_DAY_AHEAD = 365;
 
-const CHANGED_SETTING = { fields: ['otherDays'], group: SettingGroup.Hours };
+export const CHANGED_SETTING = { fields: ['otherDays'], group: SettingGroup.Hours };
 
 export interface DayChange extends ActorInput {
     readonly closing: { readonly reason: string } | null;
@@ -76,7 +76,7 @@ export function reopenedDay(
         : { ...stored, closed: false, person, reason: null };
 }
 
-function requireDayAhead(day: Day): void {
+export function requireDayAhead(day: Day): void {
     const today = dayOf(new Date());
     if (day < today || day > addDays(today, LAST_DAY_AHEAD)) {
         throwProblem(ProblemCode.NotPossibleNow, {
@@ -87,9 +87,9 @@ function requireDayAhead(day: Day): void {
     }
 }
 
-async function refuseSameDay(
+export async function refuseSameDay(
     scope: MedusaContainer,
-    { before, changedBefore }: ChangedDay,
+    { before, changedBefore }: Pick<ChangedDay, 'before' | 'changedBefore'>,
 ): Promise<never> {
     const people = await readPeople(scope, [before?.person ?? null]);
     return throwProblem(ProblemCode.AlreadyDone, {
@@ -121,21 +121,42 @@ async function changeDay(
     );
 }
 
+function askedOf({ actor, channel, closing, day }: DayChange): AskedAction {
+    return {
+        action:
+            closing === null
+                ? StaffAction.PickupReopen
+                : StaffAction.PickupClose,
+        actor,
+        channel,
+        subject: day,
+    };
+}
+
+export async function checkDayChange(
+    scope: MedusaContainer,
+    change: DayChange,
+): Promise<void> {
+    const { closing, day } = change;
+    await orRefuse(scope, askedOf(change), async () => {
+        requireDayAhead(day);
+        const [stored] = await scope
+            .resolve<PickupService>(PICKUP_MODULE)
+            .listPickupDays({ day }, { take: 1 });
+        if ((stored?.closed ?? false) === (closing !== null)) {
+            await refuseSameDay(scope, {
+                before: stored ?? null,
+                changedBefore: stored?.updated_at ?? null,
+            });
+        }
+    });
+}
+
 const changePickupDayStep = createStep(
     'change-pickup-day',
     async (change: DayChange, { container }) =>
-        orRefuse(
-            container,
-            {
-                action:
-                    change.closing === null
-                        ? StaffAction.PickupReopen
-                        : StaffAction.PickupClose,
-                actor: change.actor,
-                channel: change.channel,
-                subject: change.day,
-            },
-            () => changeDay(container, change),
+        orRefuse(container, askedOf(change), () =>
+            changeDay(container, change),
         ),
     async (undo, { container }) => {
         if (undo) {

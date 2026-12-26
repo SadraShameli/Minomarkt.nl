@@ -36,7 +36,7 @@ type Block<Kind extends ReportBlockKind> = Extract<
     ReportBlock,
     { kind: Kind }
 >;
-type Figure = Block<typeof ReportBlockKind.Figures>['figures'][number];
+export type Figure = Block<typeof ReportBlockKind.Figures>['figures'][number];
 type Bar = Block<typeof ReportBlockKind.Bars>['bars'][number];
 type Cell = ReportValue | null;
 

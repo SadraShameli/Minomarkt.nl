@@ -74,6 +74,17 @@ export function describePrograms(
             },
         },
         {
+            address: `http://localhost:${settings.TELEGRAM_PORT}`,
+            isUp: answersWell,
+            shownName: 'Nep-Telegram',
+            work: {
+                command: ['bun', 'tests/telegram/pretend/server.ts'],
+                folder: FOLDER,
+                name: 'telegram',
+                settings: shared,
+            },
+        },
+        {
             address: `${settings.MEDUSA_URL}/health`,
             isUp: answersWell,
             shownName: 'Medusa',
@@ -116,7 +127,7 @@ export function describePrograms(
                     'run',
                     'dev',
                     '--hostname',
-                    '127.0.0.1',
+                    'localhost',
                     '--port',
                     settings.SITE_PORT,
                 ],

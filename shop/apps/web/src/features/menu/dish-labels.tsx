@@ -49,7 +49,7 @@ function Flame() {
     );
 }
 
-const LABELS: Readonly<
+export const LABELS: Readonly<
     Record<DishLabel, { readonly icon: ReactNode; readonly text: string }>
 > = {
     [DishLabel.Spicy]: { icon: <Flame />, text: 'Pittig' },

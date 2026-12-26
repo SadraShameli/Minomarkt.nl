@@ -26,6 +26,7 @@ import { assembleCatalogue } from '../menu/read-catalogue.ts';
 import { isOrderable } from '../menu/dish-state.ts';
 import {
     readStoredCatalogue,
+    type StoredCatalogue,
     variantOf,
 } from '../menu/stored-catalogue.ts';
 import { checkLimits, type OrderLimits } from './check-limits.ts';
@@ -320,13 +321,10 @@ export function checkLines({
     return problem ? { problem } : { lines };
 }
 
-async function readSaleNow(
-    scope: MedusaContainer,
-    dishIds: readonly string[],
-): Promise<SaleNow> {
-    const now = new Date();
-    const stored = await readStoredCatalogue(scope, null, now, dishIds);
-    const { dishes } = assembleCatalogue(stored, now);
+export function saleOf(
+    stored: StoredCatalogue,
+    dishes: readonly Dish[],
+): SaleNow {
     const variantIds = new Map(
         stored.dishes.map((product) => [
             product.id,
@@ -376,7 +374,16 @@ async function readSaleNow(
     };
 }
 
-async function readAllergensToAvoid(
+async function readSaleNow(
+    scope: MedusaContainer,
+    dishIds: readonly string[],
+): Promise<SaleNow> {
+    const now = new Date();
+    const stored = await readStoredCatalogue(scope, null, now, dishIds);
+    return saleOf(stored, assembleCatalogue(stored, now).dishes);
+}
+
+export async function readAllergensToAvoid(
     scope: MedusaContainer,
     { customer }: ShopCart,
 ): Promise<string[]> {

@@ -1,0 +1,133 @@
+import { randomInt, randomUUID } from 'node:crypto';
+
+import { Role } from '@minomarkt/shared/values/people';
+import type { APIRequestContext } from '@playwright/test';
+
+import { expect, test } from '../fixtures/shop.ts';
+import { readSetting } from '../fixtures/settings.ts';
+import { dashboard, fillPassword, makePerson } from './own-staff.ts';
+
+const SIGN_IN = dashboard('/auth/user/emailpass');
+const PASSWORD_LINK = dashboard('/auth/user/emailpass/reset-password');
+const TOO_MANY =
+    'Te veel inlogpogingen. Probeer het over een paar minuten opnieuw.';
+const TRIES = 5;
+const WRONG_SECRETS = 10;
+
+function newNetwork(): string {
+    const part = () => randomInt(1, 0xff_ff).toString(16);
+    return `2001:db8:${part()}:${part()}`;
+}
+
+async function askPasswordLink(
+    request: APIRequestContext,
+    headers: Record<string, string>,
+): Promise<number> {
+    const response = await request.post(PASSWORD_LINK, {
+        data: { identifier: `${randomUUID()}@example.test` },
+        headers,
+    });
+    return response.status();
+}
+
+test('the sixth wrong password is refused, from every address', async ({
+    newVisitor,
+    request,
+}) => {
+    const person = await makePerson(request, Role.Staff);
+    for (let turn = 0; turn < TRIES; turn += 1) {
+        const wrong = await request.post(SIGN_IN, {
+            data: { email: person.email, password: 'verkeerd' },
+            headers: { 'x-forwarded-for': `${newNetwork()}::1` },
+        });
+        expect(wrong.status()).toBe(401);
+    }
+    const page = await newVisitor();
+    await fillPassword(page, person);
+    await expect(page.getByText(TOO_MANY)).toBeVisible();
+});
+
+test('a right password is never counted', async ({ request }) => {
+    const { email, password } = await makePerson(request, Role.Staff);
+    for (let turn = 0; turn < 2 * TRIES; turn += 1) {
+        const right = await request.post(SIGN_IN, {
+            data: { email, password },
+            headers: { 'x-forwarded-for': `${newNetwork()}::1` },
+        });
+        expect(right.ok()).toBe(true);
+    }
+});
+
+test('another address in the same network is the same visitor', async ({
+    request,
+}) => {
+    const network = newNetwork();
+    for (let turn = 1; turn <= TRIES; turn += 1) {
+        const visitor = { 'x-forwarded-for': `${network}::${turn}` };
+        expect(await askPasswordLink(request, visitor)).not.toBe(429);
+    }
+    const last = { 'x-forwarded-for': `${network}:9:9:9:9` };
+    expect(await askPasswordLink(request, last)).toBe(429);
+});
+
+test('a made-up visitor from outside changes nothing', async ({ request }) => {
+    const from = `${newNetwork()}::1`;
+    const ask = (turn: number) =>
+        askPasswordLink(request, {
+            'x-forwarded-for': from,
+            'x-site-key': 'verzonnen-sleutel',
+            'x-visitor-ip': `192.0.2.${turn}`,
+        });
+    for (let turn = 1; turn <= TRIES; turn += 1) {
+        expect(await ask(turn)).not.toBe(429);
+    }
+    expect(await ask(TRIES + 1)).toBe(429);
+});
+
+test('wrong secrets of one caller leave Telegram alone', async ({
+    ownerPage,
+    request,
+}) => {
+    const settings = await ownerPage.request.get(
+        '/admin/shop/settings/telegram',
+    );
+    const { content } = await settings.json();
+    const [bot] = content.bots;
+    expect(bot, 'the invented shop has a bot').toBeDefined();
+    const address = new URL(
+        `/wp-json/mino/v1/telegram/webhook/${bot.id}`,
+        readSetting('SITE_ADDRESS'),
+    ).href;
+    const call = async (from: string) => {
+        const response = await request.post(address, {
+            data: { update_id: 1 },
+            headers: {
+                'x-forwarded-for': from,
+                'x-site-key': 'verzonnen-sleutel',
+                'x-telegram-bot-api-secret-token': 'verkeerd',
+                'x-visitor-ip': '192.0.2.1',
+            },
+        });
+        return response.status();
+    };
+    const caller = `${newNetwork()}::1`;
+    for (let turn = 0; turn < WRONG_SECRETS; turn += 1) {
+        expect(await call(caller)).toBe(401);
+    }
+    expect(await call(caller)).toBe(429);
+    expect(await call(`${newNetwork()}::1`)).toBe(401);
+});
+
+test('a customer reads the same sentence', async ({ page }) => {
+    await page.goto('/account/');
+    const form = page.locator('form', { has: page.getByLabel('Wachtwoord') });
+    await form.getByLabel('E-mailadres').fill(`${randomUUID()}@example.test`);
+    for (let turn = 0; turn <= TRIES; turn += 1) {
+        await form.getByLabel('Wachtwoord').first().fill('verkeerd-woord');
+        await form.getByRole('button', { name: 'Inloggen' }).click();
+        await expect(
+            form.getByRole('button', { name: 'Inloggen' }),
+        ).toBeEnabled();
+    }
+    await expect(page.getByText(TOO_MANY)).toBeVisible();
+});

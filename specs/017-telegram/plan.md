@@ -56,7 +56,8 @@ shop/packages/emails/src/chat/       markup.ts (bold, links, parts that fold out
                                      and one file per alert:
                                      topic, sound, text, buttons, still useful; general.ts for the
                                      alerts without an own file; staff-log.ts for the topic "Log"; report.ts. Shown by "bun run mails"
-shop/tests/telegram/                 tests with a pretend Telegram
+shop/tests/telegram/                 tests with a pretend Telegram; pretend/ also runs in the local start
+shop/apps/medusa/src/start-data/050-telegram.ts   the bot, chats and people of the local shop
 ```
 
 Unit tests stand in `tests/` of the app or package, under the same path.
@@ -66,7 +67,7 @@ Unit tests stand in `tests/` of the app or package, under the same path.
 1. Telegram calls `POST /wp-json/mino/v1/telegram/webhook/<channel>`. The site passes it on unchanged.
 2. The route checks the volume limit, the failed-proof limit, and the secret header in constant time. Wrong: 401. An unknown or switched-off channel: 200 without doing anything, so nobody can test channels.
 3. `save-telegram-update` saves the message in `telegram_update`, under bot and Telegram's number, and only then the answer is 200. A number that exists is not saved again. After that the event `shop.telegram.update` is sent.
-4. At that event the worker takes the lock of that chat and person and gives the message to grammY's `bot.handleUpdate`.
+4. At that event the worker takes the lock of that bot and person, also when they write in two chats, and gives the message to grammY's `bot.handleUpdate`.
 5. Middleware: person and chat, then limits, then a running form, then command or button.
 6. The screen reads, the action starts its workflow, and the answer changes the same message. A button is answered with `answerCallbackQuery` before the work when the work can take longer than a second (cancel, file, connection).
 7. The row is marked handled. A row still open after one minute is taken again by the job `order-alerts`. A message older than 10 minutes is answered with "Deze knop is te laat verwerkt. Open het menu opnieuw." and changes nothing, so an old tap never cancels an order later.
@@ -114,7 +115,7 @@ Not only cards hold personal data. After 90 days the shop also changes these mes
 | Protected screen in someone's own chat (order, customer, request) and a file with personal data | `telegram_session` under `shown:<bot>:<chat>:<message>`, which ends after 90 days. It holds only these three numbers. `deliver.ts` writes it with `rememberShown` | 90 days after it was shown last |
 | Private message in a group | Not kept: Telegram lets it expire by itself | |
 
-`forget-card` does the cards, and the same clean-up runs `forget-messages` for the two others: it edits the text, takes the buttons away, and replaces a file by one without content. Only then is the row of `telegram_session` removed. A chat that is gone counts as done; an answer that Telegram is down is tried at the next clean-up.
+`forget-card` does the cards (for one person's orders with `orderIds`, otherwise everything that ended 90 days ago), and the same clean-up runs `forget-messages` for the two others: it edits the text, takes the buttons away, and replaces a file by one without content. Only then is the row of `telegram_session` removed, or `service_number` of the alert emptied, so it is done once. After a new number of a group the old numbers are emptied too: they could belong to another message there. A chat that is gone counts as done; an answer that Telegram is down is tried at the next clean-up.
 
 So the clean-up of P29 removes a row of `telegram_session` by its `expires_at`, never by its age, and leaves rows that start with `shown:` to this part. It keeps `place` and `service_number` of `message` when it empties receiver and content.
 

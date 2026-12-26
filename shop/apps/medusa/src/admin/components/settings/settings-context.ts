@@ -1,6 +1,8 @@
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { createContext, useContext } from 'react';
 
+import type { Facts } from './read-settings.ts';
+
 export const KeyState = {
     Missing: 'missing',
     Set: 'set',
@@ -15,6 +17,7 @@ export interface SettingsFormValues {
 }
 
 export interface SettingsPlace {
+    readonly facts: Facts;
     readonly group: SettingGroup;
     readonly keyStates: Readonly<Record<string, KeyState>>;
 }
