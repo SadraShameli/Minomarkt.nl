@@ -51,7 +51,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Pickup and order limits": Afhaal-instellingen, Slot-duur (minuten), Max bestellingen per slot, Minimum voorbereidingstijd (minuten), Onbetaalde bestelling houdt slot vast (minuten), Hoeveel dagen vooruit tonen
   - Waits for: P28-T003, P28-T004
   - Done when: every number has the limits of today
-- [ ] **P28-T011** **Days with other hours.** `admin/components/settings/groups/pickup-days.tsx`, `workflows/settings/set-day-hours.ts`, `api/admin/shop/pickup/days/[day]/hours/route.ts`, `set-day-hours.test.ts`.
+- [x] **P28-T011** **Days with other hours.** `admin/components/settings/groups/pickup-days.tsx`, `workflows/settings/set-day-hours.ts`, `api/admin/shop/pickup/days/[day]/hours/route.ts`, `set-day-hours.test.ts`.
   - Lines: same table: Uitzonderingsdagen (feestdagen, vakanties), Datum, Gesloten, Open (indien afwijkend), Sluit (indien afwijkend)
   - Waits for: P28-T010, P02-T052, P16-T005
   - Done when: a closed day keeps reason and person (FR-034), the orders of the day are shown first, and reopening brings the other hours back
@@ -193,15 +193,15 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
 
 ## Group G: Browser tests
 
-- [ ] **P28-T038** [P] **Settings.** `shop/tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; an earlier version; a day with other hours; staff refused.
+- [x] **P28-T038** [P] **Settings.** `shop/tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; an earlier version; a day with other hours; staff refused.
   - Lines: FR-039, FR-055 as far as settings go
   - Waits for: P28-T005 to P28-T019, P28-T042
   - Done when: story 1 is followed step by step
-- [ ] **P28-T039** [P] **Ordering off and on.** `shop/tests/e2e/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again; the hour of opening on the site; the owner's test order with its link, while another browser still reads that ordering is off, and a second order with the same link that is refused.
+- [x] **P28-T039** [P] **Ordering off and on.** `shop/tests/e2e/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again; the hour of opening on the site; the owner's test order with its link, while another browser still reads that ordering is off, and a second order with the same link that is refused.
   - Lines: FR-023
   - Waits for: P28-T020, P28-T043, P01-T018, P11-T020, P12-T023, P13-T020, P16-T014
   - Done when: story 2 is followed step by step
-- [ ] **P28-T040** [P] **Staff, log and status.** `shop/tests/e2e/settings/staff.spec.ts`, `log.spec.ts`, `status.spec.ts`.
+- [x] **P28-T040** [P] **Staff, log and status.** `shop/tests/e2e/settings/staff.spec.ts`, `log.spec.ts`, `status.spec.ts`.
   - Lines: FR-041, FR-042
   - Waits for: P28-T024, P28-T027, P28-T029
   - Done when: stories 3, 4 and 5 are followed step by step, with a pretend bot, printer and mail service

@@ -145,7 +145,6 @@ export const reports = {
             quarter: 'Kwartaal',
         },
         refresh: 'Vernieuwen',
-        report: 'Btw-rapport',
         start: 'Vergelijken',
         title: 'Btw',
     },

@@ -1,4 +1,5 @@
 import { Alert, Button, Container, Heading, Text } from '@medusajs/ui';
+import { valueText } from '@minomarkt/emails/lib/report-value';
 import {
     type ReportBlock,
     ReportBlockKind,
@@ -7,7 +8,6 @@ import {
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { valueText } from '../../../workflows/reports/value-text.ts';
 import { momentText } from '../../lib/moment-text.ts';
 import { Chart } from './chart.tsx';
 import {
