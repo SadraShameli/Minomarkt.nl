@@ -1,0 +1,24 @@
+import { ShopProblem } from '@minomarkt/shared/problems';
+
+export type ShopAnswer =
+    | { readonly answer: unknown; readonly isDone: true }
+    | { readonly isDone: false; readonly problem: ShopProblem | null };
+
+export async function askShop(
+    address: `/admin/shop/${string}`,
+    { body, method = body === undefined ? 'GET' : 'POST' }: {
+        readonly body?: Readonly<Record<string, unknown>>;
+        readonly method?: 'DELETE' | 'GET' | 'POST';
+    } = {},
+): Promise<ShopAnswer> {
+    const response = await fetch(address, {
+        body: body === undefined ? undefined : JSON.stringify(body),
+        credentials: 'include',
+        headers: body === undefined ? {} : { 'content-type': 'application/json' },
+        method,
+    });
+    const answer: unknown = await response.json().catch(() => null);
+    return response.ok
+        ? { answer, isDone: true }
+        : { isDone: false, problem: ShopProblem.safeParse(answer).data ?? null };
+}

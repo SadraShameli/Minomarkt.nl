@@ -12,6 +12,7 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { DrawingName } from '~/components/drawings';
+import { amountText } from '~/lib/dutch';
 
 export const OrderRow = {
     PaymentBeingMade: 1,
@@ -72,8 +73,6 @@ export const OrderExtra = {
     PointsGivenBack: 'points_given_back',
     PointsInvitation: 'points_invitation',
     PointsTakenOff: 'points_taken_off',
-    RefundOnItsWay: 'refund_on_its_way',
-    Refunded: 'refunded',
     TimeChanged: 'time_changed',
 } as const;
 
@@ -125,12 +124,6 @@ export interface OrderStateView {
 }
 
 const START_SECONDS = 20;
-const CENTS_IN_EURO = 100;
-
-const euros = new Intl.NumberFormat('nl-NL', {
-    currency: 'EUR',
-    style: 'currency',
-});
 
 const TITLES: Readonly<Record<OrderRow, string>> = {
     [OrderRow.PaymentBeingMade]: 'We wachten op je betaling',
@@ -229,15 +222,11 @@ const GONE: Readonly<Partial<Record<ProblemCode, string>>> = {
     [ProblemCode.ChoiceOff]: DISH,
 };
 
-function amountText(cents: Cents): string {
-    return euros.format(cents / CENTS_IN_EURO);
-}
-
 function pointsText(points: number): string {
     return points === 1 ? '1 Mino Punt' : `${points} Mino Punten`;
 }
 
-function refundSums({ chargeback, paidCents, refunds }: OrderView) {
+export function refundSums({ chargeback, paidCents, refunds }: OrderView) {
     const sumOf = (...states: readonly RefundState[]): Cents =>
         refunds
             .filter(({ state }) => states.includes(state))
@@ -568,14 +557,9 @@ function attemptLines(view: OrderView): OrderExtraLine[] {
           );
 }
 
-function moneyLines(
-    row: OrderRow,
-    view: OrderView,
-    phone: string,
-): OrderExtraLine[] {
+function moneyLines(view: OrderView, phone: string): OrderExtraLine[] {
     const { chargeback, openCents, payState, possible, returnedCents, state } =
         view;
-    const { done, onItsWay } = refundSums(view);
     return [
         ...lineIf(
             openCents > 0 &&
@@ -585,16 +569,6 @@ function moneyLines(
             OrderExtra.Difference,
             `Nog te betalen: ${amountText(openCents)}. Je kunt dit ook betalen bij het afhalen.`,
             buttonIf(possible.pay.possible, OrderAction.Pay, 'Nu betalen'),
-        ),
-        ...lineIf(
-            done > 0 && row !== OrderRow.CancelledMoneyBack,
-            OrderExtra.Refunded,
-            `Terugbetaald ${amountText(done)}`,
-        ),
-        ...lineIf(
-            onItsWay > 0 && row !== OrderRow.CancelledMoneyOnItsWay,
-            OrderExtra.RefundOnItsWay,
-            `Terugbetaling onderweg ${amountText(onItsWay)}`,
         ),
         ...lineIf(
             returnedCents > 0,
@@ -703,7 +677,7 @@ export function orderState(
                 'Je afhaalmoment is gewijzigd.',
             ),
             ...attemptLines(view),
-            ...moneyLines(row, view, around.phone),
+            ...moneyLines(view, around.phone),
             ...pointsLines(row, view, around),
         ],
         laterText: laterTextOf(row, view),

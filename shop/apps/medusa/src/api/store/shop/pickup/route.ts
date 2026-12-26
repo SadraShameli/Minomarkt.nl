@@ -5,14 +5,12 @@ import type {
 } from '@medusajs/framework/http';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
+import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { z } from 'zod';
 
 import { throwProblem } from '../../../../lib/problem.ts';
 import { requireCustomer } from '../../../../modules/people/access/require-customer.ts';
-import {
-    type PickupForCart,
-    readPickupForCart,
-} from '../../../../workflows/checkout/read-pickup-for-cart.ts';
+import { readPickupForCart } from '../../../../workflows/checkout/read-pickup-for-cart.ts';
 
 type VisitorRequest = MedusaRequest &
     Partial<Pick<AuthenticatedMedusaRequest, 'auth_context'>>;

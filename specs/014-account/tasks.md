@@ -8,13 +8,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
 
 ## Medusa: signing in
 
-- [ ] **P14-T001** [P] Make the provider for passwords of the old shop, with its unit tests.
+- [x] **P14-T001** [P] Make the provider for passwords of the old shop, with its unit tests.
   - Files: `apps/medusa/src/modules/old-password/index.ts`, `service.ts`, `wordpress-hash.ts`, `wordpress-hash.test.ts`
   - Holds: `authenticate` for the kind `$wp`, with Bun's own SHA-384 and `Bun.password.verify`, no package; spaces at both ends taken off first; equal time for an unknown address; `register` and `validateCallback` refuse
   - Lines: Passwords
   - Waits for: nothing more
   - Done when: the tests hold invented hashes with a right, a wrong, a long password and one with accents, and any other kind of hash is refused
-- [ ] **P14-T002** [P] Make the provider that finds or makes the identity of an address.
+- [x] **P14-T002** [P] Make the provider that finds or makes the identity of an address.
   - Files: `apps/medusa/src/modules/sign-in-link/index.ts`, `service.ts`, `service.test.ts`
   - Holds: `register` finds or makes; `authenticate` and `validateCallback` always refuse
   - Lines: FR-028
@@ -26,7 +26,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T002, P02-T031, P06-T004
   - Done when: each step has a test, also two first sign-ins of one address at the same moment, which give one account
-- [ ] **P14-T004** [P] Make the links that work once, with their tests.
+- [x] **P14-T004** [P] Make the links that work once, with their tests.
   - Files: `apps/medusa/src/modules/people/service.ts`, `apps/medusa/src/workflows/account/one-time-links.ts`, `one-time-links.test.ts`
   - Holds: making, looking and using a row in `one_time_link`; time per kind (sign in 15 minutes, new address 1 hour, undo 7 days, password 24 hours); hash with the old name of the parameter in front, so moved undo links keep working; using is one update that one request wins; answers `link_used`, `link_expired`, `link_unknown`; other parts that make a link (P11, P20, P22) use the same functions of the service
   - Lines: FR-028

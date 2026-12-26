@@ -18,8 +18,12 @@ import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997e
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { FieldDescription as FieldDescription_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { ShopItems as ShopItems_fdc761a3eeaa22b06d1d9b6844375b48 } from '../../../content/admin/shop-items'
+import { MenuItemLabel as MenuItemLabel_13874c80b6d91329acb89938374c7574 } from '../../../content/admin/menu-item-label'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { MakeRedirectInList as MakeRedirectInList_43c691a3597004ff1db9631101808924 } from '../../../content/admin/make-redirect'
+import { MakeRedirect as MakeRedirect_43c691a3597004ff1db9631101808924 } from '../../../content/admin/make-redirect'
 import { Leave as Leave_fa585bf85aa414bd488afeaa7de48f6c } from '../../../content/admin/leave'
 import { MissingShopItems as MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1 } from '../../../content/admin/missing-shop-items'
 import { ToStaffAddress as ToStaffAddress_de2a2107aea5c813497696af45fce8b2 } from '../../../content/admin/to-staff-address'
@@ -47,8 +51,12 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/ui#FieldDescription": FieldDescription_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "/content/admin/shop-items#ShopItems": ShopItems_fdc761a3eeaa22b06d1d9b6844375b48,
+  "/content/admin/menu-item-label#MenuItemLabel": MenuItemLabel_13874c80b6d91329acb89938374c7574,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "/content/admin/make-redirect#MakeRedirectInList": MakeRedirectInList_43c691a3597004ff1db9631101808924,
+  "/content/admin/make-redirect#MakeRedirect": MakeRedirect_43c691a3597004ff1db9631101808924,
   "/content/admin/leave#Leave": Leave_fa585bf85aa414bd488afeaa7de48f6c,
   "/content/admin/missing-shop-items#MissingShopItems": MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1,
   "/content/admin/to-staff-address#ToStaffAddress": ToStaffAddress_de2a2107aea5c813497696af45fce8b2,

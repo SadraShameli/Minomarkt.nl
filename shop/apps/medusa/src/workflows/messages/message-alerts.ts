@@ -15,7 +15,11 @@ import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { type MessageRow, messageOf } from './message-row.ts';
 import { type Subject, subjectOf, SubjectType } from './person-message.ts';
-import { type AlertInput, raiseAlertAlone } from './raise-alert.ts';
+import {
+    type AlertInput,
+    type AlertSubject,
+    raiseAlertAlone,
+} from './raise-alert.ts';
 
 const SERVICES = {
     [MessageChannel.Email]: KeyedService.Lettermint,
@@ -49,20 +53,40 @@ async function readOrderNumber(
     return record ? String(record.visible_number) : null;
 }
 
-export async function raiseMessageFailed(
+async function raiseAboutMessage(
     scope: MedusaContainer,
     row: MessageRow,
+    alertSubject: AlertSubject,
 ): Promise<void> {
     const subject = subjectOf(row.subject);
     await raise(scope, {
         kind: AlertKind.MessageFailed,
-        subject: { ...subject, event: row.id },
+        subject: alertSubject,
         values: {
             channel: row.channel,
             lastTriedAt: new Date().toISOString(),
             message: messageOf(row).label,
             orderNumber: await readOrderNumber(scope, subject),
         },
+    });
+}
+
+export async function raiseMessageFailed(
+    scope: MedusaContainer,
+    row: MessageRow,
+): Promise<void> {
+    const subject = subjectOf(row.subject);
+    await raiseAboutMessage(scope, row, { ...subject, event: row.id });
+}
+
+export async function raiseNoSender(
+    scope: MedusaContainer,
+    row: MessageRow,
+): Promise<void> {
+    await raiseAboutMessage(scope, row, {
+        event: dayOf(new Date()),
+        id: 'company.email',
+        type: 'setting',
     });
 }
 

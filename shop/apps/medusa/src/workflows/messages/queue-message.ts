@@ -62,7 +62,7 @@ interface ForPerson extends AnyMessage {
     readonly byHand?: boolean;
     readonly kind: MailOrSmsKind;
     readonly place?: never;
-    readonly receiver?: string;
+    readonly receiver?: string | null;
     readonly smsValues?: object;
 }
 

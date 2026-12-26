@@ -20,7 +20,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010
   - Done when: every row of the table holds
   - Tests: `repeat.test.ts`: same answers after 23 and 25 hours, other answers, phone in three ways of writing, email in capitals, spam, trash, doubtful, newsletter after a year
-- [ ] **P22-T003 Take a request**
+- [x] **P22-T003 Take a request**
   - Files: `apps/medusa/src/workflows/requests/take-request.ts`, `apps/medusa/src/workflows/requests/mails.ts`, `apps/medusa/src/api/store/shop/requests/route.ts`, `apps/medusa/src/api/store/shop/newsletter/route.ts`, `apps/medusa/src/api/rules/requests.ts`
   - Does: the eight steps of the plan with lock and undo, the four mails with their limits, the alert `request_new`, the event `shop.request.received`, the rules for every address of this part
   - Lines: `FR-056`; `inbox`; `a repeated request is kept once`
@@ -54,7 +54,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group C: Handling by staff
 
-- [ ] **P22-T007 [P] Reading**
+- [x] **P22-T007 [P] Reading**
   - Files: `apps/medusa/src/workflows/requests/read-requests.ts`, `apps/medusa/src/api/admin/shop/requests/route.ts`
   - Does: the six views with their numbers, unread count, filters on form and period, words, pages of 20, one request with its history
   - Lines: `Read and unread with a count`; `inbox`; `doubtful`; `spam and trash`; `search`; `filter by form and period`
@@ -85,7 +85,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010
   - Done when: no other file imports Brevo's package, and nothing leaves the computer outside live
   - Tests: `answers.test.ts`: no answer, 201, 400, 404, 408, 429 with a waiting time, 500
-- [ ] **P22-T011 Signing up**
+- [x] **P22-T011 Signing up**
   - Files: `apps/medusa/src/workflows/newsletter/states.ts`, `apps/medusa/src/workflows/newsletter/signup.ts`, `apps/medusa/src/workflows/newsletter/send-signup.ts`, `apps/medusa/src/jobs/newsletter-signups.ts`
   - Does: the table of states, the five steps, the waiting times, the job of 50 at a time, and finding a request that never got its signup
   - Lines: `Newsletter signups that still have to be sent on`; `FR-056`

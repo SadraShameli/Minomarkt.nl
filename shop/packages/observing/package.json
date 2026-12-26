@@ -5,7 +5,9 @@
     "type": "module",
     "description": "Error reports without personal data, and measuring slow pages.",
     "exports": {
-        ".": "./src/index.ts"
+        ".": "./src/index.ts",
+        "./clean": "./src/clean.ts",
+        "./stores": "./src/stores.ts"
     },
     "scripts": {
         "typecheck": "bun check"

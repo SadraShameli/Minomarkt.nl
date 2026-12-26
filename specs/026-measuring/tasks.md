@@ -44,14 +44,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T001, T004
   - Done when: "not chosen" and "yes" are never the same answer, and every form of the old cookie gives the right choice
   - Tests: `consent.test.ts`: `1`, `1.statistics`, `1.marketing`, `1.statistics.marketing`, another version, broken text, cookies that cannot be saved, two tabs, a refusal that leaves the cart, the sign-in and the staff cookies alone
-- [ ] **P26-T006 The notice**
+- [x] **P26-T006 The notice**
   - Files: `apps/web/src/features/consent/notice/root.tsx`, `cards.tsx`, `opener.tsx`, `use-place.ts` in the same folder
   - Does: the four cards with shadcn Card, Button, Toggle Group and Progress, the button to change, place and waiting, keyboard, focus and what a screen reader hears; fills P05's place `consent`
   - Lines: `FR-061`
   - Waits for: P01-T006; P02-T002; P05-T004 to T009; P26-T005
   - Done when: refusing and accepting look equal and take one click, nothing is chosen beforehand, a card without a choice asks for one, and no main button is covered
   - Tests: `cards.test.tsx`, `use-place.test.ts`
-- [ ] **P26-T007 [P] Blocks of the cookie page**
+- [x] **P26-T007 [P] Blocks of the cookie page**
   - Files: `apps/web/src/features/consent/switches.tsx`, `apps/web/src/features/consent/cookie-table.tsx`, `apps/web/src/blocks/consent-switches/config.ts`, `apps/web/src/blocks/consent-switches/consent-switches.tsx`, `apps/web/src/blocks/cookie-list/config.ts`, `apps/web/src/blocks/cookie-list/cookie-list.tsx`
   - Does: both blocks with only the field Anker, the switches with their explanation and small movement, the first choice for both kinds together, the list that folds open per service, the sentence for a browser without scripts, the anchor `toestemming`
   - Lines: `Consent switches`; `Cookie list`; `The list of cookies per service, with purpose and period`
@@ -123,14 +123,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P03-T022
   - Done when: the secret is in no log and no error, and a body with a wrong shape never leaves
   - Tests: `service.test.ts`: whole body, no answer, 204, 400, 429, 500, settings missing
-- [ ] **P26-T016 Order events**
+- [x] **P26-T016 Order events**
   - Files: `apps/medusa/src/workflows/measuring/send-order-event.ts`, `order-items.ts` in the same folder, `apps/medusa/src/outside-copies/google_analytics.ts`, `apps/medusa/src/subscribers/google-analytics/placed.ts`, `apps/medusa/src/subscribers/google-analytics/picked-up.ts`
   - Does: the workflow `send-order-event` for both events with their moment, conditions, items and once-only row; the sender for the job `outside-copies`, for at most 72 hours, with `findMissing` for orders without a row, so a lost event is repaired
   - Lines: `From the server: order_placed`; `From the server: purchase`
   - Waits for: P01-T006; P02-T002, T038, T051; P04-T007, T009; P26-T015
   - Done when: an order that waited for payment and was paid counts once as placed, one entered by staff never, and a second pickup event sends nothing
   - Tests: `send-order-event.test.ts`, `order-items.test.ts`: with package, coupon, points, deposit and refund, all three choices, both events twice
-- [ ] **P26-T017 [P] Algolia's order event**
+- [x] **P26-T017 [P] Algolia's order event**
   - Files: `apps/medusa/src/workflows/measuring/send-algolia-order.ts`, `apps/medusa/src/outside-copies/algolia_orders.ts`, `apps/medusa/src/subscribers/algolia-events/received.ts`
   - Does: the workflow `send-algolia-order`: "Order Completed" with lines per index (`readSearchList` of P15 for the list in use), clicked dishes with their query number, prices without VAT, once per order; the sender for the job `outside-copies`, for at most 72 hours, which also finds orders without a row
   - Lines: `Algolia: order completed`

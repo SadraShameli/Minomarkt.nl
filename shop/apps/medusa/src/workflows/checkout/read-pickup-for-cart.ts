@@ -1,12 +1,13 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     ClockTime,
     type Day,
     type Id,
 } from '@minomarkt/shared/shapes/basics';
 import { CartNotes } from '@minomarkt/shared/shapes/cart';
+import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime, PickupDay } from '@minomarkt/shared/shapes/pickup';
 import { BookingState, PickupTimeState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -45,13 +46,6 @@ type AskedCart = z.infer<typeof AskedCart>;
 export interface PickupQuestion {
     readonly cartId: Id;
     readonly customerId: Id | null;
-}
-
-export interface PickupForCart {
-    readonly days: PickupDay[];
-    readonly held: ChosenTime | null;
-    readonly start: ChosenTime | null;
-    readonly problem: ShopProblem | null;
 }
 
 interface PreorderedDish {
