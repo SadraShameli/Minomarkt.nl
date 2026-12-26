@@ -10,6 +10,7 @@ import { cn } from '~/lib/utils';
 
 import { Contents } from '../parts/contents';
 import { markSections } from '../parts/headings';
+import { isFilled } from '../parts/is-filled';
 import { Blocks, PageText } from '../render-blocks';
 import type { ViewProps } from '../types';
 
@@ -41,7 +42,6 @@ export function PlainView({ page, searchParams }: ViewProps) {
     const { photo, title } = page;
     const { sections, ...marked } = markSections(page);
     const shown = { ...page, ...marked };
-    const hasText = (shown.text?.root.children?.length ?? 0) > 0;
 
     return (
         <Panels>
@@ -61,7 +61,7 @@ export function PlainView({ page, searchParams }: ViewProps) {
                 }
                 title={title}
             />
-            {(hasText || shown.blocks.length > 0) && (
+            {(isFilled(shown.text) || shown.blocks.length > 0) && (
                 <Panel
                     className={cn(sections.length > 0 && CONTENTS_LAYOUT)}
                 >

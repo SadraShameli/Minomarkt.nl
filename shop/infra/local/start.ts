@@ -214,6 +214,7 @@ function showAddresses(
             `  Site        ${settings.SITE_ADDRESS}`,
             `  Dashboard   ${settings.DASHBOARD_ADDRESS}/app`,
             `  Nep-Mollie  http://localhost:${settings.MOLLIE_PORT}`,
+            `  Nep-Telegram http://localhost:${settings.TELEGRAM_PORT}`,
             '',
             'Inloggen:',
             ...signIns,

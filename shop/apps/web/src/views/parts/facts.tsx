@@ -1,0 +1,84 @@
+import { useRender } from '@base-ui/react/use-render';
+import type { ReactElement } from 'react';
+import * as z from 'zod';
+
+import { DrawingName } from '~/components/drawings';
+import { unbroken } from '~/lib/unbroken';
+import { cn } from '~/lib/utils';
+
+import { Words } from './block-values';
+import { NamedDrawing } from './named-drawing';
+
+export const FactValues = z.array(
+    z.object({
+        description: Words,
+        drawing: z.enum(DrawingName).nullable(),
+        id: z.string(),
+        label: Words,
+    }),
+);
+
+export type Fact = z.output<typeof FactValues>[number];
+
+const LIST =
+    'mt-[calc(var(--fact-size)*0.36+clamp(6px,1.4svh,var(--spacing-space-14)))] grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-space-12 [--fact-size:clamp(62px,9.6svh,92px)] max-desktop:mt-[23px] max-desktop:mb-4 max-desktop:grid-flow-row max-desktop:grid-cols-2 max-desktop:gap-[9px] low:[--fact-size:58px] narrow:gap-2 large-text:grid-cols-[minmax(0,1fr)]';
+
+const ITEM =
+    'flex flex-col items-center gap-2 rounded-corner-22 bg-primary-100 px-1.5 pb-space-13 text-center text-18 leading-[1.1] font-bold text-primary-950 max-desktop:min-h-[66px] max-desktop:flex-row max-desktop:justify-start max-desktop:py-2 max-desktop:pr-2 max-desktop:pl-[9px] max-desktop:text-left max-desktop:text-[clamp(15px,4.25vw,17px)] max-desktop:last:odd:col-span-full max-[349px]:gap-1.5 max-[349px]:pr-1 max-[349px]:pl-1.5 max-[349px]:text-[14px] low:gap-1.25 low:rounded-[18px] low:pb-[9px] low:text-[16px] narrow:text-[15px]';
+
+const DRAWING =
+    '-mt-[calc(var(--fact-size)*0.36)] h-(--fact-size) max-desktop:mt-0 max-desktop:h-[46px] max-desktop:w-11 max-desktop:flex-none max-[349px]:h-[42px] max-[349px]:w-[38px] [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:w-full';
+
+function FactItem({
+    fact: { description, drawing, label },
+    item,
+}: {
+    readonly fact: Fact;
+    readonly item: ReactElement;
+}) {
+    const word = unbroken(label);
+
+    return useRender({
+        defaultTagName: 'li',
+        props: {
+            children: (
+                <>
+                    {drawing && (
+                        <NamedDrawing className={DRAWING} name={drawing} />
+                    )}
+                    {description === '' ? (
+                        <span>{word}</span>
+                    ) : (
+                        <>
+                            <span aria-hidden>{word}</span>
+                            <span className="sr-only">{description}</span>
+                        </>
+                    )}
+                </>
+            ),
+            className: ITEM,
+            ...(drawing && { 'data-drawing-area': '' }),
+        },
+        render: item,
+    });
+}
+
+export function Facts({
+    className,
+    facts,
+    item = <li />,
+}: {
+    readonly className?: string;
+    readonly facts: readonly Fact[];
+    readonly item?: ReactElement;
+}) {
+    return (
+        facts.length > 0 && (
+            <ul className={cn(LIST, className)}>
+                {facts.map((fact) => (
+                    <FactItem fact={fact} item={item} key={fact.id} />
+                ))}
+            </ul>
+        )
+    );
+}

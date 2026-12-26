@@ -18,21 +18,17 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
             <div id="content" tabIndex={-1}>
                 {children}
             </div>
-            <PlaceBoundary>
-                <SiteFooter
-                    {...footer}
-                    newsletterForm={
-                        NewsletterForm && (
-                            <PlaceBoundary>
-                                <NewsletterForm />
-                            </PlaceBoundary>
-                        )
-                    }
-                />
-            </PlaceBoundary>
-            <PlaceBoundary>
-                <OrderBar {...bar} />
-            </PlaceBoundary>
+            <SiteFooter
+                {...footer}
+                newsletterForm={
+                    NewsletterForm && (
+                        <PlaceBoundary>
+                            <NewsletterForm />
+                        </PlaceBoundary>
+                    )
+                }
+            />
+            <OrderBar {...bar} />
             {OrderWindow && (
                 <PlaceBoundary>
                     <OrderWindow />

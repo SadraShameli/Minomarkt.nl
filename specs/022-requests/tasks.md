@@ -68,7 +68,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T007, T011
   - Done when: the table "Handling" holds for each box, staff are refused and logged, and an approved newsletter request starts its signup
   - Tests: `handle-request.test.ts`: every action in every box, old revision, two people at once, removed member of staff, confirmation used twice
-- [ ] **P22-T009 The page "Aanvragen"**
+- [x] **P22-T009 The page "Aanvragen"**
   - Files: `apps/medusa/src/admin/routes/aanvragen/page.tsx`, `apps/medusa/src/admin/routes/aanvragen/[id]/page.tsx`, `apps/medusa/src/admin/routes/aanvragen/parts/table.tsx`, `apps/medusa/src/admin/routes/aanvragen/parts/actions.tsx`, `apps/medusa/src/admin/i18n/requests.ts`
   - Does: tabs, table, filters in the address, command bar, one request with answers and history, buttons to mail and call, live updates, all in Dutch with Medusa's own components
   - Lines: `Read and unread with a count`; `inbox`; `doubtful`; `spam and trash`; `restore and delete for good`; `assign`; `unassign`; `close and reopen`; `search`; `filter by form and period`; `bulk changes`

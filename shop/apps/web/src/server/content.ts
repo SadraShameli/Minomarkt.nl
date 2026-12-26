@@ -67,7 +67,13 @@ const MOST_UNKNOWN_ADDRESSES = 2000;
 const DAYS_OF_JOBS = 7;
 const DAYS_OF_UNKNOWN_ADDRESSES = 90;
 
-const PAGE_PARTS = { blocks: true, meta: true, photo: true, text: true };
+const PAGE_PARTS = {
+    blocks: true,
+    createdAt: true,
+    meta: true,
+    photo: true,
+    text: true,
+};
 
 const PUBLISHED: Where = { _status: { equals: 'published' } };
 const BY_HAND = '_order';
@@ -106,6 +112,7 @@ const PageRow = z.object({
 
 const PageDocument = z.object({
     blocks: Rows,
+    createdAt: z.string().optional(),
     meta: SearchTexts,
     photo: z.unknown(),
     text: z.unknown(),
@@ -240,6 +247,7 @@ export interface ClosedPage extends PageSummary {
 
 export interface OpenPage extends PageSummary {
     readonly blocks: readonly ContentBlock[];
+    readonly madeAt?: string;
     readonly needsPassword: false;
     readonly photo: PhotoView | null;
     readonly searchDescription: string;
@@ -321,7 +329,7 @@ export type PageLinksView = Readonly<Record<PageLink, RecordView | null>>;
 export type RedirectGoal =
     | { readonly address: string; readonly type: 'address' }
     | {
-          readonly collection: string;
+          readonly collection: string | null;
           readonly record: RecordView | null;
           readonly type: 'content';
       }
@@ -461,13 +469,20 @@ async function openPageOf(
     summary: PageSummary,
     page: unknown,
 ): Promise<OpenPage> {
-    const { blocks: rows, meta, photo, text } = PageDocument.parse(page);
+    const {
+        blocks: rows,
+        createdAt: madeAt,
+        meta,
+        photo,
+        text,
+    } = PageDocument.parse(page);
     const views = await Promise.all(
         rows.map((row) => viewOfBlock(row, fieldsOfBlock)),
     );
     return {
         ...summary,
         blocks: views.filter(notNull),
+        madeAt,
         needsPassword: false,
         photo: photoOf(photo),
         searchDescription: meta.description,
@@ -769,6 +784,8 @@ export async function readGlobal<Shape extends z.ZodType>(
     );
 }
 
+const NO_RECORD = { relationTo: null, value: null } as const;
+
 function goalOf({
     from,
     to,
@@ -776,11 +793,11 @@ function goalOf({
     if (to.type === RedirectTarget.OwnAddress && to.url) {
         return { address: to.url, type: 'address' };
     }
-    if (to.type === RedirectTarget.Content && to.reference) {
-        const { relationTo, value } = to.reference;
+    if (to.type === RedirectTarget.Content) {
+        const { relationTo, value } = to.reference ?? NO_RECORD;
         return {
             collection: relationTo,
-            record: recordFrom(relationTo, value),
+            record: relationTo === null ? null : recordFrom(relationTo, value),
             type: 'content',
         };
     }

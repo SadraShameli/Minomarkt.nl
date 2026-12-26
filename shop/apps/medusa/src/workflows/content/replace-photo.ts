@@ -115,6 +115,38 @@ const findPhotoStep = createStep(
     },
 );
 
+const keepImagesStep = createStep(
+    'keep-images-of-products',
+    async (productIds: readonly string[], { container }) => {
+        const products = await container
+            .resolve(Modules.PRODUCT)
+            .listProducts(
+                { id: [...productIds] },
+                { relations: ['images'], take: productIds.length },
+            );
+        return new StepResponse(
+            productIds.length,
+            products.map(({ id, images, thumbnail }) => ({
+                id,
+                images: images
+                    .toSorted((one, other) => one.rank - other.rank)
+                    .map(({ id: imageId, metadata, url }) => ({
+                        id: imageId,
+                        metadata: metadata ?? undefined,
+                        url,
+                    })),
+                thumbnail,
+            })),
+        );
+    },
+    async (before, { container }) => {
+        const service = container.resolve(Modules.PRODUCT);
+        for (const { id, images, thumbnail } of before ?? []) {
+            await service.updateProducts(id, { images, thumbnail });
+        }
+    },
+);
+
 const writeCategoriesStep = createStep(
     'write-photo-of-categories',
     async (categories: readonly PhotoOfCategory[], { container }) => {
@@ -219,6 +251,11 @@ export const replacePhoto = createWorkflow(
         );
         when({ found }, ({ found: { products } }) => products.length > 0).then(
             () => {
+                keepImagesStep(
+                    transform({ found }, ({ found: { products } }) =>
+                        products.map(({ id }) => id),
+                    ),
+                );
                 updateProductsWorkflow.runAsStep({
                     input: {
                         additional_data: VERSION_FOLLOWS,

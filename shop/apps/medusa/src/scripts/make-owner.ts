@@ -136,7 +136,7 @@ export async function makeOwner(
     const [owner] = owners;
     if (owners.length > 1 || (owner && owner.email !== wanted.email)) {
         throw new Error(
-            `There is another owner. They can do this on the page "Medewerkers": ${linkTo('/app/medewerkers')}`,
+            `There is another owner. They can do this on the page "Medewerkers": ${linkTo('/app/settings/medewerkers')}`,
         );
     }
     if (owner?.user_id) {

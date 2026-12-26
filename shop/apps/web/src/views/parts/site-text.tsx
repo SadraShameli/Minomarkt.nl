@@ -19,6 +19,7 @@ import type { TextView } from '~/server/content';
 
 import { PhotoValue } from './block-values';
 import { HEADING_ID } from './headings';
+import { isFilled } from './is-filled';
 
 export const TEXT_PHOTO_SIZES = '(max-width: 50em) 92vw, 800px';
 
@@ -135,8 +136,7 @@ export interface SiteTextProps {
 
 export function SiteText({ className, showBlock, text }: SiteTextProps) {
     return (
-        text !== null &&
-        (text.root.children?.length ?? 0) > 0 && (
+        isFilled(text) && (
             <RichText
                 className={cn('typeset-site [&_strong]:font-bold', className)}
                 converters={({ defaultConverters }) =>

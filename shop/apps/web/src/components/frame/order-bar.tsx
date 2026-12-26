@@ -17,8 +17,7 @@ interface BarProps extends Omit<ComponentProps<'div'>, 'ref'> {
     readonly holds?: boolean;
 }
 
-const WAITING =
-    '[@media(scripting:enabled)]:delay-3000 starting:invisible starting:opacity-0';
+const WAITING = '[@media(scripting:enabled)]:animate-late';
 
 export function Bar({ className, holds = false, ...props }: BarProps) {
     const bar = useRef<HTMLDivElement>(null);

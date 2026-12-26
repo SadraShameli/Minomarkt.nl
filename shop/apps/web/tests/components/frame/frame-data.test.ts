@@ -107,6 +107,9 @@ describe('readFrame', () => {
         expect(footer.partners.map(({ id }) => id)).toEqual(['2', '1']);
         expect(footer.routeAddress).toContain('destination_place_id=place');
         expect(header.contactAddress).toBe('/bezoek/');
+        expect(header.visit?.address).toBe(
+            'Voorbeeldstraat 1 in Voorbeeldstad',
+        );
         expect(captureException).not.toHaveBeenCalled();
     });
 
@@ -126,7 +129,8 @@ describe('readFrame', () => {
     it('stands without settings, so without a logo', async () => {
         shop.readSettings.mockResolvedValue(REFUSAL);
         const { bar, footer, header } = await readFrame();
-        expect(header.company).toBeNull();
+        expect(header.logo).toBeNull();
+        expect(header.visit).toBeNull();
         expect(header.shopName).not.toBe('');
         expect(footer.routeAddress).toBeNull();
         expect(bar).toEqual({ deliveryUrl: '', isOrderingOn: true });

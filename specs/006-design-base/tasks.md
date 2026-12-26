@@ -210,7 +210,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Frame
 
-- [ ] **P05-T024 [P] Header**
+- [x] **P05-T024 [P] Header**
   - Files: `apps/web/src/components/frame/site-header.tsx`, `header-panel.tsx`, `panel-pictures.tsx`, `skip-link.tsx`, `navigation.ts`, `apps/web/src/app/(site)/onderdelen/examples/header.tsx`
   - Does: bar, logo from `company.logo`, account and cart that stay when ordering is off, navigation with four panel layouts, picture that follows the link, dim layer, search, account and cart as links with their place, and `navigation.ts` that turns the main menu, packages, categories and menu sections into panels
   - Lines: `SC-013`

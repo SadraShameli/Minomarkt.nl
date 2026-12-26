@@ -10,6 +10,7 @@ import {
     readArgument,
     readShownTooLong,
     rememberShown,
+    removeOldForm,
     saveArgument,
 } from '../../src/telegram/session-store.ts';
 
@@ -78,15 +79,10 @@ afterEach(() => {
 });
 
 describe('a form', () => {
-    it('has a key per bot, chat and person', () => {
-        const chat = { first_name: 'Invented', id: 1001, type: 'private' };
+    it('has a key per bot and person', () => {
         const from = { first_name: 'Invented', id: 1001, is_bot: false };
-        expect(keyOfForm({ chat, from } as never, BOT)).toBe(
-            'kitchen:1001:1001',
-        );
-        expect(keyOfForm({ chat, from: undefined } as never, BOT)).toBe(
-            undefined,
-        );
+        expect(keyOfForm({ from }, BOT)).toBe('kitchen:1001');
+        expect(keyOfForm({ from: undefined }, BOT)).toBeUndefined();
         expect({ prefix, version }).toEqual({
             prefix: 'form:',
             version: FORMS_VERSION,
@@ -116,6 +112,27 @@ describe('a form', () => {
         await adapter.write('form:1', STATE);
         expect(rows).toHaveLength(1);
         expect(await adapter.read('form:1')).toEqual(STATE);
+    });
+});
+
+describe('a form of an older version', () => {
+    const context = {
+        from: { first_name: 'Invented', id: 1001, is_bot: false },
+    };
+
+    it('is removed, once', async () => {
+        await adapter.write('form:kitchen:1001', {
+            ...STATE,
+            version: [0, FORMS_VERSION - 1],
+        });
+        expect(await removeOldForm(scope, BOT, context)).toBe(true);
+        expect(await removeOldForm(scope, BOT, context)).toBe(false);
+    });
+
+    it('is left alone when it is of this version', async () => {
+        await adapter.write('form:kitchen:1001', STATE);
+        expect(await removeOldForm(scope, BOT, context)).toBe(false);
+        expect(rows).toHaveLength(1);
     });
 });
 
