@@ -3,7 +3,7 @@
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
-import { ButtonLink } from '~/components/page/button-link';
+import { OrderPageLink } from '~/components/page/order-page-link';
 import { Button } from '~/components/ui/button';
 import { AmountField, amountText } from '~/features/menu';
 
@@ -72,9 +72,9 @@ export function ClosedFoot({ reason, totalCents }: ClosedFootProps) {
                     </span>
                 )}
             </p>
-            <ButtonLink href="/producten/" size="bar">
+            <OrderPageLink size="bar">
                 Bekijk alle gerechten
-            </ButtonLink>
+            </OrderPageLink>
         </div>
     );
 }

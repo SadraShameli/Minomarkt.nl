@@ -2,7 +2,7 @@
 
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
-import { ButtonLink } from '~/components/page/button-link';
+import { OrderPageLink } from '~/components/page/order-page-link';
 import { OrderButton, useVisitor } from '~/features/menu';
 
 import { type DishInPackage, packageNeedsChoices } from '../package-choices';
@@ -33,8 +33,8 @@ export function PackageOrder({
                 : undefined}
         </OrderButton>
     ) : (
-        <ButtonLink className={className} href="/producten/" variant="dark">
+        <OrderPageLink className={className} variant="dark">
             Bekijk alle gerechten
-        </ButtonLink>
+        </OrderPageLink>
     );
 }

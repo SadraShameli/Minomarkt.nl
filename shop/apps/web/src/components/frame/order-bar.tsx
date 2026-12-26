@@ -10,6 +10,7 @@ import { DELIVERY_PLACE_MARK } from '~/features/measuring';
 import { cn } from '~/lib/utils';
 
 import { barLinks, placeOfBar } from './bar-rules';
+import { useChosenPages } from './chosen-pages';
 import { useFooterEdge } from './footer-edge';
 import { useBarRoom } from './use-bar-room';
 
@@ -49,7 +50,8 @@ export function OrderBar({
     readonly isOrderingOn: boolean;
 }) {
     const pathname = usePathname();
-    const links = barLinks({ deliveryUrl, isOrderingOn, pathname });
+    const pages = useChosenPages();
+    const links = barLinks({ deliveryUrl, isOrderingOn, pages, pathname });
     if (links.length === 0) {
         return null;
     }
@@ -59,7 +61,7 @@ export function OrderBar({
             aria-label="Bestellen"
             className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden in-[body:has([data-search-tips])]:invisible short:in-[body:has([data-sign-in-form])]:hidden [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
             role="navigation"
-            {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname) }}
+            {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname, pages) }}
         >
             {links.map(({ address, isDelivery, text }) => (
                 <ButtonLink

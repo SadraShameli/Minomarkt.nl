@@ -67,7 +67,6 @@ const FooterChoices = z.object({
 type FooterChoices = z.infer<typeof FooterChoices>;
 
 const HOME_ADDRESS = '/';
-const ORDER_ADDRESS = '/producten/';
 const NO_MENU: NavigationSource['menu'] = {
     categories: [],
     dishes: [],
@@ -158,16 +157,19 @@ function pagesOf(
     links: PageLinksView | null,
     phone: string,
 ): PageAddresses {
-    return links === null
-        ? USUAL_ADDRESSES
-        : {
-              contact:
-                  links.contact?.address ??
-                  (phone === '' ? HOME_ADDRESS : `tel:${phone}`),
-              menu:
-                  links.menu?.address ?? links.order?.address ?? ORDER_ADDRESS,
-              shop: links.shop?.address ?? null,
-          };
+    if (links === null) {
+        return USUAL_ADDRESSES;
+    }
+    const order = links.order?.address ?? USUAL_ADDRESSES.order;
+
+    return {
+        contact:
+            links.contact?.address ??
+            (phone === '' ? HOME_ADDRESS : `tel:${phone}`),
+        menu: links.menu?.address ?? order,
+        order,
+        shop: links.shop?.address ?? null,
+    };
 }
 
 export const readFrame = cache(async (): Promise<FrameData> => {
@@ -226,6 +228,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             items: navigationOf({
                 items: menus?.[MenuPlace.Main] ?? FIXED_ITEMS,
                 menu: menu ?? NO_MENU,
+                orderPage: pages.order,
                 sections: sections ?? [],
             }),
             shopName: SHOP_NAME,
