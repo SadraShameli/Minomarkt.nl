@@ -85,5 +85,11 @@ export const account: PartRules = {
             method: Method.Post,
             role: Access.Site,
         },
+        {
+            address: '/store/shop/account/sign-in',
+            limit: [LimitName.LoginIp, LimitName.LoginUser],
+            method: Method.Post,
+            role: Access.Site,
+        },
     ],
 };

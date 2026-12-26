@@ -15,13 +15,13 @@ import type { PointsService } from '../../modules/points/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { readOrdersToClaim } from './claim-orders.ts';
 import { isConfirmed } from './email-address.ts';
+import { PASSWORD_PROVIDER, readIdentitiesOf } from './password-identity.ts';
 import { type OwnOrder, readOwnOrders, readViews } from './read-orders.ts';
 import { readMessages } from './save-messages.ts';
 import { keepOffered, readOfferedTimes } from './save-pickup-time.ts';
 
 const LAST_ORDERS = 3;
 const MINUTES_OF_PATIENCE = 4 * 60;
-const PASSWORD_PROVIDER = 'emailpass';
 const GOOGLE_PROVIDER = 'google';
 
 const IN_THE_KITCHEN: readonly OrderState[] = [
@@ -43,12 +43,7 @@ async function readProviders(
     scope: MedusaContainer,
     customerId: string,
 ): Promise<ReadonlySet<string>> {
-    const identities = await scope
-        .resolve(Modules.AUTH)
-        .listAuthIdentities(
-            { app_metadata: { customer_id: customerId } },
-            { relations: ['provider_identities'] },
-        );
+    const identities = await readIdentitiesOf(scope, customerId);
     return new Set(
         identities.flatMap(({ provider_identities }) =>
             (provider_identities ?? []).map(({ provider }) => provider),
