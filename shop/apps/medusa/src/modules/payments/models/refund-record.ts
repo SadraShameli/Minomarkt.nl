@@ -1,0 +1,53 @@
+import { model } from '@medusajs/framework/utils';
+import {
+    RefundPurpose,
+    RefundSource,
+    RefundState,
+    RefundWay,
+} from '@minomarkt/shared/values/order';
+
+export const RefundRecord = model
+    .define('refund_record', {
+        id: model.id({ prefix: 'refrec' }).primaryKey(),
+        order_id: model.text(),
+        mollie_payment_id: model.text().nullable(),
+        cash_payment_id: model.text().nullable(),
+        refund_id: model.text().nullable(),
+        mollie_refund_id: model.text().nullable(),
+        purpose: model.enum(RefundPurpose),
+        change_id: model.text().nullable(),
+        retry_of: model.text().nullable(),
+        amount_cents: model.number(),
+        way: model.enum(RefundWay),
+        key: model.text().unique(),
+        state: model.enum(RefundState).default(RefundState.Requested),
+        source: model.enum(RefundSource),
+        lines: model.json().nullable(),
+        reason: model.text().nullable(),
+        person: model.text().nullable(),
+        requested_at: model.dateTime(),
+        tried_at: model.dateTime().nullable(),
+        accepted_at: model.dateTime().nullable(),
+        done_at: model.dateTime().nullable(),
+        failed_at: model.dateTime().nullable(),
+    })
+    .indexes([
+        { on: ['mollie_refund_id', 'purpose'], unique: true },
+        { on: ['order_id'] },
+        { on: ['mollie_payment_id'], where: 'mollie_payment_id IS NOT NULL' },
+        { on: ['cash_payment_id'], where: 'cash_payment_id IS NOT NULL' },
+        { on: ['refund_id'], where: 'refund_id IS NOT NULL' },
+        { on: ['change_id'], where: 'change_id IS NOT NULL' },
+        { on: ['retry_of'], where: 'retry_of IS NOT NULL' },
+        {
+            on: ['state'],
+            where: "state IN ('requested', 'waiting', 'at_mollie')",
+        },
+        { on: ['requested_at'] },
+    ])
+    .checks([
+        {
+            name: 'refund_record_one_payment',
+            expression: 'num_nonnulls(mollie_payment_id, cash_payment_id) = 1',
+        },
+    ]);
