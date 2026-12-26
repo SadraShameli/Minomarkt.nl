@@ -30,10 +30,17 @@ export function useConfirmedAction() {
 
     function explain(problem: ShopProblem | null): void {
         const general = t('problems.general');
+        const names =
+            problem?.code === ProblemCode.StillUsed
+                ? problem.values.by.map(({ name }) => name).join(', ')
+                : '';
         toast.warning(
             problem === null
                 ? general
-                : t(`problems.${problem.code}`, { defaultValue: general }),
+                : t(`problems.${problem.code}`, {
+                      defaultValue: general,
+                      names,
+                  }),
         );
     }
 

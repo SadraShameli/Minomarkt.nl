@@ -2,7 +2,7 @@ import 'server-only';
 
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
-import type { DepositMode } from '@minomarkt/shared/values/order';
+import { DepositMode } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
 import { type GoogleRating, googleRating } from '~/blocks/counter/google-rating';
@@ -56,14 +56,14 @@ const StepValues = z.object({
 });
 
 export interface HomeBlocks {
-    readonly articles: ContentBlock;
-    readonly catering: ContentBlock;
+    readonly articles: ContentBlock | null;
+    readonly catering: ContentBlock | null;
     readonly counter: ContentBlock | null;
-    readonly hero: ContentBlock;
+    readonly hero: ContentBlock | null;
     readonly quotes: ContentBlock | null;
-    readonly selection: ContentBlock;
+    readonly selection: ContentBlock | null;
     readonly shop: ContentBlock | null;
-    readonly steps: ContentBlock;
+    readonly steps: ContentBlock | null;
 }
 
 export interface HomeShop {
@@ -86,7 +86,7 @@ export interface HomeQuote extends ShownQuote {
 }
 
 export interface HomeReviews {
-    readonly photo: PhotoView;
+    readonly photo: PhotoView | null;
     readonly quotes: readonly HomeQuote[];
     readonly rating: GoogleRating | null;
 }
@@ -101,7 +101,7 @@ export interface HomeData {
         readonly items: readonly ArticleSummary[];
         readonly title: string;
     };
-    readonly catering: HomeCatering;
+    readonly catering: HomeCatering | null;
     readonly depositMode: DepositMode;
     readonly groups: readonly DishGroup[];
     readonly reviews: HomeReviews | null;
@@ -131,7 +131,7 @@ function goesTo(link: LinkView | null, page: RecordView | null): boolean {
 export function homeBlocks(
     blocks: readonly ContentBlock[],
     cateringPage: RecordView | null,
-): HomeBlocks | null {
+): HomeBlocks {
     const splits = blocks.filter(
         ({ blockType }) => blockType === 'split-content',
     );
@@ -139,22 +139,16 @@ export function homeBlocks(
         splits.find((block) =>
             goesTo(SplitValues.parse(block).button, cateringPage),
         ) ?? null;
-    const articles = firstBlock(blocks, 'latest-articles');
-    const hero = firstBlock(blocks, 'shop-hero');
-    const selection = firstBlock(blocks, 'product-selection');
-    const steps = firstBlock(blocks, 'split-icon');
-    return articles && catering && hero && selection && steps
-        ? {
-              articles,
-              catering,
-              counter: firstBlock(blocks, 'counter'),
-              hero,
-              quotes: firstBlock(blocks, 'slider-quote'),
-              selection,
-              shop: otherBlocks(splits, [catering])[0] ?? null,
-              steps,
-          }
-        : null;
+    return {
+        articles: firstBlock(blocks, 'latest-articles'),
+        catering,
+        counter: firstBlock(blocks, 'counter'),
+        hero: firstBlock(blocks, 'shop-hero'),
+        quotes: firstBlock(blocks, 'slider-quote'),
+        selection: firstBlock(blocks, 'product-selection'),
+        shop: otherBlocks(splits, [catering])[0] ?? null,
+        steps: firstBlock(blocks, 'split-icon'),
+    };
 }
 
 export function drawingOfQuote(text: string): DrawingName {
@@ -197,7 +191,7 @@ export function stepsOf(block: ContentBlock): HomeSteps {
 
 async function reviewsOf(
     { counter, quotes }: HomeBlocks,
-    photo: PhotoView,
+    photo: PhotoView | null,
 ): Promise<HomeReviews | null> {
     const rating = counter === null ? null : googleRating(counter);
     const shown = quotes === null ? [] : await quotesOf(quotes);
@@ -218,48 +212,54 @@ function cateringOf(block: ContentBlock): HomeCatering {
     return { facts, link: actionOf(button), photo, text: plain(text), title };
 }
 
+function titleOf(block: ContentBlock | null): string {
+    return block === null ? '' : Titled.parse(block).title;
+}
+
 export async function readHomeData({
     blocks,
-}: Pick<OpenPage, 'blocks'>): Promise<HomeData | null> {
+    title,
+}: Pick<OpenPage, 'blocks' | 'title'>): Promise<HomeData | null> {
     const { catering } = await readPageLinks();
     const found = homeBlocks(blocks, catering);
-    if (found === null) {
+    if (Object.values(found).every((block) => block === null)) {
         return null;
     }
     const [menu, settings, status, articles] = await Promise.all([
         readMenu().then(answerOrNull),
         readSettings().then(answerOrNull),
         readStatus().then(answerOrNull),
-        readArticles(),
+        found.articles === null ? [] : readArticles(),
     ]);
-    const { dishes } = SelectionValues.parse(found.selection);
-    const groups = menu === null ? [] : dishGroups(menu, dishes);
-    const photo = groups[0]?.dishes[0]?.photo;
-    if (settings === null || photo === undefined) {
-        return null;
-    }
+    const favourites =
+        found.selection === null
+            ? []
+            : SelectionValues.parse(found.selection).dishes;
+    const groups = menu === null ? [] : dishGroups(menu, favourites);
     const shop = found.shop === null ? null : SplitValues.parse(found.shop);
     return {
-        articles: {
-            items: articles,
-            title: Titled.parse(found.articles).title,
-        },
-        catering: cateringOf(found.catering),
-        depositMode: settings.ordering.depositMode,
+        articles: { items: articles, title: titleOf(found.articles) },
+        catering: found.catering === null ? null : cateringOf(found.catering),
+        depositMode: settings?.ordering.depositMode ?? DepositMode.Off,
         groups,
-        reviews: await reviewsOf(found, photo),
+        reviews: await reviewsOf(found, groups[0]?.dishes[0]?.photo ?? null),
         shop: {
             facts: shop?.facts ?? [],
             photo: shop?.photo ?? null,
             status,
             text: [
-                addressSentence(settings.company.address),
+                settings === null
+                    ? ''
+                    : addressSentence(settings.company.address),
                 plain(shop?.text ?? null),
             ]
                 .filter(Boolean)
                 .join(' '),
         },
-        steps: stepsOf(found.steps),
-        title: Titled.parse(found.hero).title,
+        steps:
+            found.steps === null
+                ? { items: [], title: '' }
+                : stepsOf(found.steps),
+        title: titleOf(found.hero) || title,
     };
 }

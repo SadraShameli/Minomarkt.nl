@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { OrderBagBack } from '~/components/drawings/order-bag-back';
 import { OrderBagFront } from '~/components/drawings/order-bag-front';
 import { useMouseArrival } from '~/components/motion/pointer';
-import { hasReducedMotion } from '~/components/motion/reduced';
+import { hasReducedMotion, useReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
@@ -38,6 +38,7 @@ export function OrderBag({ dishes }: { readonly dishes: readonly BagDish[] }) {
     const bag = useRef<HTMLDivElement>(null);
     const whole = useRef<HTMLDivElement>(null);
     const names = dishes.map(({ name }) => name).join();
+    const isStill = useReducedMotion();
     const [firstNames] = useState(names);
     const shown = useRef(names);
 
@@ -83,14 +84,10 @@ export function OrderBag({ dishes }: { readonly dishes: readonly BagDish[] }) {
                                     'absolute aspect-square',
                                     PLACES[dishes.length]?.[place],
                                 )}
-                                exit={
-                                    hasReducedMotion()
-                                        ? { opacity: 0 }
-                                        : { y: '150%' }
-                                }
+                                exit={isStill ? { opacity: 0 } : { y: '150%' }}
                                 key={`${names}:${name}`}
                                 transition={{
-                                    duration: hasReducedMotion() ? 0 : 0.26,
+                                    duration: isStill ? 0 : 0.26,
                                     ease: [0.5, 0, 0.9, 0.5],
                                 }}
                             >

@@ -242,6 +242,25 @@ async function describe(
     );
 }
 
+function itemsByName(stored: StoredCatalogue): FoundItem[] {
+    return [
+        ...dishItems(stored),
+        ...choiceItems(stored),
+        ...ownChoiceItems(stored).filter(isOff),
+    ].toSorted((one, other) =>
+        one.item.name.localeCompare(other.item.name, 'nl'),
+    );
+}
+
+export async function readAllAvailability(
+    scope: MedusaContainer,
+): Promise<AvailabilityItem[]> {
+    const items = itemsByName(
+        await readStoredCatalogue(scope, null, new Date()),
+    );
+    return [...(await describe(scope, items)).values()];
+}
+
 export async function readAvailability(
     scope: MedusaContainer,
     { id, words = '' }: AvailabilityQuestion = {},
@@ -250,19 +269,12 @@ export async function readAvailability(
         readStoredCatalogue(scope, null, new Date()),
         readSettings(SettingGroup.Restaurant),
     ]);
-    const ownChoices = ownChoiceItems(stored);
-    const all = [
-        ...dishItems(stored),
-        ...choiceItems(stored),
-        ...ownChoices.filter(isOff),
-    ].toSorted((one, other) =>
-        one.item.name.localeCompare(other.item.name, 'nl'),
-    );
+    const all = itemsByName(stored);
     const off = all.filter(isOff);
     const found =
         id === undefined
             ? findByWords(all, words)
-            : findById(stored, [...all, ...ownChoices], id);
+            : findById(stored, [...all, ...ownChoiceItems(stored)], id);
     const described = await describe(scope, [...new Set([...off, ...found])]);
     const itemsOf = (wanted: readonly FoundItem[]): AvailabilityItem[] =>
         wanted.flatMap((one) => described.get(one) ?? []);

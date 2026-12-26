@@ -76,16 +76,18 @@ export function ReviewsLayer({
                         </LayerReveal>
                     </h2>
                 )}
-                <LayerReveal
-                    className={PHOTO}
-                    moving={{ movement: RevealMovement.Iris, time: 1200 }}
-                >
-                    <Photo
-                        boxShape={PHOTO_SHAPE}
-                        photo={photo}
-                        sizes={PHOTO_SIZES}
-                    />
-                </LayerReveal>
+                {photo && (
+                    <LayerReveal
+                        className={PHOTO}
+                        moving={{ movement: RevealMovement.Iris, time: 1200 }}
+                    >
+                        <Photo
+                            boxShape={PHOTO_SHAPE}
+                            photo={photo}
+                            sizes={PHOTO_SIZES}
+                        />
+                    </LayerReveal>
+                )}
                 <ul className="contents">
                     {quotes.map((quote) => (
                         <ReviewItem key={quote.id} quote={quote} />

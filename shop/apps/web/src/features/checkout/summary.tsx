@@ -4,6 +4,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { useRef, useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
+import { Alert, AlertContent } from '~/components/ui/alert';
 import {
     Collapsible,
     CollapsibleContent,
@@ -21,9 +22,11 @@ const TITLE_ID = 'jouw-bestelling';
 export function Summary({
     cart,
     className,
+    faults,
 }: {
     readonly cart: CartView;
     readonly className?: string;
+    readonly faults: readonly string[];
 }) {
     const summary = useRef<HTMLElement>(null);
     const [isOpen, setIsOpen] = useState(false);
@@ -48,6 +51,17 @@ export function Summary({
                     {cart.count} {cart.count === 1 ? 'product' : 'producten'}
                 </span>
             </div>
+            {faults.length > 0 && (
+                <Alert className="mb-space-14 w-full" variant="destructive">
+                    <Icon name={IconName.Alert} />
+                    <AlertContent>
+                        {faults.map((fault) => (
+                            <p key={fault}>{fault}</p>
+                        ))}
+                        <a href="/cart/">Pas je winkelmandje aan</a>
+                    </AlertContent>
+                </Alert>
+            )}
             <Collapsible
                 className="mb-space-14 border-b-2 border-current/22 pb-space-12"
                 onOpenChange={setIsOpen}

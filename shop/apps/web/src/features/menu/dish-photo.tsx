@@ -7,6 +7,7 @@ import { cn } from '~/lib/utils';
 
 interface DishPhotoProps {
     readonly className?: string;
+    readonly isEarly?: boolean;
     readonly isFirst?: boolean;
     readonly order?: number;
     readonly photo: PhotoShape | null;
@@ -16,6 +17,7 @@ interface DishPhotoProps {
 
 export function DishPhoto({
     className,
+    isEarly,
     isFirst,
     order,
     photo,
@@ -37,6 +39,7 @@ export function DishPhoto({
             ) : (
                 <Photo
                     boxShape={shape}
+                    isEarly={isEarly}
                     isFirst={isFirst}
                     photo={photo}
                     sizes={sizes}

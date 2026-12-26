@@ -2,15 +2,18 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 
+import {
+    answerAfter,
+    type LinkAnswer,
+} from '~/features/link-notice/link-answer';
 import { sendRefusal } from '~/server/shop';
 
 import { StopLink } from './stop-link';
-import { answerAfter, type StopAnswer } from './stop-state';
 
 export async function stopMessages(
-    previous: StopAnswer,
+    previous: LinkAnswer,
     form: FormData,
-): Promise<StopAnswer> {
+): Promise<LinkAnswer> {
     const link = StopLink.safeParse(Object.fromEntries(form));
     return answerAfter(
         previous,

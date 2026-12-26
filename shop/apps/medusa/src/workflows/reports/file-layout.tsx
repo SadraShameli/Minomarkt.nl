@@ -1,3 +1,8 @@
+import {
+    isNumber,
+    type ReportCell,
+    valueText,
+} from '@minomarkt/emails/lib/report-value';
 import { momentText } from '@minomarkt/print/receipt/texts';
 import {
     type ReportBlock,
@@ -6,8 +11,6 @@ import {
 } from '@minomarkt/shared/shapes/report';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-
-import { isNumber, type ReportCell, valueText } from './value-text.ts';
 
 const BAR_WIDTH = 100;
 const CELL =

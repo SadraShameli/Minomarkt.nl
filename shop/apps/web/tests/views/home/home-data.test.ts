@@ -72,14 +72,35 @@ describe('the blocks of the home page', () => {
         });
     });
 
-    it.each(NEEDED)('are not complete without %s', (slug) => {
+    it.each([
+        ['shop-hero', 'hero'],
+        ['product-selection', 'selection'],
+        ['split-icon', 'steps'],
+        ['latest-articles', 'articles'],
+    ])('miss only their own part without %s', (slug, part) => {
         const blocks = BLOCKS.filter(({ blockType }) => blockType !== slug);
-        expect(homeBlocks([...blocks, catering], CATERING)).toBeNull();
+        const found = homeBlocks([...blocks, catering, shop], CATERING);
+        expect(
+            Object.entries(found)
+                .filter(([, block]) => block === null)
+                .map(([name]) => name)
+                .toSorted(),
+        ).toEqual(['counter', part, 'quotes'].toSorted());
     });
 
-    it('are not complete without a link to catering', () => {
-        expect(homeBlocks([...BLOCKS, shop], CATERING)).toBeNull();
-        expect(homeBlocks([...BLOCKS, catering], null)).toBeNull();
+    it('are found in another order', () => {
+        const blocks = [...BLOCKS, shop, catering];
+        expect(homeBlocks(blocks.toReversed(), CATERING)).toEqual(
+            homeBlocks(blocks, CATERING),
+        );
+    });
+
+    it('have no part about catering without a link to it', () => {
+        expect(homeBlocks([...BLOCKS, shop], CATERING)).toMatchObject({
+            catering: null,
+            shop: { id: 'shop' },
+        });
+        expect(homeBlocks([...BLOCKS, catering], null).catering).toBeNull();
     });
 });
 

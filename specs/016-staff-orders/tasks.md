@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 1 to 8, 29 and 30 can be followed on a tablet and a computer, and a refresh keeps focus and choice
   - Tests: `selection.test.tsx`
 
-- [ ] **P16-T015 [P] Tab "Dagen"**
+- [x] **P16-T015 [P] Tab "Dagen"**
   - Files: `admin/routes/afhalen/days/days.tsx`, `admin/routes/afhalen/days/close-day.tsx`, `admin/routes/afhalen/days/affected-orders.tsx`
   - Does: places per time, closing with reason, reopening, the affected orders with phone, "Verzetten" and "Klant ingelicht"; staff read, the owner changes
   - Lines: Close a pickup day, Reopen a pickup day, FR-034
