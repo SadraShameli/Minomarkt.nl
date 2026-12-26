@@ -12,6 +12,7 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { DrawingName } from '~/components/drawings';
+import { amountText } from '~/lib/dutch';
 
 export const OrderRow = {
     PaymentBeingMade: 1,
@@ -125,12 +126,6 @@ export interface OrderStateView {
 }
 
 const START_SECONDS = 20;
-const CENTS_IN_EURO = 100;
-
-const euros = new Intl.NumberFormat('nl-NL', {
-    currency: 'EUR',
-    style: 'currency',
-});
 
 const TITLES: Readonly<Record<OrderRow, string>> = {
     [OrderRow.PaymentBeingMade]: 'We wachten op je betaling',
@@ -228,10 +223,6 @@ const GONE: Readonly<Partial<Record<ProblemCode, string>>> = {
     [ProblemCode.DishGone]: DISH,
     [ProblemCode.ChoiceOff]: DISH,
 };
-
-function amountText(cents: Cents): string {
-    return euros.format(cents / CENTS_IN_EURO);
-}
 
 function pointsText(points: number): string {
     return points === 1 ? '1 Mino Punt' : `${points} Mino Punten`;

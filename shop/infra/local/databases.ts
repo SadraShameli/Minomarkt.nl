@@ -58,7 +58,7 @@ export class Databases {
     }
 
     public async remove(): Promise<void> {
-        await this.compose(['down', '--volumes']);
+        await this.compose(['down', '--volumes', '--remove-orphans']);
     }
 
     private async up(stop: AbortSignal): Promise<void> {

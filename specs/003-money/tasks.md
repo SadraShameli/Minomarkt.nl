@@ -249,7 +249,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T006, T013
   - **Done when**: a price that changes in any way of the dashboard leaves one row
 
-- [ ] **P02-T027** (A) Making a cart, and its details
+- [x] **P02-T027** (A) Making a cart, and its details
   - **Files**: `medusa/workflows/cart/make-cart.ts`, `medusa/workflows/cart/set-details.ts`, `medusa/workflows/cart/write-notes.ts`, `medusa/workflows/cart/set-details.test.ts`
   - **Lines**: FR-016, Paying
   - **Rules**: M5, M17
@@ -403,7 +403,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T042, T046, T049
   - **Done when**: every lost message is found by the next turn, every row stands on the day it happened, and paths 15, 21 to 23, 25, 26 and 28 can be followed
 
-- [ ] **P02-T046** (A) Booking refunds and chargebacks
+- [x] **P02-T046** (A) Booking refunds and chargebacks
   - **Files**: `medusa/workflows/hooks/payment-refunded.ts`, `medusa/workflows/refunds/book-refund.ts`, `refunds/book-chargeback.ts`, `refunds/book-refund.test.ts`
   - **Lines**: FR-009, FR-027, FR-050
   - **Rules**: M7, M8

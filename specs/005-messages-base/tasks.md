@@ -51,7 +51,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the same number and text rules count as today (`src/ThirdParty/Notifications/Sms/`), and every answer has one named result
   - Tests: `client.test.ts`, one case per answer, and a key of both regions and of none
 
-- [ ] **P04-T005 Sending, trying again and closing**
+- [x] **P04-T005 Sending, trying again and closing**
   - Files: `apps/medusa/src/workflows/messages/send-message.ts`, `backoff.ts`, `useful.ts`, `apps/medusa/src/subscribers/messages/message-queued.ts`, `apps/medusa/src/jobs/messages.ts`
   - Does: takes a row for one worker, checks use and address, renders, sends, repairs a Medusa notification left on `pending`, writes the result, empties the values, follows each accepted SMS for at most 30 minutes, and raises `message_failed` after the last try, `sms_failed` for a failed SMS, and `keys_unreadable` for a key that is refused or whose credit is used up
   - Lines: FR-065

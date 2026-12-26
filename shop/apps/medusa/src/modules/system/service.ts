@@ -81,6 +81,37 @@ const ADD_OUTSIDE_COPY = `
     returning "id"
 `;
 
+const TAKE_MESSAGE = `
+    update "message" set
+        "state" = ?,
+        "attempts" = "attempts" + 1,
+        "lease_until" = now() + interval '5 minutes',
+        "updated_at" = now()
+    where "id" = ? and "deleted_at" is null and (
+        ("state" = ? and "due_at" <= now())
+        or ("state" = ? and "lease_until" < now())
+    )
+    returning "id"
+`;
+
+const REOPEN_MESSAGE = `
+    update "message" set
+        "state" = ?,
+        "values" = ?,
+        "attempts" = 0,
+        "due_at" = now(),
+        "last_error" = null,
+        "result" = null,
+        "updated_at" = now()
+    where "id" = ? and "deleted_at" is null and "state" = ?
+    returning "id"
+`;
+
+const EMPTY_SENT_MESSAGES = `
+    update "message" set "values" = null, "updated_at" = now()
+    where "state" = ? and "values" is not null and "sent_at" < ?
+`;
+
 export interface WaitingCopies {
     readonly nextAttemptAt: Date;
     readonly service: OutsideCopyService;
@@ -242,6 +273,44 @@ export class SystemService extends MedusaService({
                 }
                 return added;
             },
+        );
+    }
+
+    async takeMessage(id: string): Promise<boolean> {
+        const taken = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ id: string }[]>(TAKE_MESSAGE, [
+                MessageState.Sending,
+                id,
+                MessageState.Open,
+                MessageState.Sending,
+            ]),
+        );
+        return taken.length === 1;
+    }
+
+    async reopenMessage(id: string, values: string): Promise<boolean> {
+        const reopened = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ id: string }[]>(REOPEN_MESSAGE, [
+                MessageState.Open,
+                values,
+                id,
+                MessageState.Failed,
+            ]),
+        );
+        return reopened.length === 1;
+    }
+
+    async emptySentMessages(sentBefore: Date): Promise<void> {
+        await this.baseRepository_.transaction<SqlEntityManager>(
+            (manager) =>
+                manager.execute(EMPTY_SENT_MESSAGES, [
+                    MessageState.Sent,
+                    sentBefore,
+                ]),
         );
     }
 
