@@ -241,6 +241,10 @@ const inPackage = {
     pieces: 1,
     name: 'Pakket Voorbeeld',
     price: { rule: PriceRule.FixedDiscount, discountCents: 300 },
+    items: [
+        { dishId: 'prod_burger', pieces: 1 },
+        { dishId: 'prod_friet', pieces: 1 },
+    ],
 };
 
 export const DISCOUNT_LINES = [
