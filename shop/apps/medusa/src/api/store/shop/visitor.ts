@@ -6,7 +6,7 @@ import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { requireCustomer } from '../../../modules/people/access/require-customer.ts';
+import type { SignedInCustomer } from '../../../modules/people/access/require-customer.ts';
 import type { AskedOrder } from '../../../workflows/checkout/read-order-view.ts';
 
 export type VisitorRequest<Body = unknown> = MedusaRequest<Body> &
@@ -31,19 +31,8 @@ export function askedOrderOf({
     };
 }
 
-export async function readCustomerId({
-    auth_context,
-    scope,
-}: VisitorRequest): Promise<string | null> {
-    if (!auth_context?.actor_id) {
-        return null;
-    }
-    const { customerId } = await requireCustomer(scope, auth_context);
-    return customerId;
-}
-
-export function visitorActor(customerId: string | null): Actor {
-    return customerId === null
+export function visitorActor(customer: SignedInCustomer | null): Actor {
+    return customer === null
         ? { kind: ActorKind.Guest }
-        : { customerId, kind: ActorKind.Customer };
+        : { ...customer, kind: ActorKind.Customer };
 }

@@ -1,4 +1,5 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {
     type CartView,
@@ -6,20 +7,23 @@ import {
 } from '@minomarkt/shared/shapes/cart';
 import { Channel } from '@minomarkt/shared/values/people';
 
+import {
+    readCustomer,
+    type SignedInCustomer,
+} from '../../../../../../modules/people/access/require-customer.ts';
 import { setDetails } from '../../../../../../workflows/cart/set-details.ts';
 import { readCartView } from '../../../../../../workflows/cart-reading/read-cart-view.ts';
 import { requireOwnCart } from '../../../../../../workflows/checkout/own-cart.ts';
 import { readInput } from '../../../../../read-input.ts';
 import {
     fieldsOf,
-    readCustomerId,
     visitorActor,
     type VisitorRequest,
 } from '../../../visitor.ts';
 
 async function readAccountEmail(
-    { scope }: VisitorRequest,
-    customerId: string,
+    scope: MedusaContainer,
+    { customerId }: SignedInCustomer,
 ): Promise<string> {
     const { email } = await scope
         .resolve(Modules.CUSTOMER)
@@ -28,23 +32,25 @@ async function readAccountEmail(
 }
 
 export async function POST(
-    request: VisitorRequest,
+    { auth_context, body, params, scope }: VisitorRequest,
     response: MedusaResponse<CartView>,
 ): Promise<void> {
-    const { body, params, scope } = request;
     const cartId = params.id ?? '';
-    const customerId = await readCustomerId(request);
-    await requireOwnCart(scope, { cartId, customerId });
+    const customer = await readCustomer(scope, auth_context);
+    await requireOwnCart(scope, {
+        cartId,
+        customerId: customer?.customerId ?? null,
+    });
     const input = readInput(SetDetailsInput, {
         ...fieldsOf(body),
-        actor: visitorActor(customerId),
+        actor: visitorActor(customer),
         cartId,
         channel: Channel.Site,
     });
     const email =
-        customerId === null
+        customer === null
             ? input.details.email
-            : await readAccountEmail(request, customerId);
+            : await readAccountEmail(scope, customer);
     await setDetails(scope).run({
         input: { ...input, details: { ...input.details, email } },
     });
