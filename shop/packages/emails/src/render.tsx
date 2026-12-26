@@ -2,6 +2,10 @@ import { render, toPlainText } from 'react-email';
 
 import type { MailMessage, ShopDetails } from './define.ts';
 
+const DISHES_ON_LINES = [
+    { selector: 'table[aria-label]', format: 'dataTable' },
+];
+
 export interface RenderedMail {
     subject: string;
     html: string;
@@ -16,6 +20,7 @@ export async function renderMail(
 ): Promise<RenderedMail> {
     const { subject, body, headers } = message.write(values, shop);
     const html = await render(body);
+    const text = toPlainText(html, { selectors: DISHES_ON_LINES });
 
-    return { subject, html, text: toPlainText(html), headers };
+    return { subject, html, text, headers };
 }
