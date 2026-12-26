@@ -2,6 +2,8 @@ import type { ElementHandle, Page } from 'puppeteer-core';
 
 const COUNT_COOKIE = 'mino_cart_count';
 const MOST_DISHES_TRIED = 20;
+const MOST_PRESSES = 10;
+const TIME_BETWEEN_PRESSES = 2000;
 const BIN = '[data-cart-bin]';
 const OPENER = 'main button[data-order-opener]:not([disabled])';
 const WINDOW = '[role="dialog"]';
@@ -18,6 +20,23 @@ async function press(control: ElementHandle<Element>): Promise<void> {
             element.click();
         }
     });
+}
+
+async function pressUntil(
+    control: ElementHandle<Element>,
+    isDone: (options: { timeout: number }) => Promise<unknown>,
+): Promise<void> {
+    for (let presses = 1; presses < MOST_PRESSES; presses += 1) {
+        await press(control);
+        const hasWorked = await isDone({ timeout: TIME_BETWEEN_PRESSES }).then(
+            () => true,
+            () => false,
+        );
+        if (hasWorked) {
+            return;
+        }
+    }
+    throw new CheckProblem('A button does nothing');
 }
 
 async function countInCart(page: Page): Promise<number> {
@@ -58,7 +77,9 @@ export async function addDishWithChoice(page: Page): Promise<void> {
     const before = await countInCart(page);
     const openers = await page.$$(OPENER);
     for (const opener of openers.slice(0, MOST_DISHES_TRIED)) {
-        await press(opener);
+        await pressUntil(opener, (options) =>
+            page.waitForSelector(WINDOW, options),
+        );
         await page.waitForSelector(SUBMIT);
         if (await choose(page)) {
             const submit = await page.waitForSelector(SUBMIT);
@@ -93,15 +114,16 @@ export async function emptyCart(page: Page, address: URL): Promise<void> {
     ) {
         const [bin] = await page.$$(BIN);
         if (bin) {
-            await press(bin);
+            await pressUntil(bin, (options) =>
+                page.waitForFunction(
+                    (selector, before) =>
+                        document.querySelectorAll(selector).length < before,
+                    options,
+                    BIN,
+                    lines,
+                ),
+            );
         }
-        await page.waitForFunction(
-            (selector, before) =>
-                document.querySelectorAll(selector).length < before,
-            {},
-            BIN,
-            lines,
-        );
     }
 }
 
