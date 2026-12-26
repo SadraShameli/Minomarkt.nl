@@ -37,10 +37,10 @@ Others finish lines that this part helps with: limits on attempts (P03), the tex
 ### 2. Spam
 
 1. **Given** the hidden trap field is filled in, **When** the form arrives, **Then** the request goes to spam, nobody gets a message, and the sender reads the normal thanks.
-2. **Given** a form without a valid proof from the spam check, **When** it arrives, **Then** it is kept under "Te controleren". The shop gets a mail that says so, the sender gets no receipt.
+2. **Given** a form without a valid proof from the spam check, **When** it arrives, **Then** it is kept under "Te controleren". The shop gets a mail that says so, the sender gets no receipt. The sender reads the normal thanks; for the newsletter the text of a signup that waits.
 3. **Given** the same proof is sent a second time, **When** it arrives, **Then** it does not count as a proof.
 4. **Given** a browser without scripts, a form opened at least 3 seconds ago and a text without a link, **When** it is sent, **Then** it goes to the inbox. With a link in it, it goes to "Te controleren".
-5. **Given** more than 5 sent forms of one kind in 15 minutes from one visitor, **When** the next one is sent, **Then** it is refused with a clear text.
+5. **Given** more than 5 sent forms of one kind in 15 minutes from one visitor, **When** the next one is sent, **Then** it is refused with "Te veel aanvragen. Probeer het later opnieuw.", and everything typed stays.
 
 ### 3. A repeated request
 

@@ -55,7 +55,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`
   - Waits for: P24-T001, P06-T016, P11-T002
   - Done when: the shapes hold the same content as `MenuBoardPayload` for the same dishes; a changed price is there within a minute
-  - Tests: `menu-index.test.ts`: titles for 1, 2, 3 and 5 categories and for kinds of one name; `menu-item.test.ts`: sizes, extra price of a side, text that only repeats the name; `business.test.ts`: hours that are equal, closed day
+  - Tests: `menu-index.test.ts`: titles for 1, 2, 3 and 5 categories, for kinds of one name, and a typed title that is the name of one of them; `menu-item.test.ts`: sizes, extra price of a side, text that only repeats the name; `business.test.ts`: hours that are equal, closed day, landline and mobile number
 
 ## Shared parts of the designs
 
@@ -167,7 +167,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P24-T019 [P] Viewer**
   - Files: `apps/web/src/features/menu-designs/board/screen-viewer.tsx`
-  - Does: Dialog with film, zoom to 4 times in steps of a half, fit, place, light or dark, on the receipt, and download of this one screen
+  - Does: Dialog with film, zoom to 4 times in steps of a half, the click, wheel, drag and keys of the plan's row "Viewer", fit, place, light or dark, on the receipt, and download of this one screen
   - Lines: `Menu board`, `Light and dark choice on the menu board`, `own settings and downloads as image PDF or bundle`
   - Waits for: P24-T016
   - Done when: story 1, scenario 4, holds by mouse, finger, trackpad and keyboard; focus returns to the card

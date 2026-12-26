@@ -43,7 +43,7 @@ FR-057 also names the menu book and the six menu designs. Their screens are made
 ### 3. Catering
 
 1. **Given** the opening of Catering, **When** date and number of people are filled and "Catering aanvragen" is clicked, **Then** the page goes to the request form and both are filled there.
-2. **Given** the owner wrote three sentences at the form, **When** the page is shown, **Then** they become "Zo werkt het" with three steps; with another number they stand as normal text.
+2. **Given** the owner wrote three sentences at the form, **When** the page is shown, **Then** sentences 1 and 2 become the first two steps of "Zo werkt het", with a phone and a chat drawing; step 3 is made by the shop, with a bag: "Je haalt je bestelling op bij `<winkel>`, `<straat>` in `<plaats>`."; and sentence 3 stands as the text at the form. With another number all sentences stand as normal text.
 3. **Given** a dish with advice whose dish no longer exists, **When** the page is shown, **Then** that dish is left out.
 4. **Given** the visitor scrolls, **When** the form is not in view, **Then** the bar shows "Catering aanvragen" and "Bel ons" in place of the order bar.
 

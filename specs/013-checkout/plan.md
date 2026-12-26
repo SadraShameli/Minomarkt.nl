@@ -59,7 +59,7 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | Files | Holds |
 | --- | --- |
 | `workflows/checkout/` | Reading: status, pickup days, order view. Acting: only the request to withdraw |
-| `api/store/shop/status/`, `pickup/`, `cart/[id]/details/`, `cart/[id]/place/`, `orders/[id]/` with `pay/`, `way/`, `cancel/`, `returned/`, `withdraw/` | Routes. `orders/[id]/again/` is P14's |
+| `api/store/shop/status/`, `pickup/`, `cart/[id]/details/`, `cart/[id]/place/`, `orders/[id]/` with `change/`, `pay/`, `way/`, `cancel/`, `returned/`, `withdraw/` | Routes. `orders/[id]/again/` is P14's |
 | `api/rules/checkout.ts` | Their rules and limits (made empty by P03) |
 | `features/checkout/` | The checkout and the shared parts for paying |
 | `features/order/` | State table, private page, pay page, lines and amounts of an order |
@@ -68,10 +68,11 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `app/(checkout)/afrekenen/` | Checkout and pay page, with the header of the checkout |
 | `app/(site)/afrekenen/order-received/` | Private page, with the normal header and footer, as today |
 | `app/(site)/bestelling-ontvangen/` | Old address of the private page: goes there |
+| `app/(site)/afrekenen/testbestelling/`, `features/pickup-status/order-pass.ts` | The owner's own test order: page, cookie `__Host-mino_order_pass`, and `readOrderingForVisitor` |
 | `blocks/checkout/` | Block with the fields Heading and Intro tekst |
 | `shop/tests/browser/checkout/` | Browser tests |
 
-Doors for other parts: `features/order/index.ts` gives `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps` and `PayPart` to P14, and `OrderSlot` for the sections of P18 (receipt), P11 (review) and P26 (map, Google's question for a review). `features/pickup-status/index.ts` gives `PickupStatus` with the hint to P11, for the order page. Header, footer, home and contact pages use P05's `OpeningStatus` with the same answer of `GET /status`. `features/checkout/index.ts` gives nothing.
+Doors for other parts: `features/order/index.ts` gives `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps` and `PayPart` to P14, and `OrderSlot` for the sections of P18 (receipt), P11 (review) and P26 (map, Google's question for a review). `features/pickup-status/index.ts` gives `PickupStatus` with the hint to P11, for the order page, and `readOrderingForVisitor` for its order buttons. Header, footer, home and contact pages use P05's `OpeningStatus` with the same answer of `GET /status`. `features/checkout/index.ts` gives nothing.
 
 Direction, so no circle: `checkout` uses `cart`, `order`, `account` (sign-in card). `account` uses `order` and `order-again`. `order` uses `order-again`. Nothing uses `checkout`.
 
@@ -99,7 +100,24 @@ Each field is sent to `POST /cart/:id/details` when it is left, and half a secon
 4. The answer is a `ShopProblem`, or the private address and, for paying online, where to go. The site goes there with a full load, only when the address is Mollie's or our own.
 5. An answer that does not come is asked again with the same key. `place-order` then gives the order that exists.
 
-The cart cookie stays until the private page has opened. So "back" from Mollie shows the order instead of an empty cart: `GET /cart/:id` then gives `cart_already_ordered` with the private address.
+### The cart until the order is received
+
+Today the dishes stay in the cart until the order is paid (`tests/e2e/specs/paying.spec.ts`, "a failed payment leaves an unpaid order and the cart"). That stays:
+
+- The two cookies of the cart go only when the order is received (rows 9 to 23): by the private page, or by `GET /cart/:id`, which then gives `cart_already_ordered`.
+- Until then `GET /cart/:id` gives the normal `CartView` with `openOrder`: the private address and until when the time is held. So the number in the header and the page `/cart/` stay as they were. Medusa cannot change a cart that became an order, so the first change goes through `reopen-cart`.
+- `/afrekenen/` opened with the back button goes to the private page. "Naar afrekenen" on the cart page starts `reopen-cart` and then opens the checkout.
+
+`reopen-cart`, started by `POST /orders/:id/change`. It takes the lock of the order for steps 1 and 4 and that of the new cart for steps 2, 3 and 5, never both at once:
+
+1. Read the payment at Mollie (`settle-payment`). Paid: answer with the order, stop.
+2. Make a new cart. A browser that has another cart already keeps that one, and the dishes go into it.
+3. Put in the same dishes, choices and packages at today's price, and name, phone, email, note, time and way to pay.
+4. `cancel-order` with the cause `changed`. It closes the open attempt first; when Mollie cannot close it, M3 counts, and money that still arrives is paid back by itself. Then place, stock, coupon and points are free, no mail to the customer, no alert to staff, because the kitchen never had this order.
+5. Put coupon, points and the remembered welcome offer on the new cart through the normal steps. What no longer applies is named as a change of the cart.
+6. Answer the `CartView` with the new line per old line, so a change that was pressed on an old line lands on the right one.
+
+When step 2 or 3 fails, nothing was closed. When step 4 fails, what was added to the cart goes out again and the order stays.
 
 ### Card token
 
@@ -115,7 +133,21 @@ The private page calls `returned` once, on the server, before it shows anything,
 
 ### Status
 
-`GET /status` gives hours, days with other hours, days ahead, minutes of a time and of preparing, whether ordering is on, and the server's moment. The site may keep it 60 seconds. The text is decided in the browser each minute.
+`GET /status` gives hours, days with other hours, days ahead, minutes of a time and of preparing, whether ordering is on, and the server's moment. The site may keep it 60 seconds. The text is decided in the browser each minute. With the owner's pass in the header `x-order-pass`, set only by the site's server from the cookie, it is asked fresh and never kept, and answers for that visitor alone.
+
+## Today's look, by file
+
+"Looks as today" is measured against these files of `assets/styles/`, on the screens of P05's plan ("Screens on which every page is looked at") and once without scripts ("Without scripts"). What they share is P05's.
+
+| Files | Task |
+| --- | --- |
+| `checkout/_page.scss`, `_steps.scss` | P13-T014, T020 |
+| `checkout/_slot-picker.scss` | P13-T017 |
+| `checkout/_choice.scss`, `_payment.scss` | P13-T011 |
+| `checkout/_card-fields.scss` | P13-T010 |
+| `checkout/_dishes.scss` | P13-T018 |
+| `checkout/_notices.scss` | P13-T019 |
+| `checkout/_thanks.scss` | P13-T021 |
 
 ## Limits and faults
 
@@ -131,6 +163,7 @@ The private page calls `returned` once, on the server, before it shows anything,
 | Mollie's script does not load in 10 seconds | Card is shown as not possible, the rest stays |
 | Two tabs | The cart's lock and key give one order. The second tab goes to it |
 | Hold ends while the pay page is open | Pressing checks again and gives row 5 to 7 |
+| "Bestelling wijzigen" while the bank still checks | The page says "Je betaling wordt nog gecontroleerd. Wacht even, of annuleer eerst." (new), and nothing changes |
 | Mail or SMS is down | The order and the page work; the message follows (P04) |
 
 ## Privacy and safety
@@ -169,7 +202,8 @@ Unit tests stand next to the code, tests of routes run against a started Medusa,
 | --- | --- |
 | `PayMethod` and the card token; a card payment without an answer is not repeated, the job looks for our key in Mollie's list | workflows.md, `place-order` and `start-payment`; store-api.md, "Cart and checkout" |
 | The fields of `OrderView` and `CartView`, the list `TotalChange` | shared-types.md |
-| `cart_already_ordered` with the private address | store-api.md, `GET /cart/:id` |
+| `cart_already_ordered` with the private address, `openOrder` in `CartView` | store-api.md, `GET /cart/:id`; shared-types.md, "`CartView`" |
+| `POST /orders/:id/change` and `reopen-cart` | store-api.md, "One order"; workflows.md, "Ordering and paying" |
 | The customer cancels only in `waiting_for_payment` or `payment_expired` | store-api.md, "One order"; workflows.md, `cancel-order` |
 | `:id` is the visible number | store-api.md, "One order" |
 | `GET /settings` with Mollie's profile number and test mode, ways and methods of paying | store-api.md, "Settings for the site" |

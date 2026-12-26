@@ -16,14 +16,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/order-actions.ts`, `shop/apps/web/src/features/menu/list-names.ts`, `shop/apps/web/src/features/menu/photo-sizes.ts`
   - **Lines**: FR-001, FR-004
   - **Waits for**: nothing more
-  - **Does**: Defines `OrderActions` (see plan.md) with a React context and the hook `useOrderActions`, and the list names for measuring: `catalogue`, `product_selection`, `related_products`, `search_results`, `wishlist`, and the `sizes` of every photo per place, taken from the current pages. Without a provider the hook gives an error, so a missing cart is noticed.
+  - **Does**: Defines `OrderActions` (see plan.md) with a React context and the hook `useOrderActions`, `choiceText` for a chosen answer (plan.md), and the list names for measuring: `catalogue`, `product_selection`, `related_products`, `search_results`, `wishlist`, and the `sizes` of every photo per place, taken from the current pages. Without a provider the hook gives an error, so a missing cart is noticed.
   - **Done when**: Every function returns a `CartView` or a `ShopProblem`, and no file of the cart is imported.
 
 - [ ] **P11-T002** [P] Reading dishes, categories and packages in Medusa
   - **Files**: `shop/apps/medusa/src/workflows/menu/read-menu.ts`, `shop/apps/medusa/src/workflows/menu/read-dish.ts`, `shop/apps/medusa/src/workflows/menu/read-package.ts`, `shop/apps/medusa/src/workflows/menu/related-dishes.ts`, `shop/apps/medusa/src/workflows/menu/related-dishes.test.ts`
   - **Lines**: FR-001, FR-003, FR-006
   - **Waits for**: P02-T014, P02-T021, P02-T026, P02-T036
-  - **Does**: Steps that read with `query.graph` and return the shared shapes: price, offer and its "was" price from `price_change`, "from", photo, terms, labels, unit, deposit, preorder, availability, "allergens checked", choices with their own allergens, categories with kind, text, photo, order, hidden places and the ids of the 4 best sold dishes that are on sale (by `sales_rank`), packages with their dishes. Related dishes follow the rule in plan.md. Dishes hidden from the list are marked, drafts are left out.
+  - **Does**: Steps that read with `query.graph` and return the shared shapes: price, offer and its "was" price from `price_change`, "from", photo, terms, labels, unit, deposit, preorder, availability, "allergens checked", choices with their own allergens, categories with kind, text, photo, order, hidden places and the ids of the 4 best sold dishes that are on sale (by `sales_rank`), packages with their dishes. Related dishes follow the rule in plan.md. Groups come in the order of plan.md, each with its start answer, also the one that follows from an ingredient of the dish. `dish-text.ts` gives the text of a card by the rule "Text of a card"; P27 uses the same function. Dishes hidden from the list are marked, drafts are left out.
   - **Done when**: Every state of a dish in spec.md can be told from the answer, and the allergens of dish, choice and package are in it.
 
 - [ ] **P11-T003** [P] Addresses for menu, dish and package
@@ -37,14 +37,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/visitor.tsx`, `shop/apps/web/src/features/menu/visitor-actions.ts`
   - **Lines**: FR-002, FR-006
   - **Waits for**: P11-T001, P06-T016
-  - **Does**: `VisitorProvider` loads saved dishes and allergens to avoid from this part's own two addresses after the page is shown, only when signed in, and again when the tab comes back or sign-in changes. `conflictsOf(dish)` gives the names of matching allergens.
+  - **Does**: `VisitorProvider` loads saved dishes and allergens to avoid from this part's own two addresses after the page is shown, only when signed in, and again when the tab comes back or sign-in changes. `conflictsOf(dish)` gives the names of matching allergens. `mayOrder` is the setting of the page, and when that is off the answer of the property `readOrdering`, by the plan; without that property it is no. `OrderButton` (T015) follows it.
   - **Done when**: A guest causes no request, and no cached page holds anything of a visitor.
 
 - [ ] **P11-T005** [P] Price, unit and deposit
-  - **Files**: `shop/apps/web/src/features/menu/dish-price.tsx`, `shop/apps/web/src/features/menu/dish-price.test.tsx`
+  - **Files**: `shop/apps/web/src/features/menu/dish-price.tsx`, `shop/apps/web/src/features/menu/dish-price.test.tsx`, `shop/apps/web/src/features/menu/amount-field.tsx`
   - **Lines**: FR-001, FR-004
   - **Waits for**: P02-T015, P02-T021, P05-T004 to P05-T009
-  - **Does**: Shows cents as `€ 9,50`, "vanaf" when needed, the offer with the "was" price struck through and "Oorspronkelijke prijs" for screen readers, "per stuk" or "per kilo", and the deposit line.
+  - **Does**: Shows cents as `€ 9,50`, "vanaf" when needed, the offer with the "was" price struck through and "Oorspronkelijke prijs" for screen readers, "per stuk" or "per kilo", and the deposit line. `AmountField` is the one amount of the shop, with minus, number and plus from 1 to 99, for the dish and package window, the dish page and the cart (P12).
   - **Done when**: Every price in the shop's pages can use this one component.
 
 - [ ] **P11-T006** [P] Labels, availability and notices
@@ -65,7 +65,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/dish-card.tsx`, `shop/apps/web/src/features/menu/dish-count.tsx`, `shop/apps/web/src/features/menu/dish-card.test.tsx`
   - **Lines**: FR-001, FR-002, FR-004
   - **Waits for**: P11-T001, P11-T005, P11-T006, P11-T007, P05-T011, P05-T014
-  - **Does**: Card with photo, labels, heart, category when asked, name in at most 2 lines, text in at most 2 lines, preorder text, price and "Bestellen". The whole card links to the dish; the button lies above it. On the order page, a dish without choices gets the counter: plus, amount, minus, and a bin at 1; a dish with choices shows how many are in the cart. Photo on the right on a phone, above on a computer.
+  - **Does**: Card with photo, labels, heart, category when asked, name in at most 2 lines, text in at most 2 lines with `ShortText` of P05-T004, preorder text, price and "Bestellen". The whole card links to the dish; the button lies above it. On the order page, a dish without choices gets the counter: plus, amount, minus, and a bin at 1; a dish with choices shows how many are in the cart. Photo on the right on a phone, above on a computer.
   - **Done when**: It matches the current card at 390, 800 and 1280 px, and the counter follows `OrderActions` with the pressed amount shown at once.
 
 - [ ] **P11-T009** [P] Row of dishes
@@ -107,14 +107,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/dish/package-window.tsx`, `shop/apps/web/src/features/dish/package-steps.tsx`, `shop/apps/web/src/features/dish/package-steps.test.ts`
   - **Lines**: FR-003, FR-004
   - **Waits for**: P11-T011, P11-T012
-  - **Does**: Steps with photo, "2× Kapsalon", chosen answers and a check when done; "Kies per gerecht je opties.", "Zit er ook bij:" for dishes without choices; back, "Volgende", "Bestellen" or "Opslaan"; amount of packages within the limits. Jumping stops at the first step that is not finished.
+  - **Does**: Steps with photo, "2× Kapsalon", chosen answers and a check when done; "Kies per gerecht je opties.", "Zit er ook bij:" for dishes without choices; back, "Volgende", "Bestellen" or "Opslaan"; amount of packages within the limits. Jumping stops at the first step that is not finished. A second press on the spot of "Volgende" does nothing for half a second (`press-guard.ts` of P05-T004), so a double tap never skips a dish.
   - **Done when**: Story 5 can be followed in the code, and the total follows the rule in plan.md.
 
 - [ ] **P11-T015** Doors of the features
   - **Files**: `shop/apps/web/src/features/menu/index.ts`, `shop/apps/web/src/features/dish/index.ts`, `shop/apps/web/src/features/menu/order-button.tsx`
   - **Lines**: FR-001, FR-004
-  - **Waits for**: P11-T004 to P11-T014
-  - **Does**: Exports what other parts may use, the window for the place `orderWindow` and `VisitorProvider` for the place `providers` in `slots.tsx`, and `OrderButton`, which opens the right window or adds directly, for a dish or a package.
+  - **Waits for**: P11-T004 to P11-T014, P05-T010
+  - **Does**: Exports what other parts may use, the window for the place `orderWindow` and `VisitorProvider` for the place `providers` in `slots.tsx`, and `OrderButton`, which opens the right window or adds directly, for a dish or a package. When the file of a window cannot be loaded it calls `showMissingPart` of P05.
   - **Done when**: P12, P14, P15 and P23 need no other file of this part.
 
 ## Group B: Order page and lists
@@ -130,8 +130,8 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/catalogue/filter-dishes.ts`, `shop/apps/web/src/features/menu/catalogue/filter-dishes.test.ts`, `shop/apps/web/src/features/menu/catalogue/category-rows.ts`
   - **Lines**: FR-001, Product overview
   - **Waits for**: P11-T015
-  - **Does**: The filter rules of plan.md, counts, options that still give a result, the 16 most used ingredients, categories with photo, drawing and number, pizza kinds as one, and the order of the block.
-  - **Done when**: Same dishes, same order and same counts as the current page for the same address.
+  - **Does**: The filter rules of plan.md, counts, options that still give a result, the 16 most used ingredients, categories with photo, drawing and number, the groups of plan.md from the kinds of pizza and from the links of the main menu, each with title, breadcrumb, kinds and the text for everything, and the order of the block. P25 uses the same function for the title and breadcrumb of a group.
+  - **Done when**: Same dishes, same order and same counts as the current page for the same address; the test has the three groups of the live menu, a link with three categories and a link with a category that is gone.
 
 - [ ] **P11-T018** [P] Filters
   - **Files**: `shop/apps/web/src/features/menu/catalogue/filter-sheet.tsx`, `shop/apps/web/src/features/menu/catalogue/chosen-filters.tsx`
@@ -150,8 +150,8 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 - [ ] **P11-T020** [P] Order page
   - **Files**: `shop/apps/web/src/features/menu/catalogue/catalogue-screen.tsx`, `shop/apps/web/src/features/menu/catalogue/catalogue-opening.tsx`, `shop/apps/web/src/features/menu/catalogue/catalogue-list.tsx`
   - **Lines**: FR-001, SC-005
-  - **Waits for**: P11-T018, P11-T019, P05-T021, P06-T017, P15-T008
-  - **Does**: Built from `PageOpening`, `ListBar`, `ListEmpty` and `Pager` of the design base and `PickupStatus` of P13, which also has the hint "order before". Opening with breadcrumb, title, first sentence of the category, opening status and the drawn bag whose dishes change; count; list of 12 in a transition with soft shapes; Pagination; packages row; the text about the category with a photo; the facts of the page. Empty states with the three advices of today. The first 4 photos load at once, the first with high priority.
+  - **Waits for**: P11-T018, P11-T019, P05-T021, P05-T026, P06-T017, P15-T008
+  - **Does**: Built from `PageOpening`, `ListBar`, `ListEmpty` and `Pager` of the design base and `PickupStatus` of P13, which also has the hint "order before". Opening with breadcrumb, title, first sentence of the category, opening status and the drawn bag whose dishes change; count; list of 12 in a transition with soft shapes; Pagination; packages row; the rest of the text about the category, without the first sentence that stands in the opening, with a photo; the facts of the page. In the opening the link to Thuisbezorgd with an arrow outward, in a new tab, only when it is in the settings; P26 measures it with placement `catalogue`. From 1001 px wide a floating `PageBar` of P05 with "Winkelmandje bekijken" and the number of `countOf`, away while the cart is empty or a message shows; below 1001 px the category bar of T019 stands there. Empty states with the three advices of today. The first 4 photos load at once, the first with high priority.
   - **Done when**: Story 3 can be followed on the local shop on a phone and a computer, and nothing jumps when the list changes.
 
 - [ ] **P11-T021** [P] Block Product overview
@@ -186,7 +186,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/packages/packages-screen.tsx`, `shop/apps/web/src/features/menu/packages/packages-selection.ts`, `shop/apps/web/src/features/menu/packages/packages-selection.test.ts`, `shop/apps/web/src/app/(site)/pakketten/page.tsx`
   - **Lines**: FR-001, Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P11-T015, P11-T024
-  - **Does**: Opening with title, text and photo; search "Zoek een pakket"; filter "Bevat" with several categories that all must be in the package; only categories that narrow the list, an impossible one is off; 6 per page; count; empty states. Addresses `_bundle_search`, `_bundle_category`, `_paged` as today. A word also finds the names of the dishes inside.
+  - **Does**: Opening with title, text and photo; search "Zoek een pakket"; filter "Bevat" with several categories that all must be in the package; only categories that narrow the list, an impossible one is off; "Patat en snacks" as name of the burger category when no package holds a burger; 6 per page; count; empty states. Addresses `_bundle_search`, `_bundle_category`, `_paged` as today. A word also finds the names of the dishes inside.
   - **Done when**: Same packages for the same address as today.
 
 ## Group C: Menu card
@@ -225,7 +225,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/dish/page/dish-opening.tsx`, `shop/apps/web/src/features/dish/page/dish-photos.tsx`, `shop/apps/web/src/features/dish/page/direct-order.tsx`, `shop/apps/web/src/features/dish/page/dish-bar.tsx`
   - **Lines**: FR-001, FR-002, FR-003, FR-004, SC-005
   - **Waits for**: P11-T015
-  - **Does**: Breadcrumb, photos with small ones to choose ("Foto 2"), name, rating with link to the reviews, notices, text, ingredients (left out when the text already is that list), labels, allergens, price, and the action of plan.md. For a direct order the amount changes every price shown. The bar at the bottom of a phone shows price and button and goes away where the button itself is in view.
+  - **Does**: Breadcrumb, photos with small ones to choose ("Foto 2"), name, rating with link to the reviews, notices, text, ingredients (left out when the text already is that list), labels, allergens, price, and the action of plan.md. For a direct order the amount changes every price shown; it is a normal form with a Server Action, so ordering a dish without choices also works without scripts, as today. The bar at the bottom of a phone shows price and button and goes away where the button itself is in view.
   - **Done when**: It matches the private reference images of the dish page at 390, 800, 960, 1280 and 1600 px.
 
 - [ ] **P11-T031** [P] Dish page: rest
@@ -239,7 +239,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/dish/page/package-page.tsx`, `shop/apps/web/src/features/dish/page/package-receipt.tsx`, `shop/apps/web/src/app/(site)/pakketten/[package]/page.tsx`
   - **Lines**: FR-001, FR-003
   - **Waits for**: P11-T015
-  - **Does**: Opening with drawings of what is in it, price and saving; "In dit pakket" with each dish, its price, labels and allergens, "Uitverkocht" when off; "Prijsoverzicht" with "Los besteld", "Pakketvoordeel" and "Pakketprijs"; "Zo werkt afhalen"; "Meer pakketten"; the bar on a phone.
+  - **Does**: Opening with drawings of what is in it with their number, title, first sentence, price and saving; "In dit pakket" with the rest of the text after the first sentence and each dish, its price, labels and allergens, "Uitverkocht" when off; the fact "100% halal" with "Al ons vlees is halal en wordt elke dag vers bereid."; "Prijsoverzicht" with "Los besteld", "Pakketvoordeel" and "Pakketprijs"; "Zo werkt afhalen", with as first step "Stel dit pakket samen" when there are choices and otherwise "Bestel dit pakket"; "Meer pakketten"; the bar on a phone.
   - **Done when**: The allergens of every dish in the package can be read before ordering, and every amount comes from `packages/money`.
 
 - [ ] **P11-T033** [P] Allergen settings
@@ -253,7 +253,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/reviews/index.ts`, `shop/apps/web/src/features/reviews/dish-reviews.tsx`, `shop/apps/web/src/features/reviews/review-form.tsx`, `shop/apps/web/src/features/reviews/review-action.ts`, `shop/apps/web/src/features/reviews/review-schema.ts`, `shop/apps/web/src/features/reviews/review-schema.test.ts`
   - **Lines**: FR-006
   - **Waits for**: P11-T035
-  - **Does**: Average, stars and number; 20 newest approved reviews with answer of the shop, date and "Geverifieerde koper"; the explanation of FR-022 where reviews come from, that buyers are checked against the order, that others are not, and how the score is made; link to Google. Form with stars, "Wat vond je ervan?" (2000 signs), name and email for a guest, a hidden field against spam, and today's texts. Reading the key of an order page or review link from the address without keeping it there.
+  - **Does**: Average, stars and number; 20 newest approved reviews with answer of the shop, date and "Geverifieerde koper"; the explanation of FR-022 where reviews come from, that buyers are checked against the order, that others are not, and how the score is made; link to Google. Form with stars, "Wat vond je ervan?" (2000 signs), name (245 signs) and email for a guest, a hidden field against spam, and today's texts: "Kies een aantal sterren.", "Vul je beoordeling in.", "Gebruik maximaal 2000 tekens.", "Vul je naam in.", "Vul je e-mailadres in.", "Vul een geldig e-mailadres in.", an address of at most 100 signs. The same person may review a dish more than once, as today. Reading the key of an order page or review link from the address without keeping it there.
   - **Done when**: Story 6, scenarios 1 to 3, can be followed; the form works without a mouse and keeps what was typed.
 
 - [ ] **P11-T035** [P] Receiving a review
@@ -297,7 +297,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/tests/browser/menu/dish-window.spec.ts`, `shop/tests/browser/menu/package-window.spec.ts`, `shop/tests/browser/menu/choices.spec.ts`
   - **Lines**: FR-002, FR-003, FR-004
   - **Waits for**: P11-T031, P11-T032, P01-T018, P05-T029, P12-T012
-  - **Does**: Stories 1, 2 and 5 on phone and computer, with keys only once, with reduced motion once, and closing in every way.
+  - **Does**: Stories 1, 2 and 5 on phone and computer, with keys only once, with reduced motion once, and closing in every way. Also what today's own tests guard (`tests/e2e/specs/window.spec.ts`, `ordering.spec.ts`): no sideways scrollbar in any step; the back button closes a window, the categories, the filters, the menu and the search on the same page and place; closing with the cross leaves no extra step in the history; a card that is still sliding in opens at the first tap; the same dish twice from one page counts twice.
   - **Done when**: Every scenario of the three stories has a test.
 
 - [ ] **P11-T041** [P] Browser tests: finding and reading

@@ -14,7 +14,7 @@ The private start in the project's `trials/tailwind-page` folder (theme table, t
 
 | Subject | Choice |
 | --- | --- |
-| Versions | Tailwind 4.3.5, shadcn 4.24.1 (style `base-nova`), `@base-ui/react` 1.10.0, `embla-carousel-react` 8.6.0, `lucide-react` 1.96.0, `motion` 15.0.3, Next.js 16.5.3, React 19.3.1, as in [research.md](../001-nextjs-shop/research.md), section 5 |
+| Versions | Tailwind 4.3.5, shadcn 4.24.1 (style `base-nova`), `@base-ui/react` 1.10.0, `embla-carousel-react` 8.6.0, `lucide-react` 1.96.0, `simple-icons` 16.41.0, `motion` 15.0.3, Next.js 16.5.3, React 19.3.1, as in [research.md](../001-nextjs-shop/research.md), section 5 |
 | Command | `bunx shadcn@4.24.1 add <name>`, never `npx` (C26) |
 | Data | None of its own. The layout reads through `server/content.ts` and `server/shop.ts` (P06) |
 | Tests | Vitest next to own logic; browser tests in `tests/browser/design-base/`. Written, not run |
@@ -51,6 +51,7 @@ apps/web/
     ├── app/globals.css
     ├── app/(site)/layout.tsx   joins the frame to the data
     ├── app/(site)/slots.tsx    the places other parts fill (after this part: the lead)
+    ├── components/frame/page-base.tsx   what the site and the checkout share: language, fonts, early script, providers, messages, cookie notice
     ├── app/(site)/onderdelen/page.tsx   all parts on one page, never in the mode `live`
     ├── lib/utils.ts            cn
     ├── lib/measure.ts          the one door for events, connected by P26
@@ -102,7 +103,7 @@ Where the current site uses 700 on 200 for small text, the new one uses 800. Tha
 
 Installed by name, not with `--all`, so nothing unknown comes in: `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `chart`, `checkbox`, `collapsible`, `combobox`, `command`, `context-menu`, `dialog`, `drawer`, `dropdown-menu`, `empty`, `field`, `hover-card`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `menubar`, `native-select`, `navigation-menu`, `pagination`, `popover`, `progress`, `radio-group`, `resizable`, `scroll-area`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `spinner`, `switch`, `table`, `tabs`, `textarea`, `toast`, `toggle`, `toggle-group`, `tooltip`, and the style file Typeset.
 
-Not installed: `questionnaire` (version 0.3, refused in research.md), and the parts for chat and code (`attachment`, `bubble`, `code-block`, `marker`, `message`, `message-scroller`, `trace`), because the shop has no chat. The ready blocks `login`, `signup` and `sidebar` are screens of the account and are installed by P14. Parts that no screen uses are found by Knip in the final round and removed by the lead.
+Not installed: `questionnaire` (version 0.3, refused in research.md), and the parts for chat and code (`attachment`, `bubble`, `code-block`, `marker`, `message`, `message-scroller`, `trace`), because the shop has no chat. Also left out: `direction`, which only turns a page for languages from right to left; `form`, the older wrapper around react-hook-form, because `field` does the same work here with react-hook-form and with a Server Action; and `sonner`, because shadcn's own `toast` on Base UI gives the stack, the undo and the reading out that "Messages" needs, and two kinds of message on one screen would cover each other. The ready blocks `login`, `signup` and `sidebar` are screens of the account and are installed by P14. Parts that no screen uses are found by Knip in the final round and removed by the lead.
 
 | Screen or part | shadcn first | What we add |
 | --- | --- | --- |
@@ -130,13 +131,19 @@ Not installed: `questionnaire` (version 0.3, refused in research.md), and the pa
 | Own part | Why nothing ready fits |
 | --- | --- |
 | Panel | A plain `section` with a colour and round lower corners that lies over the next one. shadcn has no page section |
-| Page title that fits | The letters depend on the longest word. CSS has no such size; `text-wrap` breaks lines, not letter size. "Fit text" packages measure in the browser and make the page jump. We count letters on the server and let CSS `min()` do the rest, as today |
+| Page title that fits | The letters depend on the longest word. CSS has `text-fit` for this, but only Chrome from version 150 knows it; Safari and Firefox do not (MDN's browser data, 26 December 2026). `text-wrap` breaks lines, not letter size. "Fit text" packages measure in the browser and make the page jump. We count letters on the server and let CSS `min()` do the rest, as today |
 | Drawings and their movements | The shop's own pictures (research.md, section 3) |
 | Entrance of parts | Motion's `useInView` sees the part and CSS moves it. Own is only the list of movements and the order in which parts of one view follow each other |
 | When the order bar hides | Looks at forms, buttons and the footer in view; no library knows our page |
 | Tilted message stack, place above the bar | Base UI's stack stays; only its CSS and its lower edge are ours |
 | Picture that follows the menu link | Two pictures sliding past each other in the direction of the link; Carousel knows no direction from a pointer |
-| Brand icons | lucide has no brand icons any more (checked in 1.96.0: `facebook` and `instagram` are not there) |
+| `use-back-closes.ts` | The back button closes the open window, panel or sheet and keeps the page and its place. Base UI knows Escape and a click beside it, not the history. The hook adds one step with `window.history.pushState`, which Next.js supports, and takes it away when the window closes in another way, so no empty step stays behind. An address that changes while the window is open is kept (`assets/scripts/utils/address.ts`) |
+| `press-guard.ts` | After a button is done, or a window went to its next step, a second press within half a second on the same button or within 24 pixels of the same spot does nothing (`utils/press-guard.ts`). A disabled button does not help: the second press lands on what came in its place |
+| `ShortText` | A text of 2 lines ends at a whole word, and after a whole ingredient when at least 60% of the text stays, without a loose "met" or "en" before the dots (`utils/whole-words.ts`). CSS `line-clamp` cuts in the middle of a word. The whole text stays for a screen reader; without scripts `line-clamp` counts |
+| `unbroken` | A number stays on one line with its word, and "16:00 tot 21:00" stays together (`utils/unbroken.ts`). CSS cannot tell which space this is |
+| Three brand icons | lucide has no brand icons any more. `simple-icons` has all but linkedin and twitter, and no logo of Google in its colours. See "Icons" |
+
+The tilted stack is one set of values for messages and for the cookie notice (P26): at most 3 cards behind the front one, their turns, their shift and the spring, from `assets/scripts/card-pile/values.ts`.
 
 The current `card-pile`, `moving-row`, `toast`, `header-bar` focus code, `popover`, `scroll-lock`, `fold` and `gliding-dialog` scripts are **not** rebuilt: Base UI and Embla do that work.
 
@@ -146,7 +153,9 @@ lucide with a line of 2.2 (arrows 2.8), round ends. One list in `components/icon
 
 `alert` TriangleAlert, `arrow` ArrowRight, `back` ArrowLeft, `calendar` Calendar, `cart` ShoppingCart, `check` Check, `chevron` ChevronDown, `clock` Clock, `close` X, `coin` CircleStar, `download` Download, `filters` Settings2, `heart` Heart, `house` House, `info` Info, `list` List, `minus` Minus, `moon` Moon, `next` ArrowRight, `outward` ArrowUpRight, `pin` MapPin, `plus` Plus, `previous` ArrowLeft, `receipt` ReceiptText, `search` Search, `sun` Sun, `trash` Trash2, `user` User.
 
-The names were chosen from the shapes in `assets/icons/line` and all exist in lucide-react 1.96.0; the builder compares each one with the current picture. Brand icons as own SVG: the ones the owner can choose for "Socials" today (facebook, instagram, linkedin, pinterest, reddit, snapchat, telegram, tiktok, tripadvisor, twitter, vimeo, whatsapp, x, youtube) and google.
+The names were chosen from the shapes in `assets/icons/line` and all exist in lucide-react 1.96.0; the builder compares each one with the current picture.
+
+**Brand icons** are the ones the owner can choose for "Socials" today, and google. `simple-icons` 16.41.0 (CC0, since 2017, 14.2 million downloads a month) has 13 of them: facebook, instagram, pinterest, reddit, snapchat, telegram, tiktok, tripadvisor, vimeo, whatsapp, x, youtube and google. Each is imported by its own name, so nothing else of the package reaches the browser. Two stay as own SVG from the current files, because the package has taken them out (looked at in 16.41.0): linkedin and the old twitter bird. The button "Doorgaan met Google" (P14) needs Google's own logo in four colours by Google's rules for that button; `simple-icons` has one colour, so that logo is the third own SVG, `google-colors`.
 
 ## Drawings
 
@@ -223,7 +232,46 @@ In `components/page/`. A part stands here when more than one part of the roadmap
 | `NoticePage`, `NoticeSign` | `views/notice` | P20 (stop link), P22 (newsletter confirmed), P23 (password) |
 | `Waiting` | `skeleton.ts`, soft fades | All |
 
+Parts of `views/components` that more than one part of the roadmap shows and that have their owner elsewhere:
+
+| Part of today | Owner | Also used by |
+| --- | --- | --- |
+| `dish-tile`, `price`, `price-deposit`, `photo-labels`, `product-labels`, `dish-notices`, `preorder-notice`, `rating-stars`, `qty-stepper`, `dish-choices`, `package-card`, `packages-row`, `order-window*`, `product-options/` | P11 | P12 to P15, P23 |
+| `amount-lines`, `summary-tax-lines`, `coupon-*`, `loyalty-summary`, `cart-count` | P12 | P13 |
+| `order-lines`, `order-facts`, the steps of an order | P13 | P14 |
+| `account-auth`, `social-login` | P14 | P13 |
+| `search-field`, `search-tips` | P15 | P23 |
+| `site-form*`, `form-card`, `form-thanks`, `form-piece` | P22 | P05 (footer), P23 |
+| `article-tile`, `article-row`, `photo-strip`, `review-slider`, `drawing-list`, `contents`, `page-rest` | P23 | P11, P12, P24 |
+| `map-canvas`, `map-card` | P26 | P13, P23 |
+
 `OpeningStatus` gets the hours, the days with other hours and the server's moment, and decides the text in the browser each minute: "Nu open tot", "Vandaag open van ... tot ...", "Morgen open van ... tot ...", "Nu gesloten", "Vandaag gesloten". Time is always Europe/Amsterdam, with `@date-fns/tz`. The server prints a text that stays true all day, so a page from the cache is never wrong.
+
+### Waiting
+
+| Subject | Rule of today (`skeleton.ts`, `cart-skeleton.ts`, `width-glide.ts`) |
+| --- | --- |
+| What waits | Only what will change: in a cart the amounts, not the whole page. Pictures and buttons become a soft shape of their own size, words a soft line per sentence, small marks go away |
+| Shortest time | Once shown, at least 0.4 seconds, so nothing flashes |
+| Together | All shapes breathe in the same beat. They come in 0.18 seconds and go in 0.38 |
+| A number that changed | Its place glides to the new width in 0.22 seconds, so the words beside it do not jump |
+| The number at the cart | Three soft dots |
+| Screen reader | The part is `aria-busy` and is read once, when it is ready |
+| Going back to the page | A page that the browser kept in memory (`pageshow`) shows no waiting shapes, no busy button and no open window |
+| Too long | After 20 seconds (10 for reading in the background, 30 for a form): "Dit duurt te lang. Controleer je internet en probeer het opnieuw." Any other fault has its own text |
+
+### Lists
+
+What `assets/scripts/listing` does today counts for every list (articles, order page, packages, orders, points, saved dishes, search):
+
+| Subject | Rule |
+| --- | --- |
+| Typing | Waits 0.3 seconds, Enter sends at once. A cross clears the word and keeps the focus in the field |
+| History | The first word or choice makes a new step, more typing changes that step. The back button brings back word, choices and page |
+| Choosing | The chosen button and the marker move at once. When the answer fails they go back, with a message; the old list stays |
+| A row of choices that is wider than the screen | A chosen button that is cut off scrolls to the middle |
+| Another page of the list | The start of the list comes under the header, the marker glides to the number, and the first result gets the focus |
+| Waiting | Only the results and their number fade; an answer that comes late never replaces a newer one |
 
 ## Frame
 
@@ -232,10 +280,12 @@ In `components/page/`. A part stands here when more than one part of the roadmap
 | Skip link | First on the page, "Naar inhoud" |
 | Header | White bar that floats, 56 pixels high on a phone and 76 on a computer. Logo to the home page (`company.logo` of `GET /settings`), navigation from 1081 pixels, search, account (from 1081), cart with number, "Menu" and "Sluiten" below 1081 |
 | Panels | Four layouts: `dishes`, `bundles`, `menu`, `shop`. The panel opens by its lower edge in 550 ms. `bundles` and `shop` are dark. It opens on click, not on hover: Base UI's reason `trigger-hover` is refused in `onValueChange` |
-| Panel content | Links of the menu; packages when "Pakketten in submenu" is on; menu sections when "Menusecties in submenu" is on; for the ordering page also main categories that no link names. "Tekst overzichtslink" or "Bekijk alles" below; for `shop` also address and pickup hours |
+| Panel content | Links of the menu; packages when "Pakketten in submenu" is on; menu sections when "Menusecties in submenu" is on; for the ordering page also main categories that no link names, when they have a dish and are not hidden for the header ("Hier niet tonen"), with the photo of their first dish that has one. A link whose picture is that of a package shows the square photo of that package. "Tekst overzichtslink" or "Bekijk alles" below; for `shop` also address and pickup hours |
 | Phone menu | Folding groups, one open; small photos for dishes and packages; "Account" or "Inloggen", "Contact" |
 | Order bar | "Bestel online" goes to the ordering page, and on the ordering page to its dishes. "Thuisbezorgd" with an arrow outward, new tab, only with a link in the settings. A page can bring its own bar (catering, cart, checkout) or none (menu board), see below |
+| It never moves by itself | Without scrolling it does not come or go. Along a page it leaves at most once on the way down and comes back at most once on the way up. It returns after an order by keyboard and still leaves for the footer |
 | When it hides | Rules of `order-bar/regions.ts`, `bar-way.ts`, `operated.ts` and `scroll-retreat.ts`: away near a form or a rival button, away from the footer on, away while reading down past 40% of the first screen, back when scrolling up, never for less than 60% of a screen |
+| Ordering is off | Account and cart stay in the header, and lead to pages that say that ordering is off. The order bar hides "Bestel online" and keeps "Thuisbezorgd"; without a Thuisbezorgd link the bar stays away. The other links "Bestel online" on pages become "Bekijk ons menu". Whether ordering is on comes with `GET /settings` |
 | Messages | See below |
 | Footer | Links in two columns, "Bezoek ons" with hours and route, "Contact" with phone, WhatsApp and email, "Volg ons", "Pakketpunt" with partner logos, line that draws itself, newsletter, legal links, year and shop name, large logo |
 | Footer on the home page | Same footer as last layer of the stack; the home page (P23) gives its edge |
@@ -252,13 +302,18 @@ A page cannot hand values up to its layout in Next.js. So:
 | Footer as last layer of the home page | `FooterEdge`: a small context in the frame. The home page writes where its last layer ends, bar and footer read it. Without it the footer's own place counts |
 | Colour of the last panel under the footer | CSS `:has()` on the last panel, as today |
 
+### One base for two layouts
+
+The site and the checkout (P13) each have an own root layout, because the checkout has no navigation, bar or footer. What both need stands once, in `PageBase`: `lang="nl"`, theme, fonts, the place `early` as the first script of the head, `providers` around everything, the messages, `messagesFromCart` and `consent`. Each layout is only `PageBase` with its own frame inside. So Tag Manager can never start on one of the two without the refused-by-default signals (P26), and coupon, points and amounts of P12 always have their provider. The page for the render service (P24) and Payload's admin use neither.
+
 ### Places for other parts
 
 `app/(site)/slots.tsx` has one named place each. An empty place leaves a working page: the header's search, account and cart are plain links to `/?s=`, `/account/` and `/cart/`.
 
 | Place | Filled by |
 | --- | --- |
-| `providers`, around all pages | P11 (visitor), P12 (cart) |
+| `early`, first script in the head of both layouts | P26 |
+| `providers`, around all pages of both layouts | P11 (visitor), P12 (cart) |
 | `search` | P15 |
 | `cartCount`, `messagesFromCart` | P12 |
 | `account` | P14 |
@@ -286,20 +341,99 @@ After this part is merged, the lead owns the file and adds a line at each merge.
 | Replace | All messages of one `source` (page, cart, checkout, form, list, saved dishes) can be replaced at once, as after each checkout answer |
 | Place | Above order bar, open window, focused field and keyboard: the frame writes `--toast-floor` |
 | Reading out | `priority: 'high'` for errors, `low` for the rest |
+| Place while it stands | Chosen before the first frame and then kept: a message never slides in from behind the bar and never touches it. It may stand up to 120 pixels higher, so that it covers no button or field |
+| A window opens | Confirmations leave, or go when they would lie over the window; an error comes along into the window and stands above its foot. When the window closes, what is left returns to its place on the page |
+| Keyboard | Escape closes the front one. After closing, the focus goes to the next message, or back to where it came from |
+| Least time | At least 1.2 seconds in view after waiting for the mouse, the focus or the tab |
+| Higher than the screen | The open stack scrolls between header and floor |
 | Open the stack | Point, F6, or the round button with the number: "Alle ... meldingen tonen" and "Meldingen inklappen" |
+| A part of the page cannot load | `showMissingPart()`: "Dit onderdeel kon niet worden geladen." with the button "Pagina vernieuwen". It stays until closed and comes once per page. Used when a file of the site cannot be loaded, which can also happen when a page stays open during a release: search (P15), map (P26), windows of dishes and packages (P11) |
+
+## Today's look, by file
+
+"Looks as today" is measured against the style files of the current shop. Each file has one task that takes it over; the same table stands in the plan of each part with screens. The files of `base`, `layout`, `components` and `shared` that are not named here belong to the part that is named behind them.
+
+| Files under `assets/styles/` | Task |
+| --- | --- |
+| `abstracts/_colors.scss`, `_variables.scss`, `_mixins.scss`, `_functions.scss`, `_scale.scss`, `base/_scale.scss` | T001 |
+| `base/_fonts.scss`, `_general.scss`, `_helpers.scss`, `_typography.scss`, `layout/_print.scss`, `vendor/_reboot.scss` | T002 |
+| `_entrance-tools.scss`, `layout/_underline.scss`, `article/_content.scss` | T003 |
+| `layout/_action.scss`, `_choice-chips.scss`, `shared/_step-buttons.scss`, `components/_product-labels.scss` | T005 |
+| `layout/_field.scss`, `_field-grid.scss`, `_checkbox.scss`, `_choice-list.scss`, `_calendar.scss`, `base/_placeholders.scss` | T006 |
+| `layout/_window.scss` | T007 for the frame, P11-T012 to T014 for what is inside |
+| `shared/_trail.scss`, `_pager.scss`, `_questions.scss`, `_moving-row.scss` | T008 |
+| `shared/_opening-hours.scss`, `vendor/woocommerce/_notices.scss` | T009 |
+| `layout/_toast.scss`, `shared/_card-pile.scss` | T010; the pile also P26-T006 |
+| `shared/_drawing.scss`, `_turning-drawing.scss` | T012 |
+| `components/_entrance.scss` | T014, T015 |
+| `layout/_panels.scss`, `shared/_opening.scss`, `_section.scss`, `_page-title.scss`, `_page-actions.scss`, `abstracts/_page-title.scss`, `components/_words.scss`, `_parts.scss`, `_arrow-link.scss` | T019 |
+| `shared/_category-cards.scss`, `home/_steps.scss` for the step list | T020 |
+| `shared/_list-bar.scss`, with the status and the empty list in it | T021 |
+| `shared/_status.scss`, `_contact-details.scss` | T022 |
+| `notice/` | T023 |
+| `layout/_skip-link.scss`, `_header-bar.scss` | T024, T025; the search panel in it P15-T015 |
+| `layout/_order-bar.scss` | T026 |
+| `layout/_footer.scss` | T027 |
+| `components/_skeleton.scss` | T030 |
+| `layout/_product-options.scss` | P11-T011 |
+| `layout/_site-form.scss`, `shared/_form-card.scss` | P22-T004, T005 |
+
+Not taken over: `vendor/_bootstrap.scss`, `_bootstrap-functions.scss`, `vendor/woocommerce/_woocommerce.scss` and `layout/_zoom.scss`. Bootstrap and WooCommerce's own screens go away, and the browser's own zoom does the rest.
+
+### Screens on which every page is looked at
+
+Today's styles have own rules for more than width. Each page is looked at on all of these:
+
+| Name in the theme | Screen | What is different |
+| --- | --- | --- |
+| Usual | 390 by 844, 1280 by 900, 1600 by 1000 | |
+| Edges of a width | 801, 960, 1080, 1081 and 1180 wide | Computer layout with less room (`narrow`, `tablet`) |
+| `short`, `smallest` | Phone of at most 740 and at most 600 high | Less air, smaller drawings, buttons of 44 pixels; the first screen still holds title and button |
+| `low`, `lowest` | Computer of at most 800 and at most 700 high | Openings and layers get lower |
+| `beside` | 600 to 800 wide and higher than 740 | Photo beside the words |
+| `upright` | Tablet of 801 to 1180 wide, standing | Photo above, two columns |
+| Lying phone | 844 by 390 | The order bar stays away when the page is wider than half its height and at most 480 high |
+| `large-text` | At most 310 wide, which is also a phone with letters of 125% and more | One column, buttons that wrap |
+
+### Without scripts
+
+| Part | Without scripts |
+| --- | --- |
+| Order bar | Stands there. While scripts are on their way it waits, and after 3 seconds it shows by itself, also when they never come |
+| Messages of a page | Stand above the bar, without a cross, and can be scrolled |
+| Rows that slide | Scroll sideways; the step buttons are left out |
+| Folding parts, contents list, "Meer" on the menu card, departments | Open, without their button |
+| Reviews | All below each other |
+| Button that can only work with a script (map, copy a code, clear a word, close, heart) | Left out |
+
+The part that owns the screen builds it; the browser test of that part opens its pages once without scripts.
 
 ## Reachable for everyone
 
 | Subject | Rule |
 | --- | --- |
-| Focus | Ring of 3 pixels, 3 pixels away, in 700, on dark ground white |
+| Focus | Ring of 3 pixels, 3 pixels away, in 700, on dark ground white. After a click or a tap no ring shows on a part that gets the focus by itself, such as the title of a window; a field always shows its ring (`:focus-visible`) |
+| Field in view | A field that gets the focus after a mistake stands with its label and its text between header, order bar and keyboard. It moves only when it does not, smoothly with motion, and stops when the visitor scrolls. With the keyboard open below a form in the footer, the page is long enough to bring the field above it |
 | Focus not covered (2.4.11) | `scroll-margin` for header and order bar on every control, as today |
 | Size (2.5.8) | At least 44 by 44 pixels, also for links in the footer |
 | Drag (2.5.7) | Every row that slides has step buttons |
 | Movement (2.2.2, 2.3.3) | Reduced motion stops all; nothing moves by itself for more than 5 seconds |
 | Colour (1.4.1, 1.4.3, 1.4.11) | "Colours together"; a state also has a mark or a word |
 | Zoom (1.4.4, 1.4.10) | 200% text and 320 pixels wide without sideways scrolling |
-| Language | `lang="nl"`; Dutch names on every button with only an icon |
+| Language | `lang="nl"`; Dutch names on every button with only an icon, by the table "Names" below |
+
+### Names
+
+Today's names for what has no text of its own. `<...>` is filled in. A part that adds such a button takes its name from here or writes it in its own spec.
+
+| Where | Name |
+| --- | --- |
+| Header | "`<winkel>`, naar de homepage", "Hoofdnavigatie", "Zoeken", "Zoeken sluiten", "Account" or "Inloggen", "Winkelmandje" with the number, "Menu", "Sluiten" |
+| Rows and photos | "Vorige `<wat>`", "Volgende `<wat>`", "Foto 2" |
+| Lists | "Zoekterm wissen", "Verwijder filter `<naam>`", "Vorige pagina", "Volgende pagina", "Pagina 3" |
+| Amount | "Aantal `<gerecht>`", "Verhogen", "Verlagen", "Verwijderen uit winkelmandje" at 1, "`<gerecht>` bestellen" for the plus on a card |
+| Taking away | "Verwijder `<gerecht>`", "Verwijder pakket `<naam>`", "Verwijder adres: `<naam>`" |
+| Other | "Kruimelpad", "Inhoud", "Meldingen", "Bewaar in verlanglijst", "Bewerk adres: `<naam>`", "Maak `<naam>` het standaardadres", "Accountnavigatie" |
 
 SC-013 covers all main flows. This part finishes it in two ways: its parts are right by themselves, and `tests/browser/fixtures/accessibility.ts` gives every other part one function that checks an open page, with a keyboard walk. The final round runs it on every flow.
 

@@ -101,6 +101,8 @@ The list of fields is one typed list per form in `packages/shared`: `RequestForm
 | Newsletter that waits | "Je aanmelding is ontvangen. De e-mail met de link om hem te bevestigen komt later. Op een drukke dag is dat morgen." |
 | Newsletter failed, cancelled | "Aanmelden is niet gelukt. Probeer het later opnieuw.", "Je aanmelding is niet verwerkt. Neem contact met ons op als je je wilt aanmelden." |
 
+**Choosing the date.** The calendar opens on focus and click, except when the focus came because of a mistake, and shows the month of the date in the field, or of tomorrow. Below the field, above it when there is no room, and never over its label. Arrow down goes into it; arrows go a day or a week, Page Up and Page Down a month; Enter chooses and goes back to the field; Escape closes. Days before tomorrow are off, the earlier month too. A date can also be typed: the calendar follows it. On a phone the keyboard stays away. shadcn's Calendar has the keys and the grid; the field around it is a Popover.
+
 The autofill names are `name`, `tel` and `email`; the date has none. The thanks get the focus and are read out by a screen reader.
 
 ## Taking a request
@@ -207,17 +209,18 @@ The first attempt runs right after the form, within the same request and at most
 | --- | --- |
 | Done | "Je bent aangemeld": "Leuk dat je erbij bent! Vanaf nu krijg je onze nieuwsbrief. Afmelden kan altijd, onderaan elke e-mail." |
 | Failed | "Aanmelden niet gelukt": "Deze link is verlopen of al gebruikt. Meld je onderaan deze pagina opnieuw aan.", button "Opnieuw aanmelden" |
+| All three | Title of the browser tab as the heading; breadcrumb "Home", "Nieuwsbrief"; the envelope as drawing |
 | Brevo silent | "Even geduld": "We konden je aanmelding nu niet afronden. Klik over een paar minuten opnieuw op de link in de e-mail." |
 
 **`set-newsletter`**, from the account (P14) with the customer: on follows steps 1 to 5 at once and answers `on`, `invited`, `busy` or `failed`. Off removes the choice, the consent, waiting signups and an open invitation first, then takes the address off Brevo's list. If Brevo refuses, a row in `outside_copy` (service `brevo`) lets the job `outside-copies` try again, and `opt_out_failed` is raised when the row is 7 days old.
 
 **From Brevo.** `POST /wp-json/mino/v1/newsletter/brevo?token=<secret>`: compared in constant time, 60 a minute, at most 64 kB and 500 events. Only `unsubscribe` does something: `opt-out` cancels signups, switches the account off, removes the consent and writes `message_refusal`. Wrong secret 401, storage fault 503 so Brevo sends it again, everything else 200.
 
-**After a pickup.** `subscribers/brevo/picked-up.ts` on `shop.order.picked_up`: only a customer with an account, the newsletter on and a stored time of consent. It sends `FIRSTNAME`, `LAST_ORDER_AT` (day in Amsterdam) and `ORDER_COUNT` (orders picked up). An address Brevo does not know counts as done. The fingerprint in `outside_copy` prevents a second call; a fault is tried again by the job `outside-copies`.
+**After a pickup.** `subscribers/brevo/picked-up.ts` on `shop.order.picked_up`: only a customer with an account, the newsletter on and a stored time of consent. It sends `FIRSTNAME`, `LAST_ORDER_AT` (day in Amsterdam) and `ORDER_COUNT` (orders picked up). An address Brevo does not know counts as done. The fingerprint in `outside_copy` prevents a second call; a fault is tried again by the job `outside-copies`. That job also looks for orders picked up in the last 7 days whose customer has the newsletter on and no row of that pickup, so an event that got lost is repaired.
 
 **`outside-copies/brevo.ts`** is this part's one file for P04's job, made with `defineOutsideCopy`. It sends an open opt-out or contact update again after 5, 10, 20 and 40 minutes and then every hour, for at most 7 days. After that the row is closed; for an opt-out `opt_out_failed` is raised. An opt-out always goes before an update of the same address.
 
-**The template.** `prepare-template` puts P20's mail `newsletter_confirm` with Brevo's `{{ params.DOIurl }}` in Brevo under the name of today, with the tag `optin`, and checks that Brevo accepted it as a double sign-up template. Its number is stored in `newsletter.brevoTemplateId`. It runs only by the command of P28, on the owner's word.
+**The template.** `prepare-template` puts P20's mail `newsletter_confirm` with Brevo's `{{ params.DOIurl }}` in Brevo under the name of today, with the subject and the sender of today and the tag `optin`, and checks that Brevo accepted it as a double sign-up template. Its number is stored in `newsletter.brevoTemplateId`. It runs only by the command of P28, on the owner's word.
 
 **Outside live** the Brevo client answers from a pretend Brevo (`mayLeave`, P01). Nothing leaves the computer.
 
@@ -230,6 +233,16 @@ The first attempt runs right after the form, within the same request and at most
 | `set-newsletter` | Account (P14) |
 | `findRequestsOfPerson`, `eraseRequestsOfPerson`, `forgetContact` | Finding, copying and erasing by email or phone (P21) |
 | `send-signup`, `prepare-template` | Commands (P28) |
+
+## Today's look, by file
+
+"Looks as today" is measured against these files of `assets/styles/`, on the screens of P05's plan ("Screens on which every page is looked at") and once without scripts ("Without scripts"). What they share is P05's.
+
+| Files | Task |
+| --- | --- |
+| `layout/_site-form.scss`, `shared/_form-card.scss` | P22-T004, T005 |
+| `catering/_start.scss` | P22-T005 |
+| `catering/_amounts.scss` | P22-T006 for the block, P23-T023 for the page |
 
 ## Limits and faults
 

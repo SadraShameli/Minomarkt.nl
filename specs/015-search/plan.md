@@ -14,7 +14,7 @@ Nothing here was run. Read on this date: today's code, Medusa's own search packa
 | --- | --- | --- |
 | Keeping both lists up to date | Medusa's Search Module: starts at events, fills a new list next to the old one, changes over at once, keeps the old one when filling fails | Two definitions with our documents |
 | Algolia behind that module | Medusa's `AbstractSearchProviderService`, by its official guide, and `algoliasearch` 5 | The provider: eight small functions |
-| Search in the browser | react-instantsearch 7.49.1, its hooks for field, results and settings | Its look, in shadcn |
+| Search in the browser | react-instantsearch 7.57.0, the newest of version 7 (14 December 2026). Version 8 came out on the same day and is left alone: too young (C3). Its hooks for field, results and settings | Its look, in shadcn |
 | Search when Algolia is down | The same module with Medusa's own PostgreSQL provider (`@medusajs/medusa/search-postgres`), in Dutch: parts of the last word, spelling mistakes, weights | Extra words |
 | Pages and articles as records | `@payloadcms/plugin-search`: keeps one record per page, removes drafts and deleted ones | Text without blocks that only show dishes |
 
@@ -109,12 +109,21 @@ Same fields and settings as today, so the same words find the same dishes. A cha
 | Where it looks, in order | `dishName`; `title,titleWords`; `categories,categoryWords`; `excerpt,excerptWords`; `content` |
 | Order of results | typo, geo, words, filters, attribute, weight, proximity, exact, custom: weight high to low, sales rank low to high |
 | Language | Dutch: plurals equal, small words left out |
+| Compound words | `decompoundedAttributes: { nl: ["dishName", "title", "excerpt", "categories"] }`: Algolia splits Dutch compound words by itself, in records and in what is typed. Each name in it also stands in the attributes above, as Algolia asks |
 | Spelling | `min`, not for vegan, veganistisch and halal |
 | Nothing found | All words optional |
 | Synonyms | One word to one word as `altCorrection1`; the rest is in the extra words |
 | Only for filtering or never given out | Kind is a filter; sales rank and extra words are never given out |
 
-**Extra words.** Algolia only finds words from their start, and synonyms do not work on half typed words. So each dish also gets the parts of its long words ("kipshoarma" gives "kip" and "shoarma"), the kind of meat, joined forms ("kipburger"), and synonyms. The 23 groups of equal words, the 4 one-way words and the lists of parts move unchanged from `src/Search`. Our own search uses the same extra words, which gives it synonyms too.
+**Compound words.** Algolia finds words from their start. For the parts inside a word it has a Dutch dictionary of its own, and `compounds` entries for the words of our menu that are not in it, such as "kipshoarma" = "kip" + "shoarma". A part must stand in the word itself, and an entry with only the word itself prevents a wrong split. **One dictionary counts for every list of the same Algolia account** ([guide](https://www.algolia.com/doc/guides/managing-results/optimize-search-results/handling-natural-languages-nlp/how-to/customize-segmentation)), also for the list of the old shop. So:
+
+| | |
+| --- | --- |
+| Who writes it | Only `upsertIndex` of our provider, only in the mode `live`, with `saveObjects` on the dictionary `compounds`; every entry has an `objectID` that starts with `mino-`. Entries of ours that are not in the code any more are removed; others are never touched |
+| Test systems | Use an Algolia account of their own, so they may write it too and never reach the live one |
+| Way back | The old shop reads its own list, which does not ask for splitting in its records. A command of P28, `search forget-compounds`, takes our entries out if the old shop finds something else than before |
+
+**Extra words.** What the dictionary cannot do, stays in the record: joined forms of words that stand apart ("kipburger" for a burger with chicken), the kind of meat, and synonyms, which do not work on half typed words. Our own search on PostgreSQL knows no compound words at all, so its documents also get the parts of long words, from the same list as the dictionary. The 23 groups of equal words, the 4 one-way words and the lists of parts move unchanged from `src/Search`. Our own search uses the same extra words, which gives it synonyms too.
 
 **Allergens are found but never promised.** A search for "gluten" finds dishes that contain it, as today.
 
@@ -158,6 +167,17 @@ Medusa waits for `reindex` and passes the error on. So `refresh-search` catches 
 
 The key that may write stays in Medusa. The browser gets only the search key.
 
+## Today's look, by file
+
+"Looks as today" is measured against these files of `assets/styles/`, on the screens of P05's plan ("Screens on which every page is looked at") and once without scripts ("Without scripts"). What they share is P05's.
+
+| Files | Task |
+| --- | --- |
+| `search/_opening.scss`, `_magnifier.scss`, `_start.scss`, `_notice.scss` | P15-T017 |
+| `search/_section.scss`, `_pages.scss` | P15-T016 |
+| `search/_form.scss` | P15-T018 |
+| `shared/_search-tips.scss`, `components/_search-field.scss`, and the search panel in `layout/_header-bar.scss` | P15-T014, T015. While the list below a field is open, the order bar is away |
+
 ## Limits and faults
 
 | What | Handling |
@@ -166,6 +186,7 @@ The key that may write stays in Medusa. The browser gets only the search key.
 | Algolia down while sending | The old document stays. The job `outside-copies` tries again after 5 minutes, without end; the error is in `outside_copy` and shows under "Status" |
 | Wrong or empty key, or the credit is used up | Our own search is used. The alert `keys_unreadable`, once a day |
 | The name of the list is no longer there, on a page that was open for more than a day | Counts as an error of Algolia: the fallback answers, and the page asks the settings again |
+| The script of the search cannot be loaded | `showMissingPart` of P05, and the form opens the search page |
 | Someone sends very many words | The limit "Own search", 300 in 1 hour per visitor; a word above the length in spec.md gives no question |
 | A rebuild stops halfway | The old list stays in use, because Medusa changes over only when the new one is full. The next one starts again |
 | A rebuild finds far fewer documents than the list holds | It stops, the old list stays, alert `search_refresh_refused` |
@@ -177,7 +198,7 @@ The key that may write stays in Medusa. The browser gets only the search key.
 | --- | --- |
 | Provider for Algolia | Medusa has an official way to write one and none is ready ("Why a provider") |
 | `seed` and `consume` | Medusa's helpers `graphSeed` and `graphConsume` read plain fields. Ours add words, packages, and pages of another program |
-| Extra words | Algolia has no parts of words in Dutch compounds that fit our dishes, and synonyms need whole words. The lists exist and are tuned to this menu |
+| Extra words | Parts of compound words at Algolia come from Algolia itself. Own are only joined forms, kinds of meat and synonyms for half typed words, and the parts for the search on PostgreSQL. The lists exist and are tuned to this menu |
 | Search client with a fallback | react-instantsearch takes any client; a switch between two sources is not in it |
 | Magnifier, typing words | The shop's own movement |
 

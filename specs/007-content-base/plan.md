@@ -116,6 +116,7 @@ The planned job loads the person from `users` without our sign-in (read: `versio
 | --- | --- | --- |
 | Kinds | JPEG, PNG, WebP, AVIF, GIF, SVG | Everything Payload can rewrite, and SVG, which it checks. Another kind would keep its hidden data |
 | Size | 20 MB per file, one limit in `upload.limits.fileSize`, with `abortOnLimit` | Phone photos fit. Payload answers 413 |
+| Large files and the proxy | `/api/media` and everything below it stand outside the `matcher` of `proxy.ts` (L010) | When a proxy runs, Next.js keeps only the first 10 MB of a body and passes that on without an error (read: Next.js docs, `proxyClientMaxBodySize`), so a photo of 12 MB would be cut off. The setting that raises this is called experimental there, so the matcher is the way. The proxy has nothing to do for these addresses |
 | Rewriting | `formatOptions` with WebP at quality 95 | Rewriting is what removes the hidden data. WebP keeps see-through parts and moving pictures; JPEG would lose them |
 | Many pixels | At most 6,000 pixels on the long side, through `resizeOptions` with `withoutEnlargement` | One original for screen and print |
 | Files from another address | `pasteURL: false` | The server never fetches an address that someone types |
@@ -242,6 +243,6 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 | The preview code on `GET /dishes/:address` and `/packages/:address` | store-api.md; content.md, "Preview, planning and versions" |
 | Payload's `/api`, the photo files, `/staff/start`, `/staff/callback`, `/staff/leave`, `/voorbeeld/` | machine-addresses.md, "Addresses for visitors" |
 | svgo, sharp and Payload's own packages | research.md, section 5; the lead installs them (L008) |
-| `make-lists.ts` in the local start, the image and the type check, and the photo settings in `next.config.ts` | content.md, "Page blocks"; the lead places both (L010) |
+| `make-lists.ts` in the local start, the image and the type check, and the photo settings in `next.config.ts` | content.md, "Page blocks"; the lead places both (L010), and leaves `/api/media` out of the proxy's `matcher` |
 | `question-groups`, summary, `oldId`, the limit "Page password" | data-model.md, "What Payload keeps"; store-api.md, table of new limits |
 | Payload's migrations | Once, by the lead (L015) |

@@ -40,7 +40,7 @@ FR-055 also names dishes, packages, their import and export (built in P10), open
 ### Photos
 
 7. **Given** a photo from a phone with a place in it, **When** it is uploaded, **Then** the stored file has no place, time or camera in it, and stands upright.
-8. **Given** a file that is called `.jpg` but is something else, a file of a kind that is not on the list, or one that is too large, **When** it is uploaded, **Then** it is refused with a Dutch reason and nothing is stored.
+8. **Given** a file that is called `.jpg` but is something else, a file of a kind that is not on the list, or one that is too large, **When** it is uploaded, **Then** it is refused with a Dutch reason and nothing is stored. A photo of up to 20 MB is stored whole.
 9. **Given** an SVG with a script in it, **When** it is uploaded, **Then** the script is gone. What cannot be cleaned is refused.
 10. **Given** a photo that is used on a page, a dish, a category and a package, or as the logo or the photo of the business in the settings, **When** the owner puts a new file under it, **Then** all of them show the new photo within one minute.
 11. **Given** folders in folders, **When** the owner moves a folder into itself or into a folder below it, **Then** it is refused.

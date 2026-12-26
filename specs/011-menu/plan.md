@@ -49,6 +49,8 @@ Nothing here was run. Facts about today's shop come from its code, facts about M
 | Drawn bag, magnifier and dishes | None | The shop's own drawings, from the design base |
 | Order bar at the bottom of a phone | Button in the bar of the design base | None here; the bar is P05's |
 
+Movements of this part, each with the values of P05: cards and rows come in (`card`, `row`, `dish`), the window comes from below or in the middle and its steps slide, the marker of the categories and of the guide glides, a list fades out and in, the dishes in the drawn bag change with the category, the counter opens from the plus, a small photo changes the large one, the total glides to its new width.
+
 Waiting: buttons show nothing extra. Lists, prices and windows use Skeleton with a soft fade. With reduced motion everything changes at once and nothing moves by itself.
 
 ## Files
@@ -73,11 +75,15 @@ Other features use only `features/menu/index.ts`, `features/dish/index.ts` and `
 
 ### How the window and the cart know each other
 
-The window must add to the cart (P12), and the cart opens the window to change choices. To keep one direction, this part defines `OrderActions` in `features/menu/order-actions.ts`: `addDish`, `changeDish`, `addPackage`, `changePackage`, `setAmount`, `amountOf` and `isBusy`, each returning a `CartView` or a `ShopProblem`. The cart gives the working version through its provider. P11 imports nothing from P12.
+The window must add to the cart (P12), and the cart opens the window to change choices. To keep one direction, this part defines `OrderActions` in `features/menu/order-actions.ts`: `addDish`, `changeDish`, `addPackage`, `changePackage`, `setAmount`, `amountOf`, `countOf` (the number in the whole cart) and `isBusy`, each returning a `CartView` or a `ShopProblem`. The cart gives the working version through its provider. P11 imports nothing from P12.
 
 ### Cached pages and one visitor
 
 Pages come from the cache and hold nothing of one visitor (content.md). `VisitorProvider` loads allergens and saved dishes after the page is there, and only for a signed-in visitor. Warnings and hearts fade in without moving anything. The server checks allergens again at every add, so a slow warning can never lead to a wrong order. `VisitorProvider` fills the place `providers` in `slots.tsx`, next to the cart's.
+
+The list of a visitor never stands in an address: the filter `_product_allergens` holds what somebody chose in the filters, not what the account keeps.
+
+Whether ordering is on comes with the settings of the cached page. Only when it is off, `VisitorProvider` asks once per page whether this visitor may order after all, which is true only for the owner's own test order. It asks through its property `readOrdering`. This part only defines that property; P13-T029 makes the function, and the lead puts it in at the place `providers`. Without it the answer is no, so this part can be built and merged first. Normally this costs no request.
 
 `GET /me/allergens` gives the list with the state of its consent: given, or still to be asked. The second is a list from the old shop, with an empty time. It warns and refuses in the same way. P14 asks the question; the answer goes through `POST /me/allergens` of this part: yes writes time and text, no deletes the list.
 
@@ -87,18 +93,47 @@ Pages come from the cache and hold nothing of one visitor (content.md). `Visitor
 | --- | --- |
 | "vanaf" | Only when a required group has available answers with different prices |
 | Action on the dish page | Choices: window. No choices: straight into the cart with an amount. Not orderable: "Bekijk alle gerechten" |
+| Order of groups | Required groups first, then the others, each in their own order. A group that depends on another stands directly below that one. A group without choices, or one that is not published, is left out |
+| Start answer | The choice that is linked to an ingredient of this dish, in a group with one answer; else the default; else, for a required group, the first available one |
+| How a chosen answer is written | Alone, such as "Knoflooksaus"; "Geen", "Ja" and "Nee" with the name of their group in front. `choiceText` in `features/menu`, used by cart, order page, receipts and mails |
 | Order of dishes | First the block's categories in their order, then the dish's own position |
 | Filters | Within one filter "or", between filters "and"; "Vegetarisch" and "Pittig" together mean both |
 | Address of one category | Its own page `/product-category/<category>/`; several categories stay in the parameter |
-| Pizza kinds | Shown as one category "Pizza's" with the kinds as a row; the rule uses the kind of the category |
+| Groups of categories | Pizza kinds, by the kind of the category, and every link in the main menu that names two or more categories, today also `drinken,nagerechten` and `wraps-en-broodjes,turkse-pizza-s`. A group has the title of the link, its own breadcrumb, a row of its kinds and a button for everything: "Alle pizza's" for pizzas, "Allebei" for two kinds, otherwise the title. P25 takes title and breadcrumb from the same function |
+| Text of a card | The short text of the dish. Without one, the names of its ingredients with a comma, except when the name of the dish already holds them all. One function in Medusa (T002), so cards, dishes in a package and the menu for Google (P27) never differ |
+| Packages filter | When no package holds a burger, the choice for the burger category is called "Patat en snacks" |
 | Ingredients in the filter | The 16 most used, the rest behind "Toon alle 98 ingrediënten", in order of the alphabet |
 | Dishes per page | 12 on the order page, 6 packages per page, rows of at most 6, chosen dishes at most 12, reviews 20 |
 | Related dishes | Next dishes of the same kind, then in turn drinks, salads and desserts; own title, text and link of the dish when filled |
 | Packages row on the order page | Packages with a dish of the chosen category; none fits: all chosen packages |
 | Largest amount of a package | What the limits per dish and per order still allow |
-| Package price in the window | Package price on the basic dish prices, plus extra costs of choices times the amount of that dish |
+| Package price in the window | Package price on the basic dish prices, plus extra costs of choices times the amount of that dish; the whole times the number of packages. From `packages/money`, as everywhere |
+| What a counter says to a screen reader | The group is named "Aantal Kapsalon"; the number is read out after each change. A dish with choices says "2 in je winkelmandje" behind its button |
 | Best sold dishes per category | `Menu` names per category the ids of the 4 dishes with the best `sales_rank` that are on sale. P15 fills the rank (`count-sales-rank`); without a rank the own order counts. P23 uses it below articles |
 | Text on the order button | "Bestellen", "Volgende" inside a package, "Opslaan" when changing |
+
+## Today's look, by file
+
+"Looks as today" is measured against these files of `assets/styles/`, on the screens of P05's plan ("Screens on which every page is looked at") and once without scripts ("Without scripts"). What they share is P05's.
+
+| Files | Task |
+| --- | --- |
+| `catalogue/_opening.scss`, `_bag.scss`, `_layout.scss`, `_list.scss`, `_about.scss`, `shared/_cart-link-bar.scss` | P11-T020 |
+| `catalogue/_bar.scss`, `_sheet.scss`, `_chips.scss`, `shared/_side-list.scss`, `_dish-drawing.scss` | P11-T019 |
+| `catalogue/_filters.scss` | P11-T018 |
+| `catalogue/_dishes.scss`, `shared/_dish-tile.scss`, `components/_photo.scss`, `_price-from.scss`, `_price-deposit.scss` | P11-T005, T008 |
+| `shared/_dish-tiles.scss` | P11-T009 |
+| `shared/_package-card.scss`, `_package-price.scss` | P11-T010 |
+| `shared/_photo-labels.scss`, `components/_dish-notice.scss`, `_preorder-notice.scss` | P11-T006 |
+| `components/_wishlist-toggle.scss` | P11-T007 |
+| `components/_qty-stepper.scss` | P11-T005 |
+| `components/_dish-choices.scss` | P11-T011 |
+| `menu/` | P11-T027, T028; the opening, the ordering panel and the facts P23-T030 |
+| `product/_opening.scss`, `_photos.scss`, `_price.scss`, `_order.scss`, `_bar.scss` | P11-T030 |
+| `product/_usage.scss`, `_row.scss` | P11-T031 |
+| `product/_reviews.scss`, `_review-form.scss`, `components/_rating.scss` | P11-T034 |
+| `bundle/`, `shared/_drawing-labels.scss` | P11-T032 |
+| `bundles/` | P11-T025 |
 
 ## Limits and faults
 
@@ -110,6 +145,7 @@ Pages come from the cache and hold nothing of one visitor (content.md). `Visitor
 | Answer takes longer than 20 seconds | "Dit duurt te lang. Controleer je internet en probeer het opnieuw." |
 | Search gives no answer | State "Zoeken lukt nu even niet", see P15 |
 | Old page, new price | The server uses today's price; the cart shows it |
+| A file of the site cannot be loaded, for a window, the filters or the review form | `showMissingPart` of P05. A dish without scripts or with a failed window can still be opened on its own page |
 
 ## Own code, and why
 

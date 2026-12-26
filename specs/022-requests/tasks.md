@@ -32,11 +32,11 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 - [ ] **P22-T004 [P] The form**
   - Files: `apps/web/src/features/requests/request-form.tsx`, `request-field.tsx`, `request-thanks.tsx`, `spam-check.tsx`, `send-request.ts`, `texts.ts`, `index.ts` in the same folder
-  - Does: the three forms from the shared list, with shadcn Field, Input, Textarea, Calendar and Button; mistakes per field and focus on the first; thanks with drawing; works without scripts; the wait of 3.6 seconds; the calls for `generate_lead` and `form_error` with `form_id` and `form_name`
+  - Does: the three forms from the shared list, with shadcn Field, Input, Textarea, Calendar and Button; mistakes per field and focus on the first; thanks with drawing; works without scripts; the wait of 3.6 seconds; a second press on the same spot does nothing (`press-guard.ts` of P05-T004); the calls for `generate_lead` and `form_error` with `form_id` and `form_name`
   - Lines: `FR-056`
   - Waits for: P02-T001 to T011; P03-T005, T010; P05-T006; P06-T016; P22-T003; P26-T001
   - Done when: all texts of the plan are there, nothing typed is lost after a mistake or a fault, and the form can be used with the keyboard and a screen reader
-  - Tests: `request-form.test.tsx`, `send-request.test.ts`: each text, a silent Medusa, a double click, sent one second after the first focus, a proof that never comes
+  - Tests: `request-form.test.tsx`, `send-request.test.ts`: each text, a silent Medusa, a double click, sent one second after the first focus, a proof that never comes, no answer within 30 seconds; `request-field.test.tsx`: typed date, today, 31 April, choosing by keyboard, focus after a mistake opens nothing
 - [ ] **P22-T005 [P] Newsletter form and start box**
   - Files: `apps/web/src/features/requests/newsletter-form.tsx`, `apps/web/src/features/requests/request-start.tsx`
   - Does: the form in one line for P05's place `newsletterForm`, with its own states; date and number of people that move to the catering form and give the focus to the first field on a computer
@@ -108,7 +108,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Tests: `set-newsletter.test.ts`, `opt-out.test.ts`: confirmed and unconfirmed address, unsubscribed at Brevo before, wrong secret, 501 events, storage fault
 - [ ] **P22-T014 [P] After a pickup**
   - Files: `apps/medusa/src/workflows/newsletter/update-contact.ts`, `apps/medusa/src/subscribers/brevo/picked-up.ts`, `apps/medusa/src/outside-copies/brevo.ts`
-  - Does: sends the three values, only with consent, once per state; the sender for the job `outside-copies` with its waiting times and 7 days, for a contact and for an opt-out, and the alert `opt_out_failed` at the end
+  - Does: sends the three values, only with consent, once per state; the sender for the job `outside-copies` with its waiting times and 7 days, for a contact and for an opt-out, finding pickups without a row through `findMissing` of `defineOutsideCopy`, and the alert `opt_out_failed` at the end
   - Lines: `Brevo contact updated after a pickup, with consent`; `FR-056`
   - Waits for: P02-T001 to T011, T051; P03-T005, T010; P04-T009; P22-T010
   - Done when: a guest, a customer without consent and an unknown address send nothing or end well, and several orders handed over at once give one call per customer

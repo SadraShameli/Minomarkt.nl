@@ -115,7 +115,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P23-T013 [P] Plain page**
   - Files: `apps/web/src/views/plain/plain-view.tsx`, `apps/web/src/views/parts/contents.tsx`, `reading-line.tsx`, `headings.ts`
-  - Does: opening with photo or cloche, contents from three headings on, the marker that follows the reading, the line on top, all blocks in order
+  - Does: opening with photo or cloche, contents from three headings on, the marker that follows the reading, the line on top, all blocks in order. As in `assets/scripts/reading`: a chosen link stays marked until the page has landed on its title, which then plays its entrance once more; the last title can always be reached by the marker; the list scrolls along when it is longer than the screen
   - Lines: `FR-057`
   - Waits for: P23-T001
   - Done when: a page with every block of this part looks as the current plain page; a contents link lands under the header
@@ -137,7 +137,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`
   - Waits for: P23-T014, P11-T015, P26-T001
   - Done when: story 1, scenarios 1 to 4, hold at 390, 800, 900 and 1280 pixels and on a low screen
-  - Tests: `dish-steps.test.ts`: place to dish, both ends, half step, other number of dishes; `tests/browser/pages-of-the-site/home-dishes.spec.ts`: category, arrows, keyboard, scroll place after a choice
+  - Tests: `dish-steps.test.ts`: place to dish, both ends, half step, other number of dishes; `tests/browser/pages-of-the-site/home-dishes.spec.ts`: category, arrows, keyboard, scroll place after a choice, and what today's own tests guard (`tests/e2e/specs/homepage.spec.ts`): a reload halfway shows the dish of that place, the arrows stay in place in every category, no text is cut or behind the bar, the price follows the text without a hole, the bar stays until the last dish
 
 - [ ] **P23-T016 Layers of the home page**
   - Files: `apps/web/src/views/home/home-view.tsx`, `layers.tsx`, `use-layers.ts`, `layer-values.ts`
@@ -188,7 +188,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P23-T022 [P] Catering: page**
   - Files: `apps/web/src/views/catering/catering-view.tsx`, `request-steps.ts`, `catering-bar.tsx`
-  - Does: opening with `RequestStart` of P22, whose date and number fill the request form, occasions, request with `RequestForm` of P22, "Zo werkt het", phone link, questions, reviews, and the own bar with "Bel ons" in P05's `PageBar`
+  - Does: opening with `RequestStart` of P22, whose date and number fill the request form, occasions, request with `RequestForm` of P22, "Zo werkt het" by story 3, scenario 2, with the address from the settings in step 3, phone link, questions, reviews, and the own bar with "Bel ons" in P05's `PageBar`
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cateringpagina`
   - Waits for: P23-T008, P23-T009, P23-T010, P23-T012, P23-T018, P23-T023, P22-T004 to P22-T006
   - Done when: story 3, scenarios 1, 2 and 4, hold; without scripts the start form leads to the request
@@ -270,7 +270,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P23-T033 [P] Page not found and page with a fault**
   - Files: `apps/web/src/app/(site)/not-found.tsx`, `apps/web/src/app/(site)/error.tsx`, `apps/web/src/views/missing/missing-view.tsx`, `sliced-dish.tsx`, `slices.ts`, `crumbs.tsx`, `missing-categories.tsx`, `apps/web/src/content/globals/error-pages.ts`
-  - Does: the global with "404 Error Title" and "404 Error Description" (both needed, start values of today); the sliced dish between two fours, search field, categories with number and photo, link home; and the fault page in Dutch with "Opnieuw proberen" and phone
+  - Does: the global with "404 Error Title" and "404 Error Description" (both needed, start values of today); the sliced dish between two fours, search field, categories with number and photo and after them the card "Pakketten" of P15, link home; and the fault page in Dutch with "Opnieuw proberen" and phone
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: 404 Error Title`, `Shop, company, opening hours, services and pages: 404 Error Description`
   - Waits for: P23-T001, P11-T003, P15-T015
   - Done when: story 6, scenarios 1, 2 and 4, hold; the answer of an unknown address is 404, never 200

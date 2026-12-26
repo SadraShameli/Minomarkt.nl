@@ -28,15 +28,15 @@
   - **Files**: `shop/apps/medusa/src/workflows/search/dish-document.ts`, `shop/apps/medusa/src/workflows/search/dish-document.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T001, P11-T002
-  - **Does**: Builds the document of plan.md from a dish or package, one shape for both lists, with the stored `sales_rank`. Says for each id whether it may be found: drafts, hidden and deleted dishes may not; dishes that are off may.
+  - **Does**: Builds the document of plan.md from a dish or package, one shape for both lists, with the stored `sales_rank`. The parts of long words go only into the document for our own search; at Algolia the dictionary does that. Says for each id whether it may be found: drafts, hidden and deleted dishes may not; dishes that are off may.
   - **Done when**: Every field of the table is filled as today, and the test compares whole documents of a dish, a drink and a package.
 
 - [ ] **P15-T004** [P] Provider for Algolia, with settings and synonyms
-  - **Files**: `shop/apps/medusa/src/modules/algolia/index.ts`, `shop/apps/medusa/src/modules/algolia/service.ts`, `shop/apps/medusa/src/modules/algolia/service.test.ts`, `shop/apps/medusa/src/workflows/search/index-settings.ts`, `shop/apps/medusa/src/workflows/search/index-settings.test.ts`
+  - **Files**: `shop/apps/medusa/src/modules/algolia/index.ts`, `shop/apps/medusa/src/modules/algolia/service.ts`, `shop/apps/medusa/src/modules/algolia/service.test.ts`, `shop/apps/medusa/src/workflows/search/index-settings.ts`, `shop/apps/medusa/src/workflows/search/index-settings.test.ts`, `shop/apps/medusa/src/workflows/search/compounds.ts`
   - **Lines**: FR-005, Search refresh
   - **Waits for**: P15-T001
-  - **Does**: The provider of plan.md on Medusa's `AbstractSearchProviderService`, by the official guide: `upsertIndex`, `upsertDocuments`, `deleteDocuments`, `clearIndex`, `deleteIndex`, `listIndexes`, `search` and `waitForTask`. `mayLeave` and `readKey` at each call; without a key or when search is off it answers "succeeded" and sends nothing. `index-settings.ts` holds the settings and `altCorrection1` synonyms for `provider_options.algolia`. The lines for `medusa-config.ts` go to the lead (L009).
-  - **Done when**: The settings equal today's; the test runs each function against an invented Algolia, also slow, refusing and without a key; a delete by something else than ids is refused; a list without our name in front is never touched.
+  - **Does**: The provider of plan.md on Medusa's `AbstractSearchProviderService`, by the official guide: `upsertIndex`, `upsertDocuments`, `deleteDocuments`, `clearIndex`, `deleteIndex`, `listIndexes`, `search` and `waitForTask`. `mayLeave` and `readKey` at each call; without a key or when search is off it answers "succeeded" and sends nothing. `index-settings.ts` holds the settings, with `decompoundedAttributes` for Dutch, and `altCorrection1` synonyms for `provider_options.algolia`. `compounds.ts` turns the parts of T001 into entries of Algolia's dictionary `compounds`, and holds the function that takes them out again; `upsertIndex` writes them by the rules of plan.md, "Compound words". The lines for `medusa-config.ts` go to the lead (L009).
+  - **Done when**: The settings equal today's, plus the splitting of words; each part of an entry stands in its word; an entry that is not ours is never changed; the test runs each function against an invented Algolia, also slow, refusing and without a key; a delete by something else than ids is refused; a list without our name in front is never touched.
 
 - [ ] **P15-T005** [P] Records of pages and articles
   - **Files**: `shop/apps/web/src/content/plugins/search.ts`, `shop/apps/web/src/features/search/content/page-records.ts`, `shop/apps/web/src/features/search/content/page-records.test.ts`, `shop/apps/web/src/app/internal/search-pages/route.ts`
@@ -109,14 +109,14 @@
   - **Files**: `shop/apps/web/src/features/search/search-suggestions.tsx`, `shop/apps/web/src/features/search/suggestion-list.tsx`, `shop/apps/web/src/features/search/suggestion-groups.ts`, `shop/apps/web/src/features/search/suggestion-groups.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T012, P15-T013, P05-T006, P05-T011
-  - **Does**: Combobox with `useSearchBox` and `useHits`: 0.2 seconds pause, at most 8 results in groups, the exact name first, marked letters as safe text, photo, short text, price from the shop, "Alle resultaten bekijken", empty text, waiting rows after 0.15 seconds that fade. Arrow keys, Enter, Escape, "Zoekterm wissen". Works in two ways: under the field, and inside the header's panel.
+  - **Does**: Combobox with `useSearchBox` and `useHits`: 0.2 seconds pause, at most 8 results in groups, the exact name first, marked letters as safe text, photo, short text with `ShortText` and names with `unbroken` of P05-T004, price from the shop, "Alle resultaten bekijken", empty text, waiting rows after 0.15 seconds that fade. Empty text in the header: "Geen gerechten gevonden. Probeer een ander woord, zoals döner of pizza."; on the search page and the page of a missing address: "Geen resultaten gevonden. Probeer een ander woord, zoals döner of pizza." Arrow keys, Enter, Escape, "Zoekterm wissen". Works in two ways: under the field, and inside the header's panel.
   - **Done when**: Story 1 can be followed on the local shop with keys and with a screen reader, on a phone above the keyboard.
 
 - [ ] **P15-T015** [P] Header panel and field for other pages
   - **Files**: `shop/apps/web/src/features/search/header-search.tsx`, `shop/apps/web/src/features/search/site-search-field.tsx`, `shop/apps/web/src/features/search/search-data.ts`, `shop/apps/web/src/features/search/index.ts`
   - **Lines**: FR-005
-  - **Waits for**: P15-T014, P05-T024
-  - **Does**: `HeaderSearch` for the place `search` in P05's `slots.tsx`: "Zoek een gerecht", favourites when empty, "Wissen". `SiteSearchField` for the page of a missing address (P23). `search-data.ts` gives prices, drawings and favourites from the cached menu. The script loads when someone comes near the field.
+  - **Waits for**: P15-T014, P05-T010, P05-T024
+  - **Does**: `HeaderSearch` for the place `search` in P05's `slots.tsx`: "Zoek een gerecht", favourites when empty, "Wissen". `SiteSearchField` for the page of a missing address (P23). `search-data.ts` gives prices, drawings and favourites from the cached menu. The script loads when someone comes near the field; when it cannot be loaded, `showMissingPart` of P05 says so and the form still opens the search page. `search-data.ts` also gives the categories with the card "Pakketten" for P23.
   - **Done when**: Without scripts the form opens the search page, and a page without a search in use loads no search script.
 
 ## Group D: Search page
@@ -125,14 +125,14 @@
   - **Files**: `shop/apps/web/src/features/search/page/search-screen.tsx`, `shop/apps/web/src/features/search/page/search-section.tsx`, `shop/apps/web/src/features/search/page/search-pages.tsx`, `shop/apps/web/src/features/search/page/search-address.ts`, `shop/apps/web/src/features/search/page/search-address.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T008, P11-T015
-  - **Does**: For `/?s=`: number and word, choice of kind with counts when there is more than one, and a part per kind: 15 dishes, packages in a row, 6 articles, 6 pages, each with its own pages. `_site_type` and `_paged` as today. A page whose name is the word comes first. Changing kind or page keeps the rest and moves the focus to the first result.
+  - **Does**: For `/?s=`: number and word, choice of kind with counts when there is more than one, and a part per kind: 15 dishes, packages in a row, 6 articles, 6 pages, each with its own pages. In rows of four the first and last row are filled with the neighbouring dishes of the page before and after, as today, so no row is half empty. `_site_type` and `_paged` as today. A page whose name is the word comes first. Changing kind or page keeps the rest and moves the focus to the first result.
   - **Done when**: Story 3, scenarios 1 and 2, can be followed on the local shop, and old addresses give the same result.
 
 - [ ] **P15-T017** [P] Opening, start and empty states
   - **Files**: `shop/apps/web/src/features/search/page/search-opening.tsx`, `shop/apps/web/src/features/search/page/search-start.tsx`, `shop/apps/web/src/features/search/page/magnifier.tsx`, `shop/apps/web/src/features/search/page/typed-words.tsx`
   - **Lines**: FR-005, Search that keeps working when Algolia is down
   - **Waits for**: P15-T014, P11-T015
-  - **Does**: Large field with suggestions once something is typed, words to try, favourites, all categories with photo and number, and the texts of story 3 and 4. The magnifier shows the kind of dish that is found most, an empty plate with a short shake for nothing. Example words type themselves for at most 5 seconds and stop at the first key, press or scroll.
+  - **Does**: Large field with suggestions once something is typed, words to try, favourites, all categories with photo and number, after them a card "Pakketten" with the photo of the first package that has one and "12 pakketten", not shown without packages, and the texts of story 3 and 4. The magnifier shows the kind of dish that is found most, an empty plate with a short shake for nothing. Example words type themselves for at most 5 seconds and stop at the first key, press or scroll.
   - **Done when**: With reduced motion the drawings change at once and no word types itself.
 
 - [ ] **P15-T018** Search page address

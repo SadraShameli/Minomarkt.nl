@@ -166,7 +166,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Done when: each scenario has a test and is in P01's list of flows
 - [ ] **P06-T025** [P] Write the browser tests for photos and pages.
   - Files: `tests/browser/content/{photos,folders,pages,preview,refresh}.spec.ts`
-  - Holds: scenarios 7 to 23
+  - Holds: scenarios 7 to 23; a photo of 12 MB and one of 19 MB, sent through the shop's own address with the proxy running, come back whole, and one of 21 MB is refused
   - Lines: FR-055, FR-070, Photos, Smaller copies of new photos, Menu item, "Quote, partner logo, question, article", All content
   - Waits for: P06-T019, P06-T020, P06-T021, P06-T023
   - Done when: each scenario has a test, also on a phone for the pages that visitors see

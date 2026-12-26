@@ -31,11 +31,11 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Waits for: P06-T011, P06-T015
   - Done when: scenarios 3 to 7 have a test, also when a draft is saved (nothing happens) and when a planned page goes live
 - [ ] **P25-T005** [P] Report renamed dishes, packages, categories, tags and terms, with tests against a started Medusa.
-  - Files: `apps/medusa/src/subscribers/addresses/moved.ts`, `apps/medusa/src/subscribers/addresses/moved.test.ts`, `W/app/internal/moved/route.ts`, `W/app/internal/moved/moved.test.ts`
-  - Holds: Medusa's events for products, categories and tags, compared with `metadata.reported_address`; `shop.address.changed` for terms; `x-site-key`; the same message twice gives one redirect; again when the site was silent
+  - Files: `apps/medusa/src/subscribers/addresses/moved.ts`, `apps/medusa/src/subscribers/addresses/moved.test.ts`, `apps/medusa/src/jobs/moved-addresses.ts`, `apps/medusa/src/jobs/moved-addresses.test.ts`, `W/app/internal/moved/route.ts`, `W/app/internal/moved/moved.test.ts`
+  - Holds: Medusa's events for products, categories and tags, compared with `metadata.reported_address`; `shop.address.changed` for terms; `x-site-key`; the same message twice gives one redirect; the job `moved-addresses`, every hour with `defineJob`, which sends every address again that differs from the reported one
   - Lines: FR-058, FR-059
   - Waits for: P04-T007, P10-T004
-  - Done when: a category that is renamed in Medusa's own screen, and a term that is renamed or joined, redirect within one minute, also after a second rename
+  - Done when: a category that is renamed in Medusa's own screen, and a term that is renamed or joined, redirect within one minute, also after a second rename; a rename while the site was silent, and one whose event got lost, redirect after the next turn of the job
 - [ ] **P25-T006** [P] Keep old photo addresses working, with unit tests.
   - Files: `W/features/addresses/old-photo.ts`, `W/features/addresses/old-photo.test.ts`, `W/app/wp-content/uploads/[...file]/route.ts`
   - Lines: FR-058
@@ -64,7 +64,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Done when: every row of "Addresses for visitors" in machine-addresses.md has a type, and scenarios 12 to 15 have a test
 - [ ] **P25-T010** [P] Write the breadcrumb, with unit tests.
   - Files: `W/features/findability/breadcrumb.ts`, `W/features/findability/breadcrumb.test.ts`
-  - Holds: today's path per type of page, for the page and for the structured data
+  - Holds: today's path per type of page, by the plan, also for a group of categories, for the page and for the structured data
   - Lines: FR-059
   - Waits for: P11-T002
   - Done when: P11 and P23 can show it with shadcn's Breadcrumb without own rules
@@ -79,7 +79,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Done when: the `@id` of each node equals today's, and a text with `</script>` cannot end the script
 - [ ] **P25-T012** [P] Write dish and package, with unit tests.
   - Files: `W/features/findability/structured-data/{dish,package,offer,reviews}.ts`, `W/features/findability/structured-data/dish.test.ts`
-  - Holds: lowest price with required choices through `packages/money`; state; brand; weight; at most 5 reviews; score only with reviews; pickup only
+  - Holds: lowest price with required choices through `packages/money`; state; brand; weight; at most 5 reviews; score only with reviews; pickup only; no returns for fresh food and 14 days for sealed drinks and packaged goods, by `coolingOff`
   - Lines: FR-059
   - Waits for: P25-T011, P11-T003, P11-T034
   - Done when: scenario 17 has a test for each state, and the price equals what the page shows
@@ -120,7 +120,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 - [ ] **P25-T018** Make the list of old addresses.
   - Files: `tests/browser/findability/addresses.json`, `tests/browser/findability/join-addresses.ts`, `tests/browser/findability/join-addresses.test.ts`
-  - Holds: the sources of the plan; per address the page or the one new address; nothing that could be a key or a person
+  - Holds: the sources of the plan, with the table "The 22 redirects of today"; per address the page or the one new address; nothing that could be a key or a person
   - Lines: SC-008, FR-058
   - Waits for: P25-T001, L002, L003
   - Done when: every address of the public sitemap and all 22 redirects are in it, and the lead has read it before it enters git

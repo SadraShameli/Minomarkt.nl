@@ -11,14 +11,14 @@ Read on 26 December 2026 in the published packages `@medusajs/medusa`, `auth`, `
 | Way | Medusa 2.25.5 does this itself | Ours, and why |
 | --- | --- | --- |
 | Password | Provider `emailpass`: scrypt hash, one answer for "unknown address" and "wrong password", equal time for both | The limits "Login ip" and "Login user": Medusa counts nothing here. Making the address small letters without spaces: the provider looks it up exactly as typed. Then our own token, see "Staying signed in" |
-| Old password | Nothing | Provider `old-password`: checks the one old kind (`$wp`: SHA-384 with key `wp-sha384`, then bcrypt) with `bcryptjs`, after taking spaces off both ends as WordPress did. A provider can only write identities of its own name, so the workflow `sign-in-with-password` saves the new `emailpass` hash and then deletes the old identity |
+| Old password | Nothing | Provider `old-password`: checks the one old kind (`$wp`: SHA-384 with key `wp-sha384`, in base64, then bcrypt) without a package: Bun's own crypto makes the SHA-384, `$wp` goes off the front, and `Bun.password.verify` checks the bcrypt hash that is left, `$2y$`. Read in the source of 1.5.0: `PasswordObject.rs` takes everything that starts with `$2` for bcrypt, and `pwhash.rs` says that the check ignores the letter behind it (`$2a`, `$2b`, `$2x`, `$2y`). The text it gets is always 64 signs, below the 72 that bcrypt reads. Spaces are taken off both ends first, as WordPress did. A provider can only write identities of its own name, so the workflow `sign-in-with-password` saves the new `emailpass` hash and then deletes the old identity |
 | Link by email | Nothing for signing in. Its verification codes need an identity that already exists, and there is none for a new visitor. The official `phone-auth` example keeps its code as a signed text in the identity and does not stop two uses at the same moment | `one_time_link` with kind `sign_in`: hash of the code, 15 minutes, used once by one update that only one request can win. Provider `sign-in-link` only finds or makes the identity of an address after the link was used. Asked through Medusa's own address it always refuses |
 | Google | Provider `google`: address to go to, state that works once, exchange of the code, check of signature, receiver and "email verified". Workflow `validateAuthCallbackWorkflow` | Medusa's state is not tied to the browser, so somebody could finish a sign-in that another browser started. The site keeps the state in a cookie and compares it. Medusa makes a separate identity per way and refuses a second account with the same address, so linking is ours. The return address is always our own fixed one; `callback_url` from outside is never passed on |
 | Connect and disconnect Google | `setAuthAppMetadataWorkflow` puts a customer on an identity; `deleteAuthIdentities` removes one | The rules: who may connect, and what happens when that Google account belongs to somebody else |
 | New account | `createCustomerAccountWorkflow`: makes the customer, checks that the address is that of the identity, refuses a second account | Making `customer_profile` and noting the confirmed address |
 | Forgotten or first password | Reset only for an address that already has an `emailpass` identity. Fixed at 15 minutes. For any other address it does nothing and still answers 201 | `one_time_link` with kind `set_password`, 24 hours as today. Customers who came by link, by Google or with an old password have no `emailpass` identity, so Medusa's reset would never reach them. One way for everybody |
 | Change of password | `updateProvider` of the auth module saves the new hash | Asking the current password, and signing out the other devices |
-| Change of email address | Nothing. `POST /store/customers/me` has no field for the address | `email_change` and `email_undo` links; customer and `emailpass` identity change together, under a lock on the address |
+| Change of email address | `updateCustomersWorkflow` accepts `email` (read in its types). Only the store address `POST /store/customers/me` has no field for it | `email_change` and `email_undo` links around that workflow; customer and `emailpass` identity change together, under a lock on the address |
 | Signing out everywhere | Only for server sessions, and only after a password change. A token in a cookie stays valid until it ends: `authenticate` does not compare it with the change | A moment per customer, `sessions_valid_after`, the same idea as P03 has for staff. A token made before it is refused |
 | Second step | Built in | Not used for customers; only staff need it |
 
@@ -149,7 +149,7 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `set-password`, `change-password` | Customer | The old hash stays until the last step |
 | `ask-email-change`, `confirm-email-change`, `undo-email-change` | Old and new address, in order of the alphabet | Both records get their old address |
 | `save-details`, `save-messages`, `save-pickup-time` | None | Old values |
-| `claim-orders` | Per order, then points of the customer | The order gets its guest back |
+| `claim-orders` | Per order, then points of the customer | The order gets its guest back. The owner can start it too, for one order and one account, after seeing the points and confirming (screen of P21); then the addresses need not be equal, and an order of another account is still refused |
 | `order-again` | Cart | The cart gets its old lines |
 | `ask-privacy`, `confirm-privacy` | None | The request row goes away |
 | `make-account-from-order` | Address, then order | The new customer is removed again and the order gets its guest back |
@@ -178,10 +178,27 @@ Today's shop has this moment (`GuestCheckout.php`): an order that is paid and ha
 | The address has no account | The account is made with name and phone of the order, the order goes to it, and `sign_in_link_checkout` brings a link of the kind `sign_in`. The address counts as confirmed only after that link is used |
 | The address has an account | The order stays a guest order and shows up under "eerdere bestellingen" in the account. No mail |
 | The same event twice, or two orders of one address together | One account, by the lock on the address |
+| The event got lost | The job `order-accounts`, every hour, starts the same workflow for a received order of more than 10 minutes ago that still has the mark and no customer |
 
 ### Allergens that moved from the old shop
 
 The old shop kept no consent. The list moves with an empty time and keeps warning. As long as the time is empty, every account page shows the question of the spec on top. Yes writes the time and the text; no deletes the list. Both buttons look equal, nothing is chosen beforehand, and without an answer the question comes back at the next visit. It never closes the way to orders or details.
+
+## Today's look, by file
+
+"Looks as today" is measured against these files of `assets/styles/`, on the screens of P05's plan ("Screens on which every page is looked at") and once without scripts ("Without scripts"). What they share is P05's.
+
+| Files | Task |
+| --- | --- |
+| `account/_shell.scss` | P14-T017 |
+| `account/_login.scss`, `wordpress/_social-login.scss` | P14-T018. On a low phone the order bar stays away while the card is shown |
+| `account/_overview.scss` | P14-T023 |
+| `account/_orders.scss`, `_order.scss`, `_order-parts.scss` | P14-T024 |
+| `account/_points.scss` | P14-T025 |
+| `account/_wishlist.scss`, `_empty.scss` | P14-T026 |
+| `account/_details.scss` | P14-T027 |
+| `account/_addresses.scss` | P14-T028 |
+| `account/_preferences.scss` | P14-T029 |
 
 ## Limits and faults
 
@@ -194,6 +211,7 @@ The old shop kept no consent. The list moves with an empty time and keeps warnin
 | Google sign in ip 20 in 15 minutes | Back on the sign-in page with the text |
 | Email change 5 a day | Same text |
 | Account mail total 30 a day | "We kunnen vandaag geen e-mails voor accounts versturen. Probeer het morgen opnieuw." |
+| The same limit while asking a new password | "We kunnen vandaag bijna geen e-mails voor accounts versturen. Komt er geen e-mail, probeer het dan morgen opnieuw." Shown for every address, known or not |
 | Reorder 30 an hour, Reorder click 1 in 10 seconds | The first gives "Bestelling kon niet opnieuw worden geplaatst."; the second silently opens the cart, so a double click adds once |
 | Postcode 30 an hour | The fields stay open to type |
 | Counter does not work | As in the inventory: sign-in, links, mails and Google refuse; order again and postcode go on |
@@ -209,6 +227,7 @@ The old shop kept no consent. The list moves with an empty time and keeps warnin
 ## Privacy and safety
 
 - A code from a link is never in a log, in Sentry, in a measuring event or in the address of the page that is shown. The first request puts it in the cookie `__Host-mino_account_link` (at most 1 hour, `HttpOnly`) and goes on to a clean address, with `Referrer-Policy: no-referrer`.
+- Email address, name, phone number and postal address of a customer are in no log, no Sentry report and no measuring event either; a report names only the id.
 - Opening a link changes nothing. A button does. So a mail program that opens links by itself cannot use one up.
 - The page after asking a link or a password is the same for a known and an unknown address, and the mail is sent after the answer, so time tells nothing either.
 - Account pages are never cached, and have `noindex`.
@@ -230,7 +249,7 @@ Google's addresses are fixed inside Medusa's provider, so no pretend Google can 
 | Own routes around the auth module | Medusa's routes have no limits, no old password, no linking and one length of token for everybody |
 | `old-password` | Nobody else reads WordPress' newest hash; the checked packages are for older kinds (research.md, section 1) |
 | `sign-in-link` and links | Medusa has none; the example is a pattern for a text message with a code |
-| Email change with undo | Medusa cannot change the address of a customer |
+| Email change with undo | Medusa's `updateCustomersWorkflow` changes the address of the customer and is used. Confirming in the new mailbox, the sign-in identity that must follow, and "this was not me" are not in it |
 | `sessions_valid_after` for customers | Medusa does not end a token before its time |
 | `order-again`, `claim-orders` | The shop's own rules on packages, choices and points |
 | Client for Postcode.eu | One request; a package would be larger than the code |

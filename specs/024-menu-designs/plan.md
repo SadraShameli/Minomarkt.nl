@@ -110,12 +110,26 @@ The block Menu board has no own fields besides `anchor`. It is a screen block: i
 
 | Design | Format | Screens or pages |
 | --- | --- | --- |
-| Classic | TV | As many as the menu needs, letters up to 1.6 times larger to fill them |
+| Classic | TV | `1`, `2` and on: as many as the menu needs, letters up to 1.6 times larger to fill them. Never left out |
 | Crème | TV | `speciale-pizzas`, `pizzas`, `scherm-3`, `scherm-4`, `scherm-5`, `grill`, `snacks`; one without dishes is left out; then `extra-1` and on |
 | Tri-fold | A4 lying, folded | `buitenkant`, `binnenkant`, then `meer-1` and on |
 | Table menu | A5 standing | `grill`, `kapsalon`; no extra pages |
 | Grill menu | A4 standing | `voorkant`, `achterkant`, then `meer-1` and on |
 | Menu card | A4 standing | `voorkant`, `pizza`, `grill`, `achterkant`, then `meer-1` and on |
+
+What the data of the designs does by itself, as `menu/`, `variants/creme` and `variants/trifold` do today:
+
+| Subject | Rule |
+| --- | --- |
+| Title typed by the owner | Counts, except when it is the name of one of more categories on that screen: then the names of all are the title |
+| Phone number | 3, 3 and 4 numbers; a mobile number 2, 4 and 4 |
+| Name with a number | The number never stands alone at the end of a line ("6 stuks") |
+| Extra photos | From the lowest category of a column, each photo once per screen. A place that is too flat or lower than 90 pixels shows none |
+| Drinks | One line per price with all names, and at most 4 small photos |
+| Tri-fold | A column holds what fits; what does not goes to the emptiest column with room, else to an extra page. A category of 8 or more dishes with only a name and a price stands as a short list on the outside |
+| Shop data | Name, logo, address, area ("locality"), phone, email, hours per group, photo of the shop and Thuisbezorgd address from `GET /settings`; the site's own name without `https://` for "Afhalen via" |
+
+A screen or page without a rule of its own is always there, also when it has no dishes.
 
 Choice groups that the designs know by name: "Formaat", "Stijl", "Bodemsaus", "Glazuur", "Patat of rijst". A renamed group gives a note in the content admin's help text and shows as a normal choice.
 
@@ -142,6 +156,10 @@ The same file for the same menu is made once: the site keeps it in a temporary f
 | Putting on the receipt | The screen flies to the receipt in 480 ms |
 | Taking off, emptying | Message with "Ongedaan maken" |
 | Print files | PDF from the start; at least one kind stays on |
+| Another choice | Light or dark, another kind of file, or a change of the receipt clears the result of the last download. While a download is busy, light and dark cannot be changed |
+| Stopped or failed | Files that were ready are saved in both cases. "Gestopt, er is niets gedownload." shows only when there were none |
+| Viewer | A click or tap makes a page larger at that spot, 2 times on a computer and 3 on a phone, and a second one makes it fit again. A click on the page beside it goes there. Ctrl or Command with the wheel and two fingers zoom at the pointer; a mouse drags an enlarged page. Keys: arrows for another page, plus, minus and 0. The number, such as "150%", is a button that makes it fit. `react-zoom-pan-pinch` gets these values |
+| Receipt beside the designs | From 1001 pixels; its button then says "Download alles (24)", on a phone "Alles (24)" |
 | Receipt on a phone | Bar at the bottom that folds open, away when the footer is in view |
 | No order bar | The page has none |
 | Words on the card | "Alleen grill en kapsalon." or "Het hele menu staat erop." |
@@ -160,6 +178,21 @@ The same file for the same menu is made once: the site keeps it in a temporary f
 | Raised | white | 900 |
 
 The halal mark uses the letters of Vazirmatn from the theme. The QR code opens the Thuisbezorgd address from the settings.
+
+## Today's look, by file
+
+"Looks as today" is measured against these files of `assets/styles/`, on the screens of P05's plan ("Screens on which every page is looked at") and once without scripts ("Without scripts"). What they share is P05's.
+
+| Files | Task |
+| --- | --- |
+| `menu-tv/abstracts/`, `menu-tv/board/_surface.scss` | P24-T006 |
+| `menu-tv/kit/` | P24-T008 for text, T009 for boxes, photos and extra pages |
+| `menu-tv/board/_board.scss` | P24-T010 (Classic) |
+| `menu-tv/layouts/` | P24-T011 to T015, one file per design |
+| `menu-board/_opening.scss`, `_layout.scss` | P24-T023 |
+| `menu-board/_groups.scss`, `_card.scss` | P24-T017 |
+| `menu-board/_receipt.scss`, `_controls.scss` | P24-T018 |
+| `menu-board/_viewer.scss` | P24-T019 |
 
 ## Reachable for everyone
 

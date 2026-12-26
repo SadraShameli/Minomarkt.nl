@@ -14,7 +14,7 @@
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-cart-view.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.test.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: nothing more
-  - **Does**: `readCartView` builds `CartView` from Medusa's cart (`readCart` of P02) and P02's amounts: lines, packages with their dishes and copies together, coupons, points, limits, problems per line (off, short of stock, lost choice, allergen), preorder day with its deadline, first pickup time, the remembered welcome offer, way and method of paying, the chosen time, the answer of `coolingOff`, the key for the undo of a removed line, and what changed since the last visit: gone dishes, choices and packages, coupons that fell away with the reason.
+  - **Does**: `readCartView` builds `CartView` from Medusa's cart (`readCart` of P02) and P02's amounts: lines, packages with their dishes and copies together, coupons, points, limits, problems per line (off, short of stock, lost choice, allergen), preorder day with its deadline, first pickup time, the remembered welcome offer, way and method of paying, the chosen time, the answer of `coolingOff`, the key for the undo of a removed line, `openOrder` for a cart whose order is not paid yet (private address, held until), and what changed since the last visit: gone dishes, choices and packages, coupons that fell away with the reason.
   - **Done when**: The page needs no second question, and every state of spec.md can be told from the answer.
 
 - [ ] **P12-T002** [P] Extras
@@ -35,7 +35,7 @@
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/dishes/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/remove/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/restore/route.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T001, P12-T003
-  - **Does**: Start `make-cart`, `add-dish`, `change-line`, `remove-line` and `restore-line`, and answer with the whole `CartView`; a refusal carries the current cart too. The address for restoring a line also takes the key of a removed package. A cart that has an order gives `cart_already_ordered` with the private address.
+  - **Does**: Start `make-cart`, `add-dish`, `change-line`, `remove-line` and `restore-line`, and answer with the whole `CartView`; a refusal carries the current cart too. The address for restoring a line also takes the key of a removed package. A cart whose order is received gives `cart_already_ordered` with the private address; a cart whose order is not paid can still be read, and a change to it is refused with the same code, because the site opens it again first.
   - **Done when**: Each file does the four things of workflows.md and holds no rule of its own.
 
 - [ ] **P12-T005** [P] Addresses: packages
@@ -56,7 +56,7 @@
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/coupon-conditions.test.ts`
   - **Lines**: FR-014
   - **Waits for**: P12-T006
-  - **Does**: Against a started Medusa: each condition of the table in plan.md, alone and together with points, a package and the welcome offer; the minimum with prices including VAT and without deposit; capitals; the offer that comes, goes below the minimum and comes back; removed by hand stays away.
+  - **Does**: Against a started Medusa: each condition of the table in plan.md, for a percentage and for a fixed amount, also the maximum, offers, chosen and excluded dishes and categories, email addresses with and without `*`, and the number of items; alone and together with points, a package and the welcome offer; the minimum with prices including VAT and without deposit; capitals; the offer that comes, goes below the minimum and comes back; removed by hand stays away.
   - **Done when**: Every row of the table has a test with its code.
 
 - [ ] **P12-T008** [P] Limits and lines: tests
@@ -72,14 +72,14 @@
   - **Files**: `shop/apps/web/src/features/cart/server/cart-cookie.ts`, `shop/apps/web/src/features/cart/server/cart-actions.ts`, `shop/apps/web/src/features/cart/server/load-cart.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: P12-T004, P12-T005, P12-T006, P06-T016
-  - **Does**: The cookies `__Host-mino_cart` and `mino_cart_count` with the periods of plan.md; one Server Action per change, each with the shared schema, one call and one answer; reading the cart for pages. A cart is made at the first dish only.
-  - **Done when**: The cart id never reaches a script, and no action calls Medusa twice.
+  - **Does**: The cookies `__Host-mino_cart` and `mino_cart_count` with the periods of plan.md; one Server Action per change, each with the shared schema, one call and one answer; reading the cart for pages. A cart is made at the first dish only. When the cart has `openOrder`, an action first opens the cart again through `POST /orders/:id/change` of P13 and then does its change on the new line. When the order is received, both cookies go.
+  - **Done when**: The cart id never reaches a script, and no action calls Medusa twice, except the first change after an unpaid order.
 
 - [ ] **P12-T010** [P] Texts for refusals
   - **Files**: `shop/apps/web/src/components/problem-text/cart.ts`, `shop/apps/web/src/components/problem-text/cart.test.ts`
   - **Lines**: FR-011, FR-014
   - **Waits for**: nothing more
-  - **Does**: Today's Dutch texts for every code of the groups Dishes, Limits, and Coupons and points, also `choice_too_few`, `line_gone`, `package_gone` and `coupon_already_added`, with name, amount and number filled in. P11 uses the same file for its windows. The welcome offer has its own texts.
+  - **Does**: Today's Dutch texts for every code of the groups Dishes, Limits, and Coupons and points, also `choice_too_few`, `line_gone`, `package_gone`, `coupon_already_added`, `coupon_maximum`, `coupon_not_for_all`, `coupon_not_on_offer` and `coupon_email`, with name, amount and number filled in. P11 uses the same file for its windows. The welcome offer has its own texts.
   - **Done when**: The test goes through all codes of these groups, so a new code without a text is noticed.
 
 - [ ] **P12-T011** [P] Queue of changes
@@ -100,21 +100,21 @@
   - **Files**: `shop/apps/web/src/features/cart/cart-count.tsx`
   - **Lines**: FR-010
   - **Waits for**: P12-T012, P05-T024
-  - **Does**: Badge with the number, for the place `cartCount` in `slots.tsx` and in the phone's bar "Winkelmandje bekijken". Three soft dots while it waits, hidden at zero, read out as "3 producten".
+  - **Does**: Badge with the number, for the place `cartCount` in `slots.tsx`. The bar "Winkelmandje bekijken" of the order page on a computer (P11-T020) gets the same number through `OrderActions`, so P11 imports nothing from here. Three soft dots while it waits, hidden at zero, read out as "3 producten".
   - **Done when**: The number is right at once from the cookie, also on a cached page.
 
 - [ ] **P12-T014** [P] Messages
   - **Files**: `shop/apps/web/src/features/cart/cart-messages.tsx`
   - **Lines**: FR-010, FR-011, FR-014
   - **Waits for**: P12-T012, P05-T010
-  - **Does**: Through `showMessage` of the design base, source `cart`, for the place `messagesFromCart`: added (with photo and link, no link on the cart page), removed with undo, and refused. The same text shows once. A refusal stays until it is closed; a confirmation leaves after 6 seconds, on a phone after 4. Messages of an old refusal go when the next change works.
+  - **Does**: Through `showMessage` of the design base, source `cart`, for the place `messagesFromCart`: added (with photo and link, no link on the cart page), removed with undo, coupon, welcome offer and points applied or taken off, and refused. The same text shows once. A refusal stays until it is closed; a confirmation leaves after 6 seconds, on a phone after 4. Messages of an old refusal go when the next change works.
   - **Done when**: Screen readers hear a confirmation politely and a refusal at once, and no message covers the bar at the bottom.
 
 - [ ] **P12-T015** [P] Links that wait
   - **Files**: `shop/apps/web/src/features/cart/waiting-link.tsx`
   - **Lines**: FR-010
   - **Waits for**: P12-T012
-  - **Does**: A link to cart or checkout first hurries the queue and follows after the answer, at most 20 seconds. Opening in a new tab works as normal.
+  - **Does**: A link to cart or checkout first hurries the queue and follows after the answer, at most 20 seconds. Opening in a new tab works as normal. These links never load their page ahead.
   - **Done when**: Story 1, scenario 9, can be followed in the code.
 
 ## Group C: Cart page
@@ -144,8 +144,8 @@
   - **Files**: `shop/apps/web/src/features/cart/page/overview.tsx`, `shop/apps/web/src/features/cart/page/amount-lines.tsx`
   - **Lines**: FR-010, Cart
   - **Waits for**: P12-T012, P05-T004 to P05-T009
-  - **Does**: The lines of "Overview" in spec.md from `Amounts`, the facts, and "Naar afrekenen", or the reason why ordering is not possible now. Exports the amount lines for P13.
-  - **Done when**: Lines, VAT and total come from one answer, and only the amounts that can change fade.
+  - **Does**: The lines of "Overview" in spec.md from `Amounts`, with the package discounts inside the subtotal, the facts, and "Naar afrekenen", or the reason why ordering is not possible now. Exports the amount lines for P13.
+  - **Done when**: Lines, VAT and total come from one answer, only the amounts that can change fade, and the lines on the page add up to the total with a package, a coupon, points and a deposit together.
 
 - [ ] **P12-T020** [P] Coupon
   - **Files**: `shop/apps/web/src/features/cart/page/coupon-form.tsx`, `shop/apps/web/src/features/cart/page/coupon-form.test.tsx`
@@ -172,7 +172,7 @@
   - **Files**: `shop/apps/web/src/features/cart/page/cart-screen.tsx`, `shop/apps/web/src/features/cart/page/cart-bar.tsx`, `shop/apps/web/src/features/cart/page/cart-notices.tsx`
   - **Lines**: FR-010, FR-011, Cart
   - **Waits for**: P12-T018, P12-T019, P12-T020, P12-T021, P12-T022
-  - **Does**: Puts everything together, with title, number, introduction, notice of a preorder, what was removed since last time, the bar on a phone, soft shapes while the cart is read, and a text that is read out after each change: "Winkelmandje bijgewerkt: 3 producten, Totaal € 31,50".
+  - **Does**: Puts everything together, with title, number, introduction, the link "Verder winkelen" back to the order page, notice of a preorder, notice of an order that is not paid, what was removed since last time, the bar on a phone, soft shapes while the cart is read, and a text that is read out after each change: "Winkelmandje bijgewerkt: 3 producten, Totaal € 31,50".
   - **Done when**: Every state in "States of the cart page" can be seen on the local shop.
 
 - [ ] **P12-T024** [P] Block Cart
@@ -202,7 +202,7 @@
   - **Files**: `shop/apps/web/src/features/cart/welcome/welcome-ticket.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-benefits.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-state.ts`, `shop/apps/web/src/features/cart/welcome/welcome-state.test.ts`
   - **Lines**: FR-014, Welcome offer
   - **Waits for**: P12-T012
-  - **Does**: Ticket with "Wordt automatisch toegepast in je winkelmandje.", the code with "Kopieer" and "Gekopieerd", and the conditions; "De welkomstkorting zit al in je winkelmandje."; or "... geldt alleen voor je eerste online bestelling." Benefits with a drawing each.
+  - **Does**: Ticket with "Wordt automatisch toegepast in je winkelmandje.", "Of gebruik de code" with the code of `GET /settings` as it is typed, "Kopieer", and the conditions with minimum and end date. After pressing it says "Gekopieerd"; when copying is refused, the code is selected and it says "Geselecteerd". The result is read out, and the label returns after 2.5 seconds; "De welkomstkorting zit al in je winkelmandje."; or "... geldt alleen voor je eerste online bestelling." Benefits with a drawing each.
   - **Done when**: The three states and an offer that is switched off, expired or without a coupon are covered; then the ticket is not shown at all.
 
 - [ ] **P12-T028** [P] Block Welcome offer

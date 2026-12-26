@@ -23,6 +23,33 @@ Today a page is a list of blocks, but a known page is not simply its blocks unde
 | Rich text | Payload's own converter for React (`@payloadcms/richtext-lexical/react`), inside the Typeset of P05 |
 | Tests | Vitest next to rules; `tests/browser/pages-of-the-site/`. Written, not run |
 
+## Today's look, by file
+
+"Looks as today" is measured against these files of `assets/styles/`, on the screens of P05's plan ("Screens on which every page is looked at") and once without scripts ("Without scripts"). What they share is P05's.
+
+| Files | Task |
+| --- | --- |
+| `home/_dish.scss`, `_dishes.scss` | P23-T015. Without scripts the dishes stand in a row that scrolls sideways, with the link and without the button |
+| `home/_layers.scss` | P23-T016 |
+| `home/_catering.scss`, `_reviews.scss`, `_steps.scss`, `_visit.scss`, `_facts.scss`, `_drawings.scss`, `_entrance.scss` | P23-T017 |
+| `shared/_photo-strip.scss`, `_page-rest.scss` | P23-T018 |
+| `shared/_review-slider.scss` | P23-T009 |
+| `shared/_drawing-list.scss` | P23-T010 |
+| `shared/_article-row.scss`, `_article-tile.scss`, `_article-tiles.scss` | P23-T007 |
+| `blocks/_ordering-facts.scss` | P23-T011 |
+| `plain/`, `shared/_contents.scss`, `_reading-bar.scss` | P23-T013; `_contents.scss` also for the package page (P11-T032) |
+| `store/` | P23-T019. Without scripts every department is open |
+| `about/` | P23-T020 |
+| `contact/` | P23-T021 |
+| `catering/_opening.scss`, `_occasions.scss`, `_request.scss`, `_questions.scss` | P23-T022 |
+| `catering/_amounts.scss` | P23-T023 |
+| `knowledge-base/` | P23-T024 |
+| `article/_opening.scss`, `_blocks.scss`, `_related.scss` | P23-T027 |
+| `article/_order.scss` | P23-T029 |
+| `menu/_opening.scss`, `_order.scss`, `_facts.scss` | P23-T030 |
+| `legal/_opening.scss`, `_text.scss`, `_print.scss`, `_services.scss` | P23-T031 |
+| `missing/` | P23-T033 |
+
 ## Constitution check
 
 | Rule | Where it is kept |
@@ -87,7 +114,7 @@ tests/browser/pages-of-the-site/
 ### Which view a page gets
 
 1. Closed by a password and not opened: `password`.
-2. Chosen in `page-links` (P06) as shop, about, contact, catering, articles, menu, privacy or cookies: that view. An empty link counts for the page with the usual address, as `SitePage` does today.
+2. Chosen in `page-links` (P06) as shop, about, contact, catering, articles, menu, privacy or cookies: that view. An empty link, or one to a page that is a draft or gone, counts for the page with the usual address, as `SitePage` does today; when that one is not there either, links to it are left out.
 3. It holds a screen block: that block gets the whole page.
 4. It holds the block Knowledge base or Menu book: that view.
 5. Otherwise `plain`.
@@ -144,7 +171,7 @@ Blocks that have no place in this design are not shown, as today. The owner's pr
 | store | Shop hero, Split icon, Photo gallery, Google map | Opening with photo and shop status, departments (open one at a time; "Pakket" shows the partner logos when it has no photo), photo row, rest, visit |
 | about | Shop hero, Split icon, Photo gallery, Slider quote, Accordion, Google map | Opening, offer, collage of 3 or photo row, reviews with "Beoordeel ons op Google", questions, rest, visit |
 | contact | Shop hero, Company details, Google map, Form, Accordion | Opening with pickup and shop status and four ways to contact, hours and map, company data, message form, rest, questions with photo |
-| catering | Shop hero, Split icon, Form, Accordion, Slider quote | Opening with a start of the form, occasions, amounts per dish under a dome, request with three steps, questions with photo, reviews, rest; own bar at the bottom |
+| catering | Shop hero, Split icon, Form, Accordion, Slider quote | Opening with a start of the form, occasions, amounts per dish under a dome, request with three steps (two of the owner's sentences and the pickup step of the shop; the third sentence stands at the form), questions with photo, reviews, rest; own bar at the bottom |
 | knowledge-base | Shop hero, Knowledge base | Opening with loupe, list bar, articles (5 per page), pages, link, rest |
 | menu | Shop hero, Menu book, Split content, Split icon | Opening with three dish photos, menu card, how to order with two photos, facts, rest |
 | legal | Text of the page | Opening with the first slanted sentence and "Beheer toestemming", contents, text, button that stays in view; prints as a plain document |

@@ -16,8 +16,8 @@ Read in the current code: `src/Consent`, `src/ThirdParty/Analytics`, `src/ThirdP
 | Cards, buttons, choices, switches | shadcn Card, Button, Progress, Toggle Group, Switch, Collapsible, Accordion, Table (P05) | technical-direction.md; the Questionnaire block is refused there (version 0.3) |
 | Tag Manager | `GoogleTagManager` of `@next/third-parties` 16.5.3 | Source read. Its `sendGTMEvent` pushes one plain object, so consent commands need the small `gtag` function that Google documents |
 | Page speed | `useReportWebVitals` of Next.js | Next.js documentation. No package `web-vitals` is needed |
-| Order events | Medusa's Analytics Module with an own provider | Module source read: it accepts exactly one provider. PostHog and a local one exist, none for Google; no `@medusajs/analytics-ga4` on npm |
-| Algolia clicks | The measuring of react-instantsearch 7.49.1, which P15 uses for the search, with `search-insights` 2.17.3, Algolia's own (MIT, since 2018, 17,439,617 downloads in the past month) | Source read: without a given client it fetches `search-insights` from a public server of jsDelivr. So we give it our own copy. In research.md, section 5 |
+| Order events | Medusa's Analytics Module with an own provider | Module source read: it accepts exactly one provider. Medusa has PostHog and a local one, none for Google. Small ones of others exist, such as `@variablevic/google-analytics-medusa` (3 stars), and are refused: far too little used (C3), and none keeps the choice of the visitor or sends an event once |
+| Algolia clicks | The measuring of react-instantsearch 7.57.0, which P15 uses for the search, with `search-insights` 2.17.3, Algolia's own (MIT, since 2018, 17,439,617 downloads in the past month) | Source read, also in 7.57.0 (`createInsightsMiddleware.js`): without a given client it fetches `search-insights` from a public server of jsDelivr. So we give it our own copy. In research.md, section 5 |
 | Map | `@vis.gl/react-google-maps` 1.10.2 | Type files: `Map`, `useMap`, `useMapsLibrary` |
 
 **Consent order.** Google: the default must be set before any command that sends data ([consent guide](https://developers.google.com/tag-platform/security/guides/consent)).
@@ -77,6 +77,7 @@ tests/browser/measuring/
 | Cookie | `mino_cookies`, 1 year, `SameSite=Lax`, `Secure`, whole site |
 | Map | `mino_map=1`, 1 year. Removed when a choice is saved, as now: from then on marketing decides, and the button can allow the map again |
 | Old cookie | `mino_consent`, for example `1.statistics.marketing`. Read once when `mino_cookies` is missing, then written into the library. While the way back is open, each saved choice also writes the old form, so going back never forgets a refusal. After day 8 the lead takes out this writing and its line in the list, together with the old deploy (L046) |
+| Cookies of the tool before | Names that start with `cmplz_`, left from before 23 December 2026, are removed when a choice is saved, as today. They count as no choice |
 | New version | A new kind of service raises the library's `revision`; then the notice asks again |
 | Other tabs | Read again on `visibilitychange` and `pageshow` |
 
@@ -101,7 +102,12 @@ Four cards: Wij gebruiken cookies, Functioneel, Statistieken, Marketing, with th
 | Place | Bottom corner. Next to the order on a dish, a package, and in cart and checkout with something in it. Above the order bar |
 | Waits | Until no main button, and in the first quarter of the checkout no field, is under it; for at most 3 seconds because of titles under its edge |
 | Keyboard | Escape goes back to the first card; on a notice that was opened by hand it closes. The focus goes to the title of each card |
-| Second click | A quick second click on another button that comes under the finger does nothing |
+| Second click | A quick second click on another button that comes under the finger does nothing (`press-guard.ts` of P05) |
+| Look | The cards lie on each other in the tilted stack of P05's messages. A card goes away to the side in which it is swiped; with a mouse the stack leans a little towards it |
+| Messages | On a phone the notice makes room while a message is shown, and comes back after it |
+| Focus after closing | Back to the button or link that opened it; when that one is hidden by then, to the first link of the header |
+| Opened by hand after a choice | Shows what was chosen, and may be closed without a new choice |
+| Place, later | When a cart page gets its first dish without a new page, the notice moves next to the order |
 | Button | A small cookie button, away when a link to the choice or the footer is in view or when it covers content |
 | Reduced motion | Cards change without movement |
 | Search engines | `data-nosnippet` |
@@ -125,7 +131,7 @@ An ad tag can be added in Tag Manager and follows the three signals for ads (C28
 
 ## Private addresses
 
-Private: `/afrekenen/order-received/`, `/afrekenen/order-pay/`, and every address with one of `key`, `id`, `login`, `email`, `token`, `rm_key`, `rm_token`, `_wpnonce`, `mino_auth`, `mino_email_link`, `mino_email_undo`, `mino_nieuwsbrief`, `mino_review_optout`, `code`. Also `/account/link/`, `/account/google/`, `/account/opnieuw/`, `/nieuwsbrief/bevestigd/`, `/afmelden/`, `/voorraadmelding/` and `/voorbeeld/`, because a link in a mail or a code leads there.
+Private: `/afrekenen/order-received/`, `/afrekenen/order-pay/`, and every address with one of `key`, `id`, `login`, `email`, `token`, `rm_key`, `rm_token`, `_wpnonce`, `mino_auth`, `mino_email_link`, `mino_email_undo`, `mino_nieuwsbrief`, `mino_review_optout`, `code`. Also `/afrekenen/testbestelling/`, `/account/link/`, `/account/google/`, `/account/opnieuw/`, `/nieuwsbrief/bevestigd/`, `/afmelden/`, `/voorraadmelding/` and `/voorbeeld/`, because a link in a mail or a code leads there.
 
 - No Tag Manager, no Clarity, no Algolia measuring, no page speed there.
 - Someone can come there without a new load of the page, with Tag Manager already running. So `openPrivatePage(address)` loads the page fully, and links out of a private page are plain links. P13 and P14 use both.
@@ -167,7 +173,7 @@ An **item** is `item_id`, `item_name`, `price` in euros with two decimals includ
 | `coupon_applied`, `coupon_rejected` | A code is accepted or refused | None; the code is never sent | P12 |
 | `add_to_wishlist`, `remove_from_wishlist` | The shop saved the heart | `value` is the price; item with `quantity` 1 | P11 |
 | `filter_menu` | A filter gets another value, not when it is emptied | `facet_name`, `facet_value`, table below | P11, P15 |
-| `search` | 1.2 seconds after typing stopped, from 2 characters, not twice the same word in a row | `search_term` in small letters | P11, P15 |
+| `search` | 1.2 seconds after typing stopped, from 2 characters, not twice the same word in a row | `search_term` in small letters. A word that looks like an email address or a phone number is not sent | P11, P15 |
 | `login` | A customer signed in, any way; not staff | None | P14 |
 | `sign_up` | A customer account was made; not staff | None | P14 |
 | `review_submit` | The shop accepted a review of a dish; not staff, not refused as spam | None | P11 |
@@ -179,7 +185,10 @@ An **item** is `item_id`, `item_name`, `price` in euros with two decimals includ
 | Detail | Values |
 | --- | --- |
 | `item_id` | A dish: `metadata.google_id`, which is the old number, or Medusa's id for a dish made after the switch (P10). A package: `bundle_` and its old number, or Medusa's id for a new one |
+| `price` | What the visitor sees: with VAT, with the price of an offer, with the extra price of the choices once it is a line of a cart or an order. In the browser coupon and points do not change it; they are in `value`. In the two events of an order it is what was paid for one piece, so after coupon and points, as today |
 | `price` of a package | What one costs after the package discount |
+| `metric_rating`, `navigation_type` | `good`, `needs-improvement`, `poor`; `navigate`, `reload`, `back-forward`, `back-forward-cache`, `prerender`, `restore`, as the browser's measuring gives them |
+| `menu_label` as `facet_name` | `facet_value` is the label that was just switched on: `vegetarian` or `spicy` |
 | `item_list_name` | `catalogue`: the ordering page. `product_selection`: home page, welcome page, start of search, cart. `related_products`: under a dish and in an article. `search_results`. `wishlist` |
 | `facet_name` | `product_category`, `product_ingredients`, `product_labels`, `product_allergens`: the old filter name without its first line, with several values joined by a comma. `menu_label` on the menu card. `site_type` in search. `bundle_search`, `bundle_category` on packages |
 | `payment_type` | `mollie_wc_gateway_ideal`, `mollie_wc_gateway_creditcard`, `cod`, the values of today. A new way of paying gets a line here. The way comes from `PayMethod`; `cash` is a `WayToPay` and gives `cod` |
@@ -298,6 +307,7 @@ The names are the list "Cookies and storage" of [store-api.md](../001-nextjs-sho
 | `mino_page_*` | Same | Onthoudt dat je het wachtwoord van een beveiligde pagina hebt ingevuld | 10 dagen |
 | `mino_cookies` | Same | Onthoudt je keuze voor cookies | 1 jaar |
 | `mino_consent` | Same | Onthoudt je keuze voor de vorige winkel. Goes out on day 8 (L046) | 1 jaar |
+| `__Host-mino_order_pass` | Same | Laat de eigenaar één testbestelling plaatsen terwijl bestellen uit staat. Bezoekers krijgen deze cookie niet | 60 minuten, of tot de bestelling er is |
 | `mino-checkout-draft`, tab | Same | Bewaart wat je bij het afrekenen invult | Tot je bestelt of het tabblad sluit |
 | `mino-form-draft`, tab | Same | Bewaart wat je in een formulier van je account invult | 1 uur, of tot je het tabblad sluit |
 | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download`, browser | Same | Onthoudt je keuzes op de pagina Menu TV | Tot je ze wist |
@@ -323,7 +333,7 @@ The same list feeds the library's clearing of cookies. A refusal clears only the
 
 ## The map
 
-`ShopMap` takes the layout and the zoom; key, place, name and coordinates come from the settings. The waiting picture is the drawing "streets" with our pin, "Kaart tonen" and "Accepteer cookies om de kaart te zien." It loads when the map is near the screen, on the home page only after the first scroll. Options of today: no controls, own colours from the theme, the mouse wheel does not zoom. The place comes from Google by its id; when that fails, from the coordinates of the settings. Next to it stands "Routebeschrijving". The block "Google map" adds contact details and opening hours from P05's parts.
+`ShopMap` takes the layout and the zoom; key, place, name and coordinates come from the settings. The waiting picture is the drawing "streets" with our pin, "Kaart tonen" and "Accepteer cookies om de kaart te zien." It loads when the map is near the screen, on the home page only after the first scroll. Options of today: no controls, own colours from the theme by the table in `assets/scripts/blocks/google-map.ts`, no labels of other shops, parks and buses; the mouse drags and does not zoom with its wheel, a finger uses Google's own rule of two fingers. The place comes from Google by its id; when that fails, from the coordinates of the settings. The map fades over the drawing only when its tiles are there, for at most 15 seconds; then the button has its focus given to the map. A map that fails after a click says so (`showMissingPart`); one that loads by itself fails silently and keeps the drawing. Next to it stands "Routebeschrijving". The block "Google map" adds contact details and opening hours from P05's parts.
 
 Used by P13 (order page) and P23 (home, shop, about, contact) as `ShopMap`.
 
@@ -333,8 +343,8 @@ These files are the lead's (L008 to L011):
 
 | File | What |
 | --- | --- |
-| `app/(site)/layout.tsx` | `EarlyScript` as the first script in the head |
-| `slots.tsx`, place `consent` | `ConsentRoot`. It holds the notice, Tag Manager, page speed and the listener for links, so one place is enough |
+| `slots.tsx`, place `early` | `EarlyScript`, the first script in the head. `PageBase` of P05 puts this place in the site and in the checkout, so neither can start Tag Manager without the refused-by-default signals |
+| `slots.tsx`, place `consent` | `ConsentRoot`, for both layouts too. It holds the notice, Tag Manager, page speed and the listener for links, so one place is enough |
 | `proxy.ts` | `Referrer-Policy: strict-origin` for the addresses of `private-address.ts` |
 | `medusa-config.ts` | Medusa's analytics module with our provider |
 | `package.json` of the site | `search-insights` 2.17.3, exact |
@@ -343,18 +353,30 @@ These files are the lead's (L008 to L011):
 
 `features/measuring/index.ts` is made first (P26-T001), with every function of the table typed and working, together with `choice.ts`, which only reads the choice. P11 to P15, P22 and P23 call it at the moments of the tables. Paths and names stand in [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-other-parts). "Half a card in view" is built here and called by P11; P15 sends the first two events of Algolia.
 
+## Today's look, by file
+
+"Looks as today" is measured against these files of `assets/styles/`, on the screens of P05's plan ("Screens on which every page is looked at") and once without scripts ("Without scripts"). What they share is P05's.
+
+| Files | Task |
+| --- | --- |
+| `consent/_notice.scss`, `legal/_consent-button.scss`, `shared/_card-pile.scss` | P26-T006 |
+| `legal/_consent.scss`, `_cookies.scss` | P26-T007. Without scripts the switches make room for one sentence |
+| `blocks/_google-map.scss`, `shared/_map-card.scss`, `_map-waiting.scss` | P26-T013 |
+
 ## Limits and faults
 
 | Fault | Handling |
 | --- | --- |
 | Tag Manager, Clarity or Algolia blocked or down | Functions do nothing; no waiting, no error for the visitor |
 | Google silent for an order event | Waits in `outside_copy`; "Status" (P28) shows how many |
+| An event of an order got lost before it was written down | The two senders for `outside-copies` also look for orders placed or picked up in the last 72 hours that have a choice that allows it and no row in `outside_copy`, and send those |
+| The script of the map cannot be loaded | `showMissingPart` of P05; the drawing and the route link stay |
 | Settings for Google missing | Nothing is loaded or sent; "Status" says that measuring is off |
 | An unknown value in a cookie | Read by a schema; not valid counts as not there, and for the choice as not chosen |
 
 ## Constitution check
 
-- [x] Owner constraints: C1 (every event, cookie and service has a task), C2 to C4 (tables above), C5 (shadcn parts, own parts with a reason), C6, C7, C37 (nothing run), C27 (no red, colours from the theme), C28 (signals for ads, no link with Ads), C31 (Google Analytics is the only visitor counter; the WPMU DEV counter is gone).
+- [x] Owner constraints: C1 (every event, cookie and service has a task), C2 to C4 (tables above), C5 (shadcn parts, own parts with a reason), C6, C7, C37 (nothing run), C27 (no red, colours from the theme), C28 (signals for ads, no link with Ads), C31 (Google Analytics is the only visitor counter; the WPMU DEV counter is gone. Clarity stands in the inventory that the owner approved, as a tool that records how a page is used, only after a yes to statistics; its numbers are not used to count visitors).
 - [x] Customer data: no name, address, phone, note, code or private link in any event; origin without whole addresses; 90 days.
 - [x] Ids of accounts, containers and keys are settings and stand nowhere in this repository.
 - [x] SC-011: `docs/measuring.md`.
@@ -379,5 +401,4 @@ These files are the lead's (L008 to L011):
 | Services in `outside_copy`; `google.tagManagerId`, `google.measurementId`, `google.measurementSecret` | [data-model.md](../001-nextjs-shop/data-model.md) |
 | End of the old cookie `mino_consent` | [switch-plan.md](../001-nextjs-shop/switch-plan.md), L046 |
 | "u" or "je" | "je" everywhere (C27). This part writes the notice and the cookie list, P29-T021 the two legal texts |
-
-**Open in the contracts:** the name of the function in `src/lib/measure.ts` with which `connect.ts` connects `measure`.
+| The function with which `connect.ts` connects `measure` | `connectMeasure(send)` in `src/lib/measure.ts` of P05, [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-other-parts) |

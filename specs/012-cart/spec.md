@@ -44,7 +44,7 @@ This file says what the part does and which states it has. It points to the over
 
 ### Story 3: Limits (P1)
 
-1. **Given** the limits 100 items, 20 of one dish and 50 kg, **When** one is reached by adding, changing, undoing or ordering again, **Then** nothing more is added and the text names the limit.
+1. **Given** the limits 100 items, 20 of one dish and 50 kg, **When** one is reached by adding, changing, undoing or ordering again, **Then** nothing more is added and the text names the limit: "Maximaal 100 producten per bestelling. Elk gerecht in een pakket telt mee.", "Maximaal 20× Kapsalon per bestelling." or "Maximaal 50 kg per bestelling."
 2. **Given** dishes inside packages, **When** the limits are counted, **Then** they count too, and the text says so.
 
 ### Story 4: Coupon and points (P2)
@@ -76,12 +76,13 @@ This file says what the part does and which states it has. It points to the over
 | Line is off or short of stock | "Niet op voorraad" at the line; the checkout is closed until it is changed or removed |
 | Lost choice | Names the group, with "Wijzigen" |
 | No pickup time left | "Geen tijden beschikbaar. Neem contact op." |
-| Ordering is off | The lines stay; "Naar afrekenen" is replaced by the text that ordering is off |
+| Ordered, not paid | Everything as filled, with the notice and "Verder met betalen" (edge cases) |
+| Ordering is off | The page stays open and the lines stay; "Naar afrekenen" is replaced by "Online bestellen staat op dit moment uit.", and when the settings hold the moment (`reopensAt`): "Je kunt weer bestellen vanaf `<dag en tijd>`." (new) |
 | Changing | The number shows at once; the amounts of money fade softly until the answer is there |
 
 ## Overview
 
-Subtotal; "waarvan statiegeld" or the deposit as its own line; "Korting"; one line per package discount as "Pakketkorting: ..."; "Totaal"; the VAT in it per rate; "Eerstvolgende afhaaltijd: ..."; "Geen servicekosten bij afhalen" when that setting is on; points; coupon. On a phone a bar at the bottom shows the total and "Naar afrekenen", and goes away where the button of the overview is in view.
+Subtotal, in which the package discounts are already taken off, as today: what a package saves stands at the package itself, times its number, and not as a line of its own. Then "waarvan statiegeld" or the deposit as its own line; "Korting" with one line per coupon and "Mino Punten"; "Totaal"; the VAT in it per rate; "Eerstvolgende afhaaltijd: ..."; "Geen servicekosten bij afhalen" when that setting is on; points; coupon. On a phone a bar at the bottom shows the total and "Naar afrekenen", and goes away where the button of the overview is in view, at the footer, and while the cart is empty.
 
 ## Edge cases
 
@@ -91,7 +92,8 @@ Subtotal; "waarvan statiegeld" or the deposit as its own line; "Korting"; one li
 - Preorders for different days: refused with "Je winkelmandje bevat voorbestellingen voor verschillende afhaaldagen. Plaats per afhaaldag een aparte bestelling."
 - The deadline of a preorder passes with the dish in the cart: "Voorbestellen van ... is gesloten."
 - A package loses its price rule or a dish: the cart names it, and its discount falls away.
-- The cart was ordered in another tab: this tab shows an empty cart and the link to the order.
+- The cart was ordered in another tab and the order is received: this tab shows an empty cart and the link to the order.
+- The cart was ordered and the payment is not done: the cart stays full, as today, with the notice "Je hebt deze bestelling nog niet betaald." (new) and the button "Verder met betalen" to the order. The first change, or "Naar afrekenen", closes the unpaid order and goes on with the same dishes. When the payment came in meanwhile, the page goes to the order and nothing changes.
 - The cart id in the cookie is unknown or belongs to someone else: a new empty cart, without an error.
 - A message for a removed line is still open when a second line is removed: both can be undone.
 - Too many requests: "Te veel aanvragen. Probeer het later opnieuw.", and the cart stays.

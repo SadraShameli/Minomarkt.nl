@@ -30,6 +30,8 @@ This file says what the part does and which states it has. It points to the over
 5. **Given** quick typing, **When** an older answer comes later, **Then** it is ignored.
 6. **Given** no result, **When** the panel shows, **Then** it says "Geen gerechten gevonden. Probeer een ander woord, zoals döner of pizza."
 7. **Given** results, **When** "Alle resultaten bekijken" is pressed, **Then** the search page opens with that word.
+8. **Given** an open list below a field, **When** Escape is pressed, **Then** the list closes and the word stays. In the header Escape closes the whole panel and the focus goes back to its button.
+9. **Given** a screen reader, **When** the results change, **Then** it hears their number once typing stopped, "8 resultaten", or the sentence of 6, and per result its name, group and price. While the list waits it says nothing.
 
 ### Story 2: Everyday words (P1)
 
@@ -43,7 +45,7 @@ This file says what the part does and which states it has. It points to the over
 | vis | Tonijn, garnalen, mosselen, ansjovis |
 | kipburger | A burger with chicken, also when its name says "burger" and "kip" apart |
 | kapsaln | Kapsalon |
-| vegan, veganistisch, halal | Only that exact word: no guess by spelling |
+| vegan, veganistisch, halal | Only that exact word: no guess by spelling, because a wrong guess would promise something about the food that is not true |
 | pizza met kip | Both words count, "met" does not |
 
 ### Story 3: Search page (P2)

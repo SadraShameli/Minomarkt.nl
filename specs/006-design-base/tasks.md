@@ -14,6 +14,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 | After T031, side by side | T011, T012 |
 | After T001, side by side | T002, T003 |
 | After T001 to T003 and T031 | T004 |
+| After T010 | T035 |
 | After T004, side by side | T005, T006, T007, T008, T009 |
 | After T003, T013 and T031 | T014, then T015 to T018 side by side; T016 to T018 also after T012 |
 | Page parts, side by side after T005 to T009, T011 and T014 | T019, T020, T021, T022, T030 |
@@ -50,12 +51,12 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 ## Parts from shadcn
 
 - [ ] **P05-T004 shadcn in the site**
-  - Files: `apps/web/components.json`, `apps/web/src/app/globals.css`, `apps/web/src/lib/utils.ts`, `apps/web/src/components/ui/`
-  - Does: shadcn set up with style `base-nova` and lucide, all parts of the plan's list installed by name with `bunx shadcn@4.24.1 add`, and `cn` with our own names. The list of packages that came along goes to the lead for exact versions
+  - Files: `apps/web/components.json`, `apps/web/src/app/globals.css`, `apps/web/src/lib/utils.ts`, `apps/web/src/components/ui/`, `apps/web/src/lib/use-back-closes.ts`, `apps/web/src/lib/press-guard.ts`, `apps/web/src/lib/unbroken.ts`, `apps/web/src/components/page/short-text.tsx`
+  - Does: shadcn set up with style `base-nova` and lucide, all parts of the plan's list installed by name with `bunx shadcn@4.24.1 add`, and `cn` with our own names. The four small parts that no library has, by the table "Own code, and why" of the plan: `useBackCloses`, the guard against a second press, `unbroken` and `ShortText`. The list of packages that came along goes to the lead for exact versions
   - Lines: `SC-013`
   - Waits for: P05-T001, P05-T002, P05-T003, P05-T031
   - Done when: each part of the list stands in `components/ui` as the command made it, and the theme colours are on it
-  - Tests: `apps/web/src/lib/utils.test.ts`: two sizes, two corners and two text sizes of our own names never stay together
+  - Tests: `apps/web/src/lib/utils.test.ts`: two sizes, two corners and two text sizes of our own names never stay together; `press-guard.test.ts`: same button, same spot, another button, after half a second; `unbroken.test.ts`: number with word, two times, price; `short-text.test.ts`: ends after an ingredient, at a word, a loose "met", a text that fits; `use-back-closes.test.ts`: back, closing with the cross leaves no step, an address that changes in between, one window over another
 
 - [ ] **P05-T005 [P] Look of buttons and marks**
   - Files: `apps/web/src/components/ui/button.tsx`, `button-group.tsx`, `badge.tsx`, `toggle.tsx`, `toggle-group.tsx`, `kbd.tsx`, `spinner.tsx`, `avatar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/buttons.tsx`
@@ -76,18 +77,18 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Does: the look of `layout/_window.scss`: window in the middle on a computer, from below on a phone, dimmed page, round close button "Sluiten", foot that stays in view; the closing words in Dutch
   - Lines: `SC-013`
   - Waits for: P05-T004
-  - Done when: opening, closing, Escape, back button and focus work with Base UI alone, without own focus code
+  - Done when: opening, closing, Escape and focus work with Base UI alone, without own focus code, and the back button closes each window through `useBackCloses` of T004
 
 - [ ] **P05-T008 [P] Look of navigation and folding**
   - Files: `apps/web/src/components/ui/navigation-menu.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `tabs.tsx`, `accordion.tsx`, `collapsible.tsx`, `sidebar.tsx`, `scroll-area.tsx`, `carousel.tsx`, `resizable.tsx`, `apps/web/src/app/(site)/onderdelen/examples/navigation.tsx`
-  - Does: the look of `shared/_trail.scss`, `_pager.scss`, `_questions.scss`, `_moving-row.scss`; Dutch names on arrows and pages
+  - Does: the look of `shared/_trail.scss`, `_pager.scss`, `_questions.scss`, `_moving-row.scss`; Dutch names on arrows and pages. Of a group of questions one is open; it folds in 0.32 seconds, and the question that was clicked keeps its place on the screen while another one above it closes
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: each part looks as its current one and can be used with the keyboard
 
 - [ ] **P05-T009 [P] Look of cards, tables and signs**
   - Files: `apps/web/src/components/ui/card.tsx`, `item.tsx`, `table.tsx`, `separator.tsx`, `aspect-ratio.tsx`, `alert.tsx`, `empty.tsx`, `progress.tsx`, `skeleton.tsx`, `chart.tsx`, `apps/web/src/app/(site)/onderdelen/examples/cards.tsx`
-  - Does: the look of cards, `shared/_opening-hours.scss`, `_list-status.scss` and the warnings; alert without red
+  - Does: the look of cards, `shared/_opening-hours.scss`, `vendor/woocommerce/_notices.scss` and the warnings; alert without red
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: each part looks as its current one on white and on a coloured panel
@@ -96,17 +97,17 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P05-T010 [P] Messages on screen**
   - Files: `apps/web/src/components/ui/toast.tsx`, `apps/web/src/components/messages/messages.ts`, `message-place.tsx`, `index.ts`, `apps/web/src/app/(site)/onderdelen/examples/messages.tsx`
-  - Does: `showMessage`, `replaceMessages` and the place, by the table "Messages" of the plan: kinds, time, same message once, at most 4, undo, photo, link, tilted stack, count button, reading out, place above bar, window, field and keyboard
+  - Does: `showMessage`, `replaceMessages`, `showMissingPart` and the place, by the table "Messages" of the plan: kinds, time, same message once, at most 4, undo, photo, link, tilted stack, count button, reading out, place above bar, window, field and keyboard, texts through `unbroken`, and the message for a part that could not be loaded
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T009, P05-T011
   - Done when: all five scenarios of story 4 can be seen on `/onderdelen`; no message covers the order bar at 390 pixels
-  - Tests: `messages.test.ts`: id of a message, which one leaves as fifth, time per kind and screen; `tests/browser/design-base/messages.spec.ts`: undo, error stays, swipe, F6, count button
+  - Tests: `messages.test.ts`: id of a message, which one leaves as fifth, time per kind and screen, a missing part twice on one page; `tests/browser/design-base/messages.spec.ts`: undo, error stays, swipe, F6, count button, in its place from the first frame, never on the bar, a window that opens and closes under a confirmation and under an error
 
 ## Icons, drawings and movement
 
 - [ ] **P05-T011 [P] Icons**
   - Files: `apps/web/src/components/icons/index.ts`, `icon.tsx`, `brands.tsx`, `apps/web/src/app/(site)/onderdelen/examples/icons.tsx`
-  - Does: the list of the plan from lucide with line 2.2 and 2.8, and the 15 brand icons as SVG
+  - Does: the list of the plan from lucide with line 2.2 and 2.8; the 13 brand icons of `simple-icons`, each imported by name; and the three own SVG files linkedin, twitter and `google-colors`
   - Lines: `SC-013`
   - Waits for: P05-T031
   - Done when: every file of `assets/icons/line` and every brand icon of `assets/icons` has its name here, looked at side by side
@@ -168,7 +169,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P05-T019 [P] Panels, title and opening**
   - Files: `apps/web/src/components/page/panels.tsx`, `page-title.tsx`, `words.tsx`, `page-opening.tsx`, `trail.tsx`, `arrow-link.tsx`, `page-actions.tsx`, `parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/openings.tsx`
-  - Does: panels with their tones, order and the colour of the last panel under the footer; the title that fits by its longest word and its number of letters; the opening in four layouts with its places; breadcrumb, links and actions
+  - Does: panels with their tones, order and the colour of the last panel under the footer; the title that fits by its longest word and its number of letters, in which "e-mail" never breaks at its hyphen; the opening in four layouts with its places; breadcrumb, links and actions
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T008, P05-T011, P05-T014
   - Done when: the openings of Winkel (framed), Contact (plain), Catering (split) and Menu (collage) can be made from these parts with the same look
@@ -184,15 +185,15 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P05-T021 [P] Lists**
   - Files: `apps/web/src/components/page/list-bar.tsx`, `list-status.tsx`, `list-empty.tsx`, `pager.tsx`, `apps/web/src/app/(site)/onderdelen/examples/lists.tsx`
-  - Does: the bar with search word and choices as a normal GET form that also works without scripts, the number found as a status, "Wis filters", the empty state, and pages with room for a phone
+  - Does: the bar with search word and choices as a normal GET form that also works without scripts, the number found as a status, "Wis filters", the empty state, and pages with room for a phone, all by the table "Lists" of the plan; a choice that leads to nothing is grey and cannot be chosen
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T006, P05-T008, P05-T009
   - Done when: a list of today (articles) can be made with the same look; choices that give nothing are off
-  - Tests: `pager.test.ts`: which numbers and gaps show for 1, 7 and 30 pages on both screens
+  - Tests: `pager.test.ts`: which numbers and gaps show for 1, 7 and 30 pages on both screens; `tests/browser/design-base/lists.spec.ts`: every row of the table "Lists"
 
 - [ ] **P05-T022 [P] Hours and contact**
   - Files: `apps/web/src/components/page/opening-hours.tsx`, `opening-status.tsx`, `opening-text.ts`, `contact-details.tsx`, `apps/web/src/app/(site)/onderdelen/examples/hours.tsx`
-  - Does: the table with equal days joined and today marked, the status that follows the clock each minute with days that differ, and the list of contact details; all from typed values
+  - Does: the table with equal days joined and today marked, the status that follows the clock each minute with days that differ, its text through `unbroken`, and the list of contact details with the phone number in groups of 3, 3 and 4 numbers; all from typed values
   - Lines: `SC-013`
   - Waits for: P05-T009, P05-T011, P05-T014
   - Done when: the texts equal those of `src/Helpers/OpeningStatus.php` for each moment
@@ -210,7 +211,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P05-T024 [P] Header**
   - Files: `apps/web/src/components/frame/site-header.tsx`, `header-panel.tsx`, `panel-pictures.tsx`, `skip-link.tsx`, `navigation.ts`, `apps/web/src/app/(site)/onderdelen/examples/header.tsx`
-  - Does: bar, logo from `company.logo`, navigation with four panel layouts, picture that follows the link, dim layer, search, account and cart as links with their place, and `navigation.ts` that turns the main menu, packages, categories and menu sections into panels
+  - Does: bar, logo from `company.logo`, account and cart that stay when ordering is off, navigation with four panel layouts, picture that follows the link, dim layer, search, account and cart as links with their place, and `navigation.ts` that turns the main menu, packages, categories and menu sections into panels
   - Lines: `SC-013`
   - Waits for: P05-T004, P05-T008, P05-T011, P05-T020
   - Done when: story 2 works at 1081 pixels and wider, by mouse and keyboard, and without scripts
@@ -226,11 +227,11 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P05-T026 [P] Order bar**
   - Files: `apps/web/src/components/frame/order-bar.tsx`, `use-bar-room.ts`, `bar-rules.ts`, `page-bar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/order-bar.tsx`
-  - Does: the bar with its two links or with what a page brings, and the rules when it hides. `PageBar` and `NoOrderBar` let a page replace or drop the bar, by the rule of the plan. It writes its height for the messages. The click on Thuisbezorgd carries the place where it stood, for measuring (P26)
+  - Does: the bar with its two links or with what a page brings, and the rules when it hides. When ordering is off it leaves out "Bestel online". `PageBar` and `NoOrderBar` let a page replace or drop the bar, by the rule of the plan. It writes its height for the messages. The click on Thuisbezorgd carries the place where it stood, for measuring (P26)
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T011, P05-T013
   - Done when: story 3 holds on home, article, contact and catering length of page; the bar never covers a field or button
-  - Tests: `bar-rules.test.ts`: form in view, footer, short stay, reading down, scrolling up, low screen; `tests/browser/design-base/order-bar.spec.ts`: no focus in a hidden bar
+  - Tests: `bar-rules.test.ts`: form in view, footer, short stay, reading down, scrolling up, low screen, ordering off with and without a Thuisbezorgd link; `tests/browser/design-base/order-bar.spec.ts`: no focus in a hidden bar, never a change without scrolling, right at every place along a dish, a package, the cart and five reading pages, away at the footer after an order by keyboard, away on a lying phone, and there after 3 seconds when the scripts do not come
 
 - [ ] **P05-T027 [P] Footer**
   - Files: `apps/web/src/components/frame/site-footer.tsx`, `footer-parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/footer.tsx`
@@ -248,16 +249,16 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the owner can change every field, look at it before publishing and go back to an earlier version
 
 - [ ] **P05-T029 The site's layout**
-  - Files: `apps/web/src/app/(site)/layout.tsx`, `slots.tsx`, `apps/web/src/components/frame/site-frame.tsx`, `frame-data.ts`, `footer-edge.tsx`
-  - Does: takes over the first layout of P01 and joins the frame to menus, footer and page links of Payload, and to company with logo, hours and Thuisbezorgd link of `GET /settings`, with the cache names `menus`, `site`, `settings` and `hours`; `lang="nl"`, the fonts, the messages and an error boundary around each place. `FooterEdge` lets the home page tell bar and footer where its last layer ends. `slots.tsx` starts with every place of the plan empty, also `providers`, which stands around all pages
+  - Files: `apps/web/src/app/(site)/layout.tsx`, `apps/web/src/components/frame/site-frame.tsx`, `frame-data.ts`, `footer-edge.tsx`
+  - Does: takes over the first layout of P01, puts the frame inside `PageBase` (T035) and joins it to menus, footer and page links of Payload, and to company with logo, hours, ordering on or off and Thuisbezorgd link of `GET /settings`, with the cache names `menus`, `site`, `settings` and `hours`; an error boundary around each place. `FooterEdge` lets the home page tell bar and footer where its last layer ends
   - Lines: `SC-013`, `Footer: Footer`
-  - Waits for: P05-T010, P05-T024, P05-T025, P05-T026, P05-T027, P05-T028, P06-T017
+  - Waits for: P05-T010, P05-T024, P05-T025, P05-T026, P05-T027, P05-T028, P05-T035, P06-T017
   - Done when: a page shows the frame with the invented local data; each fault of the plan's table gives the frame without that part
   - Tests: `frame-data.test.ts`: menus missing, no settings and so no logo, no hours, no Thuisbezorgd link
 
 - [ ] **P05-T030 [P] Waiting**
   - Files: `apps/web/src/components/page/waiting.tsx`, `apps/web/src/app/(site)/onderdelen/examples/waiting.tsx`
-  - Does: one look for waiting: the old content fades and stays in its place, or soft grey-brown blocks of the same size; shown only after a short moment, never a jump; "Even geduld" for a screen reader
+  - Does: one look for waiting, by the table "Waiting" of the plan: the old content fades and stays in its place, or soft grey-brown shapes of the same size; at least 0.4 seconds once shown, one beat for all, a number that glides to its new width, never a jump; "Even geduld" for a screen reader
   - Lines: `SC-013`
   - Waits for: P05-T009, P05-T013
   - Done when: menu, articles and cart parts can wait with the same component
@@ -296,11 +297,19 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: P26 can connect it from its own files without a change here, and an event of before the connection is neither lost nor sent twice
   - Tests: `measure.test.ts`: before and after connecting, a refusal in between, order of events
 
+- [ ] **P05-T035 One base for the site and the checkout**
+  - Files: `apps/web/src/components/frame/page-base.tsx`, `apps/web/src/app/(site)/slots.tsx`
+  - Does: `PageBase` of the plan, which gives `lang="nl"`, theme, fonts, the place `early` as first script of the head, `providers` around everything, the messages, `messagesFromCart` and `consent`. `slots.tsx` starts with every place of the plan empty. T029 and P13-T014 put their own frame in it, and nothing of this stands in a layout itself
+  - Lines: `SC-013`
+  - Waits for: P05-T002, P05-T010
+  - Done when: both root layouts are this part with another frame inside, and a line that the lead adds in `slots.tsx` works on the site and in the checkout
+  - Tests: `page-base.test.tsx`: the early script stands before every other script, and an empty place leaves a working page
+
 ## Lines and their tasks
 
 | Line | Task |
 | --- | --- |
-| `SC-013` | T001 to T034; finished by T032 and T033, and used by every part |
+| `SC-013` | T001 to T035; finished by T032 and T033, and used by every part |
 | `Footer: Footer` | T027, T028, T029 |
 | `Footer: Logos` | T027, T028 |
 | `Footer: Nieuwsbrief` | T027, T028 |

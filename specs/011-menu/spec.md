@@ -43,9 +43,9 @@ This file says what the part does and which states it has. It points to the over
 ### Story 1: Order a dish with choices (P1)
 
 1. **Given** a dish with choices, **When** the customer presses "Bestellen" on a card, **Then** the window opens with photo, name, text, labels, allergens and choices. The focus is on the name.
-2. **Given** a required group with one answer, **When** the window opens, **Then** the default answer is chosen, or else the first available one.
+2. **Given** a required group with one answer, **When** the window opens, **Then** the answer is chosen that belongs to an ingredient of this dish, or else the default one, or else the first available one.
 3. **Given** a choice with an extra price, **When** it is chosen or the amount changes, **Then** the total on the button changes at once and is read out politely.
-4. **Given** a group that belongs to a certain answer, **When** that answer is chosen, **Then** the group appears with its own start answer. When the answer goes, the group and its price go too.
+4. **Given** a group that belongs to a certain answer, **When** that answer is chosen, **Then** the group appears with its own start answer. When the answer goes, the group and its price go too, and so does every group that belongs to an answer of that group.
 5. **Given** a group with a maximum, **When** one more is chosen, **Then** that choice stays off and the group says "Je kunt hooguit 3 keuzes maken bij Sauzen."
 6. **Given** a missing answer, **When** the customer presses "Bestellen", **Then** the first such group scrolls into view, gets the focus and says "Maak nog een keuze bij Saus." Nothing typed or chosen is lost.
 7. **Given** an optional group with one answer, **When** the chosen answer is pressed again, with a finger, mouse or space bar, **Then** it goes off.
@@ -62,6 +62,15 @@ This file says what the part does and which states it has. It points to the over
 5. **Given** a list that moved from the old shop without consent, **When** the customer looks at dishes, **Then** it warns and refuses as in 2 and 3, until the customer answers the question in the account (P14). "No" deletes it.
 6. **Given** a dish whose allergens are not checked, **When** it is shown anywhere, **Then** it says so and never looks as if it has none.
 7. **Given** an order at the counter, **When** staff open it, **Then** they can read the allergens of each dish with its choices.
+
+Texts of the consent, all new:
+
+| Part | Text |
+| --- | --- |
+| Box, not ticked | "Ja, bewaar mijn allergenen. Dit zijn gezondheidsgegevens. We gebruiken ze alleen om je te waarschuwen bij gerechten en bestellingen." |
+| Below it | "Je kunt dit altijd intrekken. Dan verwijderen we je lijst meteen." |
+| Saving without the box | "Geef eerst toestemming, anders mogen we je allergenen niet bewaren." |
+| Withdrawing | Button "Toestemming intrekken"; after it "Je allergenen zijn verwijderd. We waarschuwen je niet meer." |
 
 ### Story 3: Find a dish on the order page (P1)
 
@@ -106,8 +115,9 @@ This file says what the part does and which states it has. It points to the over
 | Preorder, full | "Volgeboekt voor ..." | Same | No |
 | Preorder, closed | "Voorbestellen is gesloten" | Same | No |
 | Contains an allergen to avoid | "Allergie", read out as "Bevat je allergenen" | "Bevat ..., Je wilt dit vermijden" | No |
+| Checked, and it contains none of the 14 | Nothing extra | "Allergenen: geen van de 14 wettelijke allergenen." (new) | Yes |
 | Allergens not checked | Nothing extra | "De allergenen van dit gerecht zijn nog niet gecontroleerd. Vraag het ons voor je bestelt." | Yes |
-| Ordering is off for the whole shop | No button | "Bekijk alle gerechten" | No |
+| Ordering is off for the whole shop | No button | "Bekijk alle gerechten" | No. Only the owner with an own test order (P13-T029) sees the normal buttons |
 | No price | No button | "Bekijk alle gerechten" | No |
 | With deposit | Price as the setting says | "+ € 0,15 statiegeld" or "incl. € 0,15 statiegeld" | Yes |
 | Hidden from the list | Not in lists or search | Page works | Yes |
@@ -115,6 +125,7 @@ This file says what the part does and which states it has. It points to the over
 ## Edge cases
 
 - A choice in the cart no longer exists: the window opens at that group and says "Je keuze bij Saus is niet meer beschikbaar. Kies iets anders." For an optional group: "... Kies iets anders of bestel zonder."
+- A choice that is off or out of stock is not shown, as today. In a group with a maximum the maximum stays the same.
 - All answers of a required group are off: the dish counts as off.
 - A dish goes off, or its preorder closes, while its window is open: the server refuses and the window stays open with the reason.
 - The window takes long to load: it opens at once with soft waiting shapes. When loading fails it closes with a message.

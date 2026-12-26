@@ -21,7 +21,7 @@ It helps with FR-057 (same design, P23), SC-005 (speed of a page) and the line "
 
 ### 1. The same look
 
-1. **Given** a page of the current shop and the same page in the new shop, **When** they are put side by side at 390, 801, 960, 1280 and 1600 pixels wide, **Then** colours, letters, sizes, corners, shadows and spacing look the same to the eye.
+1. **Given** a page of the current shop and the same page in the new shop, **When** they are put side by side at 390, 801, 960, 1280 and 1600 pixels wide, and on a low phone, a lying phone, a low computer screen and a standing tablet, **Then** colours, letters, sizes, corners, shadows and spacing look the same to the eye. P23-T036 makes the pictures per page type, and the owner judges them on the list of P23-T037.
 2. **Given** any part from shadcn, **When** it is used on a page, **Then** it has the shop's look without extra classes on the page.
 3. **Given** an error, a warning or a button that removes something, **When** it is shown, **Then** no red is used and the state is also clear without colour.
 
@@ -64,12 +64,14 @@ It helps with FR-057 (same design, P23), SC-005 (speed of a page) and the line "
 
 | Case | What happens |
 | --- | --- |
-| Text at 200%, or a screen of 310 pixels or less | Bars and buttons grow in height and wrap; nothing is cut or covered |
+| Text at 200%, or a screen of 320 pixels or less | Bars and buttons grow in height and wrap; nothing is cut or covered |
 | A very long word in a title | The letters shrink until the longest word fits; words are never broken |
 | A photo that is missing | The part shows without photo, with the same spacing; no broken picture |
 | A low screen with the keyboard open | The order bar stays away; messages stand above the keyboard |
 | A menu item without lower items | It is a plain link and opens no panel |
 | Settings or menus cannot be read | The frame still shows the shop's name in place of the logo, cart, account and the main links to `/menu/` and `/contact/`; the error goes to Sentry |
+| Ordering is off | Account and cart stay in the header; the order bar has only "Thuisbezorgd", or stays away without that link |
+| A file of the site cannot be loaded | "Dit onderdeel kon niet worden geladen." with "Pagina vernieuwen", once per page |
 | No opening hours are known | The opening status is left out |
 | Printing a page | Header, dim layer, order bar, messages and footer are not on paper |
 | Four messages and a fifth comes | The oldest one that may leave goes; an error is never pushed out by a normal message |

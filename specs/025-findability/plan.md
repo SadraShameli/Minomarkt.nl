@@ -34,13 +34,42 @@ shop/apps/web/src/
 ├── content/plugins/moved-addresses.ts
 ├── app/internal/addresses/, app/internal/moved/
 └── app/                     sitemap.ts, robots.ts, llms.txt/, feed/, .well-known/change-password/, wp-content/uploads/
-shop/apps/medusa/src/subscribers/addresses/moved.ts
+shop/apps/medusa/src/subscribers/addresses/moved.ts, jobs/moved-addresses.ts
 shop/tests/browser/findability/
 ```
 
 `proxy.ts` belongs to the lead. This part gives it one function, `answerFor(request)`, and the lead calls it.
 
 ## Decisions
+
+### The 22 redirects of today
+
+Read on the live shop on 26 December 2026 (L002), all switched on and permanent. The move (P30) puts them in the collection `redirects`; where the target is a dish, category, term or page, as that thing and not as a typed address. No target is itself an old address, so each is one step.
+
+| Old address | Goes to |
+| --- | --- |
+| `/about/` | `/over-ons/` |
+| `/afhalen/` | `/producten/` |
+| `/products/` | `/producten/` |
+| `/supermarkt/` | `/winkel/` |
+| `/vlees/` | `/winkel/` |
+| `/ingredient/gehakt/` | `/ingredient/rundergehakt/` |
+| `/ingredient/parmesan/` | `/ingredient/parmezaan/` |
+| `/pakketten/bbq-sharing-box/` | `/pakketten/` |
+| `/product-category/barbecue-pizzas/` | `/product-category/barbecue-pizza-s/` |
+| `/product-category/speciale-pizzas/` | `/product-category/speciale-pizza-s/` |
+| `/product/chicken-pesto-pizza/` | `/product/mino-chicken-pesto-special/` |
+| `/product/feta-mushroom-delight-pizza/` | `/product/pizza-mushroom-delight/` |
+| `/product/meat-lovers/` | `/product/pizza-meat-lover/` |
+| `/product/mino-king-kebab-speciaal/` | `/product/mino-king-kebab-special/` |
+| `/product/pizza-barbecue-garlic-kebab/` | `/product-category/barbecue-pizza-s/` |
+| `/product/pizza-cheese-lovers/` | `/product/mino-cheese-lover-special/` |
+| `/product/pizza-kalf-kebab/` | `/product-category/vlees-pizza-s/` |
+| `/product/pizza-mino-bbq/` | `/product-category/barbecue-pizza-s/` |
+| `/product/pizza-pepperoni-2/` | `/product/pizza-dubbele-pepperoni/` |
+| `/product/pizza-the-frickky-chickky/` | `/product/mino-chicken-pesto-special/` |
+| `/product/pizza-tonnano/` | `/product/mino-tuna-special/` |
+| `/product/pizza-tuna/` | `/product/mino-tuna-special/` |
 
 ### Why the lookup is in the proxy
 
@@ -74,7 +103,7 @@ A redirect made by itself holds "page 12" or "category X at Medusa". Its address
 | Something goes live on an address with a redirect | That redirect is switched off, not deleted |
 | A dish, package, category or tag gets another address | A subscriber in Medusa compares the address with the last one it reported, kept in `metadata.reported_address`, and tells the site through `POST /internal/moved`. A tag has no address of its own at Medusa; it is made from its name, as in WordPress |
 | A term gets another address | `save-term` of P10 sends `shop.address.changed` with kind, id, old and new address. The same subscriber passes it on in the same way |
-| The site gives no answer | The reported address is not changed, so the next event of that thing sends it again |
+| The site gives no answer, or an event got lost | The reported address is not changed. The job `moved-addresses`, every hour, compares every dish, package, category, tag and term with its reported address and sends what differs again |
 
 Order when more than one fits: a page that is live, a redirect of a person, a redirect made by itself or by the move, the fixed table below.
 
@@ -86,6 +115,7 @@ Order when more than one fits: a page that is live, a redirect of a person, a re
 | `/kennisbank-onderwerp/<topic>/` | `/kennisbank/?_kb_category=<topic>`, as today |
 | `/product-category/<parent>/<category>/` | `/product-category/<category>/` |
 | `.../page/<number>/` | The list with `?_paged=<number>`; elsewhere the page itself |
+| The address of WooCommerce's standard category, which holds dishes without a category and is never shown | `/producten/`, as today |
 | `/comments/feed/`, `/pakketten/feed/`, `/product-category/<category>/feed/`, `.../feed/` | `/feed/` |
 | `/page-sitemap.xml`, `/product-sitemap.xml`, `/product_cat-sitemap.xml`, `/product_tag-sitemap.xml`, `/mino_bundle-sitemap.xml`, `/mino_knowledge_base-sitemap.xml` | `/sitemap.xml` |
 | `/?p=<number>`, `/?page_id=<number>`, `/?post_type=...&p=<number>` | The record with that old number |
@@ -142,9 +172,9 @@ One `@graph` per page, made on the server, with the types checked by `schema-dts
 | Contact, about, legal pages | Restaurant, breadcrumb |
 | Cart, checkout, account, search, order page, 404, page with a password | None of our own |
 
-Rules of today that stay: the `@id` of each node, so Google keeps knowing them; the lowest price with the required choices; "sold out", "in stock" and "preorder" from the same state as the page; pickup only, no returns; no person as author. Changed on purpose: closed days and days with other hours are added to the opening hours, because Medusa has them.
+Rules of today that stay: the `@id` of each node, so Google keeps knowing them; the lowest price with the required choices; "sold out", "in stock" and "preorder" from the same state as the page; pickup only; no person as author. No returns for fresh food, as today. Today that also stands at sealed drinks, which is not true (FR-022): when `coolingOff` of `packages/shared` says "sealed" for a dish, its offer says 14 days, handed back in the shop. Changed on purpose: closed days and days with other hours are added to the opening hours, because Medusa has them.
 
-The breadcrumb in the data and the one on the page come from one function, which P11 and P23 use as well.
+The breadcrumb in the data and the one on the page come from one function, which P11 and P23 use as well. As today: a dish has Home, the order page and its first category in front; a category also the ones above it; the welcome page has the title of its opening; the home page has none. On the page the current page itself is left out as soon as there are two links in front of it, in the data it always stands.
 
 ### Sitemap and robots
 
@@ -152,7 +182,7 @@ One sitemap: far below the 50,000 addresses for which a second is needed. `lastM
 
 ### The list for SC-008
 
-`tests/browser/findability/addresses.json` has per old address what must happen: the page itself or the one new address. Sources: the public sitemap; the redirects of today; the addresses in the mail templates; the QR codes; and what Search Console knows. The first three can be read from the repository and the public site. The lead hands over the redirects of today and the export of Search Console, without anything after a question mark that could be a key. A small script joins them, removes doubles and refuses an entry with `key=`, `token` or `@`, because the repository is public.
+`tests/browser/findability/addresses.json` has per old address what must happen: the page itself or the one new address. Sources: the public sitemap; the redirects of today; the addresses in the mail templates; the QR codes; and what Search Console knows. The first three can be read from the repository and the public site. The redirects of today stand above. The lead hands over the export of Search Console, without anything after a question mark that could be a key. A small script joins them, removes doubles and refuses an entry with `key=`, `token` or `@`, because the repository is public.
 
 ## Limits and faults
 
@@ -192,4 +222,6 @@ One sitemap: far below the 50,000 addresses for which a second is needed. `lastM
 | `/diet/<name>/`, old photos, the topic address as a redirect, the fixed table | machine-addresses.md, "Addresses for visitors" |
 | `shop.address.changed` | events-and-messages.md, "Events" |
 | `feed` | research.md, section 5; the lead installs it (L008) |
-| The 22 redirects of today and the list of Search Console | The lead's tasks L002 and L003 |
+| The 22 redirects of today | Above, "The 22 redirects of today" (L002 is done) |
+| The list of Search Console | The lead's task L003 |
+| The job `moved-addresses` | events-and-messages.md, "Jobs" |

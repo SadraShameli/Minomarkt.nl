@@ -97,7 +97,7 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 
 ### 8. Own data (P2)
 
-1. **Given** a customer who asks a copy, **When** they confirm by mail, **Then** they get it by a link that works once (P21 makes it).
+1. **Given** a customer who asks a copy, **When** they confirm by mail, **Then** they get a mail with a link that opens the file for 7 days (P21 makes it).
 2. **Given** a customer who removes the account, **When** they confirm by mail, **Then** the account goes and orders keep what the tax law requires. With an open order it waits, and the customer reads that.
 
 ## Screens, states and texts
@@ -122,6 +122,7 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 | Sign in | Good | "Inloggen", "Je logt in als `<adres>`", button "Inloggen". New: "Account aanmaken", "Je maakt een account aan voor `<adres>`", with the link to the privacy text |
 | | Used, too old, unknown | "Deze inloglink is al gebruikt. Vraag een nieuwe aan.", "Deze inloglink is verlopen. Vraag een nieuwe aan.", "Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan." |
 | | Used, and already signed in | Overview, without a message |
+| | Good, while somebody is signed in | The same page with the address of the link. The button signs in as that address; the account that was open in this browser is left. Without a press nothing changes |
 | New address | Good | "E-mailadres bevestigen", "Dit wordt het nieuwe e-mailadres van je account: `<adres>`", button "Bevestigen" |
 | | After it | "Je e-mailadres is gewijzigd." |
 | | Refused | "Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.", "Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.", "Deze link is al gebruikt. Je e-mailadres staat bij je gegevens." |
@@ -136,6 +137,7 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 | --- | --- |
 | Ask | "Wachtwoord vergeten", "Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord aan te maken." (new: without the user name, which new accounts do not have), button "Stuur de link" |
 | Sent | "Als er een account bestaat voor dit e-mailadres, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen." |
+| Too many account mails today | "We kunnen vandaag bijna geen e-mails voor accounts versturen. Komt er geen e-mail, probeer het dan morgen opnieuw." |
 | New password | "Nieuw wachtwoord instellen", two fields, "Gebruik minimaal 8 tekens.", "Wachtwoorden komen niet overeen.", button "Wachtwoord opslaan", then "Je wachtwoord is gewijzigd." |
 | Dead link, also every old one from before the switch | "Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan." above the form to ask one |
 
@@ -146,6 +148,8 @@ Somebody who types the user name of an old account reads that an email address i
 Navigation: Overzicht, Bestellingen, Mino Punten (only when on), Verlanglijst, Gegevens. Under Gegevens: Accountdetails, Adressen, Voorkeuren. "Uitloggen" stands in the row on a computer and at the end of the page on a phone. An address that does not exist gives the overview with "Deze pagina bestaat niet. Hier is je overzicht."
 
 ### Overview
+
+Title: "Hallo, `<weergavenaam>`".
 
 | State | First card |
 | --- | --- |
@@ -174,6 +178,7 @@ A card above every account page, for a list that moved without consent.
 
 ### Orders and one order
 
+- No orders at all: "Nog geen bestellingen" with "Eten bestellen", and no search.
 - List: open orders first, then by date; 10 per page. Search "Zoek op gerecht of nummer". Kinds: Lopend, Opgehaald, Niet opgehaald, Geannuleerd; a kind without orders cannot be pressed. "Geen bestellingen gevonden" with "Probeer een ander woord.", "Probeer een ander woord of wis de filters." or "Kies een ander filter."
 - One order shows the state, text and buttons of the table "What the customer sees per state" in [P13](../013-checkout/spec.md). The account and the private page use one function, so they never differ. Next to it: lines, amounts, VAT, what was paid back, points, name, phone and note, and "Bestel dit opnieuw".
 - Points of the order: "Je spaart 12 Mino Punten zodra deze bestelling is opgehaald.", "Je hebt 12 Mino Punten gespaard met deze bestelling.", "12 gespaarde Mino Punten van deze bestelling zijn teruggedraaid.", "50 ingewisselde Mino Punten zijn teruggeboekt."
@@ -208,7 +213,7 @@ Tiles, 9 per page, search "Zoek in je verlanglijst", kinds by category. Empty: "
 | Account | Voornaam, Achternaam, Weergavenaam, E-mailadres, all needed; "Huidig wachtwoord" with "Alleen nodig als je je e-mailadres wijzigt.", only when there is a password. Errors: "Vul je huidige wachtwoord in om je e-mailadres te wijzigen.", "Dit wachtwoord klopt niet. Probeer het opnieuw." |
 | Standaardadres | Telefoon, Bedrijf, Postcode, Nummer en toevoeging, Straat, Plaats. May stay empty. Changes the default address, or makes it when there is none |
 | Save | "Je gegevens zijn opgeslagen.", or "Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan `<adres>` om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden." |
-| Password | Three fields, or "Je hebt nog geen eigen wachtwoord. We mailen je een link om er een te kiezen." with "Stuur de link". Answers: "We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.", "We hebben je net al een link gestuurd. Wacht even voordat je een nieuwe aanvraagt." |
+| Password | Three fields with "Wachtwoord vergeten? Stuur een link per e-mail" under them, which mails the same link with the same answers, or "Je hebt nog geen eigen wachtwoord. We mailen je een link om er een te kiezen." with "Stuur de link". Answers: "We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.", "We hebben je net al een link gestuurd. Wacht even voordat je een nieuwe aanvraagt." |
 | Je gegevens (new) | "Vraag een kopie van je gegevens aan" and "Account verwijderen", each confirmed by mail |
 
 ### Addresses, `/account/adres/`

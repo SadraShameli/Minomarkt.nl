@@ -57,7 +57,8 @@ Other parts use only `features/cart/index.ts`.
 2. One action at a time goes to the server: it reads the cart id from the cookie, checks the input, calls one address, and returns the whole `CartView` or a `ShopProblem` with the current `CartView`.
 3. The provider shows the answer. A newer answer is never replaced by an older one.
 4. After an answer without a clear result, the cart is read again before the next change.
-5. A link to the checkout or the cart waits for the queue, at most 20 seconds, then says "Dit duurt te lang. Controleer je internet en probeer het opnieuw."
+5. When the browser shows a page it kept in memory (back and forward), the number, the cart and the buttons are right again: the provider compares the mark in the cookie on `pageshow`, `focus` and `visibilitychange`, and nothing is still busy.
+6. A link to the checkout or the cart waits for the queue, at most 20 seconds, then says "Dit duurt te lang. Controleer je internet en probeer het opnieuw."
 
 The whole cart in one answer means one round trip per change. That is how SC-004 is reached: today one change starts WordPress with all its plugins.
 
@@ -74,9 +75,13 @@ The whole cart in one answer means one round trip per change. That is how SC-004
 | Coupon order | Typed code first in any case; the welcome offer only when no other coupon is there; points next to every coupon |
 | Points in the overview | "Nog 12 punten tot € 2,50 korting" with a progress bar, "Je hebt 80 Mino Punten. Wissel ze in voor € 4,00 korting.", "Met deze bestelling spaar je 18 Mino Punten (€ 0,90)." |
 | Cooling-off period | `CartView` holds the answer of `coolingOff` in `packages/shared`: `none`, `part` with the names of the dishes, or `all`. The cart shows no text about it; the checkout does (P13) |
-| An ordered cart | `GET /cart/:id` gives `cart_already_ordered` with the private address of the order |
+| An ordered cart | The order is received or later: `GET /cart/:id` gives `cart_already_ordered` with the private address, and the site empties both cookies. Not paid yet: a normal `CartView` with `openOrder`. The first change goes to `POST /orders/:id/change` (P13), which gives a new cart and the new line per old line, and then to its own address |
+| Conditions on the welcome ticket | "Geldt voor je eerste online bestelling bij Mino.", "Vanaf € 15,00 aan producten.", "Geldig tot en met ...", "Alleen bij online bestellen en afhalen, niet in combinatie met andere kortingscodes." The second and third only when the coupon has a minimum or an end |
+| Choices on a line | An answer stands alone, such as "Knoflooksaus". Only "Geen", "Ja" and "Nee" get the name of their group in front, because alone they say nothing. An extra price stands behind it as "+€ 0,50". One rule in `features/menu` (P11), also for orders, receipts and mails |
+| Loading ahead | Cart, checkout and the welcome page are never loaded ahead by a link and never kept by the browser, so an old cart is never shown and a preloaded page remembers no offer |
 | Closed checkout | While the cart has a problem that ordering would refuse. The reason is shown as text next to the button, not only by a grey button |
-| Focus | After removing: the bin of the next line, or the title. After undo: the bin of the line that is back. When a button goes off at 1 or 99: the other button |
+| Focus | After removing: the bin of the next line, or the title. After undo: the bin of the line that is back. When a button goes off at 1 or 99: the other button. After a refused amount it stays where it was. After a coupon is applied it goes to the button that takes it off, after a refused one it stays in the field |
+| Movement | Lines fold away and come back, a changed amount glides to its new width, a coupon comes in softly. With reduced motion all of it is there at once |
 
 ### Coupon conditions
 
@@ -85,13 +90,43 @@ The whole cart in one answer means one round trip per change. That is how SC-004
 | Does not exist or is off | `coupon_unknown` | Kortingscode "X" bestaat niet. |
 | Before its start, after its end | `coupon_expired` | Kortingscode "X" is verlopen. Before the start: Kortingscode "X" is niet geldig. |
 | Minimum | `coupon_minimum` | Kortingscode "X" geldt vanaf € 15,00. |
+| Maximum | `coupon_maximum` | Kortingscode "X" geldt tot en met € 50,00. |
 | Used by this person, over account, email and phone; used up in total | `coupon_used` | Kortingscode "X" is al zo vaak gebruikt als mag. |
 | Stands alone | `coupon_stands_alone` | Kortingscode "X" is al toegepast en werkt niet samen met een andere kortingscode. X is the coupon that stands alone. |
-| Only for certain dishes or categories | `coupon_not_for_these` | Kortingscode "X" geldt niet voor de producten in je winkelmandje. |
+| Only for certain dishes or categories, and none of them is in the cart | `coupon_not_for_these` | Kortingscode "X" geldt niet voor de producten in je winkelmandje. |
+| A fixed amount on the whole cart, not for certain dishes or categories, and one of them is in the cart | `coupon_not_for_all` | Kortingscode "X" geldt niet voor alle producten in je winkelmandje. |
+| Not with offers: a fixed amount with one offer in the cart, a percentage with only offers in it | `coupon_not_on_offer` | Kortingscode "X" geldt niet voor producten in de aanbieding. |
+| Only for certain email addresses, and the address is not known yet or is another one | `coupon_email` | Vul bij het afrekenen een geldig e-mailadres in om kortingscode "X" te gebruiken. |
+| At most a number of items | No refusal | The discount counts for that number of items; the line of the discount says "voor 2 producten" (new) |
 | Already in the cart | `coupon_already_added` | Kortingscode "X" is al toegepast. |
 | Empty field | checked on the page | Voer een kortingscode in. |
+| The welcome offer, and this person has a paid order already, by account, email or phone | `coupon_used` | De welkomstkorting geldt alleen voor je eerste online bestelling. We hebben de code verwijderd; controleer het nieuwe totaal en bestel opnieuw. |
+| The same, when paying again for an order that has the offer | `coupon_used` | De welkomstkorting geldt alleen voor je eerste online bestelling. Plaats deze bestelling opnieuw zonder de korting. |
+| Points cannot be used now | `points_too_few` and the other codes of points | Je Mino Punten kunnen op dit moment niet worden ingewisseld. |
 
-A person is only fully known in the checkout. The cart checks what it knows (the account); P02's `validate` hook checks everything again when the order is placed.
+Every condition that WooCommerce offers today is here, also the ones the live coupon does not use (C1). The rules for a percentage and for a fixed amount are those of WooCommerce: a percentage simply skips a dish that it does not count for, a fixed amount on the cart refuses. Free shipping has no meaning for pickup and is the only one that is left out. An email address may hold `*`, such as `*@example.com`, as today.
+
+| Moment | Text |
+| --- | --- |
+| Applied | Kortingscode "X" is toegepast. Welcome offer: Je welkomstkorting van 10% is toegepast. Points: Je Mino Punten-korting is toegepast. |
+| Taken off by the customer | Kortingscode "X" is verwijderd. Je welkomstkorting is verwijderd. Je Mino Punten-korting is verwijderd. |
+| Used up by somebody else while paying | Kortingscode "X" is al zo vaak gebruikt als mag. Probeer het later opnieuw of neem contact met ons op. |
+| Fell away because of a change | Kortingscode "X" is uit je winkelmandje gehaald: and the reason. |
+
+A code is shown as the customer typed it, otherwise in capitals. A person is only fully known in the checkout. The cart checks what it knows (the account); P02's `validate` hook checks everything again when the order is placed.
+
+## Today's look, by file
+
+"Looks as today" is measured against these files of `assets/styles/`, on the screens of P05's plan ("Screens on which every page is looked at") and once without scripts ("Without scripts"). What they share is P05's.
+
+| Files | Task |
+| --- | --- |
+| `cart/_page.scss`, `_dishes.scss`, `_packages.scss`, `_change.scss`, `_notices.scss`, `_bar.scss` | P12-T023 |
+| `cart/_dish.scss`, `_controls.scss` | P12-T016. Without scripts the amount is text and there is no bin |
+| `cart/_package.scss` | P12-T017 |
+| `cart/_empty.scss` | P12-T022 |
+| `shared/_order-overview.scss` | P12-T019 to T021 |
+| `welcome/` | P12-T027, T028 |
 
 ## Limits and faults
 
