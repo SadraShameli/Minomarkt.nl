@@ -42,8 +42,8 @@ ask() { inside postgres "gosu postgres psql --set=ON_ERROR_STOP=1 --tuples-only 
 
 ## Rules for the whole evening
 
-1. **From step 4 on: no deploy, no "Way back" and no restore of the old shop.** `deployment/go-back.sh` and `deployment/restore-database.sh` would open it, and orders after the copy would be lost.
-2. The five files go to the old server **once**, in step 1. Never upload them again after step 4: `open-old.sh` needs the folder `state` that `close-old.sh` makes next to them.
+1. **From step 4 on: no deploy, no "Way back" and no restore of the old shop.** They would open it, and orders after the copy would be lost. `deployment/go-back.sh` and `deployment/restore-database.sh` refuse while the shop is closed for the move; take the version of `COMMIT`, not an older one.
+2. The five files go to the old server **once**, in step 1. `close-old.sh` keeps the usual closed page at two places: next to the five files in `state`, and in the folder with the backups of the shop (`backups/<name of the shop>/.closed-for-move`). One of them is enough for `open-old.sh`, and without both it still opens the shop.
 3. Nobody repairs a new database by hand. A mistake means: repair the script, and start again at step 8.
 4. The times "at most" and "ready by" stop the evening, not the wish to finish.
 5. Write down of every step when it started, when it ended and what was seen, in `reports/evening.md` of the private folder.
@@ -91,7 +91,7 @@ cd "$MOVE/evening"
 rsync -a close-old.sh open-old.sh closed-page.php pause.php fingerprint.php "$OLD:$OLD_MOVE/"
 ```
 
-Read how the server's list of jobs starts WP-CLI (`ssh -n "$OLD" 'crontab -l'`, or the hosting's panel). Closing waits only for jobs with `/usr/local/bin/wp` in their command. When another program stands there, step 4 gets `JOB_PROGRAM=<that program>` in front of `bash`.
+Read how the server's list of jobs starts WP-CLI (`ssh -n "$OLD" 'crontab -l'`, or the hosting's panel). Closing waits for every command that starts `wp`, a versioned `wp-cli` or `wp-cron.php`. When another program stands there, step 4 gets `JOB_PROGRAM='<a part of that command>'` in front of `bash`.
 
 - **Good:** every merge in that list stands in `emergency-changes.md` with where it was taken over, or changed only the paths of the new shop. No deploy runs. Both disks have room for twice the databases. The newest copy on the second server is younger than a day. No monitor of Uptime Kuma is red. The page "Status" of the prepared shop asks for nothing. Everybody who is needed answers.
 - **OWNER says "go"**, in writing, and whether step 11 and 15 may go on without waking them when everything is green.
@@ -150,10 +150,11 @@ It puts the closed page up at once and then waits for visits and jobs to end, wh
 cd "$MOVE" && bun evening/look.ts "https://$SITE" "${OPENS#* }"
 ```
 
-This look is a part of closing: its first visit empties the page cache. Until then some visitors still see old pages, although they cannot order.
+`close-old.sh` makes the first visit itself, which empties the page cache, and stops when that visit does not get 503. This look checks all addresses.
 
 - **Good:** `GREEN: 24 addresses give 503`. Open the shop on a phone too: it says that ordering opens again at the hour of `OPENS`.
-- **500 instead of 503:** the hour in the command does not exist. Run the closing again with the right one, which is allowed.
+- **Another hour:** run the closing again with it, which is allowed. An hour that does not exist or is over is refused, and nothing changes.
+- **Cut off halfway:** the script says where it stopped: still open, closed or not, or closed. Run it again; it goes on where it was.
 - **When it fails:** `ssh "$OLD" "bash '$OLD_MOVE/open-old.sh' '$OLD_SITE'"`, and another evening. When that says that it did not close this shop, see "The old shop does not open" below.
 
 ### 5. The old shop stands still
@@ -184,20 +185,21 @@ cd "$MOVE"
 export MOVE_SIDE=evening MOVE_ASK_MOLLIE=1
 export MOVE_NOW="$(TZ=Europe/Amsterdam date +%Y-%m-%dT%H:%M:%S%z | sed 's/..$/:&/')"
 export MOVE_REOPENS_AT="$OPENS_UTC" MOVE_OLDER_FOLDER="$MOVE/copy/older-real"
+export MOVE_UPLOADS_FOLDER="$MOVE/copy/site/wp-content/uploads" MOVE_PREPARED=yes
 rm -rf export/out
 bun export/run.ts 01 09 10
 bun export/run.ts unpaid
 ```
 
-**Steps 6 to 10 stay in this one window, because these settings count for all of them.** When it closes, set them again with the same `MOVE_NOW`: it stands as `now` in `export/out/01.json`. Without `MOVE_NOW` the move thinks that it is another day; without `MOVE_ASK_MOLLIE=1` nobody asks Mollie and a paid order can move as not paid; without `MOVE_REOPENS_AT` the new shop has no hour of opening and step 13 stops.
+**Steps 6 to 10 stay in this one window, because these settings count for all of them.** When it closes, set them again with the same `MOVE_NOW`: it stands as `now` in `export/out/01.json`. On a copy of a real shop every export and the move itself stop at once when one of these six is missing or wrong, and name all of them in one list.
 
 ```bash
-printf '%s\n' "$MOVE_SIDE" "$MOVE_ASK_MOLLIE" "$MOVE_NOW" "$MOVE_REOPENS_AT" "$MOVE_OLDER_FOLDER"
+printf '%s\n' "$MOVE_SIDE" "$MOVE_ASK_MOLLIE" "$MOVE_NOW" "$MOVE_REOPENS_AT" "$MOVE_OLDER_FOLDER" "$MOVE_UPLOADS_FOLDER" "$MOVE_PREPARED"
 bun -e 'const { report, data } = await Bun.file("export/out/unpaid.json").json(); console.log(report.payments, Object.values(data.payments).reduce((all, { state }) => ({ ...all, [state]: (all[state] ?? 0) + 1 }), {}))'
 ```
 
 - **Good:** `read` is `written` plus `skipped`, and every one that was skipped "has no payment at Mollie". It only reads (`GET`). The answers stand next to the copy, never in the old shop.
-- **When it fails:** start `unpaid` again. No answer from Mollie for ten minutes: that order must move as "waiting for payment", and step 19 asks again. `WAITS` repair 11 of the reading: today one missing answer stops the whole list.
+- **When it fails:** start `unpaid` again. An order without an answer is asked three times, then moves as "waiting for payment" and is named; step 19 asks again. When Mollie refuses the key, the script stops: look at the key first.
 
 ## B. The data moves
 
@@ -218,7 +220,6 @@ gzip -dc copy/real/old-shop.sql.gz | tail -n 5 | grep 'Dump completed'
 Then step 6, and the photos that are new since yesterday:
 
 ```bash
-export MOVE_UPLOADS_FOLDER="$MOVE/copy/site/wp-content/uploads"
 rsync -a --delete --exclude 'mino-avif/' --stats "$OLD:$OLD_SITE/wp-content/uploads/" "$MOVE_UPLOADS_FOLDER/"
 ```
 
@@ -274,7 +275,7 @@ bun compare/run.ts 01 14
 
 `WAITS` P30-T026: the last writer, `links`, is not there yet. Without it `write/run.ts` refuses to start.
 
-The exports run again as a whole, because all files must be of one copy and one moment. Keep the same `MOVE_NOW`. `17` has no export, so it is not in the list.
+The exports run again as a whole, because all files must be of one copy and one moment; `write/run.ts` refuses files of another copy or moment, and a missing file. Keep the same `MOVE_NOW`. `17` has no export, so it is not in the list.
 
 - **Good:** `00` names no unknown table, option or field. Every export ends without `STOP`. The last line of the move is `MOVE ready in ...s`. In each report `written` plus `skipped` is `read`, and each reason is known from the rehearsals. The comparison of 01 and 14 is `GREEN`: each prepared member of staff, second step, key and permission is there once.
 - **OWNER**, only when the move stops at something a person must decide: two customers with one address in two spellings, or an order that does not add up. The answer goes in `export/decisions.json` or `write/decisions.json`.
@@ -634,7 +635,7 @@ inside redis 'redis-cli flushall'
 
 `MEDUSA_PUBLISHABLE_KEY` gets the value of `evening/out/prepared-key` again. Then deploy `medusa`, `worker`, `render` and `web`, in the mode `test`.
 
-**The old shop does not open.** `open-old.sh` says that it did not close this shop when its folder `state` is gone. Then by hand, in this order: put `.wordpress/maintenance.php` of the repository at `wp-content/maintenance.php`; remove `.maintenance` in the folder of the site; remove `wp-content/mu-plugins/0-pause.php`. Look first that `0-pause.php` is the one of the move: it says "closed for the move". Then go on at 3.
+**The old shop does not open.** `open-old.sh` opens it also when both kept pages are gone, because it knows `0-pause.php` of the move by its text. It refuses only when something else closed the shop, or when a deploy, backup or restore still works. By hand, when the script itself cannot run: look that `wp-content/mu-plugins/0-pause.php` says "closed for the move"; remove `.maintenance` in the folder of the site; remove `0-pause.php`. Then go on at 3. **After way back 2 or 3** its last line can say that the home page answers something else than 200, because the server may still find the new shop at the address: look with a browser.
 
 ### 2. After that, before ordering opened
 
@@ -695,9 +696,6 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 | Step | Waits for | What comes here |
 | --- | --- | --- |
 | Before, 13 | L015 | Payload's own migrations. The template is made by push today. `payload migrate` then finds the mark of a push, asks a question that nobody answers, and ends **as if it went well** without changing anything. So first the migrations, and then a template that is made with `payload migrate` |
-| 4, 5, way back 1 | Repairs 2, 3, 13, 14, 15 and 16 of the reading of P30-T024 | Until then the rules at the top, the look at once in step 4, emptying the caches by hand, and "The old shop does not open" stand in for them |
-| 6 | Repair 11 | An order without an answer moves as "waiting for payment" |
-| 6 to 9 | Repairs 4 and 12 | Until then the settings are read back by hand, and `out/` is emptied first |
 | 7 | P30-T026 | Loading a real copy, with the salts of the old shop |
 | 9 | P30-T026 | The last writer, `links`, that gives rows their old dates |
 | 9, 10 | P30-T022 and repairs 1, 5 to 10 | The whole comparison |
