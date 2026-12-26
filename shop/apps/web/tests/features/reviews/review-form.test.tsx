@@ -26,7 +26,11 @@ vi.mock('~/components/drawings/review-done', () => ({
 vi.mock('~/components/motion/enter', () => ({
     Enter: ({ children }: PropsWithChildren) => children,
 }));
-vi.mock('~/components/messages/messages', () => ({ showMessage }));
+vi.mock('~/components/messages/messages', () => ({
+    showMessage,
+    showMissingPart: vi.fn(),
+}));
+vi.mock('~/components/messages', () => ({ showMissingPart: vi.fn() }));
 vi.mock('~/features/measuring', () => ({ measureReviewSubmit }));
 vi.mock('~/features/reviews/review-action', () => ({
     hasCustomerSession,
