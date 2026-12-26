@@ -78,6 +78,10 @@ import { previewRefund } from '../workflows/refunds/preview-refund';
 import { refundByHand } from '../workflows/refunds/refund-by-hand';
 import { refundOrder } from '../workflows/refunds/refund-order';
 import { removeCarts } from '../workflows/running/clean-up/carts';
+import {
+    payStateOf,
+    readPaymentRows,
+} from '../workflows/staff-orders/read/order-money';
 import { atMoment } from './clock';
 import {
     dateOf,
@@ -90,7 +94,6 @@ import {
     answerPayments,
     chargeBack,
     endHold,
-    ensureMollieKey,
     mollieAnswers,
     setRefundAnswer,
 } from './pretend-mollie';
@@ -592,9 +595,12 @@ async function bringToState(shop: Shop, made: MadeOrder): Promise<void> {
         container.resolve<OrdersService>(ORDERS_MODULE),
         orderId,
     );
-    if (state !== order.state) {
+    const payState = payStateOf(
+        (await readPaymentRows(container, [orderId]))(orderId),
+    );
+    if (state !== order.state || payState !== order.payState) {
         throw new Error(
-            `The order ${order.key} became ${state}, not ${order.state}`,
+            `The order ${order.key} became ${state} and ${payState}, not ${order.state} and ${order.payState}`,
         );
     }
 }
@@ -672,7 +678,6 @@ export default async function loadOrders({
             .warn('Overgeslagen: bestellingen, want de nep-Mollie draait niet');
         return;
     }
-    await ensureMollieKey(container);
     const { slotMinutes } = await readSettings(SettingGroup.Pickup);
     const shop: Shop = {
         choices: await readChoiceIds(container),

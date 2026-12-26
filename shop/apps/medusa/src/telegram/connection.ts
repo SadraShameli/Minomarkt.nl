@@ -1,6 +1,10 @@
 import { autoRetry } from '@grammyjs/auto-retry';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
-import { BotKey, botKeyName } from '@minomarkt/shared/settings/telegram';
+import {
+    BotKey,
+    botKeyName,
+    botsOn,
+} from '@minomarkt/shared/settings/telegram';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { Api, type ApiClientOptions, type Transformer } from 'grammy';
 import { z } from 'zod';
@@ -69,8 +73,5 @@ export async function connectBot(bot: string): Promise<Connection | null> {
 }
 
 export async function readBots() {
-    const { bots } = await readSettings(SettingGroup.Telegram, {
-        fresh: true,
-    });
-    return bots.filter(({ enabled }) => enabled);
+    return botsOn(await readSettings(SettingGroup.Telegram, { fresh: true }));
 }

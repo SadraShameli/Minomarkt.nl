@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { buttonVariants } from '~/components/ui/button';
 
+import { ButtonLink } from '~/components/page/button-link';
+import { OrderAgainMessages } from '~/features/order-again/order-again-messages';
 import { accountAddress, AccountSection } from '../frame/sections';
 import { AuthCard } from '../sign-in/auth-card';
 import { AuthTitle } from '../sign-in/auth-title';
@@ -44,15 +45,15 @@ function PasswordSaved() {
             tabIndex={-1}
         >
             <p role="status">Je wachtwoord is gewijzigd.</p>
-            <a
-                className={buttonVariants({
-                    className: 'w-full',
-                    variant: 'dark',
-                })}
+            <ButtonLink
+                as="a"
+                className="w-full"
                 href={accountAddress(AccountSection.Overview)}
+                variant="dark"
             >
                 Naar je account
-            </a>
+            </ButtonLink>
+            <OrderAgainMessages />
         </div>
     );
 }

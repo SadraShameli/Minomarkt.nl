@@ -19,6 +19,8 @@ export const orders = {
         customerTold: 'Klant ingelicht',
     },
     answers: {
+        callCustomer:
+            'De klant krijgt geen sms. Bel de klant om de nieuwe tijd door te geven.',
         cancelled: 'De bestelling is geannuleerd.',
         cancelRunning:
             'Annuleren loopt. De terugbetaling is nog niet rond; kijk bij de bestelling wat je kunt doen.',
@@ -158,6 +160,8 @@ export const orders = {
         dishOff: 'uitverkocht of niet te bestellen',
         fullTime:
             'Dit tijdstip is vol. Bij het plaatsen vragen we of je toch wilt inplannen.',
+        getsLink:
+            'De klant krijgt eerst een betaallink per e-mail, en na het betalen een bevestiging.',
         getsMail: 'De klant krijgt een bevestiging per e-mail.',
         getsSms: 'De klant krijgt een bevestiging per sms.',
         guest: 'Verder als gast',
@@ -165,6 +169,8 @@ export const orders = {
             'Er is nog niets vastgehouden. Dat gebeurt pas als je de bestelling plaatst.',
         loading: 'We laden de kaart.',
         moved: 'Afhaaltijd en contactgegevens wijzig je bij de bestelling zelf.',
+        needsEmail:
+            'Vul bij de contactgegevens een e-mailadres in. De betaallink en de nieuwe gegevens gaan per e-mail.',
         noChoice: 'Geen keuze',
         noPeople: 'Niemand gevonden. Vul de gegevens zelf in.',
         note: 'Opmerking van de klant',
@@ -343,6 +349,8 @@ export const orders = {
         refund_waiting: 'Wacht op Mollie',
         time_full: 'Het moment om {{start}} is vol.',
         time_not_offered: 'Het moment om {{start}} kan niet worden gekozen.',
+        total_changed:
+            'Het totaal is veranderd van {{before}} naar {{after}}. Je ziet nu de nieuwe bedragen.',
         too_many_attempts:
             'Je hebt dit net te vaak gedaan. Wacht {{seconds}} seconden en probeer het opnieuw.',
     },

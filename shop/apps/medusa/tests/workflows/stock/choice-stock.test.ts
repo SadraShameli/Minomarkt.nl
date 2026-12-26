@@ -31,12 +31,23 @@ import {
     PretendStock,
 } from './pretend-stock.ts';
 
+const PHOTO = vi.hoisted(() => ({
+    address: '/fotos/verzonnen.webp',
+    alternativeText: '',
+    id: 'photo_invented',
+}));
+
 const alerts = vi.hoisted(() => ({
     raised: [] as { kind: string; subject: unknown; values: unknown }[],
 }));
 
 vi.mock('../../../src/modules/system/settings/read.ts', () => ({
     readSettings: async () => ({ lowStockAt: 2 }),
+}));
+
+vi.mock('../../../src/workflows/messages/dish-photos.ts', () => ({
+    readDishPhotos: async (_: unknown, ids: readonly string[]) =>
+        new Map(ids.map((id) => [id, PHOTO])),
 }));
 
 vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
@@ -252,12 +263,12 @@ describe('stock of choices', () => {
             AlertKind.StockBelow,
         ]);
         expect(alerts.raised[1]).toMatchObject({
-            subject: { id: `${CHOICE_VARIANT}:${ORDER}`, type: 'variant' },
+            subject: { event: ORDER, id: CHOICE_VARIANT, type: 'variant' },
             values: {
-                dishId: DISH,
-                left: -1,
-                name: 'Knoflooksaus',
-                orderNumber: '1201',
+                dish: { id: DISH, name: 'Knoflooksaus', photo: PHOTO },
+                number: '1201',
+                orderId: ORDER,
+                short: 1,
             },
         });
     });

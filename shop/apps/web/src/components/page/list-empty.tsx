@@ -1,12 +1,10 @@
 'use client';
 
 import { useRender } from '@base-ui/react/use-render';
-import Link from 'next/link';
 import type { ReactElement } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { buttonVariants } from '~/components/ui/button';
 import {
     Empty,
     EmptyContent,
@@ -16,6 +14,7 @@ import {
 } from '~/components/ui/empty';
 import { unbroken } from '~/lib/unbroken';
 
+import { ButtonLink } from './button-link';
 import { useList } from './list';
 
 export interface ListEmptyProps {
@@ -59,8 +58,7 @@ export function ListEmpty({
                 <EmptyDescription>{unbroken(text)}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-                <Link
-                    className={buttonVariants({ variant: 'dark' })}
+                <ButtonLink
                     href={url}
                     onNavigate={(event) => {
                         event.preventDefault();
@@ -68,9 +66,10 @@ export function ListEmpty({
                     }}
                     prefetch={false}
                     scroll={false}
+                    variant="dark"
                 >
                     {clearLabel}
-                </Link>
+                </ButtonLink>
             </EmptyContent>
         </Enter>
     );

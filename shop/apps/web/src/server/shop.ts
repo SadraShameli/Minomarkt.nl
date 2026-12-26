@@ -124,6 +124,7 @@ import { readVisitorAddress } from './visitor-address';
 const LONGEST_WAIT_MS = 10_000;
 const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
 const LONGEST_WAIT_FOR_STAFF_MS = 3000;
+const LONGEST_WAIT_FOR_REPORT_MS = 1000;
 const LONGEST_KEPT_SECONDS = 60;
 const MOST_REPORTED_ISSUES = 5;
 
@@ -853,6 +854,17 @@ export function sendRefusal(input: RefusalInput) {
 
 export function readCustomer() {
     return askForVisitor({ address: CUSTOMER }, CustomerAnswer);
+}
+
+export function readCustomerOfSession(token: string) {
+    return askMedusa(
+        { address: CUSTOMER, waitMs: LONGEST_WAIT_FOR_REPORT_MS },
+        {
+            cache: 'no-store',
+            headers: { authorization: `Bearer ${token}` },
+        },
+        readAs(CustomerAnswer),
+    );
 }
 
 export function changeCustomer(input: CustomerInput) {

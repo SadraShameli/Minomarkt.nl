@@ -7,6 +7,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
     PaymentOutcome,
@@ -15,6 +16,7 @@ import {
 import { subDays, subMinutes } from 'date-fns';
 
 import { withOrderLock } from '../../lib/locks.ts';
+import { readProblem } from '../../lib/problem.ts';
 import { isMollieOff } from '../../modules/mollie/client.ts';
 import { readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -152,6 +154,27 @@ async function readUnfinished(
     return booked.map((attempt) => attempt.order_id);
 }
 
+async function askAgain(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    await resumePayments(scope).run({ input: { orderId } });
+    try {
+        await askMollie(scope, orderId);
+    } catch (error) {
+        const { state } = await readRecord(
+            scope.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
+        if (
+            state !== OrderState.WaitingForPayment ||
+            readProblem(error)?.code !== ProblemCode.PaymentUnanswered
+        ) {
+            throw error;
+        }
+    }
+}
+
 async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
     const now = new Date();
     const before = subMinutes(now, MINUTES_FOR_THE_FIRST_TRY);
@@ -172,12 +195,7 @@ async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
         ...attempts.map((attempt) => attempt.order_id),
         ...(await readUnfinished(scope, before)),
     ]);
-    return [...orderIds].map(
-        (orderId) => async () => {
-            await resumePayments(scope).run({ input: { orderId } });
-            await askMollie(scope, orderId);
-        },
-    );
+    return [...orderIds].map((orderId) => () => askAgain(scope, orderId));
 }
 
 async function goOnWithCancel(

@@ -20,9 +20,13 @@ import { syncCard } from '../../workflows/telegram/sync-card.ts';
 import type { ShopContext } from '../context.ts';
 import { answerShort, isOnScreen } from '../deliver.ts';
 import { reportFault } from '../faults.ts';
+import { listButtonOn } from '../list-place.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
 import { showOrder } from './order.ts';
+
+const CALL_CUSTOMER =
+    'De klant krijgt geen sms. Bel de klant om de nieuwe tijd door te geven.';
 
 const VisibleNumber = z.string().regex(/^\d{1,9}$/);
 
@@ -106,7 +110,9 @@ async function changeOrder(
         await refreshCard(context, orderId);
     }
     await answerShort(context, text);
-    return (await isOnScreen(context)) ? showOrder(context, number) : null;
+    return (await isOnScreen(context))
+        ? showOrder(context, number, listButtonOn(context))
+        : null;
 }
 
 const part: TelegramPart = {
@@ -140,7 +146,8 @@ const part: TelegramPart = {
                             seenStart: new Date(seconds * 1000).toISOString(),
                         },
                     });
-                    return `De afhaaltijd van bestelling #${number} is verzet naar ${timeOf(new Date(result.newStart))}.`;
+                    const moved = `De afhaaltijd van bestelling #${number} is verzet naar ${timeOf(new Date(result.newStart))}.`;
+                    return result.isTold ? moved : `${moved} ${CALL_CUSTOMER}`;
                 });
             },
         },

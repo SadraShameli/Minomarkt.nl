@@ -217,10 +217,10 @@ describe('money check 2: messages of Mollie', () => {
 
     it('scenario 12: no answer at the start gives one payment', async () => {
         const cartId = await shop.newCart({ dishes: [{ dishId: dish.id }] });
-        const { result } = await placeOrder(shop.scope).run({
-            input: await shop.readOrderInput(cartId, WayToPay.Online),
-        });
-        const { orderId } = result;
+        const { orderId } = await placeOrder(
+            shop.scope,
+            await shop.readOrderInput(cartId, WayToPay.Online),
+        );
         checked.push(orderId);
         await silenceMollie(true);
         try {

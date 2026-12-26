@@ -45,6 +45,21 @@ Everything else is meant to stay as it is today. If you notice something that is
 | With a coupon of, for example, 29%, 35%, 57% or 58%, one cent of the discount can go to another dish in the order | The old shop makes a small mistake in counting there. The customer pays the same; the VAT can differ by 1 cent |
 | Discounts never take anything off the deposit, when you charge deposit as a separate amount. Example: the discounts cover all dishes and there is €0.90 deposit. The new shop asks €0.90, the old shop can ask nothing | You pay the deposit back when the bottle returns, so it is not a price to give a discount on. Deposit is off in the shop today, so nobody notices this now |
 
+### New sentences on the pages of an order
+
+These sentences are not in the shop today.
+
+| Where | Sentence |
+| --- | --- |
+| Cancelling an unpaid order: the question | "Bestelling annuleren?" "We maken je bestelling dan niet klaar en je afhaalmoment komt vrij." |
+| Undoing an order: the question and its button | "Bestelling herroepen?" "We krijgen dan je verzoek om deze bestelling te herroepen, en nemen contact met je op." "Verzoek versturen" |
+| After such a request | "We hebben je verzoek om deze bestelling te herroepen ontvangen." |
+| Back in the cart with fewer points | "Je Mino Punten-saldo is gewijzigd. Controleer je korting." |
+| Changing an order while the bank still checks | "Je betaling wordt nog gecontroleerd. Wacht even, of annuleer eerst." |
+| Paying online, and no answer came | "Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw betaalt." |
+| The page to pay, in a browser without scripts | "Voor betalen heeft deze pagina JavaScript nodig. Zet het aan, of bel ons op `<telefoon>`." |
+| An old order that somebody else collects | "Wie haalt op" |
+
 ## Customers: account, cookies and mail
 
 | What | Why |
@@ -118,6 +133,9 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | A refund that failed later is no longer counted as paid back, and money taken back by a bank has its own line | Otherwise the figures do not match your bank |
 | The tax report counts from saved amounts and can be compared with Mollie | So a report never changes afterwards. The bookkeeper still has to answer three questions |
 | Menu files for print hold real letters instead of a picture, and are made on the server | Sharper on paper, and they come out right on an old phone |
+| Reviews can no longer be switched off for one dish | Every dish on the site has them on today |
+| A product tag such as "Pittig" has no text of its own to fill in. Its page keeps the sentence that the shop makes | The only tag page of today shows that same sentence |
+| The extra price of a choice can no longer be below zero | No choice on the site has a price below zero today |
 | Emptying the caches empties only the site's own cache | The others do not exist any more |
 | Some mails stop: about updates of WordPress and plugins, the weekly overview of mail, and the ones about shipping | WordPress stops, and the shop sends no parcels. "Status" in the dashboard shows what failed |
 | WPMU DEV no longer counts visitors | You chose Google Analytics as the only one |

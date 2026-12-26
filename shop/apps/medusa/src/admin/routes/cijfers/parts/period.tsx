@@ -9,7 +9,6 @@ import {
 } from '../../../components/reports/own-period.tsx';
 import { Report } from '../../../components/reports/report.tsx';
 import { useQuestion } from '../../../components/reports/use-question.ts';
-import { OrderExport } from './order-export.tsx';
 
 const CHOICES = [
     PeriodChoice.Days7,
@@ -51,7 +50,6 @@ export function ChosenPeriod() {
                 isEnabled={isComplete}
                 query={query}
             />
-            <OrderExport />
         </>
     );
 }

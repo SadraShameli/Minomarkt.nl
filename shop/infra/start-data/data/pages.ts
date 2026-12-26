@@ -221,7 +221,7 @@ export const pages: readonly Page[] = [
         title: 'Menu',
         address: '/menu/',
         blocks: [
-            { block: 'menu-book', categories: [{ category: 'pizzas', hasChoiceColumn: true, hasExtraChoices: true, dishes: [], isTall: true }, { category: 'rollen', hasChoiceColumn: false, hasExtraChoices: true, dishes: ['rol-noorderwind', 'rol-tuinhek'], isTall: false }, { category: 'dranken', hasChoiceColumn: false, hasExtraChoices: false, dishes: [], isTall: false }], showsIngredients: true, showsAllergens: true },
+            { block: 'menu-book', categories: [{ category: 'pizzas', hasChoiceColumn: true, hasExtraChoices: true, dishes: ['pizza-kompas'], isTall: true }, { category: 'rollen', hasChoiceColumn: false, hasExtraChoices: true, dishes: ['rol-noorderwind', 'rol-tuinhek'], isTall: false }, { category: 'dranken', hasChoiceColumn: false, hasExtraChoices: false, dishes: [], isTall: false }, { category: 'aardappels', hasChoiceColumn: false, hasExtraChoices: false, dishes: ['kumpir-duinpad'], isTall: false }], showsIngredients: true, showsAllergens: true },
             { block: 'ordering-facts', title: 'Goed om te weten' },
         ],
     },
@@ -287,7 +287,12 @@ export const pages: readonly Page[] = [
             { block: 'form', title: 'Blijf op de hoogte', text: 'Een paar keer per jaar.', form: 'newsletter', amounts: null },
         ],
     },
-    { ...plainPage, key: 'welkom', title: 'Welkom', address: '/welkom/', blocks: [{ block: 'welcome-offer', title: 'Je eerste bestelling', text: 'Met korting, omdat je er nieuw bent.', benefits: ['Je bestelt direct bij de keuken', 'Je spaart punten', 'Je kiest zelf je afhaaltijd'] }] },
+    { ...plainPage, key: 'welkom', title: 'Welkom', address: '/welkom/', blocks: [
+        { block: 'shop-hero', line: '', title: 'Welkom bij de proefkeuken', text: 'Je eerste online bestelling krijgt korting. Kies je gerechten en haal je eten warm op.', dishes: [], buttons: [], photo: 'zaak' },
+        { block: 'product-selection', title: 'Om te proberen', text: 'Weet je niet wat je moet kiezen? Begin met een van deze gerechten.', dishes: ['pizza-kompas', 'rol-noorderwind', 'bak-driehoog', 'taart-honingraat'], button: orderButton },
+        { block: 'welcome-offer', title: 'Je eerste bestelling', text: 'Met korting, omdat je er nieuw bent.', benefits: ['Geen servicekosten bij de keuken', 'Je spaart punten', 'Je kiest zelf je afhaaltijd'] },
+        { block: 'ordering-facts', title: 'Afhalen in het kort' },
+    ] },
     { ...plainPage, key: 'winkelmandje', title: 'Winkelmandje', address: '/cart/', blocks: [{ block: 'cart', title: 'Je winkelmandje', text: 'Klopt alles?', showsExtras: true }] },
     { ...plainPage, key: 'afrekenen', title: 'Afrekenen', address: '/afrekenen/', blocks: [{ block: 'checkout', title: 'Afrekenen', text: 'Nog even en je bent klaar.' }] },
     { ...plainPage, key: 'account', title: 'Account', address: '/account/', blocks: [{ block: 'account-dashboard', title: 'Je account', text: 'Je bestellingen en je gegevens bij elkaar.' }] },

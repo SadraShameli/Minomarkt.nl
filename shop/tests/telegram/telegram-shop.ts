@@ -75,7 +75,7 @@ export function soon<Found>(check: () => Found | Promise<Found>) {
     return vi.waitFor(check, WITHIN);
 }
 
-function toPerson({ name, role, staffId }: Actor): StaffPerson {
+export function toPerson({ name, role, staffId }: Actor): StaffPerson {
     return {
         email: `${role}@example.test`,
         id: staffId,

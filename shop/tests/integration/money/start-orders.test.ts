@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { dayOf } from '@minomarkt/shared/dates';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
@@ -14,15 +16,22 @@ import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index
 import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
 import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
 import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import loadCatalogue from '../../../apps/medusa/src/start-data/020-catalogue.ts';
 import loadCustomers from '../../../apps/medusa/src/start-data/030-customers.ts';
 import loadStaff from '../../../apps/medusa/src/start-data/040-staff.ts';
+import loadSettings from '../../../apps/medusa/src/start-data/045-settings.ts';
 import loadTerms from '../../../apps/medusa/src/start-data/110-terms.ts';
 import loadChoices from '../../../apps/medusa/src/start-data/120-choices.ts';
 import loadPackages from '../../../apps/medusa/src/start-data/130-packages.ts';
 import loadDishDetails from '../../../apps/medusa/src/start-data/140-dish-details.ts';
 import loadCoupons from '../../../apps/medusa/src/start-data/145-coupons.ts';
 import loadOrders from '../../../apps/medusa/src/start-data/150-orders.ts';
+import { readCustomerOrder } from '../../../apps/medusa/src/workflows/orders/read/customer-order.ts';
+import { syncPayments } from '../../../apps/medusa/src/workflows/payments/sync-payments.ts';
+import { readPrinting } from '../../../apps/medusa/src/workflows/printing/read/printing.ts';
+import { readCodedLines } from '../../../apps/medusa/src/workflows/refunds/coded-lines.ts';
 import { startMollie } from '../../../infra/local/mollie/server.ts';
 import { orders } from '../../../infra/start-data/data/orders.ts';
 import { type StartedShop, startShop } from '../start.ts';
@@ -31,6 +40,7 @@ const LOADERS = [
     loadCatalogue,
     loadCustomers,
     loadStaff,
+    loadSettings,
     loadTerms,
     loadChoices,
     loadPackages,
@@ -120,10 +130,57 @@ it('puts the orders of earlier days in the past, by number', async () => {
     );
 });
 
+it('matches Mollie, with one payment that never answers', async () => {
+    const { scope } = shop;
+    const readAlerts = () =>
+        scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
+            { kind: AlertKind.Chargeback },
+            { select: ['id', 'key'], take: null },
+        );
+    const first = await readAlerts();
+    expect(first.length).toBeGreaterThan(0);
+
+    await syncPayments(scope);
+    await syncPayments(scope);
+
+    expect((await readAlerts()).map(({ key }) => key).toSorted()).toEqual(
+        first.map(({ key }) => key).toSorted(),
+    );
+});
+
 it('adds nothing at the next load', async () => {
     const before = await countEverything();
 
     await loadOrders({ args: [], container: shop.scope });
 
     expect(await countEverything()).toEqual(before);
+});
+
+it('count a discount once, however often the order was refunded', async () => {
+    const records = await shop.scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords({});
+    let withDiscount = 0;
+    for (const { order_id: orderId } of records) {
+        const { amounts } = await readCustomerOrder(shop.scope, orderId);
+        const lines = await readCodedLines(shop.scope, orderId);
+        const centsOf = (
+            coupons: readonly { readonly cents: number; readonly code: string }[],
+        ) =>
+            coupons
+                .filter(({ code }) => code !== POINTS_DISCOUNT)
+                .reduce((sum, { cents }) => sum + cents, 0);
+        const { couponCents } = amounts.total;
+        expect(centsOf(amounts.coupons)).toBe(couponCents);
+        expect(centsOf(lines.flatMap(({ coupons }) => coupons))).toBe(
+            couponCents,
+        );
+        withDiscount += couponCents > 0 ? 1 : 0;
+    }
+    expect(withDiscount).toBeGreaterThan(0);
+});
+
+it('can all be shown in the print queue', async () => {
+    const { jobs } = await readPrinting(shop.scope);
+    expect(jobs.filter(({ order }) => order === null)).toEqual([]);
 });

@@ -74,12 +74,8 @@ export function makeReportOptions({
         beforeSendMetric: () => null,
         beforeSendTransaction: (event, hint) => {
             hint.attachments = [];
-            const { enabled, sendPersonalData } = readSettings();
-            return enabled
-                ? {
-                      ...cleanReport(event, sendPersonalData),
-                      type: 'transaction',
-                  }
+            return readSettings().enabled
+                ? { ...cleanReport(event, false), type: 'transaction' }
                 : null;
         },
         dataCollection: COLLECT_NOTHING,

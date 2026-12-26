@@ -6,7 +6,10 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import {
+    type RefundTarget,
+    RefundWhat,
+} from '@minomarkt/shared/shapes/refund';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountRowKind,
@@ -67,8 +70,9 @@ import { changeDishes } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
-import { waitFor } from './together.ts';
+import { together, waitFor } from './together.ts';
 import {
+    changedMeanwhile,
     letTimePass,
     readAlerts,
     readMessages,
@@ -313,6 +317,73 @@ describe('money check 3: cancelling', () => {
         );
         await waitForState(orderId, OrderState.Cancelled);
         expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        await expectNothingLeft(orderId);
+    });
+});
+
+describe('money check 3: the same thing asked twice at once', () => {
+    async function refundTwice(orderId: string, target: RefundTarget) {
+        const { key } = await previewRefund(shop.scope, { orderId, target });
+        const refund = () =>
+            refundOrder(shop.scope, {
+                ...askedBy(owner),
+                orderId,
+                previewKey: key,
+                reason: 'Verzonnen',
+                stock: [],
+                target,
+            });
+        const { done, refused } = await together([refund, refund]);
+        expect(done).toHaveLength(1);
+        return refused;
+    }
+
+    it('cancels once', async () => {
+        const orderId = await paidOrder();
+        const { done, refused } = await together([
+            () => cancel(orderId),
+            () => cancel(orderId),
+        ]);
+        expect(done).toHaveLength(1);
+        expect(refused.map(({ code }) => code)).toEqual([
+            ProblemCode.AlreadyDone,
+        ]);
+        expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        await expectNothingLeft(orderId);
+    });
+
+    it('refunds an amount once', async () => {
+        const orderId = await paidOrder();
+        const refused = await refundTwice(orderId, {
+            amountCents: PART_CENTS,
+            what: RefundWhat.Amount,
+        });
+        expect(refused).toEqual([changedMeanwhile(OrderState.Received)]);
+        expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        expect((await shop.checkMoney(orderId)).backCents).toBe(PART_CENTS);
+    });
+
+    it('refunds a dish once', async () => {
+        const orderId = await paidOrder();
+        const lines = await readLines(shop.scope, orderId);
+        const soupLine = lines.find(({ netCents }) => netCents === SOUP_CENTS);
+        const refused = await refundTwice(orderId, {
+            lines: [{ lineId: soupLine?.lineId ?? '', pieces: 1 }],
+            what: RefundWhat.Lines,
+        });
+        expect(refused).toEqual([changedMeanwhile(OrderState.Received)]);
+        expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        expect((await shop.checkMoney(orderId)).backCents).toBe(SOUP_CENTS);
+    });
+
+    it('refunds everything, and cancels, once', async () => {
+        const orderId = await paidOrder();
+        const refused = await refundTwice(orderId, { what: RefundWhat.All });
+        expect(refused).toMatchObject([
+            { code: ProblemCode.ChangedMeanwhile, values: { start: null } },
+        ]);
+        expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
         await expectNothingLeft(orderId);
     });
 });

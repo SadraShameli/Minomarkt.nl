@@ -126,7 +126,7 @@ The token works once and for a short time. It goes from the action to `start-pay
 
 ### Coming back from Mollie
 
-The private page calls `returned` once, on the server, before it shows anything, when the order waits for payment. While row 1 or 2 is shown it asks again every 5 seconds for 2 minutes, then only with the button. While row 9 to 15 is shown it asks every 30 seconds when the page is visible. A change is read out once by a polite live region. No timer runs in a hidden tab.
+The private page calls `returned` once, on the server, before it shows anything, when an online payment of the order is still open, in every state: also for an order that is paid in the shop, for a difference, and when the time to pay ended at Mollie. While row 1 or 2 is shown it asks again every 5 seconds for 2 minutes, then only with the button. While row 9 to 15 is shown it asks every 30 seconds when the page is visible. A change is read out once by a polite live region. No timer runs in a hidden tab.
 
 ### State of an order
 

@@ -114,7 +114,7 @@ describe('a step', () => {
         expect(showOrder).not.toHaveBeenCalled();
         vi.mocked(isOnScreen).mockResolvedValue(true);
         await step('1042.received.preparing');
-        expect(showOrder).toHaveBeenCalledWith(context, '1042');
+        expect(showOrder).toHaveBeenCalledWith(context, '1042', null);
     });
 
     it.each(['1042', '1042.received.cancelled', 'x.received.preparing'])(
@@ -132,7 +132,7 @@ describe('a step', () => {
 describe('a delay', () => {
     it('holds the time that the person saw', async () => {
         delay.mockResolvedValue({
-            result: { newStart: '2027-01-09T17:15:00.000Z' },
+            result: { isTold: true, newStart: '2027-01-09T17:15:00.000Z' },
         });
         await press(ActionCode.OrderDelay, '1042.1799514000');
         expect(delay).toHaveBeenCalledExactlyOnceWith({
@@ -142,5 +142,15 @@ describe('a delay', () => {
             },
         });
         expect(said()).toContain('verzet naar 18:15');
+        expect(said()).not.toContain('Bel de klant');
+    });
+
+    it('asks to call when the customer gets no text message', async () => {
+        delay.mockResolvedValue({
+            result: { isTold: false, newStart: '2027-01-09T17:15:00.000Z' },
+        });
+        await press(ActionCode.OrderDelay, '1042.1799514000');
+        expect(said()).toContain('verzet naar 18:15');
+        expect(said()).toContain('Bel de klant');
     });
 });

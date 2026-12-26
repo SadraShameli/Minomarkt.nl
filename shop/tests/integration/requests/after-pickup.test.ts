@@ -1,7 +1,10 @@
 import { Modules } from '@medusajs/framework/utils';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
-import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
+import {
+    OutsideCopyService,
+    SettingGroup,
+} from '@minomarkt/shared/values/staff-actions';
 import { subDays, subMinutes } from 'date-fns';
 import {
     afterAll,
@@ -22,6 +25,9 @@ import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts'
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
 import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
 import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
 import brevo, {
     pickupSubject,
 } from '../../../apps/medusa/src/outside-copies/brevo.ts';
@@ -89,6 +95,23 @@ function rowOf(orderId: string) {
     });
 }
 
+async function whileNewsletterIsOff(
+    work: () => Promise<void>,
+): Promise<void> {
+    const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+    const { id } = await system.createSettings({
+        content: { enabled: false },
+        group: SettingGroup.Newsletter,
+    });
+    forgetSettings(SettingGroup.Newsletter);
+    try {
+        await work();
+    } finally {
+        await system.deleteSettings(id);
+        forgetSettings(SettingGroup.Newsletter);
+    }
+}
+
 beforeAll(async () => {
     shop = await startShop();
 });
@@ -146,6 +169,19 @@ describe('Brevo after a pickup', () => {
         expect(await send(orderId)).toBe('done');
         expect(update).not.toHaveBeenCalled();
         expect(await rowOf(orderId)).toBeNull();
+    });
+
+    it('hears nothing while the newsletter is off', async () => {
+        const update = vi.spyOn(pretendBrevo, 'updateContact');
+        const customerId = await addCustomer('uit@example.test');
+        const orderId = await addOrder(customerId, { minutesAgo: 20 });
+        await whileNewsletterIsOff(async () => {
+            expect(await send(orderId)).toBe('done');
+            expect(
+                await brevo.findMissing?.(subDays(new Date(), 3), shop.scope),
+            ).toEqual([]);
+        });
+        expect(update).not.toHaveBeenCalled();
     });
 
     it('takes somebody off the list before anything else', async () => {

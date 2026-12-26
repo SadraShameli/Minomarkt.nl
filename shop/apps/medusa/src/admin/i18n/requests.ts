@@ -1,13 +1,10 @@
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
-import {
-    FormKind,
-    RequestBox,
-    SignupState,
-} from '@minomarkt/shared/values/requests';
+import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
 import {
     ACTION_LABELS,
     RequestView,
+    SIGNUP_LABELS,
 } from '../../workflows/requests/request-views.ts';
 
 export const requests = {
@@ -59,12 +56,7 @@ export const requests = {
     status: {
         open: 'Nog af te handelen',
         closed: 'Afgehandeld',
-        [SignupState.Accepted]: 'Aangemeld',
-        [SignupState.Confirming]: 'Wacht op klik in de e-mail',
-        [SignupState.Pending]: 'Wordt verwerkt',
-        [SignupState.Processing]: 'Wordt verwerkt',
-        [SignupState.Failed]: 'Aanmelden mislukt',
-        [SignupState.Cancelled]: 'Geannuleerd',
+        ...SIGNUP_LABELS,
     },
     actions: ACTION_LABELS,
     sure: 'Weet je het zeker?',

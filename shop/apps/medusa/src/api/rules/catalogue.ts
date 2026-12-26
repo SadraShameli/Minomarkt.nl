@@ -1,7 +1,7 @@
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { hide } from '../../modules/staff/access/layouts.ts';
+import { hide, inOrder } from '../../modules/staff/access/layouts.ts';
 import { Access, Method } from './types.ts';
 import type { Address, PartRules, StaffRule } from './types.ts';
 
@@ -28,15 +28,42 @@ export const catalogue: PartRules = {
     layouts: [
         {
             roles: Object.values(Role),
-            widgets: hide(
-                'core:MetadataSection',
-                'core:ProductMediaSection',
-                'core:ProductOptionSection',
-                'core:ProductSalesChannelSection',
-                'core:ProductShippingProfileSection',
-                'core:ProductVariantSection',
-            ),
+            widgets: {
+                ...hide(
+                    'core:JsonViewSection',
+                    'core:MetadataSection',
+                    'core:ProductMediaSection',
+                    'core:ProductOptionSection',
+                    'core:ProductSalesChannelSection',
+                    'core:ProductShippingProfileSection',
+                    'core:ProductVariantSection',
+                ),
+                ...inOrder(
+                    'package-editor',
+                    'dish-photos',
+                    'dish-choices',
+                    'dish-terms',
+                    'dish-extras',
+                    'dish-texts',
+                    'dish-google',
+                    'dish-versions',
+                ),
+                ...inOrder(
+                    'dish-price-vat',
+                    'dish-offer',
+                    'dish-stock-availability',
+                    'dish-visibility',
+                    'dish-preorder',
+                ),
+                'core:ProductOrganizationSection': { order: 6 },
+                'core:ProductAttributeSection': { order: 7 },
+            },
             zone: 'product.details',
+        },
+        {
+            roles: Object.values(Role),
+            widgets: { 'widget:dish-list-actions': { order: -1 } },
+            zone: 'product.list',
         },
     ],
     rules: [

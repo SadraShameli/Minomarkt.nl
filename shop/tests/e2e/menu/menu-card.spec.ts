@@ -171,11 +171,11 @@ test('the price of a size opens the window with that size', async ({
     const steps = new OrderSteps(page);
     await page.goto(MENU);
     await page
-        .getByRole('button', { name: /^Bestel Pizza Zonnewijzer,\s*Dik/ })
+        .getByRole('button', { name: /^Bestel Pizza Kompas,\s*Dik/ })
         .click();
     await steps.isReady();
     await expect(steps.choice('Bodem', 'Dik')).toBeChecked();
-    await steps.costs('12,47');
+    await steps.costs('13,43');
 });
 
 test.describe('without scripts', () => {

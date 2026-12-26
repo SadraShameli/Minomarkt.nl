@@ -14,6 +14,7 @@ import {
     dueText,
     type DueValues,
     paymentCheckText,
+    settingsOfService,
     setupText,
     type SetupValues,
     telegramText,
@@ -303,7 +304,7 @@ export const shopEmailByHand = defineAlertMail({
             text: 'Klant bekijken',
         },
         facts: [
-            { label: 'Klant', value: name },
+            ...(name === '' ? [] : [{ label: 'Klant', value: name }]),
             { label: 'Oude e-mailadres', value: oldEmail },
         ],
         paragraphs: [
@@ -397,7 +398,11 @@ export const shopTelegram = defineAlertMail({
 
 function setupPage(values: SetupValues, shop: ShopDetails): string {
     return values.alert === AlertKind.KeysUnreadable
-        ? inDashboard(DashboardPage.Settings, shop, SettingGroup.Keys)
+        ? inDashboard(
+              DashboardPage.Settings,
+              shop,
+              settingsOfService(values.service),
+          )
         : inDashboard(DashboardPage.Dishes, shop, values.dishId);
 }
 

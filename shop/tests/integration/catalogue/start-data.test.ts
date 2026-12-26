@@ -11,11 +11,16 @@ import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index
 import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
 import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
 import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
+import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
+import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
 import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
 import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import loadCatalogue from '../../../apps/medusa/src/start-data/020-catalogue.ts';
 import loadCustomers from '../../../apps/medusa/src/start-data/030-customers.ts';
 import loadStaff from '../../../apps/medusa/src/start-data/040-staff.ts';
+import loadSettings from '../../../apps/medusa/src/start-data/045-settings.ts';
 import loadTerms from '../../../apps/medusa/src/start-data/110-terms.ts';
 import loadChoices from '../../../apps/medusa/src/start-data/120-choices.ts';
 import loadPackages from '../../../apps/medusa/src/start-data/130-packages.ts';
@@ -32,6 +37,7 @@ import {
 } from '../../../infra/start-data/data/dishes.ts';
 import { packages } from '../../../infra/start-data/data/packages.ts';
 import { photos } from '../../../infra/start-data/data/photos.ts';
+import { settings } from '../../../infra/start-data/data/settings.ts';
 import { terms } from '../../../infra/start-data/data/terms.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { choicesOf, dishesOf } from './catalogue.ts';
@@ -41,6 +47,7 @@ const LOADERS = [
     loadCatalogue,
     loadCustomers,
     loadStaff,
+    loadSettings,
     loadTerms,
     loadChoices,
     loadPackages,
@@ -119,8 +126,14 @@ async function countEverything() {
             .listPriceLists({}, all),
         packageItems: await packagesService.listPackageItems({}, all),
         packages: await packagesService.listPackageDetails({}, all),
+        pickupDays: await scope
+            .resolve<PickupService>(PICKUP_MODULE)
+            .listPickupDays({}, all),
         products: await products.listProducts({}, all),
         promotions: await promotions.listPromotions({}, all),
+        settingVersions: await scope
+            .resolve<SystemService>(SYSTEM_MODULE)
+            .listSettingVersions({}, all),
         terms: await dishesOf(scope).listDishTerms({}, all),
         variants: await products.listProductVariants({}, all),
         versions: await dishesOf(scope).listCatalogueVersions({}, all),
@@ -268,6 +281,39 @@ it('makes every coupon, also one that is over and one that is off', async () => 
         enabled: true,
         promotionId: rowOf('PROEFWELKOM')?.promotionId,
     });
+});
+
+it('fills the settings of the owner and two other pickup days', async () => {
+    const { scope } = shop;
+    const contentOf = async (group: SettingGroup) =>
+        (await readOwnerSettings(scope, group)).content;
+
+    expect(await contentOf(SettingGroup.Company)).toMatchObject({
+        address: settings.company.address,
+        legalName: settings.company.name,
+        logo: { address: '/media/logo-proefkeuken.svg' },
+    });
+    expect(await contentOf(SettingGroup.Restaurant)).toMatchObject({
+        paymentAccepted: settings.restaurant.paymentAccepted,
+        photo: { address: '/media/zaak.webp' },
+    });
+    expect(await contentOf(SettingGroup.Ordering)).toMatchObject(
+        settings.ordering,
+    );
+    expect(await contentOf(SettingGroup.Reviews)).toMatchObject(
+        settings.reviews,
+    );
+    expect(await contentOf(SettingGroup.Messages)).toMatchObject(
+        settings.messages,
+    );
+
+    const days = await scope
+        .resolve<PickupService>(PICKUP_MODULE)
+        .listPickupDays({}, { order: { day: 'ASC' } });
+    expect(days).toMatchObject([
+        { closed: true, reason: 'Schoonmaak van de proefkeuken' },
+        { closed: false, closes: '18:00', opens: '14:00' },
+    ]);
 });
 
 it('links terms and keeps what customers avoid', async () => {

@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
+import { ButtonLink } from '~/components/page/button-link';
 import {
     Avatar,
     AvatarFallback,
@@ -75,15 +76,15 @@ export function ButtonsExample() {
                 </Button>
             </div>
             <div className={ROW}>
-                <Button
-                    nativeButton={false}
-                    render={<a href="#buttons" />}
+                <ButtonLink
+                    as="a"
+                    href="#buttons"
                     size="link"
                     variant="link"
                 >
                     <span className="link-line">Bekijk alle gerechten</span>
                     <Icon name={IconName.Arrow} />
-                </Button>
+                </ButtonLink>
                 <Button aria-expanded={false} size="nav" variant="ghost">
                     Pakketten
                     <Icon className="size-size-16" name={IconName.Chevron} />

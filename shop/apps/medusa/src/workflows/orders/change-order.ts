@@ -39,10 +39,7 @@ import { z } from 'zod';
 
 import { HiddenProduct } from '../../lib/hidden-products.ts';
 import { withOrderLock } from '../../lib/locks.ts';
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { readLastChange } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { readProblem } from '../../lib/problem.ts';
 import { PointsCause } from '../../modules/points/service.ts';
 import { logAction } from '../access/log-action.ts';
 import { adjustmentsOf } from '../cart/apply-amounts.ts';
@@ -52,18 +49,20 @@ import { closeCashPayment } from '../payments/cash-payment.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
 import { cancelWaitingSessions } from '../payments/medusa-payments.ts';
 import { askMollie } from '../payments/settle-payment.ts';
-import { idOfActor, readStateOfNow } from '../place/change-state.ts';
+import { idOfActor } from '../place/change-state.ts';
 import {
     type NewAmountRows,
     writeAmountRows,
 } from '../place/write-amount-rows.ts';
 import { holdChoiceStock, type StockLine } from '../stock/choice-stock.ts';
 import { reportDishStock } from '../stock/dish-stock.ts';
+import { nameShortStock } from '../stock/name-short-stock.ts';
 import { settleOrderPoints } from './order-points.ts';
 import type { LineOnOrder, OrderToChange } from './order-to-change.ts';
 import type { OrderPlan, PlannedLine } from './plan-change.ts';
 import { readChange } from './preview-change.ts';
 import { readOrderPoints } from './read-order-points.ts';
+import { refuseAsChanged } from './refuse-as-changed.ts';
 import { saveChangedLines } from './save-changed-lines.ts';
 import {
     bookDifference,
@@ -263,25 +262,14 @@ async function readDepositVariant(
     return DepositProduct.parse(data[0]).variants[0]?.id ?? null;
 }
 
-async function refuseAsChanged(
-    scope: MedusaContainer,
-    orderId: string,
-    code: typeof ProblemCode.AlreadyDone | typeof ProblemCode.ChangedMeanwhile,
-): Promise<never> {
-    const last = await readLastChange(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
-    return throwProblem(
-        code,
-        await readStateOfNow(scope, last?.to_state ?? null, last),
-    );
-}
-
 const planEdit = createStep(
     'plan-order-change',
     async (input: ChangeOrderInput, { container }) => {
-        const { order, plan } = await readChange(container, input);
+        const { order, plan } = await readChange(
+            container,
+            input,
+            input.previewKey,
+        );
         if (plan.preview.key !== input.previewKey) {
             return refuseAsChanged(
                 container,
@@ -577,7 +565,9 @@ export async function changeOrder(
         async () => {
             await askMollie(scope, orderId);
             try {
-                const { result } = await saveChange(scope).run({ input });
+                const { result } = await nameShortStock(scope, () =>
+                    saveChange(scope).run({ input }),
+                );
                 return result;
             } catch (error) {
                 if (

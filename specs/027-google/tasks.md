@@ -78,7 +78,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group D: The flows
 
-- [ ] **P27-T010 Browser tests**
+- [x] **P27-T010 Browser tests**
   - Files: `tests/e2e/google/connection.spec.ts`, `tests/e2e/google/menu.spec.ts`, `tests/e2e/google/merchant.spec.ts`
   - Does: every scenario of the spec with a pretend Google: connect as owner and as staff, change a dish and see it arrive, switch it off, hide it, the preview, and the ids before and after
   - Lines: `FR-060`; `Google menu`; `Dishes to Merchant Center`

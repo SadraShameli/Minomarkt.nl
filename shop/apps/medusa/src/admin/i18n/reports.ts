@@ -25,7 +25,7 @@ export const reports = {
         notAllowed: 'Dit bestand is alleen voor de eigenaar.',
         orders: 'Bestellingen downloaden',
         ordersHint:
-            'Eén regel per bestelling, met naam en telefoonnummer. Alleen jij kunt het bestand openen en na 24 uur is het weg.',
+            'Eén regel per bestelling, met naam en telefoonnummer. Ook geannuleerde, zonder onbetaalde. Terugbetaald staat in een eigen kolom. Alleen jij kunt het bestand openen en na 24 uur is het weg.',
         render_failed:
             'PDF en afbeelding werken nu niet. Probeer het later opnieuw of kies Tabel.',
         states: {
@@ -122,6 +122,7 @@ export const reports = {
     },
     tabs: {
         deposits: 'Statiegeld',
+        orders: 'Bestellingen downloaden',
         owner: 'Bezoekers en Google',
         period: 'Periode',
         points: 'Punten',

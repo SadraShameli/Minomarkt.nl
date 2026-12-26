@@ -324,7 +324,9 @@ export default function OrderSearch() {
                     )}
                     <OwnerOnly>
                         <Button asChild size="small" variant="secondary">
-                            <Link to="/cijfers">{t('search.download')}</Link>
+                            <Link to="/cijfers?tab=orders">
+                                {t('search.download')}
+                            </Link>
                         </Button>
                     </OwnerOnly>
                 </div>

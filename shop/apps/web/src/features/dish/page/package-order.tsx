@@ -1,9 +1,8 @@
 'use client';
 
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
-import Link from 'next/link';
 
-import { Button } from '~/components/ui/button';
+import { OrderPageLink } from '~/components/page/order-page-link';
 import { OrderButton, useVisitor } from '~/features/menu';
 
 import { type DishInPackage, packageNeedsChoices } from '../package-choices';
@@ -34,13 +33,8 @@ export function PackageOrder({
                 : undefined}
         </OrderButton>
     ) : (
-        <Button
-            className={className}
-            nativeButton={false}
-            render={<Link href="/producten/" />}
-            variant="dark"
-        >
+        <OrderPageLink className={className} variant="dark">
             Bekijk alle gerechten
-        </Button>
+        </OrderPageLink>
     );
 }

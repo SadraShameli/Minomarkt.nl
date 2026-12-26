@@ -24,6 +24,7 @@ import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
+import { sendMovedNewsletter } from '../newsletter/move-newsletter.ts';
 import { type AccountContact, readContact } from './contact.ts';
 import { endSessions } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
@@ -165,21 +166,33 @@ export async function undoEmailChange(
     const oldEmail = cleanAddress(target);
     const { created_at } = await people.retrieveOneTimeLink(id);
     const { email } = await readContact(scope, subject);
-    return underAddressLocks(scope, [email, oldEmail], async () => {
-        const account = await readContact(scope, subject);
-        if (account.email !== email) {
-            throwProblem(ProblemCode.Busy, {});
-        }
-        const { result } = await undoChange(scope).run({
-            input: {
-                account,
-                code,
-                linkSubjects: await readLinkSubjects(scope, account),
-                oldEmail,
-                result: await resultOf(scope, account, oldEmail),
-                since: created_at.toISOString(),
-            },
+    const undone = await underAddressLocks(
+        scope,
+        [email, oldEmail],
+        async () => {
+            const account = await readContact(scope, subject);
+            if (account.email !== email) {
+                throwProblem(ProblemCode.Busy, {});
+            }
+            const { result } = await undoChange(scope).run({
+                input: {
+                    account,
+                    code,
+                    linkSubjects: await readLinkSubjects(scope, account),
+                    oldEmail,
+                    result: await resultOf(scope, account, oldEmail),
+                    since: created_at.toISOString(),
+                },
+            });
+            return result;
+        },
+    );
+    if (undone.result === EmailUndoResult.PutBack) {
+        await sendMovedNewsletter(scope, {
+            customerId: subject,
+            newEmail: oldEmail,
+            oldEmail: email,
         });
-        return result;
-    });
+    }
+    return undone;
 }

@@ -209,13 +209,10 @@ export function messageText(
         receivedAt === null
             ? [MessageKind.OrderUnpaid]
             : [MessageKind.OrderCancelled, MessageKind.OrderCancelledShort];
-    const isMailed = mails.some((kind) => kinds[kind]);
-    if (isMailed && email !== null) {
+    if (email !== null && mails.some((kind) => kinds[kind])) {
         return 'De klant krijgt hierover een e-mail.';
     }
-    return kinds[mails[0] ?? MessageKind.OrderCancelled] &&
-        isSmsOn &&
-        kinds[MessageKind.OrderCancelledSms]
+    return email === null && isSmsOn && kinds[MessageKind.OrderCancelledSms]
         ? 'De klant krijgt hierover een sms.'
         : 'De klant krijgt geen bericht. Bel de klant zelf.';
 }
@@ -306,6 +303,21 @@ async function goOnCancelling(
             });
         },
     );
+}
+
+export async function tryCancellingAgain(
+    scope: MedusaContainer,
+    asker: Asker,
+    orderId: string,
+    key: ActionKey,
+): Promise<OrderForStaff> {
+    await goOnCancelling(scope, asker, {
+        from: OrderState.CancelRequested,
+        key,
+        orderId,
+        reason: '',
+    });
+    return readOrder(scope, orderId);
 }
 
 async function carryOut(

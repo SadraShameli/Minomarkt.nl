@@ -161,6 +161,29 @@ describe('a line', () => {
         expect(line).toMatchObject({ pieceCents: 845, wasPieceCents: 1045 });
     });
 
+    it('knows whether the dish has options and when it is picked up', () => {
+        const preorder = {
+            day: '2027-01-09',
+            orderUntil: '2027-01-08T11:00:00.000Z',
+        };
+        const rows = ['toast', 'fries', 'gone'].map((id, position) =>
+            rowOf(id, 1, { id, position }),
+        );
+        const lines = toCartLines(
+            factsFor(rows, [
+                makeDish('toast', { hasChoices: true, preorder }),
+                makeDish('fries'),
+            ]),
+        );
+        expect(
+            lines.map((line) => [line.hasChoices, line.preorder]),
+        ).toEqual([
+            [true, preorder],
+            [false, null],
+            [false, null],
+        ]);
+    });
+
     it('can go no further than the stock that others leave', () => {
         const rows = [
             rowOf('toast', 1, { id: 'one' }),

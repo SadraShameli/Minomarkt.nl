@@ -77,7 +77,7 @@ export interface RequestList {
 
 export const FIRST_LIST: RequestList = { days: 7, view: RequestView.Inbox };
 
-const VIEW_NAMES = {
+export const VIEW_NAMES = {
     [RequestView.Inbox]: 'Inbox',
     [RequestView.Doubtful]: 'Te controleren',
     [RequestView.Spam]: 'Spam',
@@ -91,7 +91,7 @@ const FOLDERS = [
     [RequestView.Closed, RequestView.Spam, RequestView.Trash],
 ] as const;
 
-const BOX_VIEWS = {
+export const BOX_VIEWS = {
     [RequestBox.Active]: RequestView.Inbox,
     [RequestBox.Doubtful]: RequestView.Doubtful,
     [RequestBox.Spam]: RequestView.Spam,
@@ -289,6 +289,7 @@ export function requestsScreen(
                 ScreenCode.Request,
                 `${Sign.Form} ${numberOf(place)}. ${RequestForms[form].title}`,
                 [id, subject].join(PIECE),
+                page,
             ),
         ),
         pages: { code: ScreenCode.Requests, page, subject, total },
@@ -364,11 +365,13 @@ export function requestScreen(
         dashboardLink,
         list,
         members,
+        page,
         role,
     }: {
         readonly dashboardLink: string;
         readonly list: RequestList | null;
         readonly members: readonly NamedPerson[];
+        readonly page: number;
         readonly role: Role;
     },
 ): Screen {
@@ -381,11 +384,13 @@ export function requestScreen(
                 ScreenCode.Requests,
                 '‹ Formulieren',
                 listSubject(back),
+                list === null ? 1 : page,
             ),
             toScreen(
                 ScreenCode.Request,
                 `${Sign.Refresh} ${ButtonText.Refresh}`,
                 [id, listSubject(back)].join(PIECE),
+                page,
             ),
             HOME_BUTTON,
         ],
@@ -484,7 +489,7 @@ export async function showRequests(
 
 function showRequest(
     { shop }: ShopContext,
-    { subject }: Pressed,
+    { page, subject }: Pressed,
 ): Promise<Screen> {
     const [id = '', ...pieces] = subject.split(PIECE);
     return orNotFound(async () => {
@@ -498,6 +503,7 @@ function showRequest(
             dashboardLink: inDashboard(DashboardPage.Requests, details, id),
             list: readList(pieces),
             members,
+            page,
             role: shop.person.role,
         });
     });
@@ -596,6 +602,24 @@ async function askChange(
     });
 }
 
+async function changedText(
+    scope: MedusaContainer,
+    id: string,
+): Promise<string> {
+    try {
+        const { history } = await readRequest(scope, id);
+        const last = history.at(-1)?.text.toLowerCase();
+        return last === undefined
+            ? 'De inzending is bijgewerkt.'
+            : `De inzending is bijgewerkt: ${last}.`;
+    } catch (error) {
+        if (readProblem(error)?.code !== ProblemCode.NotFound) {
+            throw error;
+        }
+        return 'De inzending is definitief verwijderd.';
+    }
+}
+
 const part: TelegramPart = {
     actions: [
         {
@@ -614,7 +638,7 @@ const part: TelegramPart = {
                         subject,
                     );
                     return resultScreen(
-                        'De inzending is bijgewerkt.',
+                        await changedText(scope, subject ?? ''),
                         toScreen(ScreenCode.Requests, '‹ Formulieren'),
                     );
                 },

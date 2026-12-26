@@ -453,8 +453,10 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
 
     public async place(input: OrderCartInput): Promise<TestOrder> {
         const { cartId, method } = input;
-        const { result } = await placeOrder(this.scope).run({ input });
-        const { mustStartPayment, orderId, payAddress } = result;
+        const { mustStartPayment, orderId, payAddress } = await placeOrder(
+            this.scope,
+            input,
+        );
         return {
             cartId,
             orderId,

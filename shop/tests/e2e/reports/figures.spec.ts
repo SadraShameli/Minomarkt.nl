@@ -168,7 +168,7 @@ test('scenario 15: only the person who asked gets the file with all orders', asy
     staffPage,
 }) => {
     const year = new Date().getFullYear();
-    await ownerPage.goto('/app/cijfers?tab=period');
+    await ownerPage.goto('/app/cijfers?tab=orders');
     const form = ownerPage
         .getByRole('heading', { name: 'Bestellingen downloaden' })
         .locator('..');

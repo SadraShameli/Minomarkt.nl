@@ -116,7 +116,7 @@ test(
 );
 
 test('"Bestelling wijzigen" shows an order that was paid meanwhile', async ({
-    context,
+    newVisitor,
     page,
 }) => {
     const placed = await store.order(WayToPay.Online);
@@ -125,7 +125,7 @@ test('"Bestelling wijzigen" shows an order that was paid meanwhile', async ({
     await order.open(placed);
     await order.says(OrderTitle.Waiting);
     await page.clock.pauseAt(Date.now() + PAUSE_MS);
-    const bank = await context.newPage();
+    const bank = await newVisitor();
     await bank.goto(placed.payAddress ?? '');
     await new MolliePage(bank).answer(PaymentChoice.Paid);
     await order.button('Bestelling wijzigen').click();
@@ -154,6 +154,9 @@ test('an order for the shop stays received when paying online stops', async ({
     await mollie.answer(PaymentChoice.Paid);
     await order.says(OrderTitle.Placed);
     await expect(order.link('Nu online betalen')).toHaveCount(0);
+    await expect(order.main).not.toContainText(
+        'Je online betaling loopt nog.',
+    );
 });
 
 test(

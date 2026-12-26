@@ -103,7 +103,13 @@ export function openScreen(
         ],
         isPrivate: true,
         isProtected: true,
-        items: items.map((order) => orderButton(order)),
+        items: items.map((order) =>
+            orderButton(order, {
+                code: ScreenCode.Open,
+                page,
+                subject: filter,
+            }),
+        ),
         pages: { code: ScreenCode.Open, page, subject: filter, total },
         rows: [tabs],
         sections: [

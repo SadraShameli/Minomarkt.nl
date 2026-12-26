@@ -26,6 +26,7 @@ vi.mock(
     }),
 );
 vi.mock('../../../src/telegram/deliver.ts', () => ({
+    answerFirst: vi.fn(),
     answerShort: vi.fn(),
     deliver: vi.fn(),
     deliverFile: vi.fn(),

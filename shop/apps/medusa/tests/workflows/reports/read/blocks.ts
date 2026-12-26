@@ -55,3 +55,9 @@ export function textOf(report: ReportView, title: string): string {
     }
     return block.text;
 }
+
+export const NAMES_WHAT_COUNTS = [
+    /onbetaalde/i,
+    /geannuleerde/i,
+    /terugbetaling/i,
+];

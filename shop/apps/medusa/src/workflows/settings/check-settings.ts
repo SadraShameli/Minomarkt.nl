@@ -269,7 +269,7 @@ const checkNewsletter: Check<typeof SettingGroup.Newsletter> = async ({
 
 const WHAT_STOPS: Readonly<Partial<Record<MessageKind, string>>> = {
     [MessageKind.OrderConfirmed]:
-        'Klanten krijgen dan geen bevestiging van hun bestelling.',
+        'Klanten met een e-mailadres krijgen dan geen bevestiging van hun bestelling.',
     [MessageKind.SignInLink]: 'Inloggen met een link werkt dan niet.',
     [MessageKind.SignInLinkNew]:
         'Een account maken met een link werkt dan niet.',
@@ -417,7 +417,7 @@ const checkSearch: Check<typeof SettingGroup.Search> = ({
 const checkErrors: Check<typeof SettingGroup.Errors> = ({ after, before }) =>
     after.sendPersonalData && !before.sendPersonalData
         ? [
-              'Bij een fout gaan dan het accountnummer en e-mailadres van de klant mee naar Sentry. Controleer of dit in je privacytekst staat.',
+              'Bij een fout gaan dan het accountnummer en e-mailadres van de ingelogde klant of medewerker mee naar Sentry. Controleer of dit in je privacytekst staat.',
           ]
         : [];
 

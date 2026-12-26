@@ -12,9 +12,8 @@ const { live, prompt } = vi.hoisted(() => ({
     prompt: vi.fn(),
 }));
 
-vi.mock('@medusajs/ui', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@medusajs/ui')>()),
-    usePrompt: () => prompt,
+vi.mock('../../../../src/admin/components/access/ask-question.tsx', () => ({
+    askQuestion: prompt,
 }));
 
 vi.mock('react-i18next', () => {

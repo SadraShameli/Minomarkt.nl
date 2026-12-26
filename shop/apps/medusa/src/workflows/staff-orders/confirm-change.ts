@@ -22,9 +22,18 @@ import { changeContact } from '../orders/change-contact.ts';
 import { changeOrder } from '../orders/change-order.ts';
 import { previewChange } from '../orders/preview-change.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { changeMoneyText, lostPackageTexts } from './change-text.ts';
+import {
+    changeMoneyText,
+    lostPackageTexts,
+    needsNewLink,
+} from './change-text.ts';
 import { refuseNow } from './confirm-refund.ts';
-import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';
+import {
+    type Asker,
+    Confirmed,
+    readConfirmed,
+    requireEmail,
+} from './confirmation.ts';
 import { findRecord } from './read/find-record.ts';
 import { readOrder } from './read/read-order.ts';
 import { ChangeWork } from './shapes.ts';
@@ -124,9 +133,13 @@ async function linesOf(
         newPackages,
         orderId,
         payDifference,
+        previewKey: change.previewKey,
     });
     if (preview.key !== change.previewKey) {
         return refuseNow(scope, orderId, ProblemCode.ChangedMeanwhile);
+    }
+    if (change.tellCustomer || needsNewLink(preview, state)) {
+        requireEmail((await readOrder(scope, orderId)).contact.email);
     }
     return [
         `Het totaal wordt ${amountText(preview.new.total.netCents)} (was ${amountText(preview.old.total.netCents)}).`,

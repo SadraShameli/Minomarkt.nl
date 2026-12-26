@@ -2,7 +2,7 @@ import { ErrorsSettings } from '@minomarkt/shared/settings/errors';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeReportOptions, ReportSide } from '../src/report-options.ts';
-import { startReports } from '../src/sentry.ts';
+import { sendsPersonalData, startReports } from '../src/sentry.ts';
 
 const DSN = 'https://invented@errors.example.test/1';
 
@@ -58,6 +58,27 @@ describe('the options', () => {
         expect(sampleShare(ReportSide.Server)).toBe(0);
     });
 
+    it('name a user in an error report, never in a measurement', async () => {
+        settings = ErrorsSettings.parse({ ...settings, sendPersonalData: true });
+        const user = {
+            email: 'noor@example.test',
+            id: 'cus_invented',
+            ip_address: '192.0.2.1',
+            username: 'Noor',
+        };
+        const { beforeSend, beforeSendTransaction } = makeOptions();
+        const sent = await beforeSend?.({ type: undefined, user }, {});
+        expect(sent?.user).toEqual({
+            email: 'noor@example.test',
+            id: 'cus_invented',
+        });
+        const measured = await beforeSendTransaction?.(
+            { type: 'transaction', user },
+            {},
+        );
+        expect(measured?.user).toBeUndefined();
+    });
+
     it('take files away from a report', async () => {
         const hint = { attachments: [{ data: 'private', filename: 'a.txt' }] };
         await makeOptions().beforeSend?.({ type: undefined }, hint);
@@ -105,6 +126,24 @@ describe('the start', () => {
         settings = later;
         await vi.advanceTimersByTimeAsync(10_000);
         expect(start).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends personal data only while the owner has it on', async () => {
+        await begin();
+        expect(sendsPersonalData()).toBe(false);
+        settings = ErrorsSettings.parse({ ...settings, sendPersonalData: true });
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(sendsPersonalData()).toBe(true);
+        settings = ErrorsSettings.parse({ ...settings, enabled: false });
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(sendsPersonalData()).toBe(false);
+    });
+
+    it('never sends personal data outside the live shop', async () => {
+        vi.stubEnv('SHOP_MODE', 'test');
+        settings = ErrorsSettings.parse({ ...settings, sendPersonalData: true });
+        await begin();
+        expect(sendsPersonalData()).toBe(false);
     });
 
     it('breaks nothing when Redis is away', async () => {

@@ -25,6 +25,7 @@ import { DishOpening } from './dish-opening';
 
 interface DishPageProps {
     readonly menu: Pick<Menu, 'dishes' | 'packages'>;
+    readonly orderUrl: string;
     readonly page: DishPageShape;
     readonly privacyUrl: string;
     readonly settings: Pick<SiteSettings, 'messages' | 'ordering' | 'reviews'>;
@@ -36,14 +37,13 @@ const ALL_PACKAGES = {
     title: 'Bekijk alle pakketten',
     url: '/pakketten/',
 } as const;
-const ALL_DISHES = {
-    title: 'Bekijk alle gerechten',
-    url: '/producten/',
-} as const;
 
-function linkOf(button: Dish['relatedButton']): PageLink {
+function linkOf(
+    button: Dish['relatedButton'],
+    orderUrl: string,
+): PageLink {
     return button === null
-        ? ALL_DISHES
+        ? { title: 'Bekijk alle gerechten', url: orderUrl }
         : {
               opensNewTab: button.opensNewTab,
               title: button.text,
@@ -146,7 +146,7 @@ export function DishPage({
                         <DishRow
                             depositMode={settings.ordering.depositMode}
                             dishes={related}
-                            link={linkOf(dish.relatedButton)}
+                            link={linkOf(dish.relatedButton, orderUrl)}
                             listName={ListName.RelatedProducts}
                             text={dish.relatedText.trim() || undefined}
                             title={
