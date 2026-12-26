@@ -89,7 +89,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Field Set per group with label, "Verplicht" or "Optioneel", "maximaal 3", help text, short text and extra price per choice, and the allergens of each choice. Radio Group for one answer, Checkbox for several; a group with one optional answer looks like a checkbox. Conditions, start answer, minimum, maximum, folded after 8, off because of an allergen with "Bevat ...", and lost choices. The rules come from the shared package; this file only keeps what is chosen and which message is shown.
   - **Done when**: Every scenario of story 1 and 2 about choices can be followed in the code, and the tests cover chains of conditions, a lost choice and a maximum.
 
-- [ ] **P11-T012** [P] Frame of the window
+- [x] **P11-T012** [P] Frame of the window
   - **Files**: `shop/apps/web/src/features/dish/order-window.tsx`, `shop/apps/web/src/features/dish/window-skeleton.tsx`
   - **Lines**: FR-004
   - **Waits for**: P05-T007
