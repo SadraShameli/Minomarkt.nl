@@ -139,13 +139,13 @@ Read how the server's list of jobs starts WP-CLI (`ssh -n "$OLD" 'crontab -l'`, 
 Planned 20:45 | at most 10 min | ready by 20:55 | measured: – | decides: **OWNER**
 
 ```bash
-git -C "$REPO" worktree add -b evening-no-push "$MOVE/evening/no-push" origin/release
+git -C "$REPO" worktree add -b evening-no-push "$PRIVATE/evening/no-push" origin/release
 ```
 
 In `.github/workflows/deploy-theme.yml` of that folder, take out `push:` with everything below it, up to `concurrency:`. `workflow_dispatch:` stays. Then:
 
 ```bash
-cd "$MOVE/evening/no-push"
+cd "$PRIVATE/evening/no-push"
 git diff --stat
 git add .github/workflows/deploy-theme.yml
 git commit --message 'ci: start the old deploy only by hand'
