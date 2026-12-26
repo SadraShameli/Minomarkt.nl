@@ -100,14 +100,6 @@ export function MessagesExample() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-            <div
-                className="fixed inset-x-0 bottom-0 z-40 mx-auto mb-4 flex w-fit rounded-pill bg-white p-2 shadow-float"
-                data-messages-above
-            >
-                <Button size="bar" variant="dark">
-                    Bestel online
-                </Button>
-            </div>
         </div>
     );
 }

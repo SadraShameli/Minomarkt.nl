@@ -18,6 +18,7 @@ import { vi } from 'vitest';
 import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
 import { PAYMENTS_MODULE } from '../../../src/modules/payments/index.ts';
 import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+import { pretendClaims } from '../../lib/pretend-claims.ts';
 
 type Row = Record<string, unknown>;
 
@@ -74,6 +75,17 @@ export class PretendOrder {
     readonly scope: MedusaContainer = createMedusaContainer();
     readonly track = vi.fn(async (_event: unknown) => {});
     readonly copies: Row[] = [];
+    readonly addCopy = async (values: Row) => {
+        this.copies.push({
+            id: `outcopy_${this.copies.length + 1}`,
+            attempts: 0,
+            error: null,
+            fingerprint: null,
+            next_attempt_at: null,
+            sent_at: null,
+            ...values,
+        });
+    };
     records: Row[] = [makeRecord()];
     amounts: Row[] = [amountRow()];
     items: Row[] = [{ id: 'line_1', product_id: 'prod_1', metadata: null }];
@@ -108,17 +120,8 @@ export class PretendOrder {
                             row.service === service &&
                             [subject].flat().includes(String(row.subject)),
                     ),
-                createOutsideCopies: async (values: Row) => {
-                    this.copies.push({
-                        id: `outcopy_${this.copies.length + 1}`,
-                        attempts: 0,
-                        error: null,
-                        fingerprint: null,
-                        next_attempt_at: null,
-                        sent_at: null,
-                        ...values,
-                    });
-                },
+                createOutsideCopies: this.addCopy,
+                ...pretendClaims(this.copies, this.addCopy),
                 updateOutsideCopies: async ({ id, ...values }: Row) => {
                     const row = this.copies.find((copy) => copy.id === id);
                     Object.assign(row ?? {}, values);

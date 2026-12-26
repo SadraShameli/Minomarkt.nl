@@ -1,6 +1,6 @@
 import type { GroupField } from 'payload';
 
-import { link } from './link';
+import { hasTarget, link } from './link';
 import type { FieldSettings } from './settings';
 
 export const ButtonLook = { Button: 'primary', Arrow: 'link' } as const;
@@ -11,6 +11,7 @@ export function button(settings: Partial<FieldSettings> = {}): GroupField {
     return link({ label: 'Knop', name: 'button', ...settings }, [
         {
             admin: {
+                condition: hasTarget,
                 description:
                     'Een gevulde knop of een gewone link met een pijl.',
                 isClearable: false,

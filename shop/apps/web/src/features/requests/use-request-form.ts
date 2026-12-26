@@ -1,0 +1,208 @@
+'use client';
+
+import { requestFaults } from '@minomarkt/shared/request-faults';
+import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import type { FormKind } from '@minomarkt/shared/values/requests';
+import {
+    type SubmitEvent,
+    useActionState,
+    useRef,
+    useState,
+} from 'react';
+import { type FieldErrors, useForm } from 'react-hook-form';
+
+import {
+    MessageSource,
+    MessageType,
+    replaceMessages,
+    showMessage,
+} from '~/components/messages';
+import { TOO_SLOW } from '~/components/problem-text/general';
+import {
+    measureFormError,
+    measureGenerateLead,
+} from '~/features/measuring';
+import { answerInTime } from '~/lib/answer-in-time';
+import { holdPress } from '~/lib/press-guard';
+
+import { focusQuietly } from './quiet-focus';
+import {
+    type FormState,
+    submitRequest,
+    submitWithoutScripts,
+} from './send-request';
+import type { SpamCheckHandle } from './spam-check';
+import {
+    type FaultTexts,
+    faultTexts,
+    NOT_SENT,
+    Outcome,
+    outcomeOf,
+    type RequestEntry,
+    type RequestOutcome,
+} from './texts';
+
+const NOTHING_SENT: FormState = { answer: null, answers: {} };
+
+interface RequestFormInput {
+    readonly form: FormKind;
+    readonly start?: RequestEntry | undefined;
+    readonly title: string;
+}
+
+function firstWith(form: FormKind, texts: FaultTexts): string | undefined {
+    return RequestForms[form].fields.find(({ name }) => name in texts)?.name;
+}
+
+export function useRequestForm({ form, start, title }: RequestFormInput) {
+    const [earlier, submitAction] = useActionState(
+        submitWithoutScripts,
+        NOTHING_SENT,
+    );
+    const [ownOutcome, setOwnOutcome] = useState<RequestOutcome | null>(null);
+    const [hasOwnTurn, setHasOwnTurn] = useState(false);
+    const isSending = useRef(false);
+    const spamCheck = useRef<SpamCheckHandle>(null);
+    const trap = useRef<HTMLInputElement>(null);
+    const elements = useRef(new Map<string, HTMLElement>());
+    const { control, formState, handleSubmit, setError } =
+        useForm<RequestEntry>({
+            defaultValues: Object.fromEntries(
+                RequestForms[form].fields.map(({ name }) => [
+                    name,
+                    earlier.answers[name] ?? start?.[name] ?? '',
+                ]),
+            ),
+            resolver: (answers) => {
+                const texts = faultTexts(
+                    form,
+                    answers,
+                    requestFaults(form, answers),
+                );
+                const names = Object.entries(texts);
+                return names.length === 0
+                    ? { errors: {}, values: answers }
+                    : {
+                          errors: Object.fromEntries(
+                              names.map(([name, message]) => [
+                                  name,
+                                  { message, type: 'fault' },
+                              ]),
+                          ),
+                          values: {},
+                      };
+            },
+            shouldFocusError: false,
+        });
+    const earlierOutcome =
+        hasOwnTurn || earlier.answer === null
+            ? null
+            : outcomeOf(form, earlier.answers, earlier.answer);
+    const outcome = ownOutcome ?? earlierOutcome;
+    const earlierTexts =
+        earlierOutcome?.kind === Outcome.Faults ? earlierOutcome.texts : {};
+
+    function focusFirst(texts: FaultTexts): void {
+        const name = firstWith(form, texts);
+        if (name !== undefined) {
+            focusQuietly(elements.current.get(name));
+        }
+    }
+
+    function showError(text: string): void {
+        showMessage({
+            kind: MessageType.Error,
+            source: MessageSource.Form,
+            text,
+        });
+    }
+
+    function follow(next: RequestOutcome): void {
+        const wasSent =
+            next.kind === Outcome.Sent || next.kind === Outcome.Waiting;
+        if ((trap.current?.value ?? '') === '') {
+            (wasSent ? measureGenerateLead : measureFormError)({ form, title });
+        }
+        replaceMessages(MessageSource.Form, []);
+        if (wasSent) {
+            setOwnOutcome(next);
+        } else if (next.kind === Outcome.Refused) {
+            showError(next.text);
+        } else if (next.kind === Outcome.Faults) {
+            for (const [name, message] of Object.entries(next.texts)) {
+                setError(name, { message, type: 'fault' });
+            }
+            focusFirst(next.texts);
+        }
+    }
+
+    async function send(answers: RequestEntry): Promise<void> {
+        const proof = (await spamCheck.current?.takeProof()) ?? null;
+        const answer = await answerInTime(() =>
+            submitRequest({
+                answers,
+                form,
+                proof,
+                trap: trap.current?.value ?? '',
+            }),
+        );
+        if (typeof answer === 'string') {
+            follow({
+                kind: Outcome.Refused,
+                text: answer === TOO_SLOW ? TOO_SLOW : NOT_SENT,
+            });
+        } else {
+            follow(outcomeOf(form, answers, answer));
+        }
+    }
+
+    function showFaults(errors: FieldErrors<RequestEntry>): void {
+        focusFirst(
+            Object.fromEntries(
+                Object.entries(errors).map(([name, error]) => [
+                    name,
+                    String(error?.message ?? ''),
+                ]),
+            ),
+        );
+    }
+
+    async function submit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
+        event.preventDefault();
+        if (isSending.current) {
+            return;
+        }
+        isSending.current = true;
+        setHasOwnTurn(true);
+        const restPress = holdPress();
+        try {
+            await handleSubmit(send, showFaults)(event);
+        } finally {
+            isSending.current = false;
+            restPress();
+        }
+    }
+
+    return {
+        control,
+        errorOf: (name: string): string | undefined =>
+            formState.errors[name]?.message ?? earlierTexts[name],
+        firstEarlierFault: firstWith(form, earlierTexts),
+        isSending: formState.isSubmitting,
+        keepElement: (name: string, element: HTMLElement | null) => {
+            if (element) {
+                elements.current.set(name, element);
+            } else {
+                elements.current.delete(name);
+            }
+        },
+        outcome,
+        spamCheck,
+        startCheck: () => {
+            spamCheck.current?.start();
+        },
+        submit,
+        submitAction,
+        trap,
+    };
+}
