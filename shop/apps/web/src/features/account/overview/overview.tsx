@@ -1,4 +1,3 @@
-import type { Account } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
@@ -30,10 +29,6 @@ interface OverviewProps extends KnownCustomer {
     readonly isInsteadOfMissingPage?: boolean;
 }
 
-function nameOf({ displayName, email, firstName }: Account): string {
-    return displayName || firstName || (email.split('@')[0] ?? '');
-}
-
 export async function Overview({
     account,
     isInsteadOfMissingPage = false,
@@ -56,7 +51,7 @@ export async function Overview({
                         className="wrap-anywhere outline-none"
                         id={GREETING}
                         tabIndex={-1}
-                        title={`Hallo, ${nameOf(account)}`}
+                        title={`Hallo, ${account.displayName}`}
                     />
                     {isInsteadOfMissingPage && (
                         <Enter
