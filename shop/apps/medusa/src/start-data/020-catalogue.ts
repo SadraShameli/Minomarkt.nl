@@ -35,7 +35,6 @@ const PRODUCT_STATES = {
 interface Places {
     readonly categoryIds: ReadonlyMap<CategoryKey, string>;
     readonly salesChannelId: string;
-    readonly shippingProfileId: string | undefined;
     readonly tagIds: ReadonlyMap<TagKey, string>;
 }
 
@@ -133,7 +132,6 @@ function describeProduct(dish: Dish, places: Places) {
         handle: dish.address,
         options: [{ title: ONLY_OPTION, values: [ONLY_VALUE] }],
         sales_channels: [{ id: places.salesChannelId }],
-        shipping_profile_id: places.shippingProfileId,
         status: PRODUCT_STATES[dish.state],
         subtitle: dish.shortText,
         tag_ids: pick(places.tagIds, dish.tags),
@@ -173,6 +171,32 @@ async function ensureDishes(
                 products: missing.map((dish) => describeProduct(dish, places)),
             },
         });
+    }
+}
+
+async function ensureShippingProfile(
+    container: Container,
+    shippingProfileId: string,
+): Promise<void> {
+    const { data: products } = await container
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'product',
+            fields: ['id', 'shipping_profile.id'],
+            filters: { handle: dishes.map(({ address }) => address) },
+        });
+    const missing = products.filter(
+        ({ shipping_profile: profile }) => !profile,
+    );
+    if (missing.length > 0) {
+        await container.resolve(ContainerRegistrationKeys.LINK).create(
+            missing.map(({ id }) => ({
+                [Modules.PRODUCT]: { product_id: id },
+                [Modules.FULFILLMENT]: {
+                    shipping_profile_id: shippingProfileId,
+                },
+            })),
+        );
     }
 }
 
@@ -227,15 +251,19 @@ export default async function loadCatalogue({
     await ensureDishes(container, {
         categoryIds: await ensureCategories(container),
         salesChannelId: await readSalesChannel(container),
-        shippingProfileId: shippingProfile?.id,
         tagIds: await ensureTags(container),
     });
+    if (shippingProfile) {
+        await ensureShippingProfile(container, shippingProfile.id);
+    }
     if (location) {
         await ensureStock(container, location.id);
     }
     if (!location || !shippingProfile) {
         container
             .resolve(ContainerRegistrationKeys.LOGGER)
-            .warn('Skipped stock or pickup: shop-base.ts is not there yet');
+            .warn(
+                'Overgeslagen: voorraad en afhalen, want shop-base.ts is er nog niet',
+            );
     }
 }

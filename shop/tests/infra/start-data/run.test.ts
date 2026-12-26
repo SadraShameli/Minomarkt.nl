@@ -18,8 +18,9 @@ const settings = { SHOP_MODE: ShopMode.Local };
 let shop: string;
 let done: string[];
 
-async function run({ name }: Work): Promise<void> {
+async function run({ name }: Work): Promise<string> {
     done.push(name);
+    return 'info: klaar\n';
 }
 
 beforeEach(async () => {
@@ -58,6 +59,7 @@ it('starts each file with the command of its app', async () => {
         isEmptyShop: false,
         run: async (work) => {
             works.push(work);
+            return '';
         },
         settings,
         shop,
@@ -88,7 +90,7 @@ it('starts each file with the command of its app', async () => {
 });
 
 it('names what is not there yet and goes on', async () => {
-    const missing = await loadStartData({
+    const { missing } = await loadStartData({
         isEmptyShop: false,
         run,
         settings,
@@ -111,7 +113,7 @@ it('loads a new file that nobody expected', async () => {
 });
 
 it('gives an empty shop only its staff', async () => {
-    const missing = await loadStartData({
+    const { missing } = await loadStartData({
         isEmptyShop: true,
         run,
         settings,
@@ -120,6 +122,18 @@ it('gives an empty shop only its staff', async () => {
 
     expect(done).toEqual(['medusa-040-staff']);
     expect(missing).toEqual([]);
+});
+
+it('passes on what a file had to skip', async () => {
+    const { skipped } = await loadStartData({
+        isEmptyShop: true,
+        run: () =>
+            Promise.resolve('info: begin\nwarn: Overgeslagen: de rollen\n'),
+        settings,
+        shop,
+    });
+
+    expect(skipped).toEqual(['de rollen']);
 });
 
 it('stops at a file that fails', async () => {

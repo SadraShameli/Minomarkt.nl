@@ -22,9 +22,14 @@ interface FoundLoaders {
     readonly ready: readonly Loader[];
 }
 
+interface LoadResult {
+    readonly missing: readonly Loader[];
+    readonly skipped: readonly string[];
+}
+
 interface Loading {
     readonly isEmptyShop: boolean;
-    readonly run?: (work: Work, stop?: AbortSignal) => Promise<unknown>;
+    readonly run?: (work: Work, stop?: AbortSignal) => Promise<string>;
     readonly settings: Settings;
     readonly shop?: string;
     readonly stop?: AbortSignal;
@@ -32,6 +37,7 @@ interface Loading {
 
 const SHOP_FOLDER = resolve(import.meta.dirname, '../..');
 const LOADER_FILE = /^\d{3}-[a-z0-9-]+\.ts$/;
+const SKIPPED = /Overgeslagen: (.+)$/gm;
 const STAFF_LOADER = '040-staff';
 
 const APP_FOLDERS = {
@@ -110,15 +116,16 @@ export async function loadStartData({
     settings,
     shop = SHOP_FOLDER,
     stop,
-}: Loading): Promise<readonly Loader[]> {
+}: Loading): Promise<LoadResult> {
     if (settings.SHOP_MODE === ShopMode.Live) {
         throw new Error('In de echte winkel komen geen verzonnen gegevens.');
     }
     const isWanted = ({ name }: Loader): boolean =>
         !isEmptyShop || name === STAFF_LOADER;
     const { missing, ready } = findLoaders(shop);
+    const skipped: string[] = [];
     for (const { app, name } of ready.filter(isWanted)) {
-        await run(
+        const output = await run(
             {
                 command: [
                     ...COMMANDS[app],
@@ -130,6 +137,9 @@ export async function loadStartData({
             },
             stop,
         );
+        skipped.push(
+            ...[...output.matchAll(SKIPPED)].flatMap(([, what]) => what ?? []),
+        );
     }
-    return missing.filter(isWanted);
+    return { missing: missing.filter(isWanted), skipped };
 }
