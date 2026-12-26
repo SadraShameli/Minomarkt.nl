@@ -3,7 +3,7 @@ import type { Received } from '@minomarkt/shared/shapes/answers';
 import { PasswordLinkInput } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
-import { requireAccountMail } from '../../../../../workflows/account/allow-mail.ts';
+import { requireRoomForMail } from '../../../../../workflows/account/allow-mail.ts';
 import { askPasswordLink } from '../../../../../workflows/account/passwords.ts';
 import { answerFirst } from '../../../../answer-first.ts';
 import { readInput } from '../../../../read-input.ts';
@@ -13,6 +13,6 @@ export async function POST(
     response: MedusaResponse<Received>,
 ): Promise<void> {
     const { email } = readInput(PasswordLinkInput, body);
-    await requireAccountMail(MessageKind.PasswordReset);
+    await requireRoomForMail(MessageKind.PasswordReset);
     await answerFirst(response, () => askPasswordLink(scope, email));
 }
