@@ -11,6 +11,7 @@ import { type Connection, connectBot } from './connection.ts';
 import type { ShopContext } from './context.ts';
 import { answerShort, deliver } from './deliver.ts';
 import { isRefused, reportFault } from './faults.ts';
+import { endOldForm } from './forms/base.ts';
 import { refuseLate } from './late.ts';
 import { formStorage } from './session-store.ts';
 
@@ -74,6 +75,7 @@ export async function makeBot(
         showFaults,
         refuseLate,
         limitWork,
+        endOldForm,
         conversations({ storage: formStorage<ShopContext>(scope, id) }),
         ...work,
     );

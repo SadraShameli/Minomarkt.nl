@@ -66,7 +66,7 @@ Unit tests stand in `tests/` of the app or package, under the same path.
 1. Telegram calls `POST /wp-json/mino/v1/telegram/webhook/<channel>`. The site passes it on unchanged.
 2. The route checks the volume limit, the failed-proof limit, and the secret header in constant time. Wrong: 401. An unknown or switched-off channel: 200 without doing anything, so nobody can test channels.
 3. `save-telegram-update` saves the message in `telegram_update`, under bot and Telegram's number, and only then the answer is 200. A number that exists is not saved again. After that the event `shop.telegram.update` is sent.
-4. At that event the worker takes the lock of that chat and person and gives the message to grammY's `bot.handleUpdate`.
+4. At that event the worker takes the lock of that bot and person, also when they write in two chats, and gives the message to grammY's `bot.handleUpdate`.
 5. Middleware: person and chat, then limits, then a running form, then command or button.
 6. The screen reads, the action starts its workflow, and the answer changes the same message. A button is answered with `answerCallbackQuery` before the work when the work can take longer than a second (cancel, file, connection).
 7. The row is marked handled. A row still open after one minute is taken again by the job `order-alerts`. A message older than 10 minutes is answered with "Deze knop is te laat verwerkt. Open het menu opnieuw." and changes nothing, so an old tap never cancels an order later.
