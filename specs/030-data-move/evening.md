@@ -689,7 +689,6 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 
 | Step | Waits for | What comes here |
 | --- | --- | --- |
-| Before, 13 | L015 | Payload's own migrations. The template is made by push today. `payload migrate` then finds the mark of a push, asks a question that nobody answers, and ends **as if it went well** without changing anything. So first the migrations, and then a template that is made with `payload migrate` |
 | 4, 5, way back 1 | Repairs 2, 3, 13, 14, 15 and 16 of the reading of P30-T024 | Until then the rules at the top, the look at once in step 4, emptying the caches by hand, and "The old shop does not open" stand in for them |
 | 6 | Repair 11 | An order without an answer moves as "waiting for payment" |
 | 6 to 9 | Repairs 4 and 12 | Until then the settings are read back by hand, and `out/` is emptied first |
