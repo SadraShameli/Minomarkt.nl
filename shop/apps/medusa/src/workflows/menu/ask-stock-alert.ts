@@ -22,6 +22,7 @@ import type { StockAlert } from '../../modules/people/models/stock-alert.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { queueMessage } from '../messages/queue-message.ts';
+import { mailDishOf } from '../stock-alerts/alert-dish.ts';
 import { readMenu } from './read-menu.ts';
 
 const CONFIRM_PAGE = '/voorraadmelding/';
@@ -61,13 +62,7 @@ const checkDishStep = createStep(
         if (dish?.availability !== DishAvailability.SoldOut) {
             return throwProblem(ProblemCode.NotFound, {});
         }
-        return new StepResponse({
-            choices: [],
-            id: dish.id,
-            name: dish.name,
-            photo: dish.photo,
-            priceCents: dish.offer?.priceCents ?? dish.priceCents,
-        });
+        return new StepResponse(mailDishOf(dish));
     },
 );
 

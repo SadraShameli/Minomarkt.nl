@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 const PROGRAM_FILE = /(?<!\.d)\.[jt]s$/;
 
-const LoadedFile = z.object({ default: z.unknown() });
+const LoadedFile = z.object({ default: z.unknown().optional() });
 
 export interface NamedFile {
     readonly name: string;

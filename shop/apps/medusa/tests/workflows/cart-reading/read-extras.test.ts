@@ -86,6 +86,16 @@ describe('the extras of a cart', () => {
         ]);
     });
 
+    it('keep the turns of all drinks when one is in the cart', () => {
+        expect(extrasFor(['coca-cola'])).toEqual([
+            'ayran',
+            'water',
+            'baklava',
+            'cake',
+            'coca-cola-zero',
+        ]);
+    });
+
     it('are only desserts when every drink is in the cart', () => {
         expect(
             extrasFor(['coca-cola', 'coca-cola-zero', 'ayran', 'water']),

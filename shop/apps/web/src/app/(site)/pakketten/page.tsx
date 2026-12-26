@@ -4,9 +4,19 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import * as z from 'zod';
 
+import { LinkKind } from '~/content/fields/link';
 import { packagesTexts } from '~/content/packages-page-texts';
 import { environment } from '~/environment';
-import { packagesMetadata } from '~/features/findability';
+import { readPageFacts } from '~/features/dish/page/page-facts';
+import {
+    BreadcrumbKind,
+    breadcrumbNode,
+    breadcrumbOf,
+    listNode,
+    packagesMetadata,
+    restaurantNode,
+    StructuredData,
+} from '~/features/findability';
 import type { AskedParameters } from '~/features/menu/catalogue/selection';
 import { PackagesScreen } from '~/features/menu/packages/packages-screen';
 import {
@@ -14,6 +24,7 @@ import {
     packagesView,
 } from '~/features/menu/packages/packages-selection';
 import { readGlobal, readSite } from '~/server/content';
+import { addressOf } from '~/server/content-address';
 import { readMenu, readSettings } from '~/server/shop';
 
 interface PackagesPageProps {
@@ -82,6 +93,15 @@ export default async function PackagesPage({
     searchParams,
 }: PackagesPageProps) {
     const { menu, photo, texts, view } = await readPackagesPage(searchParams);
+    const { orderPage, shop } = await readPageFacts();
+    const breadcrumb = breadcrumbOf(
+        {
+            above: [],
+            current: { address: PACKAGES_PATH, name: texts.title },
+            kind: BreadcrumbKind.Page,
+        },
+        orderPage,
+    );
 
     return (
         <main>
@@ -91,6 +111,21 @@ export default async function PackagesPage({
                 text={texts.text}
                 title={texts.title}
                 view={view}
+            />
+            <StructuredData
+                address={PACKAGES_PATH}
+                nodes={[
+                    listNode(
+                        PACKAGES_PATH,
+                        view.packages.map(({ address, name }) => ({
+                            address: addressOf(LinkKind.Package, address),
+                            name,
+                        })),
+                        shop,
+                    ),
+                    restaurantNode(shop),
+                    breadcrumbNode(breadcrumb, shop.siteAddress),
+                ]}
             />
         </main>
     );

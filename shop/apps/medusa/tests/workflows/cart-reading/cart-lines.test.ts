@@ -282,6 +282,7 @@ describe('a package', () => {
         expect(
             codesWith([{ ...LUNCH, items: LUNCH.items.slice(1) }]),
         ).toEqual([ProblemCode.PackageIncomplete]);
+        expect(toCartPackages(factsFor(rows))[0]?.maximumPieces).toBe(2);
     });
 });
 

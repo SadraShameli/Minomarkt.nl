@@ -178,38 +178,38 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P01-T007; P02-T001 to T011; P03-T005, T021; P19-T004, T021, T032
   - Done when: Scenarios 12 and 15; another person and a person who lost the role get nothing; after 24 hours the file is refused also when the clean-up has not run; a cell that looks like a formula is safe; the file is only for the person who asked; no name in a tax file; a difference of FR-052 raises `figures_differ` once
 
-- [ ] **P19-T025** Addresses with their roles
+- [x] **P19-T025** Addresses with their roles
   - Files: `shop/apps/medusa/src/api/admin/shop/figures/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/file/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/owner/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/requests/[name]/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/standard/[name]/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/file/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/mollie/route.ts`, `shop/apps/medusa/src/api/rules/reports.ts` (also with the rows of `/tax/rates`), `shop/apps/medusa/src/api/admin/shop/figures/route.test.ts`
   - Lines: See sales over a chosen period; Download sales figures; Download the tax report
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T011, T013 to T024, T031, T032
   - Holds: also `GET /figures/file?id=` and `GET /figures/requests/search-words`
   - Done when: Scenario 9 for every address, also search words and the order export; each download is in the log
 
-- [ ] **P19-T026** [P] Page "Cijfers": tabs Vandaag, Periode, Bezoekers en Google, Punten, Statiegeld, Voorbestellingen, Beoordelingen, Zoekwoorden, Winkelrapporten; charts, comparison, downloads, "Bestellingen downloaden"
+- [x] **P19-T026** [P] Page "Cijfers": tabs Vandaag, Periode, Bezoekers en Google, Punten, Statiegeld, Voorbestellingen, Beoordelingen, Zoekwoorden, Winkelrapporten; charts, comparison, downloads, "Bestellingen downloaden"
   - Files: `shop/apps/medusa/src/admin/routes/cijfers/page.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/today.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/period.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/owner.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/requests.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/standard.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/search-words.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/order-export.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/chart.tsx`, `shop/apps/medusa/src/admin/i18n/reports.ts`
   - Lines: FR-044; FR-045; See sales over a chosen period; Download sales figures
   - Waits for: P02-T001 to T011; P03-T005, T013, T016; P19-T025
   - Done when: Staff see only their tabs; each chart also has its table for a screen reader; loading, empty and fault are shown, and for a file of the background: busy, ready, failed and gone
 
-- [ ] **P19-T027** [P] Page "Btw": report, check, comparison with Mollie, downloads
+- [x] **P19-T027** [P] Page "Btw": report, check, comparison with Mollie, downloads
   - Files: `shop/apps/medusa/src/admin/routes/btw/page.tsx`, `shop/apps/medusa/src/admin/routes/btw/parts/report.tsx`, `shop/apps/medusa/src/admin/routes/btw/parts/check.tsx`, `shop/apps/medusa/src/admin/routes/btw/parts/mollie.tsx`
   - Lines: FR-051; FR-052; Download the tax report
   - Waits for: P02-T001 to T011; P03-T005; P19-T025, P03-T013, P03-T016
   - Done when: Day, month, quarter and own period; a difference stands above the figures and opens the order
 
-- [ ] **P19-T030** [P] VAT percentages with their start day: the address and the block on the page "Btw", on top of `set-vat-rate` of P02
+- [x] **P19-T030** [P] VAT percentages with their start day: the address and the block on the page "Btw", on top of `set-vat-rate` of P02
   - Files: `shop/apps/medusa/src/api/admin/shop/tax/rates/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/rates/route.test.ts`, `shop/apps/medusa/src/admin/routes/btw/parts/rates.tsx`
   - Lines: FR-051
   - Waits for: P02-T001 to T011; P03-T005; P19-T025, T027, P02-T025, P03-T013, P03-T016
   - Done when: Scenario 13; only the owner can read and change; `tax.rate` asks to confirm and is in the action log; a day that is not after today is refused
 
-- [ ] **P19-T028** [P] Browser tests: staff today, owner period, tax report with refund, Mollie difference, all three files, refused period
+- [x] **P19-T028** [P] Browser tests: staff today, owner period, tax report with refund, Mollie difference, all three files, refused period
   - Files: `shop/tests/e2e/reports/figures.spec.ts`, `shop/tests/e2e/reports/tax.spec.ts`
   - Lines: FR-044; FR-051; FR-052
   - Waits for: P01-T018; P02-T001 to T011; P03-T005; P19-T026, T027, T030
   - Done when: Written, not run. Scenarios 1 to 3, 9, 11, 12 and 14 to 16 are named tests
 
-- [ ] **P19-T029** Reading the whole part against the spec, today's reports in `src/Order/OrderStatsCompiler.php`, `src/Admin/Screen` and `src/Analytics`; fixing what is missing
+- [x] **P19-T029** Reading the whole part against the spec, today's reports in `src/Order/OrderStatsCompiler.php`, `src/Admin/Screen` and `src/Analytics`; fixing what is missing
   - Files: The files above
   - Lines: FR-044; FR-045; FR-051; FR-052
   - Waits for: P02-T001 to T011; P03-T005; P19-T001 to T028, T030 to T032

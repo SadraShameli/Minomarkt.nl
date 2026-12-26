@@ -171,7 +171,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P23-T002, P23-T006, P13-T009, P26-T013
   - Done when: each switch of the block Google map takes away only its own part
 
-- [ ] **P23-T019 [P] Shop page**
+- [x] **P23-T019 [P] Shop page**
   - Files: `apps/web/src/views/store/store-view.tsx`, `departments.tsx`
   - Does: opening with the photo behind a shutter and the shop's status, departments with photo or drawing, partner logos at "Pakket", photo row, visit
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Winkelpagina`
@@ -179,14 +179,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2, scenario 1, holds by mouse, finger and keyboard
   - Tests: `tests/e2e/pages-of-the-site/store.spec.ts`: one department open, focus on its name
 
-- [ ] **P23-T020 [P] About us**
+- [x] **P23-T020 [P] About us**
   - Files: `apps/web/src/views/about/about-view.tsx`, `collage.tsx`
   - Does: opening, offer with drawings, collage of three or photo row, reviews, questions, visit
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Pagina Over ons`
   - Waits for: P23-T008, P23-T009, P23-T010, P23-T012, P23-T018
   - Done when: with 2, 3 and 5 photos the page looks as today
 
-- [ ] **P23-T021 [P] Contact**
+- [x] **P23-T021 [P] Contact**
   - Files: `apps/web/src/views/contact/contact-view.tsx`, `contact-options.tsx`, `contact-options.ts`
   - Does: opening with both statuses; four ways to contact with drawing: phone (with the text of the owner's own button), WhatsApp "Stuur een appje", email, route; other buttons beside; hours, map, company data with the link to About us; form card of P22; questions with photo
   - Lines: `FR-057`, `WhatsApp as a way to contact, in the footer and on Contact`, `Shop, company, opening hours, services and pages: Contactpagina`
@@ -253,7 +253,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Menu, legal and closed pages
 
-- [ ] **P23-T030 [P] Menu page around the card**
+- [x] **P23-T030 [P] Menu page around the card**
   - Files: `apps/web/src/views/menu/menu-view.tsx`, `menu-opening.tsx`, `menu-order.tsx`, `menu-facts.tsx`
   - Does: opening with up to three dish photos, the block Menu book, "how to order" with two photos and button, facts with bag, wheat and cloche
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Menupagina`
@@ -276,7 +276,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 6, scenario 3, holds, also after too many attempts
   - Tests: `tests/e2e/pages-of-the-site/password.spec.ts`: wrong, right, too many, nothing of the page in the answer
 
-- [ ] **P23-T033 [P] Page not found and page with a fault**
+- [x] **P23-T033 [P] Page not found and page with a fault**
   - Files: `apps/web/src/app/(site)/not-found.tsx`, `apps/web/src/app/(site)/error.tsx`, `apps/web/src/views/missing/missing-view.tsx`, `sliced-dish.tsx`, `slices.ts`, `crumbs.tsx`, `missing-categories.tsx`, `apps/web/src/content/globals/error-pages.ts`
   - Does: the global with "404 Error Title" and "404 Error Description" (both needed, start values of today); the sliced dish between two fours, search field, categories with number and photo and after them the card "Pakketten" of P15, link home; and the fault page in Dutch with "Opnieuw proberen" and phone
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: 404 Error Title`, `Shop, company, opening hours, services and pages: 404 Error Description`
@@ -286,21 +286,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Joining and checking
 
-- [ ] **P23-T034 Titles and data for Google on these pages**
+- [x] **P23-T034 Titles and data for Google on these pages**
   - Files: `apps/web/src/app/(site)/page.tsx`, `apps/web/src/app/(site)/[...path]/page.tsx`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: calls the functions of P25 in each route: title, description, social picture, breadcrumb, structured data for page, article and questions
   - Lines: `FR-057`
   - Waits for: P23-T012, P23-T027, P25-T009, P25-T010, P25-T013
   - Done when: each route gives its content to P25 and has no title or data of its own
 
-- [ ] **P23-T035 Speed of these pages**
+- [x] **P23-T035 Speed of these pages**
   - Files: `apps/web/src/views/home/home-view.tsx`, `apps/web/src/views/article/article-view.tsx`, `apps/web/src/views/index.ts`
   - Does: one scroll value for all that follows the scroll, first photo first, movement scripts only on the pages that use them, no shift when fonts, status or prices arrive
   - Lines: `FR-057`
   - Waits for: P23-T016, P23-T028, P23-T029, P23-T034
   - Done when: reading the code, the home page sends no script for parts below the first screen before they are near; SC-005 is measured in the final round
 
-- [ ] **P23-T036 [P] Browser test of all pages**
+- [x] **P23-T036 [P] Browser test of all pages**
   - Files: `tests/e2e/pages-of-the-site/all-pages.spec.ts`, `look.spec.ts`
   - Does: each page type on phone and computer: opens, no error, one `h1`, every link inside the shop works, accessibility tool of P05; pictures at 390 and 1280 pixels, ready to lie next to the current shop
   - Lines: `FR-057`, `SC-007`, `Pages`

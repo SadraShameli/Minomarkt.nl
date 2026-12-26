@@ -93,7 +93,9 @@ function takeStep(
     if (content === null || stationId === null) {
         throw new Error('A job is released with its content and station.');
     }
-    if (job.fingerprint !== null && job.fingerprint !== content.fingerprint) {
+    const isChanged =
+        job.fingerprint !== null && job.fingerprint !== content.fingerprint;
+    if (isChanged && job.state !== JobState.Uncertain) {
         return { ok: false, refusal: PrintRefusal.ContentChanged };
     }
     return release(job, {
@@ -222,6 +224,13 @@ async function readRelease(
     if (content === null) {
         return refusePrint(PrintRefusal.OrderNotPrintable);
     }
+    const released = {
+        fingerprint: content.fingerprint,
+        receipt: content.receipt,
+    };
+    if (job.state === JobState.Uncertain && job.station_id !== null) {
+        return { content: released, stationId: job.station_id };
+    }
     const settings = await readPrintSettings(scope);
     const wanted =
         work === JobWork.Retry
@@ -235,13 +244,7 @@ async function readRelease(
                   { take: 1 },
               );
     return station
-        ? {
-              content: {
-                  fingerprint: content.fingerprint,
-                  receipt: content.receipt,
-              },
-              stationId: station.id,
-          }
+        ? { content: released, stationId: station.id }
         : refusePrint(PrintRefusal.NoStation);
 }
 

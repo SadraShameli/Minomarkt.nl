@@ -35,6 +35,7 @@ const NOT_LOADED = 'De lijst kon niet worden geladen. Probeer het zo nog eens.';
 const TOO_LONG =
     'Dit duurt te lang. Controleer je internet en probeer het opnieuw.';
 
+const START = '[data-slot=list-start]';
 const RESULTS = '[data-slot=list-results]';
 const FIRST_RESULT = 'a[href]:not([tabindex="-1"]), button';
 const FIRST_CHOICE = '[data-slot=list-choice][href]';
@@ -44,6 +45,7 @@ interface ListState {
     readonly clear: (address: string) => void;
     readonly isWaiting: boolean;
     readonly move: (address: string, step: ListStep) => void;
+    readonly openResults: (address: string) => void;
     readonly setTyping: (isTyping: boolean) => void;
     readonly turnTo: (address: string) => void;
 }
@@ -85,6 +87,7 @@ export function List({
     const router = useRouter();
     const root = useRef<HTMLDivElement>(null);
     const owesStep = useRef(false);
+    const opensResults = useRef(false);
     const turnsPage = useRef(false);
     const goodAddress = useRef<string | null>(null);
     const [isMoving, startMoving] = useTransition();
@@ -117,6 +120,7 @@ export function List({
     const state: ListState = {
         asked: isGivenUp ? null : asked,
         clear: (address) => {
+            opensResults.current = false;
             turnsPage.current = false;
             move(address, ListStep.New);
             root.current
@@ -125,29 +129,45 @@ export function List({
         },
         isWaiting: !isGivenUp && (isMoving || isTyping),
         move: (address, step) => {
+            opensResults.current = false;
             turnsPage.current = false;
             move(address, step);
         },
+        openResults: (address) => {
+            opensResults.current = true;
+            turnsPage.current = false;
+            move(address, ListStep.New);
+        },
         setTyping,
         turnTo: (address) => {
+            opensResults.current = false;
             turnsPage.current = true;
             move(address, ListStep.New);
         },
     };
 
-    const showStart = () => {
-        root.current?.scrollIntoView({
-            behavior: hasReducedMotion() ? 'instant' : 'smooth',
-            block: 'start',
-        });
-        root.current
-            ?.querySelector(RESULTS)
-            ?.querySelector<HTMLElement>(FIRST_RESULT)
+    const focusFirstResult = () => {
+        [
+            ...(root.current
+                ?.querySelector(RESULTS)
+                ?.querySelectorAll<HTMLElement>(FIRST_RESULT) ?? []),
+        ]
+            .find((result) => result.checkVisibility())
             ?.focus({ preventScroll: true });
     };
 
+    const showStart = () => {
+        (root.current?.querySelector(START) ?? root.current)?.scrollIntoView({
+            behavior: hasReducedMotion() ? 'instant' : 'smooth',
+            block: 'start',
+        });
+        focusFirstResult();
+    };
+
     const settle = useEffectEvent(() => {
+        const hasOpened = opensResults.current;
         const isTurned = turnsPage.current;
+        opensResults.current = false;
         turnsPage.current = false;
         owesStep.current = false;
         if (hasFailed) {
@@ -161,6 +181,8 @@ export function List({
         replaceMessages(MessageSource.List, []);
         if (isTurned) {
             showStart();
+        } else if (hasOpened) {
+            focusFirstResult();
         }
     });
 

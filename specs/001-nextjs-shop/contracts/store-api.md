@@ -265,6 +265,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | Name | Where | Purpose | Period | Part |
 | --- | --- | --- | --- | --- |
 | `mino-checkout-draft` | Tab | What was typed in the checkout, until the server has it | Until the order, or the tab closes | P13 |
+| `mino-order-again` | Tab | What came of ordering again, until the cart shows it | Until the cart shows it, or the tab closes | P14 |
 | `mino-form-draft` | Tab | What was typed in an account form when the session ended | 1 hour, or the tab closes | P14 |
 | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` | Browser | Choices on the page Menu TV | Until cleared | P24 |
 | `sentryReplaySession` | Tab | Keeps a Sentry recording together, only after a yes to statistics | Until the tab closes | P29 |

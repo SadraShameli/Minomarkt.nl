@@ -108,7 +108,7 @@ async function changeSoup(orderId: string): Promise<void> {
 }
 
 describe('an event of an order, twice', () => {
-    it('makes one job and one receipt when it is received', async () => {
+    it('makes one job and one receipt when it is received (scenario 3)', async () => {
         const orderId = await newSoupOrder(shop, dish);
         await twice(() => printFirst(shop.scope, orderId));
         expect(await jobsOf(shop, orderId)).toHaveLength(1);
@@ -154,7 +154,7 @@ describe('an event of an order, twice', () => {
         expect(jobs.map(({ state }) => state)).toEqual([JobState.Cancelled]);
     });
 
-    it('sends one mail with the receipt when it is picked up', async () => {
+    it('sends one mail when it is picked up (scenario 24)', async () => {
         const orderId = await newSoupOrder(shop, dish);
         await twice(() => mailReceipt(shop.scope, orderId));
         const mails = await mailsOf(orderId, MessageKind.Receipt);

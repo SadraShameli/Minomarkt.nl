@@ -12,7 +12,7 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 import { PanelTone } from '~/components/page/panels';
 import { useIsMobile } from '~/lib/use-mobile';
 
-import { CATEGORY_MARK } from './menu-category';
+import { CATEGORY_MARK, WHOLE_MARK } from './menu-category';
 
 export const PANEL_MARK = 'data-menu-panel';
 export const END_MARK = 'data-menu-end';
@@ -170,6 +170,10 @@ export function useMenuGuide(
         );
     }
 
+    function drawWhole(): void {
+        root.current?.setAttribute(WHOLE_MARK, '');
+    }
+
     function goTo(anchor: string): void {
         const category = document.getElementById(anchor);
         if (!category) {
@@ -197,6 +201,7 @@ export function useMenuGuide(
         arriving.signal.addEventListener('abort', () => {
             window.clearTimeout(timer);
         });
+        drawWhole();
         setLanded(anchor);
         window.addEventListener('scrollend', arrive, {
             signal: arriving.signal,
@@ -230,6 +235,7 @@ export function useMenuGuide(
             return;
         }
         if (isFirst) {
+            drawWhole();
             document
                 .getElementById(anchor)
                 ?.scrollIntoView({ behavior: 'instant', block: 'start' });

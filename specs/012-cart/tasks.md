@@ -214,7 +214,7 @@
 
 ## Group E: Measuring, speed and flows
 
-- [ ] **P12-T029** [P] Events of this part
+- [x] **P12-T029** [P] Events of this part
   - **Files**: `shop/apps/web/src/features/cart/measure-cart.ts`, `shop/apps/web/src/features/cart/measure-cart.test.ts`
   - **Lines**: FR-010, FR-014
   - **Waits for**: P12-T012, P26-T001

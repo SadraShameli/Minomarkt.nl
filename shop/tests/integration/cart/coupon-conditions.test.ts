@@ -332,6 +332,8 @@ describe.each(KINDS)('a coupon with %s', (_name, discount) => {
         const cart = await guest.change('coupon', { code });
         expect(cart.coupons).toMatchObject([{ code, savingCents: 0 }]);
         expect(cart.changes).toEqual([]);
+        const without = await guest.change('coupon/remove', { code });
+        expect(without).toMatchObject({ changes: [], coupons: [] });
     });
 });
 
@@ -519,7 +521,15 @@ describe('the welcome offer', () => {
         const lowAgain = await visitor.change(`lines/${line?.id}`, {
             pieces: 1,
         });
-        expect(lowAgain.coupons).toEqual([]);
+        expect(lowAgain).toMatchObject({
+            changes: [
+                {
+                    name: welcome.code,
+                    problem: { code: ProblemCode.CouponMinimum },
+                },
+            ],
+            coupons: [],
+        });
         expect(lowAgain.welcome.remembered).toBe(true);
         const back = await visitor.change(`lines/${line?.id}`, { pieces: 2 });
         expect(back.welcome.applied).toBe(true);
@@ -539,6 +549,18 @@ describe('the welcome offer', () => {
         expect((await visitor.order(grill.productId)).coupons).toEqual([]);
     });
 
+    it('comes back without naming the coupon that was taken off', async () => {
+        const visitor = await cartWith([[grill, 2]]);
+        await visitor.change('welcome');
+        const { code } = await coupon({ standsAlone: true });
+        await visitor.change('coupon', { code });
+        const cart = await visitor.change('coupon/remove', { code });
+        expect(cart).toMatchObject({
+            changes: [],
+            coupons: [{ code: welcome.code, welcome: true }],
+        });
+    });
+
     it('gives way to an own coupon, and goes next to points', async () => {
         const { id: customerId } = await newMember(100);
         const visitor = await cartWith([[grill, 2]], customerId);
@@ -549,6 +571,7 @@ describe('the welcome offer', () => {
         const { code } = await coupon();
         const own = await visitor.change('coupon', { code });
         expect(own.coupons.map((applied) => applied.code)).toEqual([code]);
+        expect(own.changes).toEqual([]);
         expect(own.welcome).toMatchObject({ applied: false, remembered: true });
     });
 

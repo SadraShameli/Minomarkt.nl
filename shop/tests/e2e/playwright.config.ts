@@ -7,6 +7,8 @@ import {
 } from './fixtures/settings.ts';
 
 const STAFF_PROJECT = 'staff sign-in';
+const WHOLE_SHOP_PROJECT = 'whole shop';
+const WHOLE_SHOP_TESTS = '**/settings/*.spec.ts';
 
 const PHONE_SCREEN = { height: 844, width: 390 };
 const COMPUTER_SCREEN = { height: 900, width: 1440 };
@@ -19,8 +21,18 @@ const config = defineConfig({
     projects: [
         {
             name: STAFF_PROJECT,
+            teardown: WHOLE_SHOP_PROJECT,
             testMatch: 'fixtures/staff.setup.ts',
             timeout: 180_000,
+        },
+        {
+            fullyParallel: false,
+            name: WHOLE_SHOP_PROJECT,
+            testIgnore: [],
+            testMatch: WHOLE_SHOP_TESTS,
+            timeout: 240_000,
+            use: { ...devices['Desktop Chrome'], viewport: COMPUTER_SCREEN },
+            workers: 1,
         },
         {
             dependencies: [STAFF_PROJECT],
@@ -49,6 +61,7 @@ const config = defineConfig({
     ],
     retries: 0,
     testDir: '.',
+    testIgnore: WHOLE_SHOP_TESTS,
     testMatch: '**/*.spec.ts',
     timeout: 60_000,
     use: {

@@ -23,6 +23,7 @@ import { AlertPlace } from '../../messages/raise-alert.ts';
 import { bookingOfNow } from '../../staff-orders/read/order-facts.ts';
 import type { MoneyRows } from '../../staff-orders/read/order-money.ts';
 import { isIn, momentsOf, type Period } from './period.ts';
+import { ReportDate } from './report-date.ts';
 
 const ORDERS_AT_ONCE = 500;
 
@@ -33,13 +34,7 @@ const MAYBE_NEVER_RECEIVED: readonly OrderState[] = [
     OrderState.Cancelled,
 ];
 
-export const ReportDate = {
-    PickupDay: 'pickup_day',
-    OrderDay: 'order_day',
-    BookedDay: 'booked_day',
-} as const;
-
-export type ReportDate = (typeof ReportDate)[keyof typeof ReportDate];
+export { ReportDate };
 
 export const OtherWay = {
     Cash: WayToPay.Cash,

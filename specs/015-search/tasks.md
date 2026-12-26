@@ -121,21 +121,21 @@
 
 ## Group D: Search page
 
-- [ ] **P15-T016** [P] Results
+- [x] **P15-T016** [P] Results
   - **Files**: `shop/apps/web/src/features/search/page/search-screen.tsx`, `shop/apps/web/src/features/search/page/search-section.tsx`, `shop/apps/web/src/features/search/page/search-pages.tsx`, `shop/apps/web/src/features/search/page/search-address.ts`, `shop/apps/web/src/features/search/page/search-address.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T008, P11-T015
   - **Does**: For `/?s=`: number and word, choice of kind with counts when there is more than one, and a part per kind: 15 dishes, packages in a row, 6 articles, 6 pages, each with its own pages. In rows of four the first and last row are filled with the neighbouring dishes of the page before and after, as today, so no row is half empty. `_site_type` and `_paged` as today. A page whose name is the word comes first. Changing kind or page keeps the rest and moves the focus to the first result.
   - **Done when**: Story 3, scenarios 1 and 2, can be followed on the local shop, and old addresses give the same result.
 
-- [ ] **P15-T017** [P] Opening, start and empty states
+- [x] **P15-T017** [P] Opening, start and empty states
   - **Files**: `shop/apps/web/src/features/search/page/search-opening.tsx`, `shop/apps/web/src/features/search/page/search-start.tsx`, `shop/apps/web/src/features/search/page/magnifier.tsx`, `shop/apps/web/src/features/search/page/typed-words.tsx`
   - **Lines**: FR-005, Search that keeps working when Algolia is down
   - **Waits for**: P15-T014, P11-T015
   - **Does**: Large field with suggestions once something is typed, words to try, favourites, all categories with photo and number, after them a card "Pakketten" with the photo of the first package that has one and "12 pakketten", not shown without packages, and the texts of story 3 and 4. The magnifier shows the kind of dish that is found most, an empty plate with a short shake for nothing. Example words type themselves for at most 5 seconds and stop at the first key, press or scroll.
   - **Done when**: With reduced motion the drawings change at once and no word types itself.
 
-- [ ] **P15-T018** Search page address
+- [x] **P15-T018** Search page address
   - **Files**: `shop/apps/web/src/app/(site)/zoeken/page.tsx`
   - **Lines**: FR-005
   - **Waits for**: P15-T016, P15-T017
@@ -144,21 +144,21 @@
 
 ## Group E: Flows
 
-- [ ] **P15-T019** [P] Events of this part
+- [x] **P15-T019** [P] Events of this part
   - **Files**: `shop/apps/web/src/features/search/measure-search.ts`, `shop/apps/web/src/features/search/measure-search.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T015, P26-T001, P26-T002
   - **Does**: Sends `search` 1.2 seconds after the last word, from 2 signs, once per word, and `filter_menu` for the kind, with today's content through the functions of `features/measuring` (P26). Results use the list name `search_results`.
   - **Done when**: Typing "pizza" gives one event and not five.
 
-- [ ] **P15-T020** [P] Browser tests: searching
+- [x] **P15-T020** [P] Browser tests: searching
   - **Files**: `shop/tests/e2e/search/suggestions.spec.ts`, `shop/tests/e2e/search/search-page.spec.ts`, `shop/tests/e2e/search/everyday-words.spec.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T015, P15-T018
   - **Does**: Stories 1 to 3 on phone and computer, with keys only once, with an invented Algolia that answers from the records of the local shop.
   - **Done when**: Every scenario and every row of story 2 has a test.
 
-- [ ] **P15-T021** [P] Browser tests: down, up to date and private
+- [x] **P15-T021** [P] Browser tests: down, up to date and private
   - **Files**: `shop/tests/e2e/search/algolia-down.spec.ts`, `shop/tests/e2e/search/up-to-date.spec.ts`, `shop/tests/e2e/search/search-consent.spec.ts`
   - **Lines**: Search that keeps working when Algolia is down, Search refresh, Best-seller order in search, over 90 days
   - **Waits for**: P15-T009, P15-T011, P15-T018

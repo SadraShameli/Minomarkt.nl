@@ -1,0 +1,208 @@
+import { randomUUID } from 'node:crypto';
+
+import {
+    expect,
+    foundCard,
+    LONGEST_FOLLOWING_MS,
+    ONE_PROJECT,
+    test,
+    untilSearchShows,
+} from './own-dishes.ts';
+import { SearchField } from './search-field.ts';
+
+const DISHES_PER_PAGE = 15;
+const MORE_THAN_A_PAGE = 17;
+const LONGEST_TYPING_MS = 5800;
+
+test('a word shows its results per kind', async ({ page }) => {
+    await page.goto('/?s=aardappel');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        /^\d+ resultaten voor “aardappel”$/,
+    );
+    await expect(foundCard(page, 'Aardappel Wolkenveld')).toBeVisible();
+    await expect(
+        page.getByRole('region', { name: 'Kennisbank' }),
+    ).toContainText('Een aardappel vullen');
+});
+
+test('a chosen kind stands alone, and in the address', async ({ page }) => {
+    await page.goto('/?s=aardappel');
+    const kinds = page.getByRole('group', { name: 'Soort' });
+    await kinds.getByRole('link', { name: 'Kennisbank' }).click();
+    await expect(page).toHaveURL(/_site_type=mino_knowledge_base/);
+    await expect(page.getByRole('region', { name: 'Gerechten' })).toHaveCount(
+        0,
+    );
+    await expect(
+        page
+            .getByRole('region', { name: 'Kennisbank' })
+            .getByRole('link', { name: 'Een aardappel vullen' })
+            .and(page.locator(':focus')),
+    ).toHaveCount(1);
+    await page.reload();
+    await expect(
+        page.getByRole('region', { name: 'Kennisbank' }),
+    ).toBeVisible();
+    await expect(
+        kinds.getByRole('link', { name: 'Kennisbank' }),
+    ).toHaveAttribute('aria-current', 'true');
+    await page.goBack();
+    await expect(
+        page.getByRole('region', { name: 'Gerechten' }),
+    ).toBeVisible();
+});
+
+test('without a word it asks what you look for', async ({ page }) => {
+    await page.goto('/?s=');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Waar ben je naar op zoek?',
+    );
+    await expect(
+        page
+            .getByRole('list', { name: 'Probeer een zoekwoord' })
+            .getByRole('link'),
+    ).toHaveText(['kapsalon', 'pizza', 'burger', 'catering']);
+    await expect(
+        page.getByRole('heading', { name: 'Favorieten' }),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('list', { name: 'Categorieën' }).getByRole('link'),
+    ).not.toHaveCount(0);
+    await expect(
+        page
+            .getByRole('list', { name: 'Categorieën' })
+            .getByRole('link', { name: /Pakketten/ }),
+    ).toHaveCount(1);
+});
+
+test.describe('words that type themselves', () => {
+    test('stop when the visitor does something', async ({ page }) => {
+        await page.goto('/?s=');
+        const input = page.locator('main input[name=s]');
+        await expect(input).not.toHaveAttribute('placeholder', 'Zoeken');
+        await input.click();
+        await expect(input).toHaveAttribute('placeholder', 'Zoeken');
+        await page.waitForTimeout(LONGEST_TYPING_MS);
+        await expect(input).toHaveAttribute('placeholder', 'Zoeken');
+    });
+
+    test('never start with reduced motion', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('/?s=');
+        await page.waitForTimeout(LONGEST_TYPING_MS / 2);
+        await expect(page.locator('main input[name=s]')).toHaveAttribute(
+            'placeholder',
+            'Zoeken',
+        );
+    });
+});
+
+test('nothing found gives another way on', async ({ page }) => {
+    await page.goto('/?s=xyzxyz');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Geen resultaten voor “xyzxyz”',
+    );
+    await expect(
+        page.getByRole('heading', { name: 'Probeer een ander zoekwoord' }),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('heading', { name: 'Favorieten' }),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('list', { name: 'Categorieën' }),
+    ).toBeVisible();
+});
+
+test('signs alone find nothing, and code stays text', async ({ page }) => {
+    await page.goto('/?s=%21%3F');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Geen resultaten voor “!?”',
+    );
+    await page.goto(`/?s=${encodeURIComponent('<b>xyz</b>')}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Geen resultaten voor “<b>xyz</b>”',
+    );
+});
+
+test('the back button brings the word back', async ({ page }) => {
+    const input = page.locator('main input[name=s]');
+    const words = page.getByRole('list', { name: 'Probeer een zoekwoord' });
+    await page.goto('/?s=');
+    await words.getByRole('link', { name: 'pizza' }).click();
+    await expect(foundCard(page, 'Pizza Kompas')).toBeVisible();
+    await expect(input).toHaveValue('pizza');
+    await page.goBack();
+    await expect(words).toBeVisible();
+    await expect(input).toHaveValue('');
+    await page.goForward();
+    await expect(input).toHaveValue('pizza');
+});
+
+test('the page stays out of Google, and the home page stays itself', async ({
+    page,
+}) => {
+    await page.goto('/zoeken/');
+    await expect(page).toHaveURL(/\/\?s=$/);
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute(
+        'content',
+        /noindex/,
+    );
+    await page.goto('/');
+    await expect(page.getByText('Waar ben je naar op zoek?')).toHaveCount(0);
+});
+
+test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('the form gives the same page', async ({ page }) => {
+        await page.goto('/?s=');
+        const input = page.locator('main input[name=s]');
+        await input.fill('pizza');
+        await input.press('Enter');
+        await expect(page).toHaveURL(/\/\?s=pizza$/);
+        await expect(foundCard(page, 'Pizza Kompas')).toBeVisible();
+        await expect(new SearchField(page).results).toHaveCount(0);
+    });
+});
+
+test('many dishes come in pages, and page 9 is the last one', async ({
+    ownDishes,
+    page,
+}, { project }) => {
+    test.skip(
+        project.name !== ONE_PROJECT,
+        'The dishes belong to the whole shop, so one browser makes them.',
+    );
+    test.setTimeout(4 * LONGEST_FOLLOWING_MS);
+    const word = `proefhap${randomUUID().replaceAll(/[^a-f]/g, '').slice(0, 8)}`;
+    for (let number = 1; number <= MORE_THAN_A_PAGE; number += 1) {
+        await ownDishes.make({ name: `${word} ${number}` });
+    }
+    await untilSearchShows(page, word, async () => {
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+            `${MORE_THAN_A_PAGE} resultaten voor “${word}”`,
+            { timeout: 1000 },
+        );
+    });
+    const cards = page
+        .getByRole('region', { name: 'Gerechten' })
+        .getByRole('heading', { level: 3 })
+        .filter({ visible: true });
+    await expect(cards).toHaveCount(DISHES_PER_PAGE);
+    await page.getByRole('link', { name: 'Pagina 2' }).click();
+    await expect(page).toHaveURL(/_paged=2/);
+    await expect(cards.last()).toBeVisible();
+    await expect(
+        page
+            .getByRole('region', { name: 'Gerechten' })
+            .getByRole('listitem')
+            .filter({ visible: true })
+            .first()
+            .locator(':focus'),
+    ).toHaveCount(1);
+    await page.goto(`/?s=${word}&_site_type=product&_paged=9`);
+    await expect(page.getByRole('link', { name: 'Pagina 2' })).toHaveAttribute(
+        'aria-current',
+        'page',
+    );
+});

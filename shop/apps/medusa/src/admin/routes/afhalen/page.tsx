@@ -11,8 +11,9 @@ import {
 } from '../../components/orders/order-windows.tsx';
 import { Open } from './board/open.tsx';
 import { Today } from './board/today.tsx';
+import { Days } from './days/days.tsx';
 
-const TABS = ['today', 'open'] as const;
+const TABS = ['today', 'open', 'days'] as const;
 
 export default function PickupPage() {
     const [search, setSearch] = useSearchParams();
@@ -40,6 +41,9 @@ export default function PickupPage() {
                 </Tabs.Content>
                 <Tabs.Content className="pt-4" value="open">
                     <Open onOpen={setOpened} />
+                </Tabs.Content>
+                <Tabs.Content className="pt-4" value="days">
+                    <Days onOpen={setOpened} />
                 </Tabs.Content>
             </Tabs>
             <OrderWindows onClose={() => setOpened(null)} window={opened} />

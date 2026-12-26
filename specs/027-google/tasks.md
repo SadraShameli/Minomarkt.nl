@@ -30,7 +30,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group B: The menu
 
-- [ ] **P27-T004 [P] The menu page for Medusa**
+- [x] **P27-T004 [P] The menu page for Medusa**
   - Files: `apps/web/src/app/internal/menu-book/route.ts`
   - Does: title, address, categories and chosen dishes of the one block "Menu book" on the page of the page link "Menupagina", behind `x-site-key`
   - Lines: `Google menu`

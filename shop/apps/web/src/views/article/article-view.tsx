@@ -6,7 +6,6 @@ import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { BreadcrumbKind } from '~/features/findability';
 import { dateText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import {
@@ -21,7 +20,7 @@ import { readMenu, readSettings } from '~/server/shop';
 import { ArticleCards } from '../parts/article-card';
 import { changedOn, readingTime } from '../parts/article-facts';
 import { readCards } from '../parts/read-cards';
-import { crumbOf, readTrail } from '../parts/read-trail';
+import { readArticleBreadcrumb, trailOf } from '../parts/read-trail';
 import { ReadingLine } from '../parts/reading-line';
 import type { SearchParams } from '../types';
 import { articleDishes } from './article-dishes';
@@ -45,15 +44,6 @@ const RELATED_TITLE =
 const RELATED_LIST = 'desktop:max-xl:[&_article:nth-child(3)]:hidden';
 
 const ORDER_PAGE = '/producten/';
-
-async function readArticleTrail({ address, title }: Article) {
-    const { articles } = await readPageLinks();
-    return readTrail({
-        articlesPage: crumbOf(articles),
-        current: { address, name: title },
-        kind: BreadcrumbKind.Article,
-    });
-}
 
 async function readInvitation(
     { id }: Article,
@@ -127,9 +117,9 @@ export async function ArticleView({
     readonly searchParams: SearchParams;
 }) {
     const { photo, title } = article;
-    const [menu, trail, related] = await Promise.all([
+    const [menu, breadcrumb, related] = await Promise.all([
         readMenu(),
-        readArticleTrail(article),
+        readArticleBreadcrumb(article),
         readArticles().then((articles) =>
             readCards(relatedArticles(article, articles)),
         ),
@@ -161,7 +151,7 @@ export async function ArticleView({
                         }
                         title={title}
                         tone={PanelTone.Dark}
-                        trail={trail}
+                        trail={trailOf(breadcrumb)}
                     />
                     <ArticleText
                         dishes={isProblem(menu) ? [] : menu.dishes}
