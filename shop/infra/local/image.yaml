@@ -19,6 +19,7 @@ x-settings: &settings
   SITE_ADDRESS:
   SITE_KEY:
   SITE_URL: http://site:3000
+  TELEGRAM_API_ROOT: http://host.docker.internal:${TELEGRAM_PORT:?}
   TZ: UTC
 
 x-shop: &shop
