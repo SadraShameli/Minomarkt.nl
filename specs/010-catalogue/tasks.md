@@ -151,7 +151,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Choice group, Choice groups
   - Waits for: P10-T006, P10-T016
   - Done when: every row of the table "Choice group" can be changed, and the page names the dishes that use the group
-- [ ] **P10-T024** [P] Make the page Pakketten.
+- [x] **P10-T024** [P] Make the page Pakketten.
   - Files: `M/admin/routes/pakketten/page.tsx`, `M/admin/routes/pakketten/[id]/page.tsx`, `M/admin/components/catalogue/{package-form,package-price}.tsx`
   - Lines: Package, Packages
   - Waits for: P10-T012, P10-T016, P10-T021
