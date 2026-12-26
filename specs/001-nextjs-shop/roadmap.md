@@ -220,7 +220,7 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | P16-T002 | P02-T038, T046; P04-T012; P11-T037 |
 | P16-T003 | P03-T003 |
 | P16-T005 | P02-T032, T052 |
-| P16-T007 | P02-T050 to T052 |
+| P16-T007 | P02-T050 to T052, T065 |
 | P16-T008 | P02-T049 |
 | P16-T009 | P02-T047, T048 |
 | P16-T010 | P02-T053, T054 |
@@ -295,6 +295,7 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | P21-T017 | P14-T016; P22-T016 |
 | P21-T019 | P04-T002 |
 | P21-T021 | P01-T018 |
+| P21-T023 | P03-T013; P14-T013 |
 | **P22 Requests**, all | P02-T001 to T011; P03-T005, T010 |
 | P22-T003 | P04-T002; P20-T001 |
 | P22-T004 | P05-T006; P06-T016; P26-T001 |
@@ -415,7 +416,7 @@ These are read and merged into `nextjs-shop-build` before everything else, one b
 | 10 | P11-T001 to T015 (group A) | Cards and windows for P12, P13, P14, P15 and P23 |
 | 11 | P15-T008 | The search function for P11 and P23 |
 | 12 | P04-T002, T007, T009 | Queue, jobs and events: 9 parts |
-| 13 | P02-T038, T046, T049, T051, T052 | State, refunds, cancel, handing over, moving |
+| 13 | P02-T038, T046, T064, T047, T049, T051, T052 | State, refunds, cancel, handing over, moving |
 | 14 | P12-T012 | The cart on every page |
 
 ## At most 20 agents, wave by wave
@@ -428,12 +429,12 @@ The lead works next to them: merging, the shared files and P30. A wave starts wh
 | 2 | P01-T001, T003 to T006 | P02 four; P01, P03 and P05 three each; P04 and P26 two each; P06 one; P20 one (T001, SMS, layout); P29 one, who is also the second reader of P02 (T021) | 20 |
 | 3 | Merges 2, 3 and 7 above | P02 four; P05, P06 and P11 two each (P11 its group A); P03, P10, P13, P14, P15, P18, P19, P22 and P24 one each; P29 one, also the second reader | 20 |
 | 4 | Third merge of P02 (T012, T022 to T037, T055), merges 8, 10 and 12 | P02, P11, P12, P14 and P19 two each; P10, P13, P15, P16, P17, P18, P20, P23 and P28 one each; P21 with P22 one. What is left of P03 to P06, P24, P26 and P29 goes to the first who is free | 20 |
-| 5 | Fourth merge of P02 (T038 to T054) | Whoever is free takes a group of the largest open part. P28 gets at least three: it has the most tasks and otherwise ends alone. Then P17, P23, P25, P10, P11, P20 and P27; the second reader of P02 (T061) one, who wrote none of it | 20 |
+| 5 | Fourth merge of P02 (T038 to T054, T064, T065) | Whoever is free takes a group of the largest open part. P28 gets at least three: it has the most tasks and otherwise ends alone. Then P17, P23, P25, P10, P11, P20 and P27; the second reader of P02 (T061) one, who wrote none of it | 20 |
 | 6 | Every part merged, and `nextjs-shop` equal to `nextjs-shop-build` | Nobody builds. The lead's joining work, then the one test round ([tasks.md](tasks.md)) | 20 in the round |
 
 Whoever finishes early reads another part's work against its lines in coverage.md, or takes over a group of tasks.
 
-**How long it is.** Without P30 there are 735 building tasks. With 20 agents that is at least 37 rounds of one task each. A calculation that always gives the longest road first, with at most four agents in one part, needs 42. From round 5 on there are always more open tasks than agents, until the last rounds. So the amount of work decides the length, not the waits; the longest chain is 22 tasks.
+**How long it is.** Without P30 there are 739 building tasks. With 20 agents that is at least 37 rounds of one task each. A calculation that always gives the longest road first, with at most four agents in one part, needs 42. From round 5 on there are always more open tasks than agents, until the last rounds. So the amount of work decides the length, not the waits; the longest chain is 22 tasks.
 
 ## Critical path
 

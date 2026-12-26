@@ -127,6 +127,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /tax`, `/tax/mollie`, `/tax/rates` | Tax report, comparison with Mollie, percentages with their start | Owner | P19 |
 | `GET /people/requests`, `/points`, `/reviews` | Privacy requests, points per customer, reviews. View | Staff | P21 |
 | `GET /coupons`, `/coupons/:id` | Coupons | Owner | P21 |
+| `DELETE /coupons/:id` | Deletes a coupon that was never used | Owner | P21 |
 | `GET /requests`, `/requests/:id`, `POST /requests/:id/read` | Requests; opening one marks it as read, for staff and owner, without a question. View | Staff | P22 |
 | `GET /google/callback`, `/google/menu` | Return from Google; preview of the Google menu | Owner | P27 |
 | `GET /staff`, `/staff/:id` | Staff with accounts | Owner | P28 |
@@ -145,7 +146,7 @@ All P10 and all for the owner, except the first two rows. Writing is `catalogue.
 | `GET` and `POST /terms`, `/terms/:id`, `POST /terms/:id/join` | Allergens, ingredients, diets |
 | `GET` and `POST /choice-groups`, `/choice-groups/:id` | Choice groups |
 | `POST /packages`, `/packages/:id`, `/packages/price` | Packages; the price while editing |
-| `GET` and `POST /offers`, `/offers/:id` | Offers |
+| `GET` and `POST /offers`, `/offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses |
 | `POST /categories/:id`, `/catalogue-order` | Extra fields of a category; order of a list |
 | `GET /versions`, `POST /versions/:id/restore` | Earlier versions |
 
@@ -189,6 +190,7 @@ Use only the plain zone names below. Medusa 2.25.5 still accepts the old endings
 | Actions above the list of dishes | `product.list` | P10 |
 | Photos, choices, terms, extras, texts, Google, versions | `product.details` | P10 |
 | Price and VAT, stock and availability, showing, preorder | `product.details.side` | P10 |
+| Offer of this dish | `product.details.side` | P10 |
 | Points, saved dishes, allergens | `customer.details` | P21 |
 | Message choices, blocked address, account actions | `customer.details.side` | P21 |
 | Extra fields of a category | `product_category.details.side` | P10 |

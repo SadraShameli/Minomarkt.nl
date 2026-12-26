@@ -10,6 +10,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | --- | --- |
 | A dish page has a line "Ingrediënten" when the text does not list them already | People with an allergy or a diet need it |
 | A dish of which nobody has checked the allergens says so | Saying nothing would look as if there are none |
+| A checked dish without allergens says "geen van de 14 wettelijke allergenen" | Saying nothing looks as if nobody checked |
 | The allergens of every choice and of every dish in a package are always shown | Today they only show when they are on your own list. The law asks that everybody can read them before ordering |
 | Someone who saved allergens to avoid is asked once for permission at the next visit to the account. "No" deletes the list | This is health data, and the old shop never asked. **Your choice** |
 | Next to the reviews stands where they come from and how they are checked, and a review from a real buyer has a mark | The law asks for it |
@@ -33,11 +34,12 @@ Everything else is meant to stay as it is today. If you notice something that is
 | The checkout says that a request for a review follows, with a box "Liever niet" | You asked for a way to refuse |
 | A changed price or sold out dish opens a window with old and new, and the customer must agree | Nobody pays an amount they did not see |
 | The page of an order says more: being prepared, moved, not picked up, money on its way | Today some of these moments have no text |
+| Names have at most 100 signs and a note 1,000 | Today there is no limit |
 | A customer can cancel an order that is not paid yet, on the page of the order | Less phoning. An order to pay in the shop is still cancelled by phone. **Your choice** |
 | An order to pay in the shop can still be paid online | Handy, and staff are told not to ask for money again |
 | Links to pay or see an order no longer ask to sign in or to type an email address | The link itself is the proof |
 | Someone who pays twice, or pays for a cancelled order, gets the money back by itself, with a message | You asked for it |
-| In rare orders the VAT changes by one or two cents per rate: a package with dishes of both VAT rates and a discount that is larger than one of the dishes. See "The two orders with other VAT" below | The old shop puts a part of the VAT at the wrong rate there, and even writes a VAT amount below zero. The total to pay stays the same. **Needs your written yes** (example orders 84 and 85) |
+| In rare orders the VAT changes by one or two cents per rate: a package with dishes of both VAT rates and a discount that is larger than one of the dishes. See "The two orders with other VAT" below | The old shop puts a part of the VAT at the wrong rate there, and even writes a VAT amount below zero. In these two orders the total stays the same. When discounts take nearly everything, the total itself can differ in rare cases, mostly by 1 cent. **Needs your written yes** (example orders 84 and 85, and these rare cases) |
 
 ## Customers: account, cookies and mail
 
@@ -63,6 +65,8 @@ Everything else is meant to stay as it is today. If you notice something that is
 
 All 112 example orders were made to find such cases. In the other 110 every amount must stay equal to the cent; the test round at the end checks each of them.
 
+**The rare cases in which the total differs.** When a package discount, coupons and points together take nearly the whole price, the old shop can end some cents off. In about 3,800 carts made at random this happened 23 times. In 22 of them today's shop asks too much: 20 times 1 cent, once 2 cents and once 41 cents. Once it asks 4 cents too little. The new shop takes off exactly the discount, and never goes below zero. None of the 112 example orders has it.
+
 ## Staff
 
 | What | Why |
@@ -77,6 +81,7 @@ All 112 example orders were made to find such cases. In the other 110 every amou
 | Each person is "owner" or "staff" everywhere | Today WordPress knows only one kind of staff |
 | Buttons under an order in Telegram keep working for longer | Today they stop after one to two days, too soon for a preorder |
 | Buttons under orders from before the switch do nothing and point to the order | They belong to the old shop |
+| An order that is already on an account cannot be moved to another account. You can put a guest's order on an account | Otherwise points and private details could go to the wrong person |
 | Telegram also tells about a review to approve, a failed order and low stock | Today that is only a mail |
 | A new number of a Telegram group is taken over by itself, with a message | Today someone must change it, and orders do not arrive until then |
 | A dish with a stock number can also be switched off by hand | Today that is refused in Telegram |
@@ -117,7 +122,7 @@ These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give),
 
 **At the go, in writing:**
 
-1. The VAT cents of example orders 84 and 85: yes or no.
+1. The VAT cents of example orders 84 and 85, and the rare carts in which the total differs by some cents: yes or no.
 2. Anything above with **Your choice** that you want differently. No answer means: as written.
 3. One yes for the list of young or little used packages in [research.md](research.md#every-young-or-little-used-package-c3).
 4. May the program that watches the shop, Uptime Kuma, run on Node.js in its own container on your second server?

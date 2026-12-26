@@ -57,6 +57,7 @@ shop/apps/medusa/src/
 │   ├── people/{find,export,erase}/route.ts, people/requests/route.ts
 │   ├── customers/[id]/{route,password-link/route,points/route,sign-out/route,address-block/route}.ts
 │   ├── customers/[id]/addresses/{route,[address]/route}.ts
+│   ├── customers/[id]/orders/route.ts
 │   ├── points/route.ts, coupons/route.ts, coupons/[id]/route.ts, coupons/[id]/stop/route.ts
 │   └── reviews/route.ts, reviews/[id]/route.ts
 ├── api/admin/promotions/      route.ts, [id]/route.ts: Medusa's addresses, ours
@@ -126,6 +127,8 @@ Nothing stores a balance. The list "Punten" adds up in PostgreSQL per customer, 
 
 The address book uses Medusa's three address workflows, with the schema of P14, and makes exactly one default. The widget "Account" shows it with "Adres toevoegen", "Wijzigen", "Verwijderen" and "Standaard maken"; each one confirms.
 
+**A guest's order on an account.** `POST /customers/:id/orders`, action `customer.claim`, owner only. The first call looks only and answers `needs_confirmation` with the order, the account and the points; the second starts `claim-orders` of P14-T013 for that one order. The button "Bestelling van een gast toevoegen" stands in the widget "Account".
+
 ## Erasing
 
 `erase-person` is a list of sources, each one file with `find`, `export` and `erase`. A part that adds personal data adds a source, and a test compares the list with the tables.
@@ -150,7 +153,7 @@ The address book uses Medusa's three address workflows, with the schema of P14, 
 | carts | Open carts with the customer, email address or phone number: deleted. Medusa keeps contact and note on the cart |
 | confirmations | Questions of the past 7 days whose content names the person: emptied |
 
-Order of work: find, mail `privacy_erased` and wait until it was sent or has failed for good, outside services, own tables, account last, so a second start still finds the person. A source that fails is noted on `privacy_request` and tried again by the job `privacy-requests` every 15 minutes, at most 7 days, then the alert `erase_failed`. The result on `privacy_request` holds sources and numbers, no contact, once it is finished.
+Order of work: find, mail `privacy_erased` and wait until it was sent or has failed for good, outside services, own tables, account last, so a second start still finds the person. A source that fails is noted on `privacy_request` and tried again by the job `privacy-requests` every 15 minutes, at most 7 days, then the alert `erase_failed`. The result on `privacy_request` holds sources and numbers, no contact, once it is finished. It leaves the old customer number, `email_key` and `phone_key` on `privacy_request`, so the way back can repeat the erasing.
 
 "Not finished" is: `waiting_for_payment`, `payment_expired`, `received`, `preparing`, `ready`, `cancel_requested`, or a `refund_record` that is not `done` or `failed`. `not_picked_up` counts as finished, as today. `order-finished.ts` starts `release-waiting-requests` at `shop.order.picked_up`, `shop.order.ended` and `shop.refund.changed`.
 
@@ -164,7 +167,7 @@ The data file is made from the same sources. HTML is one template without outsid
 | --- | --- | --- |
 | `POST /people/find`, `/people/export`, `GET /people/requests`, `/points`, `/reviews` | Staff | No |
 | `POST /people/erase` | Staff | Yes |
-| `POST /customers/:id`, `/password-link`, `/points`, `/sign-out`, `/address-block`, `/addresses`, `/addresses/:address` and its `DELETE` | Owner | Yes |
+| `POST /customers/:id`, `/password-link`, `/points`, `/sign-out`, `/address-block`, `/addresses`, `/orders`, `/addresses/:address` and its `DELETE` | Owner | Yes |
 | `GET` and `POST /coupons`, `/coupons/:id`, `/coupons/:id/stop` | Owner | Changes: yes |
 | `POST /reviews/:id` | Owner | No |
 

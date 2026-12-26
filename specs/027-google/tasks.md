@@ -15,7 +15,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Tests: `client.test.ts`, `connection.test.ts`: each refusal, an ended token, no answer, 401, 403, 429, 500
 - [ ] **P27-T002 Connecting**
   - Files: `apps/medusa/src/workflows/google/start-google-connection.ts`, `apps/medusa/src/workflows/google/finish-google-connection.ts`, `apps/medusa/src/api/admin/shop/google/connect/route.ts`, `apps/medusa/src/api/admin/shop/google/callback/route.ts`, `apps/medusa/src/api/rules/google.ts`
-  - Does: `start-google-connection` and `finish-google-connection`: the five steps with state, PKCE, session and person, for the owner only, with the action log
+  - Does: `start-google-connection` and `finish-google-connection`: the five steps with state, PKCE, session and person, for the owner only, with the action log. Before going to Google it asks `mayLeave("google-sign-in")`, which the mode `test` allows
   - Lines: `FR-060`
   - Waits for: P02-T001 to T011; P03-T005, T007, T022; P27-T001
   - Done when: an answer works once, for 10 minutes, in the same session, and a permission that was left out is saved as missing
@@ -63,7 +63,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 - [ ] **P27-T008 [P] A dish for Merchant Center**
   - Files: `apps/medusa/src/workflows/google/build-product.ts`
-  - Does: the table of fields, with the id `gla_<google_id>`. L004 is done and found no field filled in inside Google for WooCommerce
+  - Does: the table of fields, with the id `gla_<google_id>`. L004 is done and found no field filled in inside Google for WooCommerce. Return policy: sealed drinks 14 days, by `coolingOff`; fresh food no returns, the same as in the page data of P25
   - Lines: `Dishes to Merchant Center`; `FR-060`
   - Waits for: P02-T001 to T011; P03-T022; P11-T002; L004
   - Done when: the same dish gives the same entry each time, and a dish without `google_id` gives an error with its name

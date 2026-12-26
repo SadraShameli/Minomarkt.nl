@@ -123,7 +123,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
 - [ ] **P28-T026** **Reading the log.** `readLog` in `modules/staff/log-overview.ts`, `log-overview.test.ts`, `api/admin/shop/log/route.ts`, `api/admin/shop/log/file/route.ts`.
   - Lines: FR-042; "Commands for: action log"
   - Waits for: P28-T001
-  - Done when: result, person, channel, action, order and period can be combined, only an owner gets in, and there is no address that writes, changes or deletes
+  - Done when: result, person, channel, action, order and period can be combined, only an owner gets in, and there is no address that writes, changes or deletes. A filter on an order also finds actions on several orders at once
 - [ ] **P28-T027** **The log page.** `admin/routes/settings/logboek/page.tsx`.
   - Lines: FR-042
   - Waits for: P28-T026

@@ -169,7 +169,7 @@ Because nothing is tried beforehand, the building guards against surprises:
 
 This shop is too large for one task list, so it follows Spec Kit's own guides for large features: a "spec of specs" with a roadmap, and bounded runs with sub-agents.
 
-1. Fix every finding of the independent review, and let a new reviewer check it until none is left.
+1. Fix every finding of the independent review. Done.
 2. The owner approves the spec (the clarify gate). It changed a lot after the first questions.
 3. Complete the inventory from the live shop, read-only, and let the owner approve it (FR-087).
 4. No trials (C37). Everything not proven yet is checked in the final round.
@@ -177,7 +177,7 @@ This shop is too large for one task list, so it follows Spec Kit's own guides fo
 6. `roadmap.md`: every part with its scope, its requirements and inventory lines, what it waits for and its folder. Each requirement and each inventory line belongs to exactly one part.
 7. Per part, in its own folder under `specs/`: a short spec that points to the roadmap, plan, checklists for its subjects, tasks, then analyze and converge until clean. Parts that do not wait for each other are written side by side.
 8. Analyze and converge once more over all parts together, so nothing falls between two parts.
-9. The second independent review of everything (see [owner-constraints.md](owner-constraints.md)).
+9. The second independent review of everything. Done; no third one follows (C38, see [owner-constraints.md](owner-constraints.md)).
 10. The owner's go. Only then building, in bounded runs with sub-agents, then converge and implement until nothing is left, then the one test round. The overall `tasks.md` in this folder holds only the joining work, the one test round and the switch.
 
 ## How the work is divided

@@ -79,7 +79,7 @@ Most of the 38,756 script lines and 34,025 style lines are replaced or disappear
 | Search | Algolia behind Medusa's Search Module with an own provider, react-instantsearch 7.57.0 inside shadcn; the same module's PostgreSQL provider when Algolia is down. See "Algolia through the Search Module" below | Medusa's Algolia guide: deprecated since 2.21.1; the PostgreSQL provider alone: no synonyms or highlighting; `@medusajs/instantsearch-adapter` (since 2026, 138,538 downloads): sends every search through `/store/search`, which stays closed; small Algolia plugins | The provider, record fields, synonyms, best-seller order. Algolia itself splits Dutch compound words (`decompoundedAttributes` for `nl`, with an own dictionary for compounds); only joined forms, kinds of meat and the PostgreSQL list need our own word parts |
 | Statistics | Tag Manager through Next.js' own package; Medusa's Analytics Module for orders | The small providers for Google that exist: `@variablevic/google-analytics-medusa` (3 stars, 12,691 downloads, since April 2025) and a GA4 plugin made for Medusa 2.5.1: too little used (C3), and neither asks for the visitor's consent | Consent before Tag Manager, no private links, one request to Google per order |
 | Map | @vis.gl/react-google-maps (12.9 million) | Google's embed: not our colours | The pin |
-| Content | Payload blocks, settings, drafts, versions, live preview, import and export | Nothing else needed: Payload has all of it | The field lists |
+| Content | Payload blocks, settings, drafts, versions, live preview | Nothing else needed: Payload has all of it | The field lists |
 | Google data | Next.js metadata, schema-dts, Payload SEO plugin | next-seo, next-sitemap: Next.js does it | Mapping for menu, restaurant, packages |
 | Redirects | Payload's redirects plugin with the redirect code of Payload's own website template, made permanent | Next.js' fixed list alone: the owner cannot edit it. Searched "payload 404 log", "payload redirect rename": nothing established | A Payload hook for renamed pages, a Medusa subscriber for renamed dishes and categories, the list of unknown addresses |
 | Photos | `next/image` with AVIF makes all sizes; Payload keeps one original | Payload's sizes: a second set | None |
@@ -252,7 +252,6 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [@payloadcms/db-postgres](https://www.npmjs.com/package/@payloadcms/db-postgres) | 3.97.0, 2026-12-16 | 2023 | MIT | 46,395 | 4,528,285 |
 | [@payloadcms/live-preview-react](https://www.npmjs.com/package/@payloadcms/live-preview-react) | 3.97.0, 2026-12-16 | 2023 | MIT | 46,395 | 1,657,036 |
 | [@payloadcms/next](https://www.npmjs.com/package/@payloadcms/next) | 3.97.0, 2026-12-16 | 2024 | MIT | 46,395 | 6,069,521 |
-| [@payloadcms/plugin-import-export](https://www.npmjs.com/package/@payloadcms/plugin-import-export) | 3.97.0, 2026-12-16 | 2025 | MIT | 46,395 | 257,224 |
 | [@payloadcms/plugin-redirects](https://www.npmjs.com/package/@payloadcms/plugin-redirects) | 3.97.0, 2026-12-16 | 2023 | MIT | 46,395 | 880,815 |
 | [@payloadcms/plugin-search](https://www.npmjs.com/package/@payloadcms/plugin-search) | 3.97.0, 2026-12-16 | 2022 | MIT | 46,395 | 613,554 |
 | [@payloadcms/plugin-seo](https://www.npmjs.com/package/@payloadcms/plugin-seo) | 3.97.0, 2026-12-16 | 2022 | MIT | 46,395 | 1,556,461 |
@@ -346,7 +345,6 @@ C3 is hard: no young or little used package. Below stands **every** chosen packa
 | `@medusajs/search-postgres` | Medusa | August 2026 | 907,508 | Our own search when Algolia does not answer (P15) |
 | `@medusajs/analytics` | Medusa | May 2025 | 1,303,345 | `order_placed` and `purchase` (P26) |
 | `@medusajs/caching`, `@medusajs/caching-redis` | Medusa | September 2025 | 1,303,117 and 1,299,696 | Codes that work once, and Medusa's own cache (P01, P03, P28) |
-| `@payloadcms/plugin-import-export` | Payload | March 2025 | 257,224 | Import and export of content (P06) |
 | `@payloadcms/plugin-redirects` | Payload | 2023 | 880,815 | Redirects (P25) |
 | `@payloadcms/plugin-search` | Payload | 2022 | 613,554 | Search records of pages (P06, P15) |
 | `@base-ui/react` | shadcn | December 2025 | 146,855,439 | The base under every shadcn part (P05) |

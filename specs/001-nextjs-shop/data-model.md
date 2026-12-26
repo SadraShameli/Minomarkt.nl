@@ -57,7 +57,7 @@ Each module is a folder in `shop/apps/medusa/src/modules/`.
 
 | Table | Fields |
 | --- | --- |
-| `choice_group` | title, help text, kind (`single`, `multiple`), required, minimum, maximum (0 is no maximum), shown only when (group and choices), position, `old_id` |
+| `choice_group` | title, name for staff (two groups may have the same title), help text, kind (`single`, `multiple`), required, minimum, maximum (0 is no maximum), shown only when (group and choices), position, `old_id` |
 | `choice` | group, label, short text, variant (price and stock), default, available, `off_until`, `off_by`, position, old short name |
 | `dish_choice_group` | dish, group, position |
 | `dish_choice` | dish, choice, and only what differs for this dish: available, `price_cents`, label, own variant for own stock, `off_until`, `off_by` |
@@ -179,7 +179,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `blocked_address` | `email_key`, reason (does not exist, complaint), time, released by |
 | `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time |
 | `stock_alert` | dish, email address, confirmed, sent, stopped |
-| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders, person, state per source, attempts, next attempt, file (encrypted) and its end, result without contact |
+| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders, person, state per source, attempts, next attempt, file (encrypted) and its end, result without contact. It keeps the customer's number in the old shop, `email_key` and `phone_key` after erasing, so the way back can repeat it |
 
 ### `reviews`
 
@@ -242,6 +242,7 @@ The fields of each group are the tables "Every setting" in the plan of P28. Thes
 | `ordering.lowStockAt` | From which stock number staff hear "low", for a dish without an own limit; 2, read from the live shop on 26 December 2026 | P02, P10 |
 | `ordering.cartDays`, `ordering.cartDaysAccount` | 2 and 7 | P02, P12, P29 |
 | `ordering.withdrawalEnabled` | Off | P13 |
+| `ordering.reopensAt` | Day and time that visitors read while ordering is off; may be empty | P13, P28, P30 |
 | `messages.shopMailbox` | The address for alerts; a new one counts after it is confirmed | P04, P20 |
 | `newsletter.brevoTemplateId` | Number of the confirmation mail in Brevo | P22 |
 | `google.tagManagerId`, `google.measurementId`, `google.measurementSecret` | Statistics | P26 |

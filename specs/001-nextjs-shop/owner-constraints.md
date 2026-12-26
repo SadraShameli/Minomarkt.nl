@@ -43,20 +43,10 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C35 | SMS goes through Bird. The owner makes the account and gives the key before the final test round | Yes |
 | C36 | The old orders, and with them all other old data, move once, by the AI lead with throwaway scripts. No import program, import screen or tests for it in the new shop. Every run starts from an empty database and is compared to the cent | Yes |
 | C37 | No trials before building. Everything that is not proven yet is checked in the one test round at the end, or in the rehearsals of the switch | Yes |
+| C38 | The plan is deep enough: no more review rounds before building. What is found while building is fixed there | Yes |
 
 ## Independent reviews
 
-Reviewers are new agents who did not write or research the part. They get this file, the spec, the inventory, the technical direction and the research, but not the lead's opinion.
+Both reviews are done: the first after the research, the second after the plan and the tasks, by new agents who had not written or researched the part. Their findings are worked in. **No third one follows** (C38). What is found while building is fixed there.
 
-1. **After the research**, on the spec and every choice in it.
-2. **After the plan and the tasks are written**, on all of it together, before the owner is asked for the go.
-
-Each reviewer:
-
-- gives every constraint above a verdict, kept, broken or not provable, with the file and line that shows it;
-- answers every line of the checklists of the parts it reads, with the place that shows it;
-- searches again for existing solutions wherever the plan says "own code" or "nothing found", and tries to prove it wrong;
-- checks numbers, versions and claims at the source instead of trusting them;
-- looks for contradictions between the files, and for inventory lines that no requirement or task covers.
-
-Every finding is fixed, then a new reviewer checks the fixes. This repeats until no finding is left. Only then come the questions for the owner, and only those that the owner alone can answer.
+After the building, and not before it, the finished code is read once more by people who did not write it (L017 and L018 in [tasks.md](tasks.md)).

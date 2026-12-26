@@ -293,9 +293,9 @@ Asked once, together (L005). Nothing else is a question to the owner.
 
 | # | Question | What we advise |
 | --- | --- | --- |
-| 1 | Two of the 112 example orders, 84 and 85, get other VAT cents than today: at most two cents per rate. The total that the customer pays stays the same. The old shop puts the VAT at the wrong rate there. The exact amounts are in [differences.md](differences.md) | Yes |
+| 1 | Two of the 112 example orders, 84 and 85, get other VAT cents than today: at most two cents per rate. The total that the customer pays stays the same in these two. When discounts take nearly everything the total itself can differ, mostly by 1 cent: 23 of about 3,800 carts made at random, once 41 cents. The old shop puts the VAT at the wrong rate there. The exact amounts are in [differences.md](differences.md) | Yes |
 | 2 | The lines with **Your choice** in [differences.md](differences.md): do you want one of them differently? | As written. No answer means as written |
-| 3 | Six packages and ten parts of Medusa, Payload and shadcn are young or little used. The complete list with the reason per package is in [research.md](research.md#every-young-or-little-used-package-c3). One yes for the whole list? | Yes. Most are the makers' own packages for services you chose |
+| 3 | Six packages and nine parts of Medusa, Payload and shadcn are young or little used. The complete list with the reason per package is in [research.md](research.md#every-young-or-little-used-package-c3). One yes for the whole list? | Yes. Most are the makers' own packages for services you chose |
 | 4 | Uptime Kuma, the program that watches the shop, is ready made and runs on Node.js, in its own container on your second server. Everything of the shop itself runs on Bun. May it stay? | Yes. It is no part of the shop, and it is the most used one. Otherwise we write a small check ourselves |
 
 **Later, each before its moment.**

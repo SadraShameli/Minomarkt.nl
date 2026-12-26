@@ -149,13 +149,13 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 - [ ] **P29-T022** [P] Write measuring on and off.
   - Files: `packages/observing/src/{measuring,profile}.ts`, `packages/observing/src/measuring.test.ts`
-  - Holds: end time (15 minutes, at most a day), share of the visits (2%), kind (page, dashboard, address for machines, job), only requests slower than a chosen number of milliseconds, kept in Redis with an own end, so it stops by itself; the profiler of Bun in short pieces; at most 500 files or 50 MB, then it stops itself; no address with a name, number or key; `startMeasuring`, `stopMeasuring`, `readMeasurements`, `removeMeasurement` and `measurementFile`, which P28's block "Snelheidsmeting" and the commands of T023 both use
+  - Holds: end time (15 minutes, at most a day), share of the visits (2%), kind (page, dashboard, address for machines, job), only requests slower than a chosen number of milliseconds, kept in Redis with an own end, so it stops by itself; the profiler of Bun in short pieces; at most 500 files or 50 MB, then it stops itself; no address with a name, number or key; `startMeasuring`, `stopMeasuring`, `readMeasurements`, `removeMeasurement` and `measurementFile`, which P28's block "Snelheidsmeting" and the commands of T023 both use; time between two samples (2 ms, at most 100) and clock (real time or processor time)
   - Lines: Measuring slow pages: start, Measuring slow pages: stop
   - Waits for: P29-T010
   - Done when: after the end time nothing is measured, also after a restart, and an error in measuring never reaches a visitor
 - [ ] **P29-T023** [P] Write the report and the commands.
   - Files: `apps/medusa/src/scripts/measure.ts`, `apps/medusa/src/workflows/running/read-speed.ts`, `apps/medusa/src/workflows/running/read-speed.test.ts`
-  - Holds: start, stop, state, report, compare with an earlier time, export, remove; per address the number, middle value, slowest 5% and database time from Sentry; the slowest functions from the files; waiting prints and failed jobs
+  - Holds: start, stop, state, report, compare with an earlier time, export, remove; per address the number, middle value, slowest 5% and database time from Sentry; the slowest functions from the files; waiting prints and failed jobs; only addresses with a chosen part, number of rows (15), and removing one measurement or all
   - Lines: Measuring slow pages: report and export, Measuring slow pages: figures per address, Measuring slow pages: waiting prints and failed jobs
   - Waits for: P29-T012, P29-T022
   - Done when: everything that the current commands `wp mino profile` can do has a place here, and an exported file opens in Chrome
@@ -164,7 +164,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 - [ ] **P29-T024** [P] Prove that test systems reach nobody.
   - Files: `tests/medusa/running/test-mode.test.ts`, `tests/browser/running/test-mode.spec.ts`
-  - Holds: one case for Mollie, Lettermint, Bird, Telegram, Brevo, Google, Merchant Center, Algolia, Tag Manager and robots, each with live keys in the settings and the mode `test`
+  - Holds: one case for Mollie, Lettermint, Bird, Telegram, Brevo, Google, Merchant Center, Algolia, Tag Manager and robots, each with live keys in the settings and the mode `test`; also Postcode.eu, Sentry and Clarity, which get nothing in `test` except the question whether a key works
   - Lines: FR-086
   - Waits for: P01-T004, P01-T017, P01-T018, P02-T057, P04-T013, P15-T009, P17-T004, P22-T010, P26-T016, P27-T001
   - Done when: a new provider without a case makes this test red

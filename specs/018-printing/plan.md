@@ -16,7 +16,7 @@ Read for this plan: the current printing code, `docs/print-connector.md`, the co
 | Numbering and storing receipts | Medusa's Invoice Generator guide as the pattern |
 | PDF and image | The render container with `puppeteer-core` |
 | HTML of a receipt | `react-dom/server`, which also escapes every text |
-| Look of a receipt | Tailwind with the theme of P05, compiled by `postcss` with `@tailwindcss/postcss`, both in research.md |
+| Look of a receipt | Tailwind with the theme of P05, compiled by `postcss` with `@tailwindcss/postcss`, both in research.md. Today's look: `assets/styles/receipts/_a4.scss` and `_thermal.scss` |
 | Page, tables, windows | Medusa's `DataTable`, `Container`, `Drawer`, `Prompt`, `Switch`, `Select`, `Tabs`, `Copy`, `StatusBadge`, `InlineTip` |
 | Sound | The browser's own Web Audio, as now |
 

@@ -33,7 +33,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 | `GET /menu` | Everything the menu needs in one answer: `Menu` | P11 | P11, P12, P15, P23, P24, P25 | |
 | `GET /dishes/:address`, `GET /packages/:address` | One dish or package with related ones and reviews. With a valid preview code also a draft, never cached | P11 | P11, P25 | Product options |
 | `GET /settings` | `SiteSettings` | P03 | P05, P06, P12, P13, P15, P23, P26 | |
-| `GET /status` | `ShopStatus` | P13 | P05, P11, P13, P23 | |
+| `GET /status` | `ShopStatus`. With the header `x-order-pass`, set only by the site's server, the answer is for that visitor alone and is never kept | P13 | P05, P11, P13, P23 | |
 | `GET /search` | Medusa's own search on PostgreSQL, only when Algolia does not answer | P15 | P15 | Own search |
 | `POST /search/words` | Counts a word of the search page in `search_word`: day, word, number of results | P15 | P15 | Own search |
 | `POST /reviews` | Review | P11 | P11 | Product review |

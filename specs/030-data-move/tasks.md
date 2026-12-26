@@ -14,7 +14,7 @@ The lead does this part. Scripts, copies and reports stand in the private folder
   - Done when: each of the 18 rows has at least three invented records, one of them difficult
 - [ ] **P30-T002** [P] Write the base that every script uses.
   - Files: private `write/base`, `export/base`, `compare/base`
-  - Holds: empty databases from a template; events, messages, jobs and outside calls closed; the report read, written, skipped with the reason; a list from old to new number; stop at the first unknown thing
+  - Holds: empty databases from a template; events, messages, jobs and outside calls closed; the report read, written, skipped with the reason; a list from old to new number; stop at the first unknown thing; a list of every table, option and extra field in the copy, so one that the plan's table does not name stops the run
   - Lines: FR-075, FR-076
   - Waits for: P30-T001, P01-T005, P01-T009, P02-T001, P02-T002, P02-T003, P02-T004, P02-T005, P02-T006, P02-T007, P02-T008, P02-T009, P02-T010, P02-T011, P02-T012, P02-T013, P06-T017
   - Done when: an empty run gives an empty report, and a run that tries to send something stops
@@ -42,7 +42,7 @@ Each task makes one export and one writer.
   - Done when: every folder has its parent and photos, no file holds location data, and a second run copies only new files
 - [ ] **P30-T006** Terms, categories, dishes, stock, deposits and preorders (row 3).
   - Files: private `export/03`, `write/03`
-  - Holds: also the fields filled in inside Google for WooCommerce, from the list of L004, and the old number in `metadata.google_id`
+  - Holds: also the fields filled in inside Google for WooCommerce, from the list of L004, and the old number in `metadata.google_id`; WooCommerce's standard category does not move, its address goes to `/producten/` (P25)
   - Lines: Dishes, choices, stock, packages, categories, allergens, ingredients, diets, preorders, deposits
   - Waits for: P30-T004, P30-T005, L004, P10-T003
   - Done when: each dish has its VAT rate, its order in the list, and the number that Google knows
@@ -65,6 +65,7 @@ Each task makes one export and one writer.
   - Done when: every text, link and photo of the old page is found back, and an unknown block stops the run
 - [ ] **P30-T010** Redirects, former addresses and search titles (row 6).
   - Files: private `export/06-addresses`, `write/06-addresses`
+  - Holds: the 22 redirects stand in [the plan of P25](../025-findability/plan.md)
   - Lines: Redirects, former addresses of pages and categories, and the addresses of printed QR codes; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T009
   - Done when: no redirect leads to another redirect, and the list for the check of SC-008 is made from it
@@ -81,13 +82,13 @@ Each task makes one export and one writer.
   - Done when: someone who used the welcome offer is refused by account, by email and by phone, and each difference with the old counter is explained
 - [ ] **P30-T013** Orders (row 9).
   - Files: private `export/09`, `write/09`
-  - Holds: the table "Order states" of the plan; lines with choices, package and deposit; notes for staff and customer; history; origin; other collector; access key; the mark "wants an account"; line amounts from the old order; `email_key` and `phone_key`
+  - Holds: the table "Order states" of the plan; lines with choices, package and deposit; notes for staff and customer; history; origin; other collector; access key; the mark "wants an account"; line amounts from the old order; `email_key` and `phone_key`; an old order without a package mark is recognised as `PackageRecognition` does today, by the title of the discount and its dishes
   - Lines: Orders with their numbers, notes, history, refunds and payment references; Name and phone of another collector on old orders, and form fields that new forms no longer ask; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T011, P30-T012
   - Done when: each order that adds up in the old shop is equal to the cent, and each that does not has a written decision
 - [ ] **P30-T014** [P] Payments, refunds and amounts (row 10).
   - Files: private `export/10`, `write/10`
-  - Holds: Medusa's payment, capture and refund records without a provider; `mollie_payment`, `refund_record`, `chargeback`, `amount_row` with booked day and tax day, for a sale the day of ordering
+  - Holds: Medusa's payment, capture and refund records without a provider; `mollie_payment`, `refund_record`, `chargeback`, `amount_row` with booked day and tax day, for a sale the day of ordering; `cash_payment` for every old order that was paid in the shop and picked up
   - Lines: Orders with their numbers, notes, history, refunds and payment references; FR-077
   - Waits for: P30-T013
   - Done when: an old payment can be found by Mollie's number, what is left to refund is right, and Mollie was only read

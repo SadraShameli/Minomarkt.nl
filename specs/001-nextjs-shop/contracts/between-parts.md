@@ -96,8 +96,8 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `requireVatRate`, `writePriceChange`, `writeVersion` | `workflows/catalogue/require-vat-rate.ts`, `write-price-change.ts`, `write-version.ts` | Steps for P10 |
 | Points service | `modules/points/service.ts` | `hold`, `finish`, `giveBack`, `earn`, `reverse`, `add`, `expiringBy`, `nextExpiry`, each with a unique key |
 | Pickup service | `modules/pickup/service.ts`, `times.ts` | `take`, `keep`, `free`, `move`, `giveOrder`, `extend`; one function for days and times, for the list and for the check. `keep` takes the end of the hold away when the order is received |
-| Coupon service | `modules/coupons/service.ts` | `take`, `use`, `giveBack`. `use` goes from `held` to `used` when the order is received |
-| `sendRefund` | `workflows/refunds/send-refund.ts` | The only function that sends money back. Its own run, never a step inside a cancel |
+| Coupon service | `modules/coupons/service.ts` | `take`, `giveOrder`, `use`, `giveBack`, `takeAgain`. `use` goes from `held` to `used` when the order is received |
+| `sendRefund` | `workflows/refunds/send-refund.ts` | The only function that sends money back. Its own run, never a step inside a cancel. Started only when no lock on the order is held |
 | `takeAgain` | `workflows/payments/take-again.ts` | Place, stock, coupon and points once more, for paying again, another way of paying and a late payment |
 | `calculateAmounts`, `divideAmount`, `refundAmounts`, `changeAmounts`, `moveAmounts` | `shop/packages/money/src/` | Pure, whole cents |
 | `coolingOff` | `shop/packages/shared/src/cooling-off.ts` | `(lines) => { answer: CoolingOff, dishes }` |
@@ -147,9 +147,13 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `makeLink`, `lookAtLink`, `useLink` | P14 | `modules/people/service.ts` | P11, P20, P22 |
 | `useConsent`, `whenAllowed`, `allowMap` | P26 | `shop/apps/web/src/features/consent/index.ts` | P13, P23 |
 | `ShopMap` | P26 | `shop/apps/web/src/components/map/` | P13, P23 |
-| `OrderActions` | P11 defines, P12 fills | `shop/apps/web/src/features/menu/order-actions.ts` | P11, P12, P14, P15 |
+| `OrderActions` | P11 defines, P12 fills | `shop/apps/web/src/features/menu/order-actions.ts`; also `countOf`: the number of items in the whole cart | P11, P12, P14, P15 |
+| `choiceText` | P11 | `features/menu/order-actions.ts`: how a chosen answer is written, for cart, orders, receipts and mails | P12, P13, P18, P20 |
+| `dish-text.ts` | P11 | `workflows/menu/dish-text.ts` (P11-T002): the text of a card | P27 |
 | `searchSite` | P15 | `shop/apps/web/src/features/search/server/index.ts` (P15-T008) | P11, P23 |
 | `PickupStatus`, `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps`, `PayPart` | P13 | `features/pickup-status/index.ts`, `features/order/index.ts` | P11, P14, P23 |
+| `readOrderingForVisitor` | P13 | `features/pickup-status` (P13-T029): may this visitor order; the lead gives it to `VisitorProvider` as `readOrdering` (L011) | P11 |
+| `forPages` | P23 | `shop/apps/web/src/content/page-fields.ts` (P23-T038): `(block, fields) => fields` with the help text per page, and without the fields that a page does not show | P11, P12, P22, P26 |
 | `SignInCard`, `AccountFrame`, `accountAddress` | P14 | `features/account/index.ts` | P13 |
 | `OrderAgainButton` | P14 | `features/order-again/index.ts` | P13, P14 |
 | `endSessions` | P14 | `workflows/account/customer-token.ts`: `(customerId)` | P21 |

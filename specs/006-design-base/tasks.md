@@ -14,7 +14,8 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 | After T031, side by side | T011, T012 |
 | After T001, side by side | T002, T003 |
 | After T001 to T003 and T031 | T004 |
-| After T010 | T035 |
+| After T010 | T035, then T037 |
+| After T004 | T036 |
 | After T004, side by side | T005, T006, T007, T008, T009 |
 | After T003, T013 and T031 | T014, then T015 to T018 side by side; T016 to T018 also after T012 |
 | Page parts, side by side after T005 to T009, T011 and T014 | T019, T020, T021, T022, T030 |
@@ -285,7 +286,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `tests/browser/design-base/accessibility.spec.ts`
   - Does: the tool on `/onderdelen` and on the frame, on phone and computer, with panel, phone menu, message and window open, at 200% letters, 320 pixels wide and with reduced motion
   - Lines: `SC-013`
-  - Waits for: P05-T023, P05-T030, P05-T031, P05-T032
+  - Waits for: P05-T023, P05-T030, P05-T031, P05-T032, P05-T036, P05-T037
   - Done when: each rule of the plan's table "Reachable for everyone" has a check here or a line in the list for looking by hand (screen reader VoiceOver and NVDA)
   - Tests: itself
 
@@ -299,17 +300,33 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P05-T035 One base for the site and the checkout**
   - Files: `apps/web/src/components/frame/page-base.tsx`, `apps/web/src/app/(site)/slots.tsx`
-  - Does: `PageBase` of the plan, which gives `lang="nl"`, theme, fonts, the place `early` as first script of the head, `providers` around everything, the messages, `messagesFromCart` and `consent`. `slots.tsx` starts with every place of the plan empty. T029 and P13-T014 put their own frame in it, and nothing of this stands in a layout itself
+  - Does: `PageBase` of the plan, which gives `lang="nl"`, theme, fonts, the place `early` as first script of the head, `providers` around everything, the messages, `messagesFromCart` and `consent`. `slots.tsx` starts with every place of the plan empty. T029 and P13-T014 put their own frame in it, and nothing of this stands in a layout itself. It calls `early-presses.tsx` of T037 by its path
   - Lines: `SC-013`
   - Waits for: P05-T002, P05-T010
   - Done when: both root layouts are this part with another frame inside, and a line that the lead adds in `slots.tsx` works on the site and in the checkout
   - Tests: `page-base.test.tsx`: the early script stands before every other script, and an empty place leaves a working page
 
+- [ ] **P05-T036 [P] Words that belong together**
+  - Files: `apps/web/src/lib/unbroken.ts`, `apps/web/src/lib/unbroken.test.ts`, taken over from T004
+  - Does: words that belong together never break over two lines: number and unit, "voor 2", times with "tot", "en" and "uur", day and date, month and year, street and number, the phone number, "De Mare" and "Coca-Cola". One function, with every rule of `src/Core/UnbrokenText.php` of today. The parts of P05 that show a text use it; other parts call it by its path
+  - Lines: `SC-013`
+  - Waits for: P05-T004
+  - Done when: each rule of today's file has its line, and a text without such words stays the same to the letter
+  - Tests: `unbroken.test.ts`: one case per rule, and an address and a key that must not change
+
+- [ ] **P05-T037 [P] Presses before the scripts are ready**
+  - Files: `apps/web/src/components/frame/early-presses.tsx`, `early-presses.test.ts`
+  - Does: as `src/Core/early-clicks.js` today. A press before the scripts are ready is kept and done afterwards. A button that still slides stands still when pressed. A form is not sent twice within 30 seconds. After 20 seconds without scripts the page says that a part did not load. What React does by itself with an early press comes first; own code only for the rest. `PageBase` of T035 calls it by its path, after the place `early`, so it counts for the site and the checkout
+  - Lines: `SC-013`
+  - Waits for: P05-T010, P05-T035
+  - Done when: a dish that is pressed at once is in the cart once, a link opened in a new tab is left alone, and the text after 20 seconds also shows when no script came
+  - Tests: `early-presses.test.ts`: one press, counting presses, a press with a key held down, a form twice, 20 seconds without scripts
+
 ## Lines and their tasks
 
 | Line | Task |
 | --- | --- |
-| `SC-013` | T001 to T035; finished by T032 and T033, and used by every part |
+| `SC-013` | T001 to T037; finished by T032 and T033, and used by every part |
 | `Footer: Footer` | T027, T028, T029 |
 | `Footer: Logos` | T027, T028 |
 | `Footer: Nieuwsbrief` | T027, T028 |

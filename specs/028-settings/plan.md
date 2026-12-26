@@ -346,7 +346,7 @@ Filters: result, person, channel, action, order number, from and until. 50 lines
 | Block | Shows | From |
 | --- | --- | --- |
 | Needs attention | On top, only when there is something: late or failed jobs, silent printer, disconnected bot, unreadable keys, empty keys that a switched-on function needs, missing VAT number | The blocks below |
-| Jobs | Every job of events-and-messages.md: when, last good run, length, result, last error, late or not | `readJobs` of P04 |
+| Jobs | Every job of events-and-messages.md: when, last good run, last time it sent something, length, result, last error, late or not | `readJobs` of P04 |
 | Messages | Open, failed and not needed in 7 days per channel; each failed one with order, reason and, for the owner, "Opnieuw proberen" (`POST /admin/shop/messages/:id/retry`, workflow `send-message`) | `readMessages` of P04 |
 | Alerts | Every alert of the last days with its subject and what to do | `readMessages` of P04, place `dashboard` |
 | Telegram | Per bot: connected, waiting messages, last error, last delivery; per chat: on, last delivery | Telegram, `telegram_chat` |

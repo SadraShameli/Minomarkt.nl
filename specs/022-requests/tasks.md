@@ -46,7 +46,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Tests: `newsletter-form.test.tsx`, `request-start.test.tsx`
 - [ ] **P22-T006 [P] Page block "Formulier"**
   - Files: `apps/web/src/blocks/form/config.ts`, `apps/web/src/blocks/form/Form.tsx`, `apps/web/src/blocks/form/portions.tsx`
-  - Does: gets `{ block, page, place }`; the fields Anker, Titel, Tekst, Formulier, and under "Hoeveel eten": Titel, at most three "Gerechten met advies" with Naam, Advies and Foto van gerecht, and Artikel uit de kennisbank
+  - Does: gets `{ block, page, place }`; the fields Anker, Titel, Tekst, Formulier, and under "Hoeveel eten": Titel, at most three "Gerechten met advies" with Naam, Advies and Foto van gerecht, and Artikel uit de kennisbank. The fields go through `forPages` of P23-T038
   - Lines: `Form`
   - Waits for: P02-T001 to T011; P03-T005, T010; P06-T011; P22-T004
   - Done when: a dish that is gone leaves its place out, no dishes leave the part out, and the link has the title of the article

@@ -76,7 +76,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | Account, privacy, stock alert | `account:<kind>:<id of the link, request or change>` |
 | Form request | `request:<id>:<kind>` |
 | Report | `report:<kind>:<day>:<chat>` |
-| Line in the topic "Log" (`staff_log`). `log-action` of P03 queues it in the same step, so it needs no event, for emptying caches, points, coupons, availability, and closing or reopening a day | `log:<action id>:<chat>` |
+| Line in the topic "Log" (`staff_log`). `log-action` of P03 queues it in the same step, so it needs no event, for emptying caches, points, coupons, availability, moving an order, and closing or reopening a day | `log:<action id>:<chat>` |
 | Moved from the old shop as already sent | The same key, written by the move with the old time |
 
 | Agreement | Detail |
@@ -142,7 +142,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `order_due`, `order_overdue` | 60 minutes before pickup; the time has passed | P17 | On | `shop_order_due`, off |
 | `refund_failed` | A refund is refused, fails later, or has no answer for 20 minutes | P02 | On | `shop_refund_failed`, on |
 | `chargeback`, `outside_refund` | `sync-payments` finds one | P02 | On | `shop_payment_outside`, on |
-| `late_payment` | A payment for a time that is full or impossible | P02 | On | `shop_payment_late`, off |
+| `late_payment` | A payment, or an order repaired after a crash, for a time that is full or impossible | P02 | On | `shop_payment_late`, off |
 | `paid_online_after_all` | A cash order was paid online | P02 | On | `shop_payment_check`, off |
 | `payment_sent_back` | A double payment, or one for a cancelled order, was paid back by itself | P02 | On | `shop_payment_check`, off |
 | `payment_check` | Any other difference in a payment, or Mollie has no answer for 15 minutes at the end of a hold | P02 | On | `shop_payment_check`, off |

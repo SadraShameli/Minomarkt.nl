@@ -163,7 +163,7 @@ All lock the order, write `order_state_change`, and send the new state to dashbo
 | `close-day`, `reopen-day` | Owner | None; shows the orders of that day | P02 |
 | `set-day-hours` | Owner | None; shows the orders of that day | P28 |
 | `make-order-pass` | Owner, while ordering is off | None; a link for one own test order | P28 |
-| `stop-ordering`, `start-ordering` | Owner | None. The only way to change `ordering.enabled`; writes a version of the setting | P02 |
+| `stop-ordering`, `start-ordering` | Owner | None. The only way to change `ordering.enabled`; writes a version of the setting. `start-ordering` also empties `ordering.reopensAt` | P02 |
 | `add-note` | Staff | None; writes `order_note` | P16 |
 
 ## Stock of choices
@@ -202,7 +202,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `set-password`, `change-password` | Customer | By link; with the current one | P14 |
 | `ask-email-change`, `confirm-email-change`, `undo-email-change` | Customer | New address, its confirmation, "this was not me" | P14 |
 | `save-details`, `save-messages`, `save-pickup-time` | Customer | Details and preferences | P14 |
-| `claim-orders` | Customer | Guest orders with the confirmed address, and their points. Not confirmed yet: sends the link first | P14 |
+| `claim-orders` | Customer; the owner for one named order of a guest (`customer.claim`), with confirmation and the points shown first | Guest orders with the confirmed address, and their points. Not confirmed yet: sends the link first. An order of another account is refused | P14 |
 | `make-account-from-order` | Event `shop.order.received`, when the order has "wants an account" | A guest order whose customer asked for an account gets one, with the mail `sign_in_link_checkout`. An address that has an account already only marks the order for claiming | P14 |
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |

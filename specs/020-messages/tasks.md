@@ -64,7 +64,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
     - By email, with an address: full or partial refund
     - By email, with an address: payment failed with a link to order again
     - By email, with an address: payment link
-    - To confirm on the live shop: order on hold
+    - Looked at on the live shop: order on hold
   - Waits for: P02-T046, T047, T049; P04-T001; P20-T003
   - Done when: each row can be seen, a hold that ends gives one mail and the final cancel none, and a refund over two payments gives one mail
   - Tests: `orders/money.test.ts`, `refunds.test.ts`
@@ -74,8 +74,8 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Lines in table A: To customers (34): Kassabon; Kassabon, terugbetaald
   - Lines in table G: Kassabon, gedeeltelijk terugbetaald; Annulering aangevraagd; Beheer: annulering aangevraagd; Verzending aangemaakt; Verzending gewijzigd; Verzending verwijderd. The three about shipping end; this task checks that no kind and no text about parcels exists
   - Lines under "Messages to customers":
-    - To confirm on the live shop: receipt or invoice mail
-    - To confirm on the live shop: order withdrawal to customer and staff
+    - Looked at on the live shop: receipt or invoice mail
+    - Looked at on the live shop: order withdrawal to customer and staff
   - Waits for: P04-T001; P18-T007; P20-T003
   - Done when: a receipt mail shows VAT per rate and the shop's details from the `Receipt` shape, and links to the receipt that P18 made
   - Tests: `orders/receipts.test.ts`
@@ -112,7 +112,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Lines in table G: Beheer: gegevensverzoek bevestigd; Beheer: WordPress nieuw account; Beheer: nieuwe beoordeling; Beheer: beoordeling goedkeuren; Beheer: technisch probleem
   - Lines under "Also sent today, missing in the test list (3)": E-mailadres handmatig terugzetten
   - Lines under "Messages to customers":
-    - To confirm on the live shop: notices in the WooCommerce phone app. The app ends with WooCommerce; `shop_order_new` here, Telegram (P17) and the live dashboard (P04, P16) tell the same
+    - Looked at on the live shop: notices in the WooCommerce phone app. The app ends with WooCommerce; `shop_order_new` here, Telegram (P17) and the live dashboard (P04, P16) tell the same
   - Waits for: P04-T001; P20-T003
   - Done when: each has the reply address, button and start value of the plan, and names what happened and what to do (FR-038)
   - Tests: `shop/shop.test.ts`: every value of `AlertKind` has the mail kind and the start value of the contract
@@ -199,7 +199,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Does: the alert for a message that keeps failing, on top of P04's sending. `ended.ts` is the list of names that end, with their replacement, and `mails list` prints it below the list, so the owner sees that nothing disappeared silently
   - Lines:
     - FR-064
-    - To confirm on the live shop: weekly mail overview
+    - Looked at on the live shop: weekly mail overview
   - Lines in table G: Beheer: WordPress-update mislukt; Beheer: genoemd in een notitie; Beheer: WooCommerce-rapport klaar; Beheer: WooCommerce-app aangemeld; Beheer: afbeeldingen verkleind; Beheer: weekoverzicht van de e-mail; Beheer: plugins bijgewerkt; Beheer: plugin-update mislukt; Beheer: WordPress bijgewerkt
   - Waits for: P04-T001; P20-T009
   - Done when: each name of table G is either a kind or in `ended.ts`, and never both

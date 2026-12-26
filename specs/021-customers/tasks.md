@@ -48,7 +48,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/apps/medusa/src/admin/widgets/customer-account.tsx`
   - Lines: Correct an account or send a password link
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T004, T006
-  - Done when: It stands in `customer.details.side`; old and new are shown before confirming; staff see the block without buttons
+  - Done when: It stands in `customer.details.side`; old and new are shown before confirming; staff see the block without buttons; the button "Bestelling van een gast toevoegen" opens the window of T023, by its path
+
+- [ ] **P21-T023** [P] Putting a guest's order on an account: the address, the question with the points, and the window behind the button in the widget "Account"
+  - Files: `shop/apps/medusa/src/api/admin/shop/customers/[id]/orders/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/orders/route.test.ts`, `shop/apps/medusa/src/admin/components/customers/claim-order-drawer.tsx`
+  - Lines: Put a guest's order on an account; FR-036
+  - Waits for: P02-T001 to T011; P03-T003, T005, T013; P14-T013; P21-T003, T007
+  - Done when: Scenario 18; it starts `claim-orders` of P14-T013 with the action `customer.claim`; the points stand in the question before anything changes; staff, an order of another account and an unknown number are refused; the same order twice changes nothing
 
 ## Points
 
@@ -128,7 +134,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/apps/medusa/src/workflows/customers/erase-person.ts`, `shop/apps/medusa/src/workflows/customers/release-waiting-requests.ts`, `shop/apps/medusa/src/subscribers/customers/order-finished.ts`, `shop/apps/medusa/src/subscribers/customers/privacy-confirmed.ts`, `shop/apps/medusa/src/jobs/privacy-requests.ts`, `shop/apps/medusa/src/api/admin/shop/people/erase/route.ts`, `shop/apps/medusa/src/api/admin/shop/people/requests/route.ts`, `shop/apps/medusa/src/workflows/customers/erase-person.test.ts`
   - Lines: FR-030; Erase the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005; P04-T002; P21-T003, T017, T018
-  - Done when: a confirmed request from the site starts once; `privacy_erased` is queued before the address goes; after 7 days without success `erase_failed` goes out; scenarios 11, 12 and 14; a confirmed request whose event was lost starts within 15 minutes; stopped after each source and started again, the end is the same; amounts and VAT are equal before and after
+  - Done when: a confirmed request from the site starts once; `privacy_erased` is queued before the address goes; after 7 days without success `erase_failed` goes out; scenarios 11, 12 and 14; a confirmed request whose event was lost starts within 15 minutes; stopped after each source and started again, the end is the same; amounts and VAT are equal before and after; the old customer number, `email_key` and `phone_key` stay on `privacy_request`
 
 - [ ] **P21-T020** [P] Tab "Gegevens": what is found, choosing orders, downloading, erasing, requests that wait and their result
   - Files: `shop/apps/medusa/src/admin/routes/klantgegevens/parts/data.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/erase.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/requests.tsx`
@@ -141,18 +147,18 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 - [ ] **P21-T021** [P] Browser tests: finding a guest by phone, correcting points, coupon, review, download, erasing with an open order, refused for staff
   - Files: `shop/tests/browser/customers/find.spec.ts`, `shop/tests/browser/customers/points.spec.ts`, `shop/tests/browser/customers/coupons.spec.ts`, `shop/tests/browser/customers/reviews.spec.ts`, `shop/tests/browser/customers/data.spec.ts`
   - Lines: FR-015; FR-030; FR-031; FR-036
-  - Waits for: P01-T018; P02-T001 to T011; P03-T003, T005; P21-T004 to T020
+  - Waits for: P01-T018; P02-T001 to T011; P03-T003, T005; P21-T004 to T020, T023
   - Done when: Written, not run. Every scenario of the spec is a named test here or next to its workflow
 
 - [ ] **P21-T022** Reading the whole part against the spec and today's code (`src/Customer`, `src/ThirdParty/Loyalty`, `src/ThirdParty/Woo/CouponManager.php`, `src/ThirdParty/Woo/Reviews`); fixing what is missing
   - Files: The files above
   - Lines: FR-015; FR-030; FR-031; FR-036
-  - Waits for: P02-T001 to T011; P03-T003, T005; P21-T001 to T021
+  - Waits for: P02-T001 to T011; P03-T003, T005; P21-T001 to T021, T023
   - Done when: Every rule, field, state and refusal of the spec is in the code; the owner's list is complete
 
 ## Order
 
 1. P21-T001, T002, T006, T008, T010, T012, T013 and T015 wait for no other task of this part, so they can be built side by side. T009 follows T010.
-2. T003 opens the addresses; then the widgets and pages T004, T005, T007, T011, T014 and T016.
+2. T003 opens the addresses; then the widgets and pages T004, T005, T007, T011, T014 and T016, and T023 after T007.
 3. T017, T018, T019, T020, one after the other.
 4. T021 and T022 last.

@@ -6,17 +6,15 @@ Only the lead's own work. The parts have their own `tasks.md`; the data move is 
 
 ## Before the go
 
-- [ ] **L050** Answer every line of every checklist
-  - Does: Every file in `checklists/` of all parts. Someone who did not write the part answers each line, with the place that shows it. A line that the documents do not answer is a finding and is repaired first
-  - Waits for: L054
-  - Done when: No line is open. The building program (`speckit-implement`) stops at an open checklist
-- [ ] **L054** Check the repairs with new reviewers
-  - Does: New agents who wrote nothing of it. One follows every way of the money again and recalculates the 49 example carts that nobody did yet. Others lay the parts of today's code that no reviewer read completely next to the plan: in `src/` Schema, ThirdParty/Seo, Redirection, Customer, Forms, Newsletter, Google, Helpers, Deployment, Development, Cli, Reports, Profiling, Rest, Core, Printing, Loyalty, Algolia and Woo; in `assets/` the scripts, the styles and printing; `tests/e2e`; and the texts of the mails. One reads the evening and the way back as if doing it
+- [x] **L050** Dropped by the owner's word (C38): answering every line of every checklist by a second person
   - Waits for: Nothing
-  - Done when: No finding is open, and each folder of that list has the name of who read it
+  - Result: 26 December 2026. What the documents answer is ticked with its place. The few lines that they did not answer became one line in the task they belong to
+- [x] **L054** Dropped by the owner's word (C38): checking the repairs with new reviewers
+  - Waits for: Nothing
+  - Result: 26 December 2026. What is found while building is fixed there
 - [ ] **L005** Ask the owner everything in one go
-  - Does: The two lists of [plan.md](plan.md#what-only-the-owner-can-give), word for word. **At the go**, in writing: the VAT cents of example orders 84 and 85; the lines with "Your choice" in differences.md; one yes for the list of young or little used packages; Uptime Kuma on Node.js. **Later**, each with its date: the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and the word for the server, DNS, live data, deploys and the date
-  - Waits for: L050, L054
+  - Does: The two lists of [plan.md](plan.md#what-only-the-owner-can-give), word for word. **At the go**, in writing: the VAT cents of example orders 84 and 85, with the rare carts in which the total differs by some cents; the lines with "Your choice" in differences.md; one yes for the list of young or little used packages; Uptime Kuma on Node.js. **Later**, each with its date: the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and the word for the server, DNS, live data, deploys and the date
+  - Waits for: Nothing
   - Done when: Every point of the first list has an answer, and every point of the second an answer or a date. Until the bookkeeper answers, today's rules count
 
 ## Before the building
@@ -49,7 +47,7 @@ Only the lead's own work. The parts have their own `tasks.md`; the data move is 
 These tasks come back at every merge.
 
 - [ ] **L007** Read and merge every branch
-  - Does: Into `nextjs-shop-build`, in the order of roadmap.md, "Merging first" and "Exact waits". A wait is met when the task is merged there. Per merge: the files are the ones of its tasks, its lines are built, no shared file was changed, the contracts are followed, C1 to C37 hold, and nothing private is in it
+  - Does: Into `nextjs-shop-build`, in the order of roadmap.md, "Merging first" and "Exact waits". A wait is met when the task is merged there. Per merge: the files are the ones of its tasks, its lines are built, no shared file was changed, the contracts are followed, C1 to C38 hold, and nothing private is in it
   - Waits for: L001
   - Done when: Every part is merged and read by someone who did not write it
 - [ ] **L008** Own every `package.json` and `bun.lock`
@@ -65,7 +63,7 @@ These tasks come back at every merge.
   - Waits for: P01-T006, P25-T003
   - Done when: Every row of machine-addresses.md has its line, no machine address is redirected, every rewrite carries both headers, and a header with these names from outside never reaches Medusa
 - [ ] **L011** Own the layouts after P05 and P13
-  - Does: One line per place in `slots.tsx`, which through `PageBase` of P05 counts for the site **and** the checkout: `EarlyScript` of P26 in the place `early`, so Tag Manager starts on both with every choice refused, search (P15), cart number and messages (P12), account (P14), newsletter (P22), menu sections (P24), order window (P11), cookies (P26), and the providers around all pages (P11, P12)
+  - Does: One line per place in `slots.tsx`, which through `PageBase` of P05 counts for the site **and** the checkout: `EarlyScript` of P26 in the place `early`, so Tag Manager starts on both with every choice refused, search (P15), cart number and messages (P12), account (P14), newsletter (P22), menu sections (P24), order window (P11), cookies (P26), and the providers around all pages (P11, P12), with `readOrderingForVisitor` of P13 given to `VisitorProvider` as `readOrdering`
   - Waits for: P05-T029, P05-T035
   - Done when: Every place is filled, and the checkout has the same early script, cookies, messages and cart as the other pages
 - [ ] **L012** Change contracts when a part finds a gap
@@ -101,7 +99,7 @@ These tasks come back at every merge.
   - Waits for: L007, L051
   - Done when: No line is open. An open line is built first, whatever the date (C1)
 - [ ] **L018** Independent review of all parts together
-  - Does: New agents, with owner-constraints.md and without the lead's opinion: C1 to C37, money-rules.md against the code, contradictions between parts, own code where something ready exists
+  - Does: New agents, with owner-constraints.md and without the lead's opinion: C1 to C38, money-rules.md against the code, contradictions between parts, own code where something ready exists
   - Waits for: L017, L016
   - Done when: No finding is open
 - [ ] **L019** Take out what nobody uses
@@ -264,7 +262,7 @@ After day 8 and on the owner's word. The git history stays (C32).
 
 | When | Tasks |
 | --- | --- |
-| Before the go | L054, then L050, then L005 at the go. L002 and L004 are done |
+| Before the go | L005, at the go. L002 and L004 are done; L050 and L054 are dropped |
 | At once after the go | L001, then L003 and L006 side by side |
 | At every merge | L007 to L014; L051 after P02-T062 |
 | After the last merge | L015 and L017, then L016, L018, then L019 and L020 |

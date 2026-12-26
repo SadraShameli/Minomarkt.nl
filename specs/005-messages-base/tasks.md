@@ -61,7 +61,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P04-T006 [P] Provider for Telegram alerts**
   - Files: `apps/medusa/src/modules/telegram-chat/index.ts`, `service.ts`
-  - Does: one message to one chat and topic with grammY and auto-retry, silent or with sound, with buttons; raises `bot_blocked` for a chat that blocked the bot
+  - Does: one message to one chat and topic with grammY and auto-retry, silent or with sound, with buttons; raises `bot_blocked` for a chat that blocked the bot. No answer from Telegram: tried again like a mail. Telegram keeps no key, so an alert may then come twice, and never not at all
   - Lines: FR-065
   - Waits for: P04-T001, P02-T010, P03-T022
   - Done when: P17 can send an alert with text and buttons without its own transport

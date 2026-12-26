@@ -239,7 +239,7 @@ Heading in coverage.md: "Per form (catering, contact, newsletter)". Requests and
 
 ### G. From WordPress, WooCommerce or plugins
 
-Heading in coverage.md: "From WordPress, WooCommerce or plugins, to check on the live shop (29)". "Ends" means: it is about WordPress itself, which is no longer there. What tells the owner the same thing in the new shop is in the third column.
+Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" means: it is about WordPress itself, which is no longer there. What tells the owner the same thing in the new shop is in the third column.
 
 | Name | Ends or replaced | By what | Kind | Today | Start |
 | --- | --- | --- | --- | --- | --- |

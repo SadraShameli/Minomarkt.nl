@@ -14,7 +14,7 @@ From [coverage.md](../001-nextjs-shop/coverage.md):
 
 - Requirements: FR-015, FR-030, FR-031, FR-036.
 - Live values: "Coupons", "Points", "Reviews".
-- Staff actions: "Make a coupon", "Switch off a coupon", "Correct points", "Find or download the data of a customer or guest", "Erase the data of a customer or guest", "Approve or answer a review", "Correct an account or send a password link".
+- Staff actions: "Make a coupon", "Switch off a coupon", "Correct points", "Find or download the data of a customer or guest", "Erase the data of a customer or guest", "Approve or answer a review", "Correct an account or send a password link", "Put a guest's order on an account".
 - Background work: "Points expiry".
 
 Calculating and booking points at an order, and counting coupon use, are P02's. The customer's own pages are P14's, writing a review P11's, the mail that asks for a review P20's, the figures P19's, the settings pages P28's.
@@ -54,6 +54,7 @@ Owner only, with a confirmation that shows old and new.
 | Addresses | Add, change, delete and choose the default address, with the same fields and checks as in the account (P14): label, first and last name, company, postcode, street, house number, town, phone. Placed orders keep theirs |
 | Email address | Refused when another account has it. The sign-in with a password moves along, the new address counts as not confirmed, all devices are signed out, open links stop working. The old address gets the mail "Het e-mailadres van je account is gewijzigd" |
 | Account maken voor een gast | A guest with an email address gets an account without a password, with the mail "Nieuw account, wachtwoord instellen". Refused when the address has an account |
+| Bestelling van een gast toevoegen | One order of a guest, by its number, comes on this account. The question names the order, the account and the points that come along. Refused for an order of another account |
 | Wachtwoordlink sturen | A link to choose a password, for 24 hours. At most 5 a day per customer |
 | Overal uitloggen | Every session of that customer ends |
 | Google ontkoppelen | Only when another way to sign in is left, or together with a password link |
@@ -249,6 +250,7 @@ A person with an account and guest orders: both are found by the address and the
 15. **Given** a customer whose data file did not arrive because the connection broke, **When** they press the button of the same link again the next day, **Then** the file comes.
 16. **Given** a customer on the phone who moved, **When** the owner changes the address in the customer's address book, **Then** the account shows it, and a placed order keeps the old one.
 17. **Given** a coupon that is only for pizzas and not with offers, **When** the owner makes it, **Then** the form shows both conditions again in the question, and a cart without such a pizza is refused with the reason.
+18. **Given** a guest who ordered by phone and has an account now, **When** the owner puts that order on the account and confirms, **Then** the order and its points stand there once, the log has a line, and staff who try the same are refused.
 
 ## Edge cases
 
@@ -269,7 +271,7 @@ A person with an account and guest orders: both are found by the address and the
 | Erasing an account | Leaves the account, staff delete it by hand | The account goes too | FR-030 |
 | Guest with only a phone number | A page in wp-admin for orders only | Same page for everyone, with forms, reviews and messages | FR-030 |
 | Coupon | Can only be made or switched off in the chat; other fields in wp-admin | One page with every field. After the first use the code and discount are fixed | C1, C25 |
-| An order of a guest, or of another account | Staff can put it on an account in wp-admin | Only the customer can, after confirming the address | FR-029: points would move to somebody else by a mistake |
+| An order that is on another account already | Staff can move it in wp-admin | Refused. An order of a guest can still be put on an account, by the owner | FR-029: points would move to somebody else by a mistake |
 | Text of a review | Can be changed in wp-admin | Never | FR-022 |
 | Reviews | WordPress' comments | Own page with an answer of the shop | FR-055 |
 | Expiry | Written at the end of the night's row | One row per customer and night with its own key | A second start books nothing |

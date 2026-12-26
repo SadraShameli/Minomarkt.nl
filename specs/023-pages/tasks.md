@@ -9,7 +9,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 | Group | Tasks |
 | --- | --- |
 | First | T001 |
-| Blocks, side by side | T002 to T011 |
+| Blocks, side by side | T002 to T011, T038 |
 | After T001, side by side | T012, T013, T032, T033 |
 | Views, side by side after T012 and their blocks | T014 to T025, T027 to T031; T015 and T017 before T016, T018 before T019 to T022, T023 before T022, T024 before T025, T027 before T028 and T029 |
 | After all views | T034, then T035, then T036 |
@@ -74,14 +74,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P23-T008 [P] Block Shop hero**
   - Files: `apps/web/src/blocks/shop-hero/config.ts`, `ShopHero.tsx`
-  - Does: line, title, text, photo, up to 3 dishes, 1 or 2 buttons; the plain look. The views take the same values for their opening
+  - Does: line, title, text, photo, up to 3 dishes, 1 or 2 buttons; the plain look. The views take the same values for their opening; the fields go through `forPages` of T038
   - Lines: `Shop hero`
   - Waits for: P23-T001
   - Done when: every field is used by at least one view or the plain look, and the help texts say where
 
 - [ ] **P23-T009 [P] Block Slider quote**
   - Files: `apps/web/src/blocks/slider-quote/config.ts`, `SliderQuote.tsx`, `apps/web/src/views/parts/review-slider.tsx`, `quotes-of.ts`
-  - Does: chosen quotes in order, or all; Carousel with arrows, swipe and reading out; name with role unless they are the same; "Beoordeel ons op Google" when the link is in the settings
+  - Does: chosen quotes in order, or all; Carousel with arrows, swipe and reading out; name with role unless they are the same; "Beoordeel ons op Google" when the link is in the settings; the fields go through `forPages` of T038
   - Lines: `Slider quote`
   - Waits for: P23-T001
   - Done when: it looks and moves as `components/review-slider.twig`, and one quote has no arrows
@@ -89,7 +89,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P23-T010 [P] Blocks Split content and Split icon**
   - Files: `apps/web/src/blocks/split-content/config.ts`, `SplitContent.tsx`, `apps/web/src/blocks/split-icon/config.ts`, `SplitIcon.tsx`, `apps/web/src/views/parts/facts.tsx`, `drawing-list.tsx`, `drawing-choices.ts`
-  - Does: text with photo, button and up to 4 facts with a drawing and a hidden explanation; 1 to 3 parts with drawing, text, photo and link; the two lists of drawings with the table of old icon names for the move
+  - Does: text with photo, button and up to 4 facts with a drawing and a hidden explanation; 1 to 3 parts with drawing, text, photo and link; the two lists of drawings with the table of old icon names for the move; the fields go through `forPages` of T038
   - Lines: `Split content`, `Split icon`
   - Waits for: P23-T001
   - Done when: each drawing that can be chosen shows and moves; an icon without drawing shows the text alone
@@ -102,6 +102,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P23-T001, P03-T022
   - Done when: a change of the pickup settings changes the sentences by itself; `ordering-facts.ts` can be used by the welcome page (P12)
   - Tests: `ordering-facts.test.ts`: one, two and three ways to pay, no Thuisbezorgd link, no hours
+
+- [ ] **P23-T038 [P] Help texts and hidden fields per page**
+  - Files: `apps/web/src/content/page-fields.ts`, `page-fields.test.ts`
+  - Does: `forPages(block, fields)`, which every `config.ts` of a block puts around its fields. It gives every help text of `src/ThirdParty/ACF/Editor/FieldNotes.php` that still applies, on the page where it counts, and hides fields that a page does not show, as `UnusedFields.php` does today, "Anchor" too. Known pages come from the page links. T002 to T011 and the blocks of P11, P12, P22 and P26 call it by its path
+  - Lines: `FR-057`
+  - Waits for: P23-T001
+  - Done when: every row of both files of today has its place, or a written reason in the pull request why it no longer applies; another page shows every field
+  - Tests: `page-fields.test.ts`: a field with a text on one page only, a field hidden on home and shown on catering, a page that is not known
 
 ## Routes
 
@@ -296,7 +304,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `tests/browser/pages-of-the-site/all-pages.spec.ts`, `look.spec.ts`
   - Does: each page type on phone and computer: opens, no error, one `h1`, every link inside the shop works, accessibility tool of P05; pictures at 390 and 1280 pixels, ready to lie next to the current shop
   - Lines: `FR-057`, `SC-007`, `Pages`
-  - Waits for: P23-T035, P23-T015, P23-T016, P23-T019, P23-T020, P23-T021, P23-T022, P23-T023, P23-T025, P23-T028, P23-T029, P23-T030, P23-T031, P23-T032, P23-T033
+  - Waits for: P23-T035, P23-T015, P23-T016, P23-T019, P23-T020, P23-T021, P23-T022, P23-T023, P23-T025, P23-T028, P23-T029, P23-T030, P23-T031, P23-T032, P23-T033, P23-T038
   - Done when: every row of the plan's table "Pages" is in it, also the pages of other parts
   - Tests: itself
 
@@ -312,7 +320,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 | Line | Task |
 | --- | --- |
-| `FR-057` | T001, T012 to T025, T027, T030 to T037 |
+| `FR-057` | T001, T012 to T025, T027, T030 to T038 |
 | `SC-007` | T036, T037 |
 | `Pages` | T012, T036, T037 |
 | `Shop, company, opening hours, services and pages: 404 Error Title` | T033 |
