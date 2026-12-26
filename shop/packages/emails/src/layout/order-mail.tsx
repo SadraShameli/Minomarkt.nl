@@ -5,6 +5,7 @@ import { DashboardPage, inDashboard } from '../lib/addresses.ts';
 import type { CustomerOrder, ShopOrder } from '../lib/values.ts';
 import { Action, ContactDetails, Greeting, Paragraph } from './blocks.tsx';
 import { Mail } from './layout.tsx';
+import { Order } from './order.tsx';
 
 interface CustomerOrderMailProps {
     children?: ReactNode;
@@ -32,6 +33,7 @@ export function CustomerOrderMail({
             {greets && <Greeting name={order.contact.firstName} />}
             <Paragraph>{text}</Paragraph>
             {children}
+            <Order order={order} shop={shop} />
             {showsContact && <ContactDetails contact={order.contact} />}
             {closing}
         </Mail>
@@ -57,6 +59,7 @@ export function ShopOrderMail({
             <Action href={inDashboard(DashboardPage.Orders, shop, order.id)}>
                 Bestelling bekijken
             </Action>
+            <Order order={order} shop={shop} />
             <ContactDetails contact={order.contact} />
         </Mail>
     );
