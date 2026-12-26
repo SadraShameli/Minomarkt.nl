@@ -124,7 +124,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: SC-008, FR-058
   - Waits for: P25-T001, L002, L003
   - Done when: every address of the public sitemap and all 22 redirects are in it, and the lead has read it before it enters git
-- [ ] **P25-T019** Write the browser tests.
+- [x] **P25-T019** Write the browser tests.
   - Files: `tests/e2e/findability/{old-addresses,renames,unknown,titles,structured-data,sitemap,feed}.spec.ts`
   - Holds: each address of the list with at most one redirect; the 21 scenarios; per type of page the structured data against `schema-dts` and the required fields of Google's documentation; filter and `utm_` addresses unchanged
   - Lines: FR-058, FR-059, SC-008, News feed (RSS) of the articles
