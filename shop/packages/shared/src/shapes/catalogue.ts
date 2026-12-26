@@ -17,6 +17,14 @@ export const Photo = z.object({
     id: Id,
     address: z.string(),
     alternativeText: z.string(),
+    width: z.int().positive().optional(),
+    height: z.int().positive().optional(),
+    focus: z
+        .object({
+            x: z.number().min(0).max(100),
+            y: z.number().min(0).max(100),
+        })
+        .optional(),
 });
 export type Photo = z.infer<typeof Photo>;
 
@@ -174,8 +182,8 @@ export type Menu = z.infer<typeof Menu>;
 
 export const DishReview = z.object({
     id: Id,
-    name: z.string(),
-    stars: z.int().min(1).max(5),
+    name: z.string().nullable(),
+    stars: z.int().min(1).max(5).nullable(),
     text: z.string(),
     realBuyer: z.boolean(),
     answer: z.string().nullable(),

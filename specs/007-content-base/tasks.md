@@ -42,19 +42,19 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 ## Photos
 
-- [ ] **P06-T006** Make the photo collection, with its unit tests.
+- [x] **P06-T006** Make the photo collection, with its unit tests.
   - Files: `apps/web/src/content/collections/media.ts`, `apps/web/src/content/hooks/clean-svg.ts`, `apps/web/src/content/hooks/clean-svg.test.ts`, `apps/web/src/content/collections/media.test.ts`
   - Holds: the table "Photos" of the plan; Dutch refusals; response headers for SVG; hidden `oldAddress` and `oldId`
   - Lines: FR-070, Photos, All content
   - Waits for: P06-T005
   - Done when: the tests upload a photo with a place in it, a turned photo, a see-through PNG, a moving GIF, a text file called `.jpg`, a file above the limit, and SVG files with a script, an event, foreign content and `javascript:`
-- [ ] **P06-T007** [P] Guard the folders, with unit tests.
+- [x] **P06-T007** [P] Guard the folders, with unit tests.
   - Files: `apps/web/src/content/folders/{not-below-itself,only-empty}.ts`, `apps/web/src/content/folders/folders.test.ts`, `apps/web/src/content/folders/settings.ts`
   - Holds: the two refusals with a Dutch reason; the rights of T005 on Payload's folder collection
   - Lines: FR-055, Photos
   - Waits for: P06-T005
   - Done when: the tests cover a folder in itself, in its child and in its grandchild, and deleting an empty and a full folder
-- [ ] **P06-T008** [P] Show photos in the right size.
+- [x] **P06-T008** [P] Show photos in the right size.
   - Files: `apps/web/src/server/photo.ts`, `apps/web/src/server/photo.test.ts`, `apps/web/src/components/photo/photo.tsx`, `apps/web/src/content/photo-settings.ts`
   - Holds: widths, AVIF and WebP of the plan; `sizes` per place; focus point; alternative text; the first photo of a page loads at once, all others when they come near; the settings that the lead puts into `next.config.ts`
   - Lines: Smaller copies of new photos, Photos

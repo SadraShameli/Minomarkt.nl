@@ -51,7 +51,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Parts from shadcn
 
-- [ ] **P05-T004 shadcn in the site**
+- [x] **P05-T004 shadcn in the site**
   - Files: `apps/web/components.json`, `apps/web/src/app/globals.css`, `apps/web/src/lib/utils.ts`, `apps/web/src/components/ui/`, `apps/web/src/lib/use-back-closes.ts`, `apps/web/src/lib/press-guard.ts`, `apps/web/src/lib/unbroken.ts`, `apps/web/src/components/page/short-text.tsx`
   - Does: shadcn set up with style `base-nova` and lucide, all parts of the plan's list installed by name with `bunx shadcn@4.24.1 add`, and `cn` with our own names. The four small parts that no library has, by the table "Own code, and why" of the plan: `useBackCloses`, the guard against a second press, `unbroken` and `ShortText`. The list of packages that came along goes to the lead for exact versions
   - Lines: `SC-013`
@@ -106,14 +106,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Icons, drawings and movement
 
-- [ ] **P05-T011 [P] Icons**
+- [x] **P05-T011 [P] Icons**
   - Files: `apps/web/src/components/icons/index.ts`, `icon.tsx`, `brands.tsx`, `apps/web/src/app/(site)/onderdelen/examples/icons.tsx`
   - Does: the list of the plan from lucide with line 2.2 and 2.8; the 13 brand icons of `simple-icons`, each imported by name; and the three own SVG files linkedin, twitter and `google-colors`
   - Lines: `SC-013`
   - Waits for: P05-T031
   - Done when: every file of `assets/icons/line` and every brand icon of `assets/icons` has its name here, looked at side by side
 
-- [ ] **P05-T012 [P] All drawings**
+- [x] **P05-T012 [P] All drawings**
   - Files: `apps/web/src/components/drawings/*.tsx`, `index.ts`, `drawing.tsx`, `motions/index.ts`, `apps/web/src/app/(site)/onderdelen/examples/drawings.tsx`
   - Does: the 69 drawings of the plan (41, 10, 15 and 3) with theme colours and a name on each moving part; `index.ts` gives the list with Dutch names for the choice in the content admin; `motions/index.ts` names the 38 movements, each with a file that does nothing at the start
   - Lines: `SC-013`

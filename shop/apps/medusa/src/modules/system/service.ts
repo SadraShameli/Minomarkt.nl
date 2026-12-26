@@ -1,4 +1,8 @@
-import { MedusaService } from '@medusajs/framework/utils';
+import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
+import type { Context, DAL } from '@medusajs/framework/types';
+import { generateEntityId, MedusaService } from '@medusajs/framework/utils';
+import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
 import { JobRun } from './models/job-run';
 import { Message } from './models/message';
 import { OutsideCopy } from './models/outside-copy';
@@ -6,6 +10,64 @@ import { ReportFile } from './models/report-file';
 import { SearchWord } from './models/search-word';
 import { Setting } from './models/setting';
 import { SettingVersion } from './models/setting-version';
+import {
+    changedFields,
+    checkContent,
+    type Fields,
+    filledContent,
+    type KeyTexts,
+} from './settings/change.ts';
+import { SettingRow } from './settings/row.ts';
+
+const WAIT_FOR_LOCK = 'select pg_advisory_xact_lock(hashtextextended(?, 0))';
+
+const WRITE_SETTING = `
+    insert into "setting" ("id", "group", "content", "encrypted_keys")
+    values (?, ?, ?::jsonb, ?::jsonb)
+    on conflict ("group") where "deleted_at" is null
+    do update set
+        "content" = excluded."content",
+        "encrypted_keys" = excluded."encrypted_keys",
+        "updated_at" = now()
+`;
+
+export const SettingOutcome = {
+    ChangedMeanwhile: 'changed_meanwhile',
+    Saved: 'saved',
+    Unchanged: 'unchanged',
+} as const;
+
+export type SettingOutcome =
+    (typeof SettingOutcome)[keyof typeof SettingOutcome];
+
+export interface SettingChange {
+    readonly change: (stored: Fields) => Fields;
+    readonly encryptedKeys?: KeyTexts;
+    readonly group: SettingGroup;
+    readonly person: string | null;
+    readonly version?: string | null;
+}
+
+export interface SavedSetting {
+    readonly after: Fields;
+    readonly before: Fields;
+    readonly fields: readonly string[];
+    readonly outcome: typeof SettingOutcome.Saved;
+    readonly previous: SettingRow | null;
+    readonly version: string;
+}
+
+export type SettingResult =
+    | SavedSetting
+    | {
+          readonly outcome: typeof SettingOutcome.ChangedMeanwhile;
+          readonly person: string | null;
+          readonly time: Date | null;
+      }
+    | {
+          readonly outcome: typeof SettingOutcome.Unchanged;
+          readonly version: string | null;
+      };
 
 export class SystemService extends MedusaService({
     Setting,
@@ -15,4 +77,124 @@ export class SystemService extends MedusaService({
     ReportFile,
     OutsideCopy,
     SearchWord,
-}) {}
+}) {
+    protected readonly baseRepository_: DAL.RepositoryService;
+
+    constructor(container: { baseRepository: DAL.RepositoryService }) {
+        super(container);
+        this.baseRepository_ = container.baseRepository;
+    }
+
+    changeSetting({
+        change,
+        encryptedKeys = {},
+        group,
+        person,
+        version,
+    }: SettingChange): Promise<SettingResult> {
+        return this.underSettingLock(group, async (manager, context) => {
+            const newest = await this.newestSettingVersion(group, context);
+            const current = newest?.id ?? null;
+            if (version !== undefined && version !== current) {
+                return {
+                    outcome: SettingOutcome.ChangedMeanwhile,
+                    person: newest?.person ?? null,
+                    time: newest?.time ?? null,
+                };
+            }
+            const previous = await this.settingRow(group, context);
+            const stored = previous?.content ?? {};
+            const content = checkContent(group, change(stored));
+            const before = filledContent(group, stored);
+            const after = filledContent(group, content);
+            const fields = [
+                ...changedFields(before, after),
+                ...Object.keys(encryptedKeys),
+            ];
+            if (fields.length === 0) {
+                return { outcome: SettingOutcome.Unchanged, version: current };
+            }
+            await this.writeSetting(manager, group, {
+                content,
+                encrypted_keys: {
+                    ...previous?.encrypted_keys,
+                    ...encryptedKeys,
+                },
+            });
+            const saved = await this.createSettingVersions(
+                { group, content, person, time: new Date() },
+                context,
+            );
+            return {
+                after,
+                before,
+                fields,
+                outcome: SettingOutcome.Saved,
+                previous,
+                version: saved.id,
+            };
+        });
+    }
+
+    undoSettingChange(
+        group: SettingGroup,
+        { previous, version }: Pick<SavedSetting, 'previous' | 'version'>,
+    ): Promise<void> {
+        return this.underSettingLock(group, async (manager, context) => {
+            const newest = await this.newestSettingVersion(group, context);
+            if (newest?.id !== version) {
+                return;
+            }
+            await this.deleteSettingVersions([version], context);
+            if (previous === null) {
+                await this.deleteSettings({ group }, context);
+                return;
+            }
+            await this.writeSetting(manager, group, previous);
+        });
+    }
+
+    private underSettingLock<Result>(
+        group: SettingGroup,
+        work: (manager: SqlEntityManager, context: Context) => Promise<Result>,
+    ): Promise<Result> {
+        return this.baseRepository_.transaction<SqlEntityManager>(
+            async (transactionManager) => {
+                await transactionManager.execute(WAIT_FOR_LOCK, [
+                    `settings:${group}`,
+                ]);
+                return work(transactionManager, { transactionManager });
+            },
+        );
+    }
+
+    private async newestSettingVersion(group: SettingGroup, context: Context) {
+        const [newest] = await this.listSettingVersions(
+            { group },
+            { order: { time: 'DESC', id: 'DESC' }, take: 1 },
+            context,
+        );
+        return newest;
+    }
+
+    private async settingRow(
+        group: SettingGroup,
+        context: Context,
+    ): Promise<SettingRow | null> {
+        const [row] = await this.listSettings({ group }, {}, context);
+        return row === undefined ? null : SettingRow.parse(row);
+    }
+
+    private async writeSetting(
+        manager: SqlEntityManager,
+        group: SettingGroup,
+        { content, encrypted_keys: keys }: SettingRow,
+    ): Promise<void> {
+        await manager.execute(WRITE_SETTING, [
+            generateEntityId(undefined, 'set'),
+            group,
+            JSON.stringify(content),
+            keys === null ? null : JSON.stringify(keys),
+        ]);
+    }
+}

@@ -36,7 +36,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 | `GET /status` | `ShopStatus`. With the header `x-order-pass`, set only by the site's server, the answer is for that visitor alone and is never kept | P13 | P05, P11, P13, P23 | |
 | `GET /search` | Medusa's own search on PostgreSQL, only when Algolia does not answer | P15 | P15 | Own search |
 | `POST /search/words` | Counts a word of the search page in `search_word`: day, word, number of results | P15 | P15 | Own search |
-| `POST /reviews` | Review | P11 | P11 | Product review |
+| `POST /reviews` | Review that waits for approval: `CustomerReview`, or `GuestReview` without a signed-in customer, with the hidden field `trap`. `orderKey` is the order's `access_key`, from the private page or the review link. Always answers `{ received: true }`, also for a wrong key or a filled `trap`; it never tells whether the review is marked. Refusals: `details_missing`, and `not_found` for a dish that is not on the site | P11 | P11 | Product review |
 | `POST /stock-alerts` | Asks for a stock alert | P11 | P11 | Site form |
 | `POST /stock-alerts/confirm`, `/stock-alerts/stop` | Confirms or stops it, with the code of the mail | P20 | P20 | Site form |
 
@@ -84,6 +84,7 @@ The card token is used once. It is never stored, logged or sent to Sentry.
 | `POST /orders/:id/returned` | Back from Mollie: `settle-payment` at once | P13 | |
 | `POST /orders/:id/withdraw` | Request to withdraw. Off at the start, switch `ordering.withdrawalEnabled` | P13 | Site form |
 | `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder, Reorder click |
+| `POST /orders/:id/review-question?key=` | Answers `{ ask: true }` only the first time for an order that is received: then the page may ask for a review at Google. Fills "Asked for a Google review at" of `order_record` | P13 | |
 | `GET /orders/:id/receipt?key=` | Receipt as PDF, never cached | P18 | |
 
 ### Account
@@ -208,6 +209,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `mino-checkout-draft` | Tab | What was typed in the checkout, until the server has it | Until the order, or the tab closes | P13 |
 | `mino-form-draft` | Tab | What was typed in an account form when the session ended | 1 hour, or the tab closes | P14 |
 | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` | Browser | Choices on the page Menu TV | Until cleared | P24 |
+| `sentryReplaySession` | Tab | Keeps a Sentry recording together, only after a yes to statistics | Until the tab closes | P29 |
 
 No other storage is used. A private page sets no cookie for measuring.
 

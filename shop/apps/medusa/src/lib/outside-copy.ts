@@ -7,7 +7,7 @@ import { add, type Duration } from 'date-fns';
 
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { OutsideCopy } from '../modules/system/models/outside-copy.ts';
-import type { SystemModuleService } from '../modules/system/service.ts';
+import type { SystemService } from '../modules/system/service.ts';
 
 export type OutsideCopyRow = InferTypeOf<typeof OutsideCopy>;
 
@@ -53,8 +53,8 @@ export function fingerprintOf(content: object): string {
     return createHash('sha256').update(JSON.stringify(content)).digest('hex');
 }
 
-function systemOf(scope: MedusaContainer): SystemModuleService {
-    return scope.resolve<SystemModuleService>(SYSTEM_MODULE);
+function systemOf(scope: MedusaContainer): SystemService {
+    return scope.resolve<SystemService>(SYSTEM_MODULE);
 }
 
 export async function readOutsideCopy(
