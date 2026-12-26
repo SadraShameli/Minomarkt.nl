@@ -10,10 +10,14 @@ import sharp from 'sharp';
 
 import { ADMIN_TEXTS } from '~/content/admin/texts';
 import { articles } from '~/content/collections/articles';
+import { logos } from '~/content/collections/logos';
 import { media } from '~/content/collections/media';
 import { menuDesigns } from '~/content/collections/menu-designs';
 import { menus } from '~/content/collections/menus';
 import { pages } from '~/content/collections/pages';
+import { questionGroups } from '~/content/collections/question-groups';
+import { questions } from '~/content/collections/questions';
+import { quotes } from '~/content/collections/quotes';
 import { topics } from '~/content/collections/topics';
 import { unknownAddresses } from '~/content/collections/unknown-addresses';
 import { users } from '~/content/collections/users';
@@ -64,6 +68,10 @@ export default buildConfig({
         pages,
         articles,
         topics,
+        questions,
+        questionGroups,
+        quotes,
+        logos,
         menus,
         menuDesigns,
         media,
