@@ -39,7 +39,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Choice group
   - Waits for: P10-T001
   - Done when: a joined allergen is at every dish and choice of both, once, and a changed address sends one event
-- [ ] **P10-T006** [P] Write choice groups, with tests against a started Medusa.
+- [x] **P10-T006** [P] Write choice groups, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/save-choice-group.ts`, `M/workflows/catalogue/choice-group-rules.ts`, `M/workflows/catalogue/save-choice-group.test.ts`, `M/api/admin/shop/choice-groups/route.ts`, `M/api/admin/shop/choice-groups/[id]/route.ts`
   - Holds: every row of the table "Choice group", also the name for staff; one answer means a maximum of 1; minimum not above maximum; at least one answer; no circle of conditions; price and stock on a variant of the hidden product "Keuzes"
   - Lines: Choice group, Choice groups
