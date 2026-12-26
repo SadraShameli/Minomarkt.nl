@@ -228,9 +228,9 @@ describe('the dictionary of compound words', () => {
         await expect(forgetCompounds()).resolves.toBe(3);
         expect(changesOf()).toEqual([
             {
-                requests: [same, changed, gone].map((body) => ({
+                requests: [same, changed, gone].map(({ objectID }) => ({
                     action: 'deleteEntry',
-                    body,
+                    body: { objectID },
                 })),
             },
         ]);
