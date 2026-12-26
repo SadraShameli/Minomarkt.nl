@@ -53,7 +53,7 @@ function formContent(
               ]
             : [],
         title: doubtful
-            ? `Controleer deze inzending: ${title}`
+            ? `Te controleren: ${title}`
             : `Nieuw formulier: ${title}`,
     };
 }
