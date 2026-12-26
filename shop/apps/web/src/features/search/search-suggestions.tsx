@@ -29,6 +29,7 @@ import {
 import { cn } from '~/lib/utils';
 
 import { ClearButton, FieldLook, inputLook, SearchSign } from './field-look';
+import { searchAddress } from './page/search-address';
 import type { ListAtAlgolia } from './server/search-algolia';
 import { followSearchClicks, type SearchClicks } from './search-clicks';
 import { HITS_IN_FIELD, makeSearchClient } from './search-client';
@@ -80,10 +81,6 @@ export interface SearchSuggestionsProps {
 
 interface FieldProps extends Omit<SearchSuggestionsProps, 'list'> {
     readonly clicks: RefObject<SearchClicks | null>;
-}
-
-function searchAddress(word: string): string {
-    return `/?${new URLSearchParams({ s: word }).toString()}`;
 }
 
 function countText(count: number): string {
@@ -186,12 +183,18 @@ function SuggestionField({
         );
     }
 
-    function comeBack(): void {
-        if (asked !== '' && SIGN_THAT_COUNTS.test(asked)) {
+    function showAnswer(): void {
+        if (SIGN_THAT_COUNTS.test(asked)) {
             if (results?.query !== asked) {
                 refine(asked);
             }
             setIsOpen(true);
+        }
+    }
+
+    function comeBack(): void {
+        if (look !== FieldLook.Page) {
+            showAnswer();
         }
         if (!isPanel && window.matchMedia(PHONE).matches) {
             input.current
@@ -223,7 +226,7 @@ function SuggestionField({
             look={isPanel ? SuggestionLook.Panel : SuggestionLook.Field}
             onChoose={choose}
             prices={prices}
-            resultsAddress={asked === '' ? null : searchAddress(asked)}
+            resultsAddress={asked === '' ? null : searchAddress({ word: asked })}
             scroller={scroller}
         />
     );
@@ -252,9 +255,13 @@ function SuggestionField({
                         type(typed);
                     }
                 }}
-                onOpenChange={(wantsOpen) =>
-                    setIsOpen(wantsOpen && asked !== '')
-                }
+                onOpenChange={(wantsOpen) => {
+                    if (wantsOpen) {
+                        showAnswer();
+                    } else {
+                        setIsOpen(false);
+                    }
+                }}
                 open={
                     isPanel ||
                     (isOpen &&
