@@ -1,0 +1,78 @@
+# Part P03: Access
+
+**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Roadmap**: [roadmap.md](../001-nextjs-shop/roadmap.md) | **Lines**: [coverage.md](../001-nextjs-shop/coverage.md), marked P03 | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+
+## What this part does
+
+It decides who may do what, and it does so in one place for the dashboard, Telegram, the content admin, the print connector and the site.
+
+- **Customers** notice only the limits on attempts, with a clear sentence.
+- **Staff** sign in with a password and a second step, see only what their role may use, and confirm what cannot be undone.
+- **Other parts** get ready functions: check a person, count an attempt, ask for a confirmation, write the log, read and save a setting.
+
+It is part of the foundation. The pages for settings, staff and the log are P28. The accounts of customers are P14. The site's half of the content sign-in is P06.
+
+## Lines of this part
+
+| Lines | Where |
+| --- | --- |
+| FR-040, FR-067, FR-069 | [spec.md](../001-nextjs-shop/spec.md) |
+| All 37 lines of "Limits on attempts" | [plan.md](plan.md), "The 37 limits" |
+
+The work of the roadmap row "P03 Access" without a line of its own is here too: lists of open routes, roles, second step, action log and the store of settings. FR-041, FR-042 and FR-055 are finished by P28 and P23 on top of it.
+
+## Scenarios
+
+### Story 1: Only the right person, at once (P1)
+
+1. **Given** a staff member who is signed in, **When** the owner removes them, **Then** their next click in the dashboard, the content admin and Telegram is refused.
+2. **Given** a staff member, **When** the owner makes them owner or takes that away, **Then** every older session and token stops, and they sign in again with the new role.
+3. **Given** a new staff member without a second step, **When** they sign in, **Then** they reach only their own profile page, where they set it up.
+4. **Given** a staff member with a second step, **When** they try to switch it off, **Then** it is refused.
+5. **Given** a staff member, **When** they open an address for the owner, **Then** it is refused and the log has a line with "refused".
+6. **Given** an address that a Medusa update or a plugin adds, **When** anybody opens it, **Then** it is refused until someone puts it on the list.
+7. **Given** a user of Medusa without a row in `staff_member`, **When** they sign in, **Then** they reach nothing.
+
+### Story 2: Confirm once (P1)
+
+1. **Given** an action that asks for confirmation, **When** a person starts it, **Then** nothing happens yet and they read what will happen.
+2. **Given** that question, **When** they confirm twice, also at the same moment, **Then** the action runs once and the second gets "already used".
+3. **Given** a code of another person, or one older than 5 minutes, **When** it is used, **Then** nothing happens and the log has "refused" or "expired".
+4. **Given** the question, **When** they cancel it, **Then** the code stops working and the log has "cancelled".
+5. **Given** two questions for the same action and subject, **When** the older button is pressed, **Then** it no longer works.
+
+### Story 3: Limits that stop guessing, not customers (P1)
+
+1. **Given** five wrong passwords for one account, **When** a sixth try comes, also from another address, **Then** it is refused for the rest of the 15 minutes, with the sentence of today.
+2. **Given** a customer who signs in correctly many times, **When** they do it again, **Then** nothing is refused, because only wrong tries count.
+3. **Given** Redis does not answer, **When** someone signs in, **Then** it is refused; **When** someone changes the cart, **Then** it goes through. Each limit follows its own column in the inventory.
+4. **Given** a visitor with an IPv6 address, **When** they change the last half of it, **Then** they still count as the same visitor.
+5. **Given** a visitor who sends a made-up `x-visitor-ip` from the internet, **When** it reaches Medusa, **Then** it is ignored.
+
+### Story 4: Machines and chats prove who they are (P1)
+
+1. **Given** a linked Telegram account in a chat that is not approved, or an approved chat with an account that is not linked, **When** a message arrives, **Then** no order, person or setting is shown and nothing changes. A stranger who sends the bot a command in a private chat gets only their own Telegram number, as today, so the owner can link them.
+2. **Given** a printer station that is withdrawn, or a wrong key, **When** it asks for a job, **Then** the answer is 401 and the same as for an unknown station.
+3. **Given** a printer station, **When** it reports on a job of another station, **Then** it is refused.
+
+### Story 5: Settings that are safe to change (P2)
+
+1. **Given** two owners with the same page open, **When** the second saves, **Then** they read that it changed meanwhile and nothing is overwritten.
+2. **Given** a saved key of an outside service, **When** anybody opens the page or the log, **Then** the key itself is never sent, only that there is one.
+3. **Given** an earlier version, **When** the owner puts it back, **Then** the content returns, the keys stay, and this is a new version.
+4. **Given** a key that can no longer be read, **When** a part asks for it, **Then** it gets "not readable", never an empty or wrong key.
+
+## Edge cases
+
+- The last owner that is on cannot be removed, switched off or made staff, and nobody can do this to themselves.
+- A phone is lost: the owner resets the second step. The only owner has lost it: the command on the server does the same.
+- Medusa is down: the content admin refuses everyone, and shows nothing it had before.
+- A person signs in within the same second as a change of their role: they sign in once more. Tokens count in whole seconds.
+- Double slashes, capitals and encoded letters in an address do not open a closed one.
+- A secret API key of Medusa opens nothing: only a person can be staff.
+- A confirmation is made in Telegram and used in the dashboard by the same person: it works, once.
+- The code to go to the content admin is used in another browser, twice, or after 60 seconds: refused.
+
+## Success
+
+This part adds no criterion of its own. It carries parts 4 and 12 of the final round in [quickstart.md](../001-nextjs-shop/quickstart.md): everything closed that must be closed.
