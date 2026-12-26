@@ -121,12 +121,14 @@ describe('wrongFieldsOf', () => {
                     fields: [
                         { fault: 'required', field: 'vat_class' },
                         { fault: 'invalid', field: 'change.details.unit' },
+                        { fault: 'invalid', field: 'term.address' },
                     ],
                 },
             }),
         ).toEqual([
             { isEmpty: true, name: 'vat_class' },
             { isEmpty: false, name: 'details.unit' },
+            { isEmpty: false, name: 'address' },
         ]);
         expect(wrongFieldsOf({ code: 'busy', values: {} })).toEqual([]);
         expect(wrongFieldsOf(null)).toEqual([]);

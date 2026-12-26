@@ -93,6 +93,7 @@ export const catalogue = {
             label: 'Minstens',
         },
         name: { label: 'Naam' },
+        other: { label: 'Kenmerk dat verdwijnt' },
         photos: { label: "Foto's" },
         position: { label: 'Plek in de lijst' },
         price: { label: 'Prijsregel' },
@@ -152,7 +153,48 @@ export const catalogue = {
         still_used: 'Dit wordt nog gebruikt door {{names}}.',
     },
     terms: {
+        add: 'Toevoegen',
+        choices: 'Keuzes',
+        create: {
+            allergen: 'Allergeen toevoegen',
+            diet: 'Dieet toevoegen',
+            ingredient: 'Ingrediënt toevoegen',
+        },
+        data: 'Gegevens',
+        dishes: 'Gerechten',
+        explanation:
+            'Allergenen, ingrediënten en diëten die je bij gerechten en keuzes kunt kiezen.',
         failed: 'De kenmerken zijn nu niet bereikbaar. Ververs de pagina.',
+        join: {
+            action: 'Samenvoegen',
+            choose: 'Kies een kenmerk',
+            done: 'De kenmerken zijn samengevoegd.',
+            explanation:
+                'Betekenen twee kenmerken hetzelfde? Alles met het gekozen kenmerk krijgt dan {{name}}.',
+            sure: '{{gone}} verdwijnt en wordt overal {{name}}. Dit kun je niet ongedaan maken.',
+            title: 'Samenvoegen',
+        },
+        kinds: {
+            allergen: 'Allergenen',
+            diet: 'Diëten',
+            ingredient: 'Ingrediënten',
+        },
+        none: 'Er staat hier nog niets.',
+        nothingFound: 'Niets gevonden.',
+        order: 'Volgorde van {{kind}}',
+        orderFailed:
+            'De volgorde is niet helemaal opgeslagen. Controleer de lijst en probeer het opnieuw.',
+        ownerOnly: 'Alleen de eigenaar kan kenmerken aanpassen.',
+        remove: {
+            action: 'Verwijderen',
+            done: '{{name}} is verwijderd.',
+            sure: 'Je verwijdert {{name}}. Dit kun je niet ongedaan maken.',
+        },
+        search: 'Zoek op naam',
+        title: 'Kenmerken',
+        use: 'Waar dit wordt gebruikt',
+        usedBy: 'Gerechten: {{dishes}}, keuzes: {{choices}}',
+        usedNowhere: 'Nog nergens gebruikt.',
     },
     versions: {
         all: 'Alle versies tonen',
