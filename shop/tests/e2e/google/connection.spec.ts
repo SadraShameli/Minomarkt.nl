@@ -74,7 +74,6 @@ test('scenario 1.2: one permission that is left out stops only its own work', as
         page.getByText('Nog geen toestemming voor: Merchant Center.'),
     ).toBeVisible();
     await expectStates(page, { 'Geen toestemming': 1, [WORKS]: 3 });
-    await google.hideDishesWithoutOnePrice();
     const { menu, products } = await google.runJob();
     expect(menu.state).toBe(MenuRunState.Sent);
     expect(products.state).toBe('not_connected');
@@ -112,7 +111,6 @@ test('scenario 1.4: a changed client stops the work with one alert', async ({
     const { page } = google;
     await google.fillIn();
     await google.connect();
-    await google.hideDishesWithoutOnePrice();
     await saveGroup(page, SettingGroup.Google, {
         clientId: `andere-${CLIENT_ID}`,
     });

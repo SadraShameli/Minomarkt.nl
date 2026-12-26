@@ -1,0 +1,2335 @@
+[
+    {
+        "address": "/",
+        "answer": "page",
+        "sources": [
+            "links",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/?utm_source=google&utm_medium=organic&utm_campaign=gbp_website",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/about/",
+        "answer": "moved",
+        "goesTo": "/over-ons/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/",
+        "answer": "moved",
+        "goesTo": "/producten/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/akersloot/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/alkmaar-centrum/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/alkmaar-west/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/alkmaar-zuid/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/bergen/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/broek-op-langedijk/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/castricum/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/daalmeer-koedijk/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/de-mare/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/de-rijp/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/egmond-aan-den-hoef/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/egmond-aan-zee/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/egmond-binnen/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/heerhugowaard/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/heiloo/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/huiswaard/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/limmen/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/noord-scharwoude/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/oterleek/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/oudorp/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/overdie/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/schermerhorn/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/schoorl/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/sint-pancras/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/stompetoren/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/uitgeest/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/ursem/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/vroonermeer/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/afhalen/zuid-scharwoude/",
+        "answer": "gone",
+        "because": "area_page_removed_by_owner",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/allergen/gluten/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/allergen/melk/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/allergen/mosterd/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/allergen/soja/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/allergen/sulfiet/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/catering/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/contact/",
+        "answer": "page",
+        "sources": [
+            "links",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/cookiebeleid/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/diet/halal/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/adana-kebab/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/artisjok/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/augurken/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/barbecuesaus/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/brie/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/broodje/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/champignons/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/cheddar/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/falafel/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/garnalen/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/gebakken-ui/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/gehakt/",
+        "answer": "moved",
+        "goesTo": "/ingredient/rundergehakt/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/gorgonzola/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/ijsbergsla/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/jalapeno-peper/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/kalfsspareribs/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/kalkoenham/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/kipdoner/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/kipsate/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/komkommer/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/kruidenboter/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/lamskoteletten/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/mais/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/mayonaise/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/mosselen/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/parmesan/",
+        "answer": "moved",
+        "goesTo": "/ingredient/parmezaan/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/parmezaan/",
+        "answer": "page",
+        "sources": [
+            "redirects"
+        ]
+    },
+    {
+        "address": "/ingredient/pestosaus/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/rode-kool/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/rundergehakt/",
+        "answer": "page",
+        "sources": [
+            "redirects"
+        ]
+    },
+    {
+        "address": "/ingredient/salami/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/spinazie/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/tomaat/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/tomatensaus/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/ui/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/zongedroogde-tomaten/",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/kennisbank/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/kennisbank/catering-hoeveel-eten-per-persoon/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/kennisbank/halal-eten-afhalen-alkmaar/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/kennisbank/online-bestellen-en-afhalen/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/kennisbank/turkse-pizza-lahmacun/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/kennisbank/vegetarisch-eten-afhalen-alkmaar/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/kennisbank/verschil-doner-shoarma-gyros/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/kennisbank/wat-is-een-kapsalon/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/kennisbank/wat-is-kumpir/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/menu-tv/",
+        "answer": "page",
+        "sources": [
+            "links"
+        ]
+    },
+    {
+        "address": "/menu/",
+        "answer": "page",
+        "sources": [
+            "links",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/menu/?utm_source=google&utm_medium=organic&utm_campaign=gbp_bestellen",
+        "answer": "page",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/over-ons/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/pakketten/bbq-sharing-box/",
+        "answer": "moved",
+        "goesTo": "/pakketten/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/pakketten/dessert-deal/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/doner-wrap-combo/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/familie-pizza-pakket/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/gezinspakket/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/kapsalon-deal-voor-2/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/kapsalon-maaltijddeal/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/maaltijddeal-voor-1-persoon/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/maaltijddeal-voor-2-personen/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/maaltijddeal-voor-3-personen/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/schotel-menu-deluxe/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/snackbox/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/pakketten/turkse-pizza-deal-voor-2/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/privacybeleid/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/barbecue-pizza-s/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/barbecue-pizzas/",
+        "answer": "moved",
+        "goesTo": "/product-category/barbecue-pizza-s/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product-category/burgers-en-snacks/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/calzone/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/drinken/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/kapsalon/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/kip-pizza-s/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/klassieke-pizza-s/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/kumpir/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/nagerechten/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/salades/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/schotels/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/speciale-pizza-s/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/speciale-pizzas/",
+        "answer": "moved",
+        "goesTo": "/product-category/speciale-pizza-s/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product-category/tonijn-pizza-s/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/turkse-pizza-s/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/uncategorized/",
+        "answer": "moved",
+        "goesTo": "/producten/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product-category/vegetarische-pizza-s/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/vlees-pizza-s/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-category/wraps-en-broodjes/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product-tag/pittig/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/aa-drink-330-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/aa-drink-330ml/",
+        "answer": "moved",
+        "goesTo": "/product/aa-drink-330-ml/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/adana-kebab-schotel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/ayran-ciftlik/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/baklava-100-g/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/baklava-100-gram/",
+        "answer": "moved",
+        "goesTo": "/product/baklava-100-g/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/calzone-barbecue-mino-special/",
+        "answer": "moved",
+        "goesTo": "/product/calzone-mix-special/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/calzone-full-of-beef/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/calzone-full-of-chicken/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/calzone-gyros-speciaal/",
+        "answer": "moved",
+        "goesTo": "/product/calzone-full-of-chicken/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/calzone-king-doner-kebab/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/calzone-king-kebab/",
+        "answer": "moved",
+        "goesTo": "/product/calzone-king-doner-kebab/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/calzone-mix-special/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/carbonara-america/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-carbonara-america/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/chicken-pesto-pizza/",
+        "answer": "moved",
+        "goesTo": "/product/mino-chicken-pesto-special/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/chicken-wings-12-st/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/chicken-wings-6-st/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/chickenburger/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/chocomel-250-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/chocomel-250ml/",
+        "answer": "moved",
+        "goesTo": "/product/chocomel-250-ml/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/coca-cola-330-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/coca-cola-330ml/",
+        "answer": "moved",
+        "goesTo": "/product/coca-cola-330-ml/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/coca-cola-zero-sugar-330-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/coca-cola-zero-sugar-330ml/",
+        "answer": "moved",
+        "goesTo": "/product/coca-cola-zero-sugar-330-ml/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/doner-box/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/doner-mix-schotel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/doner-mix/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/dubbele-mino-burger-speciaal/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/falafel-schotel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/falafel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/fanta-cassis-330-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/fanta-cassis-330ml/",
+        "answer": "moved",
+        "goesTo": "/product/fanta-cassis-330-ml/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/fanta-exotic-330-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/fanta-exotic-330ml/",
+        "answer": "moved",
+        "goesTo": "/product/fanta-exotic-330-ml/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/fanta-orange-330-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/fanta-orange-330ml/",
+        "answer": "moved",
+        "goesTo": "/product/fanta-orange-330-ml/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/fanta-strawberry-kiwi-330-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/fanta-strawberry-kiwi-330ml/",
+        "answer": "moved",
+        "goesTo": "/product/fanta-strawberry-kiwi-330-ml/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/feta-mushroom-delight-pizza/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-mushroom-delight/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/fristi-250-ml/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/griekse-salade/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/hamburger/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kalfsdoner-box/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kalfsdoner-schotel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kalfsdoner/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kalfspareribs-500g/",
+        "answer": "moved",
+        "goesTo": "/product/kalfsspareribs-schotel-500-g/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/kalfsspareribs-per-kilo/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kalfsspareribs-schotel-500-g/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kapsalon-doner-klein/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kapsalon-falafel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kapsalon-kalfsdoner-klein/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kapsalon-kipfilet-klein/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kapsalon-lamsshoarma/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kapsalon-pizza-topping/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kapsalon-shoarma-klein/",
+        "answer": "moved",
+        "goesTo": "/product/kapsalon-lamsshoarma/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/kipdoner-schotel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kipdoner/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kipfilet-schotel/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kipnuggets/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kippenbout-schotel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kipsalade/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kipsate-schotel/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kipsis-schotel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kumpir-full-of-chicken/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kumpir-king-doner-kebab/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kumpir-pizza-topping/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/kumpir-vegetarisch/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/lamskotelet-schotel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/lamsshoarma-schotel/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/lamsshoarma/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/lipton-ice-tea-peach-330-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/meat-lovers/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-meat-lover/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mino-barbecue-speciaal/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mino-burger-speciaal/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-burger/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-cheese-lover-special/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-cheese-lovers-special/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mino-chicken-pesto-special/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-chicken-pesto/",
+        "answer": "moved",
+        "goesTo": "/product/mino-chicken-pesto-special/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mino-creamy-beef-special/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-creamy-gyros-special/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-feta-delight-special/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mino-full-of-meat-special/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-gyros-special/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mino-king-kebab-speciaal/",
+        "answer": "moved",
+        "goesTo": "/product/mino-king-kebab-special/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mino-king-kebab-special/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-meatlovers-speciaal/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mino-mix-schotel/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-mix-special/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-mushroom-delight-special/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-rosbief-special/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-steak-special/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-steek-speciaal/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mino-tuna-special/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/mino-vegetarian-special/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/mix-salade/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/patat-met-saus/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/patat-oorlog/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/patat-speciaal/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/patat-twisters/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/patat/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-american-beef/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-american/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-barbecue-american/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-barbecue-beef/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-barbecue-chicken/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-barbecue-di-mama/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-pepperoni-di-mama/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-barbecue-garlic-kebab/",
+        "answer": "moved",
+        "goesTo": "/product-category/barbecue-pizza-s/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-barbecue-lover/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-blue-lagoon/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-carbonara-america/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-cheese-lovers/",
+        "answer": "moved",
+        "goesTo": "/product/mino-cheese-lover-special/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-cheeseburger/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-creamy-gyros/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-rodos-gyros/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-di-papa/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-double-peperoni-and-cheese/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-dubbele-pepperoni/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-double-salami-and-cheese/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-dubbele-salami/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-dubbele-pepperoni/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-dubbele-salami/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-easy-cheese/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-farmer-chicken/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-fatamorgana/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-fisherman/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-five-cheese/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-full-of-chicken/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-full-of-tuna/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-groenteman/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-hawai/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-kalf-kebab/",
+        "answer": "moved",
+        "goesTo": "/product-category/vlees-pizza-s/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-kalfsdoner-kebab/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-margherita/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-meat-lover/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-mino-bbq/",
+        "answer": "moved",
+        "goesTo": "/product-category/barbecue-pizza-s/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-mushroom-delight/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-peperoni/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-dubbele-pepperoni/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-pepperoni-2/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-dubbele-pepperoni/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-pepperoni-di-mama/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-rodos-gyros/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-salami/",
+        "answer": "moved",
+        "goesTo": "/product/pizza-dubbele-salami/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-sunshine/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-the-frickky-chickky/",
+        "answer": "moved",
+        "goesTo": "/product/mino-chicken-pesto-special/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-tonnano/",
+        "answer": "moved",
+        "goesTo": "/product/mino-tuna-special/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-towering-inferno/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-tropicana/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/pizza-tuna/",
+        "answer": "moved",
+        "goesTo": "/product/mino-tuna-special/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/pizza-vegetarian/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/red-bull-250-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/red-bull-energy-drink-spring-edition-250ml/",
+        "answer": "moved",
+        "goesTo": "/product/red-bull-spring-edition-250-ml/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/red-bull-spring-edition-250-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/shoarma-schotel/",
+        "answer": "moved",
+        "goesTo": "/product/lamsshoarma-schotel/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/shoarma/",
+        "answer": "moved",
+        "goesTo": "/product/lamsshoarma/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/spa-intense/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/sprite-330-ml/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/tonijnsalade/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/turkse-pizza-doner-mix/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/turkse-pizza-doner/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/turkse-pizza-kalfsdoner/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/turkse-pizza-lamsshoarma/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/turkse-pizza-shoarma/",
+        "answer": "moved",
+        "goesTo": "/product/turkse-pizza-lamsshoarma/",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/product/turkse-pizza-vega-falafel/",
+        "answer": "page",
+        "sources": [
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/turkse-pizza-vega/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/turkse-pizza/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/wrap-adana-kebab/",
+        "answer": "page",
+        "sources": [
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/product/wrap-roast-beef/",
+        "answer": "gone",
+        "because": "already_gone_in_old_shop",
+        "sources": [
+            "search_console"
+        ]
+    },
+    {
+        "address": "/producten/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/products/",
+        "answer": "moved",
+        "goesTo": "/producten/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/supermarkt/",
+        "answer": "moved",
+        "goesTo": "/winkel/",
+        "sources": [
+            "redirects"
+        ]
+    },
+    {
+        "address": "/vlees/",
+        "answer": "moved",
+        "goesTo": "/winkel/",
+        "sources": [
+            "redirects",
+            "search_console"
+        ]
+    },
+    {
+        "address": "/welkom/",
+        "answer": "page",
+        "sources": [
+            "links",
+            "search_console",
+            "sitemap"
+        ]
+    },
+    {
+        "address": "/winkel/",
+        "answer": "page",
+        "sources": [
+            "redirects",
+            "search_console",
+            "sitemap"
+        ]
+    }
+]

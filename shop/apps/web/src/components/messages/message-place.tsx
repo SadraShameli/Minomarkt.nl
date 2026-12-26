@@ -15,6 +15,7 @@ import {
 } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
+import { ButtonLink } from '~/components/page/button-link';
 import { Button } from '~/components/ui/button';
 import {
     Toast,
@@ -27,6 +28,7 @@ import {
     ToastTitle,
     ToastViewport,
     useToastManager,
+    toastActionLook,
 } from '~/components/ui/toast';
 import { cn } from '~/lib/utils';
 
@@ -256,13 +258,17 @@ function Message({
                         {data?.lines.map((line) => <p key={line}>{line}</p>)}
                     </ToastTitle>
                     {data?.link && (
-                        <ToastAction
-                            nativeButton={false}
-                            render={<a href={data.link.address} />}
+                        <ButtonLink
+                            as="a"
+                            className={toastActionLook}
+                            data-slot="toast-action"
+                            href={data.link.address}
+                            size="link"
+                            variant="link"
                         >
                             <span className="link-line">{data.link.text}</span>
                             <Icon name={IconName.Arrow} />
-                        </ToastAction>
+                        </ButtonLink>
                     )}
                     {data?.action && (
                         <ToastAction onClick={data.action.run}>

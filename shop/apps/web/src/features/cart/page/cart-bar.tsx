@@ -3,8 +3,8 @@
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 
 import { PageBar } from '~/components/frame/page-bar';
+import { ButtonLink } from '~/components/page/button-link';
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
-import { Button } from '~/components/ui/button';
 import { useVisitor } from '~/features/menu';
 import { amountText } from '~/lib/dutch';
 
@@ -39,13 +39,13 @@ export function CartBar({
                 </strong>
             </p>
             {mayOrder && canCheckOut && (
-                <Button
+                <ButtonLink
+                    as={WaitingLink}
                     className="h-size-52 px-space-26 text-18 max-[379px]:px-4 max-[379px]:text-[16px]"
-                    nativeButton={false}
-                    render={<WaitingLink href={CHECKOUT_ADDRESS} />}
+                    href={CHECKOUT_ADDRESS}
                 >
                     Naar afrekenen
-                </Button>
+                </ButtonLink>
             )}
         </PageBar>
     );

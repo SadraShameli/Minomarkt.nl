@@ -15,9 +15,8 @@ const { prompt, staff } = vi.hoisted(() => ({
 
 vi.mock('@medusajs/dashboard/components', () => ({ Combobox: () => null }));
 
-vi.mock('@medusajs/ui', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@medusajs/ui')>()),
-    usePrompt: () => prompt,
+vi.mock('../../../../src/admin/components/access/ask-question.tsx', () => ({
+    askQuestion: prompt,
 }));
 
 vi.mock('react-i18next', () => {

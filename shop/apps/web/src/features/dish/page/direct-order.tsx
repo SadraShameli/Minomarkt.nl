@@ -3,7 +3,6 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
-import Link from 'next/link';
 import {
     createContext,
     type FormEvent,
@@ -13,6 +12,7 @@ import {
     useState,
 } from 'react';
 
+import { ButtonLink } from '~/components/page/button-link';
 import { Button } from '~/components/ui/button';
 import {
     AmountField,
@@ -187,14 +187,13 @@ export function DishOrder({
     switch (useDishAction(dish)) {
         case DishAction.Browse:
             return (
-                <Button
+                <ButtonLink
                     className={buttonClassName}
-                    nativeButton={false}
-                    render={<Link href="/producten/" />}
+                    href="/producten/"
                     variant="dark"
                 >
                     Bekijk alle gerechten
-                </Button>
+                </ButtonLink>
             );
         case DishAction.Direct:
             return (

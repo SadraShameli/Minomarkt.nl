@@ -8,6 +8,7 @@ import { type ReactNode, useId } from 'react';
 import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { ButtonLink } from '~/components/page/button-link';
 import { orderingOffText } from '~/components/problem-text/checkout';
 import { Button } from '~/components/ui/button';
 import { useVisitor } from '~/features/menu';
@@ -93,13 +94,13 @@ export function CheckoutButton({
         );
     }
     return reason === null ? (
-        <Button
+        <ButtonLink
+            as={WaitingLink}
             className={className}
-            nativeButton={false}
-            render={<WaitingLink href={CHECKOUT_ADDRESS} />}
+            href={CHECKOUT_ADDRESS}
         >
             {TO_CHECKOUT}
-        </Button>
+        </ButtonLink>
     ) : (
         <>
             <Button

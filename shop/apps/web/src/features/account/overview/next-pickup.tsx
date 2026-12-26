@@ -1,7 +1,6 @@
 import { dayOf } from '@minomarkt/shared/dates';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { DrawingName } from '~/components/drawings';
@@ -9,8 +8,8 @@ import { Bars } from '~/components/motion/bars';
 import { Digits } from '~/components/motion/digits';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { ButtonLink } from '~/components/page/button-link';
 import { Parts } from '~/components/page/parts';
-import { buttonVariants } from '~/components/ui/button';
 import { type OrderAround, orderState } from '~/features/order';
 import { amountText, dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
@@ -178,12 +177,9 @@ function NoOrders({ beat }: FirstCardProps) {
         <FirstCard beat={beat} className={NEW}>
             <div className={BODY}>
                 <h2 className={TITLE}>Nog geen bestellingen</h2>
-                <Link
-                    className={buttonVariants({ className: ACTION })}
-                    href={FOOD_ADDRESS}
-                >
+                <ButtonLink className={ACTION} href={FOOD_ADDRESS}>
                     Eten bestellen
-                </Link>
+                </ButtonLink>
             </div>
             <AccountDrawing
                 className={BURGER}

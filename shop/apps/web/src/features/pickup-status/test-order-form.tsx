@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from 'react';
 
+import { ButtonLink } from '~/components/page/button-link';
 import { orderingOffText } from '~/components/problem-text/checkout';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
@@ -21,9 +22,9 @@ export function TestOrderForm({ code }: { readonly code: string }) {
 
     if (next !== null) {
         return (
-            <Button nativeButton={false} render={<a href={next} />}>
+            <ButtonLink as="a" href={next}>
                 Naar de gerechten
-            </Button>
+            </ButtonLink>
         );
     }
     if (answer !== null && 'isOff' in answer && answer.isOff) {

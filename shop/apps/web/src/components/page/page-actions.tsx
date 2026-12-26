@@ -1,11 +1,10 @@
-import Link from 'next/link';
 import type { ComponentProps } from 'react';
 
-import { buttonVariants } from '~/components/ui/button';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { ArrowLink, linkTarget, type PageLink } from './arrow-link';
+import { ButtonLink } from './button-link';
 
 export interface PageAction extends PageLink {
     readonly isText?: boolean;
@@ -22,13 +21,14 @@ export function ActionButton({
     readonly link: PageLink;
 }) {
     return (
-        <Link
-            className={cn(buttonVariants({ variant: 'dark' }), className)}
+        <ButtonLink
+            className={className}
             data-slot="page-action"
+            variant="dark"
             {...linkTarget(link)}
         >
             {unbroken(link.title)}
-        </Link>
+        </ButtonLink>
     );
 }
 

@@ -11,11 +11,12 @@ const known = vi.hoisted(() => ({
     downloadFile: vi.fn(),
     printAgain: vi.fn(),
     readPrintBoard: vi.fn(),
-    askShop: vi.fn(),
+    refetch: vi.fn(),
+    useOrder: vi.fn(),
 }));
 
-vi.mock('../../../src/admin/components/access/ask-shop.ts', () => ({
-    askShop: known.askShop,
+vi.mock('../../../src/admin/lib/orders/use-order.ts', () => ({
+    useOrder: known.useOrder,
 }));
 vi.mock(
     '../../../src/admin/components/access/use-confirmed-action.tsx',
@@ -28,10 +29,6 @@ vi.mock('../../../src/admin/lib/printing/api.ts', async (load) => ({
     downloadFile: known.downloadFile,
     printAgain: known.printAgain,
     readPrintBoard: known.readPrintBoard,
-}));
-vi.mock('@minomarkt/shared/shapes/order', async (load) => ({
-    ...(await load<object>()),
-    OrderForStaff: { parse: (order: unknown) => order },
 }));
 
 const ORDER = {
@@ -55,9 +52,10 @@ const ORDER = {
 };
 
 function show(order: object = {}, board = inventBoard()): void {
-    known.askShop.mockResolvedValue({
-        answer: { ...ORDER, ...order },
-        isDone: true,
+    known.useOrder.mockReturnValue({
+        data: { ...ORDER, ...order },
+        isError: false,
+        refetch: known.refetch,
     });
     known.readPrintBoard.mockResolvedValue(board);
     render(

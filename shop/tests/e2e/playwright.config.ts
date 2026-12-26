@@ -8,7 +8,7 @@ import {
 
 const STAFF_PROJECT = 'staff sign-in';
 const WHOLE_SHOP_PROJECT = 'whole shop';
-const WHOLE_SHOP_TESTS = '**/settings/*.spec.ts';
+const WHOLE_SHOP_TESTS = ['**/google/*.spec.ts', '**/settings/*.spec.ts'];
 
 const PHONE_SCREEN = { height: 844, width: 390 };
 const COMPUTER_SCREEN = { height: 900, width: 1440 };

@@ -9,10 +9,12 @@ const { prompt, warning } = vi.hoisted(() => ({
     warning: vi.fn(),
 }));
 
-vi.mock('@medusajs/ui', () => ({
-    toast: { warning },
-    usePrompt: () => prompt,
-}));
+vi.mock('@medusajs/ui', () => ({ toast: { warning } }));
+
+vi.mock(
+    '../../../../src/admin/components/access/ask-question.tsx',
+    () => ({ askQuestion: prompt }),
+);
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),
@@ -64,8 +66,7 @@ describe('an action with a question', () => {
         expect(await run()).toEqual({ answer: { emptied: 3 }, isDone: true });
         expect(prompt).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
-                description: 'Alles wordt ververst. Dat duurt even.',
-                variant: 'confirmation',
+                lines: ['Alles wordt ververst.', 'Dat duurt even.'],
             }),
         );
         expect(bodies()).toEqual([

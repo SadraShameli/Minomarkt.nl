@@ -38,7 +38,7 @@ function PlaceField({ name, onPlace, place }: PlaceFieldProps) {
     return (
         <Input
             aria-label={t('order.place', { name })}
-            className="w-16"
+            className="w-12"
             inputMode="numeric"
             onBlur={finish}
             onChange={({ target }) => setTyped(target.value)}
@@ -112,40 +112,42 @@ export function OrderList<Item>({
                                     <Text size="small">{name}</Text>
                                 )}
                             </div>
-                            <IconButton
-                                aria-label={t('order.up', { name })}
-                                disabled={index === 0}
-                                onClick={() => move(index, index - 1)}
-                                type="button"
-                                variant="transparent"
-                            >
-                                <ArrowUpMini />
-                            </IconButton>
-                            <IconButton
-                                aria-label={t('order.down', { name })}
-                                disabled={index === items.length - 1}
-                                onClick={() => move(index, index + 1)}
-                                type="button"
-                                variant="transparent"
-                            >
-                                <ArrowDownMini />
-                            </IconButton>
-                            {mayRemove && (
+                            <div className="ml-auto flex">
                                 <IconButton
-                                    aria-label={t('order.remove', { name })}
-                                    onClick={() =>
-                                        onChange(
-                                            items.filter(
-                                                (_, other) => other !== index,
-                                            ),
-                                        )
-                                    }
+                                    aria-label={t('order.up', { name })}
+                                    disabled={index === 0}
+                                    onClick={() => move(index, index - 1)}
                                     type="button"
                                     variant="transparent"
                                 >
-                                    <Trash />
+                                    <ArrowUpMini />
                                 </IconButton>
-                            )}
+                                <IconButton
+                                    aria-label={t('order.down', { name })}
+                                    disabled={index === items.length - 1}
+                                    onClick={() => move(index, index + 1)}
+                                    type="button"
+                                    variant="transparent"
+                                >
+                                    <ArrowDownMini />
+                                </IconButton>
+                                {mayRemove && (
+                                    <IconButton
+                                        aria-label={t('order.remove', { name })}
+                                        onClick={() =>
+                                            onChange(
+                                                items.filter(
+                                                    (_, other) => other !== index,
+                                                ),
+                                            )
+                                        }
+                                        type="button"
+                                        variant="transparent"
+                                    >
+                                        <Trash />
+                                    </IconButton>
+                                )}
+                            </div>
                             {below?.(item, index)}
                         </li>
                     );

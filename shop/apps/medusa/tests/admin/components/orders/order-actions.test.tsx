@@ -28,7 +28,9 @@ const { info, prompt, staff, success, warning } = vi.hoisted(() => ({
 vi.mock('@medusajs/ui', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@medusajs/ui')>()),
     toast: { info, success, warning },
-    usePrompt: () => prompt,
+}));
+vi.mock('../../../../src/admin/components/access/ask-question.tsx', () => ({
+    askQuestion: prompt,
 }));
 
 vi.mock('react-i18next', () => ({
@@ -178,7 +180,7 @@ describe('the buttons of an order', () => {
         expect(prompt.mock.calls[0]?.[0]).toMatchObject({
             cancelText: 'cancel.back',
             confirmText: expect.stringMatching(/confirmPaid €\s25,00/),
-            variant: 'confirmation',
+            lines: ['Bestelling #1042'],
         });
         expect(success).not.toHaveBeenCalled();
     });

@@ -37,14 +37,6 @@ vi.mock('~/features/order', () =>
     vi.importActual('~/features/order/order-lines'),
 );
 
-const SAUCE = {
-    choiceId: 'garlic',
-    groupId: 'sauce',
-    groupTitle: 'Saus',
-    label: 'Knoflooksaus',
-    priceCents: 0,
-};
-
 const onRemove = vi.fn();
 
 function show(changes: Partial<CartPackage> = {}): HTMLElement {
@@ -98,7 +90,7 @@ describe('PackageLine', () => {
     });
 
     it('opens the window when a dish has choices', () => {
-        show({ lines: [sampleLine('one', { choices: [SAUCE] })] });
+        show({ lines: [sampleLine('one', { hasChoices: true })] });
         fireEvent.click(
             screen.getByRole('button', { name: 'Wijzigen: Samen' }),
         );
@@ -111,7 +103,7 @@ describe('PackageLine', () => {
 
     it('explains a package that is gone', () => {
         const { textContent } = show({
-            lines: [sampleLine('one', { choices: [SAUCE] })],
+            lines: [sampleLine('one', { hasChoices: true })],
             problems: [{ code: 'package_gone', values: {} }],
         });
         expect(textContent).toContain('Dit pakket is niet meer beschikbaar.');

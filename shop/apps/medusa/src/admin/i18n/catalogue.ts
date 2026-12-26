@@ -470,6 +470,47 @@ export const catalogue = {
         title: 'Keuzes',
         titleHint: 'Klanten lezen deze naam boven de keuzes.',
     },
+    export: 'Exporteren',
+    import: {
+        agree: '{{amount}} gerechten opslaan',
+        amounts: {
+            changed: '{{amount}} gewijzigd.',
+            new: '{{amount}} nieuw.',
+            unchanged: '{{amount}} hetzelfde.',
+            wrong: '{{amount}} fout.',
+        },
+        change: '{{column}}: {{from}} wordt {{to}}',
+        done: 'Opgeslagen: {{made}} nieuw en {{changed}} gewijzigd.',
+        empty: 'leeg',
+        faults: {
+            invalid: 'dit klopt niet',
+            missing_cells: 'deze rij mist cellen',
+            required: 'dit is nog leeg',
+            too_long: 'dit is te lang',
+            twice_in_file: '"{{value}}" staat twee keer in het bestand',
+            unknown_name: '"{{value}}" bestaat niet',
+        },
+        file: 'Kies een bestand',
+        hint: 'Een CSV-bestand van hoogstens 2 MB en 1000 rijen. Begin met een export, dan kloppen de kolommen. Je ziet eerst wat er verandert.',
+        more: 'Meer rijen tonen',
+        nothing: 'Er verandert niets.',
+        repairFirst:
+            'Verbeter eerst de foute rijen in je bestand en kies het opnieuw. Er is niets veranderd.',
+        results: {
+            changed: 'Gewijzigd',
+            new: 'Nieuw',
+            unchanged: 'Hetzelfde',
+            wrong: 'Fout',
+        },
+        row: 'Rij {{number}}: {{name}}',
+        title: 'Importeren',
+        wait: 'We lezen het bestand. Dit kan even duren.',
+        wrong: {
+            columns: 'Deze kolommen kennen we niet: {{names}}.',
+            file: 'Dit bestand is leeg of groter dan 2 MB.',
+            rows: 'Dit bestand heeft meer dan 1000 rijen.',
+        },
+    },
     listOrder: {
         dish: 'Gerechten',
         empty: 'Hier staat nog niets.',
@@ -655,6 +696,13 @@ export const catalogue = {
         restore: 'Terugzetten',
         restored: 'De eerdere versie is teruggezet.',
         title: 'Eerdere versies',
+    },
+};
+
+export const dishPageTexts = {
+    products: {
+        attributes: 'Maten en gewicht',
+        editAttributes: 'Maten en gewicht aanpassen',
     },
 };
 

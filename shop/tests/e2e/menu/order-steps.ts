@@ -3,7 +3,14 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '../fixtures/shop.ts';
 
 const COUNT_COOKIE = 'mino_cart_count';
+const WINDOWS =
+    '[role=dialog]:not([data-consent-notice], [data-slot=toast])';
+const FORM_OR_WAITING = 'form, [aria-busy]';
 const ORDER = /^(?:Bestellen|Stel samen|Hele pakket|In winkelmandje)/;
+
+export function openWindow(page: Page): Locator {
+    return page.locator(WINDOWS);
+}
 
 export class OrderSteps {
     public readonly close: Locator;
@@ -11,7 +18,9 @@ export class OrderSteps {
     public readonly window: Locator;
 
     public constructor(public readonly page: Page) {
-        this.window = page.getByRole('dialog');
+        this.window = page
+            .getByRole('dialog')
+            .filter({ has: page.locator(FORM_OR_WAITING) });
         this.close = this.window.getByRole('button', { name: 'Sluiten' });
         this.submit = this.window.locator('button[type=submit]');
     }
