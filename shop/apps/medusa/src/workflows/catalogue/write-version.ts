@@ -331,7 +331,12 @@ async function writeOne(
         .slice(KEPT_VERSIONS - 1)
         .map(({ created_at, deleted_at, updated_at, ...row }) => row);
     if (removed.length > 0) {
-        await dishes.deleteCatalogueVersions(removed.map(({ id }) => id));
+        try {
+            await dishes.deleteCatalogueVersions(removed.map(({ id }) => id));
+        } catch (error) {
+            await dishes.deleteCatalogueVersions(made.id);
+            throw error;
+        }
     }
     return { madeIds: [made.id], removed };
 }
