@@ -40,6 +40,10 @@ function pieces(count: number): string {
     return count === 1 ? '1 stuk' : `${count} stuks`;
 }
 
+function namesOf(named: readonly { readonly name: string }[]): string {
+    return named.map(({ name }) => name).join(', ');
+}
+
 const TEXTS: Texts = {
     [ProblemCode.OrderingOff]: ({ reopensAt }) =>
         reopensAt === null
@@ -151,6 +155,10 @@ const TEXTS: Texts = {
         `Dit kan nu niet.${whoAndWhen(now)}`,
     [ProblemCode.ChangedMeanwhile]: (now) =>
         `Dit is intussen veranderd.${whoAndWhen(now)} Open het opnieuw.`,
+    [ProblemCode.StillUsed]: ({ by }) =>
+        `Dit wordt nog gebruikt door ${namesOf(by)}.`,
+    [ProblemCode.ConditionCircle]: ({ groups }) =>
+        `Deze keuzegroepen wachten op elkaar: ${namesOf(groups)}.`,
     [ProblemCode.LinkUsed]: () => 'Deze link is al gebruikt.',
     [ProblemCode.LinkExpired]: () => 'Deze link is verlopen.',
     [ProblemCode.LinkUnknown]: () => 'Deze link werkt niet.',

@@ -4,6 +4,7 @@ import {
     CacheName,
     categoryCacheName,
     dishCacheName,
+    isCacheName,
     packageCacheName,
     pageCacheName,
 } from '~/server/cache-names';
@@ -14,6 +15,7 @@ describe('cache names', () => {
             'menu',
             'settings',
             'hours',
+            'content',
             'menus',
             'site',
             'redirects',
@@ -22,5 +24,10 @@ describe('cache names', () => {
         expect(packageCacheName('1')).toBe('package:1');
         expect(categoryCacheName('1')).toBe('category:1');
         expect(pageCacheName('1')).toBe('page:1');
+    });
+
+    it('are told apart from other words', () => {
+        expect(['menu', 'content', 'page:1'].every(isCacheName)).toBe(true);
+        expect(['', 'page', 'page:', 'order:1'].some(isCacheName)).toBe(false);
     });
 });

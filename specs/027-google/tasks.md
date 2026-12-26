@@ -6,7 +6,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group A: The connection
 
-- [ ] **P27-T001 The client**
+- [x] **P27-T001 The client**
   - Files: `apps/medusa/src/lib/google/client.ts`, `permissions.ts`, `connection.ts`, `errors.ts` in the same folder
   - Does: `googleClient(permission)` on `google-auth-library`, the four permissions, reading and saving the encrypted connection, the fingerprint, 30 seconds at most, errors without texts of Google, refusal outside live, a pretend Google for the local shop. Merged first, because P19 uses it
   - Lines: `FR-060`

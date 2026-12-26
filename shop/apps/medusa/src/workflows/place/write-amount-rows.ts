@@ -162,7 +162,7 @@ async function insertRows(
     );
 }
 
-export async function writeRows(
+async function writeRows(
     scope: MedusaContainer,
     input: NewAmountRows,
 ): Promise<WrittenRows | null> {
@@ -222,19 +222,37 @@ export const readFirstSale = createStep(
     },
 );
 
+async function takeRowsBack(
+    scope: MedusaContainer,
+    written: readonly WrittenRows[],
+): Promise<void> {
+    for (const rows of written.toReversed()) {
+        await insertRows(scope, {
+            ...rows,
+            sourceId: `${rows.sourceId}${UNDONE}`,
+            rows: oppositeRows(rows.rows),
+        });
+    }
+}
+
 export const writeAmountRows = createStep(
     'write-amount-rows',
-    async (input: NewAmountRows, { container }) => {
-        const written = await writeRows(container, input);
-        return new StepResponse({ isNew: written !== null }, written);
+    async (bookings: readonly NewAmountRows[], { container }) => {
+        const written: WrittenRows[] = [];
+        try {
+            for (const booking of bookings) {
+                const rows = await writeRows(container, booking);
+                if (rows) {
+                    written.push(rows);
+                }
+            }
+        } catch (error) {
+            await takeRowsBack(container, written);
+            throw error;
+        }
+        return new StepResponse({ isNew: written.length > 0 }, written);
     },
     async (written, { container }) => {
-        if (written) {
-            await insertRows(container, {
-                ...written,
-                sourceId: `${written.sourceId}${UNDONE}`,
-                rows: oppositeRows(written.rows),
-            });
-        }
+        await takeRowsBack(container, written ?? []);
     },
 );

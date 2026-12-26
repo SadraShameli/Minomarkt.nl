@@ -7,6 +7,10 @@
     "exports": {
         ".": "./src/index.ts",
         "./clean": "./src/clean.ts",
+        "./measuring": "./src/measuring.ts",
+        "./profile": "./src/profile.ts",
+        "./redis": "./src/redis.ts",
+        "./sentry": "./src/sentry.ts",
         "./stores": "./src/stores.ts"
     },
     "scripts": {

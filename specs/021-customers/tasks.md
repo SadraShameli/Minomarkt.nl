@@ -6,13 +6,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Finding
 
-- [ ] **P21-T001** Finding people: accounts and guests, name, email, phone in every way of typing, joined to one result per person
+- [x] **P21-T001** Finding people: accounts and guests, name, email, phone in every way of typing, joined to one result per person
   - Files: `shop/apps/medusa/src/workflows/customers/read/find-people.ts`, `shop/apps/medusa/src/workflows/customers/read/find-people.test.ts`
   - Lines: FR-036; Find or download the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005
   - Done when: Scenario 1; at most 24; two spellings of an address are one person
 
-- [ ] **P21-T002** [P] One person: contact, counts, balance, next expiry, orders, points history
+- [x] **P21-T002** [P] One person: contact, counts, balance, next expiry, orders, points history
   - Files: `shop/apps/medusa/src/workflows/customers/read/person.ts`, `shop/apps/medusa/src/workflows/customers/read/person-orders.ts`, `shop/apps/medusa/src/workflows/customers/read/points-history.ts`, `shop/apps/medusa/src/workflows/customers/read/person.test.ts`
   - Lines: FR-036; FR-031
   - Waits for: P02-T001 to T011; P03-T003, T005

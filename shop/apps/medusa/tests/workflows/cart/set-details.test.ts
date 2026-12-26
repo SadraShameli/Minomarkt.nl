@@ -28,15 +28,15 @@ const cartWithCoupon = {
 
 describe('the details of a cart', () => {
     it('change one by one and leave the rest alone', () => {
-        expect(planDetails(cart, { firstName: 'Test' }, ORDERING, NOW)).toEqual(
-            {
-                contact: {
-                    shipping_address: { first_name: 'Test', id: 'address_1' },
-                },
-                notes: {},
-                refresh: 'none',
+        expect(
+            planDetails(cart, { firstName: 'Test' }, ORDERING, NOW),
+        ).toMatchObject({
+            contact: {
+                shipping_address: { first_name: 'Test', id: 'address_1' },
             },
-        );
+            notes: {},
+            refresh: null,
+        });
         expect(
             planDetails(
                 cart,
@@ -44,10 +44,10 @@ describe('the details of a cart', () => {
                 ORDERING,
                 NOW,
             ),
-        ).toEqual({
+        ).toMatchObject({
             contact: {},
             notes: { method: null, note: 'Graag warm', way: 'cash' },
-            refresh: 'none',
+            refresh: null,
         });
     });
 
@@ -84,25 +84,34 @@ describe('calculating again', () => {
                 ordering,
                 NOW,
             ).refresh;
-        expect(refreshOf(ORDERING, SATURDAY.day)).toBe('none');
-        expect(refreshOf(BY_PICKUP_DAY, SATURDAY.day)).toBe('vat');
-        expect(refreshOf(BY_PICKUP_DAY, '2026-12-30')).toBe('none');
+        expect(refreshOf(ORDERING, SATURDAY.day)).toBeNull();
+        expect(refreshOf(BY_PICKUP_DAY, SATURDAY.day)).toEqual({
+            newVat: true,
+            promoCodes: null,
+        });
+        expect(refreshOf(BY_PICKUP_DAY, '2026-12-30')).toBeNull();
         expect(
             refreshOf(BY_PICKUP_DAY, SATURDAY.day, {
                 ...cart,
                 notes: { ...NEW_NOTES, pickup: SATURDAY },
             }),
-        ).toBe('none');
+        ).toBeNull();
     });
 
     it('asks the coupons again for another person', () => {
         const refreshOf = (details: { email?: string; phone?: string }) =>
             planDetails(cartWithCoupon, details, ORDERING, NOW).refresh;
-        expect(refreshOf({ email: 'ander@example.test' })).toBe('coupons');
-        expect(refreshOf({ phone: '0687654321' })).toBe('coupons');
-        expect(refreshOf({ email: 'gast@example.test' })).toBe('none');
+        expect(refreshOf({ email: 'ander@example.test' })).toEqual({
+            newVat: false,
+            promoCodes: null,
+        });
+        expect(refreshOf({ phone: '0687654321' })).toEqual({
+            newVat: false,
+            promoCodes: null,
+        });
+        expect(refreshOf({ email: 'gast@example.test' })).toBeNull();
         expect(
             planDetails(cart, { email: '' }, ORDERING, NOW).refresh,
-        ).toBe('none');
+        ).toBeNull();
     });
 });

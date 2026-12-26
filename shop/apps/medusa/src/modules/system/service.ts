@@ -148,6 +148,55 @@ export interface SearchedWords {
     readonly words: string;
 }
 
+const CLAIM_OUTSIDE_COPY = `
+    insert into "outside_copy" as "copy" (
+        "id", "service", "subject", "lease_until"
+    ) values (?, ?, ?, now() + interval '10 minutes')
+    on conflict ("service", "subject") where "deleted_at" is null
+    do update set
+        "asked_again" = "copy"."lease_until" >= now(),
+        "lease_until" = case
+            when "copy"."lease_until" >= now() then "copy"."lease_until"
+            else now() + interval '10 minutes'
+        end,
+        "updated_at" = now()
+    returning "asked_again" as "is_busy", xmax = 0 as "is_new"
+`;
+
+const RELEASE_OUTSIDE_COPY = `
+    update "outside_copy" set
+        "lease_until" = case
+            when "asked_again" and ?::boolean
+                then now() + interval '10 minutes'
+        end,
+        "asked_again" = false,
+        "updated_at" = now()
+    where "service" = ? and "subject" = ? and "deleted_at" is null
+    returning "lease_until" is not null as "goes_on"
+`;
+
+const REMOVE_EMPTY_COPY = `
+    delete from "outside_copy"
+    where "service" = ? and "subject" = ?
+        and "lease_until" is null
+        and "sent_at" is null
+        and "next_attempt_at" is null
+        and "error" is null
+`;
+
+export const CopyClaim = {
+    Busy: 'busy',
+    Known: 'known',
+    New: 'new',
+} as const;
+
+export type CopyClaim = (typeof CopyClaim)[keyof typeof CopyClaim];
+
+interface CopyName {
+    readonly service: OutsideCopyService;
+    readonly subject: string;
+}
+
 export interface WaitingCopies {
     readonly nextAttemptAt: Date;
     readonly service: OutsideCopyService;
@@ -393,6 +442,49 @@ export class SystemService extends MedusaService({
             await this.baseRepository_.transaction<SqlEntityManager>(
                 (manager) => manager.execute(COUNT_MESSAGES, [from, until]),
             ),
+        );
+    }
+
+    async claimOutsideCopy({
+        service,
+        subject,
+    }: CopyName): Promise<CopyClaim> {
+        const [row] = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ is_busy: boolean; is_new: boolean }[]>(
+                CLAIM_OUTSIDE_COPY,
+                [generateEntityId(undefined, 'outcopy'), service, subject],
+            ),
+        );
+        if (!row || row.is_busy) {
+            return CopyClaim.Busy;
+        }
+        return row.is_new ? CopyClaim.New : CopyClaim.Known;
+    }
+
+    releaseOutsideCopy(
+        { service, subject }: CopyName,
+        {
+            mayGoOn,
+            removesEmpty,
+        }: { readonly mayGoOn: boolean; readonly removesEmpty: boolean },
+    ): Promise<boolean> {
+        return this.baseRepository_.transaction<SqlEntityManager>(
+            async (manager) => {
+                const [row] = await manager.execute<{ goes_on: boolean }[]>(
+                    RELEASE_OUTSIDE_COPY,
+                    [mayGoOn, service, subject],
+                );
+                const goesOn = row?.goes_on ?? false;
+                if (removesEmpty && !goesOn) {
+                    await manager.execute(REMOVE_EMPTY_COPY, [
+                        service,
+                        subject,
+                    ]);
+                }
+                return goesOn;
+            },
         );
     }
 

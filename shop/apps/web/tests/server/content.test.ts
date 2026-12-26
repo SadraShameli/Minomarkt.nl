@@ -1,0 +1,577 @@
+import type { Block, Field } from 'payload';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as z from 'zod';
+
+import {
+    readAddressesOfOldRecords,
+    readArticle,
+    readArticles,
+    readGlobal,
+    readMenuDesigns,
+    noteUnknownAddress,
+    readMenus,
+    readOldPhoto,
+    readPage,
+    readPageById,
+    readPageLinks,
+    readPages,
+    readQuestions,
+    readRedirects,
+    readSite,
+} from '~/server/content';
+
+type Row = Readonly<Record<string, unknown>>;
+
+const { find, findGlobal, getPayload, readMenu, tagsOf } = vi.hoisted(() => ({
+    find: vi.fn(),
+    findGlobal: vi.fn(),
+    getPayload: vi.fn(),
+    readMenu: vi.fn(),
+    tagsOf: new Map<string, readonly string[]>(),
+}));
+
+vi.mock('next/cache', () => ({
+    unstable_cache: (
+        read: () => Promise<unknown>,
+        [name = '']: string[],
+        { tags }: { tags: string[] },
+    ) => {
+        tagsOf.set(name, tags);
+        return read;
+    },
+}));
+vi.mock('payload', async (load) => ({
+    ...(await load<typeof import('payload')>()),
+    getPayload,
+}));
+vi.mock('~/environment', () => ({ environment: {} }));
+vi.mock('~/payload.config', () => ({
+    default: Promise.resolve({
+        globals: [
+            {
+                flattenedFields: [
+                    { name: 'title', type: 'text' },
+                    { hidden: true, name: 'secret', type: 'text' },
+                ],
+                slug: 'footer',
+            },
+        ],
+    }),
+}));
+vi.mock('~/server/shop', () => ({
+    isProblem: (answer: object) => 'code' in answer,
+    readMenu,
+}));
+vi.mock('~/content/lists/made', () => {
+    const button: Field = {
+        custom: { view: 'link' },
+        fields: [],
+        name: 'button',
+        type: 'group',
+    };
+    const block: Block = {
+        fields: [
+            { name: 'title', type: 'text' },
+            { hidden: true, name: 'secret', type: 'text' },
+            button,
+            { name: 'photo', relationTo: 'media', type: 'upload' },
+            {
+                hasMany: true,
+                name: 'questions',
+                relationTo: 'questions',
+                type: 'relationship',
+            },
+        ],
+        slug: 'opening',
+    };
+    return {
+        blocks: [block],
+        designs: [
+            {
+                fields: [{ name: 'classic_title', type: 'text' }],
+                label: 'Klassiek',
+                slug: 'classic',
+            },
+        ],
+    };
+});
+
+const DAY = '2027-01-09T12:00:00.000Z';
+const LIVE = { _status: 'published', updatedAt: DAY };
+const DRAFT = { _status: 'draft', updatedAt: DAY };
+
+const ABOUT = { ...LIVE, address: 'over-ons', id: 1, title: 'Over ons' };
+const PLANNED = { ...DRAFT, address: 'gepland', id: 2, title: 'Gepland' };
+const CLOSED = {
+    ...LIVE,
+    address: 'geheim',
+    blocks: [{ blockType: 'opening', id: 'a', title: 'Verborgen zin' }],
+    id: 3,
+    password: 'sesam',
+    title: 'Geheim',
+};
+const OLD_PHOTO = '/wp-content/uploads/2025/01/pizza.jpg';
+const PHOTO = {
+    alternativeText: 'Pizza',
+    height: 800,
+    id: 7,
+    url: '/api/media/file/pizza.webp',
+    width: 1200,
+};
+
+function textOf(...children: unknown[]) {
+    return { root: { children, type: 'root' } };
+}
+
+function words(text: string) {
+    return { children: [{ text, type: 'text' }], type: 'paragraph' };
+}
+
+let stored: Record<string, readonly Row[]>;
+let globals: Record<string, Row>;
+
+function fits(row: Row, where: Row): boolean {
+    return Object.entries(where).every(([name, rule]) => {
+        if (name === 'and') {
+            return (rule as Row[]).every((one) => fits(row, one));
+        }
+        if (name === 'or') {
+            return (rule as Row[]).some((one) => fits(row, one));
+        }
+        const value = row[name] ?? null;
+        return Object.entries(rule as Row).every(([test, wanted]) =>
+            test === 'exists'
+                ? (value !== null) === wanted
+                : String(value) === String(wanted),
+        );
+    });
+}
+
+beforeEach(() => {
+    tagsOf.clear();
+    stored = { pages: [ABOUT, PLANNED, CLOSED] };
+    globals = {};
+    find.mockImplementation(
+        ({ collection, where = {} }: { collection: string; where?: Row }) =>
+            Promise.resolve({
+                docs: (stored[collection] ?? []).filter((row) =>
+                    fits(row, where),
+                ),
+            }),
+    );
+    findGlobal.mockImplementation(({ slug }: { slug: string }) =>
+        Promise.resolve(globals[slug] ?? {}),
+    );
+    getPayload.mockResolvedValue({ find, findGlobal });
+    readMenu.mockResolvedValue({
+        categories: [{ address: 'pizzas', id: 'cat_1' }],
+        dishes: [{ address: 'kebab', id: 'prod_1' }],
+        packages: [{ address: 'gezin', id: 'pack_1' }],
+    });
+});
+
+describe('a page', () => {
+    it('is found by its address and by its number', async () => {
+        const page = await readPage('/over-ons/');
+        expect(page).toMatchObject({
+            address: '/over-ons/',
+            id: '1',
+            needsPassword: false,
+            title: 'Over ons',
+        });
+        await expect(readPageById('1')).resolves.toEqual(page);
+    });
+
+    it.each(['/gepland/', '/weg/', 'over-ons'])(
+        'is nothing at %s',
+        async (address) => {
+            await expect(readPage(address)).resolves.toBeNull();
+        },
+    );
+
+    it('tells only its name when it has a password', async () => {
+        const page = await readPage('/geheim/');
+        expect(page).toEqual({
+            address: '/geheim/',
+            id: '3',
+            needsPassword: true,
+            title: 'Geheim',
+            updatedAt: DAY,
+        });
+        expect(JSON.stringify(await readPages())).not.toContain('sesam');
+    });
+
+    it('stays closed when the password came after the list', async () => {
+        find.mockResolvedValueOnce({ docs: [{ ...CLOSED, password: '' }] });
+        await expect(readPage('/geheim/')).resolves.toBeNull();
+    });
+
+    it('stands at / for the home page', async () => {
+        stored.pages = [{ ...ABOUT, address: '/' }];
+        await expect(readPage('/')).resolves.toMatchObject({ address: '/' });
+    });
+
+    it('starts the clock for planned pages and has its cache names', async () => {
+        await readPage('/over-ons/');
+        expect(getPayload).toHaveBeenCalledWith(
+            expect.objectContaining({ cron: true }),
+        );
+        expect(tagsOf.get('page 1')).toEqual(['content', 'page:1']);
+    });
+
+    it('shows its blocks without hidden fields', async () => {
+        const block = {
+            blockType: 'opening',
+            button: {
+                category: 'cat_1',
+                kind: 'category',
+                look: 'link',
+                text: 'Bestel',
+            },
+            id: 'a',
+            photo: PHOTO,
+            questions: [
+                { ...LIVE, id: 4, question: 'Halal?' },
+                { ...DRAFT, id: 5, question: 'Nog niet' },
+                6,
+            ],
+            secret: 'x',
+            title: 'Hoi',
+        };
+        const unknown = { blockType: 'gone', id: 'b' };
+        stored.pages = [{ ...ABOUT, blocks: [block, unknown] }];
+        const page = await readPage('/over-ons/');
+        expect(page).toMatchObject({
+            blocks: [
+                {
+                    blockType: 'opening',
+                    button: {
+                        address: '/product-category/pizzas/',
+                        id: 'cat_1',
+                        kind: 'category',
+                        look: 'link',
+                        newTab: false,
+                        text: 'Bestel',
+                    },
+                    id: 'a',
+                    photo: { address: PHOTO.url, id: '7' },
+                    questions: [{ address: null, id: '4', name: 'Halal?' }],
+                    title: 'Hoi',
+                },
+            ],
+        });
+        expect(JSON.stringify(page)).not.toContain('secret');
+    });
+});
+
+describe('a text', () => {
+    function textLink(value: unknown) {
+        return {
+            children: [{ text: 'hier', type: 'text' }],
+            fields: {
+                doc: { relationTo: 'pages', value },
+                linkType: 'internal',
+            },
+            type: 'link',
+        };
+    }
+
+    async function answerWith(...nodes: unknown[]) {
+        stored.questions = [
+            { ...LIVE, answer: textOf(...nodes), id: 1, question: 'Waar?' },
+        ];
+        const [question] = await readQuestions();
+        return question?.answer?.root.children;
+    }
+
+    it('links to the address of a page that is live', async () => {
+        await expect(answerWith(textLink(ABOUT))).resolves.toEqual([
+            {
+                children: [{ text: 'hier', type: 'text' }],
+                fields: {
+                    linkType: 'custom',
+                    newTab: false,
+                    url: '/over-ons/',
+                },
+                type: 'link',
+            },
+        ]);
+    });
+
+    it.each([
+        ['a draft', PLANNED],
+        ['a page that is gone', 9],
+    ])('keeps only the words of a link to %s', async (_, value) => {
+        await expect(answerWith(textLink(value))).resolves.toEqual([
+            { text: 'hier', type: 'text' },
+        ]);
+    });
+
+    it('leaves out a photo that is gone', async () => {
+        await expect(
+            answerWith(
+                { type: 'upload', value: 7 },
+                { type: 'upload', value: PHOTO },
+            ),
+        ).resolves.toMatchObject([{ value: { address: PHOTO.url } }]);
+    });
+});
+
+describe('articles', () => {
+    const ARTICLE = {
+        ...LIVE,
+        address: 'kebab',
+        date: DAY,
+        id: 1,
+        text: textOf(words('Eerste zin.'), words('Tweede zin.')),
+        title: 'Kebab',
+        topic: { address: 'eten', id: 2, name: 'Eten' },
+    };
+
+    it('have the start of the text when there is no summary', async () => {
+        stored.articles = [ARTICLE, { ...ARTICLE, ...DRAFT, id: 2 }];
+        await expect(readArticles()).resolves.toEqual([
+            {
+                address: '/kennisbank/kebab/',
+                date: DAY,
+                id: '1',
+                photo: null,
+                summary: 'Eerste zin. Tweede zin.',
+                title: 'Kebab',
+                topic: { address: 'eten', id: '2', name: 'Eten' },
+                updatedAt: DAY,
+            },
+        ]);
+    });
+
+    it('cut a long text after 30 words', async () => {
+        const text = textOf(words('woord '.repeat(31)));
+        stored.articles = [{ ...ARTICLE, text }];
+        const [article] = await readArticles();
+        expect(article?.summary).toBe(`${'woord '.repeat(30).trim()}…`);
+    });
+
+    it('give text and search texts one by one', async () => {
+        const meta = { description: null, title: 'Zoektitel' };
+        stored.articles = [{ ...ARTICLE, meta, summary: 'Kort' }];
+        await expect(
+            readArticle('/kennisbank/kebab/'),
+        ).resolves.toMatchObject({
+            searchDescription: '',
+            searchTitle: 'Zoektitel',
+            summary: 'Kort',
+            text: { root: { type: 'root' } },
+        });
+    });
+});
+
+describe('menus', () => {
+    it('leave out what leads nowhere', async () => {
+        stored.menus = [
+            {
+                id: 1,
+                items: [
+                    {
+                        children: [
+                            { dish: 'prod_1', kind: 'dish', text: 'Kebab' },
+                            { dish: 'gone', kind: 'dish', text: 'Weg' },
+                        ],
+                        kind: 'page',
+                        page: ABOUT,
+                        showPackages: true,
+                        text: 'Over ons',
+                    },
+                    { kind: 'page', page: PLANNED, text: 'Gepland' },
+                ],
+                place: 'main',
+            },
+        ];
+        const menus = await readMenus();
+        expect(menus).toMatchObject({
+            footer: [],
+            legal: [],
+            main: [
+                {
+                    children: [{ link: { address: '/product/kebab/' } }],
+                    link: { address: '/over-ons/', text: 'Over ons' },
+                    showMenuSections: false,
+                    showPackages: true,
+                },
+            ],
+        });
+        expect(menus.main).toHaveLength(1);
+        expect(menus.main[0]?.children).toHaveLength(1);
+        expect(tagsOf.get('all menus')).toEqual(['content', 'menus']);
+    });
+
+    it('keep their other links when Medusa is silent', async () => {
+        readMenu.mockResolvedValue({ code: 'busy', values: {} });
+        const items = [
+            { dish: 'prod_1', kind: 'dish', text: 'Kebab' },
+            { kind: 'own_address', text: 'Bel', url: 'tel:+31600000000' },
+        ];
+        stored.menus = [{ id: 1, items, place: 'footer' }];
+        const { footer } = await readMenus();
+        expect(footer.map(({ link }) => link.text)).toEqual(['Bel']);
+    });
+});
+
+describe('page links', () => {
+    it('use the chosen page', async () => {
+        stored.pages = [ABOUT, { ...ABOUT, address: 'wij', id: 8 }];
+        globals['page-links'] = { about: { ...ABOUT, address: 'wij', id: 8 } };
+        const { about } = await readPageLinks();
+        expect(about).toMatchObject({ address: '/wij/', id: '8' });
+    });
+
+    it.each([
+        ['nothing', null],
+        ['a draft', PLANNED],
+        ['a page that is gone', 9],
+    ])('use the usual address for %s', async (_, about) => {
+        globals['page-links'] = { about };
+        const links = await readPageLinks();
+        expect(links.about).toMatchObject({ address: '/over-ons/', id: '1' });
+        expect(links.contact).toBeNull();
+    });
+});
+
+describe('the other doors', () => {
+    it('give the icon and the picture of the site', async () => {
+        globals.site = { icon: PHOTO, socialPhoto: null };
+        await expect(readSite()).resolves.toMatchObject({
+            icon: { id: '7' },
+            socialPhoto: null,
+        });
+        expect(tagsOf.get('global site')).toEqual(['content', 'site']);
+    });
+
+    it('give a global of another part without its hidden fields', async () => {
+        globals.footer = { secret: 'x', title: 'Volg ons' };
+        await expect(
+            readGlobal('footer', z.looseObject({ title: z.string() })),
+        ).resolves.toEqual({ title: 'Volg ons' });
+        await expect(readGlobal('gone', z.unknown())).rejects.toThrow('gone');
+    });
+
+    it('give designs that are on, with their own settings', async () => {
+        const design = {
+            ...LIVE,
+            classic: { classic_title: 'Menu' },
+            creme: { creme_title: 'Oud' },
+            design: 'classic',
+            id: 1,
+            name: 'Bord',
+            on: true,
+        };
+        stored['menu-designs'] = [design, { ...design, id: 2, on: false }];
+        await expect(readMenuDesigns()).resolves.toEqual([
+            {
+                design: 'classic',
+                id: '1',
+                name: 'Bord',
+                settings: { classic_title: 'Menu' },
+            },
+        ]);
+    });
+
+    it('give each kind of redirect that is on', async () => {
+        const row = { madeBy: 'owner', on: true };
+        const reference = { relationTo: 'pages', value: PLANNED };
+        stored.redirects = [
+            { ...row, from: '/a/', to: { type: 'custom', url: '/b/' } },
+            { ...row, from: '/c/', to: { reference, type: 'reference' } },
+            {
+                ...row,
+                from: '/d/',
+                to: { dish: 'prod_1', shopKind: 'dish', type: 'shop' },
+            },
+            { from: '/e/', madeBy: 'move', on: false, to: {} },
+        ];
+        const redirects = await readRedirects();
+        expect(redirects.map(({ goal }) => goal)).toEqual([
+            { address: '/b/', type: 'address' },
+            { collection: 'pages', record: null, type: 'content' },
+            { id: 'prod_1', kind: 'dish', type: 'shop' },
+        ]);
+    });
+
+    it('know the old numbers and the old photos', async () => {
+        stored.pages = [
+            { ...ABOUT, oldId: 12 },
+            { ...PLANNED, oldId: 13 },
+        ];
+        stored.media = [{ ...PHOTO, oldAddress: OLD_PHOTO, oldId: 40 }];
+        await expect(readAddressesOfOldRecords()).resolves.toEqual(
+            new Map([[12, '/over-ons/']]),
+        );
+        await expect(
+            readOldPhoto({ oldAddress: OLD_PHOTO }),
+        ).resolves.toMatchObject({ id: '7' });
+        await expect(readOldPhoto({ oldId: 40 })).resolves.toMatchObject({
+            id: '7',
+        });
+        await expect(readOldPhoto({ oldId: 41 })).resolves.toBeNull();
+    });
+});
+
+describe('an unknown address', () => {
+    const payload = {
+        count: vi.fn(),
+        create: vi.fn(),
+        db: { updateOne: vi.fn() },
+        delete: vi.fn(),
+        find,
+    };
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        getPayload.mockResolvedValue(payload);
+        payload.count.mockResolvedValue({ totalDocs: 1 });
+        payload.db.updateOne.mockResolvedValue(null);
+    });
+
+    it('is counted again when it is known', async () => {
+        payload.db.updateOne.mockResolvedValue({ id: 1 });
+        await noteUnknownAddress('/weg/');
+        expect(payload.db.updateOne).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ times: { $inc: 1 } }),
+                where: { address: { equals: '/weg/' } },
+            }),
+        );
+        expect(payload.create).not.toHaveBeenCalled();
+    });
+
+    it('is stored the first time', async () => {
+        await noteUnknownAddress('/weg/');
+        expect(payload.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ address: '/weg/', times: 1 }),
+            }),
+        );
+        expect(payload.delete).not.toHaveBeenCalled();
+    });
+
+    it('is counted when someone else stored it just before', async () => {
+        payload.create.mockRejectedValue(new Error('Not unique'));
+        payload.db.updateOne
+            .mockResolvedValueOnce(null)
+            .mockResolvedValueOnce({ id: 1 });
+        await expect(noteUnknownAddress('/weg/')).resolves.toBeUndefined();
+        payload.db.updateOne.mockResolvedValue(null);
+        await expect(noteUnknownAddress('/weg/')).rejects.toThrow('unique');
+    });
+
+    it('pushes out the one seen least and longest ago', async () => {
+        payload.count.mockResolvedValue({ totalDocs: 2001 });
+        find.mockResolvedValue({ docs: [{ id: 5 }] });
+        await noteUnknownAddress('/weg/');
+        expect(find).toHaveBeenCalledWith(
+            expect.objectContaining({ limit: 1, sort: ['times', 'lastSeen'] }),
+        );
+        expect(payload.delete).toHaveBeenCalledWith(
+            expect.objectContaining({ where: { id: { in: [5] } } }),
+        );
+    });
+});

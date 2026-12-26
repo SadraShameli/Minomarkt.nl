@@ -2,9 +2,9 @@ import {
     type AmountsInput,
     calculateAmounts,
     changeAmounts,
+    type ChangedLine,
     type Discount,
     DiscountKind as MoneyDiscount,
-    type OrderedLine,
     type PointsRules,
     readPointsRules,
     type RefundAmounts,
@@ -370,15 +370,32 @@ function plus(first: AmountColumns, second: AmountColumns): AmountColumns {
 }
 
 function orderedLines(
+    basket: Basket,
     amounts: Amounts,
-    refunded: LineAmounts[] = [],
-): OrderedLine[] {
+    refunded: LineAmounts[],
+): ChangedLine[] {
+    const { lines } = toMoneyInput(basket, LOW_RATE);
     return amounts.lines.map((line) => {
         const before = refunded.filter((part) => part.lineId === line.lineId);
         return {
             ...line,
             refundedPieces: before.reduce((sum, part) => sum + part.pieces, 0),
             refunded: before.reduce(plus, NOTHING_REFUNDED),
+            refundedCoupons: line.coupons
+                .map(({ code }) => ({
+                    code,
+                    cents: before
+                        .flatMap(({ coupons }) => coupons)
+                        .filter((coupon) => coupon.code === code)
+                        .reduce((sum, { cents }) => sum + cents, 0),
+                }))
+                .filter(({ cents }) => cents > 0),
+            dishId:
+                lines.find(({ lineId: id }) => id === line.lineId)?.dishId ??
+                line.lineId,
+            packageKey:
+                lines.find(({ lineId: id }) => id === line.lineId)
+                    ?.packageKey ?? null,
         };
     });
 }
@@ -396,17 +413,24 @@ function targetOf({ target }: ExampleRefund): RefundTarget {
     };
 }
 
-function answerOf(refund: ExampleRefund): RefundAmounts {
-    const amounts = amountsOf(cartOf(refund.order));
-    const refunded = refund.after.flatMap((number) => {
+function refundedBefore({
+    after,
+}: Pick<ExampleRefund, 'after'>): LineAmounts[] {
+    return after.flatMap((number) => {
         const before = EXAMPLE_ORDERS.find((order) => order.number === number);
         if (before?.kind !== ExampleKind.Refund) {
             throw new Error(`No example refund ${number}`);
         }
         return answerOf(before).lines;
     });
+}
+
+function answerOf(refund: ExampleRefund): RefundAmounts {
+    const cart = cartOf(refund.order);
+    const amounts = amountsOf(cart);
+    const refunded = refundedBefore(refund);
     return refundAmounts({
-        lines: orderedLines(amounts, refunded),
+        lines: orderedLines(cart, amounts, refunded),
         target: targetOf(refund),
         owedCents: 0,
         paymentsNewestFirst: [
@@ -437,13 +461,42 @@ export function newRefund(refund: ExampleRefund): ExampleRefund['expected'] {
     };
 }
 
+function linesOf(basket: Basket): ExampleLine[] {
+    return copiesOf(basket.items).flatMap(({ lines }) => lines);
+}
+
+function idsAfterChange(before: Basket, after: Basket): Map<string, string> {
+    const free = linesOf(after).map((line, index) => ({
+        id: lineId(index),
+        line,
+    }));
+    return new Map(
+        linesOf(before).map((line, index) => {
+            const place = free.findIndex(
+                (one) =>
+                    one.line.dish === line.dish &&
+                    choicesOf(one.line).join() === choicesOf(line).join(),
+            );
+            const [same] = place === -1 ? [] : free.splice(place, 1);
+            return [lineId(index), same?.id ?? `removed-${index + 1}`];
+        }),
+    );
+}
+
 export function newChange(change: ExampleChange): ExampleChange['expected'] {
     const cart = cartOf(change.order);
     const changed = { ...cart, items: change.items };
+    const before = amountsOf(cart);
+    const newIds = idsAfterChange(cart, changed);
     const { amounts, rows, differenceCents } = changeAmounts({
-        lines: orderedLines(amountsOf(cart)),
-        newAmounts: amountsOf(changed),
-        points: pointsRulesOf(changed),
+        lines: orderedLines(cart, before, refundedBefore(change)).map(
+            (line) => ({
+                ...line,
+                lineId: newIds.get(line.lineId) ?? line.lineId,
+            }),
+        ),
+        packages: before.packages,
+        newOrder: toMoneyInput(changed, LOW_RATE),
     });
     return {
         amounts: readAmounts(changed, amounts),

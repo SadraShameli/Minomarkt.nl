@@ -5,27 +5,58 @@ import {
     type AmountsLine,
     calculateAmounts,
 } from '../src/calculate-amounts.ts';
-import type { LedgerRow } from '../src/change-amounts.ts';
+import type { ChangedLine, LedgerRow } from '../src/change-amounts.ts';
 import { addColumns, NO_AMOUNTS } from '../src/columns.ts';
-import type {
-    OrderedLine,
-    RefundAmounts,
-    RefundInput,
+import {
+    addCoupons,
+    type OrderedLine,
+    type RefundAmounts,
+    type RefundInput,
 } from '../src/refund-amounts.ts';
 import { cart, order } from './examples.ts';
 
-export function ordered({ lines }: Amounts): OrderedLine[] {
+export function ordered(
+    { lines }: Amounts,
+    cartLines: readonly AmountsLine[] = [],
+): ChangedLine[] {
     return lines.map((line) => ({
         ...line,
         refundedPieces: 0,
         refunded: NO_AMOUNTS,
+        refundedCoupons: [],
+        dishId:
+            cartLines.find(({ lineId }) => lineId === line.lineId)?.dishId ??
+            line.lineId,
+        packageKey:
+            cartLines.find(({ lineId }) => lineId === line.lineId)
+                ?.packageKey ?? null,
     }));
 }
 
-export function afterRefund(
-    lines: readonly OrderedLine[],
-    { lines: shares }: RefundAmounts,
-): OrderedLine[] {
+export function afterChange(
+    before: readonly ChangedLine[],
+    amounts: Amounts,
+    cartLines: readonly AmountsLine[] = [],
+): ChangedLine[] {
+    return ordered(amounts, cartLines).map((line) => {
+        const old = before.find(
+            ({ lineId, part }) => lineId === line.lineId && part === line.part,
+        );
+        return {
+            ...line,
+            refundedPieces: old?.refundedPieces ?? 0,
+            refunded: old?.refunded ?? NO_AMOUNTS,
+            refundedCoupons: old?.refundedCoupons ?? [],
+            dishId: old?.dishId ?? line.dishId,
+            packageKey: old?.packageKey ?? line.packageKey,
+        };
+    });
+}
+
+export function afterRefund<Line extends OrderedLine>(
+    lines: readonly Line[],
+    { lines: shares }: Pick<RefundAmounts, 'lines'>,
+): Line[] {
     return lines.map((line) => {
         const share = shares.find(
             ({ lineId, part }) => lineId === line.lineId && part === line.part,
@@ -36,6 +67,10 @@ export function afterRefund(
                   ...line,
                   refundedPieces: line.refundedPieces + share.pieces,
                   refunded: addColumns(line.refunded, share),
+                  refundedCoupons: addCoupons(
+                      line.refundedCoupons,
+                      share.coupons,
+                  ),
               };
     });
 }
