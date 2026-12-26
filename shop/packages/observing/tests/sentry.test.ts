@@ -1,11 +1,8 @@
 import { ErrorsSettings } from '@minomarkt/shared/settings/errors';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    makeReportOptions,
-    ReportSide,
-    startReports,
-} from '../src/sentry.ts';
+import { makeReportOptions, ReportSide } from '../src/report-options.ts';
+import { startReports } from '../src/sentry.ts';
 
 const DSN = 'https://invented@errors.example.test/1';
 
