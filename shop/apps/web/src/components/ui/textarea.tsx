@@ -21,7 +21,7 @@ function TextareaControl({
       id={id}
       name={name}
       value={value}
-      render={<textarea {...props} />}
+      render={<textarea {...props} {...(id !== undefined && { id })} />}
     />
   )
 }

@@ -136,7 +136,7 @@ const PAGES: readonly (readonly [string, readonly string[]])[] = [
         `/product-category/${categoryOf('burgers').address}/`,
         [...PLACED, 'CollectionPage'],
     ],
-    ['/product-tag/proef-pittig/', [...PLACED, 'CollectionPage']],
+    ['/product-tag/pittig/', [...PLACED, 'CollectionPage']],
     ['/pakketten/', [...PLACED, 'CollectionPage']],
     [dishPage('burger-tractor'), [...PLACED, 'Product']],
     [packagePage('duo'), [...PLACED, 'Product']],

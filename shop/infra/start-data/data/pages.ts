@@ -220,6 +220,7 @@ export const pages: readonly Page[] = [
         key: 'menu',
         title: 'Menu',
         address: '/menu/',
+        searchDescription: 'Het hele verzonnen menu met prijzen.',
         blocks: [
             { block: 'menu-book', categories: [{ category: 'pizzas', hasChoiceColumn: true, hasExtraChoices: true, dishes: ['pizza-kompas'], isTall: true }, { category: 'rollen', hasChoiceColumn: false, hasExtraChoices: true, dishes: ['rol-noorderwind', 'rol-tuinhek'], isTall: false }, { category: 'dranken', hasChoiceColumn: false, hasExtraChoices: false, dishes: [], isTall: false }, { category: 'aardappels', hasChoiceColumn: false, hasExtraChoices: false, dishes: ['kumpir-duinpad'], isTall: false }], showsIngredients: true, showsAllergens: true },
             { block: 'ordering-facts', title: 'Goed om te weten' },
@@ -297,12 +298,13 @@ export const pages: readonly Page[] = [
     { ...plainPage, key: 'afrekenen', title: 'Afrekenen', address: '/afrekenen/', blocks: [{ block: 'checkout', title: 'Afrekenen', text: 'Nog even en je bent klaar.' }] },
     { ...plainPage, key: 'account', title: 'Account', address: '/account/', blocks: [{ block: 'account-dashboard', title: 'Je account', text: 'Je bestellingen en je gegevens bij elkaar.' }] },
     { ...plainPage, key: 'privacybeleid', title: 'Privacybeleid', address: '/privacybeleid/', blocks: [{ block: 'accordion', title: 'Wat we bewaren', text: 'Dit is een voorbeeldtekst, niet de echte.', from: 'own', groups: [], questions: [], own: [{ question: 'Bewaren jullie iets?', answer: 'In deze proefwinkel alleen verzonnen gegevens.' }], photo: null, button: null }] },
-    { ...plainPage, key: 'cookiebeleid', title: 'Cookiebeleid', address: '/cookiebeleid/', blocks: [{ block: 'consent-switches' }, { block: 'cookie-list' }] },
+    { ...plainPage, key: 'cookiebeleid', title: 'Cookiebeleid', address: '/cookiebeleid/', searchDescription: 'Welke verzonnen cookies we gebruiken.', blocks: [{ block: 'consent-switches' }, { block: 'cookie-list' }] },
     {
         ...plainPage,
         key: 'vragen',
         title: 'Vragen',
         address: '/vragen/',
+        searchDescription: 'Antwoorden op verzonnen vragen.',
         blocks: [
             { block: 'accordion', anchor: 'gekozen', title: 'Gekozen vragen', text: '', from: 'questions', groups: [], questions: ['vraag-op-tijd', 'vraag-contant'], own: [], photo: 'thee-ochtendmist', button: { text: 'Stel je eigen vraag', look: 'arrow', to: { kind: 'page', page: 'contact' } } },
             { block: 'accordion', anchor: 'menu', title: 'Vragen uit het menu FAQ', text: '', from: 'menu', groups: [], questions: [], own: [], photo: null, button: null },
