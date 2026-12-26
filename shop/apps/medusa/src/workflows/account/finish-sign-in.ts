@@ -99,7 +99,7 @@ async function requireConfirmed(
         throwProblem(
             way === SignInWay.Google
                 ? ProblemCode.AddressInUse
-                : ProblemCode.WrongPassword,
+                : ProblemCode.SignInFailed,
             {},
         );
     }
@@ -126,7 +126,7 @@ export async function findAccount(
         await requireConfirmed(scope, customerId, input);
     }
     return customerId === null && way === SignInWay.Password
-        ? throwProblem(ProblemCode.WrongPassword, {})
+        ? throwProblem(ProblemCode.SignInFailed, {})
         : { customerId, isLinked: false };
 }
 
