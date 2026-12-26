@@ -2,6 +2,7 @@ import { company } from './company.ts';
 import { hours } from './hours.ts';
 import { keys } from './keys.ts';
 import { pickup } from './pickup.ts';
+import { points } from './points.ts';
 import { restaurant } from './restaurant.ts';
 
 const parts = {
@@ -9,6 +10,7 @@ const parts = {
     hours,
     keys,
     pickup,
+    points,
     restaurant,
 };
 
