@@ -11,7 +11,7 @@ const LONGEST_TEXT = 20_000;
 const MOST_LINKS = 200;
 const MOST_CHOICES = 2000;
 const MOST_STOCK = 100_000;
-const DEPOSITS_IN_CENTS = [0, 15, 25] as const;
+export const DEPOSITS_IN_CENTS = [0, 15, 25] as const;
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const Line = z.string().trim().min(1).max(LONGEST_LINE);
