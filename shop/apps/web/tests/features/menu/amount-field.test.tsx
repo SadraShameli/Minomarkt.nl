@@ -26,18 +26,20 @@ function Field({
     );
 }
 
-const input = () => screen.getByRole('spinbutton', { name: 'Aantal' });
-const button = (name: string) => screen.getByRole('button', { name });
+const input = () =>
+    screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Aantal' });
+const button = (name: string) =>
+    screen.getByRole<HTMLButtonElement>('button', { name });
 
 describe('AmountField', () => {
     it('goes up and down and stops at 1', () => {
         render(<Field />);
-        expect(button('Verlagen')).toBeDisabled();
+        expect(button('Verlagen').disabled).toBe(true);
 
         fireEvent.click(button('Verhogen'));
-        expect(input()).toHaveValue(2);
+        expect(input().value).toBe('2');
         fireEvent.click(button('Verlagen'));
-        expect(input()).toHaveValue(1);
+        expect(input().value).toBe('1');
     });
 
     it('moves the focus on when a button reaches its limit', () => {
@@ -46,8 +48,8 @@ describe('AmountField', () => {
 
         fireEvent.click(button('Verhogen'));
 
-        expect(button('Verhogen')).toBeDisabled();
-        expect(button('Verlagen')).toHaveFocus();
+        expect(button('Verhogen').disabled).toBe(true);
+        expect(document.activeElement).toBe(button('Verlagen'));
     });
 
     it.each([
@@ -64,6 +66,6 @@ describe('AmountField', () => {
         fireEvent.blur(input());
 
         expect(onChange).toHaveBeenCalledExactlyOnceWith(kept);
-        expect(input()).toHaveValue(kept);
+        expect(input().value).toBe(String(kept));
     });
 });

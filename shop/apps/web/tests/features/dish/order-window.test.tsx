@@ -65,7 +65,7 @@ describe('OrderWindow', () => {
             );
 
             const title = screen.getByRole('heading', { name: 'Kapsalon' });
-            await waitFor(() => expect(title).toHaveFocus());
+            await waitFor(() => expect(document.activeElement).toBe(title));
             fireEvent.keyDown(title, { key: 'Escape' });
             expect(onClose).toHaveBeenCalledTimes(1);
         },
@@ -87,17 +87,17 @@ describe('OrderWindow', () => {
             );
         });
         await waitFor(() =>
-            expect(
+            expect(document.activeElement).toBe(
                 screen.getByRole('heading', { name: 'Laden…' }),
-            ).toHaveFocus(),
+            ),
         );
 
         await act(async () => arrive('Kapsalon'));
 
         await waitFor(() =>
-            expect(
+            expect(document.activeElement).toBe(
                 screen.getByRole('heading', { name: 'Kapsalon' }),
-            ).toHaveFocus(),
+            ),
         );
     });
 });
