@@ -28,10 +28,9 @@ export const printing = {
         waitingCount: '{{count}} wachtend',
     },
     columns: {
-        actions: 'Acties',
         order: 'Bestelling',
         pickup: 'Afhalen en printer',
-        state: 'Status',
+        state: 'Status en acties',
     },
     filters: {
         all: 'Alle taken',
