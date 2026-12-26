@@ -11,6 +11,7 @@ export { DishCount } from './dish-count';
 export { DishLabels, LabelPlace, PhotoLabels } from './dish-labels';
 export { conflictTitle, DishAllergens, DishNotices } from './dish-notices';
 export { DishPhoto } from './dish-photo';
+export { DishRow } from './dish-row';
 export {
     amountText,
     depositText,
@@ -18,7 +19,9 @@ export {
     PriceLook,
     priceNow,
 } from './dish-price';
+export { DishRow } from './dish-row';
 export {
+    DirectOrderField,
     type DishChange,
     type OrderActions,
     OrderActionsContext,
@@ -27,6 +30,16 @@ export {
     useOrderActions,
 } from './order-actions';
 export { OrderButton } from './order-button';
+export {
+    looksInList,
+    PackageCard,
+    type PackageLook,
+    PackageTone,
+    type PackedDish,
+} from './package-card';
+export { PackagePrice, PackageSaving } from './package-price';
+export { PackageRow } from './package-row';
 export { PHOTO_SIZES, type PhotoPlace } from './photo-sizes';
+export { RowTitle } from './row-title';
 export { SaveDish } from './save-dish';
 export { useVisitor, type Visitor, VisitorProvider } from './visitor';

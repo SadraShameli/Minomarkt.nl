@@ -2,7 +2,6 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { LinkKind } from '@minomarkt/shared/values/people';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 
@@ -10,7 +9,10 @@ import { showMessage } from '~/components/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { wholeEmailWord } from '~/components/page/title-measure';
-import { accountProblemText } from '~/components/problem-text/account';
+import {
+    AccountMoment,
+    accountProblemText,
+} from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import {
@@ -57,7 +59,7 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
             showMessage({
                 kind: 'error',
                 text:
-                    accountProblemText(answer, LinkKind.ClaimOrders) ??
+                    accountProblemText(answer, AccountMoment.ClaimOrders) ??
                     GENERAL_FAULT,
             });
             return;

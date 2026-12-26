@@ -71,6 +71,7 @@ export async function readStateOfNow(
         state,
         person: member?.name ?? null,
         at: change?.changed_at.toISOString() ?? null,
+        start: null,
     };
 }
 

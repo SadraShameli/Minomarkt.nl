@@ -105,6 +105,26 @@ describe('historyOf', () => {
         ]);
     });
 
+    it('shows a step that the owner put back, and the step itself', () => {
+        const { PickedUp, Ready } = OrderState;
+        const history = historyOf(
+            inventFacts({
+                changes: [
+                    inventChange(Ready, PickedUp, '17:00'),
+                    inventChange(PickedUp, Ready, '17:05', {
+                        channel: Channel.Dashboard,
+                        person: SAM.id,
+                    }),
+                ],
+                money: NO_PAYMENTS,
+            }),
+        );
+        expect(history).toMatchObject([
+            { from: PickedUp, person: SAM, to: Ready },
+            { from: Ready, to: PickedUp },
+        ]);
+    });
+
     it('leaves out a step that was undone by a fault', () => {
         const { Preparing, Received } = OrderState;
         expect(

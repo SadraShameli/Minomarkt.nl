@@ -6,7 +6,8 @@ import { readSendFault } from '../../../src/lib/sending.ts';
 import { TelegramChatService } from '../../../src/modules/telegram-chat/service.ts';
 import { readKey } from '../../../src/modules/system/settings/read.ts';
 
-const { answer, clear, report } = vi.hoisted(() => ({
+const { answer, clear, place, report } = vi.hoisted(() => ({
+    place: {} as { TELEGRAM_API_ROOT?: string },
     clear: vi.fn(),
     answer: vi.fn<(url: string, init: { body: string }) => Promise<Response>>(),
     report: vi.fn(),
@@ -27,6 +28,10 @@ vi.mock('grammy', async (importOriginal) => {
         },
     };
 });
+
+vi.mock('../../../src/environment.ts', () => ({
+    readEnvironment: () => place,
+}));
 
 vi.mock('../../../src/lib/kept-message.ts', () => ({ keepMessage: vi.fn() }));
 
@@ -280,6 +285,16 @@ describe('the modes', () => {
             subject: '',
             text: '<b>Nieuwe bestelling</b>',
         });
+    });
+
+    it('also shows the alert in the pretend Telegram', async () => {
+        vi.stubEnv('SHOP_MODE', 'local');
+        place.TELEGRAM_API_ROOT = 'http://127.0.0.1:5001';
+        answer.mockResolvedValue(sent());
+        expect(await service.send(ALERT)).toEqual({ id: '55' });
+        expect(keepMessage).toHaveBeenCalledOnce();
+        expect(answer.mock.calls[0]?.[0]).toMatch(/^http:\/\/127\.0\.0\.1:5001\//);
+        delete place.TELEGRAM_API_ROOT;
     });
 
     it('sends in test only to the chats of the list', async () => {

@@ -122,14 +122,12 @@ const checkClaimStep = createStep(
     'check-order-claim',
     async (claim: ClaimOrderInput, { container }) => {
         const { actor, customerId, emailKey } = claim;
-        const isOwn =
-            actor.kind === ActorKind.System ||
-            (actor.kind === ActorKind.Customer &&
-                actor.customerId === customerId);
         const isAllowed =
             actor.kind === ActorKind.Staff
                 ? actor.role === Role.Owner
-                : isOwn && emailKey !== null;
+                : actor.kind === ActorKind.Customer &&
+                  actor.customerId === customerId &&
+                  emailKey !== null;
         if (!isAllowed) {
             throwProblem(ProblemCode.NotAllowed, {});
         }
@@ -137,7 +135,7 @@ const checkClaimStep = createStep(
     },
 );
 
-const readPointsStep = createStep(
+export const readPointsStep = createStep(
     'read-points-of-claimed-order',
     async (orderId: string, { container }) =>
         new StepResponse(

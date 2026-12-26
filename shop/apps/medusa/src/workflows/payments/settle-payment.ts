@@ -54,6 +54,7 @@ import {
     type AttemptRow,
     closeOneAttempt,
     isOpenAttempt,
+    mayStillBePaid,
     OPEN_ATTEMPTS,
     readAttempts,
     saveAnswerOfMollie,
@@ -560,9 +561,7 @@ export async function askMollie(
 ): Promise<void> {
     const attempts = (await readAttempts(scope, orderId)).filter(
         (attempt) =>
-            attempt.mollie_id !== null &&
-            attempt.outcome === PaymentOutcome.None &&
-            (attempt.state === PaymentState.Paid || isOpenAttempt(attempt)),
+            attempt.mollie_id !== null && mayStillBePaid(attempt),
     );
     for (const { id } of attempts) {
         await settlePayment(scope, { orderId, paymentId: id });

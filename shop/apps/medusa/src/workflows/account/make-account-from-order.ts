@@ -5,224 +5,239 @@ import {
     createWorkflow,
     StepResponse,
     transform,
+    when,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { LimitName } from '@minomarkt/shared/limits';
+import { updateOrdersStep } from '@medusajs/medusa/core-flows';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
-import { ActorKind, Channel, LinkKind } from '@minomarkt/shared/values/people';
+import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { countAttempt } from '../../api/limits/count.ts';
 import { withOrderLock } from '../../lib/locks.ts';
-import { personKeys } from '../../lib/person-key.ts';
+import { readProblem } from '../../lib/problem.ts';
 import { readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import { readCustomerOf } from '../orders/read-order-points.ts';
+import { settleOrderPoints } from '../orders/order-points.ts';
+import { allowAccountMail } from './allow-mail.ts';
 import { writeTarget } from './ask-sign-in-link.ts';
-import { claimOrder } from './claim-orders.ts';
-import { cleanAddress, isUsable, underAddressLocks } from './email-address.ts';
+import { readPointsStep } from './claim-orders.ts';
+import {
+    cleanAddress,
+    isUsable,
+    underAddressLocks,
+} from './email-address.ts';
 import { findCustomerId, keepProfile, makeAccount } from './finish-sign-in.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
 import { findLinkIdentity } from './use-sign-in-link.ts';
 
-export const OrderAccount = {
-    Made: 'made',
-    NotNeeded: 'not_needed',
-    Waiting: 'waiting',
-} as const;
-
-export type OrderAccount = (typeof OrderAccount)[keyof typeof OrderAccount];
-
-export const ENDED_BY_CANCEL: readonly OrderState[] = [
-    OrderState.CancelRequested,
-    OrderState.Cancelled,
-];
-
-const text = z.string().nullish();
-const OrderedBy = z.object({
-    email: text,
+const OrderWithContact = z.object({
+    customer: z.object({ has_account: z.boolean() }).nullish(),
+    email: z.string().nullish(),
     shipping_address: z
-        .object({ first_name: text, last_name: text, phone: text })
+        .object({
+            first_name: z.string().nullish(),
+            last_name: z.string().nullish(),
+            phone: z.string().nullish(),
+        })
         .nullish(),
 });
 
-interface AccountOfOrder {
+interface AskedAccount {
     readonly email: string;
-    readonly emailKey: string | null;
     readonly firstName: string;
+    readonly hasOwner: boolean;
     readonly lastName: string;
-    readonly orderId: string;
     readonly phone: string;
+}
+
+interface Judged extends AskedAccount {
+    readonly isAsked: boolean;
+    readonly isNew: boolean;
 }
 
 function ordersOf(scope: MedusaContainer): OrdersService {
     return scope.resolve<OrdersService>(ORDERS_MODULE);
 }
 
-async function setMark(
+async function isStillAsked(
     scope: MedusaContainer,
-    orderId: string,
-    wantsAccount: boolean,
-): Promise<void> {
-    const orders = ordersOf(scope);
-    const { id } = await readRecord(orders, orderId);
-    await orders.updateOrderRecords({ id, wants_account: wantsAccount });
-}
-
-const takeMarkAway = createStep(
-    'take-account-mark-away',
-    async (orderId: string, { container }) => {
-        await setMark(container, orderId, false);
-        return new StepResponse(undefined, orderId);
-    },
-    async (orderId, { container }) => {
-        if (orderId) {
-            await setMark(container, orderId, true);
-        }
-    },
-);
-
-const makeFromOrder = createWorkflow(
-    'make-account-from-order',
-    (input: WorkflowData<AccountOfOrder>) => {
-        const authIdentityId = findLinkIdentity(input.email);
-        const customerId = withOrderLock(input.orderId, () => {
-            const madeId = makeAccount(
-                transform({ authIdentityId, input }, (given) => ({
-                    authIdentityId: given.authIdentityId,
-                    email: given.input.email,
-                    firstName: given.input.firstName,
-                    lastName: given.input.lastName,
-                    phone: given.input.phone,
-                })),
-            );
-            keepProfile({
-                customerId: madeId,
-                email: input.email,
-                isProven: false,
-            });
-            claimOrder.runAsStep({
-                input: transform({ input, madeId }, (given) => ({
-                    actor: { kind: ActorKind.System },
-                    channel: Channel.Site,
-                    customerId: given.madeId,
-                    emailKey: given.input.emailKey,
-                    key: `account-from-order:${given.input.orderId}`,
-                    orderId: given.input.orderId,
-                })),
-            });
-            takeMarkAway(input.orderId);
-            return madeId;
-        });
-        const link = makeOneTimeLink(
-            transform({ customerId, input }, (given) => ({
-                kind: LinkKind.SignIn,
-                subject: given.customerId,
-                target: writeTarget({
-                    email: given.input.email,
-                    returnTo: AccountPlace.Dashboard,
-                }),
-            })),
-        );
-        queueMessage(
-            transform({ customerId, link }, (given) => ({
-                key: `account:${MessageKind.SignInLinkCheckout}:${given.link.id}`,
-                kind: MessageKind.SignInLinkCheckout,
-                subject: { id: given.customerId, type: ActorKind.Customer },
-                values: {
-                    address: given.link.address,
-                    expiresAt: given.link.expiresAt,
-                },
-            })),
-        );
-        return new WorkflowResponse(customerId);
-    },
-);
-
-async function mayMail(): Promise<boolean> {
-    const { kinds } = await readSettings(SettingGroup.Messages);
-    return (
-        !kinds[MessageKind.SignInLinkCheckout] ||
-        (await countAttempt(LimitName.AccountMailTotal)).allowed
-    );
-}
-
-async function readOrderedBy(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<AccountOfOrder> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'email',
-                    'shipping_address.first_name',
-                    'shipping_address.last_name',
-                    'shipping_address.phone',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
-    const order = OrderedBy.parse(data[0]);
-    const { emailKey } = personKeys({ email: order.email });
-    return {
-        email: cleanAddress(order.email),
-        emailKey: emailKey ?? null,
-        firstName: order.shipping_address?.first_name ?? '',
-        lastName: order.shipping_address?.last_name ?? '',
-        orderId,
-        phone: order.shipping_address?.phone ?? '',
-    };
-}
-
-async function wantsAccount(
-    scope: MedusaContainer,
-    orderId: string,
+    orderId: Id,
 ): Promise<boolean> {
-    const { received_at, state, wants_account } = await readRecord(
+    const { received_at, wants_account } = await readRecord(
         ordersOf(scope),
         orderId,
     );
-    return (
-        wants_account && received_at !== null && !ENDED_BY_CANCEL.includes(state)
-    );
+    return wants_account && received_at !== null;
 }
 
-export async function makeAccountFromOrder(
+async function readAskedAccount(
     scope: MedusaContainer,
-    orderId: string,
-): Promise<OrderAccount> {
-    if (!(await wantsAccount(scope, orderId))) {
-        return OrderAccount.NotNeeded;
+    orderId: Id,
+): Promise<AskedAccount> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order',
+            fields: [
+                'customer.has_account',
+                'email',
+                'shipping_address.first_name',
+                'shipping_address.last_name',
+                'shipping_address.phone',
+            ],
+            filters: { id: orderId },
+        });
+    const { customer, email, shipping_address } = OrderWithContact.parse(
+        data[0],
+    );
+    return {
+        email: cleanAddress(email),
+        firstName: shipping_address?.first_name ?? '',
+        hasOwner: customer?.has_account ?? false,
+        lastName: shipping_address?.last_name ?? '',
+        phone: shipping_address?.phone ?? '',
+    };
+}
+
+const judgeAskedAccount = createStep(
+    'judge-asked-account',
+    async (orderId: Id, { container }) => {
+        const asked = await readAskedAccount(container, orderId);
+        const isAsked = await isStillAsked(container, orderId);
+        const isNew =
+            isAsked &&
+            !asked.hasOwner &&
+            isUsable(asked.email) &&
+            z.email().safeParse(asked.email).success &&
+            (await findCustomerId(container, asked.email)) === null;
+        const judged: Judged = { ...asked, isAsked, isNew };
+        return new StepResponse(judged);
+    },
+);
+
+const dropMark = createStep(
+    'drop-mark-of-asked-account',
+    async (orderId: Id, { container }) => {
+        const { id } = await readRecord(ordersOf(container), orderId);
+        await ordersOf(container).updateOrderRecords({
+            id,
+            wants_account: false,
+        });
+        return new StepResponse(undefined, id);
+    },
+    async (id, { container }) => {
+        if (id) {
+            await ordersOf(container).updateOrderRecords({
+                id,
+                wants_account: true,
+            });
+        }
+    },
+);
+
+export const makeAccountFromOrder = createWorkflow(
+    'make-account-from-order',
+    ({ orderId }: WorkflowData<{ readonly orderId: Id }>) => {
+        const judged = withOrderLock(orderId, () => {
+            const found = judgeAskedAccount(orderId);
+            when(
+                'the-order-asks-for-an-account',
+                { found },
+                (given) => given.found.isAsked,
+            ).then(() => {
+                dropMark(orderId);
+            });
+            when(
+                'the-asked-account-is-new',
+                { found },
+                (given) => given.found.isNew,
+            ).then(() => {
+                allowAccountMail(MessageKind.SignInLinkCheckout);
+                const authIdentityId = findLinkIdentity(found.email);
+                const customerId = makeAccount(
+                    transform({ authIdentityId, found }, (given) => ({
+                        authIdentityId: given.authIdentityId,
+                        email: given.found.email,
+                        firstName: given.found.firstName,
+                        lastName: given.found.lastName,
+                        phone: given.found.phone,
+                    })),
+                );
+                keepProfile({
+                    customerId,
+                    email: found.email,
+                    isProven: false,
+                });
+                updateOrdersStep(
+                    transform({ customerId, orderId }, (given) => ({
+                        selector: { id: given.orderId },
+                        update: { customer_id: given.customerId },
+                    })),
+                );
+                settleOrderPoints(readPointsStep(orderId));
+                const link = makeOneTimeLink(
+                    transform({ customerId, found }, (given) => ({
+                        kind: LinkKind.SignIn,
+                        subject: given.customerId,
+                        target: writeTarget({
+                            email: given.found.email,
+                            returnTo: AccountPlace.Dashboard,
+                        }),
+                    })),
+                );
+                queueMessage(
+                    transform({ customerId, found, link }, (given) => ({
+                        key: `account:${MessageKind.SignInLinkCheckout}:${given.link.id}`,
+                        kind: MessageKind.SignInLinkCheckout,
+                        receiver: given.found.email,
+                        subject: {
+                            id: given.customerId,
+                            type: ActorKind.Customer,
+                        },
+                        values: {
+                            address: given.link.address,
+                            expiresAt: given.link.expiresAt,
+                        },
+                    })),
+                );
+            });
+            return found;
+        });
+        return new WorkflowResponse(
+            transform({ judged }, (given) => given.judged.isNew),
+        );
+    },
+);
+
+export async function giveAskedAccount(
+    scope: MedusaContainer,
+    orderId: Id,
+): Promise<boolean> {
+    if (!(await isStillAsked(scope, orderId))) {
+        return false;
     }
-    const orderedBy = await readOrderedBy(scope, orderId);
-    const { email } = orderedBy;
-    return underAddressLocks(scope, [email], async () => {
-        if (!(await wantsAccount(scope, orderId))) {
-            return OrderAccount.NotNeeded;
+    const { kinds } = await readSettings(SettingGroup.Messages);
+    if (!kinds[MessageKind.SignInLinkCheckout]) {
+        return false;
+    }
+    const { email } = await readAskedAccount(scope, orderId);
+    try {
+        const { result } = await underAddressLocks(scope, [email], () =>
+            makeAccountFromOrder(scope).run({ input: { orderId } }),
+        );
+        return result;
+    } catch (error) {
+        if (readProblem(error)?.code === ProblemCode.MailLimit) {
+            return false;
         }
-        if (
-            !isUsable(email) ||
-            (await readCustomerOf(scope, orderId)) !== null ||
-            (await findCustomerId(scope, email)) !== null
-        ) {
-            await setMark(scope, orderId, false);
-            return OrderAccount.NotNeeded;
-        }
-        if (!(await mayMail())) {
-            return OrderAccount.Waiting;
-        }
-        await makeFromOrder(scope).run({ input: orderedBy });
-        return OrderAccount.Made;
-    });
+        throw error;
+    }
 }

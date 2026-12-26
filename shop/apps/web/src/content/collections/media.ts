@@ -5,6 +5,8 @@ import { ownerOrPublishedFile } from '~/content/access/published-file';
 import { checkPhoto, PHOTO_KINDS } from '~/content/hooks/check-photo';
 import { cleanSvg } from '~/content/hooks/clean-svg';
 import { keepOnlyFocusPoint } from '~/content/hooks/focus-point';
+import { markChange, passOnChange } from '~/content/hooks/photo-changed';
+import { refuseUsedPhoto } from '~/content/hooks/photo-in-use';
 import { refuseInDutch } from '~/content/hooks/refuse-file';
 import { environment } from '~/environment';
 
@@ -44,12 +46,29 @@ export const media: CollectionConfig = {
             name: 'onlyDecoration',
             type: 'checkbox',
         },
+        {
+            admin: {
+                condition: (data) => data.waitsForShop === true,
+                description:
+                    'De winkel gebruikt nog de vorige versie van deze foto. We geven de nieuwe vanzelf door. Sla de foto nog eens op om het nu te proberen.',
+                position: 'sidebar',
+                readOnly: true,
+            },
+            defaultValue: false,
+            label: 'Nog doorgeven',
+            name: 'waitsForShop',
+            type: 'checkbox',
+        },
+        { hidden: true, name: 'changedBy', type: 'text' },
         { hidden: true, name: 'oldAddress', type: 'text', unique: true },
         { hidden: true, name: 'oldId', type: 'number', unique: true },
     ],
     folders: true,
     hooks: {
+        afterChange: [passOnChange],
         afterError: [refuseInDutch],
+        beforeChange: [markChange],
+        beforeDelete: [refuseUsedPhoto],
         beforeOperation: [keepOnlyFocusPoint, cleanSvg, checkPhoto],
     },
     labels: { plural: "Foto's", singular: 'Foto' },

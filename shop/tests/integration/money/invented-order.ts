@@ -4,6 +4,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
     Modules,
+    ProductStatus,
 } from '@medusajs/framework/utils';
 import {
     createWorkflow,
@@ -137,6 +138,7 @@ export async function inventDish(
             products: [
                 {
                     title: 'Soep',
+                    status: ProductStatus.PUBLISHED,
                     shipping_profile_id: await readId(
                         scope,
                         'shipping_profile',

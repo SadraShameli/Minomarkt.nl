@@ -57,7 +57,7 @@ const ROWS = [
     ],
     [
         MessageKind.OrderRefunded,
-        'Met bon',
+        'Gewoon',
         'Bestelling #1042 terugbetaald',
         'Je bestelling is terugbetaald.',
     ],
@@ -106,19 +106,16 @@ describe('mails about paying, cancelling and money back', () => {
         expect(text).toContain('Bestel dit opnieuw');
     });
 
-    it('links to the refund receipt only when it exists', async () => {
-        const words = 'Bekijk de bon van je terugbetaling';
-        const withReceipt = await writtenMail(
-            MessageKind.OrderRefunded,
-            'Met bon',
-        );
-        const without = await writtenMail(
-            MessageKind.OrderRefunded,
-            'Zonder bon',
-        );
-        expect(withReceipt.text).toContain(words);
-        expect(without.text).not.toContain(words);
-    });
+    it.each([MessageKind.OrderRefunded, MessageKind.OrderPartRefunded])(
+        '%s links to the order for the receipt, never to the receipt',
+        async (kind) => {
+            const { text } = await writtenMail(kind);
+            expect(text).toContain(
+                'Bekijk je bestelling https://example.test/afrekenen/order-received/1042/?key=voorbeeld',
+            );
+            expect(text).not.toContain('/bon/');
+        },
+    );
 
     it.each([
         [MessageKind.PaymentFailed, OrderState.WaitingForPayment, true],

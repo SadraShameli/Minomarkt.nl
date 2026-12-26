@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="nl">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="robots" content="noindex" />
+        <title>Nep-Telegram</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+                font: 1rem/1.5 system-ui;
+            }
+            body {
+                margin: 0 auto;
+                max-width: 90rem;
+                padding: 1rem;
+            }
+            .warning {
+                border: 0.25rem solid;
+                font-size: 2rem;
+                font-weight: 800;
+                margin: 0;
+                padding: 0.5rem;
+                text-align: center;
+            }
+            button,
+            input,
+            select {
+                font: inherit;
+                min-height: 2.75rem;
+                padding: 0 0.75rem;
+            }
+            form,
+            .buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin: 0.5rem 0;
+            }
+            #chats {
+                display: grid;
+                gap: 1rem;
+                grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+            }
+            section {
+                border: 1px solid;
+                padding: 0.5rem;
+            }
+            .messages {
+                max-height: 60vh;
+                overflow-y: auto;
+            }
+            article {
+                border-top: 1px solid;
+                overflow-wrap: anywhere;
+                padding: 0.5rem 0;
+                white-space: pre-line;
+            }
+            .about {
+                font-size: 0.8rem;
+                opacity: 0.8;
+            }
+        </style>
+    </head>
+    <body>
+        <p class="warning">Nep-Telegram: niets gaat naar buiten</p>
+        <form id="settings">
+            <label>
+                Ik ben
+                <select id="person"></select>
+            </label>
+            <label>
+                Telegram
+                <select id="mode">
+                    <option value="up">werkt</option>
+                    <option value="slow">is traag</option>
+                    <option value="wait">vraagt om te wachten</option>
+                    <option value="down">ligt eruit</option>
+                </select>
+            </label>
+            <button id="topics" type="button">
+                Verwijder de onderwerpen van de groep
+            </button>
+        </form>
+        <p id="notice" role="status"></p>
+        <main id="chats"></main>
+        <script type="module">
+            const TIME_BETWEEN_LOOKS = 1500;
+            const TAGS = new Set(['A', 'B', 'BLOCKQUOTE', 'CODE', 'I']);
+            const chats = document.querySelector('#chats');
+            const mode = document.querySelector('#mode');
+            const notice = document.querySelector('#notice');
+            const person = document.querySelector('#person');
+            let shown = '';
+
+            function make(tag, text = '', className = '') {
+                const element = document.createElement(tag);
+                element.textContent = text;
+                element.className = className;
+                return element;
+            }
+
+            function copySafely(from, to) {
+                for (const node of from.childNodes) {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        to.append(node.textContent);
+                    } else if (TAGS.has(node.nodeName)) {
+                        const element = make(node.nodeName);
+                        const address = node.getAttribute('href');
+                        if (address?.startsWith('http')) {
+                            element.href = address;
+                            element.target = '_blank';
+                            element.rel = 'noreferrer';
+                        }
+                        copySafely(node, element);
+                        to.append(element);
+                    }
+                }
+            }
+
+            async function act(content) {
+                const answer = await fetch('/state', {
+                    body: JSON.stringify(content),
+                    headers: { 'content-type': 'application/json' },
+                    method: 'POST',
+                });
+                const { description, ok, result } = await answer.json();
+                if (ok) {
+                    show(result);
+                } else {
+                    notice.textContent = description;
+                }
+            }
+
+            function buttonOf(message, button) {
+                if (button.url) {
+                    const link = make('a', `${button.text} ↗`);
+                    link.href = button.url;
+                    link.target = '_blank';
+                    link.rel = 'noreferrer';
+                    return link;
+                }
+                const element = make('button', button.text);
+                element.type = 'button';
+                element.disabled = Boolean(button.disabled);
+                element.addEventListener('click', () => {
+                    if (button.copy_text) {
+                        navigator.clipboard.writeText(button.copy_text.text);
+                        return;
+                    }
+                    act({
+                        action: 'tap',
+                        data: button.callback_data,
+                        messageId: message.id,
+                        userId: Number(person.value),
+                    });
+                });
+                return element;
+            }
+
+            function messageOf(message, people) {
+                const article = make('article');
+                const sender = people.find(({ id }) => id === message.from);
+                const about = [
+                    sender?.name ?? 'Bot',
+                    message.topic,
+                    message.onlyFor && 'alleen voor jou',
+                    message.isProtected && 'beveiligd',
+                    message.isSilent && 'stil',
+                ];
+                article.append(
+                    make('div', about.filter(Boolean).join(' · '), 'about'),
+                );
+                const text = make('div');
+                const parsed = new DOMParser().parseFromString(
+                    message.text,
+                    'text/html',
+                );
+                copySafely(parsed.body, text);
+                article.append(text);
+                for (const row of message.buttons) {
+                    const line = make('div', '', 'buttons');
+                    line.append(
+                        ...row.map((button) => buttonOf(message, button)),
+                    );
+                    article.append(line);
+                }
+                return article;
+            }
+
+            function chatOf(id, { messages, people }) {
+                const section = make('section');
+                const owner = people.find((one) => String(one.id) === id);
+                section.append(
+                    make('h2', owner ? `Privé: ${owner.name}` : `Groep ${id}`),
+                );
+                const list = make('div', '', 'messages');
+                const me = Number(person.value);
+                list.append(
+                    ...messages
+                        .filter(
+                            ({ chatId, onlyFor }) =>
+                                chatId === id &&
+                                (onlyFor === null || onlyFor === me),
+                        )
+                        .map((message) => messageOf(message, people)),
+                );
+                const form = make('form');
+                const input = make('input');
+                input.setAttribute('aria-label', 'Bericht');
+                input.placeholder = '/menu';
+                const send = make('button', 'Stuur');
+                form.append(input, send);
+                form.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    act({
+                        action: 'type',
+                        chatId: id,
+                        text: input.value,
+                        userId: Number(person.value),
+                    });
+                });
+                section.append(list, form);
+                queueMicrotask(() => {
+                    list.scrollTop = list.scrollHeight;
+                });
+                return section;
+            }
+
+            function show(state) {
+                const now = JSON.stringify([state, person.value]);
+                if (now === shown) {
+                    return;
+                }
+                shown = now;
+                if (person.options.length === 0) {
+                    person.append(
+                        ...state.people.map(
+                            ({ id, name }) => new Option(name, id),
+                        ),
+                    );
+                }
+                mode.value = state.mode;
+                notice.textContent =
+                    state.notices.at(-1)?.text ??
+                    (state.waiting > 0
+                        ? `${state.waiting} berichten wachten op de winkel`
+                        : '');
+                chats.replaceChildren(
+                    ...state.chats
+                        .filter(
+                            (id) =>
+                                id.startsWith('-') || id === person.value,
+                        )
+                        .map((id) => chatOf(id, state)),
+                );
+            }
+
+            async function look() {
+                const typing =
+                    document.activeElement?.tagName === 'INPUT' &&
+                    document.activeElement.value !== '';
+                if (!typing) {
+                    show(await (await fetch('/state')).json());
+                }
+            }
+
+            mode.addEventListener('change', () =>
+                act({ action: 'mode', mode: mode.value }),
+            );
+            person.addEventListener('change', look);
+            document
+                .querySelector('#topics')
+                .addEventListener('click', () =>
+                    act({ action: 'removeTopics', chatId: '-1000000000001' }),
+                );
+            await look();
+            setInterval(look, TIME_BETWEEN_LOOKS);
+        </script>
+    </body>
+</html>

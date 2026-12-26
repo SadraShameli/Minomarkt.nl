@@ -9,6 +9,7 @@ import {
 
 const actions: OrderActions = {
     addDish: vi.fn(),
+    addDishWithoutScripts: vi.fn(),
     changeDish: vi.fn(),
     addPackage: vi.fn(),
     changePackage: vi.fn(),
@@ -16,6 +17,7 @@ const actions: OrderActions = {
     amountOf: () => 2,
     countOf: () => 3,
     isBusy: () => false,
+    piecesPerDish: () => new Map(),
 };
 
 describe('useOrderActions', () => {

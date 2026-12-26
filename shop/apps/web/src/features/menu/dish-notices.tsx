@@ -51,11 +51,12 @@ function Notice({ icon, text, title }: NoticeProps) {
     );
 }
 
-export function DishNotices({
-    dish,
-}: {
+interface DishNoticesProps {
     readonly dish: DishState & DishWithAllergens;
-}) {
+    readonly saysSoldOut?: boolean;
+}
+
+export function DishNotices({ dish, saysSoldOut = true }: DishNoticesProps) {
     const conflicts = useVisitor().conflictsOf(dish);
     const preorder = preorderTitle(dish);
 
@@ -75,7 +76,7 @@ export function DishNotices({
                     title={preorder}
                 />
             )}
-            {dish.availability === DishAvailability.SoldOut && (
+            {saysSoldOut && dish.availability === DishAvailability.SoldOut && (
                 <Notice icon={IconName.Alert} title="Niet op voorraad" />
             )}
             {!dish.allergensChecked && (

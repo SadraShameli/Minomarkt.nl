@@ -21,9 +21,11 @@ const KINDS = [
     'Grill',
     'Oven',
     'Catering',
+    'Kapot',
     'Winkel',
 ] as const;
 
+const WITHOUT_ANSWER = 'Kapot';
 const WITHOUT_ARTICLES = 'Winkel';
 
 const ARTICLES = Array.from({ length: 48 }, (_, place) => ({
@@ -52,7 +54,11 @@ export const ListsExample: Example = function ListsExample() {
     const start = (page - 1) * PAGE_SIZE;
 
     return (
-        <List aria-label="Artikelen" role="group">
+        <List
+            aria-label="Artikelen"
+            hasFailed={kind === WITHOUT_ANSWER}
+            role="group"
+        >
             <ListBar
                 choices={{
                     items: ['', ...KINDS].map((value) => ({

@@ -268,6 +268,18 @@ export async function readRequests(
     };
 }
 
+export async function readAssignees(
+    scope: MedusaContainer,
+): Promise<NamedPerson[]> {
+    const members = await scope
+        .resolve<StaffService>(STAFF_MODULE)
+        .listStaffMembers(
+            { on: true, removed_at: null },
+            { order: { name: 'ASC' }, select: ['id', 'name'] },
+        );
+    return members.map(({ id, name }) => ({ id, name }));
+}
+
 export async function readRequest(
     scope: MedusaContainer,
     id: string,

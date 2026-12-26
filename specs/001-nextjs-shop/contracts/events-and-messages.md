@@ -15,7 +15,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | `shop.mollie.message` | Mollie's address, after saving (P02) | `handle-message` (P02) |
 | `shop.dish.changed` | One subscriber for product, choice, package, availability, price, stock (P10) | Site refresh (P06), both search lists (P15), Merchant Center (P27), stock alerts (P20), checks of the dish (P10) |
 | `shop.address.changed` | `save-term`, `join-terms` (P10); holds kind, id, old and new address | Redirect (P25) |
-| `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields | Site refresh (P06), new search keys (P15), error reports (P29), dashboard (P04) |
+| `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields. Closing, reopening and other hours of a day give the group `hours` with the field `otherDays` | Site refresh (P06), new search keys (P15), error reports (P29), dashboard (P04) |
 | `shop.request.received` | `take-request` (P22) | Dashboard (P04). The alert and the mail are queued by the workflow itself |
 | `shop.review.received` | `send-review` (P11) | Alert `review_new` (P21), dashboard (P04) |
 | `shop.privacy.confirmed` | `confirm-privacy` (P14) | `export-person` or `erase-person` (P21) |
@@ -103,7 +103,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `payment_returned` | Customer | Refund | P02 |
 | `order_details` | Customer | Change, or `again` | P02, P20 |
 | `order_reminder` | Customer | `first` or move | P20 |
-| `order_refunded`, `order_part_refunded` | Customer | Refund | P20 |
+| `order_refunded`, `order_part_refunded` | Customer | Refund: the first `refund_record` of the action. All records of one refund have the same `requested_at`, so a refund over two payments gives one mail. It goes out when no record of the action is open any more, and links to the private order page, where the refund receipt appears as soon as it is made | P20 |
 | `order_note` | Customer | Note | P20 |
 | `review_request` | Customer | None. Each link to a dish carries the order's `access_key`, the key of the private page, so `POST /reviews` can mark the review as a real buyer's | P20 |
 | `receipt`, `receipt_refunded`, `receipt_part_refunded` | Customer | Document | P18 |
@@ -161,7 +161,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `message_failed` | A message keeps failing | P04 | On | `shop_message_failed`, on, not for a mail |
 | `bot_removed`, `bot_blocked`, `bot_promoted`, `chat_renumbered` | Telegram says so | P04 for blocked, P17 for the rest | On, in the other chats | `shop_telegram`, on |
 | `dish_no_vat`, `preorder_no_limit` | Seen at a change of the dish | P10 | On, silent | `shop_setup_problem`, on |
-| `keys_unreadable` | A key cannot be read, is refused by its service, or its credit is used up; Google's permission was taken away. Once a day per service | P03, P04, P15, P27 | On | `shop_setup_problem`, on |
+| `keys_unreadable` | A key cannot be read, is refused by its service, or its credit is used up; Google's permission was taken away. Once a day per service; an ended connection with Google once, when it ends | P03, P04, P15, P27 | On | `shop_setup_problem`, on |
 | `mailbox_confirm`, `mailbox_changed` | The shop's mailbox is changed | P20 | Off | `shop_mailbox_confirm`, `shop_mailbox_changed`, on |
 | `payment_way_on` | A way of paying is switched on | P28 | Off | `shop_payment_way_on`, on |
 | `choice_stock_wrong` | A reservation of a choice could not be repaired | P10 | On | `shop_technical`, on |

@@ -1,0 +1,43 @@
+import type { Block } from 'payload';
+
+import { anchor } from '~/content/fields/anchor';
+import { forPages } from '~/content/page-fields';
+
+export const photoGallery: Block = {
+    slug: 'photo-gallery',
+    fields: forPages('photo-gallery', [
+        {
+            admin: {
+                description:
+                    "De kop boven de foto's. Leeg: er staat geen kop.",
+            },
+            label: 'Titel',
+            name: 'title',
+            type: 'text',
+        },
+        {
+            admin: {
+                description: 'Staat onder de kop. Leeg: er staat geen tekst.',
+            },
+            label: 'Tekst',
+            name: 'text',
+            type: 'textarea',
+        },
+        {
+            admin: {
+                description:
+                    "Twee tot zes foto's, in deze volgorde. Schermlezers lezen de alternatieve tekst van de foto voor, en zonder die tekst de kop.",
+            },
+            hasMany: true,
+            label: "Foto's",
+            maxRows: 6,
+            minRows: 2,
+            name: 'photos',
+            relationTo: 'media',
+            required: true,
+            type: 'upload',
+        },
+        anchor(),
+    ]),
+    labels: { plural: 'Fotogalerijen', singular: 'Fotogalerij' },
+};

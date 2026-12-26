@@ -18,19 +18,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T003, T005
   - Done when: Works for an account, a guest with an address and a guest with only a phone number
 
-- [ ] **P21-T003** [P] Addresses for finding and their rules, with limits and log
+- [x] **P21-T003** [P] Addresses for finding and their rules, with limits and log
   - Files: `shop/apps/medusa/src/api/admin/shop/people/find/route.ts`, `shop/apps/medusa/src/api/rules/customers.ts`, `shop/apps/medusa/src/api/admin/shop/people/find/route.test.ts`
   - Lines: FR-036; Find or download the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T001, T002
   - Done when: No search word in an address or log; each opened person is one line in the log; the file with rules holds every address of the plan
 
-- [ ] **P21-T004** [P] Widgets on Medusa's customer page: points, saved dishes, messages and blocked address, allergens
+- [x] **P21-T004** [P] Widgets on Medusa's customer page: points, saved dishes, messages and blocked address, allergens
   - Files: `shop/apps/medusa/src/admin/widgets/customer-points.tsx`, `shop/apps/medusa/src/admin/widgets/customer-dishes.tsx`, `shop/apps/medusa/src/admin/widgets/customer-messages.tsx`, `shop/apps/medusa/src/admin/widgets/customer-allergens.tsx`, `shop/apps/medusa/src/admin/lib/customers/api.ts`, `shop/apps/medusa/src/admin/i18n/customers.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/address-block/route.ts`
   - Lines: FR-036; FR-031
   - Waits for: P02-T001 to T011; P03-T003, T005, T013; P21-T002, T003
   - Done when: Every row of the spec's table "One customer" shows, also empty, loading and with a fault; points, dishes and allergens stand in `customer.details`, messages in `customer.details.side`; only the owner can release an address
 
-- [ ] **P21-T005** [P] Page "Klantgegevens" with search, a guest without an address, and the tab for data
+- [x] **P21-T005** [P] Page "Klantgegevens" with search, a guest without an address, and the tab for data
   - Files: `shop/apps/medusa/src/admin/routes/klantgegevens/page.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/search.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/person.tsx`
   - Lines: FR-036
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003
@@ -58,25 +58,25 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Points
 
-- [ ] **P21-T008** Correcting points, with an optional order and an optional day of expiry
+- [x] **P21-T008** Correcting points, with an optional order and an optional day of expiry
   - Files: `shop/apps/medusa/src/workflows/customers/correct-points.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/points/route.ts`, `shop/apps/medusa/src/workflows/customers/correct-points.test.ts`
   - Lines: Correct points; FR-031
   - Waits for: P02-T001 to T011, T034; P03-T003, T005
   - Done when: Scenarios 4 and 5; zero, too large, below zero, an unknown order and a day in the past are refused; a correction without a day never expires; Telegram can start the same workflow
 
-- [ ] **P21-T009** [P] Points expiry in all three settings, and the job of 03:00, which first checks the points of the orders of the past 7 days
+- [x] **P21-T009** [P] Points expiry in all three settings, and the job of 03:00, which first checks the points of the orders of the past 7 days
   - Files: `shop/apps/medusa/src/workflows/customers/expire-points.ts`, `shop/apps/medusa/src/jobs/expire-points.ts`, `shop/apps/medusa/src/workflows/customers/expire-points.test.ts`
   - Lines: Points expiry; Points; FR-031
   - Waits for: P02-T001 to T011, T034; P03-T003, T005; P04-T007; P21-T010
   - Done when: Scenario 6; a second start in one night books nothing; "never" books nothing but still checks the orders; a lost event is repaired; one customer that fails stops nobody
 
-- [ ] **P21-T010** [P] Checking the points of an order after every event, repairing or raising the alert
+- [x] **P21-T010** [P] Checking the points of an order after every event, repairing or raising the alert
   - Files: `shop/apps/medusa/src/workflows/customers/check-order-points.ts`, `shop/apps/medusa/src/subscribers/customers/order-points.ts`, `shop/apps/medusa/src/workflows/customers/check-order-points.test.ts`
   - Lines: FR-015; FR-031
   - Waits for: P02-T001 to T011, T055; P03-T003, T005; P04-T009
   - Done when: Each row of the spec's table "Points" has a test, with the live values and with a maximum, rounding up and "not taken back"; scenario 3; started twice gives the same
 
-- [ ] **P21-T011** [P] Page "Punten": list with filters, history of one customer, correcting
+- [x] **P21-T011** [P] Page "Punten": list with filters, history of one customer, correcting
   - Files: `shop/apps/medusa/src/workflows/customers/read/points-list.ts`, `shop/apps/medusa/src/api/admin/shop/points/route.ts`, `shop/apps/medusa/src/admin/routes/punten/page.tsx`, `shop/apps/medusa/src/admin/routes/punten/parts/correct.tsx`, `shop/apps/medusa/src/workflows/customers/read/points-list.test.ts`
   - Lines: FR-031; Correct points; Points
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T002, T003, T008
@@ -84,19 +84,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Coupons
 
-- [ ] **P21-T012** Coupons: making, changing, switching off and on, deleting one that was never used, with every condition of `CouponConditions`, on Medusa's promotion and campaign; Medusa's own addresses for writing run the same workflow
+- [x] **P21-T012** Coupons: making, changing, switching off and on, deleting one that was never used, with every condition of `CouponConditions`, on Medusa's promotion and campaign; Medusa's own addresses for writing run the same workflow
   - Files: `shop/apps/medusa/src/workflows/customers/save-coupon.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/route.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/coupons/[id]/stop/route.ts`, `shop/apps/medusa/src/api/admin/promotions/route.ts`, `shop/apps/medusa/src/api/admin/promotions/[id]/route.ts`, `shop/apps/medusa/src/workflows/customers/save-coupon.test.ts`
   - Lines: Make a coupon; Switch off a coupon; Coupons
   - Waits for: P02-T001 to T011, T033; P03-T003, T005
   - Done when: Every rule of the spec's field table; the promotion has exactly one rule, `shop_coupons` `in` its own id, which P02's hook fills (data-model.md, "What Medusa keeps"); Medusa's own limits stay empty and no other rule is kept, also when Medusa's address is called by hand; a maximum below the minimum, an unknown dish and a wrong address are refused at their field; an error halfway leaves nothing; the coupon with the live conditions (10%, from € 15, once, alone) can be made
 
-- [ ] **P21-T013** [P] Reading coupons: list, state, use per order
+- [x] **P21-T013** [P] Reading coupons: list, state, use per order
   - Files: `shop/apps/medusa/src/workflows/customers/read/coupons.ts`, `shop/apps/medusa/src/workflows/customers/read/coupons.test.ts`
   - Lines: Coupons
   - Waits for: P02-T001 to T011; P03-T003, T005
   - Done when: The five states follow from one function; scenario 7; use that was given back is shown as such
 
-- [ ] **P21-T014** [P] "Kortingscodes" inside Medusa's page for promotions: our list, form and blocks, with the Dutch name
+- [x] **P21-T014** [P] "Kortingscodes" inside Medusa's page for promotions: our list, form and blocks, with the Dutch name
   - Files: `shop/apps/medusa/src/admin/widgets/coupon-list.tsx`, `shop/apps/medusa/src/admin/widgets/coupon-details.tsx`, `shop/apps/medusa/src/admin/widgets/coupon-use.tsx`, `shop/apps/medusa/src/admin/components/coupons/form.tsx`, `shop/apps/medusa/src/api/admin/shop/coupons/route.test.ts`
   - Lines: Make a coupon; Switch off a coupon; Coupons
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003, T012, T013
@@ -104,13 +104,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Reviews
 
-- [ ] **P21-T015** Reviews: service, decisions and answer, and the alert `review_new` at `shop.review.received`, also for one whose event was lost
+- [x] **P21-T015** Reviews: service, decisions and answer, and the alert `review_new` at `shop.review.received`, also for one whose event was lost
   - Files: `shop/apps/medusa/src/modules/reviews/service.ts`, `shop/apps/medusa/src/subscribers/customers/review-received.ts`, `shop/apps/medusa/src/workflows/customers/approve-review.ts`, `shop/apps/medusa/src/workflows/customers/answer-review.ts`, `shop/apps/medusa/src/workflows/customers/read/reviews.ts`, `shop/apps/medusa/src/api/admin/shop/reviews/route.ts`, `shop/apps/medusa/src/api/admin/shop/reviews/[id]/route.ts`, `shop/apps/medusa/src/workflows/customers/approve-review.test.ts`
   - Lines: Approve or answer a review; Reviews
   - Waits for: P02-T001 to T011; P03-T003, T005; P11-T035
   - Done when: Scenarios 9 and 10; text, stars and name cannot be changed by any address; two decisions at once give `changed_meanwhile`; the event twice gives one alert
 
-- [ ] **P21-T016** [P] Page "Beoordelingen"
+- [x] **P21-T016** [P] Page "Beoordelingen"
   - Files: `shop/apps/medusa/src/admin/routes/beoordelingen/page.tsx`, `shop/apps/medusa/src/admin/routes/beoordelingen/parts/review.tsx`, `shop/apps/medusa/src/admin/routes/beoordelingen/parts/answer.tsx`
   - Lines: Approve or answer a review; Reviews
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003, T015

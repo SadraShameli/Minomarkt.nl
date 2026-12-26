@@ -68,7 +68,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T007, T011
   - Done when: the table "Handling" holds for each box, staff are refused and logged, and an approved newsletter request starts its signup
   - Tests: `handle-request.test.ts`: every action in every box, old revision, two people at once, removed member of staff, confirmation used twice
-- [ ] **P22-T009 The page "Aanvragen"**
+- [x] **P22-T009 The page "Aanvragen"**
   - Files: `apps/medusa/src/admin/routes/aanvragen/page.tsx`, `apps/medusa/src/admin/routes/aanvragen/[id]/page.tsx`, `apps/medusa/src/admin/routes/aanvragen/parts/table.tsx`, `apps/medusa/src/admin/routes/aanvragen/parts/actions.tsx`, `apps/medusa/src/admin/i18n/requests.ts`
   - Does: tabs, table, filters in the address, command bar, one request with answers and history, buttons to mail and call, live updates, all in Dutch with Medusa's own components
   - Lines: `Read and unread with a count`; `inbox`; `doubtful`; `spam and trash`; `restore and delete for good`; `assign`; `unassign`; `close and reopen`; `search`; `filter by form and period`; `bulk changes`
@@ -92,7 +92,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P04-T007; P22-T003, T010
   - Done when: a full day uses no attempt, a changed list ends as failed, and a repeated start sends one mail
   - Tests: `states.test.ts`, `send-signup.test.ts`: every row of both tables, a crash in `processing`, 101 signups on one day
-- [ ] **P22-T012 The link and its page**
+- [x] **P22-T012 The link and its page**
   - Files: `apps/medusa/src/workflows/newsletter/confirm-signup.ts`, `apps/medusa/src/api/store/shop/newsletter/confirm/route.ts`, `apps/web/src/app/(site)/nieuwsbrief/bevestigd/page.tsx`, `apps/web/src/features/requests/newsletter-result.tsx`
   - Does: checks the code, puts the address on the list, switches the account on, and shows one of the three results with P05's notice page
   - Lines: `FR-056`; `Newsletter signups that still have to be sent on`

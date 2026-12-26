@@ -1,0 +1,115 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { PasswordColumn } from '~/features/account/password/password-column';
+
+const { submitNewPassword, submitPasswordLink } = vi.hoisted(() => ({
+    submitNewPassword: vi.fn(),
+    submitPasswordLink: vi.fn(),
+}));
+
+vi.mock('~/features/account/password/actions', () => ({
+    submitNewPassword,
+    submitPasswordLink,
+}));
+
+const EMAIL = 'gast@example.test';
+const DEAD = 'Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan.';
+
+function fill(label: RegExp, value: string): void {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+}
+
+function press(name: string): void {
+    fireEvent.click(screen.getByRole('button', { name }));
+}
+
+function typeTwice(password: string): void {
+    fill(/^Nieuw wachtwoord/, password);
+    fill(/^Bevestig nieuw wachtwoord/, password);
+    press('Wachtwoord opslaan');
+}
+
+afterEach(() => {
+    vi.resetAllMocks();
+});
+
+describe('asking a link', () => {
+    it('says the same for every address', async () => {
+        submitPasswordLink.mockResolvedValue({ received: true });
+        render(<PasswordColumn email={null} reason={null} />);
+        fill(/E-mailadres/, EMAIL);
+        press('Stuur de link');
+        await screen.findByText(/Als er een account bestaat/);
+        expect(submitPasswordLink).toHaveBeenCalledExactlyOnceWith({
+            email: EMAIL,
+        });
+    });
+
+    it('asks an address of somebody who types a name', async () => {
+        render(<PasswordColumn email={null} reason={null} />);
+        fill(/E-mailadres/, 'samvoorbeeld');
+        press('Stuur de link');
+        await screen.findByText('Vul een geldig e-mailadres in.');
+        expect(submitPasswordLink).not.toHaveBeenCalled();
+    });
+
+    it('has its own text after the limit of the day', async () => {
+        submitPasswordLink.mockResolvedValue({
+            code: ProblemCode.MailLimit,
+            values: { period: 'day' },
+        });
+        render(<PasswordColumn email={null} reason={null} />);
+        fill(/E-mailadres/, EMAIL);
+        press('Stuur de link');
+        await screen.findByText(/vandaag bijna geen e-mails/);
+    });
+
+    it('shows why an old link does not work', () => {
+        render(<PasswordColumn email={null} reason={DEAD} />);
+        expect(screen.getByRole('alert').textContent).toBe(DEAD);
+        expect(
+            screen.getByRole('button', { name: 'Stuur de link' }),
+        ).toBeDefined();
+    });
+});
+
+describe('choosing a new password', () => {
+    it('gives a password manager the right address', () => {
+        const { container } = render(
+            <PasswordColumn email={EMAIL} reason={null} />,
+        );
+        expect(
+            container
+                .querySelector('[autocomplete="username"]')
+                ?.getAttribute('value'),
+        ).toBe(EMAIL);
+        expect(
+            container.querySelectorAll('[autocomplete="new-password"]'),
+        ).toHaveLength(2);
+    });
+
+    it('says that it is saved', async () => {
+        submitNewPassword.mockResolvedValue({ received: true });
+        render(<PasswordColumn email={EMAIL} reason={null} />);
+        typeTwice('een lang wachtwoord');
+        await screen.findByText('Je wachtwoord is gewijzigd.');
+        expect(submitNewPassword).toHaveBeenCalledExactlyOnceWith(
+            'een lang wachtwoord',
+        );
+    });
+
+    it('goes back to asking when the link died meanwhile', async () => {
+        submitNewPassword.mockResolvedValue({
+            code: ProblemCode.LinkUsed,
+            values: {},
+        });
+        render(<PasswordColumn email={EMAIL} reason={null} />);
+        typeTwice('een lang wachtwoord');
+        await screen.findByText(DEAD);
+        expect(
+            screen.getByRole('button', { name: 'Stuur de link' }),
+        ).toBeDefined();
+    });
+});
