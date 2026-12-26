@@ -44,7 +44,7 @@ async function withoutStartAnswer(route: Route): Promise<void> {
 }
 
 function stepButton(page: Page, name: string) {
-    return page.getByRole('dialog').getByRole('button', { name });
+    return new OrderSteps(page).window.getByRole('button', { name });
 }
 
 test('goes dish by dish and adds everything as one', async ({ page }) => {

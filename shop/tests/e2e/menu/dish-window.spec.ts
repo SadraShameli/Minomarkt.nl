@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { OrderSteps } from './order-steps.ts';
+import { openWindow, OrderSteps } from './order-steps.ts';
 import { dishOf, dishPage } from './shop-data.ts';
 
 const CATALOGUE = '/producten/';
@@ -224,7 +224,7 @@ test.describe('panels on a phone', () => {
 
     for (const [name, open] of Object.entries(PANELS)) {
         test(`the back button closes the ${name}`, async ({ page }) => {
-            const panel = page.getByRole('dialog');
+            const panel = openWindow(page);
             await page.goto('/');
             await page.goto(CATALOGUE);
             await open(page);
