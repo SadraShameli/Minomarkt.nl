@@ -161,6 +161,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `POST /orders/:id/cancel`, `/withdraw` | `ActionInput` | `OrderView` |
 | `POST /orders/:id/returned` | Nothing | `OrderView` |
 | `POST /orders/:id/change` | `ReopenCartInput` in `checkout.ts` | `ChangedOrder` in `checkout.ts`: `ReopenedCart`, or `OrderView` when it was paid meanwhile |
+| `POST /orders/:id/review-question` | Nothing | `ReviewQuestion` in `checkout.ts` |
 | `POST /orders/:id/again` | `OrderAgainInput` in `checkout.ts` | `OrderedAgain` in `checkout.ts` |
 | `GET /orders/:id/receipt` | `?key=&document=`, the id of an `OrderReceipt`; without it the newest receipt | PDF |
 | `POST /account/sign-in` | `PasswordSignInInput` in `sign-in.ts`, as all shapes of `/account` | `SignedIn`: token, until when the cookie stays (empty: until the browser closes), new account or not |

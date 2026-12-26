@@ -81,7 +81,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `ShopEvent` | Name and content per event | P02 | Workflows, subscribers |
 | `ContentCodeInput`, `ContentHandle`, `ContentPerson` | `shapes/content-staff.ts`: the hand-over of staff to the content admin | P06 | P03, P06 |
 | `Refusal`, `isProblem`, `Received`, `CodeInput`, `ActionInput` | `shapes/answers.ts`: a refusal with the cart that came with it, how to tell it from an answer, "received", the code of a mail, the key of an action | P06 | Site, browser, every route of store-api.md |
-| `PickupForCart`, `ReopenCartInput`, `ChangedOrder`, `OrderAgainInput`, `OrderedAgain`, `OrderPassState` | `shapes/checkout.ts`: days and times for a cart, opening an order again, ordering again, the owner's pass | P06 | P13, P14, P28 |
+| `PickupForCart`, `ReopenCartInput`, `ChangedOrder`, `OrderAgainInput`, `OrderedAgain`, `OrderPassState`, `ReviewQuestion` | `shapes/checkout.ts`: days and times for a cart, opening an order again, ordering again, the owner's pass | P06 | P13, P14, P28 |
 | `SearchQuestion`, `SearchFound`, `SearchWordInput` | `shapes/search.ts`: word and kind (`dish`, `package`), ids of dishes and packages, a counted word | P06 | P15 |
 | `Session`, `SignedIn`, `LinkView`, `GoogleFinished`, `EmailUndone` and the inputs of `/account` | `shapes/sign-in.ts`: every way to sign in, passwords and change of address. `AccountPlace` is the fixed list of places to return to | P06 | P14 |
 | `Account`, `OwnOrders`, `OwnPoints`, `MessageChoices`, `SavedMessages`, `PreferredTime`, `ClaimedOrders` with their questions | `shapes/account.ts`: the pages of an account. `NewsletterChange` is `on`, `invited`, `busy`, `failed` | P06 | P14, P22 |

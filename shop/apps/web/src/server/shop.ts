@@ -53,6 +53,7 @@ import {
     OrderPassState,
     PickupForCart,
     type ReopenCartInput,
+    ReviewQuestion,
 } from '@minomarkt/shared/shapes/checkout';
 import {
     type ContentCodeInput,
@@ -648,6 +649,10 @@ export function settlePayment(order: OrderAccess) {
 
 export function askWithdrawal(order: OrderAccess, input: ActionInput) {
     return tellOrder('/withdraw', order, input, OrderView);
+}
+
+export function askReviewQuestion(order: OrderAccess) {
+    return tellOrder('/review-question', order, {}, ReviewQuestion);
 }
 
 export function orderAgain(order: OrderAccess, input: OrderAgainInput) {

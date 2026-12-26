@@ -29,6 +29,9 @@ export type ReopenCartInput = z.infer<typeof ReopenCartInput>;
 export const ChangedOrder = z.union([ReopenedCart, OrderView]);
 export type ChangedOrder = z.infer<typeof ChangedOrder>;
 
+export const ReviewQuestion = z.object({ ask: z.boolean() });
+export type ReviewQuestion = z.infer<typeof ReviewQuestion>;
+
 export const OrderAgainInput = ActionInput.extend({
     cartId: Id.nullable(),
     fromLink: z.boolean(),
