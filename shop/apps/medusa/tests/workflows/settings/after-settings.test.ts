@@ -149,7 +149,8 @@ describe('a way of paying', () => {
                 {
                     kind: 'payment_way_on',
                     subject: {
-                        id: 'bancontact:setver_2',
+                        event: 'setver_2',
+                        id: 'bancontact',
                         type: 'payment_way',
                     },
                     values: { way: 'bancontact' },
@@ -158,7 +159,11 @@ describe('a way of paying', () => {
             [
                 {
                     kind: 'payment_way_on',
-                    subject: { id: 'cash:setver_2', type: 'payment_way' },
+                    subject: {
+                        event: 'setver_2',
+                        id: 'cash',
+                        type: 'payment_way',
+                    },
                     values: { way: 'cash' },
                 },
             ],

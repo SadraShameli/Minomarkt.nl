@@ -181,7 +181,8 @@ const reportWayOn = createWorkflow(
     'report-payment-way-on',
     (input: WorkflowData<WayOnInput>) => {
         const subject = transform({ input }, ({ input: { version, way } }) => ({
-            id: `${way}:${version}`,
+            event: version,
+            id: way,
             type: 'payment_way',
         }));
         const values = transform({ input }, ({ input: { way } }) => ({ way }));
