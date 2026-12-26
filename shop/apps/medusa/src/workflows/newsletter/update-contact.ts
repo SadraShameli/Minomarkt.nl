@@ -15,7 +15,11 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { subMinutes } from 'date-fns';
 
 import { BrevoResult } from '../../lib/brevo/answers.ts';
-import { type BrevoContact, openBrevo } from '../../lib/brevo/client.ts';
+import {
+    type BrevoContact,
+    isNewsletterOn,
+    openBrevo,
+} from '../../lib/brevo/client.ts';
 import { SmallLock, underSmallLock } from '../../lib/locks.ts';
 import { fingerprintOf } from '../../lib/outside-copy.ts';
 import { personKeys } from '../../lib/person-key.ts';
@@ -140,6 +144,9 @@ export async function updateAfterPickup(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<UpdatedContact> {
+    if (!(await isNewsletterOn())) {
+        return null;
+    }
     const customerId = (await readCustomerIds(scope, [orderId])).get(orderId);
     if (customerId === undefined) {
         return null;
@@ -174,6 +181,9 @@ export async function findPickupsToSend(
     scope: MedusaContainer,
     since: Date,
 ): Promise<string[]> {
+    if (!(await isNewsletterOn())) {
+        return [];
+    }
     const records = await ordersOf(scope).listOrderRecords(
         {
             picked_up_at: {
