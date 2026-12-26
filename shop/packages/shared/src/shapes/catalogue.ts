@@ -1,0 +1,205 @@
+import * as z from 'zod';
+
+import {
+    CategoryKind,
+    CategoryPlace,
+    DishAvailability,
+    DishLabel,
+    DishUnit,
+    PriceRule,
+} from '../values/catalogue.ts';
+import { VatClass } from '../values/order.ts';
+import { Cents, Day, Id, Moment, Pieces, VatRate } from './basics.ts';
+import { ChoiceGroup, Term } from './choices.ts';
+import { ActorInput } from './staff.ts';
+
+export const Photo = z.object({
+    id: Id,
+    address: z.string(),
+    alternativeText: z.string(),
+});
+export type Photo = z.infer<typeof Photo>;
+
+export const Offer = z.object({
+    priceCents: Cents,
+    wasCents: Cents.nullable(),
+    endsAt: Moment.nullable(),
+});
+export type Offer = z.infer<typeof Offer>;
+
+export const Preorder = z.object({ day: Day, orderUntil: Moment });
+export type Preorder = z.infer<typeof Preorder>;
+
+export const Rating = z.object({
+    average: z.number().min(1).max(5),
+    count: z.int().positive(),
+});
+export type Rating = z.infer<typeof Rating>;
+
+export const DishCard = z.object({
+    id: Id,
+    googleId: Id,
+    address: z.string(),
+    name: z.string(),
+    text: z.string(),
+    photo: Photo.nullable(),
+    categoryIds: z.array(Id),
+    priceCents: Cents.nullable(),
+    priceFrom: z.boolean(),
+    offer: Offer.nullable(),
+    unit: z.enum(DishUnit),
+    depositCents: Cents,
+    labels: z.array(z.enum(DishLabel)),
+    terms: z.array(Term),
+    allergensChecked: z.boolean(),
+    availability: z.enum(DishAvailability),
+    preorder: Preorder.nullable(),
+    hasChoices: z.boolean(),
+    onePerOrder: z.boolean(),
+    hiddenFromList: z.boolean(),
+    rating: Rating.nullable(),
+    position: z.int(),
+});
+export type DishCard = z.infer<typeof DishCard>;
+
+export const Dish = DishCard.extend({
+    description: z.string(),
+    usage: z.string(),
+    photos: z.array(Photo),
+    tags: z.array(
+        z.object({ id: Id, name: z.string(), address: z.string() }),
+    ),
+    choiceGroups: z.array(ChoiceGroup),
+    productNumber: z.string().nullable(),
+    weightGrams: z.int().nonnegative().nullable(),
+    stock: z.int().nullable(),
+    packaged: z.boolean().nullable(),
+    vatClass: z.enum(VatClass).nullable(),
+    relatedTitle: z.string(),
+    relatedText: z.string(),
+    relatedButton: z.string(),
+    extraDishIds: z.array(Id),
+    salesRank: z.int().nullable(),
+    searchTitle: z.string(),
+    searchDescription: z.string(),
+});
+export type Dish = z.infer<typeof Dish>;
+
+export const PackagePrice = z.discriminatedUnion('rule', [
+    z.object({ rule: z.literal(PriceRule.Sum) }),
+    z.object({
+        rule: z.literal(PriceRule.Percent),
+        percentHundredths: z.int().min(0).max(10_000),
+    }),
+    z.object({
+        rule: z.literal(PriceRule.FixedDiscount),
+        discountCents: Cents,
+    }),
+    z.object({ rule: z.literal(PriceRule.FixedPrice), priceCents: Cents }),
+]);
+export type PackagePrice = z.infer<typeof PackagePrice>;
+
+export const PackageItem = z.object({
+    id: Id,
+    dishId: Id,
+    pieces: Pieces,
+    position: z.int(),
+});
+export type PackageItem = z.infer<typeof PackageItem>;
+
+export const Package = z.object({
+    id: Id,
+    googleId: Id,
+    address: z.string(),
+    name: z.string(),
+    subtitle: z.string(),
+    description: z.string(),
+    photo: Photo.nullable(),
+    squarePhoto: Photo.nullable(),
+    items: z.array(PackageItem),
+    price: PackagePrice,
+    priceCents: Cents.nullable(),
+    dishesCents: Cents.nullable(),
+    savingCents: Cents,
+    available: z.boolean(),
+    unavailableDishIds: z.array(Id),
+    position: z.int(),
+    salesRank: z.int().nullable(),
+    searchTitle: z.string(),
+    searchDescription: z.string(),
+});
+export type Package = z.infer<typeof Package>;
+
+export const PackageLine = z.object({
+    key: Id,
+    packageId: Id,
+    itemId: Id,
+    pieces: Pieces,
+    name: z.string(),
+    price: PackagePrice,
+});
+export type PackageLine = z.infer<typeof PackageLine>;
+
+export const OrderedPackage = PackageLine.extend({
+    packageId: Id.nullable(),
+    itemId: Id.nullable(),
+    price: PackagePrice.nullable(),
+});
+export type OrderedPackage = z.infer<typeof OrderedPackage>;
+
+export const Category = z.object({
+    id: Id,
+    address: z.string(),
+    name: z.string(),
+    shortName: z.string(),
+    kind: z.enum(CategoryKind).nullable(),
+    text: z.string(),
+    photo: Photo.nullable(),
+    position: z.int(),
+    homePosition: z.int().nullable(),
+    hiddenPlaces: z.array(z.enum(CategoryPlace)),
+    bestSoldDishIds: z.array(Id).max(4),
+    searchTitle: z.string(),
+    searchDescription: z.string(),
+});
+export type Category = z.infer<typeof Category>;
+
+export const Menu = z.object({
+    dishes: z.array(Dish),
+    packages: z.array(Package),
+    categories: z.array(Category),
+    terms: z.array(Term),
+});
+export type Menu = z.infer<typeof Menu>;
+
+export const DishReview = z.object({
+    id: Id,
+    name: z.string(),
+    stars: z.int().min(1).max(5),
+    text: z.string(),
+    realBuyer: z.boolean(),
+    answer: z.string().nullable(),
+    at: Moment,
+});
+export type DishReview = z.infer<typeof DishReview>;
+
+export const DishPage = z.object({
+    dish: Dish,
+    related: z.array(DishCard),
+    reviews: z.array(DishReview),
+});
+export type DishPage = z.infer<typeof DishPage>;
+
+export const PackagePage = z.object({
+    package: Package,
+    dishes: z.array(Dish),
+    related: z.array(Package),
+});
+export type PackagePage = z.infer<typeof PackagePage>;
+
+export const SetVatRateInput = ActorInput.extend({
+    vatClass: z.enum(VatClass),
+    rate: VatRate,
+    validFrom: Day,
+});
+export type SetVatRateInput = z.infer<typeof SetVatRateInput>;

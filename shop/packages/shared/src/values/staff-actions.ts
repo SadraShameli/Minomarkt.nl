@@ -105,3 +105,12 @@ export const ReportFileState = {
 
 export type ReportFileState =
     (typeof ReportFileState)[keyof typeof ReportFileState];
+
+export const ReportFileType = {
+    Pdf: 'pdf',
+    Png: 'png',
+    Csv: 'csv',
+} as const;
+
+export type ReportFileType =
+    (typeof ReportFileType)[keyof typeof ReportFileType];

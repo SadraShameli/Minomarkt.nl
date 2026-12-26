@@ -40,3 +40,15 @@ export const SignupState = {
 } as const;
 
 export type SignupState = (typeof SignupState)[keyof typeof SignupState];
+
+export const RequestFieldKind = {
+    Text: 'text',
+    Textarea: 'textarea',
+    Phone: 'phone',
+    Email: 'email',
+    Date: 'date',
+    Number: 'number',
+} as const;
+
+export type RequestFieldKind =
+    (typeof RequestFieldKind)[keyof typeof RequestFieldKind];
