@@ -42,6 +42,7 @@ import {
 } from './sync-outside.ts';
 import {
     planDifferences,
+    planFailedRefunds,
     planRefunds,
     planReturns,
     type SyncWork,
@@ -245,6 +246,7 @@ export async function syncPayments(
             ? [() => planOpenChargebacks(scope)]
             : []),
         () => planRefunds(scope),
+        () => planFailedRefunds(scope),
         () => planReturns(scope),
         () => planDifferences(scope),
         () => planCancels(scope),
