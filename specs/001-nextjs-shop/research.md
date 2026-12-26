@@ -294,6 +294,8 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [vitest](https://www.npmjs.com/package/vitest) | 5.1.2, 2026-11-25 | 2021 | MIT | 17,686 | 870,587,416 |
 | [zod](https://www.npmjs.com/package/zod) | 4.6.7, 2026-10-12 | 2020 | MIT | 44,714 | 2,046,689,930 |
 | [happy-dom](https://www.npmjs.com/package/happy-dom) | 21.0.4, 2026-10-20 | 2019 | MIT | 4,817 | 175,844,414 |
+| [eslint-plugin-better-tailwindcss](https://www.npmjs.com/package/eslint-plugin-better-tailwindcss) | 4.12.0, 2026-12-08 | 2025 | MIT | 883 | 12,628,753 |
+| [otplib](https://www.npmjs.com/package/otplib) | 13.6.0, 2026-10-31 | 2014 | MIT | 2,321 | 23,300,162 |
 | [@hookform/resolvers](https://www.npmjs.com/package/@hookform/resolvers) | 7.0.24 for the site, 6.0.0 for the dashboard, as Medusa has it | 2020 | MIT | 2,271 | 237,024,659 |
 | [server-only](https://www.npmjs.com/package/server-only) | 0.0.1, 2022-09-03 | 2022 | MIT | From the makers of React | 154,485,713 |
 | [babel-plugin-react-compiler](https://www.npmjs.com/package/babel-plugin-react-compiler) | 1.0.0, 2025-10-07 | 2024 | MIT | Part of React | 139,038,363 |
@@ -318,6 +320,8 @@ What the added packages are for:
 | `class-variance-authority`, `cn`, `cmdk`, `input-otp`, `react-resizable-panels`, `tw-animate-css` | Come along with the shadcn parts that P05 installs, read from shadcn's own list for the style `base-nova` |
 | `postcss`, `@tailwindcss/postcss`, `@types/bun`, `@types/qrcode` | Checks and building |
 | `@hookform/resolvers` | Lets react-hook-form check a form with our zod schemas |
+| `eslint-plugin-better-tailwindcss` | Refuses Tailwind classes that our theme does not have; `bun lint` loads it without ESLint, as in sadra.nl |
+| `otplib` | Makes the second-step code in the browser tests, as in TradingBot |
 | `server-only` | Stops the build when code of the server would reach the browser |
 | `babel-plugin-react-compiler` | Next.js' setting `reactCompiler`, as in sadra.nl: React remembers results by itself |
 
