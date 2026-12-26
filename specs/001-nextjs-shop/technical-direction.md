@@ -138,7 +138,7 @@ The owner wants no money trials before building (C29). These are the remaining t
 
 | # | Trial | Passes when |
 | --- | --- | --- |
-| 9 | Import of old orders, refunds, points and four kinds of passwords | Counts and sums equal, no message sent |
+| 9 | Import of old orders, refunds, points and passwords | Counts and sums equal, no message sent |
 | 10 | Way back: new orders to a copy of the old shop | Orders, payments and points equal |
 | 11 | Bun on Linux with memory limits: 24 hours, load, puppeteer, sharp, Sentry, grammY and all other packages | Steady memory, no restart, cart within SC-004 |
 | 12 | Dokploy: image from GitHub, a bad version, a restore to one moment | Goes back by itself; at most 5 minutes lost, open within 2 hours, Medusa and Payload at the same moment |

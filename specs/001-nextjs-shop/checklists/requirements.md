@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -33,4 +33,4 @@
 
 - "Decided Systems", the Clarifications and FR-039 name systems on purpose: the owner asked for Medusa in the spec. The rest of the spec stays free of technology.
 - Telegram, Thuisbezorgd and Google are named because staff and customers use them, not as technical choices.
-- "Testable" stays open until the inventory holds the exact live values. These requirements depend on them: FR-005, 006, 010, 011, 012, 014, 015, 019, 020, 021, 032, 043, 044, 055, 057, 059, 060, 062, 063 and 067. This is step 3 in technical-direction.md, before the plan.
+- The exact live values are in inventory.md, "Live values". These requirements depend on them: FR-005, 006, 010, 011, 012, 014, 015, 019, 020, 021, 032, 043, 044, 055, 057, 059, 060, 062, 063 and 067. This is step 3 in technical-direction.md, before the plan.

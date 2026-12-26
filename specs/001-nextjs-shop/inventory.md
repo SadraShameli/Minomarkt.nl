@@ -2,7 +2,43 @@
 
 **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
-What exists today and must exist in the new shop. The first four lists were read from the code by a script, the rest from the two code reviews. The live settings, switched-on mails, plugins, coupons and payment methods are still to be added from the live shop, read-only, before the plan (step 3 in technical-direction.md). The owner approves the finished list before the plan (FR-087).
+What exists today and must exist in the new shop. The first four lists were read from the code by a script, the rest from the two code reviews. The live values were read from the live shop on 26 December 2026, without changing anything. Numbers of customers, orders and requests, names and the coupon code are kept outside this public repository. The owner approves the finished list before the plan (FR-087).
+
+## Live values
+
+A function that is not used today is still built (C1). This list says with which value the new shop starts.
+
+| Subject | Live value |
+| --- | --- |
+| Paying | iDEAL (Wero) and card through Mollie, and cash at pickup. Bancontact is ticked in our own settings but not active at Mollie's plugin; Apple Pay and PayPal are off |
+| Mollie | Payments only, no older `ord_` orders. No order was waiting for payment when it was read |
+| Pickup | Every day 12:00 to 21:00, times of 15 minutes, 5 orders per time, 30 minutes to prepare, 7 days ahead, unpaid orders hold their time for 15 minutes, no exception days |
+| Shop and parcels | 09:00 to 19:00, Sunday from 10:00 |
+| Order limits | 100 items, 20 of one dish, 50 kg. No dish has a weight, so the last one never counts today |
+| VAT | Prices include VAT. All dishes are at 9%; the 21% rate exists and no dish uses it. Rounded per line |
+| Coupons | One live coupon: 10%, from €15, once per person, not together with another coupon. It is the welcome offer. Coupons count one after the other ("sequential" is on) |
+| Points | 1 point per euro, rounded down, €0.05 per point, from 50 points, no maximum, never expire, taken back after a cancel |
+| Packages | 12, all with a percentage off |
+| Dishes | 115, all simple. No stock numbers, offers, preorders or own texts in use |
+| Choice groups | 18, on 89 dishes: 15 with one answer, 3 with several; minimum 0 or 1; maximum 1, 2, 3, 32 or none. None has a condition. One dish has an own price for a choice |
+| Deposit | Off |
+| Reviews | Everyone, approved by hand; request 12 hours after pickup, at most once in 30 days |
+| Pages | 15: Home, Eten bestellen, Menu, Menu TV, Winkel, Catering, Over ons, Contact, Kennisbank, Welkom, Winkelmandje, Afrekenen, Account, Privacybeleid, Cookiebeleid. Plus 12 packages, 8 articles, 4 questions, 6 quotes, 3 logos, 6 menu designs, 19 dish categories, 14 allergens, 98 ingredients, 2 diets, 22 redirects |
+| Photos | 367 files; the upload folder is 609 MB |
+| Passwords | All of the current WordPress kind (`$wp`) |
+| Staff | One role in WordPress. In Telegram three people, each in an own chat, with new, preparing, ready, cancelled and picked up as events, and all three forms |
+| Printing | No station is paired; receipts wait in the queue |
+| Newsletter, search, Google menu, error reports | On |
+
+**Mails that are on:** to the shop: new, cancelled and failed order, payment method switched on. To customers: pickup confirmation, reminder, ready, cancelled, failed order, on hold, refunded, note, new account, new password, confirm email address, review request. **Off:** the shop system's own "received", "completed", "cancelled", "order details" and till receipts, order withdrawal, shipping, stock alerts.
+
+**Not working today, and must work in the new shop:**
+
+- **SMS:** switched on, but there is no key for Bird, so no customer gets an SMS. C18 needs it.
+- **Address by postcode:** no key for Postcode.eu.
+- **VAT number of the shop:** empty, while every receipt needs it (FR-054).
+
+**Settings that nothing uses any more**, left over from older versions, so nothing is lost without them: halal certificate fields with test values, a fixed star rating for Google, header buttons, "news", "agenda" and "people" pages, a second set of opening times and coordinates. A check in the code found no use of the halal and rating fields; the others are checked again in the plan.
 
 ## Staff actions
 
