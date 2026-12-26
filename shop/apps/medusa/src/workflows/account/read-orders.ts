@@ -1,0 +1,153 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import {
+    OwnOrderKind,
+    type OwnOrders,
+    type OwnOrdersQuestion,
+} from '@minomarkt/shared/shapes/account';
+import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { OrderState } from '@minomarkt/shared/values/order';
+
+import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+import type { OrdersService } from '../../modules/orders/service.ts';
+import { readOrderView } from '../checkout/read-order-view.ts';
+
+const PER_PAGE = 10;
+const MOST_WORDS = 6;
+const SHORTEST_WORD = 2;
+const ACCENTS = /\p{M}/gu;
+const BETWEEN_WORDS = /[\s#]+/u;
+const DIGITS = /^\d+$/;
+
+const KIND_OF: Readonly<Record<OrderState, OwnOrderKind>> = {
+    [OrderState.WaitingForPayment]: OwnOrderKind.Open,
+    [OrderState.PaymentExpired]: OwnOrderKind.Open,
+    [OrderState.Received]: OwnOrderKind.Open,
+    [OrderState.Preparing]: OwnOrderKind.Open,
+    [OrderState.Ready]: OwnOrderKind.Open,
+    [OrderState.PickedUp]: OwnOrderKind.PickedUp,
+    [OrderState.NotPickedUp]: OwnOrderKind.NotPickedUp,
+    [OrderState.CancelRequested]: OwnOrderKind.Cancelled,
+    [OrderState.Cancelled]: OwnOrderKind.Cancelled,
+};
+
+export interface OwnOrder {
+    readonly dishes: string;
+    readonly kind: OwnOrderKind;
+    readonly number: string;
+    readonly orderId: string;
+    readonly state: OrderState;
+}
+
+function plain(text: string): string {
+    return text
+        .normalize('NFD')
+        .replace(ACCENTS, '')
+        .replaceAll('’', "'")
+        .toLowerCase();
+}
+
+function wordsOf(search: string): string[] {
+    const words = plain(search)
+        .split(BETWEEN_WORDS)
+        .filter((word) => DIGITS.test(word) || word.length >= SHORTEST_WORD);
+    return [...new Set(words)].slice(0, MOST_WORDS);
+}
+
+export function findOwnOrders(
+    orders: readonly OwnOrder[],
+    search: string,
+): OwnOrder[] {
+    const words = wordsOf(search);
+    const isNumber = words.every((word) => DIGITS.test(word));
+    return orders.filter(({ dishes, number }) =>
+        words.every(
+            (word) =>
+                (DIGITS.test(word) && number.includes(word)) ||
+                (!isNumber && dishes.includes(word)),
+        ),
+    );
+}
+
+export async function readOwnOrders(
+    scope: MedusaContainer,
+    customerId: string,
+): Promise<OwnOrder[]> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order',
+            fields: ['id', 'items.product_title', 'items.title'],
+            filters: { customer_id: customerId },
+        });
+    if (data.length === 0) {
+        return [];
+    }
+    const dishes = new Map(
+        data.map(({ id, items }) => [
+            id,
+            plain(
+                (items ?? [])
+                    .flatMap((item) => [item?.product_title, item?.title])
+                    .filter(Boolean)
+                    .join('\n'),
+            ),
+        ]),
+    );
+    const records = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords(
+            { order_id: [...dishes.keys()] },
+            { order: { placed_at: 'DESC', id: 'DESC' } },
+        );
+    return records.map(({ order_id, state, visible_number }) => ({
+        dishes: dishes.get(order_id) ?? '',
+        kind: KIND_OF[state],
+        number: String(visible_number),
+        orderId: order_id,
+        state,
+    }));
+}
+
+export function readViews(
+    scope: MedusaContainer,
+    orders: readonly OwnOrder[],
+): Promise<OrderView[]> {
+    return Promise.all(
+        orders.map(({ orderId }) => readOrderView(scope, orderId)),
+    );
+}
+
+export async function readOrders(
+    scope: MedusaContainer,
+    customerId: string,
+    { kind, page, search }: OwnOrdersQuestion,
+): Promise<OwnOrders> {
+    const found = findOwnOrders(
+        await readOwnOrders(scope, customerId),
+        search,
+    );
+    const ofKind = (wanted: OwnOrderKind) =>
+        found.filter((order) => order.kind === wanted);
+    const open = ofKind(OwnOrderKind.Open);
+    const chosen =
+        kind === null
+            ? [
+                  ...open,
+                  ...found.filter((order) => order.kind !== OwnOrderKind.Open),
+              ]
+            : ofKind(kind);
+    return {
+        orders: await readViews(
+            scope,
+            chosen.slice((page - 1) * PER_PAGE, page * PER_PAGE),
+        ),
+        perKind: {
+            [OwnOrderKind.Open]: open.length,
+            [OwnOrderKind.PickedUp]: ofKind(OwnOrderKind.PickedUp).length,
+            [OwnOrderKind.NotPickedUp]: ofKind(OwnOrderKind.NotPickedUp).length,
+            [OwnOrderKind.Cancelled]: ofKind(OwnOrderKind.Cancelled).length,
+        },
+        total: chosen.length,
+    };
+}

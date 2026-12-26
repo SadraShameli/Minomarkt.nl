@@ -1,3 +1,27 @@
+import { Access, Method } from './types.ts';
 import type { PartRules } from './types.ts';
 
-export const account: PartRules = { rules: [] };
+export const account: PartRules = {
+    rules: [
+        {
+            address: '/store/shop/me',
+            method: Method.Get,
+            role: Access.Customer,
+        },
+        {
+            address: '/store/shop/me',
+            method: Method.Post,
+            role: Access.Customer,
+        },
+        {
+            address: '/store/shop/me/orders',
+            method: Method.Get,
+            role: Access.Customer,
+        },
+        {
+            address: '/store/shop/me/points',
+            method: Method.Get,
+            role: Access.Customer,
+        },
+    ],
+};
