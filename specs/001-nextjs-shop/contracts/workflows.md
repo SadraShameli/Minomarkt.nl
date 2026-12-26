@@ -215,6 +215,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `ask-email-change`, `confirm-email-change`, `undo-email-change` | Customer | New address, its confirmation, "this was not me" | P14 |
 | `save-details`, `save-messages`, `save-pickup-time` | Customer | Details and preferences | P14 |
 | `claim-orders` | Customer; the owner for one named order of a guest (`customer.claim`), with confirmation and the points shown first | Guest orders with the confirmed address, and their points. Not confirmed yet: sends the link first. An order of another account is refused | P14 |
+| `ask-claim-link` | `claim-orders` of the customer, when the address is not confirmed yet | The link of the kind `claim_orders` and its mail `email_confirm`. Using it at `/account/link/use` notes the address as confirmed, signs in, and then adds the orders | P14 |
 | `make-account-from-order` | Event `shop.order.received`, when the order has "wants an account" | A guest order whose customer asked for an account gets one, with the mail `sign_in_link_checkout`. An address that has an account already only marks the order for claiming | P14 |
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |
