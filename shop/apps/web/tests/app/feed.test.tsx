@@ -80,7 +80,7 @@ describe('the news feed', () => {
     it('stays readable with signs that XML does not allow', async () => {
         readArticles.mockResolvedValue([
             article({
-                summary: 'Een ]]> en een \u0000 en \uD800 en 😀',
+                summary: 'Een ]]> en ]]> en een \u0000 en \uD800 en 😀',
                 title: 'Kaas & <vlees>\u000B',
             }),
         ]);

@@ -26,7 +26,7 @@ function fullAddress(address: string): string {
 }
 
 function forXml(text: string): string {
-    return text.replaceAll(NOT_IN_XML, '');
+    return text.replaceAll(NOT_IN_XML, '').replaceAll(']]>', ']] >');
 }
 
 function enclosureOf(photo: PhotoView | null): Pick<Item, 'enclosure'> {
