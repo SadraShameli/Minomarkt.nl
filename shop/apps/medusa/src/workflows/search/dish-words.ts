@@ -129,8 +129,10 @@ function extraWords(words: readonly string[], isName: boolean): ExtraWords {
         synonym.found.some((word) => text.includes(` ${word} `)),
     ).map(({ term }) => term);
 
-    const newParts = new Set(parts).difference(new Set(words));
-    const others = new Set([...meats, ...joined, ...synonyms])
+    const newParts = new Set(
+        split.flatMap((word) => (isShortPart(word.stem) ? [] : word.parts)),
+    ).difference(new Set(words));
+    const others = new Set([...parts, ...meats, ...joined, ...synonyms])
         .difference(new Set(words))
         .difference(newParts);
     return { parts: [...newParts], others: [...others] };
