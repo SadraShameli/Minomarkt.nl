@@ -1,0 +1,158 @@
+import { randomInt, randomUUID } from 'node:crypto';
+
+import { CartAnswer, CartView } from '@minomarkt/shared/shapes/cart';
+import { Menu } from '@minomarkt/shared/shapes/catalogue';
+import { PickupForCart } from '@minomarkt/shared/shapes/checkout';
+import { PlacedOrder } from '@minomarkt/shared/shapes/order';
+import { type ChosenTime, ShopStatus } from '@minomarkt/shared/shapes/pickup';
+import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import {
+    PayMethod,
+    PickupTimeState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import {
+    type APIRequestContext,
+    type APIResponse,
+    expect,
+    type PlaywrightWorkerArgs,
+} from '@playwright/test';
+import { z } from 'zod';
+
+import { readSetting } from './settings.ts';
+
+const FIRST_PHONE = 610_000_000;
+const LAST_PHONE = 659_999_999;
+
+export interface ReadyCart {
+    readonly cartId: string;
+    readonly pickup: ChosenTime;
+    readonly totalCents: number;
+    readonly way: WayToPay;
+}
+
+function inventPhone(): string {
+    return `0${randomInt(FIRST_PHONE, LAST_PHONE)}`;
+}
+
+export class Store {
+    public constructor(private readonly request: APIRequestContext) {}
+
+    public close(): Promise<void> {
+        return this.request.dispose();
+    }
+
+    public async status(): Promise<ShopStatus> {
+        const answer = await this.request.get('/store/shop/status');
+        return ShopStatus.parse(await answer.json());
+    }
+
+    public async cart(cartId: string): Promise<CartView> {
+        const answer = await this.request.get(`/store/shop/cart/${cartId}`);
+        return CartView.parse(await answer.json());
+    }
+
+    public async freeTimes(cartId: string): Promise<readonly ChosenTime[]> {
+        const answer = await this.request.get('/store/shop/pickup', {
+            params: { cart: cartId },
+        });
+        return PickupForCart.parse(await answer.json()).days.flatMap(
+            ({ day, times }) =>
+                times
+                    .filter(({ state }) => state === PickupTimeState.Free)
+                    .map(({ end, start }) => ({ day, end, start })),
+        );
+    }
+
+    public async fillCart(way: WayToPay = WayToPay.Cash): Promise<ReadyCart> {
+        const { cartId } = await this.send('', CartAnswer);
+        await this.send(`/${cartId}/dishes`, z.unknown(), {
+            choices: [],
+            dishId: await this.findDish(),
+            pieces: 1,
+        });
+        const { otherDays } = await this.status();
+        const pickup = (await this.freeTimes(cartId)).findLast(
+            (time) => !otherDays.some(({ day }) => day === time.day),
+        );
+        if (pickup === undefined) {
+            throw new Error('The invented shop has no free ordinary time.');
+        }
+        const { amounts } = await this.send(`/${cartId}/details`, CartView, {
+            details: {
+                firstName: 'Anna',
+                phone: inventPhone(),
+                pickup,
+                way,
+            },
+        });
+        return { cartId, pickup, totalCents: amounts.total.netCents, way };
+    }
+
+    public tryToPlace(
+        { cartId, pickup, totalCents, way }: ReadyCart,
+        orderPass: string | null = null,
+    ): Promise<APIResponse> {
+        return this.post(`/${cartId}/place`, {
+            agreedChanges: [],
+            cardToken: null,
+            expectedTotalCents: totalCents,
+            measuring: null,
+            method: way === WayToPay.Online ? PayMethod.Ideal : null,
+            orderPass,
+            origin: { detail: '', source: 'direct' },
+            pickup,
+            pickupConfirmed: true,
+            way,
+        });
+    }
+
+    public async order(way: WayToPay = WayToPay.Cash): Promise<PlacedOrder> {
+        const placed = await this.tryToPlace(await this.fillCart(way));
+        expect(placed.ok(), `place: ${placed.status()}`).toBe(true);
+        return PlacedOrder.parse(await placed.json());
+    }
+
+    private async findDish(): Promise<string> {
+        const answer = await this.request.get('/store/shop/menu');
+        const dish = Menu.parse(await answer.json()).dishes.find(
+            ({ availability, hasChoices }) =>
+                availability === DishAvailability.Available && !hasChoices,
+        );
+        if (dish === undefined) {
+            throw new Error('The invented menu has no dish without choices.');
+        }
+        return dish.id;
+    }
+
+    private post(path: string, data: object = {}): Promise<APIResponse> {
+        return this.request.post(`/store/shop/cart${path}`, {
+            data: { key: randomUUID(), ...data },
+        });
+    }
+
+    private async send<Schema extends z.ZodType>(
+        path: string,
+        schema: Schema,
+        data: object = {},
+    ): Promise<z.output<Schema>> {
+        const answer = await this.post(path, data);
+        expect(answer.ok(), `${path}: ${answer.status()}`).toBe(true);
+        return schema.parse(await answer.json());
+    }
+}
+
+export async function openStore(
+    playwright: PlaywrightWorkerArgs['playwright'],
+): Promise<Store> {
+    return new Store(
+        await playwright.request.newContext({
+            baseURL: readSetting('MEDUSA_URL'),
+            extraHTTPHeaders: {
+                'x-publishable-api-key': readSetting('MEDUSA_PUBLISHABLE_KEY'),
+                'x-site-key': readSetting('SITE_KEY'),
+                'x-visitor-ip': `10.0.${randomInt(256)}.${randomInt(256)}`,
+            },
+        }),
+    );
+}

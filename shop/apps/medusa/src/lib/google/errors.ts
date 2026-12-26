@@ -29,6 +29,9 @@ export type GoogleFault = (typeof GoogleFault)[keyof typeof GoogleFault];
 
 export const GoogleAction = {
     Connect: 'connect',
+    ReadLocation: 'read_location',
+    ReadMenu: 'read_menu',
+    SendMenu: 'send_menu',
     SignIn: 'sign_in',
 } as const;
 

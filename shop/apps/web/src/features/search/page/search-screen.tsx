@@ -52,6 +52,7 @@ import { type SearchNotice, SearchStart } from './search-start';
 
 const LIST_IS_PANELS = '[--panel-peek:20px] desktop:[--panel-peek:30px]';
 
+const FIRST_SECTION = 'first';
 const START_TEXT = 'Waar ben je naar op zoek?';
 const NOT_ANSWERED: SearchNotice = {
     text: 'Probeer het zo nog eens, of kies hieronder een gerecht of categorie.',
@@ -219,6 +220,7 @@ async function Results({
                                 total,
                             ),
                             label: 'Soort',
+                            opensResults: true,
                             parameter: SearchParameter.Kind,
                         }}
                         fields={{ [SearchParameter.Word]: word }}
@@ -228,7 +230,7 @@ async function Results({
             }
             found={found}
             group={group}
-            key={group}
+            key={index === 0 ? FIRST_SECTION : group}
             menu={menu}
             page={chosen === null ? 1 : page}
             tone={tones[index] ?? PanelTone.White}
@@ -295,6 +297,7 @@ export async function SearchScreen({ asked }: { asked: AskedSearch }) {
                 <SearchOpening
                     drawing={drawingFor(findings, total)}
                     drawings={drawings}
+                    key={word}
                     list={list}
                     prices={prices}
                     status={status()}

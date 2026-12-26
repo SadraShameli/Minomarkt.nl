@@ -1,6 +1,8 @@
+import { PickupSettings } from '@minomarkt/shared/settings/pickup';
 import { ClockTime, Day, Moment } from '@minomarkt/shared/shapes/basics';
 import { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { PickupDay } from '@minomarkt/shared/shapes/pickup';
+import { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { OrderState } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
@@ -44,6 +46,30 @@ export const BoardAnswer = z.object({
     toHandOver: z.array(z.string()),
 });
 export type BoardAnswer = z.infer<typeof BoardAnswer>;
+
+export const FoundAnswer = z.object({
+    orders: z.array(OrderInShort),
+    page: z.int().positive(),
+    perPage: z.int().positive(),
+    total: count,
+});
+export type FoundAnswer = z.infer<typeof FoundAnswer>;
+
+const PlannedDay = z.object({
+    closed: z.boolean(),
+    closes: ClockTime.nullable(),
+    day: Day,
+    opens: ClockTime.nullable(),
+    person: NamedPerson.nullable(),
+    reason: z.string(),
+});
+
+export const DaysAnswer = z.object({
+    days: z.array(PickupDay),
+    planned: z.array(PlannedDay),
+    settings: PickupSettings,
+});
+export type DaysAnswer = z.infer<typeof DaysAnswer>;
 
 export const DayAnswer = z.object({
     day: PickupDay,

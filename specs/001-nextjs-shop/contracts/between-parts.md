@@ -17,7 +17,7 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `POST /internal/addresses` | Site | One unknown address, to count it: `{ address }`, without what stands after `?` | P25 | `proxy.ts`, through `answerFor` |
 | `POST /internal/moved` | Site | Old and new address of a dish, package, category, tag or term | P25 | P25's subscriber in Medusa |
 | `GET /internal/search-pages` | Site | Page and article records for the search | P15 | P15 in Medusa |
-| `GET /internal/menu-book` | Site | Title, address, category ids and hand-picked dish ids of the one block "Menu book" on the menu page | P27 | P27 in Medusa |
+| `GET /internal/menu-book` | Site | Title, address, category ids and hand-picked dish ids of the one block "Menu book" on the menu page; no categories means all of them. Or why there is none: no published page, no block, several blocks. `MenuBookAnswer` of `shapes/menu-book.ts` | P27 | P27 in Medusa |
 | `GET /internal/menu-designs/:design` | Site | A menu design without the frame, for a picture or PDF | P24 | Render service |
 | `POST /internal/staff/exchange` | Medusa | A code of the hand-over for the handle of the session. `ContentCodeInput`, answers `ContentHandle`, both in `shapes/content-staff.ts` | P03 | P06 |
 | `POST /internal/staff/check` | Medusa | Is this person still on, with which role. `ContentHandle`, answers `ContentPerson` | P03 | P06, at every request of Payload |
@@ -58,7 +58,7 @@ Dashboard, Telegram, reports and commands read only through these. Each gets `sc
 | `readStaffFigures` | P19 | `workflows/reports/read/staff-figures.ts` | Period, comparison | `ReportView` | Cijfers, Telegram, files |
 | `readOwnerFigures` | P19 | `workflows/reports/read/owner-figures.ts` | Day, week or month | `ReportView` | Cijfers, Telegram, job |
 | `readMorningReport`, `readEveningReport` | P19 | `workflows/reports/read/morning.ts`, `evening.ts` | Moment | `ReportView` | Jobs, Telegram, Cijfers |
-| `readPointsFigures`, `readDeposits`, `readPreorders`, `readReviewFigures` | P19 | `workflows/reports/read/points.ts`, `deposits.ts`, `preorders.ts`, `reviews.ts` | Period, category | `ReportView` | Cijfers, Telegram, P28 |
+| `readPointsFigures`, `readDeposits`, `readPreorders`, `readReviewFigures` | P19 | `workflows/reports/read/points.ts`, `deposits.ts`, `preorders.ts`, `reviews.ts` | Period, category | `ReportView`. For points the same file also has `readPointsFacts`: the same figures with the id of each customer, for the buttons in Telegram | Cijfers, Telegram, P28 |
 | `readStandardReport`, `readTaxReport`, `compareWithMollie` | P19 | `workflows/reports/read/standard/`, `tax.ts`, `mollie.ts` | Name, period, sorting | `ReportView` | Cijfers, Btw, files |
 | `findPeople`, `readPerson`, `readPersonOrders`, `readPointsHistory` | P21 | `workflows/customers/read/find-people.ts`, `person.ts`, `person-orders.ts`, `points-history.ts` | Words; customer id or guest key; page | `PersonForStaff`, orders, entries | Klantgegevens, widgets, Telegram, P28 |
 | `readCoupons` | P21 | `workflows/customers/read/coupons.ts` | State, page | Coupons with state and use | Kortingscodes, Telegram, P28 |

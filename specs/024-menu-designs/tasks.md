@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both sides look as today on A4
   - Tests: `balance.test.ts`: one section, two equal ones, a very long one
 
-- [ ] **P24-T015 [P] Menu card**
+- [x] **P24-T015 [P] Menu card**
   - Files: `apps/web/src/features/menu-designs/designs/menucard/`
   - Does: front with photo and price, pizza page over two columns, grill page with halal line, back with split drinks, how to order, address, hours and catering
   - Lines: `a menu card for print`
@@ -157,7 +157,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 1, scenarios 1, 3 and 5, hold at 390, 800 and 1280 pixels; screens far away are not drawn
   - Tests: `design-groups.test.ts`: rows for 1 to 7 designs per width
 
-- [ ] **P24-T018 [P] Receipt**
+- [x] **P24-T018 [P] Receipt**
   - Files: `apps/web/src/features/menu-designs/board/menu-receipt.tsx`, `receipt-line.tsx`, `receipt-action.tsx`, `board-words.ts`, `theme-choice.tsx`
   - Does: paper receipt with lines, small screens, light or dark, kinds of files, and the button in its states: download, busy with number and stop, failed with reasons and again. Bar at the bottom on a phone
   - Lines: `own settings and downloads as image PDF or bundle`, `Light and dark choice on the menu board`
@@ -165,7 +165,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: every state of today can be seen with invented results
   - Tests: `board-words.test.ts`: screens and pages together, number of files per kind, each reason of a fault
 
-- [ ] **P24-T019 [P] Viewer**
+- [x] **P24-T019 [P] Viewer**
   - Files: `apps/web/src/features/menu-designs/board/screen-viewer.tsx`
   - Does: Dialog with film, zoom to 4 times in steps of a half, the click, wheel, drag and keys of the plan's row "Viewer", fit, place, light or dark, on the receipt, and download of this one screen
   - Lines: `Menu board`, `Light and dark choice on the menu board`, `own settings and downloads as image PDF or bundle`

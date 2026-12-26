@@ -135,6 +135,7 @@ describe('/zoek', () => {
         expect(screen?.items).toHaveLength(8);
         expect(screen?.pages).toMatchObject({ page: 1, total: 3 });
         expect(findOrders).toHaveBeenCalledTimes(2);
+        expect(JSON.stringify(screen?.rows)).toContain('2:s:st:all:');
     });
 
     it('never puts a typed word in a button', async () => {

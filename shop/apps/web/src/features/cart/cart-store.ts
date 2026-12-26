@@ -329,7 +329,7 @@ export class CartStore {
     ): Promise<OrderAnswer> {
         this.wishedPieces.set(id, pieces);
         return this.follow(
-            { ids: [], kind: RunningKind.Dishes },
+            { ids: [id], kind: RunningKind.Dishes },
             this.queue.want({ name: id, send: () => this.send(plan) }),
             () => {
                 if (this.wishedPieces.get(id) === pieces) {

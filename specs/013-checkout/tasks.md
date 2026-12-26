@@ -190,7 +190,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Waits for: P13-T004, P02-T028, P02-T029, P02-T031, P02-T043, P02-T049
   - Done when: the test has a failed payment, one that is paid meanwhile, one that the bank still checks, two presses at once, a dish that went off, a coupon that may be used once, points, a package, a browser with another cart, and an error in each step; no mail or alert goes out, and no place, coupon use or point is lost
 
-- [ ] **P13-T029** Let the owner place one test order while ordering is off.
+- [x] **P13-T029** Let the owner place one test order while ordering is off.
   - Files: `apps/web/src/app/(site)/afrekenen/testbestelling/page.tsx`, `apps/web/src/features/pickup-status/order-pass.ts`, `order-pass.test.ts`, `tests/e2e/checkout/test-order.spec.ts`
   - Holds: the page of the spec with one button; the press asks `POST /internal/order-pass` of P28 through the site's server and puts the code in `__Host-mino_order_pass`, `HttpOnly`, for the time that is left; `readOrderingForVisitor`, a Server Action that answers no at once without the cookie; the lead gives it to `VisitorProvider` of P11 as `readOrdering` in `slots.tsx`; the code goes along with `place` and with the state of the checkout; the cookie goes when the order exists; `noindex`, no referrer, no cache, no measuring
   - Lines: FR-017; FR-018

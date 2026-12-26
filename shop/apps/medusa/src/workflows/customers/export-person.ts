@@ -22,7 +22,7 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { addMinutes } from 'date-fns';
+import { addDays, addMinutes } from 'date-fns';
 import { z } from 'zod';
 
 import { throwProblem } from '../../lib/problem.ts';
@@ -50,6 +50,7 @@ import { logFault, type StaffAct } from './staff-act.ts';
 
 const FILE_PAGE = '/mijn-gegevens/';
 const MINUTES_FOR_ONE_TURN = 15;
+const DAYS_TO_TRY = 8;
 
 export const ExportPersonInput = AskedPerson.extend({
     type: z.enum(DataFileType).default(DataFileType.Html),
@@ -112,7 +113,24 @@ const takeRequestStep = createStep(
             kind: PrivacyKind.Copy,
             until: addMinutes(new Date(), MINUTES_FOR_ONE_TURN),
         });
-        return new StepResponse({ isTaken });
+        if (!isTaken) {
+            return new StepResponse({ isTaken });
+        }
+        const { contact, created_at: askedAt } = await requirePrivacyRequest(
+            container,
+            requestId,
+        );
+        const isPossible =
+            contact !== null && addDays(askedAt, DAYS_TO_TRY) > new Date();
+        if (!isPossible) {
+            await peopleOf(container).updatePrivacyRequests({
+                done_at: new Date(),
+                id: requestId,
+                next_attempt_at: null,
+                state: PrivacyState.Failed,
+            });
+        }
+        return new StepResponse({ isTaken: isPossible });
     },
 );
 

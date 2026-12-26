@@ -145,7 +145,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each text fits one part with an ordinary name, except the ones with a link or a note, which are at most three
   - Tests: `sms/sms.test.ts`: number of parts, letters outside the simple set, a name of 40 letters
 
-- [ ] **P20-T012 [P] Reminder**
+- [x] **P20-T012 [P] Reminder**
   - Files: `apps/medusa/src/workflows/order-messages/send-reminders.ts`, `apps/medusa/src/jobs/reminders.ts`
   - Does: the workflow `send-reminders` and its job, which also finds refund mails and stock alerts whose event was lost, over the last 7 days
   - Lines:
@@ -205,7 +205,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each name of table G is either a kind or in `ended.ts`, and never both
   - Tests: `ended.test.ts`: the names of the inventory's chapter "Every email" are all accounted for
 
-- [ ] **P20-T018 Seeing and sending all messages as a test**
+- [x] **P20-T018 Seeing and sending all messages as a test**
   - Files: `apps/medusa/src/scripts/shop/mails.ts`, `mails.test.ts`, `packages/emails/src/samples/`
   - Does: the commands `mails list`, `mails send` and `mails export` as in the plan, with today's names, and invented data for each variant, so that P01's page `bun run mails` shows them all
   - Lines: FR-062
