@@ -10,13 +10,9 @@ import {
     type ShopProblem,
 } from '@minomarkt/shared/problems';
 
+import { amountText, dayText } from '../lib/dutch.ts';
 import { ORDER_STATE_NAMES } from '../lib/names.ts';
-import {
-    amountText,
-    dayText,
-    Notice,
-    shortMomentText,
-} from './texts.ts';
+import { Notice, shortMomentText } from './texts.ts';
 
 type StateNow = ProblemValues<typeof ProblemCode.AlreadyDone>;
 
@@ -190,12 +186,7 @@ const TEXTS: Texts = {
         'Iemand anders is hier net mee bezig. Probeer het zo opnieuw.',
 };
 
-export function problemText<Code extends ProblemCode>(
-    problem: Extract<ShopProblem, { code: Code }>,
-): string {
-    const { code, values } = problem as {
-        readonly code: Code;
-        readonly values: ProblemValues<Code>;
-    };
-    return TEXTS[code](values);
+export function problemText({ code, values }: ShopProblem): string {
+    const write = TEXTS[code] as (known: ShopProblem['values']) => string;
+    return write(values);
 }

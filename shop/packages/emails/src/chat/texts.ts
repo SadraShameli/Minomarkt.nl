@@ -11,13 +11,6 @@ import {
 import type { Day, Moment } from '@minomarkt/shared/shapes/basics';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-export {
-    amountText,
-    dayText,
-    pickupText,
-    shortPickupText,
-} from '../lib/dutch.ts';
-
 const SHORT_DAY = 'd MMM yyyy';
 const inDutch = { in: tz(SHOP_TIME_ZONE), locale: nl };
 
