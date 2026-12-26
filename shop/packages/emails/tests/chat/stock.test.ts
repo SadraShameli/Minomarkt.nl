@@ -27,6 +27,12 @@ describe('alerts about dishes', () => {
         expect(CHAT_MESSAGES.find(kind).isSilent).toBe(isSilent);
     });
 
+    it('names the choice that ran out', () => {
+        expect(writtenAlert(AlertKind.StockOut, 'Met keuze').text).toContain(
+            'Pizza Voorbeeld, Dikke bodem is uitverkocht',
+        );
+    });
+
     it('leads from a dish that is short to the order', () => {
         const { buttons, text } = writtenAlert(AlertKind.StockBelow);
         expect(text).toContain('bel de klant als het niet meer lukt');
