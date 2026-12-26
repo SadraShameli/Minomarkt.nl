@@ -1,5 +1,5 @@
 import { model } from '@medusajs/framework/utils';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { CancelCause, OrderState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 
 export const OrderStateChange = model
@@ -11,6 +11,7 @@ export const OrderStateChange = model
         person: model.text().nullable(),
         channel: model.enum(Channel),
         changed_at: model.dateTime(),
+        cause: model.enum(CancelCause).nullable(),
         reason: model.text().nullable(),
     })
     .indexes([
