@@ -1,0 +1,578 @@
+import { EventEmitter } from 'node:events';
+
+import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { Modules } from '@medusajs/framework/utils';
+import { LimitName, LimitPlace, LIMITS } from '@minomarkt/shared/limits';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { applyLimits, limitsOf } from '../../../src/api/limits/apply.ts';
+import { findRule, RULES } from '../../../src/api/rules/index.ts';
+import { Access, Method, ProofPlace } from '../../../src/api/rules/types.ts';
+import type { Address, Rule } from '../../../src/api/rules/types.ts';
+
+const SITE_KEY = 'invented-site-key-with-enough-characters';
+const VISITOR = '192.0.2.1';
+const PROXY_VISITOR = '198.51.100.7';
+
+const { counts, ways } = vi.hoisted(() => ({
+    counts: new Map<string, number>(),
+    ways: { hasCounter: true },
+}));
+
+vi.mock('../../../src/environment.ts', () => ({
+    readEnvironment: () => ({ SITE_KEY }),
+}));
+
+vi.mock('../../../src/api/limits/count.ts', () => {
+    const keyOf = (name: LimitName, subject: string) => `${name}|${subject}`;
+    const answer = (allowed: boolean) => ({
+        allowed,
+        waitSeconds: allowed ? 0 : 42,
+    });
+    const answerWithoutCounter = (name: LimitName) =>
+        answer(LIMITS[name].withoutCounter === 'let_through');
+    const change = (key: string, by: number) => {
+        counts.set(key, (counts.get(key) ?? 0) + by);
+        return counts.get(key) ?? 0;
+    };
+    return {
+        answerWithoutCounter,
+        countAttempt: (name: LimitName, subject: string) =>
+            Promise.resolve(
+                ways.hasCounter
+                    ? answer(
+                          change(keyOf(name, subject), 1) <=
+                              LIMITS[name].number,
+                      )
+                    : answerWithoutCounter(name),
+            ),
+        giveBackAttempt: (name: LimitName, subject: string) =>
+            Promise.resolve(void change(keyOf(name, subject), -1)),
+        isReached: (name: LimitName, subject: string) =>
+            Promise.resolve(
+                answer(
+                    (counts.get(keyOf(name, subject)) ?? 0) <
+                        LIMITS[name].number,
+                ),
+            ),
+        keyOf,
+    };
+});
+
+interface Asked {
+    readonly address?: string;
+    readonly body?: Readonly<Record<string, unknown>>;
+    readonly customerId?: string;
+    readonly headers?: Readonly<Record<string, string>>;
+    readonly query?: Readonly<Record<string, string>>;
+    readonly staffId?: string;
+}
+
+const fromSite = { 'x-site-key': SITE_KEY, 'x-visitor-ip': VISITOR };
+const kept = new Map<string, object>();
+
+const services: Readonly<Record<string, object>> = {
+    [Modules.CACHING]: {
+        get: ({ key }: { key: string }) =>
+            Promise.resolve(kept.get(key) ?? null),
+        set: ({ data, key }: { data: object; key: string }) =>
+            Promise.resolve(void kept.set(key, data)),
+    },
+    [Modules.CUSTOMER]: {
+        retrieveCustomer: () =>
+            Promise.resolve({ email: 'Customer@example.test' }),
+    },
+};
+
+class Answer extends EventEmitter {
+    public body: unknown;
+    public readonly headers = new Map<string, string>();
+    public statusCode = 200;
+
+    public json(body: unknown): this {
+        this.body = body;
+        this.emit('finish');
+        return this;
+    }
+
+    public set(name: string, value: string): this {
+        this.headers.set(name, value);
+        return this;
+    }
+
+    public status(code: number): this {
+        this.statusCode = code;
+        return this;
+    }
+}
+
+function requestOf(rule: Rule, asked: Asked): MedusaRequest {
+    const headers = asked.headers ?? fromSite;
+    return {
+        body: asked.body ?? {},
+        get: (name: string) => headers[name],
+        ip: PROXY_VISITOR,
+        originalUrl: asked.address ?? rule.address,
+        query: asked.query ?? {},
+        scope: { resolve: (name: string) => services[name] },
+    } as unknown as MedusaRequest;
+}
+
+async function ask(rule: Rule, asked: Asked = {}) {
+    const response = new Answer();
+    const goesOn = await applyLimits({
+        customerId: asked.customerId,
+        request: requestOf(rule, asked),
+        response: response as unknown as MedusaResponse,
+        rule,
+        staffId: asked.staffId,
+    });
+    return { goesOn, response };
+}
+
+async function askAndAnswer(rule: Rule, status: number, asked: Asked = {}) {
+    const { goesOn, response } = await ask(rule, asked);
+    if (goesOn) {
+        response.status(status).json({});
+    }
+    return goesOn;
+}
+
+function siteRule(
+    address: Address,
+    limit: readonly LimitName[],
+    method: Method = Method.Post,
+): Rule {
+    return { address, limit, method, role: Access.Site };
+}
+
+function countOf(name: LimitName, subject: string): number {
+    return counts.get(`${name}|${subject}`) ?? 0;
+}
+
+beforeEach(() => {
+    counts.clear();
+    kept.clear();
+    ways.hasCounter = true;
+});
+
+const CART = '/store/shop/cart/cart_1';
+const ORDER = '/store/shop/orders/1001';
+const ACCOUNT = '/store/shop/account';
+
+const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
+    ['POST', '/store/shop/cart', [LimitName.AjaxNonce]],
+    ['POST', `${CART}/packages`, [LimitName.AjaxBundle]],
+    ['POST', `${CART}/packages/one`, [LimitName.AjaxBundle]],
+    ['POST', `${CART}/packages/one/remove`, [LimitName.AjaxBundle]],
+    ['POST', `${CART}/coupon`, [LimitName.AjaxCoupon]],
+    ['POST', `${CART}/coupon/remove`, [LimitName.AjaxCoupon]],
+    ['POST', `${CART}/welcome`, [LimitName.AjaxCoupon]],
+    ['POST', `${CART}/dishes`, [LimitName.AjaxCart]],
+    ['POST', `${CART}/lines/one`, [LimitName.AjaxCart]],
+    ['POST', `${CART}/lines/one/remove`, [LimitName.AjaxCart]],
+    ['POST', `${CART}/lines/one/restore`, [LimitName.AjaxCart]],
+    ['POST', `${CART}/points`, [LimitName.AjaxCart]],
+    ['POST', `${CART}/details`, [LimitName.AjaxCart]],
+    ['GET', '/store/shop/me/dishes', [LimitName.AjaxCart]],
+    ['POST', '/store/shop/me/dishes', [LimitName.AjaxCart]],
+    ['GET', '/store/shop/me/allergens', [LimitName.AjaxCart]],
+    ['POST', '/store/shop/me/allergens', [LimitName.AjaxCart]],
+    ['POST', `${CART}/place`, [LimitName.CheckoutSubmit]],
+    ['POST', '/store/shop/reviews', [LimitName.ProductReview]],
+    ['POST', '/store/shop/requests', [LimitName.SiteForm]],
+    ['POST', '/store/shop/newsletter', [LimitName.SiteForm]],
+    ['POST', '/store/shop/stock-alerts', [LimitName.SiteForm]],
+    ['POST', '/store/shop/stock-alerts/confirm', [LimitName.SiteForm]],
+    ['POST', '/store/shop/stock-alerts/stop', [LimitName.SiteForm]],
+    ['POST', '/store/shop/privacy', [LimitName.SiteForm]],
+    ['POST', '/store/shop/privacy/confirm', [LimitName.SiteForm]],
+    ['POST', '/store/shop/privacy/file', [LimitName.SiteForm]],
+    ['POST', '/store/shop/mailbox/confirm', [LimitName.SiteForm]],
+    ['POST', `${ORDER}/withdraw`, [LimitName.SiteForm]],
+    ['GET', '/store/shop/requests/challenge', [LimitName.FormStart]],
+    ['POST', '/store/shop/requests/start', [LimitName.FormStart]],
+    [
+        'POST',
+        `${ACCOUNT}/sign-in`,
+        [LimitName.LoginIp, LimitName.LoginUser],
+    ],
+    [
+        'POST',
+        '/auth/user/emailpass',
+        [LimitName.LoginIp, LimitName.LoginUser],
+    ],
+    ['POST', `${ACCOUNT}/password/change`, [LimitName.LoginUser]],
+    [
+        'POST',
+        `${ACCOUNT}/password`,
+        [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+    ],
+    [
+        'POST',
+        '/auth/user/emailpass/reset-password',
+        [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+    ],
+    ['POST', '/auth/user/emailpass/register', [LimitName.RegisterIp]],
+    ['POST', `${ACCOUNT}/google/finish`, [LimitName.GoogleSignInIp]],
+    ['POST', `${ORDER}/again`, [LimitName.Reorder, LimitName.ReorderClick]],
+    ['POST', `${ORDER}/pay`, [LimitName.Reorder]],
+    ['POST', `${ORDER}/way`, [LimitName.Reorder]],
+    ['POST', `${ORDER}/cancel`, [LimitName.Reorder]],
+    ['POST', `${ORDER}/change`, [LimitName.Reorder]],
+    [
+        'POST',
+        `${ACCOUNT}/link`,
+        [
+            LimitName.MagicLinkIp,
+            LimitName.MagicLinkEmail,
+            LimitName.MagicLinkIpDay,
+        ],
+    ],
+    ['POST', '/store/shop/me/claim', [LimitName.MagicLinkEmail]],
+    [
+        'POST',
+        `${ACCOUNT}/email`,
+        [LimitName.EmailChange, LimitName.MagicLinkEmail],
+    ],
+    [
+        'POST',
+        '/wp-json/mino/v1/telegram/webhook/orders',
+        [LimitName.ChatWebhookVolume, LimitName.ChatWebhookAuthFail],
+    ],
+    [
+        'POST',
+        '/wp-json/mino/v1/newsletter/brevo',
+        [LimitName.NewsletterWebhook],
+    ],
+    ['GET', '/store/shop/dishes/one', [LimitName.ProductOptions]],
+    ['GET', '/store/shop/packages/one', [LimitName.ProductOptions]],
+    ['GET', '/store/shop/postcode', [LimitName.Postcode]],
+    ['GET', '/store/shop/pickup', [LimitName.PickupSlots]],
+    ['POST', '/store/shop/refusals', [LimitName.MeasuringRefusal]],
+    ['GET', '/store/shop/search', [LimitName.OwnSearch]],
+    ['POST', '/store/shop/search/words', [LimitName.OwnSearch]],
+];
+
+const AUTOMATIC: readonly LimitName[] = [
+    LimitName.AdminInteraction,
+    LimitName.AdminPersonalData,
+];
+
+describe('the limits of every address', () => {
+    it.each(EXPECTED)('%s %s has %j', (method, address, limits) => {
+        expect([...(findRule(method, address)?.limit ?? [])].toSorted()).toEqual(
+            [...limits].toSorted(),
+        );
+    });
+
+    it('has a place for each of the 30 limits that count by address', () => {
+        const byAddress = Object.values(LimitName).filter((name) =>
+            LIMITS[name].places.includes(LimitPlace.Address),
+        );
+        const placed = new Set([
+            ...EXPECTED.flatMap(([, , limits]) => limits),
+            ...AUTOMATIC,
+        ]);
+        expect([...placed].toSorted()).toEqual(byAddress.toSorted());
+    });
+
+    it('has no rule with a limit that is not in the table', () => {
+        const known = new Set(
+            EXPECTED.map(([method, address]) => findRule(method, address)),
+        );
+        expect(RULES.filter((rule) => rule.limit && !known.has(rule))).toEqual(
+            [],
+        );
+    });
+});
+
+describe('who is counted', () => {
+    const rule = siteRule('/store/shop/cart', [LimitName.AjaxNonce]);
+
+    it('counts the visitor that the site names', async () => {
+        expect((await ask(rule)).goesOn).toBe(true);
+        expect(countOf(LimitName.AjaxNonce, VISITOR)).toBe(1);
+    });
+
+    it('changes nothing for a made-up visitor on the staff address', async () => {
+        const reset: Rule = {
+            address: '/auth/user/emailpass/reset-password',
+            limit: [LimitName.LostPasswordIp],
+            method: Method.Post,
+            role: Access.StaffSignIn,
+        };
+        for (const made of ['203.0.113.1', '203.0.113.2']) {
+            await ask(reset, { headers: { 'x-visitor-ip': made } });
+        }
+        expect(countOf(LimitName.LostPasswordIp, PROXY_VISITOR)).toBe(2);
+        expect(counts.size).toBe(1);
+    });
+
+    it('does not count a page that the site makes for its cache', async () => {
+        const dish = siteRule(
+            '/store/shop/dishes/:address',
+            [LimitName.ProductOptions],
+            Method.Get,
+        );
+        const headers = { 'x-site-key': SITE_KEY };
+        expect((await ask(dish, { headers })).goesOn).toBe(true);
+        expect(counts.size).toBe(0);
+    });
+
+    it('refuses a sign-in without a visitor', async () => {
+        const link = siteRule('/store/shop/account/link', [
+            LimitName.MagicLinkIp,
+        ]);
+        const headers = { 'x-site-key': SITE_KEY };
+        expect((await ask(link, { headers })).goesOn).toBe(false);
+    });
+
+    it('counts each form apart, and no made-up form', async () => {
+        const address = '/store/shop/requests';
+        const requests = siteRule(address, [LimitName.SiteForm]);
+        for (const form of ['catering', 'contact', 'one', 'two']) {
+            await ask(requests, { body: { form } });
+        }
+        const subject = `${VISITOR}|${address}`;
+        expect(countOf(LimitName.SiteForm, `${subject}|catering`)).toBe(1);
+        expect(countOf(LimitName.SiteForm, `${subject}|contact`)).toBe(1);
+        expect(countOf(LimitName.SiteForm, subject)).toBe(2);
+    });
+
+    it('uses the own address of a customer, whatever the call says', async () => {
+        const claim: Rule = {
+            address: '/store/shop/me/claim',
+            limit: [LimitName.MagicLinkEmail],
+            method: Method.Post,
+            role: Access.Customer,
+        };
+        await ask(claim, {
+            body: { email: 'other@example.test' },
+            customerId: 'cus_1',
+        });
+        expect(
+            countOf(LimitName.MagicLinkEmail, 'customer@example.test'),
+        ).toBe(1);
+    });
+
+    it('counts a change of address for the customer and the new address', async () => {
+        const change: Rule = {
+            address: '/store/shop/account/email',
+            limit: [LimitName.EmailChange, LimitName.MagicLinkEmail],
+            method: Method.Post,
+            role: Access.Customer,
+        };
+        await ask(change, {
+            body: { email: ' New@example.test ' },
+            customerId: 'cus_1',
+        });
+        expect(countOf(LimitName.EmailChange, 'cus_1')).toBe(1);
+        expect(countOf(LimitName.MagicLinkEmail, 'new@example.test')).toBe(1);
+    });
+
+    it('reads the identifier of a staff password link', async () => {
+        const reset: Rule = {
+            address: '/auth/user/emailpass/reset-password',
+            limit: [LimitName.LostPasswordIdentifier],
+            method: Method.Post,
+            role: Access.StaffSignIn,
+        };
+        await ask(reset, {
+            body: { email: 'made@example.test', identifier: 'staff@example.test' },
+        });
+        expect(
+            countOf(LimitName.LostPasswordIdentifier, 'staff@example.test'),
+        ).toBe(1);
+    });
+});
+
+describe('a refusal', () => {
+    it('is 429 with the limit and the time to wait', async () => {
+        const rule = siteRule('/store/shop/reviews', [LimitName.ProductReview]);
+        for (let turn = 0; turn < 5; turn += 1) {
+            expect((await ask(rule)).goesOn).toBe(true);
+        }
+        const { goesOn, response } = await ask(rule);
+        expect(goesOn).toBe(false);
+        expect(response.statusCode).toBe(429);
+        expect(response.headers.get('Retry-After')).toBe('42');
+        expect(response.body).toEqual({
+            code: 'too_many_attempts',
+            values: { limit: LimitName.ProductReview, waitSeconds: 42 },
+        });
+    });
+
+    it('follows the column when there is no counter', async () => {
+        ways.hasCounter = false;
+        const cart = siteRule('/store/shop/cart', [LimitName.AjaxNonce]);
+        const link = siteRule('/store/shop/account/link', [
+            LimitName.MagicLinkIp,
+        ]);
+        expect((await ask(cart)).goesOn).toBe(true);
+        expect((await ask(link)).goesOn).toBe(false);
+    });
+});
+
+describe('signing in', () => {
+    const rule = siteRule('/store/shop/account/sign-in', [
+        LimitName.LoginIp,
+        LimitName.LoginUser,
+    ]);
+    const body = { email: 'Customer@example.test' };
+
+    it('does not count a right password', async () => {
+        for (let turn = 0; turn < 30; turn += 1) {
+            expect(await askAndAnswer(rule, 200, { body })).toBe(true);
+        }
+        expect(countOf(LimitName.LoginUser, 'customer@example.test')).toBe(0);
+    });
+
+    it('refuses the sixth try for one account, also from elsewhere', async () => {
+        for (let turn = 0; turn < 5; turn += 1) {
+            expect(await askAndAnswer(rule, 401, { body })).toBe(true);
+        }
+        const headers = { ...fromSite, 'x-visitor-ip': '203.0.113.9' };
+        expect(await askAndAnswer(rule, 401, { body, headers })).toBe(false);
+        expect(countOf(LimitName.LoginUser, 'customer@example.test')).toBe(5);
+        expect(countOf(LimitName.LoginIp, '203.0.113.9')).toBe(0);
+    });
+
+    it('counts the typed account for a customer who is signed in', async () => {
+        await askAndAnswer(rule, 401, {
+            body: { email: 'other@example.test' },
+            customerId: 'cus_1',
+        });
+        expect(countOf(LimitName.LoginUser, 'other@example.test')).toBe(1);
+    });
+
+    it('refuses the sixth of many tries at the same moment', async () => {
+        const tries = await Promise.all(
+            Array.from({ length: 12 }, () => ask(rule, { body })),
+        );
+        expect(tries.filter(({ goesOn }) => goesOn)).toHaveLength(5);
+    });
+});
+
+describe('placing an order', () => {
+    const rule = siteRule('/store/shop/cart/:id/place', [
+        LimitName.CheckoutSubmit,
+    ]);
+
+    it('counts an order and not a form with a mistake', async () => {
+        for (let turn = 0; turn < 10; turn += 1) {
+            expect(await askAndAnswer(rule, 400)).toBe(true);
+        }
+        expect(countOf(LimitName.CheckoutSubmit, VISITOR)).toBe(0);
+        for (let turn = 0; turn < 5; turn += 1) {
+            expect(await askAndAnswer(rule, 200)).toBe(true);
+        }
+        expect(await askAndAnswer(rule, 200)).toBe(false);
+    });
+});
+
+describe('a machine address', () => {
+    const secret = 'x-telegram-bot-api-secret-token';
+    const rule: Rule = {
+        address: '/wp-json/mino/v1/telegram/webhook/:channel',
+        limit: [LimitName.ChatWebhookVolume, LimitName.ChatWebhookAuthFail],
+        method: Method.Post,
+        proof: { name: secret, place: ProofPlace.Header },
+        role: Access.Machine,
+    };
+    const telegram = { ...fromSite, 'x-visitor-ip': '203.0.113.5' };
+
+    it('leaves Telegram free after ten wrong secrets from elsewhere', async () => {
+        for (let turn = 0; turn < 10; turn += 1) {
+            expect(await askAndAnswer(rule, 401)).toBe(true);
+        }
+        expect(await askAndAnswer(rule, 401)).toBe(false);
+        expect(await askAndAnswer(rule, 200, { headers: telegram })).toBe(true);
+    });
+
+    it('lets many right messages through at the same moment', async () => {
+        const messages = await Promise.all(
+            Array.from({ length: 40 }, () => ask(rule, { headers: telegram })),
+        );
+        expect(messages.every(({ goesOn }) => goesOn)).toBe(true);
+    });
+
+    it('counts by the proof when no visitor is known', async () => {
+        const wrong = { 'x-site-key': SITE_KEY, [secret]: 'wrong' };
+        for (let turn = 0; turn < 10; turn += 1) {
+            await askAndAnswer(rule, 401, { headers: wrong });
+        }
+        expect(await askAndAnswer(rule, 401, { headers: wrong })).toBe(false);
+        const right = { 'x-site-key': SITE_KEY, [secret]: 'right' };
+        expect(await askAndAnswer(rule, 200, { headers: right })).toBe(true);
+    });
+});
+
+describe('order again', () => {
+    const rule = siteRule('/store/shop/orders/:id/again', [
+        LimitName.Reorder,
+        LimitName.ReorderClick,
+    ]);
+    const address = '/store/shop/orders/1001/again';
+
+    it('gives the second click the first answer', async () => {
+        const first = await ask(rule, { address });
+        const second = ask(rule, { address });
+        first.response.status(200).json({ cart: 'cart_1' });
+        const { goesOn, response } = await second;
+        expect(goesOn).toBe(false);
+        expect(response.statusCode).toBe(200);
+        expect(response.body).toEqual({ cart: 'cart_1' });
+        expect(countOf(LimitName.Reorder, VISITOR)).toBe(1);
+    });
+
+    it('does not mix two orders', async () => {
+        await ask(rule, { address });
+        const other = await ask(rule, {
+            address: '/store/shop/orders/1002/again',
+        });
+        expect(other.goesOn).toBe(true);
+    });
+});
+
+describe('the dashboard', () => {
+    const board: Rule = {
+        address: '/admin/shop/board',
+        method: Method.Get,
+        role: Access.Staff,
+        view: true,
+    };
+    const delay: Rule = {
+        address: '/admin/shop/orders/:id/delay',
+        method: Method.Post,
+        role: Access.Staff,
+    };
+
+    function limits(rule: Rule, headers: Asked['headers'] = {}) {
+        return limitsOf({ request: requestOf(rule, { headers }), rule });
+    }
+
+    it('counts every change and every view by itself', () => {
+        expect(limits(delay)).toEqual([LimitName.AdminInteraction]);
+        expect(limits(board)).toEqual([LimitName.AdminPersonalData]);
+    });
+
+    it('does not count a refresh that the page makes by itself', () => {
+        expect(limits(board, { 'x-own-refresh': '1' })).toEqual([]);
+        expect(limits(delay, { 'x-own-refresh': '1' })).toEqual([
+            LimitName.AdminInteraction,
+        ]);
+    });
+
+    it('counts per person and screen', async () => {
+        for (let turn = 0; turn < 20; turn += 1) {
+            await ask(board, { staffId: 'staff_1' });
+        }
+        expect((await ask(board, { staffId: 'staff_1' })).goesOn).toBe(false);
+        expect((await ask(board, { staffId: 'staff_2' })).goesOn).toBe(true);
+    });
+
+    it('refuses a view without a person', async () => {
+        expect((await ask(board)).goesOn).toBe(false);
+    });
+});

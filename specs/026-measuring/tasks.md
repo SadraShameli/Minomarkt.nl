@@ -6,7 +6,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group A: The door for other parts
 
-- [ ] **P26-T001 The event functions**
+- [x] **P26-T001 The event functions**
   - Files: `apps/web/src/features/measuring/index.ts`, `events.ts`, `items.ts`, `reasons.ts`, `page-types.ts`, `private-address.ts` in the same folder, `apps/web/src/features/consent/choice.ts`
   - Does: one typed function per event of the table "Events in the browser", the item of a dish and of a package, the tables for reasons, ways of paying and page types, `openPrivatePage`, each building a `BrowserEvent` for `measure` of P05, and the two questions before `measure` is called: may Google Analytics run, is this address private. `choice.ts` only reads the cookies, the new and the old one, and answers the four questions in code. Merged before all other tasks of this part, so other parts can call it
   - Lines: `In the browser: add_to_cart`; `In the browser: remove_from_cart`; `In the browser: view_cart`; `In the browser: view_item`; `In the browser: add_to_wishlist`; `In the browser: remove_from_wishlist`; `In the browser: coupon_applied`; `In the browser: coupon_rejected`; `In the browser: filter_menu`; `In the browser: select_pickup_slot`; `In the browser: begin_checkout`; `In the browser: add_payment_info`; `In the browser: checkout_rejected`; `In the browser: generate_lead`; `In the browser: form_error`

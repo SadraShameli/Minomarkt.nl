@@ -42,7 +42,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T001
   - Done when: a page with plain text looks as today at 390 and 1280 pixels; without the font files the lines break at nearly the same place
 
-- [ ] **P05-T003 [P] Small tools and rich text**
+- [x] **P05-T003 [P] Small tools and rich text**
   - Files: `packages/theme/src/utilities.css`, `typeset.css`, `motion.css`
   - Does: the underline that draws itself (`link-line`, `-strong`, `-always`), `tap-target`, `fit-words`, `field-focus`, the preset `typeset-site` for headings, lists, tables, quotes and pictures in texts, and the 14 shared keyframes
   - Lines: `SC-013`

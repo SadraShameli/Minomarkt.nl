@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { LIMITS, WithoutCounter } from '@minomarkt/shared/limits';
+import { LIMITS, LimitSubject, WithoutCounter } from '@minomarkt/shared/limits';
 import type { LimitName } from '@minomarkt/shared/limits';
 import { captureException } from '@sentry/bun';
 import { RateLimiterRedis } from 'rate-limiter-flexible';
@@ -13,8 +13,6 @@ const MINUTE_IN_MS = 60_000;
 const LONGEST_FIRST_CONNECT_IN_MS = 1000;
 const LONGEST_ANSWER_IN_MS = 500;
 const WAIT_WITHOUT_COUNTER_IN_SECONDS = 60;
-
-const EVERYBODY = 'everybody';
 
 export interface LimitAnswer {
     readonly allowed: boolean;
@@ -64,9 +62,16 @@ async function counterOf(name: LimitName): Promise<RateLimiterRedis> {
     });
 }
 
-function keyOf(name: LimitName, subject: string): string {
+export function keyOf(
+    name: LimitName,
+    subject: string | undefined,
+): string {
+    const isShared = LIMITS[name].subject === LimitSubject.Everybody;
+    if (subject === undefined && !isShared) {
+        throw new Error(`The limit ${name} needs to know who is counted`);
+    }
     return createHmac('sha256', readEnvironment().PERSON_KEY)
-        .update(`limit:${name}:${subject}`)
+        .update(`limit:${name}:${isShared ? '' : subject}`)
         .digest('hex');
 }
 
@@ -103,13 +108,12 @@ export function answerWithoutCounter(
 
 export async function countAttempt(
     name: LimitName,
-    subject: string = EVERYBODY,
+    subject?: string,
 ): Promise<LimitAnswer> {
+    const key = keyOf(name, subject);
     try {
         const counter = await counterOf(name);
-        const { consumedPoints, msBeforeNext } = await counter.penalty(
-            keyOf(name, subject),
-        );
+        const { consumedPoints, msBeforeNext } = await counter.penalty(key);
         return consumedPoints > LIMITS[name].number
             ? refusedFor(msBeforeNext)
             : ALLOWED;
@@ -120,11 +124,12 @@ export async function countAttempt(
 
 export async function isReached(
     name: LimitName,
-    subject: string = EVERYBODY,
+    subject?: string,
 ): Promise<LimitAnswer> {
+    const key = keyOf(name, subject);
     try {
         const counter = await counterOf(name);
-        const count = await counter.get(keyOf(name, subject));
+        const count = await counter.get(key);
         return count !== null && count.consumedPoints >= LIMITS[name].number
             ? refusedFor(count.msBeforeNext)
             : ALLOWED;
@@ -137,9 +142,13 @@ export async function giveBackAttempt(
     name: LimitName,
     subject: string,
 ): Promise<void> {
+    const key = keyOf(name, subject);
     try {
         const counter = await counterOf(name);
-        await counter.reward(keyOf(name, subject));
+        const count = await counter.get(key);
+        if (count !== null && count.consumedPoints > 0) {
+            await counter.reward(key);
+        }
     } catch (fault) {
         reportOncePerMinute(name, fault);
     }

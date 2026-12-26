@@ -52,7 +52,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: FR-067
   - Waits for: P03-T008
   - Done when: the tests cover the last allowed try, the first refused one, the end of the period, Redis away for one limit of each kind, an IPv4 address written as IPv6, and ten wrong Telegram secrets from one address that leave another address free
-- [ ] **P03-T010** **Counting by address.** `api/limits/apply.ts`, `apply.test.ts`. Counts every limit that says "By address". `Login ip`, `Login user` and `Chat webhook auth fail` count only wrong tries. `Reorder click` answers with the first answer. Refused is 429 with `too_many_attempts` and the time to wait. A refresh that a dashboard page makes by itself is not counted under `Admin personal data`.
+- [x] **P03-T010** **Counting by address.** `api/limits/apply.ts`, `apply.test.ts`. Counts every limit that says "By address". `Login ip`, `Login user` and `Chat webhook auth fail` count only wrong tries. `Reorder click` answers with the first answer. Refused is 429 with `too_many_attempts` and the time to wait. A refresh that a dashboard page makes by itself is not counted under `Admin personal data`.
   - Lines: FR-067, and the 30 limits with "By address" in the plan's table
   - Waits for: P03-T005, P03-T009
   - Done when: every address in that column is matched in a test, and a made-up `x-visitor-ip` without the site key changes nothing

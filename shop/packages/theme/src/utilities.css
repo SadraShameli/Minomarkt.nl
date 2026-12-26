@@ -1,0 +1,69 @@
+@utility link-line {
+    background: linear-gradient(currentcolor, currentcolor) 0 100% / 0
+        var(--line-thickness, 2px) no-repeat;
+    transition: background-size 0.2s;
+
+    :is(a, button):is(:hover, :focus-visible) &,
+    &:is(a, button):is(:hover, :focus-visible) {
+        background-size: 100% var(--line-thickness, 2px);
+    }
+}
+
+@utility link-line-strong {
+    --line-thickness: 3px;
+}
+
+@utility link-line-always {
+    background: linear-gradient(
+            90deg,
+            currentcolor 34%,
+            transparent 34% 66%,
+            currentcolor 66%
+        )
+        100% 100% / 300% var(--line-thickness, 2px) no-repeat;
+    transition: background-position 0.4s;
+
+    :is(a, button):is(:hover, :focus-visible) &,
+    &:is(a, button):is(:hover, :focus-visible) {
+        @media (prefers-reduced-motion: no-preference) {
+            background-position: 0 100%;
+        }
+    }
+}
+
+@utility tap-target {
+    @media (width < 801px) {
+        position: relative;
+
+        &::after {
+            content: '';
+            height: var(--spacing-touch);
+            inset-inline: min(0px, (100% - var(--spacing-touch)) / 2);
+            position: absolute;
+            top: calc(50% - var(--spacing-touch) / 2);
+        }
+    }
+}
+
+@utility fit-words {
+    --word-width: min(
+        var(--longest-word) * 0.53,
+        var(--longest-word) * 0.47 + 0.7
+    );
+
+    font-size: min(
+        var(--fit-size),
+        var(--fit-room, 100cqi) / var(--word-width)
+    );
+}
+
+@utility field-focus {
+    border-color: var(--color-primary-700);
+    outline: 4px solid
+        color-mix(in srgb, var(--color-primary-500) 32%, transparent);
+    outline-offset: 0;
+}
+
+@utility focus-on-dark {
+    --focus-ring: var(--color-white);
+}
