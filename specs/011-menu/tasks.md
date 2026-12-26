@@ -182,7 +182,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Payload global with the four fields and today's standard texts as start values: "Pakketten en maaltijddeals", its introduction and its Google text. The photo is chosen by package.
   - **Done when**: An empty field falls back to the standard text, and saving clears the right cache name.
 
-- [ ] **P11-T025** [P] List of packages
+- [x] **P11-T025** [P] List of packages
   - **Files**: `shop/apps/web/src/features/menu/packages/packages-screen.tsx`, `shop/apps/web/src/features/menu/packages/packages-selection.ts`, `shop/apps/web/src/features/menu/packages/packages-selection.test.ts`, `shop/apps/web/src/app/(site)/pakketten/page.tsx`
   - **Lines**: FR-001, Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P11-T015, P11-T024
@@ -191,7 +191,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group C: Menu card
 
-- [ ] **P11-T026** [P] Data of the menu card
+- [x] **P11-T026** [P] Data of the menu card
   - **Files**: `shop/apps/web/src/features/menu/card/card-data.ts`, `shop/apps/web/src/features/menu/card/card-data.test.ts`
   - **Lines**: FR-001, FR-003, FR-004
   - **Waits for**: P11-T015
@@ -221,7 +221,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group D: Dish and package pages
 
-- [ ] **P11-T030** [P] Dish page: opening
+- [x] **P11-T030** [P] Dish page: opening
   - **Files**: `shop/apps/web/src/features/dish/page/dish-opening.tsx`, `shop/apps/web/src/features/dish/page/dish-photos.tsx`, `shop/apps/web/src/features/dish/page/direct-order.tsx`, `shop/apps/web/src/features/dish/page/dish-bar.tsx`
   - **Lines**: FR-001, FR-002, FR-003, FR-004, SC-005
   - **Waits for**: P11-T015

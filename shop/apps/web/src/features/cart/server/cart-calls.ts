@@ -1,0 +1,224 @@
+import 'server-only';
+
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+
+import {
+    makeCart,
+    type OrderAccess,
+    reopenCart,
+    type ShopAnswer,
+} from '~/server/shop';
+
+import type { CartAnswer } from '../cart-answer';
+import {
+    type CartOfVisitor,
+    endsSoon,
+    forgetCart,
+    keepCart,
+    readCartOfVisitor,
+} from './cart-cookie';
+import { loadCart } from './load-cart';
+
+interface MovedIds {
+    readonly lineId: (id: Id) => Id;
+    readonly packageKey: (key: Id) => Id;
+}
+
+interface CartCall {
+    readonly key: ActionKey;
+    readonly makesCart?: boolean;
+    readonly send: (cartId: Id, moved: MovedIds) => ShopAnswer<CartView>;
+}
+
+type OpenedAgain =
+    | { readonly answer: CartAnswer }
+    | {
+          readonly cart: CartView;
+          readonly moved: MovedIds;
+          readonly visitor: CartOfVisitor;
+      };
+
+const ANY_SITE = 'https://shop.example.test';
+
+const NOT_MOVED: MovedIds = {
+    lineId: (id) => id,
+    packageKey: (key) => key,
+};
+
+const NO_CART: CartAnswer = {
+    kept: null,
+    problem: { code: ProblemCode.CartEmpty, values: {} },
+};
+
+export const NOTHING_CHANGED: CartAnswer = {
+    kept: undefined,
+    problem: { code: ProblemCode.NotFound, values: {} },
+};
+
+function problemOf({ cart: _, ...problem }: Refusal): ShopProblem {
+    return problem;
+}
+
+function refusedAt(
+    { keptUntil }: CartOfVisitor,
+    refusal: Refusal,
+): CartAnswer {
+    const { cart } = refusal;
+    return {
+        kept: cart && { cart, keptUntil },
+        problem: problemOf(refusal),
+    };
+}
+
+function orderAt(address: string): OrderAccess | null {
+    const { pathname, searchParams } = new URL(address, ANY_SITE);
+    const number = pathname.split('/').filter(Boolean).at(-1);
+    return number === undefined
+        ? null
+        : { key: searchParams.get('key'), number };
+}
+
+async function orderedAt(address: string): Promise<CartAnswer> {
+    await forgetCart();
+    return {
+        kept: null,
+        problem: { code: ProblemCode.CartAlreadyOrdered, values: { address } },
+    };
+}
+
+async function openAgain(
+    before: CartView,
+    address: string,
+    visitor: CartOfVisitor,
+    key: ActionKey,
+): Promise<OpenedAgain> {
+    const order = orderAt(address);
+    if (order === null) {
+        return { answer: NOTHING_CHANGED };
+    }
+    const opened = await reopenCart(order, {
+        cartId: null,
+        key: `${key}-reopen`,
+    });
+    if (isProblem(opened)) {
+        return {
+            answer: refusedAt(visitor, { ...opened, cart: before }),
+        };
+    }
+    if (!('cartId' in opened)) {
+        return { answer: await orderedAt(address) };
+    }
+    const { cart, cartId, lines } = opened;
+    const lineId = (id: Id): Id =>
+        lines.find(({ oldLineId }) => oldLineId === id)?.newLineId ?? id;
+    const packageKey = (old: Id): Id => {
+        const [first] =
+            before.packages.find(({ key: own }) => own === old)?.lines ?? [];
+        const moved = first && lineId(first.id);
+        return (
+            cart.packages.find((copy) =>
+                copy.lines.some(({ id }) => id === moved),
+            )?.key ?? old
+        );
+    };
+    return {
+        cart,
+        moved: { lineId, packageKey },
+        visitor: { id: cartId, keptUntil: await keepCart(cartId, cart) },
+    };
+}
+
+async function keptAnswer(
+    visitor: CartOfVisitor,
+    cart: CartView,
+): Promise<CartAnswer> {
+    const keptUntil = endsSoon(visitor)
+        ? await keepCart(visitor.id, cart)
+        : visitor.keptUntil;
+    return { kept: { cart, keptUntil }, problem: null };
+}
+
+async function changeInNewCart({ key, send }: CartCall): Promise<CartAnswer> {
+    const made = await makeCart({ key });
+    if (isProblem(made)) {
+        return { kept: undefined, problem: problemOf(made) };
+    }
+    const visitor = {
+        id: made.cartId,
+        keptUntil: await keepCart(made.cartId, made.cart),
+    };
+    const answer = await send(made.cartId, NOT_MOVED);
+    return isProblem(answer)
+        ? refusedAt(visitor, answer)
+        : keptAnswer(visitor, answer);
+}
+
+export async function changeCart(call: CartCall): Promise<CartAnswer> {
+    const { key, makesCart = false, send } = call;
+    const visitor = await readCartOfVisitor();
+    if (visitor === null) {
+        return makesCart ? changeInNewCart(call) : NO_CART;
+    }
+    const answer = await send(visitor.id, NOT_MOVED);
+    if (!isProblem(answer)) {
+        return keptAnswer(visitor, answer);
+    }
+    if (answer.code === ProblemCode.NotFound && answer.cart === undefined) {
+        if (makesCart) {
+            return changeInNewCart(call);
+        }
+        await forgetCart();
+        return NO_CART;
+    }
+    if (answer.code !== ProblemCode.CartAlreadyOrdered) {
+        return refusedAt(visitor, answer);
+    }
+    const { address } = answer.values;
+    if (!answer.cart?.openOrder) {
+        return orderedAt(address);
+    }
+    const opened = await openAgain(answer.cart, address, visitor, key);
+    if ('answer' in opened) {
+        return opened.answer;
+    }
+    const changed = await send(opened.visitor.id, opened.moved);
+    return isProblem(changed)
+        ? refusedAt(opened.visitor, { cart: opened.cart, ...changed })
+        : keptAnswer(opened.visitor, changed);
+}
+
+export async function readCartAgain(): Promise<CartAnswer> {
+    const [visitor, loaded] = await Promise.all([
+        readCartOfVisitor(),
+        loadCart(),
+    ]);
+    if (loaded.kept === null) {
+        await forgetCart();
+    }
+    return visitor && loaded.kept
+        ? keptAnswer(visitor, loaded.kept.cart)
+        : loaded;
+}
+
+export async function openOrderAgain(key: ActionKey): Promise<CartAnswer> {
+    const [visitor, loaded] = await Promise.all([
+        readCartOfVisitor(),
+        readCartAgain(),
+    ]);
+    const cart = loaded.kept?.cart;
+    if (visitor === null || !cart?.openOrder) {
+        return loaded;
+    }
+    const opened = await openAgain(
+        cart,
+        cart.openOrder.address,
+        visitor,
+        key,
+    );
+    return 'answer' in opened
+        ? opened.answer
+        : keptAnswer(opened.visitor, opened.cart);
+}

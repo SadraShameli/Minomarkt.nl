@@ -130,13 +130,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004
   - Done when: Choices are shown under their dish; a dish in two categories is counted once in the total; a removed dish keeps its name
 
-- [ ] **P19-T019** [P] Standard reports: coupons and customers
+- [x] **P19-T019** [P] Standard reports: coupons and customers
   - Files: `shop/apps/medusa/src/workflows/reports/read/standard/coupons.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/customers.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/customers.test.ts`
   - Lines: Standard shop reports: coupons; Standard shop reports: customers
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004
   - Done when: Guests with the same address or phone are one customer; an erased person is "Verwijderde klant"
 
-- [ ] **P19-T020** [P] Standard reports: stock and VAT per rate
+- [x] **P19-T020** [P] Standard reports: stock and VAT per rate
   - Files: `shop/apps/medusa/src/workflows/reports/read/standard/stock.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/vat.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/stock.test.ts`
   - Lines: Standard shop reports: stock and tax
   - Waits for: P02-T001 to T011, T036; P03-T005; P19-T003, T004

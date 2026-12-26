@@ -95,7 +95,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 16 and 17 hold, and a render container that is down gives the plan's text and loses no number
   - Tests: `receipt-route.test.ts` (each paper and kind, unknown order, closed order, no container)
 
-- [ ] **P18-T010 [P] Printing from staff**
+- [x] **P18-T010 [P] Printing from staff**
   - Files: `apps/medusa/src/workflows/printing/print-receipt.ts`, `handle-print-job.ts`, `save-station.ts`, `read/printing.ts` in the same folder
   - Does: first and new prints with `request_id`; release, retry and cancel; pairing and withdrawing; the default station and automatic release from the settings `printing`; the board with order data through `readPrinting`; the search for orders without a first job
   - Lines: Print a receipt again, Release, retry or cancel a print job, Pair or withdraw a printer station, Hold and release, automatic release, default printer and paper size, reprint, Printing

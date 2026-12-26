@@ -7,7 +7,11 @@ import { describeError } from '../../../lib/describe-error.ts';
 import { raiseAlertAlone } from '../../messages/raise-alert.ts';
 import { removeLooseAddresses } from './addresses.ts';
 import { removeOldCarts } from './carts.ts';
-import { forgetReceivers } from './elsewhere.ts';
+import {
+    cleanUpSite,
+    clearPrintContent,
+    forgetReceivers,
+} from './elsewhere.ts';
 import {
     removeConfirmations,
     removeOneTimeLinks,
@@ -43,6 +47,8 @@ const KINDS: readonly (readonly [name: string, cleanUp: CleanUp])[] = [
     ['guests', removeGuestsWithoutOrder],
     ['addresses', (scope) => removeLooseAddresses(scope)],
     ['receivers', forgetReceivers],
+    ['prints', clearPrintContent],
+    ['site', cleanUpSite],
     ['requests-closed', closeUntouchedRequests],
     ['requests', removeClosedRequests],
     ['signups', removeUnconfirmedSignups],

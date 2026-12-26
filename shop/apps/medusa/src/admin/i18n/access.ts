@@ -17,6 +17,8 @@ export const access = {
         changed_meanwhile:
             'Dit is intussen door iemand anders aangepast. Ververs de pagina en probeer het opnieuw.',
         confirmation_used: 'Deze bevestiging is al gebruikt.',
+        details_missing:
+            'Dit is niet opgeslagen. Kijk bij de velden wat er niet klopt.',
         general: 'Dat is niet gelukt. Ververs de pagina en probeer het opnieuw.',
         not_allowed: 'Dit mag je niet doen.',
         not_found: 'Dit bestaat niet meer.',

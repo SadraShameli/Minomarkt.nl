@@ -6,7 +6,6 @@ import { useRef, useState } from 'react';
 import { EntranceEffect, play } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { SplitTitle } from '~/components/motion/split-title';
 import { Easing } from '~/components/motion/timing';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { StepButtons } from '~/components/page/step-buttons';
@@ -15,6 +14,7 @@ import { useIsMobile } from '~/lib/use-mobile';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
+import { PanelTitle } from './panel-title';
 import type { ShownQuote } from './quotes-of';
 
 const NAMES = {
@@ -168,11 +168,9 @@ export function ReviewSlider({
     return (
         <div className="relative">
             <div className="flex items-center justify-between gap-4 large-text:flex-wrap desktop:gap-space-32">
-                {title && (
-                    <SplitTitle className="min-w-0 text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance large-text:flex-[1_0_100%] large-text:text-[min(32px,14vw)] desktop:text-[clamp(40px,5vw,72px)]">
-                        {unbroken(title)}
-                    </SplitTitle>
-                )}
+                <PanelTitle className="min-w-0 large-text:flex-[1_0_100%]">
+                    {title}
+                </PanelTitle>
                 {hasSteps && (
                     <StepButtons
                         className="ml-auto max-desktop:hidden"

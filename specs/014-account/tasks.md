@@ -44,7 +44,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Passwords, FR-028
   - Waits for: P14-T001, P14-T003
   - Done when: scenarios 1.4 and 1.5 have tests, and a crash after saving the new hash leaves an account that opens with the same password
-- [ ] **P14-T007** Make signing in with Google, connecting and disconnecting.
+- [x] **P14-T007** Make signing in with Google, connecting and disconnecting.
   - Files: `apps/medusa/src/workflows/account/google.ts`, `google.test.ts`, `apps/medusa/src/api/store/shop/account/google/start/route.ts`, `google/finish/route.ts`, `google/disconnect/route.ts`
   - Holds: `sign-in-with-google`, `connect-google` and `disconnect-google`; Medusa's provider and `validateAuthCallbackWorkflow`; the purpose (sign in or connect) stays with the state; our own fixed return address; the rules for a confirmed and an unconfirmed address; a Google account of somebody else is refused; the limit; every fault as one of our codes; before going to Google it asks `mayLeave("google-sign-in")`, which the mode `test` allows
   - Lines: FR-028
@@ -56,7 +56,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028, Passwords
   - Waits for: P14-T001, P14-T003, P14-T004
   - Done when: the scenarios of story 2 have tests for a customer with a new password, an old one and none
-- [ ] **P14-T009** Make changing the email address, with undo.
+- [x] **P14-T009** Make changing the email address, with undo.
   - Files: `apps/medusa/src/workflows/account/email-change.ts`, `email-undo.ts`, `email-change.test.ts`, `email-undo.test.ts`, `apps/medusa/src/api/store/shop/account/email/route.ts`, `email/confirm/route.ts`, `email/undo/route.ts`
   - Holds: `ask-email-change`, `confirm-email-change` and `undo-email-change`; current password when there is one; Medusa's `updateCustomersWorkflow` for the customer; first the mail `email_change_notice` to the old address, then `email_change_confirm` to the new; customer, `emailpass`, `sign-in-link` identity and confirmed address change together; only the newest request counts; undo ends open links made since, signs out everywhere, removes the password and Google, and gives a link for a new password; the mail `email_changed` after an undo; the alert `email_by_hand` when it cannot be put back
   - Lines: FR-028
@@ -178,7 +178,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028, FR-029
   - Waits for: P14-T007, P14-T008, P14-T009, P14-T011, P14-T017, P14-T028
   - Done when: each error stands under its own field, is read by a screen reader, and nothing typed is lost
-- [ ] **P14-T028** [P] Build the addresses.
+- [x] **P14-T028** [P] Build the addresses.
   - Files: `apps/web/src/features/account/addresses/address-form.tsx`, `address-fields.tsx`, `address-card.tsx`, `street-number.ts`, `street-number.test.ts`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/adres/page.tsx`
   - Holds: ID, label, first and last name, company, postcode, street, house number, place, phone and default, kept in Medusa's own address fields; searching by postcode; splitting a street that the browser filled in; removing with the question in the card
   - Lines: Address of a customer; Address by postcode; FR-029
@@ -196,7 +196,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T014, P12-T012
   - Done when: each row of the table "Ordering again" has its text in the test, with links to dish and package
-- [ ] **P14-T031** [P] Build asking a copy and removing the account.
+- [x] **P14-T031** [P] Build asking a copy and removing the account.
   - Files: `apps/web/src/features/account/privacy/own-data.tsx`, `actions.ts`
   - Holds: Alert Dialog before asking to remove, with what stays and why; "Er loopt nog een bestelling. We verwijderen je account zodra die klaar is."
   - Lines: FR-029
@@ -217,7 +217,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
 
 ## Added after the contracts were settled
 
-- [ ] **P14-T034** Make an account for an order that asked for one.
+- [x] **P14-T034** Make an account for an order that asked for one.
   - Files: `apps/medusa/src/workflows/account/make-account-from-order.ts`, `make-account-from-order.test.ts`, `apps/medusa/src/subscribers/account/order-received.ts`, `apps/medusa/src/jobs/order-accounts.ts`
   - Holds: the table "An account for an order that asked for one" of the plan; only at `shop.order.received`, or by the job `order-accounts` when that event got lost, for an order with the mark "wants an account" and without a customer; `finish-sign-in`'s own step for a new account, without signing anyone in; the link of T004; only the mail `sign_in_link_checkout` and never `account_created` next to it; the alert `account_new`; the mail counts in "Account mail total"; "Register ip" does not count here, because no visitor asks
   - Lines: FR-028, FR-029

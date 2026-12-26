@@ -1,15 +1,13 @@
 import { expect, it } from 'vitest';
 
 import {
-    longDateText,
     pickupDayText,
     pickupTimeText,
     shortDateText,
 } from '~/features/account/dates';
 
 it('writes days the Dutch way, in the time of the shop', () => {
-    expect(longDateText('2027-01-08T23:30:00.000Z')).toBe('9 januari 2027');
-    expect(shortDateText('2027-01-09T12:00:00.000Z')).toBe('9 jan 2027');
+    expect(shortDateText('2027-01-08T23:30:00.000Z')).toBe('9 jan 2027');
 });
 
 it('names today and spells out another day', () => {

@@ -69,12 +69,12 @@ Seen in the code on 26 December 2026. The number is the row in data-move.md.
 | 9 | Orders with their fields `_mino_*`, notes, WooCommerce's origin fields, `_mino_order_origin`, `_mino_pickup_collector_name` and `_phone`, order key | The old order key becomes the access key, so old links work. The mark `_mino_account_opt_in` becomes "wants an account" on `order_record` |
 | 10 | Mollie's number per order, refunds, `_mino_reported_payments` | Never call Mollie to pay or refund; only read |
 | 11 | `mino_loyalty_entry`, a customer's older list `mino_loyalty_ledger`, points that do not count yet, value of a point per order | The older list only when it was not taken over yet (`_mino_loyalty_migrated`) |
-| 12 | Reviews in comments, `_mino_review_request_*`, `mino_suppression`, `_mino_marketing_*`, `mino_newsletter_signups`, stock alerts of WooCommerce, refused measuring | See "Refusals" below. An open signup keeps its old link: the hash of the whole old `mino_nieuwsbrief` code is made inside the old shop, because the code is signed with WordPress' own key |
+| 12 | Reviews in comments, `_mino_review_request_*`, `mino_suppression`, `_mino_marketing_*`, `mino_newsletter_signups`, stock alerts of WooCommerce | See "Refusals" below. Refused measuring stands only in the visitor's cookie, so there is nothing to move. A review can have no stars. An open signup keeps its old link: the hash of `newsletter` and the whole old `mino_nieuwsbrief` code is made inside the old shop, because the code is signed with WordPress' own key |
 | 13 | Table `mino_form_entries`, workflow fields | Fields that new forms do not ask stay readable |
 | 14 | Staff in WordPress and in the Telegram settings, `mino_admin_action`, `mino_telegram_forum_topics`, `_mino_chat_messages` | Joined with the staff of the prepared shop, who set password and second step there before the evening |
 | 15 | Tables `mino_print_stations`, `mino_print_jobs` | Station id and hash of the key unchanged |
 | 16 | `_mino_pickup_reminder_sent`, `_mino_ready_dispatched`, `_mino_staff_*_alerted`, `_mino_printed_at`, `_mino_review_request_outcome`, `_mino_ga_*_sent`, `_mino_algolia_conversion_sent` | The new keys come from the list in events-and-messages.md |
-| 17 | Receipt data of an order | As it was then, not made again from today's settings |
+| 17 | Nothing is stored: the old shop makes a receipt from the order each time | Made from the moved order, with the amounts of then and not from today's settings |
 | 18 | Highest number over orders and all other posts, because WordPress gives both from one row of numbers | Plus 1,000, so the way back never meets a used number |
 
 Choices with stock also have rows in `mino_option_allocations`: they become reservations for open orders only.

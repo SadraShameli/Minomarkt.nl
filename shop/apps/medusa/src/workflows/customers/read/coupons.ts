@@ -17,6 +17,7 @@ import { readSettings } from '../../../modules/system/settings/read.ts';
 import { readCouponNames } from '../check-coupon-change.ts';
 import type { CouponInput } from '../coupon-input.ts';
 import { conditionLines, discountText } from '../coupon-lines.ts';
+import { CouponState } from '../coupon-state.ts';
 import {
     type CouponRow,
     findCouponRow,
@@ -26,16 +27,6 @@ import {
 
 export const COUPONS_PER_PAGE = 20;
 export const COUPON_USES_PER_PAGE = 20;
-
-export const CouponState = {
-    Active: 'active',
-    Planned: 'planned',
-    Expired: 'expired',
-    LimitReached: 'limit_reached',
-    Off: 'off',
-} as const;
-
-export type CouponState = (typeof CouponState)[keyof typeof CouponState];
 
 export const CouponQuestion = z.object({
     page: z.coerce.number().int().positive().default(1),

@@ -95,7 +95,9 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
                     values.received
                         ? `Er kwam een betaling binnen voor bestelling #${values.number} die niet vanzelf past. Verwacht: ${amountText(values.expectedCents)}. Ontvangen: ${amountText(values.received.amountCents, values.received.currency)}.`
                         : `Mollie geeft geen antwoord over de betaling van ${amountText(values.expectedCents)} voor bestelling #${values.number}.`,
-                    'Controleer de betaling bij Mollie.',
+                    values.received
+                        ? 'Er is niets geboekt. Controleer de betaling bij Mollie en bel de klant.'
+                        : 'De afhaaltijd blijft bezet tot er antwoord is. Controleer de betaling bij Mollie.',
                 ],
             };
     }

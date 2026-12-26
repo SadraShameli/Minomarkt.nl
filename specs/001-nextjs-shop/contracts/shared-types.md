@@ -91,7 +91,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 
 ### `CartView`
 
-Lines and packages, each with photo, choices, amount, prices, **its own problems** and, for a removed line, the key for the undo; amounts; coupons with their saving; remembered welcome offer; extras; way of paying and `PayMethod`; chosen time and first pickup time; preorder day with its deadline; points: balance, what can be spent, what is spent, what this order earns, what is still needed; the [cooling-off period](store-api.md#cooling-off-period); what changed since the last visit; `openOrder` for a cart whose order is not paid yet (private address, held until); problems of the whole cart.
+Lines and packages, each with its place in the cart (`position`, a number to compare, also with that of a removed line), photo, choices, amount, prices, **its own problems** and, for a removed line, the key for the undo; amounts; coupons with their saving; remembered welcome offer; extras; way of paying and `PayMethod`; chosen time and first pickup time; preorder day with its deadline; points: balance, what can be spent, what is spent, what this order earns, what is still needed; the [cooling-off period](store-api.md#cooling-off-period); what changed since the last visit; `openOrder` for a cart whose order is not paid yet (private address, held until); whether the page may announce a review request (`mayAskReview`: false when this person refused them on an earlier order or through a stop link); problems of the whole cart.
 
 ### `OrderView`
 

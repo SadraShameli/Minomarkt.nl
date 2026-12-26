@@ -139,7 +139,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 10 and 11 can be followed, and staff see no button they may not use
   - Tests: `affected-orders.test.tsx`
 
-- [ ] **P16-T016 [P] Refund window**
+- [x] **P16-T016 [P] Refund window**
   - Files: `admin/components/orders/refund-modal/refund-modal.tsx`, `choose.tsx`, `reason-and-stock.tsx`, `check.tsx`, `by-hand.tsx` in the same folder
   - Does: the six steps of "Giving money back" in one `FocusModal`, each with its own refusals; going back keeps what was filled in, and any change asks a new preview
   - Lines: FR-047, FR-048, Refund one dish or an amount

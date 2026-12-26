@@ -9,8 +9,7 @@ import {
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { HistoryKind } from '@minomarkt/shared/values/order';
-import type { Api } from 'grammy';
-import { GrammyError } from 'grammy';
+import { type Api, GrammyError } from 'grammy';
 
 import { SmallLock, underSmallLock } from '../../lib/locks.ts';
 import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
@@ -31,6 +30,7 @@ import { clearBlockedChat } from '../messages/clear-blocked-chat.ts';
 import { type OpenChat, readOpenChats } from '../messages/open-chats.ts';
 import { reportBlockedChat } from '../messages/report-blocked-chat.ts';
 import { readOrder } from '../staff-orders/read/read-order.ts';
+import { moveChat } from './move-chat.ts';
 
 const FORBIDDEN = 403;
 const TOPIC_IS_GONE = /thread not found/i;
@@ -115,7 +115,8 @@ async function change(
         if (
             !isRefused(error) ||
             error.error_code === FORBIDDEN ||
-            CHAT_IS_CLOSED.test(error.description)
+            CHAT_IS_CLOSED.test(error.description) ||
+            newNumberOf(error) !== null
         ) {
             throw error;
         }
@@ -193,6 +194,14 @@ function isClosedChat(error: unknown): boolean {
     );
 }
 
+function newNumberOf(error: unknown): string | null {
+    const number =
+        error instanceof GrammyError
+            ? error.parameters.migrate_to_chat_id
+            : undefined;
+    return number === undefined ? null : String(number);
+}
+
 async function syncInChat(
     scope: MedusaContainer,
     chat: OpenChat,
@@ -214,6 +223,13 @@ async function syncInChat(
         }
         return true;
     } catch (error) {
+        const newNumber = newNumberOf(error);
+        if (newNumber !== null) {
+            await moveChat(scope).run({
+                input: { bot: chat.bot, from: chat.chat_id, to: newNumber },
+            });
+            return false;
+        }
         if (isClosedChat(error)) {
             await reportBlockedChat(scope).run({ input });
             return true;

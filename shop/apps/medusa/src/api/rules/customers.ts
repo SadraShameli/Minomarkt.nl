@@ -1,6 +1,8 @@
 import { LimitName } from '@minomarkt/shared/limits';
+import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { hide } from '../../modules/staff/access/layouts.ts';
 import { Access, Method } from './types.ts';
 import type { Address, PartRules, StaffRule } from './types.ts';
 
@@ -17,6 +19,26 @@ function staffView(address: Address): StaffRule {
 }
 
 export const customers: PartRules = {
+    layouts: [
+        {
+            roles: Object.values(Role),
+            widgets: hide('core:PromotionListTable'),
+            zone: 'promotion.list',
+        },
+        {
+            roles: Object.values(Role),
+            widgets: hide(
+                'core:CampaignSection',
+                'core:JsonViewSection',
+                'core:MetadataSection',
+                'core:PromotionConditionsSection:buy-rules',
+                'core:PromotionConditionsSection:rules',
+                'core:PromotionConditionsSection:target-rules',
+                'core:PromotionGeneralSection',
+            ),
+            zone: 'promotion.details',
+        },
+    ],
     rules: [
         {
             address: '/admin/shop/people/find',
