@@ -118,7 +118,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 ## Checks
 
-- [ ] **P25-T018** Make the list of old addresses.
+- [x] **P25-T018** Make the list of old addresses.
   - Files: `tests/e2e/findability/addresses.json`, `tests/e2e/findability/join-addresses.ts`, `tests/e2e/findability/join-addresses.test.ts`
   - Holds: the sources of the plan, with the table "The 22 redirects of today"; per address the page or the one new address; nothing that could be a key or a person
   - Lines: SC-008, FR-058
