@@ -1,0 +1,249 @@
+import { createMedusaContainer } from '@medusajs/framework/utils';
+import { asValue } from '@medusajs/framework/awilix';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+import {
+    finishConnection,
+    type GoogleReturn,
+} from '../../../src/workflows/google/finish-google-connection.ts';
+import { startGoogleConnection } from '../../../src/workflows/google/start-google-connection.ts';
+
+const KEY = 'invented-key-with-enough-characters';
+const TEN_MINUTES = 10 * 60_000;
+
+const { calls, redis, rows } = vi.hoisted(() => {
+    const kept = new Map<string, { ends: number; value: string }>();
+    return {
+        calls: {
+            captureException: vi.fn(),
+            changeSetting: vi.fn(),
+            logAction: vi.fn(),
+            readKey: vi.fn(),
+            readSettings: vi.fn(),
+            undoSettingChange: vi.fn(),
+            writeLog: vi.fn(),
+            writeRefused: vi.fn(),
+        },
+        redis: {
+            del: async (key: string) => Number(kept.delete(key)),
+            getdel: async (key: string) => {
+                const row = kept.get(key);
+                kept.delete(key);
+                return row && row.ends > Date.now() ? row.value : null;
+            },
+            set: async (
+                key: string,
+                value: string,
+                _ends: string,
+                seconds: number,
+            ) => {
+                kept.set(key, { ends: Date.now() + seconds * 1000, value });
+            },
+        },
+        rows: kept,
+    };
+});
+
+vi.mock('@sentry/bun', () => ({
+    captureException: calls.captureException,
+}));
+vi.mock('../../../src/environment.ts', () => ({
+    readEnvironment: () => ({
+        DASHBOARD_ADDRESS: 'https://dashboard.example.test',
+        SETTINGS_KEY: KEY,
+    }),
+}));
+vi.mock('../../../src/lib/redis.ts', () => ({
+    withRedis: (work: (client: typeof redis) => Promise<unknown>) =>
+        work(redis),
+}));
+vi.mock('../../../src/modules/staff/access/log.ts', async (original) => ({
+    ...(await original<object>()),
+    writeLog: calls.writeLog,
+    writeRefused: calls.writeRefused,
+}));
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    forgetSettings: vi.fn(),
+    readKey: calls.readKey,
+    readSettings: calls.readSettings,
+}));
+vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+    const sdk = await import('@medusajs/framework/workflows-sdk');
+    return {
+        logAction: sdk.createStep('log-action', async (line: unknown) => {
+            calls.logAction(line);
+            return new sdk.StepResponse(null);
+        }),
+    };
+});
+
+const owner = {
+    email: 'owner@example.test',
+    id: 'staff_1',
+    name: 'Invented Owner',
+    role: Role.Owner,
+    secondStepDone: true,
+    telegramNumbers: [],
+    userId: 'user_1',
+};
+const send = vi.fn<typeof fetch>();
+const scope = createMedusaContainer();
+scope.register(
+    SYSTEM_MODULE,
+    asValue({
+        changeSetting: calls.changeSetting,
+        undoSettingChange: calls.undoSettingChange,
+    }),
+);
+
+function useSecret(value: string): void {
+    calls.readKey.mockResolvedValue({ ok: true, value });
+}
+
+async function start(): Promise<URL> {
+    const { result } = await startGoogleConnection(scope).run({
+        input: { person: owner, sessionId: 'session' },
+    });
+    return new URL(result.address);
+}
+
+function finish(address: URL, values: Partial<GoogleReturn> = {}) {
+    return finishConnection(scope, {
+        code: address.searchParams.get('code'),
+        person: owner,
+        sessionId: 'session',
+        state: address.searchParams.get('state') ?? '',
+        ...values,
+    });
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    vi.useFakeTimers({
+        now: new Date('2027-01-09T12:00:00.000Z'),
+        toFake: ['Date'],
+    });
+    vi.stubEnv('SHOP_MODE', 'local');
+    vi.stubGlobal('fetch', send);
+    rows.clear();
+    useSecret('secret');
+    calls.readSettings.mockResolvedValue({ clientId: 'client' });
+    calls.changeSetting.mockResolvedValue({
+        outcome: 'saved',
+        previous: null,
+        version: 'setver_1',
+    });
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+});
+
+describe('connecting Google', () => {
+    it('saves the connection and writes it down', async () => {
+        expect(await finish(await start())).toBe('connected');
+        const [saved] = calls.changeSetting.mock.calls[0] ?? [];
+        expect(saved.person).toBe('staff_1');
+        expect(saved.change({}).permissions.given).toHaveLength(4);
+        expect(JSON.stringify(saved.encryptedKeys)).not.toContain('pretend');
+        expect(calls.logAction).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                action: 'google.connect',
+                result: 'done',
+            }),
+        );
+        expect(send).not.toHaveBeenCalled();
+    });
+
+    it('saves a permission that was left out as missing', async () => {
+        const address = await start();
+        await finish(address, { code: 'pretend~merchant_center' });
+        const [saved] = calls.changeSetting.mock.calls[0] ?? [];
+        expect(saved.change({}).permissions.given).toEqual([
+            'business_profile',
+            'analytics',
+            'search_console',
+        ]);
+    });
+
+    it('keeps only hashes of the state and the session', async () => {
+        const state = (await start()).searchParams.get('state');
+        const kept = JSON.stringify([...rows]);
+        expect(state).toBeTruthy();
+        expect(kept).not.toContain(state);
+        expect(kept).not.toContain('"session"');
+    });
+
+    it('uses an answer once', async () => {
+        const address = await start();
+        await finish(address);
+        expect(await finish(address)).toBe('link_unknown');
+        expect(calls.changeSetting).toHaveBeenCalledOnce();
+        expect(calls.writeRefused).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ['another browser', { sessionId: 'other' }],
+        ['another person', { person: { ...owner, id: 'staff_2' } }],
+        ['another state', { state: 'other' }],
+    ])('refuses %s', async (_name, values) => {
+        expect(await finish(await start(), values)).toBe('link_unknown');
+        expect(calls.changeSetting).not.toHaveBeenCalled();
+    });
+
+    it('refuses an answer after 11 minutes', async () => {
+        const address = await start();
+        vi.setSystemTime(Date.now() + TEN_MINUTES + 60_000);
+        expect(await finish(address)).toBe('link_unknown');
+    });
+
+    it('refuses an answer for a client that changed', async () => {
+        const address = await start();
+        useSecret('another secret');
+        expect(await finish(address)).toBe('link_unknown');
+        expect(calls.changeSetting).not.toHaveBeenCalled();
+    });
+
+    it('knows when the owner said no at Google', async () => {
+        const address = await start();
+        expect(await finish(address, { code: null })).toBe('cancelled');
+        expect(await finish(address)).toBe('link_unknown');
+    });
+});
+
+describe('connecting in the test shop', () => {
+    beforeEach(() => vi.stubEnv('SHOP_MODE', 'test'));
+
+    it('goes to Google with a state and a proof of the code', async () => {
+        const address = await start();
+        expect(address.origin).toBe('https://accounts.google.com');
+        expect(Object.fromEntries(address.searchParams)).toMatchObject({
+            access_type: 'offline',
+            code_challenge_method: 'S256',
+            prompt: 'consent',
+            redirect_uri:
+                'https://dashboard.example.test/admin/shop/google/callback',
+        });
+        expect(address.searchParams.get('scope')?.split(' ')).toHaveLength(4);
+    });
+
+    it('saves nothing without a lasting token', async () => {
+        const address = await start();
+        send.mockResolvedValueOnce(
+            Response.json({
+                access_token: 'access',
+                scope: 'https://www.googleapis.com/auth/content',
+            }),
+        );
+        expect(await finish(address, { code: 'code' })).toBe('failed');
+        expect(calls.changeSetting).not.toHaveBeenCalled();
+        expect(calls.writeLog).toHaveBeenCalledExactlyOnceWith(
+            scope,
+            expect.objectContaining({ result: 'failed' }),
+        );
+    });
+});

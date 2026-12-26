@@ -8,6 +8,7 @@ import { cancelled, OPEN_STATES } from './states.ts';
 
 export type WhoseSignups =
     | { readonly email_key: string }
+    | { readonly id: string }
     | { readonly request_id: string };
 
 function peopleOf(scope: MedusaContainer): PeopleService {
