@@ -6,6 +6,7 @@ import {
     RequestBox,
     SignupState,
 } from '@minomarkt/shared/values/requests';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
@@ -14,6 +15,9 @@ import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts'
 import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
 import { REQUESTS_MODULE } from '../../../apps/medusa/src/modules/requests/index.ts';
 import type { RequestsService } from '../../../apps/medusa/src/modules/requests/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
 import { sendWaitingSignups } from '../../../apps/medusa/src/jobs/newsletter-signups.ts';
 import { confirmSignup } from '../../../apps/medusa/src/workflows/newsletter/confirm-signup.ts';
 import { forgetContact } from '../../../apps/medusa/src/workflows/newsletter/forget-contact.ts';
@@ -70,6 +74,23 @@ async function confirm(code: string): Promise<SignupState> {
     return result.state;
 }
 
+async function whileNewsletterIsOff(
+    work: () => Promise<void>,
+): Promise<void> {
+    const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+    const { id } = await system.createSettings({
+        content: { enabled: false },
+        group: SettingGroup.Newsletter,
+    });
+    forgetSettings(SettingGroup.Newsletter);
+    try {
+        await work();
+    } finally {
+        await system.deleteSettings(id);
+        forgetSettings(SettingGroup.Newsletter);
+    }
+}
+
 beforeAll(async () => {
     shop = await startShop();
     people = shop.scope.resolve(PEOPLE_MODULE);
@@ -122,6 +143,18 @@ describe('the link in the mail', () => {
         const id = await addRequest('silent@example.test');
         expect(await startSignup(shop.scope, id)).toBe(SignupState.Pending);
         expect(await confirm(await makeCode(id))).toBe(SignupState.Pending);
+    });
+});
+
+describe('a confirmation while the newsletter is off', () => {
+    it('waits, and counts when the newsletter is on again', async () => {
+        const id = await addRequest('straks@example.test');
+        await startSignup(shop.scope, id);
+        const code = await makeCode(id);
+        await whileNewsletterIsOff(async () => {
+            expect(await confirm(code)).toBe(SignupState.Pending);
+        });
+        expect(await confirm(await makeCode(id))).toBe(SignupState.Accepted);
     });
 });
 

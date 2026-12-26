@@ -4,7 +4,11 @@ import {
     BrevoResult,
     ContactStanding,
 } from '../../../src/lib/brevo/answers.ts';
-import { connectBrevo, openBrevo } from '../../../src/lib/brevo/client.ts';
+import {
+    connectBrevo,
+    isNewsletterOn,
+    openBrevo,
+} from '../../../src/lib/brevo/client.ts';
 
 const { keepMessage, readKey, readSettings } = vi.hoisted(() => ({
     keepMessage: vi.fn(),
@@ -20,7 +24,12 @@ vi.mock('../../../src/modules/system/settings/read.ts', () => ({
 
 const EMAIL = 'gast@example.test';
 const SETUP = { enabled: true, key: 'invented', listId: 7, templateId: 3 };
-const SETTINGS = { brevoListId: '7', brevoTemplateId: '3', enabled: true };
+const SETTINGS = {
+    brevoListId: '7',
+    brevoTemplateId: '3',
+    enabled: true,
+    provider: 'brevo',
+};
 
 const send = vi.fn<typeof fetch>();
 
@@ -94,6 +103,18 @@ describe('opening Brevo', () => {
         expect(await openBrevo()).toBeNull();
         readKey.mockResolvedValueOnce({ ok: false, reason: 'missing' });
         expect(await openBrevo()).toBeNull();
+    });
+
+    it('stays closed when another provider was chosen', async () => {
+        vi.stubEnv('SHOP_MODE', 'live');
+        readSettings.mockResolvedValueOnce({ ...SETTINGS, provider: 'other' });
+        expect(await openBrevo()).toBeNull();
+    });
+
+    it('knows whether the newsletter is on', async () => {
+        expect(await isNewsletterOn()).toBe(true);
+        readSettings.mockResolvedValueOnce({ ...SETTINGS, enabled: false });
+        expect(await isNewsletterOn()).toBe(false);
     });
 
     it.each([
