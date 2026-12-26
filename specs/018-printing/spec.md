@@ -175,7 +175,7 @@ Its start command names a folder of this repository. That folder keeps working a
 | A dish or note with code in it | Shown as text, never run |
 | Two orders in the same second | Oldest first, then by job number |
 | The clock goes back an hour | Times on the receipt are Dutch wall time, the queue counts in UTC |
-| An order of zero euros | Receipt with total € 0,00 and VAT € 0,00 per rate |
+| An order of zero euros | Receipt with total €0,00 and VAT €0,00 per rate |
 
 ## Not in this part
 

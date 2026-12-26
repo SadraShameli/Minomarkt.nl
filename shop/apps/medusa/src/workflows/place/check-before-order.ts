@@ -15,6 +15,7 @@ import { LineChoices } from '@minomarkt/shared/shapes/choices';
 import type { PlaceOrderInput } from '@minomarkt/shared/shapes/order';
 import { ContactInput } from '@minomarkt/shared/shapes/people';
 import {
+    DepositMode,
     TotalChangeKind,
     TotalChangeSubject,
     WayToPay,
@@ -341,7 +342,7 @@ export async function requireSameTotal(
 ): Promise<Placing> {
     const { cartId, expectedTotalCents, way } = input;
     const cart = await readCart(scope, cartId);
-    const { amounts } = await calculateCart(scope, cart);
+    const { amounts, depositMode } = await calculateCart(scope, cart);
     const totalCents = amounts.total.netCents;
     if (totalCents !== expectedTotalCents) {
         throwProblem(ProblemCode.TotalChanged, {
@@ -373,6 +374,10 @@ export async function requireSameTotal(
                 name: row.name,
                 choices: row.choices,
                 amounts: line,
+                depositInPriceCents:
+                    depositMode === DepositMode.Included
+                        ? row.depositCents
+                        : 0,
             };
         }),
     };

@@ -12,6 +12,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { chosenTimeOf } from '../../../modules/pickup/times.ts';
 import { PointsCause } from '../../../modules/points/service.ts';
 import { collectorOf } from '../../orders/read/collector.ts';
+import { depositOf } from '../../place/save-line-amounts.ts';
 import { attentionOf, lateOf } from './attention.ts';
 import { findRecord } from './find-record.ts';
 import { historyOf } from './history.ts';
@@ -100,10 +101,15 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
         way: record.way_to_pay,
         method: methodOf(record, rows),
         lines,
-        amounts: orderAmounts(lines, amountsOfRemovedLines(facts), {
-            spent: points?.spent ?? 0,
-            earned: points?.earned || points?.expected || 0,
-        }),
+        amounts: orderAmounts(
+            lines,
+            amountsOfRemovedLines(facts),
+            depositOf(rows.lines),
+            {
+                spent: points?.spent ?? 0,
+                earned: points?.earned || points?.expected || 0,
+            },
+        ),
         pickup:
             booking === null
                 ? null

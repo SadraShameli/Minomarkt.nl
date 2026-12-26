@@ -93,7 +93,7 @@ describe('the opening of a dish', () => {
         show();
         const [more] = screen.getAllByRole('button', { name: 'Verhogen' });
         fireEvent.click(more as HTMLElement);
-        expect(pageText()).toContain('€ 5,00 incl. € 0,30 statiegeld');
+        expect(pageText()).toContain('€5,00 incl. €0,30 statiegeld');
         const bar = screen.getByRole('group', { name: 'Cola' });
         expect(within(bar).getByText(/5,00/)).toBeDefined();
         for (const amount of screen.getAllByRole('spinbutton')) {

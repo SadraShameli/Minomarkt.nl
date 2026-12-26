@@ -141,6 +141,7 @@ export const alertSamples: AlertSamples = {
                 minutes: 60,
                 pickup: PICKUP,
                 state: OrderState.Received,
+                toCollectCents: 0,
             },
         },
     ],
@@ -153,6 +154,7 @@ export const alertSamples: AlertSamples = {
                 minutes: 10,
                 pickup: PICKUP,
                 state: OrderState.Preparing,
+                toCollectCents: 0,
             },
         },
         {
@@ -163,6 +165,7 @@ export const alertSamples: AlertSamples = {
                 minutes: 10,
                 pickup: PICKUP,
                 state: OrderState.Ready,
+                toCollectCents: 1370,
             },
         },
     ],

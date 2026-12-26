@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import {
     AlertKind,
     MessageKind,
@@ -20,7 +21,7 @@ import {
     telegramText,
 } from '../../lib/alert-texts.ts';
 import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { amountText, dayText, pickupText } from '../../lib/dutch.ts';
+import { dayText, pickupText } from '../../lib/dutch.ts';
 import {
     PAY_METHOD_NAMES,
     POINTS_BOOKING_NAMES,

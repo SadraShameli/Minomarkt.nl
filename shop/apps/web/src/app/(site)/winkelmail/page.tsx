@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { ConfirmForm } from './confirm-form';
 
 export const metadata: Metadata = {
-    referrer: 'no-referrer',
+    referrer: 'strict-origin',
     robots: { follow: false, index: false },
     title: 'Adres voor meldingen bevestigen',
 };

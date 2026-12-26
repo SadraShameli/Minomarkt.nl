@@ -102,11 +102,11 @@ const TEXTS: readonly [ShopProblem, string][] = [
     ],
     [
         { code: 'coupon_minimum', values: { amountCents: 1500, code } },
-        'Kortingscode "Zomer10" geldt vanaf €\u00a015,00.',
+        'Kortingscode "Zomer10" geldt vanaf €15,00.',
     ],
     [
         { code: 'coupon_maximum', values: { amountCents: 5000, code } },
-        'Kortingscode "Zomer10" geldt tot en met €\u00a050,00.',
+        'Kortingscode "Zomer10" geldt tot en met €50,00.',
     ],
     [
         { code: 'coupon_used', values: { code } },
@@ -214,7 +214,7 @@ describe('a coupon that fell away', () => {
                 values: { amountCents: 1500, code },
             }),
         ).toBe(
-            'Kortingscode "Zomer10" geldt vanaf €\u00a015,00 en is uit je bestelling gehaald.',
+            'Kortingscode "Zomer10" geldt vanaf €15,00 en is uit je bestelling gehaald.',
         );
     });
 
@@ -260,7 +260,7 @@ describe('a coupon that fell away', () => {
                 values: { amountCents: 1500, code },
             }),
         ).toBe(
-            'Je welkomstkorting geldt vanaf €\u00a015,00. Kom je daar weer boven, dan krijg je de korting vanzelf terug.',
+            'Je welkomstkorting geldt vanaf €15,00. Kom je daar weer boven, dan krijg je de korting vanzelf terug.',
         );
         expect(
             removedWelcomeText({ code: 'coupon_used', values: { code } }),

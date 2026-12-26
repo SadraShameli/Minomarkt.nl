@@ -52,10 +52,10 @@ function textOf(
 describe('the line about money', () => {
     it('says how a paid order gets the rest', () => {
         expect(textOf([2500, 2850])).toBe(
-            'De klant betaalt € 3,50 bij. Dat gaat bij het afhalen.',
+            'De klant betaalt €3,50 bij. Dat gaat bij het afhalen.',
         );
         expect(textOf([2500, 2850], { way: WayToPay.Online })).toBe(
-            'De klant betaalt € 3,50 bij. Dat gaat met een betaallink.',
+            'De klant betaalt €3,50 bij. Dat gaat met een betaallink.',
         );
     });
 
@@ -64,19 +64,19 @@ describe('the line about money', () => {
             textOf([2500, 2150], {
                 refunds: [{ amountCents: 350, way: 'online' }],
             }),
-        ).toBe('De klant krijgt terug: € 3,50 via Mollie.');
+        ).toBe('De klant krijgt terug: €3,50 via Mollie.');
     });
 
     it('says what to collect for an order paid in the shop', () => {
         expect(textOf([2500, 2150], { paidCents: 0 })).toBe(
-            'Te betalen bij het afhalen: € 21,50 (was € 25,00).',
+            'Te betalen bij het afhalen: €21,50 (was €25,00).',
         );
     });
 
     it('says that a waiting order gets a new link', () => {
         const waiting = OrderState.WaitingForPayment;
         expect(textOf([2500, 2150], { paidCents: 0 }, waiting)).toBe(
-            'Nieuwe betaallink voor € 21,50. De oude link sluit.',
+            'Nieuwe betaallink voor €21,50. De oude link sluit.',
         );
         expect(textOf([2500, 0], { paidCents: 0 }, waiting)).toBe(
             'De klant hoeft niets meer te betalen.',
@@ -91,7 +91,7 @@ describe('the line about money', () => {
         const lostPackages = [{ name: 'Gezinsbox', savingCents: 400 }];
         const [text = ''] = lostPackageTexts({ lostPackages });
         expect(text.replaceAll('\u00A0', ' ')).toBe(
-            'Gezinsbox is niet meer compleet. De pakketkorting van € 4,00 vervalt.',
+            'Gezinsbox is niet meer compleet. De pakketkorting van €4,00 vervalt.',
         );
     });
 });

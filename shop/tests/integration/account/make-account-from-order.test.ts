@@ -4,6 +4,7 @@ import { Modules } from '@medusajs/framework/utils';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { Channel, LinkKind } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subMinutes } from 'date-fns';
 import {
     afterAll,
@@ -18,6 +19,9 @@ import { makeForgottenAccounts } from '../../../apps/medusa/src/jobs/order-accou
 import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
 import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
 import { giveAskedAccount } from '../../../apps/medusa/src/workflows/account/make-account-from-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress } from './accounts.ts';
@@ -131,6 +135,33 @@ describe('an order that asked for an account', () => {
                 subject: customerId,
             }),
         ).toHaveLength(1);
+    });
+
+    it('gets one without a mail or a link when that mail is off', async () => {
+        const { accountsWith, kindsAbout, people } = accountsOf(shop);
+        const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+        const { id } = await system.createSettings({
+            content: { kinds: { [MessageKind.SignInLinkCheckout]: false } },
+            group: SettingGroup.Messages,
+        });
+        forgetSettings(SettingGroup.Messages);
+        try {
+            const orderId = await makeOrder();
+            expect(await give(orderId)).toBe(true);
+            const [account] = await accountsWith(email);
+            const customerId = account?.id ?? '';
+            expect(await ownerOf(orderId)).toBe(customerId);
+            expect(await hasMark(orderId)).toBe(false);
+            expect(await kindsAbout(customerId)).not.toContain(
+                MessageKind.SignInLinkCheckout,
+            );
+            expect(
+                await people.listOneTimeLinks({ subject: customerId }),
+            ).toEqual([]);
+        } finally {
+            await system.deleteSettings(id);
+            forgetSettings(SettingGroup.Messages);
+        }
     });
 
     it.each([

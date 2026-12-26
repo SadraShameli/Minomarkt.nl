@@ -73,6 +73,7 @@ const RECORD = {
 };
 
 const NOTHING_REFUNDED = {
+    deposit_in_price_cents: 0,
     refunded_amount: 0,
     refunded_coupon_cents: 0,
     refunded_gross_cents: 0,
