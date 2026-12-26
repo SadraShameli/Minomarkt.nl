@@ -5,29 +5,31 @@ import {
     type Refusal,
 } from '@minomarkt/shared/shapes/answers';
 
-export const StopState = {
+export const LinkState = {
     Asking: 'asking',
     Done: 'done',
     Failed: 'failed',
 } as const;
 
-export type StopState = (typeof StopState)[keyof typeof StopState];
+export type LinkState = (typeof LinkState)[keyof typeof LinkState];
 
-export interface StopAnswer {
+export interface LinkAnswer {
     readonly problem: Refusal | null;
     readonly refusals: number;
-    readonly state: StopState;
+    readonly state: LinkState;
 }
 
-export const NOTHING_ASKED: StopAnswer = {
+export const NOTHING_ASKED: LinkAnswer = {
     problem: null,
     refusals: 0,
-    state: StopState.Asking,
+    state: LinkState.Asking,
 };
 
 const LINK_PROBLEMS: readonly ProblemCode[] = [
     ProblemCode.DetailsMissing,
+    ProblemCode.LinkExpired,
     ProblemCode.LinkUnknown,
+    ProblemCode.LinkUsed,
     ProblemCode.NotFound,
 ];
 
@@ -36,13 +38,13 @@ export function isWrongLink({ code }: Refusal): boolean {
 }
 
 export function answerAfter(
-    { refusals }: StopAnswer,
+    { refusals }: LinkAnswer,
     answer: Received | Refusal,
-): StopAnswer {
+): LinkAnswer {
     if (!isProblem(answer)) {
-        return { problem: null, refusals: 0, state: StopState.Done };
+        return { problem: null, refusals: 0, state: LinkState.Done };
     }
     return isWrongLink(answer)
-        ? { problem: null, refusals: 0, state: StopState.Failed }
-        : { problem: answer, refusals: refusals + 1, state: StopState.Asking };
+        ? { problem: null, refusals: 0, state: LinkState.Failed }
+        : { problem: answer, refusals: refusals + 1, state: LinkState.Asking };
 }
