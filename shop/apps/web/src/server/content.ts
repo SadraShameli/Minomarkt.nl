@@ -3,6 +3,7 @@ import 'server-only';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { subDays } from 'date-fns';
 import type { SearchPage } from '@minomarkt/shared/shapes/search';
+import type { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
 import { unstable_cache } from 'next/cache';
 import {
     flattenAllFields,
@@ -18,6 +19,7 @@ import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
+import { passOnPhoto } from '~/content/hooks/photo-changed';
 import { blocks, designs } from '~/content/lists/made';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { MadeBy, RedirectTarget } from '~/content/redirect-values';
@@ -987,13 +989,28 @@ async function deleteOld(
     return docs.length;
 }
 
-export async function cleanUpContent(now: Date): Promise<{
-    readonly finishedJobs: number;
-    readonly unknownAddresses: number;
-}> {
+async function passOnWaitingPhotos(
+    payload: Payload,
+): Promise<Pick<SiteCleanUp, 'photosPassedOn' | 'photosWaiting'>> {
+    const { docs } = await payload.find({
+        collection: 'media',
+        depth: 0,
+        pagination: false,
+        select: {},
+        where: { waitsForShop: { equals: true } },
+    });
+    let photosPassedOn = 0;
+    for (const { id } of docs) {
+        photosPassedOn += (await passOnPhoto(payload, id)) ? 1 : 0;
+    }
+    return { photosPassedOn, photosWaiting: docs.length - photosPassedOn };
+}
+
+export async function cleanUpContent(now: Date): Promise<SiteCleanUp> {
     const payload = await getPayload({ config, cron: true });
     const before = (days: number) => subDays(now, days).toISOString();
     return {
+        ...(await passOnWaitingPhotos(payload)),
         finishedJobs: await deleteOld(payload, 'payload-jobs', {
             and: [
                 {
