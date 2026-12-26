@@ -155,17 +155,32 @@ function idOf(text: string): number | null {
     return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+function openClient(apiKey: string): BrevoClient {
+    return new BrevoClient({
+        apiKey,
+        maxRetries: 0,
+        timeoutInSeconds: LONGEST_WAIT_SECONDS,
+    });
+}
+
+export async function readBrevoAccount(apiKey: string): Promise<void> {
+    await openClient(apiKey).account.getAccount();
+}
+
+export async function readBrevoList(
+    apiKey: string,
+    listId: number,
+): Promise<void> {
+    await openClient(apiKey).contacts.getList({ listId });
+}
+
 export function connectBrevo({
     enabled,
     key,
     listId,
     templateId,
 }: BrevoSetup): Brevo {
-    const { contacts, transactionalEmails } = new BrevoClient({
-        apiKey: key,
-        maxRetries: 0,
-        timeoutInSeconds: LONGEST_WAIT_SECONDS,
-    });
+    const { contacts, transactionalEmails } = openClient(key);
 
     async function readStanding(
         email: string,

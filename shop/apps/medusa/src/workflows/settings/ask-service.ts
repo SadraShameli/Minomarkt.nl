@@ -1,9 +1,10 @@
-import { BrevoClient } from '@getbrevo/brevo';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { algoliasearch } from 'algoliasearch';
 import { Api } from 'grammy';
 import { Lettermint } from 'lettermint';
 import { z } from 'zod';
+
+import { readBrevoAccount, readBrevoList } from '../../lib/brevo/client.ts';
 
 const LONGEST_ANSWER_MS = 10_000;
 const LONGEST_ANSWER_SECONDS = LONGEST_ANSWER_MS / 1000;
@@ -94,17 +95,9 @@ export function askTelegram(token: string): Promise<ServiceAnswer> {
     }, [HttpStatus.Unauthorized, HttpStatus.NotFound]);
 }
 
-function openBrevo(apiKey: string): BrevoClient {
-    return new BrevoClient({
-        apiKey,
-        maxRetries: 0,
-        timeoutInSeconds: LONGEST_ANSWER_SECONDS,
-    });
-}
-
 export function askBrevoKey(apiKey: string): Promise<ServiceAnswer> {
     return ask(async () => {
-        await openBrevo(apiKey).account.getAccount();
+        await readBrevoAccount(apiKey);
         return true;
     }, [HttpStatus.Unauthorized, HttpStatus.Forbidden]);
 }
@@ -114,7 +107,7 @@ export function askBrevoList(
     listId: string,
 ): Promise<ServiceAnswer> {
     return ask(async () => {
-        await openBrevo(apiKey).contacts.getList({ listId: Number(listId) });
+        await readBrevoList(apiKey, Number(listId));
         return true;
     }, [HttpStatus.BadRequest, HttpStatus.NotFound]);
 }
