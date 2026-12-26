@@ -50,6 +50,8 @@ export type {
 } from './content-view';
 
 const LONGEST_KEPT_SECONDS = 60;
+const FOLDERS = 'payload-folders';
+const PHOTOS_PER_PAGE = 40;
 const WORDS_OF_SUMMARY = 30;
 
 const PUBLISHED: Where = { _status: { equals: 'published' } };
@@ -292,6 +294,23 @@ export interface RedirectView {
     readonly from: string;
     readonly goal: RedirectGoal;
     readonly madeBy: MadeBy;
+}
+
+export interface PhotoQuestion {
+    readonly folder?: number;
+    readonly page: number;
+    readonly photo?: number;
+    readonly word?: string;
+}
+
+export interface PhotoListView {
+    readonly folders: readonly {
+        readonly id: Id;
+        readonly name: string;
+        readonly parentId: Id | null;
+    }[];
+    readonly pages: number;
+    readonly photos: readonly (PhotoView & { readonly name: string })[];
 }
 
 interface ListQuestion {
@@ -768,3 +787,68 @@ export const readPhotosByOldAddress = cache(
         );
     },
 );
+
+const FolderRow = z.object({
+    folder: Key.nullish(),
+    id: Key,
+    name: z.string(),
+});
+
+const NamedFile = z.object({ filename: z.string() });
+
+function wherePhotos({ folder, photo, word }: PhotoQuestion): Where {
+    return {
+        and: [
+            ...(photo === undefined ? [] : [{ id: { equals: photo } }]),
+            ...(folder === undefined ? [] : [{ folder: { equals: folder } }]),
+            ...(word
+                ? [
+                      {
+                          or: [
+                              { filename: { like: word } },
+                              { alternativeText: { like: word } },
+                          ],
+                      },
+                  ]
+                : []),
+        ],
+    };
+}
+
+export async function readPhotoList(
+    question: PhotoQuestion,
+): Promise<PhotoListView> {
+    const payload = await getPayload({ config, cron: true });
+    const [media, folders] = await Promise.all([
+        payload.find({
+            collection: 'media',
+            depth: 0,
+            limit: PHOTOS_PER_PAGE,
+            page: question.page,
+            sort: 'filename',
+            where: wherePhotos(question),
+        }),
+        payload.find({
+            collection: FOLDERS,
+            depth: 0,
+            pagination: false,
+            sort: 'name',
+        }),
+    ]);
+    return {
+        folders: z
+            .array(FolderRow)
+            .parse(folders.docs)
+            .map(({ folder, id, name }) => ({
+                id,
+                name,
+                parentId: folder ?? null,
+            })),
+        pages: media.totalPages,
+        photos: media.docs.flatMap((record) => {
+            const photo = photoOf(record);
+            const { filename } = NamedFile.parse(record);
+            return photo ? [{ ...photo, name: filename }] : [];
+        }),
+    };
+}
