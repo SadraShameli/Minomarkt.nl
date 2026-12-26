@@ -19,9 +19,9 @@ import { amountText } from '../lib/dutch.ts';
 import { photoAddress } from '../lib/photo-address.ts';
 import { fullName, type MailDish } from '../lib/values.ts';
 
-const LETTERS = 'break-words font-mail text-primary-950 dark:text-primary-50';
-const QUIET = 'font-mail text-primary-900 dark:text-primary-300';
-const LINE =
+export const LETTERS = 'break-words font-mail text-primary-950 dark:text-primary-50';
+export const QUIET = 'font-mail text-primary-900 dark:text-primary-300';
+export const LINE =
     'border-0 border-t border-solid border-primary-200 dark:border-primary-800';
 
 interface Children {
@@ -141,7 +141,7 @@ export function Facts({ rows }: { rows: readonly Fact[] }) {
             {rows.map(({ href, label, value }, position) => (
                 <Row key={position}>
                     <Column
-                        className={`w-[46%] py-[11px] pr-3 align-top text-[17px] leading-[1.35] phone:w-[36%] ${QUIET} ${LINE}`}
+                        className={`w-[46%] py-[11px] pr-3 align-top text-[17px] leading-[1.35] phone:w-[40%] ${QUIET} ${LINE}`}
                     >
                         {label}:{' '}
                     </Column>
