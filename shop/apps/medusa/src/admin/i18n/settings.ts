@@ -142,6 +142,22 @@ const orderPass = {
     title: 'Testbestelling',
 };
 
+const page = {
+    back: 'Alle instellingen',
+    menu: 'Winkel',
+    ownerOnly: 'Alleen de eigenaar kan dit zien en aanpassen.',
+    title: 'Instellingen van de winkel',
+    unknown: 'Deze pagina bestaat niet.',
+};
+
+const content = {
+    pages: {
+        explanation:
+            'Kies bij Inhoud welke pagina het menu, contact, catering en de rest is.',
+        title: 'Pagina’s van de site',
+    },
+};
+
 const photos = {
     choose: 'Foto kiezen',
     failed: 'De foto’s kunnen nu niet worden gelezen. Probeer het zo nog eens.',
@@ -173,6 +189,7 @@ const fields = {};
 export const settings = {
     actions: ACTION_NAMES,
     blocks,
+    content,
     faults,
     fields,
     form,
@@ -180,6 +197,7 @@ export const settings = {
     keyStates,
     ordering,
     orderPass,
+    page,
     photos,
     results: RESULT_NAMES,
     versions,

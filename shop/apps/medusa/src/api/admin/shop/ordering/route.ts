@@ -4,7 +4,7 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import { LONGEST_REASON, Moment } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_SHORT_REASON, Moment } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
@@ -25,7 +25,7 @@ const Wanted = z.discriminatedUnion('on', [
     z.strictObject({ on: z.literal(true) }),
     z.strictObject({
         on: z.literal(false),
-        reason: z.string().trim().max(LONGEST_REASON).default(''),
+        reason: z.string().trim().max(LONGEST_SHORT_REASON).default(''),
         reopensAt: Moment.nullable().default(null),
     }),
 ]);

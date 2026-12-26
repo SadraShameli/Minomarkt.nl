@@ -8,7 +8,7 @@ import {
     Text,
 } from '@medusajs/ui';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
-import { LONGEST_REASON } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
@@ -132,7 +132,7 @@ export function OrderingSwitch() {
                         </Label>
                         <Input
                             id={`${id}-reason`}
-                            maxLength={LONGEST_REASON}
+                            maxLength={LONGEST_SHORT_REASON}
                             onChange={({ target }) => setReason(target.value)}
                             value={reason}
                         />
