@@ -1,0 +1,63 @@
+x-limits: &limits
+    cpu_shares: 512
+    security_opt:
+        - no-new-privileges:true
+    logging:
+        driver: json-file
+        options:
+            max-size: 10m
+            max-file: "3"
+
+services:
+    php:
+        <<: *limits
+        deploy:
+            resources:
+                limits:
+                    cpus: "2.0"
+                    memory: 2G
+    cron:
+        <<: *limits
+    db:
+        <<: *limits
+        deploy:
+            resources:
+                limits:
+                    cpus: "2.0"
+                    memory: 1536M
+    redis:
+        <<: *limits
+        deploy:
+            resources:
+                limits:
+                    memory: 384M
+    web:
+        <<: *limits
+        deploy:
+            resources:
+                limits:
+                    memory: 256M
+        networks:
+            - dokploy-network
+        labels:
+            - traefik.enable=true
+            - traefik.docker.network=dokploy-network
+            - traefik.http.services.minomarkt.loadbalancer.server.port=8080
+            - traefik.http.routers.minomarkt.rule=Host(`${SITE_HOST:?Set SITE_HOST to the public host name}`)
+            - traefik.http.routers.minomarkt.entrypoints=websecure
+            - traefik.http.routers.minomarkt.tls.certresolver=letsencrypt
+            - traefik.http.routers.minomarkt.middlewares=minomarkt-password,minomarkt-private
+            - traefik.http.routers.minomarkt.service=minomarkt
+            - traefik.http.routers.minomarkt-http.rule=Host(`${SITE_HOST}`)
+            - traefik.http.routers.minomarkt-http.entrypoints=web
+            - traefik.http.routers.minomarkt-http.middlewares=minomarkt-https
+            - traefik.http.routers.minomarkt-http.service=noop@internal
+            - traefik.http.middlewares.minomarkt-https.redirectscheme.scheme=https
+            - traefik.http.middlewares.minomarkt-https.redirectscheme.permanent=true
+            - traefik.http.middlewares.minomarkt-password.basicauth.users=${SITE_USERS:?Set SITE_USERS to a name and password hash}
+            - traefik.http.middlewares.minomarkt-password.basicauth.removeheader=true
+            - traefik.http.middlewares.minomarkt-private.headers.customresponseheaders.X-Robots-Tag=noindex, nofollow
+
+networks:
+    dokploy-network:
+        external: true

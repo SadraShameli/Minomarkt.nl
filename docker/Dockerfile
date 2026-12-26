@@ -100,7 +100,7 @@ CMD ["php-fpm", "-F"]
 
 EXPOSE 9000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+HEALTHCHECK --interval=15m --timeout=5s --start-period=5m --start-interval=2s --retries=3 \
     CMD php -r '$socket = @fsockopen("127.0.0.1", 9000); exit($socket === false ? 1 : 0);'
 
 FROM runtime AS dependencies
@@ -156,5 +156,5 @@ CMD ["nginx", "-c", "/tmp/minomarkt-nginx.conf", "-g", "daemon off;"]
 
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+HEALTHCHECK --interval=15m --timeout=5s --start-period=5m --start-interval=2s --retries=3 \
     CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1
