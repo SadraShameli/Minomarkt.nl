@@ -87,6 +87,23 @@ describe('the order of discounts', () => {
         ).toEqual(['points', 'b', 'a', 'new']);
     });
 
+    it('keeps a coupon that waits for an address, without a discount', () => {
+        const waiting: CheckedCoupon = {
+            code: 'wait',
+            discount: null,
+            problem: {
+                code: 'coupon_email',
+                values: { address: 'missing', code: 'wait' },
+            },
+            promotionId: 'promo_wait',
+        };
+        const cart = cartWith([rowOf('soup')], {
+            notes: { ...NEW_NOTES, discountOrder: ['wait'] },
+        });
+        expect(discountOrderOf(cart, [waiting])).toEqual(['wait']);
+        expect(amountsOf(cart, [waiting], SETTINGS).total.netCents).toBe(550);
+    });
+
     it('has no points for a guest', () => {
         const cart = cartWith([rowOf('grill')], {
             notes: {
