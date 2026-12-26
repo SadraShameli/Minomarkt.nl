@@ -10,7 +10,11 @@ function addPart(): HTMLElement {
 beforeEach(() => {
     vi.resetModules();
     vi.useFakeTimers({
-        toFake: ['cancelAnimationFrame', 'performance', 'requestAnimationFrame'],
+        toFake: [
+            'cancelAnimationFrame',
+            'performance',
+            'requestAnimationFrame',
+        ],
     });
 });
 
