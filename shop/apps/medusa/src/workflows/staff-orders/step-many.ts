@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
-import type { ShopProblem } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/problems';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel } from '@minomarkt/shared/values/people';
@@ -45,19 +45,20 @@ export const StepManyBody = z.union([
 ]);
 export type StepManyBody = z.infer<typeof StepManyBody>;
 
+const SkippedOrder = z.object({
+    number: z.string(),
+    orderId: z.string(),
+    problem: ShopProblem.nullable(),
+});
+export type SkippedOrder = z.infer<typeof SkippedOrder>;
+
 const AgreedSteps = z.object({
     key: z.string(),
     orders: Orders,
-    skipped: z.array(z.string()),
+    skipped: z.array(SkippedOrder),
     to: StaffStep,
 });
 type AgreedSteps = z.infer<typeof AgreedSteps>;
-
-export interface SkippedOrder {
-    readonly number: string;
-    readonly orderId: string;
-    readonly problem: ShopProblem | null;
-}
 
 export interface SeveralAnswer {
     readonly done: readonly string[];
@@ -147,7 +148,7 @@ async function askToStep(
     const content: AgreedSteps = {
         key: randomUUID(),
         orders: wanted,
-        skipped: checked.skipped.map(({ orderId }) => orderId),
+        skipped: [...checked.skipped],
         to,
     };
     return askConfirmation(
@@ -179,7 +180,7 @@ async function carryOut(
     { key, orders, skipped: skippedBefore, to }: AgreedSteps,
 ): Promise<SeveralAnswer> {
     const actor = actorOf(person);
-    const answer = await eachOrder(scope, orders, ({ orderId, seenState }) =>
+    const { done, skipped } = await eachOrder(scope, orders, ({ orderId, seenState }) =>
         takeStep(scope, to, {
             actor,
             channel: Channel.Dashboard,
@@ -188,15 +189,16 @@ async function carryOut(
             seenState,
         }),
     );
+    const answer: SeveralAnswer = {
+        done,
+        skipped: [...skippedBefore, ...skipped],
+    };
     await writeLog(scope, {
         action: StaffAction.OrderStepMany,
         channel: Channel.Dashboard,
         details: {
-            orders: [...answer.done],
-            skipped: [
-                ...skippedBefore,
-                ...answer.skipped.map(({ orderId }) => orderId),
-            ],
+            orders: [...done],
+            skipped: answer.skipped.map(({ orderId }) => orderId),
             to,
         },
         key,

@@ -141,7 +141,9 @@ describe('askOrders', () => {
             ),
         );
         expect(
-            await askOrders(ORDER_ADDRESSES.cancel('order_1'), Answer, {}),
+            await askOrders(ORDER_ADDRESSES.cancel('order_1'), Answer, {
+                body: {},
+            }),
         ).toEqual({ outcome: 'asked', question: values });
     });
 

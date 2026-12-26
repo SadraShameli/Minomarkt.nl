@@ -161,6 +161,34 @@ describe('one step for several orders', () => {
         ]);
     });
 
+    it('keeps the reason of an order that was done before the question', async () => {
+        const [open, moved] = await Promise.all([
+            order('17:00', '17:15'),
+            order('17:15', '17:30'),
+        ]);
+        const orders = [seen(open), seen(moved)];
+        const first = await questionOf(
+            many({ orders: [seen(moved)], to: Preparing }),
+        );
+        await many({ confirmation: first.code });
+        const { code, lines } = await questionOf(
+            many({ orders, to: Preparing }),
+        );
+        expect(lines.at(-1)).toContain('wordt overgeslagen');
+        expect(await many({ confirmation: code })).toMatchObject({
+            done: [open],
+            skipped: [
+                {
+                    orderId: moved,
+                    problem: {
+                        code: ProblemCode.AlreadyDone,
+                        values: { person: sam.name },
+                    },
+                },
+            ],
+        });
+    });
+
     it('asks nothing when no order can take the step', async () => {
         const orderId = await order('13:00', '13:15');
         const answer = await many({
