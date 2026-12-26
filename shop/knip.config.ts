@@ -8,6 +8,7 @@ const config: KnipConfig = {
         '.': {
             entry: [
                 'infra/**/{main,run,server,start,restart-watch}.ts',
+                'infra/release/{go-back,make-applications,release,step}.ts',
                 'lint/plugin.ts',
                 'tests/carts/compare.ts',
                 'tests/load/*.{js,ts}',

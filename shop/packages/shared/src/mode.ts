@@ -52,7 +52,7 @@ const PERMISSIONS: Readonly<Record<OutsideService, Readonly<Record<ShopMode, Per
     'key-check': { local: Permission.Never, test: Permission.Always, live: Permission.Always },
     'google-sign-in': { local: Permission.Never, test: Permission.Always, live: Permission.Always },
     'address-lookup': { local: Permission.Never, test: Permission.Always, live: Permission.Always },
-    'error-reports': { local: Permission.Never, test: Permission.Always, live: Permission.Always },
+    'error-reports': { local: Permission.Never, test: Permission.Never, live: Permission.Always },
 };
 
 export function readMode(): ShopMode {
