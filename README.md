@@ -81,11 +81,9 @@ Not covered yet: the forms, the account and search. Check those by hand. See [CL
 
 ## Deployment
 
-Every merge to `release` goes to the test site on the VPS by itself ([Docker guide](docker/README.md#the-test-site-on-dokploy)). There are no version tags or GitHub releases.
+The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs the theme over SSH. Every merge to `release` starts it, so a merge goes live and closes the shop for a few minutes. It can also be started by hand. There are no version tags or GitHub releases. In order, it:
 
-The live shop is still on Hostinger. The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs the theme over SSH and only runs by hand: `gh workflow run deploy-theme.yml --ref release`. In order, it:
-
-1. Decides whether the standard plugins must go along. They do when it is started by hand, or when `.wordpress/plugins` differs from the commit in `domains/<domain>/.deployed-revision` (the last deploy that finished) or from the one in the theme's `.release-revision`. Without a `.deployed-revision` no deploy has finished yet, and they always go along.
+1. Decides whether the standard plugins must go along. They do on a manual run, or when `.wordpress/plugins` differs from the commit in `domains/<domain>/.deployed-revision` (the last deploy that finished) or from the one in the theme's `.release-revision`. Without a `.deployed-revision` no deploy has finished yet, and they always go along.
 2. Checks with `deployment/check-content.php` that every page, block, category and photo that the one-time change needs is there. The deploy stops here when something is missing, while the shop is still open. When the change has been done before, there is nothing to check.
 3. Saves the database as `~/backups/<domain>/<UTC time>-<commit>.sql.gz` on the server, outside the public folder, and keeps the last five and everything of the last 14 days. The deploy stops here when that fails, before anything has changed.
 4. Closes the shop with `wp-content/maintenance.php`. It stays closed until step 6, however long the deploy takes. The screen also empties the LiteSpeed page cache and the PHP code cache, and it tries again every minute.
@@ -125,7 +123,7 @@ All commands run on your own computer, from this repository. `deployment/` holds
 4. Only when the data itself is broken, restore a backup: `ssh <server> 'bash -s -- <domain> <file>.sql.gz' < deployment/restore-database.sh`. **This takes away every order, account and form entry made after that backup.** The script closes the shop, pauses the jobs of WP-CLI, waits until running jobs have ended, and first saves the newest data as `before-restore-<date>.gz`, which no deploy removes. The orders that are gone can be read from that file. When the import stops halfway, run it again: the last lines name the file with the complete newest data, also in `~/backups/<domain>/restores.txt`. To open the shop by hand after a stopped restore, delete both `public_html/.maintenance` and `public_html/wp-content/mu-plugins/0-pause.php`, or the jobs of WP-CLI stay off.
 5. Open the menu, cart and checkout.
 
-Without a copy of step 1: in GitHub, open Actions, Deploy Hostinger, Run workflow, after merging a pull request that reverts the change. This sends the theme and plugins of `release`, but it cannot start when the new version crashes WordPress while the shop is closed by the old workflow.
+Without a copy of step 1: merge a pull request that reverts the change. This sends the theme and plugins as they were, but it cannot start when the new version crashes WordPress while the shop is closed by the old workflow.
 
 A deploy keeps the last five database backups, and every backup of the last 14 days.
 

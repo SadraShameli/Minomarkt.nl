@@ -2,6 +2,8 @@ name: Deploy Hostinger
 
 on:
     workflow_dispatch:
+    push:
+        branches: [release]
 
 concurrency:
     group: deploy-theme-production
