@@ -1,9 +1,9 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
 
 import type { MedusaRequest } from '@medusajs/framework/http';
 
 import { readEnvironment } from '../../environment.ts';
+import { isSameSecret } from '../../lib/same-secret.ts';
 
 const STAFF_ADDRESS = /^\/(?:admin|auth)\//;
 
@@ -11,19 +11,8 @@ const IPV6_GROUPS = 8;
 const VISITOR_GROUPS = 4;
 const IPV4_IN_IPV6 = '0:0:0:0:0:ffff';
 
-let siteKey: Buffer | undefined;
-
-function fingerprint(value: string): Buffer {
-    return createHash('sha256').update(value).digest();
-}
-
 export function hasSiteKey(request: MedusaRequest): boolean {
-    const given = request.get('x-site-key');
-    if (given === undefined) {
-        return false;
-    }
-    siteKey ??= fingerprint(readEnvironment().SITE_KEY);
-    return timingSafeEqual(fingerprint(given), siteKey);
+    return isSameSecret(request.get('x-site-key'), readEnvironment().SITE_KEY);
 }
 
 function groupsOf(address: string): readonly string[] {
