@@ -68,6 +68,7 @@ import { refuseAsChanged } from './refuse-as-changed.ts';
 import { saveChangedLines } from './save-changed-lines.ts';
 import {
     bookDifference,
+    rememberCollections,
     settleDifference,
     type SettledDifference,
 } from './settle-difference.ts';
@@ -102,6 +103,7 @@ interface PlannedOrder extends Pick<OrderPlan, 'preorderDay' | 'rows'> {
     readonly edit: EditOfOrder;
     readonly hasOpenEdit: boolean;
     readonly lines: readonly PlannedLine[];
+    readonly keptCents: number;
     readonly newCents: number;
     readonly oldCents: number;
     readonly state: OrderState;
@@ -126,6 +128,15 @@ const PlaceOfItem = z.object({ position: z.number() });
 export function depositOnOwnLine(lines: readonly LineAmounts[]): number {
     return lines
         .filter(({ part }) => part === AmountPart.Deposit)
+        .reduce((sum, { netCents }) => sum + netCents, 0);
+}
+
+export function leftOnRemovedLines(
+    amounts: readonly LineAmounts[],
+    lines: readonly { readonly id: string }[],
+): number {
+    return amounts
+        .filter(({ lineId }) => !lines.some(({ id }) => id === lineId))
         .reduce((sum, { netCents }) => sum + netCents, 0);
 }
 
@@ -307,6 +318,9 @@ const planEdit = createStep(
             },
             hasOpenEdit: order.hasOpenEdit,
             lines: plan.lines,
+            keptCents:
+                leftOnRemovedLines(plan.amounts.lines, plan.lines) -
+                leftOnRemovedLines(order.allLines, order.lines),
             newCents: plan.amounts.total.netCents,
             oldCents: plan.preview.old.total.netCents,
             preorderDay: plan.preorderDay,
@@ -379,6 +393,26 @@ function stockLines(
     }));
 }
 
+function creditActions(
+    { keptCents }: Pick<PlannedOrder, 'keptCents'>,
+    change: { readonly id: string; readonly version: number },
+    orderId: string,
+) {
+    return keptCents === 0
+        ? []
+        : [
+              {
+                  action: ChangeActionType.CREDIT_LINE_ADD,
+                  amount: toEuros(-keptCents),
+                  order_change_id: change.id,
+                  order_id: orderId,
+                  reference: 'order_change',
+                  reference_id: change.id,
+                  version: change.version,
+              },
+          ];
+}
+
 function adjustmentActions(
     { amounts, coupons, lines }: PlannedOrder,
     ids: Readonly<Record<string, string>>,
@@ -423,6 +457,7 @@ const saveChange = createWorkflow(
             });
             cancelWaitingSessions(order);
             closeCash.runAsStep({ input: order });
+            rememberCollections(order);
             when(
                 'order-has-open-edit',
                 { planned },
@@ -484,13 +519,19 @@ const saveChange = createWorkflow(
             createOrderChangeActionsWorkflow.runAsStep({
                 input: transform(
                     { change, ids, input, planned },
-                    (given) =>
-                        adjustmentActions(
+                    (given) => [
+                        ...adjustmentActions(
                             given.planned,
                             given.ids,
                             given.change,
                             given.input.orderId,
                         ),
+                        ...creditActions(
+                            given.planned,
+                            given.change,
+                            given.input.orderId,
+                        ),
+                    ],
                 ),
             });
             const newLines = readNewLineActions({ changeId: change.id });
