@@ -22,6 +22,7 @@ const BUTTON =
     'touch-manipulation disabled:bg-(--step-disabled,var(--color-primary-100))';
 
 export function StepButtons({
+    children,
     className,
     hasNext,
     hasPrevious,
@@ -51,6 +52,7 @@ export function StepButtons({
             >
                 <Icon name={IconName.Previous} />
             </Button>
+            {children}
             <Button
                 aria-label={names.next}
                 className={look}

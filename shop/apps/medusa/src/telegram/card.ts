@@ -8,6 +8,11 @@ import {
 } from '@minomarkt/emails/chat/buttons';
 import type { Line, Section } from '@minomarkt/emails/chat/markup';
 import {
+    delayButtons,
+    nextStepButtons,
+    stepButton,
+} from '@minomarkt/emails/chat/order-buttons';
+import {
     shortMomentText,
     Sign,
     STATE_SIGNS,
@@ -47,21 +52,10 @@ import {
 export const TRY_CANCEL_AGAIN = 'again';
 
 const FORGOTTEN = 'forgotten';
-const FORWARD: readonly OrderState[] = [
-    OrderState.Preparing,
-    OrderState.Ready,
-    OrderState.PickedUp,
-];
 const BEFORE_RECEIVED: readonly OrderState[] = [
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ];
-
-const STEP_TEXTS: Readonly<Partial<Record<OrderState, string>>> = {
-    [OrderState.Preparing]: 'Voorbereiden',
-    [OrderState.Ready]: 'Klaar voor afhalen',
-    [OrderState.PickedUp]: 'Opgehaald',
-};
 
 const EVENT_OF_STATE: Readonly<Partial<Record<OrderState, ChatEvent>>> = {
     [OrderState.Received]: ChatEvent.Received,
@@ -73,56 +67,6 @@ const EVENT_OF_STATE: Readonly<Partial<Record<OrderState, ChatEvent>>> = {
 
 export function eventOf(state: OrderState): ChatEvent | null {
     return EVENT_OF_STATE[state] ?? null;
-}
-
-function stepButton(
-    { number, state }: OrderForStaff,
-    to: OrderState,
-    text: string,
-    style?: 'success',
-): ScreenButton {
-    return {
-        data: writeButton({
-            code: ActionCode.OrderStep,
-            kind: ButtonKind.Action,
-            subject: `${number}.${state}.${to}`,
-        }),
-        ...(style ? { style } : {}),
-        text,
-    };
-}
-
-function nextStep(order: OrderForStaff): ScreenButton[] {
-    const to = FORWARD.find((state) =>
-        ORDER_STEPS[order.state].includes(state),
-    );
-    if (to === undefined) {
-        return [];
-    }
-    const text =
-        order.state === OrderState.NotPickedUp
-            ? 'Toch opgehaald'
-            : (STEP_TEXTS[to] ?? ORDER_STATE_NAMES[to]);
-    return [stepButton(order, to, `${STATE_SIGNS[to]} ${text}`, 'success')];
-}
-
-function delay({ number, pickup, state }: OrderForStaff): ScreenButton[] {
-    const isInTheKitchen =
-        state === OrderState.Received || state === OrderState.Preparing;
-    if (!isInTheKitchen || pickup === null) {
-        return [];
-    }
-    const start = momentOf(pickup.day, pickup.start).getTime() / 1000;
-    return [
-        {
-            data: writeButton({
-                code: ActionCode.OrderDelay,
-                kind: ButtonKind.Action,
-                subject: `${number}.${start}`,
-            }),
-            text: `${Sign.Delay} 15 min later`,
-        },
-    ];
 }
 
 function notPickedUp(order: OrderForStaff, now: Date): ScreenButton[] {
@@ -176,10 +120,10 @@ function more({ number, state }: OrderForStaff): ScreenButton[] {
 function rowsOfCard(order: OrderForStaff, now: Date): ScreenButton[][] {
     const main = BEFORE_RECEIVED.includes(order.state)
         ? []
-        : [...nextStep(order), ...cancelAgain(order)];
+        : [...nextStepButtons(order), ...cancelAgain(order)];
     return [
         main,
-        [...delay(order), ...notPickedUp(order, now), ...more(order)],
+        [...delayButtons(order), ...notPickedUp(order, now), ...more(order)],
     ].filter((row) => row.length > 0);
 }
 

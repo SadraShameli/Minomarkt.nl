@@ -20,12 +20,16 @@ export function SizeHeader({
                 hasLine &&
                     'mt-[calc(6*var(--kit-fit-unit))] mb-[calc(2*var(--kit-fit-unit))] border-b border-kit-line',
             )}
+            data-slot="sizes"
         >
-            <span className="min-w-0 flex-[1_1_0%]">{children}</span>
+            <span className="min-w-0 flex-[1_1_0%]" data-slot="sizes-start">
+                {children}
+            </span>
             <span className="flex gap-(--kit-price-gap)">
                 {columns.map((size) => (
                     <span
                         className="w-(--kit-price-column) text-right text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-bold whitespace-nowrap text-kit-heading"
+                        data-slot="size"
                         key={size}
                     >
                         {size}

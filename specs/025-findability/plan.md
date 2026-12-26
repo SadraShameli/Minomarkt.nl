@@ -168,10 +168,10 @@ One `@graph` per page, made on the server, with the types checked by `schema-dts
 | Shop | GroceryStore with the shop's own hours, breadcrumb |
 | Catering | Service, Restaurant, breadcrumb |
 | Article | Article, breadcrumb |
-| Page with questions | FAQPage with the questions on the page |
+| Page with questions, not a legal page | FAQPage with the questions on the page |
 | Contact | ContactPage with title, text, dates and photo, Restaurant, breadcrumb |
 | About | AboutPage with title, text, dates and photo, Restaurant, breadcrumb |
-| Legal pages | Restaurant, breadcrumb |
+| Legal pages | Restaurant, breadcrumb. Their folds are blocks `accordion` too, but no questions, so never FAQPage |
 | Cart, checkout, account, search, order page, 404, page with a password | None of our own |
 
 Rules of today that stay: the `@id` of each node, so Google keeps knowing them; the lowest price with the required choices; "sold out", "in stock" and "preorder" from the same state as the page; pickup only; no person as author. No returns for fresh food, as today. Today that also stands at sealed drinks, which is not true (FR-022): when `coolingOff` of `packages/shared` says "sealed" for a dish, its offer says 14 days, handed back in the shop. Changed on purpose: closed days and days with other hours are added to the opening hours, because Medusa has them.

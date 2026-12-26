@@ -1,4 +1,3 @@
-import { Modules } from '@medusajs/framework/utils';
 import { ShopMode } from '@minomarkt/shared/mode';
 import {
     AlertKind,
@@ -6,7 +5,7 @@ import {
     MessageKind,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
-import { OrderState, VatClass } from '@minomarkt/shared/values/order';
+import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { addDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -23,6 +22,7 @@ import {
     readMessagesOfOrder,
 } from '../../../apps/medusa/src/workflows/messages/message-overview.ts';
 import { inputFor, newCart, place } from '../money/ordering.ts';
+import { findStartDishes } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
 const RECEIVER = 'anna@example.test';
@@ -53,17 +53,7 @@ beforeAll(async () => {
     system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
     await saveSender();
     await loadCatalogue({ container: shop.scope, args: [] });
-    const [dish] = await shop.scope
-        .resolve(Modules.PRODUCT)
-        .listProducts({ status: 'published' }, { take: 1 });
-    dishId = dish?.id ?? '';
-    const taxes = shop.scope.resolve(Modules.TAX);
-    const [low] = await taxes.listTaxRates({ code: VatClass.Low });
-    await taxes.createTaxRateRules({
-        reference: 'product',
-        reference_id: dishId,
-        tax_rate_id: low?.id ?? '',
-    });
+    [dishId = ''] = await findStartDishes(shop.scope, 1);
 });
 
 afterAll(() => shop.stop());

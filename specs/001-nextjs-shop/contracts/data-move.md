@@ -52,6 +52,15 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 **Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
 
+**The two legal texts** come from `shop/infra/legal`, not from the old shop. Each becomes the rich text of its page:
+
+| In the file | In the text of the page |
+| --- | --- |
+| First paragraph, all in `<em>` | Stays the first paragraph, all in italics: the page shows it as the introduction |
+| `<details>`, one or more in a row | One block `accordion` with `useQuestions` off and an item per `<details>`: `summary` is the question, the rest the answer. No title, text, photo or button |
+| `<div data-block="cookie-list">` | Block `cookie-list` |
+| `<div data-block="consent-switches">` | Block `consent-switches` with the anchor `toestemming`, to which the privacy page links |
+
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
 
 ### Old dates stay
@@ -91,8 +100,10 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 - **VAT:** Medusa calculates VAT again when it reads an order. With the plain rate of 9% or 21%, 10 of 41 ordinary orders differed by a cent, and all 19 with a package discount differed. So the tax line gets the exact rate (old VAT divided by the amount without VAT), and the real rate and the old cents in its `data`. Our reports use `amount_row`.
 - **Another collector:** name and phone of somebody else who collects go to `metadata.collector` (`{ name, phone }`) on the shipping address of the order. The address itself holds the customer.
 - **Refunded orders:** Medusa lowers an order's total after a refund. The comparison therefore counts the refund back.
+- **Received:** `order_record.received_at` is filled for every old order that the old shop received, also when it was cancelled later: the moment it was paid, or placed when it was to be paid in the shop. Without it a cancelled order is missing in "Totaal" of the reports, because it then looks like one that was never received. It stays empty for an order that was never paid and never received.
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
 - **Passwords:** the old password works once and is then replaced by a new hash.
+- **Google accounts of customers:** one sign-in identity per connection, with the provider `google`, Google's account number as `entity_id`, `customer_id` in `app_metadata`, and the mark `from_old_shop: true` in `user_metadata`. Without the mark the connection is removed when a link confirms the customer's address for the first time (P14).
 - **Back to WooCommerce:** all order hooks are switched off during the script, also the one that counts sales per dish (`ProductSales`), or dishes get wrong sales numbers.
 
 The scripts of this try-out are with the private copies, as a start.

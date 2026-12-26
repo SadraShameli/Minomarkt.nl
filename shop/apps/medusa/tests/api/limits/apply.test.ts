@@ -568,6 +568,12 @@ describe('the dashboard', () => {
         method: Method.Post,
         role: Access.Staff,
     };
+    const find: Rule = {
+        address: '/admin/shop/people/find',
+        limit: [LimitName.AdminPersonalData],
+        method: Method.Post,
+        role: Access.Staff,
+    };
 
     function limits(rule: Rule, headers: Asked['headers'] = {}) {
         return limitsOf({ request: requestOf(rule, { headers }), rule });
@@ -583,6 +589,18 @@ describe('the dashboard', () => {
         expect(limits(delay, { 'x-own-refresh': '1' })).toEqual([
             LimitName.AdminInteraction,
         ]);
+    });
+
+    it('counts a search that is sent as a change once, as a view', async () => {
+        expect(limits(find)).toEqual([LimitName.AdminPersonalData]);
+        expect(limits(find, { 'x-own-refresh': '1' })).toEqual([
+            LimitName.AdminPersonalData,
+        ]);
+        for (let turn = 0; turn < 20; turn += 1) {
+            const { goesOn } = await ask(find, { staffId: 'staff_1' });
+            expect(goesOn).toBe(true);
+        }
+        expect((await ask(find, { staffId: 'staff_1' })).goesOn).toBe(false);
     });
 
     it('counts per person and screen', async () => {

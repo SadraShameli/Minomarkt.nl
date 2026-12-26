@@ -165,18 +165,17 @@ export function limitsOf({
     request,
     rule,
 }: Pick<LimitedCall, 'request' | 'rule'>): readonly LimitName[] {
-    const names = [...(rule.limit ?? [])];
-    if (rule.address.startsWith(SHOP_ADDRESS) && rule.method !== Method.Get) {
-        names.push(LimitName.AdminInteraction);
+    if (rule.limit !== undefined) {
+        return rule.limit;
     }
-    if (
-        'view' in rule &&
-        rule.view &&
-        request.get('x-own-refresh') !== OWN_REFRESH
-    ) {
-        names.push(LimitName.AdminPersonalData);
+    if ('view' in rule && rule.view) {
+        return request.get('x-own-refresh') === OWN_REFRESH
+            ? []
+            : [LimitName.AdminPersonalData];
     }
-    return names;
+    return rule.address.startsWith(SHOP_ADDRESS) && rule.method !== Method.Get
+        ? [LimitName.AdminInteraction]
+        : [];
 }
 
 function whenAnswered(

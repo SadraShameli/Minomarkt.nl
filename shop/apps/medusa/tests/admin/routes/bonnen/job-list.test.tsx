@@ -1,0 +1,132 @@
+import { JobState, OrderState } from '@minomarkt/shared/values/order';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { JobList } from '../../../../src/admin/routes/bonnen/job-list.tsx';
+import type { PrintJobView } from '../../../../src/workflows/printing/read/board-shape.ts';
+import { inventBoard, inventJob } from './invent-job.ts';
+
+const { ask, run } = vi.hoisted(() => ({ ask: vi.fn(), run: vi.fn() }));
+
+vi.mock('../../../../src/admin/components/access/ask-shop.ts', () => ({
+    askShop: ask,
+}));
+vi.mock(
+    '../../../../src/admin/components/access/use-confirmed-action.tsx',
+    () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
+);
+
+const client = new QueryClient();
+const onSelect = vi.fn();
+
+function list(job: PrintJobView, stationId: string | null, now: string) {
+    const { settings, stations } = inventBoard();
+    return (
+        <QueryClientProvider client={client}>
+            <JobList
+                jobs={[job]}
+                now={new Date(now)}
+                onSelect={onSelect}
+                onWords={vi.fn()}
+                selectedId={null}
+                settings={{ ...settings, stationId }}
+                stations={stations}
+                words=""
+            />
+        </QueryClientProvider>
+    );
+}
+
+function show(
+    changes: Partial<PrintJobView> = {},
+    stationId: string | null = 'station_1',
+    now = '2027-01-09T14:30:00.000Z',
+) {
+    return render(list(inventJob(changes), stationId, now));
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    ask.mockResolvedValue({ answer: { id: 'job_1' }, isDone: true });
+});
+
+describe('a job in the list', () => {
+    it('shows who, how much, when and where', () => {
+        show();
+        expect(screen.getByText('#1234 Sam Voorbeeld')).toBeDefined();
+        expect(screen.getByText(/10,90/)).toBeDefined();
+        expect(screen.getByText(/Keuken/)).toBeDefined();
+        expect(screen.queryByText('board.overdue')).toBeNull();
+    });
+
+    it('says that its pickup time is over', () => {
+        show({}, 'station_1', '2027-01-09T17:00:00.000Z');
+        expect(screen.getByText('board.overdue')).toBeDefined();
+    });
+
+    it('is shown without its order when that cannot be read', () => {
+        show({ order: null });
+        expect(screen.getByText('board.unreadable')).toBeDefined();
+    });
+
+    it('is released with one press', async () => {
+        show();
+        fireEvent.click(
+            screen.getByRole('button', { name: 'actions.release' }),
+        );
+        await waitFor(() => {
+            expect(ask).toHaveBeenCalledWith(
+                '/admin/shop/printing/jobs/job_1/release',
+                { body: {} },
+            );
+        });
+        expect(run).not.toHaveBeenCalled();
+        expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it('asks first when it is uncertain', async () => {
+        run.mockResolvedValue({ isCancelled: true, isDone: false });
+        show({ attempt: 1, state: JobState.Uncertain });
+        fireEvent.click(screen.getByRole('button', { name: 'actions.retry' }));
+        await waitFor(() => {
+            expect(run).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    address: '/admin/shop/printing/jobs/job_1/retry',
+                }),
+            );
+        });
+        expect(ask).not.toHaveBeenCalled();
+    });
+
+    it('says why a button cannot be used', () => {
+        show({}, null);
+        const release = screen.getByRole('button', {
+            name: 'actions.release',
+        });
+        expect(release.hasAttribute('disabled')).toBe(true);
+        expect(screen.getByText('reasons.no_station')).toBeDefined();
+    });
+
+    it('cannot print an order that is cancelled', () => {
+        const job = inventJob();
+        show({
+            order: job.order && { ...job.order, state: OrderState.Cancelled },
+            state: JobState.Cancelled,
+        });
+        expect(screen.getByText('reasons.order_not_printable')).toBeDefined();
+    });
+
+    it('keeps the focus when the list is read again', () => {
+        const { rerender } = show();
+        const name = screen.getByRole('button', {
+            name: '#1234 Sam Voorbeeld',
+        });
+        name.focus();
+        rerender(
+            list(inventJob(), 'station_1', '2027-01-09T14:30:05.000Z'),
+        );
+        expect(document.activeElement).toBe(name);
+        expect(name.isConnected).toBe(true);
+    });
+});
