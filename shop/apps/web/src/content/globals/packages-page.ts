@@ -1,0 +1,57 @@
+import type { GlobalConfig } from 'payload';
+
+import { GLOBAL_ACCESS } from '~/content/access/global';
+import { shopItem, ShopItemKind } from '~/content/fields/shop-items';
+import {
+    PackagesText,
+    USUAL_PACKAGES_TEXTS,
+} from '~/content/packages-page-texts';
+import { GLOBAL_VERSIONS } from '~/content/versions';
+
+export const packagesPage: GlobalConfig = {
+    access: GLOBAL_ACCESS,
+    admin: {
+        description:
+            'De pagina met alle pakketten. Schrijf [winkel] of [plaats], dan vult de site de naam van de winkel of de plaats in. Laat je een tekst leeg, dan gebruikt de site de standaardtekst.',
+    },
+    fields: [
+        {
+            admin: {
+                description:
+                    'De grote kop bovenaan de pagina, en de titel in Google.',
+            },
+            defaultValue: USUAL_PACKAGES_TEXTS[PackagesText.Title],
+            label: 'Titel',
+            name: PackagesText.Title,
+            type: 'text',
+        },
+        {
+            admin: { description: 'Staat onder de titel.', rows: 4 },
+            defaultValue: USUAL_PACKAGES_TEXTS[PackagesText.Text],
+            label: 'Tekst',
+            name: PackagesText.Text,
+            type: 'textarea',
+        },
+        {
+            admin: {
+                description:
+                    'Niet zichtbaar op de pagina. Google toont deze tekst onder de titel. Houd hem onder de 160 tekens.',
+                rows: 3,
+            },
+            defaultValue: USUAL_PACKAGES_TEXTS[PackagesText.GoogleText],
+            label: 'Omschrijving voor Google',
+            name: PackagesText.GoogleText,
+            type: 'textarea',
+        },
+        shopItem({
+            description:
+                'De vierkante foto van dit pakket staat bovenaan de pagina, op een computer. Leeg: geen foto.',
+            kind: ShopItemKind.Package,
+            label: 'Foto van pakket',
+            name: 'photoOfPackage',
+        }),
+    ],
+    label: 'Pakkettenpagina',
+    slug: 'packages-page',
+    versions: GLOBAL_VERSIONS,
+};

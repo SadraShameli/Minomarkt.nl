@@ -1,0 +1,166 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { FormKind, SignupState } from '@minomarkt/shared/values/requests';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+    submitRequest,
+    submitWithoutScripts,
+} from '~/features/requests/send-request';
+import {
+    NOT_SENT,
+    outcomeOf,
+    WAITING_TEXT,
+} from '~/features/requests/texts';
+
+const { page, sendRequest, signUpForNewsletter } = vi.hoisted(() => ({
+    page: { address: '' },
+    sendRequest: vi.fn(),
+    signUpForNewsletter: vi.fn(),
+}));
+
+vi.mock('next/headers', () => ({
+    headers: async () => new Headers({ referer: page.address }),
+}));
+vi.mock('~/server/shop', () => ({ sendRequest, signUpForNewsletter }));
+
+const ANSWERS = {
+    email: 'gast@example.test',
+    message: 'Zijn jullie maandag open?',
+    name: 'Verzonnen Gast',
+};
+
+const contact = {
+    answers: ANSWERS,
+    form: FormKind.Contact,
+    proof: 'proof',
+    trap: '',
+};
+
+const noted = { answer: null, answers: {} };
+
+beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });
+    page.address = 'https://shop.example.test/contact/?bron=mail';
+    sendRequest.mockResolvedValue({ received: true });
+    signUpForNewsletter.mockResolvedValue({ state: SignupState.Confirming });
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+    vi.resetAllMocks();
+});
+
+describe('sending a request', () => {
+    it('passes it on with the page, without its question part', async () => {
+        expect(await submitRequest(contact)).toEqual({ received: true });
+        expect(sendRequest).toHaveBeenCalledWith({
+            ...contact,
+            page: '/contact/',
+        });
+    });
+
+    it('sends nothing with a mistake in it', async () => {
+        const answer = await submitRequest({
+            ...contact,
+            answers: { ...ANSWERS, email: 'gast' },
+        });
+        expect(answer).toMatchObject({ code: ProblemCode.DetailsMissing });
+        expect(sendRequest).not.toHaveBeenCalled();
+    });
+
+    it('signs up for the newsletter at its own address', async () => {
+        await submitRequest({
+            answers: { email: ANSWERS.email },
+            form: FormKind.Newsletter,
+            proof: null,
+            trap: '',
+        });
+        expect(signUpForNewsletter).toHaveBeenCalledOnce();
+        expect(sendRequest).not.toHaveBeenCalled();
+    });
+
+    it('works from a plain form, and gives back what was typed', async () => {
+        const data = new FormData();
+        data.set('form', FormKind.Contact);
+        data.set('mino_website', 'filled');
+        for (const [name, value] of Object.entries(ANSWERS)) {
+            data.set(name, value);
+        }
+        expect(await submitWithoutScripts(noted, data)).toEqual({
+            answer: { received: true },
+            answers: ANSWERS,
+        });
+        expect(sendRequest).toHaveBeenCalledWith(
+            expect.objectContaining({ proof: null, trap: 'filled' }),
+        );
+    });
+});
+
+describe('the text after sending', () => {
+    function textsFor(answers: Record<string, string>) {
+        return submitRequest({
+            answers,
+            form: FormKind.Catering,
+            proof: null,
+            trap: '',
+        }).then((answer) => outcomeOf(FormKind.Catering, answers, answer));
+    }
+
+    it('names each mistake of the catering form', async () => {
+        expect(
+            await textsFor({
+                date: '31/04/2027',
+                people: '0',
+                phone: '06',
+                wishes: 'a'.repeat(5001),
+            }),
+        ).toEqual({
+            kind: 'faults',
+            texts: {
+                date: 'Vul een datum in als dd/mm/jjjj.',
+                name: 'Naam is een verplicht veld.',
+                people: 'Vul een getal vanaf 1 in.',
+                phone: 'Vul een geldig telefoonnummer in.',
+                wishes: 'Gebruik maximaal 5000 tekens.',
+            },
+        });
+    });
+
+    it('asks for tomorrow or later when the date is today', async () => {
+        expect(await textsFor({ date: '09/01/2027' })).toMatchObject({
+            texts: { date: 'Kies een datum vanaf morgen.' },
+        });
+    });
+
+    it.each([
+        [{ state: SignupState.Confirming }, { kind: 'sent' }],
+        [{ state: SignupState.Pending }, { kind: 'waiting' }],
+        [
+            { state: SignupState.Failed },
+            {
+                kind: 'refused',
+                text: 'Aanmelden is niet gelukt. Probeer het later opnieuw.',
+            },
+        ],
+        [
+            { code: ProblemCode.Busy, values: {} } as const,
+            { kind: 'refused', text: NOT_SENT },
+        ],
+        [
+            {
+                code: ProblemCode.TooManyAttempts,
+                values: { limit: 'site_form', waitSeconds: 60 },
+            } as const,
+            {
+                kind: 'refused',
+                text: 'Te veel aanvragen. Probeer het later opnieuw.',
+            },
+        ],
+    ])('after %j is %j', (answer, outcome) => {
+        expect(outcomeOf(FormKind.Newsletter, {}, answer)).toEqual(outcome);
+    });
+
+    it('says when a mail comes later', () => {
+        expect(WAITING_TEXT).toContain('Op een drukke dag is dat morgen.');
+    });
+});

@@ -66,8 +66,15 @@ async function sendDue(
         [SendResult.Done]: 0,
         [SendResult.Waiting]: 0,
     };
+    const now = new Date();
     const due = await systemOf(scope).listOutsideCopies(
-        { service: sender.service, next_attempt_at: { $lte: new Date() } },
+        {
+            $or: [
+                { next_attempt_at: { $lte: now } },
+                { lease_until: { $lte: now } },
+            ],
+            service: sender.service,
+        },
         {
             order: { next_attempt_at: 'ASC' },
             select: ['subject'],

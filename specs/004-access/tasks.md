@@ -67,18 +67,18 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: FR-040
   - Waits for: P03-T003, P03-T004, P02-T010
   - Done when: the tests cover twice at the same moment, another person, expired, cancelled, a newer question for the same subject, and content that was changed in between. Each writes its log row
-- [ ] **P03-T013** **In the dashboard.** `useConfirmedAction`, `useStaff` and `OwnerOnly` in `admin/components/access/use-confirmed-action.tsx`, `use-staff.ts`, `owner-only.tsx`, and their texts in `admin/i18n/access.ts`. Medusa's `usePrompt` shows the lines from the server; the confirm button is never red.
+- [x] **P03-T013** **In the dashboard.** `useConfirmedAction`, `useStaff` and `OwnerOnly` in `admin/components/access/use-confirmed-action.tsx`, `use-staff.ts`, `owner-only.tsx`, and their texts in `admin/i18n/access.ts`. Medusa's `usePrompt` shows the lines from the server; the confirm button is never red.
   - Lines: FR-040
   - Waits for: P03-T012, P03-T016
   - Done when: a page of another part needs one call for "ask, show, confirm, run"
 
 ## Group E: Signing in
 
-- [ ] **P03-T014** **Second step is compulsory.** `admin/widgets/second-step.tsx`, texts in `admin/i18n/access.ts`, `workflows/access/reset-second-step.ts`, `reset-second-step.test.ts`.
+- [x] **P03-T014** **Second step is compulsory.** `admin/widgets/second-step.tsx`, texts in `admin/i18n/access.ts`, `workflows/access/reset-second-step.ts`, `reset-second-step.test.ts`.
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T004, P03-T016
   - Done when: a person without a second step lands on their profile page with one sentence why, and a reset switches off all factors and ends all sessions of that person
-- [ ] **P03-T015** **One layout per role.** `modules/staff/access/layouts.ts`, `layouts.test.ts`, `api/admin/layouts/[zone]/configuration/route.ts`. The ten sections of the order page come from P16's rules file and are hidden for both roles.
+- [x] **P03-T015** **One layout per role.** `modules/staff/access/layouts.ts`, `layouts.test.ts`, `api/admin/layouts/[zone]/configuration/route.ts`. The ten sections of the order page come from P16's rules file and are hidden for both roles.
   - Lines: base for FR-039 (P28)
   - Waits for: P03-T004, P03-T005
   - Done when: the parts under "What staff see" are hidden per role, no button for an export or import of Medusa is left, and a personal layout cannot be saved
@@ -86,7 +86,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: base for FR-039 (P28)
   - Waits for: nothing
   - Done when: a part adds a text by changing only its own file
-- [ ] **P03-T017** **To the content admin.** `modules/staff/access/content-code.ts`, `content-code.test.ts`, `api/admin/shop/content-link/route.ts`, `api/internal/staff/exchange/route.ts`, `api/internal/staff/check/route.ts`, `admin/routes/inhoud/[state]/page.tsx`.
+- [x] **P03-T017** **To the content admin.** `modules/staff/access/content-code.ts`, `content-code.test.ts`, `api/admin/shop/content-link/route.ts`, `api/internal/staff/exchange/route.ts`, `api/internal/staff/check/route.ts`, `admin/routes/inhoud/[state]/page.tsx`.
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T004, P03-T007
   - Done when: a code works once, for 60 seconds, with its own state only; the handle is tied to that person and that session; another person who signs in in the same browser makes the old handle useless

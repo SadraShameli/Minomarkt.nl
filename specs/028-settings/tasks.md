@@ -10,7 +10,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. "Lines" of th
   - Lines: FR-039
   - Waits for: nothing
   - Done when: a staff member is refused on every address of this part except the messages of the status page
-- [ ] **P28-T002** **Parts of a form.** `admin/components/settings/settings-form.tsx`, `key-field.tsx`, `list-field.tsx`, `versions.tsx`, `photo-field.tsx`, `settings-form.test.tsx`.
+- [x] **P28-T002** **Parts of a form.** `admin/components/settings/settings-form.tsx`, `key-field.tsx`, `list-field.tsx`, `versions.tsx`, `photo-field.tsx`, `settings-form.test.tsx`.
   - Lines: FR-039
   - Waits for: P28-T001
   - Done when: a group needs only its fields; wrong values show at the field; a key shows "ingesteld", "niet ingesteld" or "kan niet worden gelezen"; `changed_meanwhile` keeps what was typed; an earlier version can be seen and put back

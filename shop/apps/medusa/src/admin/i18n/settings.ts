@@ -151,4 +151,77 @@ const results = {
     [ActionResult.Failed]: 'Mislukt',
 } as const satisfies Readonly<Record<ActionResult, string>>;
 
-export const settings = { actions, groups, results };
+const faults = {
+    invalid: 'Dit klopt niet. Controleer wat je hebt ingevuld.',
+    required: 'Vul dit in.',
+};
+
+const form = {
+    add: 'Toevoegen',
+    check: 'Er klopt nog iets niet. Kijk bij de velden met uitleg.',
+    clash: '{{person}} heeft deze instellingen intussen aangepast {{time}}. Wat je hebt ingevuld staat er nog.',
+    down: 'Omlaag',
+    failed: 'De instellingen kunnen nu niet worden gelezen. Probeer het zo nog eens.',
+    keyStays: 'Laat leeg om de sleutel te houden.',
+    loadNewest: 'Nieuwste versie laden',
+    none: 'Geen',
+    nothing: 'Er is niets veranderd.',
+    remove: 'Weghalen',
+    retry: 'Opnieuw proberen',
+    save: 'Opslaan',
+    saveAnyway: 'Toch opslaan',
+    saved: 'Opgeslagen.',
+    savedInPart:
+        'Opgeslagen, maar niet alles wat daarna moest gebeuren is gelukt. Bekijk de pagina Status.',
+    somebody: 'Iemand anders',
+    sure: 'Weet je het zeker?',
+    up: 'Omhoog',
+    wait: 'Even geduld.',
+};
+
+const keyStates = {
+    missing: 'Niet ingesteld',
+    set: 'Ingesteld',
+    unreadable: 'Kan niet worden gelezen',
+};
+
+const photos = {
+    choose: 'Foto kiezen',
+    failed: 'De foto’s kunnen nu niet worden gelezen. Probeer het zo nog eens.',
+    needsText: 'Geef deze foto eerst een beschrijving bij Inhoud.',
+    none: 'Geen foto’s gevonden.',
+    remove: 'Weghalen',
+    search: 'Zoek op naam',
+};
+
+const versions = {
+    empty: 'leeg',
+    explanation:
+        'Sleutels horen niet bij een versie. Die blijven zoals ze nu zijn.',
+    none: 'Er zijn nog geen eerdere versies.',
+    off: 'uit',
+    on: 'aan',
+    restore: 'Terugzetten',
+    same: 'Gelijk aan wat er nu staat.',
+    see: 'Bekijken',
+    shop: 'De winkel zelf',
+    thenAndNow: 'Toen: {{then}}. Nu: {{now}}.',
+    title: 'Eerdere versies',
+};
+
+const blocks = {};
+
+const fields = {};
+
+export const settings = {
+    actions,
+    blocks,
+    faults,
+    fields,
+    form,
+    groups,
+    keyStates,
+    photos,
+    results,
+    versions,
+};

@@ -14,6 +14,7 @@ describe('cache names', () => {
             'menu',
             'settings',
             'hours',
+            'content',
             'menus',
             'site',
             'redirects',

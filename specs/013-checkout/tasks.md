@@ -26,7 +26,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-017; FR-021
   - Waits for: P02-T039, P02-T040
   - Done when: each code of the table "Refusals when ordering" has a test, two presses give one order, and the test finds the token in no table and no log
-- [ ] **P13-T004** [P] Give an order to the one who may see it.
+- [x] **P13-T004** [P] Give an order to the one who may see it.
   - Files: `apps/medusa/src/workflows/checkout/read-order-view.ts`, `order-possibilities.ts`, `read-order-view.test.ts`, `order-possibilities.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/route.ts`
   - Holds: `readOrderView`; key in constant time, or the signed-in owner; `OrderView` with state, payment, last attempt, hold, time, what was late, open difference, refunds with their state, chargeback, points, receipts that exist, the answer of `coolingOff`, the allergens per line through `lineAllergens` of P11; what is possible now with the reason when not; names and prices of the moment of ordering
   - Lines: FR-018; FR-020
@@ -82,7 +82,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018
   - Waits for: nothing more
   - Done when: the test checks title, text and buttons of every row, and every pair of `OrderState` and `PayState` that can exist ends in a row
-- [ ] **P13-T013** [P] Build the lines, amounts and steps of an order.
+- [x] **P13-T013** [P] Build the lines, amounts and steps of an order.
   - Files: `apps/web/src/features/order/order-lines.tsx`, `order-amounts.tsx`, `order-steps.tsx`, `order-slot.tsx`, `index.ts`
   - Holds: `OrderLines`, `OrderAmounts` and `OrderSteps`; dishes and packages with choices, photo and price of that time; discounts, points, deposit, VAT per rate, refunds; four steps with `aria-current`, the drawings of the spec and the moment of ordering at the first one; package discounts inside the subtotal with the saving at the package, as in the cart, and as a line of their own only for an old order whose dishes do not say to which package they belong; the places for P18, P11 and P26; `index.ts` with every name of the plan's "Doors for other parts"
   - Lines: FR-018
