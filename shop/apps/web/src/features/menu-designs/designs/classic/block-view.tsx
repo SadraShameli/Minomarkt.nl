@@ -84,7 +84,7 @@ function Dish({ columns, item, values }: DishProps) {
             <div className="flex items-baseline justify-between gap-[calc(16*var(--kit-unit))]">
                 <h4
                     className={cn(
-                        'min-w-0 flex-1 text-[length:calc(20*var(--kit-unit))] leading-[1.2] font-semibold text-balance text-kit-ink [&_[data-slot=side-price]]:normal-case',
+                        'min-w-0 flex-1 text-[length:calc(20*var(--kit-unit))] leading-[1.2] font-semibold text-kit-ink [&_[data-slot=side-price]]:normal-case',
                         values.classic_uppercase_names && 'uppercase',
                     )}
                 >
