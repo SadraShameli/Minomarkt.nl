@@ -1,7 +1,9 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    CATALOGUE_KEY,
     useCatalogueSave,
     wrongFieldsOf,
 } from '../../../../src/admin/components/catalogue/catalogue-client.ts';
@@ -33,7 +35,7 @@ function DishForm() {
     return (
         <FormSection
             isSaving={isSaving}
-            onSave={(change) =>
+            onSave={(_, change) =>
                 save({
                     address: '/admin/shop/dishes/prod_1',
                     body: { change },
@@ -109,6 +111,91 @@ describe('a form of the catalogue', () => {
         expect(field('title').value).toBe('Dubbele naam');
         expect(field('price_cents').getAttribute('aria-invalid')).toBe('false');
         expect(warning).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('a form while the shop goes on', () => {
+    const answer = { number: 5, title: 'Soep' };
+
+    function StockForm() {
+        const queryClient = useQueryClient();
+        const { data } = useQuery({
+            queryFn: async () => ({ ...answer }),
+            queryKey: [...CATALOGUE_KEY, 'stock'],
+        });
+        const { isSaving, save } = useCatalogueSave();
+        return data ? (
+            <>
+                <FormSection
+                    isSaving={isSaving}
+                    onSave={(_, change) =>
+                        save({
+                            address: '/admin/shop/dishes/prod_1/stock',
+                            body: { change },
+                            title: 'Opslaan',
+                        })
+                    }
+                    title="Voorraad"
+                    values={data}
+                >
+                    <TextField name="title" />
+                    <NumberField name="number" />
+                </FormSection>
+                <button
+                    onClick={() =>
+                        void queryClient.invalidateQueries({
+                            queryKey: CATALOGUE_KEY,
+                        })
+                    }
+                    type="button"
+                >
+                    again
+                </button>
+            </>
+        ) : null;
+    }
+
+    const changesOf = (asked: ReturnType<typeof showWithShop>) =>
+        asked.map(({ body }) => body);
+
+    beforeEach(() => {
+        Object.assign(answer, { number: 5, title: 'Soep' });
+    });
+
+    it('starts from the answer of the server after a save', async () => {
+        const asked = showWithShop(<StockForm />, (_, { body }) => {
+            const { change } = JSON.parse(String(body));
+            Object.assign(answer, { number: 3 }, change);
+            return {};
+        });
+        await screen.findByText('Voorraad');
+        type('title', 'Pizza');
+        press('form.save');
+        await waitFor(() => expect(field('number').value).toBe('3'));
+        expect(field('title').value).toBe('Pizza');
+        expect(screen.queryByRole('button', { name: 'form.save' })).toBeNull();
+        type('title', 'Taart');
+        press('form.save');
+        await waitFor(() => expect(asked).toHaveLength(2));
+        expect(changesOf(asked)).toEqual([
+            { change: { title: 'Pizza' } },
+            { change: { title: 'Taart' } },
+        ]);
+    });
+
+    it('keeps typed text and its save bar when fresh values come', async () => {
+        const asked = showWithShop(<StockForm />, () => ({}));
+        await screen.findByText('Voorraad');
+        type('title', 'Halverwege');
+        Object.assign(answer, { number: 2 });
+        press('again');
+        await waitFor(() => expect(field('number').value).toBe('2'));
+        expect(field('title').value).toBe('Halverwege');
+        press('form.save');
+        await waitFor(() => expect(asked).toHaveLength(1));
+        expect(changesOf(asked)).toEqual([
+            { change: { title: 'Halverwege' } },
+        ]);
     });
 });
 

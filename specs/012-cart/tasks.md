@@ -175,7 +175,7 @@
   - **Does**: Puts everything together, with title, number, introduction, the link "Verder winkelen" back to the order page, notice of a preorder, notice of an order that is not paid, what was removed since last time, the bar on a phone, soft shapes while the cart is read, and a text that is read out after each change: "Winkelmandje bijgewerkt: 3 producten, Totaal € 31,50".
   - **Done when**: Every state in "States of the cart page" can be seen on the local shop.
 
-- [ ] **P12-T024** [P] Block Cart
+- [x] **P12-T024** [P] Block Cart
   - **Files**: `shop/apps/web/src/blocks/cart/config.ts`, `shop/apps/web/src/blocks/cart/cart.tsx`
   - **Lines**: Cart
   - **Waits for**: P12-T023

@@ -1,5 +1,5 @@
 import { Container, Heading, Text, toast } from '@medusajs/ui';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 import {
     type DefaultValues,
     type FieldValues,
@@ -10,13 +10,17 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import type { SaveOutcome } from './catalogue-client.ts';
+import { type ChangedValues, changedValues } from './changed-values.ts';
 import { SaveBar } from './save-bar.tsx';
 
 interface FormSectionProps<Values extends FieldValues> {
     readonly children: ReactNode;
     readonly explanation?: string;
     readonly isSaving: boolean;
-    readonly onSave: (values: Values) => Promise<SaveOutcome>;
+    readonly onSave: (
+        typed: Values,
+        changed: ChangedValues<Values>,
+    ) => Promise<SaveOutcome>;
     readonly title: string;
     readonly values: Values;
 }
@@ -32,15 +36,26 @@ export function FormSection<Values extends FieldValues>({
     const { t } = useTranslation('catalogue');
     const form = useForm<Values>({
         defaultValues: values as DefaultValues<Values>,
-        resetOptions: { keepDirtyValues: true },
+        resetOptions: { keepDirty: true, keepDirtyValues: true },
         values,
     });
-    const { isDirty } = form.formState;
+    const [timesSaved, setTimesSaved] = useState(0);
+    const { defaultValues, isDirty } = form.formState;
+    const startAgain = useEffectEvent(() => form.reset(values));
+
+    useEffect(() => {
+        if (timesSaved > 0) {
+            startAgain();
+        }
+    }, [timesSaved]);
 
     async function save(typed: Values): Promise<void> {
-        const outcome = await onSave(typed);
+        const outcome = await onSave(
+            typed,
+            changedValues(defaultValues, typed),
+        );
         if (outcome.isSaved) {
-            form.reset(typed);
+            setTimesSaved((times) => times + 1);
             toast.success(t('form.saved'));
             return;
         }

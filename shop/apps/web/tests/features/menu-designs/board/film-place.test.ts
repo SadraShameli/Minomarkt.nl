@@ -7,7 +7,7 @@ import {
     layFilm,
     limitsOf,
     nearestPage,
-    pageAfterSwipe,
+    pageToRest,
     placeOfPage,
     zoomedAt,
 } from '~/features/menu-designs/board/film-place';
@@ -46,7 +46,11 @@ describe('the film of the viewer', () => {
         const swiped = (from: number, by: number): number => {
             const place = placeOfPage(FILM, from, 1);
 
-            return pageAfterSwipe(FILM, { ...place, x: place.x + by }, from);
+            return pageToRest(
+                FILM,
+                { ...place, x: place.x + by },
+                { from, scale: 1, wasEnlarged: false },
+            );
         };
 
         expect(swiped(1, -60)).toBe(2);
@@ -54,6 +58,31 @@ describe('the film of the viewer', () => {
         expect(swiped(1, 10)).toBe(1);
         expect(swiped(0, 60)).toBe(0);
         expect(swiped(2, -60)).toBe(2);
+    });
+
+    it.each([-200, -60, 60, 200])(
+        'stays on its page when it is made to fit %dpx beside it',
+        (by) => {
+            const place = placeOfPage(FILM, 1, 1);
+
+            expect(
+                pageToRest(
+                    FILM,
+                    { ...place, x: place.x + by },
+                    { from: 1, scale: 1, wasEnlarged: true },
+                ),
+            ).toBe(1);
+        },
+    );
+
+    it('rests on the page in view while it is large', () => {
+        expect(
+            pageToRest(FILM, placeOfPage(FILM, 2, 3), {
+                from: 0,
+                scale: 3,
+                wasEnlarged: true,
+            }),
+        ).toBe(2);
     });
 
     it('keeps the clicked spot in its place', () => {
@@ -78,7 +107,11 @@ describe('the film of the viewer', () => {
         });
 
         expect(
-            zoomedAt(FILM, large, { index: 1, point: { x: 0, y: 0 }, scale: 1 }),
+            zoomedAt(FILM, large, {
+                index: 1,
+                point: { x: 0, y: 0 },
+                scale: 1,
+            }),
         ).toEqual(placeOfPage(FILM, 1, 1));
     });
 

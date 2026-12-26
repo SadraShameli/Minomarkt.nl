@@ -52,6 +52,12 @@ export const checkout: PartRules = {
             role: Access.GuestOrCustomer,
         },
         {
+            address: '/store/shop/orders/:id/change',
+            limit: [LimitName.Reorder],
+            method: Method.Post,
+            role: Access.GuestOrCustomer,
+        },
+        {
             address: '/store/shop/orders/:id/returned',
             method: Method.Post,
             role: Access.GuestOrCustomer,
