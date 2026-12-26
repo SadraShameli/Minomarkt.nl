@@ -152,7 +152,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `POST /search/words` | `SearchWordInput` in `search.ts` | `Received` |
 | `POST /stock-alerts` | `StockAlertInput` in `own-dishes.ts` | `Received` |
 | `POST /stock-alerts/confirm`, `/stock-alerts/stop`, `/mailbox/confirm` | `CodeInput` in `answers.ts` | `Received` |
-| `POST /cart`, `/cart/:id/join` | `ActionInput` | `CartAnswer`: the cart's id with its `CartView` |
+| `POST /cart`, `/cart/:id/join` | `ActionInput` | `CartAnswer`: the cart's id with its `CartView`. After joining it can be another id, that of the account's cart: the site puts it in the cookie and goes on with it |
 | `POST /cart/:id/dishes`, `/lines/:line`, `/packages`, `/packages/:key`, `/coupon`, `/coupon/remove`, `/points`, `/details` | `AddDishInput`, `ChangeLineInput`, `AddPackageInput`, `ChangePackageInput`, `AddCouponInput`, `RemoveCouponInput`, `SetPointsInput`, `SetDetailsInput` | `CartView` |
 | `POST /cart/:id/lines/:line/remove`, `/lines/:line/restore`, `/packages/:key/remove`, `/welcome` | `ActionInput` | `CartView` |
 | `POST /cart/:id/place` | `PlaceOrderInput` | `PlacedOrder` |
