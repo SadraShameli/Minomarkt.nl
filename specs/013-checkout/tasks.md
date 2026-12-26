@@ -26,7 +26,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-017; FR-021
   - Waits for: P02-T039, P02-T040
   - Done when: each code of the table "Refusals when ordering" has a test, two presses give one order, and the test finds the token in no table and no log
-- [ ] **P13-T004** [P] Give an order to the one who may see it.
+- [x] **P13-T004** [P] Give an order to the one who may see it.
   - Files: `apps/medusa/src/workflows/checkout/read-order-view.ts`, `order-possibilities.ts`, `read-order-view.test.ts`, `order-possibilities.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/route.ts`
   - Holds: `readOrderView`; key in constant time, or the signed-in owner; `OrderView` with state, payment, last attempt, hold, time, what was late, open difference, refunds with their state, chargeback, points, receipts that exist, the answer of `coolingOff`, the allergens per line through `lineAllergens` of P11; what is possible now with the reason when not; names and prices of the moment of ordering
   - Lines: FR-018; FR-020

@@ -186,7 +186,7 @@ describe('raiseAlert', () => {
     it('asks a new mailbox itself to confirm', async () => {
         await raise(
             inputOf(AlertKind.MailboxConfirm, {
-                receiver: 'new@example.test',
+                mailbox: 'new@example.test',
             }),
         );
         expect(shop.rows[1]?.receiver).toBe('new@example.test');

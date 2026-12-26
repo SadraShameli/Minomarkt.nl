@@ -16,5 +16,10 @@ export const checkout: PartRules = {
             method: Method.Get,
             role: Access.Site,
         },
+        {
+            address: '/store/shop/orders/:id',
+            method: Method.Get,
+            role: Access.Site,
+        },
     ],
 };
