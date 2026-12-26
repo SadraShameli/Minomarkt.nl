@@ -185,7 +185,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                             ref={consentBox}
                         />
                         <FieldContent>
-                            <FieldLabel htmlFor={`${id}-consent`}>
+                            <FieldLabel>
                                 {CONSENT_QUESTION}
                             </FieldLabel>
                             <FieldDescription id={`${id}-note`}>

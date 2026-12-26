@@ -97,7 +97,7 @@ function StockAlertForm({ dishId }: { readonly dishId: string }) {
             }}
         >
             <Field data-invalid={errors.email !== undefined}>
-                <FieldLabel htmlFor={id}>
+                <FieldLabel>
                     Wil je een e-mail als dit gerecht er weer is?
                 </FieldLabel>
                 <Input

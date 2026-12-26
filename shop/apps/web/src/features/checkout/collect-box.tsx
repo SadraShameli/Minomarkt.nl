@@ -44,7 +44,7 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                             }
                         />
                         <FieldContent>
-                            <FieldLabel htmlFor={ID}>
+                            <FieldLabel>
                                 <span>
                                     Ik begrijp dat ik mijn bestelling zelf moet
                                     ophalen. Wij bezorgen niet. Door je
