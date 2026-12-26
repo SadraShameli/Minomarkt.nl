@@ -15,6 +15,7 @@ import { z } from 'zod';
 
 import { readEnvironment } from '../../environment.ts';
 import { readKey } from '../system/settings/read.ts';
+import { KeyFault } from '../system/settings/row.ts';
 import {
     ChargebackAtMollie,
     MethodAtMollie,
@@ -152,25 +153,34 @@ async function withinTime<Value>(work: Promise<Value>): Promise<Value> {
     }
 }
 
+function mayUse(key: string): boolean {
+    return readEnvironment().MOLLIE_API_ENDPOINT === undefined
+        ? mayLeave(OutsideService.Mollie, key)
+        : key.startsWith(TEST_KEY_PREFIX);
+}
+
+export async function isMollieOff(): Promise<boolean> {
+    const key = await readKey('keys', 'mollieKey');
+    return key.ok ? !mayUse(key.value) : key.reason === KeyFault.Missing;
+}
+
 async function openMollie(): Promise<Answer<MollieClient>> {
     const key = await readKey('keys', 'mollieKey');
     if (!key.ok) {
         return fault(`The key of Mollie is ${key.reason}`, false);
     }
-    const { MOLLIE_API_ENDPOINT: pretendMollie } = readEnvironment();
-    if (pretendMollie === undefined) {
-        return mayLeave(OutsideService.Mollie, key.value)
-            ? done(createMollieClient({ apiKey: key.value }))
-            : fault('This key may not be used in this mode', false);
+    if (!mayUse(key.value)) {
+        return fault('This key may not be used in this mode', false);
     }
-    return key.value.startsWith(TEST_KEY_PREFIX)
-        ? done(
-              createMollieClient({
-                  apiKey: key.value,
-                  apiEndpoint: new URL(API_PATH, pretendMollie).href,
-              }),
-          )
-        : fault('The pretend Mollie takes only a test key', false);
+    const { MOLLIE_API_ENDPOINT: pretendMollie } = readEnvironment();
+    return done(
+        createMollieClient({
+            apiKey: key.value,
+            ...(pretendMollie !== undefined && {
+                apiEndpoint: new URL(API_PATH, pretendMollie).href,
+            }),
+        }),
+    );
 }
 
 async function ask<Value>(
