@@ -123,14 +123,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P03-T022
   - Done when: the secret is in no log and no error, and a body with a wrong shape never leaves
   - Tests: `service.test.ts`: whole body, no answer, 204, 400, 429, 500, settings missing
-- [ ] **P26-T016 Order events**
+- [x] **P26-T016 Order events**
   - Files: `apps/medusa/src/workflows/measuring/send-order-event.ts`, `order-items.ts` in the same folder, `apps/medusa/src/outside-copies/google_analytics.ts`, `apps/medusa/src/subscribers/google-analytics/placed.ts`, `apps/medusa/src/subscribers/google-analytics/picked-up.ts`
   - Does: the workflow `send-order-event` for both events with their moment, conditions, items and once-only row; the sender for the job `outside-copies`, for at most 72 hours, with `findMissing` for orders without a row, so a lost event is repaired
   - Lines: `From the server: order_placed`; `From the server: purchase`
   - Waits for: P01-T006; P02-T002, T038, T051; P04-T007, T009; P26-T015
   - Done when: an order that waited for payment and was paid counts once as placed, one entered by staff never, and a second pickup event sends nothing
   - Tests: `send-order-event.test.ts`, `order-items.test.ts`: with package, coupon, points, deposit and refund, all three choices, both events twice
-- [ ] **P26-T017 [P] Algolia's order event**
+- [x] **P26-T017 [P] Algolia's order event**
   - Files: `apps/medusa/src/workflows/measuring/send-algolia-order.ts`, `apps/medusa/src/outside-copies/algolia_orders.ts`, `apps/medusa/src/subscribers/algolia-events/received.ts`
   - Does: the workflow `send-algolia-order`: "Order Completed" with lines per index (`readSearchList` of P15 for the list in use), clicked dishes with their query number, prices without VAT, once per order; the sender for the job `outside-copies`, for at most 72 hours, which also finds orders without a row
   - Lines: `Algolia: order completed`
