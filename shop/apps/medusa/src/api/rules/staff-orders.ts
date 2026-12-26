@@ -6,6 +6,12 @@ import type { PartRules } from './types.ts';
 export const staffOrders: PartRules = {
     rules: [
         {
+            address: '/admin/shop/orders/search',
+            method: Method.Get,
+            role: Access.Staff,
+            view: true,
+        },
+        {
             address: '/admin/shop/orders/:id',
             method: Method.Get,
             role: Access.Staff,
