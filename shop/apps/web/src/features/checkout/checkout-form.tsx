@@ -292,7 +292,14 @@ export function CheckoutForm({
         }
     }
 
-    async function refuse(problem: ShopProblem): Promise<void> {
+    async function refuse(problem: ShopProblem): Promise<boolean> {
+        if (problem.code === ProblemCode.CartAlreadyOrdered) {
+            forgetDraft();
+            return leaveFor(problem.values.address);
+        }
+        if (problem.code === ProblemCode.CartEmpty) {
+            return leaveFor(CART_PAGE);
+        }
         if (changesTimes(problem)) {
             await readAgain();
         }
@@ -303,6 +310,7 @@ export function CheckoutForm({
         );
         showMessages([...elsewhere.map(({ text }) => text), ...messages]);
         showFaults(atField);
+        return false;
     }
 
     async function readCardToken(): Promise<string | null | undefined> {
@@ -325,8 +333,7 @@ export function CheckoutForm({
         const unsaved = await saver.saveNow();
         if (unsaved !== null) {
             measureRefusal(unsaved);
-            await refuse(unsaved);
-            return false;
+            return refuse(unsaved);
         }
         await store.settled();
         const payment = chosen ?? wayOf(WayToPay.Cash);
@@ -355,17 +362,12 @@ export function CheckoutForm({
             return leaveFor(answer.placed.payAddress, answer.placed.address);
         }
         const { kept: present, problem } = answer;
-        if (problem.code === ProblemCode.CartAlreadyOrdered) {
-            forgetDraft();
-            return leaveFor(problem.values.address);
-        }
         store.take({ kept: present, problem: null });
         if (problem.code === ProblemCode.TotalChanged) {
             setChanged(problem.values);
-        } else if (problem.code !== ProblemCode.CartEmpty) {
-            await refuse(problem);
+            return false;
         }
-        return false;
+        return refuse(problem);
     }
 
     function leaveFor(...addresses: readonly (string | null)[]): boolean {

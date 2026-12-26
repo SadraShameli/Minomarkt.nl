@@ -35,7 +35,7 @@ const DISH: CartLine = {
     photo: null,
     pieceCents: 1050,
     pieces: 2,
-    position: 0,
+    position: 1,
     problems: [],
     totalCents: 2100,
     wasPieceCents: null,
@@ -57,7 +57,7 @@ const CART: CartView = {
             packageId: 'package_1',
             photo: null,
             pieces: 1,
-            position: 1,
+            position: 0,
             problems: [],
             savingCents: 300,
             totalCents: 2700,
@@ -75,6 +75,9 @@ describe('Summary', () => {
         expect(text).toContain(`${amountText(1050)} per stuk`);
         expect(text).toContain(`Knoflooksaus +${amountText(50)}`);
         expect(text).toContain('1× Familiepakket');
+        expect(text.indexOf('Familiepakket')).toBeLessThan(
+            text.indexOf('Kapsalon'),
+        );
         expect(text).toContain(amountText(2700));
         expect(text).toContain(`Je bespaart ${amountText(300)}`);
     });
