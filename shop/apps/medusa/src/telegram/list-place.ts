@@ -1,5 +1,6 @@
 import {
     ButtonKind,
+    readButton,
     ScreenCode,
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
@@ -65,14 +66,53 @@ export function toList(
     };
 }
 
-export function listButtonOn({
-    callbackQuery,
-}: ShopContext): ScreenButton | null {
+function placeOf(data: string | undefined): ListPlace | null {
+    const button = data === undefined ? null : readButton(data);
+    if (button?.kind !== ButtonKind.Screen) {
+        return null;
+    }
+    const { code, page, subject } = button;
+    return code === ScreenCode.Order
+        ? readPlace({ page, subject }).place
+        : null;
+}
+
+export function listPlaceOn({ callbackQuery }: ShopContext): ListPlace | null {
     const message = PressedMessage.safeParse(callbackQuery?.message);
-    const button = message.data?.reply_markup.inline_keyboard
-        .flat()
-        .find(({ text }) => text === BACK_TO_LIST);
-    return button?.callback_data === undefined
-        ? null
-        : { data: button.callback_data, text: BACK_TO_LIST };
+    const buttons = message.data?.reply_markup.inline_keyboard.flat() ?? [];
+    for (const { callback_data: data, text } of buttons) {
+        const list =
+            text === BACK_TO_LIST && data !== undefined
+                ? readButton(data)
+                : null;
+        if (list?.kind === ButtonKind.Screen) {
+            const { code, page, subject } = list;
+            return { code, page, subject };
+        }
+        const place = placeOf(data);
+        if (place !== null) {
+            return place;
+        }
+    }
+    return null;
+}
+
+export function listButtonOn(context: ShopContext): ScreenButton | null {
+    const place = listPlaceOn(context);
+    return place === null ? null : toList(place);
+}
+
+export function toOrder(
+    number: string,
+    text: string,
+    place: ListPlace | null,
+): ScreenButton {
+    return toList(
+        {
+            code: ScreenCode.Order,
+            page: place?.page ?? 1,
+            subject: subjectIn(number, place),
+        },
+        text,
+    );
 }
