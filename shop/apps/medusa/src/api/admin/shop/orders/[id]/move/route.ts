@@ -4,6 +4,7 @@ import type {
 } from '@medusajs/framework/http';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
@@ -25,6 +26,11 @@ export async function POST(
         scope,
         readBody(Id, params.id),
     );
-    await moveWithQuestion(scope, person, orderId, asked);
+    await moveWithQuestion(
+        scope,
+        { channel: Channel.Dashboard, person },
+        orderId,
+        asked,
+    );
     response.json(await readOrder(scope, orderId));
 }

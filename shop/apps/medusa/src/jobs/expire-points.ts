@@ -3,7 +3,7 @@ import { expireAllPoints } from '../workflows/customers/expire-points.ts';
 
 const expirePointsJob = defineJob({
     name: 'expire-points',
-    times: '0 3 * * *',
+    times: '03:00',
     work: async (scope) => ({ ...(await expireAllPoints(scope)) }),
 });
 

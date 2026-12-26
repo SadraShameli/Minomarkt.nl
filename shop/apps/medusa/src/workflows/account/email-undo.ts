@@ -12,8 +12,13 @@ import {
     type EmailUndone,
 } from '@minomarkt/shared/shapes/sign-in';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
+import {
+    ActorKind,
+    LinkKind,
+    PrivacyState,
+} from '@minomarkt/shared/values/people';
 
+import { personKeys } from '../../lib/person-key.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
@@ -35,6 +40,7 @@ import {
 interface UndoneChange {
     readonly account: AccountContact;
     readonly code: string;
+    readonly linkSubjects: string[];
     readonly oldEmail: string;
     readonly result: EmailUndoResult;
     readonly since: string;
@@ -49,9 +55,9 @@ const undoChange = createWorkflow(
             kind: LinkKind.EmailUndo,
         });
         endOpenLinks({
-            customerId,
             kinds: [...ACCOUNT_LINK_KINDS],
             since: input.since,
+            subjects: input.linkSubjects,
         });
         endSessions(customerId);
         keepOnlyLinks(customerId);
@@ -133,6 +139,20 @@ async function resultOf(
         : EmailUndoResult.ByHand;
 }
 
+async function readLinkSubjects(
+    scope: MedusaContainer,
+    { customerId, email }: AccountContact,
+): Promise<string[]> {
+    const { emailKey } = personKeys({ email });
+    const requests = await scope
+        .resolve<PeopleService>(PEOPLE_MODULE)
+        .listPrivacyRequests(
+            { email_key: emailKey ?? '', state: PrivacyState.Asked },
+            { select: ['id'] },
+        );
+    return [customerId, ...requests.map(({ id }) => id)];
+}
+
 export async function undoEmailChange(
     scope: MedusaContainer,
     code: string,
@@ -154,6 +174,7 @@ export async function undoEmailChange(
             input: {
                 account,
                 code,
+                linkSubjects: await readLinkSubjects(scope, account),
                 oldEmail,
                 result: await resultOf(scope, account, oldEmail),
                 since: created_at.toISOString(),

@@ -50,40 +50,41 @@ function likeText(word: string): string {
     return `%${word.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
 }
 
-function conditionOn(
-    names: string,
-    phone: string,
-    words: string,
+function matchPeople(
+    inOrder: string,
+    inCustomer: string,
+    values: readonly string[],
 ): MatchedPeople {
-    const digits = phoneDigitsOf(words);
-    const tokens = words.split(/\s+/);
-    const byName = tokens.map(() => `${names} ilike ?`).join(' and ');
-    return digits
-        ? {
-              sql: `((${byName}) or ${DIGITS_OF_PHONE(phone)} like ?)`,
-              values: [...tokens.map(likeText), `%${digits}%`],
-          }
-        : { sql: `(${byName})`, values: tokens.map(likeText) };
-}
-
-function matchWords(words: string): MatchedPeople {
-    const order = conditionOn(NAMES_OF_ORDER, '"phone"', words);
-    const customer = conditionOn(
-        NAMES_OF_CUSTOMER,
-        '"customer"."phone"',
-        words,
-    );
     return {
         sql: `
-            select "person" from "person_order" where ${order.sql}
+            select "person" from "person_order" where ${inOrder}
             union
             select ${PERSON_OF_CUSTOMER} from "customer"
             where "customer"."deleted_at" is null
                 and ("customer"."has_account"
                     or "customer"."email" is not null)
-                and ${customer.sql}`,
-        values: [...order.values, ...customer.values],
+                and ${inCustomer}`,
+        values: [...values, ...values],
     };
+}
+
+function matchPhone(digits: string): MatchedPeople {
+    return matchPeople(
+        `${DIGITS_OF_PHONE('"phone"')} like ?`,
+        `${DIGITS_OF_PHONE('"customer"."phone"')} like ?`,
+        [`%${digits}%`],
+    );
+}
+
+function matchWords(words: string): MatchedPeople {
+    const tokens = words.split(/\s+/);
+    const every = (names: string): string =>
+        tokens.map(() => `${names} ilike ?`).join(' and ');
+    return matchPeople(
+        every(NAMES_OF_ORDER),
+        every(NAMES_OF_CUSTOMER),
+        tokens.map(likeText),
+    );
 }
 
 export function toFoundPerson(row: PersonRow): FoundPerson {
@@ -118,6 +119,30 @@ export function toFoundPerson(row: PersonRow): FoundPerson {
     };
 }
 
+async function findNewestAccounts(
+    scope: MedusaContainer,
+): Promise<PersonRow[]> {
+    return readPersonRows(
+        scope,
+        { sql: ALL_ACCOUNTS, values: [] },
+        { order: PeopleOrder.NewestAccount, take: MOST_PEOPLE },
+    );
+}
+
+async function findRows(
+    scope: MedusaContainer,
+    words: string,
+): Promise<PersonRow[]> {
+    const newest = { order: PeopleOrder.NewestOrder, take: MOST_PEOPLE };
+    const digits = phoneDigitsOf(words);
+    const byPhone = digits
+        ? await readPersonRows(scope, matchPhone(digits), newest)
+        : [];
+    return byPhone.length > 0
+        ? byPhone
+        : readPersonRows(scope, matchWords(words), newest);
+}
+
 export async function findPeople(
     scope: MedusaContainer,
     words: string,
@@ -125,14 +150,7 @@ export async function findPeople(
     const wanted = words.trim();
     const rows =
         wanted === ''
-            ? await readPersonRows(
-                  scope,
-                  { sql: ALL_ACCOUNTS, values: [] },
-                  { order: PeopleOrder.NewestAccount, take: MOST_PEOPLE },
-              )
-            : await readPersonRows(scope, matchWords(wanted), {
-                  order: PeopleOrder.NewestOrder,
-                  take: MOST_PEOPLE,
-              });
+            ? await findNewestAccounts(scope)
+            : await findRows(scope, wanted);
     return rows.map(toFoundPerson);
 }
