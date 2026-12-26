@@ -148,6 +148,16 @@ describe('CartScreen', () => {
         expect(text).not.toContain('leeg');
     });
 
+    it('offers a link instead of waiting for ever without scripts', () => {
+        state.isWaiting = true;
+        show(UNREACHABLE);
+        expect(
+            screen
+                .getByRole('link', { name: 'Probeer het opnieuw' })
+                .getAttribute('href'),
+        ).toBe('/cart/');
+    });
+
     it('offers another try when the cart cannot be read', () => {
         state.count = 3;
         show(UNREACHABLE);

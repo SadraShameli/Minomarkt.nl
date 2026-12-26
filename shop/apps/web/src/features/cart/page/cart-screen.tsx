@@ -31,6 +31,7 @@ import { Skeleton } from '~/components/ui/skeleton';
 import { OrderAgainMessages } from '~/features/order-again';
 import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
+import { cn } from '~/lib/utils';
 
 import type { CartAnswer } from '../cart-answer';
 import { type Cart, useCart } from '../cart-provider';
@@ -50,6 +51,8 @@ const LINES_WAITING = [0, 1, 2] as const;
 
 const COLUMNS =
     'grid grid-cols-[minmax(0,1fr)] gap-space-24 min-[1001px]:grid-cols-[minmax(0,1fr)_minmax(0,440px)] min-[1001px]:items-start';
+
+const CART = '/cart/';
 
 const ScreenState = {
     Empty: 'empty',
@@ -199,7 +202,7 @@ function Heading({
 
 function WaitingCart() {
     return (
-        <div aria-busy className={COLUMNS}>
+        <div aria-busy className={cn(COLUMNS, 'noscript:hidden')}>
             <div className="grid gap-space-12">
                 {LINES_WAITING.map((line) => (
                     <Skeleton
@@ -210,6 +213,20 @@ function WaitingCart() {
             </div>
             <Skeleton className="h-size-320 rounded-[24px] desktop:rounded-[32px]" />
         </div>
+    );
+}
+
+function UnreadCart() {
+    return (
+        <Alert className="hidden noscript:flex" variant="destructive">
+            <Icon name={IconName.Alert} />
+            <AlertContent>
+                <p>{GENERAL_FAULT}</p>
+                <a className="self-start" href={CART}>
+                    Probeer het opnieuw
+                </a>
+            </AlertContent>
+        </Alert>
     );
 }
 
@@ -325,7 +342,12 @@ export function CartScreen({
                         title={title}
                     />
                 )}
-                {state === ScreenState.Reading && <WaitingCart />}
+                {state === ScreenState.Reading && (
+                    <>
+                        <WaitingCart />
+                        <UnreadCart />
+                    </>
+                )}
                 {state === ScreenState.Failed && <FailedCart />}
                 {cart !== null && (
                     <FilledCart
