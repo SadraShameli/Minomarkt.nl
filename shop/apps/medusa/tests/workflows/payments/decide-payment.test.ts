@@ -24,6 +24,7 @@ function decide(changes: Partial<PaymentFacts> = {}) {
         attemptCents: 2500,
         payment: PAID,
         orderState: OrderState.WaitingForPayment,
+        hasSale: false,
         openCents: 2500,
         reversedCents: 0,
         ...changes,
@@ -100,7 +101,65 @@ describe('a paid payment', () => {
         PaymentOutcome.PaidBack,
         PaymentOutcome.Shown,
     ])('changes nothing the second time, after %s (39)', (outcome) => {
-        expect(decide({ outcome })).toBe(PaymentDecision.Nothing);
+        expect(
+            decide({
+                hasSale: true,
+                openCents: 0,
+                orderState: OrderState.Received,
+                outcome,
+            }),
+        ).toBe(PaymentDecision.Nothing);
+    });
+});
+
+describe('a booked payment of which the work stopped halfway', () => {
+    const booked = { openCents: 0, outcome: PaymentOutcome.Booked };
+
+    it.each([
+        [OrderState.WaitingForPayment, PaymentDecision.Receive],
+        [OrderState.PaymentExpired, PaymentDecision.Receive],
+        [OrderState.CancelRequested, PaymentDecision.BookForCancel],
+        [OrderState.Preparing, PaymentDecision.Nothing],
+        [OrderState.Cancelled, PaymentDecision.Nothing],
+    ])('for an order in %s: %s', (orderState, decision) => {
+        expect(decide({ ...booked, orderState })).toBe(decision);
+    });
+
+    it('writes no second sale during a cancel', () => {
+        expect(
+            decide({
+                ...booked,
+                hasSale: true,
+                orderState: OrderState.CancelRequested,
+            }),
+        ).toBe(PaymentDecision.Nothing);
+    });
+
+    it('sells again what was reversed, and only once (34)', () => {
+        const left = {
+            ...booked,
+            hasSale: true,
+            openCents: -2500,
+            orderState: OrderState.NotPickedUp,
+        };
+        expect(decide({ ...left, reversedCents: 2500 })).toBe(
+            PaymentDecision.SellAgain,
+        );
+        expect(decide({ ...left, openCents: 0, reversedCents: 0 })).toBe(
+            PaymentDecision.Nothing,
+        );
+        expect(decide({ ...left, openCents: 0, reversedCents: 550 })).toBe(
+            PaymentDecision.Nothing,
+        );
+    });
+
+    it('stays untouched when Mollie does not say paid', () => {
+        expect(
+            decide({
+                ...booked,
+                payment: { ...PAID, status: PaymentState.Failed },
+            }),
+        ).toBe(PaymentDecision.Nothing);
     });
 });
 
