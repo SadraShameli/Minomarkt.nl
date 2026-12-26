@@ -71,6 +71,6 @@ describe.each(Object.values(Role))('what %s see of orders', (role) => {
             widgetsFor('order.details', role)
                 .filter(([, { order }]) => order !== undefined)
                 .map(([id]) => id),
-        ).toEqual(OWN_WIDGETS);
+        ).toEqual(OWN_WIDGETS.map((id) => `widget:${id}`));
     });
 });

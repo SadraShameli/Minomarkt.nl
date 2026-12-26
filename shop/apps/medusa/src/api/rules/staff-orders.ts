@@ -29,7 +29,7 @@ const EVERYONE = Object.values(Role);
 
 function inOrder(...ids: readonly string[]): PartLayout['widgets'] {
     return Object.fromEntries(
-        ids.map((id, place) => [id, { order: place + 1 }]),
+        ids.map((id, place) => [`widget:${id}`, { order: place + 1 }]),
     );
 }
 
