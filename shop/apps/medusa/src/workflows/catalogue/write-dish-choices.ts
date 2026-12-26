@@ -25,7 +25,7 @@ interface Changes<Row, Stored> {
     readonly kept: readonly (Row & { readonly id: string })[];
 }
 
-const AS_IN_GROUP = {
+export const AS_IN_GROUP = {
     available: null,
     label: null,
     off_by: null,
