@@ -13,11 +13,7 @@ import {
 } from './order-address';
 import { OrderAction, type OrderButton } from './order-state';
 import { trustedPayAddress } from './pay/pay-address';
-
-export const CONTACT_LINK: PageLink = {
-    title: 'Contact',
-    url: '/contact/',
-};
+import type { ShopPages } from './shop-pages';
 
 const PAYMENTS: readonly OrderAction[] = [
     OrderAction.ContinuePaying,
@@ -28,6 +24,7 @@ const PAYMENTS: readonly OrderAction[] = [
 export interface OrderLinkPlaces {
     readonly googleUrl: string;
     readonly order: AskedOrder;
+    readonly pages: ShopPages;
 }
 
 export interface OrderPageLink extends PageLink {
@@ -36,11 +33,11 @@ export interface OrderPageLink extends PageLink {
 
 function placeOf(
     { action, address }: OrderButton,
-    { googleUrl, order }: OrderLinkPlaces,
+    { googleUrl, order, pages }: OrderLinkPlaces,
 ): string | null {
     switch (action) {
         case OrderAction.Contact:
-            return CONTACT_LINK.url;
+            return pages.contactUrl;
         case OrderAction.ContinuePaying:
             return address === null ? null : trustedPayAddress(address);
         case OrderAction.OtherWay:
@@ -55,6 +52,14 @@ function placeOf(
         default:
             return null;
     }
+}
+
+export function contactLink({ contactUrl }: ShopPages): PageLink {
+    return { title: 'Contact', url: contactUrl };
+}
+
+export function shoppingLink({ orderUrl }: ShopPages): PageLink {
+    return { title: 'Verder winkelen', url: orderUrl };
 }
 
 export function linksOf(

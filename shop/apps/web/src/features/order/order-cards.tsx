@@ -31,6 +31,9 @@ import { CoolingOffNote } from './pay/order-conditions';
 
 const GAP = 'grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6';
 
+const CORNERS =
+    'rounded-[24px] desktop:data-[size=default]:rounded-[32px]';
+
 const MAP =
     'h-size-300 rounded-none desktop:h-size-300 narrow:h-size-300 large-text:h-size-300';
 
@@ -55,24 +58,25 @@ interface OrderCardsProps {
 
 function PageCard({
     children,
-    className,
     isLarge = false,
     title,
 }: {
     readonly children: ReactNode;
-    readonly className?: string;
     readonly isLarge?: boolean;
     readonly title?: string;
 }) {
     return (
         <Enter
-            className={cn(
-                'gap-space-10 rounded-[24px] desktop:rounded-[32px] desktop:py-8',
-                className,
-            )}
             data-drawing-area=""
             effect={EntranceEffect.Card}
-            render={<Card />}
+            render={
+                <Card
+                    className={cn(
+                        CORNERS,
+                        'gap-space-10 desktop:data-[size=default]:py-8',
+                    )}
+                />
+            }
         >
             {title !== undefined && (
                 <CardTitle
@@ -114,7 +118,12 @@ function PlaceCard({
     address: { city, locality, postcode, street },
 }: Pick<CompanyForSite, 'address'>) {
     return (
-        <Card className="gap-0 overflow-hidden rounded-[24px] p-0 desktop:rounded-[32px] desktop:data-[size=default]:p-0">
+        <Card
+            className={cn(
+                CORNERS,
+                'gap-0 overflow-hidden p-0 desktop:data-[size=default]:p-0',
+            )}
+        >
             <ShopMap className={MAP} />
             <div className="px-4 pt-4 pb-4.5 desktop:px-9 desktop:pt-5.5 desktop:pb-6.5">
                 <p>
