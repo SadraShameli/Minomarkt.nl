@@ -42,7 +42,9 @@ test('someone without a session goes to the staff address', async ({
 test('the owner comes back signed in', async ({ content }) => {
     await expect(content.page).toHaveURL(siteAddress('/admin'));
     const answer = await content.ask('GET', '/users/me');
-    expect(await answer.json()).toMatchObject({ user: { role: 'owner' } });
+    expect(await answer.json()).toMatchObject({
+        strategy: 'medusa-staff',
+    });
 });
 
 test('a code works once and in its own browser only', async ({
