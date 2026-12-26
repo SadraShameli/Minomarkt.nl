@@ -1,3 +1,4 @@
+import { followMemory } from '@minomarkt/observing/memory';
 import { startReports } from '@minomarkt/observing/sentry';
 import { init } from '@sentry/bun';
 
@@ -9,4 +10,5 @@ if (REDIS_URL) {
         redisAddress: REDIS_URL,
         start: init,
     });
+    await followMemory('render', REDIS_URL);
 }

@@ -8,10 +8,12 @@
         ".": "./src/index.ts",
         "./clean": "./src/clean.ts",
         "./measuring": "./src/measuring.ts",
+        "./memory": "./src/memory.ts",
         "./profile": "./src/profile.ts",
         "./redis": "./src/redis.ts",
         "./report-options": "./src/report-options.ts",
         "./sentry": "./src/sentry.ts",
+        "./shop-state": "./src/shop-state.ts",
         "./stores": "./src/stores.ts"
     },
     "scripts": {
