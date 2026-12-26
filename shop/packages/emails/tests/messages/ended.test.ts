@@ -102,9 +102,7 @@ function readNames(): string[] {
             .find((part) => part.startsWith('Every email')) ?? '';
     return [...chapter.matchAll(/^- \*\*.+?\((\d+)\):\*\* (.+)$/gm)].flatMap(
         ([, count, list = '']) => {
-            const names = list
-                .split('; ')
-                .map((name) => name.replace(/ \(.+\)$/, '').trim());
+            const names = list.replaceAll(/ \([^)]*\)/g, '').split('; ');
             expect(names).toHaveLength(Number(count));
             return names;
         },
