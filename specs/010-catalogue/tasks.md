@@ -25,7 +25,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Dishes
   - Waits for: P10-T002
   - Done when: the tests cover each refusal of the spec, a save halfway that fails, and two people at once
-- [ ] **P10-T004** [P] Tell the shop about changes, with unit tests.
+- [x] **P10-T004** [P] Tell the shop about changes, with unit tests.
   - Files: `M/subscribers/catalogue/changed.ts`, `M/subscribers/catalogue/changed.test.ts`
   - Lines: Dishes, FR-035
   - Waits for: P10-T001
