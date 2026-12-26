@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
-What exists today and must exist in the new shop. The first four lists were read from the code by a script, the rest from the two code reviews. The live values were read from the live shop on 26 December 2026, without changing anything. Numbers of customers, orders and requests, names and the coupon code are kept outside this public repository. The owner approves the finished list before the plan (FR-087).
+What exists today and must exist in the new shop. The first four lists were read from the code by a script, the rest from the two code reviews. The live values were read from the live shop on 26 December 2026, without changing anything. Numbers of customers, orders and requests, names and the coupon code are kept outside this public repository. The owner approved the list on 26 December 2026 (FR-087).
 
 ## Live values
 

@@ -38,6 +38,9 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C30 | Everyone may write a review; reviews from real buyers are marked | Yes |
 | C31 | Google Analytics is the only visitor counter; the WPMU DEV counter stops with WordPress | Yes |
 | C32 | The git history stays as it is | Yes |
+| C33 | A double payment, or a payment for a cancelled order, is paid back by itself, with a message to staff and customer | Yes |
+| C34 | The live values in inventory.md are right; the new shop starts with them | Yes |
+| C35 | SMS goes through Bird. The owner makes the account and gives the key before the final test round | Yes |
 
 ## Independent reviews
 
