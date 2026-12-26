@@ -40,6 +40,7 @@ export interface OwnerFacts {
     readonly messageSwitches: readonly MessageSwitch[];
     readonly mode: ShopMode;
     readonly mollieKey: MollieKey | null;
+    readonly siteAddress: string;
     readonly waitingMailbox: string | null;
     readonly welcomeCoupons: readonly WelcomeCoupon[];
 }
@@ -129,6 +130,7 @@ export async function readOwnerFacts(
             group === SettingGroup.Newsletter ? await readBrevoAddress() : null,
         mode: readMode(),
         mollieKey: group === SettingGroup.Keys ? await readMollieKey() : null,
+        siteAddress: readEnvironment().SITE_ADDRESS,
         waitingMailbox: isMessages ? await readWaitingMailbox(scope) : null,
         welcomeCoupons:
             group === SettingGroup.Welcome
