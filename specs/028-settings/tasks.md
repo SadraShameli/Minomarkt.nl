@@ -178,11 +178,11 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands for": coupons, customer lookup, points correction, expiry and figures, review requests, forms, newsletter signups and template
   - Waits for: P28-T030, P19-T013, P19-T019, P21-T002, P21-T008, P21-T009, P21-T013, P21-T015, P22-T008, P22-T015
   - Done when: none of them shows a person without `person=`, and the same `reference` of a points correction is booked once
-- [ ] **P28-T035** [P] **Reports, mails and Google.** `report.ts`, `google-menu.ts`, `deposits.ts`, with tests. The commands for mails are the file that P20-T018 makes; this task joins them to the runner's help and rules.
+- [x] **P28-T035** [P] **Reports, mails and Google.** `report.ts`, `google-menu.ts`, `deposits.ts`, with tests. The commands for mails are the file that P20-T018 makes; this task joins them to the runner's help and rules.
   - Lines: "Commands for": both reports, all mails as a test, Google menu, deposits
   - Waits for: P28-T030, P17-T022, P19-T007, P19-T011, P19-T014, P20-T018, P27-T006
   - Done when: `mails list`, `mails send` and `mails export` run through the runner, `mails send` accepts only the address of a staff member, and `google-menu test` prints the menu without calling Google
-- [ ] **P28-T036** [P] **Telegram and its screens.** `telegram.ts`, `screen.ts`, with tests.
+- [x] **P28-T036** [P] **Telegram and its screens.** `telegram.ts`, `screen.ts`, with tests.
   - Lines: "Commands for": Telegram commands and webhook, screens as text
   - Waits for: P28-T030, P17-T011, P17-T014, P17-T020 to P17-T025, P17-T029 to P17-T031
   - Done when: all 33 screens can be written as text, with the role of the named person
