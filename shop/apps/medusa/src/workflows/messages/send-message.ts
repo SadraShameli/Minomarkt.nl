@@ -15,6 +15,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
+import { addMinutes } from 'date-fns';
 
 import { throwProblem } from '../../lib/problem.ts';
 import {
@@ -30,6 +31,7 @@ import { makeChatMessage, makeMail, makeSms } from './make-sending.ts';
 import {
     raiseKeyProblem,
     raiseMessageFailed,
+    raiseNoSender,
     raiseSmsFailed,
 } from './message-alerts.ts';
 import {
@@ -55,6 +57,8 @@ import { switchToSms } from './switch-to-sms.ts';
 import { readPresent } from './useful.ts';
 
 const UNKNOWN_FAULT = 'unknown';
+const NO_SENDER = 'no_sender';
+const MINUTES_FOR_A_SENDER = 30;
 
 const NotNeeded = {
     Late: 'late',
@@ -217,6 +221,21 @@ async function handleFault(
     });
 }
 
+async function waitForSender(
+    scope: MedusaContainer,
+    { row }: Attempt,
+): Promise<void> {
+    await raiseNoSender(scope, row);
+    await systemOf(scope).updateMessages({
+        attempts: row.attempts - 1,
+        due_at: addMinutes(new Date(), MINUTES_FOR_A_SENDER),
+        id: row.id,
+        last_error: NO_SENDER,
+        lease_until: null,
+        state: MessageState.Open,
+    });
+}
+
 async function makeForPerson(
     scope: MedusaContainer,
     attempt: Attempt & { readonly content: SavedContent },
@@ -236,7 +255,11 @@ async function makeForPerson(
     }
     const { email } = await readUsable(scope, { email: row.receiver });
     if (email !== null) {
-        return makeMail(row, message, content, email);
+        const mail = await makeMail(row, message, content, email);
+        if (mail === null) {
+            await waitForSender(scope, attempt);
+        }
+        return mail;
     }
     if (!(await switchToSms(scope, row, content))) {
         await closeNotNeeded(
