@@ -17,7 +17,10 @@ const COLORS = {
 export function StateBadge({ state }: { readonly state: OrderState }) {
     const { t } = useTranslation('orders');
     return (
-        <StatusBadge color={COLORS[state]}>
+        <StatusBadge
+            className="shrink-0 whitespace-nowrap"
+            color={COLORS[state]}
+        >
             {t(`states.${state}`)}
         </StatusBadge>
     );

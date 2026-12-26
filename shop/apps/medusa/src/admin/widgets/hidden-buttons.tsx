@@ -1,5 +1,6 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 
 import { useStaff } from '../components/access/use-staff.ts';
 
@@ -26,25 +27,34 @@ export const CLOSED_PAGES = [
     '/settings/sales-channels/create',
     '/settings/secret-api-keys/create',
     '/settings/tax-regions/create',
+    '/settings/translations',
 ] as const;
 
-export const OWNER_PAGES = [
-    '/categories/create',
-    '/categories/organize',
-    '/price-lists/create',
-    '/promotions/create',
-    '/settings/product-tags/create',
-    '/settings/users/invite',
-] as const;
+const READ_BY_STAFF =
+    /^\/(?:categories|inventory|product-options|products|settings\/product-tags)(?<item>\/.+)?$/;
+const MENU = 'button[aria-haspopup="menu"]';
+const CHANGES = ['main a[href$="/create"]', 'main a[href$="/organize"]'];
+
+function closedForStaff(pathname: string): string[] {
+    const page = READ_BY_STAFF.exec(pathname);
+    if (page === null) {
+        return [];
+    }
+    return [
+        ...CHANGES,
+        page.groups?.item === undefined ? `main td ${MENU}` : `main ${MENU}`,
+    ];
+}
 
 export default function HiddenButtons() {
-    const { isOwner } = useStaff();
     const { t } = useTranslation('translation');
-    const pages = [...CLOSED_PAGES, ...(isOwner ? [] : OWNER_PAGES)];
+    const { isOwner } = useStaff();
+    const { pathname } = useLocation();
     const customize = JSON.stringify(t('layout.customizeLayout'));
     const hidden = [
-        ...pages.map((page) => `a[href*="${page}"]`),
+        ...CLOSED_PAGES.map((page) => `a[href*="${page}"]`),
         `button[aria-label=${customize}]`,
+        ...(isOwner ? [] : closedForStaff(pathname)),
     ];
     return <style>{`${hidden.join(',')}{display:none}`}</style>;
 }

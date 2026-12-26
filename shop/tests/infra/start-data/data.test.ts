@@ -158,7 +158,7 @@ describe('the invented data', () => {
         const numbers = everything.match(/\+\d+/g) ?? [];
         expect(numbers.length).toBeGreaterThan(0);
         for (const number of numbers) {
-            expect(number).toMatch(/^\+3120000\d{4}$/);
+            expect(number).toMatch(/^\+31(?:200000|6000000)\d{2,3}$/);
         }
     });
 
@@ -330,6 +330,15 @@ describe('the orders', () => {
         );
     });
 
+    it('hold one that is ready today', () => {
+        expect(
+            orders.filter(
+                ({ pickupAt, state }) =>
+                    pickupAt.daysFromNow === 0 && state === OrderState.Ready,
+            ),
+        ).toHaveLength(1);
+    });
+
     it('come from customers, and from guests with and without email', () => {
         const guests = orders.flatMap((order) =>
             'guest' in order.buyer ? [order.buyer.guest] : [],
@@ -427,6 +436,17 @@ describe('the orders', () => {
 });
 
 describe('the requests', () => {
+    it('are read and unread, open and closed, in both forms of the shop', () => {
+        const ofShop = requests.filter(
+            ({ answers }) => answers.form !== FormKind.Newsletter,
+        );
+        expect(new Set(ofShop.map(({ isRead }) => isRead))).toEqual(
+            new Set([true, false]),
+        );
+        expect(ofShop.some(({ closedAt }) => closedAt !== null)).toBe(true);
+        expect(ofShop.some(({ assignedTo }) => assignedTo !== null)).toBe(true);
+    });
+
     it('have all three forms, every box and every state of a signup', () => {
         expect(requests.map((request) => request.answers.form)).toEqual(
             expect.arrayContaining(Object.values(FormKind)),

@@ -72,6 +72,7 @@ export const OPEN_STATES: readonly OrderState[] = [
 export const WAY_NAMES: Readonly<Record<WayPaid, string>> = {
     ...PAY_METHOD_NAMES,
     [OtherWay.Cash]: 'Betalen bij afhalen',
+    [OtherWay.Nothing]: 'Niets betaald',
     [OtherWay.Other]: 'Andere betaalmethode',
 };
 

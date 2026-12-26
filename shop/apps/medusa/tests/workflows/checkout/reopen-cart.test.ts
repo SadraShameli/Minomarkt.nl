@@ -9,6 +9,7 @@ import {
 import {
     movedLines,
     refilling,
+    withLostNames,
 } from '../../../src/workflows/checkout/reopen-cart.ts';
 import { cartWith, rowOf } from '../cart/shop-cart.ts';
 
@@ -117,6 +118,27 @@ describe('a cart that has dishes already', () => {
         });
         expect(notes.discountOrder).toEqual(['EIGEN']);
     });
+});
+
+it('keeps the names of coupon and points that did not come along', () => {
+    const old = cartWith([], {
+        notes: {
+            ...NEW_NOTES,
+            discountOrder: ['TIEN', 'points'],
+            pointsWanted: 100,
+        },
+    });
+    expect(withLostNames(NEW_NOTES, old)).toEqual(['TIEN', 'points']);
+    expect(
+        withLostNames(
+            {
+                ...NEW_NOTES,
+                discountOrder: ['points', 'TIEN'],
+                pointsWanted: 100,
+            },
+            old,
+        ),
+    ).toEqual(['points', 'TIEN']);
 });
 
 it('names the new line of each old line', () => {

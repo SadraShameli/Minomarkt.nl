@@ -70,6 +70,7 @@ function money(
     ledgerCents: number,
     payments: readonly number[],
     refunds: readonly RefundRow[] = [],
+    bookedRefundIds: readonly string[] = [],
 ) {
     return addUpMoney({
         state: OrderState.Received,
@@ -84,6 +85,7 @@ function money(
         })),
         cash: [],
         refunds,
+        bookedRefundIds,
         chargebacks: [],
     });
 }
@@ -120,6 +122,31 @@ describe('recordsOf', () => {
         expect(first?.id).not.toBe(second?.id);
         expect(first?.requested_at).toBeInstanceOf(Date);
         expect(second?.requested_at).toBe(first?.requested_at);
+    });
+});
+
+describe('a refund that is in the ledger, but without its answer', () => {
+    const { amount_cents: refundCents, id } = refund();
+
+    it('is not owed a second time as a difference', () => {
+        expect(money(2500 - refundCents, [2500], [refund()], [id])).toMatchObject(
+            {
+                onTheWayCents: refundCents,
+                openCents: 0,
+                owedDifferenceCents: 0,
+            },
+        );
+    });
+
+    it('leaves the next refund with the purpose order', () => {
+        const { parts } = divideRefund(
+            amount(100),
+            money(2500 - refundCents, [2500], [refund()], [id]),
+            LINES,
+        );
+        expect(parts.map(({ purpose }) => purpose)).toEqual([
+            RefundPurpose.Order,
+        ]);
     });
 });
 

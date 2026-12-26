@@ -1,18 +1,12 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import Link from 'next/link';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { wholeEmailWord } from '~/components/page/title-measure';
-import {
-    AccountMoment,
-    accountProblemText,
-} from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
@@ -26,7 +20,8 @@ import {
 } from '../sign-in/auth-look';
 import { EmailInput } from '../sign-in/email-field';
 import { submitPasswordLink } from './actions';
-import { AskPasswordEntry } from './schema';
+import { askFault, AskPasswordEntry } from './schema';
+import type { AskState } from './without-scripts';
 
 const INTRODUCTION =
     'Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord aan te maken.';
@@ -43,29 +38,37 @@ export function BackToSignIn() {
 }
 
 interface AskPasswordProps {
+    readonly action: (data: FormData) => void;
+    readonly earlier: AskState;
     readonly onSent: () => void;
     readonly reason: string | null;
 }
 
-export function AskPassword({ onSent, reason }: AskPasswordProps) {
+export function AskPassword({
+    action,
+    earlier,
+    onSent,
+    reason,
+}: AskPasswordProps) {
     const id = useId();
     const { formState, handleSubmit, register, setError } =
         useForm<AskPasswordEntry>({
+            defaultValues: { email: earlier.email },
             resolver: zodResolver(AskPasswordEntry),
         });
-    const { errors, isSubmitting } = formState;
+    const { errors, isSubmitted, isSubmitting } = formState;
+    const earlierFault = isSubmitted ? undefined : earlier.fault;
 
     const ask = async (entry: AskPasswordEntry): Promise<void> => {
         const answer = await answerInTime(() => submitPasswordLink(entry));
         if (typeof answer === 'string') {
             setError('email', { message: answer }, { shouldFocus: true });
         } else if (isProblem(answer)) {
-            const message =
-                answer.code === ProblemCode.InvalidEmail
-                    ? 'Vul een geldig e-mailadres in.'
-                    : (accountProblemText(answer, AccountMoment.SetPassword) ??
-                      GENERAL_FAULT);
-            setError('email', { message }, { shouldFocus: true });
+            setError(
+                'email',
+                { message: askFault(answer) },
+                { shouldFocus: true },
+            );
         } else {
             onSent();
         }
@@ -80,9 +83,9 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
             )}
             <p className={AUTH_INTRODUCTION}>{wholeEmailWord(INTRODUCTION)}</p>
             <form
+                action={action}
                 aria-busy={isSubmitting}
                 className={AUTH_FORM}
-                method="post"
                 noValidate
                 onSubmit={(event) => {
                     if (isSubmitting) {
@@ -94,7 +97,8 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
             >
                 <EmailInput
                     {...register('email')}
-                    error={errors.email?.message}
+                    defaultValue={earlier.email}
+                    error={errors.email?.message ?? earlierFault ?? undefined}
                     id={`${id}-email`}
                 />
                 <Button

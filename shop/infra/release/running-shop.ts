@@ -4,6 +4,7 @@ import { parseEnv } from 'node:util';
 import { z } from 'zod';
 
 import { ShopMode } from '@minomarkt/shared/mode';
+import { PUBLISHABLE_KEY_SETTING } from '../publishable-key.ts';
 import {
     HostSetting,
     imageOf,
@@ -56,6 +57,7 @@ interface ShopParts {
     readonly address: string;
     readonly applications: ReadonlyMap<Program, KnownApplication>;
     readonly dokploy: Dokploy;
+    readonly environmentId: string;
     readonly mode: ShopMode;
     readonly note: Note;
 }
@@ -75,6 +77,7 @@ export class RunningShop {
     readonly mode: ShopMode;
     readonly #applications: ReadonlyMap<Program, KnownApplication>;
     readonly #dokploy: Dokploy;
+    readonly #environmentId: string;
     readonly #note: Note;
 
     private constructor(parts: ShopParts) {
@@ -82,6 +85,7 @@ export class RunningShop {
         this.mode = parts.mode;
         this.#applications = parts.applications;
         this.#dokploy = parts.dokploy;
+        this.#environmentId = parts.environmentId;
         this.#note = parts.note;
     }
 
@@ -118,6 +122,7 @@ export class RunningShop {
             address: settings.data[HostSetting.Site],
             applications,
             dokploy,
+            environmentId,
             mode: settings.data.SHOP_MODE,
             note,
         });
@@ -161,7 +166,17 @@ export class RunningShop {
     }
 
     async changeTables(): Promise<void> {
-        await this.#run(Program.Step, StepCommand.ChangeTables, 30);
+        const run = await this.#run(
+            Program.Step,
+            StepCommand.ChangeTables,
+            30,
+        );
+        const log = await this.#dokploy.readLog(run);
+        const key = /^Publishable key: (pk_\w+)\s*$/m.exec(log)?.[1];
+        if (key === undefined) {
+            throw new ReleaseProblem('the step names no publishable key');
+        }
+        await this.#keepPublishableKey(key);
     }
 
     async ask(program: ReleasedProgram): Promise<void> {
@@ -199,6 +214,34 @@ export class RunningShop {
             if (!(await isWritten())) {
                 throw error;
             }
+        }
+    }
+
+    async #readSettings(): Promise<string> {
+        const { env } = await this.#dokploy.readEnvironment(
+            this.#environmentId,
+        );
+        return env;
+    }
+
+    async #keepPublishableKey(key: string): Promise<void> {
+        const isKept = (env: string): boolean =>
+            parseEnv(env)[PUBLISHABLE_KEY_SETTING] === key;
+        const before = await this.#readSettings();
+        if (isKept(before)) {
+            return;
+        }
+        const others = before
+            .split('\n')
+            .filter((line) => !line.startsWith(`${PUBLISHABLE_KEY_SETTING}=`));
+        await this.#dokploy.change('environment.update', {
+            env: [...others, `${PUBLISHABLE_KEY_SETTING}=${key}`].join('\n'),
+            environmentId: this.#environmentId,
+        });
+        if (!isKept(await this.#readSettings())) {
+            throw new ReleaseProblem(
+                'Dokploy did not keep the publishable key',
+            );
         }
     }
 

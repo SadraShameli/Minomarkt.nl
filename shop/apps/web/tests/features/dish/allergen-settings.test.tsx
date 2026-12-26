@@ -14,11 +14,11 @@ import {
 } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
+import { AllergenSettings } from '~/features/dish/allergen-settings';
 import {
-    AllergenSettings,
     CONSENT_NOTE,
     CONSENT_QUESTION,
-} from '~/features/dish/allergen-settings';
+} from '~/features/dish/allergen-texts';
 
 const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     keepAllergens: vi.fn(),
@@ -36,7 +36,6 @@ vi.mock('~/components/messages', () => ({
 function term(id: string, name: string): Term {
     return {
         address: id,
-        drawing: null,
         id,
         kind: TermKind.Allergen,
         name,

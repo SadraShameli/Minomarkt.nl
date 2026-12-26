@@ -128,13 +128,19 @@ async function withoutRaised(
     return alerts.filter((alert) => !known.has(keyOf(alert)));
 }
 
-async function raiseOrderAlerts(scope: MedusaContainer): Promise<number> {
+export async function findOrderAlerts(
+    scope: MedusaContainer,
+): Promise<AlertInput[]> {
     const now = new Date();
     const found = await Promise.all([
         findDue(scope, now),
         findOverdue(scope, now),
     ]);
-    return doEach(await withoutRaised(scope, found.flat()), (input) =>
+    return withoutRaised(scope, found.flat());
+}
+
+async function raiseOrderAlerts(scope: MedusaContainer): Promise<number> {
+    return doEach(await findOrderAlerts(scope), (input) =>
         raiseAlertAlone(scope).run({ input }),
     );
 }

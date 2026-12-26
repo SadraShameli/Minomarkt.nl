@@ -9,7 +9,7 @@ import { keepMessages } from './kept-messages';
 
 const CART = '/cart/';
 
-interface OrderedOrder {
+export interface OrderedOrder {
     readonly fromLink: boolean;
     readonly order: OrderAccess;
 }

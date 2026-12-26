@@ -77,6 +77,8 @@ bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/<name>.j
 | `<name>` | For | Example of `<words>` |
 | --- | --- | --- |
 | `shop` | Everything the dashboard can do. Without words it lists its commands. A change needs who does it and `confirm` | `jobs run name=refresh-search person=<email address of the owner> confirm` |
+| `shop` | One test mail with invented data, only to the address of a staff member | `mails send to=<email address> only=order_ready` |
+| `shop` | One test SMS with invented data. `mails list` shows the kinds, `test` instead of `confirm` sends nothing | `mails sms to=<phone number> only=order_ready_sms person=<email address of the owner> confirm` |
 | `after-restore` | The steps after a restore, below | `restored=2027-01-09T21:30:00+01:00 confirm` |
 | `measure` | Measuring slow pages. Without words it lists its commands | `start minutes=15` |
 
@@ -106,7 +108,7 @@ GitHub, "Release the shop", "Run workflow", `go-back`. All four programs get the
 
 ### The first release
 
-Only on the evening of the switch and in part 13, by a tag `shop-release-first-<name>`. It looks at the new server's own address, expects ordering to be off, and **stops all programs** when something fails, because there is nothing to go back to. It is refused once the shop was live.
+Only on the evening of the switch and in part 13, by a tag `shop-release-first-<name>`. It looks at the new server's own address, expects ordering to be off, and **stops all programs** when something fails, because there is nothing to go back to. It is refused once the shop was live. `MEDUSA_PUBLISHABLE_KEY` may still be empty: every release reads the key from the database after Medusa's tables are made, and writes it in the environment before the programs start.
 
 ## Restore
 

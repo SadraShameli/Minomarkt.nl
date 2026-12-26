@@ -94,6 +94,12 @@ describe('the search collection', () => {
         expect(store.create).not.toHaveBeenCalled();
     });
 
+    it('lets a draft without a title and address be saved', async () => {
+        await save({ ...PAGE, _status: 'draft', address: null, title: null });
+        expect(store.findByID).not.toHaveBeenCalled();
+        expect(store.create).not.toHaveBeenCalled();
+    });
+
     it('takes out a page that is no longer published', async () => {
         const draft = { ...PAGE, _status: 'draft' };
         store.findByID.mockResolvedValue(draft);

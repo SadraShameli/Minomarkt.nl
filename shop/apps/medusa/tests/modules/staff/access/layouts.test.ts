@@ -37,8 +37,8 @@ describe('the menu', () => {
     it.each([
         'core:nav:/price-lists',
         'core:nav:/promotions',
-        'core:nav:/inhoud',
         'core:nav:/btw',
+        'core:nav:/inhoud',
         'core:nav:/kenmerken',
         'core:nav:/keuzes',
         'core:nav:/pakketten',

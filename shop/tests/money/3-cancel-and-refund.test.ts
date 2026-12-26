@@ -23,9 +23,19 @@ import {
     RefundState,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { withOrderLock } from '../../apps/medusa/src/lib/locks.ts';
+import { LEDGER_MODULE } from '../../apps/medusa/src/modules/ledger/index.ts';
+import type { LedgerService } from '../../apps/medusa/src/modules/ledger/service.ts';
 import { StepKind } from '../../apps/medusa/src/modules/orders/history.ts';
 import { PAYMENTS_MODULE } from '../../apps/medusa/src/modules/payments/index.ts';
 import type { PaymentsService } from '../../apps/medusa/src/modules/payments/service.ts';
@@ -122,6 +132,12 @@ async function paidOrder(cart: NewCart = dishes()): Promise<string> {
     checked.push(orderId);
     await waitForState(orderId, OrderState.Received);
     return orderId;
+}
+
+function listChargebacks(paymentId: string) {
+    return shop.scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listChargebacks({ mollie_payment_id: paymentId });
 }
 
 function cancel(orderId: string) {
@@ -604,9 +620,7 @@ describe('money check 3: money that moves outside the shop', () => {
         await syncPayments(shop.scope);
         expect((await shop.checkMoney(orderId)).backCents).toBe(TOTAL_CENTS);
         const payment = await shop.newestPayment(orderId);
-        const [chargeback] = await shop.scope
-            .resolve<PaymentsService>(PAYMENTS_MODULE)
-            .listChargebacks({ mollie_payment_id: payment.id });
+        const [chargeback] = await listChargebacks(payment.id);
         await shop.mollie.reverseChargeback(
             mollieId,
             chargeback?.mollie_id ?? '',
@@ -617,9 +631,43 @@ describe('money check 3: money that moves outside the shop', () => {
         expect(await countOf(orderId, AmountRowKind.ChargebackReversed)).toBe(
             TOTAL_CENTS,
         );
+        const [reversed] = await listChargebacks(payment.id);
+        expect(reversed?.reversed_on).toBe(dayOf(new Date()));
         expect(await shop.checkMoney(orderId)).toMatchObject({
             backCents: 0,
             leftToRefundCents: TOTAL_CENTS,
+            openCents: 0,
+        });
+    });
+});
+
+describe('money check 3: the shop stops halfway', () => {
+    it('books a reversal of which the rows failed the first time', async () => {
+        const orderId = await paidOrder();
+        const mollieId = await mollieIdOf(orderId);
+        const { id: paymentId } = await shop.newestPayment(orderId);
+        await shop.mollie.chargeBack(mollieId, TOTAL_CENTS);
+        await syncPayments(shop.scope);
+        const [chargeback] = await listChargebacks(paymentId);
+        await shop.mollie.reverseChargeback(
+            mollieId,
+            chargeback?.mollie_id ?? '',
+        );
+        const failing = vi
+            .spyOn(
+                shop.scope.resolve<LedgerService>(LEDGER_MODULE),
+                'createAmountRows',
+            )
+            .mockRejectedValue(new Error('Verzonnen'));
+        await expect(syncPayments(shop.scope)).rejects.toThrow();
+        failing.mockRestore();
+        expect((await listChargebacks(paymentId))[0]?.reversed_on).toBeNull();
+        await syncPayments(shop.scope);
+        expect(await countOf(orderId, AmountRowKind.ChargebackReversed)).toBe(
+            TOTAL_CENTS,
+        );
+        expect(await shop.checkMoney(orderId)).toMatchObject({
+            backCents: 0,
             openCents: 0,
         });
     });

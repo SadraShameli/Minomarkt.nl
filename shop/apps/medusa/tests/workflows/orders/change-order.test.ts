@@ -27,6 +27,7 @@ import {
     depositOnOwnLine,
     editDeposit,
     editLines,
+    leftOnRemovedLines,
     realIds,
     withRealIds,
 } from '../../../src/workflows/orders/change-order.ts';
@@ -217,8 +218,14 @@ function savedLines(
 
 const NOT_PAID: Pick<
     MoneyFacts,
-    'cash' | 'chargebacks' | 'online' | 'refunds'
-> = { cash: [], chargebacks: [], online: [], refunds: [] };
+    'bookedRefundIds' | 'cash' | 'chargebacks' | 'online' | 'refunds'
+> = {
+    bookedRefundIds: [],
+    cash: [],
+    chargebacks: [],
+    online: [],
+    refunds: [],
+};
 
 function paidOnline(cents: number): MoneyFacts['online'] {
     const at = new Date('2027-03-31T12:00:00Z');
@@ -238,6 +245,7 @@ function refunded(cents: number): MoneyFacts['refunds'] {
         {
             amount_cents: cents,
             cash_payment_id: null,
+            id: 'refund',
             mollie_payment_id: 'payment',
             purpose: RefundPurpose.Order,
             state: RefundState.AtMollie,
@@ -564,6 +572,8 @@ describe('a change after a refund', () => {
             settlement: Settlement.PayBack,
         });
         expect(plan.lines.map(({ dishId }) => dishId)).toEqual(['soup']);
+        expect(leftOnRemovedLines(order.allLines, order.lines)).toBe(0);
+        expect(leftOnRemovedLines(plan.amounts.lines, plan.lines)).toBe(234);
     });
 
     it('keeps a refunded piece and gives the rest other choices', () => {

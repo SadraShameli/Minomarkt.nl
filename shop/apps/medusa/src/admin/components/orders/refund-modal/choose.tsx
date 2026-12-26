@@ -127,12 +127,12 @@ export function Choose({ choice, leftCents, lines, onChange }: ChooseProps) {
             )}
             {choice.what === RefundWhat.Amount && (
                 <div className="flex flex-col gap-y-2">
-                    <Label htmlFor={`${id}-amount`} size="small" weight="plus">
+                    <Label htmlFor={`${id}-cents`} size="small" weight="plus">
                         {t('refund.amount')}
                     </Label>
                     <Input
                         aria-describedby={`${id}-most`}
-                        id={`${id}-amount`}
+                        id={`${id}-cents`}
                         inputMode="decimal"
                         onChange={({ target }) =>
                             onChange({ ...choice, amount: target.value })

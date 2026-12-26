@@ -210,7 +210,6 @@ test('an ingredient takes its old address along', async ({
     const term = {
         address: before,
         description: null,
-        drawing: null,
         name: ownName('Ingrediënt'),
     };
     const made = await owner.post('/admin/shop/terms', {

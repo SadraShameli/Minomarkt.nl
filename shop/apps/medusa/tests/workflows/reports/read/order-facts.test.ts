@@ -254,6 +254,10 @@ describe('the way of paying', () => {
         ).toBe(OtherWay.Cash);
     });
 
+    it('is nothing for an online order without a payment', () => {
+        expect(wayOf({ online: [] })).toBe(OtherWay.Nothing);
+    });
+
     it('is another one without a known method', () => {
         expect(wayOf({ online: [{ cents: 1234, method: null }] })).toBe(
             OtherWay.Other,

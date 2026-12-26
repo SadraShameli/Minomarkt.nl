@@ -29,6 +29,7 @@ import { captureException } from '@sentry/bun';
 import { withCartLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
+import { againWhenShort } from '../cart/again-when-short.ts';
 import { answerOnce } from '../cart/change-cart.ts';
 import {
     type AcceptedLine,
@@ -36,7 +37,6 @@ import {
     requireLines,
     type WantedLine,
 } from '../cart/check-line.ts';
-import { makeCart } from '../cart/make-cart.ts';
 import {
     linesOfCopy,
     newCopyKey,
@@ -44,6 +44,7 @@ import {
 } from '../cart/package-lines.ts';
 import { readOpenCart, type ShopCart } from '../cart/read-cart.ts';
 import { readCartView } from '../cart-reading/read-cart-view.ts';
+import { startCart } from '../cart-reading/start-cart.ts';
 import { requireOwnCart } from '../checkout/own-cart.ts';
 import {
     type AskedOrder,
@@ -312,10 +313,7 @@ async function findCart(
             return cartId;
         }
     }
-    const { result } = await makeCart(scope).run({
-        input: { actor, channel: Channel.Site, key },
-    });
-    return result.cartId;
+    return startCart(scope, { actor, channel: Channel.Site, key });
 }
 
 async function readKept(
@@ -345,9 +343,9 @@ export async function orderAgain(
     }
     const { lines } = await readCustomerOrder(scope, orderId);
     const cartId = await findCart(scope, request);
-    const { result: again } = await addAgain(scope).run({
-        input: { cartId, key: input.key, lines },
-    });
+    const { result: again } = await againWhenShort(() =>
+        addAgain(scope).run({ input: { cartId, key: input.key, lines } }),
+    );
     if (input.fromLink && again.added.length > 0) {
         await rememberLink(scope, cartId);
     }

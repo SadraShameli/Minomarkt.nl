@@ -40,7 +40,6 @@ const SIDES = sampleGroup(
 function ingredient(name: string): Term {
     return {
         address: name,
-        drawing: null,
         id: name,
         kind: TermKind.Ingredient,
         name,

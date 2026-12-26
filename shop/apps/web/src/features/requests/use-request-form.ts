@@ -45,6 +45,7 @@ import {
 const NOTHING_SENT: FormState = { answer: null, answers: {} };
 
 interface RequestFormInput {
+    readonly anchor: string;
     readonly form: FormKind;
     readonly start?: RequestEntry | undefined;
     readonly title: string;
@@ -54,10 +55,16 @@ function firstWith(form: FormKind, texts: FaultTexts): string | undefined {
     return RequestForms[form].fields.find(({ name }) => name in texts)?.name;
 }
 
-export function useRequestForm({ form, start, title }: RequestFormInput) {
+export function useRequestForm({
+    anchor,
+    form,
+    start,
+    title,
+}: RequestFormInput) {
     const [earlier, submitAction] = useActionState(
         submitWithoutScripts,
         NOTHING_SENT,
+        `#${anchor}`,
     );
     const [ownOutcome, setOwnOutcome] = useState<RequestOutcome | null>(null);
     const [hasOwnTurn, setHasOwnTurn] = useState(false);

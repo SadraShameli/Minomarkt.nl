@@ -152,7 +152,7 @@ describe('a normal release', () => {
     });
 
     it('names a page that fails and goes on', async () => {
-        dokploy.log = 'docker exec invented\nPage failed: /product/invented/\n';
+        dokploy.log += 'docker exec invented\nPage failed: /product/invented/\n';
         await release();
         expect(said).toContain('This page failed: /product/invented/');
         expect(runningCommits()).toEqual([NEW]);
@@ -316,6 +316,56 @@ describe('a normal release', () => {
         );
         const all = [...said, problem].join('\n');
         expect(all).not.toMatch(/example\.test|private words|https?:/);
+    });
+});
+
+describe('the publishable key of Medusa', () => {
+    const lines = () => dokploy.environment.split('\n');
+
+    it('is written down before the programs start, on an empty server too', async () => {
+        const others = lines().filter(
+            (line) => !line.startsWith('MEDUSA_PUBLISHABLE_KEY='),
+        );
+        dokploy.environment = others.join('\n');
+        const known: boolean[] = [];
+        dokploy.startsImage = (program) => {
+            if (program !== Program.Step) {
+                known.push(lines().includes('MEDUSA_PUBLISHABLE_KEY=pk_invented'));
+            }
+            return true;
+        };
+        await release(ReleaseForm.First);
+        expect(known).toEqual([true, true, true, true]);
+        expect(lines()).toEqual([
+            ...others,
+            'MEDUSA_PUBLISHABLE_KEY=pk_invented',
+        ]);
+    });
+
+    it('takes the place of the key of another database', async () => {
+        dokploy.environment = dokploy.environment.replace(
+            /^MEDUSA_PUBLISHABLE_KEY=.*$/m,
+            'MEDUSA_PUBLISHABLE_KEY=pk_other',
+        );
+        await release(ReleaseForm.First);
+        expect(
+            lines().filter((line) => line.startsWith('MEDUSA_PUBLISHABLE_KEY=')),
+        ).toEqual(['MEDUSA_PUBLISHABLE_KEY=pk_invented']);
+    });
+
+    it('changes no settings when it is right already', async () => {
+        setMode(ShopMode.Test);
+        await release(ReleaseForm.First);
+        dokploy.calls.length = 0;
+        await release(ReleaseForm.First);
+        expect(dokploy.called('environment.update')).toEqual([]);
+    });
+
+    it('stops the release when the step names none, and tells no key', async () => {
+        dokploy.log = '';
+        await expect(release(ReleaseForm.First)).rejects.toThrow('Step 3');
+        expect(runningCommits()).toEqual([null]);
+        expect(said.join('\n')).not.toContain('pk_');
     });
 });
 

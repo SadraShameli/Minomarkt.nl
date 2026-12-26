@@ -250,7 +250,7 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
     const board = new BoardSteps(page);
     const themes = (): Promise<(null | string)[]> =>
         page
-            .locator('[data-design] [data-screen-theme]')
+            .locator('[data-design] [data-screen-format]')
             .evaluateAll((screens) => [
                 ...new Set(
                     screens.map((screen) =>
@@ -269,7 +269,9 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
     await expect.poll(themes).toEqual(['dark']);
     await board.view(DESIGN.Classic);
     await expect(
-        board.viewer.locator('[data-screen-theme="light"]'),
+        board.viewer.locator(
+            '[data-screen-format][data-screen-theme="light"]',
+        ),
     ).toHaveCount(0);
     await page.keyboard.press('Escape');
 

@@ -163,6 +163,7 @@ export class Dokploy {
             | 'application.update'
             | 'domain.create'
             | 'domain.update'
+            | 'environment.update'
             | 'mounts.create'
             | 'mounts.update'
             | 'redirects.create'
