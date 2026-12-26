@@ -24,6 +24,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
 vi.mock('~/components/problem-text/cart', () => ({
     cartProblemText: ({ code }: { readonly code: string }) => code,
 }));
+vi.mock('~/features/dish/stock-alert', () => ({ StockAlert: () => null }));
 vi.mock('~/features/measuring', () => ({}));
 vi.mock('~/features/menu/save-dish', () => ({ SaveDish: () => null }));
 vi.mock('~/features/menu/visitor', () => ({
@@ -62,6 +63,7 @@ function show(onDone = vi.fn()) {
                 <DishWindow
                     depositMode={DepositMode.Off}
                     dish={DISH}
+                    hasStockAlert={false}
                     onDone={onDone}
                     startAt={{ current: null }}
                 />

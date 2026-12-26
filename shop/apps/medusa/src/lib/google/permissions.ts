@@ -25,6 +25,18 @@ export const PermissionState = {
 export type PermissionState =
     (typeof PermissionState)[keyof typeof PermissionState];
 
+export const CONNECTION_PARAMETER = 'verbinding';
+
+export const ConnectionOutcome = {
+    Cancelled: 'cancelled',
+    Connected: 'connected',
+    Failed: 'failed',
+    LinkUnknown: 'link_unknown',
+} as const;
+
+export type ConnectionOutcome =
+    (typeof ConnectionOutcome)[keyof typeof ConnectionOutcome];
+
 export const GoogleConnectionState = z.object({
     hasClient: z.boolean(),
     permissions: z.record(z.enum(GooglePermission), z.enum(PermissionState)),

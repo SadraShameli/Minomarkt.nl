@@ -12,6 +12,7 @@ import {
     type GivenDiscount,
     giveDiscounts,
     type PricedLine,
+    type UsedParts,
 } from './discounts.ts';
 import { at, divideAmount, sum } from './divide.ts';
 import {
@@ -59,6 +60,7 @@ export type AmountsInput = {
 export type AmountsRest = Omit<AmountsInput, 'depositMode' | 'lines'> & {
     lines: readonly GrossLine[];
     bookedSavings: ReadonlyMap<string, BookedSaving>;
+    usedParts: UsedParts;
 };
 
 export type GoodsAmounts = Pick<Amounts, 'coupons' | 'lines' | 'packages'>;
@@ -226,7 +228,11 @@ function depositLines(lines: readonly AmountsLine[]): LineAmounts[] {
 
 export function calculateGoods(input: AmountsRest): GoodsAmounts {
     const { lines } = input;
-    const given = giveDiscounts(lines, readDiscounts(input));
+    const given = giveDiscounts(
+        lines,
+        readDiscounts(input),
+        input.usedParts,
+    );
     const coupons = given.filter(({ code }) => code !== POINTS_DISCOUNT);
     const spent = given.filter(({ code }) => code === POINTS_DISCOUNT);
 
@@ -307,6 +313,7 @@ export function calculateAmounts(input: AmountsInput): Amounts {
             orderedPieces: line.pieces,
         })),
         bookedSavings: new Map(),
+        usedParts: new Map(),
     });
     const deposits =
         depositMode === DepositMode.Separate ? depositLines(lines) : [];

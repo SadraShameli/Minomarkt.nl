@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 
+import type { MenuDesignKind } from '~/content/collections/menu-designs';
+
 import type { ScreenFormat } from '../format/screen-format';
+import type { Word } from '../words';
 
 export const DesignKey = {
     Classic: 'classic',
@@ -9,7 +12,7 @@ export const DesignKey = {
     Table: 'table',
     GrillMenu: 'grillmenu',
     MenuCard: 'menucard',
-} as const;
+} as const satisfies typeof MenuDesignKind;
 
 export type DesignKey = (typeof DesignKey)[keyof typeof DesignKey];
 
@@ -33,4 +36,5 @@ export interface Design {
     readonly key: DesignKey;
     readonly purpose: DesignPurpose;
     readonly screens: () => readonly DesignScreen[];
+    readonly sizeWord: Word;
 }

@@ -74,7 +74,11 @@ export async function readDishWindow(
     }
     return isProblem(settings)
         ? settings
-        : { depositMode: settings.ordering.depositMode, dish };
+        : {
+              depositMode: settings.ordering.depositMode,
+              dish,
+              hasStockAlert: settings.messages.stockAlertConfirm,
+          };
 }
 
 export async function readPackageWindow(
