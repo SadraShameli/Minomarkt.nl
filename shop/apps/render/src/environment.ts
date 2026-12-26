@@ -4,7 +4,7 @@ const environmentSchema = z.object({
     CHROMIUM_PATH: z.string().optional(),
     RENDER_PORT: z.coerce.number().int().min(1).max(65535),
     SHOP_COMMIT: z.string().optional(),
-    SITE_KEY: z.string().min(1),
+    SITE_KEY: z.string().min(32),
     SITE_URL: z.url({ protocol: /^https?$/ }),
 });
 

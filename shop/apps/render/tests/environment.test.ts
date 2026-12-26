@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { readEnvironment } from '../src/environment.ts';
 
+const siteKey = 'invented-key-of-32-letters-or-more';
+
 const complete = {
     CHROMIUM_PATH: '/usr/bin/chromium',
     RENDER_PORT: '4000',
     SHOP_COMMIT: 'abc123',
-    SITE_KEY: 'invented-key',
+    SITE_KEY: siteKey,
     SITE_URL: 'http://site.example.test:3000',
 };
 
@@ -16,7 +18,7 @@ describe('readEnvironment', () => {
             chromiumPath: '/usr/bin/chromium',
             commit: 'abc123',
             port: 4000,
-            siteKey: 'invented-key',
+            siteKey,
             siteUrl: new URL('http://site.example.test:3000'),
         });
     });
@@ -39,6 +41,12 @@ describe('readEnvironment', () => {
             ).toThrow(name);
         },
     );
+
+    it('refuses a short key', () => {
+        expect(() =>
+            readEnvironment({ ...complete, SITE_KEY: 'short' }),
+        ).toThrow('SITE_KEY');
+    });
 
     it('names a wrong setting and never its value', () => {
         const read = () =>
