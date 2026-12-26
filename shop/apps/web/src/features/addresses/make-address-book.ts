@@ -69,6 +69,8 @@ function addressOfGoal(goal: RedirectGoal, places: Places): string | null {
     switch (goal.type) {
         case 'address':
             return withoutOwnSite(goal.address);
+        case 'gone':
+            return null;
         case 'content': {
             const address = goal.record?.address;
             if (!address) {
@@ -130,9 +132,14 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
     return {
         live: [...live],
         oldNumbers: [...oldNumbersOf(menu, places), ...oldRecords],
-        redirects: redirects.map(({ from, goal }) => [
-            from,
-            addressOfGoal(goal, places),
-        ]),
+        redirects: redirects
+            .filter(({ goal }) => goal.type !== 'gone')
+            .map(({ from, goal }) => [from, addressOfGoal(goal, places)]),
+        removed: redirects
+            .filter(({ goal }) => goal.type === 'gone')
+            .map(({ from }) => from),
+        temporary: redirects
+            .filter(({ isTemporary }) => isTemporary)
+            .map(({ from }) => from),
     };
 }

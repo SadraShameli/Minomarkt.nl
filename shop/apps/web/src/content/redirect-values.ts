@@ -4,10 +4,19 @@ export const RedirectTarget = {
     Content: 'reference',
     Shop: 'shop',
     OwnAddress: 'custom',
+    Gone: 'gone',
 } as const;
 
 export type RedirectTarget =
     (typeof RedirectTarget)[keyof typeof RedirectTarget];
+
+export const RedirectPeriod = {
+    Lasting: '308',
+    Temporary: '307',
+} as const;
+
+export type RedirectPeriod =
+    (typeof RedirectPeriod)[keyof typeof RedirectPeriod];
 
 export const MadeBy = {
     Owner: 'owner',

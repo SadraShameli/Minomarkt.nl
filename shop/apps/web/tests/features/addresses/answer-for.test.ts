@@ -22,7 +22,12 @@ vi.mock('next/server', async (load) => ({
 const BOOK = {
     live: ['/', '/contact/', '/producten/'],
     oldNumbers: [],
-    redirects: [['/about/', '/contact/']],
+    redirects: [
+        ['/about/', '/contact/'],
+        ['/actie/', '/producten/'],
+    ],
+    removed: ['/voorbij/'],
+    temporary: ['/actie/'],
 };
 
 const ask = vi.fn<typeof fetch>();
@@ -78,6 +83,23 @@ describe('the answer before the page starts', () => {
             expect(response?.headers.get('cache-control')).toBe('no-cache');
             expect(response?.headers.get('location')).toBe(`${SITE}${target}`);
         }
+    });
+
+    it('sends a temporary address on without making it lasting', async () => {
+        const open = await start();
+        const response = await open('/actie/');
+        expect(response?.status).toBe(307);
+        expect(response?.headers.get('location')).toBe(`${SITE}/producten/`);
+    });
+
+    it('says that an address is gone for good, and keeps no note of it', async () => {
+        const open = await start();
+        const response = await open('/voorbij/');
+        expect(response?.status).toBe(410);
+        expect(response?.headers.get('x-middleware-rewrite')).toBe(
+            `${SITE}/~/`,
+        );
+        expect(later).toHaveLength(0);
     });
 
     it('lets a page go on', async () => {
