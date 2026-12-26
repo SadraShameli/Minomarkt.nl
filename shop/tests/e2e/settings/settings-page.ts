@@ -1,0 +1,111 @@
+import type { Role } from '@minomarkt/shared/values/people';
+import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import type { APIRequestContext, Page } from '@playwright/test';
+import { z } from 'zod';
+
+import {
+    dashboard,
+    makePerson,
+    type OwnPerson,
+    signInByCall,
+} from '../access/own-staff.ts';
+import { expect } from '../fixtures/shop.ts';
+
+export const ON_SITE_WITHIN_MS = 75_000;
+
+const Stored = z.object({
+    content: z.record(z.string(), z.unknown()),
+    version: z.string().nullable(),
+});
+
+const Question = z.object({
+    code: z.literal('needs_confirmation'),
+    values: z.object({ code: z.string() }),
+});
+
+export interface SignedIn {
+    readonly page: Page;
+    readonly person: OwnPerson;
+}
+
+export async function signInAs(
+    role: Role,
+    {
+        newVisitor,
+        request,
+    }: {
+        readonly newVisitor: () => Promise<Page>;
+        readonly request: APIRequestContext;
+    },
+): Promise<SignedIn> {
+    const person = await makePerson(request, role);
+    const page = await newVisitor();
+    await signInByCall(page, person);
+    return { page, person };
+}
+
+function addressOf(group: SettingGroup): string {
+    return dashboard(`/admin/shop/settings/${group}`);
+}
+
+export async function readGroup(
+    page: Page,
+    group: SettingGroup,
+): Promise<z.infer<typeof Stored>> {
+    const answer = await page.request.get(addressOf(group));
+    return Stored.parse(await answer.json());
+}
+
+export async function sendConfirmed(
+    page: Page,
+    path: string,
+    data: object,
+): Promise<void> {
+    const address = dashboard(path);
+    let answer = await page.request.post(address, { data });
+    const question = Question.safeParse(await answer.json());
+    if (question.success) {
+        answer = await page.request.post(address, {
+            data: { confirmation: question.data.values.code },
+        });
+    }
+    expect(answer.ok(), `${path}: ${answer.status()}`).toBe(true);
+}
+
+export async function saveGroup(
+    page: Page,
+    group: SettingGroup,
+    content: object,
+    keys: Readonly<Record<string, string>> = {},
+): Promise<void> {
+    const { version } = await readGroup(page, group);
+    await sendConfirmed(page, `/admin/shop/settings/${group}`, {
+        content,
+        keys,
+        version,
+    });
+}
+
+export async function openGroup(
+    page: Page,
+    group: SettingGroup,
+): Promise<void> {
+    await page.goto(dashboard(`/app/settings/winkel/${group}`));
+}
+
+export async function save(page: Page): Promise<void> {
+    await page.getByRole('button', { exact: true, name: 'Opslaan' }).click();
+}
+
+export async function expectSaved(page: Page): Promise<void> {
+    await expect(page.getByText('Opgeslagen.').first()).toBeVisible();
+}
+
+export async function confirmIn(
+    page: Page,
+    button = 'Bevestigen',
+): Promise<void> {
+    const question = page.getByRole('alertdialog');
+    await question.getByRole('button', { exact: true, name: button }).click();
+    await expect(question).toBeHidden();
+}
