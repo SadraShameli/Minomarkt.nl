@@ -1,13 +1,11 @@
 import 'server-only';
 
-import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { cookies } from 'next/headers';
 
+import { readCartDays } from '~/server/cart-days';
 import { readSession } from '~/server/session';
-import { readSettings } from '~/server/shop';
 
 import { COUNT_COOKIE, countMark } from '../count-cookie';
 
@@ -34,13 +32,10 @@ function secondsNow(): number {
 }
 
 async function readDaysKept(): Promise<number> {
-    const [session, settings] = await Promise.all([
+    const [session, { cartDays, cartDaysAccount }] = await Promise.all([
         readSession(),
-        readSettings(),
+        readCartDays(),
     ]);
-    const { cartDays, cartDaysAccount } = isProblem(settings)
-        ? OrderingSettings.parse({})
-        : settings.ordering;
     return session === null ? cartDays : cartDaysAccount;
 }
 

@@ -19,6 +19,7 @@ import {
 } from '@payloadcms/richtext-lexical';
 import type { Block, RichTextField } from 'payload';
 
+import { wordsInText } from '../words-in-text';
 import { ownAddress } from './link';
 import { adminOf, type FieldSettings } from './settings';
 
@@ -62,7 +63,7 @@ export function richText({
                         ),
                 }),
                 UploadFeature({ enabledCollections: ['media'] }),
-                ...(blocks.length === 0 ? [] : [BlocksFeature({ blocks })]),
+                BlocksFeature({ blocks, inlineBlocks: wordsInText }),
                 FixedToolbarFeature(),
                 InlineToolbarFeature(),
             ],

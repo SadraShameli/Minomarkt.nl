@@ -6,7 +6,10 @@ import * as z from 'zod';
 
 import { ButtonLook } from '~/content/fields/button';
 import { FieldView, LinkKind } from '~/content/fields/link';
+import { CART_PERIOD } from '~/content/words-in-text';
+import { cartPeriod } from '~/lib/cart-period';
 
+import { readCartDays } from './cart-days';
 import { addressOf } from './content-address';
 import { type PhotoView, photoFromMedia } from './photo';
 import { readMenu } from './shop';
@@ -110,6 +113,8 @@ const Node: z.ZodType<TextNode> = z.looseObject({
 });
 
 const Text = z.object({ root: Node });
+
+const WordsFromSettings = z.object({ blockType: z.literal(CART_PERIOD) });
 
 export function recordFrom(
     collection: string,
@@ -224,6 +229,22 @@ async function viewOfTextLink(
         : children;
 }
 
+async function wordsFromSettings({ fields }: TextNode): Promise<TextNode[]> {
+    return WordsFromSettings.safeParse(fields).success
+        ? [
+              {
+                  detail: 0,
+                  format: 0,
+                  mode: 'normal',
+                  style: '',
+                  text: cartPeriod(await readCartDays()),
+                  type: 'text',
+                  version: 1,
+              },
+          ]
+        : [];
+}
+
 async function viewOfNode(
     node: TextNode,
     fieldsOfBlock: FieldsOfBlock,
@@ -235,6 +256,9 @@ async function viewOfNode(
     if (node.type === 'block') {
         const block = await viewOfBlock(node.fields, fieldsOfBlock);
         return block === null ? [] : [{ ...node, fields: block }];
+    }
+    if (node.type === 'inlineBlock') {
+        return wordsFromSettings(node);
     }
     if (node.children === undefined) {
         return [node];

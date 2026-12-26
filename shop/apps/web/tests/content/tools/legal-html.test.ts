@@ -36,6 +36,26 @@ describe('a legal text', () => {
         ]);
     });
 
+    it('keeps the place of words that follow a setting', () => {
+        expect(
+            nodesOf(
+                '<p>Je mandje <span data-block="cart-period"></span>.</p>',
+            ),
+        ).toMatchObject([
+            {
+                children: [
+                    { text: 'Je mandje ' },
+                    {
+                        fields: { blockType: 'cart-period' },
+                        type: 'inlineBlock',
+                    },
+                    { text: '.' },
+                ],
+            },
+        ]);
+        expect(() => nodesOf('<p><span>Los</span></p>')).toThrow('<span>');
+    });
+
     it('puts folds in a row in one accordion', () => {
         const fold = (name: string) =>
             `<details>\n<summary>${name}</summary>\n<ul><li>Naam</li></ul>\n</details>\n`;

@@ -1,6 +1,8 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 
+import { type CartDays, cartPeriod } from '~/lib/cart-period';
+
 import type { AskedKind } from './choice';
 
 import { CHOICE_COOKIE, MAP_COOKIE, OLD_CHOICE_COOKIE } from './choice';
@@ -19,11 +21,13 @@ export const StorePlace = {
 } as const;
 export type StorePlace = (typeof StorePlace)[keyof typeof StorePlace];
 
+type Period = ((days: CartDays) => string) | string;
+
 export type StoredValue = {
     readonly name: string;
     readonly place: StorePlace;
     readonly purpose: string;
-    readonly period: string;
+    readonly period: Period;
 };
 
 export type ConsentService = {
@@ -38,14 +42,13 @@ export type ConsentService = {
 const NOT_SHARED = 'Deze gegevens worden niet gedeeld met derden.';
 const UNTIL_BROWSER_CLOSES = 'Tot je de browser sluit';
 const UNTIL_CLEARED = 'Tot je ze wist';
-const CART_PERIOD = '2 dagen, met een account 7 dagen';
 const ANY_ENDING = '*';
 
 function sharedWith(company: string): string {
     return `Deze gegevens gaan naar ${company}.`;
 }
 
-function cookie(name: string, purpose: string, period: string): StoredValue {
+function cookie(name: string, purpose: string, period: Period): StoredValue {
     return { name, place: StorePlace.Cookie, purpose, period };
 }
 
@@ -73,11 +76,11 @@ export const SERVICES: readonly ConsentService[] = [
         use: 'Winkelmandje, bestellen, inloggen in je account en je keuze voor cookies.',
         sharing: NOT_SHARED,
         stored: [
-            cookie('__Host-mino_cart', 'Bewaart je winkelmandje', CART_PERIOD),
+            cookie('__Host-mino_cart', 'Bewaart je winkelmandje', cartPeriod),
             cookie(
                 'mino_cart_count',
                 'Toont hoeveel er in je winkelmandje ligt',
-                CART_PERIOD,
+                cartPeriod,
             ),
             cookie(
                 '__Host-mino_customer',

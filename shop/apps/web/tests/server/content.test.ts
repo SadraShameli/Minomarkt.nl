@@ -26,14 +26,23 @@ import {
 
 type Row = Readonly<Record<string, unknown>>;
 
-const { find, findByID, findGlobal, getPayload, isOwner, readMenu, tagsOf } =
-    vi.hoisted(() => ({
+const {
+    find,
+    findByID,
+    findGlobal,
+    getPayload,
+    isOwner,
+    readMenu,
+    readSettings,
+    tagsOf,
+} = vi.hoisted(() => ({
     find: vi.fn(),
     findByID: vi.fn(),
     findGlobal: vi.fn(),
     getPayload: vi.fn(),
     isOwner: vi.fn(),
     readMenu: vi.fn(),
+    readSettings: vi.fn(),
     tagsOf: new Map<string, readonly string[]>(),
 }));
 
@@ -69,6 +78,7 @@ vi.mock('~/payload.config', () => ({
 vi.mock('~/server/shop', () => ({
     isProblem: (answer: object) => 'code' in answer,
     readMenu,
+    readSettings,
 }));
 vi.mock('~/content/lists/made', () => {
     const button: Field = {
@@ -370,6 +380,21 @@ describe('a text', () => {
         await expect(
             answerWith({ fields, type: 'block' }),
         ).resolves.toMatchObject([{ fields: { rows: [{ word: 'Vers' }] } }]);
+    });
+
+    it('writes the days of the cart as the settings say', async () => {
+        readSettings.mockResolvedValue({
+            ordering: { cartDays: 3, cartDaysAccount: 10 },
+        });
+        const words = (blockType: string) => ({
+            fields: { blockType, id: 'a' },
+            type: 'inlineBlock',
+        });
+        await expect(
+            answerWith(words('cart-period'), words('unknown')),
+        ).resolves.toMatchObject([
+            { text: '3 dagen, met een account 10 dagen', type: 'text' },
+        ]);
     });
 
     it('leaves out a photo that is gone', async () => {

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { wordsInText } from '~/content/words-in-text';
 import type { TextNode } from '~/server/content-view';
 
 interface Element {
@@ -82,6 +83,17 @@ function refuse({ tag }: Element): never {
     throw new Error(`<${tag}> has no place in a legal text.`);
 }
 
+function wordsOf(element: Element): TextNode {
+    const slug = element.attributes['data-block'];
+    return wordsInText.some((words) => words.slug === slug)
+        ? {
+              fields: { blockName: '', blockType: slug, id: randomUUID() },
+              type: 'inlineBlock',
+              version: 1,
+          }
+        : refuse(element);
+}
+
 function lineOf(children: Element['children'], format = 0): TextNode[] {
     return children.flatMap((child): TextNode[] => {
         if (typeof child === 'string') {
@@ -117,6 +129,8 @@ function lineOf(children: Element['children'], format = 0): TextNode[] {
                 ];
             case BREAK:
                 return [{ type: 'linebreak', version: 1 }];
+            case 'span':
+                return [wordsOf(child)];
             case 'em':
                 return lineOf(child.children, format | ITALIC);
             case 'strong':
