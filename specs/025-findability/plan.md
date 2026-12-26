@@ -104,11 +104,32 @@ WordPress also remembers the old name of a dish and sends visitors on by itself,
 | `/product/shoarma/` | `/product/lamsshoarma/` |
 | `/product/turkse-pizza-shoarma/` | `/product/turkse-pizza-lamsshoarma/` |
 
+### New redirects at the switch
+
+These 12 answer 404 in the old shop. FR-058 asks a redirect for them, so they are new at the switch: the move (P30) makes them, as redirects to the dish, category or ingredient itself. A dish goes to its successor when the menu has a plain one, else to its category. Which dish was which was read in the catalogue of 22 October 2026. The classic pizzas were divided over kinds later, so those go to their kind, as `/product/pizza-kalf-kebab/` does today.
+
+| Old address | Goes to |
+| --- | --- |
+| `/ingredient/jalapeno-peper/` | `/ingredient/jalapeno-pepers/` |
+| `/product/mino-barbecue-speciaal/` | `/product-category/speciale-pizza-s/` |
+| `/product/mino-cheese-lovers-special/` | `/product/mino-cheese-lover-special/` |
+| `/product/mino-feta-delight-special/` | `/product-category/speciale-pizza-s/` |
+| `/product/mino-gyros-special/` | `/product/mino-creamy-gyros-special/` |
+| `/product/mino-meatlovers-speciaal/` | `/product-category/speciale-pizza-s/` |
+| `/product/mino-steek-speciaal/` | `/product/mino-steak-special/` |
+| `/product/mino-vegetarian-special/` | `/product-category/speciale-pizza-s/` |
+| `/product/pizza-di-papa/` | `/product-category/barbecue-pizza-s/` |
+| `/product/pizza-full-of-tuna/` | `/product-category/tonijn-pizza-s/` |
+| `/product/pizza-kalfsdoner-kebab/` | `/product-category/vlees-pizza-s/` |
+| `/product/wrap-roast-beef/` | `/product-category/wraps-en-broodjes/` |
+
 ### Old addresses without a page
 
 **The 30 old addresses under `/afhalen/`.** `/afhalen/` itself goes to `/producten/`, as one of the 22. The other 29 were pages about a neighbourhood or village (akersloot, alkmaar-centrum, alkmaar-west, alkmaar-zuid, bergen, broek-op-langedijk, castricum, daalmeer-koedijk, de-mare, de-rijp, egmond-aan-den-hoef, egmond-aan-zee, egmond-binnen, heerhugowaard, heiloo, huiswaard, limmen, noord-scharwoude, oterleek, oudorp, overdie, schermerhorn, schoorl, sint-pancras, stompetoren, uitgeest, ursem, vroonermeer, zuid-scharwoude). The owner had them taken away on 22 December 2026, on purpose. They have no page that replaces them, so they answer 404, as in the old shop: Google reads a redirect to a page about something else as a page that is not there.
 
-**Already gone in the old shop.** These 12 answer 404 today and do so in the new shop, until the owner makes a redirect: `/ingredient/jalapeno-peper/`, `/product/mino-barbecue-speciaal/`, `/product/mino-cheese-lovers-special/`, `/product/mino-feta-delight-special/`, `/product/mino-gyros-special/`, `/product/mino-meatlovers-speciaal/`, `/product/mino-steek-speciaal/`, `/product/mino-vegetarian-special/`, `/product/pizza-di-papa/`, `/product/pizza-full-of-tuna/`, `/product/pizza-kalfsdoner-kebab/`, `/product/wrap-roast-beef/`.
+### Double slashes
+
+Next.js answers an address with `//` itself, with 308 to the address without them, before the proxy runs (read in 16.5.3: `server/lib/router-utils/resolve-routes.js`; its documentation does not name it, and there is no setting for it). An old address with double slashes would take two steps then. On the server it does not come that far: Traefik takes double slashes out before it passes a request on (`sanitizePath`, on by default since v3.3.6). So nobody may switch that off. The local shop has no Traefik, so there it is two steps.
 
 ### Why the lookup is in the proxy
 
@@ -223,7 +244,7 @@ One sitemap: far below the 50,000 addresses for which a second is needed. `lastM
 
 ### The list for SC-008
 
-`tests/e2e/findability/addresses.json` has per old address what must happen: the page itself, the one new address, or gone with the reason. `join-addresses.ts` makes it from the public sitemap, the redirects of today above, the public links in mails, on printed codes and on the television, and the export of Search Console that the lead hands over. It asks the old shop what each address answers, one step at a time, removes doubles, and stops at an entry with `key=`, `token`, `@`, a long number or a private page, because the repository is public. After `?` only `utm_` parts stay.
+`tests/e2e/findability/addresses.json` has per old address what must happen: the page itself, the one new address, or gone with the reason. `join-addresses.ts` makes it from the public sitemap, the redirects of today and the new ones at the switch above, the public links in mails, on printed codes and on the television, and the export of Search Console that the lead hands over. It asks the old shop what each address answers, one step at a time, removes doubles, and stops at an entry with `key=`, `token`, `@`, a long number or a private page, because the repository is public. After `?` only `utm_` parts stay.
 
 Photos and filter addresses are not in it: they are no pages. `unknown.spec.ts` and `old-filter-addresses.spec.ts` test them with invented data. The unit test `old-addresses.test.ts` runs the shop's own rules over the whole list. `old-addresses.spec.ts` opens it in a shop that has the moved data, so at the rehearsals of P30: it needs `MOVED_SHOP_ADDRESS`.
 
