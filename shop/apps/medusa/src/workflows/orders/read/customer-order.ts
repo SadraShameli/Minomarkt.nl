@@ -67,6 +67,7 @@ import {
 import { lineAllergens } from '../../menu/line-allergens.ts';
 import { readOrderMoney } from '../../place/read-order-money.ts';
 import { orderAddresses } from '../order-messages.ts';
+import { AddressNotes, collectorOf } from './collector.ts';
 
 export type CustomerOrder = OrderView &
     Pick<MailOrder, 'address' | 'againAddress' | 'collector' | 'paidAt'>;
@@ -106,13 +107,7 @@ const StoredOrder = z.object({
             first_name: text,
             last_name: text,
             phone: text,
-            metadata: z
-                .object({
-                    collector: z
-                        .object({ name: z.string(), phone: z.string() })
-                        .optional(),
-                })
-                .nullish(),
+            metadata: AddressNotes,
         })
         .nullish(),
     items: z.array(Item).nullish(),
@@ -850,7 +845,7 @@ export async function readCustomerOrder(
             state: record.state,
             withdrawalAskedAt: record.withdrawal_asked_at,
         }),
-        collector: contact?.metadata?.collector ?? null,
+        collector: collectorOf(contact),
         paidAt: momentOf(money.paymentsNewestFirst[0]?.paidAt ?? null),
         address,
         againAddress,
