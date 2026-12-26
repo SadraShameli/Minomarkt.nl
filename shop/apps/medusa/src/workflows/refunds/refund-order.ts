@@ -30,18 +30,20 @@ import {
 
 import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { readLastChange } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
 import { writeRefused } from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseAsChanged } from '../orders/refuse-as-changed.ts';
 import { giveBackChoiceStock } from '../stock/choice-stock.ts';
 import { giveBackDishStock } from '../stock/dish-stock.ts';
 import { startCancel } from './cancel-order.ts';
 import { previewRefund } from './preview-refund.ts';
 import { saveRefundRecords } from './save-refund-records.ts';
 import { sendSavedRefunds, type SentRefund } from './send-refund.ts';
+
+const DONE_BEFORE: readonly ProblemCode[] = [
+    ProblemCode.AlreadyDone,
+    ProblemCode.RefundTooMuch,
+];
 
 export interface RefundedOrder {
     readonly cancelsOrder: boolean;
@@ -99,14 +101,7 @@ async function readAgreedPreview(
 ): Promise<RefundPreview> {
     const preview = await previewRefund(scope, { orderId, target });
     if (preview.key !== previewKey) {
-        const last = await readLastChange(
-            scope.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
-        throwProblem(
-            ProblemCode.ChangedMeanwhile,
-            await readStateOfNow(scope, last?.to_state ?? null, last),
-        );
+        return refuseAsChanged(scope, orderId);
     }
     return preview;
 }
@@ -217,12 +212,20 @@ export async function refundOrder(
     } catch (error) {
         const problem = readProblem(error);
         if (problem) {
+            const isDoneBefore = DONE_BEFORE.includes(problem.code);
             await writeRefused(scope, input.actor, {
                 action: StaffAction.OrderRefund,
                 channel: input.channel,
-                details: { problem: problem.code },
+                details: {
+                    problem: isDoneBefore
+                        ? ProblemCode.ChangedMeanwhile
+                        : problem.code,
+                },
                 subject: input.orderId,
             });
+            if (isDoneBefore) {
+                return refuseAsChanged(scope, input.orderId);
+            }
         }
         throw error;
     }
