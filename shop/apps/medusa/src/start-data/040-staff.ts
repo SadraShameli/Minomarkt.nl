@@ -82,6 +82,8 @@ export default async function loadStaff({
     if (!service) {
         container
             .resolve(ContainerRegistrationKeys.LOGGER)
-            .warn('Skipped the roles: the module staff is not connected yet');
+            .warn(
+                'Overgeslagen: de rollen, want module staff is nog niet gekoppeld',
+            );
     }
 }
