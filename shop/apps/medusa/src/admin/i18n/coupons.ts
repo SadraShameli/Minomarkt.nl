@@ -131,9 +131,13 @@ export const coupons = {
         choicesFailed: 'De gerechten en categorieën konden niet worden gelezen.',
         empty: 'Leeg laten betekent: geen voorwaarde.',
         erased: 'Er staat ook {{addresses}} in deze lijst. Die blijft meetellen.',
+        leave: 'Sluiten',
+        leaveText: 'Wat je hebt ingevuld, wordt niet bewaard.',
+        leaveTitle: 'Zonder opslaan sluiten?',
         locked: 'Deze code is al gebruikt. De code en de korting kunnen daarom niet meer veranderen.',
         makeTitle: 'Nieuwe kortingscode',
         save: 'Verder',
+        stay: 'Verder invullen',
     },
     kinds: {
         fixed: 'Bedrag voor de hele bestelling (€)',
