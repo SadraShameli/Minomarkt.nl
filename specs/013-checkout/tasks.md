@@ -142,7 +142,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018; FR-020
   - Waits for: P13-T005, P13-T012, P13-T013, P05-T004 to P05-T009
   - Done when: every invented example can be seen, a reload without the key in the address shows the same order, no request goes to a measuring service, and the page works without scripts
-- [ ] **P13-T022** Build the buttons of an order.
+- [x] **P13-T022** Build the buttons of an order.
   - Files: `apps/web/src/features/order/order-buttons.tsx`, `cancel-order.tsx`, `withdraw-order.tsx`, `actions.ts`
   - Holds: P14's `OrderAgainButton` from row 9 on; "Bestelling wijzigen" and, in rows 5 to 8, "Opnieuw bestellen" through `POST /orders/:id/change`, then the cart; cancelling and withdrawing with a question first; a button that is no longer possible gives the new state instead of an error
   - Lines: FR-018

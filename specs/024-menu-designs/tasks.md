@@ -157,7 +157,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 1, scenarios 1, 3 and 5, hold at 390, 800 and 1280 pixels; screens far away are not drawn
   - Tests: `design-groups.test.ts`: rows for 1 to 7 designs per width
 
-- [ ] **P24-T018 [P] Receipt**
+- [x] **P24-T018 [P] Receipt**
   - Files: `apps/web/src/features/menu-designs/board/menu-receipt.tsx`, `receipt-line.tsx`, `receipt-action.tsx`, `board-words.ts`, `theme-choice.tsx`
   - Does: paper receipt with lines, small screens, light or dark, kinds of files, and the button in its states: download, busy with number and stop, failed with reasons and again. Bar at the bottom on a phone
   - Lines: `own settings and downloads as image PDF or bundle`, `Light and dark choice on the menu board`

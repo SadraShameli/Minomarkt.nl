@@ -151,14 +151,14 @@
   - **Does**: Sends `search` 1.2 seconds after the last word, from 2 signs, once per word, and `filter_menu` for the kind, with today's content through the functions of `features/measuring` (P26). Results use the list name `search_results`.
   - **Done when**: Typing "pizza" gives one event and not five.
 
-- [ ] **P15-T020** [P] Browser tests: searching
+- [x] **P15-T020** [P] Browser tests: searching
   - **Files**: `shop/tests/e2e/search/suggestions.spec.ts`, `shop/tests/e2e/search/search-page.spec.ts`, `shop/tests/e2e/search/everyday-words.spec.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T015, P15-T018
   - **Does**: Stories 1 to 3 on phone and computer, with keys only once, with an invented Algolia that answers from the records of the local shop.
   - **Done when**: Every scenario and every row of story 2 has a test.
 
-- [ ] **P15-T021** [P] Browser tests: down, up to date and private
+- [x] **P15-T021** [P] Browser tests: down, up to date and private
   - **Files**: `shop/tests/e2e/search/algolia-down.spec.ts`, `shop/tests/e2e/search/up-to-date.spec.ts`, `shop/tests/e2e/search/search-consent.spec.ts`
   - **Lines**: Search that keeps working when Algolia is down, Search refresh, Best-seller order in search, over 90 days
   - **Waits for**: P15-T009, P15-T011, P15-T018
