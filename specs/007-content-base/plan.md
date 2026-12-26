@@ -6,7 +6,7 @@
 
 ## Contracts it follows
 
-[content.md](../001-nextjs-shop/contracts/content.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md) ("Who talks to whom", "Fresh data"), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) ("Who gets in"), "What Payload keeps" in [data-model.md](../001-nextjs-shop/data-model.md).
+[content.md](../001-nextjs-shop/contracts/content.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md) ("Who talks to whom", "Fresh data"), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) ("Who gets in"), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md) (internal addresses, `openPage`, the session), "What Payload keeps" in [data-model.md](../001-nextjs-shop/data-model.md).
 
 ## What is used first
 
@@ -48,7 +48,8 @@ shop/apps/web/src/
 │   ├── hooks/           refresh, clean SVG, used photo
 │   ├── admin/           small Payload components: to the staff address, missing dishes, shop items
 │   └── start-data/      loaders for invented content
-├── server/              shop.ts, content.ts, cache-names.ts, photo.ts
+├── server/              shop.ts, content.ts, session.ts, cache-names.ts, photo.ts, preview.ts,
+│                        page-password.ts
 ├── components/photo/    Photo.tsx
 └── app/                 (payload)/, staff/, internal/, (site)/voorbeeld/
 shop/apps/medusa/src/
@@ -90,6 +91,11 @@ As in content.md. P03 makes Medusa's half (steps 2, 4 and the answer of 6, its t
 - Payload's collection `users` holds the Medusa id and name only. Its password functions are off (`disableLocalStrategy`), and create, change and unlock are closed.
 - Signing out in Payload ends only Payload's session and goes back to the dashboard. Signing out at Medusa ends both, because step 6 then fails.
 - No answer from Medusa within 3 seconds counts as "not signed in".
+- The state of step 1 is in the cookie `__Host-staff_state`.
+
+### The session of a customer
+
+`server/session.ts` has `readSession`, `writeSession` and `clearSession`, and is the only file that touches the cookie `__Host-mino_customer`: `HttpOnly`, `Secure`, `SameSite=Lax`, 14 days with "Ingelogd blijven", otherwise until the browser closes. It makes no token and knows no customer: P14 hands over the token with its end, and is the only one that writes or clears. P11 to P13 only read. It has nothing to do with the sign-in for Payload above.
 
 ### Who may do what
 
@@ -118,9 +124,9 @@ The planned job loads the person from `users` without our sign-in (read: `versio
 | Focus point | Payload's own | Today's photos have one |
 | Old address | Hidden field `oldAddress`, unique, filled by the move | P25 needs it |
 
-A new file under the same photo gets a new file name (read: `getSafeFilename.js`), so no cache can keep the old one. Pages follow through their own refresh. Records in Medusa hold a copy of the address, so Payload tells Medusa, and the workflow `replace-photo` changes the address at every product image, product thumbnail, category, package and term with that photo number, in one run that can be repeated.
+A new file under the same photo gets a new file name (read: `getSafeFilename.js`), so no cache can keep the old one. Pages follow through their own refresh. Records in Medusa hold a copy of the address, so Payload tells Medusa, and the workflow `replace-photo` changes the address at every product image, product thumbnail, category, package and term with that photo number, and in the settings `company.logo` and `restaurant.photo`, in one run that can be repeated.
 
-Before a photo is deleted, a hook looks for its number in Payload's own collections and asks Medusa the same. In use, or no answer from Medusa: refused.
+Before a photo is deleted, a hook looks for its number in Payload's own collections and asks Medusa the same (`GET /internal/photos`), also about the two settings. In use, or no answer from Medusa: refused.
 
 `next/image`: AVIF first, then WebP; widths 480 and 900 as today, with 640, 1200, 1600 and 2048; only the address of our own files is allowed (`images.localPatterns`). Browsers and mail programs that know neither get JPEG from Next.js itself.
 
@@ -154,8 +160,8 @@ Versions: the last 50 per page, article, question, quote, logo, menu, design and
 
 | Global | Fields | Made by |
 | --- | --- | --- |
-| `site` | logo, icon of the site, photo of the shop, standard picture for social media | P06 |
-| `page-links` | order page, menu, shop, about, contact, catering, articles, privacy, cookies, welcome | P06 |
+| `site` | icon of the site, standard picture for social media. Logo and photo of the business are settings in Medusa (`company.logo`, `restaurant.photo`) | P06 |
+| `page-links` | order page, menu, shop, about, contact, catering, articles, privacy, cookies, and the welcome page, which stands nowhere else | P06 |
 | `footer`, `error-pages`, `packages-page` | Their lines in coverage.md | P05, P23, P11, each in its own file |
 
 `page-links` falls back to the usual address when a link is empty, as today.
@@ -172,7 +178,7 @@ A block stores Medusa ids only. The field `shopItems` (kind: dish, category or p
 
 ### Refreshing
 
-One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name, { expire: 0 })`, so the next visitor gets the new page at once (read: Next.js docs, `revalidateTag`). Two senders use it: a subscriber in Medusa for `shop.dish.changed` and `shop.settings.changed`, and one hook for all Payload collections and globals. Payload also uses the address and not the function, because its planned job runs outside a request, where Next.js cannot clear a cache. Every cached read also ends after 60 seconds. While two versions of the site run during a release, the one that missed the message is at most those 60 seconds behind.
+One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name, { expire: 0 })`, so the next visitor gets the new page at once (read: Next.js docs, `revalidateTag`). Two senders use it: the one subscriber in Medusa for `shop.dish.changed` and `shop.settings.changed` (no other part refreshes the site for these), and one hook for all Payload collections and globals. Payload also uses the address and not the function, because its planned job runs outside a request, where Next.js cannot clear a cache. Every cached read also ends after 60 seconds. While two versions of the site run during a release, the one that missed the message is at most those 60 seconds behind.
 
 ### Planning
 
@@ -181,11 +187,11 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 ### Preview
 
 - Pages and articles: `/voorbeeld/<collection>/<id>/`, only with the owner's session, never cached, `noindex`, shown inside Payload next to the form.
-- Dishes and packages: `/voorbeeld/?code=`, with a signed code from the dashboard (P10) that names one dish and ends after one hour. It turns on Next.js' draft mode and keeps the code in a cookie of one hour. `shop.ts` sends the code along for that dish only, and Medusa checks it. Draft mode without a valid code shows nothing extra.
+- Dishes and packages: `/voorbeeld/?code=`, with a signed code from the dashboard (P10) that names one dish and ends after one hour. It turns on Next.js' draft mode and keeps the code in the cookie `__Host-mino_preview` for one hour. `shop.ts` sends the code along for that dish only, and Medusa checks it. Draft mode without a valid code shows nothing extra.
 
 ### Page behind a password
 
-`content.ts` answers title and `needsPassword` only. `openPage(address, password)` compares in constant time and sets an `HttpOnly` cookie with a signature over the page and its password, for 10 days as in WordPress. A changed password closes it for everyone. The password is stored readable for the owner, because they must be able to pass it on, and is never in an answer to a visitor. Such a page is `noindex` and not in the sitemap (P25).
+`content.ts` answers title and `needsPassword` only. `openPage(address, password)` compares in constant time and sets the cookie `mino_page_<page id>`, `HttpOnly`, with a signature over the page and its password, for 10 days as in WordPress. A changed password closes it for everyone. The password is stored readable for the owner, because they must be able to pass it on, and is never in an answer to a visitor. Such a page is `noindex` and not in the sitemap (P25).
 
 ### Clean-up
 
@@ -200,7 +206,7 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 | What | Handling |
 | --- | --- |
 | Sign-in to Payload | No password here; Medusa's limits "Login ip" and "Login user" count |
-| Wrong page passwords | 10 in 15 minutes per visitor address, then a sentence with the waiting time; without the counter: refuse |
+| Wrong page passwords | The limit "Page password" of `packages/shared/src/limits.ts`, counted by the site on Redis: 10 in 15 minutes per visitor address, then a sentence with the waiting time; without the counter: refuse |
 | Medusa silent while someone saves in Payload | The save is refused and the form keeps the text |
 | Medusa silent while a photo is replaced | The new file is saved, a mark "nog doorgeven" stays on the photo, and the next clean-up or save sends it again |
 | Refresh fails | Logged; 60 seconds do the rest |
@@ -228,12 +234,14 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 | C25 | One staff account, with the hand-over page of P03 inside Medusa's dashboard |
 | C27 | Dutch admin texts with "je"; no real data in the start data |
 
-## Contract points this part relies on
+## Where the contracts settle it
 
-Reported to the lead. A task that needs one starts when the contract has it.
-
-1. The internal addresses `/internal/staff/exchange`, `/internal/staff/check`, `/internal/photos` (both sides) and `/internal/clean-up`, and the preview code on `GET /dishes/:address` and `/packages/:address`.
-2. Payload's `/api`, the photo files, `/staff/start`, `/staff/callback` and `/voorbeeld/` in the list of public addresses.
-3. svgo, sharp and Payload's own packages in research.md, section 5.
-4. `make-lists.ts` in the local start, the image and the type check, and the images settings in `next.config.ts`.
-5. `question-groups`, `summary`, `oldId`, and the limit for page passwords.
+| Subject | Contract |
+| --- | --- |
+| `/internal/staff/exchange`, `/internal/staff/check` (P03), `/internal/photos` on both sides, `/internal/refresh`, `/internal/clean-up` (P06) | between-parts.md, "Internal addresses" |
+| The preview code on `GET /dishes/:address` and `/packages/:address` | store-api.md; content.md, "Preview, planning and versions" |
+| Payload's `/api`, the photo files, `/staff/start`, `/staff/callback`, `/staff/leave`, `/voorbeeld/` | machine-addresses.md, "Addresses for visitors" |
+| svgo, sharp and Payload's own packages | research.md, section 5; the lead installs them (L008) |
+| `make-lists.ts` in the local start, the image and the type check, and the photo settings in `next.config.ts` | content.md, "Page blocks"; the lead places both (L010) |
+| `question-groups`, summary, `oldId`, the limit "Page password" | data-model.md, "What Payload keeps"; store-api.md, table of new limits |
+| Payload's migrations | Once, by the lead (L015) |

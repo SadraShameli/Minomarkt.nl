@@ -6,7 +6,7 @@
 
 ## Contracts it follows
 
-[machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) ("Addresses for visitors"), [content.md](../001-nextjs-shop/contracts/content.md) (cache names, one door per system), [store-api.md](../001-nextjs-shop/contracts/store-api.md) ("Fresh data"), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (`shop.dish.changed`).
+[machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) ("Addresses for visitors"), [content.md](../001-nextjs-shop/contracts/content.md) (cache names, one door per system), [store-api.md](../001-nextjs-shop/contracts/store-api.md) ("Fresh data"), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (`shop.address.changed`, Medusa's own events), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md) (`/internal/addresses`, `/internal/moved`, `answerFor`).
 
 ## What is used first
 
@@ -53,7 +53,7 @@ Next.js cannot change the status any more once it has started sending. A redirec
 | Page | Next.js goes on |
 | Moved to another address | 308 to the full new address, with slash and with the old question mark part |
 | Gone or never there | The error page of P23 with status 404 |
-| Not ours (files, `/admin`, `/api`, `/internal`, machine addresses) | Untouched |
+| Not ours: files, `/admin`, `/api`, `/internal`, machine addresses, and the old addresses that another part answers itself (`/account/...`, `/wp-admin/admin-post.php`, `/bestelling-ontvangen/...`, links with `mino_`) | Untouched |
 
 Everything that changes an address is worked out before the answer is sent: capitals, double slashes, the missing slash, the redirect, a second redirect. So there is always one step.
 
@@ -73,8 +73,8 @@ A redirect made by itself holds "page 12" or "category X at Medusa". Its address
 | It becomes a draft or is deleted | Its redirects stay, and answer 404 as long as it is not live |
 | Something goes live on an address with a redirect | That redirect is switched off, not deleted |
 | A dish, package, category or tag gets another address | A subscriber in Medusa compares the address with the last one it reported, kept in `metadata.reported_address`, and tells the site through `POST /internal/moved`. A tag has no address of its own at Medusa; it is made from its name, as in WordPress |
-| A term gets another address | `save-term` of P10 sends the old and new one in its event, same way |
-| The site gives no answer | The reported address is not changed, so the next event or the hourly check sends it again |
+| A term gets another address | `save-term` of P10 sends `shop.address.changed` with kind, id, old and new address. The same subscriber passes it on in the same way |
+| The site gives no answer | The reported address is not changed, so the next event of that thing sends it again |
 
 Order when more than one fits: a page that is live, a redirect of a person, a redirect made by itself or by the move, the fixed table below.
 
@@ -91,7 +91,7 @@ Order when more than one fits: a page that is live, a redirect of a person, a re
 | `/?p=<number>`, `/?page_id=<number>`, `/?post_type=...&p=<number>` | The record with that old number |
 | `/wp-content/uploads/<year>/<month>/<file>` | The photo, see below |
 
-`?add-to-cart=<number>` is ignored and shows the page, because a link may never change a cart by itself. Addresses of WordPress itself (`/wp-admin/`, `/wp-login.php`, `/xmlrpc.php`, `/wp-json/` outside the machine addresses, `/author/`) give 404.
+`?add-to-cart=<number>` is ignored and shows the page, because a link may never change a cart by itself. Addresses of WordPress itself (`/wp-admin/` except the link to order again, `/wp-login.php`, `/xmlrpc.php`, `/wp-json/` outside the machine addresses, `/author/`) give 404.
 
 ### Old photos
 
@@ -121,7 +121,7 @@ Taken over from `Metadata.php` and the live pages:
 
 ### Social media and icons
 
-Title, description, address, language and photo for Open Graph, and the large card for X. Photo: the page's own, then the standard one of the global `site`. Its address is that of `next/image` at a width of 1200, which gives JPEG to a program that does not ask for WebP or AVIF, with the real width and height next to it. The live pages that were read (menu and an article) have title, description, address and card, but no photo, so the photo is more than today, as FR-059 allows. Icons come from the global `site`.
+Title, description, address, language and photo for Open Graph, and the large card for X. Photo: the page's own, then the standard one of the global `site`. The logo and the photo of the business in the structured data are `company.logo` and `restaurant.photo` of the settings. Its address is that of `next/image` at a width of 1200, which gives JPEG to a program that does not ask for WebP or AVIF, with the real width and height next to it. The live pages that were read (menu and an article) have title, description, address and card, but no photo, so the photo is more than today, as FR-059 allows. Icons come from the global `site`.
 
 ### Structured data
 
@@ -182,12 +182,14 @@ One sitemap: far below the 50,000 addresses for which a second is needed. `lastM
 | C13 | Old numbers, photos and redirects keep working |
 | C27 | Food first: the restaurant is the first node, the shop the second. No personal data in the list |
 
-## Contract points this part relies on
+## Where the contracts settle it
 
-Reported to the lead. A task that needs one starts when the contract has it.
-
-1. `GET /internal/addresses` and `POST /internal/moved` on the site, and `metadata.reported_address`.
-2. `answerFor` in `proxy.ts`, called by the lead.
-3. The rows for `/diet/<name>/`, old photos and the fixed table in machine-addresses.md; the topic address, which redirects today and is called a page there.
-4. `feed` in research.md, section 5.
-5. `features/addresses` and `features/findability` in the folder of the overall plan.
+| Subject | Contract |
+| --- | --- |
+| `GET /internal/addresses`, `POST /internal/moved` | between-parts.md, "Internal addresses" |
+| `metadata.reported_address` | data-model.md, "What Medusa keeps" |
+| `answerFor(request)`, called by the lead in `proxy.ts` (L010) | between-parts.md, "From other parts" |
+| `/diet/<name>/`, old photos, the topic address as a redirect, the fixed table | machine-addresses.md, "Addresses for visitors" |
+| `shop.address.changed` | events-and-messages.md, "Events" |
+| `feed` | research.md, section 5; the lead installs it (L008) |
+| The 22 redirects of today and the list of Search Console | The lead's tasks L002 and L003 |

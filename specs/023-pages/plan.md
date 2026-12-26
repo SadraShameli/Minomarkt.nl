@@ -1,6 +1,6 @@
 # Plan P23: Pages
 
-**Spec**: [spec.md](spec.md) | **Overall plan**: [../001-nextjs-shop/plan.md](../001-nextjs-shop/plan.md) | **Contracts**: [content.md](../001-nextjs-shop/contracts/content.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md)
+**Spec**: [spec.md](spec.md) | **Overall plan**: [../001-nextjs-shop/plan.md](../001-nextjs-shop/plan.md) | **Contracts**: [content.md](../001-nextjs-shop/contracts/content.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md)
 
 All paths are under `shop/`, unless they start with `assets/`, `views/` or `src/Pages`, `src/Helpers`, `src/Homepage`, `src/Legal`, `src/Missing`: those are the current shop and are only read.
 
@@ -9,7 +9,7 @@ All paths are under `shop/`, unless they start with `assets/`, `views/` or `src/
 Today a page is a list of blocks, but a known page is not simply its blocks under each other. Its own design takes the first opening, the first list of parts, the first form and so on, gives each a place, and puts what is left in a plain part below. The new shop keeps that:
 
 1. **A route** finds the page by its address.
-2. **A view** gives the page its design: home, store, about, contact, catering, articles, article, topic, menu, legal, plain, password.
+2. **A view** gives the page its design: home, store, about, contact, catering, articles, article, menu, legal, plain, password.
 3. **A block** has fields and one plain look, for a page without its own design and for what a view leaves over.
 
 ## Technical context
@@ -29,10 +29,10 @@ Today a page is a list of blocks, but a known page is not simply its blocks unde
 | --- | --- |
 | Nothing dropped (C1) | "Pages", "Blocks and their fields" and "Movements" name everything of today |
 | Existing solutions first (C2 to C5) | "From shadcn" and "Own code, and why" |
-| Same design, no red, "je" (C11, C27) | Parts of P05; every word of this part says "je". The legal texts are content of the move and of P26; today they say "u", which is reported to the lead |
+| Same design, no red, "je" (C11, C27) | Parts of P05; every word of this part says "je". The texts of the privacy and cookie page are written by P29 (P29-T021), the cookie notice and the cookie list by P26, both in "je" |
 | Food first | Home opens on a dish; restaurant and catering before the shop's other parts. Dish photos get the name of the dish as text and are never called a photo of the kitchen |
 | Private data | None is read; the password of a page never leaves the server |
-| One source of truth | Company data, hours, address and links come from settings and `page-links`; no page has its own copy |
+| One source of truth | Company data, hours, address, the logo (`company.logo`) and the photo of the business (`restaurant.photo`) come from the settings in Medusa, links from `page-links`; no page has its own copy |
 | Tests at the end (C6) | No task runs a check |
 
 ## Files
@@ -43,14 +43,13 @@ apps/web/src/
 │   ├── page.tsx                              home; first version by P01, taken over here
 │   ├── [...path]/page.tsx                    every other page of Payload
 │   ├── kennisbank/[article]/page.tsx
-│   ├── kennisbank-onderwerp/[topic]/page.tsx
 │   ├── not-found.tsx, error.tsx
 ├── views/
 │   ├── pick-view.ts                          which view a page gets
 │   ├── render-blocks.tsx                     blocks in their plain look
 │   ├── types.ts                              BlockProps, PageContent
 │   ├── parts/                                parts of more than one view
-│   └── home/, store/, about/, contact/, catering/, knowledge-base/, article/, topic/, menu/, legal/, plain/, password/, missing/
+│   └── home/, store/, about/, contact/, catering/, knowledge-base/, article/, menu/, legal/, plain/, password/, missing/
 ├── blocks/                                   the 13 blocks below
 └── content/globals/error-pages.ts
 tests/browser/pages-of-the-site/
@@ -76,7 +75,7 @@ tests/browser/pages-of-the-site/
 | `/contact/` | `contact` | P23, form by P22, map by P26 | `views/contact` | Item, Table, Accordion |
 | `/kennisbank/` | `knowledge-base` | P23 | `views/knowledge-base` | Input Group, Toggle Group, Pagination, Card, Empty |
 | `/kennisbank/<article>/` | `article` | P23 | `views/article` | Typeset, Collapsible, Card, Breadcrumb |
-| `/kennisbank-onderwerp/<topic>/` | `topic` | P23 | `index.php`, `views/plain/page.twig` with cards | Card, Empty |
+| `/kennisbank-onderwerp/<topic>/` | No page: a redirect to `/kennisbank/?_kb_category=<topic>`, as today | P25 | | |
 | `/welkom/` | Screen block Welcome offer | P12 | | |
 | `/cart/`, `/afrekenen/`, `/account/` | Screen blocks Cart, Checkout, Account dashboard | P12, P13, P14 | | |
 | `/privacybeleid/`, `/cookiebeleid/` | `legal` | P23, switches and list by P26 | `views/legal` | Typeset, Accordion, Collapsible, Table |
@@ -97,7 +96,7 @@ tests/browser/pages-of-the-site/
 
 ## Blocks and their fields
 
-"Extra" are fields that the current code has and the list in inventory.md does not name; they are reported to the lead. Every block also has `Anchor`: the name of its place on the page, used in links with `#`.
+"Extra" are fields that were first missing in the list of inventory.md and now stand there too. Every block also has `Anchor`: the name of its place on the page, used in links with `#`.
 
 | Block | Fields in inventory.md | Extra | Plain look |
 | --- | --- | --- | --- |
@@ -160,7 +159,7 @@ Blocks that have no place in this design are not shown, as today. The owner's pr
 | Line under the title | Date, "Bijgewerkt op" when the day differs, "... min lezen" at 200 words a minute, at least 1 |
 | Contents | From three `h2` headings; the current one is marked, on a phone it folds |
 | Dish names become links | Only in bullet lists. Only names with a space in them, longest name first, whole words, capitals do not count, not inside a link. Dishes that are published |
-| Dishes below | Dishes the owner linked in the text, then per linked category the best sold ones on sale, one from each category in turn, together at most 4. Links that were made by themselves do not count |
+| Dishes below | Dishes the owner linked in the text, then per linked category the best sold ones on sale (the ids that `Menu` names per category, `GET /menu`), one from each category in turn, together at most 4. Links that were made by themselves do not count |
 | Invitation | Default "Zin gekregen?" with "Bestel online". On the article that is chosen as "Artikel uit de kennisbank" on the catering form: "Eten voor een groep?" with "Catering aanvragen" |
 | "Meer uit de kennisbank" | Three articles, first with the same topic, starting after this one in the order of date |
 
@@ -218,13 +217,13 @@ Everything else is made of shadcn parts and P05's page parts.
 | --- | --- |
 | P05 | Panels, opening, titles, rows, hours, contact details, notice page, movement, drawings |
 | P06 | Functions for page by address, articles, topics, questions, quotes, logos and page links; `made-views.tsx`; `openPage` |
-| P11 | `OrderButton`, price, dish card and row; kind, short name and place of a category in `/menu` |
+| P11 | `OrderButton`, price, dish card and row; kind, short name, place and the 4 best sold dishes of a category in `GET /menu` |
 | P13 | `PickupStatus` for home and Contact, which also says when ordering is off |
 | P15 | `searchSite` for articles, and `SiteSearchField` for the 404 page |
 | P22 | `RequestForm`, `RequestStart`, and the block Form with its amounts |
 | P25 | Metadata per type of page, breadcrumb, and structured data for article and questions |
-| P26 | `ShopMap`, the blocks Consent switches and Cookie list, and `features/measuring` |
-| Lead | The best sold dishes per category in `GET /menu`, which no contract gives yet. P15 counts them already (P15-T002) |
+| P26 | `ShopMap`, the blocks Consent switches and Cookie list, and `features/measuring`, also for "half a card in view" |
+| P29 | The texts of the two legal pages (P29-T021) |
 
 ## Differences for the owner's list
 

@@ -2,30 +2,29 @@
 
 **Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md) | **Date**: 2026-12-26
 
-Nothing here was run. Read on this date: today's code, Medusa's own search packages 2.25.5 in source, and the official documents of Medusa, Algolia, Payload and Base UI (C37).
+Nothing here was run. Read on this date: today's code, Medusa's own search packages 2.25.5 in source, Medusa's guide [How to Create a Search Module Provider](https://docs.medusajs.com/resources/references/search/provider), and the official documents of Algolia, Payload and Base UI (C37).
 
 ## Contracts it follows
 
-[store-api.md](../001-nextjs-shop/contracts/store-api.md), "Search" and `GET /search`; [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), `shop.dish.changed` and the jobs `best-sellers` and `refresh-search`; [data-model.md](../001-nextjs-shop/data-model.md), `outside_copy` and `search_word`; [content.md](../001-nextjs-shop/contracts/content.md), cache names; [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), `/?s=`.
+[store-api.md](../001-nextjs-shop/contracts/store-api.md), "Search", `GET /search` and `POST /search/words`; [workflows.md](../001-nextjs-shop/contracts/workflows.md), `refresh-search` and `count-sales-rank`; [between-parts.md](../001-nextjs-shop/contracts/between-parts.md), `readSearchList`, `searchSite`, `GET /internal/search-pages` and `defineOutsideCopy`; [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), `shop.dish.changed`, `shop.settings.changed` and the jobs `best-sellers`, `refresh-search` and `outside-copies`; [data-model.md](../001-nextjs-shop/data-model.md), `sales_rank`, `outside_copy` and `search_word`; [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), `/?s=`.
 
 ## What is used first
 
 | Need | Existing solution | Left for us |
 | --- | --- | --- |
-| Search | Algolia, `algoliasearch` 5 | Record fields, extra words, synonyms, order |
+| Keeping both lists up to date | Medusa's Search Module: starts at events, fills a new list next to the old one, changes over at once, keeps the old one when filling fails | Two definitions with our documents |
+| Algolia behind that module | Medusa's `AbstractSearchProviderService`, by its official guide, and `algoliasearch` 5 | The provider: eight small functions |
 | Search in the browser | react-instantsearch 7.49.1, its hooks for field, results and settings | Its look, in shadcn |
-| Sending dishes | Medusa's workflow and subscriber, with its Algolia guide as the pattern | Our records |
-| Search when Algolia is down | Medusa's Search Module with its PostgreSQL provider (`@medusajs/medusa/search-postgres`): parts of the last word, spelling mistakes, weights, filled and kept up to date by Medusa | Index definition, extra words |
+| Search when Algolia is down | The same module with Medusa's own PostgreSQL provider (`@medusajs/medusa/search-postgres`), in Dutch: parts of the last word, spelling mistakes, weights | Extra words |
 | Pages and articles as records | `@payloadcms/plugin-search`: keeps one record per page, removes drafts and deleted ones | Text without blocks that only show dishes |
-| Replacing everything at once | `replaceAllObjects` and `saveSynonyms` with `replaceExistingSynonyms` of Algolia's own client | None |
 
-### Why not only one of Medusa's ways
+### Why a provider
 
 | Way | Finding |
 | --- | --- |
-| Medusa's PostgreSQL provider alone | It has no synonyms, and its source refuses highlighting ("does not support highlighting"). Good enough when Algolia is down |
-| A Search Module provider for Algolia | Medusa's documents now advise this and call the Algolia guide deprecated since 2.21.1. There is no ready provider; the list shows only PostgreSQL and Medusa's own cloud service. An own one must translate every search and manage indexes, while our browser asks Algolia directly. More own code without a gain |
-| Medusa's workflow and subscriber | Least code. Chosen, as in store-api.md |
+| **An own Search Module provider for Algolia** | Chosen. Medusa's documents advise it, there is an official guide, and no ready one exists: the list has only PostgreSQL and Medusa's own cloud service. Synonyms, parts of words and best-seller order all fit in it ([research.md](../001-nextjs-shop/research.md), "Algolia through the Search Module") |
+| Medusa's Algolia guide with an own subscriber | Deprecated since 2.21.1. We would build comparing, sending, refreshing and changing over ourselves |
+| Medusa's PostgreSQL provider alone | No synonyms, and its source refuses highlighting. Good enough when Algolia is down |
 | `@medusajs/instantsearch-adapter` | Sends every search through Medusa's `/store/search`, which is closed in our contract |
 
 ## Screens and shadcn
@@ -50,9 +49,10 @@ Web files are under `shop/apps/web/src/`, Medusa files under `shop/apps/medusa/s
 
 | Folder | Holds |
 | --- | --- |
-| Medusa `workflows/search/` | Words, records, settings, sending, refreshing |
-| Medusa `search/dishes.ts` | Index definition for Medusa's own search. Medusa loads this folder itself, so it holds only that |
-| Medusa `subscribers/algolia/`, `jobs/best-sellers.ts`, `jobs/refresh-search.ts` | When it runs |
+| Medusa `modules/algolia/` | The provider |
+| Medusa `search/site.ts`, `search/dishes.ts` | The two definitions. Medusa loads this folder itself, so it holds only these |
+| Medusa `workflows/search/` | Words, documents, settings, filling, reading the name of the list, rebuilding, counting sales |
+| Medusa `outside-copies/algolia.ts`, `subscribers/algolia/settings-changed.ts`, `jobs/best-sellers.ts`, `jobs/refresh-search.ts` | When something is tried again or rebuilt |
 | Medusa `api/store/shop/search/`, `api/rules/search.ts` | Our own search for the site |
 | `features/search/server/` | Asking Algolia or the fallback, results for pages |
 | `features/search/` | Field, panel, search page, magnifier, clicks |
@@ -61,20 +61,48 @@ Web files are under `shop/apps/web/src/`, Medusa files under `shop/apps/medusa/s
 
 Other parts use only `features/search/index.ts` and `features/search/server/index.ts`.
 
+`medusa-config.ts` is the lead's (L009). This part hands over the lines: the Search Module with both providers, Dutch for PostgreSQL, and `index_prefix` with the environment.
+
+## The two lists
+
+| | `site` | `dishes` |
+| --- | --- | --- |
+| Provider | `algolia` | `search-postgres` |
+| Holds | Dishes, packages, pages and articles | Dishes and packages |
+| `events` | `shop.dish.changed` | `shop.dish.changed` |
+| `seed` | Own one: dishes and packages from Medusa, pages and articles from `GET /internal/search-pages` | Own one: dishes and packages |
+| Asked by | Browser and site, straight at Algolia | `GET /search`, through the Search Module |
+
+### The provider
+
+By the guide, in `modules/algolia/`, with `static identifier = "algolia"`.
+
+| Function | Does at Algolia |
+| --- | --- |
+| `upsertIndex` | Sets the settings and replaces all synonyms, both from `settings.provider_options.algolia` of the definition |
+| `upsertDocuments` | Saves the documents, with their `id` as `objectID` |
+| `deleteDocuments` | Deletes by id. Another filter is refused with an error, as the guide asks: nothing of us uses one |
+| `clearIndex`, `deleteIndex` | Empties a list; removes an old version |
+| `listIndexes` | The lists with our name in front, with their number of records |
+| `search` | Asks the list `index.physical_name` and returns that name in `provider_metadata.index` |
+| `waitForTask` | Waits until Algolia has done a write, because it takes writes first and does them later. Without this, Medusa would change over to a list that is not full yet |
+
+It asks `mayLeave` and reads the keys with `readKey` at each call, so new keys count without a restart. Without a key, when search is off, or when `mayLeave` says no, it sends nothing: a write answers "succeeded", a search gives nothing found with the name of the list, and `listIndexes` gives none.
+
 ## The record at Algolia
 
-Same fields and settings as today, so the same words find the same dishes.
+Same fields and settings as today, so the same words find the same dishes. A change of settings or synonyms in the code changes the definition, and then Medusa builds a new list by itself.
 
 | Field | Holds |
 | --- | --- |
-| `objectID` | Medusa id of dish or package, `page:<id>` for a page or article |
+| `id`, at Algolia `objectID` | Medusa id of dish or package, `page:<id>` for a page or article |
 | `group`, `groupTitle` | Kind of result |
 | `title`, `dishName`, `titleWords` | Name; only for dishes and packages; parts and other forms of the name |
 | `excerpt`, `excerptWords`, `content` | Short text, its extra words, text up to 4000 signs |
 | `categories`, `categoryWords` | Categories, ingredients, allergens, diets, tags, topics, and their extra words |
 | `url`, `image` | Address and photo |
 | `weight` | 2 for dish and package, 1.5 for article, 1 for page |
-| `salesRank` | 1 is best sold; counted, never shown |
+| `salesRank` | From `sales_rank` of `dish_details` and `package_details`. 1 is best sold; never shown |
 
 | Setting | Value |
 | --- | --- |
@@ -90,12 +118,12 @@ Same fields and settings as today, so the same words find the same dishes.
 
 **Allergens are found but never promised.** A search for "gluten" finds dishes that contain it, as today.
 
-**Name of the list.** The name holds the environment and is another one than the old shop's. So test systems never touch the live list, and the old shop keeps its own list before the switch and after going back.
+**Name of the list.** Medusa makes it: the name in front (the environment, never the old shop's), then `site`, then the version, such as `_v3`. So test systems never touch the live list, and the old shop keeps its own list before the switch and after going back. The name changes with every full rebuild, so nobody writes it down: `readSearchList` asks the Search Module for it, keeps it 60 seconds, and `GET /settings` gives it to the site. Medusa keeps the version before until the next build, so a page that is open keeps working.
 
 ## How a search goes
 
-1. In the browser react-instantsearch asks through one search client of ours. That client asks Algolia; after an error or 2 seconds it calls a Server Action, which asks our own search and gives the answer in Algolia's form.
-2. On the server (`searchSite`) the same steps run for the search page, the order page and the menu card. An answer of Algolia is kept for 10 minutes, a fallback answer never.
+1. In the browser react-instantsearch asks through one search client of ours, with the name of the list from the settings. That client asks Algolia; after an error or 2 seconds it calls a Server Action, which asks our own search and gives the answer in Algolia's form.
+2. On the server (`searchSite`) the same steps run for the search page, the order page and the menu card, through Algolia's own client and not through Medusa. An answer of Algolia is kept for 10 minutes per name of the list, a fallback answer never.
 3. Ids become cards from the menu data of the shop, so price, photo and availability are today's. Unknown ids fall away.
 4. Pages in the fallback come from Payload's search collection, dishes and packages from Medusa.
 
@@ -103,11 +131,30 @@ Same fields and settings as today, so the same words find the same dishes.
 
 | Moment | What |
 | --- | --- |
-| `shop.dish.changed` | Builds the records of those dishes and packages, compares the fingerprint in `outside_copy`, sends or removes. A package follows its dishes |
-| Every 5 minutes, job `outside-copies` | Tries again what failed, and compares the pages and articles |
-| 04:00 `best-sellers` | Counts sold pieces per dish in orders of the last 90 days that were received and not cancelled, from `order_line_amount`; equal numbers share a rank; sends the records whose rank changed. The rank is counted when needed and stored nowhere else |
-| 05:00 `refresh-search` | Settings, synonyms, all records, old ones out. With `replaceAllObjects`, so searches keep working |
-| New keys saved | The full refresh starts at once |
+| `shop.dish.changed` | Medusa calls `consume` of both definitions. It gives the new documents of those dishes and packages, and a `delete` for each that may no longer be found. A package follows its dishes |
+| Every 5 minutes, job `outside-copies` (P04) with our file `algolia.ts` | A partial rebuild of `site` since the last good turn, which stands in `outside_copy`. So what Algolia did not take is sent again, and changed pages and articles come in |
+| 04:00 `best-sellers` | `count-sales-rank`: sold pieces per dish, and packages sold, in orders of the last 90 days that were received and not cancelled, from `order_line_amount`; equal numbers share a rank. Writes `sales_rank`. It sends nothing: the rebuild of 05:00 takes the new ranks along |
+| 05:00 `refresh-search` | A full rebuild of both lists through Medusa's own `reindex`, with settings and synonyms. Searches keep working on the old list until the new one is full |
+| `shop.settings.changed` with search switched on, another application or another key | `refresh-search` at once, because nothing was sent before |
+
+### Which rounds went well
+
+Medusa sets a list to "error" after a failed partial rebuild as well as after a failed full one (read in `failSync`, `seeding.js`), so that state cannot tell them apart. We keep two rows in `outside_copy` under the service `algolia`: `site` with the moment at which the last good partial round began, and `site:full` with the last full rebuild and its error. `refresh-search` writes the second. Only an error there, or no list in use at all, makes the job start a full rebuild; an outage of Algolia during a partial round never does.
+
+"Changed since then" looks at everything a document is made of: the product and its variant, `dish_details`, `package_details` and `package_item`, the choices of the dish, and the category, tag and terms linked to it. So a renamed category that Algolia missed is sent again for each of its dishes, although no dish itself changed.
+
+### What `seed` gives
+
+Read in `seeding.js` of `@medusajs/search`: Medusa calls `seed` for a full rebuild, once more for what changed meanwhile, and for a partial one. For the last two it passes the moment as `catchup.since`, also when `reindex` was called with `since`.
+
+| Call | Gives |
+| --- | --- |
+| Full | Every document, sorted by id, going on after `last_key` when an earlier run stopped. First it counts: fewer than half of what the list in use holds, while that list has 20 or more, stops it with an error. The number in use comes from `query.search`, because `seed` gets only `query` and a logger |
+| `catchup.since` | Documents of dishes, packages, pages and articles that changed since then, and a `delete` for each id in the list that may no longer be found |
+| `filters` | The named dishes and packages |
+| The site gives no answer | Full: stops with an error, so the old list with its pages stays. Partial: goes on with dishes and packages, and deletes no page |
+
+Medusa waits for `reindex` and passes the error on. So `refresh-search` catches a stop because of too few documents and raises `search_refresh_refused`; `seed` itself cannot raise an alert.
 
 The key that may write stays in Medusa. The browser gets only the search key.
 
@@ -116,23 +163,35 @@ The key that may write stays in Medusa. The browser gets only the search key.
 | What | Handling |
 | --- | --- |
 | Algolia slow or down while searching | Fallback after 2 seconds |
-| Algolia down while sending | Row in `outside_copy` with the error; again after 5 minutes; shown under "Status" |
-| Wrong or empty key | No sending, our own search is used, alert to staff once |
-| Someone sends very many words | Our own search has a limit per visitor; a word above the length in spec.md gives no question |
-| Refresh stops halfway | The old list stays in use, because the new one replaces it in one step |
-| A page saved while a refresh runs | The next round of 5 minutes compares again |
+| Algolia down while sending | The old document stays. The job `outside-copies` tries again after 5 minutes, without end; the error is in `outside_copy` and shows under "Status" |
+| Wrong or empty key, or the credit is used up | Our own search is used. The alert `keys_unreadable`, once a day |
+| The name of the list is no longer there, on a page that was open for more than a day | Counts as an error of Algolia: the fallback answers, and the page asks the settings again |
+| Someone sends very many words | The limit "Own search", 300 in 1 hour per visitor; a word above the length in spec.md gives no question |
+| A rebuild stops halfway | The old list stays in use, because Medusa changes over only when the new one is full. The next one starts again |
+| A rebuild finds far fewer documents than the list holds | It stops, the old list stays, alert `search_refresh_refused` |
+| Something is saved while a rebuild runs | Medusa's second call of `seed` takes it along; for pages the next round of 5 minutes too |
 
 ## Own code, and why
 
 | Own code | Reason |
 | --- | --- |
+| Provider for Algolia | Medusa has an official way to write one and none is ready ("Why a provider") |
+| `seed` and `consume` | Medusa's helpers `graphSeed` and `graphConsume` read plain fields. Ours add words, packages, and pages of another program |
 | Extra words | Algolia has no parts of words in Dutch compounds that fit our dishes, and synonyms need whole words. The lists exist and are tuned to this menu |
 | Search client with a fallback | react-instantsearch takes any client; a switch between two sources is not in it |
 | Magnifier, typing words | The shop's own movement |
 
-## Contract points this part relies on
+## Where the contracts settle it
 
-Reported to the lead: waiting for P03, P06 and the first group of P11; the setup of Medusa's Search Module with Dutch in `medusa-config.ts`; an address for the page records; an address for search words; the rewrite of `/?s=` in `proxy.ts`; the old parameter `_site_type`.
+| Subject | Contract |
+| --- | --- |
+| Both lists, their providers, the event, the name in front, the keys, the full and partial rebuild | store-api.md, "Search" |
+| The lines for `medusa-config.ts` | tasks.md of the lead, L009 |
+| `GET /internal/search-pages` and `readSearchList` | between-parts.md |
+| `POST /search/words`, the limit "Own search" | store-api.md |
+| `/?s=` shown by a rewrite to `/zoeken/`, and `_site_type` | machine-addresses.md; the lead places the rewrite (L010) |
+| The cookies `_ALGOLIA` and `mino_algolia_attribution` belong to P26 | store-api.md, "Cookies of the shop's address" |
+| The order at Algolia is sent by P26 (`send-algolia-order`) | workflows.md, "Reports, Google and statistics" |
 
 ## Constitution check
 

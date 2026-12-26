@@ -79,6 +79,10 @@ It also builds the dish and package half of FR-055 (edit, preview, publish, rest
 29. **Given** an exported file, **When** it is imported again unchanged, **Then** nothing changes.
 30. **Given** an order whose held choice stock does not fit the order any more, **When** the check runs, **Then** it is put right once, or staff get an alert.
 
+### Fresh or packaged
+
+31. **Given** a dish, **When** the owner sets "Verzegeld of verpakt" to yes, no or "Volgens de categorie", **Then** the cart, the checkout and the order show the text on the cooling-off period that belongs to it (P13). A drink counts as sealed when nothing is chosen, every other dish as fresh.
+
 ## Edge cases
 
 - A dish that is in a package is deleted: refused with the names of the packages. It can always be made a draft.

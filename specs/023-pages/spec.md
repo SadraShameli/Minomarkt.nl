@@ -13,8 +13,9 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 From [coverage.md](../001-nextjs-shop/coverage.md):
 
 - `FR-057`, `SC-007`, live value `Pages`
-- `Shop, company, opening hours, services and pages`: `404 Error Title`, `404 Error Description`, `Pages`, `Product Overview Page`, `Menupagina`, `Winkelpagina`, `Contactpagina`, `Cateringpagina`, `Kennisbank pagina`, `Cookiebeleid`
+- `Shop, company, opening hours, services and pages`: `404 Error Title`, `404 Error Description`, `Pages`, `Product Overview Page`, `Menupagina`, `Winkelpagina`, `Pagina Over ons`, `Contactpagina`, `Cateringpagina`, `Kennisbank pagina`, `Cookiebeleid`
 - Page blocks: `Accordion`, `Company details`, `Counter`, `Hero header compact`, `Image grid`, `Knowledge base`, `Latest articles`, `Ordering facts`, `Photo gallery`, `Shop hero`, `Slider quote`, `Split content`, `Split icon`
+- `Anchor of every block`
 - `WhatsApp as a way to contact, in the footer and on Contact`
 - `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`
 
@@ -83,7 +84,7 @@ FR-057 also names the menu book and the six menu designs. Their screens are made
 | A quote without text, or with emoji | Skipped; emoji are not shown on the home page |
 | Fewer dish photos chosen than asked | The menu opening shows what is chosen; none: no photos |
 | A page number that is too high | The last page |
-| A topic without articles | Not offered. Its own address shows the empty state |
+| A topic without articles | Not offered. Its old address goes to the articles with that topic chosen, which shows the empty state |
 | The search service gives no answer | Kennisbank says so and keeps topics and pages working |
 | Company data or hours missing | That line is left out |
 | A page is unpublished | 404, and its links in menus are left out |
@@ -91,4 +92,4 @@ FR-057 also names the menu book and the six menu designs. Their screens are made
 
 ## Out of this part
 
-Dishes, order page, menu card and packages (P11), cart and welcome page (P12), checkout (P13), account (P14), search page (P15), forms (P22), menu board and designs (P24), titles for Google, structured data, sitemap and news feed (P25), cookies, map and measuring (P26), and the texts themselves, which the move brings (P30).
+Dishes, order page, menu card and packages (P11), cart and welcome page (P12), checkout (P13), account (P14), search page (P15), forms (P22), menu board and designs (P24), titles for Google, structured data, sitemap and news feed (P25), cookies, map and measuring (P26), the texts of the two legal pages (P29), and all other texts, which the move brings (P30).

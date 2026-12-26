@@ -2,9 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md)
 
-**Follows**: [store-api.md](../001-nextjs-shop/contracts/store-api.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [data-model.md](../001-nextjs-shop/data-model.md) (module `people`), [content.md](../001-nextjs-shop/contracts/content.md)
-
-Places marked **G1** and so on use text that the contracts do not have yet. They are listed under "Contract points". A task that needs one starts when the lead has changed the contract.
+**Follows**: [store-api.md](../001-nextjs-shop/contracts/store-api.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [data-model.md](../001-nextjs-shop/data-model.md) (module `people`), [content.md](../001-nextjs-shop/contracts/content.md), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md)
 
 ## Every sign-in way: what Medusa does, what is ours
 
@@ -21,10 +19,10 @@ Read on 26 December 2026 in the published packages `@medusajs/medusa`, `auth`, `
 | Forgotten or first password | Reset only for an address that already has an `emailpass` identity. Fixed at 15 minutes. For any other address it does nothing and still answers 201 | `one_time_link` with kind `set_password`, 24 hours as today. Customers who came by link, by Google or with an old password have no `emailpass` identity, so Medusa's reset would never reach them. One way for everybody |
 | Change of password | `updateProvider` of the auth module saves the new hash | Asking the current password, and signing out the other devices |
 | Change of email address | Nothing. `POST /store/customers/me` has no field for the address | `email_change` and `email_undo` links; customer and `emailpass` identity change together, under a lock on the address |
-| Signing out everywhere | Only for server sessions, and only after a password change. A token in a cookie stays valid until it ends: `authenticate` does not compare it with the change | A moment per customer, `sessions_valid_after`, the same idea as P03 has for staff. A token made before it is refused (G3) |
+| Signing out everywhere | Only for server sessions, and only after a password change. A token in a cookie stays valid until it ends: `authenticate` does not compare it with the change | A moment per customer, `sessions_valid_after`, the same idea as P03 has for staff. A token made before it is refused |
 | Second step | Built in | Not used for customers; only staff need it |
 
-### One door for all ways (G1)
+### One door for all ways
 
 Every way ends in the workflow `finish-sign-in`. So the limits, the linking and the token exist once. The site calls our own addresses under `/store/shop/account`. They use Medusa's auth module, its providers and its workflows inside Medusa. Medusa's own `/auth/customer/*` and `/auth/verification/*` stay closed for customers, so no token goes around the limits.
 
@@ -44,15 +42,15 @@ Every way ends in the workflow `finish-sign-in`. So the limits, the linking and 
 | "Ingelogd blijven" ticked | 14 days | Cookie and token 14 days |
 | Not ticked, link or Google | Until the browser closes, at most 2 days | Cookie until the browser closes, token 2 days |
 
-The token is made with Medusa's public `generateJwtToken` and holds the same fields as Medusa's own, so Medusa's `authenticate` accepts it. Medusa's own route cannot do this: it has one length for customers and staff together. The cookie is `HttpOnly`, `Secure`, `SameSite=Lax`, and is written only by `server/session.ts`. There is no refresh; today has none either. `endSessions(customer)` in `workflows/account/customer-token.ts` sets `sessions_valid_after`; P21 uses it after a correction and before erasing.
+The token is made with Medusa's public `generateJwtToken` and holds the same fields as Medusa's own, so Medusa's `authenticate` accepts it. Medusa's own route cannot do this: it has one length for customers and staff together. The cookie `__Host-mino_customer` is `HttpOnly`, `Secure`, `SameSite=Lax`, and is written only through `writeSession` and `clearSession` of `server/session.ts` (P06). No other part calls these two. There is no refresh; today has none either. `endSessions(customerId)` in `workflows/account/customer-token.ts` sets `sessions_valid_after`; P21 uses it after a correction and before erasing.
 
-Every address that reads a customer uses `requireCustomer` (P03, G3): Medusa's `authenticate`, and then the comparison of the token's `iat` with `sessions_valid_after` in the database.
+Every address that reads a customer uses `requireCustomer` (P03): Medusa's `authenticate`, and then the comparison of the token's `iat` with `sessions_valid_after` in the database.
 
 ## What is used first
 
 | Need | Existing solution | Left for us |
 | --- | --- | --- |
-| Name, phone | `GET` and `POST /store/customers/me` | Display name in `customer_profile` (G3) |
+| Name, phone | `GET` and `POST /store/customers/me` | Display name in `customer_profile` |
 | Addresses, one default | `/store/customers/me/addresses`; `is_default_shipping` is the default, and the database allows one per customer | Checks and texts; the label is `address_name` |
 | Order again | Official `re-order` example as pattern. It copies old prices and makes a new cart, so only its shape is used | `order-again`: into the current cart, today's prices, names what is missing |
 | Saved dishes | P11: address, heart and tile | The page with search, kind and paging |
@@ -101,6 +99,8 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | Files | Holds |
 | --- | --- |
 | `modules/old-password/`, `modules/sign-in-link/` | The two providers |
+| `modules/people/service.ts` | The service of the module `people`. P02 makes it empty with its tables; after that it is this part's |
+| `subscribers/account/` | The one listener of this part |
 | `workflows/account/` | All workflows of this part, one file each |
 | `api/store/shop/account/`, `api/store/shop/me/route.ts`, `me/{orders,points,messages,pickup-time,claim}/`, `api/store/shop/orders/[id]/again/`, `api/store/shop/privacy/`, `api/store/shop/postcode/` | Routes. `me/dishes` and `me/allergens` are P11's |
 | `api/rules/account.ts` | Which of these need a customer, and their limits |
@@ -117,19 +117,22 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `/account/bestellingen/`, `/account/bestelgegevens/<number>/` | Orders, one order |
 | `/account/loyaliteit/`, `/account/verlanglijst/` | Points, saved dishes |
 | `/account/bewerken/`, `/account/adres/`, `/account/voorkeuren/` | Details, addresses, preferences |
-| `/account/lost-password/` | Forgotten and new password (G4) |
-| `/account/link/` | Page after a link in a mail (G4) |
-| `/account/google/` | Return from Google (G4) |
-| `/account/opnieuw/` | Orders again from a link, then goes to the cart (G4). The old address in mails is passed on to it |
+| `/account/lost-password/` | Forgotten and new password |
+| `/account/link/open` | Where a link in a mail arrives. It moves the code into the cookie `__Host-mino_account_link` and goes to the next address |
+| `/account/link/` | Page after a link in a mail |
+| `/account/google/` | Return from Google |
+| `/account/opnieuw/` | Orders again from a link, then goes to the cart. The old address in mails goes there |
+| `/account/orders/`, `/account/view-order/<number>/`, `/account/edit-account/`, `/account/edit-address/`, `/account/customer-logout/` | Old addresses: one step to the page that replaces them. Signing out asks one press |
 
 ### Sections of others in the account
 
 | Section | Data and part on the page | Frame and place |
 | --- | --- | --- |
 | Allergens, with consent | P11 `features/dish` | P14, preferences |
+| Question about allergens that moved from the old shop | P14; the answer goes through `POST /me/allergens` of P11 | P14, above every account page until it is answered |
 | Tile of a saved dish, heart | P11 `features/menu` | P14, saved dishes |
 | Lines, amounts and state of an order | P13 `features/order` | P14, one order |
-| Newsletter: what happens at Brevo | P22 | P14 shows the switch and calls the workflow (G6) |
+| Newsletter: what happens at Brevo | P22 | P14 shows the switch and calls `set-newsletter` |
 | Receipt of an order | P18 | Slot in one order |
 | Writing a review | P11 `features/reviews` | Slot in one order |
 | Name or "Inloggen" in the header | P14, in the place `account` of `slots.tsx` (P05) | The lead adds the line at the merge |
@@ -149,8 +152,36 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `claim-orders` | Per order, then points of the customer | The order gets its guest back |
 | `order-again` | Cart | The cart gets its old lines |
 | `ask-privacy`, `confirm-privacy` | None | The request row goes away |
+| `make-account-from-order` | Address, then order | The new customer is removed again and the order gets its guest back |
 
-The address in a lock is `address:<email_key>`, never the address itself (G5). Every mail goes through `queueMessage`, in the same workflow as the change, with the key `account:<kind>:<link id>`. So this part needs no subscriber.
+The address in a lock is `address:<email_key>`, never the address itself. Every mail goes through `queueMessage`, in the same workflow as the change, with the key `account:<kind>:<id>`: the link, request, change or customer that events-and-messages.md names per kind.
+
+### Messages and alerts of this part
+
+| Moment | Mail | Alert |
+| --- | --- | --- |
+| Link to sign in; for a new address; for staff without a customer account | `sign_in_link`, `sign_in_link_new`, `sign_in_link_staff` | |
+| New account by a link, Google or a password link | `account_created` | `account_new` |
+| Account made for an order | Only `sign_in_link_checkout`, not `account_created` | `account_new` |
+| Link for a password; password changed | `password_reset`; `password_changed` | `password_changed`, when it went through a link |
+| Confirming an address before adding orders | `email_confirm` | |
+| Another address: to the old one, to the new one, after an undo | `email_change_notice`, `email_change_confirm`, `email_changed` | `email_by_hand`, when the old one could not be put back |
+| Copy or erasing asked; confirmed | `privacy_confirm_copy`, `privacy_confirm_erase` | `privacy_request` |
+
+### An account for an order that asked for one
+
+Today's shop has this moment (`GuestCheckout.php`): an order that is paid and has the mark `_mino_account_opt_in` gets an account, and the mail "Je inloglink" goes out. No screen of today sets the mark, so nothing starts it. It is built the same way: a listener of `shop.order.received` starts `make-account-from-order` when `order_record` has "wants an account" and no customer.
+
+| Situation | What happens |
+| --- | --- |
+| No usable address, or longer than 100 characters | Nothing; the mark goes away |
+| The address has no account | The account is made with name and phone of the order, the order goes to it, and `sign_in_link_checkout` brings a link of the kind `sign_in`. The address counts as confirmed only after that link is used |
+| The address has an account | The order stays a guest order and shows up under "eerdere bestellingen" in the account. No mail |
+| The same event twice, or two orders of one address together | One account, by the lock on the address |
+
+### Allergens that moved from the old shop
+
+The old shop kept no consent. The list moves with an empty time and keeps warning. As long as the time is empty, every account page shows the question of the spec on top. Yes writes the time and the text; no deletes the list. Both buttons look equal, nothing is chosen beforehand, and without an answer the question comes back at the next visit. It never closes the way to orders or details.
 
 ## Limits and faults
 
@@ -172,18 +203,18 @@ The address in a lock is `address:<email_key>`, never the address itself (G5). E
 | Mail cannot be saved | "We konden de bevestigingsmail niet versturen. Je e-mailadres is niet gewijzigd. Probeer het later opnieuw." The change does not start |
 | Postcode.eu gives no answer in 5 seconds, or has no key | "Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in." |
 | Signed in as somebody else in another tab | The form holds a sign of its owner. "Je bent intussen met een ander account ingelogd. Er is niets opgeslagen." |
-| Signed out in the meantime | Sign-in page with "Je was intussen uitgelogd. Log in, dan ga je verder waar je was.", and then back to the same page |
+| Signed out in the meantime | Sign-in page with "Je was intussen uitgelogd. Log in, dan ga je verder waar je was.", and then back to the same page. What was typed waits in the tab as `mino-form-draft`, at most 1 hour, never a password |
 | Medusa gives no answer | The page keeps what was typed and shows the general sentence |
 
 ## Privacy and safety
 
-- A code from a link is never in a log, in Sentry, in a measuring event or in the address of the page that is shown. The first request puts it in an `HttpOnly` cookie and goes on to a clean address, with `Referrer-Policy: no-referrer`.
+- A code from a link is never in a log, in Sentry, in a measuring event or in the address of the page that is shown. The first request puts it in the cookie `__Host-mino_account_link` (at most 1 hour, `HttpOnly`) and goes on to a clean address, with `Referrer-Policy: no-referrer`.
 - Opening a link changes nothing. A button does. So a mail program that opens links by itself cannot use one up.
 - The page after asking a link or a password is the same for a known and an unknown address, and the mail is sent after the answer, so time tells nothing either.
 - Account pages are never cached, and have `noindex`.
 - `POST /store/customers/me` accepts `metadata`. The site's schema does not pass it on, so a customer can never write there.
 - An address of a staff member without a customer account gets the mail `sign_in_link_staff` (P20) and no link.
-- Allergens are health data: P11 asks consent before saving.
+- Allergens are health data: P11 asks consent before saving, and this part asks it for the lists that moved.
 - A return address after signing in is one of a fixed list (`dashboard`, `checkout`, `adressen`, `voorkeuren`, `gegevens`), never a free address.
 
 ## Tests
@@ -204,21 +235,19 @@ Google's addresses are fixed inside Medusa's provider, so no pretend Google can 
 | `order-again`, `claim-orders` | The shop's own rules on packages, choices and points |
 | Client for Postcode.eu | One request; a package would be larger than the code |
 
-## Contract points
+## Where the contracts settle it
 
-Reported to the lead. None is solved inside this part.
-
-| | Point |
+| Subject | Contract |
 | --- | --- |
-| G1 | `store-api.md`: own addresses for every sign-in way; `/auth/customer/*`, `/auth/verification/*` and `/auth/token/refresh` closed for customers |
-| G2 | `store-api.md`: `/me/reorder` and `/orders/:id/again` do the same; `/orders/:id/again` stays. `workflows.md` and `shared-types.md`: `order-again` and `OrderAgain` |
-| G3 | `data-model.md`: `customer_profile` gets display name, confirmed address and `sessions_valid_after`. `requireCustomer` belongs to P03 |
-| G4 | `machine-addresses.md`: the password, link and Google addresses, the link to order again in old mails, and WooCommerce's old account addresses |
-| G5 | `workflows.md`: the account workflows and the lock `address:<email_key>` |
-| G6 | `workflows.md`: `set-newsletter` of P22, `ask-privacy`, and what P21 starts after the request is confirmed |
-| G7 | `shared-types.md`: missing `ShopProblem` codes for accounts |
-| G8 | `data-move.md`: open undo links, Google numbers, and the two old places of an address |
-| G9 | `roadmap.md`: P14 also waits for P04 and P06; `server/session.ts` has no owner |
+| Own addresses for every way to sign in; Medusa's `/auth/customer/*`, `/auth/verification/*` and `/auth/token/refresh` closed | store-api.md, "Account" and "Medusa's own addresses" |
+| `/orders/:id/again` is the only address to order again; `order-again`, `OrderAgain` | store-api.md, "One order"; workflows.md; shared-types.md |
+| Display name, confirmed address and `sessions_valid_after` in `customer_profile`; `requireCustomer` is P03's | data-model.md, `people`; between-parts.md, "From P03" |
+| New and old account addresses | machine-addresses.md, "Addresses for visitors" |
+| The account workflows and the lock `address:<email_key>` | workflows.md |
+| `set-newsletter` (P22). After `confirm-privacy` the event `shop.privacy.confirmed` goes out, and P21 starts `export-person` or `erase-person` | workflows.md; events-and-messages.md |
+| Codes for accounts, among them `link_used`, `link_expired`, `link_unknown`, `google_unconfirmed`, `mail_limit`, `message_off` | shared-types.md, "`ShopProblem`" |
+| Open undo links, Google numbers, the two old places of an address, allergens without consent | data-move.md, row 7 |
+| Cookies and `mino-form-draft` | store-api.md, "Cookies and storage" |
 
 ## Constitution check
 

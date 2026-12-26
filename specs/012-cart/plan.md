@@ -6,7 +6,7 @@ Nothing here was run. Facts about today's shop come from its code, facts about M
 
 ## Contracts it follows
 
-[workflows.md](../001-nextjs-shop/contracts/workflows.md), "Cart"; [hooks.md](../001-nextjs-shop/contracts/hooks.md); [store-api.md](../001-nextjs-shop/contracts/store-api.md), everything under `/cart` except `/details` and `/place`, which are P13's; [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), `CartView`, `Amounts`, `ShopProblem`; [money-rules.md](../001-nextjs-shop/money-rules.md), M9, M10, M15, M17.
+[workflows.md](../001-nextjs-shop/contracts/workflows.md), "Cart"; [hooks.md](../001-nextjs-shop/contracts/hooks.md); [store-api.md](../001-nextjs-shop/contracts/store-api.md), everything under `/cart` except `/details` and `/place`, which are P13's; [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), `CartView`, `Amounts`, `ShopProblem`; [money-rules.md](../001-nextjs-shop/money-rules.md), M9, M10, M15, M17; [between-parts.md](../001-nextjs-shop/contracts/between-parts.md), `readCartView`, `OrderActions`, the places in the frame.
 
 ## What is used first
 
@@ -65,7 +65,7 @@ The whole cart in one answer means one round trip per change. That is how SC-004
 
 | Subject | Rule |
 | --- | --- |
-| Cookies | Cart id in an `HttpOnly` cookie that lives as long as the setting. A second cookie, readable by scripts, holds only the number of items and a changing mark, so the header and other tabs know that something changed |
+| Cookies | Cart id in `__Host-mino_cart`, `HttpOnly`, for `ordering.cartDays` (2 days), with an account `ordering.cartDaysAccount` (7). A second cookie, `mino_cart_count`, readable by scripts and with the same period, holds only the number of items and a changing mark, so the header and other tabs know that something changed |
 | Making a cart | Only at the first dish, package or remembered offer. Looking at the empty cart makes none |
 | Count | Single dishes by amount, each package as one, as today |
 | Who may read a cart | The cookie, and for a cart of an account also the sign-in. Anything else counts as unknown |
@@ -73,6 +73,8 @@ The whole cart in one answer means one round trip per change. That is how SC-004
 | Extras | First the linked dishes of what is in the cart, then drinks and desserts in turn per kind; not what is already in it; only visible dishes that can be ordered and have a photo; at most 6 |
 | Coupon order | Typed code first in any case; the welcome offer only when no other coupon is there; points next to every coupon |
 | Points in the overview | "Nog 12 punten tot € 2,50 korting" with a progress bar, "Je hebt 80 Mino Punten. Wissel ze in voor € 4,00 korting.", "Met deze bestelling spaar je 18 Mino Punten (€ 0,90)." |
+| Cooling-off period | `CartView` holds the answer of `coolingOff` in `packages/shared`: `none`, `part` with the names of the dishes, or `all`. The cart shows no text about it; the checkout does (P13) |
+| An ordered cart | `GET /cart/:id` gives `cart_already_ordered` with the private address of the order |
 | Closed checkout | While the cart has a problem that ordering would refuse. The reason is shown as text next to the button, not only by a grey button |
 | Focus | After removing: the bin of the next line, or the title. After undo: the bin of the line that is back. When a button goes off at 1 or 99: the other button |
 
@@ -86,7 +88,7 @@ The whole cart in one answer means one round trip per change. That is how SC-004
 | Used by this person, over account, email and phone; used up in total | `coupon_used` | Kortingscode "X" is al zo vaak gebruikt als mag. |
 | Stands alone | `coupon_stands_alone` | Kortingscode "X" is al toegepast en werkt niet samen met een andere kortingscode. X is the coupon that stands alone. |
 | Only for certain dishes or categories | `coupon_not_for_these` | Kortingscode "X" geldt niet voor de producten in je winkelmandje. |
-| Already in the cart | see "Contract points" | Kortingscode "X" is al toegepast. |
+| Already in the cart | `coupon_already_added` | Kortingscode "X" is al toegepast. |
 | Empty field | checked on the page | Voer een kortingscode in. |
 
 A person is only fully known in the checkout. The cart checks what it knows (the account); P02's `validate` hook checks everything again when the order is placed.
@@ -95,7 +97,7 @@ A person is only fully known in the checkout. The cart checks what it knows (the
 
 | What | Handling |
 | --- | --- |
-| Ajax cart 300, Ajax bundle 60, Ajax coupon 30, each in 10 minutes | On the routes through `api/rules/cart.ts` |
+| Ajax nonce 120 for making a cart, Ajax cart 300, Ajax bundle 60, Ajax coupon 30, each in 10 minutes | On the routes through `api/rules/cart.ts` |
 | Medusa gives no answer | Message, the cart on the screen stays, reading again before the next change |
 | Two tabs or two devices | P02's lock per cart; the last answer wins on the screen |
 | The cart changes while a page is read | The provider compares the mark in the cookie and reads again |
@@ -109,9 +111,15 @@ A person is only fully known in the checkout. The cart checks what it knows (the
 | Extras | Medusa has no linked dishes with a fallback on drinks and desserts |
 | Refusal texts | Medusa's messages are English and not made for customers |
 
-## Contract points this part relies on
+## Where the contracts settle it
 
-Reported to the lead: waiting for P03, P06 and the first group of P11; a place for providers in `slots.tsx`, and the owner of the texts per code; `CartView` with preorder, first pickup time, points and changes; codes for a line that is gone and a coupon that is already there; blocks that take other blocks of their page along.
+| Subject | Contract |
+| --- | --- |
+| The places `providers`, `cartCount` and `messagesFromCart` | between-parts.md, "Places in the site's frame" |
+| The texts per code: this part has `components/problem-text/cart.ts`, for the dishes, limits, coupons and points; P11 uses it too | shared-types.md, "Rules" |
+| `CartView` with preorder, first pickup time, points, changes and the cooling-off period | shared-types.md, "`CartView`" |
+| The codes `line_gone`, `package_gone` and `coupon_already_added` | shared-types.md, "`ShopProblem`" |
+| A screen block shows the other blocks of its page itself; every block has "Anchor" | content.md, "Page blocks" |
 
 ## Constitution check
 

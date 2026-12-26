@@ -2,16 +2,16 @@
 
 **Plan**: [plan.md](plan.md) | **Spec**: [spec.md](spec.md) | All paths are under `shop/`, except those that start with `specs/`, and those that start with `assets/` or `views/` in "Does": they are the current shop and are only read
 
-Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with the other `[P]` tasks whose "waits for" is done. P05 and P06 are merged before this part starts and are not repeated. A task that needs another part names its task or the part, so the rest of this part does not wait for it.
+Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with the other `[P]` tasks whose "waits for" is done. Every task waits for P05-T004 to T009 and T014. "Waits for" names what comes on top of that, as in [roadmap.md](../001-nextjs-shop/roadmap.md), "Exact waits". The number T026 is no longer used: the topic page is a redirect of P25.
 
 ## Order
 
 | Group | Tasks |
 | --- | --- |
 | First | T001 |
-| Blocks, side by side | T002 to T010, T011 after P02 |
+| Blocks, side by side | T002 to T011 |
 | After T001, side by side | T012, T013, T032, T033 |
-| Views, side by side after T012 and their blocks | T014 to T031; T015 and T017 before T016, T018 before T019 to T022, T023 before T022, T024 before T025, T027 before T028 and T029 |
+| Views, side by side after T012 and their blocks | T014 to T025, T027 to T031; T015 and T017 before T016, T018 before T019 to T022, T023 before T022, T024 before T025, T027 before T028 and T029 |
 | After all views | T034, then T035, then T036 |
 | Last | T037 |
 
@@ -19,11 +19,11 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P23-T001 Page, block and view**
   - Files: `apps/web/src/views/types.ts`, `pick-view.ts`, `index.ts`, `render-blocks.tsx`, `block-boundary.tsx`, and a first `<name>-view.tsx` per view
-  - Does: `BlockProps`, `PageContent`, the five rules of "Which view a page gets", blocks in their plain look with the title, text, lines, photos, actions and place of `views/blocks/section.twig`, and an error boundary per block. Each view gets its file at once, showing the plain look, and `index.ts` names them all; the task of a view takes over its own file, so no two tasks share one
-  - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Pages`, `Shop, company, opening hours, services and pages: Product Overview Page`, `Shop, company, opening hours, services and pages: Menupagina`, `Shop, company, opening hours, services and pages: Winkelpagina`, `Shop, company, opening hours, services and pages: Contactpagina`, `Shop, company, opening hours, services and pages: Cateringpagina`, `Shop, company, opening hours, services and pages: Kennisbank pagina`, `Shop, company, opening hours, services and pages: Cookiebeleid`
-  - Waits for: P06-T002 (`content/lists/made-views.tsx`)
+  - Does: `BlockProps`, `PageContent`, the five rules of "Which view a page gets", blocks in their plain look with the title, text, lines, photos, actions and place of `views/blocks/section.twig`, and an error boundary per block. It puts the "Anchor" of a block on the page as the name of its place, also for blocks of other parts, and leaves it out when it is empty; two blocks with one name get it once. Each view gets its file at once, showing the plain look, and `index.ts` names them all; the task of a view takes over its own file, so no two tasks share one
+  - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Pages`, `Shop, company, opening hours, services and pages: Product Overview Page`, `Shop, company, opening hours, services and pages: Menupagina`, `Shop, company, opening hours, services and pages: Winkelpagina`, `Shop, company, opening hours, services and pages: Pagina Over ons`, `Shop, company, opening hours, services and pages: Contactpagina`, `Shop, company, opening hours, services and pages: Cateringpagina`, `Shop, company, opening hours, services and pages: Kennisbank pagina`, `Shop, company, opening hours, services and pages: Cookiebeleid`, `Anchor of every block`
+  - Waits for: P06-T002, P06-T011, P06-T017, P06-T018
   - Done when: each page of the plan's table gets its view, also when the owner chose another page or left the choice empty
-  - Tests: `pick-view.test.ts`: each link chosen, empty, pointing to a page that is gone, screen block, plain page, password
+  - Tests: `pick-view.test.ts`: each link chosen, empty, pointing to a page that is gone, screen block, plain page, password; `render-blocks.test.tsx`: anchor filled in, empty and used twice
 
 ## Blocks
 
@@ -99,7 +99,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/blocks/ordering-facts/config.ts`, `OrderingFacts.tsx`, `ordering-facts.ts`
   - Does: the seven lines from the settings with the sentences of today: hours, blocks of minutes, first and last day, ways to pay in one sentence, parking, Thuisbezorgd
   - Lines: `Ordering facts`
-  - Waits for: P23-T001, P02 (settings)
+  - Waits for: P23-T001, P03-T022
   - Done when: a change of the pickup settings changes the sentences by itself; `ordering-facts.ts` can be used by the welcome page (P12)
   - Tests: `ordering-facts.test.ts`: one, two and three ways to pay, no Thuisbezorgd link, no hours
 
@@ -109,7 +109,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/app/(site)/page.tsx`, `apps/web/src/app/(site)/[...path]/page.tsx`
   - Does: home and every other page by its address; `notFound()` before anything is sent; cache by `page:<id>`; preview through P06; pages with a password never from the public cache
   - Lines: `FR-057`, `Pages`
-  - Waits for: P23-T001
+  - Waits for: P23-T001, P05-T029
   - Done when: each of the 15 pages of the inventory is found at its own address on the local shop and gets the right view or screen block
   - Tests: `tests/browser/pages-of-the-site/routes.spec.ts`: each page, unknown address, draft
 
@@ -133,9 +133,9 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P23-T015 Dishes on the home page**
   - Files: `apps/web/src/views/home/dishes/dish-show.tsx`, `dish-slide.tsx`, `dish-dots.tsx`, `dish-categories.tsx`, `use-dish-scroll.ts`, `dish-steps.ts`
-  - Does: the first layer: categories, one dish at a time with words, price and "Bestellen" (P11), arrows, dots, swipe, trackpad and scroll that stay together; photos one behind and two ahead are loaded; "1 van 6" for screen readers; `view_item_list` and `select_item` as today
+  - Does: the first layer: categories, one dish at a time with words, price and "Bestellen" (P11), arrows, dots, swipe, trackpad and scroll that stay together; photos one behind and two ahead are loaded; "1 van 6" for screen readers; `view_item_list` and `select_item` as today, through `features/measuring` (P26), which also sees when half a card is in view
   - Lines: `FR-057`
-  - Waits for: P23-T014, P11-T015, P26-T001 (events)
+  - Waits for: P23-T014, P11-T015, P26-T001
   - Done when: story 1, scenarios 1 to 4, hold at 390, 800, 900 and 1280 pixels and on a low screen
   - Tests: `dish-steps.test.ts`: place to dish, both ends, half step, other number of dishes; `tests/browser/pages-of-the-site/home-dishes.spec.ts`: category, arrows, keyboard, scroll place after a choice
 
@@ -151,7 +151,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/views/home/shop-layer.tsx`, `catering-layer.tsx`, `reviews-layer.tsx`, `steps-layer.tsx`, `google-stars.tsx`
   - Does: the four layers with their own entrances of `home/_entrance.scss`: photos that lift, facts that climb, stars that turn in, hours row by row, words of titles, row of articles. The clock turns, the pizza opens, the bag gets its receipt
   - Lines: `FR-057`
-  - Waits for: P23-T014, P13-T009 (`PickupStatus`), P26-T013 (`ShopMap`)
+  - Waits for: P23-T014, P13-T009, P26-T013
   - Done when: each layer looks as today and is left out when its block is empty; the photo of the reviews is the first favourite dish
 
 ## Shop, about, contact and catering
@@ -160,7 +160,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/views/parts/visit.tsx`, `questions.tsx`, `photo-strip.tsx`, `rest.tsx`
   - Does: hours, contact, status and map by the switches of the block Google map; questions with title, text, photo and link; the sliding photo row; the panel for blocks that are left
   - Lines: `FR-057`
-  - Waits for: P23-T002, P23-T006, P13-T009 (`PickupStatus`), P26-T013 (`ShopMap`)
+  - Waits for: P23-T002, P23-T006, P13-T009, P26-T013
   - Done when: each switch of the block Google map takes away only its own part
 
 - [ ] **P23-T019 [P] Shop page**
@@ -174,7 +174,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 - [ ] **P23-T020 [P] About us**
   - Files: `apps/web/src/views/about/about-view.tsx`, `collage.tsx`
   - Does: opening, offer with drawings, collage of three or photo row, reviews, questions, visit
-  - Lines: `FR-057`
+  - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Pagina Over ons`
   - Waits for: P23-T008, P23-T009, P23-T010, P23-T012, P23-T018
   - Done when: with 2, 3 and 5 photos the page looks as today
 
@@ -190,7 +190,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/views/catering/catering-view.tsx`, `request-steps.ts`, `catering-bar.tsx`
   - Does: opening with `RequestStart` of P22, whose date and number fill the request form, occasions, request with `RequestForm` of P22, "Zo werkt het", phone link, questions, reviews, and the own bar with "Bel ons" in P05's `PageBar`
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cateringpagina`
-  - Waits for: P23-T008, P23-T009, P23-T010, P23-T012, P23-T018, P23-T023, P22-T004, P22-T005, P22-T006
+  - Waits for: P23-T008, P23-T009, P23-T010, P23-T012, P23-T018, P23-T023, P22-T004 to P22-T006
   - Done when: story 3, scenarios 1, 2 and 4, hold; without scripts the start form leads to the request
   - Tests: `request-steps.test.ts`: two, three and four sentences, sentence with a number and a dot; `tests/browser/pages-of-the-site/catering.spec.ts`: values arrive in the form, the bar goes away at the form
 
@@ -219,13 +219,6 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for a word; without answer the list stays with a sentence above it
   - Tests: `find-articles.test.ts`: order of the search, no answer, nothing found
 
-- [ ] **P23-T026 [P] Topic page**
-  - Files: `apps/web/src/views/topic/topic-view.tsx`, `apps/web/src/app/(site)/kennisbank-onderwerp/[topic]/page.tsx`
-  - Does: name of the topic and its articles as cards
-  - Lines: `FR-057`
-  - Waits for: P23-T007
-  - Done when: the address of each current topic opens; an unknown one is 404
-
 - [ ] **P23-T027 [P] Article**
   - Files: `apps/web/src/views/article/article-view.tsx`, `article-text.tsx`, `related-articles.ts`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: opening with photo and dates, contents and reading line, text with each allowed element and its entrance, "Meer uit de kennisbank"
@@ -244,9 +237,9 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P23-T029 [P] Dishes and invitation below an article**
   - Files: `apps/web/src/views/article/article-order.tsx`, `article-dishes.ts`, `article-invitation.ts`, `article-view.tsx`
-  - Does: up to 4 dishes by the rule of the plan with the dish card of P11, and the two invitations
+  - Does: up to 4 dishes by the rule of the plan with the dish card of P11 and the best sold dishes per category of `Menu`, and the two invitations
   - Lines: `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`
-  - Waits for: P23-T027, P11-T008, the best sold dishes per category in `GET /menu` (contract point for the lead)
+  - Waits for: P23-T027, P11-T008
   - Done when: story 4, scenarios 3 and 4, hold
   - Tests: `article-dishes.test.ts`: only dishes, only categories, both, sold out, former address of a category; `article-invitation.test.ts`: chosen article, form without anchor
 
@@ -261,9 +254,9 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P23-T031 [P] Legal texts**
   - Files: `apps/web/src/views/legal/legal-view.tsx`, `legal-text.tsx`, `legal-print.css`
-  - Does: opening with lock or cookie, first slanted sentence as introduction, "Beheer toestemming", contents, entrances per kind of line, the places for the blocks Consent switches and Cookie list, printing as a plain document with all folds open
+  - Does: shows the texts that P29 writes: opening with lock or cookie, first slanted sentence as introduction, "Beheer toestemming", contents, entrances per kind of line, the places for the blocks Consent switches and Cookie list, printing as a plain document with all folds open
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cookiebeleid`
-  - Waits for: P23-T013, P26-T007 (its two blocks)
+  - Waits for: P23-T013, P26-T007
   - Done when: both pages look as today, also on paper
   - Tests: `tests/browser/pages-of-the-site/legal.spec.ts`: contents, link to the switches from the privacy page, print view
 
@@ -279,17 +272,17 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/app/(site)/not-found.tsx`, `apps/web/src/app/(site)/error.tsx`, `apps/web/src/views/missing/missing-view.tsx`, `sliced-dish.tsx`, `slices.ts`, `crumbs.tsx`, `missing-categories.tsx`, `apps/web/src/content/globals/error-pages.ts`
   - Does: the global with "404 Error Title" and "404 Error Description" (both needed, start values of today); the sliced dish between two fours, search field, categories with number and photo, link home; and the fault page in Dutch with "Opnieuw proberen" and phone
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: 404 Error Title`, `Shop, company, opening hours, services and pages: 404 Error Description`
-  - Waits for: P23-T001, P11-T003 (categories), P15-T015 (`SiteSearchField`)
+  - Waits for: P23-T001, P11-T003, P15-T015
   - Done when: story 6, scenarios 1, 2 and 4, hold; the answer of an unknown address is 404, never 200
   - Tests: `slices.test.ts`: nearest slice from a point, text for 1 and more; `tests/browser/pages-of-the-site/missing.spec.ts`: eat a dish with the keyboard, status text, search, reduced motion
 
 ## Joining and checking
 
 - [ ] **P23-T034 Titles and data for Google on these pages**
-  - Files: `apps/web/src/app/(site)/page.tsx`, `apps/web/src/app/(site)/[...path]/page.tsx`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`, `apps/web/src/app/(site)/kennisbank-onderwerp/[topic]/page.tsx`
+  - Files: `apps/web/src/app/(site)/page.tsx`, `apps/web/src/app/(site)/[...path]/page.tsx`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: calls the functions of P25 in each route: title, description, social picture, breadcrumb, structured data for page, article and questions
   - Lines: `FR-057`
-  - Waits for: P23-T012, P23-T026, P23-T027, P25-T009, P25-T010, P25-T013
+  - Waits for: P23-T012, P23-T027, P25-T009, P25-T010, P25-T013
   - Done when: each route gives its content to P25 and has no title or data of its own
 
 - [ ] **P23-T035 Speed of these pages**
@@ -303,7 +296,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `tests/browser/pages-of-the-site/all-pages.spec.ts`, `look.spec.ts`
   - Does: each page type on phone and computer: opens, no error, one `h1`, every link inside the shop works, accessibility tool of P05; pictures at 390 and 1280 pixels, ready to lie next to the current shop
   - Lines: `FR-057`, `SC-007`, `Pages`
-  - Waits for: P23-T035, P23-T015, P23-T016, P23-T019, P23-T020, P23-T021, P23-T022, P23-T023, P23-T025, P23-T026, P23-T028, P23-T029, P23-T030, P23-T031, P23-T032, P23-T033
+  - Waits for: P23-T035, P23-T015, P23-T016, P23-T019, P23-T020, P23-T021, P23-T022, P23-T023, P23-T025, P23-T028, P23-T029, P23-T030, P23-T031, P23-T032, P23-T033
   - Done when: every row of the plan's table "Pages" is in it, also the pages of other parts
   - Tests: itself
 
@@ -311,7 +304,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `specs/023-pages/checklists/pages-for-the-owner.md`
   - Does: per page type the address, where both pictures stand (outside git), what to look at, the differences on purpose, and a place for "goed" or a remark. The lead asks the owner as pages finish; each remark becomes a change in this part
   - Lines: `SC-007`, `FR-057`, `Pages`
-  - Waits for: P23-T036, and the pages of P11 to P15, P24 and P26
+  - Waits for: P23-T036, P11-T042, P12-T032, P13-T026, P14-T033, P15-T021, P24-T026, P26-T020
   - Done when: every public page type has a line, and the owner has approved each one
   - Tests: itself
 
@@ -319,7 +312,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 | Line | Task |
 | --- | --- |
-| `FR-057` | T001, T012 to T027, T030 to T037 |
+| `FR-057` | T001, T012 to T025, T027, T030 to T037 |
 | `SC-007` | T036, T037 |
 | `Pages` | T012, T036, T037 |
 | `Shop, company, opening hours, services and pages: 404 Error Title` | T033 |
@@ -328,10 +321,12 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 | `Shop, company, opening hours, services and pages: Product Overview Page` | T001 |
 | `Shop, company, opening hours, services and pages: Menupagina` | T001, T030 |
 | `Shop, company, opening hours, services and pages: Winkelpagina` | T001, T019 |
+| `Shop, company, opening hours, services and pages: Pagina Over ons` | T001, T020 |
 | `Shop, company, opening hours, services and pages: Contactpagina` | T001, T021 |
 | `Shop, company, opening hours, services and pages: Cateringpagina` | T001, T022 |
 | `Shop, company, opening hours, services and pages: Kennisbank pagina` | T001, T024 |
 | `Shop, company, opening hours, services and pages: Cookiebeleid` | T001, T031 |
+| `Anchor of every block` | T001 |
 | `Accordion` | T002 |
 | `Company details` | T003 |
 | `Counter` | T004 |

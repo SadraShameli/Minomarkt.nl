@@ -2,7 +2,7 @@
 
 **Plan**: [plan.md](plan.md) | **Spec**: [spec.md](spec.md) | All paths are under `shop/`, except those that start with `specs/`, and those that start with `assets/` or `src/ThirdParty/` in "Does": they are the current shop and are only read
 
-Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with the other `[P]` tasks whose "waits for" is done. P02, P05 and P06 are merged before this part starts and are not repeated. A task that needs P01's render service or P11 names it.
+Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with the other `[P]` tasks whose "waits for" is done. Every task waits for P05-T004 and P06-T010. "Waits for" names what comes on top of that, as in [roadmap.md](../001-nextjs-shop/roadmap.md), "Exact waits".
 
 ## Order
 
@@ -23,13 +23,13 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/features/menu-designs/words.ts`, `design-fields.ts`, `index.ts`
   - Does: the 110 words of the plan, typed, with filling in; the five kinds of settings (categories, products, text, toggle, image) as Payload fields with label and start value, and one schema that turns what is stored into values, with the start value for an empty text
   - Lines: `own settings and downloads as image PDF or bundle`, `Menu board`
-  - Waits for: P06
+  - Waits for: P06-T014
   - Done when: a design is described by one list, from which both its fields and its type follow; no word stands in a component
   - Tests: `words.test.ts`: filling in, singular and plural; `design-fields.test.ts`: empty text, toggle never set, dish that is gone, wrong value
 
 - [ ] **P24-T002 [P] Block Menu book**
   - Files: `apps/web/src/blocks/menu-book/config.ts`, `MenuBook.tsx`, `menu-settings.ts`, `sections.ts`
-  - Does: the ten fields of the plan with their conditions and today's help texts, turned into the settings of `MenuCard`; the list of sections for the header by the same rule
+  - Does: the ten fields of the plan, "Anchor" among them, with their conditions and today's help texts, turned into the settings of `MenuCard`; the list of sections for the header by the same rule of P11, which fills the place `menuSections`
   - Lines: `Menu book`
   - Waits for: P11-T026, P11-T029
   - Done when: story 5 holds; header and page name the same categories with the same places
@@ -53,7 +53,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/features/menu-designs/menu/menu-data.ts`, `menu-index.ts`, `menu-item.ts`, `business.ts`, `fact.ts`, `load-designs.ts`
   - Does: turns the menu, the settings and the published designs into today's shapes: categories with direct and lower dishes, sizes, prices, extra prices, facts by the five known choice groups, titles from names ("Pizza's & meer"), hours joined per day, no preorders. Reads through the two doors of P06
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`
-  - Waits for: P24-T001
+  - Waits for: P24-T001, P06-T016, P11-T002
   - Done when: the shapes hold the same content as `MenuBoardPayload` for the same dishes; a changed price is there within a minute
   - Tests: `menu-index.test.ts`: titles for 1, 2, 3 and 5 categories and for kinds of one name; `menu-item.test.ts`: sizes, extra price of a side, text that only repeats the name; `business.test.ts`: hours that are equal, closed day
 
@@ -63,7 +63,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/features/menu-designs/format/screen-format.ts`, `print-page.ts`, `file-type.ts`, `apps/web/src/features/menu-designs/designs.css`, `apps/web/src/features/menu-designs/kit/surface.tsx`, `apps/web/src/features/menu-designs/designs/registry.ts` with a first folder per design
   - Does: the four formats of the plan, paper sizes, tokens of light and dark, smallest letters, the surface that gives a screen its own size apart from the theme's phone values, and the list of the six designs, each with one empty screen at the start; the task of a design takes over its own folder
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`, `Light and dark choice on the menu board`
-  - Waits for: P05
+  - Waits for: P05-T001
   - Done when: an empty screen of each format has the right pixels in a browser window of any width, light and dark
 
 - [ ] **P24-T007 [P] Letters that fit**
@@ -183,9 +183,9 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P24-T021 Address of a file**
   - Files: `apps/web/src/app/(site)/menu-bestanden/[file]/route.ts`, `apps/web/src/features/menu-designs/files/make-file.ts`, `file-names.ts`, `file-store.ts`
-  - Does: the five steps of the plan: name to design, check, render service, answer with the right kind and name; the same file made once; limit per visitor
+  - Does: the five steps of the plan: name to design, check, render service, answer with the right kind and name; the same file made once; the limit "Menu files" per visitor
   - Lines: `own settings and downloads as image PDF or bundle`
-  - Waits for: P24-T020, P01-T007 (render service), the limit and the address from the lead
+  - Waits for: P24-T020, P01-T007, P03-T008
   - Done when: each kind of file can be saved from the address bar on the local shop, with the names of today; a made-up name gives 404 and starts nothing
   - Tests: `file-names.test.ts`: every design and screen, dark, made-up names; `make-file.test.ts` with a pretend render service: ready, busy, photo missing, gone, two asking at once
 
@@ -201,7 +201,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P24-T023 Block Menu board**
   - Files: `apps/web/src/blocks/menu-board/config.ts`, `MenuBoard.tsx`, `apps/web/src/features/menu-designs/board/board-page.tsx`
-  - Does: the whole page: opening with drawing and the sentence of today, board, receipt beside it, waiting shapes, fault with "Opnieuw proberen", no published design, other blocks below, P05's `NoOrderBar`, `noindex` as today through P25
+  - Does: the field "Anchor", and the whole page: opening with drawing and the sentence of today, board, receipt beside it, waiting shapes, fault with "Opnieuw proberen", no published design, other blocks below, P05's `NoOrderBar`, `noindex` as today through P25
   - Lines: `Menu board`, `Light and dark choice on the menu board`
   - Waits for: P24-T017, P24-T018, P24-T019, P24-T022
   - Done when: the page of today and the new one lie side by side at 390, 1024 and 1440 pixels without a difference that is not on the list

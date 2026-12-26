@@ -14,6 +14,7 @@
 - [ ] CHK006 Is it clear when the own search takes over, in seconds, and when it stops again? [Algolia is down]
 - [ ] CHK007 Are the known differences between both searches allowed only when written down? [Algolia is down]
 - [ ] CHK008 Is every way a record can change or disappear covered, also through a category or a package? [Search refresh]
-- [ ] CHK009 Is it impossible that the nightly refresh empties the list? [Search refresh]
+- [ ] CHK009 Is it impossible that a rebuild empties the list, also when Medusa, the site or Algolia gives no answer halfway? [Search refresh; plan, "What `seed` gives"]
+- [ ] CHK012 Is it clear who knows the name of the list in use, and what an open page does after a rebuild? [plan, "Name of the list"]
 - [ ] CHK010 Is it excluded that the old and the new shop write to the same list? [FR-078]
 - [ ] CHK011 Is it clear that price and availability come from the shop? [FR-008]

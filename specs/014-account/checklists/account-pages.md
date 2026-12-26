@@ -14,7 +14,7 @@ The reviewer ticks a line when the documents answer it. A tick says nothing abou
 
 ## Clear
 
-- [ ] CHK006 Is there one default address, and one place where it is kept? [scenario 6.3, G8]
+- [ ] CHK006 Is there one default address, and one place where it is kept? [scenario 6.3; data-move.md]
 - [ ] CHK007 Is it clear who chooses the preferred time beforehand in the checkout? [scenario 6.5]
 - [ ] CHK008 Is it clear which orders can be added, and that points come once? [story 5]
 

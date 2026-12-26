@@ -2,9 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md)
 
-**Follows**: [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Ordering and paying"), [store-api.md](../001-nextjs-shop/contracts/store-api.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [money-rules.md](../001-nextjs-shop/money-rules.md) M3, M4, M12, M13, M14, M17, M18
-
-Places marked **K1** and so on use text that the contracts do not have yet. They are listed under "Contract points". A task that needs one starts when the lead has changed the contract.
+**Follows**: [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Ordering and paying"), [store-api.md](../001-nextjs-shop/contracts/store-api.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [money-rules.md](../001-nextjs-shop/money-rules.md) M3, M4, M12, M13, M14, M17, M18, [between-parts.md](../001-nextjs-shop/contracts/between-parts.md)
 
 This part changes no money and no booking itself. It reads, asks the workflows of P02 to act, and shows the answer.
 
@@ -14,10 +12,11 @@ This part changes no money and no booking itself. It reads, asks the workflows o
 | --- | --- | --- |
 | Making an order, paying, cancelling | Workflows of P02 on Medusa's cart, order and payment modules | Routes that check who asks, and the texts |
 | Days and times | `modules/pickup/times.ts` of P02 (P02-T032), one function for the list and for the check at ordering | Turning them into `PickupDay` for this cart and customer |
-| Reading an order | Medusa's `query.graph` over order, own record, booking and payments | `OrderView` with what is possible now (K2) |
+| Reading an order | Medusa's `query.graph` over order, own record, booking and payments | `readOrderView`: `OrderView` with what is possible now |
 | Typing and checking | react-hook-form with zod, Server Actions, shadcn Field | Texts, focus on the first mistake |
 | Typed card details | Mollie Components: Mollie's own script `js.mollie.com/v1/mollie.js`, as the live shop uses now | Putting the four fields in our Field |
 | Phone numbers | `phone.ts` in `packages/shared` on `libphonenumber-js` | |
+| Cooling-off period | `coolingOff(lines)` in `packages/shared` (P02); `CartView` and `OrderView` hold its answer | The text per answer |
 | Amounts, coupon, points in "Jouw bestelling" | Exported by P12 | Place |
 | Open or closed | `OpeningStatus` and `opening-text.ts` of P05 | The hint for today, and the answer `GET /status` |
 | New state while the page is open | Next.js `router.refresh()` with a timer | When to ask. The live connection of the dashboard is for staff and asks a sign-in |
@@ -49,7 +48,7 @@ This part changes no money and no booking itself. It reads, asks the workflows o
 
 | Own component | Reason |
 | --- | --- |
-| `CardFields` | Card numbers may only be typed in Mollie's own frames. No component of shadcn or React from Mollie exists. The part only loads the script, places four frames in Field, and asks for a token |
+| `CardFields` | Card numbers may only be typed in Mollie's own frames. No component of shadcn or React from Mollie exists. The part only loads the script `js.mollie.com/v1/mollie.js`, only when the customer chooses the card, places four frames in Field, and asks for a token. It needs Mollie's profile number and whether Mollie is in test mode: both are in `GET /settings`, group `keys` |
 | `CheckoutSteps` | Three links in the header that follow the page and show what is filled in. shadcn has no stepper. The dark shape moves with Motion's `layoutId`; what is in view comes from Motion's `useInView` |
 | `OrderSteps` | Four steps of an order, see "Progress" |
 
@@ -68,6 +67,7 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `components/problem-text/checkout.ts` | Dutch texts for the codes of Ordering, Pickup and Payment |
 | `app/(checkout)/afrekenen/` | Checkout and pay page, with the header of the checkout |
 | `app/(site)/afrekenen/order-received/` | Private page, with the normal header and footer, as today |
+| `app/(site)/bestelling-ontvangen/` | Old address of the private page: goes there |
 | `blocks/checkout/` | Block with the fields Heading and Intro tekst |
 | `shop/tests/browser/checkout/` | Browser tests |
 
@@ -89,21 +89,21 @@ All three: never cached, `noindex`. The last two are private addresses of P26: `
 
 ### Keeping what is typed
 
-Each field is sent to `POST /cart/:id/details` when it is left, and half a second after the last change of a choice. It stays in the tab as well, as today, so a reload within that half second loses nothing. The tab wins when it is newer. After the order both are emptied. The box for collecting is never kept.
+Each field is sent to `POST /cart/:id/details` when it is left, and half a second after the last change of a choice. It stays in the tab as well, as today, so a reload within that half second loses nothing. The tab wins when it is newer. After the order both are emptied. The box for collecting is never kept. The copy in the tab is `mino-checkout-draft`, the only storage of this part.
 
 ### Ordering
 
 1. The browser checks the schema. A mistake stops here.
 2. Card: Mollie's script gives a token. A mistake in a card field stops here, and no order is made.
-3. The Server Action calls `POST /cart/:id/place` with the total that was shown, the chosen time, the way and method, the box, the agreed changes, a key made when the page opened, and the token (K1).
+3. The Server Action calls `POST /cart/:id/place` with the total that was shown, the chosen time, the way and method, the box, the agreed changes, a key made when the page opened, the `PayMethod` and the token. The site's server adds `OrderOrigin` and `OrderMeasuring` from the cookies, through P26.
 4. The answer is a `ShopProblem`, or the private address and, for paying online, where to go. The site goes there with a full load, only when the address is Mollie's or our own.
 5. An answer that does not come is asked again with the same key. `place-order` then gives the order that exists.
 
-The cart cookie stays until the private page has opened. So "back" from Mollie shows the order instead of an empty cart (K3).
+The cart cookie stays until the private page has opened. So "back" from Mollie shows the order instead of an empty cart: `GET /cart/:id` then gives `cart_already_ordered` with the private address.
 
 ### Card token
 
-The token works once and for a short time. It goes from the action to `start-payment` and to Mollie, and nowhere else: not in a table, log, Sentry or key. So when Mollie gave no answer, the job cannot repeat the call as it does for iDEAL. It looks for a payment with our key in Mollie's list. When there is none, the attempt becomes `failed`, and the customer pays again from row 3. This is part of K1.
+The token works once and for a short time. It goes from the action to `start-payment` and to Mollie, and nowhere else: not in a table, log, Sentry or key. So when Mollie gave no answer, the job cannot repeat the call as it does for iDEAL. It looks for a payment with our key in Mollie's list. When there is none, the attempt becomes `failed`, and the customer pays again from row 3.
 
 ### Coming back from Mollie
 
@@ -136,7 +136,7 @@ The private page calls `returned` once, on the server, before it shows anything,
 ## Privacy and safety
 
 - The key is compared in constant time. A wrong key, an unknown number and an order of somebody else give the same answer in the same shape.
-- `orders/[id]` takes the visible number (K5). The number alone gives nothing.
+- `orders/[id]` takes the visible number. The number alone gives nothing.
 - `OrderView` holds nothing about staff: no internal note, person or reason.
 - Name, phone, email, note and key never go to a measuring event, a log or Sentry. The events of the checkout hold only what today's hold.
 - The checkout allows scripts and frames only from Mollie besides our own and the ones the cookie choice allows.
@@ -144,7 +144,11 @@ The private page calls `returned` once, on the server, before it shows anything,
 
 ## Measuring
 
-`begin_checkout`, `select_pickup_slot`, `add_payment_info`, `checkout_rejected`, `coupon_applied` and `coupon_rejected` start here with today's names and contents, through the function of P26. The private page and the pay page measure nothing. `order_placed` and `purchase` come from the server.
+`begin_checkout`, `select_pickup_slot`, `add_payment_info`, `checkout_rejected`, `coupon_applied` and `coupon_rejected` start here with today's names and contents, through the function of P26. The private page and the pay page measure nothing, with the one exception of the next section. `order_placed` and `purchase` come from the server.
+
+### Google's question for a review
+
+Google customer reviews asks its question on the private page, only after a yes to marketing and only when the key is out of the address bar (events-and-messages.md, "Statistics"). P26 decides and loads it, in the slot of this page. This part keeps the page working without the key in the address: when P26 asks for it, the page takes the key out with `history.replaceState` and keeps it in the state of that entry of the browser's history. The buttons and the questions for a new state keep using it. After a reload of that address the page puts the key back from there. Nothing is stored in a cookie or in the browser's storage.
 
 ## Tests
 
@@ -159,22 +163,20 @@ Unit tests stand next to the code, tests of routes run against a started Medusa,
 | Hint "order before" | One sum and two sentences on top of `opening-text.ts` |
 | Keeping a draft in the tab | A few lines on the browser's own storage; the server copy alone comes too late at a quick reload |
 
-## Contract points
+## Where the contracts settle it
 
-Reported to the lead. None is solved inside this part.
-
-| | Point |
+| Subject | Contract |
 | --- | --- |
-| K1 | The method (iDEAL, card) and the card token are nowhere in `shared-types.md`, `workflows.md` or `store-api.md`; the repeat by the job does not work for a token |
-| K2 | `shared-types.md`: the fields of `OrderView` |
-| K3 | `store-api.md`: `GET /cart/:id` of a cart that has an order gives the private address |
-| K4 | `workflows.md`: who may cancel "while unpaid" |
-| K5 | `store-api.md`: what `:id` is in `/orders/:id` |
-| K6 | `store-api.md`: `GET /settings` is missing; it must also hold Mollie's profile number and whether it is a test |
-| K7 | `store-api.md`, `data-model.md`: the request to withdraw, which P20 counts on |
-| K8 | `shared-types.md`: a code for a busy lock and one for a wrong email address, and the shape of the list of changes |
-| K9 | `events-and-messages.md` against `inventory.md`: no measuring on a private page, while Google customer reviews asks right there (also reported by P26). This part only keeps a place for it |
-| K10 | `roadmap.md`: P13 also waits for P03, P04 and P06 |
+| `PayMethod` and the card token; a card payment without an answer is not repeated, the job looks for our key in Mollie's list | workflows.md, `place-order` and `start-payment`; store-api.md, "Cart and checkout" |
+| The fields of `OrderView` and `CartView`, the list `TotalChange` | shared-types.md |
+| `cart_already_ordered` with the private address | store-api.md, `GET /cart/:id` |
+| The customer cancels only in `waiting_for_payment` or `payment_expired` | store-api.md, "One order"; workflows.md, `cancel-order` |
+| `:id` is the visible number | store-api.md, "One order" |
+| `GET /settings` with Mollie's profile number and test mode, ways and methods of paying | store-api.md, "Settings for the site" |
+| `ask-withdrawal`, `ordering.withdrawalEnabled`, "withdrawal asked at" | workflows.md; data-model.md |
+| `busy` and `invalid_email` | shared-types.md, "`ShopProblem`" |
+| Measuring on the private page and its one exception | events-and-messages.md, "Statistics" |
+| Mollie's script stores nothing, as far as its own files show. P26-T020 checks it once more in Mollie's test mode, before going live | store-api.md, "Scripts of others" |
 
 ## Constitution check
 

@@ -25,5 +25,5 @@ The reviewer ticks a line when the documents answer it. A tick says nothing abou
 - [ ] CHK011 Does opening a link change nothing until a button is pressed? [plan "Privacy and safety"]
 - [ ] CHK012 Can a sign-in that began in another browser not be finished here? [scenario 1.9]
 - [ ] CHK013 Does each limit of the inventory for accounts have a place, a text and an answer when the counter fails? [plan "Limits and faults"]
-- [ ] CHK014 Are Medusa's own sign-in addresses for customers closed? [G1]
+- [ ] CHK014 Are Medusa's own sign-in addresses for customers closed? [plan, "One door for all ways"]
 - [ ] CHK015 Is a failed second step of a workflow undone, so no account is left without a way in? [plan "Workflows"]

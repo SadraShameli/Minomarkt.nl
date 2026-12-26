@@ -6,7 +6,7 @@
 
 ## Contracts it follows
 
-[admin-api.md](../001-nextjs-shop/contracts/admin-api.md) (addresses, pages, widgets, `requireStaff`), [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Dishes and customers", "Stock of choices", "Rules for every workflow"), [hooks.md](../001-nextjs-shop/contracts/hooks.md) (`products.ts`, `prices.ts`), [data-model.md](../001-nextjs-shop/data-model.md) (modules `dish`, `choices`, `packages`), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (`shop.dish.changed`, jobs), [content.md](../001-nextjs-shop/contracts/content.md) (photos, versions, preview).
+[admin-api.md](../001-nextjs-shop/contracts/admin-api.md) (addresses, pages, widgets, `requireStaff`), [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Dishes and customers", "Stock of choices", "Rules for every workflow"), [hooks.md](../001-nextjs-shop/contracts/hooks.md) (`products.ts`, `prices.ts`), [data-model.md](../001-nextjs-shop/data-model.md) (modules `dish`, `choices`, `packages`), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (`shop.dish.changed`, `shop.address.changed`, jobs, alerts), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md) (`readAvailability`, steps of P02), [content.md](../001-nextjs-shop/contracts/content.md) (photos, versions, preview).
 
 ## What is used first
 
@@ -22,7 +22,7 @@
 | Draft and publish | Product status | Planned time |
 | Copy | None for products in 2.25.5 (searched the dashboard and core flows) | `copy-dish` |
 | Import and export | CSV of Medusa's own fields | Our fields, a preview and all or nothing; see "Import" |
-| Pages and widgets | `defineRouteConfig`, `defineWidgetConfig`, zones `product.*` and `product_category.*` (read: `admin-shared`) | |
+| Pages and widgets | `defineRouteConfig`, `defineWidgetConfig`, the plain zones `product.list`, `product.details`, `product.details.side` and `product_category.details.side` (admin-api.md, "Widgets") | |
 | Screen parts | `@medusajs/ui`: DataTable, FocusModal, Drawer, Prompt, Switch, Select, DatePicker, CurrencyInput, StatusBadge, CommandBar, Toast | |
 
 Everything in this part stands in Medusa's dashboard and is made with Medusa's components, in Dutch (C5, C25). No shadcn, no extra package for dragging: order changes with the buttons "Omhoog" and "Omlaag" and a field for the place, which also works with a keyboard and on a phone.
@@ -42,7 +42,7 @@ shop/apps/medusa/src/
 │   ├── widgets/             dish-*, category-details, dish-list-actions
 │   ├── components/catalogue/ photo choice, order list, version list, choice rules
 │   └── i18n/catalogue.ts
-└── start-data/              110-terms, 120-choices, 130-packages, 140-dish-details
+└── start-data/              110-terms, 120-choices, 130-packages, 140-dish-details, 145-coupons
 shop/tests/browser/catalogue/
 ```
 
@@ -68,6 +68,7 @@ shop/tests/browser/catalogue/
 | VAT rate | Tax rate rule | Widget "Prijs en btw" |
 | Price per piece or per kilo | `dish_details`; today read from "per kilo" in the name, now a field | Widget "Prijs en btw" |
 | Voorbestelling: Afhaaldatum voorbestelling, Bestellen kan tot | `dish_details` | Widget "Voorbestelling" |
+| Sealed or packaged (new, for the cooling-off period of FR-022) | `dish_details.packaged`: yes, no, or empty: "Volgens de categorie", then a drink counts as sealed and the rest as fresh | Widget "Kenmerken" |
 | Hidden from the list, order in the list | `dish_details` | Widget "Tonen", and the order window above the list |
 | Search title and description | `dish_details` | Widget "Google" |
 | Google's product id | `metadata.google_id`: the old number, for a new dish the Medusa id | Shown, never changed |
@@ -177,6 +178,8 @@ Medusa's own price screen, `save-dish`, offers, restoring and the import all end
 
 `subscribers/catalogue/changed.ts` turns Medusa's events for products, variants, categories, tags, stock and price lists, and those of our own workflows, into one `shop.dish.changed` with the ids. A changed term, group or shared choice names every dish that uses it; a dish also names its packages.
 
+`save-term` also sends `shop.address.changed` with kind, id, old and new address when the address of a term changes, so P25 can redirect. Renamed products, categories and tags P25 hears from Medusa's own events.
+
 ## Dashboard
 
 | Page | For | Holds |
@@ -189,10 +192,12 @@ Medusa's own price screen, `save-dish`, offers, restoring and the import all end
 
 | Widget | Zone |
 | --- | --- |
-| Actions above the list: new dish, order, import, export | `product.list.before` |
-| Prijs en btw, Voorraad en beschikbaarheid, Tonen, Voorbestelling | `product.details.side.before` |
-| Foto's, Keuzes, Kenmerken, Extra's, Teksten, Google, Versies | `product.details.after` |
-| Category details | `product_category.details.side.before` |
+| Actions above the list: new dish, order, import, export | `product.list` |
+| Prijs en btw, Voorraad en beschikbaarheid, Tonen, Voorbestelling | `product.details.side` |
+| Foto's, Keuzes, Kenmerken, Extra's, Teksten, Google, Versies | `product.details` |
+| Category details | `product_category.details.side` |
+
+The place of a widget in its zone comes from the layout per role of P03 (P03-T015).
 
 Every form keeps what was typed when saving fails, shows the mistake at its field, and never uses red: mistakes use the tone "orange" of Medusa's components. Medusa's own sections that our dishes do not use (media with upload, options, variants, sales channels, shipping profile) are named in a list for the layouts of P03, which hides them. A package shows Medusa's product page too, with a link to its own editor.
 
@@ -204,7 +209,7 @@ Every form keeps what was typed when saving fails, shows the mistake at its fiel
 | Search in a long list | At most 10 results at Beschikbaarheid as today, pages of 20 elsewhere |
 | A job turn runs twice | `job_run` refuses the second; every job gives the same result twice |
 | A choice group is changed while people order | The cart checks again at every step and at ordering (P02) |
-| An alert for a dish without a VAT rate, a preorder without stock, or sold below stock | Raised by this part with `raiseAlert` of P04, once per dish until it is put right. P17 has the text for Telegram |
+| An alert for a dish without a VAT rate (`dish_no_vat`), a preorder without a stock number (`preorder_no_limit`), or a reservation of a choice that could not be repaired (`choice_stock_wrong`) | Raised by this part with `raiseAlert` of P04, once per dish or order until it is put right. P17 has the text for the chat, P20 the mail. Low, empty and below stock are raised by P02 |
 
 ## Own code, and why
 
@@ -228,13 +233,14 @@ Every form keeps what was typed when saving fails, shows the mistake at its fiel
 | C14 | One workflow for dashboard and Telegram |
 | C27 | Dutch, no red |
 
-## Contract points this part relies on
+## Where the contracts settle it
 
-Reported to the lead. A task that needs one starts when the contract has it.
-
-1. Fields that data-model.md lacks: on `dish_details` a switch `available`, position, linked extras, search title and description; on `package_details` position, search title and description; who and when for `choice` and `dish_choice`; on categories the kind, photo, search title and description; short text in `subtitle`.
-2. Actions for changing the catalogue in `StaffAction`, and the addresses `/dishes`, `/terms`, `/catalogue-order` and `/versions/:id/restore`.
-3. The page Kenmerken in admin-api.md.
-4. Whether unchecked allergens refuse publishing (workflows.md) or ask (FR-003).
-5. `replace-photo` is made in P06, because the change starts in Payload; the plan of P02 names P10.
-6. `json-2-csv` in research.md, section 5.
+| Subject | Contract |
+| --- | --- |
+| Every field of the tables above: `available`, position, linked extras, `packaged`, search texts, person and time at a choice, the `metadata` of a category, short text in `subtitle` | data-model.md, "What Medusa keeps", `dish`, `choices`, `packages` |
+| Actions `availability.set`, `dish.stock`, `dish.choice` and `catalogue.edit`, and every address of this part | admin-api.md, "Staff actions" and "Catalogue" |
+| The page Kenmerken | admin-api.md, "Pages in Medusa's dashboard" |
+| Unchecked allergens ask first, a missing VAT rate refuses | workflows.md, `save-dish`; FR-003 |
+| `replace-photo` is made by P06 | workflows.md, "Catalogue" |
+| `requireVatRate`, `writePriceChange`, `writeVersion` | between-parts.md, "From P02" |
+| `json-2-csv` | research.md, section 5; the lead installs it (L008) |

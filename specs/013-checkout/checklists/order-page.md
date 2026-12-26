@@ -17,7 +17,7 @@ The reviewer ticks a line when the documents answer it. A tick says nothing abou
 - [ ] CHK006 Is it clear which row wins when several fit?
 - [ ] CHK007 Is "can do" always decided by the server? [plan "State of an order"]
 - [ ] CHK008 Do the account and the private page use the same function? [P14 spec]
-- [ ] CHK009 Is it clear who may cancel, and until when? [K4]
+- [ ] CHK009 Is it clear who may cancel, and until when? [spec "What the buttons do"]
 
 ## Private
 

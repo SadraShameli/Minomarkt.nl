@@ -2,13 +2,15 @@
 
 **Plan**: [plan.md](plan.md) | **Spec**: [spec.md](spec.md) | All paths are under `shop/`, except those that start with `assets/` or `views/`: they are the current shop and are only read
 
+Every task waits for P01-T003 and P01-T006. "Waits for" names what comes on top of that, as in [roadmap.md](../001-nextjs-shop/roadmap.md), "Exact waits".
+
 Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with the other `[P]` tasks whose "waits for" is done. The page `/onderdelen` (T031) shows each part as soon as its task is merged, because each task has its own example file.
 
 ## Order
 
 | Group | Tasks |
 | --- | --- |
-| First, side by side | T001, T013, T031 |
+| First, side by side | T001, T013, T031, T034 |
 | After T031, side by side | T011, T012 |
 | After T001, side by side | T002, T003 |
 | After T001 to T003 and T031 | T004 |
@@ -18,7 +20,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 | After T019 and T022 | T023 |
 | Side by side | T010 after T005, T009 and T011; T024 after T020; T026 after T013; T027 after T015 and T022 |
 | After T024 | T025 |
-| After P06 | T028, then T029 |
+| After the named tasks of P06 | T028, then T029 |
 | Last | T032, T033 |
 
 ## Theme
@@ -27,7 +29,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `packages/theme/package.json`, `packages/theme/src/colors.ts`, `colors.css`, `tokens.css`, `index.css`, `packages/theme/scripts/write-colors.ts`
   - Does: the theme of the plan: colours from `assets/styles/abstracts/_colors.scss`, phone sizes from `_scale.scss`, screens from `_mixins.scss` and `_variables.scss`, corners, shadows, easing, shadcn names with `destructive` 950. Tailwind's own colours, corners, shadows and text sizes are switched off
   - Lines: `SC-013`
-  - Waits for: P01
+  - Waits for: nothing more
   - Done when: every row of the private theme table that a current screen uses has its class with the value for computer and phone; the names that are left out are the ones of the plan; no red and no colour outside `colors.ts`
   - Tests: `packages/theme/src/colors.test.ts`: `colors.css` equals `colors.ts`, no red hue, and each pair of the table "Colours together" has the contrast written there
 
@@ -121,7 +123,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/components/motion/timing.ts`, `in-view.ts`, `reduced.ts`, `pointer.ts`
   - Does: the four easings, the order in which parts of one view follow each other (at most 1400 ms), one answer for reduced motion, and "a mouse came in" (not touch, not after scrolling under a still mouse)
   - Lines: `SC-013`
-  - Waits for: P01
+  - Waits for: nothing more
   - Done when: no other file asks the browser about motion or sets an easing by hand
   - Tests: `timing.test.ts`: order and waiting time of parts
 
@@ -208,7 +210,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P05-T024 [P] Header**
   - Files: `apps/web/src/components/frame/site-header.tsx`, `header-panel.tsx`, `panel-pictures.tsx`, `skip-link.tsx`, `navigation.ts`, `apps/web/src/app/(site)/onderdelen/examples/header.tsx`
-  - Does: bar, logo, navigation with four panel layouts, picture that follows the link, dim layer, search, account and cart as links with their place, and `navigation.ts` that turns the main menu, packages, categories and menu sections into panels
+  - Does: bar, logo from `company.logo`, navigation with four panel layouts, picture that follows the link, dim layer, search, account and cart as links with their place, and `navigation.ts` that turns the main menu, packages, categories and menu sections into panels
   - Lines: `SC-013`
   - Waits for: P05-T004, P05-T008, P05-T011, P05-T020
   - Done when: story 2 works at 1081 pixels and wider, by mouse and keyboard, and without scripts
@@ -232,7 +234,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P05-T027 [P] Footer**
   - Files: `apps/web/src/components/frame/site-footer.tsx`, `footer-parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/footer.tsx`
-  - Does: all parts of the plan's table: links in two columns, address with hours and route, phone, WhatsApp and email, social links, partner logos (DHL on its yellow ground), line that draws itself, newsletter with its place, legal links, year and name, large logo; each group comes in on scroll
+  - Does: all parts of the plan's table: links in two columns, address with hours and route, phone, WhatsApp and email, social links, partner logos (DHL on its yellow ground), line that draws itself, newsletter with its place, legal links, year and name, large logo from `company.logo`; each group comes in on scroll
   - Lines: `Footer: Footer`, `Footer: Logos`, `Footer: Nieuwsbrief`, `Footer: Nieuwsbrief titel`, `Footer: Nieuwsbrief beschrijving`, `Footer: Nieuwsbriefformulier tonen`, `Footer: Show Logo`, `Footer: Show Logos`, `Footer: Show Socials`
   - Waits for: P05-T005, P05-T011, P05-T015, P05-T022
   - Done when: the footer looks as today at 390, 801, 1080 and 1600 pixels, and each switch takes away exactly its own part
@@ -242,16 +244,16 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/content/globals/footer.ts`
   - Does: the global `footer`, which P06's list maker finds by itself, with Dutch labels and help texts: logos (from `logos`, in order), newsletter title, text and switch, and the group "Instellingen" with the three switches. Start values as today: logo off, partner logos and social links on, form on
   - Lines: `Footer: Footer`, `Footer: Logos`, `Footer: Nieuwsbrief`, `Footer: Nieuwsbrief titel`, `Footer: Nieuwsbrief beschrijving`, `Footer: Nieuwsbriefformulier tonen`, `Footer: Settings`, `Footer: Show Logo`, `Footer: Show Logos`, `Footer: Show Socials`
-  - Waits for: P06, P05-T027
+  - Waits for: P05-T027, P06-T002, P06-T006, P06-T010
   - Done when: the owner can change every field, look at it before publishing and go back to an earlier version
 
 - [ ] **P05-T029 The site's layout**
   - Files: `apps/web/src/app/(site)/layout.tsx`, `slots.tsx`, `apps/web/src/components/frame/site-frame.tsx`, `frame-data.ts`, `footer-edge.tsx`
-  - Does: takes over the first layout of P01 and joins the frame to menus, footer, page links, company, hours and Thuisbezorgd link, with the cache names `menus`, `site`, `settings` and `hours`; `lang="nl"`, the fonts, the messages and an error boundary around each place. `FooterEdge` lets the home page tell bar and footer where its last layer ends. `slots.tsx` starts with every place empty
+  - Does: takes over the first layout of P01 and joins the frame to menus, footer and page links of Payload, and to company with logo, hours and Thuisbezorgd link of `GET /settings`, with the cache names `menus`, `site`, `settings` and `hours`; `lang="nl"`, the fonts, the messages and an error boundary around each place. `FooterEdge` lets the home page tell bar and footer where its last layer ends. `slots.tsx` starts with every place of the plan empty, also `providers`, which stands around all pages
   - Lines: `SC-013`, `Footer: Footer`
-  - Waits for: P06, P05-T010, P05-T024, P05-T025, P05-T026, P05-T027, P05-T028
+  - Waits for: P05-T010, P05-T024, P05-T025, P05-T026, P05-T027, P05-T028, P06-T017
   - Done when: a page shows the frame with the invented local data; each fault of the plan's table gives the frame without that part
-  - Tests: `frame-data.test.ts`: menus missing, no hours, no Thuisbezorgd link
+  - Tests: `frame-data.test.ts`: menus missing, no settings and so no logo, no hours, no Thuisbezorgd link
 
 - [ ] **P05-T030 [P] Waiting**
   - Files: `apps/web/src/components/page/waiting.tsx`, `apps/web/src/app/(site)/onderdelen/examples/waiting.tsx`
@@ -266,7 +268,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/src/app/(site)/onderdelen/page.tsx`, `example-list.ts`
   - Does: the page that shows the examples in a fixed order, by the names of the 23 example files that stand in the other tasks. Each file starts empty here and belongs to its own task, which shows its part in all states with invented content. It answers 404 in the mode `live` (`SHOP_MODE` of P01). Kept out of Google and the sitemap
   - Lines: `SC-013`
-  - Waits for: P01
+  - Waits for: nothing more
   - Done when: a filled example shows by itself; the live shop answers 404
   - Tests: `tests/browser/design-base/parts-page.spec.ts`: 404 in the mode `live`
 
@@ -274,7 +276,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `tests/browser/fixtures/accessibility.ts`
   - Does: one function that checks an open page with axe for WCAG 2.2 A and AA, and one that walks a flow with Tab and tells which element had no visible focus, no name or was covered. Every part uses it in its own flows
   - Lines: `SC-013`
-  - Waits for: P05-T029; the package from the lead
+  - Waits for: P05-T029, L008
   - Done when: a part can check a page with one line, and the report names page, element and rule
   - Tests: itself
 
@@ -286,11 +288,19 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each rule of the plan's table "Reachable for everyone" has a check here or a line in the list for looking by hand (screen reader VoiceOver and NVDA)
   - Tests: itself
 
+- [ ] **P05-T034 [P] The door for events**
+  - Files: `apps/web/src/lib/measure.ts`, `apps/web/src/lib/measure.test.ts`
+  - Does: `measure(event: BrowserEvent) => void` and `connectMeasure(send)` as in the plan: keeps events until P26 connects it, passes them on in order, does nothing without consent
+  - Lines: `SC-013`; it also helps `FR-061`, which P26 finishes
+  - Waits for: nothing more
+  - Done when: P26 can connect it from its own files without a change here, and an event of before the connection is neither lost nor sent twice
+  - Tests: `measure.test.ts`: before and after connecting, a refusal in between, order of events
+
 ## Lines and their tasks
 
 | Line | Task |
 | --- | --- |
-| `SC-013` | T001 to T033; finished by T032 and T033, and used by every part |
+| `SC-013` | T001 to T034; finished by T032 and T033, and used by every part |
 | `Footer: Footer` | T027, T028, T029 |
 | `Footer: Logos` | T027, T028 |
 | `Footer: Nieuwsbrief` | T027, T028 |

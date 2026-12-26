@@ -69,7 +69,7 @@ It helps with FR-057 (same design, P23), SC-005 (speed of a page) and the line "
 | A photo that is missing | The part shows without photo, with the same spacing; no broken picture |
 | A low screen with the keyboard open | The order bar stays away; messages stand above the keyboard |
 | A menu item without lower items | It is a plain link and opens no panel |
-| Settings or menus cannot be read | The frame still shows logo, cart, account and the main links to `/menu/` and `/contact/`; the error goes to Sentry |
+| Settings or menus cannot be read | The frame still shows the shop's name in place of the logo, cart, account and the main links to `/menu/` and `/contact/`; the error goes to Sentry |
 | No opening hours are known | The opening status is left out |
 | Printing a page | Header, dim layer, order bar, messages and footer are not on paper |
 | Four messages and a fifth comes | The oldest one that may leave goes; an error is never pushed out by a normal message |

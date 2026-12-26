@@ -10,6 +10,7 @@ The reviewer ticks a line when the documents answer it. A tick says nothing abou
 - [ ] CHK002 Has every `ShopProblem` code of Ordering, Pickup and Payment a text and a place? [spec "Refusals when ordering"]
 - [ ] CHK003 Is each way to pay of the live values there, and each one that is off built too? [C1, FR-021]
 - [ ] CHK004 Are the seller's name, address, contact, Chamber of Commerce and VAT number, the total, the ways to pay and the cooling-off text all shown before ordering? [FR-022]
+- [ ] CHK019 Is the text on the cooling-off period right for only fresh food, only sealed drinks or packaged goods, and both together? [spec "The cooling-off period"]
 - [ ] CHK005 Is it said what the customer sees without a VAT number, and why that never goes live? [spec "The last button"]
 - [ ] CHK006 Is the notice of the review request there with a way to refuse, and not for somebody without an address? [C21]
 

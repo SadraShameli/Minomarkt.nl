@@ -1,6 +1,6 @@
 # Plan P05: Design Base
 
-**Spec**: [spec.md](spec.md) | **Overall plan**: [../001-nextjs-shop/plan.md](../001-nextjs-shop/plan.md) | **Contracts**: [content.md](../001-nextjs-shop/contracts/content.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md)
+**Spec**: [spec.md](spec.md) | **Overall plan**: [../001-nextjs-shop/plan.md](../001-nextjs-shop/plan.md) | **Contracts**: [content.md](../001-nextjs-shop/contracts/content.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md) (`measure`, places in the frame)
 
 All paths are under `shop/`, unless they start with `assets/`, `views/` or `src/ThirdParty/`: those are the current shop.
 
@@ -53,6 +53,7 @@ apps/web/
     ├── app/(site)/slots.tsx    the places other parts fill (after this part: the lead)
     ├── app/(site)/onderdelen/page.tsx   all parts on one page, never in the mode `live`
     ├── lib/utils.ts            cn
+    ├── lib/measure.ts          the one door for events, connected by P26
     ├── content/globals/footer.ts
     └── components/
         ├── ui/                 shadcn only
@@ -229,7 +230,7 @@ In `components/page/`. A part stands here when more than one part of the roadmap
 | Part | Behaviour that must stay |
 | --- | --- |
 | Skip link | First on the page, "Naar inhoud" |
-| Header | White bar that floats, 56 pixels high on a phone and 76 on a computer. Logo to the home page, navigation from 1081 pixels, search, account (from 1081), cart with number, "Menu" and "Sluiten" below 1081 |
+| Header | White bar that floats, 56 pixels high on a phone and 76 on a computer. Logo to the home page (`company.logo` of `GET /settings`), navigation from 1081 pixels, search, account (from 1081), cart with number, "Menu" and "Sluiten" below 1081 |
 | Panels | Four layouts: `dishes`, `bundles`, `menu`, `shop`. The panel opens by its lower edge in 550 ms. `bundles` and `shop` are dark. It opens on click, not on hover: Base UI's reason `trigger-hover` is refused in `onValueChange` |
 | Panel content | Links of the menu; packages when "Pakketten in submenu" is on; menu sections when "Menusecties in submenu" is on; for the ordering page also main categories that no link names. "Tekst overzichtslink" or "Bekijk alles" below; for `shop` also address and pickup hours |
 | Phone menu | Folding groups, one open; small photos for dishes and packages; "Account" or "Inloggen", "Contact" |
@@ -257,15 +258,20 @@ A page cannot hand values up to its layout in Next.js. So:
 
 | Place | Filled by |
 | --- | --- |
+| `providers`, around all pages | P11 (visitor), P12 (cart) |
 | `search` | P15 |
 | `cartCount`, `messagesFromCart` | P12 |
 | `account` | P14 |
 | `newsletterForm` | P22 |
-| `menuSections` | P24, with the menu card of P11 |
+| `menuSections` | P24 |
 | `orderWindow` | P11 |
 | `consent` | P26 |
 
 After this part is merged, the lead owns the file and adds a line at each merge.
+
+### The door for events
+
+`lib/measure.ts` has `measure(event: BrowserEvent)`, with the type of `packages/shared`, and `connectMeasure(send)`, with which P26 connects it. Until then it keeps events in memory; after that it passes them on in the same order, and does nothing without consent. It knows no Tag Manager and no cookie. Only P26 calls the two; every other part uses the functions of `features/measuring`.
 
 ### Messages
 
@@ -301,7 +307,7 @@ SC-013 covers all main flows. This part finishes it in two ways: its parts are r
 
 | Fault | What happens |
 | --- | --- |
-| Menus, footer or settings cannot be read | The layout shows the frame with fixed links and without the missing part, and reports to Sentry |
+| Menus, footer or settings cannot be read | The layout shows the frame with fixed links and without the missing part, and reports to Sentry. Without settings the name of the shop stands in place of the logo |
 | A slot's part throws | It has its own error boundary; the rest of the frame stays |
 | A font does not load | Stand-in faces with the same width |
 | `IntersectionObserver` or a movement fails | Content is visible, because waiting is set by the same script |
@@ -318,4 +324,4 @@ SC-013 covers all main flows. This part finishes it in two ways: its parts are r
 | --- | --- |
 | Lead | The packages that shadcn's parts bring in (`cn`, `class-variance-authority`, `cmdk`, `input-otp`, `recharts` and so on) pinned exactly; `@axe-core/playwright` for the accessibility check |
 | P01 | The first `app/(site)/layout.tsx`, which T029 takes over; `SHOP_MODE`; the browser test setup |
-| P06 | Menus, footer and page links through `server/content.ts`; company, hours and Thuisbezorgd link through `server/shop.ts`. Its list maker finds `content/globals/footer.ts` by itself |
+| P06 | Menus, footer and page links through `server/content.ts`; company with logo, hours and Thuisbezorgd link through `server/shop.ts` (`GET /settings`). Its list maker finds `content/globals/footer.ts` by itself |

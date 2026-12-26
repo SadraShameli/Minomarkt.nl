@@ -1,6 +1,6 @@
 # Plan P24: Menu Designs
 
-**Spec**: [spec.md](spec.md) | **Overall plan**: [../001-nextjs-shop/plan.md](../001-nextjs-shop/plan.md) | **Contracts**: [content.md](../001-nextjs-shop/contracts/content.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md)
+**Spec**: [spec.md](spec.md) | **Overall plan**: [../001-nextjs-shop/plan.md](../001-nextjs-shop/plan.md) | **Contracts**: [content.md](../001-nextjs-shop/contracts/content.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md)
 
 All paths are under `shop/`, unless they start with `assets/` or `src/ThirdParty/`: those are the current shop and are only read.
 
@@ -95,7 +95,7 @@ Not taken over, because a library or the render service does it: `ScreenCapture`
 | `show_allergens` | Allergenen tonen | Starts on |
 | `anchor` | Anchor | Name of the place on the page |
 
-`menu-settings.ts` turns them into the settings type of `MenuCard` (P11). `sections.ts` gives name and place of each category for the header (the place `menuSections` of P05), by the same rule, so header and page can never differ. It reads the published menu page through the door of P06.
+`menu-settings.ts` turns them into the settings type of `MenuCard` (P11). `sections.ts` gives name and place of each category for the header (the place `menuSections` of P05, which this part fills), by the same rule of P11, so header and page can never differ. It reads the published menu page through the door of P06.
 
 The block Menu board has no own fields besides `anchor`. It is a screen block: it shows the opening, the board and the page's other blocks below.
 
@@ -169,7 +169,7 @@ A preview is a picture for a screen reader: the button says "Bekijk" with name, 
 
 | Fault or limit | What happens |
 | --- | --- |
-| Limit per visitor | 120 files in 10 minutes, then a clear sentence. Without the counter: refuse, because making files costs the server memory. Reported to the lead for the list of limits |
+| Limit per visitor | 120 files in 10 minutes, then a clear sentence. Without the counter: refuse, because making files costs the server memory. It is the limit "Menu files" of `packages/shared/src/limits.ts`, counted by the site on Redis |
 | Render service busy (2 at a time, P01) | The request waits, 20 seconds at most; then this screen counts as failed and can be tried again |
 | Render service gone | Every screen fails with "het bestand kon niet worden gemaakt."; looking at the designs still works |
 | A photo does not load | The file is not given; the receipt names the photo |
@@ -182,11 +182,11 @@ A preview is a picture for a screen reader: the button says "Bekijk" with name, 
 
 | From | What |
 | --- | --- |
-| P01 | Render service: besides HTML also a path of the site itself with the internal key, a scale, waiting for `data-ready`, and an error with the text of `data-failed`. A picture of 3840 x 2160 or of A4 at 300 dots per inch with photos can be larger than its 10 MB, so the limit on what it gives back must be about 40 MB |
+| P01 | Render service, `POST /pdf` and `POST /image`: a path of the site itself, paper size or pixels and scale, waiting for `data-ready`, an error with the text of `data-failed`, an answer of at most 40 MB, 20 seconds (between-parts.md, "Internal addresses") |
 | P05 | Theme with Vazirmatn, opening, messages, Toggle Group and Dialog in our look, the drawing `menu-screen` |
 | P06 | Collection `menu-designs` with order, `shopItems`, a field for choice groups, the designs through `server/content.ts` |
 | P11 | `MenuCard` with its settings type (P11-T029) and its reading of the menu into categories (P11-T026) |
-| Lead | `/menu-bestanden/` and the parameters in the list of addresses, and the limit |
+| Contracts | `/menu-bestanden/<file>` without a slash at the end, `/internal/menu-designs/:design`, and the parameters `view`, `theme`, `print`, `selection`: machine-addresses.md and between-parts.md |
 
 ## Differences for the owner's list
 

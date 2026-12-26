@@ -24,4 +24,4 @@
 
 - [x] CHK012 Are the cache names the same as in content.md, with one place in the code? [plan, "Reading"]
 - [x] CHK013 Is there one owner for each value, with Medusa's ids and never a copy of a name or price? [plan, "Choosing dishes in Payload"]
-- [ ] CHK014 Are all contract points of the plan answered by the lead before the tasks that need them start? [plan, last section]
+- [x] CHK014 Has every point that another part or the lead must give its place in a contract? [plan, last section]

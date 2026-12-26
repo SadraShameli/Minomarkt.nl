@@ -19,6 +19,7 @@ This file says what the part does and which states it has. It points to the over
 | FR-003 | Allergens of dish, choice and package before ordering and at pickup; "not checked"; consent |
 | FR-004 | Choice groups in the window, with every rule |
 | FR-006 | Related dishes, reviews and saved dishes |
+| Pages per diet, next to the ones per allergen and ingredient | `/diet/<name>/` with its own title and text |
 | SC-005 | Speed of the menu. The home page itself is P23's; this part keeps every dish card and row on it fast |
 | Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket | Settings of `/pakketten/` |
 | Bundle | Block with a title and chosen packages |
@@ -58,8 +59,9 @@ This file says what the part does and which states it has. It points to the over
 2. **Given** saved allergens, **When** a dish contains one, **Then** its card says "Allergie", its page and window say "Bevat gluten" with "Je wilt dit vermijden", and ordering is refused with "Dit product bevat allergenen die je wilt vermijden: gluten."
 3. **Given** saved allergens, **When** a choice contains one, **Then** that choice is off with "Bevat melk" next to it. A required group takes the first other answer.
 4. **Given** withdrawn consent, **When** it is saved, **Then** the list is deleted at once and all warnings disappear.
-5. **Given** a dish whose allergens are not checked, **When** it is shown anywhere, **Then** it says so and never looks as if it has none.
-6. **Given** an order at the counter, **When** staff open it, **Then** they can read the allergens of each dish with its choices.
+5. **Given** a list that moved from the old shop without consent, **When** the customer looks at dishes, **Then** it warns and refuses as in 2 and 3, until the customer answers the question in the account (P14). "No" deletes it.
+6. **Given** a dish whose allergens are not checked, **When** it is shown anywhere, **Then** it says so and never looks as if it has none.
+7. **Given** an order at the counter, **When** staff open it, **Then** they can read the allergens of each dish with its choices.
 
 ### Story 3: Find a dish on the order page (P1)
 

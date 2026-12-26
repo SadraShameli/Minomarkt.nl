@@ -74,6 +74,8 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 2. **Given** an address that was not confirmed, **When** the customer opens the overview, **Then** the page offers a mail link to confirm it first, and says no number of orders.
 3. **Given** two devices that press at the same moment, **When** both arrive, **Then** every order and point is added once.
 4. **Given** an order that belongs to another account, **When** the address is the same, **Then** it is not added.
+5. **Given** a guest order that carries the mark "wants an account", **When** the order is received, **Then** an account is made with its name and phone, the order stands in it, and the mail "Je inloglink" goes out. No screen sets that mark, as today, so only a moved order can have it.
+6. **Given** the same mark and an address that has an account already, **When** the order is received, **Then** no account and no mail is made, and the customer can add the order as in 1.
 
 ### 6. Details, addresses, preferences (P2)
 
@@ -83,6 +85,8 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 4. **Given** the default address is removed, **When** others are left, **Then** none is the default until the customer chooses, and the checkout uses the first.
 5. **Given** a preferred time of 18:00, **When** the checkout opens, **Then** the first day that has 18:00 free is selected (P13).
 6. **Given** the newsletter is switched off while Brevo gives no answer, **When** it is saved, **Then** it is off in the shop, and staff get the alert to do it at Brevo.
+7. **Given** a customer whose allergens moved from the old shop without consent, **When** they open any page of the account, **Then** they read which allergens are kept and are asked whether that may stay. Until they answer, the shop keeps warning.
+8. **Given** that question, **When** they answer "Nee, verwijder ze", **Then** the list is deleted at once and no dish warns any more. With "Ja, bewaar ze" it stays, with the time and the text of the consent, and the question never comes back.
 
 ### 7. Points and saved dishes (P2)
 
@@ -154,6 +158,19 @@ Navigation: Overzicht, Bestellingen, Mino Punten (only when on), Verlanglijst, G
 Then: guest orders to add ("We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.", "Voeg toe aan mijn account"); tiles for points, saved dishes, addresses, preferences and details; the last 3 orders with "Bekijk alle bestellingen". An address that is not confirmed gives instead: "Bevestig je e-mailadres om eerdere bestellingen toe te voegen." with "Stuur de link" (new).
 
 After adding: "3 eerdere bestellingen zijn aan je account toegevoegd. Je hebt 24 Mino Punten ontvangen. Nog 12 Mino Punten worden bijgeschreven na afhalen." Each sentence only when its number is not 0, with its own form for 1.
+
+### Question about moved allergens (new)
+
+A card above every account page, for a list that moved without consent.
+
+| Part | Text |
+| --- | --- |
+| Title | "Mogen we je allergenen bewaren?" |
+| Text | "Je hebt eerder opgeslagen dat je dit wilt vermijden: `<allergenen>`. We waarschuwen je bij gerechten waar dit in zit. Dit zijn gezondheidsgegevens, daarom vragen we je toestemming. Je kunt die altijd intrekken bij je voorkeuren." |
+| Buttons, equally large | "Ja, bewaar ze", "Nee, verwijder ze" |
+| After yes | "Je allergenen blijven bewaard." |
+| After no | "Je allergenen zijn verwijderd. We waarschuwen je niet meer." |
+| Refused or no answer from the shop | The card stays, with "Er ging iets mis. Probeer het opnieuw." |
 
 ### Orders and one order
 

@@ -23,4 +23,4 @@
 - [x] CHK010 Can a fault at Medusa or Payload give a wrong 404? No [spec, edge cases]
 - [x] CHK011 Can someone fill the list of unknown addresses? No [plan, "Unknown addresses"]
 - [x] CHK012 Is nothing stored or put in git that could be a key or a person? [plan, both places]
-- [ ] CHK013 Does machine-addresses.md have all addresses of this plan? Open: contract point 3
+- [x] CHK013 Does machine-addresses.md have all addresses of this plan? [plan, "Where the contracts settle it"]

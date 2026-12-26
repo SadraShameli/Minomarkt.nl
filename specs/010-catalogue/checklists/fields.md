@@ -24,5 +24,5 @@
 - [x] CHK011 Is there one check for publishing in all five ways to publish? [plan, "One way to save a dish"]
 - [x] CHK012 Are all screens inside Medusa's dashboard and made with its components? [plan, "Dashboard"]
 - [x] CHK013 Is red never used for mistakes or deleting? [plan, "Dashboard"]
-- [ ] CHK014 Does data-model.md have every field that the plan names? Open: contract point 1
-- [ ] CHK015 Do workflows.md and FR-003 say the same about unchecked allergens? Open: contract point 4
+- [x] CHK014 Does data-model.md have every field that the plan names? [plan, "Where the contracts settle it"]
+- [x] CHK015 Do workflows.md and FR-003 say the same about unchecked allergens? [plan, "Where the contracts settle it"]

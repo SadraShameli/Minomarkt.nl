@@ -6,7 +6,7 @@ Nothing here was run. Facts about today's shop come from its code, facts about M
 
 ## Contracts it follows
 
-[store-api.md](../001-nextjs-shop/contracts/store-api.md) (`/menu`, `/dishes`, `/packages`, `/me/dishes`, `/me/allergens`, `/reviews`, `/stock-alerts`), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) (`Dish`, `DishCard`, `ChoiceGroup`, `LineChoices`, `Package`, `ShopProblem`), [content.md](../001-nextjs-shop/contracts/content.md) (cache names, blocks), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) (pages and old filter addresses), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (`shop.review.received`).
+[store-api.md](../001-nextjs-shop/contracts/store-api.md) (`/menu`, `/dishes`, `/packages`, `/me/dishes`, `/me/allergens`, `/reviews`, `/stock-alerts`), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) (`Dish`, `DishCard`, `ChoiceGroup`, `LineChoices`, `Package`, `ShopProblem`), [content.md](../001-nextjs-shop/contracts/content.md) (cache names, blocks), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) (pages and old filter addresses), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (`shop.review.received`), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md) (what other parts take from here and give).
 
 ## What is used first
 
@@ -16,6 +16,7 @@ Nothing here was run. Facts about today's shop come from its code, facts about M
 | Price of dish and choices | `packages/money` and shared choice rules | Nothing; this part never adds up a price in another way |
 | Filters in the address | nuqs with `shallow: false`, history `push` for the first change and `replace` for the next ones | Reading several values with a comma |
 | Lists that change without a new page | Next.js server components with a transition | Keeping the scroll place |
+| Events, "half a card in view" | The functions of `features/measuring` (P26) | When to call them |
 | Saved dishes, reviews | The pattern of Medusa's official Wishlist and Product Reviews guides, on our modules `people` and `reviews` | Our own rules |
 | Forms | shadcn Field, react-hook-form, zod, Server Action | Texts |
 | Photos | `next/image` | The right `sizes` per place |
@@ -76,7 +77,9 @@ The window must add to the cart (P12), and the cart opens the window to change c
 
 ### Cached pages and one visitor
 
-Pages come from the cache and hold nothing of one visitor (content.md). `VisitorProvider` loads allergens and saved dishes after the page is there, and only for a signed-in visitor. Warnings and hearts fade in without moving anything. The server checks allergens again at every add, so a slow warning can never lead to a wrong order.
+Pages come from the cache and hold nothing of one visitor (content.md). `VisitorProvider` loads allergens and saved dishes after the page is there, and only for a signed-in visitor. Warnings and hearts fade in without moving anything. The server checks allergens again at every add, so a slow warning can never lead to a wrong order. `VisitorProvider` fills the place `providers` in `slots.tsx`, next to the cart's.
+
+`GET /me/allergens` gives the list with the state of its consent: given, or still to be asked. The second is a list from the old shop, with an empty time. It warns and refuses in the same way. P14 asks the question; the answer goes through `POST /me/allergens` of this part: yes writes time and text, no deletes the list.
 
 ## Rules worth writing down
 
@@ -94,6 +97,7 @@ Pages come from the cache and hold nothing of one visitor (content.md). `Visitor
 | Packages row on the order page | Packages with a dish of the chosen category; none fits: all chosen packages |
 | Largest amount of a package | What the limits per dish and per order still allow |
 | Package price in the window | Package price on the basic dish prices, plus extra costs of choices times the amount of that dish |
+| Best sold dishes per category | `Menu` names per category the ids of the 4 dishes with the best `sales_rank` that are on sale. P15 fills the rank (`count-sales-rank`); without a rank the own order counts. P23 uses it below articles |
 | Text on the order button | "Bestellen", "Volgende" inside a package, "Opslaan" when changing |
 
 ## Limits and faults
@@ -116,9 +120,19 @@ Pages come from the cache and hold nothing of one visitor (content.md). `Visitor
 | Guide that follows the scroll | shadcn has none; the browser's IntersectionObserver through Motion's `useInView` does the watching |
 | `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Medusa's own guides are examples to copy, not packages |
 
-## Contract points this part relies on
+## Where the contracts settle it
 
-These are reported to the lead. A task that needs one starts only when the contract has it: the kind of a category, what a block gets from its page, a place for providers in `slots.tsx`, the browser events function, a code for "too few choices", the addresses for diets and the other filter names, and the workflows for reviews, saved dishes, allergens and stock alerts. The choice rules themselves are in `packages/shared/src/choices/` (P02).
+| Subject | Contract |
+| --- | --- |
+| Kind, short name, place and hidden places of a category; `sales_rank` | data-model.md, "What Medusa keeps" and `dish` |
+| What a block gets, and "Anchor" at every block | content.md, "Page blocks" |
+| The place `providers`, `OrderActions`, `searchSite`, `PickupStatus`, `lineAllergens` | between-parts.md |
+| Browser events | between-parts.md, "From other parts": the functions of P26 |
+| Codes, also `choice_too_few`, `line_gone` and `package_gone` | shared-types.md. Their Dutch texts are in `components/problem-text/cart.ts` of P12; this part has no file of its own there |
+| `/diet/<name>/` and the filter names `_menu_search`, `_menu_labels`, `_bundle_search`, `_bundle_category` | machine-addresses.md |
+| `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | workflows.md, "Customers and accounts" |
+
+The choice rules themselves are in `packages/shared/src/choices/` (P02).
 
 ## Constitution check
 

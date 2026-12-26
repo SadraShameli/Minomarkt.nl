@@ -3,7 +3,7 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md) | **Rules**: `shop/CLAUDE.md`, [owner-constraints.md](../001-nextjs-shop/owner-constraints.md)
 
 - `[P]`: can run next to the other tasks of its group; no two tasks share a file.
-- "Waits for" names tasks of this part, or whole parts and tasks of others. The parts in "Waits for" of the roadmap are always merged first and are not repeated.
+- Every task waits for P02-T001 to T006. "Waits for" names what comes on top of that, as in [roadmap.md](../001-nextjs-shop/roadmap.md), "Exact waits". "Nothing more" means that nothing comes on top.
 - Tests are written next to the code and are not run (C6). No task runs a test, lint, format, type check or build.
 - "Done when" is judged by reading the code and by looking at the page on the local shop.
 - A missing point in a contract stops the task and goes to the lead.
@@ -15,63 +15,63 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 - [ ] **P11-T001** Agreements of the part
   - **Files**: `shop/apps/web/src/features/menu/order-actions.ts`, `shop/apps/web/src/features/menu/list-names.ts`, `shop/apps/web/src/features/menu/photo-sizes.ts`
   - **Lines**: FR-001, FR-004
-  - **Waits for**: nothing
+  - **Waits for**: nothing more
   - **Does**: Defines `OrderActions` (see plan.md) with a React context and the hook `useOrderActions`, and the list names for measuring: `catalogue`, `product_selection`, `related_products`, `search_results`, `wishlist`, and the `sizes` of every photo per place, taken from the current pages. Without a provider the hook gives an error, so a missing cart is noticed.
   - **Done when**: Every function returns a `CartView` or a `ShopProblem`, and no file of the cart is imported.
 
 - [ ] **P11-T002** [P] Reading dishes, categories and packages in Medusa
   - **Files**: `shop/apps/medusa/src/workflows/menu/read-menu.ts`, `shop/apps/medusa/src/workflows/menu/read-dish.ts`, `shop/apps/medusa/src/workflows/menu/read-package.ts`, `shop/apps/medusa/src/workflows/menu/related-dishes.ts`, `shop/apps/medusa/src/workflows/menu/related-dishes.test.ts`
   - **Lines**: FR-001, FR-003, FR-006
-  - **Waits for**: nothing
-  - **Does**: Steps that read with `query.graph` and return the shared shapes: price, offer and its "was" price from `price_change`, "from", photo, terms, labels, unit, deposit, preorder, availability, "allergens checked", choices with their own allergens, categories with kind, text, photo, order and hidden places, packages with their dishes. Related dishes follow the rule in plan.md. Dishes hidden from the list are marked, drafts are left out.
+  - **Waits for**: P02-T014, P02-T021, P02-T026, P02-T036
+  - **Does**: Steps that read with `query.graph` and return the shared shapes: price, offer and its "was" price from `price_change`, "from", photo, terms, labels, unit, deposit, preorder, availability, "allergens checked", choices with their own allergens, categories with kind, text, photo, order, hidden places and the ids of the 4 best sold dishes that are on sale (by `sales_rank`), packages with their dishes. Related dishes follow the rule in plan.md. Dishes hidden from the list are marked, drafts are left out.
   - **Done when**: Every state of a dish in spec.md can be told from the answer, and the allergens of dish, choice and package are in it.
 
 - [ ] **P11-T003** [P] Addresses for menu, dish and package
   - **Files**: `shop/apps/medusa/src/api/store/shop/menu/route.ts`, `shop/apps/medusa/src/api/store/shop/dishes/[address]/route.ts`, `shop/apps/medusa/src/api/store/shop/packages/[address]/route.ts`, `shop/apps/medusa/src/api/rules/menu.ts`
   - **Lines**: FR-001, FR-003
-  - **Waits for**: P11-T002
-  - **Does**: The three `GET` addresses of store-api.md, with input schema and the limit "Product options" on the last two. The rules file also holds the rules of the other addresses of this part: reviews ("Product review"), saved dishes, allergens and stock alerts. An unknown address gives 404.
-  - **Done when**: Each address does the four things of workflows.md and nothing more.
+  - **Waits for**: P11-T002, P03-T005, P03-T007
+  - **Does**: The three `GET` addresses of store-api.md, with input schema and the limit "Product options" on the last two. `/menu` answers with the shape `Menu`. `/dishes/:address` and `/packages/:address` also take a preview code of the dashboard: a valid one gives that one dish or package as a draft, never cached. The rules file also holds the rules of the other addresses of this part: reviews ("Product review"), saved dishes, allergens and stock alerts. An unknown address gives 404.
+  - **Done when**: Each address does the four things of workflows.md and nothing more, and a draft without a valid code gives 404.
 
 - [ ] **P11-T004** [P] What belongs to one visitor
   - **Files**: `shop/apps/web/src/features/menu/visitor.tsx`, `shop/apps/web/src/features/menu/visitor-actions.ts`
   - **Lines**: FR-002, FR-006
-  - **Waits for**: P11-T001
+  - **Waits for**: P11-T001, P06-T016
   - **Does**: `VisitorProvider` loads saved dishes and allergens to avoid from this part's own two addresses after the page is shown, only when signed in, and again when the tab comes back or sign-in changes. `conflictsOf(dish)` gives the names of matching allergens.
   - **Done when**: A guest causes no request, and no cached page holds anything of a visitor.
 
 - [ ] **P11-T005** [P] Price, unit and deposit
   - **Files**: `shop/apps/web/src/features/menu/dish-price.tsx`, `shop/apps/web/src/features/menu/dish-price.test.tsx`
   - **Lines**: FR-001, FR-004
-  - **Waits for**: nothing
+  - **Waits for**: P02-T015, P02-T021, P05-T004 to P05-T009
   - **Does**: Shows cents as `€ 9,50`, "vanaf" when needed, the offer with the "was" price struck through and "Oorspronkelijke prijs" for screen readers, "per stuk" or "per kilo", and the deposit line.
   - **Done when**: Every price in the shop's pages can use this one component.
 
 - [ ] **P11-T006** [P] Labels, availability and notices
   - **Files**: `shop/apps/web/src/features/menu/dish-labels.tsx`, `shop/apps/web/src/features/menu/availability-badge.tsx`, `shop/apps/web/src/features/menu/dish-notices.tsx`
   - **Lines**: FR-001, FR-002, FR-003
-  - **Waits for**: P11-T004
+  - **Waits for**: P11-T004, P05-T004 to P05-T009
   - **Does**: Badges "Vegetarisch", "Pittig" and "Allergie"; "Uitverkocht"; preorder texts; Alerts for "Bevat ..., Je wilt dit vermijden", "Niet op voorraad", "Bestel tot ..." and allergens that are not checked.
   - **Done when**: The table "States of a dish" is complete, with icons and text and never colour alone.
 
 - [ ] **P11-T007** [P] Heart
   - **Files**: `shop/apps/web/src/features/menu/save-dish.tsx`, `shop/apps/medusa/src/api/store/shop/me/dishes/route.ts`, `shop/apps/medusa/src/workflows/menu/save-dish-for-customer.ts`
   - **Lines**: FR-006
-  - **Waits for**: P11-T004
+  - **Waits for**: P11-T004, P05-T004 to P05-T009
   - **Does**: shadcn Toggle with "Bewaar in verlanglijst", shown only when signed in. The address adds or removes a dish, with its former place for undo. Messages "Toegevoegd aan verlanglijst" and "Verwijderd uit verlanglijst" with the dish photo, the second with "Ongedaan maken". When the session has ended: "Log in om je verlanglijst te gebruiken."
   - **Done when**: All hearts of one dish on a page change together, and pressing quickly keeps the order of the presses.
 
 - [ ] **P11-T008** [P] Dish card
   - **Files**: `shop/apps/web/src/features/menu/dish-card.tsx`, `shop/apps/web/src/features/menu/dish-count.tsx`, `shop/apps/web/src/features/menu/dish-card.test.tsx`
   - **Lines**: FR-001, FR-002, FR-004
-  - **Waits for**: P11-T001, P11-T005, P11-T006, P11-T007
+  - **Waits for**: P11-T001, P11-T005, P11-T006, P11-T007, P05-T011, P05-T014
   - **Does**: Card with photo, labels, heart, category when asked, name in at most 2 lines, text in at most 2 lines, preorder text, price and "Bestellen". The whole card links to the dish; the button lies above it. On the order page, a dish without choices gets the counter: plus, amount, minus, and a bin at 1; a dish with choices shows how many are in the cart. Photo on the right on a phone, above on a computer.
   - **Done when**: It matches the current card at 390, 800 and 1280 px, and the counter follows `OrderActions` with the pressed amount shown at once.
 
 - [ ] **P11-T009** [P] Row of dishes
   - **Files**: `shop/apps/web/src/features/menu/dish-row.tsx`
   - **Lines**: Product selection, FR-006
-  - **Waits for**: P11-T008
+  - **Waits for**: P11-T008, P05-T020
   - **Does**: `MovingRow` of the design base (shadcn Carousel) with title, text, "Vorige gerechten", "Volgende gerechten" and a link below. Swiping, keys and buttons work; the buttons are off at the ends; no loop. The photos load only near the screen.
   - **Done when**: It shows 1 to 12 dishes without an empty place and without moving the page.
 
@@ -85,14 +85,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 - [ ] **P11-T011** [P] Choice groups
   - **Files**: `shop/apps/web/src/features/dish/choice-group.tsx`, `shop/apps/web/src/features/dish/choice-state.ts`, `shop/apps/web/src/features/dish/choice-state.test.ts`
   - **Lines**: FR-002, FR-003, FR-004
-  - **Waits for**: P11-T004
+  - **Waits for**: P11-T004, P05-T004 to P05-T009
   - **Does**: Field Set per group with label, "Verplicht" or "Optioneel", "maximaal 3", help text, short text and extra price per choice, and the allergens of each choice. Radio Group for one answer, Checkbox for several; a group with one optional answer looks like a checkbox. Conditions, start answer, minimum, maximum, folded after 8, off because of an allergen with "Bevat ...", and lost choices. The rules come from the shared package; this file only keeps what is chosen and which message is shown.
   - **Done when**: Every scenario of story 1 and 2 about choices can be followed in the code, and the tests cover chains of conditions, a lost choice and a maximum.
 
 - [ ] **P11-T012** [P] Frame of the window
   - **Files**: `shop/apps/web/src/features/dish/order-window.tsx`, `shop/apps/web/src/features/dish/window-skeleton.tsx`
   - **Lines**: FR-004
-  - **Waits for**: nothing
+  - **Waits for**: P05-T007
   - **Does**: One frame for dish and package: Drawer below 801 px, Dialog from 801 px. Name gets the focus, back button closes, focus returns to the opener or the nearest one, the foot with amount and total stays above the keyboard, the page behind does not move and keeps its scrollbar. Soft waiting shapes until the content is there.
   - **Done when**: It opens and closes as in story 1, scenario 9, also with a zoomed page and with reduced motion.
 
@@ -114,7 +114,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/index.ts`, `shop/apps/web/src/features/dish/index.ts`, `shop/apps/web/src/features/menu/order-button.tsx`
   - **Lines**: FR-001, FR-004
   - **Waits for**: P11-T004 to P11-T014
-  - **Does**: Exports what other parts may use, the window for the place `orderWindow` in `slots.tsx`, and `OrderButton`, which opens the right window or adds directly, for a dish or a package.
+  - **Does**: Exports what other parts may use, the window for the place `orderWindow` and `VisitorProvider` for the place `providers` in `slots.tsx`, and `OrderButton`, which opens the right window or adds directly, for a dish or a package.
   - **Done when**: P12, P14, P15 and P23 need no other file of this part.
 
 ## Group B: Order page and lists
@@ -150,20 +150,20 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 - [ ] **P11-T020** [P] Order page
   - **Files**: `shop/apps/web/src/features/menu/catalogue/catalogue-screen.tsx`, `shop/apps/web/src/features/menu/catalogue/catalogue-opening.tsx`, `shop/apps/web/src/features/menu/catalogue/catalogue-list.tsx`
   - **Lines**: FR-001, SC-005
-  - **Waits for**: P11-T018, P11-T019, P15-T008
-  - **Does**: Built from `PageOpening`, `ListBar`, `ListEmpty`, `Pager` and `OpeningStatus` of the design base. Opening with breadcrumb, title, first sentence of the category, opening status and the drawn bag whose dishes change; count; list of 12 in a transition with soft shapes; Pagination; packages row; the text about the category with a photo; the facts of the page. Empty states with the three advices of today. The first 4 photos load at once, the first with high priority.
+  - **Waits for**: P11-T018, P11-T019, P05-T021, P06-T017, P15-T008
+  - **Does**: Built from `PageOpening`, `ListBar`, `ListEmpty` and `Pager` of the design base and `PickupStatus` of P13, which also has the hint "order before". Opening with breadcrumb, title, first sentence of the category, opening status and the drawn bag whose dishes change; count; list of 12 in a transition with soft shapes; Pagination; packages row; the text about the category with a photo; the facts of the page. Empty states with the three advices of today. The first 4 photos load at once, the first with high priority.
   - **Done when**: Story 3 can be followed on the local shop on a phone and a computer, and nothing jumps when the list changes.
 
 - [ ] **P11-T021** [P] Block Product overview
   - **Files**: `shop/apps/web/src/blocks/product-overview/config.ts`, `shop/apps/web/src/blocks/product-overview/ProductOverview.tsx`
   - **Lines**: Product overview
-  - **Waits for**: P11-T020
-  - **Does**: Payload block, with P06's field `shopItems`, with Titel, Tekst, "Titel en tekst tonen" and "Volgorde van de categorieën" (category ids). Places the order page.
-  - **Done when**: The owner can fill the four fields and sees them on `/producten/`.
+  - **Waits for**: P11-T020, P06-T011
+  - **Does**: Payload block, with P06's field `shopItems`, with Titel, Tekst, "Titel en tekst tonen", "Volgorde van de categorieën" (category ids) and "Anchor". Places the order page.
+  - **Done when**: The owner can fill the fields and sees them on `/producten/`.
 
 - [ ] **P11-T022** [P] Category and term pages
   - **Files**: `shop/apps/web/src/app/(site)/product-category/[...category]/page.tsx`, `shop/apps/web/src/app/(site)/product-tag/[tag]/page.tsx`, `shop/apps/web/src/app/(site)/allergen/[term]/page.tsx`, `shop/apps/web/src/app/(site)/ingredient/[term]/page.tsx`, `shop/apps/web/src/app/(site)/diet/[term]/page.tsx`, `shop/apps/web/src/features/menu/catalogue/term-texts.ts`
-  - **Lines**: FR-001
+  - **Lines**: FR-001, Pages per diet, next to the ones per allergen and ingredient
   - **Waits for**: P11-T020
   - **Does**: The order page for one term, with its own title and text or today's standard ones, such as "Gerechten met geregistreerd allergeen: gluten". Allergen, ingredient, diet and tag stay fixed while other filters change. Unknown term: 404 before sending.
   - **Done when**: Existing allergen addresses show the dishes that contain it, and pages for allergen, ingredient and diet are marked to stay out of Google.
@@ -172,13 +172,13 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/blocks/product-selection/config.ts`, `shop/apps/web/src/blocks/product-selection/ProductSelection.tsx`, `shop/apps/web/src/blocks/bundle/config.ts`, `shop/apps/web/src/blocks/bundle/Bundle.tsx`
   - **Lines**: Product selection, Bundle
   - **Waits for**: P11-T015
-  - **Does**: Product selection: Titel (required), Tekst, Gerechten (1 to 12, in order) and a link; only visible dishes that can be ordered are shown. Bundle: Titel and Selecteer pakketten; empty means all published packages, in their order. Both store Medusa ids only, chosen with P06's field `shopItems`.
+  - **Does**: Product selection: Titel (required), Tekst, Gerechten (1 to 12, in order) and a link; only visible dishes that can be ordered are shown. Bundle: Titel and Selecteer pakketten; empty means all published packages, in their order. Both have "Anchor" and store Medusa ids only, chosen with P06's field `shopItems`.
   - **Done when**: An id that is gone shows nothing on the page and a note to staff in Payload.
 
 - [ ] **P11-T024** [P] Packages page settings
   - **Files**: `shop/apps/web/src/content/globals/packages-page.ts`
   - **Lines**: Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
-  - **Waits for**: nothing
+  - **Waits for**: P06-T018
   - **Does**: Payload global with the four fields and today's standard texts as start values: "Pakketten en maaltijddeals", its introduction and its Google text. The photo is chosen by package.
   - **Done when**: An empty field falls back to the standard text, and saving clears the right cache name.
 
@@ -216,7 +216,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/card/index.ts`
   - **Lines**: FR-001
   - **Waits for**: P11-T027, P11-T028
-  - **Does**: Exports `MenuCard` and its settings type for the block Menu book of P24, and the list of categories with their links for the place `menuSections` in the header.
+  - **Does**: Exports `MenuCard` and its settings type for the block Menu book of P24, and the rule that turns those settings into categories with their places on the page. P24 uses the same rule for the place `menuSections` in the header, which it fills.
   - **Done when**: P24 can place the card without another file of this part.
 
 ## Group D: Dish and package pages
@@ -246,8 +246,8 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/dish/allergen-settings.tsx`, `shop/apps/medusa/src/api/store/shop/me/allergens/route.ts`, `shop/apps/medusa/src/workflows/menu/save-allergens.ts`
   - **Lines**: FR-002, FR-003
   - **Waits for**: P11-T015
-  - **Does**: Section for the preferences page of P14, with `GET` and `POST`: consent as an own unticked Checkbox with its text, then the 14 allergens as Checkboxes, saving, and withdrawing, which deletes the list. Saves time and text of the consent.
-  - **Done when**: Without consent the server refuses to save, and withdrawing leaves no allergen behind.
+  - **Does**: Section for the preferences page of P14, with `GET` and `POST`: consent as an own unticked Checkbox with its text, then the 14 allergens as Checkboxes, saving, and withdrawing, which deletes the list. Saves time and text of the consent. `GET` also says that consent must still be asked, for a list that moved with an empty time; `POST` takes the answer to that question of P14 (P14-T035): yes keeps the list with time and text, no deletes it.
+  - **Done when**: Without consent the server refuses to save, withdrawing and "no" leave no allergen behind, and a moved list keeps warning until the answer.
 
 - [ ] **P11-T034** [P] Reviews
   - **Files**: `shop/apps/web/src/features/reviews/index.ts`, `shop/apps/web/src/features/reviews/dish-reviews.tsx`, `shop/apps/web/src/features/reviews/review-form.tsx`, `shop/apps/web/src/features/reviews/review-action.ts`, `shop/apps/web/src/features/reviews/review-schema.ts`, `shop/apps/web/src/features/reviews/review-schema.test.ts`
@@ -259,22 +259,22 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 - [ ] **P11-T035** [P] Receiving a review
   - **Files**: `shop/apps/medusa/src/api/store/shop/reviews/route.ts`, `shop/apps/medusa/src/workflows/menu/send-review.ts`, `shop/apps/medusa/src/workflows/menu/send-review.test.ts`
   - **Lines**: FR-006
-  - **Waits for**: nothing
+  - **Waits for**: P02-T009, P03-T005
   - **Does**: Checks the input, finds the order line of a picked up order through the account, the private key of the order or the review link, and writes the review as `waiting` with `shop.review.received`. A wrong key never tells whether the order exists. A filled hidden field: the visitor gets the normal answer and nothing is shown to staff.
   - **Done when**: One order line gives one marked review at most, and no review is ever shown before approval.
 
 - [ ] **P11-T036** [P] Stock alert
   - **Files**: `shop/apps/web/src/features/dish/stock-alert.tsx`, `shop/apps/medusa/src/api/store/shop/stock-alerts/route.ts`, `shop/apps/medusa/src/workflows/menu/ask-stock-alert.ts`
   - **Lines**: FR-006
-  - **Waits for**: P11-T015
-  - **Does**: Form with an email address on a dish that is off, shown only when `stock_alert_confirm` is on in `messages` (off today). Writes `stock_alert` as not confirmed and queues `stock_alert_confirm`; the mails and the confirming page are P20's.
+  - **Waits for**: P11-T015, P04-T002
+  - **Does**: Form with an email address on a dish that is off, shown only when `stock_alert_confirm` is on in `messages` (off today). Limit "Site form". Writes `stock_alert` as not confirmed and queues `stock_alert_confirm` with a `one_time_link`; the mails and the confirming page are P20's.
   - **Done when**: The same address for the same dish is kept once, and the answer is the same whether it was known or not.
 
 - [ ] **P11-T037** [P] Allergens at pickup
   - **Files**: `shop/apps/medusa/src/workflows/menu/line-allergens.ts`, `shop/apps/medusa/src/workflows/menu/line-allergens.test.ts`
   - **Lines**: FR-003
   - **Waits for**: P11-T002
-  - **Does**: Gives the allergens of an order line, dish and choices together, and "niet gecontroleerd" when needed, for `OrderForStaff`. P16 shows it on the order.
+  - **Does**: `lineAllergens` gives the allergens of an order line, dish and choices together, and "niet gecontroleerd" when needed, for `readOrder` of P16, which shows it to staff, and for `readOrderView` of P13.
   - **Done when**: Staff can answer the question for every line of an order, also for a dish inside a package.
 
 ## Group E: Measuring and flows
@@ -282,8 +282,8 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 - [ ] **P11-T038** [P] Events of this part
   - **Files**: `shop/apps/web/src/features/menu/measure-lists.tsx`, `shop/apps/web/src/features/menu/measure-lists.test.tsx`
   - **Lines**: FR-001, FR-006
-  - **Waits for**: P11-T015
-  - **Does**: Sends `view_item_list` when half of a card is in view, once per dish and list, `select_item`, `view_item` when a window opens, `filter_menu`, `add_to_wishlist`, `remove_from_wishlist` and `review_submit`, with today's names and content, through the shared browser events function. P26 decides whether anything leaves the browser.
+  - **Waits for**: P11-T015, P26-T001, P26-T002
+  - **Does**: Calls the functions of `features/measuring` (P26), which also has the helper that sees when half of a card is in view and counts it once per dish and list. This part says which card, dish and list it is: `view_item_list`, `select_item`, `view_item` when a window opens, `filter_menu`, `add_to_wishlist`, `remove_from_wishlist` and `review_submit`, with today's names and content. P26 decides whether anything leaves the browser.
   - **Done when**: Names, moments and details equal the current shop's, and no event holds an allergen or a private link.
 
 - [ ] **P11-T039** [P] Speed of home page and menu
@@ -296,15 +296,15 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 - [ ] **P11-T040** [P] Browser tests: ordering a dish and a package
   - **Files**: `shop/tests/browser/menu/dish-window.spec.ts`, `shop/tests/browser/menu/package-window.spec.ts`, `shop/tests/browser/menu/choices.spec.ts`
   - **Lines**: FR-002, FR-003, FR-004
-  - **Waits for**: P11-T031, P11-T032
+  - **Waits for**: P11-T031, P11-T032, P01-T018, P05-T029, P12-T012
   - **Does**: Stories 1, 2 and 5 on phone and computer, with keys only once, with reduced motion once, and closing in every way.
   - **Done when**: Every scenario of the three stories has a test.
 
 - [ ] **P11-T041** [P] Browser tests: finding and reading
   - **Files**: `shop/tests/browser/menu/catalogue.spec.ts`, `shop/tests/browser/menu/menu-card.spec.ts`, `shop/tests/browser/menu/packages.spec.ts`, `shop/tests/browser/menu/old-filter-addresses.spec.ts`
-  - **Lines**: FR-001, Product overview, Bundle
+  - **Lines**: FR-001, Pages per diet, next to the ones per allergen and ingredient, Product overview, Bundle
   - **Waits for**: P11-T022, P11-T025, P11-T029
-  - **Does**: Stories 3 and 4, the packages list, and a fixed list of old filter addresses.
+  - **Does**: Stories 3 and 4, the packages list, a page per allergen, ingredient and diet, and a fixed list of old filter addresses.
   - **Done when**: Every scenario has a test, also the state in which search gives no answer.
 
 - [ ] **P11-T042** [P] Browser tests: reviews, hearts and blocks

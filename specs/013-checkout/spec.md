@@ -20,7 +20,7 @@ This file says what the part does, every state and every text. It points to the 
 | FR-019 | Days and times that are offered; full times; no times left |
 | FR-020 | Showing the hold and what happens after it. Holding and freeing itself is P02 |
 | FR-021 | The ways to pay of today, on the checkout and when paying again |
-| FR-022 | The last button, the seller's details, the total, the ways to pay and the cooling-off text before ordering. The text about reviews and the "was" price stand on P11's pages and are checked here |
+| FR-022 | The last button, the seller's details, the total, the ways to pay and the cooling-off text per kind of dish before ordering. The text about reviews and the "was" price stand on P11's pages and are checked here |
 | SC-001 | From menu to placed order in under 2 minutes on a phone |
 | Pickup | The live values of pickup, as the checkout shows them |
 | Shop and parcels | The live hours of "Winkel en pakketpunt", as the status shows them |
@@ -60,7 +60,8 @@ Others finish lines that this part helps with: money and holds (P02), limits (P0
 5. **Given** the hold has ended, **When** the time still has a place and enough time to prepare, **Then** paying again works and holds it again. Otherwise the customer reads why and can order again.
 6. **Given** a payment that arrives after the pickup time, or after it became full, **When** the page is opened, **Then** the order is kept, and the customer reads that a new time or their money back is agreed by phone.
 7. **Given** Mollie gives no answer, **When** the order is placed, **Then** the order exists, the page says so, and trying again never makes a second payment.
-8. **Given** a price that changed after the page was opened, **When** the button is pressed, **Then** the customer sees old and new, and nothing is ordered before they agree.
+8. **Given** a cart with a kapsalon and a can of cola, **When** the customer reads what stands at the last button, **Then** fresh food has no cooling-off period and the cola is named with its 14 days. With only the kapsalon there is one sentence.
+9. **Given** a price that changed after the page was opened, **When** the button is pressed, **Then** the customer sees old and new, and nothing is ordered before they agree.
 
 ### 4. The private page (P1)
 
@@ -69,7 +70,8 @@ Others finish lines that this part helps with: money and holds (P02), limits (P0
 3. **Given** the page is open, **When** staff mark the order ready, **Then** the page shows it within 30 seconds, and a screen reader hears it once.
 4. **Given** a part is refunded, **When** the page is opened, **Then** the amount and its state stand next to the total, and the state of the order did not change.
 5. **Given** ordering is switched off, **When** the page is opened, **Then** the order can still be seen, paid and cancelled.
-6. **Given** any private page, **When** it is loaded, **Then** no measuring service is called and the address is sent to nobody.
+6. **Given** any private page, **When** it is loaded, **Then** no measuring service is called and the address is sent to nobody. Only after a yes to marketing, and with the key out of the address bar, Google may ask its question for a review (P26).
+7. **Given** the key was taken out of the address bar, **When** the page is reloaded or a button is pressed, **Then** it still shows and changes this order.
 
 ### 5. Open or closed (P2)
 
@@ -111,7 +113,19 @@ The box is never ticked beforehand. It stays ticked after a refusal of the same 
 | Paying in the shop | "Bestellen en betalen bij afhalen" |
 | Nothing to pay | "Bestelling plaatsen" |
 
-"Plaats bestelling" of today does not say that ordering means paying (FR-022). Directly above the button: the total including VAT. Directly below it, open to read without a press: day and time, the way to pay, and "Voor vers eten geldt geen wettelijke bedenktijd." Then "Gegevens van de verkoper" (new, folds open): registered name, address, phone, email, Chamber of Commerce and VAT number, all from the settings. A field that the settings do not hold is left out; the shop does not go live without the VAT number (overall plan, "What only the owner can give").
+"Plaats bestelling" of today does not say that ordering means paying (FR-022). Directly above the button: the total including VAT. Directly below it, open to read without a press: day and time, the way to pay, and the text on the cooling-off period. Then "Gegevens van de verkoper" (new, folds open): registered name, address, phone, email, Chamber of Commerce and VAT number, all from the settings. A field that the settings do not hold is left out; the shop does not go live without the VAT number (overall plan, "What only the owner can give").
+
+### The cooling-off period (new)
+
+The text follows the answer that `CartView` and `OrderView` hold (`coolingOff`). It stands at the last button of the checkout and of the pay page, and on the private page. It is never one sentence for every order, because sealed drinks and packaged goods have other rules than fresh food.
+
+| Answer | When | Text |
+| --- | --- | --- |
+| `none` | Only fresh dishes | "Voor vers eten geldt geen wettelijke bedenktijd." |
+| `part` | Fresh dishes together with sealed drinks or packaged goods | "Voor vers eten geldt geen wettelijke bedenktijd. Voor `<gerechten>` heb je na het afhalen 14 dagen bedenktijd. Wil je die gebruiken? Bel of mail ons." |
+| `all` | Only sealed drinks or packaged goods | "Je hebt na het afhalen 14 dagen bedenktijd. Wil je die gebruiken? Bel of mail ons." |
+
+`<gerechten>` are the names from the answer, joined with a comma and "en"; the same dish is named once. "Bel of mail ons" links to the phone number and email address of the settings. The owner reads these texts together with the legal pages, before going live.
 
 ### States
 
@@ -136,12 +150,12 @@ A refusal at a field stands under it, and the page goes to the first one. Others
 | --- | --- | --- |
 | `ordering_off` | "Online bestellen staat op dit moment uit." | Message |
 | `details_missing` | "`<veld>` is een verplicht veld." | Field |
-| `invalid_phone` | See above | Field |
+| `invalid_phone`, `invalid_email` | See above | Field |
 | `pickup_not_confirmed` | See above | Box |
 | `time_missing` | "Kies een afhaalmoment om af te ronden." | Time |
 | `no_time_left` | "Er zijn nu geen afhaaltijden. Neem contact met ons op." | Pickup |
 | `time_full` | "Dit afhaalmoment is helaas net volgeboekt. Kies een ander tijdstip." | Time |
-| `time_not_offered`, `day_closed` | "Dit afhaalmoment is niet beschikbaar. Kies een ander tijdstip." | Time |
+| `time_not_offered`, `time_invalid`, `day_closed` | "Dit afhaalmoment is niet beschikbaar. Kies een ander tijdstip." | Time |
 | `preorder_other_day` | "Je winkelmandje bevat voorbestellingen voor verschillende afhaaldagen. Plaats per afhaaldag een aparte bestelling." | Pickup |
 | `preorder_too_late` | "Voorbestellen van `<gerecht>` is gesloten." | Message |
 | `total_changed` | Window with the changes, below | Window |
@@ -152,7 +166,7 @@ A refusal at a field stands under it, and the page goes to the first one. Others
 | `points_too_few` | "Je Mino Punten-saldo is net gewijzigd en niet toereikend voor deze korting. We hebben de korting verwijderd; controleer het totaal en rond je bestelling opnieuw af." | Message |
 | Dish codes, `not_enough_stock` | P12's texts | Message |
 | `too_many_attempts` | "Te veel aanvragen. Probeer het later opnieuw." | Message |
-| A lock that stays busy | "Het is erg druk. Probeer het over een paar seconden opnieuw." | Message |
+| `busy` | "Het is erg druk. Probeer het over een paar seconden opnieuw." | Message |
 | `payment_not_possible`, `payment_unanswered` | The order exists: the private page, state 1 or 3 below | Page |
 
 **The window with changes** (new): "Je bestelling is gewijzigd", each line with old and new, the new total, "Terug naar je bestelling" and a button with the text of the last button. Leaving the window orders nothing.
@@ -225,7 +239,7 @@ Steps are shown in 9 to 16. A moved or delayed order shows its new time, with "J
 | Opnieuw bestellen | P14's button |
 | Bestelling herroepen | Built and off, as live (inventory: "order withdrawal" is off). Switched on by the owner, it sends the request to customer and staff (P20) and writes a note. It changes nothing in the order |
 
-Cards on the page: pickup time ("Afhaalmoment", or "Gekozen afhaalmoment" while it is not certain), number, placed on; dishes and amounts; map with address, "Routebeschrijving" and parking; note; points; links to orders, "Beoordeel ons op Google" (from 9 on, not for 12, 13, 17 and 18) and "Verder winkelen".
+Cards on the page: the text on the cooling-off period; pickup time ("Afhaalmoment", or "Gekozen afhaalmoment" while it is not certain), number, placed on; dishes and amounts; map with address, "Routebeschrijving" and parking; note; points; links to orders, "Beoordeel ons op Google" (from 9 on, not for 12, 13, 17 and 18) and "Verder winkelen".
 
 ## The pay page, `/afrekenen/order-pay/<number>/?key=`
 
@@ -259,6 +273,8 @@ The number of days ahead that texts of the shop name comes from the same setting
 - An old order holds a name and phone of another collector: both are shown.
 - An old order with a dish that no longer exists shows its name, choices and price of that time, without a link.
 - No scripts: the private page can be read and its buttons work. The checkout asks for scripts, because the card fields and the live amounts need them; it says so with the phone number.
+- A cart with only drinks, or with a drink next to food: the text on the cooling-off period changes with it, also when the cart changes in another tab.
+- The old address `/bestelling-ontvangen/<number>/` goes to the private page, with the key when it has one. Without a key the page says that the order cannot be shown, as in scenario 4.2.
 - A name with only spaces, or a text with signs of code: refused or shown as plain text.
 
 ## Needs from others

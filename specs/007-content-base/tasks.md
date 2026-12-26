@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
 
-Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met. The part itself starts when P01 and P03 are merged.
+Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met. Every task waits for P01-T006 and P01-T009. "Waits for" names what comes on top of that, as in [roadmap.md](../001-nextjs-shop/roadmap.md), "Exact waits".
 
 ## Frame
 
@@ -10,7 +10,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Files: `apps/web/src/payload.config.ts`, `apps/web/src/app/(payload)/layout.tsx`, `apps/web/src/app/(payload)/admin/[[...segments]]/page.tsx`, `apps/web/src/app/(payload)/admin/[[...segments]]/not-found.tsx`, `apps/web/src/app/(payload)/admin/importMap.js`, `apps/web/src/app/(payload)/api/[...slug]/route.ts`
   - Holds: own database; `push` only in the mode `local`; Dutch; GraphQL and telemetry off; `csrf` with the shop's own address; upload limit of the plan; jobs every minute; folders with browsing
   - Lines: FR-055
-  - Waits for: P01, P03
+  - Waits for: nothing more
   - Done when: `/admin` opens with an empty shop and every text of Payload itself is Dutch
 - [ ] **P06-T002** Write the maker of the lists, with its unit tests.
   - Files: `apps/web/src/content/lists/make-lists.ts`, `apps/web/src/content/lists/make-lists.test.ts`, `apps/web/src/content/lists/.gitignore`
@@ -27,12 +27,12 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055
   - Waits for: P06-T001
   - Done when: the tests cover a good answer, a refusal, no answer, an answer in another shape, and a request from another website, from the staff address and without an origin
-- [ ] **P06-T004** Make the site's side of the sign-in, with its unit tests.
-  - Files: `apps/web/src/content/sign-in/strategy.ts`, `apps/web/src/content/sign-in/strategy.test.ts`, `apps/web/src/content/collections/users.ts`, `apps/web/src/content/admin/{ToStaffAddress,Leave,OwnersOnly}.tsx`, `apps/web/src/app/staff/start/route.ts`, `apps/web/src/app/staff/callback/route.ts`, `apps/web/src/app/staff/leave/route.ts`
-  - Holds: steps 1, 3, 5 and 6 of the plan; one sentence for staff who are no owner
+- [ ] **P06-T004** Make the site's side of the staff sign-in and the file for a customer's session, with unit tests.
+  - Files: `apps/web/src/content/sign-in/strategy.ts`, `apps/web/src/content/sign-in/strategy.test.ts`, `apps/web/src/content/collections/users.ts`, `apps/web/src/content/admin/{ToStaffAddress,Leave,OwnersOnly}.tsx`, `apps/web/src/app/staff/start/route.ts`, `apps/web/src/app/staff/callback/route.ts`, `apps/web/src/app/staff/leave/route.ts`, `apps/web/src/server/session.ts`, `apps/web/src/server/session.test.ts`
+  - Holds: steps 1, 3, 5 and 6 of the plan; one sentence for staff who are no owner; `readSession`, `writeSession` and `clearSession` for the cookie `__Host-mino_customer`, by the section "The session of a customer"
   - Lines: FR-055
   - Waits for: P06-T003
-  - Done when: scenarios 1 to 6 of the spec can be followed on the local shop
+  - Done when: scenarios 1 to 6 of the spec can be followed on the local shop, and no other file of the site names the cookie of a customer
 - [ ] **P06-T005** Write the access rules, with their unit tests.
   - Files: `apps/web/src/content/access/{owner,planned-job,published-file,nobody}.ts`, `apps/web/src/content/access/access.test.ts`
   - Holds: the table "Who may do what" of the plan
@@ -46,7 +46,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Files: `apps/web/src/content/collections/media.ts`, `apps/web/src/content/hooks/clean-svg.ts`, `apps/web/src/content/hooks/clean-svg.test.ts`, `apps/web/src/content/collections/media.test.ts`
   - Holds: the table "Photos" of the plan; Dutch refusals; response headers for SVG; hidden `oldAddress` and `oldId`
   - Lines: FR-070, Photos, All content
-  - Waits for: P06-T005, contract point 3
+  - Waits for: P06-T005
   - Done when: the tests upload a photo with a place in it, a turned photo, a see-through PNG, a moving GIF, a text file called `.jpg`, a file above the limit, and SVG files with a script, an event, foreign content and `javascript:`
 - [ ] **P06-T007** [P] Guard the folders, with unit tests.
   - Files: `apps/web/src/content/folders/{not-below-itself,only-empty}.ts`, `apps/web/src/content/folders/folders.test.ts`, `apps/web/src/content/folders/settings.ts`
@@ -62,10 +62,10 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Done when: a page shows a photo from Payload and one from a dish through the same component, and no job for copies exists
 - [ ] **P06-T009** Replace a photo everywhere, with tests against a started Medusa.
   - Files: `apps/medusa/src/workflows/content/{replace-photo,photo-use}.ts`, `apps/medusa/src/workflows/content/replace-photo.test.ts`, `apps/medusa/src/api/internal/photos/route.ts`, `apps/medusa/src/api/admin/shop/photos/route.ts`, `apps/medusa/src/api/rules/content.ts`, `apps/web/src/app/internal/photos/route.ts`, `apps/web/src/content/hooks/photo-changed.ts`, `apps/web/src/content/hooks/photo-in-use.ts`
-  - Holds: number and address of the photo at product images, thumbnails, categories, packages and terms; undo of each write; the answer where a photo is used; searching photos by name and folder for the dashboard, only for the owner; the mark "nog doorgeven"
+  - Holds: number and address of the photo at product images, thumbnails, categories, packages and terms, and at the settings `company.logo` and `restaurant.photo`, which are saved with a version like every setting; undo of each write; the answer where a photo is used; searching photos by name and folder for the dashboard, only for the owner; the mark "nog doorgeven"
   - Lines: FR-055, Photos
-  - Waits for: P06-T006, contract point 1
-  - Done when: the tests replace a photo that is used in all five places, repeat it, and refuse to delete a used one
+  - Waits for: P06-T006, P03-T005
+  - Done when: the tests replace a photo that is used in all seven places, repeat it, and refuse to delete a used one
 
 ## Content
 
@@ -111,16 +111,17 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Files: `apps/web/src/server/shop.ts`, `apps/web/src/server/shop.test.ts`, `apps/web/src/server/cache-names.ts`
   - Holds: one typed function per address of store-api.md; both keys; the visitor's address; the shared schema on every answer; cache names for menu, dish, package, category, settings and hours; `no-store` for everything of a visitor; 10 seconds
   - Lines: FR-055
-  - Waits for: P06-T001
+  - Waits for: P06-T001, P02-T002, P02-T004
   - Done when: no other file of the site knows Medusa's address, and the tests cover no answer, an answer in another shape and a `ShopProblem`
 - [ ] **P06-T017** Write the door to Payload, with its unit tests.
   - Files: `apps/web/src/server/content.ts`, `apps/web/src/server/content.test.ts`
-  - Holds: a function per collection and global, by address, by id and as a list, for P05, P15, P23, P24 and P25; the usual address when a link of `page-links` is empty; cache names; the start of the clock for planned pages; no draft, password or hidden field in an answer
+  - Holds: a function per collection and global, also the icon and the social picture of `site`, by address, by id and as a list, for P05, P15, P23, P24 and P25; the usual address when a link of `page-links` is empty; cache names; the start of the clock for planned pages; no draft, password or hidden field in an answer
   - Lines: FR-055, All content
   - Waits for: P06-T011, P06-T012, P06-T013, P06-T014, P06-T015, P06-T018
   - Done when: the tests ask a draft, a planned page, a page with a password and a page that is gone, and get nothing that a visitor may not see
 - [ ] **P06-T018** [P] Make the globals `site` and `page-links`.
   - Files: `apps/web/src/content/globals/{site,page-links}.ts`
+  - Holds: `site` with the icon and the standard picture for social media, with a help text that says that logo and photo of the business are in the dashboard under Instellingen; `page-links` with the ten links of the plan, also the welcome page
   - Lines: FR-055, All content
   - Waits for: P06-T002, P06-T006, P06-T010
   - Done when: both have versions, and a link can only point to a page that is live
@@ -134,19 +135,19 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Files: `apps/web/src/app/(site)/voorbeeld/route.ts`, `apps/web/src/app/(site)/voorbeeld/[collection]/[id]/page.tsx`, `apps/web/src/content/admin/LivePreview.tsx`, `apps/web/src/server/preview.ts`, `apps/web/src/server/preview.test.ts`
   - Holds: the two ways of the plan; `noindex` and `no-store`; one hour; only the dish that the code names
   - Lines: FR-055, All content
-  - Waits for: P06-T016, P06-T017, contract point 1
+  - Waits for: P06-T016, P06-T017
   - Done when: the tests refuse a code that is too old, changed, or for another dish, and a page preview without the owner's session
 - [ ] **P06-T021** [P] Close a page with a password, with unit tests.
   - Files: `apps/web/src/server/page-password.ts`, `apps/web/src/server/page-password.test.ts`
-  - Holds: `openPage`, the signed cookie, the limit on attempts; the function and texts that P23 puts in its screen
+  - Holds: `openPage`, the signed cookie `mino_page_<page id>`, the limit "Page password"; the function and texts that P23 puts in its screen
   - Lines: All content
-  - Waits for: P06-T017, contract point 5
+  - Waits for: P06-T017
   - Done when: scenario 18 holds in the tests, also after the password was changed
 - [ ] **P06-T022** [P] Clean up old content data, with unit tests.
   - Files: `apps/web/src/app/internal/clean-up/route.ts`, `apps/web/src/app/internal/clean-up/clean-up.test.ts`
   - Holds: unknown addresses after 90 days, finished jobs of Payload after 7 days, photos with the mark "nog doorgeven" sent again
   - Lines: FR-055
-  - Waits for: P06-T009, P06-T015, contract point 1
+  - Waits for: P06-T009, P06-T015
   - Done when: the answer has the numbers that `job_run` stores
 
 ## Data and tests
@@ -161,7 +162,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Files: `tests/browser/content/{sign-in,rights}.spec.ts`
   - Holds: scenarios 1 to 6; every address of Payload asked without a session, as staff and as owner; a request from another origin
   - Lines: FR-055, FR-070
-  - Waits for: P06-T023
+  - Waits for: P06-T023, P01-T018, P03-T017
   - Done when: each scenario has a test and is in P01's list of flows
 - [ ] **P06-T025** [P] Write the browser tests for photos and pages.
   - Files: `tests/browser/content/{photos,folders,pages,preview,refresh}.spec.ts`

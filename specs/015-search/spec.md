@@ -66,13 +66,15 @@ This file says what the part does and which states it has. It points to the over
 2. **Given** a dish that is hidden, unpublished or deleted, **When** that is saved, **Then** it is gone from the search. A dish that is off stays findable and shows as "Uitverkocht" on its card.
 3. **Given** a new price, **When** someone searches, **Then** the price comes from the shop and not from the search.
 4. **Given** a changed page or article, **When** it is published, **Then** the search follows within 5 minutes. Drafts and pages with a password never come in.
-5. **Given** a change that did not reach Algolia, **When** the job of 05:00 runs, **Then** it is repaired: missing ones are added, old ones removed, settings and synonyms set again.
-6. **Given** the sales of the last 90 days, **When** the job of 04:00 runs, **Then** of two equally good results the one that sold more comes first.
+5. **Given** a change that did not reach Algolia, **When** the next round of 5 minutes runs, **Then** it is sent again. At 05:00 the whole list is made new: missing ones are added, old ones removed, settings and synonyms set again.
+6. **Given** the sales of the last 90 days, **When** the jobs of 04:00 and 05:00 have run, **Then** of two equally good results the one that sold more comes first.
+7. **Given** a full rebuild that finds far fewer dishes and pages than the list holds, **When** it notices this, **Then** the old list stays in use and staff get an alert.
+8. **Given** new keys for Algolia, **When** the owner saves them, **Then** the list is filled at once, without a restart.
 
 ### Story 6: Privacy (P1)
 
 1. **Given** a visitor who did not say yes to statistics, **When** they search and click, **Then** no cookie is set, no visitor number is sent, and the request asks Algolia not to count it.
-2. **Given** a yes, **When** they click a result, **Then** the click is counted, and for a dish the shop remembers for 14 days which search it came from, for at most 20 dishes.
+2. **Given** a yes, **When** they click a result, **Then** the click is counted, and for a dish the shop remembers for 14 days which search it came from, for at most 20 dishes (P26 keeps that cookie).
 3. **Given** a withdrawn yes, **When** it is saved, **Then** counting stops at once.
 4. **Given** the search words of our own list, **When** they are kept, **Then** only day, words, number of results and times are stored, for 90 days, without a visitor.
 

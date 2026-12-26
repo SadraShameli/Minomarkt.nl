@@ -3,7 +3,7 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md) | **Rules**: `shop/CLAUDE.md`, [owner-constraints.md](../001-nextjs-shop/owner-constraints.md)
 
 - `[P]`: can run next to the other tasks of its group; no two tasks share a file.
-- "Waits for" names tasks of this part, or whole parts and tasks of others. The parts in "Waits for" of the roadmap are always merged first and are not repeated.
+- Every task waits for P02-T025 and P02-T027 to T031. "Waits for" names what comes on top of that, as in [roadmap.md](../001-nextjs-shop/roadmap.md), "Exact waits". "Nothing more" means that nothing comes on top.
 - Tests are written next to the code and are not run (C6). No task runs a test, lint, format, type check or build.
 - "Done when" is judged by reading the code and by looking at the page on the local shop.
 - A missing point in a contract stops the task and goes to the lead.
@@ -11,31 +11,31 @@
 ## Group A: Server side
 
 - [ ] **P12-T001** [P] The cart as one answer
-  - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-cart.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.test.ts`
+  - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-cart-view.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.test.ts`
   - **Lines**: FR-010, FR-011
-  - **Waits for**: nothing
-  - **Does**: Builds `CartView` from Medusa's cart and P02's amounts: lines, packages with their dishes and copies together, coupons, points, limits, problems per line (off, short of stock, lost choice, allergen), preorder day, first pickup time, and what changed since the last visit: gone dishes, choices and packages, coupons that fell away with the reason.
+  - **Waits for**: nothing more
+  - **Does**: `readCartView` builds `CartView` from Medusa's cart (`readCart` of P02) and P02's amounts: lines, packages with their dishes and copies together, coupons, points, limits, problems per line (off, short of stock, lost choice, allergen), preorder day with its deadline, first pickup time, the remembered welcome offer, way and method of paying, the chosen time, the answer of `coolingOff`, the key for the undo of a removed line, and what changed since the last visit: gone dishes, choices and packages, coupons that fell away with the reason.
   - **Done when**: The page needs no second question, and every state of spec.md can be told from the answer.
 
 - [ ] **P12-T002** [P] Extras
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-extras.ts`, `shop/apps/medusa/src/workflows/cart-reading/read-extras.test.ts`
   - **Lines**: FR-010, Cart
-  - **Waits for**: nothing
+  - **Waits for**: nothing more
   - **Does**: At most 6 dishes by the rule in plan.md.
   - **Done when**: Same extras in the same order as today for the same cart; the test holds a cart with linked dishes, one without, and one that already holds every drink.
 
 - [ ] **P12-T003** [P] Rules and limits of the addresses
   - **Files**: `shop/apps/medusa/src/api/rules/cart.ts`
   - **Lines**: FR-011, FR-014
-  - **Waits for**: nothing
-  - **Does**: Open addresses of this part with their input schema, who may use a cart, and the limits "Ajax cart", "Ajax bundle" and "Ajax coupon".
+  - **Waits for**: P03-T005, P03-T008
+  - **Does**: Open addresses of this part with their input schema, who may use a cart, and the limits "Ajax nonce" (making a cart), "Ajax cart" (lines and points), "Ajax bundle" and "Ajax coupon".
   - **Done when**: A cart of someone else and an unknown cart give the same answer.
 
 - [ ] **P12-T004** [P] Addresses: make, read, lines
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/dishes/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/remove/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/restore/route.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T001, P12-T003
-  - **Does**: Start `make-cart`, `add-dish`, `change-line`, `remove-line` and `restore-line`, and answer with the whole `CartView`; a refusal carries the current cart too.
+  - **Does**: Start `make-cart`, `add-dish`, `change-line`, `remove-line` and `restore-line`, and answer with the whole `CartView`; a refusal carries the current cart too. The address for restoring a line also takes the key of a removed package. A cart that has an order gives `cart_already_ordered` with the private address.
   - **Done when**: Each file does the four things of workflows.md and holds no rule of its own.
 
 - [ ] **P12-T005** [P] Addresses: packages
@@ -69,23 +69,23 @@
 ## Group B: The cart on every page
 
 - [ ] **P12-T009** [P] Cookie and actions
-  - **Files**: `shop/apps/web/src/features/cart/server/cart-cookie.ts`, `shop/apps/web/src/features/cart/server/cart-actions.ts`, `shop/apps/web/src/features/cart/server/read-cart.ts`
+  - **Files**: `shop/apps/web/src/features/cart/server/cart-cookie.ts`, `shop/apps/web/src/features/cart/server/cart-actions.ts`, `shop/apps/web/src/features/cart/server/load-cart.ts`
   - **Lines**: FR-010, SC-004
-  - **Waits for**: P12-T004, P12-T005, P12-T006
-  - **Does**: The two cookies of plan.md; one Server Action per change, each with the shared schema, one call and one answer; reading the cart for pages. A cart is made at the first dish only.
+  - **Waits for**: P12-T004, P12-T005, P12-T006, P06-T016
+  - **Does**: The cookies `__Host-mino_cart` and `mino_cart_count` with the periods of plan.md; one Server Action per change, each with the shared schema, one call and one answer; reading the cart for pages. A cart is made at the first dish only.
   - **Done when**: The cart id never reaches a script, and no action calls Medusa twice.
 
 - [ ] **P12-T010** [P] Texts for refusals
   - **Files**: `shop/apps/web/src/components/problem-text/cart.ts`, `shop/apps/web/src/components/problem-text/cart.test.ts`
   - **Lines**: FR-011, FR-014
-  - **Waits for**: nothing
-  - **Does**: Today's Dutch texts for every code of the groups Dishes, Limits, and Coupons and points, with name, amount and number filled in. The welcome offer has its own texts.
+  - **Waits for**: nothing more
+  - **Does**: Today's Dutch texts for every code of the groups Dishes, Limits, and Coupons and points, also `choice_too_few`, `line_gone`, `package_gone` and `coupon_already_added`, with name, amount and number filled in. P11 uses the same file for its windows. The welcome offer has its own texts.
   - **Done when**: The test goes through all codes of these groups, so a new code without a text is noticed.
 
 - [ ] **P12-T011** [P] Queue of changes
   - **Files**: `shop/apps/web/src/features/cart/change-queue.ts`, `shop/apps/web/src/features/cart/change-queue.test.ts`
   - **Lines**: FR-010, SC-004
-  - **Waits for**: nothing
+  - **Waits for**: nothing more
   - **Does**: Joins quick changes within 0.18 seconds, sends one at a time, lets the last wish win, can be hurried, and tells when it is settled and whether something was refused.
   - **Done when**: The tests cover quick presses, a refusal in the middle, a removal during a change, and hurrying.
 
@@ -93,20 +93,20 @@
   - **Files**: `shop/apps/web/src/features/cart/cart-provider.tsx`, `shop/apps/web/src/features/cart/index.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: P12-T009, P12-T010, P12-T011, P11-T001
-  - **Does**: Holds the cart for all pages, shows changes at once with `useOptimistic`, gives the working `OrderActions` to P11, follows other tabs through the mark in the cookie, and keeps older answers from replacing newer ones. Exports what other parts use. The lead places it around the pages in `slots.tsx`.
+  - **Does**: Holds the cart for all pages, shows changes at once with `useOptimistic`, gives the working `OrderActions` to P11, follows other tabs through the mark in the cookie, and keeps older answers from replacing newer ones. Exports what other parts use. The lead puts it in the place `providers` of `slots.tsx`, which stands around all pages.
   - **Done when**: A dish ordered on any page changes the header, the cards and the cart page without a new page.
 
 - [ ] **P12-T013** [P] Number in the header
   - **Files**: `shop/apps/web/src/features/cart/cart-count.tsx`
   - **Lines**: FR-010
-  - **Waits for**: P12-T012
+  - **Waits for**: P12-T012, P05-T024
   - **Does**: Badge with the number, for the place `cartCount` in `slots.tsx` and in the phone's bar "Winkelmandje bekijken". Three soft dots while it waits, hidden at zero, read out as "3 producten".
   - **Done when**: The number is right at once from the cookie, also on a cached page.
 
 - [ ] **P12-T014** [P] Messages
   - **Files**: `shop/apps/web/src/features/cart/cart-messages.tsx`
   - **Lines**: FR-010, FR-011, FR-014
-  - **Waits for**: P12-T012
+  - **Waits for**: P12-T012, P05-T010
   - **Does**: Through `showMessage` of the design base, source `cart`, for the place `messagesFromCart`: added (with photo and link, no link on the cart page), removed with undo, and refused. The same text shows once. A refusal stays until it is closed; a confirmation leaves after 6 seconds, on a phone after 4. Messages of an old refusal go when the next change works.
   - **Done when**: Screen readers hear a confirmation politely and a refusal at once, and no message covers the bar at the bottom.
 
@@ -122,7 +122,7 @@
 - [ ] **P12-T016** [P] Line with a dish
   - **Files**: `shop/apps/web/src/features/cart/page/dish-line.tsx`, `shop/apps/web/src/features/cart/page/line-controls.tsx`, `shop/apps/web/src/features/cart/page/line-choices.tsx`
   - **Lines**: FR-010, FR-011
-  - **Waits for**: P12-T012, P11-T015
+  - **Waits for**: P12-T012, P05-T004 to P05-T009, P11-T015
   - **Does**: Photo with heart, name with link, price per piece or kilo, choices with their extra price, "Afhalen op ..." for a preorder, "Wijzigen", warnings, amount 1 to 99, bin "Verwijder Kapsalon", total. "Wijzigen" opens P11's window filled in.
   - **Done when**: It matches the current cart at 390, 800 and 1280 px, and focus follows plan.md.
 
@@ -143,21 +143,21 @@
 - [ ] **P12-T019** [P] Overview of amounts
   - **Files**: `shop/apps/web/src/features/cart/page/overview.tsx`, `shop/apps/web/src/features/cart/page/amount-lines.tsx`
   - **Lines**: FR-010, Cart
-  - **Waits for**: P12-T012
+  - **Waits for**: P12-T012, P05-T004 to P05-T009
   - **Does**: The lines of "Overview" in spec.md from `Amounts`, the facts, and "Naar afrekenen", or the reason why ordering is not possible now. Exports the amount lines for P13.
   - **Done when**: Lines, VAT and total come from one answer, and only the amounts that can change fade.
 
 - [ ] **P12-T020** [P] Coupon
   - **Files**: `shop/apps/web/src/features/cart/page/coupon-form.tsx`, `shop/apps/web/src/features/cart/page/coupon-form.test.tsx`
   - **Lines**: FR-014
-  - **Waits for**: P12-T012
+  - **Waits for**: P12-T012, P05-T004 to P05-T009
   - **Does**: Field "Kortingscode", "Toepassen", Enter, code shown as a Badge with its discount and "Verwijder Kortingscode ...". Mistake next to the field. Also exported for the checkout.
   - **Done when**: A refused code stays in the field with its reason and the focus in place.
 
 - [ ] **P12-T021** [P] Points
   - **Files**: `shop/apps/web/src/features/cart/page/points-summary.tsx`, `shop/apps/web/src/features/cart/page/points-summary.test.tsx`
   - **Lines**: FR-014
-  - **Waits for**: P12-T012
+  - **Waits for**: P12-T012, P05-T004 to P05-T009
   - **Does**: The texts of plan.md for guest, member below the minimum, member who can spend, and already spent. Hidden when the programme is off. Also exported for the checkout.
   - **Done when**: Each state has its text, with one and with more points.
 
@@ -179,13 +179,13 @@
   - **Files**: `shop/apps/web/src/blocks/cart/config.ts`, `shop/apps/web/src/blocks/cart/Cart.tsx`
   - **Lines**: Cart
   - **Waits for**: P12-T023
-  - **Does**: Payload block with Heading ("Winkelmandje"), Intro tekst and Toon cross-sells. Places the cart page; the packages row of the page stands below it.
-  - **Done when**: The owner can fill the three fields and sees them on `/cart/`.
+  - **Does**: Payload block with Heading ("Winkelmandje"), Intro tekst, Toon cross-sells and Anchor. It is a screen block: it gets the whole page and shows the page's other blocks itself. Places the cart page; the packages row of the page stands below it.
+  - **Done when**: The owner can fill the fields and sees them on `/cart/`.
 
 - [ ] **P12-T025** [P] Joining at sign-in
   - **Files**: `shop/apps/web/src/features/cart/server/join-cart.ts`
   - **Lines**: FR-010
-  - **Waits for**: P12-T009
+  - **Waits for**: P12-T009, P14-T003
   - **Does**: One function that P14 calls after every way of signing in: starts `join-carts`, sets the cookie to the cart of the account, and gives back what the customer should read. Signing out leaves the account's cart in the account and starts empty.
   - **Done when**: Password, sign-in link, Google and a new account all end in the same joined cart.
 
@@ -209,7 +209,7 @@
   - **Files**: `shop/apps/web/src/blocks/welcome-offer/config.ts`, `shop/apps/web/src/blocks/welcome-offer/WelcomeOffer.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-screen.tsx`
   - **Lines**: Welcome offer
   - **Waits for**: P12-T026, P12-T027, P11-T009
-  - **Does**: Payload block with Titel ("Welkom bij Mino"), Tekst, Voordelen van direct bestellen with Voordeel per row. The screen keeps today's order: opening with the amount of the discount, ticket, favourite dishes, steps, benefits, facts.
+  - **Does**: Payload block with Titel ("Welkom bij Mino"), Tekst, Voordelen van direct bestellen with Voordeel per row, and Anchor. The screen keeps today's order: opening with the amount of the discount, ticket, favourite dishes, steps, benefits, facts.
   - **Done when**: The owner can fill the fields; without benefits that part stays away.
 
 ## Group E: Measuring, speed and flows
@@ -217,8 +217,8 @@
 - [ ] **P12-T029** [P] Events of this part
   - **Files**: `shop/apps/web/src/features/cart/measure-cart.ts`, `shop/apps/web/src/features/cart/measure-cart.test.ts`
   - **Lines**: FR-010, FR-014
-  - **Waits for**: P12-T012
-  - **Does**: Sends `add_to_cart`, `remove_from_cart`, `view_cart`, `coupon_applied` and `coupon_rejected` with today's names and content through the shared browser events function, after the shop accepted the change and with the difference in amount. A package counts as one item with its own id.
+  - **Waits for**: P12-T012, P26-T001
+  - **Does**: Sends `add_to_cart`, `remove_from_cart`, `view_cart`, `coupon_applied` and `coupon_rejected` with today's names and content through the functions of `features/measuring` (P26), after the shop accepted the change and with the difference in amount. A package counts as one item with its own id.
   - **Done when**: An undo, a change of choices and a refused change give the right event or none.
 
 - [ ] **P12-T030** [P] Speed of the cart
