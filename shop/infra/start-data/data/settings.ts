@@ -1,3 +1,8 @@
+import {
+    AcceptedPayment,
+    PriceRange,
+    SocialIcon,
+} from '@minomarkt/shared/shapes/site-settings';
 import { ChatEvent, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { FormKind } from '@minomarkt/shared/values/requests';
@@ -21,14 +26,14 @@ export type SettingChanges = {
             latitude: number;
             longitude: number;
         };
-        socials: readonly { name: string; icon: string; url: string }[];
+        socials: readonly { name: string; icon: SocialIcon; url: string }[];
         logo: PhotoKey;
     };
     restaurant: {
         alternateNames: readonly string[];
         cuisines: readonly string[];
-        priceRange: string;
-        paymentAccepted: readonly string[];
+        priceRange: PriceRange;
+        paymentAccepted: readonly AcceptedPayment[];
         areaServed: string;
         acceptsReservations: boolean;
         deliveryUrl: string;
@@ -78,16 +83,20 @@ export const settings: SettingChanges = {
             longitude: 4,
         },
         socials: [
-            { name: 'Instagram', icon: 'instagram', url: 'https://instagram.example.test/proefkeuken' },
-            { name: 'Facebook', icon: 'facebook', url: 'https://facebook.example.test/proefkeuken' },
+            { name: 'Instagram', icon: SocialIcon.Instagram, url: 'https://instagram.example.test/proefkeuken' },
+            { name: 'Facebook', icon: SocialIcon.Facebook, url: 'https://facebook.example.test/proefkeuken' },
         ],
         logo: 'logo-proefkeuken',
     },
     restaurant: {
         alternateNames: ['De Verzonnen Pan'],
         cuisines: ['Verzonnen', 'Proefkeuken'],
-        priceRange: '€€',
-        paymentAccepted: ['Contant', 'iDEAL', 'Creditcard'],
+        priceRange: PriceRange.Middle,
+        paymentAccepted: [
+            AcceptedPayment.Cash,
+            AcceptedPayment.Ideal,
+            AcceptedPayment.CreditCard,
+        ],
         areaServed: 'Proefstad',
         acceptsReservations: false,
         deliveryUrl: 'https://bezorgen.example.test/proefkeuken',
