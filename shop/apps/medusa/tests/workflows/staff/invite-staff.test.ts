@@ -79,7 +79,7 @@ describe('inviting staff', () => {
         expect(flows.queueMessage).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
                 kind: 'staff_invite',
-                to: { email: NEW },
+                receiver: NEW,
                 values: {
                     address: '/invite?token=invented-token',
                     expiresAt: INVITE.expires_at,
@@ -116,6 +116,9 @@ describe('inviting staff', () => {
             invite_ids: [INVITE.id],
         });
         expect(flows.createInvites).not.toHaveBeenCalled();
+        expect(flows.queueMessage).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ kind: 'staff_invite', receiver: NEW }),
+        );
     });
 });
 
