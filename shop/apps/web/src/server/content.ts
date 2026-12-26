@@ -20,6 +20,7 @@ import {
 import { cache } from 'react';
 import * as z from 'zod';
 
+import { EARLIER_PHOTOS } from '~/content/collections/earlier-photos';
 import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
@@ -75,6 +76,7 @@ const FOLDERS = 'payload-folders';
 const PHOTOS_PER_PAGE = 40;
 const WORDS_OF_SUMMARY = 30;
 const MOST_UNKNOWN_ADDRESSES = 2000;
+const DAYS_OF_EARLIER_PHOTOS = 90;
 const DAYS_OF_JOBS = 7;
 const DAYS_OF_UNKNOWN_ADDRESSES = 90;
 
@@ -1028,6 +1030,9 @@ export async function cleanUpContent(now: Date): Promise<SiteCleanUp> {
     const before = (days: number) => subDays(now, days).toISOString();
     return {
         ...(await passOnWaitingPhotos(payload)),
+        earlierPhotos: await deleteOld(payload, EARLIER_PHOTOS, {
+            createdAt: { less_than: before(DAYS_OF_EARLIER_PHOTOS) },
+        }),
         finishedJobs: await deleteOld(payload, 'payload-jobs', {
             and: [
                 {

@@ -35,19 +35,25 @@ beforeEach(() => {
 
 it('removes old jobs and unknown addresses and gives the numbers', async () => {
     remove
+        .mockResolvedValueOnce({ docs: [{}, {}, {}], errors: [] })
         .mockResolvedValueOnce({ docs: [{}, {}], errors: [] })
         .mockResolvedValueOnce({ docs: [{}], errors: [] });
     const answer = await POST();
     await expect(answer.json()).resolves.toEqual({
+        earlierPhotos: 3,
         finishedJobs: 2,
         photosPassedOn: 0,
         photosWaiting: 0,
         unknownAddresses: 1,
     });
-    expect(remove.mock.calls[0]?.[0].where.and[1]).toEqual({
+    expect(remove.mock.calls[0]?.[0]).toMatchObject({
+        collection: 'earlier-photos',
+        where: { createdAt: { less_than: '2027-01-10T02:00:00.000Z' } },
+    });
+    expect(remove.mock.calls[1]?.[0].where.and[1]).toEqual({
         updatedAt: { less_than: '2027-04-03T02:00:00.000Z' },
     });
-    expect(remove.mock.calls[1]?.[0]).toMatchObject({
+    expect(remove.mock.calls[2]?.[0]).toMatchObject({
         collection: 'unknown-addresses',
         where: { lastSeen: { less_than: '2027-01-10T02:00:00.000Z' } },
     });
