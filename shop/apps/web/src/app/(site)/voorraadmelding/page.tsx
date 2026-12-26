@@ -1,0 +1,37 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+
+import { readSettings } from '~/server/shop';
+
+import { AlertLink } from './alert-link';
+import { AlertNotice, WrongAlertLink } from './alert-notice';
+
+export const metadata: Metadata = {
+    referrer: 'no-referrer',
+    robots: { follow: false, index: false },
+    title: 'Voorraadmelding',
+};
+
+interface StockAlertPageProps {
+    readonly searchParams: Promise<
+        Readonly<Record<string, string | string[] | undefined>>
+    >;
+}
+
+export default async function StockAlertPage({
+    searchParams,
+}: StockAlertPageProps) {
+    const [{ messages }, given] = await Promise.all([
+        readSettings(),
+        searchParams,
+    ]);
+    if (!messages.stockAlertConfirm) {
+        notFound();
+    }
+    const link = AlertLink.safeParse(given);
+    return link.success ? (
+        <AlertNotice link={link.data} />
+    ) : (
+        <WrongAlertLink />
+    );
+}

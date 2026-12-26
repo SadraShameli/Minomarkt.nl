@@ -74,6 +74,7 @@ export function CategoryGroups({
                     {place === 0 && afterFirst}
                 </div>
             ))}
+            {groups.length === 0 && afterFirst}
         </div>
     );
 }

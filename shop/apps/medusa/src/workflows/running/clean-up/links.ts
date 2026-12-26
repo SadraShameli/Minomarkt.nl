@@ -8,6 +8,7 @@ import { STAFF_MODULE } from '../../../modules/staff/index.ts';
 import type { StaffService } from '../../../modules/staff/service.ts';
 import { TELEGRAM_MODULE } from '../../../modules/telegram/index.ts';
 import type { TelegramService } from '../../../modules/telegram/service.ts';
+import { KeyStart } from '../../../telegram/session-store.ts';
 import { inBatches, ONE_BATCH } from './batches.ts';
 import { KEEP_DAYS } from './periods.ts';
 
@@ -42,7 +43,10 @@ export function removeTelegramSessions(
     return inBatches(
         () =>
             telegram.listTelegramSessions(
-                { expires_at: { $lt: now } },
+                {
+                    $not: { key: { $like: `${KeyStart.Shown}%` } },
+                    expires_at: { $lt: now },
+                },
                 ONE_BATCH,
             ),
         (ids) => telegram.deleteTelegramSessions(ids),

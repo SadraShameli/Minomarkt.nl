@@ -35,7 +35,7 @@ function Fields({ stations }: PrintSettingsProps) {
 
     function chooseStation(id: string | null): void {
         station.onChange(id);
-        if (id === null) {
+        if (id === null || chosen === NO_STATION) {
             automatic.onChange(false);
         }
     }

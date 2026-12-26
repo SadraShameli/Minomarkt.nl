@@ -41,6 +41,7 @@ import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
 const PER_ROW = 3;
 const PER_PAGE = 2 * PER_ROW;
 const IN_MS = 1000;
+
 function toMove(number: string, text: string, startsAt?: string): ScreenButton {
     const start =
         startsAt === undefined ? '' : `.${Date.parse(startsAt) / IN_MS}`;

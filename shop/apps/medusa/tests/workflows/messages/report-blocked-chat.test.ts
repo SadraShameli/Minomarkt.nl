@@ -103,6 +103,13 @@ it('leaves another fault alone after a sent alert', async () => {
     expect(chats[0]?.last_fault).toBe('another fault');
 });
 
+it('raises nothing after the alert that the bot was removed', async () => {
+    startWith('bot_removed');
+    await reportBlockedChat(scope).run({ input: INPUT });
+    expect(raise).not.toHaveBeenCalled();
+    expect(chats[0]?.last_fault).toBe('bot_removed');
+});
+
 it('raises nothing for a chat that the shop does not know', async () => {
     chats = [];
     await reportBlockedChat(scope).run({ input: INPUT });

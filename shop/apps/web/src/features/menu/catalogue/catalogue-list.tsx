@@ -19,7 +19,8 @@ import { showListStart } from './catalogue-wish';
 import { CategoryKinds } from './category-list';
 import { ChosenFilters } from './chosen-filters';
 import type { CatalogueFilter } from './filter-dishes';
-import { FilterSheet, PlainFilters } from './filter-sheet';
+import { PlainFilters } from './filter-parts';
+import { FilterPlace } from './filter-place';
 
 export interface ListedDish {
     readonly category: string | undefined;
@@ -43,6 +44,8 @@ interface CatalogueListProps {
     readonly orderPage: string;
     readonly page: number;
 }
+
+const EARLY_PHOTOS = 4;
 
 export function CatalogueList({
     addresses,
@@ -97,6 +100,7 @@ export function CatalogueList({
                                     depositMode={depositMode}
                                     dish={dish}
                                     heading="h2"
+                                    isEarly={index < EARLY_PHOTOS}
                                     isFirst={index === 0}
                                     listName={ListName.Catalogue}
                                     place={LabelPlace.OrderPage}
@@ -111,7 +115,7 @@ export function CatalogueList({
                     label="Paginering van gerechten"
                 />
             </ListResults>
-            <FilterSheet
+            <FilterPlace
                 count={isEmpty ? count : `Toon ${count}`}
                 filters={filters}
             />

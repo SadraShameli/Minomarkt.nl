@@ -45,7 +45,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Choice group, Choice groups
   - Waits for: P10-T001
   - Done when: the tests cover groups with one and several answers, minimum 0 and 1, maximum 1, 2, 3, 32 and none, a condition, and deleting a group in use
-- [ ] **P10-T007** Write the choices of one dish, with tests against a started Medusa.
+- [x] **P10-T007** Write the choices of one dish, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/save-dish-choices.ts`, `M/workflows/catalogue/save-dish-choices.test.ts`, `M/api/admin/shop/dishes/[id]/choices/route.ts`
   - Holds: every row of the table "Choices of a dish"; empty means as in the group; own variant only when there is own stock
   - Lines: Choices of a dish, "Set stock numbers, or change a choice for one dish", FR-035
@@ -66,7 +66,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: FR-035, Switch a dish or choice on or off
   - Waits for: P10-T004
   - Done when: scenarios 1 to 7 have a test, and Telegram (P17) can use `readAvailability` and the same workflow
-- [ ] **P10-T010** [P] Write offers, with tests against a started Medusa.
+- [x] **P10-T010** [P] Write offers, with tests against a started Medusa.
   - Files: `M/api/admin/price-lists/route.ts`, `M/api/admin/price-lists/[id]/route.ts`, `M/api/admin/price-lists/[id]/prices/batch/route.ts`, `M/api/admin/price-lists/[id]/products/route.ts`, `M/workflows/catalogue/{set-offer,end-offer,offer-overview}.ts`, `M/workflows/catalogue/offers.test.ts`, `M/api/admin/shop/offers/route.ts`, `M/api/admin/shop/offers/[id]/route.ts`, `M/jobs/offers.ts`, `M/workflows/catalogue/save-dish.ts` (one step only)
   - Holds: the section "Offers" of the plan, with one or more dishes per list; in `save-dish` the step that asks and ends the offer when the normal price drops to or below it; the four routes on Medusa's addresses with Medusa's own body and answer; the "was" price from the last 30 days, or the reason why there is none
   - Lines: Start and end of offer prices, Dish
@@ -106,7 +106,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Dashboard
 
-- [ ] **P10-T016** Make the shared parts of the screens.
+- [x] **P10-T016** Make the shared parts of the screens.
   - Files: `M/admin/components/catalogue/{form-section,order-list,dish-choice,photo-choice,save-bar,version-list,term-choice}.tsx`, `M/admin/components/catalogue/catalogue-client.ts`
   - Holds: choosing photos from Payload through `/admin/shop/photos`, by folder and name; order with buttons and a field; what was typed stays after a refusal
   - Lines: Dish, Category, Package

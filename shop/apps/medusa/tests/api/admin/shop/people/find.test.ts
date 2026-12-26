@@ -12,6 +12,7 @@ import { readProblem } from '../../../../../src/lib/problem.ts';
 const calls = vi.hoisted(() => ({
     findPeople: vi.fn(),
     logView: vi.fn(),
+    previewPersonData: vi.fn(),
     readPerson: vi.fn(),
     readPersonOrders: vi.fn(),
     readPointsHistory: vi.fn(),
@@ -28,6 +29,9 @@ vi.mock(
     '../../../../../src/workflows/customers/read/account-details.ts',
     () => ({ readAccountDetails: vi.fn() }),
 );
+vi.mock('../../../../../src/workflows/customers/read/data-preview.ts', () => ({
+    previewPersonData: calls.previewPersonData,
+}));
 vi.mock('../../../../../src/workflows/customers/read/find-people.ts', () => ({
     findPeople: calls.findPeople,
 }));
@@ -70,6 +74,16 @@ describe('finding people', () => {
         expect(problem).toMatchObject({
             code: ProblemCode.DetailsMissing,
             values: { fields: [{ field: 'words' }] },
+        });
+    });
+
+    it('shows what is kept about one address, and writes a line', async () => {
+        calls.previewPersonData.mockResolvedValue({
+            orders: [{ id: 'order_1' }],
+        });
+        await ask({ contact: 'noor@example.test' });
+        expect(calls.logView.mock.calls[0]?.[1]).toMatchObject({
+            subject: 'order_1',
         });
     });
 

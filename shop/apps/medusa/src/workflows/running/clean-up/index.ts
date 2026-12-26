@@ -10,7 +10,9 @@ import { removeOldCarts } from './carts.ts';
 import {
     cleanUpSite,
     clearPrintContent,
+    forgetCards,
     forgetReceivers,
+    forgetTelegramMessages,
 } from './elsewhere.ts';
 import {
     removeConfirmations,
@@ -46,6 +48,8 @@ const KINDS: readonly (readonly [name: string, cleanUp: CleanUp])[] = [
     ['carts', removeOldCarts],
     ['guests', removeGuestsWithoutOrder],
     ['addresses', (scope) => removeLooseAddresses(scope)],
+    ['telegram-cards', forgetCards],
+    ['telegram-messages', forgetTelegramMessages],
     ['receivers', forgetReceivers],
     ['prints', clearPrintContent],
     ['site', cleanUpSite],
