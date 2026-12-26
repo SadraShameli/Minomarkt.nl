@@ -23,6 +23,7 @@ import type { TelegramService } from '../modules/telegram/service.ts';
 import { topicsOf } from '../modules/telegram/topics.ts';
 import { COMMANDS } from './command-list.ts';
 import { connectBot } from './connection.ts';
+import { isRefused } from './faults.ts';
 
 const GROUP_CHAT_PREFIX = '-';
 const WEBHOOK_PATH = '/wp-json/mino/v1/telegram/webhook/';
@@ -30,9 +31,7 @@ const UPDATES = ['message', 'callback_query', 'my_chat_member'] as const;
 const TOPIC_IS_GONE = /thread not found|topic_id_invalid|topic_deleted/i;
 
 const HttpStatus = {
-    BadRequest: 400,
     Unauthorized: 401,
-    Forbidden: 403,
     NotFound: 404,
     ServerError: 500,
 } as const;
@@ -107,20 +106,12 @@ function isGroup({ chat_id }: Chat): boolean {
     return chat_id.startsWith(GROUP_CHAT_PREFIX);
 }
 
-function isAboutChat(error: unknown): boolean {
-    return (
-        error instanceof GrammyError &&
-        (error.error_code === HttpStatus.BadRequest ||
-            error.error_code === HttpStatus.Forbidden)
-    );
-}
-
 async function worksForChat(work: () => Promise<unknown>): Promise<boolean> {
     try {
         await work();
         return true;
     } catch (error) {
-        if (isAboutChat(error)) {
+        if (isRefused(error)) {
             return false;
         }
         throw error;
@@ -218,7 +209,7 @@ async function isTopicGone(
         await api.editForumTopic(chat, topic);
         return false;
     } catch (error) {
-        if (isAboutChat(error) && error instanceof GrammyError) {
+        if (isRefused(error)) {
             return TOPIC_IS_GONE.test(error.description);
         }
         throw error;
@@ -298,7 +289,7 @@ async function makeTopics(
         }
         return { newTopics, state: ChatState.Ready };
     } catch (error) {
-        if (isAboutChat(error)) {
+        if (isRefused(error)) {
             return { newTopics: 0, state: ChatState.Unreachable };
         }
         throw error;

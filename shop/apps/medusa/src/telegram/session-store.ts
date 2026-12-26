@@ -34,6 +34,7 @@ const Argument = z.object({ value: z.string() });
 const ShownMessage = z.object({
     bot: z.string(),
     chat: z.string(),
+    isFile: z.boolean(),
     messageId: z.number().int(),
 });
 
@@ -178,7 +179,7 @@ export async function readShownTooLong(
 
 export async function forgetShown(
     scope: MedusaContainer,
-    { bot, chat, messageId }: ShownMessage,
+    { bot, chat, messageId }: Omit<ShownMessage, 'isFile'>,
 ): Promise<void> {
     await remove(scope, `${KeyStart.Shown}${bot}:${chat}:${messageId}`);
 }

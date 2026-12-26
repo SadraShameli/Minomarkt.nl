@@ -17,6 +17,7 @@ import {
     MollieResult,
     readChargeback,
     readChargebacksSince,
+    readMethods,
     readPayment,
     readRefund,
     readRefundsSince,
@@ -521,6 +522,23 @@ describe('no certain answer', () => {
             await server.stop();
         },
     );
+});
+
+describe('reading the ways to pay', () => {
+    it('gives what Mollie offers', async () => {
+        expect(await readMethods()).toEqual({
+            result: MollieResult.Done,
+            value: expect.arrayContaining([{ id: PayMethod.Ideal }]),
+        });
+    });
+
+    it('gives no answer without a key', async () => {
+        readKey.mockResolvedValue({ ok: false, reason: 'missing' });
+
+        expect(await readMethods()).toMatchObject({
+            result: MollieResult.NoAnswer,
+        });
+    });
 });
 
 describe('where a request may go', () => {

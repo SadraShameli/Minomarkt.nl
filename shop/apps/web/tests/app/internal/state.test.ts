@@ -1,8 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET as alive } from '~/app/internal/alive/route';
 import { GET as state } from '~/app/internal/state/route';
 
+const { getPayload } = vi.hoisted(() => ({ getPayload: vi.fn() }));
+
+vi.mock('payload', () => ({ getPayload }));
+vi.mock('~/payload.config', () => ({ default: {} }));
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
 
 vi.mock('~/environment', () => ({
@@ -12,7 +16,13 @@ vi.mock('~/environment', () => ({
     },
 }));
 
+beforeEach(() => {
+    getPayload.mockRejectedValue(new Error('No database'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+
 afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
 });
 
@@ -34,4 +44,10 @@ describe('without database and Redis', () => {
             redis: false,
         });
     });
+});
+
+it('starts the clock for planned pages', async () => {
+    getPayload.mockResolvedValue({});
+    await state();
+    expect(getPayload).toHaveBeenCalledWith({ config: {}, cron: true });
 });

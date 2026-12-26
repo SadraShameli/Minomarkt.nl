@@ -6,7 +6,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 ## Addresses
 
-- [ ] **P25-T001** Write the rules that turn an address into an answer, with their unit tests.
+- [x] **P25-T001** Write the rules that turn an address into an answer, with their unit tests.
   - Files: `W/features/addresses/{index,resolve,fixed-addresses,types}.ts`, `W/features/addresses/resolve.test.ts`
   - Holds: the four answers; the order of the plan; cleaning and slash in the same step; the fixed table, also `/kennisbank-onderwerp/<topic>/` to `/kennisbank/?_kb_category=<topic>`; the old addresses that other parts answer stay untouched; at most 5 steps; what stands after `?` is kept
   - Lines: FR-058, FR-059, SC-008
@@ -24,7 +24,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-058, SC-008
   - Waits for: P25-T002
   - Done when: the lead can call it in `proxy.ts` with one line, and the tests show that a `POST` to a machine address is never redirected
-- [ ] **P25-T004** [P] Make redirects after a rename in Payload, with unit tests.
+- [x] **P25-T004** [P] Make redirects after a rename in Payload, with unit tests.
   - Files: `W/content/plugins/moved-addresses.ts`, `W/content/plugins/moved-addresses.test.ts`
   - Holds: hooks on pages, articles and topics; making, switching off, no double ones; refusing a circle or a redirect from a live page
   - Lines: FR-058, FR-059
@@ -50,7 +50,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 ## Titles and sharing
 
-- [ ] **P25-T008** [P] Write titles and descriptions, with their unit tests.
+- [x] **P25-T008** [P] Write titles and descriptions, with their unit tests.
   - Files: `W/features/findability/{index,titles,descriptions}.ts`, `W/features/findability/titles.test.ts`
   - Holds: the table "Titles and descriptions" of the plan, word for word as today
   - Lines: FR-059
@@ -77,7 +77,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-059
   - Waits for: P25-T010
   - Done when: the `@id` of each node equals today's, and a text with `</script>` cannot end the script
-- [ ] **P25-T012** [P] Write dish and package, with unit tests.
+- [x] **P25-T012** [P] Write dish and package, with unit tests.
   - Files: `W/features/findability/structured-data/{dish,package,offer,reviews}.ts`, `W/features/findability/structured-data/dish.test.ts`
   - Holds: lowest price with required choices through `packages/money`; state; brand; weight; at most 5 reviews; score only with reviews; pickup only; no returns for fresh food and 14 days for sealed drinks and packaged goods, by `coolingOff`
   - Lines: FR-059
@@ -97,7 +97,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-059, SC-008
   - Waits for: P25-T009
   - Done when: scenario 16 has a test per kind, and outside the mode `live` everything is closed
-- [ ] **P25-T015** [P] Make the news feed, with unit tests.
+- [x] **P25-T015** [P] Make the news feed, with unit tests.
   - Files: `W/app/feed/route.ts`, `W/app/feed/feed.test.ts`
   - Holds: RSS 2.0 through the package `feed`, with the fields of scenario 19, the shop as author, its own address inside, `application/rss+xml`, the last 50 articles
   - Lines: News feed (RSS) of the articles, FR-059

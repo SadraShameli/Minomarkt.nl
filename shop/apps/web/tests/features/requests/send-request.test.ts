@@ -126,6 +126,12 @@ describe('the text after sending', () => {
         });
     });
 
+    it('asks for the usual way of writing a date', async () => {
+        expect(await textsFor({ date: '2027-05-12' })).toMatchObject({
+            texts: { date: 'Vul een datum in als dd/mm/jjjj.' },
+        });
+    });
+
     it('asks for tomorrow or later when the date is today', async () => {
         expect(await textsFor({ date: '09/01/2027' })).toMatchObject({
             texts: { date: 'Kies een datum vanaf morgen.' },

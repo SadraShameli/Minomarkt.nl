@@ -58,7 +58,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-017; FR-019
   - Waits for: nothing more
   - Done when: the test goes through all codes of these groups, so a new code without a text is noticed
-- [ ] **P13-T009** [P] Show open or closed with the hint.
+- [x] **P13-T009** [P] Show open or closed with the hint.
   - Files: `apps/web/src/features/pickup-status/pickup-status.tsx`, `order-hint.ts`, `order-hint.test.ts`, `index.ts`
   - Holds: `PickupStatus` on `OpeningStatus` of P05; the hint from 75 minutes before the last moment, also on a day with other hours; the text when ordering is off; `daysAhead` for texts of the shop
   - Lines: The hint "order before ... for today" near closing time; FR-007
@@ -91,7 +91,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 
 ## Site: the checkout
 
-- [ ] **P13-T014** [P] Build the frame of the checkout.
+- [x] **P13-T014** [P] Build the frame of the checkout.
   - Files: `apps/web/src/app/(checkout)/layout.tsx`, `apps/web/src/features/checkout/checkout-header.tsx`, `checkout-steps.tsx`, `steps-done.ts`, `steps-done.test.ts`
   - Holds: an own root layout that is `PageBase` of P05 with the frame of the checkout inside. So the early script of P26, the providers of P11 and P12, the messages and the cookie notice are the same as on the site, and none of them is named here; logo, three links that go to their part and follow the page, a check when a part is filled in, with "ingevuld" for a screen reader; no navigation, bar or footer; the same steps without links on the pay page
   - Lines: FR-017

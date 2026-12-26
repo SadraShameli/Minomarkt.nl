@@ -19,10 +19,7 @@ import {
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CancelOrderInput } from '@minomarkt/shared/shapes/refund';
-import {
-    OrderState,
-    RefundSource,
-} from '@minomarkt/shared/values/order';
+import { OrderState, RefundSource } from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -47,6 +44,7 @@ import {
 } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
+import { askMollie } from '../payments/settle-payment.ts';
 import {
     changeState,
     checkState,
@@ -243,11 +241,29 @@ const requestCancel = createWorkflow(
     },
 );
 
+async function hasAnswerOfMollie(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<boolean> {
+    try {
+        await askMollie(scope, orderId);
+        return true;
+    } catch (error) {
+        if (readProblem(error)?.code === ProblemCode.PaymentUnanswered) {
+            return false;
+        }
+        throw error;
+    }
+}
+
 export async function continueCancel(
     scope: MedusaContainer,
     orderId: string,
     refund: RefundReason = BY_THE_SYSTEM,
 ): Promise<SentRefund[]> {
+    if (!(await hasAnswerOfMollie(scope, orderId))) {
+        return [];
+    }
     const { leftToRefundCents } = await readOrderMoney(scope, orderId);
     const refunds =
         leftToRefundCents > 0
