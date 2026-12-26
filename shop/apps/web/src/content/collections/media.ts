@@ -10,6 +10,7 @@ import {
 } from '~/content/hooks/earlier-photo';
 import { checkPhoto, PHOTO_KINDS } from '~/content/hooks/check-photo';
 import { cleanSvg } from '~/content/hooks/clean-svg';
+import { keepExactSize, writeExactBytes } from '~/content/hooks/exact-bytes';
 import { keepOnlyFocusPoint } from '~/content/hooks/focus-point';
 import { markChange, passOnChange } from '~/content/hooks/photo-changed';
 import { refuseUsedPhoto } from '~/content/hooks/photo-in-use';
@@ -88,10 +89,10 @@ export const media: CollectionConfig = {
     ],
     folders: true,
     hooks: {
-        afterChange: [keepReplacedPhoto, passOnChange],
+        afterChange: [writeExactBytes, keepReplacedPhoto, passOnChange],
         afterDelete: [forgetEarlierPhotos],
         afterError: [refuseInDutch],
-        beforeChange: [markChange],
+        beforeChange: [keepExactSize, markChange],
         beforeDelete: [refuseUsedPhoto],
         beforeOperation: [
             keepOnlyFocusPoint,
