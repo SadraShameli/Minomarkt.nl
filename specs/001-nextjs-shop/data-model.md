@@ -52,7 +52,7 @@ Each module is a folder in `shop/apps/medusa/src/modules/`.
 | Table | Fields |
 | --- | --- |
 | `dish_details`, one per product | available (the switch "off" without an end), position, packaged (yes, no, or empty: by the kind of its category), usage text, `deposit_cents`, preorder day, order until, unit (piece or kilo), own low limit for the stock (empty: `ordering.lowStockAt`), at most one per order, note under the dish in the mails of a paid order, hidden from the list, texts above related dishes (title, text) with their button (`related_button`, `related_address`, `related_new_tab`), linked extras (dishes), allergens checked with person and time, `off_until`, `off_by`, `publish_at`, search title, search description, `sales_rank` |
-| `dish_term` | kind (`allergen`, `ingredient`, `diet`), name, address, description, drawing, position, `reported_address`, `old_id`. Linked to dishes; allergens and one ingredient also to choices |
+| `dish_term` | kind (`allergen`, `ingredient`, `diet`), name, address, description, position, `reported_address`, `old_id`. Linked to dishes; allergens and one ingredient also to choices |
 | `price_change` | subject (variant), `price_cents`, `offer_cents`, valid from, valid to. Written at every price change; never changed |
 | `catalogue_version` | subject (dish or package), number, full content, person, time. For looking back and restoring; the last 50 stay |
 

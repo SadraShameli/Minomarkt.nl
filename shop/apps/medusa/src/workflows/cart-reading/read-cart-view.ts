@@ -28,7 +28,7 @@ import { readCart, type ShopCart } from '../cart/read-cart.ts';
 import { readPickupForCart } from '../checkout/read-pickup-for-cart.ts';
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
 import { readStoredCatalogue } from '../menu/stored-catalogue.ts';
-import { changesOf, lostCodes } from './cart-changes.ts';
+import { changesOf, lostCodes, missingPoints } from './cart-changes.ts';
 import {
     type LineFacts,
     packagesIn,
@@ -284,7 +284,12 @@ export async function readCartView(
             settings: pointsSettings,
         }),
         coolingOff: coolingOffOf(cart, sale, menu),
-        changes: changesOf({ lines, packages }, lost),
+        changes: [
+            ...changesOf({ lines, packages }, lost),
+            ...(lost.some(({ code }) => code === POINTS_DISCOUNT)
+                ? []
+                : missingPoints(cart.notes, free)),
+        ],
         openOrder: order?.shown ?? null,
         problems: isHeld
             ? []

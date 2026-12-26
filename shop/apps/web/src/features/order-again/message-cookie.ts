@@ -1,13 +1,13 @@
-import * as z from 'zod';
-
+import {
+    isTooLong,
+    MESSAGES_COOKIE,
+    type PassedMessage,
+    readPassed,
+} from '~/components/messages/passed-message';
 import { decodeCookie, readCookie } from '~/features/consent/choice';
 import { writeCookie } from '~/features/consent/write-cookie';
 
-const MESSAGES_COOKIE = 'mino_messages';
 const SECONDS_KEPT = 10 * 60;
-const MOST_LETTERS = 3000;
-
-const Sentences = z.array(z.string().min(1).max(1000)).max(50);
 
 export interface MessageCookie {
     readonly name: typeof MESSAGES_COOKIE;
@@ -19,10 +19,6 @@ export interface MessageCookie {
         readonly secure: true;
     };
     readonly value: string;
-}
-
-function isTooLong(sentences: readonly string[]): boolean {
-    return encodeURIComponent(JSON.stringify(sentences)).length > MOST_LETTERS;
 }
 
 export function messageCookie(
@@ -47,20 +43,11 @@ export function messageCookie(
           };
 }
 
-function readSentences(value: string): readonly string[] {
-    try {
-        const sentences: unknown = JSON.parse(decodeCookie(value) ?? '[]');
-        return Sentences.safeParse(sentences).data ?? [];
-    } catch {
-        return [];
-    }
-}
-
-export function takeSentences(): readonly string[] {
+export function takeFromCookie(): readonly PassedMessage[] {
     const value = readCookie(document.cookie, MESSAGES_COOKIE);
     if (value === null) {
         return [];
     }
     writeCookie(MESSAGES_COOKIE, '', 0);
-    return readSentences(value);
+    return readPassed(decodeCookie(value));
 }

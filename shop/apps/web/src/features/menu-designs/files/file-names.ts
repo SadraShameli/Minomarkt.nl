@@ -1,8 +1,7 @@
 import { FileType } from '../format/file-type';
 import { ScreenTheme } from '../format/screen-format';
-import { type AskedPage, questionOf } from './design-page';
+import type { AskedPage } from './design-page';
 
-const FILES = '/menu-bestanden';
 const START = 'menu';
 const DARK_ENDING = '-donker';
 const COUNTED_SCREEN = /^[1-9]\d?$/;
@@ -35,10 +34,6 @@ function endingOf({ theme, type }: Pick<MenuFile, 'theme' | 'type'>): string {
 export function menuFileName({ address, screen, ...look }: NamedFile): string {
     const parts = [START, address, ...(screen === null ? [] : [screen])];
     return `${parts.join('-')}${endingOf(look)}`;
-}
-
-export function menuFileAddress(name: string, file: MenuFile): string {
-    return `${FILES}/${encodeURIComponent(name)}?${questionOf(file)}`;
 }
 
 function wholeDesign(

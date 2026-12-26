@@ -18,7 +18,6 @@ const milk: Term = {
     name: 'Melk',
     address: 'melk',
     text: '',
-    drawing: null,
     position: 0,
 };
 

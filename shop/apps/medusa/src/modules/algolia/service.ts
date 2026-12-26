@@ -11,43 +11,17 @@ import {
     AbstractSearchProviderService,
     MedusaError,
 } from '@medusajs/framework/utils';
-import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
-import type {
-    Algoliasearch,
-    BatchResponse,
-    IndexSettings,
-    SynonymHit,
-} from 'algoliasearch';
+import type { Algoliasearch, BatchResponse } from 'algoliasearch';
 import { z } from 'zod';
 
-import {
-    Compound,
-    writeCompounds,
-} from '../../workflows/search/compounds.ts';
 import { openAlgolia } from './client.ts';
+import { putSettings } from './put-settings.ts';
 
 const NOT_FOUND = 404;
 const DEFAULT_TAKE = 20;
 
 const ProviderOptions = z.object({ index_prefix: z.string().min(1) });
 type ProviderOptions = z.infer<typeof ProviderOptions>;
-
-const Fields = z.record(z.string(), z.unknown());
-
-function isFields(value: unknown): boolean {
-    return Fields.safeParse(value).success;
-}
-
-export const AlgoliaOptions = z.object({
-    settings: z.custom<IndexSettings>(isFields),
-    synonyms: z.array(z.custom<SynonymHit>(isFields)),
-    compounds: z.array(Compound),
-});
-export type AlgoliaOptions = z.infer<typeof AlgoliaOptions>;
-
-const Definition = z.object({
-    provider_options: z.object({ algolia: AlgoliaOptions }),
-});
 
 const ById = z.strictObject({
     id: z.union([
@@ -133,27 +107,11 @@ export class AlgoliaService extends AbstractSearchProviderService {
         index: ResolvedSearchIndexDefinition;
     }): Promise<SearchTask> {
         const indexName = index.physical_name;
-        const { compounds, settings, synonyms } = Definition.parse(
-            index.settings,
-        ).provider_options.algolia;
         const client = await this.#open(indexName);
         if (client === null) {
             return done(indexName);
         }
-        if (mayLeave(OutsideService.Algolia)) {
-            await writeCompounds(client, compounds);
-        }
-        const settingsTask = await client.setSettings({
-            indexName,
-            indexSettings: settings,
-        });
-        await client.waitForTask({ indexName, taskID: settingsTask.taskID });
-        const synonymsTask = await client.saveSynonyms({
-            indexName,
-            synonymHit: synonyms,
-            replaceExistingSynonyms: true,
-        });
-        await client.waitForTask({ indexName, taskID: synonymsTask.taskID });
+        await putSettings(client, indexName, index.settings);
         return done(indexName);
     }
 

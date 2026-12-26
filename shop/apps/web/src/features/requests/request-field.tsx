@@ -74,7 +74,7 @@ export function RequestField({
 
     return (
         <Field data-invalid={error !== undefined} width={WIDTHS[kind]}>
-            <FieldLabel className={cn(labelHidden && 'sr-only')} htmlFor={id}>
+            <FieldLabel className={cn(labelHidden && 'sr-only')}>
                 {label}
                 {required && <span aria-hidden> *</span>}
             </FieldLabel>

@@ -132,12 +132,12 @@ describe('a receipt', () => {
     it('shows the phone of who collects an old order', () => {
         const receipt = inventReceipt(
             inventOrder([SOUP], {
-                collector: { name: 'Robin', phone: '+31611111111' },
+                collector: { name: 'Robin', phone: '+31600000011' },
             }),
         );
         expect(receipt.customer).toEqual({
             name: 'Sam Voorbeeld',
-            phone: '+31611111111',
+            phone: '+31600000011',
         });
     });
 

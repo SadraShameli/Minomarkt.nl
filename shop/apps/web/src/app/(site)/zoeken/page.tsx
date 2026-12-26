@@ -25,5 +25,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     if (asked[SearchParameter.Word] === undefined) {
         redirect(searchAddress({ word: '' }));
     }
-    return <SearchScreen asked={askedSearch(asked)} />;
+    return (
+        <main>
+            <SearchScreen asked={askedSearch(asked)} />
+        </main>
+    );
 }

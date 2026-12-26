@@ -68,6 +68,7 @@ export interface CartScreenProps extends Omit<OverviewProps, 'cart'> {
     readonly orderUrl: string;
     readonly showsExtras: boolean;
     readonly title: string;
+    readonly toldCoupons: readonly string[];
     readonly trail: readonly TrailLink[];
 }
 
@@ -258,14 +259,16 @@ function FilledCart({
     cart,
     isReading,
     orderUrl,
+    toldCoupons,
     ...overview
 }: OverviewProps & {
     readonly isReading: boolean;
     readonly orderUrl: string;
+    readonly toldCoupons: readonly string[];
 }) {
     return (
         <Waiting isWaiting={isReading} look={WaitingLook.Contents}>
-            <CartNotices cart={cart} />
+            <CartNotices cart={cart} toldCoupons={toldCoupons} />
             <div className={COLUMNS}>
                 <Enter effect={EntranceEffect.Card}>
                     <LineList cart={cart} />
@@ -295,6 +298,7 @@ export function CartScreen({
     orderUrl,
     showsExtras,
     title,
+    toldCoupons,
     trail,
     ...overview
 }: CartScreenProps) {
@@ -329,6 +333,7 @@ export function CartScreen({
                         cart={cart}
                         isReading={isReading}
                         orderUrl={orderUrl}
+                        toldCoupons={toldCoupons}
                     />
                 )}
                 <ChangeStatus />

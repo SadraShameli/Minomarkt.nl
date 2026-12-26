@@ -11,6 +11,7 @@ import { Button } from '~/components/ui/button';
 import { Spinner } from '~/components/ui/spinner';
 import { cn } from '~/lib/utils';
 
+import { NEWSLETTER_ANCHOR } from './field-names';
 import { HiddenFields, StartWithoutScripts } from './hidden-parts';
 import { RequestField } from './request-field';
 import { RequestThanks } from './request-thanks';
@@ -46,7 +47,11 @@ export function NewsletterForm() {
         submit,
         submitAction,
         trap,
-    } = useRequestForm({ form: FormKind.Newsletter, title: MEASURED_NAME });
+    } = useRequestForm({
+        anchor: NEWSLETTER_ANCHOR,
+        form: FormKind.Newsletter,
+        title: MEASURED_NAME,
+    });
 
     if (outcome?.kind === Outcome.Sent || outcome?.kind === Outcome.Waiting) {
         return (

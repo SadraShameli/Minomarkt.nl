@@ -13,7 +13,7 @@ Paths start in `shop/`. `web` is `apps/web/src`, `medusa` is `apps/medusa/src`.
 | FR-005 | `medusa/workflows/search/search-shop.ts`; pages: `page-documents.ts`; synonyms: `synonyms.ts` | built |
 | FR-006 | `medusa/workflows/menu/related-dishes.ts`, `send-review.ts`, `save-dish-for-customer.ts`; `web/features/reviews/dish-reviews.tsx` | built |
 | FR-007 | `medusa/workflows/checkout/read-status.ts`, `web/components/page/opening-text.ts` | built |
-| FR-008 | `packages/money/src/calculate-amounts.ts`; no dish without a rate: `medusa/workflows/catalogue/require-vat-rate.ts` | built |
+| FR-008 | `packages/money/src/calculate-amounts.ts`; no dish without a rate: `medusa/workflows/catalogue/may-publish.ts` | built |
 | FR-009 | `packages/money/src/calculate-amounts.ts`, `medusa/workflows/place/save-line-amounts.ts` | built |
 | FR-010 | `medusa/workflows/cart/join-carts.ts`, `change-line.ts`, `change-package.ts`, `restore-line.ts`; extras: `medusa/workflows/cart-reading/read-extras.ts`; how long: `web/features/cart/server/cart-cookie.ts` | built |
 | FR-011 | `medusa/workflows/cart/check-limits.ts`; the explanation: `web/components/problem-text/cart.ts` | built |
@@ -43,7 +43,7 @@ Paths start in `shop/`. `web` is `apps/web/src`, `medusa` is `apps/medusa/src`.
 | FR-035 | `medusa/workflows/catalogue/set-availability.ts`, `return-availability.ts` | built |
 | FR-036 | `medusa/workflows/customers/read/find-people.ts`, `correct-customer.ts` | built |
 | FR-037 | `medusa/workflows/telegram/sync-card.ts`; old cards: `medusa/telegram/screens/old-button.ts` | built. An old button finds its order only after the data move has written `old_id` (P30) |
-| FR-038 | | not judged: the reader of this file built part of it (P17-T033 to T037). Another reader must check it |
+| FR-038 | once per event: `medusa/workflows/messages/raise-alert.ts` (key per case, subject and event); texts: `packages/emails/src/chat`; orders: `medusa/workflows/place/order-received.ts`, `medusa/jobs/order-alerts.ts`; money: `medusa/workflows/payments/settle-payment.ts`, `sync-outside.ts`, `medusa/workflows/refunds/send-refund.ts`; stock: `medusa/workflows/stock/report-stock.ts`; points: `medusa/workflows/orders/order-points.ts`; dishes: `medusa/workflows/catalogue/check-dish.ts`; bot: `medusa/workflows/telegram/follow-membership.ts` | built (judged by the reader of check D). All 17 lines of the inventory are raised by the shop itself, each text names the order, dish or person and what to do. A new account goes to the dashboard and the mailbox; in the chat it is off until the owner switches it on (017 tasks.md, P17-T036) |
 | FR-039 | `medusa/admin/i18n/index.ts`, `medusa/admin/routes` | built |
 | FR-040 | `medusa/modules/staff/access/confirm.ts` | built |
 | FR-041 | `medusa/workflows/staff/remove-staff.ts`, `medusa/modules/staff/access/require-staff.ts`; content admin: `web/content/sign-in`; Telegram: `medusa/telegram/access.ts` | built |

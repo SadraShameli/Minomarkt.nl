@@ -143,6 +143,11 @@ export async function writeCompounds(
     ]);
 }
 
+export async function countCompounds(): Promise<number | null> {
+    const client = await openAlgolia();
+    return client === null ? null : (await readOurEntries(client)).length;
+}
+
 export async function forgetCompounds(): Promise<number | null> {
     const client = await openAlgolia();
     if (client === null) {

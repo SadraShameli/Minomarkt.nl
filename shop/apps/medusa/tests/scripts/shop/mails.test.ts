@@ -8,14 +8,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
 import mails from '../../../src/scripts/shop/mails.ts';
+import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
     order: vi.fn(),
     record: vi.fn(),
     send: vi.fn(),
+    settings: vi.fn(),
     shop: vi.fn(),
+    sms: vi.fn(),
     wait: vi.fn(),
     writeFile: vi.fn(),
+    writeLog: vi.fn(),
 }));
 
 vi.mock('node:fs/promises', async (original) => ({
@@ -31,6 +35,20 @@ vi.mock('../../../src/modules/lettermint/service.ts', () => ({
     LettermintService: class {
         public send = calls.send;
     },
+}));
+vi.mock('../../../src/modules/bird/service.ts', () => ({
+    BirdService: class {
+        public send = calls.sms;
+    },
+}));
+vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+    ...(await load<
+        typeof import('../../../src/modules/staff/access/log.ts')
+    >()),
+    writeLog: calls.writeLog,
+}));
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    readSettings: calls.settings,
 }));
 vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
     readShopDetails: calls.shop,
@@ -72,7 +90,7 @@ const context = {
     scope: { resolve } as unknown as MedusaContainer,
 };
 
-const { export: exportWork, list, send } = mails.works;
+const { export: exportWork, list, send, sms } = mails.works;
 
 async function listed() {
     const answer = await list?.run(context, {});
@@ -95,7 +113,9 @@ beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('SHOP_MODE', 'live');
     calls.send.mockResolvedValue({ id: 'mail_1' });
+    calls.settings.mockResolvedValue({ smsEnabled: true });
     calls.shop.mockResolvedValue(SHOP);
+    calls.sms.mockResolvedValue({ id: 'sms_1' });
 });
 
 describe('mails list', () => {
@@ -186,6 +206,54 @@ describe('mails send', () => {
             'niet live',
         );
         expect(calls.send).toHaveBeenCalledOnce();
+    });
+});
+
+describe('mails sms', () => {
+    const TYPED = '06 12345678';
+    const owner = contextWith();
+
+    it('sends one SMS and logs who did it, never the number', async () => {
+        await sms?.run(owner, { only: MessageKind.OrderNoteSms, to: TYPED });
+        expect(calls.sms).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                content: { text: expect.stringMatching(/^\[Test\] /) },
+                template: MessageKind.OrderNoteSms,
+                to: '+31612345678',
+            }),
+        );
+        expect(JSON.stringify(calls.writeLog.mock.calls)).not.toContain(
+            '612345678',
+        );
+        expect(calls.writeLog).toHaveBeenCalledOnce();
+    });
+
+    it('sends nothing with test', async () => {
+        const answer = await onlyLook(sms, owner, { to: TYPED });
+        expect(answer).toEqual({ lines: [expect.stringContaining('[Test]')] });
+        expect(calls.sms).not.toHaveBeenCalled();
+    });
+
+    it('says why it did not go', async () => {
+        calls.sms.mockRejectedValue(
+            new Error(
+                'send-fault:{"name":"held_back","status":null,"waitSeconds":null}',
+            ),
+        );
+        await expect(sms?.run(owner, { to: TYPED })).rejects.toThrow(
+            'niet live',
+        );
+        calls.settings.mockResolvedValue({ smsEnabled: false });
+        await expect(sms?.run(owner, { to: TYPED })).rejects.toThrow(
+            'staat uit',
+        );
+    });
+
+    it('refuses a wrong number and a kind that is a mail', async () => {
+        expect(sms?.input.safeParse({ to: '12' }).success).toBe(false);
+        await expect(
+            sms?.run(owner, { only: MessageKind.OrderReady, to: TYPED }),
+        ).rejects.toThrow('bestaat niet');
     });
 });
 

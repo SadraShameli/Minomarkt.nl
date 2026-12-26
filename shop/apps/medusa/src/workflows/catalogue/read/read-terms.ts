@@ -14,7 +14,6 @@ import { stateOf } from '../state-of.ts';
 export interface StoredTerm {
     readonly address: string;
     readonly description: string | null;
-    readonly drawing: string | null;
     readonly id: string;
     readonly kind: TermKind;
     readonly name: string;
@@ -53,7 +52,6 @@ function toStoredTerm(row: InferTypeOf<typeof DishTerm>): StoredTerm {
     return {
         address: row.address,
         description: row.description,
-        drawing: row.drawing,
         id: row.id,
         kind: row.kind,
         name: row.name,

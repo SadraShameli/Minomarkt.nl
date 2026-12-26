@@ -176,7 +176,7 @@ export function SeveralOrders({ chosen, onDone }: SeveralOrdersProps) {
                 <ToldOrders onClose={() => setTold([])} told={told} />
             )}
             <CommandBar disableAutoFocus open={chosen.length > 0}>
-                <CommandBar.Bar>
+                <CommandBar.Bar className="max-w-[calc(100vw-1rem)] flex-wrap justify-center rounded-2xl sm:flex-nowrap sm:rounded-full">
                     <CommandBar.Value>
                         {t('board.chosen', { count: chosen.length })}
                     </CommandBar.Value>

@@ -30,7 +30,7 @@ const COMPANY = {
     },
     email: 'winkel@example.test',
     kvk: '12345678',
-    phone: '0201234567',
+    phone: '0200001234',
     vat: 'NL000000000B00',
 };
 

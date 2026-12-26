@@ -211,7 +211,7 @@ The work is in P30; these tasks are what the lead decides and joins around it. E
   - Waits for: L039
   - Done when: The order was on the board, in Telegram and on paper, the confirmation arrived, and Mollie accepted the refund. That the money is back on the account is seen in L041
 - [ ] **L040** Open ordering before 12:00 (steps 21 to 24)
-  - Does: Missed jobs run in the order of switch-plan.md, then ordering opens, planned at 09:55 and at 11:15 at the latest. After the first real order the branch is merged into `release`, and `SHOP_LIVE` goes on
+  - Does: Missed jobs run in the order of switch-plan.md, then ordering opens, planned at 09:45 and at 11:15 at the latest. After the first real order the branch is merged into `release`, and `SHOP_LIVE` goes on
   - Waits for: L053
   - Done when: The first real order reached staff in the dashboard, in Telegram and on paper
 

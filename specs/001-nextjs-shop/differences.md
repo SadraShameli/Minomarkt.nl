@@ -94,6 +94,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | What | Why |
 | --- | --- |
 | Only the owner still changes dishes, prices, settings, coupons and form requests. Each change of a form request asks to confirm | Today everybody who can sign in to WordPress can do this. The bot in Telegram already works this way |
+| The number of unread requests stands on the page "Aanvragen" itself, not in the menu beside it | The menu of the new dashboard cannot show a number |
 | A wrong step of an order can be put back by the owner only, one step at a time, with a reason. The customer hears nothing | Today everybody can choose any state in WordPress, without a trace of why |
 | A placed order can no longer be deleted, and the text of a review can no longer be changed | An order is part of the books. A review is what the customer wrote; you can answer or refuse it |
 | The last day of a coupon counts until midnight, wherever you fill it in | Today that is so in Telegram. A date filled in in WordPress ends at the start of that day |

@@ -113,7 +113,7 @@ async function changeTables(): Promise<void> {
     );
     await run(
         'apps/web',
-        ['node_modules/.bin/payload', 'migrate', '--disable-transpile'],
+        ['run', 'content:upgrade'],
         { PAYLOAD_CONFIG_PATH: 'src/payload.config.ts' },
     );
 }

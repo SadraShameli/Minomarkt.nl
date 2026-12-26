@@ -11,7 +11,7 @@ interface EmailInputProps extends ComponentProps<typeof Input> {
 export function EmailInput({ error, id, ...input }: EmailInputProps) {
     return (
         <Field data-invalid={error !== undefined} width="wide">
-            <FieldLabel htmlFor={id}>
+            <FieldLabel>
                 E-mailadres <span aria-hidden>*</span>
             </FieldLabel>
             <Input

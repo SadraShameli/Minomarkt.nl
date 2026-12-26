@@ -12,14 +12,14 @@ function LeftOut({ error }: { readonly error: unknown }) {
     return null;
 }
 
-const Boundary = catchError((_props: object, { error }) => (
+export const FaultBoundary = catchError((_props: object, { error }) => (
     <LeftOut error={error} />
 ));
 
 export function PlaceBoundary({ children }: { children: ReactNode }) {
     return (
-        <Boundary>
+        <FaultBoundary>
             <Suspense fallback={null}>{children}</Suspense>
-        </Boundary>
+        </FaultBoundary>
     );
 }

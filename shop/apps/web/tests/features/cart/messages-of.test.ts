@@ -2,7 +2,11 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { CartEvent } from '~/features/cart/cart-wishes';
-import { type MessageFacts, messagesOf } from '~/features/cart/messages-of';
+import {
+    lostCoupons,
+    type MessageFacts,
+    messagesOf,
+} from '~/features/cart/messages-of';
 import { amountText } from '~/lib/dutch';
 
 import { EXAMPLE_CART } from '../checkout/example-cart';
@@ -172,6 +176,26 @@ describe('messages of the cart', () => {
         );
         expect(standing).toEqual([{ kind: 'info', stays: true, text }]);
         expect(textsOf(event(wish, after, cart()))).toEqual([]);
+    });
+
+    it('explains the welcome offer that the typed details took away', () => {
+        const after = cart({
+            changes: [
+                {
+                    name: WELCOME.code,
+                    problem: {
+                        code: 'coupon_used',
+                        values: { code: WELCOME.code },
+                    },
+                    subject: 'coupon',
+                },
+            ],
+        });
+        const before = cart({ coupons: [WELCOME] });
+        expect(lostCoupons({ after, before }).map(({ text }) => text)).toEqual([
+            'De welkomstkorting geldt alleen voor je eerste online bestelling. We hebben de code verwijderd; controleer het nieuwe totaal en bestel opnieuw.',
+        ]);
+        expect(lostCoupons({ after, before: after })).toEqual([]);
     });
 
     it.each([

@@ -9,8 +9,11 @@ export const metadata: Metadata = {
 
 export default function FileLayout({ children }: { children: ReactNode }) {
     return (
-        <html lang="nl">
-            <body>{children}</body>
+        <html
+            className="bg-primary-50 has-data-[screen-theme=dark]:bg-primary-950"
+            lang="nl"
+        >
+            <body className="bg-transparent">{children}</body>
         </html>
     );
 }

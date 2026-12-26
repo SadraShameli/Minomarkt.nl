@@ -10,7 +10,6 @@ import {
 import {
     findMenuFile,
     type KnownDesign,
-    menuFileAddress,
     menuFileName,
 } from '~/features/menu-designs/files/file-names';
 import { FileType } from '~/features/menu-designs/format/file-type';
@@ -126,7 +125,7 @@ describe('the name of a menu file', () => {
     });
 });
 
-describe('the addresses of a menu file', () => {
+describe('the address of the page that becomes a file', () => {
     const file = {
         address: 'tri-fold-a4',
         screens: ['buitenkant', 'meer-1'],
@@ -134,11 +133,8 @@ describe('the addresses of a menu file', () => {
         type: FileType.Pdf,
     };
 
-    it('hold screens and theme', () => {
+    it('holds screens and theme', () => {
         const question = 'screens=buitenkant%2Cmeer-1&theme=dark';
-        expect(menuFileAddress('menu-tri-fold-a4-donker.pdf', file)).toBe(
-            `/menu-bestanden/menu-tri-fold-a4-donker.pdf?${question}`,
-        );
         expect(designPagePath(file)).toBe(
             `/internal/menu-designs/tri-fold-a4?${question}`,
         );
@@ -150,7 +146,7 @@ describe('the addresses of a menu file', () => {
     });
 
     it.each([{}, { screens: '', theme: 'dark' }, { screens: '1', theme: 'x' }])(
-        'refuse %o',
+        'is refused with %o',
         (question) => {
             expect(PageQuestion.safeParse(question).success).toBe(false);
         },

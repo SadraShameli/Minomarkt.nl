@@ -8,7 +8,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 - [x] **P06-T001** Make Payload start inside the site, in Dutch.
   - Files: `apps/web/src/payload.config.ts`, `apps/web/src/app/(payload)/layout.tsx`, `apps/web/src/app/(payload)/admin/[[...segments]]/page.tsx`, `apps/web/src/app/(payload)/admin/[[...segments]]/not-found.tsx`, `apps/web/src/app/(payload)/admin/importMap.js`, `apps/web/src/app/(payload)/api/[...slug]/route.ts`
-  - Holds: own database; `push` only in the mode `local`; Dutch; GraphQL and telemetry off; `csrf` with the shop's own address; upload limit of the plan; jobs every minute; folders with browsing
+  - Holds: own database; `push` off, tables only by migrations; Dutch; GraphQL and telemetry off; `csrf` with the shop's own address; upload limit of the plan; jobs every minute; folders with browsing
   - Lines: FR-055
   - Waits for: nothing more
   - Done when: `/admin` opens with an empty shop and every text of Payload itself is Dutch

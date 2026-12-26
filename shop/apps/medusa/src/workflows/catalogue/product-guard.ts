@@ -5,7 +5,7 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import type { AdminUpdateProductType } from '@medusajs/medusa/api/admin/products/validators';
-import { problemText } from '@minomarkt/emails/chat/problems';
+import { problemText } from '@minomarkt/emails/lib/problem-texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 

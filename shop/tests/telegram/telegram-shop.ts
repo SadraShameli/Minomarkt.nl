@@ -23,6 +23,7 @@ import {
     inventOrder,
     inventStaff,
 } from '../integration/money/invented-order.ts';
+import type { Settings } from '../integration/run-command.ts';
 import { type StartedShop, startShop } from '../integration/start.ts';
 import {
     FORUM_CHAT,
@@ -180,13 +181,15 @@ function isAnswerTo(
     );
 }
 
-export async function startTelegramShop(): Promise<TelegramShop> {
+export async function startTelegramShop(
+    settings: Settings = {},
+): Promise<TelegramShop> {
     const pretend = startTelegram({ port: 0 });
     const { telegram } = pretend;
     let shop: StartedShop;
     try {
         shop = await startShop({
-            settings: { TELEGRAM_API_ROOT: pretend.address },
+            settings: { ...settings, TELEGRAM_API_ROOT: pretend.address },
         });
     } catch (error) {
         await pretend.stop();

@@ -164,6 +164,54 @@ test('a new file under a photo shows on its page, and a used photo stays', async
     await expect.poll(topOfPhoto, { timeout: 60_000 }).toBe('blue');
 });
 
+test('the owner puts the earlier photo back', async ({
+    content,
+    newVisitor,
+}) => {
+    test.setTimeout(150_000);
+    const { page } = content;
+    const file = async (colours: { bottom: string; top: string }) => ({
+        buffer: await drawPhoto(page, SMALL, colours),
+        mimeType: JPEG,
+        name: `${ownName('vorige').replace(' ', '-')}.jpg`,
+    });
+    const photo = await content.addPhoto(await file(COLOURS));
+    const replaced = await content.replacePhoto(
+        photo.id,
+        await file({ bottom: 'green', top: 'blue' }),
+    );
+    expect(replaced.status(), await replaced.text()).toBe(200);
+
+    const query = `/earlier-photos?where[photoId][equals]=${photo.id}`;
+    const kept = (await (await content.ask('GET', query)).json()) as {
+        docs: { url: string }[];
+    };
+    const [earlier] = kept.docs;
+    const visitor = await newVisitor();
+    const hidden = await visitor.request.get(siteAddress(earlier?.url ?? ''));
+    expect(hidden.status()).toBe(403);
+    const name = earlier?.url.split('/').at(-1) ?? '';
+    const around = await visitor.request.get(
+        siteAddress(`/api/media/file/earlier%2F${name}`),
+    );
+    expect(around.ok()).toBe(false);
+
+    await content.open(`/collections/media/${photo.id}`);
+    await page
+        .getByRole('button', { name: 'Vorige foto terugzetten' })
+        .click();
+    await expect
+        .poll(
+            async () => {
+                const now = await content.find('media', 'id', `${photo.id}`);
+                return (await seePhoto(page, siteAddress(String(now.url))))
+                    .top;
+            },
+            { timeout: 60_000 },
+        )
+        .toBe('green');
+});
+
 test('a visitor gets a small AVIF or WebP copy at once', async ({
     content,
     newVisitor,

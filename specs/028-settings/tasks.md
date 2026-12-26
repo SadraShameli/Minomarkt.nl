@@ -166,11 +166,11 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands for": action log, roles, caches, jobs
   - Waits for: P28-T021, P28-T025, P28-T026, P28-T030, P04-T007, P04-T012
   - Done when: the lists equal the pages, and one job runs once while `running.jobsStopped` is on
-- [ ] **P28-T032** [P] **Dishes and search.** `search.ts`, `availability.ts`, `choices.ts`, with tests.
+- [x] **P28-T032** [P] **Dishes and search.** `search.ts`, `availability.ts`, `choices.ts`, with tests.
   - Lines: "Commands for": search settings, ranking, rebuild and sync, availability, stock of choices. Also `search forget-compounds` of P15 for the way back
   - Waits for: P28-T030, P10-T007, P10-T008, P10-T009, P15-T006, P15-T011
   - Done when: `search rebuild test` counts what would be sent
-- [ ] **P28-T033** [P] **Orders, pickup and printing.** `orders.ts`, `pickup.ts`, `preorders.ts`, `print.ts`, `reminders.ts`, with tests.
+- [x] **P28-T033** [P] **Orders, pickup and printing.** `orders.ts`, `pickup.ts`, `preorders.ts`, `print.ts`, `reminders.ts`, with tests.
   - Lines: "Commands for": orders, closing and moving pickup, preorders, print, reminders
   - Waits for: P28-T030, P02-T052, P16-T002, P16-T004, P17-T022, P18-T010, P20-T012, P20-T013
   - Done when: `pickup close` shows the orders of that day, and `reminders customers test` names the orders and sends nothing

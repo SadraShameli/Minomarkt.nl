@@ -271,7 +271,7 @@ test('2.4 without scripts a plain text goes to the inbox, one with a link is che
         await formWith(page, 'Versturen')
             .getByRole('button', { name: 'Versturen' })
             .click();
-        await expect(page.getByText('Bedankt!')).toBeVisible();
+        await expect(page.getByText('Bedankt!')).toBeInViewport();
     }
     await context.close();
     expect(refused).toEqual([]);

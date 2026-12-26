@@ -5,6 +5,7 @@ import {
     Answer,
     describeAnswer,
     joinSources,
+    printedCodesIn,
     locationsIn,
     newAtSwitch,
     publicAddress,
@@ -81,6 +82,9 @@ describe('the sources', () => {
         expect([
             ...joinSources({
                 [Source.Links]: ['/menu/'],
+                [Source.PrintedCodes]: printedCodesIn(
+                    'card,url\nflyer,https://shop.example.test/welkom/?utm_source=qr&utm_medium=flyer\n',
+                ),
                 [Source.Redirects]: ['/oud/'],
                 [Source.SearchConsole]: [
                     'https://shop.example.test/menu/',
@@ -91,6 +95,10 @@ describe('the sources', () => {
         ]).toEqual([
             ['/menu/', [Source.Links, Source.SearchConsole]],
             ['/oud/', [Source.Redirects]],
+            [
+                '/welkom/?utm_source=qr&utm_medium=flyer',
+                [Source.PrintedCodes],
+            ],
         ]);
     });
 });

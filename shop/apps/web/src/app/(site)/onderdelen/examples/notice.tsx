@@ -49,7 +49,7 @@ function PasswordNotice() {
                     action: (
                         <NoticeForm noValidate onSubmit={refuse}>
                             <Field data-invalid={isRefused}>
-                                <FieldLabel htmlFor="notice-password">
+                                <FieldLabel>
                                     Wachtwoord
                                 </FieldLabel>
                                 <Input

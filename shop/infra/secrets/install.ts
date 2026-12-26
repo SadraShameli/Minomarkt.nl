@@ -37,6 +37,7 @@ const words = process.env.SHOP_PRIVATE_WORDS
 if (words !== undefined && words.trim() !== '') {
     await rm(wordsPath, { force: true })
     await Bun.write(wordsPath, `${words.trim()}\n`, { mode: 0o600 })
+    await chmod(wordsPath, 0o600)
 }
 
 await Bun.write(hookPath, hookText)
