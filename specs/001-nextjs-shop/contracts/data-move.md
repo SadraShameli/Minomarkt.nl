@@ -52,6 +52,8 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 **Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
 
+**The short name of a category.** Whoever writes `metadata.home_name` writes the name of the category in `metadata.home_name_of` as well; without it the first new name does not empty the short name. A field that is empty in the old shop is left out of the `metadata`, not written as `null`: else `category-upkeep` writes the row again, and with it `updated_at`.
+
 **The two legal texts** come from `shop/infra/legal`, not from the old shop. Each becomes the rich text of its page:
 
 | In the file | In the text of the page |

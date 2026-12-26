@@ -51,11 +51,18 @@ async function placeAtEnd(
     }
     const children = await products.listProductCategories(
         { parent_category_id: parentId },
-        { order: { created_at: 'DESC' }, select: ['id'], take: null },
+        {
+            order: { created_at: 'DESC' },
+            select: ['created_at', 'id'],
+            take: null,
+        },
     );
-    return children.length > 1 && children[0]?.id === categoryId
-        ? children.length - 1
-        : null;
+    const [newest, second] = children;
+    const isAdded =
+        newest?.id === categoryId &&
+        second !== undefined &&
+        new Date(second.created_at) < new Date(newest.created_at);
+    return isAdded ? children.length - 1 : null;
 }
 
 const keepUp = createStep(
