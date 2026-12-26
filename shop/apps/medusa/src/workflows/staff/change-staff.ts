@@ -47,7 +47,7 @@ export const StaffWork = {
 
 export type StaffWork = (typeof StaffWork)[keyof typeof StaffWork];
 
-const ROLE_NAMES = {
+export const ROLE_NAMES = {
     [Role.Owner]: 'eigenaar',
     [Role.Staff]: 'medewerker',
 } as const satisfies Readonly<Record<Role, string>>;
