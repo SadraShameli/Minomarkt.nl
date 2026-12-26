@@ -36,6 +36,14 @@ describe('the order in a mail', () => {
         expect(valueOf(totals, 'Betaalmethode')).toBe('Contant bij afhalen');
     });
 
+    it('says what is open after a change of a paid order', () => {
+        const { totals } = orderContent(
+            inventOrder({ openCents: 1370, payState: PayState.Paid }),
+            shop,
+        );
+        expect(valueOf(totals, 'Nog te betalen')).toBe('€ 13,70');
+    });
+
     it('shows a package once, with its dishes, price and saving', () => {
         const { rows } = orderContent(
             inventOrder({ lines: DISCOUNT_LINES }),

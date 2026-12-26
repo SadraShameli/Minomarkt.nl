@@ -33,6 +33,7 @@ describe('the alert before a pickup', () => {
             orderId: 'order_invented',
             pickup: PICKUP,
             state: OrderState.Received,
+            toCollectCents: 0,
         });
         expect(paragraphs).toEqual(['De klant kan over 1 minuut afhalen.']);
     });
@@ -58,6 +59,7 @@ describe('the alert after a pickup time', () => {
             'Klant is te laat',
         );
         expect(text).toContain('de klant is 10 minuten te laat');
+        expect(text).toMatch(/Nog te ontvangen: €\s13,70, contant/);
         expect(buttons.map(({ text: name }) => name)).toEqual([
             '✅ Opgehaald',
             'Bekijk bestelling',

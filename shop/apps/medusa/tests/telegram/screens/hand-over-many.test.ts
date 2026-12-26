@@ -59,6 +59,20 @@ describe('ticking orders', () => {
         });
     });
 
+    it('names what the customer still pays', () => {
+        const none = { numbers: [], subject: '' };
+        const text = (toCollectCents: number) =>
+            toText(
+                handOverScreen(
+                    [inventShort(1042, undefined, { toCollectCents })],
+                    none,
+                    1,
+                ),
+            );
+        expect(text(1370)).toMatch(/nog te ontvangen €\s13,70/);
+        expect(text(0)).not.toContain('nog te ontvangen');
+    });
+
     it('does not count an order that is gone from the list', () => {
         const screen = handOverScreen(
             ready,

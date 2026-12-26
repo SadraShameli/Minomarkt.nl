@@ -59,11 +59,26 @@ function minutesText(minutes: number): string {
     return minutes === 1 ? '1 minuut' : `${minutes} minuten`;
 }
 
-export function dueText({ alert, minutes, number, state }: DueValues): AlertText {
+function collectLines(cents: number): string[] {
+    return cents > 0
+        ? [`Nog te ontvangen: ${amountText(cents)}, contant bij het afhalen.`]
+        : [];
+}
+
+export function dueText({
+    alert,
+    minutes,
+    number,
+    state,
+    toCollectCents,
+}: DueValues): AlertText {
     if (alert === AlertKind.OrderDue) {
         return {
             title: `Maak bestelling #${number} klaar`,
-            paragraphs: [`De klant kan over ${minutesText(minutes)} afhalen.`],
+            paragraphs: [
+                `De klant kan over ${minutesText(minutes)} afhalen.`,
+                ...collectLines(toCollectCents),
+            ],
         };
     }
 
@@ -73,6 +88,7 @@ export function dueText({ alert, minutes, number, state }: DueValues): AlertText
             state === OrderState.Ready
                 ? `De bestelling staat klaar, maar de klant is ${minutesText(minutes)} te laat.`
                 : `De bestelling is nog niet klaar. Het afhaalmoment is ${minutesText(minutes)} voorbij.`,
+            ...collectLines(toCollectCents),
         ],
     };
 }
