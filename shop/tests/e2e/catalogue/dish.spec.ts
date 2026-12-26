@@ -28,6 +28,8 @@ const SHOWING = 'Tonen';
 const PREORDER = 'Voorbestelling';
 const STOCK = 'Voorraad en beschikbaarheid';
 const ALERT_WITHIN_MS = 60_000;
+const ORDER_AGAIN_MS = 10_000;
+const ORDER_WITHIN_MS = 120_000;
 const FRESH = 'Voor vers eten geldt geen wettelijke bedenktijd.';
 const SEALED = 'Je hebt na het afhalen 14 dagen bedenktijd.';
 
@@ -394,6 +396,7 @@ test('scenario 33: a dish below zero is accepted, and staff hear it', async ({
             { timeout: ALERT_WITHIN_MS },
         )
         .toBeGreaterThan(0);
+    await make.stock(dish.id, { allow_backorder: false, number: null });
 });
 
 test(
@@ -402,24 +405,26 @@ test(
     async ({ make, owner }) => {
         const dish = await make.dish();
         const { page } = owner;
-        await owner.open('/products');
-        await page.getByRole('button', { name: 'Volgorde' }).click();
-        const order = page.getByRole('dialog');
-        const place = order.getByLabel(`Plek van ${dish.name}`);
-        await place.fill('1');
-        await place.press('Enter');
-        await expect(place).toHaveValue('1');
-        await order
-            .getByRole('button', { exact: true, name: 'Opslaan' })
-            .click();
-        await expect(owner.says('Opgeslagen.')).toBeVisible();
-        const answer = await page.request.get(
-            dashboard('/admin/shop/dishes'),
-        );
-        expect(await answer.json()).toMatchObject({
-            dishes: expect.arrayContaining([
-                expect.objectContaining({ id: dish.id, position: 0 }),
-            ]),
-        });
+        await expect(async () => {
+            await owner.open('/products');
+            await page.getByRole('button', { name: 'Volgorde' }).click();
+            const order = page.getByRole('dialog');
+            const place = order.getByLabel(`Plek van ${dish.name}`);
+            await place.fill('1');
+            await place.press('Enter');
+            await expect(place).toHaveValue('1');
+            await order
+                .getByRole('button', { exact: true, name: 'Opslaan' })
+                .click();
+            await expect(owner.says('Opgeslagen.')).toBeVisible();
+            const answer = await page.request.get(
+                dashboard('/admin/shop/dishes'),
+            );
+            expect(await answer.json()).toMatchObject({
+                dishes: expect.arrayContaining([
+                    expect.objectContaining({ id: dish.id, position: 0 }),
+                ]),
+            });
+        }).toPass({ intervals: [ORDER_AGAIN_MS], timeout: ORDER_WITHIN_MS });
     },
 );

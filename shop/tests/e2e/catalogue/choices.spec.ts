@@ -151,7 +151,7 @@ test(
         }
         await owner.openDish(dish);
         const { answer, form } = await openAnswers(owner, group);
-        await owner.field(answer(SMOKE), 'Eigen naam').fill('Beukenrooksaus');
+        await owner.field(answer(SMOKE), 'Eigen naam').fill('Beukenhoutsaus');
         await owner.field(answer(SMOKE), 'Eigen toeslag').fill('0.80');
         await owner.choose(
             answer('Bietensaus'),
@@ -163,7 +163,7 @@ test(
         await owner.isSaved(form);
 
         const visitor = await onSite(sitePage(dish));
-        await visitor.offers(group.title, 'Beukenrooksaus', true);
+        await visitor.offers(group.title, 'Beukenhoutsaus', true);
         await expect(visitor.steps.group(group.title)).toContainText('0,80');
         await visitor.offers(group.title, HERBS, true);
         await visitor.offers(group.title, 'Bietensaus', false);

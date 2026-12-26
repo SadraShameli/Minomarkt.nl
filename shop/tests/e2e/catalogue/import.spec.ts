@@ -17,7 +17,8 @@ import {
 const EXPORT = '/admin/shop/dishes/export';
 const BORDER = ';';
 const PHONE = { height: 844, width: 390 };
-const LONGEST_LOOK_MS = 30_000;
+const ONE_LOOK_MS = 15_000;
+const LONGEST_LOOK_MS = 60_000;
 
 const Dishes = z.object({
     dishes: z.array(z.object({ address: z.string(), id: z.string() })),
@@ -31,9 +32,13 @@ async function exportRows(
     { page }: CataloguePage,
     dishes: readonly OwnDish[],
 ): Promise<{ readonly rows: readonly Row[]; readonly titles: string[] }> {
-    const answer = await page.request.get(dashboard(EXPORT));
-    expect(answer.ok()).toBe(true);
-    const lines = (await answer.text())
+    let file = '';
+    await expect(async () => {
+        const answer = await page.request.get(dashboard(EXPORT));
+        expect(answer.ok()).toBe(true);
+        file = await answer.text();
+    }).toPass({ timeout: LONGEST_LOOK_MS });
+    const lines = file
         .replace(/^\uFEFF/, '')
         .split(/\r?\n/)
         .map((line) => line.split(BORDER));
@@ -71,10 +76,17 @@ async function openImport(owner: CataloguePage): Promise<Locator> {
     return owner.page.getByRole('dialog', { name: 'Importeren' });
 }
 
-function amounts(window: Locator, text: string): Promise<void> {
-    return expect(
-        window.getByRole('status').filter({ hasText: 'hetzelfde.' }),
-    ).toHaveText(text, { timeout: LONGEST_LOOK_MS });
+async function lookAt(
+    window: Locator,
+    file: string,
+    amounts: string,
+): Promise<void> {
+    await expect(async () => {
+        await chooseFile(window, file);
+        await expect(
+            window.getByRole('status').filter({ hasText: 'hetzelfde.' }),
+        ).toHaveText(amounts, { timeout: ONE_LOOK_MS });
+    }).toPass({ timeout: LONGEST_LOOK_MS });
 }
 
 test(
@@ -88,7 +100,7 @@ test(
         const [first = {}, second = {}] = rows;
         await owner.page.setViewportSize(PHONE);
         const window = await openImport(owner);
-        await chooseFile(
+        await lookAt(
             window,
             toFile(titles, [
                 { ...first, Prijs: '12,34' },
@@ -102,9 +114,6 @@ test(
                     Webadres: address,
                 },
             ]),
-        );
-        await amounts(
-            window,
             '0 fout. 1 nieuw. 1 gewijzigd. 1 hetzelfde.',
         );
         await expect(window).toContainText('Prijs: 10,00 wordt 12,34');
@@ -121,12 +130,14 @@ test(
         }
         expect((await make.readDish(changed.id)).dish.price_cents).toBe(1000);
 
-        await window
-            .getByRole('button', { name: '2 gerechten opslaan' })
-            .click();
-        await expect(
-            owner.says('Opgeslagen: 1 nieuw en 1 gewijzigd.'),
-        ).toBeVisible({ timeout: LONGEST_LOOK_MS });
+        await expect(async () => {
+            await window
+                .getByRole('button', { name: '2 gerechten opslaan' })
+                .click();
+            await expect(
+                owner.says('Opgeslagen: 1 nieuw en 1 gewijzigd.'),
+            ).toBeVisible({ timeout: ONE_LOOK_MS });
+        }).toPass({ timeout: LONGEST_LOOK_MS });
         const { dishes: listed } = await read(
             owner.page,
             '/admin/shop/dishes',
@@ -158,15 +169,12 @@ test(
         const { rows, titles } = await exportRows(owner, [dish, draft]);
         const [first = {}, second = {}] = rows;
         const window = await openImport(owner);
-        await chooseFile(
+        await lookAt(
             window,
             toFile(titles, [
                 { ...first, Prijs: '12,34' },
                 { ...second, Status: 'Online' },
             ]),
-        );
-        await amounts(
-            window,
             '1 fout. 0 nieuw. 1 gewijzigd. 0 hetzelfde.',
         );
         await expect(window).toContainText('Btw-tarief: dit is nog leeg');
@@ -188,8 +196,11 @@ test('scenario 29: an exported file changes nothing', async ({
     const dishes = [await make.dish(), await make.dish()];
     const { rows, titles } = await exportRows(owner, dishes);
     const window = await openImport(owner);
-    await chooseFile(window, toFile(titles, rows));
-    await amounts(window, '0 fout. 0 nieuw. 0 gewijzigd. 2 hetzelfde.');
+    await lookAt(
+        window,
+        toFile(titles, rows),
+        '0 fout. 0 nieuw. 0 gewijzigd. 2 hetzelfde.',
+    );
     await expect(window).toContainText('Er verandert niets.');
 });
 

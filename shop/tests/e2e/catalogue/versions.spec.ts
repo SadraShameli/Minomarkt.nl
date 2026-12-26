@@ -68,7 +68,12 @@ test(
             owner.says('De eerdere versie is teruggezet.'),
         ).toBeVisible();
 
-        const { dish: restored, stock } = await make.readDish(dish.id);
+        const {
+            choices,
+            dish: restored,
+            stock,
+        } = await make.readDish(dish.id);
+        expect(choices.groups).toEqual([]);
         expect(restored).toMatchObject({ price_cents: 1111 });
         expect(stock.number).toBe(STOCK_NOW);
         await visitor.shows(before);

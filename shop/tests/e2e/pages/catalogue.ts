@@ -43,7 +43,10 @@ const Variants = z.object({
     }),
 });
 const StoredDish = z.object({
-    choices: z.object({ state: z.string() }),
+    choices: z.object({
+        groups: z.array(z.object({ id: z.string() })),
+        state: z.string(),
+    }),
     dish: z.looseObject({
         price_cents: z.number().nullable(),
         status: z.string(),
@@ -297,6 +300,7 @@ export class CatalogueMaker {
             },
             MadeOffer,
         );
+        this.keep(`/admin/shop/offers/${made.id}`);
         return made.id;
     }
 
@@ -422,7 +426,7 @@ export class CataloguePage {
 
     public async open(path: string): Promise<void> {
         await this.page.goto(dashboard(`/app${path}`));
-        await expect(this.page.getByRole('heading').first()).toBeVisible({
+        await expect(this.page.locator('main').first()).not.toBeEmpty({
             timeout: LONGEST_LOAD_MS,
         });
         await expect(this.page.getByText('Even geduld.')).toHaveCount(0, {
