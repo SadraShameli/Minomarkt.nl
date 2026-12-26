@@ -26,7 +26,6 @@ export interface RefundMessage {
     readonly amountCents: number;
     readonly changed: boolean;
     readonly kind: RefundKind;
-    readonly refundIds: readonly string[];
 }
 
 function momentOf({ requested_at: requestedAt }: SavedRefund): number {
@@ -81,7 +80,6 @@ export function refundMessage(
             !changed && refundedCents + chargedBackCents >= paidCents
                 ? MessageKind.OrderRefunded
                 : MessageKind.OrderPartRefunded,
-        refundIds: accepted.map(({ id }) => id),
     };
 }
 

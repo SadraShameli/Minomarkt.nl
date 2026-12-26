@@ -33,7 +33,6 @@ describe('the mail of a refund', () => {
             amountCents: 1000,
             changed: false,
             kind: MessageKind.OrderPartRefunded,
-            refundIds: ['refrec_1'],
         });
     });
 
@@ -71,7 +70,6 @@ describe('the mail of a refund', () => {
         ];
         expect(refundMessage(refunds, 'refrec_1', PAID)).toMatchObject({
             amountCents: 1000,
-            refundIds: ['refrec_1'],
         });
     });
 
