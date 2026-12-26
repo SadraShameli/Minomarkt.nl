@@ -83,7 +83,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: an address that does not exist or complains gets no more mail, and P21 can show it on the customer and release it
   - Tests: `route.test.ts` (wrong signature, old report, twice, unknown kind, sandbox), `block-address.test.ts`
 
-- [ ] **P04-T009 [P] Events and listeners**
+- [x] **P04-T009 [P] Events and listeners**
   - Files: `apps/medusa/src/lib/listen.ts`, `apps/medusa/src/lib/outside-copy.ts`
   - Does: `listen(event, name, handler, { foundBy })` around every subscriber, and for outside services the fingerprint (compare, note as sent, note as failed) and `defineOutsideCopy({ service, send, waits, maximumAge, findMissing? })`, for all events of the contract. `listen` asks each listener for the job that finds its work when it failed for good, or a written reason why none is needed; the list is the contract's table "When a listener fails"
   - Lines: FR-065

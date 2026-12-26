@@ -125,7 +125,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T011, T025, T035
   - **Done when**: an empty database can take an order after this script and one dish
 
-- [ ] **P02-T013** [P] (B) Locks, errors, person keys
+- [x] **P02-T013** [P] (B) Locks, errors, person keys
   - **Files**: `medusa/lib/locks.ts`, `medusa/lib/problem.ts`, `medusa/lib/person-key.ts`, `medusa/lib/locks.test.ts`, `medusa/lib/problem.test.ts`, `medusa/lib/person-key.test.ts`
   - **Lines**: FR-025
   - **Rules**: M5, M15

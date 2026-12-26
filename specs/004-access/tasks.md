@@ -6,7 +6,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group A: Foundation of access
 
-- [ ] **P03-T001** [P] **Actions and roles.** `modules/staff/access/actions.ts` with `actions.test.ts` next to it. `STAFF_ACTIONS` has every row of "Staff actions" in admin-api.md with role, confirm, personal data and whether Telegram has it.
+- [x] **P03-T001** [P] **Actions and roles.** `modules/staff/access/actions.ts` with `actions.test.ts` next to it. `STAFF_ACTIONS` has every row of "Staff actions" in admin-api.md with role, confirm, personal data and whether Telegram has it.
   - Lines: FR-040 (which actions ask)
   - Waits for: P02-T001
   - Done when: a missing `StaffAction` is a type error, and the test compares roles and confirmations with the table of the contract, row by row
@@ -29,7 +29,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group B: Addresses
 
-- [ ] **P03-T005** **Rules and their files.** `api/rules/types.ts`, `api/rules/index.ts`, `api/rules/access.ts`, and one empty file per part: `money.ts`, `catalogue.ts`, `menu.ts`, `cart.ts`, `checkout.ts`, `account.ts`, `search.ts`, `staff-orders.ts`, `telegram.ts`, `printing.ts`, `reports.ts`, `messages.ts`, `customers.ts`, `requests.ts`, `pages.ts`, `menu-designs.ts`, `findability.ts`, `measuring.ts`, `google.ts`, `settings.ts`, `running.ts`, `content.ts`, `live.ts`, `mail-events.ts`. After the merge each file belongs to its part. The type of a rule has `body?: { sizeLimit?, preserveRawBody? }`.
+- [x] **P03-T005** **Rules and their files.** `api/rules/types.ts`, `api/rules/index.ts`, `api/rules/access.ts`, and one empty file per part: `money.ts`, `catalogue.ts`, `menu.ts`, `cart.ts`, `checkout.ts`, `account.ts`, `search.ts`, `staff-orders.ts`, `telegram.ts`, `printing.ts`, `reports.ts`, `messages.ts`, `customers.ts`, `requests.ts`, `pages.ts`, `menu-designs.ts`, `findability.ts`, `measuring.ts`, `google.ts`, `settings.ts`, `running.ts`, `content.ts`, `live.ts`, `mail-events.ts`. After the merge each file belongs to its part. The type of a rule has `body?: { sizeLimit?, preserveRawBody? }`.
   - Lines: base for FR-067 and FR-069
   - Waits for: P03-T001
   - Done when: a part opens an address by changing only its own file, and two rules for one address stop the start with a clear error
@@ -44,7 +44,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group C: Limits
 
-- [ ] **P03-T008** [P] **The table of limits.** `shop/packages/shared/src/limits.ts`, `limits.test.ts`. `LIMITS` with number, period, "without counter", subject, place and text key.
+- [x] **P03-T008** [P] **The table of limits.** `shop/packages/shared/src/limits.ts`, `limits.test.ts`. `LIMITS` with number, period, "without counter", subject, place and text key.
   - Lines: all 40 in the table "The 40 limits" of [plan.md](plan.md): Ajax nonce, Ajax bundle, Ajax coupon, Ajax cart, Checkout submit, Product review, Site form, Form start, Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Login ip, Login user, Lost password ip, Lost password identifier, Register ip, Google sign in ip, Reorder, Reorder click, Magic link ip, Magic link email, Email change, Magic link ip day, Account mail total, Staff password mail, Chat webhook volume, Chat webhook auth fail, Product options, Postcode, Newsletter webhook, Newsletter invite, Newsletter invite total, Pickup slots, Admin interaction, Admin personal data, Measuring refusal, Own search, Menu files, Page password
   - Waits for: nothing
   - Done when: the test compares every number and "without counter" with the inventory
