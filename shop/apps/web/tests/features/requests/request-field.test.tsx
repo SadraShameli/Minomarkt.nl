@@ -1,0 +1,86 @@
+import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import { FormKind } from '@minomarkt/shared/values/requests';
+import {
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { focusQuietly } from '~/features/requests/quiet-focus';
+import { RequestField } from '~/features/requests/request-field';
+
+const date = RequestForms[FormKind.Catering].fields[2];
+
+function DateExample() {
+    const [value, setValue] = useState('');
+    return (
+        <RequestField
+            error={undefined}
+            field={date}
+            fieldRef={() => undefined}
+            hasFocus={false}
+            id="date"
+            onBlur={() => undefined}
+            onChange={setValue}
+            value={value}
+        />
+    );
+}
+
+function showDate(): HTMLInputElement {
+    render(<DateExample />);
+    return screen.getByLabelText<HTMLInputElement>(/Datum/);
+}
+
+beforeEach(() => {
+    vi.useFakeTimers({
+        now: new Date('2027-01-30T12:00:00Z'),
+        toFake: ['Date'],
+    });
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
+describe('the date', () => {
+    it('opens on focus with the month of tomorrow, today off', async () => {
+        const field = showDate();
+        fireEvent.focus(field);
+        await screen.findByText(/januari 2027/i);
+        const [today] = screen.getAllByRole('button', { name: /30 januari/ });
+        expect(today?.hasAttribute('disabled')).toBe(true);
+    });
+
+    it('follows a typed date and stays for one that does not exist', async () => {
+        const field = showDate();
+        fireEvent.focus(field);
+        fireEvent.change(field, { target: { value: '12/05/2027' } });
+        await screen.findByText(/mei 2027/i);
+        fireEvent.change(field, { target: { value: '31/04/2027' } });
+        expect(screen.getByText(/mei 2027/i)).toBeDefined();
+    });
+
+    it('goes into the calendar with arrow down and back after choosing', async () => {
+        const field = showDate();
+        fireEvent.keyDown(field, { key: 'ArrowDown' });
+        const day = await screen.findByRole('button', { name: /31 januari/ });
+        await waitFor(() => {
+            expect(document.activeElement).toBe(day);
+        });
+        fireEvent.click(day);
+        expect(field.value).toBe('31/01/2027');
+        expect(document.activeElement).toBe(field);
+        await waitFor(() => {
+            expect(screen.queryByText(/januari 2027/i)).toBeNull();
+        });
+    });
+
+    it('opens nothing when a mistake gives it the focus', () => {
+        focusQuietly(showDate());
+        expect(screen.queryByText(/januari 2027/i)).toBeNull();
+    });
+});

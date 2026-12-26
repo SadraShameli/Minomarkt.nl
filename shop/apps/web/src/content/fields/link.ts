@@ -114,8 +114,12 @@ export function linkTarget(required: boolean): Field[] {
     ];
 }
 
+export const hasTarget: Condition = (_, siblingData) =>
+    Boolean(siblingData.kind);
+
 export function newTab(): Field {
     return {
+        admin: { condition: hasTarget },
         defaultValue: false,
         label: 'Openen in een nieuw tabblad',
         name: 'newTab',
@@ -138,9 +142,7 @@ export function link(
         custom: { view: FieldView.Link },
         fields: [
             {
-                admin: {
-                    condition: (_, siblingData) => Boolean(siblingData.kind),
-                },
+                admin: { condition: hasTarget },
                 label: 'Tekst',
                 name: 'text',
                 required: true,
