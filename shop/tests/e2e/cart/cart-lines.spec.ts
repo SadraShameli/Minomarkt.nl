@@ -147,7 +147,9 @@ test('1.7 a package changes and goes as a whole', async ({ page }) => {
     await expect(line.getByRole('spinbutton')).toHaveCount(1);
     await cart.more(line).click();
     await expect(line).toContainText('39,76');
-    await expect(line).toContainText(`4× ${dishOf('burger-tractor').name}`);
+    await expect(line).toContainText(
+        `Aantal: 4 ${dishOf('burger-tractor').name}`,
+    );
     await line
         .getByRole('button', { name: `Verwijder pakket ${name}` })
         .click();
