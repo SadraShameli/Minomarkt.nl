@@ -57,7 +57,7 @@ function isOnCard(action: OrderAction): boolean {
     );
 }
 
-function hasFailedRefund({
+export function hasFailedRefund({
     attention = [],
 }: Pick<OrderToAct, 'attention'>): boolean {
     return attention.some(({ kind }) => kind === AttentionKind.RefundFailed);
