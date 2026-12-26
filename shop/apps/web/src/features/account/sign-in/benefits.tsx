@@ -6,7 +6,7 @@ import { Panel } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
 import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
-import { ACCOUNT_HEADING } from '../frame/account-frame';
+import { ACCOUNT_HEADING } from '../frame/account-look';
 
 const POINTS = {
     drawing: DrawingName.Coin,

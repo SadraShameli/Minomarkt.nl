@@ -4,7 +4,7 @@ import { TurningDrawing } from '~/components/drawings/turning-drawing';
 import { AccountPizza } from '~/components/drawings/account-pizza';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 
-import { ACCOUNT_ROOM } from '../frame/account-frame';
+import { ACCOUNT_ROOM } from '../frame/account-look';
 import { Benefits } from './benefits';
 
 const OPENING =

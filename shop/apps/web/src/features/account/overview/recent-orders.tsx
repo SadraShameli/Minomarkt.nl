@@ -13,7 +13,7 @@ import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { shortDateText } from '../dates';
-import { ACCOUNT_HEADING } from '../frame/account-frame';
+import { ACCOUNT_HEADING } from '../frame/account-look';
 import { OrderTitle, titleOfOrder } from '../frame/order-title';
 import {
     accountAddress,
