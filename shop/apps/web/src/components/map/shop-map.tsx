@@ -4,6 +4,7 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -14,7 +15,6 @@ import { readSettings } from '~/server/shop';
 import { MapCanvas } from './map-canvas';
 
 const ROUTE_ADDRESS = 'https://google.com/maps/dir/';
-const SHOP_NAME = 'Mino Grill & Toast';
 const USUAL_ZOOM = 17;
 
 type Props = {

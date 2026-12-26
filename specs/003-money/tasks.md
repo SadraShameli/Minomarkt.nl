@@ -411,7 +411,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T038
   - **Done when**: an error halfway can be repeated with the same key without a second row, and paths 14 and 21 leave the right rows
 
-- [ ] **P02-T064** (A) The one way money goes back
+- [x] **P02-T064** (A) The one way money goes back
   - **Files**: `medusa/workflows/refunds/send-refund.ts`, `refunds/send-refund.test.ts`
   - **Lines**: FR-025, FR-027, FR-050
   - **Rules**: M5, M6, M7, M8
@@ -419,7 +419,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T035, T046
   - **Done when**: a refused refund leaves everything that was saved before it, no path sends money without a stored key, and paths 3, 15, 20, 21 and 23 can be followed
 
-- [ ] **P02-T047** (A) Refunding
+- [x] **P02-T047** (A) Refunding
   - **Files**: `medusa/workflows/refunds/preview-refund.ts`, `refunds/refund-order.ts`, `refunds/refund-order.test.ts`
   - **Lines**: FR-009, FR-025, FR-050
   - **Rules**: M5, M7, M8, M19
@@ -427,7 +427,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T064
   - **Done when**: scenarios 31 and 32 and paths 19 to 23 can be followed
 
-- [ ] **P02-T048** [P] (A) Money given back by hand
+- [x] **P02-T048** [P] (A) Money given back by hand
   - **Files**: `medusa/workflows/refunds/refund-by-hand.ts`, `refunds/refund-by-hand.test.ts`
   - **Lines**: FR-050
   - **Rules**: M6, M7
@@ -435,7 +435,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T049
   - **Done when**: a cancel afterwards sends nothing for that amount; paths 24 and 32
 
-- [ ] **P02-T049** (A) Cancelling
+- [x] **P02-T049** (A) Cancelling
   - **Files**: `medusa/workflows/refunds/cancel-order.ts`, `refunds/finish-cancel.ts`, `refunds/cancel-order.test.ts`
   - **Lines**: FR-025, FR-026
   - **Rules**: M5, M6, M12, M19
@@ -443,7 +443,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T036, T040, T047
   - **Done when**: it can start again from every run and step, a refused refund leaves run 1 as it was, scenarios 29, 30 and 33 and paths 27 to 32 can be followed, and the test has a received order that gives one mail, an unpaid order cancelled by the customer that gives one, and an expired order that `end-unpaid` cancels without a second one
 
-- [ ] **P02-T050** [P] (A) Preparing and ready
+- [x] **P02-T050** [P] (A) Preparing and ready
   - **Files**: `medusa/workflows/orders/start-preparing.ts`, `orders/make-ready.ts`, `orders/make-ready.test.ts`
   - **Lines**: FR-025
   - **Rules**: M5, M16, M19
@@ -459,7 +459,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T041, T050
   - **Done when**: money check 8 and paths 11 to 13, 16, 17 and 33 to 35 can be followed in the code
 
-- [ ] **P02-T052** [P] (A) Delay, move, days, stop and start
+- [x] **P02-T052** [P] (A) Delay, move, days, stop and start
   - **Files**: `medusa/workflows/orders/delay-order.ts`, `orders/move-order.ts`, `orders/close-day.ts`, `orders/reopen-day.ts`, `orders/switch-ordering.ts`, `orders/move-order.test.ts`, `orders/switch-ordering.test.ts`
   - **Lines**: FR-016
   - **Rules**: M5, M8, M14
