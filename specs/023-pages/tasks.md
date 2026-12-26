@@ -113,7 +113,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Routes
 
-- [ ] **P23-T012 [P] Routes of pages**
+- [x] **P23-T012 [P] Routes of pages**
   - Files: `apps/web/src/app/(site)/page.tsx`, `apps/web/src/app/(site)/[...path]/page.tsx`
   - Does: home and every other page by its address; `notFound()` before anything is sent; cache by `page:<id>`; preview through P06; pages with a password never from the public cache
   - Lines: `FR-057`, `Pages`
@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Home
 
-- [ ] **P23-T014 [P] Data of the home page**
+- [x] **P23-T014 [P] Data of the home page**
   - Files: `apps/web/src/views/home/home-data.ts`, `dish-groups.ts`
   - Does: the table "Home" of the plan: which block fills which layer, groups of dishes, one group for pizza, at most 6, photo needed, address sentence, drawing per quote
   - Lines: `FR-057`
@@ -164,7 +164,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Shop, about, contact and catering
 
-- [ ] **P23-T018 [P] Shared parts of these pages**
+- [x] **P23-T018 [P] Shared parts of these pages**
   - Files: `apps/web/src/views/parts/visit.tsx`, `questions.tsx`, `photo-strip.tsx`, `rest.tsx`
   - Does: hours, contact, status and map by the switches of the block Google map; questions with title, text, photo and link; the sliding photo row; the panel for blocks that are left
   - Lines: `FR-057`
@@ -227,7 +227,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for a word; without answer the list stays with a sentence above it
   - Tests: `find-articles.test.ts`: order of the search, no answer, nothing found
 
-- [ ] **P23-T027 [P] Article**
+- [x] **P23-T027 [P] Article**
   - Files: `apps/web/src/views/article/article-view.tsx`, `article-text.tsx`, `related-articles.ts`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: opening with photo and dates, contents and reading line, text with each allowed element and its entrance, "Meer uit de kennisbank"
   - Lines: `FR-057`
@@ -235,7 +235,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the 8 articles can be shown with every element they use; related ones follow the plan's rule
   - Tests: `related-articles.test.ts`: same topic first, last article, only two articles
 
-- [ ] **P23-T028 [P] Dish names as links**
+- [x] **P23-T028 [P] Dish names as links**
   - Files: `apps/web/src/views/article/dish-links.ts`, `article-text.tsx`
   - Does: walks through the text of Payload and makes a link of each dish name in bullet lists, by the rule of the plan. Names come from the cached menu, so a new dish works without saving the article
   - Lines: `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`

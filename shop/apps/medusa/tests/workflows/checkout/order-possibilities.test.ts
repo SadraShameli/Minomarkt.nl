@@ -14,6 +14,7 @@ import {
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it, vi } from 'vitest';
 
+import { throwProblem } from '../../../src/lib/problem.ts';
 import { CHOICES_MODULE } from '../../../src/modules/choices/index.ts';
 import { COUPONS_MODULE } from '../../../src/modules/coupons/index.ts';
 import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
@@ -27,6 +28,15 @@ import {
 
 vi.mock('../../../src/modules/system/settings/read.ts', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),
+}));
+
+const { requireWelcomeOffer } = vi.hoisted(() => ({
+    requireWelcomeOffer: vi.fn(),
+}));
+
+vi.mock('../../../src/workflows/payments/unpaid-order.ts', () => ({
+    readOrderRecord: async () => ({ order_id: 'order_1' }),
+    requireWelcomeOffer,
 }));
 
 const DAY = '2027-01-09';
@@ -277,6 +287,16 @@ describe('taking an expired order again', () => {
     ])('looks at the use of a coupon: %j', async (counts, code) => {
         const refusal = await refusalOf({ coupons }, { counts });
         expect(refusal?.code ?? null).toBe(code);
+    });
+
+    it('refuses a welcome offer that another order used', async () => {
+        requireWelcomeOffer.mockImplementationOnce(async () =>
+            throwProblem(ProblemCode.CouponUsed, { code: 'TEST' }),
+        );
+        expect(await refusalOf({ coupons })).toEqual({
+            code: ProblemCode.CouponUsed,
+            values: { code: 'TEST' },
+        });
     });
 
     const line = {

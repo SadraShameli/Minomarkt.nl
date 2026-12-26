@@ -231,7 +231,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `release-waiting-requests` | `shop.order.picked_up`, `shop.order.ended`, `shop.refund.changed`, job | Starts privacy requests that waited for an open order | P21 |
 | `refuse-measuring` | Site, through `/refusals` | Removes the measuring values of every order with that visitor number | P26 |
 
-**About `make-account-from-order`.** Today's shop has this moment (`GuestCheckout.php`: an order becomes paid and has the mark `_mino_account_opt_in`), but no screen of today sets the mark. So the function and its mail exist and nothing starts them, as now. Orders that have the mark keep it at the move.
+**About `make-account-from-order`.** Today's shop has this moment (`GuestCheckout.php`: an order becomes paid and has the mark `_mino_account_opt_in`), but no screen of today sets the mark. So the function and its mail exist and nothing starts them, as now. Moved orders lose the mark, so nobody gets an account or a mail they do not expect.
 
 ### Requests and newsletter
 
@@ -258,12 +258,15 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `plan-review-request`, `send-review-requests` | `shop.order.picked_up`, job | Review requests with all their checks | P20 |
 | `refuse-messages` | Site, through `/refusals` and `/api/afmelden` | Stops review requests or reminders for an address | P20 |
 | `confirm-stock-alert`, `stop-stock-alert`, `send-stock-alerts` | Links in the mail, `shop.dish.changed` | Stock alerts | P20 |
-| `change-mailbox` | `save-settings`, link in the mail | The shop's mailbox for alerts counts after it is confirmed | P20 |
+| `change-mailbox` | `save-settings` | Asks the new address for the shop's alerts to confirm; the old one counts until then | P20 |
+| `confirm-mailbox` | Link in the mail, `POST /store/shop/mailbox/confirm` | The new address counts; the old one hears it. Only the newest request works | P20 |
 | `reset-second-step` | Owner | After a lost phone; ends every session | P03 |
 | `save-settings`, `restore-settings` | Owner | One group with version, encrypted keys and the event | P03 |
-| `after-settings`, `save-chats` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key; rows of chats and accounts | P28 |
+| `after-settings` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key, the alert `payment_way_on`, the address of the stock location | P28 |
+| `save-chats` | Owner, `POST /admin/shop/telegram/chats` | The chats of the bots, saved apart from the settings of the bots; then `telegram-setup` | P28 |
 | `refresh-site`, `restart` | Owner | Empties caches; writes the mark in Redis that makes the programs restart one after the other ([between-parts.md](between-parts.md#internal-addresses)) | P28 |
-| `invite-staff`, `link-invited-staff`, `save-staff`, `remove-staff` | Owner; accepted invitation | Staff with role and Telegram accounts | P28 |
+| `invite-staff`, `invite-staff-again`, `link-invited-staff`, `save-staff`, `remove-staff` | Owner; accepted invitation | Staff with role and Telegram accounts. An invited person is linked only when no invitation is open for that address any more | P28 |
+| `confirm-staff-email` | The staff member, with the code of the mail `staff_email_confirm` | The new address counts for signing in and for our row | P28 |
 | `telegram-setup` | Owner, `after-settings` | Connection, commands and topics | P17 |
 | `save-telegram-update` | Telegram's address | Saves a message before the answer 200 | P17 |
 | `sync-card`, `repair-cards`, `forget-card` | Events of an order, job `order-alerts`, `clean-up` | The card of an order in a chat | P17 |

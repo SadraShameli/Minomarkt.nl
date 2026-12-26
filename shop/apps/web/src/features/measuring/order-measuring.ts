@@ -20,6 +20,10 @@ function readNumber(
     return pattern.exec(readCookie(cookies, name) ?? '')?.[1] ?? null;
 }
 
+export function readVisitorNumber(cookies: string): string | null {
+    return readNumber(cookies, VISITOR_COOKIE, VISITOR_NUMBER);
+}
+
 function readVisitNumber(
     cookies: string,
     measurementId: string,
@@ -45,7 +49,7 @@ export function readOrderMeasuring(
         return { statistics, marketing };
     }
     const numbers = {
-        clientId: readNumber(cookies, VISITOR_COOKIE, VISITOR_NUMBER),
+        clientId: readVisitorNumber(cookies),
         sessionId: readVisitNumber(cookies, measurementId),
     };
     return statistics === MeasuringChoice.Yes

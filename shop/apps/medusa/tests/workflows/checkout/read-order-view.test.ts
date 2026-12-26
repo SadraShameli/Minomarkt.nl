@@ -1,4 +1,3 @@
-import type { AuthContext } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,14 +9,8 @@ import {
     findAskedOrder,
 } from '../../../src/workflows/checkout/read-order-view.ts';
 
-const { readCustomer, readCustomerOf } = vi.hoisted(() => ({
-    readCustomerOf: vi.fn(),
-    readCustomer: vi.fn(),
-}));
+const { readCustomerOf } = vi.hoisted(() => ({ readCustomerOf: vi.fn() }));
 
-vi.mock('../../../src/modules/people/access/require-customer.ts', () => ({
-    readCustomer,
-}));
 vi.mock('../../../src/workflows/orders/read-order-points.ts', () => ({
     readCustomerOf,
 }));
@@ -27,25 +20,25 @@ vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
 
 const KEY = 'k'.repeat(43);
 
-const listOrderRecords = vi.fn(
-    async ({ visible_number }: { visible_number: number }) =>
-        visible_number === 1042
-            ? [{ access_key: KEY, order_id: 'order_1' }]
-            : [],
-);
-
 const scope = {
     resolve: (name: string) =>
-        name === ORDERS_MODULE ? { listOrderRecords } : undefined,
+        name === ORDERS_MODULE
+            ? {
+                  listOrderRecords: async ({
+                      visible_number,
+                  }: {
+                      visible_number: number;
+                  }) =>
+                      visible_number === 1042
+                          ? [{ access_key: KEY, order_id: 'order_1' }]
+                          : [],
+              }
+            : undefined,
 } as unknown as MedusaContainer;
-
-function signedIn(id: string): AuthContext {
-    return { actor_id: id } as AuthContext;
-}
 
 function ask(changes: Partial<AskedOrder>) {
     return findAskedOrder(scope, {
-        auth: undefined,
+        customerId: null,
         key: null,
         number: '1042',
         ...changes,
@@ -53,24 +46,20 @@ function ask(changes: Partial<AskedOrder>) {
 }
 
 beforeEach(() => {
-    vi.clearAllMocks();
-    readCustomerOf.mockResolvedValue('cus_1');
-    readCustomer.mockImplementation(
-        async (_scope: unknown, auth: AuthContext | undefined) =>
-            auth ? { customerId: auth.actor_id } : null,
-    );
+    readCustomerOf.mockReset().mockResolvedValue('cus_1');
 });
 
 describe('who may see an order', () => {
     it('is the one with its key', async () => {
         expect(await ask({ key: KEY })).toBe('order_1');
-        expect(readCustomer).not.toHaveBeenCalled();
+        expect(await ask({ customerId: 'cus_2', key: KEY })).toBe('order_1');
     });
 
     it('is the owner who signed in, also with a wrong key', async () => {
-        const auth = signedIn('cus_1');
-        expect(await ask({ auth })).toBe('order_1');
-        expect(await ask({ auth, key: 'wrong' })).toBe('order_1');
+        expect(await ask({ customerId: 'cus_1' })).toBe('order_1');
+        expect(await ask({ customerId: 'cus_1', key: 'wrong' })).toBe(
+            'order_1',
+        );
     });
 
     it.each<[string, Partial<AskedOrder>]>([
@@ -79,7 +68,7 @@ describe('who may see an order', () => {
         ['a number that is not there', { key: KEY, number: '1043' }],
         ['a number that is no number', { key: KEY, number: 'order_1' }],
         ['a number with more', { key: KEY, number: '1042 or 1' }],
-        ['another customer', { auth: signedIn('cus_2') }],
+        ['another customer', { customerId: 'cus_2' }],
     ])('gets the same answer with %s', async (_name, asked) => {
         const problem = await ask(asked).then(
             () => null,
@@ -88,16 +77,8 @@ describe('who may see an order', () => {
         expect(problem).toEqual({ code: ProblemCode.NotFound, values: {} });
     });
 
-    it('gives nothing extra to a session that has ended', async () => {
-        readCustomer.mockResolvedValue(null);
-        await expect(ask({ auth: signedIn('cus_1') })).rejects.toThrow();
-        expect(await ask({ auth: signedIn('cus_1'), key: KEY })).toBe(
-            'order_1',
-        );
-    });
-
     it('gives the order of a guest to nobody who signed in', async () => {
         readCustomerOf.mockResolvedValue(null);
-        await expect(ask({ auth: signedIn('cus_1') })).rejects.toThrow();
+        await expect(ask({ customerId: 'cus_1' })).rejects.toThrow();
     });
 });

@@ -11,6 +11,7 @@ import { Pages } from '../components/customers/pages.tsx';
 import { PointsTable } from '../components/customers/points-table.tsx';
 import { dayText, signedPoints } from '../components/customers/texts.ts';
 import type { PersonPage } from '../lib/customers/api.ts';
+import { CorrectPoints } from '../routes/punten/parts/correct.tsx';
 
 const PER_PAGE = 20;
 
@@ -57,6 +58,18 @@ export default function CustomerPoints({
     const [pointsPage, setPointsPage] = useState(1);
     return (
         <PersonBlock
+            extra={({ person: { contact }, points }) =>
+                points && (
+                    <CorrectPoints
+                        customerId={id}
+                        name={
+                            [contact.firstName, contact.lastName]
+                                .filter(Boolean)
+                                .join(' ') || (contact.email ?? '')
+                        }
+                    />
+                )
+            }
             pages={{ ordersPage: 1, pointsPage }}
             person={id}
             title={t('points.title')}

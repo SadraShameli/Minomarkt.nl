@@ -1,0 +1,264 @@
+import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { addMinutes } from '@minomarkt/shared/dates';
+import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { OrderView, PlacedOrder } from '@minomarkt/shared/shapes/order';
+import {
+    BookingState,
+    OrderState,
+    PayMethod,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
+import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
+import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
+import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
+import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { encryptText } from '../../../apps/medusa/src/modules/system/settings/cipher.ts';
+import { expireHold } from '../../../apps/medusa/src/workflows/payments/expire-hold.ts';
+import { startPayment } from '../../../apps/medusa/src/workflows/payments/start-payment.ts';
+import { startMollie } from '../../../infra/local/mollie/server.ts';
+import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+import { inventDish } from '../money/invented-order.ts';
+import {
+    guest,
+    inputFor,
+    newCart,
+    place,
+} from '../money/ordering.ts';
+import { findFreePort } from '../places.ts';
+import { type StartedShop, startShop } from '../start.ts';
+
+const INVENTED_KEY = `test_${'a'.repeat(30)}`;
+const IDEAL = { cardToken: null, method: PayMethod.Ideal } as const;
+
+interface Ordered {
+    readonly key: string;
+    readonly number: number;
+    readonly orderId: string;
+}
+
+let shop: StartedShop;
+let mollie: ReturnType<typeof startMollie>;
+let mollieAddress: string;
+let dishId: string;
+let orders: OrdersService;
+let visitors = 0;
+
+async function recordOf(orderId: string) {
+    const [record] = await orders.listOrderRecords({ order_id: orderId });
+    if (record === undefined) {
+        throw new Error(`Order ${orderId} has no record.`);
+    }
+    return record;
+}
+
+async function newOrder(way: WayToPay): Promise<Ordered> {
+    const isOnline = way === WayToPay.Online;
+    const { orderId } = await place(
+        shop.scope,
+        await inputFor(shop.scope, await newCart(shop.scope, dishId), {
+            method: isOnline ? PayMethod.Ideal : null,
+            way,
+        }),
+    );
+    if (isOnline) {
+        await startPayment(shop.scope).run({
+            input: { ...guest(), ...IDEAL, orderId },
+        });
+    }
+    const { access_key, visible_number } = await recordOf(orderId);
+    return { key: access_key, number: visible_number, orderId };
+}
+
+async function press(
+    { key, number }: Pick<Ordered, 'key' | 'number'>,
+    action: string,
+    body: object = {},
+): Promise<unknown> {
+    visitors += 1;
+    const response = await shop.ask(
+        `/store/shop/orders/${number}/${action}?key=${key}`,
+        {
+            body: JSON.stringify({ key: randomUUID(), ...body }),
+            headers: {
+                'content-type': 'application/json',
+                'x-visitor-ip': `203.0.113.${visitors}`,
+            },
+            method: 'POST',
+        },
+    );
+    return response.json();
+}
+
+function codeOf(answer: unknown): string | undefined {
+    return ShopProblem.safeParse(answer).data?.code;
+}
+
+async function chooseAtMollie(
+    { orderId }: Ordered,
+    choice: PaymentChoice,
+): Promise<void> {
+    const [attempt] = await shop.scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listMolliePayments(
+            { order_id: orderId },
+            { order: { attempt: 'DESC' }, take: 1 },
+        );
+    await fetch(`${mollieAddress}/pay/${attempt?.mollie_id}`, {
+        body: new URLSearchParams({ choice }),
+        method: 'POST',
+        redirect: 'manual',
+    });
+}
+
+async function expire({ orderId }: Ordered, isOver = false): Promise<void> {
+    const pickup = shop.scope.resolve<PickupService>(PICKUP_MODULE);
+    const hold_until = addMinutes(new Date(), -1);
+    const { id } = await recordOf(orderId);
+    await orders.updateOrderRecords({ id, hold_until });
+    const bookings = await pickup.listPickupBookings({
+        order_id: orderId,
+        state: BookingState.Active,
+    });
+    await pickup.updatePickupBookings(
+        bookings.map((booking) => ({
+            id: booking.id,
+            hold_until,
+            ...(isOver && {
+                ends_at: addMinutes(new Date(), -15),
+                starts_at: addMinutes(new Date(), -30),
+            }),
+        })),
+    );
+    await expireHold(shop.scope, { orderId });
+}
+
+beforeAll(async () => {
+    const port = await findFreePort();
+    mollieAddress = `http://127.0.0.1:${port}`;
+    mollie = startMollie({
+        file: join(tmpdir(), `mollie-${randomUUID()}.json`),
+        port,
+    });
+    shop = await startShop({
+        settings: { MOLLIE_API_ENDPOINT: mollieAddress },
+    });
+    await shop.worker.stop();
+    await shop.scope.resolve<SystemService>(SYSTEM_MODULE).createSettings({
+        content: {},
+        encrypted_keys: { mollieKey: encryptText(INVENTED_KEY) },
+        group: SettingGroup.Keys,
+    });
+    orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
+    dishId = (await inventDish(shop.scope)).productId;
+});
+
+afterAll(async () => {
+    await shop.stop();
+    await mollie.stop();
+});
+
+describe('the buttons of an order that is not paid', () => {
+    it('pays again after a failed payment', async () => {
+        const order = await newOrder(WayToPay.Online);
+        await chooseAtMollie(order, PaymentChoice.Failed);
+        const view = OrderView.parse(await press(order, 'returned'));
+        expect(view.lastAttempt?.state).toBe('failed');
+        expect(view.possible.pay.possible).toBe(true);
+        const paid = PlacedOrder.parse(await press(order, 'pay', IDEAL));
+        expect(paid.payAddress).not.toBeNull();
+    });
+
+    it('pays in the shop instead, also when it had expired', async () => {
+        const order = await newOrder(WayToPay.Online);
+        await expire(order);
+        await press(order, 'way', { way: WayToPay.Cash });
+        expect(await recordOf(order.orderId)).toMatchObject({
+            state: OrderState.Received,
+            way_to_pay: WayToPay.Cash,
+        });
+    });
+
+    it.each([
+        ['pay', IDEAL],
+        ['way', { way: WayToPay.Cash }],
+    ])('gives the reason of the page at %s when the time is over', async (action, body) => {
+        const order = await newOrder(WayToPay.Online);
+        await expire(order, true);
+        const view = OrderView.parse(await press(order, 'returned'));
+        expect(view.possible.pay).toMatchObject({
+            possible: false,
+            reason: { code: ProblemCode.TimeInvalid },
+        });
+        expect(codeOf(await press(order, action, body))).toBe(
+            ProblemCode.TimeInvalid,
+        );
+    });
+
+    it('cancels, also at a second press', async () => {
+        const order = await newOrder(WayToPay.Online);
+        for (const _ of [1, 2]) {
+            expect(OrderView.parse(await press(order, 'cancel')).state).toBe(
+                OrderState.Cancelled,
+            );
+        }
+    });
+});
+
+describe('the buttons of an order that is received', () => {
+    it('pays online without a change of state or hold', async () => {
+        const order = await newOrder(WayToPay.Cash);
+        const paid = PlacedOrder.parse(await press(order, 'pay', IDEAL));
+        expect(paid.payAddress).not.toBeNull();
+        expect(await recordOf(order.orderId)).toMatchObject({
+            hold_until: null,
+            state: OrderState.Received,
+            way_to_pay: WayToPay.Cash,
+        });
+    });
+
+    it('cannot be cancelled by the customer any more', async () => {
+        const order = await newOrder(WayToPay.Cash);
+        expect(codeOf(await press(order, 'cancel'))).toBe(
+            ProblemCode.NotPossibleNow,
+        );
+        expect((await recordOf(order.orderId)).state).toBe(
+            OrderState.Received,
+        );
+    });
+
+    it('cannot be paid again once it is paid', async () => {
+        const order = await newOrder(WayToPay.Online);
+        await chooseAtMollie(order, PaymentChoice.Paid);
+        expect(OrderView.parse(await press(order, 'returned')).state).toBe(
+            OrderState.Received,
+        );
+        expect(codeOf(await press(order, 'pay', IDEAL))).toBe(
+            ProblemCode.NotPossibleNow,
+        );
+    });
+});
+
+it.each(['pay', 'way', 'cancel', 'returned'])(
+    'gives %s to nobody without the key',
+    async (action) => {
+        const { number } = await newOrder(WayToPay.Cash);
+        const answers = await Promise.all([
+            press({ key: 'wrong', number }, action, IDEAL),
+            press({ key: 'wrong', number: 1 }, action, IDEAL),
+        ]);
+        expect(answers.map(codeOf)).toEqual([
+            ProblemCode.NotFound,
+            ProblemCode.NotFound,
+        ]);
+    },
+);

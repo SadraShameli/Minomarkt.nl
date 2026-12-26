@@ -1,0 +1,191 @@
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@next/third-parties/google', () => ({
+    GoogleTagManager: ({ gtmId }: { gtmId: string }) => (
+        <i data-testid="tags">{gtmId}</i>
+    ),
+}));
+vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
+
+const OPT_OUT = 'ga-disable-G-INVENTED1';
+const HIT = 'https://region1.google-analytics.com/g/collect?v=2';
+const VISITOR = '_ga=GA1.1.1234567890.1700000000';
+const YES = { marketing: true, statistics: true };
+const NO = { marketing: false, statistics: false };
+
+const send = vi.fn(async () => new Response(null));
+const beacon = vi.fn(() => true);
+
+function clearCookies(): void {
+    for (const entry of document.cookie.split(';')) {
+        document.cookie = `${entry.split('=')[0]?.trim()}=; Max-Age=0; Path=/`;
+    }
+    Reflect.deleteProperty(window, '_ccRun');
+}
+
+function commands(): unknown[][] {
+    return (window.dataLayer ?? [])
+        .filter((entry): entry is unknown[] => Array.isArray(entry))
+        .map((entry) => [...entry]);
+}
+
+async function open({
+    containerId = 'GTM-INVENTED',
+    cookies = [] as string[],
+    mayLeave = true,
+    path = '/',
+} = {}) {
+    for (const cookie of cookies) {
+        document.cookie = `${cookie}; Path=/`;
+    }
+    window.history.replaceState(null, '', path);
+    const consent = await import('~/features/consent/consent');
+    const { TagManager } = await import('~/features/measuring/tag-manager');
+    consent.startConsent();
+    render(
+        <TagManager
+            containerId={containerId}
+            mayLeave={mayLeave}
+            measurementId="G-INVENTED1"
+        />,
+    );
+    act(() => {
+        vi.runOnlyPendingTimers();
+    });
+    return consent;
+}
+
+function isLoaded(): boolean {
+    return screen.queryByTestId('tags') !== null;
+}
+
+beforeEach(() => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    clearCookies();
+    vi.stubGlobal('fetch', send);
+    Object.defineProperty(navigator, 'sendBeacon', {
+        configurable: true,
+        value: beacon,
+        writable: true,
+    });
+    window.dataLayer = [];
+    window.gtag = (...command) => window.dataLayer?.push(command);
+    window.isPrivateLanding = false;
+    window[OPT_OUT] = undefined;
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+});
+
+describe('when Tag Manager loads', () => {
+    it.each([
+        ['before a choice', [], true, false],
+        ['after a yes', ['mino_consent=1.statistics.marketing'], true, true],
+        ['with only marketing', ['mino_consent=1.marketing'], true, false],
+        ['after a refusal', ['mino_consent=1'], false, false],
+    ])('%s', async (_, cookies, loads, startsClarity) => {
+        await open({ cookies });
+        expect(isLoaded()).toBe(loads);
+        const started = window.dataLayer?.filter(
+            (entry) =>
+                (entry as { event?: string }).event ===
+                'cmplz_event_statistics',
+        );
+        expect(started).toHaveLength(startsClarity ? 1 : 0);
+    });
+
+    it.each([
+        ['outside the live shop', { mayLeave: false }],
+        ['without a container', { containerId: '' }],
+        ['on a private page', { path: '/afrekenen/order-received/1/' }],
+        ['with a key in the address', { path: '/menu/?key=invented' }],
+    ])('never %s', async (_, settings) => {
+        await open({ cookies: ['mino_consent=1.statistics'], ...settings });
+        expect(isLoaded()).toBe(false);
+        expect(window.dataLayer).toEqual([]);
+    });
+});
+
+describe('a refusal', () => {
+    it('stops everything and tells the shop the number once', async () => {
+        const { saveChoice } = await open({ cookies: [VISITOR] });
+        window.clarity = vi.fn();
+        act(() => saveChoice(NO));
+
+        expect(window[OPT_OUT]).toBe(true);
+        expect(commands()).toEqual([
+            [
+                'consent',
+                'update',
+                expect.objectContaining({ analytics_storage: 'denied' }),
+            ],
+        ]);
+        expect(window.clarity).toHaveBeenCalledWith('stop');
+        expect(document.cookie).not.toContain('_ga=');
+        expect(send).toHaveBeenCalledExactlyOnceWith(
+            '/api/measuring/refusal',
+            expect.objectContaining({
+                body: '{"clientId":"1234567890.1700000000"}',
+            }),
+        );
+
+        act(() => saveChoice(NO));
+        expect(send).toHaveBeenCalledOnce();
+    });
+
+    it('holds back hits that still waited, and nothing else', async () => {
+        const { saveChoice } = await open();
+        act(() => saveChoice(NO));
+        send.mockClear();
+        expect((await window.fetch(HIT)).status).toBe(204);
+        expect(navigator.sendBeacon(HIT)).toBe(true);
+        expect(send).not.toHaveBeenCalled();
+        expect(beacon).not.toHaveBeenCalled();
+        await window.fetch('/api/requests/start');
+        expect(send).toHaveBeenCalledOnce();
+    });
+
+    it('also reaches the shop from a private page', async () => {
+        const { saveChoice } = await open({
+            cookies: [VISITOR],
+            path: '/afrekenen/order-received/1/',
+        });
+        act(() => saveChoice(NO));
+        expect(send).toHaveBeenCalledOnce();
+    });
+});
+
+describe('a yes after a refusal', () => {
+    it('gives one page view when the tags were there already', async () => {
+        const { saveChoice } = await open();
+        act(() => saveChoice(NO));
+        window.dataLayer = [];
+        act(() => saveChoice(YES));
+        expect(window[OPT_OUT]).toBe(false);
+        expect(commands()).toEqual([
+            [
+                'consent',
+                'update',
+                expect.objectContaining({
+                    ad_storage: 'granted',
+                    analytics_storage: 'granted',
+                }),
+            ],
+            ['event', 'page_view'],
+        ]);
+        await window.fetch(HIT);
+        expect(send).toHaveBeenCalledWith(HIT, undefined);
+    });
+
+    it('leaves the first page view to the tags when they load now', async () => {
+        const { saveChoice } = await open({ cookies: ['mino_consent=1'] });
+        act(() => saveChoice(YES));
+        expect(isLoaded()).toBe(true);
+        expect(commands().map(([, name]) => name)).toEqual(['update']);
+    });
+});

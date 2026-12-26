@@ -16,7 +16,7 @@ import { DocumentKind } from '@minomarkt/shared/values/order';
 import { lockedTransaction } from '../../lib/locked-transaction.ts';
 import { SmallLock } from '../../lib/locks.ts';
 import { Document } from './models/document';
-import { nextNumber } from './numbering.ts';
+import { nextNumber, skipNumbers } from './numbering.ts';
 
 type DocumentRow = InferTypeOf<typeof Document>;
 
@@ -114,6 +114,23 @@ export class DocumentsService extends MedusaService({
                 return toStored(row);
             },
         );
+    }
+
+    async skipNumbers(scope: MedusaContainer, skipped: number): Promise<void> {
+        for (const kind of Object.values(DocumentKind)) {
+            await lockedTransaction(
+                scope,
+                SmallLock.document(kind),
+                this.baseRepository_,
+                (context) =>
+                    skipNumbers(
+                        this.managerOf(context),
+                        kind,
+                        new Date(),
+                        skipped,
+                    ),
+            );
+        }
     }
 
     async findLast(

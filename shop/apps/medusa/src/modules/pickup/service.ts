@@ -269,6 +269,21 @@ export class PickupService extends MedusaService({
         );
     }
 
+    async bringBack(scope: MedusaContainer, orderId: string): Promise<void> {
+        const [last] = await this.listPickupBookings(
+            { order_id: orderId },
+            { order: { created_at: 'DESC', id: 'DESC' }, take: 1 },
+        );
+        if (last?.state === BookingState.Freed) {
+            await this.changeDay(scope, last.day, (context) =>
+                this.updatePickupBookings(
+                    { id: last.id, state: BookingState.Active },
+                    context,
+                ),
+            );
+        }
+    }
+
     saveDay(
         scope: MedusaContainer,
         day: Day,

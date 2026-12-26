@@ -2,9 +2,38 @@ import { randomUUID } from 'node:crypto';
 
 import type { Page } from '@playwright/test';
 
+import { readSetting } from '../fixtures/settings.ts';
 import { expect } from '../fixtures/shop.ts';
 
 export const NO_SCRIPT_REST_MS = 3500;
+
+const SHARED_LIMITS = [
+    'form_mail_total',
+    'admin_interaction',
+    'admin_personal_data',
+] as const;
+
+export async function forgetSharedLimits(): Promise<void> {
+    const redis = new Bun.RedisClient(
+        `redis://127.0.0.1:${readSetting('REDIS_PORT')}`,
+    );
+    try {
+        for (const limit of SHARED_LIMITS) {
+            const keys = await redis.keys(`limit:${limit}:*`);
+            await Promise.all(keys.map((key) => redis.del(key)));
+        }
+    } finally {
+        redis.close();
+    }
+}
+
+export async function openList(
+    page: Page,
+    question: Readonly<Record<string, string>>,
+): Promise<void> {
+    await forgetSharedLimits();
+    await page.goto(`/app/aanvragen?${new URLSearchParams(question)}`);
+}
 
 export function inventEmail(name = 'gast'): string {
     return `${name}+${randomUUID().slice(0, 8)}@example.test`;

@@ -19,7 +19,7 @@ import {
     readVersions,
 } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
 import { restoreVersion } from '../../../apps/medusa/src/workflows/catalogue/restore-version.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/workflows/catalogue/subjects.ts';
+import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import {
     keepVersions,
     readDishContent,

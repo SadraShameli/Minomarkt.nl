@@ -136,13 +136,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004
   - Done when: Guests with the same address or phone are one customer; an erased person is "Verwijderde klant"
 
-- [ ] **P19-T020** [P] Standard reports: stock and VAT per rate
+- [x] **P19-T020** [P] Standard reports: stock and VAT per rate
   - Files: `shop/apps/medusa/src/workflows/reports/read/standard/stock.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/vat.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/stock.test.ts`
   - Lines: Standard shop reports: stock and tax
   - Waits for: P02-T001 to T011, T036; P03-T005; P19-T003, T004
   - Done when: Dishes and choices without a number are "Onbeperkt"; VAT per rate reads the same rows as the tax report
 
-- [ ] **P19-T032** [P] Lines of the file with all orders
+- [x] **P19-T032** [P] Lines of the file with all orders
   - Files: `shop/apps/medusa/src/workflows/reports/read/order-export.ts`, `shop/apps/medusa/src/workflows/reports/read/order-export.test.ts`
   - Lines: Download sales figures; Downloads: image and table file
   - Waits for: P02-T001 to T011; P03-T005; P19-T001 to T003
@@ -150,7 +150,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Tax and Mollie
 
-- [ ] **P19-T021** Tax report from `amount_row` only, with the check of FR-052
+- [x] **P19-T021** Tax report from `amount_row` only, with the check of FR-052
   - Files: `shop/apps/medusa/src/workflows/reports/read/tax.ts`, `shop/apps/medusa/src/workflows/reports/read/tax.test.ts`
   - Lines: FR-051; FR-052; FR-045
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T003, T004

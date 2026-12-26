@@ -44,7 +44,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Passwords, FR-028
   - Waits for: P14-T001, P14-T003
   - Done when: scenarios 1.4 and 1.5 have tests, and a crash after saving the new hash leaves an account that opens with the same password
-- [ ] **P14-T007** Make signing in with Google, connecting and disconnecting.
+- [x] **P14-T007** Make signing in with Google, connecting and disconnecting.
   - Files: `apps/medusa/src/workflows/account/google.ts`, `google.test.ts`, `apps/medusa/src/api/store/shop/account/google/start/route.ts`, `google/finish/route.ts`, `google/disconnect/route.ts`
   - Holds: `sign-in-with-google`, `connect-google` and `disconnect-google`; Medusa's provider and `validateAuthCallbackWorkflow`; the purpose (sign in or connect) stays with the state; our own fixed return address; the rules for a confirmed and an unconfirmed address; a Google account of somebody else is refused; the limit; every fault as one of our codes; before going to Google it asks `mayLeave("google-sign-in")`, which the mode `test` allows
   - Lines: FR-028
@@ -56,13 +56,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028, Passwords
   - Waits for: P14-T001, P14-T003, P14-T004
   - Done when: the scenarios of story 2 have tests for a customer with a new password, an old one and none
-- [ ] **P14-T009** Make changing the email address, with undo.
+- [x] **P14-T009** Make changing the email address, with undo.
   - Files: `apps/medusa/src/workflows/account/email-change.ts`, `email-undo.ts`, `email-change.test.ts`, `email-undo.test.ts`, `apps/medusa/src/api/store/shop/account/email/route.ts`, `email/confirm/route.ts`, `email/undo/route.ts`
   - Holds: `ask-email-change`, `confirm-email-change` and `undo-email-change`; current password when there is one; Medusa's `updateCustomersWorkflow` for the customer; first the mail `email_change_notice` to the old address, then `email_change_confirm` to the new; customer, `emailpass`, `sign-in-link` identity and confirmed address change together; only the newest request counts; undo ends open links made since, signs out everywhere, removes the password and Google, and gives a link for a new password; the mail `email_changed` after an undo; the alert `email_by_hand` when it cannot be put back
   - Lines: FR-028
   - Waits for: P14-T003, P14-T004, P14-T008
   - Done when: the six scenarios of story 3 have tests
-- [ ] **P14-T010** Write the rules for the addresses of this part.
+- [x] **P14-T010** Write the rules for the addresses of this part.
   - Files: `apps/medusa/src/api/rules/account.ts` (made empty by P03), `account.test.ts`
   - Holds: per address: method, whether it needs `requireCustomer`, and its limit by name from `packages/shared`
   - Lines: FR-028, FR-029

@@ -24,6 +24,7 @@ import { z } from 'zod';
 
 import { askShop } from '../access/ask-shop.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { BOTS_KEY } from './bot-connection.tsx';
 import { FieldFrame } from './field-frame.tsx';
 import { readSettings } from './read-settings.ts';
 
@@ -47,18 +48,17 @@ type Chat = z.infer<typeof Chat>;
 const Chats = z.object({ chats: z.array(Chat) });
 const Saved = z.object({ isFollowedUp: z.boolean() });
 
-async function readAll() {
-    const [asked, { content }] = await Promise.all([
-        askShop(CHATS),
-        readSettings(SettingGroup.Telegram),
-    ]);
+async function readChats(): Promise<readonly Chat[]> {
+    const asked = await askShop(CHATS);
     if (!asked.isDone) {
         throw new Error('The chats could not be read');
     }
-    return {
-        bots: TelegramSettings.parse(content).bots.map(({ id }) => id),
-        chats: Chats.parse(asked.answer).chats,
-    };
+    return Chats.parse(asked.answer).chats;
+}
+
+async function readBotIds(): Promise<readonly string[]> {
+    const { content } = await readSettings(SettingGroup.Telegram);
+    return TelegramSettings.parse(content).bots.map(({ id }) => id);
 }
 
 interface ManyProps<Choice extends string> {
@@ -326,16 +326,20 @@ function LoadedChats({ bots, onSaved, stored }: LoadedChatsProps) {
 export function ChatsForm() {
     const { data, dataUpdatedAt, refetch } = useQuery({
         gcTime: 0,
-        queryFn: readAll,
+        queryFn: readChats,
         queryKey: ['shop', 'chats'],
         staleTime: Number.POSITIVE_INFINITY,
     });
-    return data === undefined ? null : (
+    const { data: bots } = useQuery({
+        queryFn: readBotIds,
+        queryKey: [...BOTS_KEY, 'ids'],
+    });
+    return data === undefined || bots === undefined ? null : (
         <LoadedChats
-            bots={data.bots}
+            bots={bots}
             key={dataUpdatedAt}
             onSaved={refetch}
-            stored={data.chats}
+            stored={data}
         />
     );
 }

@@ -174,10 +174,10 @@ export async function renderReceipt(
     const document = await findDocument(scope, orderId, documentId);
     const order = await readCustomerOrder(scope, orderId);
     const present = withPresent(document.content, order);
-    const receipt =
-        showsPerson && OPEN.includes(order.state)
-            ? present
-            : withoutPerson(present);
+    const isForPerson =
+        document.kind === DocumentKind.Invoice ||
+        (showsPerson && OPEN.includes(order.state));
+    const receipt = isForPerson ? present : withoutPerson(present);
     const file = await toFile(
         receiptPage(receipt, question.paper),
         receiptFileName(receipt, question.paper),

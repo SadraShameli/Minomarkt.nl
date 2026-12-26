@@ -5,9 +5,20 @@ const PARTS_PAGE = '/onderdelen/';
 const SCREENS = [
     { height: 568, width: 320 },
     { height: 844, width: 390 },
-    { height: 800, width: 1080 },
+    { height: 1000, width: 1080 },
     { height: 422, width: 195 },
 ] as const;
+
+function barOf(page: Page) {
+    return page.getByRole('group', { name: 'Voorbeeld van de bovenbalk' });
+}
+
+async function showBar(page: Page): Promise<void> {
+    await page.goto(PARTS_PAGE);
+    await barOf(page).evaluate((bar) => {
+        bar.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+}
 
 function partsOf(page: Page) {
     const menu = page.getByRole('dialog', { name: 'Menu' });
@@ -15,16 +26,14 @@ function partsOf(page: Page) {
         group: (name: string) =>
             menu.getByRole('button', { exact: true, name }),
         menu,
-        open: page
-            .getByRole('banner')
-            .getByRole('button', { exact: true, name: 'Menu' }),
+        open: barOf(page).getByRole('button', { exact: true, name: 'Menu' }),
     };
 }
 
 for (const screen of SCREENS) {
     test(`fits and folds on ${screen.width} pixels`, async ({ page }) => {
         await page.setViewportSize(screen);
-        await page.goto(PARTS_PAGE);
+        await showBar(page);
         const { group, menu, open } = partsOf(page);
         await expect(open).toBeInViewport({ ratio: 1 });
         await open.click();
@@ -58,7 +67,7 @@ test.describe('on a phone', () => {
     test('the back button closes the menu and keeps the page', async ({
         page,
     }) => {
-        await page.goto(PARTS_PAGE);
+        await showBar(page);
         const { menu, open } = partsOf(page);
         await open.click();
         await expect(menu).toBeVisible();
@@ -69,14 +78,13 @@ test.describe('on a phone', () => {
     });
 
     test('Escape and "Sluiten" close it', async ({ page }) => {
-        await page.goto(PARTS_PAGE);
+        await showBar(page);
         const { menu, open } = partsOf(page);
         await open.click();
         await page.keyboard.press('Escape');
         await expect(menu).toHaveCount(0);
         await open.click();
-        await page
-            .getByRole('banner')
+        await barOf(page)
             .getByRole('button', { exact: true, name: 'Sluiten' })
             .click();
         await expect(menu).toHaveCount(0);
@@ -85,7 +93,7 @@ test.describe('on a phone', () => {
     test('the link to this page is marked and closes the menu', async ({
         page,
     }) => {
-        await page.goto(PARTS_PAGE);
+        await showBar(page);
         const { group, menu, open } = partsOf(page);
         await open.click();
         await group('Onze winkel').click();

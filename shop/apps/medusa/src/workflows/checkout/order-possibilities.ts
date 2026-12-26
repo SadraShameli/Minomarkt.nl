@@ -13,6 +13,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { readProblem } from '../../lib/problem.ts';
 import { CHOICES_MODULE } from '../../modules/choices/index.ts';
 import type { ChoicesService } from '../../modules/choices/service.ts';
 import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
@@ -25,6 +26,10 @@ import { POINTS_MODULE } from '../../modules/points/index.ts';
 import type { PointsService } from '../../modules/points/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { readPosition } from '../orders/order-points.ts';
+import {
+    readOrderRecord,
+    requireWelcomeOffer,
+} from '../payments/unpaid-order.ts';
 import {
     freePiecesAt,
     readFreePieces,
@@ -290,6 +295,26 @@ async function refusalOfCoupons(
     return null;
 }
 
+export async function refusalOfWelcome(
+    scope: MedusaContainer,
+    { coupons, orderId }: Pick<OrderToTakeAgain, 'coupons' | 'orderId'>,
+): Promise<ShopProblem | null> {
+    if (coupons.length === 0) {
+        return null;
+    }
+    const record = await readOrderRecord(scope, orderId);
+    try {
+        await requireWelcomeOffer(scope, record);
+        return null;
+    } catch (error) {
+        const problem = readProblem(error);
+        if (problem === null) {
+            throw error;
+        }
+        return problem;
+    }
+}
+
 async function readWantedChoices(
     scope: MedusaContainer,
     { lines }: OrderToTakeAgain,
@@ -372,6 +397,7 @@ export async function readRefusalToTakeAgain(
 ): Promise<ShopProblem | null> {
     return (
         (await refusalOfTime(scope, order, now)) ??
+        (await refusalOfWelcome(scope, order)) ??
         (await refusalOfCoupons(scope, order)) ??
         (await refusalOfPoints(scope, order)) ??
         (await refusalOfStock(scope, order))

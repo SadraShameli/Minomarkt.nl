@@ -3,14 +3,15 @@ import type {
     MedusaRequest,
 } from '@medusajs/framework/http';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
-import { ActorKind } from '@minomarkt/shared/values/people';
+import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import type { SignedInCustomer } from '../../../modules/people/access/require-customer.ts';
 import type { AskedOrder } from '../../../workflows/checkout/read-order-view.ts';
 
 export type VisitorRequest<Body = unknown> = MedusaRequest<Body> &
     Partial<Pick<AuthenticatedMedusaRequest, 'auth_context'>>;
+
+type SignIn = Pick<VisitorRequest, 'auth_context'>;
 
 const Fields = z.record(z.string(), z.unknown()).catch({});
 const Question = z.object({ key: z.string().catch('') });
@@ -19,20 +20,29 @@ export function fieldsOf(body: unknown): Record<string, unknown> {
     return Fields.parse(body);
 }
 
-export function askedOrderOf({
-    auth_context,
-    params,
-    query,
-}: VisitorRequest): AskedOrder {
+export function customerIdOf({ auth_context }: SignIn): string | null {
+    return auth_context?.actor_id || null;
+}
+
+export function actorOf(request: SignIn): Actor {
+    const customerId = customerIdOf(request);
+    return customerId === null
+        ? { kind: ActorKind.Guest }
+        : { customerId, kind: ActorKind.Customer };
+}
+
+export function actionOf(request: VisitorRequest): Record<string, unknown> {
     return {
-        auth: auth_context,
-        key: Question.parse(query).key || null,
-        number: params.id ?? '',
+        ...fieldsOf(request.body),
+        actor: actorOf(request),
+        channel: Channel.Site,
     };
 }
 
-export function visitorActor(customer: SignedInCustomer | null): Actor {
-    return customer === null
-        ? { kind: ActorKind.Guest }
-        : { ...customer, kind: ActorKind.Customer };
+export function askedOrderOf(request: VisitorRequest): AskedOrder {
+    return {
+        customerId: customerIdOf(request),
+        key: Question.parse(request.query).key || null,
+        number: request.params.id ?? '',
+    };
 }

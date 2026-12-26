@@ -10,42 +10,42 @@
 
 ## Group A: Server side
 
-- [ ] **P12-T001** [P] The cart as one answer
+- [x] **P12-T001** [P] The cart as one answer
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-cart-view.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-changes.test.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: nothing more
   - **Does**: `readCartView` builds `CartView` from Medusa's cart (`readCart` of P02) and P02's amounts: lines, packages with their dishes and copies together, coupons, points, limits, problems per line (off, short of stock, lost choice, allergen), preorder day with its deadline, first pickup time, the remembered welcome offer, way and method of paying, the chosen time, the answer of `coolingOff`, the key for the undo of a removed line, `openOrder` for a cart whose order is not paid yet (private address, held until), and what changed since the last visit: gone dishes, choices and packages, coupons that fell away with the reason.
   - **Done when**: The page needs no second question, and every state of spec.md can be told from the answer.
 
-- [ ] **P12-T002** [P] Extras
+- [x] **P12-T002** [P] Extras
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/read-extras.ts`, `shop/apps/medusa/src/workflows/cart-reading/read-extras.test.ts`
   - **Lines**: FR-010, Cart
   - **Waits for**: nothing more
   - **Does**: At most 6 dishes by the rule in plan.md.
   - **Done when**: Same extras in the same order as today for the same cart; the test holds a cart with linked dishes, one without, and one that already holds every drink.
 
-- [ ] **P12-T003** [P] Rules and limits of the addresses
+- [x] **P12-T003** [P] Rules and limits of the addresses
   - **Files**: `shop/apps/medusa/src/api/rules/cart.ts`
   - **Lines**: FR-011, FR-014
   - **Waits for**: P03-T005, P03-T008, P02-T063
   - **Does**: Open addresses of this part with their input schema, who may use a cart, and the limits "Ajax nonce" (making a cart), "Ajax cart" (lines and points), "Ajax bundle" and "Ajax coupon".
   - **Done when**: A cart of someone else and an unknown cart give the same answer.
 
-- [ ] **P12-T004** [P] Addresses: make, read, lines
+- [x] **P12-T004** [P] Addresses: make, read, lines
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/dishes/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/remove/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/restore/route.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T001, P12-T003
   - **Does**: Start `make-cart`, `add-dish`, `change-line`, `remove-line` and `restore-line`, and answer with the whole `CartView`; a refusal carries the current cart too. The address for restoring a line also takes the key of a removed package. A cart whose order is received gives `cart_already_ordered` with the private address; a cart whose order is not paid can still be read, and a change to it is refused with the same code, because the site opens it again first.
   - **Done when**: Each file does the four things of workflows.md and holds no rule of its own.
 
-- [ ] **P12-T005** [P] Addresses: packages
+- [x] **P12-T005** [P] Addresses: packages
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/[id]/packages/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/packages/[key]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/packages/[key]/remove/route.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T001, P12-T003
   - **Does**: Start `add-package`, `change-package` and `remove-package`.
   - **Done when**: A refusal names the dish that is not available.
 
-- [ ] **P12-T006** [P] Addresses: coupon, welcome, points, joining
+- [x] **P12-T006** [P] Addresses: coupon, welcome, points, joining
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/[id]/coupon/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/coupon/remove/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/welcome/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/points/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/join/route.ts`
   - **Lines**: FR-010, FR-014
   - **Waits for**: P12-T001, P12-T003
@@ -68,7 +68,7 @@
 
 ## Group B: The cart on every page
 
-- [ ] **P12-T009** [P] Cookie and actions
+- [x] **P12-T009** [P] Cookie and actions
   - **Files**: `shop/apps/web/src/features/cart/server/cart-cookie.ts`, `shop/apps/web/src/features/cart/server/cart-actions.ts`, `shop/apps/web/src/features/cart/server/load-cart.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: P12-T004, P12-T005, P12-T006, P06-T016
@@ -89,7 +89,7 @@
   - **Does**: Joins quick changes within 0.18 seconds, sends one at a time, lets the last wish win, can be hurried, and tells when it is settled and whether something was refused.
   - **Done when**: The tests cover quick presses, a refusal in the middle, a removal during a change, and hurrying.
 
-- [ ] **P12-T012** Provider
+- [x] **P12-T012** Provider
   - **Files**: `shop/apps/web/src/features/cart/cart-provider.tsx`, `shop/apps/web/src/features/cart/index.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: P12-T009, P12-T010, P12-T011, P11-T001

@@ -1,8 +1,6 @@
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, PrivacyKind } from '@minomarkt/shared/values/people';
-import { RequestBox } from '@minomarkt/shared/values/requests';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ChatAudience, type ChatMessage } from '../define.ts';
@@ -15,30 +13,16 @@ import {
     telegramText,
 } from '../lib/alert-texts.ts';
 import { momentText } from '../lib/dutch.ts';
-import {
-    PAY_METHOD_NAMES,
-    POINTS_BOOKING_NAMES,
-    SMS_FAULT_TEXTS,
-} from '../lib/names.ts';
+import { PAY_METHOD_NAMES } from '../lib/names.ts';
 import { IN_THE_KITCHEN, untilExpired, whileOrderIs } from '../lib/useful.ts';
 import {
     defineAlert,
     toCustomer,
     toOrder,
     toPage,
-    toRequest,
-    toReviews,
     toSettings,
 } from './alert.ts';
-import { bold } from './markup.ts';
 import { ButtonText } from './texts.ts';
-
-function pointsText(number: string, booking: string): string[] {
-    return [
-        `Bestelling #${number}: ${booking.toLowerCase()} is niet gelukt.`,
-        'Controleer de bestelling en het puntensaldo.',
-    ];
-}
 
 export const generalAlerts: readonly ChatMessage[] = [
     defineAlert(AlertKind.OrderNew, {
@@ -79,84 +63,6 @@ export const generalAlerts: readonly ChatMessage[] = [
             links: [toOrder(values.number)],
         }),
     }),
-    defineAlert(AlertKind.StockLow, {
-        isSilent: true,
-        label: 'Gerecht bijna op',
-        tell: ({ dish, left }) => ({
-            links: [toPage(DashboardPage.Dishes, dish.id)],
-            paragraphs: [
-                `Voorraad: ${left}. Zet het product op tijd ook uit op Thuisbezorgd.`,
-            ],
-            title: `${dish.name} is bijna op`,
-        }),
-    }),
-    defineAlert(AlertKind.StockOut, {
-        label: 'Gerecht uitverkocht',
-        tell: ({ dish }) => ({
-            links: [toPage(DashboardPage.Dishes, dish.id)],
-            paragraphs: [
-                'Voorraad: 0. Zet het product ook uit op Thuisbezorgd.',
-            ],
-            title: `${dish.name} is uitverkocht op de website`,
-        }),
-    }),
-    defineAlert(AlertKind.StockBelow, {
-        label: 'Meer besteld dan er is',
-        tell: ({ dish, number, short }) => ({
-            links: [toOrder(number)],
-            paragraphs: [
-                `Er zijn er ${short} te weinig voor bestelling #${number}.`,
-                'Bel de klant als het niet meer lukt.',
-            ],
-            title: `Te weinig voorraad: ${dish.name}`,
-        }),
-    }),
-    defineAlert(AlertKind.PointsFailed, {
-        label: 'Puntenboeking mislukt',
-        tell: ({ booking, number }) => ({
-            links: [toOrder(number)],
-            paragraphs: pointsText(number, POINTS_BOOKING_NAMES[booking]),
-            title: 'Mino Punten-boeking mislukt',
-        }),
-    }),
-    defineAlert(AlertKind.PointsSkipped, {
-        label: 'Puntenboeking overgeslagen',
-        tell: ({ booking, number }) => ({
-            links: [toOrder(number)],
-            paragraphs: [
-                'Het saldo werd op dat moment door iets anders bijgewerkt.',
-                ...pointsText(number, POINTS_BOOKING_NAMES[booking]),
-            ],
-            title: 'Mino Punten-boeking overgeslagen',
-        }),
-    }),
-    defineAlert(AlertKind.PointsShort, {
-        label: 'Te weinig punten',
-        tell: ({ available, needed, number }) => ({
-            links: [toOrder(number)],
-            paragraphs: [
-                `Bestelling #${number}: nodig ${needed} punten, beschikbaar ${available} punten.`,
-                'Controleer de bestelling en het puntensaldo.',
-            ],
-            title: 'Mino Punten-saldo onvoldoende',
-        }),
-    }),
-    defineAlert(AlertKind.PointsNegative, {
-        isPersonal: true,
-        label: 'Puntensaldo onder nul',
-        tell: ({ balance, customerId, name, orderNumber }) => ({
-            links: [toCustomer(customerId)],
-            paragraphs: [
-                `${name} staat op ${balance} punten${
-                    orderNumber === null
-                        ? ''
-                        : ` na bestelling #${orderNumber}`
-                }.`,
-                'Controleer de geschiedenis en corrigeer het saldo zo nodig.',
-            ],
-            title: 'Negatief Mino Punten-saldo',
-        }),
-    }),
     defineAlert(AlertKind.WelcomeTwice, {
         label: 'Welkomstkorting een tweede keer gebruikt',
         tell: ({ earlierNumber, number }) => ({
@@ -166,57 +72,6 @@ export const generalAlerts: readonly ChatMessage[] = [
                 'Er is niets geannuleerd. Beslis zelf of je de korting laat staan.',
             ],
             title: `Welkomstkorting op een extra bestelling: #${number}`,
-        }),
-    }),
-    defineAlert(AlertKind.RequestNew, {
-        isPersonal: true,
-        isSilent: true,
-        label: 'Nieuwe inzending',
-        tell: ({ request: { answers, box, form, id, phone, sentAt } }) => ({
-            links: [toRequest(id)],
-            paragraphs: [
-                ...(box === RequestBox.Doubtful
-                    ? [
-                          'Let op: deze inzending is twijfelachtig. Controleer hem voordat je antwoordt.',
-                      ]
-                    : []),
-                momentText(sentAt),
-                ...(phone === null ? [] : [`Telefoon: ${phone}`]),
-                ...answers.map(({ label, value }) => [
-                    bold(`${label}: `),
-                    value,
-                ]),
-            ],
-            title: `Nieuwe inzending: ${RequestForms[form].title}`,
-        }),
-        topic: ChatTopic.Forms,
-    }),
-    defineAlert(AlertKind.ReviewNew, {
-        isPersonal: true,
-        isSilent: true,
-        label: 'Nieuwe beoordeling',
-        tell: ({ dish, name, realBuyer, stars, text }) => ({
-            links: [toReviews()],
-            paragraphs: [
-                `${stars} van 5 sterren van ${name}, ${
-                    realBuyer ? 'een echte koper' : 'niet als koper herkend'
-                }.`,
-                ...(text === '' ? [] : [text]),
-                'Keur de beoordeling goed of af.',
-            ],
-            title: `Nieuwe beoordeling: ${dish.name}`,
-        }),
-    }),
-    defineAlert(AlertKind.AccountNew, {
-        isPersonal: true,
-        isSilent: true,
-        label: 'Nieuw account',
-        tell: ({ customerId, name, registeredAt }) => ({
-            links: [toCustomer(customerId)],
-            paragraphs: [
-                `${name} heeft op ${momentText(registeredAt)} een account gemaakt.`,
-            ],
-            title: 'Nieuw account',
         }),
     }),
     defineAlert(AlertKind.PasswordChanged, {
@@ -235,18 +90,6 @@ export const generalAlerts: readonly ChatMessage[] = [
                 account === ActorKind.Customer
                     ? 'Wachtwoord van een klant gewijzigd'
                     : 'Wachtwoord van een medewerker gewijzigd',
-        }),
-    }),
-    defineAlert(AlertKind.EmailByHand, {
-        isPersonal: true,
-        label: 'E-mailadres met de hand terugzetten',
-        tell: ({ customerId, name }) => ({
-            links: [toCustomer(customerId)],
-            paragraphs: [
-                `${name} klikte op ‘Dit was ik niet’, maar het oude e-mailadres kon niet worden teruggezet.`,
-                'Corrigeer het adres zelf bij de klant.',
-            ],
-            title: 'E-mailadres met de hand terugzetten',
         }),
     }),
     defineAlert(AlertKind.PrivacyRequest, {
@@ -274,30 +117,6 @@ export const generalAlerts: readonly ChatMessage[] = [
                 'Bekijk het verzoek en antwoord de klant.',
             ],
             title: `Herroeping van bestelling #${number} aangevraagd`,
-        }),
-    }),
-    defineAlert(AlertKind.OptOutFailed, {
-        isPersonal: true,
-        label: 'Afmelding niet verwerkt bij Brevo',
-        tell: ({ customerId, email }) => ({
-            links: [toCustomer(customerId)],
-            paragraphs: [
-                `${email} heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit niet over.`,
-                'Haal het adres daar zelf van de lijst.',
-            ],
-            title: 'Nieuwsbrief-afmelding met de hand verwerken',
-        }),
-    }),
-    defineAlert(AlertKind.SmsFailed, {
-        isPersonal: true,
-        label: 'Sms niet verstuurd',
-        tell: ({ fault, message, number, phone }) => ({
-            links: [toOrder(number)],
-            paragraphs: [
-                `De sms ‘${message}’ is niet aangekomen. ${SMS_FAULT_TEXTS[fault]}`,
-                ...(phone === '' ? [] : [`Telefoon: ${phone}`]),
-            ],
-            title: `Bel de klant van bestelling #${number}`,
         }),
     }),
     defineAlert(AlertKind.MessageFailed, {
@@ -333,22 +152,6 @@ export const generalAlerts: readonly ChatMessage[] = [
         tell: (values) => ({
             ...telegramText(values),
             links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.DishNoVat, {
-        isSilent: true,
-        label: 'Gerecht zonder btw-tarief',
-        tell: (values) => ({
-            ...setupText(values),
-            links: [toPage(DashboardPage.Dishes, values.dishId)],
-        }),
-    }),
-    defineAlert(AlertKind.PreorderNoLimit, {
-        isSilent: true,
-        label: 'Pre-order zonder maximum',
-        tell: (values) => ({
-            ...setupText(values),
-            links: [toPage(DashboardPage.Dishes, values.dishId)],
         }),
     }),
     defineAlert(AlertKind.KeysUnreadable, {

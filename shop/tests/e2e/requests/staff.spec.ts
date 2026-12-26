@@ -1,15 +1,21 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
-import { inventName, sendContact } from './requests.ts';
+import {
+    forgetSharedLimits,
+    inventName,
+    openList,
+    sendContact,
+} from './requests.ts';
 
 async function openRequest(page: Page, name: string): Promise<void> {
-    await page.goto(`/app/aanvragen?words=${encodeURIComponent(name)}`);
+    await openList(page, { words: name });
     await page.getByText(name).click();
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
 async function press(page: Page, action: string): Promise<void> {
+    await forgetSharedLimits();
     await page.getByRole('button', { exact: true, name: action }).click();
     await page
         .getByRole('alertdialog')
@@ -19,7 +25,7 @@ async function press(page: Page, action: string): Promise<void> {
 }
 
 test('4.1 the page shows six views with a number', async ({ staffPage }) => {
-    await staffPage.goto('/app/aanvragen');
+    await openList(staffPage, {});
     for (const view of [
         'Inbox',
         'Ongelezen',
@@ -80,9 +86,7 @@ test('4.4 and 4.5 a request comes back from the bin, or goes for good', async ({
     await press(ownerPage, 'Terug naar inbox');
     await press(ownerPage, 'Naar prullenbak');
     await press(ownerPage, 'Definitief verwijderen');
-    await ownerPage.goto(
-        `/app/aanvragen?view=trash&words=${encodeURIComponent(name)}`,
-    );
+    await openList(ownerPage, { view: 'trash', words: name });
     await expect(
         ownerPage.getByText('Er zijn geen aanvragen in dit overzicht.'),
     ).toBeVisible();
@@ -119,9 +123,7 @@ test('4.8 and 4.9 found requests change together', async ({
     const name = inventName();
     await sendContact(page, { message: 'Eerste vraag', name });
     await sendContact(await newVisitor(), { message: 'Tweede vraag', name });
-    await ownerPage.goto(
-        `/app/aanvragen?form=contact&days=7&words=${encodeURIComponent(name)}`,
-    );
+    await openList(ownerPage, { days: '7', form: 'contact', words: name });
     await expect(ownerPage.getByText(name)).toHaveCount(2);
     await ownerPage
         .getByRole('checkbox', { name: 'Kies alle aanvragen op deze pagina' })
