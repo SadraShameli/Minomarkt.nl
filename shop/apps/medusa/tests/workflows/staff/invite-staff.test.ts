@@ -1,0 +1,150 @@
+import { Role } from '@minomarkt/shared/values/people';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { linkLostInvitations } from '../../../src/jobs/invitations.ts';
+import { inviteStaffAgain } from '../../../src/workflows/staff/invite-staff-again.ts';
+import { inviteStaff } from '../../../src/workflows/staff/invite-staff.ts';
+import { linkInvitedStaff } from '../../../src/workflows/staff/link-invited-staff.ts';
+import { flows } from './pretend-flows.ts';
+import {
+    ACT,
+    memberRow,
+    OWNER,
+    type PretendStaff,
+    pretendStaff,
+} from './pretend-staff.ts';
+
+vi.mock(
+    '@medusajs/medusa/core-flows',
+    async () => (await import('./pretend-flows.ts')).coreFlows,
+);
+vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
+    defineJob: () => ({ config: {} }),
+}));
+vi.mock('../../../src/workflows/access/log-action.ts', async () => ({
+    logAction: (await import('./pretend-flows.ts')).logAction,
+}));
+vi.mock('../../../src/workflows/messages/queue-message.ts', async () => ({
+    queueMessage: (await import('./pretend-flows.ts')).queueMessage,
+}));
+
+const NEW = 'new@example.test';
+const INVITE = {
+    email: NEW,
+    expires_at: '2030-01-09T12:00:00.000Z',
+    id: 'invite_1',
+    token: 'invented-token',
+};
+
+let shop: PretendStaff;
+
+function invite(more: object = {}) {
+    return inviteStaff(shop.scope).run({
+        input: {
+            ...ACT,
+            wanted: {
+                email: NEW,
+                name: 'New Person',
+                role: Role.Staff,
+                telegramNumbers: [],
+                ...more,
+            },
+        },
+    });
+}
+
+function link(userId: string) {
+    return linkInvitedStaff(shop.scope).run({ input: { userId } });
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    shop = pretendStaff([memberRow(OWNER.id, { role: Role.Owner })]);
+    flows.createInvites.mockResolvedValue([INVITE]);
+    flows.refreshInvites.mockResolvedValue([
+        { ...INVITE, token: 'newer-token' },
+    ]);
+});
+
+describe('inviting staff', () => {
+    it('makes a row without a user and queues the mail', async () => {
+        const { result } = await invite({ telegramNumbers: ['1001'] });
+        expect(shop.members.at(-1)).toMatchObject({
+            email: NEW,
+            role: Role.Staff,
+            user_id: null,
+        });
+        expect(shop.accounts).toHaveLength(1);
+        expect(result.address).toBe('/invite?token=invented-token');
+        expect(flows.queueMessage).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                kind: 'staff_invite',
+                to: { email: NEW },
+                values: {
+                    address: '/invite?token=invented-token',
+                    expiresAt: INVITE.expires_at,
+                    firstName: 'New',
+                },
+            }),
+        );
+        expect(JSON.stringify(flows.logAction.mock.calls)).not.toContain(NEW);
+    });
+
+    it('refuses an address or a number in use', async () => {
+        await expect(
+            invite({ email: 'staff_owner@example.test' }),
+        ).rejects.toMatchObject({ code: 'shop:address_in_use' });
+        shop.accounts.push({
+            id: 'account_owner',
+            staff_member_id: OWNER.id,
+            telegram_user_id: '1001',
+        });
+        await expect(
+            invite({ telegramNumbers: ['1001'] }),
+        ).rejects.toMatchObject({ code: 'shop:details_missing' });
+        expect(shop.members).toHaveLength(1);
+    });
+
+    it('sends an ended invitation again with a new link', async () => {
+        shop.members.push(memberRow('staff_new', { email: NEW, user_id: null }));
+        shop.invites.push({ email: NEW, id: INVITE.id });
+        const { result } = await inviteStaffAgain(shop.scope).run({
+            input: { ...ACT, staffId: 'staff_new' },
+        });
+        expect(result.address).toBe('/invite?token=newer-token');
+        expect(flows.refreshInvites).toHaveBeenCalledExactlyOnceWith({
+            invite_ids: [INVITE.id],
+        });
+        expect(flows.createInvites).not.toHaveBeenCalled();
+    });
+});
+
+describe('an accepted invitation', () => {
+    beforeEach(() => {
+        shop.members.push(memberRow('staff_new', { email: NEW, user_id: null }));
+        shop.users.push({ email: NEW, id: 'user_new' });
+    });
+
+    it('links the user to the row', async () => {
+        await link('user_new');
+        expect(shop.members.at(-1)?.user_id).toBe('user_new');
+    });
+
+    it('is found by the job when its event was lost', async () => {
+        expect(await linkLostInvitations(shop.scope)).toEqual({ linked: 1 });
+        expect(shop.members.at(-1)?.user_id).toBe('user_new');
+    });
+
+    it('opens nothing for a user without a row', async () => {
+        shop.users.push({ email: 'stranger@example.test', id: 'user_other' });
+        const { result } = await link('user_other');
+        expect(result.staffId).toBeNull();
+        expect(flows.logAction).not.toHaveBeenCalled();
+    });
+
+    it('is not taken over with the address of an open invitation', async () => {
+        shop.invites.push({ email: NEW, id: 'invite_of_somebody_else' });
+        const { result } = await link('user_new');
+        expect(result.staffId).toBeNull();
+    });
+});
