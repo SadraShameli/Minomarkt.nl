@@ -133,17 +133,18 @@ The line Cateringpagina (P23) and the welcome of `/producten/` and `/menu/`, rea
 | Form with a mistake | equal | Same four faults, colour, size and first field, at all three widths |
 | Form sent | built | Only in the new shop: "Bedankt!" and "We bellen je zo snel mogelijk." The live form was not sent; its texts were read in the code |
 
-Repaired, none of them looked at in a browser except the first:
+Repaired, and all looked at in a started shop:
 
 - The state of the shop on the order page has its clock again, and the intro its sizes (fc2ab1cd)
 - The search field of the menu asks "Waar ben je naar op zoek?" (85ccd743)
-- The date field shows the calendar (b22e969b)
+- The date field shows the calendar, on the same pixel as today (b22e969b)
 - The buttons of the request forms, the newsletter and the filters are dark, not terracotta (30bc290c)
+- Prices are written as today, "€16,00", by one function for all places (78a3819e). Looked at: cards, dish window, cart, menu, the local mails and an 80 mm receipt with an amount in the thousands
+- The contact page no longer shows the hint about ordering (2677df5e)
+- Three choices with a text stand below each other on a phone. They stood in three narrow columns that broke words
 
-Not repaired:
+The invented catering page now has its buttons, questions and reviews, and the invented menu page its opening (5e3dfa96).
 
-- Prices have a space after the euro sign, "€ 16,00", where the live site shows "€16,00". This is in the site, the mails, the receipts and the menu designs, and it is not in [differences.md](../differences.md). The lead has to decide
-- The state of the shop on the contact page also shows the hint about ordering, as P23 asks. Today's page does not
-- The numbers in the side list of the order page stand about 1 pixel higher
-- The invented catering page has no buttons in its opening and no questions, and the invented menu page has no opening. Both were added for the look only and taken away again
-- After the first local start all content pages answer 404 until the site is refreshed: it keeps the empty list of pages from before the invented data
+Not a difference: the numbers in the side list of the order page. Measured again on both sites, they stand at the same height, 15.75 pixels below the top of their row.
+
+Not repaired: during the first local start all content pages answer 404 until the site is refreshed or the start has ended. It keeps the list of pages from before the invented data.

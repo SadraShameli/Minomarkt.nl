@@ -9,7 +9,8 @@ import type { Locator, Page } from '@playwright/test';
 import { pickupDays } from '../../../infra/start-data/data/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 
-const PAGES_WITH_STATUS = ['/producten/', '/', '/contact/'];
+const ORDER_PAGE = '/producten/';
+const OPENING = /^\s*(Morgen|Nu|Vandaag) /;
 const PAGE_WITH_FOOTER = '/over-ons/';
 const ORDINARY_DAYS_AHEAD = 2;
 const MINUTE_MS = 60_000;
@@ -27,94 +28,106 @@ function ordinaryDay(): Day {
     return addDays(dayOf(new Date()), ORDINARY_DAYS_AHEAD);
 }
 
-function statusIn(place: Locator): Locator {
+function pickupIn(place: Locator): Locator {
     return place.locator('p', { hasText: 'Eten afhalen:' }).first();
 }
 
-async function openAt(
+function statusOf(page: Page): Locator {
+    return page
+        .getByRole('main')
+        .locator('p')
+        .filter({ hasText: OPENING })
+        .first();
+}
+
+async function goAt(
     page: Page,
     address: string,
     day: Day,
     time: ClockTime,
-): Promise<Locator> {
+): Promise<void> {
     await page.clock.setFixedTime(momentOf(day, time));
     await page.goto(address);
-    return statusIn(page.getByRole('main'));
 }
 
-for (const address of PAGES_WITH_STATUS) {
-    test(`${address} says whether pickup is open and until when to order`, async ({
-        page,
-    }) => {
-        const day = ordinaryDay();
-        const moments = [
-            ['11:59', 'Vandaag open van 12:00 tot 21:00'],
-            ['14:00', 'Nu open tot 21:00'],
-            [
-                '19:00',
-                'Nu open tot 21:00. Vandaag afhalen? Bestel dan voor 20:15.',
-            ],
-            ['20:15', FOR_TOMORROW],
-            ['21:00', FOR_TOMORROW],
-        ] as const;
-        for (const [time, text] of moments) {
-            const status = await openAt(page, address, day, time);
-            await expect(status).toHaveText(`Eten afhalen:${text}`);
-        }
-    });
+async function openAt(
+    page: Page,
+    day: Day,
+    time: ClockTime,
+): Promise<Locator> {
+    await goAt(page, ORDER_PAGE, day, time);
+    return statusOf(page);
 }
+
+test('the order page says until when to order', async ({ page }) => {
+    const day = ordinaryDay();
+    const moments = [
+        ['11:59', 'Vandaag open van 12:00 tot 21:00'],
+        ['14:00', 'Nu open tot 21:00'],
+        [
+            '19:00',
+            'Nu open tot 21:00. Vandaag afhalen? Bestel dan voor 20:15.',
+        ],
+        ['20:15', FOR_TOMORROW],
+        ['21:00', FOR_TOMORROW],
+    ] as const;
+    for (const [time, text] of moments) {
+        await expect(await openAt(page, day, time)).toHaveText(text);
+    }
+});
+
+test('home and contact give the hours without the hint', async ({ page }) => {
+    const day = ordinaryDay();
+    const main = page.getByRole('main');
+    const moments = [
+        ['14:00', 'Nu open tot 21:00'],
+        ['19:00', 'Nu open tot 21:00'],
+        ['21:00', 'Morgen open van 12:00 tot 21:00'],
+    ] as const;
+    for (const [time, text] of moments) {
+        await goAt(page, '/contact/', day, time);
+        await expect(pickupIn(main)).toHaveText(`Eten afhalen:${text}`);
+        await goAt(page, '/', day, time);
+        await expect(
+            main.getByRole('heading', { exact: true, name: text }),
+        ).toHaveCount(1);
+    }
+});
 
 test('the hint starts at 19:00 and not before', async ({ page }) => {
-    const status = await openAt(
-        page,
-        '/producten/',
-        ordinaryDay(),
-        '18:59',
-    );
-    await expect(status).toHaveText('Eten afhalen:Nu open tot 21:00');
+    const status = await openAt(page, ordinaryDay(), '18:59');
+    await expect(status).toHaveText('Nu open tot 21:00');
 });
 
 test('a closed day is named, also on the evening before', async ({ page }) => {
     const closed = inventedDay(true);
     const evening = addDays(closed, -1);
-    await expect(
-        await openAt(page, '/producten/', evening, '20:30'),
-    ).toHaveText('Eten afhalen:Nu open tot 21:00');
-    await expect(
-        await openAt(page, '/producten/', evening, '21:00'),
-    ).toHaveText('Eten afhalen:Nu gesloten');
-    await expect(
-        await openAt(page, '/producten/', closed, '14:00'),
-    ).toHaveText('Eten afhalen:Vandaag gesloten');
+    await expect(await openAt(page, evening, '20:30')).toHaveText('Nu open tot 21:00');
+    await expect(await openAt(page, evening, '21:00')).toHaveText('Nu gesloten');
+    await expect(await openAt(page, closed, '14:00')).toHaveText('Vandaag gesloten');
 });
 
 test('the hint counts with the hours of a day with other hours', async ({
     page,
 }) => {
     const shorter = inventedDay(false);
-    await expect(
-        await openAt(page, '/producten/', shorter, '13:59'),
-    ).toHaveText('Eten afhalen:Vandaag open van 14:00 tot 18:00');
-    await expect(
-        await openAt(page, '/producten/', shorter, '16:00'),
-    ).toHaveText(
-        'Eten afhalen:Nu open tot 18:00. Vandaag afhalen? Bestel dan voor 17:15.',
+    await expect(await openAt(page, shorter, '13:59')).toHaveText('Vandaag open van 14:00 tot 18:00');
+    await expect(await openAt(page, shorter, '16:00')).toHaveText(
+        'Nu open tot 18:00. Vandaag afhalen? Bestel dan voor 17:15.',
     );
-    await expect(
-        await openAt(page, '/producten/', shorter, '17:15'),
-    ).toHaveText(`Eten afhalen:${FOR_TOMORROW}`);
+    await expect(await openAt(page, shorter, '17:15')).toHaveText(FOR_TOMORROW);
 });
 
 test('the footer follows the clock too', async ({ page }) => {
     const day = ordinaryDay();
-    const footer = statusIn(page.getByRole('contentinfo'));
+    const footer = pickupIn(page.getByRole('contentinfo'));
     const moments = [
         ['11:00', 'Vandaag open van 12:00 tot 21:00'],
         ['14:00', 'Nu open tot 21:00'],
         ['21:00', 'Morgen open van 12:00 tot 21:00'],
     ] as const;
     for (const [time, text] of moments) {
-        await openAt(page, PAGE_WITH_FOOTER, day, time);
+        await goAt(page, PAGE_WITH_FOOTER, day, time);
         await expect(footer).toContainText(text);
     }
 });
@@ -126,8 +139,8 @@ test('the text changes on an open page when the clock passes', async ({
     await page.clock.install({
         time: new Date(momentOf(day, '20:14').getTime() + MINUTE_MS / 2),
     });
-    await page.goto('/producten/');
-    const status = statusIn(page.getByRole('main'));
+    await page.goto(ORDER_PAGE);
+    const status = statusOf(page);
     await expect(status).toContainText('Bestel dan voor 20:15.');
     await page.clock.fastForward(MINUTE_MS);
     await expect(status).toContainText('Bestel nu voor morgen.');
@@ -140,12 +153,8 @@ for (const [name, day] of [
     test(`opening keeps its time when ${name} time starts`, async ({
         page,
     }) => {
-        await expect(
-            await openAt(page, '/producten/', day, '11:59'),
-        ).toContainText('Vandaag open van 12:00 tot 21:00');
-        await expect(
-            await openAt(page, '/producten/', day, '12:00'),
-        ).toContainText('Nu open tot 21:00');
+        await expect(await openAt(page, day, '11:59')).toContainText('Vandaag open van 12:00 tot 21:00');
+        await expect(await openAt(page, day, '12:00')).toContainText('Nu open tot 21:00');
     });
 }
 

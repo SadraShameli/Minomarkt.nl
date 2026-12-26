@@ -205,6 +205,7 @@ export const pages: readonly Page[] = [
             { block: 'split-content', title: 'Eten voor een groep', text: 'Wij koken, jij haalt het op.', button: { text: 'Bekijk catering', look: 'button', to: { kind: 'page', page: 'catering' } }, photo: 'feestschaal-lantaarn', facts: [{ word: 'Feest', drawing: 'Verjaardag', spoken: 'Voor een feest' }, { word: 'Groep', drawing: 'Groep mensen', spoken: 'Voor een groep' }], dishes: [] },
             { block: 'slider-quote', title: 'Verzonnen meningen', quotes: ['quote-lotte', 'quote-daan', 'quote-iris'], button: null },
             { block: 'split-icon', title: 'Zo bestel je', parts: [{ drawing: 'Grill', title: '1. Kies je eten', text: 'Alles op het menu is verzonnen.', photo: null, button: null }, { drawing: 'Vlees', title: '2. Kies een tijd', text: 'Dan maken we het vers.', photo: null, button: null }, { drawing: 'Boodschappen', title: '3. Haal het op', text: 'Je tas staat klaar.', photo: null, button: null }] },
+            { block: 'image-grid', title: 'Kies je kant', text: 'Drie manieren om te beginnen.', photos: [{ photo: 'pizza-kompas', button: { text: 'Pizza’s', look: 'arrow', to: { kind: 'category', category: 'pizzas' } } }, { photo: 'pakket-duo', button: { text: 'Pakket Tandem', look: 'arrow', to: { kind: 'package', package: 'duo' } } }, { photo: 'zaak', button: { text: 'De winkel', look: 'arrow', to: { kind: 'page', page: 'winkel' } } }] },
             { block: 'latest-articles', title: 'Lees verder', text: 'Kleine stukjes over eten.', amount: 3, button: { text: 'Alle artikelen', look: 'arrow', to: { kind: 'page', page: 'kennisbank' } } },
         ],
     },
@@ -213,7 +214,10 @@ export const pages: readonly Page[] = [
         key: 'eten-bestellen',
         title: 'Eten bestellen',
         address: '/producten/',
-        blocks: [{ block: 'product-overview', title: 'Kies je eten', text: 'Klik op een gerecht om het te bekijken.', showsTitle: true, categories: ['pizzas', 'rollen', 'burgers', 'schalen'] }],
+        blocks: [
+            { block: 'hero-header-compact', title: 'Kies je eten', photo: 'feestschaal-lantaarn' },
+            { block: 'product-overview', title: 'Kies je eten', text: 'Klik op een gerecht om het te bekijken.', showsTitle: true, categories: ['pizzas', 'rollen', 'burgers', 'schalen'] },
+        ],
     },
     {
         ...plainPage,
@@ -222,6 +226,7 @@ export const pages: readonly Page[] = [
         address: '/menu/',
         searchDescription: 'Het hele verzonnen menu met prijzen.',
         blocks: [
+            { block: 'shop-hero', line: '', title: 'Menu van de proefkeuken', text: 'Verzonnen pizza’s, rollen, burgers en schalen. Bestel online en haal je eten op bij de proefkeuken.', dishes: ['pizza-kompas', 'kumpir-duinpad', 'rol-noorderwind'], buttons: [], photo: 'pizza-kompas' },
             { block: 'menu-book', categories: [{ category: 'pizzas', hasChoiceColumn: true, hasExtraChoices: true, dishes: ['pizza-kompas'], isTall: true }, { category: 'rollen', hasChoiceColumn: false, hasExtraChoices: true, dishes: ['rol-noorderwind', 'rol-tuinhek'], isTall: false }, { category: 'dranken', hasChoiceColumn: false, hasExtraChoices: false, dishes: [], isTall: false }, { category: 'aardappels', hasChoiceColumn: false, hasExtraChoices: false, dishes: ['kumpir-duinpad'], isTall: false }], showsIngredients: true, showsAllergens: true },
             { block: 'ordering-facts', title: 'Goed om te weten' },
         ],
@@ -246,9 +251,11 @@ export const pages: readonly Page[] = [
         title: 'Catering',
         address: '/catering/',
         blocks: [
-            { block: 'hero-header-compact', title: 'Eten voor een groep', photo: 'feestschaal-lantaarn' },
+            { block: 'shop-hero', line: '', title: 'Eten voor een groep', text: 'Schalen vol verzonnen eten voor je feest, je werk of je familie. Wij koken, jij haalt het op.', dishes: [], buttons: [{ text: 'Bel ons', look: 'button', to: { kind: 'address', address: 'tel:0200001234' } }, { text: 'Catering aanvragen', look: 'button', to: { kind: 'address', address: '#aanvraag' } }], photo: 'feestschaal-lantaarn' },
             { block: 'split-icon', title: 'Zo gaat het', parts: [{ drawing: 'Groep mensen', title: 'Vertel met hoeveel je bent', text: 'Een schatting is genoeg.', photo: null, button: null }, { drawing: 'Verjaardag', title: 'Kies wat je wilt eten', text: 'We denken met je mee.', photo: 'schaal-kampvuur', button: orderButton }] },
             { block: 'form', anchor: 'aanvraag', title: 'Vraag het aan', text: 'Je vertelt ons wat je wilt eten. We bellen je terug om alles af te spreken. Vul het formulier in.', form: 'catering', amounts: { title: 'Hoeveel heb je nodig?', dishes: [{ name: 'Schaal Kampvuur', advice: 'Een schaal voor twee mensen', photo: 'schaal-kampvuur' }, { name: 'Taart Honingraat', advice: 'Een stuk per persoon', photo: 'taart-honingraat' }], article: 'artikel-groep' } },
+            { block: 'accordion', title: 'Vragen over catering', text: 'Misschien staat je antwoord hier.', from: 'groups', groups: ['groepen'], questions: [], own: [], photo: 'schaal-kampvuur', button: null },
+            { block: 'slider-quote', title: 'Verzonnen meningen', quotes: ['quote-lotte', 'quote-daan', 'quote-iris'], button: null },
         ],
     },
     {
@@ -344,12 +351,16 @@ export const articles: readonly Article[] = [
 export const questionGroups = [
     { key: 'afhalen', name: 'Afhalen' },
     { key: 'betalen', name: 'Betalen' },
+    { key: 'groepen', name: 'Eten voor een groep' },
 ] as const;
 
 export const questions = [
     { key: 'vraag-op-tijd', group: 'afhalen', question: 'Wat als ik te laat ben?', answer: 'Bel even, dan houden we je eten warm.' },
     { key: 'vraag-ander', group: 'afhalen', question: 'Mag iemand anders mijn eten ophalen?', answer: 'Ja, geef je bestelnummer mee.' },
     { key: 'vraag-contant', group: 'betalen', question: 'Kan ik contant betalen?', answer: 'Ja, als je je eten ophaalt.' },
+    { key: 'vraag-vooraf', group: 'groepen', question: 'Hoe lang van tevoren vraag ik het aan?', answer: 'Liefst een week. Is het eerder nodig, bel ons dan even.' },
+    { key: 'vraag-dieet', group: 'groepen', question: 'Kunnen jullie rekening houden met een dieet?', answer: 'Ja, zet het in je aanvraag. We bellen je om het door te nemen.' },
+    { key: 'vraag-schalen', group: 'groepen', question: 'Moet ik de schalen terugbrengen?', answer: 'Nee, je mag ze houden.' },
 ] as const;
 
 export const quotes: readonly {
