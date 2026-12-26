@@ -37,12 +37,6 @@ vi.mock('../../../../src/workflows/menu/line-allergens.ts', () => ({
             allergensChecked: dishId === 'prod_1',
         })),
 }));
-vi.mock('../../../../src/workflows/orders/order-messages.ts', () => ({
-    orderAddresses: (number: string, key: string) => ({
-        address: `/afrekenen/order-received/${number}/?key=${key}`,
-        againAddress: `/account/opnieuw/?order=${number}&key=${key}`,
-    }),
-}));
 vi.mock('../../../../src/workflows/place/read-order-money.ts', () => ({
     readOrderMoney: async () => money.current,
 }));
@@ -155,6 +149,7 @@ interface Shop {
     readonly attempts?: readonly object[];
     readonly booking?: object;
     readonly chargebacks?: readonly object[];
+    readonly collector?: object | null;
     readonly customer?: object | null;
     readonly entries?: readonly object[];
     readonly moves?: readonly object[];
@@ -168,6 +163,7 @@ function makeScope({
     attempts = [ATTEMPT],
     booking = {},
     chargebacks = [],
+    collector = null,
     customer = null,
     entries = [],
     moves = [],
@@ -199,7 +195,7 @@ function makeScope({
         shipping_address: {
             first_name: 'Sam',
             last_name: null,
-            metadata: null,
+            metadata: collector === null ? null : { collector },
             phone: '0612345678',
         },
     };
@@ -268,12 +264,11 @@ beforeEach(() => {
 describe('an order as its customer sees it', () => {
     it('fits the shape of the contract', async () => {
         const order = await read();
-        const { address, againAddress, collector, paidAt, ...view } = order;
+        const { address, againAddress, paidAt, ...view } = order;
         expect(OrderView.parse(view)).toEqual(view);
-        expect({ address, againAddress, collector, paidAt }).toEqual({
+        expect({ address, againAddress, paidAt }).toEqual({
             address: '/afrekenen/order-received/1042/?key=secret-key',
             againAddress: '/account/opnieuw/?order=1042&key=secret-key',
-            collector: null,
             paidAt: '2027-01-09T16:01:00.000Z',
         });
     });
@@ -424,6 +419,12 @@ describe('around the order', () => {
         expect(
             await read({ customer: { has_account: false, id: 'cus_2' } }),
         ).toMatchObject({ account: false, points: null });
+    });
+
+    it('names another collector of an old order', async () => {
+        expect((await read()).collector).toBeNull();
+        const collector = { name: 'Alex Voorbeeld', phone: '0687654321' };
+        expect((await read({ collector })).collector).toEqual(collector);
     });
 
     it('says that the time was changed', async () => {

@@ -66,10 +66,10 @@ import {
 } from '../../checkout/order-possibilities.ts';
 import { lineAllergens } from '../../menu/line-allergens.ts';
 import { readOrderMoney } from '../../place/read-order-money.ts';
-import { orderAddresses } from '../order-messages.ts';
+import { orderAddresses } from '../order-addresses.ts';
 
 export type CustomerOrder = OrderView &
-    Pick<MailOrder, 'address' | 'againAddress' | 'collector' | 'paidAt'>;
+    Pick<MailOrder, 'address' | 'againAddress' | 'paidAt'>;
 
 type LineRow = InferTypeOf<typeof OrderLineAmount>;
 type MollieRow = InferTypeOf<typeof MolliePayment>;
