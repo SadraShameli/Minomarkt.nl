@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { fromLocal } from '../../lib/local-moment.ts';
 import { momentText } from '../../lib/moment-text.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { lastChangeOf } from './last-change.ts';
 import {
     readSettings,
     readVersions,
@@ -34,15 +35,9 @@ function isOn({ content }: Pick<SettingVersion, 'content'>): boolean {
 export function lastSwitchOf(
     versions: readonly SettingVersion[],
 ): SettingVersion | null {
-    const [newest] = versions;
-    if (!newest) {
-        return null;
-    }
-    const other = versions.findIndex(
-        (version) => isOn(version) !== isOn(newest),
-    );
-    const first = other === -1 ? null : versions[other - 1];
-    return first ?? (isOn(newest) ? null : (versions.at(-1) ?? null));
+    const change = lastChangeOf(versions, isOn);
+    const wasAlwaysOn = versions.every(isOn);
+    return wasAlwaysOn ? null : change;
 }
 
 async function readState() {
