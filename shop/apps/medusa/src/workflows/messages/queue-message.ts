@@ -33,7 +33,12 @@ import {
     SMS_WITHOUT_ADDRESS,
 } from './channels.ts';
 import { readOpenChats } from './open-chats.ts';
-import { personMessage, readUsable, type Subject } from './person-message.ts';
+import {
+    personMessage,
+    readUsable,
+    type Subject,
+    SubjectType,
+} from './person-message.ts';
 import { chatMessage, prepareAlert } from './raise-alert.ts';
 import { saveMessages, undoMessages } from './save-messages.ts';
 import { readShopDetails } from './shop-details.ts';
@@ -44,13 +49,6 @@ export type QueueAnswer =
     | { readonly id: string }
     | typeof MESSAGE_OFF
     | typeof MessageResult.NoAddress;
-
-export const SubjectType = {
-    Customer: 'customer',
-    Order: 'order',
-} as const;
-
-export type SubjectType = (typeof SubjectType)[keyof typeof SubjectType];
 
 interface AnyMessage {
     readonly dueAt?: Moment;
