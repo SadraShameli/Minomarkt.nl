@@ -14,7 +14,10 @@ import {
 import hulp, {
     helpScreen,
 } from '../../../src/telegram/commands/hulp.ts';
-import menu, { menuScreen } from '../../../src/telegram/commands/menu.ts';
+import menu, {
+    type MenuFigures,
+    menuScreen,
+} from '../../../src/telegram/commands/menu.ts';
 import { COMMANDS } from '../../../src/telegram/command-list.ts';
 import type { ShopContext } from '../../../src/telegram/context.ts';
 import {
@@ -166,10 +169,40 @@ describe('help and menu', () => {
             expect(owner).toContain(usage);
         }
         const now = new Date('2027-01-09T16:00:00.000Z');
-        expect(toText(menuScreen(Role.Staff, now))).not.toContain('Beheer');
-        expect(toText(menuScreen(Role.Owner, now))).toContain('Beheer]');
-        expect(toText(menuScreen(Role.Owner, now))).toContain(
+        const figures: MenuFigures = {
+            board: {
+                day: {
+                    averageCents: 0,
+                    count: 3,
+                    day: '2027-01-09',
+                    perState: { ready: 1, received: 2 },
+                    times: [],
+                    totalCents: 0,
+                },
+                open: {
+                    count: 4,
+                    groups: [{ group: 'late', orders: [{} as never] }],
+                    totalCents: 0,
+                },
+            },
+            today: { closed: false, closes: '21:00', opens: '12:00' },
+        };
+        const menuFor = (role: Role, today = figures.today) =>
+            toText(menuScreen(role, now, { ...figures, today }));
+        expect(menuFor(Role.Staff)).not.toContain('Beheer');
+        expect(menuFor(Role.Owner)).toContain('Beheer]');
+        for (const part of [
             'Mino-teammenu · 9 jan 2027 17:00',
-        );
+            'Afhaaltijden vandaag: 12:00–21:00',
+            '1 bestelling is over de afhaaltijd heen',
+            '2 nieuw',
+            '0 in bereiding',
+            'Openstaand (4)',
+        ]) {
+            expect(menuFor(Role.Staff)).toContain(part);
+        }
+        expect(
+            menuFor(Role.Staff, { closed: true, closes: null, opens: null }),
+        ).toContain('Vandaag is afhalen gesloten.');
     });
 });
