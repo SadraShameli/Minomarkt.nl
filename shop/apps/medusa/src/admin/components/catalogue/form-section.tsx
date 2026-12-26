@@ -13,6 +13,8 @@ import type { SaveOutcome } from './catalogue-client.ts';
 import { type ChangedValues, changedValues } from './changed-values.ts';
 import { SaveBar } from './save-bar.tsx';
 
+const FORGET_TYPED = { keepDirty: false, keepDirtyValues: false } as const;
+
 interface FormSectionProps<Values extends FieldValues> {
     readonly children: ReactNode;
     readonly explanation?: string;
@@ -41,11 +43,12 @@ export function FormSection<Values extends FieldValues>({
     });
     const [timesSaved, setTimesSaved] = useState(0);
     const { defaultValues, isDirty } = form.formState;
-    const startAgain = useEffectEvent(() => form.reset(values));
+    const startAgain = (): void => form.reset(values, FORGET_TYPED);
+    const startAfterSave = useEffectEvent(startAgain);
 
     useEffect(() => {
         if (timesSaved > 0) {
-            startAgain();
+            startAfterSave();
         }
     }, [timesSaved]);
 
@@ -89,7 +92,7 @@ export function FormSection<Values extends FieldValues>({
                     <SaveBar
                         isDirty={isDirty}
                         isSaving={isSaving}
-                        onReset={() => form.reset(values)}
+                        onReset={startAgain}
                     />
                 </form>
             </FormProvider>

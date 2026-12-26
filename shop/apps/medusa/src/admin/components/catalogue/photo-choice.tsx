@@ -23,8 +23,11 @@ async function findPhotos(question: {
     readonly page: string;
     readonly word: string;
 }): Promise<z.infer<typeof FoundPhotos>> {
+    const filled = Object.entries(question).filter(
+        ([, value]) => value !== '',
+    );
     const asked = await askShop(
-        `/admin/shop/photos?${new URLSearchParams(question)}`,
+        `/admin/shop/photos?${new URLSearchParams(filled)}`,
     );
     if (!asked.isDone) {
         throw new Error('The photos could not be read');
@@ -34,7 +37,7 @@ async function findPhotos(question: {
 
 interface PhotoPickerProps {
     readonly onChoose: (photo: Photo) => void;
-    readonly onSite: (address: string) => string;
+    readonly onSite: (address: string) => string | undefined;
 }
 
 function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
