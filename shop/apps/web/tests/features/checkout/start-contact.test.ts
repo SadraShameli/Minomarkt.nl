@@ -18,7 +18,7 @@ const HOME: MedusaAddress = {
     id: 'home',
     is_default_shipping: true,
     last_name: 'Voorbeeld',
-    phone: '0201234567',
+    phone: '0200001234',
     postal_code: '1234 AB',
 };
 const WORK = {
@@ -32,7 +32,7 @@ const ADDRESSES = savedAddressesOf([WORK, HOME]);
 const FROM_HOME = {
     firstName: 'Noor',
     lastName: 'Voorbeeld',
-    phone: '0201234567',
+    phone: '0200001234',
 };
 
 describe('saved addresses', () => {

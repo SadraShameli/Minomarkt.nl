@@ -35,7 +35,7 @@ import { makeCustomer, makeOrder } from './invented-people.ts';
 
 const EMAIL = 'noor.weg@example.test';
 const OTHER_EMAIL = 'ander@example.test';
-const PHONE = '+31612349876';
+const PHONE = '+31600000076';
 const FIRST = 'Noorelia';
 const LAST = 'Verdwijnt';
 
@@ -454,7 +454,7 @@ describe('finding a person', () => {
         const { person } = await findPersonData(shop.scope, {
             email: EMAIL,
             leaveOut: [own[1] ?? ''],
-            provenPhone: '06 1234 9876',
+            provenPhone: '06 0000 0076',
         });
         expect(person.orderIds).toEqual([own[0], samePhone[0]]);
     });

@@ -40,7 +40,7 @@ vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
         kvk: '12345678',
         logoUrl: null,
         name: 'Verzonnen winkel',
-        phone: '0201234567',
+        phone: '0200001234',
         siteUrl: 'https://www.example.test/',
     }),
 }));

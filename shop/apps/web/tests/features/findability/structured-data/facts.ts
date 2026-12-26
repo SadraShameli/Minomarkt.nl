@@ -34,7 +34,7 @@ const settings = {
             id: '1',
             width: 1280,
         },
-        phone: '020 123 45 67',
+        phone: '020 000 12 34',
         socials: [
             {
                 icon: 'instagram',

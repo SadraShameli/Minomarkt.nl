@@ -56,7 +56,7 @@ async function makeOrder({
         shipping_address: {
             first_name: 'Noor',
             last_name: 'Voorbeeld',
-            phone: '+31201234567',
+            phone: '+31200001234',
         },
     });
     lastNumber += 1;
@@ -116,7 +116,7 @@ describe('an order that asked for an account', () => {
         expect(account).toMatchObject({
             first_name: 'Noor',
             last_name: 'Voorbeeld',
-            phone: '+31201234567',
+            phone: '+31200001234',
         });
         const customerId = account?.id ?? '';
         expect(await ownerOf(orderId)).toBe(customerId);

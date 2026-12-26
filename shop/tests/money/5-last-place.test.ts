@@ -172,7 +172,7 @@ describe('money check 5: the last one', () => {
                     email: null,
                     firstName: 'Verzonnen',
                     lastName: 'Beller',
-                    phone: '0687654321',
+                    phone: '0600000021',
                 },
                 couponCode: null,
                 customerId: null,
