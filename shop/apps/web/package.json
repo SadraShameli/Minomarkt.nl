@@ -73,6 +73,7 @@
     "devDependencies": {
         "@tailwindcss/postcss": "catalog:",
         "@types/bun": "catalog:",
+        "@types/node": "26.6.12",
         "@types/qrcode": "1.5.6",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
