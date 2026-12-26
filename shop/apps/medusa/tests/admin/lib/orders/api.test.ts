@@ -43,13 +43,26 @@ describe('refusalOf', () => {
     it.each([ProblemCode.NotPossibleNow, ProblemCode.ChangedMeanwhile])(
         '%s names the state of now',
         (code) => {
-            expect(refusalOf({ code, values: NOW })).toMatchObject({
+            const values = { ...NOW, start: null };
+            expect(refusalOf({ code, values })).toMatchObject({
                 key: `problems.${code}_state`,
                 kind: RefusalKind.Refreshed,
                 values: { state: 'Geannuleerd' },
             });
         },
     );
+
+    it('names the new pickup time', () => {
+        expect(
+            refusalOf({
+                code: ProblemCode.ChangedMeanwhile,
+                values: { ...NOW, start: '2027-01-09T17:15:00.000Z' },
+            }),
+        ).toMatchObject({
+            key: 'problems.changed_meanwhile_start',
+            values: { start: '18:15' },
+        });
+    });
 
     it('gives what is left to refund at the field', () => {
         const refusal = refusalOf({

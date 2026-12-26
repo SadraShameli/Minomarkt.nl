@@ -123,6 +123,12 @@ function explain(
         }
         case ProblemCode.NotPossibleNow:
         case ProblemCode.ChangedMeanwhile: {
+            if ('start' in problem.values && problem.values.start !== null) {
+                return {
+                    key: 'problems.changed_meanwhile_start',
+                    values: { start: timeOf(new Date(problem.values.start)) },
+                };
+            }
             const values = stateText(problem.values);
             return {
                 key:

@@ -104,7 +104,7 @@ async function checkNewTime(
         pickup.end === end
     ) {
         throwProblem(ProblemCode.AlreadyDone, {
-            at: booking.starts_at.toISOString(),
+            at: null,
             person: null,
             state: record.state,
         });
