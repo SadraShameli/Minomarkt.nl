@@ -10,8 +10,10 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import {
+    comparisonBlock,
+    type EarlierPeriod,
     earlierPeriods,
-    readComparison,
+    type EarlierSold,
     sameTimeTitle,
 } from './compare.ts';
 import { addMoney, type OrderWithMoney } from './money-facts.ts';
@@ -280,6 +282,21 @@ export async function readFigures(
     return addUpFigures(orders, now);
 }
 
+export async function readComparison(
+    scope: MedusaContainer,
+    title: string,
+    current: Sold,
+    earlier: readonly EarlierPeriod[],
+    now: Date,
+): Promise<ReportBlock[]> {
+    const sold: EarlierSold[] = [];
+    for (const { label, period, placedBefore } of earlier) {
+        const figures = await readFigures(scope, period, now, placedBefore);
+        sold.push({ label, sold: figures });
+    }
+    return sold.length === 0 ? [] : [comparisonBlock(title, current, sold)];
+}
+
 export function salesBlock(figures: StaffFigures): ReportBlock {
     return figuresBlock('Verkoop', [
         figure('Bestelwaarde', cents(figures.valueCents)),
@@ -503,18 +520,14 @@ export async function readStaffFigures(
     const period = periodOf(question, now);
     const figures = await readFigures(scope, period, now);
     const isEmpty = figures.totalOrders === 0;
+    const nothing = `Er zijn geen bestellingen ${PERIOD_WORDS[question.choice]}.`;
     const comparison =
         isEmpty || !compared
             ? []
             : await compare(scope, question, figures, now, period);
     return buildReport({
         blocks: isEmpty
-            ? [
-                  textBlock(
-                      'Verkoop',
-                      `Er zijn geen bestellingen ${PERIOD_WORDS[question.choice]}.`,
-                  ),
-              ]
+            ? [textBlock('Verkoop', nothing)]
             : blocksOf(figures, period, comparison),
         contents: ORDER_CONTENTS,
         date: DateName.PickupDay,

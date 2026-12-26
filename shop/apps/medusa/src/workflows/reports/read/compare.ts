@@ -1,4 +1,3 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { addMinutes, SHOP_TIME_ZONE, timeOf } from '@minomarkt/shared/dates';
 import type { ReportBlock } from '@minomarkt/shared/shapes/report';
 
@@ -11,7 +10,7 @@ import {
     sameTimeOn,
     yearBefore,
 } from './period.ts';
-import { readFigures, type Sold } from './staff-figures.ts';
+import type { Sold } from './staff-figures.ts';
 import {
     cents,
     changeInPercent,
@@ -55,7 +54,11 @@ export function lastYearOf(period: Period): EarlierPeriod {
     return {
         label:
             lengthOf(period) === 1
-                ? `Vorig jaar, ${weekdayOf(earlier)} ${shortDayText(earlier.from)}`
+                ? [
+                      'Vorig jaar,',
+                      weekdayOf(earlier),
+                      shortDayText(earlier.from),
+                  ].join(' ')
                 : 'Dezelfde periode vorig jaar',
         period: earlier,
         placedBefore: null,
@@ -133,19 +136,4 @@ export function comparisonBlock(
 
 export function sameTimeTitle(now: Date): string {
     return `Geboekt tegen ${timeOf(now)}, vergeleken met hetzelfde tijdstip`;
-}
-
-export async function readComparison(
-    scope: MedusaContainer,
-    title: string,
-    current: Sold,
-    earlier: readonly EarlierPeriod[],
-    now: Date,
-): Promise<ReportBlock[]> {
-    const sold: EarlierSold[] = [];
-    for (const { label, period, placedBefore } of earlier) {
-        const figures = await readFigures(scope, period, now, placedBefore);
-        sold.push({ label, sold: figures });
-    }
-    return sold.length === 0 ? [] : [comparisonBlock(title, current, sold)];
 }
