@@ -23,6 +23,7 @@ const BOOK = {
     live: ['/', '/contact/', '/producten/'],
     oldNumbers: [],
     redirects: [['/about/', '/contact/']],
+    welcome: { address: '/hallo/', daysKept: 3 },
 };
 
 const ask = vi.fn<typeof fetch>();
@@ -63,6 +64,19 @@ afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+});
+
+describe('the welcome page', () => {
+    it('has its usual address until the list is there', async () => {
+        await start(false);
+        const { readWelcomePage } = await import('~/features/addresses');
+        expect(readWelcomePage()).toEqual({
+            address: '/welkom/',
+            daysKept: 2,
+        });
+        await vi.advanceTimersByTimeAsync(0);
+        expect(readWelcomePage()).toEqual(BOOK.welcome);
+    });
 });
 
 describe('the answer before the page starts', () => {

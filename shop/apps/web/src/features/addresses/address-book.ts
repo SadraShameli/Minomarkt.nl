@@ -9,6 +9,9 @@ export const StoredAddressBook = z.object({
     live: z.array(z.string()),
     oldNumbers: z.array(z.tuple([z.number(), z.string()])),
     redirects: z.array(z.tuple([z.string(), z.string().nullable()])),
+    welcome: z
+        .object({ address: z.string(), daysKept: z.number() })
+        .nullable(),
 });
 
 export type StoredAddressBook = z.infer<typeof StoredAddressBook>;
@@ -32,6 +35,7 @@ export function keepAddressBook(
                 live: new Set(stored.live),
                 oldNumbers: new Map(stored.oldNumbers),
                 redirects: new Map(stored.redirects),
+                welcome: stored.welcome,
             };
         } catch (error) {
             console.error(

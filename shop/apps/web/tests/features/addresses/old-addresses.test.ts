@@ -31,6 +31,7 @@ const book: AddressBook = {
                 : [[address, goesTo]],
         ),
     ),
+    welcome: null,
 };
 
 function wantedAnswer({ answer, goesTo }: OldAddress): AddressAnswer {

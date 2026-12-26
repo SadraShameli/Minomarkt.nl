@@ -32,6 +32,7 @@ const book: AddressBook = {
         ['/om/', '/rond/'],
         ['/elders/', 'https://other.example.test/pagina/'],
     ]),
+    welcome: null,
 };
 
 const page: AddressAnswer = { kind: AddressAnswerKind.Page };

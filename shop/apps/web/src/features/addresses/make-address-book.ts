@@ -9,12 +9,13 @@ import { environment } from '~/environment';
 import {
     readAddressesOfOldRecords,
     readArticles,
+    readPageLinks,
     readPages,
     readRedirects,
     type RedirectGoal,
 } from '~/server/content';
 import { addressOf } from '~/server/content-address';
-import { readMenu } from '~/server/shop';
+import { readMenu, readSettings } from '~/server/shop';
 
 import type { StoredAddressBook } from './address-book';
 
@@ -108,14 +109,24 @@ function oldNumbersOf(
 }
 
 export async function makeAddressBook(): Promise<StoredAddressBook | null> {
-    const [menu, pages, articles, redirects, oldRecords] = await Promise.all([
+    const [
+        menu,
+        settings,
+        links,
+        pages,
+        articles,
+        redirects,
+        oldRecords,
+    ] = await Promise.all([
         readMenu(),
+        readSettings(),
+        readPageLinks(),
         readPages(),
         readArticles(),
         readRedirects(),
         readAddressesOfOldRecords(),
     ]);
-    if (isProblem(menu)) {
+    if (isProblem(menu) || isProblem(settings)) {
         return null;
     }
     const places = placesOf(menu);
@@ -134,5 +145,12 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
             from,
             addressOfGoal(goal, places),
         ]),
+        welcome:
+            settings.welcome.enabled && links.welcome
+                ? {
+                      address: links.welcome.address,
+                      daysKept: settings.ordering.cartDays,
+                  }
+                : null,
     };
 }

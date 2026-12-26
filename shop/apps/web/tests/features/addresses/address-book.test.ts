@@ -6,7 +6,12 @@ import {
 } from '~/features/addresses/address-book';
 
 function bookOf(...live: string[]): StoredAddressBook {
-    return { live, oldNumbers: [[12, '/contact/']], redirects: [] };
+    return {
+        live,
+        oldNumbers: [[12, '/contact/']],
+        redirects: [],
+        welcome: null,
+    };
 }
 
 const ask = vi.fn<() => Promise<unknown>>();
