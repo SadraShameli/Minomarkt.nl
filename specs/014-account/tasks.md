@@ -20,7 +20,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: nothing more
   - Done when: nobody can sign in with this provider through one of Medusa's own addresses
-- [ ] **P14-T003** Make the one end of every way to sign in, with its tests.
+- [x] **P14-T003** Make the one end of every way to sign in, with its tests.
   - Files: `apps/medusa/src/workflows/account/finish-sign-in.ts`, `customer-token.ts`, `email-address.ts`, `finish-sign-in.test.ts`, `customer-token.test.ts`
   - Holds: the six steps of the plan; the lock on the address; new account with `createCustomerAccountWorkflow` and the limit "Register ip"; `customer_profile`; the token for 2 or 14 days, and nothing else that gives one; addresses in small letters, at most 100 characters; `endSessions(customerId)` for this part and P21; the mail `account_created` and the alert `account_new` for a new account; the answer that lets the site send `login` and `sign_up` through P26
   - Lines: FR-028
@@ -32,7 +32,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: nothing more
   - Done when: ten uses at once give one success, and looking never uses a link
-- [ ] **P14-T005** Make the sign-in link: asking, looking and using.
+- [x] **P14-T005** Make the sign-in link: asking, looking and using.
   - Files: `apps/medusa/src/workflows/account/ask-sign-in-link.ts`, `use-sign-in-link.ts`, `sign-in-link.test.ts`, `apps/medusa/src/api/store/shop/account/link/route.ts`, `link/look/route.ts`, `link/use/route.ts`
   - Holds: the same answer for every address; `mail_limit` with day or hour, and `message_off` when the owner switched the mail off; the limits by address, by visitor per hour and per day, and the total of mails; the mail through `queueMessage`, sent after the answer, with the kinds `sign_in_link`, `sign_in_link_new` and `sign_in_link_staff` of P20; the place to return to from the fixed list
   - Lines: FR-028
@@ -149,7 +149,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
 
 ## Site: the account
 
-- [ ] **P14-T023** [P] Build the overview.
+- [x] **P14-T023** [P] Build the overview.
   - Files: `apps/web/src/features/account/overview/overview.tsx`, `next-pickup.tsx`, `tiles.tsx`, `recent-orders.tsx`, `claim-orders.tsx`, `points-pizza.tsx`, `actions.ts`
   - Lines: FR-029
   - Waits for: P14-T011, P14-T013, P14-T017
@@ -160,7 +160,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T011, P14-T017, P14-T030, P13-T013
   - Done when: an order in each state shows the same text and buttons as the private page, and another person's number gives "Bestelling niet gevonden"
-- [ ] **P14-T025** [P] Build the points page.
+- [x] **P14-T025** [P] Build the points page.
   - Files: `apps/web/src/features/account/points/points-page.tsx`, `points-table.tsx`, `rules.ts`, `rules.test.ts`, `apps/web/src/app/(site)/account/loyaliteit/page.tsx`
   - Holds: the sentences made from the settings, for each kind of maximum and expiry; table that becomes cards on a phone and keeps its headings for a screen reader
   - Lines: FR-029

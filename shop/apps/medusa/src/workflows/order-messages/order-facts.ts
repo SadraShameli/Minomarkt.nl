@@ -7,7 +7,7 @@ import type { OrdersService } from '../../modules/orders/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import type { Usable } from '../messages/channels.ts';
 import { readUsable } from '../messages/person-message.ts';
-import { orderAddresses } from '../orders/order-messages.ts';
+import { orderAddresses } from '../orders/order-addresses.ts';
 import {
     type CustomerOrder,
     readCustomerOrder,

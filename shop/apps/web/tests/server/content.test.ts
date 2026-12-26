@@ -15,7 +15,7 @@ import {
     readPageById,
     readPageLinks,
     readPages,
-    readPhotosByOldAddress,
+    readOldPhoto,
     readQuestions,
     readRedirects,
     readSearchPages,
@@ -539,9 +539,10 @@ describe('the other doors', () => {
         await expect(readAddressesOfOldRecords()).resolves.toEqual(
             new Map([[12, '/over-ons/']]),
         );
-        const photos = await readPhotosByOldAddress();
-        expect([...photos.keys()]).toEqual([OLD_PHOTO]);
-        expect(photos.get(OLD_PHOTO)).toMatchObject({ id: '7' });
+        expect(await readOldPhoto({ oldAddress: OLD_PHOTO })).toMatchObject({
+            id: '7',
+        });
+        expect(await readOldPhoto({ oldAddress: '/unknown.jpg' })).toBeNull();
     });
 });
 

@@ -200,7 +200,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the texts equal those of `src/Helpers/OpeningStatus.php` for each moment
   - Tests: `opening-text.test.ts`: before opening, open, after closing, closed day, day with other hours, tomorrow closed, both clock changes
 
-- [ ] **P05-T023 [P] Notice page**
+- [x] **P05-T023 [P] Notice page**
   - Files: `apps/web/src/components/page/notice-page.tsx`, `notice-sign.tsx`, `apps/web/src/app/(site)/onderdelen/examples/notice.tsx`
   - Does: the page with the hanging sign (`views/notice`): drawing, title, text and one action; the sign turns to its other side after an answer and shakes softly after a refusal; below it "Verder op de site" with menu, shop and contact
   - Lines: `SC-013`
@@ -242,14 +242,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the footer looks as today at 390, 801, 1080 and 1600 pixels, and each switch takes away exactly its own part
   - Tests: `tests/e2e/design-base/footer.spec.ts`: each switch, logo without link, WhatsApp opens in a new tab
 
-- [ ] **P05-T028 Footer fields in the content admin**
+- [x] **P05-T028 Footer fields in the content admin**
   - Files: `apps/web/src/content/globals/footer.ts`
   - Does: the global `footer`, which P06's list maker finds by itself, with Dutch labels and help texts: logos (from `logos`, in order), newsletter title, text and switch, and the group "Instellingen" with the three switches. Start values as today: logo off, partner logos and social links on, form on
   - Lines: `Footer: Footer`, `Footer: Logos`, `Footer: Nieuwsbrief`, `Footer: Nieuwsbrief titel`, `Footer: Nieuwsbrief beschrijving`, `Footer: Nieuwsbriefformulier tonen`, `Footer: Settings`, `Footer: Show Logo`, `Footer: Show Logos`, `Footer: Show Socials`
   - Waits for: P05-T027, P06-T002, P06-T006, P06-T010
   - Done when: the owner can change every field, look at it before publishing and go back to an earlier version
 
-- [ ] **P05-T029 The site's layout**
+- [x] **P05-T029 The site's layout**
   - Files: `apps/web/src/app/(site)/layout.tsx`, `apps/web/src/components/frame/site-frame.tsx`, `frame-data.ts`, `footer-edge.tsx`
   - Does: takes over the first layout of P01, puts the frame inside `PageBase` (T035) and joins it to menus, footer and page links of Payload, and to company with logo, hours, ordering on or off and Thuisbezorgd link of `GET /settings`, with the cache names `menus`, `site`, `settings` and `hours`; an error boundary around each place. `FooterEdge` lets the home page tell bar and footer where its last layer ends
   - Lines: `SC-013`, `Footer: Footer`

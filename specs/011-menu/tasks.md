@@ -119,7 +119,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group B: Order page and lists
 
-- [ ] **P11-T016** [P] Address of a selection
+- [x] **P11-T016** [P] Address of a selection
   - **Files**: `shop/apps/web/src/features/menu/catalogue/selection.ts`, `shop/apps/web/src/features/menu/catalogue/selection.test.ts`
   - **Lines**: FR-001
   - **Waits for**: P11-T015

@@ -221,7 +221,10 @@ const FoundRow = z.object({
     }),
 });
 
-const OldPhotoRow = z.object({ oldAddress: z.string().nullish() });
+const OldPhotoRow = z.object({
+    oldAddress: z.string().nullish(),
+    oldId: z.number().nullish(),
+});
 
 export interface PageSummary {
     readonly address: string;
@@ -871,26 +874,36 @@ export async function readDraft(
     );
 }
 
-export const readPhotosByOldAddress = cache(
-    async (): Promise<ReadonlyMap<string, PhotoView>> => {
-        const photos = await keep('old photos', [], (payload) =>
-            findAll(payload, {
-                collection: 'media',
-                showHiddenFields: true,
-                where: { oldAddress: { exists: true } },
-            }),
-        );
-        return new Map(
-            photos.flatMap((record) => {
-                const { oldAddress } = OldPhotoRow.parse(record);
-                const photo = photoOf(record);
-                return oldAddress && photo
-                    ? [[oldAddress, photo] as const]
-                    : [];
-            }),
-        );
-    },
-);
+const readOldPhotos = cache(async () => {
+    const photos = await keep('old photos', [], (payload) =>
+        findAll(payload, {
+            collection: 'media',
+            showHiddenFields: true,
+            where: {
+                or: [
+                    { oldAddress: { exists: true } },
+                    { oldId: { exists: true } },
+                ],
+            },
+        }),
+    );
+    return photos.map((record) => ({
+        ...OldPhotoRow.parse(record),
+        photo: photoOf(record),
+    }));
+});
+
+export async function readOldPhoto(
+    question: { readonly oldAddress: string } | { readonly oldId: number },
+): Promise<PhotoView | null> {
+    const photos = await readOldPhotos();
+    const found = photos.find((one) =>
+        'oldId' in question
+            ? one.oldId === question.oldId
+            : one.oldAddress === question.oldAddress,
+    );
+    return found?.photo ?? null;
+}
 
 export async function noteUnknownAddress(address: string): Promise<void> {
     const payload = await getPayload({ config, cron: true });

@@ -5,6 +5,7 @@ import { preload } from 'react-dom';
 
 import { SLOTS } from '~/app/(site)/slots';
 import { MessagePlace } from '~/components/messages';
+import { ReportSettings } from '~/features/error-reports';
 
 import { PlaceBoundary } from './place-boundary';
 
@@ -48,7 +49,10 @@ export function PageBase({ children }: { children: ReactNode }) {
             data-scroll-behavior="smooth"
             lang="nl"
         >
-            <head>{Early && <Early />}</head>
+            <head>
+                <ReportSettings />
+                {Early && <Early />}
+            </head>
             <body>
                 {providers.reduceRight(
                     (inside, Provider) => (

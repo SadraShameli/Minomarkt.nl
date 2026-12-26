@@ -60,7 +60,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: Smaller copies of new photos, Photos
   - Waits for: P06-T006
   - Done when: a page shows a photo from Payload and one from a dish through the same component, and no job for copies exists
-- [ ] **P06-T009** Replace a photo everywhere, with tests against a started Medusa.
+- [x] **P06-T009** Replace a photo everywhere, with tests against a started Medusa.
   - Files: `apps/medusa/src/workflows/content/{replace-photo,photo-use}.ts`, `apps/medusa/src/workflows/content/replace-photo.test.ts`, `apps/medusa/src/api/internal/photos/route.ts`, `apps/medusa/src/api/admin/shop/photos/route.ts`, `apps/medusa/src/api/rules/content.ts`, `apps/web/src/app/internal/photos/route.ts`, `apps/web/src/content/hooks/photo-changed.ts`, `apps/web/src/content/hooks/photo-in-use.ts`
   - Holds: number and address of the photo at product images, thumbnails, categories, packages and terms, and at the settings `company.logo` and `restaurant.photo`, which are saved with a version like every setting; undo of each write; the answer where a photo is used; searching photos by name and folder for the dashboard, only for the owner; the mark "nog doorgeven"
   - Lines: FR-055, Photos
@@ -125,7 +125,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055, All content
   - Waits for: P06-T002, P06-T006, P06-T010
   - Done when: both have versions, and a link can only point to a page that is live
-- [ ] **P06-T019** Refresh the site, with unit tests.
+- [x] **P06-T019** Refresh the site, with unit tests.
   - Files: `apps/web/src/app/internal/refresh/route.ts`, `apps/web/src/app/internal/refresh/refresh.test.ts`, `apps/web/src/content/hooks/refresh.ts`, `apps/medusa/src/subscribers/site/refresh.ts`, `apps/medusa/src/subscribers/site/refresh.test.ts`
   - Holds: names only from `cache-names.ts`, also all at once for `refresh-site` of P28; `x-site-key`; a hook for all collections and globals, also after deleting, restoring and the planned job; the two events of Medusa; no error for the person who saves when the refresh fails
   - Lines: FR-055
@@ -143,7 +143,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: All content
   - Waits for: P06-T017
   - Done when: scenario 18 holds in the tests, also after the password was changed
-- [ ] **P06-T022** [P] Clean up old content data, with unit tests.
+- [x] **P06-T022** [P] Clean up old content data, with unit tests.
   - Files: `apps/web/src/app/internal/clean-up/route.ts`, `apps/web/src/app/internal/clean-up/clean-up.test.ts`
   - Holds: unknown addresses after 90 days, finished jobs of Payload after 7 days, photos with the mark "nog doorgeven" sent again
   - Lines: FR-055
@@ -152,7 +152,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 ## Data and tests
 
-- [ ] **P06-T023** [P] Load invented content.
+- [x] **P06-T023** [P] Load invented content.
   - Files: `apps/web/src/content/start-data/{010-photos,020-content,030-pages,040-menus}.ts`
   - Holds: P01's lists of invented pages and photos; folders in folders; a draft, a planned page, a page with a password, a redirect, an unknown address and a block with a dish that is gone
   - Lines: FR-055
