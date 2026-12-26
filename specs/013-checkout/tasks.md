@@ -52,7 +52,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 
 ## Site: shared pieces
 
-- [ ] **P13-T008** [P] Write the texts per code.
+- [x] **P13-T008** [P] Write the texts per code.
   - Files: `apps/web/src/components/problem-text/checkout.ts`, `checkout.test.ts`
   - Holds: text and place (field, message, page) for the groups Ordering, Pickup and Payment and for `busy`
   - Lines: FR-017; FR-019
@@ -177,7 +177,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Waits for: P13-T009
   - Done when: each text of the table "Open or closed" is in a test
 
-- [ ] **P13-T027** [P] Keep the old address of an order working.
+- [x] **P13-T027** [P] Keep the old address of an order working.
   - Files: `apps/web/src/app/(site)/bestelling-ontvangen/[number]/route.ts`, `apps/web/src/app/(site)/bestelling-ontvangen/[number]/route.test.ts`
   - Holds: `/bestelling-ontvangen/<number>/` goes in one permanent step to `/afrekenen/order-received/<number>/`, with only the number and the key; never cached; no referrer
   - Lines: FR-018
