@@ -1,0 +1,404 @@
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import {
+    ChoiceKind,
+    DishAvailability,
+    DishLabel,
+    DishUnit,
+    PriceRule,
+    TermKind,
+} from '@minomarkt/shared/values/catalogue';
+import { describe, expect, it } from 'vitest';
+
+import { assembleCatalogue } from '../../../src/workflows/menu/read-catalogue.ts';
+import type {
+    StoredCatalogue,
+    StoredProduct,
+} from '../../../src/workflows/menu/stored-catalogue.ts';
+
+const NOW = new Date('2027-03-01T12:00:00.000Z');
+const LONG_AGO = new Date('2026-06-01T12:00:00.000Z');
+const LAST_WEEK = new Date('2027-02-22T12:00:00.000Z');
+
+const ROW = { created_at: LONG_AGO, deleted_at: null, updated_at: LONG_AGO };
+
+function makeProduct(
+    id: string,
+    values: Partial<StoredProduct> = {},
+): StoredProduct {
+    return {
+        id,
+        title: id,
+        subtitle: null,
+        description: null,
+        handle: id,
+        weight: null,
+        metadata: null,
+        type: null,
+        images: [],
+        categories: [],
+        tags: [],
+        dish_terms: [],
+        variants: [{ id: `${id}-variant`, sku: null }],
+        ...values,
+    };
+}
+
+function makeDetails(
+    dishId: string,
+    values: Partial<StoredCatalogue['details'][number]> = {},
+): StoredCatalogue['details'][number] {
+    return {
+        ...ROW,
+        id: `${dishId}-details`,
+        product_id: dishId,
+        available: true,
+        position: 0,
+        packaged: null,
+        usage_text: null,
+        deposit_cents: 0,
+        preorder_day: null,
+        order_until: null,
+        unit: DishUnit.Piece,
+        low_stock_at: null,
+        one_per_order: false,
+        mail_note: null,
+        hidden: false,
+        related_title: null,
+        related_text: null,
+        related_button: null,
+        extras: [],
+        allergens_checked_by: null,
+        allergens_checked_at: null,
+        off_until: null,
+        off_by: null,
+        publish_at: null,
+        search_title: null,
+        search_description: null,
+        sales_rank: null,
+        ...values,
+    };
+}
+
+function priceOf(priceCents: number, productId = 'any') {
+    return { offers: [], priceCents, productId };
+}
+
+const NOTHING: StoredCatalogue = {
+    categories: [],
+    choices: [],
+    choiceTermIds: new Map(),
+    details: [],
+    dishChoices: [],
+    dishes: [],
+    dishGroups: [],
+    groups: [],
+    packageDetails: [],
+    packageItems: [],
+    packages: [],
+    priceRows: new Map(),
+    prices: new Map(),
+    stars: [],
+    stock: new Map(),
+    terms: [],
+    vatClasses: new Map(),
+};
+
+const ONE_DISH: StoredCatalogue = {
+    ...NOTHING,
+    dishes: [makeProduct('pizza')],
+    prices: new Map([['pizza-variant', priceOf(1000)]]),
+};
+
+function readOne(stored: Partial<StoredCatalogue>): Dish | undefined {
+    return assembleCatalogue({ ...ONE_DISH, ...stored }, NOW).dishes[0];
+}
+
+describe('a dish', () => {
+    it('is sold out at zero and says how many are left', () => {
+        const stock = (left: number) =>
+            readOne({ stock: new Map([['pizza-variant', left]]) });
+        expect(stock(0)?.availability).toBe(DishAvailability.SoldOut);
+        expect(stock(3)).toMatchObject({
+            availability: DishAvailability.Available,
+            stock: 3,
+        });
+    });
+
+    it('is off with the switch, whatever its stock', () => {
+        const details = [makeDetails('pizza', { available: false })];
+        const stock = new Map([['pizza-variant', 9]]);
+        expect(readOne({ details, stock })?.availability).toBe(
+            DishAvailability.SoldOut,
+        );
+    });
+
+    it('says so when it has no price', () => {
+        const dish = readOne({ prices: new Map() });
+        expect(dish?.availability).toBe(DishAvailability.NoPrice);
+        expect(dish?.priceCents).toBeNull();
+    });
+
+    it('never looks checked without a moment of the check', () => {
+        expect(readOne({})?.allergensChecked).toBe(false);
+        const details = [
+            makeDetails('pizza', { allergens_checked_at: LONG_AGO }),
+        ];
+        expect(readOne({ details })?.allergensChecked).toBe(true);
+    });
+
+    it('keeps the normal price next to the offer', () => {
+        const row = {
+            ...ROW,
+            id: 'row',
+            offer_cents: null,
+            price_cents: 1000,
+            valid_from: LONG_AGO,
+            valid_to: null,
+        };
+        const offer = {
+            ...row,
+            created_at: LAST_WEEK,
+            offer_cents: 800,
+            valid_from: LAST_WEEK,
+        };
+        const dish = readOne({
+            priceRows: new Map([['pizza-variant', [row, offer]]]),
+            prices: new Map([
+                [
+                    'pizza-variant',
+                    {
+                        ...priceOf(1000),
+                        offers: [
+                            { from: LAST_WEEK, offerCents: 800, to: null },
+                        ],
+                    },
+                ],
+            ]),
+        });
+        expect(dish).toMatchObject({
+            offer: { endsAt: null, priceCents: 800, wasCents: 1000 },
+            priceCents: 1000,
+        });
+    });
+
+    it('gets its labels from diet and tag', () => {
+        const dish = readOne({
+            dishes: [
+                makeProduct('pizza', {
+                    dish_terms: [{ id: 'diet' }],
+                    tags: [{ id: 'tag', value: 'Pittig' }],
+                }),
+            ],
+            terms: [
+                {
+                    ...ROW,
+                    id: 'diet',
+                    kind: TermKind.Diet,
+                    name: 'Vegetarisch',
+                    address: 'vegetarisch',
+                    description: null,
+                    drawing: null,
+                    position: 0,
+                    reported_address: null,
+                    old_id: null,
+                },
+            ],
+        });
+        expect(dish?.labels).toEqual([
+            DishLabel.Vegetarian,
+            DishLabel.Spicy,
+        ]);
+    });
+});
+
+describe('the order of dishes', () => {
+    it('is their position and then their old number', () => {
+        const numbered = (id: string, number: string) =>
+            makeProduct(id, { metadata: { google_id: number } });
+        const { dishes } = assembleCatalogue(
+            {
+                ...NOTHING,
+                details: [makeDetails('last', { position: 5 })],
+                dishes: [
+                    numbered('last', '1'),
+                    numbered('third', '1010'),
+                    makeProduct('prod_new'),
+                    numbered('second', '95'),
+                ],
+            },
+            NOW,
+        );
+        expect(dishes.map(({ id }) => id)).toEqual([
+            'second',
+            'third',
+            'prod_new',
+            'last',
+        ]);
+    });
+});
+
+describe('the choices of a dish', () => {
+    const group = {
+        ...ROW,
+        id: 'sauce',
+        title: 'Saus',
+        staff_name: 'Saus bij pizza',
+        help_text: null,
+        kind: ChoiceKind.Single,
+        required: true,
+        minimum: 0,
+        maximum: 0,
+        shown_when_group_id: null,
+        shown_when_choice_ids: [],
+        position: 0,
+        old_id: null,
+    };
+    const choice = {
+        ...ROW,
+        id: 'garlic',
+        group_id: 'sauce',
+        label: 'Knoflook',
+        short_text: null,
+        variant_id: 'garlic-variant',
+        preselected: false,
+        available: true,
+        off_until: null,
+        off_by: null,
+        position: 0,
+        old_short_name: null,
+    };
+    const own = {
+        ...ROW,
+        id: 'own',
+        product_id: 'pizza',
+        choice_id: 'garlic',
+        available: null,
+        price_cents: null,
+        label: null,
+        variant_id: null,
+        off_until: null,
+        off_by: null,
+    };
+
+    function readChoice(
+        change: Partial<typeof own> | object = {},
+        stock: [string, number][] = [],
+    ) {
+        const dish = readOne({
+            choices: [choice],
+            dishChoices: [{ ...own, ...change }],
+            dishGroups: [
+                {
+                    ...ROW,
+                    id: 'pizza-sauce',
+                    group_id: 'sauce',
+                    position: 0,
+                    product_id: 'pizza',
+                },
+            ],
+            groups: [group],
+            prices: new Map([
+                ['pizza-variant', priceOf(1000)],
+                ['garlic-variant', priceOf(75)],
+            ]),
+            stock: new Map(stock),
+        } as Partial<StoredCatalogue>);
+        return { choice: dish?.choiceGroups[0]?.choices[0], dish };
+    }
+
+    it('follow the group when nothing differs', () => {
+        expect(readChoice().choice).toMatchObject({
+            available: true,
+            label: 'Knoflook',
+            priceCents: 75,
+            startAnswer: true,
+        });
+    });
+
+    it('take the price and label of the dish, also a price of zero', () => {
+        const change = { label: 'Extra knoflook', price_cents: 0 };
+        expect(readChoice(change).choice).toMatchObject({
+            label: 'Extra knoflook',
+            priceCents: 0,
+        });
+    });
+
+    it.each([
+        ['switched off at the dish', { available: false }, []],
+        ['out of its own stock', { variant_id: 'own-variant' }, [
+            ['garlic-variant', 5],
+            ['own-variant', 0],
+        ]],
+        ['out of stock everywhere', {}, [['garlic-variant', 0]]],
+    ] satisfies [string, object, [string, number][]][])(
+        'switch the dish off when the only answer is %s',
+        (_, change, stock) => {
+            const { choice: answer, dish } = readChoice(change, stock);
+            expect(answer?.available).toBe(false);
+            expect(dish?.availability).toBe(DishAvailability.SoldOut);
+        },
+    );
+});
+
+describe('a package', () => {
+    function readPackage(stored: Partial<StoredCatalogue> = {}) {
+        return assembleCatalogue(
+            {
+                ...ONE_DISH,
+                packageDetails: [
+                    {
+                        ...ROW,
+                        id: 'details',
+                        product_id: 'pack',
+                        subtitle: null,
+                        square_photo: null,
+                        price_rule: PriceRule.Percent,
+                        value: 1250,
+                        position: 0,
+                        publish_at: null,
+                        search_title: null,
+                        search_description: null,
+                        sales_rank: null,
+                    },
+                ],
+                packageItems: ['one', 'two'].map((id, position) => ({
+                    ...ROW,
+                    amount: 2,
+                    id,
+                    package_id: 'pack',
+                    position,
+                    product_id: 'pizza',
+                })),
+                packages: [makeProduct('pack')],
+                ...stored,
+            },
+            NOW,
+        ).packages[0];
+    }
+
+    it('has the price of its rule', () => {
+        expect(readPackage()).toMatchObject({
+            available: true,
+            dishesCents: 4000,
+            priceCents: 3500,
+            savingCents: 500,
+        });
+    });
+
+    it.each([
+        ['is off', { details: [makeDetails('pizza', { available: false })] }],
+        ['has too few left', { stock: new Map([['pizza-variant', 3]]) }],
+    ])('names the dish that %s', (_, stored) => {
+        expect(readPackage(stored)).toMatchObject({
+            available: false,
+            unavailableDishIds: ['pizza'],
+        });
+    });
+
+    it('has no price when a dish is no longer on the site', () => {
+        expect(readPackage({ dishes: [] })).toMatchObject({
+            available: false,
+            priceCents: null,
+        });
+    });
+});

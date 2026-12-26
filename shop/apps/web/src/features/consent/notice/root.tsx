@@ -1,0 +1,150 @@
+'use client';
+
+import { MeasuringChoice } from '@minomarkt/shared/values/people';
+import { AnimatePresence } from 'motion/react';
+import { usePathname } from 'next/navigation';
+import {
+    useEffect,
+    useEffectEvent,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from 'react';
+
+import {
+    followOrigin,
+    LinkClicks,
+    measureFlash,
+    PageSpeed,
+} from '~/features/measuring';
+
+import type { Choice, Consent } from '../choice';
+
+import { saveChoice, startConsent, useConsent } from '../consent';
+import { ConsentNotice } from './cards';
+import { CONSENT_OPENER_MARK } from './opener-mark';
+import { savedText } from './texts';
+
+const FIRST_LINK = 'header a[href]';
+
+type Props = {
+    readonly deliveryUrl: string;
+    readonly policyAddress: string;
+};
+
+function neverChanges(): () => void {
+    return () => undefined;
+}
+
+function choiceOf({ marketing, statistics }: Consent): Choice | null {
+    return statistics === MeasuringChoice.NotChosen ||
+        marketing === MeasuringChoice.NotChosen
+        ? null
+        : {
+              marketing: marketing === MeasuringChoice.Yes,
+              statistics: statistics === MeasuringChoice.Yes,
+          };
+}
+
+function isSameChoice(one: Choice | null, other: Choice | null): boolean {
+    return (
+        one?.marketing === other?.marketing &&
+        one?.statistics === other?.statistics
+    );
+}
+
+function withoutSlash(path: string): string {
+    return path.replace(/\/$/, '');
+}
+
+export function ConsentRoot({ deliveryUrl, policyAddress }: Props) {
+    const path = usePathname();
+    const choice = choiceOf(useConsent());
+    const isInBrowser = useSyncExternalStore(
+        neverChanges,
+        () => true,
+        () => false,
+    );
+    const [isAnswered, setIsAnswered] = useState(false);
+    const [openedWith, setOpenedWith] = useState<Choice | null>(null);
+    const [status, setStatus] = useState('');
+    const opener = useRef<HTMLElement | null>(null);
+
+    const isManaged = openedWith !== null && isSameChoice(openedWith, choice);
+    const isAsking = choice === null && !isAnswered;
+
+    const open = useEffectEvent((event: MouseEvent): void => {
+        const pressed =
+            event.target instanceof Element
+                ? event.target.closest<HTMLElement>(`[${CONSENT_OPENER_MARK}]`)
+                : null;
+        if (pressed === null) {
+            return;
+        }
+        event.preventDefault();
+        opener.current = pressed;
+        setStatus('');
+        setIsAnswered(false);
+        setOpenedWith(choice);
+    });
+
+    useEffect(() => {
+        startConsent();
+        return followOrigin();
+    }, []);
+
+    useEffect(() => {
+        measureFlash();
+    }, [path]);
+
+    useEffect(() => {
+        const press = (event: MouseEvent): void => open(event);
+        document.addEventListener('click', press);
+        return () => document.removeEventListener('click', press);
+    }, []);
+
+    const save = (chosen: Choice): void => {
+        saveChoice(chosen);
+        setIsAnswered(true);
+        setOpenedWith(null);
+        setStatus(savedText(chosen));
+    };
+
+    const giveFocusBack = (): void => {
+        const active = document.activeElement;
+        if (active !== null && active !== document.body) {
+            return;
+        }
+        const target = opener.current?.checkVisibility({
+            visibilityProperty: true,
+        })
+            ? opener.current
+            : document.querySelector<HTMLElement>(FIRST_LINK);
+        target?.focus({ preventScroll: true });
+        opener.current = null;
+    };
+
+    return (
+        <>
+            <LinkClicks deliveryUrl={deliveryUrl} />
+            <PageSpeed />
+            <p className="sr-only" role="status">
+                {status}
+            </p>
+            <AnimatePresence onExitComplete={giveFocusBack}>
+                {isInBrowser && (isManaged || isAsking) && (
+                    <ConsentNotice
+                        isCookieDrawn={
+                            withoutSlash(path) === withoutSlash(policyAddress)
+                        }
+                        key="notice"
+                        onClose={() => setOpenedWith(null)}
+                        onSave={save}
+                        policyAddress={policyAddress}
+                        present={isManaged ? choice : null}
+                    />
+                )}
+            </AnimatePresence>
+        </>
+    );
+}

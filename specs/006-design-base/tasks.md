@@ -96,7 +96,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Messages
 
-- [ ] **P05-T010 [P] Messages on screen**
+- [x] **P05-T010 [P] Messages on screen**
   - Files: `apps/web/src/components/ui/toast.tsx`, `apps/web/src/components/messages/messages.ts`, `message-place.tsx`, `index.ts`, `apps/web/src/app/(site)/onderdelen/examples/messages.tsx`
   - Does: `showMessage`, `replaceMessages`, `showMissingPart` and the place, by the table "Messages" of the plan: kinds, time, same message once, at most 4, undo, photo, link, tilted stack, count button, reading out, place above bar, window, field and keyboard, texts through `unbroken`, and the message for a part that could not be loaded
   - Lines: `SC-013`
@@ -168,7 +168,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Page parts
 
-- [ ] **P05-T019 [P] Panels, title and opening**
+- [x] **P05-T019 [P] Panels, title and opening**
   - Files: `apps/web/src/components/page/panels.tsx`, `page-title.tsx`, `words.tsx`, `page-opening.tsx`, `trail.tsx`, `arrow-link.tsx`, `page-actions.tsx`, `parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/openings.tsx`
   - Does: panels with their tones, order and the colour of the last panel under the footer; the title that fits by its longest word and its number of letters, in which "e-mail" never breaks at its hyphen; the opening in four layouts with its places; breadcrumb, links and actions
   - Lines: `SC-013`

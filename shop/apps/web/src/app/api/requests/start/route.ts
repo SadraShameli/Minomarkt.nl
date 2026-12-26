@@ -1,5 +1,6 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+
 import { noteRequestStart } from '~/server/shop';
-import { isProblem } from '~/server/shop-shapes';
 
 import { NEVER_KEPT, refuse } from '../refuse';
 

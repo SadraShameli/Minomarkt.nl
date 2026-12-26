@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+
+import { readProblem } from '../../../src/lib/problem.ts';
+import { NEW_NOTES } from '../../../src/workflows/cart/read-cart.ts';
+import { planDetails } from '../../../src/workflows/cart/set-details.ts';
+import { cartWith, rowOf } from './shop-cart.ts';
+
+const NOW = new Date('2026-12-30T12:00:00.000Z');
+const SATURDAY = { day: '2027-01-02', start: '17:00', end: '17:15' };
+
+type Ordering = Parameters<typeof planDetails>[2];
+
+const ORDERING: Ordering = {
+    payMethods: ['ideal'],
+    vatDay: 'order_day',
+    waysToPay: ['online', 'cash'],
+};
+const BY_PICKUP_DAY: Ordering = { ...ORDERING, vatDay: 'pickup_day' };
+
+const cart = cartWith([rowOf('soup')], {
+    email: 'gast@example.test',
+    phone: '0612345678',
+});
+const cartWithCoupon = {
+    ...cart,
+    notes: { ...NEW_NOTES, discountOrder: ['TIEN'] },
+};
+
+describe('the details of a cart', () => {
+    it('change one by one and leave the rest alone', () => {
+        expect(planDetails(cart, { firstName: 'Test' }, ORDERING, NOW)).toEqual(
+            {
+                contact: {
+                    shipping_address: { first_name: 'Test', id: 'address_1' },
+                },
+                notes: {},
+                refresh: 'none',
+            },
+        );
+        expect(
+            planDetails(
+                cart,
+                { method: null, note: 'Graag warm', way: 'cash' },
+                ORDERING,
+                NOW,
+            ),
+        ).toEqual({
+            contact: {},
+            notes: { method: null, note: 'Graag warm', way: 'cash' },
+            refresh: 'none',
+        });
+    });
+
+    it('take an emptied address away', () => {
+        const { contact } = planDetails(cart, { email: '' }, ORDERING, NOW);
+        expect(contact).toEqual({ email: null });
+    });
+
+    it.each([{ method: 'paypal' }, { way: 'cash' }] as const)(
+        'refuse %j when that way is off',
+        (details) => {
+            const onlyIdeal: Ordering = { ...ORDERING, waysToPay: ['online'] };
+            let problem = null;
+            try {
+                planDetails(cart, details, onlyIdeal, NOW);
+            } catch (error) {
+                problem = readProblem(error);
+            }
+            expect(problem?.code).toBe('payment_not_possible');
+        },
+    );
+});
+
+describe('calculating again', () => {
+    it('makes new VAT lines when the pickup day counts and changes', () => {
+        const refreshOf = (
+            ordering: Ordering,
+            day: string,
+            chosen: typeof cart = cart,
+        ) =>
+            planDetails(
+                chosen,
+                { pickup: { ...SATURDAY, day } },
+                ordering,
+                NOW,
+            ).refresh;
+        expect(refreshOf(ORDERING, SATURDAY.day)).toBe('none');
+        expect(refreshOf(BY_PICKUP_DAY, SATURDAY.day)).toBe('vat');
+        expect(refreshOf(BY_PICKUP_DAY, '2026-12-30')).toBe('none');
+        expect(
+            refreshOf(BY_PICKUP_DAY, SATURDAY.day, {
+                ...cart,
+                notes: { ...NEW_NOTES, pickup: SATURDAY },
+            }),
+        ).toBe('none');
+    });
+
+    it('asks the coupons again for another person', () => {
+        const refreshOf = (details: { email?: string; phone?: string }) =>
+            planDetails(cartWithCoupon, details, ORDERING, NOW).refresh;
+        expect(refreshOf({ email: 'ander@example.test' })).toBe('coupons');
+        expect(refreshOf({ phone: '0687654321' })).toBe('coupons');
+        expect(refreshOf({ email: 'gast@example.test' })).toBe('none');
+        expect(
+            planDetails(cart, { email: '' }, ORDERING, NOW).refresh,
+        ).toBe('none');
+    });
+});

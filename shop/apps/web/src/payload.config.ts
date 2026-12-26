@@ -9,7 +9,17 @@ import { buildConfig } from 'payload';
 import sharp from 'sharp';
 
 import { ADMIN_TEXTS } from '~/content/admin/texts';
+import { articles } from '~/content/collections/articles';
+import { logos } from '~/content/collections/logos';
 import { media } from '~/content/collections/media';
+import { menuDesigns } from '~/content/collections/menu-designs';
+import { menus } from '~/content/collections/menus';
+import { pages } from '~/content/collections/pages';
+import { questionGroups } from '~/content/collections/question-groups';
+import { questions } from '~/content/collections/questions';
+import { quotes } from '~/content/collections/quotes';
+import { topics } from '~/content/collections/topics';
+import { unknownAddresses } from '~/content/collections/unknown-addresses';
 import { users } from '~/content/collections/users';
 import { FOLDER_SETTINGS } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
@@ -54,7 +64,20 @@ export default buildConfig({
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },
         user: users.slug,
     },
-    collections: [media, users],
+    collections: [
+        pages,
+        articles,
+        topics,
+        questions,
+        questionGroups,
+        quotes,
+        logos,
+        menus,
+        menuDesigns,
+        media,
+        unknownAddresses,
+        users,
+    ],
     cors: [],
     csrf: [environment.SITE_ADDRESS],
     db: postgresAdapter({

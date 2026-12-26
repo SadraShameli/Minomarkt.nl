@@ -3,6 +3,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Settings } from '@minomarkt/shared/settings/groups';
+import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime, OtherDay } from '@minomarkt/shared/shapes/pickup';
 import { PickupDay } from '@minomarkt/shared/shapes/pickup';
 import { BookingState } from '@minomarkt/shared/values/order';
@@ -16,10 +17,7 @@ import type { TimeSpan } from '../../../src/modules/pickup/count.ts';
 import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
 import type { DaysRequest } from '../../../src/modules/pickup/service.ts';
 import { offerDays } from '../../../src/modules/pickup/times.ts';
-import {
-    type PickupForCart,
-    readPickupForCart,
-} from '../../../src/workflows/checkout/read-pickup-for-cart.ts';
+import { readPickupForCart } from '../../../src/workflows/checkout/read-pickup-for-cart.ts';
 
 const { saved } = vi.hoisted(() => ({
     saved: {} as Record<string, Record<string, unknown>>,

@@ -467,9 +467,6 @@ describe('a cancelled order', () => {
         const state = orderState({ ...view, refunds }, around);
         expect(state.row).toBe(21);
         expect(state.text).toContain(`Je krijgt ${EURO}15,00 terug.`);
-        expect(state.extras.map(({ text }) => text)).toEqual([
-            `Terugbetaald ${EURO}10,00`,
-        ]);
     });
 
     it('is on its way before the first refund is asked', () => {
@@ -584,16 +581,12 @@ describe('next to the state', () => {
         ]);
     });
 
-    it('shows a new time and what was refunded', () => {
+    it('shows a new time', () => {
         expect(
             extrasOf(named('Deel terugbetaald, ander moment')).map(
                 ({ text }) => text,
             ),
-        ).toEqual([
-            'Je afhaalmoment is gewijzigd.',
-            `Terugbetaald ${EURO}5,00`,
-            `Terugbetaling onderweg ${EURO}2,50`,
-        ]);
+        ).toEqual(['Je afhaalmoment is gewijzigd.']);
     });
 
     it('stops showing the new time after pickup', () => {

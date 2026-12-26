@@ -6,7 +6,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. "Lines" of th
 
 ## Group A: Frame of the settings
 
-- [ ] **P28-T001** **Rules and texts.** `api/rules/settings.ts`, `admin/i18n/settings.ts` (both made empty by P03). Every address of this part with its role, action and limit; the Dutch names of groups, actions and results.
+- [x] **P28-T001** **Rules and texts.** `api/rules/settings.ts`, `admin/i18n/settings.ts` (both made empty by P03). Every address of this part with its role, action and limit; the Dutch names of groups, actions and results.
   - Lines: FR-039
   - Waits for: nothing
   - Done when: a staff member is refused on every address of this part except the messages of the status page
