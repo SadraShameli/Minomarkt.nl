@@ -57,6 +57,7 @@ export const requests: PartRules = {
         },
         {
             address: '/admin/shop/requests/:id/read',
+            limit: [LimitName.AdminPersonalData],
             method: Method.Post,
             role: Access.Staff,
         },
