@@ -73,12 +73,14 @@ describe('CartNotices', () => {
         );
     });
 
-    it('says what went away since last time', () => {
-        const shown = text({ changes: [GONE, LOST_COUPON] });
-        expect(shown).toContain('Kapsalon is niet meer beschikbaar.');
-        expect(shown).toContain(
+    it('says which coupon went away since last time', () => {
+        expect(text({ changes: [LOST_COUPON] })).toContain(
             'Kortingscode "ZOMER10" is uit je winkelmandje gehaald',
         );
+    });
+
+    it('leaves a dish that is gone to its own line', () => {
+        expect(text({ changes: [GONE] })).toBe('');
     });
 
     it('leaves a coupon that falls away now to the messages', () => {
