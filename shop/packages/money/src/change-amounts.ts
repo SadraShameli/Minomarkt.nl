@@ -42,10 +42,11 @@ function keepRefunded(
     newLine: LineAmounts | undefined,
 ): LineAmounts | null {
     const { refunded, refundedPieces } = oldLine;
-    const pieces = newLine?.pieces ?? 0;
-    if (pieces < refundedPieces) {
+    const wantedPieces = newLine?.pieces ?? 0;
+    if (oldLine.part === AmountPart.Goods && wantedPieces < refundedPieces) {
         throw new RangeError('refunded_piece_cannot_be_removed');
     }
+    const pieces = Math.max(wantedPieces, refundedPieces);
     if (newLine !== undefined && newLine.netCents >= refunded.netCents) {
         const netLeft = newLine.netCents - refunded.netCents;
         const vatCents = Math.max(
@@ -54,6 +55,7 @@ function keepRefunded(
         );
         return {
             ...newLine,
+            pieces,
             vatCents,
             baseCents: newLine.netCents - vatCents,
         };
