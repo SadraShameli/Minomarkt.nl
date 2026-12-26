@@ -112,13 +112,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T004; P17-T010, T012
   - Done when: A number that does not exist is named; the customers part appears only for the owner; a search word is never in a button
 
-- [ ] **P17-T018** [P] `/notitie` and `/notities` with the form
+- [x] **P17-T018** [P] `/notitie` and `/notities` with the form
   - Files: `shop/apps/medusa/src/telegram/commands/notitie.ts`, `shop/apps/medusa/src/telegram/commands/notities.ts`, `shop/apps/medusa/src/telegram/forms/note.ts`, `shop/apps/medusa/src/telegram/forms/note.test.ts`
   - Lines: /notitie; /notities
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T003; P17-T008, T010
   - Done when: A note of 1,001 characters is refused with the limit; `/notities` also shows the lines of the shop itself, as "systeem"; the person and channel are saved with it
 
-- [ ] **P17-T019** [P] `/opgehaald`: tick, check, confirm
+- [x] **P17-T019** [P] `/opgehaald`: tick, check, confirm
   - Files: `shop/apps/medusa/src/telegram/commands/opgehaald.ts`, `shop/apps/medusa/src/telegram/screens/hand-over-many.ts`, `shop/apps/medusa/src/telegram/screens/hand-over-many.test.ts`
   - Lines: /opgehaald
   - Waits for: P02-T001 to T011, T051; P03-T010, T012, T019; P17-T007, T010
