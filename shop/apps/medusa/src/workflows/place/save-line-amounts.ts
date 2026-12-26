@@ -47,6 +47,7 @@ export function orderedLineOf(row: LineRow): OrderedLine {
             baseCents: row.refunded_net_cents - row.refunded_vat_cents,
             vatCents: row.refunded_vat_cents,
         },
+        refundedCoupons: [],
     };
 }
 

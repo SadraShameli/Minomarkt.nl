@@ -188,11 +188,11 @@ class PathOrder {
         target: RefundTarget,
         state: RefundState = RefundState.Requested,
     ): Refund[] {
-        const { openCents, paymentsNewestFirst } = this.sums;
+        const { owedDifferenceCents, paymentsNewestFirst } = this.sums;
         const amounts = refundAmounts({
             lines: this.lines,
             target,
-            owedCents: Math.max(0, -openCents),
+            owedCents: owedDifferenceCents,
             paymentsNewestFirst,
             points: { earned: 0, spent: 0 },
         });

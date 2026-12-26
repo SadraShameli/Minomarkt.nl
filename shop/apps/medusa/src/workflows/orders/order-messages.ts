@@ -8,10 +8,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import type { CustomerOrder, ShopOrder } from '@minomarkt/emails/lib/values';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import {
-    MessageKind,
-    MessageResult,
-} from '@minomarkt/shared/values/message-kinds';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     type OrderState,
     PaymentOutcome,
@@ -20,10 +17,9 @@ import {
 import { readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
-import { queueMessage } from '../messages/queue-message.ts';
+import { SubjectType } from '../messages/person-message.ts';
+import { MESSAGE_OFF, queueMessage } from '../messages/queue-message.ts';
 import { readOrder } from '../staff-orders/read/read-order.ts';
-
-const QUEUED_OFF = 'off';
 
 export interface OrderAddresses {
     readonly address: string;
@@ -37,10 +33,6 @@ export interface MessageOrder {
     readonly shop: ShopOrder;
     readonly payAddress: string;
 }
-
-type ConfirmationKind =
-    | typeof MessageKind.OrderConfirmed
-    | typeof MessageKind.OrderReceivedShort;
 
 export function orderAddresses(
     number: string,
@@ -119,47 +111,38 @@ export const readMessageOrderStep = createStep(
     ) => new StepResponse(await readMessageOrder(container, orderId, state)),
 );
 
-function queueOrderMail(
-    order: WorkflowData<MessageOrder>,
-    kind: ConfirmationKind,
-) {
-    return queueMessage(
-        transform({ order }, ({ order: { customer, orderId } }) => ({
-            key: `order:${orderId}:${kind}`,
-            kind,
-            subject: { type: 'order', id: orderId },
-            values: { order: customer },
-        })),
-    ).config({ name: `queue-${kind.replaceAll('_', '-')}` });
-}
-
 export function queueConfirmation(order: WorkflowData<MessageOrder>): void {
-    const confirmed = queueOrderMail(order, MessageKind.OrderConfirmed);
-    const short = when(
+    const mail = transform({ order }, ({ order: { customer, orderId } }) => ({
+        subject: { type: SubjectType.Order, id: orderId },
+        values: { order: customer },
+        smsValues: {
+            address: customer.address,
+            late: customer.late,
+            name: customer.contact.firstName,
+            number: customer.number,
+            pickup: customer.pickup,
+        },
+    }));
+    const confirmed = queueMessage(
+        transform({ mail }, ({ mail: { subject, ...content } }) => ({
+            ...content,
+            subject,
+            key: `order:${subject.id}:${MessageKind.OrderConfirmed}`,
+            kind: MessageKind.OrderConfirmed,
+        })),
+    ).config({ name: 'queue-order-confirmed' });
+    when(
         'confirmation-is-off',
         { confirmed },
-        (queued) => queued.confirmed === QUEUED_OFF,
-    ).then(() => queueOrderMail(order, MessageKind.OrderReceivedShort));
-    when(
-        'confirmation-has-no-address',
-        { confirmed, short },
-        (queued) =>
-            queued.confirmed === MessageResult.NoAddress ||
-            queued.short === MessageResult.NoAddress,
+        (queued) => queued.confirmed === MESSAGE_OFF,
     ).then(() => {
         queueMessage(
-            transform({ order }, ({ order: { customer, orderId } }) => ({
-                key: `order:${orderId}:${MessageKind.OrderConfirmedSms}`,
-                kind: MessageKind.OrderConfirmedSms,
-                subject: { type: 'order', id: orderId },
-                values: {
-                    address: customer.address,
-                    late: customer.late,
-                    name: customer.contact.firstName,
-                    number: customer.number,
-                    pickup: customer.pickup,
-                },
+            transform({ mail }, ({ mail: { subject, values } }) => ({
+                subject,
+                values,
+                key: `order:${subject.id}:${MessageKind.OrderReceivedShort}`,
+                kind: MessageKind.OrderReceivedShort,
             })),
-        ).config({ name: 'queue-order-confirmed-sms' });
+        ).config({ name: 'queue-order-received-short' });
     });
 }
