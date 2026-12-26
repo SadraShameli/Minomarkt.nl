@@ -6,21 +6,36 @@ import { DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+    describeApplications,
+    Place,
+    Program,
+} from '../../../../../infra/release/applications.ts';
 import { LEDGER_MODULE } from '../../../src/modules/ledger/index.ts';
 import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
 import { PRINTING_MODULE } from '../../../src/modules/printing/index.ts';
 import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
 import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
-import { readShopState } from '../../../src/workflows/running/read-shop-state.ts';
+import {
+    readShopState,
+    REDIS_MEMORY_BYTES,
+} from '../../../src/workflows/running/read-shop-state.ts';
 
 const mocks = vi.hoisted(() => ({
+    askMonitor: vi.fn(),
     get: vi.fn(),
+    readMemoryShares: vi.fn(),
+    readRedisMemory: vi.fn(),
     readBackupState: vi.fn(),
     readMenu: vi.fn(),
     readMethods: vi.fn(),
     statfs: vi.fn(),
 }));
 
+vi.mock('@minomarkt/observing/memory', () => ({
+    readMemoryShares: mocks.readMemoryShares,
+    readRedisMemory: mocks.readRedisMemory,
+}));
 vi.mock('node:fs/promises', () => ({ statfs: mocks.statfs }));
 vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
     loadJobs: async () => [{ config: { name: 'messages' } }],
@@ -43,6 +58,7 @@ vi.mock('../../../src/workflows/menu/read-menu.ts', () => ({
     readMenu: mocks.readMenu,
 }));
 vi.mock('../../../src/workflows/running/read-backup-state.ts', () => ({
+    askMonitor: mocks.askMonitor,
     readBackupState: mocks.readBackupState,
 }));
 
@@ -95,6 +111,9 @@ beforeEach(() => {
     }
     lastJobRuns.mockResolvedValue([run(1, true)]);
     raw.mockResolvedValue({});
+    mocks.askMonitor.mockResolvedValue([{ share: '0.5' }]);
+    mocks.readMemoryShares.mockResolvedValue([0.4]);
+    mocks.readRedisMemory.mockResolvedValue(1);
     mocks.get.mockResolvedValue('{}');
     mocks.readBackupState.mockResolvedValue({
         changes: good,
@@ -229,5 +248,30 @@ describe('what keeps failing', () => {
             disk: PartCheck.NotGood,
             worker: PartCheck.NotGood,
         });
+    });
+});
+
+describe('the memory', () => {
+    it.each([
+        ['a program', () => mocks.readMemoryShares.mockResolvedValue([0.9])],
+        [
+            'PostgreSQL',
+            () => mocks.askMonitor.mockResolvedValue([{ share: '0.95' }]),
+        ],
+        [
+            'Redis',
+            () => mocks.readRedisMemory.mockResolvedValue(REDIS_MEMORY_BYTES),
+        ],
+    ])('is not good when %s has almost reached its limit', async (_, fill) => {
+        expect(await readPart(ShopPart.Memory)).toBe(PartCheck.Good);
+        fill();
+        expect(await readPart(ShopPart.Memory)).toBe(PartCheck.NotGood);
+    });
+
+    it('compares Redis with the limit it has in Dokploy', () => {
+        const redis = describeApplications(Place.Live).find(
+            ({ program }) => program === Program.Redis,
+        );
+        expect(REDIS_MEMORY_BYTES).toBe(redis?.memoryBytes);
     });
 });

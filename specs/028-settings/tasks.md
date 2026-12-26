@@ -136,7 +136,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-039; "Newsletter, search, Google menu, error reports"
   - Waits for: P28-T028, P28-T021, P04-T012
   - Done when: urgent things stand on top in words with what to do, the owner can try a failed message again, stopped jobs stand on top, and nothing is red
-- [ ] **P28-T041** [P] **Try a message again.** `api/admin/shop/messages/[id]/retry/route.ts`, `retry.test.ts`. Starts `send-message` of P04 for one row that failed, action `message.retry`, owner only.
+- [x] **P28-T041** [P] **Try a message again.** `api/admin/shop/messages/[id]/retry/route.ts`, `retry.test.ts`. Starts `send-message` of P04 for one row that failed, action `message.retry`, owner only.
   - Lines: FR-039
   - Waits for: P28-T001
   - Done when: the tests cover a staff member who is refused, a message that was sent already (`already_done`), one that is no longer useful, and two presses that send once
@@ -158,7 +158,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
 
 Each command is one file in `scripts/shop/`, with its test next to it, and only starts what the plan's table names. The runner finds a command by the name of its file. `mails.ts` in that folder is P20's (P20-T018).
 
-- [ ] **P28-T030** **The runner.** `scripts/shop.ts`, `scripts/shop-runner/runner.ts`, `scripts/shop-runner/print-table.ts`, `scripts/shop-runner/runner.test.ts`.
+- [x] **P28-T030** **The runner.** `scripts/shop.ts`, `scripts/shop-runner/runner.ts`, `scripts/shop-runner/print-table.ts`, `scripts/shop-runner/runner.test.ts`.
   - Lines: "Commands that send can also run without sending"
   - Waits for: P28-T001
   - Done when: the tests cover `test`, `confirm`, `person`, a role that is too low, an unknown word, and a command file that sends without a `test`, which stops the runner

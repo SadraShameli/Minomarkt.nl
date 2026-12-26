@@ -15,6 +15,7 @@ import {
     type PackageState,
     partsOf,
     pricePerPackage,
+    settlePackage,
     startPackage,
     withStepState,
 } from '~/features/dish/package-state';
@@ -205,5 +206,32 @@ describe('changing a package', () => {
         expect(lost.current).toBe(0);
         expect(chosenAt(lost, 0)).toEqual([]);
         expect(firstFaultyStep(lost, 2, [])?.groupId).toBe('sauce');
+    });
+
+    it('keeps the same choice of another dish, where it is not off', () => {
+        const dishes = [
+            sampleDish('kapsalon', { choiceGroups: [SAUCE] }),
+            sampleDish('wrap', { choiceGroups: [SAUCE] }),
+        ];
+        const items = dishes.map(({ id }, position) => ({
+            dishId: id,
+            id,
+            pieces: 1,
+            position,
+        }));
+        const start = startPackage(partsOf({ items }, dishes), []);
+        const chosen = choose(choose(start, 0, 'garlic'), 1, 'garlic');
+        const off = { choiceId: 'garlic', dishId: 'wrap' };
+        const lost = settlePackage(
+            losePackageChoice(chosen, { ...off, groupId: 'sauce' }, []),
+            [off],
+            [],
+        );
+        expect(chosenAt(lost, 0)).toEqual(['garlic']);
+        expect(chosenAt(lost, 1)).toEqual([]);
+        expect(lost.current).toBe(1);
+        expect(
+            firstFaultyStep(choose(lost, 1, 'samba'), 2, []),
+        ).toBeNull();
     });
 });

@@ -1,4 +1,5 @@
 @import '@minomarkt/theme/index.css';
 @import 'shadcn/tailwind.css';
+@import '../features/menu-designs/designs.css';
 
 @custom-variant dark (&:is(.dark *));

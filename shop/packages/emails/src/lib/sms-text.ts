@@ -56,7 +56,7 @@ export function greeting(name: string): string {
         : 'Hallo!';
 }
 
-export function shortenToFit(
+function shortenToFit(
     text: string,
     write: (part: string, isShortened: boolean) => string,
 ): string {
@@ -73,4 +73,30 @@ export function shortenToFit(
         letters.pop();
     }
     return write(letters.join('').trimEnd(), true);
+}
+
+function aboutOrder(note: string, number: string, shopName: string): string {
+    return `Bericht van ${simpleLetters(shopName)} over bestelling ${number}: ${note}`;
+}
+
+export function noteFits(
+    note: string,
+    number: string,
+    shopName: string,
+): boolean {
+    const text = aboutOrder(simpleLetters(note), number, shopName);
+    return countParts(text) <= MOST_PARTS;
+}
+
+export function noteText(
+    note: string,
+    number: string,
+    { name, phone }: { readonly name: string; readonly phone: string },
+): string {
+    return shortenToFit(simpleLetters(note), (text, isShortened) => {
+        const about = aboutOrder(text, number, name);
+        return isShortened
+            ? `${about}... Bel ons voor de rest: ${phone}`
+            : about;
+    });
 }

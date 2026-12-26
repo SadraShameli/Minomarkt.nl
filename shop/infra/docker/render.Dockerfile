@@ -24,7 +24,7 @@ COPY tsconfig.json ./
 COPY infra/docker/health.sh ./infra/docker/
 COPY packages/shared/src ./packages/shared/src
 COPY packages/observing/src ./packages/observing/src
-COPY apps/render/tsconfig.json ./apps/render/
+COPY apps/render/instrument.ts apps/render/tsconfig.json ./apps/render/
 COPY apps/render/src ./apps/render/src
 ARG SHOP_COMMIT
 RUN test -n "$SHOP_COMMIT"
@@ -40,4 +40,4 @@ EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=1m --start-interval=2s --retries=3 \
     CMD ["infra/docker/health.sh"]
 ENTRYPOINT ["tini", "--"]
-CMD ["bun", "apps/render/src/server.ts"]
+CMD ["bun", "--preload", "./apps/render/instrument.ts", "apps/render/src/server.ts"]
