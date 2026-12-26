@@ -121,6 +121,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /settings/:group`, `/settings/:group/versions` | Content without keys; earlier versions | Owner | P03 |
 | `GET /live` | The live connection | Staff | P04 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |
+| `GET /api/media/file/:file`, outside `/admin/shop` | Sends the browser on to the same photo on the site. Medusa's own lists ask the dashboard's address for it | Open: the photos are public | P06 |
 | `GET /board`, `/orders/search`, `/orders/:id` | Board, search, `OrderForStaff`. View | Staff | P16 |
 | `GET /orders/:id/messages` | What was sent about an order, with time, way and result; the messages that fit it now, each by mail, by SMS or not possible; and by which way a note goes. No address and no text of a message. `OrderMessagesView` in `workflows/order-messages/shapes.ts` | Staff | P20 |
 | `GET /orders/menu` | Dishes, choices and packages for entering an order | Owner | P16 |

@@ -139,6 +139,7 @@ describe('what is open', () => {
         ['GET', '/admin/users/me', Access.SettingUp],
         ['GET', '/admin/layouts/order.list/configuration', Access.SettingUp],
         ['GET', '/admin/layouts/configurations', Access.SettingUp],
+        ['GET', '/api/media/file/soep.webp', Access.Open],
         ['POST', '/admin/users/me', Access.Staff],
         ['POST', '/admin/invites/accept', Access.Invited],
         ['GET', '/admin/stores', Access.SettingUp],
