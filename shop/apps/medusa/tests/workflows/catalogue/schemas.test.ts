@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    confirmedOr,
     DishChange,
     NewDish,
     PackageInput,
@@ -67,6 +68,25 @@ describe('a change of a dish', () => {
     it('asks a name for a new dish', () => {
         expect(NewDish.safeParse({ price_cents: 950 }).success).toBe(false);
         expect(NewDish.safeParse({ title: 'Verzonnen' }).success).toBe(true);
+    });
+});
+
+describe('a body that may be a confirmation', () => {
+    const pathsOf = (body: unknown) =>
+        confirmedOr(DishChange, body)
+            .safeParse(body)
+            .error?.issues.map(({ path }) => path.join('.'));
+
+    it('names the field that was emptied', () => {
+        expect(pathsOf({ title: null })).toEqual(['title']);
+        expect(pathsOf({ price_cents: null })).toEqual(['price_cents']);
+    });
+
+    it('takes a confirmation only by itself', () => {
+        expect(pathsOf({ confirmation: 'code' })).toBeUndefined();
+        expect(
+            pathsOf({ confirmation: 'code', title: 'Soep' }),
+        ).toHaveLength(1);
     });
 });
 

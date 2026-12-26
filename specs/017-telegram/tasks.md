@@ -248,7 +248,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T004
   - Done when: `bun run local` shows cards, alerts and all commands without a real bot; nothing goes to Telegram
 
-- [ ] **P17-T040** [P] Tests of whole flows with the pretend Telegram: scenarios 1 to 13, every command for both roles, faults of the plan
+- [x] **P17-T040** [P] Tests of whole flows with the pretend Telegram: scenarios 1 to 13, every command for both roles, faults of the plan
   - Files: `shop/tests/telegram/cards.test.ts`, `shop/tests/telegram/commands.test.ts`, `shop/tests/telegram/alerts.test.ts`, `shop/tests/telegram/faults.test.ts`
   - Lines: FR-037; FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T012 to T039

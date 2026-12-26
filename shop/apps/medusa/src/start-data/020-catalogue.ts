@@ -19,14 +19,15 @@ import {
     categories,
     type CategoryKey,
     type Dish,
+    type DishKey,
     dishes,
     PublishState,
     type TagKey,
     tags,
 } from '../../../../infra/start-data/data/dishes.ts';
-import type { Moment } from '../../../../infra/start-data/data/moment.ts';
 import { DISH_MODULE } from '../modules/dish';
 import type { DishService } from '../modules/dish/service';
+import { dateOf, pick, readDishIds } from './example-shop';
 
 type Container = ExecArgs['container'];
 
@@ -43,13 +44,6 @@ interface Places {
     readonly categoryIds: ReadonlyMap<CategoryKey, string>;
     readonly salesChannelId: string;
     readonly tagIds: ReadonlyMap<TagKey, string>;
-}
-
-function pick<Key>(
-    ids: ReadonlyMap<Key, string>,
-    keys: readonly Key[],
-): string[] {
-    return keys.flatMap((key) => ids.get(key) ?? []);
 }
 
 async function ensureCategories(
@@ -181,31 +175,13 @@ async function ensureDishes(
     }
 }
 
-async function readDishIds(
-    container: Container,
-): Promise<ReadonlyMap<string, string>> {
-    const products = await container.resolve(Modules.PRODUCT).listProducts(
-        { handle: dishes.map(({ address }) => address) },
-        { select: ['handle', 'id'], take: dishes.length },
-    );
-    const idOf = new Map(products.map(({ handle, id }) => [handle, id]));
-    return new Map(
-        dishes.flatMap(({ address, key }) => {
-            const id = idOf.get(address);
-            return id === undefined ? [] : [[key, id] as const];
-        }),
-    );
-}
-
 function describeDetails(
     dish: Dish,
     position: number,
-    dishIds: ReadonlyMap<string, string>,
+    dishIds: ReadonlyMap<DishKey, string>,
     now: Date,
 ) {
     const today = dayOf(now);
-    const toDate = ({ daysFromNow, time }: Moment): Date =>
-        momentOf(addDays(today, daysFromNow), time);
     return {
         allergens_checked_at: dish.areAllergensChecked ? now : null,
         available: dish.availability !== Availability.Off,
@@ -219,13 +195,13 @@ function describeDetails(
                 ? momentOf(addDays(today, 1), MIDNIGHT)
                 : null,
         one_per_order: dish.isOncePerOrder,
-        order_until: dish.preorder ? toDate(dish.preorder.orderUntil) : null,
+        order_until: dish.preorder ? dateOf(dish.preorder.orderUntil) : null,
         packaged: dish.isPackaged,
         position,
         preorder_day: dish.preorder
             ? addDays(today, dish.preorder.pickupInDays)
             : null,
-        publish_at: dish.publishAt ? toDate(dish.publishAt) : null,
+        publish_at: dish.publishAt ? dateOf(dish.publishAt) : null,
         related_address: dish.related?.button.address ?? null,
         related_button: dish.related?.button.text ?? null,
         related_new_tab: dish.related?.button.opensNewTab ?? false,
@@ -240,7 +216,7 @@ function describeDetails(
 
 async function ensureDetails(
     container: Container,
-    dishIds: ReadonlyMap<string, string>,
+    dishIds: ReadonlyMap<DishKey, string>,
 ): Promise<void> {
     const service = container.resolve<DishService>(DISH_MODULE);
     const known = await service.listDishDetails(
@@ -266,7 +242,7 @@ async function ensureDetails(
 
 async function ensureVat(
     container: Container,
-    dishIds: ReadonlyMap<string, string>,
+    dishIds: ReadonlyMap<DishKey, string>,
 ): Promise<void> {
     const service = container.resolve(Modules.TAX);
     const rates = await service.listTaxRates({

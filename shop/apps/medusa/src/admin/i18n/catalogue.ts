@@ -99,6 +99,7 @@ export const catalogue = {
             label: 'Minstens',
         },
         name: { label: 'Naam' },
+        other: { label: 'Kenmerk dat verdwijnt' },
         photos: { label: "Foto's" },
         position: { label: 'Plek in de lijst' },
         price: { label: 'Prijsregel' },
@@ -135,6 +136,30 @@ export const catalogue = {
             '{{length}} tekens. Google toont er meestal {{longest}}, de rest valt weg.',
         wait: 'Even geduld.',
     },
+    offerList: {
+        columns: {
+            dish: 'Gerecht',
+            offer: 'Aanbieding',
+            price: 'Gewone prijs',
+            saving: 'Voordeel',
+            was: 'Van-prijs voor klanten',
+        },
+        empty: 'Er staan nog geen gerechten in deze aanbieding.',
+        explanation:
+            'De van-prijs is de laagste prijs in de 30 dagen voor het begin van de aanbieding.',
+        noPrice: 'Nog geen prijs',
+        noSaving: 'Geen',
+        noWas: {
+            not_cheaper:
+                'Geen. In de 30 dagen ervoor was het gerecht al even duur of goedkoper.',
+            too_new:
+                'Nog geen. Bij het begin is de prijs nog geen 30 dagen bekend.',
+        },
+        over: 'Deze aanbieding is voorbij.',
+        refused:
+            'Een aanbieding heeft één prijs voor iedereen. Klantgroepen, aantallen, prijzen per regio en het type "Overschrijving" worden daarom geweigerd. Wat je typte blijft dan staan.',
+        title: 'Van-prijs en controle',
+    },
     order: {
         down: '{{name}} omlaag',
         moved: '{{name}} staat nu op plek {{place}}.',
@@ -147,6 +172,15 @@ export const catalogue = {
         noText: 'Foto zonder omschrijving',
         order: "Volgorde van de foto's",
     },
+    priceHistory: {
+        all: 'Alle {{count}} prijzen tonen',
+        explanation: 'Elke prijs van deze gerechten, de nieuwste eerst.',
+        from: 'Vanaf {{from}}',
+        fromTo: 'Van {{from}} tot {{to}}',
+        offer: 'Aanbieding {{offer}}, gewone prijs {{price}}',
+        price: 'Gewone prijs {{price}}',
+        title: 'Prijsgeschiedenis',
+    },
     problems: {
         aField: 'een veld',
         changed_meanwhile:
@@ -158,7 +192,48 @@ export const catalogue = {
         still_used: 'Dit wordt nog gebruikt door {{names}}.',
     },
     terms: {
+        add: 'Toevoegen',
+        choices: 'Keuzes',
+        create: {
+            allergen: 'Allergeen toevoegen',
+            diet: 'Dieet toevoegen',
+            ingredient: 'Ingrediënt toevoegen',
+        },
+        data: 'Gegevens',
+        dishes: 'Gerechten',
+        explanation:
+            'Allergenen, ingrediënten en diëten die je bij gerechten en keuzes kunt kiezen.',
         failed: 'De kenmerken zijn nu niet bereikbaar. Ververs de pagina.',
+        join: {
+            action: 'Samenvoegen',
+            choose: 'Kies een kenmerk',
+            done: 'De kenmerken zijn samengevoegd.',
+            explanation:
+                'Betekenen twee kenmerken hetzelfde? Alles met het gekozen kenmerk krijgt dan {{name}}.',
+            sure: '{{gone}} verdwijnt en wordt overal {{name}}. Dit kun je niet ongedaan maken.',
+            title: 'Samenvoegen',
+        },
+        kinds: {
+            allergen: 'Allergenen',
+            diet: 'Diëten',
+            ingredient: 'Ingrediënten',
+        },
+        none: 'Er staat hier nog niets.',
+        nothingFound: 'Niets gevonden.',
+        order: 'Volgorde van {{kind}}',
+        orderFailed:
+            'De volgorde is niet helemaal opgeslagen. Controleer de lijst en probeer het opnieuw.',
+        ownerOnly: 'Alleen de eigenaar kan kenmerken aanpassen.',
+        remove: {
+            action: 'Verwijderen',
+            done: '{{name}} is verwijderd.',
+            sure: 'Je verwijdert {{name}}. Dit kun je niet ongedaan maken.',
+        },
+        search: 'Zoek op naam',
+        title: 'Kenmerken',
+        use: 'Waar dit wordt gebruikt',
+        usedBy: 'Gerechten: {{dishes}}, keuzes: {{choices}}',
+        usedNowhere: 'Nog nergens gebruikt.',
     },
     versions: {
         all: 'Alle versies tonen',

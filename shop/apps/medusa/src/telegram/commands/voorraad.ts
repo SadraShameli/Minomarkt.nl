@@ -18,7 +18,7 @@ import { itemButton, shortenName } from '../screens/availability-item.ts';
 import { readArgument, saveArgument } from '../session-store.ts';
 
 const ONLY_OFF = '';
-const EVERYTHING = 'all';
+export const EVERYTHING = 'all';
 const LONGEST_WORDS = 100;
 
 interface StockList {

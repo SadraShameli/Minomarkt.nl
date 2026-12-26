@@ -155,7 +155,8 @@ All P10 and all for the owner, except the first two rows. Writing is `catalogue.
 | `GET` and `POST /terms`, `/terms/:id`, `POST /terms/:id/join` | Allergens, ingredients, diets |
 | `GET` and `POST /choice-groups`, `/choice-groups/:id` | Choice groups |
 | `POST /packages`, `/packages/:id`, `/packages/price` | Packages; the price while editing |
-| `GET` and `POST /offers`, `/offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses |
+| `GET` and `POST /offers`, `/offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses. `?dish=` or `?list=` gives those of one dish or one price list |
+| `GET /price-history?list=` | Every earlier price and offer of the dishes in one price list, newest first |
 | `POST /categories/:id`, `/catalogue-order` | Extra fields of a category; order of a list |
 | `GET /versions`, `POST /versions/:id/restore` | Earlier versions |
 

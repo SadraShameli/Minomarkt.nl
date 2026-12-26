@@ -24,7 +24,7 @@ interface Fixtures {
 const PARTS_OF_ADDRESS = 3;
 const HIGHEST_PART = 255;
 
-function inventVisitorAddress(): string {
+export function inventVisitorAddress(): string {
     const parts = Array.from({ length: PARTS_OF_ADDRESS }, () =>
         randomInt(1, HIGHEST_PART),
     );

@@ -1,0 +1,107 @@
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import type { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+
+import { ORDERS_MODULE } from '../../apps/medusa/src/modules/orders/index.ts';
+import type { OrdersService } from '../../apps/medusa/src/modules/orders/service.ts';
+import { PAYMENTS_MODULE } from '../../apps/medusa/src/modules/payments/index.ts';
+import type { PaymentsService } from '../../apps/medusa/src/modules/payments/service.ts';
+import { SYSTEM_MODULE } from '../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../apps/medusa/src/modules/system/service.ts';
+import {
+    subjectText,
+    SubjectType,
+} from '../../apps/medusa/src/workflows/messages/person-message.ts';
+import { AlertPlace } from '../../apps/medusa/src/workflows/messages/raise-alert.ts';
+import type { MoneyShop } from './shop.ts';
+
+const ofOrder = '"order_id" = ?';
+
+const PAYMENTS_OF_ORDER = `from "mollie_payment" where ${ofOrder}`;
+
+const TIMES_OF_ORDER = [
+    ['mollie_payment', ['created_at'], ofOrder],
+    ['refund_record', ['requested_at', 'tried_at'], ofOrder],
+    ['order_record', ['updated_at', 'ended_at', 'hold_until'], ofOrder],
+    ['pickup_booking', ['hold_until'], ofOrder],
+    ['coupon_use', ['hold_until'], ofOrder],
+    ['points_entry', ['hold_until'], ofOrder],
+    [
+        'mollie_message',
+        ['received_at'],
+        `"mollie_id" in (select "mollie_id" ${PAYMENTS_OF_ORDER})`,
+    ],
+    [
+        'refund',
+        ['created_at', 'updated_at'],
+        `"payment_id" in (select "payment_id" ${PAYMENTS_OF_ORDER})`,
+    ],
+] as const;
+
+export async function letTimePass(
+    { scope }: MoneyShop,
+    orderId: string,
+    minutes: number,
+): Promise<void> {
+    const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
+    for (const [table, columns, condition] of TIMES_OF_ORDER) {
+        const changes = columns.map(
+            (column) => `"${column}" = "${column}" - ? * interval '1 minute'`,
+        );
+        await database.raw(
+            `update "${table}" set ${changes.join(', ')} where ${condition}`,
+            [...columns.map(() => minutes), orderId],
+        );
+    }
+}
+
+export function readAlerts(
+    { scope }: MoneyShop,
+    orderId: string,
+    kind: AlertKind,
+) {
+    const subject = subjectText({ id: orderId, type: SubjectType.Order });
+    return scope.resolve<SystemService>(SYSTEM_MODULE).listMessages({
+        key: { $like: `alert:${kind}:${orderId}%` },
+        place: AlertPlace.Dashboard,
+        subject: { $like: `${subject}%` },
+    });
+}
+
+export function readMessages(
+    { scope }: MoneyShop,
+    orderId: string,
+    kind: MessageKind,
+) {
+    return scope.resolve<SystemService>(SYSTEM_MODULE).listMessages({
+        key: { $like: `order:${orderId}:${kind}%` },
+        kind,
+    });
+}
+
+export function readPayments({ scope }: MoneyShop, orderId: string) {
+    return scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listMolliePayments(
+            { order_id: orderId },
+            { order: { attempt: 'ASC' } },
+        );
+}
+
+export function readRefunds({ scope }: MoneyShop, orderId: string) {
+    return scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listRefundRecords(
+            { order_id: orderId },
+            { order: { requested_at: 'ASC', id: 'ASC' } },
+        );
+}
+
+export async function readStates({ scope }: MoneyShop, orderId: string) {
+    const changes = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderStateChanges(
+            { order_id: orderId },
+            { order: { changed_at: 'ASC', id: 'ASC' } },
+        );
+    return changes.map(({ to_state }) => to_state);
+}

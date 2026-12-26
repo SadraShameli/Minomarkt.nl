@@ -44,7 +44,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T022; P11-T002
   - Done when: a pizza with three sizes and three crusts gives one dish with two options
   - Tests: `menu-price.test.ts`, `menu-labels.test.ts`: no groups, equal prices, a switched off answer, condition, several answers, no answer left, a very long choice
-- [ ] **P27-T006 Build and send the menu**
+- [x] **P27-T006 Build and send the menu**
   - Files: `apps/medusa/src/workflows/google/build-menu.ts`, `apps/medusa/src/workflows/google/sync-google-menu.ts`, `apps/medusa/src/jobs/google-menu.ts`
   - Does: the table "From the menu page to Google", also the text of a category, the texts of "What staff read", the six steps with their checks, preview without sending, `google_failed` once per fault
   - Lines: `Google menu`; `FR-060`
