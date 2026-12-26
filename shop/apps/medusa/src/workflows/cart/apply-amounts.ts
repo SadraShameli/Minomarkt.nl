@@ -19,11 +19,8 @@ import { z } from 'zod';
 
 import { HiddenProduct } from '../../lib/hidden-products.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
-import {
-    type CheckedCoupon,
-    checkCoupons,
-    staysOnCart,
-} from './check-coupon.ts';
+import { checkWithRemembered } from './apply-remembered.ts';
+import { type CheckedCoupon, staysOnCart } from './check-coupon.ts';
 import {
     type CartRow,
     LineKind,
@@ -86,7 +83,7 @@ function wantsPoints({ customer, notes }: ShopCart): boolean {
     return customer !== null && notes.pointsWanted > 0;
 }
 
-function codesOf({ notes, promotions }: ShopCart): string[] {
+export function codesOf({ notes, promotions }: ShopCart): string[] {
     return [
         ...new Set([
             ...notes.discountOrder.filter((code) => code !== POINTS_DISCOUNT),
@@ -168,7 +165,7 @@ export async function calculateCart(
     const [ordering, points, coupons] = await Promise.all([
         readSettings(SettingGroup.Ordering),
         readSettings(SettingGroup.Points),
-        checkCoupons(scope, cart, codesOf(cart)),
+        checkWithRemembered(scope, cart, codesOf(cart)),
     ]);
     return {
         amounts: amountsOf(cart, coupons, {

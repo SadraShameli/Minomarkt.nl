@@ -6,7 +6,8 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
 import { throwProblem } from '../../lib/problem.ts';
-import { checkCoupons, SHOP_COUPONS } from '../cart/check-coupon.ts';
+import { checkWithRemembered } from '../cart/apply-remembered.ts';
+import { SHOP_COUPONS } from '../cart/check-coupon.ts';
 import { readCart } from '../cart/read-cart.ts';
 
 const NO_COUPON = 'none';
@@ -59,7 +60,7 @@ export async function readCouponsThatCount(
     if (codes.length === 0) {
         return [];
     }
-    const checked = await checkCoupons(
+    const checked = await checkWithRemembered(
         scope,
         await readCart(scope, cart.id),
         codes,
