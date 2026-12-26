@@ -31,6 +31,7 @@ import {
     type Contact,
     hasSmsKind,
     keyForKind,
+    type KindWithSms,
     SMS_WITHOUT_ADDRESS,
 } from './channels.ts';
 import { readOpenChats } from './open-chats.ts';
@@ -58,13 +59,23 @@ interface AnyMessage {
     readonly values: object;
 }
 
-interface ForPerson extends AnyMessage {
+interface ToPerson extends AnyMessage {
     readonly byHand?: boolean;
-    readonly kind: MailOrSmsKind;
     readonly place?: never;
     readonly receiver?: string | null;
-    readonly smsValues?: object;
 }
+
+interface WithSms extends ToPerson {
+    readonly kind: KindWithSms;
+    readonly smsValues: object;
+}
+
+interface WithoutSms extends ToPerson {
+    readonly kind: Exclude<MailOrSmsKind, KindWithSms>;
+    readonly smsValues?: never;
+}
+
+type ForPerson = WithoutSms | WithSms;
 
 interface ForChat extends AnyMessage {
     readonly kind: ReportKind | typeof MessageKind.StaffLog;
