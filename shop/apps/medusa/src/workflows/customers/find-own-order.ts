@@ -11,7 +11,7 @@ export interface OwnOrder {
     readonly number: string;
 }
 
-async function findKnown(
+export async function findKnown(
     scope: MedusaContainer,
     idOrNumber: string,
 ): Promise<OrderRow | null> {

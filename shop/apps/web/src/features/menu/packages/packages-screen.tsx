@@ -55,7 +55,6 @@ export function PackagesScreen({
                         >
                             <DishPhoto
                                 className="w-[min(max(100svh-444px,300px),47vw,480px)] [--photo-corner:44px]"
-                                isFirst
                                 photo={{
                                     ...photo,
                                     alternativeText:
@@ -128,10 +127,7 @@ export function PackagesScreen({
                                                   <PackageCard
                                                       dishes={dishes}
                                                       heading="h2"
-                                                      isFirst={
-                                                          index === 0 &&
-                                                          photo === null
-                                                      }
+                                                      isFirst={index === 0}
                                                       look={look}
                                                       offered={offered}
                                                   />

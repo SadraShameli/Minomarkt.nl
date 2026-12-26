@@ -7,6 +7,7 @@ import {
     submitDish,
     submitOpenedOrder,
     submitRemovedPackage,
+    submitWelcome,
 } from '~/features/cart/server/cart-actions';
 
 import { EXAMPLE_CART } from '../../checkout/example-cart';
@@ -24,6 +25,7 @@ const { cookie, shop } = vi.hoisted(() => ({
         changeLine: vi.fn(),
         makeCart: vi.fn(),
         readCart: vi.fn(),
+        rememberWelcome: vi.fn(),
         removePackage: vi.fn(),
         reopenCart: vi.fn(),
     },
@@ -40,6 +42,7 @@ const ORDERED = {
     code: 'cart_already_ordered',
     values: { address: ADDRESS },
 };
+const BUSY = { code: 'busy', values: {} };
 const NOT_FOUND = { code: 'not_found', values: {} };
 
 function cartWith(changes: Partial<CartView>): CartView {
@@ -201,14 +204,48 @@ describe('a cart that was ordered', () => {
         expect(cookie.forgetCart).toHaveBeenCalledOnce();
     });
 
-    it('keeps the cart when it cannot be opened', async () => {
-        const problem = { code: 'busy', values: {} };
+    it('keeps the cart when it may not be opened', async () => {
+        const problem = {
+            code: 'not_possible_now',
+            values: { at: null, person: null, state: null },
+        };
         shop.addDish.mockResolvedValue({ ...ORDERED, cart: UNPAID });
         shop.reopenCart.mockResolvedValue(problem);
         expect(await submitDish(DISH)).toEqual({
             kept: { cart: UNPAID, keptUntil: 100 },
             problem,
         });
+    });
+
+    it('asks again with the same key when nothing answered', async () => {
+        shop.addDish.mockResolvedValueOnce({ ...ORDERED, cart: UNPAID });
+        shop.addDish.mockResolvedValueOnce(CHANGED);
+        shop.reopenCart.mockResolvedValueOnce(BUSY);
+        shop.reopenCart.mockResolvedValueOnce(REOPENED);
+        expect((await submitDish(DISH)).problem).toBeNull();
+        const [first, second] = shop.reopenCart.mock.calls;
+        expect(second).toEqual(first);
+    });
+
+    it('does not guess the cart when it stays silent', async () => {
+        shop.addDish.mockResolvedValue({ ...ORDERED, cart: UNPAID });
+        shop.reopenCart.mockResolvedValue(BUSY);
+        expect(await submitDish(DISH)).toEqual({
+            kept: undefined,
+            problem: BUSY,
+        });
+    });
+
+    it('is left alone by the welcome page', async () => {
+        for (const refusal of [ORDERED, { ...ORDERED, cart: UNPAID }]) {
+            shop.rememberWelcome.mockResolvedValue(refusal);
+            expect(await submitWelcome({ key: KEY })).toEqual({
+                kept: undefined,
+                problem: null,
+            });
+        }
+        expect(shop.reopenCart).not.toHaveBeenCalled();
+        expect(cookie.forgetCart).not.toHaveBeenCalled();
     });
 
     it('is opened again for the checkout', async () => {

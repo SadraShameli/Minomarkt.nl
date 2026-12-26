@@ -1,0 +1,374 @@
+import { dayOf, timeOf } from '@minomarkt/shared/dates';
+import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { OrderState } from '@minomarkt/shared/values/order';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+import { DrawingName } from '~/components/drawings';
+import { Digits } from '~/components/motion/digits';
+import { beatsOf, EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { ArrowLink } from '~/components/page/arrow-link';
+import { PageTitle } from '~/components/page/page-title';
+import { Panel, PanelTone } from '~/components/page/panels';
+import { Parts } from '~/components/page/parts';
+import { buttonVariants } from '~/components/ui/button';
+import {
+    OrderAmounts,
+    type OrderAround,
+    OrderButtons,
+    OrderExtra,
+    type OrderExtraLine,
+    OrderLines,
+    OrderSlot,
+    orderState,
+    type OrderStateView,
+    OrderSteps,
+    OrderTone,
+} from '~/features/order';
+import { ReceiptLinks } from '~/features/receipt';
+import { dateText } from '~/lib/dutch';
+import { cn } from '~/lib/utils';
+
+import { pickupDayText, pickupTimeText } from '../dates';
+import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
+import { AccountFrame } from '../frame/account-frame';
+import { accountAddress, AccountSection } from '../frame/sections';
+import { SignOutOnPhone } from '../frame/sign-out';
+
+const [
+    BACK_BEAT,
+    TITLE_BEAT,
+    DATE_BEAT,
+    TEXT_BEAT,
+    MOMENT_BEAT,
+    STEPS_BEAT,
+] = beatsOf([
+    EntranceEffect.Rise,
+    EntranceEffect.Title,
+    EntranceEffect.Rise,
+    EntranceEffect.Rise,
+    EntranceEffect.Card,
+    EntranceEffect.Rise,
+]);
+
+const CARD =
+    'min-w-0 rounded-[24px] bg-white px-4 pt-[18px] pb-5 desktop:rounded-[32px] desktop:px-8 desktop:pt-7 desktop:pb-8';
+
+const CARD_TITLE =
+    'mb-space-12 text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]';
+
+const POINTS_LINES: readonly OrderExtra[] = [
+    OrderExtra.PointsEarned,
+    OrderExtra.PointsExpected,
+    OrderExtra.PointsGivenBack,
+    OrderExtra.PointsTakenOff,
+];
+
+const BACK = {
+    title: 'Mijn bestellingen',
+    url: accountAddress(AccountSection.Orders),
+};
+
+function BackLink() {
+    return (
+        <Enter
+            beat={BACK_BEAT}
+            className="mt-[calc(-4px-var(--account-room)*0.032)] mb-0.5 w-fit desktop:mt-[calc(var(--account-room)*-0.067)] desktop:mb-[calc(4px+var(--account-room)*0.027)]"
+            effect={EntranceEffect.Rise}
+        >
+            <ArrowLink isBack link={BACK} />
+        </Enter>
+    );
+}
+
+function OrderCard({
+    children,
+    title,
+}: {
+    readonly children: ReactNode;
+    readonly title?: string;
+}) {
+    return (
+        <Enter className={CARD} effect={EntranceEffect.Card}>
+            {title && <h2 className={CARD_TITLE}>{title}</h2>}
+            {children}
+        </Enter>
+    );
+}
+
+interface OrderPartProps {
+    readonly order: OrderView;
+    readonly state: OrderStateView;
+}
+
+function OrderOpening({ order, state }: OrderPartProps) {
+    const { number, pickup, placedAt } = order;
+    const { momentLabel, steps, text, title } = state;
+
+    return (
+        <>
+            <BackLink />
+            <div className="grid gap-[calc(11px+var(--account-room)*0.032)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end desktop:gap-x-14 desktop:gap-y-8 narrow:grid-cols-1">
+                <div>
+                    <PageTitle beat={TITLE_BEAT} title={title} />
+                    <Enter
+                        beat={DATE_BEAT}
+                        className="mt-[11px] text-[16px] desktop:mt-5 desktop:text-[20px]"
+                        effect={EntranceEffect.Rise}
+                        render={<p />}
+                    >
+                        <Parts
+                            parts={[
+                                `Bestelling #${number}`,
+                                dateText(placedAt),
+                                timeOf(new Date(placedAt)),
+                            ]}
+                        />
+                    </Enter>
+                    <Enter
+                        beat={TEXT_BEAT}
+                        className="mt-2 max-w-[34em] text-[16px] text-pretty desktop:text-[20px]"
+                        effect={EntranceEffect.Rise}
+                        render={<p />}
+                        role="status"
+                    >
+                        {text}
+                    </Enter>
+                </div>
+                {pickup && (
+                    <Enter
+                        beat={MOMENT_BEAT}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[24px] bg-white px-4 py-[calc(9px+var(--account-room)*0.032)] text-primary-950 desktop:min-w-[360px] desktop:gap-x-8 desktop:rounded-[32px] desktop:px-8 desktop:py-[calc(16px+var(--account-room)*0.037)]"
+                        effect={EntranceEffect.Card}
+                    >
+                        <h2 className="self-end text-[15px] leading-[1.3] desktop:text-[18px]">
+                            {momentLabel}
+                        </h2>
+                        <p className="col-start-2 row-span-2 row-start-1 text-[clamp(24px,6.7vw,37px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums desktop:text-[44px]">
+                            <Digits>{pickupTimeText(pickup)}</Digits>
+                        </p>
+                        <p className="self-start text-[16px] leading-[1.3] font-bold desktop:text-[20px]">
+                            {pickupDayText(pickup.day, dayOf(new Date()))}
+                        </p>
+                    </Enter>
+                )}
+            </div>
+            {steps.length > 0 && (
+                <Enter
+                    beat={STEPS_BEAT}
+                    className="mt-[calc(11px+var(--account-room)*0.032)] desktop:mt-[calc(14px+var(--account-room)*0.18)]"
+                    effect={EntranceEffect.Rise}
+                >
+                    <OrderSteps steps={steps} />
+                </Enter>
+            )}
+        </>
+    );
+}
+
+function ExtraLines({
+    lines,
+    order,
+}: {
+    readonly lines: readonly OrderExtraLine[];
+    readonly order: OrderView;
+}) {
+    return lines.map(({ buttons, kind, text }) => (
+        <OrderCard key={kind}>
+            <p className="font-bold">{text}</p>
+            {buttons.length > 0 && (
+                <div className="mt-space-14">
+                    <OrderButtons
+                        access={{ key: null, number: order.number }}
+                        buttons={buttons}
+                        view={order}
+                    />
+                </div>
+            )}
+        </OrderCard>
+    ));
+}
+
+function PickupDetails({
+    order: { contact, note },
+}: Pick<OrderPartProps, 'order'>) {
+    const rows = [
+        {
+            label: 'Afhaler',
+            value: `${contact.firstName} ${contact.lastName}`.trim(),
+        },
+        { label: 'Telefoon', value: contact.phone },
+        { label: 'Opmerkingen', value: note },
+    ].filter(({ value }) => value);
+
+    return (
+        rows.length > 0 && (
+            <OrderCard title="Afhaalgegevens">
+                <dl>
+                    {rows.map(({ label, value }) => (
+                        <div
+                            className="flex justify-between gap-space-20 py-[5px]"
+                            key={label}
+                        >
+                            <dt>{label}</dt>
+                            <dd className="min-w-0 text-right font-bold wrap-anywhere">
+                                {value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            </OrderCard>
+        )
+    );
+}
+
+function ReviewLinks({
+    order: { lines, state },
+}: Pick<OrderPartProps, 'order'>) {
+    const dishes = new Map(
+        lines.flatMap(({ address, name }) =>
+            address === null ? [] : [[address, name] as const],
+        ),
+    );
+
+    return (
+        state === OrderState.PickedUp &&
+        dishes.size > 0 && (
+            <OrderSlot title="Hoe was het?">
+                <p className="mb-space-10">
+                    Schrijf een beoordeling bij je gerecht.
+                </p>
+                <ul>
+                    {[...dishes].map(([address, name]) => (
+                        <li key={address}>
+                            <ArrowLink
+                                link={{
+                                    title: name,
+                                    url: `/product/${address}/#reviews`,
+                                }}
+                            />
+                        </li>
+                    ))}
+                </ul>
+            </OrderSlot>
+        )
+    );
+}
+
+function PointsLines({ lines }: { readonly lines: readonly OrderExtraLine[] }) {
+    return (
+        lines.length > 0 && (
+            <div className="mt-space-18 flex items-center gap-space-14 text-17 leading-[1.3]">
+                <AccountDrawing
+                    className="flex-none [&_svg]:size-11"
+                    name={DrawingName.Coin}
+                    shadow={DrawingShadow.Small}
+                />
+                <div>
+                    {lines.map(({ kind, text }) => (
+                        <p key={kind}>{text}</p>
+                    ))}
+                </div>
+            </div>
+        )
+    );
+}
+
+interface OrderPageProps {
+    readonly around: OrderAround;
+    readonly order: OrderView;
+    readonly showsPoints: boolean;
+}
+
+export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
+    const state = orderState(order, around);
+    const access = { key: null, number: order.number };
+    const isPoints = ({ kind }: OrderExtraLine) => POINTS_LINES.includes(kind);
+
+    return (
+        <AccountFrame
+            drawing={state.steps.length > 0 ? undefined : DrawingName.Bag}
+            opening={<OrderOpening order={order} state={state} />}
+            section={AccountSection.Order}
+            showsPoints={showsPoints}
+            tone={
+                state.tone === OrderTone.Dark ? PanelTone.Dark : PanelTone.Sand
+            }
+        >
+            <Panel tone={PanelTone.Light}>
+                <div className="grid gap-[11px] desktop:gap-5 min-[1181px]:grid-cols-[minmax(0,1fr)_420px] min-[1181px]:items-start">
+                    <div className="grid min-w-0 gap-[11px] desktop:gap-5">
+                        <ExtraLines
+                            lines={state.extras.filter(
+                                (line) => !isPoints(line),
+                            )}
+                            order={order}
+                        />
+                        <OrderCard title="Bestelling">
+                            <OrderLines view={order} />
+                        </OrderCard>
+                    </div>
+                    <div className="grid min-w-0 gap-[11px] desktop:gap-5 narrow:grid-cols-2 narrow:items-start narrow:*:only:col-span-full">
+                        <OrderCard>
+                            <OrderAmounts view={order} />
+                            <PointsLines lines={state.extras.filter(isPoints)} />
+                            <div className="mt-space-20">
+                                <OrderButtons
+                                    access={access}
+                                    buttons={state.buttons}
+                                    view={order}
+                                />
+                            </div>
+                        </OrderCard>
+                        <PickupDetails order={order} />
+                        {order.receivedAt !== null && (
+                            <OrderSlot title="Bonnen">
+                                <ReceiptLinks accessKey={null} order={order} />
+                            </OrderSlot>
+                        )}
+                        <ReviewLinks order={order} />
+                    </div>
+                </div>
+                <SignOutOnPhone />
+            </Panel>
+        </AccountFrame>
+    );
+}
+
+export function OrderNotFound({
+    showsPoints,
+}: Pick<OrderPageProps, 'showsPoints'>) {
+    return (
+        <AccountFrame
+            drawing={DrawingName.Bag}
+            opening={
+                <>
+                    <BackLink />
+                    <PageTitle
+                        beat={TITLE_BEAT}
+                        title="Bestelling niet gevonden"
+                    />
+                </>
+            }
+            section={AccountSection.Order}
+            showsPoints={showsPoints}
+        >
+            <Panel tone={PanelTone.Light}>
+                <p className="text-pretty desktop:text-[20px]">
+                    Bekijk en volg de status van je bestellingen.
+                </p>
+                <Link
+                    className={cn(
+                        buttonVariants({ variant: 'dark' }),
+                        'mt-space-24',
+                    )}
+                    href={BACK.url}
+                >
+                    Bekijk alle bestellingen
+                </Link>
+                <SignOutOnPhone />
+            </Panel>
+        </AccountFrame>
+    );
+}

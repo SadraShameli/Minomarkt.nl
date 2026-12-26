@@ -109,6 +109,37 @@
     }
 }
 
+@keyframes store-shutter {
+    from {
+        translate: 0 0;
+    }
+
+    16% {
+        animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+        translate: 0 -7%;
+    }
+}
+
+@keyframes collage-drift {
+    from {
+        translate: 0 var(--drift-start);
+    }
+
+    to {
+        translate: 0 -10.7%;
+    }
+}
+
+@utility collage-drift {
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            animation: collage-drift linear both;
+            animation-timeline: view();
+            height: 112%;
+        }
+    }
+}
+
 @keyframes entrance-late {
     from {
         opacity: 0;
@@ -304,6 +335,7 @@
     --animate-enter-mark: enter-dot 500ms var(--ease-spring)
         calc(var(--enter-wait) + 700ms) backwards;
     --animate-draw-line: draw-line 1200ms var(--ease-soft) backwards;
+    --animate-shutter: store-shutter 1.9s ease-out 0.25s both;
     --animate-late: entrance-late 0.3s 3s backwards;
     --animate-reveal-drawing: reveal-drawing var(--drawing-time, 700ms)
         var(--drawing-ease, var(--ease-soft)) var(--drawing-wait, 0ms) backwards;

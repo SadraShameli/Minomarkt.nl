@@ -1,0 +1,62 @@
+@layer components {
+    .missing-page {
+        --missing-digit: min(47vw, 42svh);
+        --missing-dish: calc(var(--missing-digit) * 0.75);
+
+        @media (max-width: 800px) and (max-height: 700px) {
+            --missing-digit: min(47vw, (100svh - 491px) / 0.75);
+        }
+
+        @media (max-width: 800px) and (max-height: 639px) {
+            --missing-digit: max(22vw, min(47vw, (100svh - 491px) / 0.75));
+        }
+
+        @media (min-width: 801px) {
+            --missing-text: 434px;
+            --missing-digit: min(
+                39vw,
+                (100vw - 2 * var(--spacing-gutter)) / 1.96,
+                85svh - 207px,
+                (100svh - var(--missing-text)) / 0.75
+            );
+        }
+
+        @media (min-width: 801px) and (max-width: 1180px) {
+            --missing-text: 506px;
+        }
+
+        @media (min-width: 801px) and (max-height: 499px) {
+            --missing-digit: min(39vw, (100svh - 250px) / 0.75);
+        }
+    }
+
+    .missing-dish {
+        --dish-turns: 3;
+
+        @media (max-height: 760px) {
+            --dish-turns: 5;
+        }
+
+        @media (max-height: 650px) {
+            --dish-turns: 10;
+        }
+    }
+}
+
+@keyframes missing-dish-travel {
+    from {
+        translate: calc(var(--missing-dish) * var(--dish-turns)) 0;
+    }
+}
+
+@keyframes missing-dish-roll {
+    from {
+        rotate: calc(var(--dish-turns) * 114.592deg);
+    }
+}
+
+@keyframes missing-digit-lean {
+    30% {
+        rotate: var(--digit-lean);
+    }
+}

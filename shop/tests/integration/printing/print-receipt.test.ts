@@ -91,13 +91,16 @@ describe('with a station that releases by itself', () => {
         expect(await askAgain(orderId)).toEqual({ id: first?.id });
         const [job] = await jobsOf(shop, orderId);
         expect(job?.state).toBe(JobState.Queued);
-        expect(job?.events.at(-1)?.person).toBe(person.id);
+        const released = job?.events.find(
+            ({ state }) => state === JobState.Queued,
+        );
+        expect(released?.person).toBe(person.id);
         expect(await problemOf(askAgain(orderId))).toMatchObject({
             values: { state: PrintRefusal.JobActive },
         });
     });
 
-    it('a paid order goes to the queue at once', async () => {
+    it('a paid order goes to the queue at once (scenario 1)', async () => {
         const orderId = await newSoupOrder(shop, dish);
         await vi.waitFor(
             async () => expect(await jobsOf(shop, orderId)).toHaveLength(1),
@@ -119,7 +122,7 @@ describe('with a station that releases by itself', () => {
         expect(job?.fingerprint).toHaveLength(64);
     });
 
-    it('an uncertain job stops a new print', async () => {
+    it('an uncertain job stops a new print (scenario 9)', async () => {
         const orderId = await newSoupOrder(shop, dish);
         await printFirst(shop.scope, orderId);
         const { id } = await askAgain(orderId);

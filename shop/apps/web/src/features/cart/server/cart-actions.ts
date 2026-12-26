@@ -180,6 +180,7 @@ export async function submitWelcome(
 ): Promise<CartAnswer> {
     return withInput(ActionInput, sent, (input) =>
         changeCart({
+            keepsOrder: true,
             key: input.key,
             makesCart: true,
             send: (cartId) => rememberWelcome(cartId, input),

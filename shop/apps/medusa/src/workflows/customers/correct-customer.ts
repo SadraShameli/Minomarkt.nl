@@ -39,6 +39,7 @@ interface CorrectDetailsInput extends CorrectionBase {
 
 interface CorrectEmailInput extends CorrectionBase {
     readonly firstName: string;
+    readonly linkSubjects: string[];
     readonly newEmail: string;
     readonly oldEmail: string;
 }
@@ -113,9 +114,9 @@ export const correctEmail = createWorkflow(
         );
         dropConfirmedAddress(customerId);
         endOpenLinks({
-            customerId,
             kinds: [...ACCOUNT_LINK_KINDS],
             since: null,
+            subjects: input.linkSubjects,
         });
         endSessions(customerId);
         queueMessage(

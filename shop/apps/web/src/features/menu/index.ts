@@ -17,6 +17,7 @@ export {
     EVERYTHING,
     inCategories,
 } from './catalogue/selection';
+export { DirectOrderField } from './direct-order-field';
 export { DishCard } from './dish-card';
 export { DishCount } from './dish-count';
 export { DishLabels, LabelPlace, PhotoLabels } from './dish-labels';
@@ -37,7 +38,6 @@ export {
     MeasureViewedDish,
 } from './measure-lists';
 export {
-    DirectOrderField,
     type DishChange,
     type OrderActions,
     OrderActionsContext,
