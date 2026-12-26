@@ -1,27 +1,21 @@
 import * as z from 'zod';
 
-import { ClockTime } from '../shapes/basics.ts';
+import { HoursForSite } from '../shapes/site-settings.ts';
 import { Weekday } from '../values/order.ts';
 import { isWithoutDoubles, RequiredText } from './fields.ts';
 
-const HoursOfDay = z
-    .object({
-        day: z.enum(Weekday),
-        closed: z.boolean(),
-        opens: ClockTime.nullable(),
-        closes: ClockTime.nullable(),
-    })
-    .refine(
-        ({ closed, opens, closes }) =>
-            closed || (opens !== null && closes !== null && opens < closes),
-        { path: ['closes'] },
-    );
+const GroupForSite = HoursForSite.shape.groups.element;
+
+const HoursOfDay = GroupForSite.shape.days.element.refine(
+    ({ closed, opens, closes }) =>
+        closed || (opens !== null && closes !== null && opens < closes),
+    { path: ['closes'] },
+);
 
 type HoursOfDay = z.infer<typeof HoursOfDay>;
 
-const HoursGroup = z.object({
+const HoursGroup = GroupForSite.extend({
     name: RequiredText,
-    isPickup: z.boolean(),
     days: z
         .array(HoursOfDay)
         .refine((days) => isWithoutDoubles(days.map(({ day }) => day))),
