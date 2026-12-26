@@ -43,3 +43,7 @@ export function preorderDayText(day: Day): string {
 export function startText({ day, start }: ChosenTime): string {
     return format(momentOf(day, start), "EEEE d MMMM '·' HH:mm", inShop);
 }
+
+export function dayInYearText(day: Day): string {
+    return format(momentOf(day, NOON), 'd MMMM yyyy', inShop);
+}

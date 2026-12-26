@@ -1,15 +1,22 @@
 'use client';
 
+import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
+import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
-import { type CardCategory, cardPanels } from './card-data';
+import { MeasureResults } from '../measure-lists';
+import { type CardCategory, type CardPanel, cardPanels } from './card-data';
 import { MenuCategory } from './menu-category';
+import { MENU_WORD_ID, MenuFilter, MenuResults } from './menu-filter';
+import { cardResult, filterCard, isFiltering } from './menu-filter-state';
 import { MenuGuide, MenuSide } from './menu-guide';
 import { MenuIndex } from './menu-index';
+import { CALM_FADE, useCalmChange } from './use-calm-change';
+import { useMenuFilter } from './use-menu-filter';
 import {
     END_MARK,
     PANEL_MARK,
@@ -36,6 +43,18 @@ const TONES: Readonly<Record<PanelTone, string>> = {
     [PanelTone.White]:
         '[--menu-color:var(--color-white)] [--menu-rule:var(--color-primary-200)] [--menu-tint:var(--color-primary-100)]',
 };
+
+function panelsFor(
+    categories: readonly CardCategory[],
+    isFiltered: boolean,
+): readonly CardPanel[] {
+    if (!isFiltered) {
+        return cardPanels(categories);
+    }
+    return categories.length === 0
+        ? []
+        : [{ categories, tone: PanelTone.Sand }];
+}
 
 function isUsual(event: MouseEvent): boolean {
     return (
@@ -78,12 +97,33 @@ function useLinksElsewhere(
 export function MenuCard({ anchor, categories }: MenuCardProps) {
     const card = useRef<HTMLDivElement>(null);
     const [isIndexOpen, setIndexOpen] = useState(false);
-    const anchors = useMemo(
-        () => categories.map((category) => category.anchor),
-        [categories],
+    const area = useRef<HTMLDivElement>(null);
+    const state = useMenuFilter();
+    const {
+        isLeaving,
+        shown: filter,
+        skipFade,
+    } = useCalmChange(state.filter, area);
+    const isFiltered = isFiltering(filter);
+    const shown = useMemo(
+        () => filterCard(categories, filter),
+        [categories, filter],
     );
-    const panels = useMemo(() => cardPanels(categories), [categories]);
-    const guide = useMenuGuide(card, anchors);
+    const panels = useMemo(
+        () => panelsFor(shown, isFiltered),
+        [isFiltered, shown],
+    );
+    const anchors = categories.map((category) => category.anchor);
+    const guide = useMenuGuide(card, {
+        all: anchors,
+        reveal: () => {
+            if (isFiltering(state.filter)) {
+                skipFade();
+            }
+            state.clear();
+        },
+        shown: shown.map((category) => category.anchor),
+    });
     useLinksElsewhere(anchors, guide.jumpTo);
 
     return (
@@ -92,27 +132,70 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
                 'relative z-9 -mt-(--radius-panel) scroll-mt-[calc(var(--menu-top)-var(--radius-panel))] [&_:where(a,button)]:scroll-mt-(--menu-landing) [&_:where(a,button)]:scroll-mb-space-128',
                 LINES,
             )}
+            data-leaving={isLeaving || undefined}
             id={anchor}
             ref={card}
         >
-            <MenuSide categories={categories} guide={guide} />
+            {shown.length > 0 && (
+                <MenuSide categories={shown} guide={guide} />
+            )}
+            <MeasureResults
+                filters={{ [FilterName.MenuLabel]: state.labels }}
+                results={shown
+                    .flatMap(({ dishes }) => dishes.map(({ id }) => id))
+                    .join()}
+            />
+            <MenuFilter
+                onSend={() => {
+                    card.current?.scrollIntoView({
+                        behavior: hasReducedMotion() ? 'instant' : 'smooth',
+                        block: 'start',
+                    });
+                }}
+                state={state}
+            />
             <div className="grid grid-cols-1 rounded-b-panel bg-primary-200">
                 <span
                     aria-hidden
                     className="h-px w-px self-start [grid-area:1/1]"
                     {...{ [START_MARK]: '' }}
                 />
-                <MenuGuide
-                    categories={categories}
-                    guide={guide}
-                    onOpenIndex={() => setIndexOpen(true)}
-                />
-                <div className="min-w-0 [grid-area:1/1]">
+                {shown.length > 0 && (
+                    <MenuGuide
+                        categories={shown}
+                        guide={guide}
+                        onOpenIndex={() => setIndexOpen(true)}
+                    />
+                )}
+                <div
+                    className={cn('min-w-0 [grid-area:1/1]', CALM_FADE)}
+                    ref={area}
+                >
+                    <MenuResults
+                        hasFailed={state.hasFailed}
+                        isFiltered={isFiltered}
+                        isWaiting={state.isWaiting}
+                        onClear={() => {
+                            state.clear();
+                            document
+                                .getElementById(MENU_WORD_ID)
+                                ?.focus({ preventScroll: true });
+                        }}
+                        result={cardResult(shown, filter)}
+                    />
                     {panels.map(({ categories: own, tone }, index) => (
                         <div
                             className={cn(
-                                'relative z-(--panel-order) -mt-(--radius-panel) rounded-b-panel bg-(--menu-color) pt-[calc(var(--radius-panel)+var(--spacing-space-40))] pr-gutter pb-space-45 pl-(--menu-left) text-(--menu-ink) [--menu-ink:var(--color-primary-950)] [--menu-quiet:var(--color-primary-900)] first:mt-0 first:pt-[calc(var(--menu-guide)+26px)] desktop:pt-[calc(var(--radius-panel)+72px)] desktop:pb-22 desktop:first:pt-[calc(var(--menu-guide)+48px)]',
+                                'relative z-(--panel-order) -mt-(--radius-panel) rounded-b-panel bg-(--menu-color) pt-[calc(var(--radius-panel)+var(--spacing-space-40))] pr-gutter pb-space-45 pl-(--menu-left) text-(--menu-ink) [--menu-ink:var(--color-primary-950)] [--menu-quiet:var(--color-primary-900)] desktop:pt-[calc(var(--radius-panel)+72px)] desktop:pb-22',
                                 TONES[tone],
+                                index === 0 &&
+                                    'mt-0 pt-[calc(var(--menu-guide)+26px)] desktop:pt-[calc(var(--menu-guide)+48px)]',
+                                index === 0 &&
+                                    (isFiltered || state.hasFailed) &&
+                                    'pt-0 desktop:pt-0',
+                                isFiltered &&
+                                    'grid grid-cols-1 gap-space-48 pb-space-48 desktop:pb-space-48',
+                                state.isWaiting && 'opacity-50',
                             )}
                             key={own[0]?.id ?? index}
                             style={
@@ -127,6 +210,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
                             {own.map((category) => (
                                 <MenuCategory
                                     category={category}
+                                    isFiltered={isFiltered}
                                     key={category.id}
                                 />
                             ))}
@@ -142,7 +226,9 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
             <MenuIndex
                 categories={categories}
                 isOpen={isIndexOpen}
-                onChoose={guide.jumpTo}
+                onChoose={(chosen) => {
+                    guide.jumpTo(chosen, isFiltering(filter));
+                }}
                 onOpenChange={setIndexOpen}
             />
         </div>

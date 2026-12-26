@@ -18,6 +18,7 @@ import {
     askConfirmation,
     cancelConfirmation,
     type Question,
+    subjectOfQuestion,
     useConfirmation,
 } from '../modules/staff/access/confirm.ts';
 import type { ShopContext } from './context.ts';
@@ -126,6 +127,16 @@ export async function orQuestion(
     }
 }
 
+export function showQuestion(
+    ask: () => Promise<unknown>,
+    about: Pick<AskedWork, 'action' | 'code' | 'look'>,
+): Promise<Screen> {
+    return orQuestion(about, async () => {
+        await ask();
+        throw new Error(`The action ${about.action} asked nothing`);
+    });
+}
+
 export async function askFirst(
     { shop: { person, scope } }: ShopContext,
     work: AskedWork,
@@ -147,6 +158,20 @@ function textIfGone(error: unknown): string {
     return problemText(problem);
 }
 
+async function orRefusalScreen(
+    work: () => Promise<Screen>,
+): Promise<Screen> {
+    try {
+        return await work();
+    } catch (error) {
+        const problem = readProblem(error);
+        if (problem === null || problem.code === ProblemCode.NotAllowed) {
+            throw error;
+        }
+        return resultScreen(problemText(problem));
+    }
+}
+
 export async function confirmWork(
     context: ShopContext,
     { afterConfirming, code }: ActionHandler,
@@ -156,6 +181,15 @@ export async function confirmWork(
         throw new Error(`The button ${code} needs no confirmation`);
     }
     const { person, scope } = context.shop;
+    if ('confirm' in afterConfirming) {
+        return orRefusalScreen(async () =>
+            afterConfirming.confirm(
+                context,
+                secret,
+                await subjectOfQuestion(scope, secret),
+            ),
+        );
+    }
     let content: unknown;
     try {
         content = await useConfirmation(scope, person, secret, {
@@ -165,15 +199,7 @@ export async function confirmWork(
     } catch (error) {
         return resultScreen(textIfGone(error));
     }
-    try {
-        return await afterConfirming.carryOut(context, content);
-    } catch (error) {
-        const problem = readProblem(error);
-        if (problem === null) {
-            throw error;
-        }
-        return resultScreen(problemText(problem));
-    }
+    return orRefusalScreen(() => afterConfirming.carryOut(context, content));
 }
 
 export async function cancelWork(

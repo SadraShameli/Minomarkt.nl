@@ -21,10 +21,18 @@ export async function openScope(
     }
     isOpen = true;
     Object.assign(process.env, settings, { MEDUSA_WORKER_MODE: 'server' });
+    const startedIn = process.cwd();
+    process.chdir(folder);
     const { container, shutdown } = await load({
         directory: folder,
         expressApp: {} as UnusedApp,
         skipLoadingEntryPoints: true,
     });
-    return { close: shutdown, scope: container };
+    return {
+        close: async () => {
+            await shutdown();
+            process.chdir(startedIn);
+        },
+        scope: container,
+    };
 }

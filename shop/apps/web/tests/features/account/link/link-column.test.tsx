@@ -1,0 +1,64 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { LinkKind } from '@minomarkt/shared/values/people';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+
+import { LinkColumn } from '~/features/account/link/link-column';
+import { textsOfLink } from '~/features/account/link/link-texts';
+
+const { submitLink } = vi.hoisted(() => ({ submitLink: vi.fn() }));
+
+vi.mock('~/features/account/link/actions', () => ({ submitLink }));
+
+const EMAIL = 'gast@example.test';
+
+function show(kind: LinkKind, newAccount = false): void {
+    const texts = textsOfLink({ kind, newAccount, privacyKind: null });
+    if (texts === null) {
+        throw new Error('This kind has no page');
+    }
+    render(
+        <LinkColumn
+            email={EMAIL}
+            kind={kind}
+            privacyLink="privacybeleid"
+            texts={texts}
+        />,
+    );
+}
+
+afterEach(() => {
+    vi.resetAllMocks();
+});
+
+it('changes nothing before the button', () => {
+    show(LinkKind.SignIn);
+    expect(screen.getByText(EMAIL)).toBeDefined();
+    expect(screen.queryByText('privacybeleid')).toBeNull();
+    expect(submitLink).not.toHaveBeenCalled();
+});
+
+it('shows the privacy text for a new account', () => {
+    show(LinkKind.SignIn, true);
+    expect(screen.getByText('privacybeleid')).toBeDefined();
+});
+
+it('says that the address changed', async () => {
+    submitLink.mockResolvedValue({ done: 'Je adres is gewijzigd.' });
+    show(LinkKind.EmailChange);
+    fireEvent.click(screen.getByRole('button', { name: 'Bevestigen' }));
+    await screen.findByText('Je adres is gewijzigd.');
+    expect(submitLink).toHaveBeenCalledExactlyOnceWith(LinkKind.EmailChange);
+});
+
+it('says why an address is refused', async () => {
+    submitLink.mockResolvedValue({
+        code: ProblemCode.AddressInUse,
+        values: {},
+    });
+    show(LinkKind.EmailChange);
+    fireEvent.click(screen.getByRole('button', { name: 'Bevestigen' }));
+    expect((await screen.findByRole('alert')).textContent).toContain(
+        'hoort al bij een ander account',
+    );
+});

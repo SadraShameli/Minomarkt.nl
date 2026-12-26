@@ -49,8 +49,7 @@ const Orders = z.object({
 
 const CUSTOMERS = `
     select "id", "email", "phone" from "customer"
-    where "deleted_at" is null
-        and ("id" = ? or lower(trim("email")) = any(?))
+    where "id" = ? or lower(trim("email")) = any(?)
     order by "created_at", "id"`;
 
 const ORDERS = `

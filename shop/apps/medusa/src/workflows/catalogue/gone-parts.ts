@@ -7,16 +7,17 @@ import { DISH_MODULE } from '../../modules/dish/index.ts';
 import type { DishService } from '../../modules/dish/service.ts';
 import type { DishVersion } from './write-version.ts';
 
-const GoneKind = {
+export const GoneKind = {
     Category: 'category',
     Choice: 'choice',
     ChoiceGroup: 'choice_group',
     Dish: 'dish',
+    Photo: 'photo',
     Tag: 'tag',
     Term: 'term',
 } as const;
 
-type GoneKind = (typeof GoneKind)[keyof typeof GoneKind];
+export type GoneKind = (typeof GoneKind)[keyof typeof GoneKind];
 
 export interface GonePart {
     readonly id: string;

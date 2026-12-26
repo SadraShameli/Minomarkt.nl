@@ -26,6 +26,7 @@ const QUESTION = {
     },
 };
 
+const onClose = vi.fn();
 const onSaved = vi.fn();
 
 function show(
@@ -36,7 +37,7 @@ function show(
         <CouponDrawer
             coupon={coupon}
             isOpen
-            onClose={vi.fn()}
+            onClose={onClose}
             onSaved={onSaved}
         />,
         (address, { body }) => {
@@ -103,6 +104,20 @@ describe('the form of a coupon', () => {
         await waitFor(() => expect(prompt).toHaveBeenCalledOnce());
         expect(onSaved).not.toHaveBeenCalled();
         expect(field('code').value).toBe('PROEF10');
+    });
+
+    it('asks before it throws away what was typed', async () => {
+        show(null);
+        fireEvent.click(screen.getByRole('button', { name: 'form.cancel' }));
+        await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+        expect(prompt).not.toHaveBeenCalled();
+        prompt.mockResolvedValue(false);
+        fill('code', 'PROEF10');
+        fireEvent.click(screen.getByRole('button', { name: 'form.cancel' }));
+        await waitFor(() => expect(prompt).toHaveBeenCalledOnce());
+        fireEvent.keyDown(field('note'), { key: 'Escape' });
+        await waitFor(() => expect(prompt).toHaveBeenCalledTimes(2));
+        expect(onClose).toHaveBeenCalledOnce();
     });
 
     it('sends nothing while a field is wrong', async () => {

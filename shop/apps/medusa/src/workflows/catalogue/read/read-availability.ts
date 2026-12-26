@@ -20,6 +20,7 @@ import {
     AvailabilityKind,
     type AvailabilityQuestion,
     AvailabilityState,
+    readPairId,
     stateOfSwitch,
     type Switch,
 } from '../availability.ts';
@@ -112,6 +113,42 @@ function ownChoiceItems({
               ]
             : [];
     });
+}
+
+function findById(
+    { choices, dishChoices, dishes, dishGroups }: StoredCatalogue,
+    items: readonly FoundItem[],
+    asked: string,
+): FoundItem[] {
+    const pair = readPairId(asked);
+    const own = dishChoices.find(
+        ({ choice_id, product_id }) =>
+            choice_id === pair?.choiceId && product_id === pair.dishId,
+    );
+    const known = items.find(({ item }) => item.id === (own?.id ?? asked));
+    if (known) {
+        return [known];
+    }
+    const dish = dishes.find(({ id }) => id === pair?.dishId);
+    const choice = choices.find(({ id }) => id === pair?.choiceId);
+    const isOffered = dishGroups.some(
+        ({ group_id, product_id }) =>
+            product_id === dish?.id && group_id === choice?.group_id,
+    );
+    return dish && choice && isOffered
+        ? [
+              {
+                  item: {
+                      id: asked,
+                      kind: AvailabilityKind.ChoiceOfDish,
+                      name: choice.label,
+                      place: dish.title,
+                      stock: null,
+                  },
+                  row: NEVER_SWITCHED,
+              },
+          ]
+        : [];
 }
 
 function isOff({ item, row }: FoundItem): boolean {
@@ -217,7 +254,7 @@ export async function readAvailability(
     const all = [
         ...dishItems(stored),
         ...choiceItems(stored),
-        ...ownChoices.filter(({ row }) => row.available === false),
+        ...ownChoices.filter(isOff),
     ].toSorted((one, other) =>
         one.item.name.localeCompare(other.item.name, 'nl'),
     );
@@ -225,9 +262,7 @@ export async function readAvailability(
     const found =
         id === undefined
             ? findByWords(all, words)
-            : [...all, ...ownChoices]
-                  .filter(({ item }) => item.id === id)
-                  .slice(0, 1);
+            : findById(stored, [...all, ...ownChoices], id);
     const described = await describe(scope, [...new Set([...off, ...found])]);
     const itemsOf = (wanted: readonly FoundItem[]): AvailabilityItem[] =>
         wanted.flatMap((one) => described.get(one) ?? []);

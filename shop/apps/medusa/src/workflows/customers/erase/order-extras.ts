@@ -43,7 +43,7 @@ export const orderExtras: PersonSource = {
                 selector: { ...ofOrders, state: ReviewRequestState.Planned },
             });
         await orders.updateOrderRecords({
-            data: { email_key: null, measuring: null, phone_key: null },
+            data: { email_key: null, phone_key: null },
             selector: ofOrders,
         });
         return done(notes.length + orderIds.length);

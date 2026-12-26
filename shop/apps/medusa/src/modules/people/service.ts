@@ -129,11 +129,11 @@ export class PeopleService extends MedusaService({
         {
             kinds,
             since,
-            subject,
+            subjects,
         }: {
             readonly kinds: readonly LinkKind[];
             readonly since: Date | null;
-            readonly subject: string;
+            readonly subjects: readonly string[];
         },
         @MedusaContext() context: Context<EntityManager> = {},
     ): Promise<string[]> {
@@ -142,7 +142,7 @@ export class PeopleService extends MedusaService({
             {
                 expires_at: { $gt: now },
                 kind: [...kinds],
-                subject,
+                subject: [...subjects],
                 used_at: null,
                 ...(since && { created_at: { $gte: since } }),
             },

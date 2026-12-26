@@ -30,9 +30,6 @@ import { EmailInput } from './email-field';
 import { PasswordPart } from './password-part';
 import { LinkEntry, PasswordEntry, type SignInEntry } from './schema';
 
-const SESSION_ENDED =
-    'Je was intussen uitgelogd. Log in, dan ga je verder waar je was.';
-
 const NO_LINK_TODAY: readonly ProblemCode[] = [
     ProblemCode.MailLimit,
     ProblemCode.MessageOff,
@@ -41,7 +38,7 @@ const NO_LINK_TODAY: readonly ProblemCode[] = [
 export interface SignInCardProps {
     readonly address?: string;
     readonly googleButton?: ReactNode;
-    readonly hasEnded?: boolean;
+    readonly notice?: string;
     readonly onLinkSent: () => void;
     readonly returnTo: AccountPlace;
 }
@@ -49,7 +46,7 @@ export interface SignInCardProps {
 export function SignInCard({
     address,
     googleButton,
-    hasEnded = false,
+    notice,
     onLinkSent,
     returnTo,
 }: SignInCardProps) {
@@ -124,7 +121,9 @@ export function SignInCard({
 
     return (
         <>
-            {hasEnded && <Alert className="mb-space-14">{SESSION_ENDED}</Alert>}
+            {notice && (
+                <Alert className="mb-space-14">{wholeEmailWord(notice)}</Alert>
+            )}
             {googleButton && !isPasswordShown && (
                 <CardPart>
                     {googleButton}

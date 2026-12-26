@@ -32,6 +32,7 @@ import { startSession } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { findCustomerId, finishSignIn } from './finish-sign-in.ts';
 import { useOneTimeLink } from './one-time-links.ts';
+import { dropUnprovenWays } from './unproven-ways.ts';
 
 interface LinkToUse {
     readonly code: string;
@@ -120,6 +121,7 @@ const signInByLink = createWorkflow(
     'use-sign-in-link',
     (input: WorkflowData<SignInByLink>) => {
         useOneTimeLink({ code: input.code, kind: LinkKind.SignIn });
+        const passwordCode = dropUnprovenWays(input.email);
         const authIdentityId = findLinkIdentity(input.email);
         const signedIn = finishSignIn.runAsStep({
             input: transform({ authIdentityId, input }, (given) => ({
@@ -132,7 +134,7 @@ const signInByLink = createWorkflow(
                 way: SignInWay.Link,
             })),
         });
-        return new WorkflowResponse(signedIn);
+        return new WorkflowResponse({ passwordCode, signedIn });
     },
 );
 
@@ -140,15 +142,32 @@ const confirmByClaimLink = createWorkflow(
     'use-claim-link',
     (input: WorkflowData<ProvenAddress>) => {
         useOneTimeLink({ code: input.code, kind: LinkKind.ClaimOrders });
+        const passwordCode = dropUnprovenWays(input.email);
         noteConfirmedAddress({
             customerId: input.customerId,
             email: input.email,
         });
-        return new WorkflowResponse(
-            startSession({ customerId: input.customerId, staySignedIn: false }),
-        );
+        const session = startSession({
+            customerId: input.customerId,
+            staySignedIn: false,
+        });
+        return new WorkflowResponse({ passwordCode, session });
     },
 );
+
+async function countAddedOrders(
+    scope: MedusaContainer,
+    customerId: string,
+    key: string,
+): Promise<number> {
+    try {
+        const claimed = await claimOrders(scope, { customerId, key });
+        return claimed.linkSent ? 0 : claimed.orders;
+    } catch (error) {
+        captureException(error);
+        return 0;
+    }
+}
 
 async function useClaimLink(
     scope: MedusaContainer,
@@ -169,12 +188,13 @@ async function useClaimLink(
             return { customerId: ownerId, result: session };
         },
     );
-    try {
-        await claimOrders(scope, { customerId, key: link.id });
-    } catch (error) {
-        captureException(error);
-    }
-    return { ...result, newAccount: false, returnTo: AccountPlace.Dashboard };
+    return {
+        ...result.session,
+        addedOrders: await countAddedOrders(scope, customerId, link.id),
+        newAccount: false,
+        passwordCode: result.passwordCode,
+        returnTo: AccountPlace.Dashboard,
+    };
 }
 
 export async function useAccountLink(
@@ -194,5 +214,10 @@ export async function useAccountLink(
     const { result } = await underAddressLocks(scope, [email], () =>
         signInByLink(scope).run({ input: { code, email, visitor } }),
     );
-    return { ...result, returnTo };
+    return {
+        ...result.signedIn,
+        addedOrders: 0,
+        passwordCode: result.passwordCode,
+        returnTo,
+    };
 }
