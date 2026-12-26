@@ -1,4 +1,4 @@
-import type { ChatKind, MailOrSmsKind } from '../define.ts';
+import type { MailOrSmsKind } from '../define.ts';
 import { customerSamples } from './customers.ts';
 import { orderSamples } from './order-messages.ts';
 import { shopSamples } from './shop.ts';
@@ -17,4 +17,5 @@ export const samples: Samples<MailOrSmsKind> = {
     ...customerSamples,
     ...shopSamples,
 };
-export const chatSamples: Samples<ChatKind> = {};
+
+export { chatSamples } from './chat.ts';
