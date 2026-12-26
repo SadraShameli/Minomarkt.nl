@@ -27,9 +27,11 @@ vi.mock('~/server/content', () => door);
 vi.mock('~/server/page-password', () => ({ readOpenedPage }));
 vi.mock('~/server/shop', () => ({ readSettings }));
 vi.mock('~/views/index', () => ({
-    PasswordView: 'password-view',
     pickView: () => 'plain',
     VIEWS: { plain: 'plain-view' },
+}));
+vi.mock('~/views/password/password-view', () => ({
+    PasswordView: 'password-view',
 }));
 
 const CLOSED = { ...openPage({ title: 'Besloten' }), needsPassword: true };
@@ -51,6 +53,12 @@ beforeEach(() => {
 describe('a page of Payload', () => {
     const show = () =>
         ContentPage({ address: '/x/', searchParams: NO_SEARCH });
+
+    it('shows the missing page at the address of the proxy', async () => {
+        await ContentPage({ address: '/~/', searchParams: NO_SEARCH });
+        expect(door.readPage).not.toHaveBeenCalled();
+        expect(notFound).not.toHaveBeenCalled();
+    });
 
     it('is not found before anything is shown', async () => {
         door.readPage.mockResolvedValue(null);
