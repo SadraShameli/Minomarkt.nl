@@ -86,18 +86,21 @@ const saveNote = createStep(
 export const addNote = createWorkflow(
     'add-note',
     (input: WorkflowData<AddNoteInput>) => {
-        const note = withOrderLock(input.orderId, () => saveNote(input));
-        logAction(
-            transform({ input, note }, (given) => ({
-                action: StaffAction.OrderNote,
-                channel: given.input.channel,
-                details: { noteId: given.note.id },
-                key: given.input.key,
-                person: given.input.actor,
-                result: ActionResult.Done,
-                subject: given.input.orderId,
-            })),
-        );
+        const note = withOrderLock(input.orderId, () => {
+            const saved = saveNote(input);
+            logAction(
+                transform({ input, saved }, (given) => ({
+                    action: StaffAction.OrderNote,
+                    channel: given.input.channel,
+                    details: { noteId: given.saved.id },
+                    key: given.input.key,
+                    person: given.input.actor,
+                    result: ActionResult.Done,
+                    subject: given.input.orderId,
+                })),
+            );
+            return saved;
+        });
         when('note-is-new', { note }, (given) => given.note.isNew).then(() => {
             emitEventStep({
                 eventName: ShopEvent.OrderChanged,
