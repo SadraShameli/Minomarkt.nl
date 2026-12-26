@@ -410,13 +410,22 @@ function bestSoldIn(categoryId: string, dishes: readonly Dish[]): string[] {
 }
 
 function toCategory(
-    { description, handle, id, metadata, name, rank }: StoredCategory,
+    {
+        description,
+        handle,
+        id,
+        metadata,
+        name,
+        parent_category_id,
+        rank,
+    }: StoredCategory,
     dishes: readonly Dish[],
 ): Category {
     const photoId = metadata?.photo_id;
     const photoAddress = metadata?.photo_address;
     return {
         id,
+        parentId: parent_category_id,
         address: handle,
         name,
         shortName: metadata?.home_name || name,

@@ -83,6 +83,7 @@ const StoredCategory = z.object({
     description: text,
     handle: z.string(),
     rank: z.number(),
+    parent_category_id: z.string().nullable(),
     metadata: z
         .object({
             hidden_places: z.array(z.enum(CategoryPlace)).nullish(),
@@ -199,7 +200,15 @@ async function readCategories(
 ): Promise<StoredCategory[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product_category',
-        fields: ['id', 'name', 'description', 'handle', 'rank', 'metadata'],
+        fields: [
+            'id',
+            'name',
+            'description',
+            'handle',
+            'rank',
+            'parent_category_id',
+            'metadata',
+        ],
         filters: { is_active: true, is_internal: false },
     });
     return z

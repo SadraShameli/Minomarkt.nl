@@ -402,3 +402,30 @@ describe('a package', () => {
         });
     });
 });
+
+describe('a category', () => {
+    it('knows the category it stands in', () => {
+        const oven = {
+            description: null,
+            handle: 'oven',
+            id: 'oven',
+            metadata: null,
+            name: 'Oven',
+            parent_category_id: null,
+            rank: 0,
+        };
+        const pizza = {
+            ...oven,
+            id: 'pizza',
+            parent_category_id: 'oven',
+        };
+        const { categories } = assembleCatalogue(
+            { ...ONE_DISH, categories: [oven, pizza] },
+            NOW,
+        );
+        expect(categories.map(({ parentId }) => parentId)).toEqual([
+            null,
+            'oven',
+        ]);
+    });
+});

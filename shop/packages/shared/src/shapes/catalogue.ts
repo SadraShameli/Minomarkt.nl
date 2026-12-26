@@ -163,6 +163,7 @@ export type OrderedPackage = z.infer<typeof OrderedPackage>;
 
 export const Category = z.object({
     id: Id,
+    parentId: Id.nullable(),
     address: z.string(),
     name: z.string(),
     shortName: z.string(),

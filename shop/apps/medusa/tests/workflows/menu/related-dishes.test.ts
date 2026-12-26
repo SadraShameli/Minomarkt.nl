@@ -11,6 +11,7 @@ import { makeDish } from './examples.ts';
 function makeCategory(kind: CategoryKind | null, id: string): Category {
     return {
         id,
+        parentId: null,
         address: id,
         name: id,
         shortName: id,
