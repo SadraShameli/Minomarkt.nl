@@ -9,6 +9,7 @@ import { PickupGroup } from './pickup.tsx';
 import { PointsGroup } from './points.tsx';
 import { RestaurantGroup } from './restaurant.tsx';
 import { ReviewsGroup } from './reviews.tsx';
+import { SearchGroup } from './search.tsx';
 import { WelcomeGroup } from './welcome.tsx';
 
 export const GROUP_PAGES: Readonly<
@@ -22,5 +23,6 @@ export const GROUP_PAGES: Readonly<
     [SettingGroup.Points]: PointsGroup,
     [SettingGroup.Restaurant]: RestaurantGroup,
     [SettingGroup.Reviews]: ReviewsGroup,
+    [SettingGroup.Search]: SearchGroup,
     [SettingGroup.Welcome]: WelcomeGroup,
 };
