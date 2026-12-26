@@ -1,0 +1,159 @@
+# Plan: P29 Running
+
+**Spec**: [spec.md](spec.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md) | **Data**: ["How long data stays"](../001-nextjs-shop/data-model.md)
+
+## Files
+
+```text
+.github/workflows/       secret-search.yml, shop-release.yml
+shop/packages/observing/ cleaning of error reports, Sentry's settings, measuring
+shop/apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-up.ts,
+                         src/jobs/backup-check.ts, src/api/internal/check/route.ts, src/scripts/measure.ts
+shop/apps/web/           src/instrumentation.ts, src/instrumentation-client.ts, src/app/global-error.tsx,
+                         src/app/api/shop-check/route.ts
+shop/infra/
+├── secrets/             gitleaks.toml, pre-push, install.ts
+├── docker/postgres.Dockerfile
+├── postgres/            settings, start.sh, backup.sh, photos.sh, restore-test.sh, first/
+├── release/             dokploy.ts, applications.ts, make-applications.ts, release.ts, step.ts, go-back.ts
+├── restore/             missing-payments.ts, compare.ts
+├── watch/               compose.yaml, check-shop.ts, monitors.md
+├── legal/               services.ts, privacybeleid.html, cookiebeleid.html
+└── running.md           the guide for release, way back, restore and alarms
+```
+
+## What is used
+
+| Need | Used | Checked and refused |
+| --- | --- | --- |
+| Copy of the database | pgBackRest 2.60.2 (4,565 stars) from PostgreSQL's own Debian packages, over SFTP to the owner's second server. The package depends on `libssh2`, so SFTP is built in | Dokploy's backup: a timed copy only. WAL-G: equal (research.md) |
+| State of the copy | pgBackRest's own SQL example `monitor.pgbackrest_info()` and PostgreSQL's `pg_stat_archiver` | An own table: a second truth |
+| Copy of the photos | restic (38,229 stars, 50 million downloads of its image, last release 19 November 2026, BSD), encrypted, over the same SFTP | Dokploy's volume backup: only to S3 storage and without encryption of its own. rclone (61,970 stars): copies files, no earlier versions by itself. pgBackRest: databases only |
+| Hosting | Dokploy applications, one per program, with "start first" and "Failure action: Rollback" | Dokploy Compose: no automatic way back (research.md) |
+| Running a command on the server | Dokploy's schedule on an application, started through its API with `schedule.runManually`. Read in the source of 0.32.0: it runs the command in the container and returns the result | An SSH key for GitHub: more rights than needed |
+| Reaching Dokploy from GitHub | Tailscale's official action (4.4.0), because the panel is not on the internet | Opening the panel |
+| Watching | Uptime Kuma 2.5.13 on the second server | Checkly, Healthchecks.io (research.md) |
+| Check in a real browser | The `render` image with `puppeteer-core`, on the second server | Uptime Kuma's own browser monitor: opens one page, cannot fill a cart |
+| Errors and speed | `@sentry/bun` in Medusa, worker and render, `@sentry/nextjs` in the site, 11.29.0 | Pyroscope: needs its own server (research.md) |
+| Slow functions | Bun's own `node:inspector` profiler, which can start and stop while the program runs and gives a `.cpuprofile` for Chrome or speedscope | Excimer, SPX: PHP only |
+| Figures per address | Sentry's official address "Query Explore Events in Table Format" | Prometheus and Grafana as now: two more programs to host for the same figures |
+| Secrets | gitleaks 8.30.1 and GitHub's push protection | TruffleHog (research.md) |
+
+Patterns taken from the owner's projects: asking Dokploy again but never starting twice, checking that the commit is still the newest (ShiftPilot, `release-deploy.sh`, `release-head.sh`); a scratch restore next to the live database that compares and cleans up (ShiftPilot, `restore-drill.sh`); refusing a restore without a clear word; the health check in Bash (sadra.nl, `Dockerfile`). Not taken: own machines as GitHub runners, because this repository is public, and dumps on the same disk.
+
+## Saving
+
+| | Database | Photos |
+| --- | --- | --- |
+| How | Every change is sent as it happens, at the latest after 60 seconds (`archive_timeout`), with `archive-async` | Every hour, only what changed |
+| Whole copy | Every Sunday; every night what changed | |
+| Kept | `repo1-retention-full-type=time`, 28 days. A whole copy goes when a newer one is 28 days old, so nothing is older than 35 days | 34 days |
+| Locked with | AES-256 with an own passphrase | restic's own encryption |
+| Where the passphrases are | In Dokploy, and with the owner. Never only on the server: without them no copy can be read |
+
+- The copy of the photos runs in the PostgreSQL container, which has the photo disk next to its own. So there is one place with the passphrases and the way to the second server.
+- PostgreSQL runs as a Dokploy **application** with our image, not as a Dokploy database, because schedules work on applications.
+- PostgreSQL and Redis have the order **"stop first"**. Dokploy's normal order starts the new one first, and then two programs would open the same files.
+- When the second server is away, PostgreSQL keeps the changes on its own disk. `archive-push-queue-max` stays unset, because it would throw changes away. The alert comes after 5 minutes, from the shop itself, because the watching runs on that same second server. So the job `backup-check` looks every 5 minutes at the changes, and at 06:00 at everything.
+- The restore test starts its scratch database with pgBackRest's `--archive-mode=off`. Otherwise it would send its own changes into the live copies.
+- Redis is not copied. After its loss people sign in again and limits start at zero. Orders, messages and jobs stand in PostgreSQL, and the jobs `repair-orders` and `messages` go on from there.
+
+## Putting back
+
+The image starts through `start.sh`. When `RESTORE_ID` has a value that the disk has not seen, it puts the copy back first: the newest, or the moment in `RESTORE_TO`. Then it writes that id on the disk, so a restart never puts back twice. A disk that already holds data also needs `RESTORE_REPLACES_DATA=yes`; the old files are moved aside, not deleted.
+
+After a restore, in this order: Redis is emptied; jobs stay off with the setting that the switch also uses; the counter of order numbers goes up by 100, so a lost number is never given twice; `missing-payments.ts` lists every payment at Mollie from 10 minutes before the restored moment that the shop does not know; the payments that do have an order are booked by `sync-payments`; the others are shown to staff with amount, time and description; then jobs go on.
+
+A new server: `make-applications.ts` makes every Dokploy application from one typed list, the settings come from the owner's own store, the photos come back with restic, the address records are changed by the owner's word.
+
+## Releasing
+
+A merge to `release` that touches `shop/` starts a release, as the owner is used to. Until the switch this is off with the repository variable `SHOP_LIVE`. A tag `shop-release-*` on a commit starts one by hand; that is how the image of the final round goes live unchanged. Merging and tagging are the owner's word (C27).
+
+| Step | What | When it fails |
+| --- | --- | --- |
+| 1 | No release runs, and the image exists. After a merge also: the commit is still the newest, and the image is built by P01's workflow. A tag names its own commit, so documents that were added after the final round do not matter | Stop, nothing changed |
+| 2 | Save: a copy of what changed, then `pgbackrest check`, then the photos | Stop, nothing changed |
+| 3 | Start the application `step` with the new image. It serves nobody and exists only during a release. It runs `medusa db:migrate --execute-safe-links` and Payload's `migrate`, with a lock wait of 5 seconds | Stop; the old version runs on, because changes only add |
+| 4 | Deploy `render`, `worker`, `medusa`, `web`. Each waits until it is healthy | Go back |
+| 5 | `step` asks every program inside the network which commit it runs (`/internal/state`, and the worker's note in Redis). Dokploy's "done" is not enough: it can go back by itself afterwards | Go back |
+| 6 | Home page, menu, cart and checkout from outside, with `check-shop.ts` | Go back |
+| 7 | Stop `step`, write the commit down as the last good one | |
+
+Going back means: all four programs get the previous commit, also those that were fine, because they belong together. Tables stay as they are and nothing is migrated, so orders stay. A change that removes a table or field may only be in a release after the one that stopped using it; the list of changes shows that to the lead.
+
+## Watching
+
+Two checks look from the second server, so they also work when the shop's server is gone. The alert goes through an own Telegram bot and by mail, not through the shop.
+
+| Check | Every | Sees |
+| --- | --- | --- |
+| `GET /api/shop-check` with a key in the header | 60 seconds, alert after 2 misses | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk |
+| One push monitor per job | The job's own time plus one hour; 5 minutes for jobs that run every few minutes | P04's `defineJob` reports every good turn; silence gives the alert |
+| `check-shop.ts` in a browser | 2 minutes, alert after 2 misses | Menu, a dish in the cart, checkout with its form and times. Stops before ordering |
+| Certificates and the staff address | 1 hour, 60 seconds | Expiry, dashboard opens |
+
+- The answer names parts and says "good" or "not good". It holds no numbers of orders, no names and no addresses.
+- The browser check keeps one cart, refuses cookies first and blocks Tag Manager, so it leaves no statistics.
+- `monitors.md` has one line for every job in events-and-messages.md, with the name P04 gives it.
+- Uptime Kuma has no official way to load its settings from a file. `monitors.md` lists them exactly, and its data folder is copied by restic too.
+
+## Error reports
+
+`packages/observing` holds one list of what may leave: kind of error, place in the code, commit, program, address without its search part and with names and numbers replaced. Everything else goes, also cookies, bodies, headers, internet addresses and parts of database questions. Texts are searched for email addresses, phone numbers and private links. The settings are group `errors`, with the fields of [P28](../028-settings/plan.md): they count at once, a new key after a restart. When the owner switches `sendPersonalData` on, only the account number and email address are added. Session replay stays possible as today, hides all text and input, and runs only after a yes to statistics.
+
+## Clean-up
+
+One job at 04:00, one step per kind, at most 500 records at a time. Each step uses the owning module's own functions. Payload's kinds are removed by the site itself (P06), asked through `POST /internal/clean-up`. Receivers of messages go through `forgetReceiver` (P04), prints through `clearOldContent` (P18), and Telegram cards through `forget-card` (P17), so each rule stays with its owner.
+
+| Kind | Period | How |
+| --- | --- | --- |
+| The rows of "How long data stays" in data-model.md | As there | As there |
+| `message` and Medusa's notifications | 90 days | Receiver and content go; the key stays, so nothing is sent twice |
+| Newsletter signups that were never confirmed | 30 days | Deleted |
+| Stock alerts | 30 days after sending; 1 year when never sent | Deleted |
+| Privacy requests | 1 year after the answer; the file with data 7 days | Contact and file go, the fact stays |
+| `message_refusal`, `blocked_address` | Stay | They hold a keyed hash only, and must keep working |
+| Reviews | Stay until the customer asks | The name is the one the customer chose to show |
+| Files of measuring | 14 days | Deleted, as now |
+
+Rows from `message` on are not in the data model yet; they are reported to the lead and built as written here.
+
+An order that goes after 7 years takes along its payments, refunds, chargebacks, amounts, document, prints, notes, booking and coupon use. Its points entries stay without the link to the order as long as the account exists, so the balance stays right.
+
+**Outside the shop:** `services.ts` names per service what it gets, why, how long, in which country, and how old data goes there. Where a service has a setting for the period, the guide names it, and P30 checks it before the switch.
+
+## Slow pages
+
+Whether measuring is on stands in Redis under a key that ends by itself at the chosen time. So it always stops, also after a restart or a crash, and needs no setting. The figures per address come from Sentry, the slow functions from Bun's profiler, the waiting prints and failed jobs from the shop itself. The commands do what `wp mino profile` does today.
+
+## Test systems
+
+The mode of P01 decides what may leave. This part checks that every outgoing call asks it, with one test per provider, and gives test systems an own set of applications, databases and keys. A copy of live data on a test system keeps its mode `test`, whatever settings came along.
+
+## Contracts it follows
+
+[events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (jobs `clean-up` and `backup-check`, `raiseAlert` and `defineJob` of [P04](../005-messages-base/plan.md)), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Rules for every workflow"), [data-model.md](../001-nextjs-shop/data-model.md).
+
+## Own code, and why
+
+| Own code | Why nothing ready does it |
+| --- | --- |
+| Release script | Dokploy deploys one application at a time and cannot save, change tables, check and take four programs back together |
+| `start.sh` around PostgreSQL | The official image has no restore; pgBackRest must run before PostgreSQL starts |
+| Missing payments | Only this shop knows which payments have an order |
+| Check of the shop | Uptime Kuma asks an address; what "good" means is ours |
+| Clean-up | Neither Medusa nor Payload has periods |
+| Cleaning error reports | Sentry's own settings leave out fields, not a phone number inside a text |
+| Rules for gitleaks | Its own rules know keys, not phone numbers, server names or exports |
+
+## Constraints that this part must show
+
+| Constraint | Where |
+| --- | --- |
+| C6, C37 | Nothing is run while building except the search for secrets. A bad version, a restore and a day under load are part 13 of the final round |
+| C16, FR-082 | No file of the current shop changes. Everything stands in `shop/` and `.github/`, which its deploy ignores |
+| C20 | "Clean-up" |
+| C26 | Own programs and scripts on Bun or Bash. Uptime Kuma is a ready program in its maker's image, on another server |
+| C27, C32 | gitleaks before the push; history stays |
+| C31 | The checks send no statistics |

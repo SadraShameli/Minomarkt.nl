@@ -1,0 +1,36 @@
+# Checklist: Moving the Data
+
+**Purpose**: Is the move described so completely that nothing can be forgotten or go wrong silently? | **Created**: 2026-12-26 | **Feature**: [spec.md](../spec.md)
+
+The reviewer ticks a line when the documents answer it. A tick says nothing about a run.
+
+## Complete
+
+- [ ] CHK001 Is each of the 19 lines under "Data that moves" in a task, by its exact name?
+- [ ] CHK002 Does each of the 18 rows of data-move.md have an export, a writer and a comparison? [T004 to T022]
+- [ ] CHK003 Does every old order state have one new state? [plan "Order states"]
+- [ ] CHK004 Is it said what may be left out, and that it is counted? [spec "Edge cases"]
+- [ ] CHK005 Is every table and field that the old code keeps found in the plan's table?
+
+## Money and points
+
+- [ ] CHK006 Is it clear that amounts are taken over and never calculated again? [plan "Money"]
+- [ ] CHK007 Is "equal" exact: to the cent, per order, per VAT rate? [plan "The comparison"]
+- [ ] CHK008 Is it said what happens with an old order that does not add up by itself? [T013]
+- [ ] CHK009 Can the move cause a payment or refund, by the text? [T014]
+
+## People
+
+- [ ] CHK010 Do refusals keep working without a known address? [plan "Refusals"]
+- [ ] CHK011 Is consent for allergens moved with its time and text, or asked again?
+- [ ] CHK012 Is it said where private data may stand, and when it is deleted? [plan "Limits and faults", T035]
+- [ ] CHK013 Is this folder free of names, addresses, counts of customers and amounts?
+
+## Evening and way back
+
+- [ ] CHK014 Does each step have a person who decides and a sign that it is right? [T025]
+- [ ] CHK015 Is it impossible that both shops send, print or take payments? [plan "The evening"]
+- [ ] CHK016 Can the old deploy open the old shop by accident? [T032]
+- [ ] CHK017 Is the last moment to go back without loss fixed by a measured time? [T028]
+- [ ] CHK018 Do both rehearsals include the way back with orders made in the new shop? [T027, T028]
+- [ ] CHK019 Is every step on live data, the server or address records marked with the owner's word? (C27)

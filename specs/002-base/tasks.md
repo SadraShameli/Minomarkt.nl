@@ -1,0 +1,151 @@
+# Tasks: P01 Base
+
+**Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
+
+Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, lint, format, type check or build. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met. Every task falls under FR-089 or carries the foundation that the roadmap gives P01.
+
+## Ground
+
+- [ ] **P01-T001** [P] Make the workspace.
+  - Files: `package.json`, `bunfig.toml`, `bun.lock`, `turbo.json`, `tsconfig.json`, `.gitignore`, `.dockerignore`, `.env.example`
+  - Holds: workspaces `apps/*` and `packages/*`; `packageManager` Bun 1.5.0; the two lines for `bunfig.toml` from research.md; trusted packages by name; exact versions from research.md, section 5; the scripts `local`, `local:empty`, `mails`, `printer`, `final-round` of quickstart.md; `.env.example` with names and no values
+  - Waits for: nothing
+  - Done when: `bun install` finishes without a missing package, and no script names another tool than Bun
+- [ ] **P01-T002** [P] Write the rules of the folder.
+  - Files: `CLAUDE.md`, `README.md`
+  - Holds: the owner's hard rules; Tailwind and shadcn, no SCSS; no comments; types; colours from the theme only; never red; Dutch with "je"; no real data; who owns which shared file; the commands and what to do when a start fails
+  - Waits for: nothing
+  - Done when: every rule of the root `CLAUDE.md` that counts for the new shop is in it, and nothing about WordPress
+- [ ] **P01-T003** [P] Make the empty packages.
+  - Files: `packages/{shared,money,print,connector,emails,theme}/package.json`, `tsconfig.json` and `src/index.ts` in each
+  - Waits for: P01-T001
+  - Done when: each package can be imported by its name from an app
+- [ ] **P01-T004** [P] Write the three modes, with their unit tests.
+  - Files: `packages/shared/src/mode.ts`, `packages/shared/src/mode.test.ts`
+  - Holds: the table "Three modes" of the plan as one typed map; `mayLeave(channel, target)`; without a mode the answer is that of `test`
+  - Waits for: P01-T003
+  - Done when: every cell of the table has a test
+
+## Programs
+
+- [ ] **P01-T005** [P] Make the Medusa app start as server and as worker.
+  - Files: `apps/medusa/package.json`, `apps/medusa/tsconfig.json`, `apps/medusa/medusa-config.ts`, `apps/medusa/src/environment.ts`, `apps/medusa/src/environment.test.ts`
+  - Holds: Redis modules for events, workflows, locks and cache; two-step sign-in; the dashboard on `/app`, off in the worker; Medusa's paid cloud plugin off; settings checked by zod; the pretend Mollie refused outside `local`
+  - Waits for: P01-T004
+  - Done when: server and worker start from the same code with another `WORKER_MODE`, and a missing setting stops the start with its name
+- [ ] **P01-T006** [P] Make the site start.
+  - Files: `apps/web/package.json`, `apps/web/tsconfig.json`, `apps/web/next.config.ts`, `apps/web/src/environment.ts`, `apps/web/src/environment.test.ts`, `apps/web/src/proxy.ts`, `apps/web/src/proxy.test.ts`, `apps/web/src/app/(site)/layout.tsx`, `apps/web/src/app/(site)/page.tsx`
+  - Holds: `skipTrailingSlashRedirect` on; `proxy.ts` that puts the slash at the end of pages only and refuses `/internal` for anyone without the key; `noindex` in the modes `local` and `test`; the security headers of today; no value of a place in the browser code
+  - Waits for: P01-T004
+  - Done when: an empty page opens, an address without a slash goes to the one with it, and `/internal` gives 404 from outside
+- [ ] **P01-T007** [P] Make the render service, with its unit tests.
+  - Files: `apps/render/package.json`, `apps/render/tsconfig.json`, `apps/render/src/{server,browser,queue,schemas}.ts`, `apps/render/src/{queue,schemas}.test.ts`
+  - Holds: `POST /pdf` and `POST /image` with HTML or a path of the site itself, paper size or pixels, scale, waiting for `data-ready`, the text of `data-failed` as error, and the `x-site-key`; `GET /internal/alive` and `/internal/state`; the limits of the plan
+  - Waits for: P01-T004
+  - Done when: both addresses give a file for a small page, and an address outside the shop is refused
+- [ ] **P01-T008** [P] Make the addresses for alive and state.
+  - Files: `apps/medusa/src/api/internal/state/route.ts`, `apps/medusa/src/jobs/worker-state.ts`, `apps/web/src/app/internal/{alive,state}/route.ts`, `infra/docker/health.sh`
+  - Holds: alive says only that the program runs; state gives commit, database and Redis; the worker's commit in Redis every minute; the health script asks alive, never state, and uses Bash only, as sadra.nl does, because the Bun image has no `curl`
+  - Waits for: P01-T005, P01-T006, P01-T007
+  - Done when: a stopped database changes the state and never the health of a program, the worker's commit is known without a route, and without the key nobody learns anything
+
+## Local start
+
+- [ ] **P01-T009** [P] Start the databases.
+  - Files: `infra/local/compose.yaml`, `infra/local/databases.sql`, `infra/redis/redis.conf`
+  - Holds: the two official images; databases `medusa` and `payload`, each with its own user that cannot read the other; Redis with saving to disk and `noeviction`; ports only on this computer
+  - Waits for: P01-T001
+  - Done when: both start healthy and keep their data after a stop
+- [ ] **P01-T010** [P] Write the local gateway.
+  - Files: `infra/local/gateway.ts`, `infra/local/certificate.ts`
+  - Waits for: P01-T001
+  - Done when: site and dashboard open on `https://localhost`, and live connections and the reload of Next.js pass through
+- [ ] **P01-T011** [P] Write the invented data.
+  - Files: `infra/start-data/data/{dishes,choices,packages,terms,customers,orders,settings,pages,requests}.ts`, `infra/start-data/data/photos/`
+  - Holds: enough of every kind to see every state: all choice kinds with a condition, both VAT rates, deposit, preorder, offer, stock, switched off, the four package rules, every order state, guest and customer, all three forms; addresses that end in `example.test`, numbers from a range that nobody has; photos that are drawn or free to use
+  - Waits for: P01-T003
+  - Done when: no name, number, address, price list or order is copied from the live shop, and every order state of money-rules.md occurs
+- [ ] **P01-T012** [P] Write the runner for start data, and the loaders for Medusa's own records.
+  - Files: `infra/start-data/run.ts`, `infra/start-data/run.test.ts`, `apps/medusa/src/start-data/{010-region,020-catalogue,030-customers,040-staff}.ts`
+  - Holds: files in order of their number, from both apps; a loader that finds its data does nothing; refuses in the mode `live`; a staff member and a customer with passwords that the start shows on the screen
+  - Waits for: P01-T005, P01-T011
+  - Done when: loading twice gives the same shop, and a loader that is not there yet is named and skipped
+- [ ] **P01-T013** [P] Write the pretend Mollie, with its unit tests.
+  - Files: `infra/local/mollie/{server,store,page}.ts`, `infra/local/mollie/server.test.ts`
+  - Holds: making, reading, closing and listing payments; refunds; chargebacks; the list of payment methods; the key against repeating; a page with the choices paid, failed, expired, cancelled, late, double, no answer, refund refused, refund queued; the message to the shop's own address
+  - Waits for: P01-T001
+  - Done when: `@mollie/api-client` with `apiEndpoint` can use every one of these, and the page says in large letters that it is not real
+- [ ] **P01-T014** [P] Write the pretend printer.
+  - Files: `infra/local/printer/{server,page}.ts`
+  - Holds: IPP and ESC/POS; the answers printed, slow, silent and stopped halfway; a list of receipts that can be opened. The private example `test-tools/harness` may be the start
+  - Waits for: P01-T001
+  - Done when: `bun run printer` shows its two addresses and keeps every receipt it gets, with the number of the job
+- [ ] **P01-T015** [P] Write the page with all messages.
+  - Files: `infra/local/mails/{server,page}.ts`
+  - Holds: a list of every template file in `packages/emails`, shown wide, on a phone, dark and as plain text; SMS with its length; Telegram texts; next to it the messages that the local shop kept instead of sending
+  - Waits for: P01-T003
+  - Done when: a new template appears without a change here, an empty folder gives an empty list and no error, and a kept message can be opened with its links
+- [ ] **P01-T016** [P] Write the one command.
+  - Files: `infra/local/start.ts`, `infra/local/ports.ts`, `infra/local/ports.test.ts`
+  - Holds: checks of Bun and Docker; ports; settings with new random keys in `.env.local`; databases; tables of both apps; start data; all programs with `bun --bun`; the addresses on the screen; a clean stop; `local:empty`
+  - Waits for: P01-T007, P01-T008, P01-T009, P01-T010, P01-T012, P01-T013
+  - Done when: scenarios 1, 2, 3 and 5 of the spec work on a computer that never had the shop
+
+## Tests and the final round
+
+- [ ] **P01-T017** [P] Set up the unit and module tests.
+  - Files: `vitest.config.ts`, `tests/medusa/start.ts`
+  - Holds: unit tests next to the code; tests of modules and workflows against a started Medusa with an own empty database, as research.md chose
+  - Lines: FR-089
+  - Waits for: P01-T003
+  - Done when: a part can add a `.test.ts` file without touching this setup
+- [ ] **P01-T018** [P] Set up the browser tests.
+  - Files: `tests/browser/playwright.config.ts`, `tests/browser/fixtures/{shop,staff,mollie,messages}.ts`, `tests/browser/pages/README.md`, `tests/flows.ts`
+  - Holds: phone and computer, Chromium and WebKit; the 14 flows of quickstart.md as a typed list, each with the part that writes it; nothing outside this computer is called except Mollie in test mode
+  - Lines: FR-089
+  - Waits for: P01-T003
+  - Done when: each part has its own folder in `tests/browser/`, and shared steps stand in `pages/` and `fixtures/`
+- [ ] **P01-T019** [P] Set up the load test.
+  - Files: `tests/load/order.js`, `tests/load/README.md`
+  - Holds: k6 with 50 people who order at the same moment, and the counts that SC-006 needs, read from the shop after the run
+  - Lines: FR-089
+  - Waits for: P01-T001
+  - Done when: a lost, double or overbooked order makes the result red
+- [ ] **P01-T020** [P] Set up the code checks.
+  - Files: `eslint.config.ts`, `prettier.config.ts`, `stylelint.config.ts`, `knip.config.ts`
+  - Holds: no comments, no `any`, no red, no colour outside the theme, no import across a border of "Who may use whom", no call to an outside service without `mayLeave`
+  - Waits for: P01-T001
+  - Done when: each rule of `shop/CLAUDE.md` that a program can check is in one of these files
+- [ ] **P01-T021** [P] Write the final round.
+  - Files: `infra/final-round/{run,parts,report,missing}.ts`, `infra/final-round/{report,missing}.test.ts`
+  - Holds: the 14 parts of quickstart.md, side by side where they can; the lock; only the failed parts again; one report that the owner can read; the list of parts and flows without a test
+  - Lines: FR-089
+  - Waits for: P01-T016, P01-T017, P01-T018, P01-T019, P01-T020
+  - Done when: without the lead's file it refuses, and a flow without a test makes it red
+
+## Images
+
+- [ ] **P01-T022** [P] Write the images.
+  - Files: `infra/docker/shop.Dockerfile`, `infra/docker/render.Dockerfile`
+  - Holds: `oven/bun:1.5.0-slim` in every stage; packages first and code after, so layers are kept; own user without rights; the health script; the commit as a label and setting; Chromium and the fonts only in `render`
+  - Waits for: P01-T008
+  - Done when: no stage starts from a Node.js image, no build argument holds a secret or address, and one image starts as `web`, `medusa` and `worker`
+- [ ] **P01-T023** [P] Let GitHub Actions build them.
+  - Files: `.github/workflows/shop-images.yml`
+  - Holds: starts on a tag `shop-image-*`, which works from any branch, also when the file is not on the default branch, and can be called by the release of P29; every action pinned to its commit; the images named after the commit; no build when that commit has one already; rights only to read code and write packages
+  - Waits for: P01-T022
+  - Done when: a push without that tag starts nothing, no test or check runs in it, and nothing but image names is printed
+
+## Order
+
+| Together | Tasks |
+| --- | --- |
+| First | T001, T002 |
+| Then | T003, T009, T010, T013, T014, T019, T020 |
+| Then | T004, T011, T015, T017, T018 |
+| Then | T005, T006, T007 |
+| Then | T008, T012 |
+| Then | T016, T022 |
+| Last | T021, T023 |
+
+Other parts may start when T001 to T006 are merged; the lead says so.
