@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { dayOf } from '@minomarkt/shared/dates';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
@@ -24,6 +25,9 @@ import loadPackages from '../../../apps/medusa/src/start-data/130-packages.ts';
 import loadDishDetails from '../../../apps/medusa/src/start-data/140-dish-details.ts';
 import loadCoupons from '../../../apps/medusa/src/start-data/145-coupons.ts';
 import loadOrders from '../../../apps/medusa/src/start-data/150-orders.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { syncPayments } from '../../../apps/medusa/src/workflows/payments/sync-payments.ts';
 import { startMollie } from '../../../infra/local/mollie/server.ts';
 import { orders } from '../../../infra/start-data/data/orders.ts';
 import { type StartedShop, startShop } from '../start.ts';
@@ -119,6 +123,24 @@ it('puts the orders of earlier days in the past, by number', async () => {
         records.filter(({ picked_up_at: at }) => at !== null && at < new Date()),
     ).toHaveLength(
         past.filter(({ state }) => state === OrderState.PickedUp).length,
+    );
+});
+
+it('matches Mollie, with one payment that never answers', async () => {
+    const { scope } = shop;
+    const readAlerts = () =>
+        scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
+            { kind: AlertKind.Chargeback },
+            { select: ['id', 'key'], take: null },
+        );
+    const first = await readAlerts();
+    expect(first.length).toBeGreaterThan(0);
+
+    await syncPayments(scope);
+    await syncPayments(scope);
+
+    expect((await readAlerts()).map(({ key }) => key).toSorted()).toEqual(
+        first.map(({ key }) => key).toSorted(),
     );
 });
 
