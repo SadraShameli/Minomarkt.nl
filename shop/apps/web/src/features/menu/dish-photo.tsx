@@ -1,12 +1,14 @@
 import type { Photo as PhotoShape } from '@minomarkt/shared/shapes/catalogue';
 
 import { EmptyPlate } from '~/components/drawings/empty-plate';
+import { PhotoOpens } from '~/components/motion/photo-opens';
 import { Photo } from '~/components/photo/photo';
 import { cn } from '~/lib/utils';
 
 interface DishPhotoProps {
     readonly className?: string;
     readonly isFirst?: boolean;
+    readonly order?: number;
     readonly photo: PhotoShape | null;
     readonly shape?: number;
     readonly sizes: string;
@@ -15,18 +17,20 @@ interface DishPhotoProps {
 export function DishPhoto({
     className,
     isFirst,
+    order,
     photo,
     shape = 1,
     sizes,
 }: DishPhotoProps) {
     return (
-        <span
+        <PhotoOpens
             className={cn(
                 'relative block aspect-square w-full overflow-clip',
                 photo === null &&
                     'grid place-items-center bg-primary-300 [&>svg]:size-3/5',
                 className,
             )}
+            order={order}
         >
             {photo === null ? (
                 <EmptyPlate />
@@ -38,6 +42,6 @@ export function DishPhoto({
                     sizes={sizes}
                 />
             )}
-        </span>
+        </PhotoOpens>
     );
 }

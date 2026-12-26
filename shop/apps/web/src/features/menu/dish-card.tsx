@@ -155,7 +155,7 @@ export function DishCard({
             <div className={cn('@container relative', look.media)} ref={media}>
                 <DishPhoto
                     className={cn(
-                        'rounded-[17px] desktop:rounded-[23px]',
+                        '[--photo-corner:17px] desktop:[--photo-corner:23px]',
                         !canBeOrdered(dish) && 'opacity-45',
                     )}
                     isFirst={isFirst}

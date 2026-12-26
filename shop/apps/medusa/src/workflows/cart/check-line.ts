@@ -320,9 +320,12 @@ export function checkLines({
     return problem ? { problem } : { lines };
 }
 
-async function readSaleNow(scope: MedusaContainer): Promise<SaleNow> {
+async function readSaleNow(
+    scope: MedusaContainer,
+    dishIds: readonly string[],
+): Promise<SaleNow> {
     const now = new Date();
-    const stored = await readStoredCatalogue(scope, null, now);
+    const stored = await readStoredCatalogue(scope, null, now, dishIds);
     const { dishes } = assembleCatalogue(stored, now);
     const variantIds = new Map(
         stored.dishes.map((product) => [
@@ -413,7 +416,9 @@ export async function requireLines(
     leavingIds: readonly string[] = [],
 ): Promise<readonly AcceptedLine[]> {
     const [sale, limits, allergenIdsToAvoid] = await Promise.all([
-        readSaleNow(scope),
+        readSaleNow(scope, [
+            ...new Set([...cart.lines, ...wanted].map(({ dishId }) => dishId)),
+        ]),
         readSettings(SettingGroup.Ordering),
         readAllergensToAvoid(scope, cart),
     ]);
