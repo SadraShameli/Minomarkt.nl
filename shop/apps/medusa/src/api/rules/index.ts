@@ -10,6 +10,9 @@ import { google } from './google.ts';
 import { live } from './live.ts';
 import { mailEvents } from './mail-events.ts';
 import { measuring } from './measuring.ts';
+import { medusaAdmin } from './medusa-admin.ts';
+import { medusaAuth } from './medusa-auth.ts';
+import { medusaStore } from './medusa-store.ts';
 import { menu } from './menu.ts';
 import { menuDesigns } from './menu-designs.ts';
 import { messages } from './messages.ts';
@@ -39,6 +42,9 @@ const PARTS: readonly PartRules[] = [
     live,
     mailEvents,
     measuring,
+    medusaAdmin,
+    medusaAuth,
+    medusaStore,
     menu,
     menuDesigns,
     messages,
