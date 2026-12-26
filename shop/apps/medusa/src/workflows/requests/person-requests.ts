@@ -6,7 +6,7 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { SmallLock } from '../../lib/locks.ts';
 import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
 import type { RequestsService } from '../../modules/requests/service.ts';
-import { eraseSignups } from '../newsletter/end-signups.ts';
+import { eraseSignups, forgetSignups } from '../newsletter/end-signups.ts';
 import { showRequest } from './show-request.ts';
 
 export interface RequestPerson {
@@ -43,12 +43,16 @@ export async function eraseRequestsOfPerson(
     const requests = scope.resolve<RequestsService>(REQUESTS_MODULE);
     const found = await findRequestsOfPerson(scope, person);
     for (const { form, id } of found) {
-        if (form === FormKind.Newsletter) {
-            await eraseSignups(scope, { request_id: id });
+        const isSignup = form === FormKind.Newsletter;
+        if (isSignup) {
+            await forgetSignups(scope, { request_id: id });
         }
         await requests.underLock(SmallLock.request(id), (context) =>
             requests.deleteFormRequests([id], context),
         );
+        if (isSignup) {
+            await eraseSignups(scope, { request_id: id });
+        }
     }
     return found.length;
 }

@@ -159,14 +159,24 @@ describe('the data of a person', () => {
         ).toEqual([]);
     });
 
-    it('erases signup and links, and tells when Brevo refuses', async () => {
+    it('sends nothing more to an address that must be forgotten', async () => {
         const email = 'refused@example.test';
         const id = await addRequest(email);
         await startSignup(shop.scope, id);
+        await requests.createFormRequestEvents({
+            action: 'received',
+            request_id: id,
+            time: new Date(Date.now() - 6 * 60_000),
+        });
         expect(await forgetContact(shop.scope, email)).toEqual({
             isForgotten: false,
             status: 400,
         });
+        const forgotten = { contact: null, state: SignupState.Cancelled };
+        expect(await signupOf(id)).toMatchObject(forgotten);
+        await sendWaitingSignups(shop.scope);
+        expect(await signupOf(id)).toMatchObject(forgotten);
+        await eraseRequestsOfPerson(shop.scope, { email });
         expect(await signupOf(id)).toBeUndefined();
         expect(
             await forgetContact(shop.scope, 'gast@example.test'),

@@ -50,6 +50,40 @@ export function cancelSignups(
     });
 }
 
+async function removeLinks(
+    people: PeopleService,
+    signupIds: string[],
+): Promise<void> {
+    const links = await people.listOneTimeLinks(
+        { kind: LinkKind.Newsletter, subject: signupIds },
+        { select: ['id'] },
+    );
+    await people.deleteOneTimeLinks(links.map(({ id }) => id));
+}
+
+export function forgetSignups(
+    scope: MedusaContainer,
+    whose: WhoseSignups,
+): Promise<void> {
+    const people = peopleOf(scope);
+    return perAddress(scope, whose, async (wanted) => {
+        const signups = await people.listNewsletterSignups(wanted);
+        for (const signup of signups) {
+            const { next_attempt_at, state } = cancelled(signup);
+            await people.updateNewsletterSignups({
+                contact: null,
+                id: signup.id,
+                next_attempt_at,
+                state,
+            });
+        }
+        await removeLinks(
+            people,
+            signups.map(({ id }) => id),
+        );
+    });
+}
+
 export function eraseSignups(
     scope: MedusaContainer,
     whose: WhoseSignups,
@@ -60,11 +94,7 @@ export function eraseSignups(
             select: ['id'],
         });
         const ids = signups.map(({ id }) => id);
-        const links = await people.listOneTimeLinks(
-            { kind: LinkKind.Newsletter, subject: ids },
-            { select: ['id'] },
-        );
-        await people.deleteOneTimeLinks(links.map(({ id }) => id));
+        await removeLinks(people, ids);
         await people.deleteNewsletterSignups(ids);
     });
 }
