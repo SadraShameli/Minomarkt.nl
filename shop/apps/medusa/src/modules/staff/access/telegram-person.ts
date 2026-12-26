@@ -28,12 +28,13 @@ async function findPerson(
 
 async function isChatOn(
     scope: MedusaContainer,
+    bot: string,
     chatId: string,
 ): Promise<boolean> {
     const [chat] = await scope
         .resolve<TelegramService>(TELEGRAM_MODULE)
         .listTelegramChats(
-            { chat_id: chatId, on: true },
+            { bot, chat_id: chatId, on: true },
             { select: ['id'], take: 1 },
         );
     return chat !== undefined;
@@ -43,10 +44,11 @@ export async function readTelegramPerson(
     scope: MedusaContainer,
     chatId: string,
     userId: string,
+    bot: string,
 ): Promise<TelegramAnswer> {
     const [person, isOn] = await Promise.all([
         findPerson(scope, userId),
-        isChatOn(scope, chatId),
+        isChatOn(scope, bot, chatId),
     ]);
     if (person === null) {
         return { person, refusal: TelegramRefusal.NotLinked };
@@ -60,7 +62,8 @@ export async function requireTelegramPerson(
     scope: MedusaContainer,
     chatId: string,
     userId: string,
+    bot: string,
 ): Promise<StaffPerson> {
-    const { person } = await readTelegramPerson(scope, chatId, userId);
+    const { person } = await readTelegramPerson(scope, chatId, userId, bot);
     return person ?? throwProblem(ProblemCode.NotAllowed, {});
 }

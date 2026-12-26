@@ -12,6 +12,7 @@ import {
 import { STAFF_MODULE } from '../../../../src/modules/staff/index.ts';
 import { TELEGRAM_MODULE } from '../../../../src/modules/telegram/index.ts';
 
+const BOT = 'kitchen-1';
 const KITCHEN = '-1000000000001';
 const CLOSED = '-1000000000002';
 const LINKED = '1001';
@@ -57,7 +58,8 @@ beforeEach(() => {
                     : [],
         },
         [TELEGRAM_MODULE]: {
-            listTelegramChats: async (wanted: { chat_id: string }) =>
+            listTelegramChats: async (wanted: { bot: string; chat_id: string }) =>
+                wanted.bot === BOT &&
                 [KITCHEN, LINKED].includes(wanted.chat_id)
                     ? [{ id: 'tgchat_invented' }]
                     : [],
@@ -70,7 +72,7 @@ beforeEach(() => {
 
 describe('a person in Telegram', () => {
     it('is known when the account is linked and the chat is on', async () => {
-        expect(await requireTelegramPerson(scope, KITCHEN, LINKED)).toEqual(
+        expect(await requireTelegramPerson(scope, KITCHEN, LINKED, BOT)).toEqual(
             PERSON,
         );
     });
@@ -80,7 +82,7 @@ describe('a person in Telegram', () => {
         ['a stranger in a chat that is on', KITCHEN, STRANGER, 'not_linked'],
         ['a stranger in an own chat', STRANGER, STRANGER, 'not_linked'],
     ])('is refused as %s', async (_name, chat, user, refusal) => {
-        expect(await readTelegramPerson(scope, chat, user)).toEqual({
+        expect(await readTelegramPerson(scope, chat, user, BOT)).toEqual({
             person: null,
             refusal,
         });
@@ -88,14 +90,21 @@ describe('a person in Telegram', () => {
             scope,
             chat,
             user,
+            BOT,
         ).catch((thrown: unknown) => thrown);
         expect(readProblem(error)?.code).toBe(ProblemCode.NotAllowed);
     });
 
+    it('is refused in a chat that is on for another bot', async () => {
+        expect(
+            await readTelegramPerson(scope, KITCHEN, LINKED, 'other-bot'),
+        ).toEqual({ person: null, refusal: 'chat_off' });
+    });
+
     it('is refused at the next message after being switched off', async () => {
-        await requireTelegramPerson(scope, KITCHEN, LINKED);
+        await requireTelegramPerson(scope, KITCHEN, LINKED, BOT);
         isPersonOn = false;
-        expect(await readTelegramPerson(scope, KITCHEN, LINKED)).toEqual({
+        expect(await readTelegramPerson(scope, KITCHEN, LINKED, BOT)).toEqual({
             person: null,
             refusal: 'not_linked',
         });
@@ -104,7 +113,7 @@ describe('a person in Telegram', () => {
     it('is refused when Medusa no longer has the user', async () => {
         users = [];
         expect(
-            (await readTelegramPerson(scope, KITCHEN, LINKED)).refusal,
+            (await readTelegramPerson(scope, KITCHEN, LINKED, BOT)).refusal,
         ).toBe('not_linked');
     });
 });
