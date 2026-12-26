@@ -1,4 +1,9 @@
 export const WORDS = {
+    board_empty: 'Er staan nu geen ontwerpen klaar.',
+    board_failed: 'Het menu kon niet worden geladen.',
+    board_introduction:
+        'Kies een ontwerp en download het voor de tv of de printer. Altijd met de prijzen van nu.',
+    board_waiting: 'Even geduld',
     board_theme: 'Achtergrond',
     board_theme_light: 'Licht',
     board_theme_dark: 'Donker',
