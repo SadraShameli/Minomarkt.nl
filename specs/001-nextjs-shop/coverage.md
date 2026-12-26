@@ -733,6 +733,7 @@ The line of a block stands for all its fields in inventory.md, also the ones add
 | Search that keeps working when Algolia is down | P15 |
 | The hint "order before ... for today" near closing time | P13 |
 | Light and dark choice on the menu board | P24 |
+| The second domain of the owner that sends visitors to the shop, for now with a temporary redirect | P29 |
 
 ## Cookies and services
 

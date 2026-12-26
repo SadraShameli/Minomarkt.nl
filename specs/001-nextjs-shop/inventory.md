@@ -316,6 +316,7 @@ Every block with the fields the owner fills in (26). Every block also has an Anc
 - Search that keeps working when Algolia is down
 - The hint "order before ... for today" near closing time
 - Light and dark choice on the menu board
+- The second domain of the owner that sends visitors to the shop, for now with a temporary redirect
 
 ## Cookies and services
 

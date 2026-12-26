@@ -256,9 +256,9 @@ After day 8 and on the owner's word. The git history stays (C32).
   - Waits for: L047
   - Done when: No rule names a file that is gone
 - [ ] **L049** Close the old hosting
-  - Does: The owner decides about the Hostinger plan (C24). The mailbox and its records stay
+  - Does: The owner decides about the Hostinger plan (C24). The mailbox and its records stay. Before that the owner's second domain, whose redirect runs on the old hosting today, points to the new server, with its own certificate
   - Waits for: L043, L047
-  - Done when: Mail to the shop still arrives, and no address points to the old server
+  - Done when: Mail to the shop still arrives, the second domain still opens the shop, and no address points to the old server
 
 ## Order
 
