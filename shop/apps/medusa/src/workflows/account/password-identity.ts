@@ -5,6 +5,7 @@ import type {
 import { Modules } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { z } from 'zod';
 
 import { throwProblem } from '../../lib/problem.ts';
 import { OLD_PASSWORD_PROVIDER } from '../../modules/old-password/service.ts';
@@ -12,6 +13,8 @@ import { trimPassword } from '../../modules/old-password/wordpress-hash.ts';
 import { customerIdOf } from './finish-sign-in.ts';
 
 export const PASSWORD_PROVIDER = 'emailpass';
+
+const FromOldShop = z.object({ from_old_shop: z.literal(true) });
 
 const SHORTEST_PASSWORD = 8;
 
@@ -94,9 +97,16 @@ export function isOfProvider(
     );
 }
 
+export function isFromOldShop(
+    metadata: Record<string, unknown> | null | undefined,
+): boolean {
+    return FromOldShop.safeParse(metadata).success;
+}
+
 async function register(
     scope: MedusaContainer,
     { customerId, email, password }: OwnPassword,
+    isMoved: boolean,
 ): Promise<string | null> {
     const auth = scope.resolve(Modules.AUTH);
     const { authIdentity, success } = await auth.register(PASSWORD_PROVIDER, {
@@ -105,6 +115,16 @@ async function register(
     if (!success || !authIdentity) {
         return null;
     }
+    const made = await auth.listProviderIdentities({
+        auth_identity_id: authIdentity.id,
+        provider: PASSWORD_PROVIDER,
+    });
+    await auth.updateProviderIdentities(
+        made.map(({ id }) => ({
+            id,
+            user_metadata: { from_old_shop: isMoved },
+        })),
+    );
     await auth.updateAuthIdentities({
         app_metadata: { customer_id: customerId },
         id: authIdentity.id,
@@ -131,11 +151,15 @@ export const moveOldPassword = createStep(
         const { authIdentityId, customerId, isOld } = right;
         const madeId =
             isOld && customerId !== null
-                ? await register(container, {
-                      customerId,
-                      email,
-                      password: trimPassword(password),
-                  })
+                ? await register(
+                      container,
+                      {
+                          customerId,
+                          email,
+                          password: trimPassword(password),
+                      },
+                      true,
+                  )
                 : null;
         if (madeId === null || customerId === null) {
             return new StepResponse(authIdentityId, null);
@@ -162,7 +186,7 @@ export const savePassword = createStep(
             provider: PASSWORD_PROVIDER,
         });
         if (!known?.auth_identity_id) {
-            const madeId = await register(container, own);
+            const madeId = await register(container, own, false);
             if (madeId === null) {
                 throw new Error(
                     `The password of customer ${customerId} was not saved.`,
@@ -189,6 +213,9 @@ export const savePassword = createStep(
                 `The password of customer ${customerId} was not changed.`,
             );
         }
+        await auth.updateProviderIdentities([
+            { id: known.id, user_metadata: { from_old_shop: false } },
+        ]);
         await auth.updateAuthIdentities({
             app_metadata: { customer_id: customerId },
             id: identity.id,
@@ -198,6 +225,7 @@ export const savePassword = createStep(
             known: {
                 identityId: identity.id,
                 linkedId,
+                isMoved: isFromOldShop(known.user_metadata),
                 metadata: known.provider_metadata,
                 rowId: known.id,
             },
@@ -212,9 +240,14 @@ export const savePassword = createStep(
         const auth = container.resolve(Modules.AUTH);
         await auth.createAuthIdentities(undo.old);
         if (undo.known) {
-            const { identityId, linkedId, metadata, rowId } = undo.known;
+            const { identityId, isMoved, linkedId, metadata, rowId } =
+                undo.known;
             await auth.updateProviderIdentities([
-                { id: rowId, provider_metadata: metadata },
+                {
+                    id: rowId,
+                    provider_metadata: metadata,
+                    user_metadata: { from_old_shop: isMoved },
+                },
             ]);
             await auth.updateAuthIdentities({
                 app_metadata: { customer_id: linkedId },

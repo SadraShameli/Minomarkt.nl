@@ -61,51 +61,49 @@ export function AccountFrame({
     const text = introduction ?? look.introduction;
 
     return (
-        <main>
-            <Panels className={ACCOUNT_ROOM}>
-                <Panel className={cn(
-                        OPENING,
-                        picture && 'pb-[59px] desktop:pb-14',
-                    )} tone={tone ?? look.tone}>
-                    {question}
-                    <AccountNavigation
-                        section={section}
-                        showsPoints={showsPoints}
-                    />
-                    {opening ?? (
-                        <>
-                            <PageTitle beat={TITLE_BEAT} title={look.title} />
-                            {text && (
-                                <Enter
-                                    beat={TEXT_BEAT}
-                                    className={ACCOUNT_TEXT}
-                                    effect={EntranceEffect.Rise}
-                                    render={<p />}
-                                >
-                                    {text}
-                                </Enter>
-                            )}
-                        </>
-                    )}
-                    {hasTabs(section) && (
-                        <AccountTabs beat={TABS_BEAT} section={section} />
-                    )}
-                    {picture && (
-                        <Enter
-                            beat={DRAWING_BEAT}
-                            className="absolute right-gutter -bottom-[30px] h-[82px] desktop:-bottom-[60px] desktop:h-[clamp(130px,22vw-50px,240px)]"
-                            effect={EntranceEffect.Rise}
-                        >
-                            <AccountDrawing
-                                className="h-full [&_svg]:h-full [&_svg]:w-auto"
-                                name={picture}
-                                shadow={DrawingShadow.Small}
-                            />
-                        </Enter>
-                    )}
-                </Panel>
-                {children}
-            </Panels>
-        </main>
+        <Panels className={ACCOUNT_ROOM}>
+            <Panel className={cn(
+                    OPENING,
+                    picture && 'pb-[59px] desktop:pb-14',
+                )} tone={tone ?? look.tone}>
+                {question}
+                <AccountNavigation
+                    section={section}
+                    showsPoints={showsPoints}
+                />
+                {opening ?? (
+                    <>
+                        <PageTitle beat={TITLE_BEAT} title={look.title} />
+                        {text && (
+                            <Enter
+                                beat={TEXT_BEAT}
+                                className={ACCOUNT_TEXT}
+                                effect={EntranceEffect.Rise}
+                                render={<p />}
+                            >
+                                {text}
+                            </Enter>
+                        )}
+                    </>
+                )}
+                {hasTabs(section) && (
+                    <AccountTabs beat={TABS_BEAT} section={section} />
+                )}
+                {picture && (
+                    <Enter
+                        beat={DRAWING_BEAT}
+                        className="absolute right-gutter -bottom-[30px] h-[82px] desktop:-bottom-[60px] desktop:h-[clamp(130px,22vw-50px,240px)]"
+                        effect={EntranceEffect.Rise}
+                    >
+                        <AccountDrawing
+                            className="h-full [&_svg]:h-full [&_svg]:w-auto"
+                            name={picture}
+                            shadow={DrawingShadow.Small}
+                        />
+                    </Enter>
+                )}
+            </Panel>
+            {children}
+        </Panels>
     );
 }

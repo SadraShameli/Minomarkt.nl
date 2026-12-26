@@ -43,6 +43,12 @@ export const STAFF_ACTIONS: Readonly<Record<StaffAction, StaffActionRule>> = {
         role: Role.Owner,
         telegram: InTelegram.None,
     },
+    [StaffAction.JobRun]: {
+        confirm: Confirm.Always,
+        personalData: false,
+        role: Role.Owner,
+        telegram: InTelegram.None,
+    },
     [StaffAction.TelegramCommands]: {
         confirm: Confirm.Never,
         personalData: false,
