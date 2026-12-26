@@ -116,10 +116,9 @@ describe('paidBefore', () => {
             amount_cents: 2500,
             received_at: new Date(),
         });
-        expect(await findPaidBefore(shop.scope, person)).toEqual({
-            orderId,
-            number: String(lastNumber),
-        });
+        expect(await findPaidBefore(shop.scope, person)).toEqual([
+            { orderId, number: String(lastNumber) },
+        ]);
         await payments.updateCashPayments({
             id: cash.id,
             taken_back_at: new Date(),

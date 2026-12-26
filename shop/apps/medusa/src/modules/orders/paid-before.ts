@@ -36,7 +36,7 @@ async function readOrdersOfCustomer(
 export async function findPaidBefore(
     scope: MedusaContainer,
     { customerId, emailKey, exceptOrderId, phoneKey }: EarlierPerson,
-): Promise<EarlierOrder | null> {
+): Promise<EarlierOrder[]> {
     const ownOrders =
         customerId === null
             ? []
@@ -47,16 +47,16 @@ export async function findPaidBefore(
         ...(ownOrders.length > 0 ? [{ order_id: ownOrders }] : []),
     ];
     if (people.length === 0) {
-        return null;
+        return [];
     }
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords({ $or: people }, { order: { placed_at: 'DESC' } });
+        .listOrderRecords({ $or: people }, { order: { placed_at: 'ASC' } });
     const earlier = records.filter(
         (record) => record.order_id !== exceptOrderId,
     );
     if (earlier.length === 0) {
-        return null;
+        return [];
     }
     const orderIds = earlier.map((record) => record.order_id);
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
@@ -71,15 +71,17 @@ export async function findPaidBefore(
         }),
     ]);
     const paid = new Set([...online, ...cash].map((row) => row.order_id));
-    const found = earlier.find((record) => paid.has(record.order_id));
-    return found
-        ? { orderId: found.order_id, number: String(found.visible_number) }
-        : null;
+    return earlier
+        .filter((record) => paid.has(record.order_id))
+        .map((record) => ({
+            orderId: record.order_id,
+            number: String(record.visible_number),
+        }));
 }
 
 export async function paidBefore(
     scope: MedusaContainer,
     person: EarlierPerson,
 ): Promise<boolean> {
-    return (await findPaidBefore(scope, person)) !== null;
+    return (await findPaidBefore(scope, person)).length > 0;
 }
