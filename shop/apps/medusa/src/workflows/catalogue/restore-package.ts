@@ -10,6 +10,7 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '../../lib/problem.ts';
 import { findGoneDishes } from './gone-parts.ts';
+import { photosOfNow, squarePhotoOfNow } from './photos-of-now.ts';
 import { readEarlierVersion, requireSameVersion } from './read-version.ts';
 import type { RestoredParts, RestorePart } from './staff-work.ts';
 import {
@@ -39,6 +40,12 @@ const planPackageRestore = createStep(
             container,
             earlier.items.map(({ product_id }) => product_id),
         );
+        const now = await photosOfNow(earlier.photos, before.photos);
+        const details = earlier.details ?? before.details;
+        const square = await squarePhotoOfNow(
+            details?.square_photo ?? null,
+            before.details?.square_photo ?? null,
+        );
         const goneIds = new Set(gone.map(({ id }) => id));
         const plan: PackagePlan = await planPackage(
             container,
@@ -46,13 +53,17 @@ const planPackageRestore = createStep(
             before,
             {
                 ...earlier,
-                details: earlier.details ?? before.details,
+                details: details && { ...details, square_photo: square.photo },
                 items: earlier.items.filter(
                     ({ product_id }) => !goneIds.has(product_id),
                 ),
+                photos: now.photos,
             },
         );
-        return new StepResponse({ gone, plan });
+        return new StepResponse({
+            gone: [...gone, ...now.gone, ...square.gone],
+            plan,
+        });
     },
 );
 
