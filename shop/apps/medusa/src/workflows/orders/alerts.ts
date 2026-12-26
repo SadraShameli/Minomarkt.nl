@@ -18,7 +18,6 @@ import { raiseAlert } from '../messages/raise-alert.ts';
 type OrderAlertKind =
     | typeof AlertKind.Chargeback
     | typeof AlertKind.OrderNew
-    | typeof AlertKind.PaymentSentBack
     | typeof AlertKind.PointsFailed
     | typeof AlertKind.PointsNegative
     | typeof AlertKind.PointsShort
@@ -64,7 +63,6 @@ function alertWorkflow(kind: OrderAlertKind) {
 const ALERT_WORKFLOWS = {
     [AlertKind.Chargeback]: alertWorkflow(AlertKind.Chargeback),
     [AlertKind.OrderNew]: alertWorkflow(AlertKind.OrderNew),
-    [AlertKind.PaymentSentBack]: alertWorkflow(AlertKind.PaymentSentBack),
     [AlertKind.PointsFailed]: alertWorkflow(AlertKind.PointsFailed),
     [AlertKind.PointsNegative]: alertWorkflow(AlertKind.PointsNegative),
     [AlertKind.PointsShort]: alertWorkflow(AlertKind.PointsShort),
