@@ -73,8 +73,8 @@ beforeEach(() => {
     vi.mocked(saveArgument).mockResolvedValue('~abcdefghijkl');
     vi.mocked(findPeople).mockResolvedValue([person] as never);
     vi.mocked(findOrders).mockImplementation(async (_, { page }) => ({
-        orders: Array.from({ length: page === 1 ? 20 : 10 }, () =>
-            inventShort(),
+        orders: Array.from({ length: page === 1 ? 20 : 10 }, (_order, place) =>
+            inventShort(1000 + page * 20 + place),
         ),
         page,
         perPage: 20,
@@ -96,7 +96,7 @@ describe('/bestelling', () => {
     });
 
     it('offers a choice without a number', () => {
-        const text = toText(chooseScreen([inventShort()], true));
+        const text = toText(chooseScreen([inventShort(1042)], true));
         expect(text).toContain('Welke bestelling?');
         expect(text).toContain('Openstaande bestellingen');
         expect(toText(chooseScreen([], false))).toContain(
