@@ -1,10 +1,10 @@
 import { ActionCode } from '@minomarkt/emails/chat/buttons';
 import { code } from '@minomarkt/emails/chat/markup';
-import { ActorKind, Channel } from '@minomarkt/shared/values/people';
+import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { startCorrectingPoints } from '../../workflows/customers/correct-points.ts';
-import { findPeople } from '../../workflows/customers/read/find-people.ts';
+import { findAccountId } from '../../workflows/customers/read/find-account.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
@@ -19,8 +19,6 @@ import {
     customerNotFound,
     showNewSearch,
 } from '../screens/customer.ts';
-
-const CUSTOMER_ID = /^cus_\w{1,60}$/;
 
 const USAGE: Screen = {
     back: [HOME_BUTTON],
@@ -40,29 +38,13 @@ const USAGE: Screen = {
     title: '',
 };
 
-async function findCustomer(
-    { shop: { scope } }: ShopContext,
-    asked: string,
-): Promise<string | null> {
-    if (CUSTOMER_ID.test(asked)) {
-        return asked;
-    }
-    const wanted = asked.toLowerCase();
-    const person = (await findPeople(scope, asked)).find(
-        ({ contact, kind }) =>
-            kind === ActorKind.Customer &&
-            contact.email?.toLowerCase() === wanted,
-    );
-    return person?.customerId ?? null;
-}
-
 async function open(context: ShopContext): Promise<Screen | null> {
     const [asked = '', amount = '', ...others] =
         wordsOf(context).split(/\s+/);
     if (asked === '') {
         return USAGE;
     }
-    const customerId = await findCustomer(context, asked);
+    const customerId = await findAccountId(context.shop.scope, asked);
     if (customerId === null) {
         return asked.includes('@')
             ? customerNotFound()

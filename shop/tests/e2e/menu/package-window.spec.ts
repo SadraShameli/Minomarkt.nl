@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import { z } from 'zod';
 
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from './order-steps.ts';
 import { dishOf, packageOf, packagePage } from './shop-data.ts';
@@ -57,6 +58,7 @@ test('goes dish by dish and adds everything as one', async ({ page }) => {
     );
     await steps.costs('38,20');
     await steps.scrollsNotSideways();
+    await expectAccessible(page);
     await steps.submit.click();
     await expect(stepButton(page, compass.name)).toHaveAttribute(
         'aria-current',

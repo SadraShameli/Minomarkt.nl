@@ -32,6 +32,7 @@ function Page() {
             changesDishes: false,
             isWaiting: state.isChanging,
             orderAddress: null,
+            wishedPieces: new Map(),
             ...state,
         }),
         settled,

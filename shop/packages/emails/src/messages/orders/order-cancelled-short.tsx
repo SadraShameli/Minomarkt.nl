@@ -18,14 +18,14 @@ export const orderCancelledShort = defineMessage({
     startsOn: false,
     values: OrderValues,
     subject: ({ order }, shop) =>
-        withShopName(`Bestelling #${order.number} geannuleerd`, shop),
+        withShopName(`Je bestelling #${order.number} is geannuleerd`, shop),
     body: ({ order }, shop) => (
         <CustomerOrderMail
             greets={false}
             order={order}
             shop={shop}
             text={`We laten je weten dat je bestelling #${order.number} is geannuleerd.`}
-            title="Je bestelling is geannuleerd"
+            title={`Bestelling geannuleerd: nr. ${order.number}`}
         />
     ),
     isStillUseful: whileOrderIs(OrderState.Cancelled),

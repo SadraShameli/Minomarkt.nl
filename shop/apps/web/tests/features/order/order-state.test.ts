@@ -205,6 +205,22 @@ function extrasOf(view: OrderView, changes: Partial<OrderAround> = {}) {
 }
 
 describe('the examples', () => {
+    it('keeps saying that a request to withdraw came in', () => {
+        const [example] = ORDER_EXAMPLES;
+        if (example === undefined) {
+            throw new Error('There is no example');
+        }
+        const kindsWith = (withdrawalAskedAt: string | null) =>
+            orderState(
+                { ...example.view, withdrawalAskedAt },
+                { isSignedIn: false, phone: '', pointsAreOn: false },
+            ).extras.map(({ kind }) => kind);
+        expect(kindsWith('2027-01-10T12:00:00.000Z')).toContain(
+            OrderExtra.WithdrawalAsked,
+        );
+        expect(kindsWith(null)).not.toContain(OrderExtra.WithdrawalAsked);
+    });
+
     it.each(ORDER_EXAMPLES)('$name is an order in row $row', ({ row, view }) => {
         expect(OrderView.parse(view)).toEqual(view);
         expect(rowOf(view)).toBe(row);

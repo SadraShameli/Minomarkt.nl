@@ -74,7 +74,9 @@ function FailedAction() {
                     {word('download_failed')}
                 </strong>
                 {download.faults.map((fault) => (
-                    <span key={fault.screen.id}>{faultText(fault)}</span>
+                    <span key={fault.screens.map(({ id }) => id).join()}>
+                        {faultText(fault)}
+                    </span>
                 ))}
             </div>
             <MainButton

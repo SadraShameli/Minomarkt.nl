@@ -10,6 +10,7 @@ import type { NamedPhoto } from '@minomarkt/shared/shapes/photos';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
+import { choiceGroups } from '../../../../infra/start-data/data/choices.ts';
 import { staff } from '../../../../infra/start-data/data/customers.ts';
 import {
     type DishKey,
@@ -24,6 +25,8 @@ import {
     type TermKey,
     terms,
 } from '../../../../infra/start-data/data/terms.ts';
+import { CHOICES_MODULE } from '../modules/choices';
+import type { ChoicesService } from '../modules/choices/service';
 import { DISH_MODULE } from '../modules/dish';
 import type { DishService } from '../modules/dish/service';
 import { STAFF_MODULE } from '../modules/staff';
@@ -32,6 +35,11 @@ import type { StaffService } from '../modules/staff/service';
 import type { ChosenPhoto } from '../workflows/catalogue/schemas';
 import type { CatalogueAct } from '../workflows/catalogue/staff-work';
 import { askPhotos } from '../workflows/content/ask-photos';
+
+export interface KnownChoices {
+    readonly choiceIds: ReadonlyMap<string, string>;
+    readonly groupIds: ReadonlyMap<string, string>;
+}
 
 export function pick<Key>(
     ids: ReadonlyMap<Key, string>,
@@ -99,6 +107,36 @@ export async function readTermIds(
             return row ? [[key, row.id] as const] : [];
         }),
     );
+}
+
+export async function readChoiceIds(
+    container: MedusaContainer,
+): Promise<KnownChoices> {
+    const rows = await container
+        .resolve<ChoicesService>(CHOICES_MODULE)
+        .listChoiceGroups(
+            { staff_name: choiceGroups.map(({ staffName }) => staffName) },
+            { relations: ['choices'] },
+        );
+    const known = choiceGroups.flatMap((group) => {
+        const row = rows.find((one) => one.staff_name === group.staffName);
+        return row ? [{ group, row }] : [];
+    });
+    return {
+        choiceIds: new Map<string, string>(
+            known.flatMap(({ group, row }) =>
+                group.choices.flatMap(({ key, label }) => {
+                    const choice = row.choices.find(
+                        (one) => one.label === label,
+                    );
+                    return choice ? [[key, choice.id] as const] : [];
+                }),
+            ),
+        ),
+        groupIds: new Map<string, string>(
+            known.map(({ group, row }) => [group.key, row.id]),
+        ),
+    };
 }
 
 async function askAllPhotos(): Promise<NamedPhoto[]> {

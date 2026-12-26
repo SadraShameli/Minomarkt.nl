@@ -142,7 +142,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018; FR-020
   - Waits for: P13-T005, P13-T012, P13-T013, P05-T004 to P05-T009
   - Done when: every invented example can be seen, a reload without the key in the address shows the same order, no request goes to a measuring service, and the page works without scripts
-- [ ] **P13-T022** Build the buttons of an order.
+- [x] **P13-T022** Build the buttons of an order.
   - Files: `apps/web/src/features/order/order-buttons.tsx`, `cancel-order.tsx`, `withdraw-order.tsx`, `actions.ts`
   - Holds: P14's `OrderAgainButton` from row 9 on; "Bestelling wijzigen" and, in rows 5 to 8, "Opnieuw bestellen" through `POST /orders/:id/change`, then the cart; cancelling and withdrawing with a question first; a button that is no longer possible gives the new state instead of an error
   - Lines: FR-018
@@ -157,14 +157,14 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 
 ## Browser tests
 
-- [ ] **P13-T024** Write the tests for ordering.
+- [x] **P13-T024** Write the tests for ordering.
   - Files: `tests/e2e/checkout/ordering.spec.ts`, `pickup.spec.ts`, `under-two-minutes.spec.ts`, `checkout-page.ts`, `tests/load/checkout.ts`
   - Holds: stories 1 and 2; what today's own tests guard (`tests/e2e/specs/paying.spec.ts`): after a refusal every choice, the note and the box are still there, after opening the page again only the box is empty, also with another cart; the marked step follows the page; the chosen way to pay stays in place when the card fields close; window, cart, checkout and the saved order agree on one total; two browsers for the last place; the order at the pace of a person, 80 milliseconds per letter and one second per choice, on a phone, from the menu to the private page; the whole checkout with the keyboard
   - Measures: `tests/load/checkout.ts` does for the calls of the checkout what `tests/load/cart.ts` does for the cart: at most 0.32 seconds for 95 of 100 requests
   - Lines: SC-001; SC-004; FR-017; FR-019; FR-022; Pickup; Checkout
   - Waits for: P13-T020, P13-T021, P01-T018, P02-T057
   - Done when: the test measures the time and passes only under 2 minutes, and each scenario of the two stories is a named test or a unit test named in the file
-- [ ] **P13-T025** Write the tests for paying and the private page.
+- [x] **P13-T025** Write the tests for paying and the private page.
   - Files: `tests/e2e/checkout/paying.spec.ts`, `card.spec.ts`, `order-page.spec.ts`, `order-page.ts`
   - Holds: story 3 in Mollie's test mode, card included; a failed payment that leaves the cart full, a change of an amount in that cart, "Bestelling wijzigen" after a payment that came in meanwhile; paying a cash order online and stopping halfway, after which the order is still received; an expired order that is changed to paying in the shop; story 4; every request of a private page looked at for measuring and for the key; both pages at 320 pixels with large text and with a screen reader's names
   - Lines: FR-018; FR-020; FR-021
@@ -183,7 +183,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018
   - Waits for: nothing more
   - Done when: the test covers an address with a key, without one, with other words, and a number that is not a number
-- [ ] **P13-T028** Open the cart of an unpaid order again.
+- [x] **P13-T028** Open the cart of an unpaid order again.
   - Files: `apps/medusa/src/workflows/checkout/reopen-cart.ts`, `reopen-cart.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/change/route.ts`
   - Holds: `reopen-cart` with the six steps of the plan; the check of T004 on who asks; only in `waiting_for_payment` and `payment_expired`; `make-cart`, `add-dish`, `add-package`, `set-details`, `add-coupon`, `set-points`, `settle-payment` and `cancel-order` of P02, which closes the open attempt itself; the locks of order and cart one after the other; the limit "Reorder"
   - Lines: FR-010; FR-018

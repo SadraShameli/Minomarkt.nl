@@ -91,8 +91,11 @@ function detailsOf({ details }: DishVersion): DishDetailsContent {
     return details;
 }
 
-function checkPreorder(
-    { order_until, preorder_day }: DishDetailsContent,
+export function checkPreorder(
+    {
+        order_until,
+        preorder_day,
+    }: Pick<DishDetailsContent, 'order_until' | 'preorder_day'>,
     allowBackorder: boolean,
 ): void {
     if (preorder_day !== null && order_until === null) {
@@ -106,7 +109,7 @@ function checkPreorder(
     }
 }
 
-async function requireFreeNumber(
+export async function requireFreeNumber(
     scope: MedusaContainer,
     variantId: string,
     sku: string,

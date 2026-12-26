@@ -114,12 +114,10 @@ function reportFault(
     service: string,
     fault: unknown,
 ): void {
-    const causes = fault instanceof AggregateError ? fault.errors : [fault];
     scope
         .resolve(ContainerRegistrationKeys.LOGGER)
         .error(
-            `The copies for ${service} have faults: ` +
-                causes.map(describeError).join(', '),
+            `The copies for ${service} have faults: ${describeError(fault)}`,
         );
 }
 

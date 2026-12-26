@@ -213,14 +213,14 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: every kind is in both, light, dark and as text, and sending a test changes no order, customer, link or switch; from the local shop the pictures go along in the mail
   - Tests: `mails.test.ts`: only staff addresses, "Test" in the subject, nothing written to `message`
 
-- [ ] **P20-T019 Browser tests of the messages**
+- [x] **P20-T019 Browser tests of the messages**
   - Files: `tests/e2e/messages/order-messages.spec.ts`, `account-messages.spec.ts`
   - Does: follows an order from received to picked up, not paid, cancelled and partly refunded, with and without an address, and the account links, and reads the messages in the pretend mail and SMS service
   - Lines: FR-062, FR-064
   - Waits for: P01-T018; P04-T001; P20-T012 to T018
   - Done when: each scenario of the spec has a test
 
-- [ ] **P20-T020 Comparing with today, name by name**
+- [x] **P20-T020 Comparing with today, name by name**
   - Files: all files of this part
   - Does: lays every mail next to today's Twig file and test list, checks subject, title, text, moment, condition and start value against the plan, and fixes what differs. Gives the lead the list of things to see on a real phone
   - Lines: FR-062

@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
@@ -18,9 +19,11 @@ import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
 
 import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
 import type { PackagesService } from '../../modules/packages/service.ts';
+import { changeCategoryMetadata } from '../catalogue/category-metadata.ts';
 import { writeVersion } from '../catalogue/write-version.ts';
 import { VERSION_FOLLOWS } from '../hooks/products.ts';
 import { saveSettings } from '../settings/save-settings.ts';
@@ -37,12 +40,23 @@ export interface ReplacePhotoInput {
 
 interface PhotoOfCategory {
     readonly id: string;
-    readonly metadata: Record<string, unknown>;
+    readonly photo_address: string | null;
 }
 
 interface PhotoOfPackage {
     readonly address: string;
     readonly id: string;
+}
+
+const OldAddress = z.string().nullable().catch(null);
+
+async function writePhotos(
+    scope: MedusaContainer,
+    categories: readonly PhotoOfCategory[],
+): Promise<void> {
+    for (const { id, photo_address } of categories) {
+        await changeCategoryMetadata(scope, id, { photo_address });
+    }
 }
 
 function withoutGaps(facts: Readonly<Record<string, unknown>>) {
@@ -98,10 +112,7 @@ const findPhotoStep = createStep(
                 .filter(
                     ({ metadata }) => metadata?.photo_address !== photo.address,
                 )
-                .map(({ id, metadata }) => ({
-                    id,
-                    metadata: { ...metadata, photo_address: photo.address },
-                })),
+                .map(({ id }) => ({ id, photo_address: photo.address })),
             packages: packages.filter(
                 ({ address }) => address !== photo.address,
             ),
@@ -150,22 +161,19 @@ const keepImagesStep = createStep(
 const writeCategoriesStep = createStep(
     'write-photo-of-categories',
     async (categories: readonly PhotoOfCategory[], { container }) => {
-        const service = container.resolve(Modules.PRODUCT);
-        const before = await service.listProductCategories(
-            { id: categories.map(({ id }) => id) },
-            { select: ['id', 'metadata'], take: categories.length },
-        );
         const done: PhotoOfCategory[] = [];
         try {
-            for (const { id, metadata } of categories) {
-                await service.updateProductCategories(id, { metadata });
-                const old = before.find((category) => category.id === id);
-                done.push({ id, metadata: old?.metadata ?? {} });
+            for (const { id, photo_address } of categories) {
+                const before = await changeCategoryMetadata(container, id, {
+                    photo_address,
+                });
+                done.push({
+                    id,
+                    photo_address: OldAddress.parse(before?.photo_address),
+                });
             }
         } catch (error) {
-            for (const { id, metadata } of done) {
-                await service.updateProductCategories(id, { metadata });
-            }
+            await writePhotos(container, done);
             throw error;
         }
         return new StepResponse(
@@ -174,10 +182,7 @@ const writeCategoriesStep = createStep(
         );
     },
     async (done, { container }) => {
-        const service = container.resolve(Modules.PRODUCT);
-        for (const { id, metadata } of done ?? []) {
-            await service.updateProductCategories(id, { metadata });
-        }
+        await writePhotos(container, done ?? []);
     },
 );
 

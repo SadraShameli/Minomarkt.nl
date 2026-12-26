@@ -4,7 +4,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
-import { ReplyHelp } from '../../layout/blocks.tsx';
+import { OrderHelp } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
 import { dateText } from '../../lib/dutch.ts';
 import { withShopName } from '../../lib/subject.ts';
@@ -19,15 +19,14 @@ export const orderDetails = defineMessage({
     startsOn: true,
     values: OrderValues,
     subject: ({ order }, shop) =>
-        withShopName(`Gegevens van bestelling #${order.number}`, shop),
+        withShopName(`Details voor bestelling #${order.number}`, shop),
     body: ({ order }, shop) => (
         <CustomerOrderMail
-            closing={<ReplyHelp />}
+            closing={<OrderHelp shop={shop} />}
             order={order}
             shop={shop}
-            showsContact
             text={`Hier zijn de details van je bestelling van ${dateText(order.placedAt)}:`}
-            title="Je bestelgegevens"
+            title={`Details voor bestelling #${order.number}`}
         />
     ),
     isStillUseful: always,

@@ -10,6 +10,7 @@ import type { BlockProps } from '~/views/types';
 
 const Values = z.object({ packages: ShopItemIds, title: Words });
 
+const MOST_PACKAGES = 6;
 const ALL_PACKAGES = {
     isText: true,
     title: 'Bekijk alle pakketten',
@@ -20,11 +21,13 @@ export function shownPackages(
     ids: readonly string[],
     packages: readonly Package[],
 ): Package[] {
-    return ids.length === 0
-        ? packages.toSorted((one, other) => one.position - other.position)
-        : [...new Set(ids)].flatMap((wantedId) =>
-              packages.filter(({ id }) => id === wantedId),
-          );
+    const shown =
+        ids.length === 0
+            ? packages.toSorted((one, other) => one.position - other.position)
+            : [...new Set(ids)].flatMap((wantedId) =>
+                  packages.filter(({ id }) => id === wantedId),
+              );
+    return shown.slice(0, MOST_PACKAGES);
 }
 
 export async function Bundle({ block }: BlockProps) {

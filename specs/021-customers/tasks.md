@@ -144,13 +144,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Whole flows
 
-- [ ] **P21-T021** [P] Browser tests: finding a guest by phone, correcting points, coupon, review, download, erasing with an open order, refused for staff
+- [x] **P21-T021** [P] Browser tests: finding a guest by phone, correcting points, coupon, review, download, erasing with an open order, refused for staff
   - Files: `shop/tests/e2e/customers/find.spec.ts`, `shop/tests/e2e/customers/points.spec.ts`, `shop/tests/e2e/customers/coupons.spec.ts`, `shop/tests/e2e/customers/reviews.spec.ts`, `shop/tests/e2e/customers/data.spec.ts`
   - Lines: FR-015; FR-030; FR-031; FR-036
   - Waits for: P01-T018; P02-T001 to T011; P03-T003, T005; P21-T004 to T020, T023
   - Done when: Written, not run. Every scenario of the spec is a named test here or next to its workflow
 
-- [ ] **P21-T022** Reading the whole part against the spec and today's code (`src/Customer`, `src/ThirdParty/Loyalty`, `src/ThirdParty/Woo/CouponManager.php`, `src/ThirdParty/Woo/Reviews`); fixing what is missing
+- [x] **P21-T022** Reading the whole part against the spec and today's code (`src/Customer`, `src/ThirdParty/Loyalty`, `src/ThirdParty/Woo/CouponManager.php`, `src/ThirdParty/Woo/Reviews`); fixing what is missing
   - Files: The files above
   - Lines: FR-015; FR-030; FR-031; FR-036
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T001 to T021, T023

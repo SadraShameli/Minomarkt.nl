@@ -58,11 +58,15 @@ export const WITHOUT_WORD = '';
 
 export const NoInput = z.strictObject({});
 
-export function actorFrom({ person }: CommandContext): StaffActor {
+export function personFrom({ person }: CommandContext): StaffPerson {
     if (person === null) {
         throw new Error('This command was started without a person.');
     }
-    return actorOf(person);
+    return person;
+}
+
+export function actorFrom(context: CommandContext): StaffActor {
+    return actorOf(personFrom(context));
 }
 
 export function defineWork<Schema extends z.ZodType>(

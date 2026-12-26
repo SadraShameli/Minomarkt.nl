@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { customers } from '../../../infra/start-data/data/customers.ts';
 import { AccountPage } from '../account/account-page.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from './order-steps.ts';
@@ -196,6 +197,7 @@ test('allergens warn after a yes and are gone after withdrawing', async ({
             'Geef eerst toestemming, anders mogen we je allergenen niet bewaren.',
         ),
     ).toBeVisible();
+    await expectAccessible(page);
     await page.getByRole('checkbox', { name: AGREE }).click();
     await saveAllergens(page);
     await expect(
@@ -282,6 +284,7 @@ test('an unchecked dish never looks free of allergens', async ({ page }) => {
             'De allergenen van dit gerecht zijn nog niet gecontroleerd.',
         ),
     ).toBeVisible();
+    await expectAccessible(page);
     await expect(page.getByText('Vraag het ons voor je bestelt.')).toBeVisible();
     await expect(
         page.getByText('geen van de 14 wettelijke allergenen'),

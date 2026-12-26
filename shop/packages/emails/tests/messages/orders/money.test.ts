@@ -16,7 +16,7 @@ const ROWS = [
     [
         MessageKind.OrderCancelledShort,
         'Gewoon',
-        'Bestelling #1042 geannuleerd',
+        'Je bestelling #1042 is geannuleerd',
         'We laten je weten dat je bestelling #1042 is geannuleerd.',
     ],
     [
@@ -28,25 +28,25 @@ const ROWS = [
     [
         MessageKind.OrderOnHold,
         'Gewoon',
-        'Bestelling #1042 wacht op je betaling',
+        'Je bestelling #1042 is ontvangen!',
         'verwerken deze zodra de betaling is bevestigd',
     ],
     [
         MessageKind.PaymentFailed,
         'Gewoon',
-        'Betaling voor bestelling #1042 mislukt',
+        'Je bestelling #1042 is mislukt',
         'Helaas is de betaling voor je bestelling mislukt.',
     ],
     [
         MessageKind.PaymentLink,
         'Nieuwe bestelling',
-        'Betaallink voor bestelling #1042',
+        'Details voor bestelling #1042',
         'Er is een bestelling voor je aangemaakt.',
     ],
     [
         MessageKind.PaymentLink,
         'Na een wijziging',
-        'Betaallink voor bestelling #1042',
+        'Details voor bestelling #1042',
         'Betaal het verschil via onderstaande link of bij het afhalen:',
     ],
     [
@@ -58,19 +58,19 @@ const ROWS = [
     [
         MessageKind.OrderRefunded,
         'Gewoon',
-        'Bestelling #1042 terugbetaald',
+        'Je bestelling #1042 is terugbetaald',
         'Je bestelling is terugbetaald.',
     ],
     [
         MessageKind.OrderPartRefunded,
         'Een gerecht',
-        'Bestelling #1042 gedeeltelijk terugbetaald',
+        'Je bestelling #1042 is gedeeltelijk terugbetaald',
         'Je bestelling is gedeeltelijk terugbetaald.',
     ],
     [
         MessageKind.OrderPartRefunded,
         'Na een wijziging',
-        'Bestelling #1042 gedeeltelijk terugbetaald',
+        'Je bestelling #1042 is gedeeltelijk terugbetaald',
         'Het verschil van € 3,50 gaat naar je terug.',
     ],
 ] as const;
@@ -83,6 +83,37 @@ function plain(text: string): string {
 }
 
 describe('mails about paying, cancelling and money back', () => {
+    it.each([
+        [MessageKind.OrderCancelledShort, true],
+        [MessageKind.OrderNote, true],
+        [MessageKind.OrderOnHold, true],
+        [MessageKind.OrderPartRefunded, true],
+        [MessageKind.OrderRefunded, true],
+        [MessageKind.PaymentFailed, true],
+        [MessageKind.PaymentLink, true],
+        [MessageKind.OrderCancelled, false],
+        [MessageKind.OrderReminder, false],
+        [MessageKind.OrderUnpaid, false],
+    ])('%s shows who ordered: %s', async (kind, isShown) => {
+        const { text } = await writtenMail(kind);
+        expect(/contactgegevens/i.test(text)).toBe(isShown);
+    });
+
+    it.each([
+        MessageKind.OrderDetails,
+        MessageKind.OrderFinished,
+        MessageKind.OrderNote,
+        MessageKind.OrderOnHold,
+        MessageKind.OrderPartRefunded,
+        MessageKind.OrderReceivedShort,
+        MessageKind.OrderRefunded,
+        MessageKind.PaymentFailed,
+        MessageKind.PaymentLink,
+    ])('%s says where to find help', async (kind) => {
+        const { text } = await writtenMail(kind);
+        expect(text).toContain('Als je hulp nodig hebt met je bestelling');
+    });
+
     it.each(ROWS)('%s, %s', async (kind, name, subject, words) => {
         const mail = await writtenMail(kind, name);
         expect(plain(mail.subject)).toBe(`[Voorbeeldwinkel] ${subject}`);

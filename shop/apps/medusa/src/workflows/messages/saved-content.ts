@@ -10,9 +10,12 @@ const SavedContent = z.object({
     mayBeSent: z.boolean().default(false),
     shop: ShopDetails,
     sms: z
-        .object({ phone: z.string().nullable(), values: z.unknown() })
+        .object({
+            phone: z.string().nullable(),
+            values: z.unknown().optional(),
+        })
         .nullable(),
-    values: z.unknown(),
+    values: z.unknown().optional(),
 });
 
 export type SavedContent = z.infer<typeof SavedContent>;

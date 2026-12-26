@@ -23,6 +23,7 @@ export const orderCancelled = defineMessage({
         <CustomerOrderMail
             order={order}
             shop={shop}
+            showsContact={false}
             text={`Je bestelling ${order.number} is geannuleerd. Heb je vragen? Neem dan contact met ons op, we helpen je graag verder.`}
             title="Je bestelling is geannuleerd"
         />

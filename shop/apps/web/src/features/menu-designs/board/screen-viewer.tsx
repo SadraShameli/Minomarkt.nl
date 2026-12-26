@@ -145,7 +145,7 @@ function ViewerContent({ viewed }: { readonly viewed: ViewedScreens }) {
                 />
                 <div className="col-span-full flex items-center gap-[9px] desktop:ml-auto desktop:gap-3">
                     <Field
-                        className="mr-auto min-h-touch items-center desktop:mr-3"
+                        className="mr-auto min-h-touch items-center text-white desktop:mr-3"
                         orientation="horizontal"
                     >
                         <Checkbox

@@ -166,7 +166,7 @@ describe('answering a review', () => {
 });
 
 describe('reading reviews', () => {
-    it('marks a real buyer and names a dish that is gone', async () => {
+    it('scenario 9: marks a real buyer and names a dish that is gone', async () => {
         const orderId = await makeOrder(shop.scope, {});
         const lineId = `item_${randomUUID()}`;
         await shop.scope
