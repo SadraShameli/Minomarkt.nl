@@ -1,3 +1,5 @@
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
@@ -15,6 +17,11 @@ export const Unseen = {
 
 export type Unseen = (typeof Unseen)[keyof typeof Unseen];
 
+const NOT_TO_BE_SEEN: readonly ProblemCode[] = [
+    ProblemCode.NotAllowed,
+    ProblemCode.NotFound,
+];
+
 const SHOPPING: PageLink = { title: 'Verder winkelen', url: FOOD_ADDRESS };
 
 const TEXTS: Readonly<Record<Unseen, string>> = {
@@ -23,6 +30,10 @@ const TEXTS: Readonly<Record<Unseen, string>> = {
     [Unseen.OutOfReach]:
         'We kunnen je bestelling nu niet laten zien. Probeer het over een paar minuten opnieuw. Je bestelling blijft gewoon staan.',
 };
+
+export function unseenAfter({ code }: ShopProblem): Unseen {
+    return NOT_TO_BE_SEEN.includes(code) ? Unseen.Hidden : Unseen.OutOfReach;
+}
 
 export function OrderHidden({
     address,

@@ -1,7 +1,6 @@
 import 'server-only';
 
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
@@ -23,7 +22,7 @@ import { readOrder, readSettings, settlePayment } from '~/server/shop';
 import { type Following, followingOf } from './following';
 import type { AskedOrder } from './order-address';
 import { OrderCards } from './order-cards';
-import { Unseen } from './order-hidden';
+import { Unseen, unseenAfter } from './order-hidden';
 import { linksOf, type OrderPageLink } from './order-links';
 import { OrderOpening } from './order-opening';
 import {
@@ -50,11 +49,6 @@ export interface ShownOrder {
 
 const MILLISECONDS = 1000;
 
-const NOT_TO_BE_SEEN: readonly ProblemCode[] = [
-    ProblemCode.NotAllowed,
-    ProblemCode.NotFound,
-];
-
 const BELOW_THE_STEPS: readonly OrderAction[] = [
     OrderAction.Again,
     OrderAction.Contact,
@@ -65,7 +59,7 @@ const ALWAYS_BELOW: readonly OrderAction[] = [
     OrderAction.Withdraw,
 ];
 
-async function readReturned(order: AskedOrder) {
+export async function readReturned(order: AskedOrder) {
     const view = await readOrder(order);
     if (isProblem(view) || view.state !== OrderState.WaitingForPayment) {
         return view;
@@ -200,9 +194,7 @@ export async function readShownOrder(
         readSession(),
     ]);
     if (isProblem(view)) {
-        return NOT_TO_BE_SEEN.includes(view.code)
-            ? Unseen.Hidden
-            : Unseen.OutOfReach;
+        return unseenAfter(view);
     }
     return isProblem(settings)
         ? Unseen.OutOfReach
