@@ -23,6 +23,7 @@ import type { RefundRecord } from '../../../modules/payments/models/refund-recor
 import type { PaymentsService } from '../../../modules/payments/service.ts';
 import {
     addUpMoney,
+    idsOfBookedRefunds,
     type MoneyFacts,
     type OrderMoney,
 } from '../../place/read-order-money.ts';
@@ -79,6 +80,7 @@ export function payStateOf(rows: PaymentRows): PayState {
         state: OrderState.Received,
         totalCents: 0,
         ledgerCents: null,
+        bookedRefundIds: [],
     };
     const money = addUpMoney(facts);
     const differenceCents = differenceBack(facts);
@@ -114,6 +116,7 @@ export function moneyForStaff(
         online: rows.online,
         cash: rows.cash,
         refunds: rows.refunds,
+        bookedRefundIds: idsOfBookedRefunds(standing),
         chargebacks: rows.chargebacks,
     };
     const money = addUpMoney(facts);
