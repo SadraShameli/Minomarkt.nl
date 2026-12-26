@@ -150,7 +150,7 @@ Same fields and settings as today, so the same words find the same dishes. A cha
 
 Medusa sets a list to "error" after a failed partial rebuild as well as after a failed full one (read in `failSync`, `seeding.js`), so that state cannot tell them apart. We keep two rows in `outside_copy` under the service `algolia`: `site` with the moment at which the last good partial round began, and `site:full` with the last full rebuild and its error. `refresh-search` writes the second. Only an error there, or no list in use at all, makes the job start a full rebuild; an outage of Algolia during a partial round never does.
 
-"Changed since then" looks at everything a document is made of: the product and its variant, `dish_details`, `package_details` and `package_item`, the choices of the dish, and the category, tag and terms linked to it. So a renamed category that Algolia missed is sent again for each of its dishes, although no dish itself changed.
+"Changed since then" is found by comparing: `seed` makes every document again, reads what the list in use holds, and gives only the documents of which a shown or searched field differs, and a `delete` for each that is gone. So a renamed category, a removed tag or a lost link that Algolia missed is sent again, whatever its cause, and no moments of ten tables have to be compared. The extra words follow from those fields. A new sales rank alone comes along at 05:00.
 
 ### What `seed` gives
 
@@ -158,8 +158,8 @@ Read in `seeding.js` of `@medusajs/search`: Medusa calls `seed` for a full rebui
 
 | Call | Gives |
 | --- | --- |
-| Full | Every document, sorted by id, going on after `last_key` when an earlier run stopped. First it counts: fewer than half of what the list in use holds, while that list has 20 or more, stops it with an error. The number in use comes from `query.search`, because `seed` gets only `query` and a logger |
-| `catchup.since` | Documents of dishes, packages, pages and articles that changed since then, and a `delete` for each id in the list that may no longer be found |
+| Full | Every document, sorted by id, going on after `last_key` when an earlier run stopped. First it counts: fewer than half of what the list in use holds, while that list has 20 or more, stops it with an error. What the list in use holds comes from the Search Module, through Medusa's own container |
+| `catchup.since` | Documents of dishes, packages, pages and articles that differ from what the list in use holds, and a `delete` for each id in it that may no longer be found. A list of more than 1000 documents stops it with an error |
 | `filters` | The named dishes and packages |
 | The site gives no answer | Full: stops with an error, so the old list with its pages stays. Partial: goes on with dishes and packages, and deletes no page |
 

@@ -81,6 +81,7 @@ const ADD_OUTSIDE_COPY = `
     returning "id"
 `;
 
+<<<<<<< HEAD
 const TAKE_MESSAGE = `
     update "message" set
         "state" = ?,
@@ -111,6 +112,23 @@ const EMPTY_SENT_MESSAGES = `
     update "message" set "values" = null, "updated_at" = now()
     where "state" = ? and "values" is not null and "sent_at" < ?
 `;
+=======
+const COUNT_SEARCH_WORD = `
+    insert into "search_word" ("id", "day", "words", "results")
+    values (?, ?, ?, ?)
+    on conflict ("day", "words") where "deleted_at" is null
+    do update set
+        "results" = excluded."results",
+        "times" = "search_word"."times" + 1,
+        "updated_at" = now()
+`;
+
+export interface SearchedWords {
+    readonly day: string;
+    readonly results: number;
+    readonly words: string;
+}
+>>>>>>> nextjs-shop-p15-words
 
 export interface WaitingCopies {
     readonly nextAttemptAt: Date;
@@ -367,6 +385,22 @@ export class SystemService extends MedusaService({
                 }
                 return added;
             },
+        );
+    }
+
+    async countSearchWord({
+        day,
+        results,
+        words,
+    }: SearchedWords): Promise<void> {
+        await this.baseRepository_.transaction<SqlEntityManager>(
+            (manager) =>
+                manager.execute(COUNT_SEARCH_WORD, [
+                    generateEntityId(undefined, 'word'),
+                    day,
+                    words,
+                    results,
+                ]),
         );
     }
 
