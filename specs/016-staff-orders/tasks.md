@@ -2,7 +2,7 @@
 
 **Plan**: [plan.md](plan.md) | **Spec**: [spec.md](spec.md) | Paths without a start are under `shop/apps/medusa/src/`
 
-Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with other `[P]` tasks whose "waits for" is done. "P02", "P03" and "P04" mean those merges. T020 also waits for one task of P20.
+Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with other `[P]` tasks whose "waits for" is done. Every task waits for P02-T001 to T011 and for P03-T005, T007, T013 and T016. The other waits stand at each task, as in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits).
 
 ## Order
 
@@ -21,47 +21,47 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `api/rules/staff-orders.ts`, `admin/lib/orders/api.ts`, `admin/lib/orders/query-keys.ts`, `admin/lib/orders/actions-per-state.ts`, `admin/i18n/orders.ts`, `admin/components/orders/state-badge.tsx`
   - Does: every address of this part with its role; the buttons per state and role from `ORDER_STEPS` and the spec's table; all Dutch texts, badge colours without red; one client for all calls that turns each `ShopProblem` into the result of the plan's table
   - Lines: FR-032, Change the order status
-  - Waits for: P02, P03
+  - Waits for: nothing
   - Done when: the function gives exactly the spec's table "Buttons per state" for every state and both roles
   - Tests: `actions-per-state.test.ts` with every cell of that table, `api.test.ts` with every refusal
 
 - [ ] **P16-T002 [P] One order for staff, with its history**
   - Files: `workflows/staff-orders/read/read-order.ts`, `workflows/staff-orders/read/history.ts`, `api/admin/shop/orders/[id]/route.ts`
-  - Does: `OrderForStaff` with dishes, choices, amounts per line, VAT per rate, payments, refunds, chargebacks, points of attention, contact, origin, notes; the joined history. Used by P17 too
+  - Does: `readOrder` gives `OrderForStaff` with dishes, choices, allergens per line through `lineAllergens` of P11, amounts per line, VAT per rate, payments, refunds, chargebacks, points of attention, contact, origin, notes; the joined history. Used by P17 too
   - Lines: FR-046
-  - Waits for: P02, P03, P04
+  - Waits for: P02-T038, P02-T046, P04-T012
   - Done when: all fields of the spec's table "Order page" come from this answer, and amounts come only from the saved rows
-  - Tests: `read-order.test.ts` (old order with a gone dish, two rates, erased person, late payment), `history.test.ts` (order of events, no double line)
+  - Tests: `read-order.test.ts` (old order with a gone dish, two rates, a line without checked allergens, a dish inside a package, erased person, late payment), `history.test.ts` (order of events, no double line)
 
 - [ ] **P16-T003 [P] Notes**
   - Files: `workflows/staff-orders/add-note.ts`, `api/admin/shop/orders/[id]/notes/route.ts`
   - Does: a staff note of 1 to 1,000 characters with person and time, under the order's lock, never visible to the customer, with an entry in the log without the text; then `shop.order.changed`
   - Lines: Add an order note
-  - Waits for: P02, P03
+  - Waits for: P03-T003
   - Done when: the same key twice writes one note, and P17 can start the same workflow
   - Tests: `add-note.test.ts`
 
 - [ ] **P16-T004 [P] Finding orders**
   - Files: `workflows/staff-orders/read/find-orders.ts`, `api/admin/shop/orders/search/route.ts`
-  - Does: number, name, phone in both spellings, email, dish, day of ordering, pickup day and time, state and payment, alone and together, with pages and a total
+  - Does: `findOrders`: number, name, phone in both spellings, email, dish, day of ordering, pickup day and time, state and payment, alone and together, with pages and a total
   - Lines: FR-046
-  - Waits for: P02, P03
+  - Waits for: nothing
   - Done when: each filter works alone and with each other filter, also on orders with an old number
   - Tests: `find-orders.test.ts` with one case per filter, three combinations, no result, and a term of one character
 
 - [ ] **P16-T005 [P] Pickup days**
   - Files: `workflows/staff-orders/read/pickup-days.ts`, `workflows/staff-orders/read/to-tell.ts`, `api/admin/shop/pickup/days/route.ts`, `api/admin/shop/pickup/days/[day]/route.ts`, `api/admin/shop/pickup/days/[day]/close/route.ts`, `api/admin/shop/pickup/days/[day]/reopen/route.ts`
-  - Does: hours and places per time, closed days with reason and person, days with other hours; closing with the list of affected orders in the summary, reopening with the hours that count again; which customers still have to be told
+  - Does: `readPickupDays`, `readPickupDay`, `readFreeTimes`, `readClosings` and `readToTell`: hours and places per time, closed days with reason and person, days with other hours; closing with the list of affected orders in the summary, reopening with the hours that count again; which customers still have to be told
   - Lines: Close a pickup day, Reopen a pickup day, FR-034
-  - Waits for: P02, P03
+  - Waits for: P02-T032, P02-T052
   - Done when: scenarios 10 and 11 can be shown from these answers, and a moved order stays in the list until the customer is told
   - Tests: `pickup-days.test.ts` (both clock changes, day with other hours, held places), `to-tell.test.ts`
 
 - [ ] **P16-T006 [P] The board**
   - Files: `workflows/staff-orders/read/board.ts`, `api/admin/shop/board/route.ts`
-  - Does: today's orders per time with the figures on top, all open orders in the six groups with the filters of today, and which orders are ready to hand over
+  - Does: `readBoard`: today's orders per time with the figures on top, all open orders in the six groups with the filters of today, and which orders are ready to hand over
   - Lines: FR-032
-  - Waits for: P16-T002
+  - Waits for: P16-T002, P11-T037
   - Done when: each group and filter gives the same orders as `OpenGroup` and `OpenFilter` in the current code
   - Tests: `board.test.ts` with an order at each border: just before and after the end, two hours ahead, yesterday, no time
 
@@ -69,39 +69,39 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `api/admin/shop/orders/[id]/step/route.ts`, `api/admin/shop/orders/hand-over/route.ts`, `api/admin/shop/orders/[id]/delay/route.ts`, `api/admin/shop/orders/[id]/move/route.ts`
   - Does: checks `seenState` and `seenStart`, starts the workflow of the contract, and gives person and time with `already_done`. Handing over several names every skipped order with its reason. A full time gives a second confirmation
   - Lines: Change the order status, Mark several orders picked up, Delay an order by 15 minutes, Move an order to another time, FR-033, FR-034
-  - Waits for: P02, P03
+  - Waits for: P02-T050, P02-T051, P02-T052
   - Done when: every row of "Two people at once" about steps, delay and move has its answer
   - Tests: `step.test.ts`, `hand-over.test.ts`, `delay.test.ts`, `move.test.ts`, each with two calls at the same time
 
 - [ ] **P16-T008 [P] Cancelling**
   - Files: `api/admin/shop/orders/[id]/cancel/route.ts`, `api/admin/orders/[id]/cancel/route.ts`
-  - Does: the summary of the spec's "Cancelling", confirming, trying again from "cancel requested"; and the route that replaces Medusa's
+  - Does: the summary of the spec's "Cancelling", confirming, trying again from "cancel requested"; and the route that replaces Medusa's, which without a code answers `needs_confirmation`, points to our button and starts nothing
   - Lines: Cancel an order, with refund, FR-032
-  - Waits for: P02, P03
+  - Waits for: P02-T049
   - Done when: scenarios 12 and 13 hold, and Medusa's address never reaches Medusa's own workflow
   - Tests: `cancel.test.ts` (paid, cash, nothing to pay, refused refund, twice at once, old code)
 
 - [ ] **P16-T009 [P] Giving money back**
   - Files: `api/admin/shop/orders/[id]/refund/preview/route.ts`, `api/admin/shop/orders/[id]/refund/route.ts`, `api/admin/payments/[id]/refund/route.ts`
-  - Does: preview and refund of lines, an amount or all; trying again; recording money given back by hand with day and reason; the route that replaces Medusa's
+  - Does: preview and refund of lines, an amount or all; trying again; recording money given back by hand with day and reason; the route that replaces Medusa's, which without a code answers `needs_confirmation` and starts nothing
   - Lines: FR-047, FR-048, Refund one dish or an amount
-  - Waits for: P02, P03
+  - Waits for: P02-T047, P02-T048
   - Done when: scenarios 16 to 20 hold, and an answer never shows an amount that the server did not calculate
   - Tests: `refund.test.ts` (one dish, amount over two rates, all before pickup, all after pickup, cash, two payments, too much, old preview, two owners at once)
 
 - [ ] **P16-T010 [P] Entering and changing**
   - Files: `api/admin/shop/orders/route.ts`, `api/admin/shop/orders/menu/route.ts`, `api/admin/shop/orders/[id]/change/preview/route.ts`, `api/admin/shop/orders/[id]/change/route.ts`
-  - Does: preview and confirming of a new order through P02's `enter-order`; the dishes, choices and packages to choose from; preview and saving of a change through `change-order`, and of name, phone and email through `change-contact`
+  - Does: preview and confirming of a new order through P02's `enter-order`, also while online ordering is stopped; the dishes, choices and packages to choose from; preview and saving of a change through `change-order`, and of name, phone and email through `change-contact`
   - Lines: Enter or change an order by hand
-  - Waits for: P02, P03
+  - Waits for: P02-T053, P02-T054
   - Done when: scenarios 21 to 25 hold; an order that is not confirmed holds no place, coupon, points or stock
   - Tests: `enter-order-route.test.ts` (guest, customer, full time, coupon, points, allergen, sold out after the preview), `change-route.test.ts` (dearer, cheaper, equal, paid, cash, waiting, broken package, wrong state, changed meanwhile, phone only on this order)
 
 - [ ] **P16-T011 [P] What is hidden on Medusa's order page**
   - Files: `api/rules/staff-orders.ts`
-  - Does: gives P03's layout for `order.details` the sections of the plan that are hidden for both roles, and the order of our widgets and those of P18 and P20
+  - Does: gives P03's layout for `order.details` the ten sections of the plan that are hidden for both roles, and the order of our widgets and those of P18 and P20
   - Lines: FR-046
-  - Waits for: P16-T001
+  - Waits for: P16-T001, P03-T015
   - Done when: every id exists in Medusa's `order-detail.tsx` or in a widget of these parts
   - Tests: `staff-orders-layout.test.ts` compares the ids with the installed dashboard, so an update that renames one is noticed
 
@@ -127,7 +127,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `admin/routes/afhalen/page.tsx`, `admin/routes/afhalen/board/today.tsx`, `admin/routes/afhalen/board/open.tsx`, `admin/routes/afhalen/hand-over/selection.tsx`
   - Does: the two tabs, `useLive`, the age of the list when the connection is gone, choosing ready orders with `CommandBar` and one confirmation that lists them, the answer with skipped orders
   - Lines: FR-032, FR-033, Mark several orders picked up, Delay an order by 15 minutes
-  - Waits for: P16-T006, P16-T012, P04
+  - Waits for: P16-T006, P16-T012, P04-T011
   - Done when: scenarios 1 to 8 can be followed on a tablet and a computer, and a refresh keeps focus and choice
   - Tests: `selection.test.tsx`
 
@@ -149,15 +149,15 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P16-T017 [P] Sections on the order page**
   - Files: `admin/widgets/order-status.tsx`, `admin/widgets/order-amounts.tsx`, `admin/widgets/order-payments.tsx`, `admin/widgets/order-customer.tsx`, `admin/widgets/order-notes.tsx`, `admin/widgets/order-history.tsx`
-  - Does: the spec's sections from one shared query, with points of attention first
+  - Does: the spec's sections from one shared query, with points of attention first and the allergens at each line. State, amounts and history in the zone `order.details`; payments, customer and notes in `order.details.side`
   - Lines: FR-046, FR-048, Add an order note
-  - Waits for: P16-T002, P16-T011, P16-T012, P16-T013, P16-T016
+  - Waits for: P16-T002, P16-T011, P16-T012, P16-T013, P16-T016, P18-T017
   - Done when: scenarios 4, 13 and 15 can be followed, and the six widgets ask the server once
   - Tests: `order-payments.test.tsx` with every refund state, `order-status.test.tsx` with every point of attention
 
 - [ ] **P16-T018 [P] Search above Medusa's list**
   - Files: `admin/widgets/order-search.tsx`
-  - Does: search row and filters with `DataTable`; results only when something is filled in; the choice stands in the address, so going back keeps it
+  - Does: in the zone `order.list`, search row and filters with `DataTable`; results only when something is filled in; the choice stands in the address, so going back keeps it
   - Lines: FR-046
   - Waits for: P16-T001, P16-T004
   - Done when: scenario 14 can be followed, and Medusa's list and export below still work
@@ -165,7 +165,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P16-T019 [P] Entering and changing: the pages**
   - Files: `admin/routes/bestelling-invoeren/page.tsx`, `admin/routes/bestelling-invoeren/[id]/page.tsx`, `admin/components/orders/order-form/customer.tsx`, `dishes.tsx`, `choices.tsx`, `pickup.tsx`, `payment.tsx` in `order-form/`, `admin/components/orders/change-compare.tsx`
-  - Does: the four parts, the choice rules from `packages/shared`, the preview, the comparison of old and new with the one line about money, the choice between link and pickup
+  - Does: the four parts, the choice rules from `packages/shared`, the preview, the comparison of old and new with the one line about money, the choice between link and pickup, and the tick that sends the customer the new details (`order_details`)
   - Lines: Enter or change an order by hand
   - Waits for: P16-T010, P16-T013
   - Done when: scenarios 21 to 25 can be followed, only the owner can open both pages, and a refused save keeps what was typed
@@ -184,5 +184,5 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `shop/tests/browser/staff-orders/day.spec.ts`, `two-people.spec.ts`, `refund.spec.ts`, `enter-and-change.spec.ts`, `days.spec.ts`, `roles.spec.ts`, `search.spec.ts` in the same folder
   - Does: writes one day of test orders from received to picked up, delayed, moved, not picked up and cancelled; two browsers on one order; refunds; entering and changing; closing a day; every owner action sent by staff; search. Written, not run
   - Lines: SC-009, FR-032, FR-033, FR-034, FR-046, FR-047, FR-048
-  - Waits for: P16-T018, P16-T020
+  - Waits for: P16-T018, P16-T020, P01-T018, P17-T013
   - Done when: each scenario of the spec has a test that names its number

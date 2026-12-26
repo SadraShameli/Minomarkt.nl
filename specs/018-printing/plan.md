@@ -2,6 +2,8 @@
 
 **Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md)
 
+**Follows**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md#printing-and-documents), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md), [data-model.md](../001-nextjs-shop/data-model.md) (`documents`, `printing`)
+
 Read for this plan: the current printing code, `docs/print-connector.md`, the connector, and the source of Medusa 2.25.5. Nothing was run (C37). Earlier try-outs are in [research.md](../001-nextjs-shop/research.md), section 4: the unchanged connector printed once through a rewrite to Medusa, also with two connectors.
 
 ## What is used first
@@ -14,10 +16,11 @@ Read for this plan: the current printing code, `docs/print-connector.md`, the co
 | Numbering and storing receipts | Medusa's Invoice Generator guide as the pattern |
 | PDF and image | The render container with `puppeteer-core` |
 | HTML of a receipt | `react-dom/server`, which also escapes every text |
+| Look of a receipt | Tailwind with the theme of P05, compiled by `postcss` with `@tailwindcss/postcss`, both in research.md |
 | Page, tables, windows | Medusa's `DataTable`, `Container`, `Drawer`, `Prompt`, `Switch`, `Select`, `Tabs`, `Copy`, `StatusBadge`, `InlineTip` |
 | Sound | The browser's own Web Audio, as now |
 
-Refused before, with numbers, in research.md: node-thermal-printer, ipp, PrintNode, Star CloudPRNT, QZ Tray, pdfmake, react-pdf, pdfkit. No package is added besides those the connector has today: `@napi-rs/keyring`, `iconv-lite`, `puppeteer-core`, `zod`.
+Refused before, with numbers, in research.md: node-thermal-printer, ipp, PrintNode, Star CloudPRNT, QZ Tray, pdfmake, react-pdf, pdfkit. No package is added outside research.md, section 5. The connector keeps those it has today: `@napi-rs/keyring`, `iconv-lite`, `puppeteer-core`, `zod`.
 
 **No red (C27).** `Prompt` with the variant "confirmation", `toast.warning`, badges: orange for failed and uncertain, blue for in progress, green for sent, grey for the rest.
 
@@ -30,7 +33,8 @@ packages/print/src/
 ├── printing/                    protocol.ts, contracts.ts, PaperFormat.ts, ReceiptError.ts, unchanged
 ├── receipt/                     build-receipt.ts, connector-data.ts, fingerprint.ts, texts.ts
 ├── layout/                      thermal.tsx, a4.tsx, refund.tsx, invoice.tsx, vat-table.tsx, render.tsx
-└── styles/                      receipt-thermal.css, receipt-a4.css
+└── styles/                      receipt-thermal.css, receipt-a4.css (Tailwind), compile.ts
+packages/print/dist/             the two compiled stylesheets, made and not kept in git
 packages/connector/
 ├── src/print-connector/         the 13 files, unchanged
 ├── package.json, tsconfig.json  with the name "~" for both folders, as in the old project
@@ -38,14 +42,14 @@ packages/connector/
 apps/medusa/src/
 ├── api/rules/printing.ts
 ├── api/wp-json/mino/v1/print/connector/[action]/route.ts
-├── api/print/[file]/route.ts    the two stylesheets
+├── api/print/[file]/route.ts    the two compiled stylesheets
 ├── api/admin/shop/printing/     board, jobs, jobs/[id]/{release,retry,cancel}, stations,
 │                                stations/[id]/revoke, test
 ├── api/admin/shop/orders/[id]/receipt/route.ts, invoice/route.ts
 ├── api/store/shop/orders/[id]/receipt/route.ts
 ├── modules/printing/            job-machine.ts, claim.ts, stations.ts and Medusa's own files
 ├── modules/documents/           numbering.ts and Medusa's own files
-├── workflows/printing/          print-receipt, handle-print-job, save-station, connector/, read/
+├── workflows/printing/          print-receipt, handle-print-job, save-station, connector/, read/printing.ts
 ├── workflows/documents/         make-document, receipt-source, render-document
 ├── subscribers/printing/        order-received, order-changed, order-ended, order-picked-up, refund-done
 └── admin/                       routes/bonnen/, widgets/order-prints.tsx, lib/printing/, i18n/printing.ts
@@ -56,6 +60,8 @@ tests/browser/printing/
 ```
 
 `orders/[id]/receipt` and `orders/[id]/invoice` belong to this part; the rest of `orders/[id]` belongs to P16.
+
+**Names.** The ids of the workflows are those of the contract: `print-receipt`, `handle-print-job`, `save-station`, `make-document`, and for the connector `claim-print-job`, `begin-print-job`, `finish-print-job` and `station-heartbeat` in `connector/{claim,begin,result,heartbeat}.ts`. The addresses of the connector keep their old names.
 
 ## The queue
 
@@ -109,7 +115,7 @@ The contract is the connector's own code. The answers stay exactly as they are.
 - The old shop's 403 for a call without HTTPS is the work of the server in front now; the connector itself refuses any other address.
 - The key is compared as SHA-256 in constant time. A lease code is 32 random bytes and stored only as a hash.
 - `cssUrl` is on the shop's own address, taken from the settings and never from a header of the call: the connector refuses another origin.
-- The connector removes script and link tags, puts the stylesheet in the page, blocks every request, and for 80 mm looks for the first `@page` rule. So the stylesheet is one plain file with `@page` at the top, without imports, fonts or images. A test guards that.
+- The connector removes script and link tags, puts the stylesheet in the page, blocks every request, and for 80 mm looks for the first `@page` rule. So the compiled stylesheet is one plain file with `@page` at the top, without imports, fonts or images. `compile.ts` makes it so, and a test guards it.
 - `data` is made by `connector-data.ts` and passes today's `receiptDataSchema` unchanged. The text printer prints only name, number, date, rows, dishes, `fees`, total and note. So address, VAT number and receipt number become `rows`; discounts, deposit and "Waarvan btw 9%" with its amount become `fees`.
 
 ## Receipts, refund receipts and invoices
@@ -128,18 +134,20 @@ The contract is the connector's own code. The answers stay exactly as they are.
 - **Refund of an order with an invoice.** The refund receipt names the invoice too.
 - **Files.** HTML goes to the render container with the stylesheet inside it; PDF or PNG comes back. The HTML for the screen has the same layout. For printing through the browser a small script sets the height of the page for 80 mm, as `receipt.ts` does now.
 - **Names on a file.** `minomarkt-bon-<date>-bestelling-<number>-80mm.pdf` or `-a4`, as now.
-- **For the customer.** The site's address `/afrekenen/order-received/<number>/bon/?key=` asks Medusa with the private key or the signed-in account and passes the PDF on, never kept in a cache. `ReceiptLinks` is the part that P13 and P14 put in their slot. The PDF has the customer's own name and phone only in an invoice.
+- **For the customer.** The site's address `/afrekenen/order-received/<number>/bon/?key=` asks Medusa with the private key or the signed-in account and passes the PDF on, never kept in a cache. A signed-in customer goes through `requireCustomer` of P03. `ReceiptLinks` is the part that P13 and P14 put in their slot. The PDF has the customer's own name and phone only in an invoice.
 - **By mail.** This part queues P20's kinds `receipt` at `shop.order.picked_up`, and `receipt_refunded` or `receipt_part_refunded` when a refund receipt is made, through `queueMessage`, with the document in the key.
-- **Erasing.** `forgetPerson` replaces name and contact in documents and print content, for P21.
-- **Old content.** `clearOldContent` empties print content after 90 days, for P29.
+- **Erasing.** `forgetPerson` replaces name and contact, for P21: in documents through `modules/documents/service.ts`, in print content through `modules/printing/service.ts`, because a module knows no other module.
+- **Old content.** `clearOldContent` in `modules/printing/service.ts` empties print content after 90 days, for P29.
 
 ## Styling
 
-The two stylesheets are the current SCSS files written out as plain CSS, with the colours from `packages/theme`. Not Tailwind classes: the connector takes one file and looks for a page rule in it, and sizes are in millimetres. The overall plan says the receipt layout moves unchanged; the tension with C11 is reported below.
+The receipt is styled in Tailwind too (C11). The layouts carry Tailwind classes with the colours and fonts of `packages/theme`; sizes in millimetres are ordinary Tailwind values such as `w-[80mm]`. There is one source per paper size, `receipt-thermal.css` and `receipt-a4.css`. Each holds the theme, the folder with the layouts as its only source of classes, and the `@page` rule of its paper.
+
+`compile.ts` turns each into one plain stylesheet in `packages/print/dist/`, with `postcss` and `@tailwindcss/postcss`. It puts the `@page` rule of that paper first, because the connector takes one file and looks for the first `@page` rule in it, and it stops with an error when the result still asks for something from outside. It is the script `make-files` of `packages/print`, so P01's turbo step of that name runs it before every local start and in the image build. Nobody writes in `dist/`, and it is not in git. The address `/print/receipt-<paper>.css`, the files and the screen all use the compiled file.
 
 ## The page and the order section
 
-- `readPrinting` gives the stations, the jobs and the jobs of one order, also for Telegram (P17) and the status page (P28).
+- `readPrinting(scope, order or none, state)` in `workflows/printing/read/printing.ts` gives the stations, the jobs and the jobs of one order, also for Telegram (P17) and the status page (P28).
 - An uncertain job asks through P03's `useConfirmedAction`.
 - `routes/bonnen/page.tsx` for staff and owner. The query runs again every 5 seconds; a row that is chosen stays chosen. The buttons come from `job-actions.ts`, which asks `job-machine.ts`.
 - The preview is an `iframe` with `sandbox`, on the address of the receipt.
@@ -169,20 +177,20 @@ The two stylesheets are the current SCSS files written out as plain CSS, with th
 
 Personal data: looking at the board and downloading a receipt go through P03's log of views. A receipt is never cached and never shown to search engines.
 
-## Reported to the lead
+## Settled with the lead
 
-Not solved here. The tasks follow the proposal and change with the lead's answer.
+All eight points of this part are in the contracts now.
 
-| # | Point | Proposal used in the tasks |
-| --- | --- | --- |
-| 1 | workflows.md does not name the print and document workflows, which admin-api.md does | This part makes `print-receipt`, `handle-print-job`, `save-station`, `make-document` |
-| 2 | Step F4 of the overall plan does not name the modules `printing` and `documents` | As P02's plan says: P02 makes the tables, this part the service |
-| 3 | `book-refund` in P02 also makes the document, before this part exists | This part makes it at `shop.refund.changed`, when the refund is done |
-| 4 | No address for an invoice and for a test receipt | `POST /orders/:id/invoice` and `GET /printing/test` |
-| 5 | No address for a customer's own receipt, while P13, P14 and P20 count on it | `GET /store/shop/orders/:id/receipt?key=` and `/afrekenen/order-received/<number>/bon/?key=` |
-| 6 | C11 asks everything in Tailwind; the plan says the receipt moves unchanged | Plain CSS for these two files |
-| 7 | The roadmap lets this part wait for P02 and P03 only. It also needs `queueMessage` (P04) and the button of the site (P05) | Tasks T012 and T018 name them |
-| 8 | "Admin personal data", 20 a minute, would count this page's own question every 5 seconds: two open tabs are refused | A refresh that the page makes by itself is not counted |
+| Point | Answer |
+| --- | --- |
+| Print and document workflows | In workflows.md, "Printing and documents", all made here |
+| Modules `printing` and `documents` | P02 makes the tables, this part the service |
+| Refund receipt | Made here at `shop.refund.changed`, when the refund is done, not by `book-refund` |
+| Invoice and test receipt | `POST /admin/shop/orders/:id/invoice` and `GET /admin/shop/printing/test` |
+| A customer's own receipt | `GET /store/shop/orders/:id/receipt?key=` and `/afrekenen/order-received/<number>/bon/?key=` |
+| Tailwind for receipts | Yes, compiled to one stylesheet per paper size with `@page` |
+| Waits for P04 and P05 | Per task in roadmap.md |
+| The page's own refresh every 5 seconds | Not counted under "Admin personal data" |
 
 ## Constraints
 
@@ -191,6 +199,7 @@ Not solved here. The tasks follow the proposal and change with the lead's answer
 | C1 | Every line of the spec's table is in a task |
 | C2 to C4 | "What is used first" and "Own code" |
 | C5, C25 | Only Medusa's extension system and components |
+| C11 | "Styling" |
 | C6, C7, C37 | Tests are written in the task of their code; nothing runs, nothing prints |
 | C13, C34 | Stations, keys and history move with the same ids; start values of the live shop |
 | C20 | Documents stay with the order; print content 90 days |

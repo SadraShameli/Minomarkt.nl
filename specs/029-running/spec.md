@@ -72,4 +72,4 @@ This part keeps the shop running and its data safe: saving and putting back, wat
 
 ## Not in this part
 
-The page that shows jobs and connections to the owner (P28), the function `queueMessage` and the record of jobs (P04), the notice of cookies (P26), the page that shows the legal texts (P23), and the evening of the switch (P30).
+The page that shows jobs and connections to the owner (P28), the function `queueMessage` and the record of jobs (P04), the notice of cookies and the cookie list (P26), the page that shows the legal texts (P23), and the evening of the switch (P30).

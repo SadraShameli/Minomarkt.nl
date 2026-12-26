@@ -37,7 +37,7 @@ This is the only line that P04 must finish. It also builds the road for these li
 
 1. **Given** the mail service gives no answer, **When** a message is due, **Then** it is tried again after 1, 5, 30 and 120 minutes and 12 hours, and ordering goes on.
 2. **Given** the last try failed, **When** that is written down, **Then** staff get one alert and the message is under "Status".
-3. **Given** an SMS that is refused, **When** the answer arrives, **Then** staff get the alert "call the customer" at once.
+3. **Given** an SMS that is refused, **When** the answer arrives, **Then** staff get the alert to call the customer at once.
 4. **Given** an SMS that was accepted and then not delivered, **When** the SMS service reports that, **Then** staff get the same alert, once.
 5. **Given** a key that is empty or wrong, **When** a message is due, **Then** it waits, is shown under "Status", and goes out when the key is right, if it is still useful.
 
@@ -60,7 +60,12 @@ This is the only line that P04 must finish. It also builds the road for these li
 1. **Given** the change to summer or winter time, **When** the morning report is due, **Then** it still arrives at 09:00 Dutch time, once.
 2. **Given** the worker was down at 09:00, **When** it is back at 09:40, **Then** the job still runs. At 10:15 it does not.
 3. **Given** two workers during a release, **When** a turn is due, **Then** one of them runs it.
-4. **Given** the evening of the switch, **When** the setting "jobs stopped" is on, **Then** no job runs, and one command runs the daily ones in the order of [switch-plan.md](../001-nextjs-shop/switch-plan.md).
+4. **Given** the evening of the switch, **When** the setting `running.jobsStopped` is on, **Then** no job runs, and one command runs the daily ones in the order of [switch-plan.md](../001-nextjs-shop/switch-plan.md).
+
+### 6. An outside service missed something (P1)
+
+1. **Given** Google, Algolia or Brevo gives no answer, **When** a change must go there, **Then** it is tried again at the times of that service, and the shop goes on.
+2. **Given** one service that keeps failing, **When** the job runs, **Then** the other services still get what waits for them.
 
 ## Edge cases
 

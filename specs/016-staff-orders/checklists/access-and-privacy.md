@@ -5,7 +5,7 @@
 
 - [ ] CHK001 Does every button in "Buttons per state" have a role, and is it the same as in the inventory and admin-api.md?
 - [ ] CHK002 Are refund, entering and changing for the owner only, on the server and not only on the screen? [C19]
-- [ ] CHK003 Does every address of this part stand in admin-api.md or in the list "Reported to the lead"?
+- [ ] CHK003 Does every address of this part stand in admin-api.md?
 - [ ] CHK004 Is it clear what Medusa's own cancel and refund addresses do? [M11]
 - [ ] CHK005 Does every action that cannot be undone ask for a confirmation that works once and ends? [FR-040]
 - [ ] CHK006 Is it stated that refused actions are recorded too? [FR-042]

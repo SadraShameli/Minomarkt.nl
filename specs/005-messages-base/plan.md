@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md)
 
-**Follows**: [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Rules for every workflow"), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), rule M12.
+**Follows**: [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Rules for every workflow"), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p04), [data-model.md](../001-nextjs-shop/data-model.md) (`system`), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), rule M12.
 
 ## What is used first
 
@@ -45,14 +45,15 @@ apps/medusa/src/
 │   ├── lettermint/            index.ts, service.ts, errors.ts
 │   ├── bird/                  index.ts, service.ts, client.ts, schemas.ts
 │   ├── telegram-chat/         index.ts, service.ts
-│   └── system/                P02: tables message, job_run, outside_copy, setting
+│   └── system/                P02: tables; the service for messages and jobs is this part's
 ├── workflows/messages/        queue-message.ts, send-message.ts, channels.ts, backoff.ts,
 │                              useful.ts, raise-alert.ts, block-address.ts, release-address.ts,
 │                              forget-receiver.ts, message-overview.ts
 ├── workflows/live/            announce.ts
 ├── subscribers/messages/      message-queued.ts
 ├── subscribers/live/          announce.ts
-├── jobs/                      messages.ts
+├── jobs/                      messages.ts, outside-copies.ts
+├── outside-copies/            one file per service, by the part of that service
 ├── scripts/                   run-daily-jobs.ts
 ├── lib/                       listen.ts, outside-copy.ts, jobs/run-job.ts, jobs/dutch-clock.ts, jobs/heartbeat.ts
 ├── api/admin/shop/live/       route.ts
@@ -107,16 +108,16 @@ Phone numbers are cleaned with `libphonenumber-js` from `packages/shared`.
 | Answer | Handling |
 | --- | --- |
 | Lettermint: no answer, 5xx, 429 | Next attempt. With 429 or 5xx and `retryAfter`, never earlier than that |
-| Lettermint: 401, 403 | Next attempt and one alert "keys that cannot be used" at once |
-| Lettermint: 422 | Wrong address: closed, staff see it. Anything else is our own fault: Sentry and an alert |
+| Lettermint: 401, 403 | Next attempt and the alert `keys_unreadable` at once |
+| Lettermint: 422 | Wrong address: closed, staff see it. Anything else is our own fault: Sentry and `message_failed` |
 | Lettermint: 409 | Look up by tag, see above |
-| Bird: 422 `SMSInvalidRecipient` | Closed, alert "call the customer" |
-| Bird: 402 | Alert at once "SMS credit is used up", next attempt |
+| Bird: 422 `SMSInvalidRecipient` | Closed, alert `sms_failed`: call the customer |
+| Bird: 402 | The credit is used up: alert `keys_unreadable` at once, next attempt |
 | Bird: 409 `request_in_progress`, 503 `IdempotencyUnavailable` | Next attempt with the same key |
-| Bird: 409 `idempotency_key_reuse` | Closed, alert. Cannot happen while values are fixed |
-| Bird later: `undelivered`, `failed`, `rejected`, `expired` | Alert "call the customer", once per message |
+| Bird: 409 `idempotency_key_reuse` | Closed, alert `sms_failed`. Cannot happen while values are fixed |
+| Bird later: `undelivered`, `failed`, `rejected`, `expired` | Alert `sms_failed`, once per message |
 | Telegram: 429 | grammY's auto-retry waits as Telegram asks |
-| Telegram: bot blocked or removed from a chat | Alert to the other chats, mailbox and dashboard; that chat is marked |
+| Telegram: bot blocked or removed from a chat | Alert `bot_blocked` to the other chats, mailbox and dashboard; that chat is marked |
 
 An alert about a failed alert would never end. So a failed alert gives no new alert: it is shown under "Status" and written to Sentry.
 
@@ -139,22 +140,26 @@ Bird and Telegram ask the same mode. Keys come through P03's `readKey` at each s
 | `message.hard_bounced`, `suppression.added` with `hard_bounce` | `blocked_address` with "does not exist" |
 | `message.spam_complaint`, `suppression.added` with `spam_complaint` | `blocked_address` with "complaint" |
 | `message.unsubscribed` | `message_refusal` for `review`. Order mail goes on |
-| `message.failed`, `message.policy_rejected` | The message is shown as failed; alert |
+| `message.failed`, `message.policy_rejected` | The message is shown as failed; alert `message_failed` |
 | `message.suppressed` | Treated as a blocked address; an order message goes again by SMS when it has one |
 | `suppression.removed` | The address is released here too |
 | `webhook.test`, or `sandbox` is true | Nothing is blocked |
 
-A blocked address of staff or of the shop's own mailbox gives an alert in Telegram, because otherwise nobody would notice.
+A blocked address of staff or of the shop's own mailbox gives `message_failed` in Telegram, because otherwise nobody would notice.
 
 ## Events, jobs and live
 
-**Events.** `ShopEvent` in `packages/shared` names them. `listen(event, name, handler)` in `lib/listen.ts` wraps every subscriber: it checks the content with the schema, skips nothing silently, and lets an error reach Medusa's own retries. The handler gives the same result twice by a unique key or a fingerprint; `lib/outside-copy.ts` holds the fingerprint for outside services.
+**Events.** `ShopEvent` in `packages/shared` names them. `listen(event, name, handler)` in `lib/listen.ts` wraps every subscriber: it checks the content with the schema, skips nothing silently, and lets an error reach Medusa's own retries. The handler gives the same result twice by a unique key or a fingerprint; `lib/outside-copy.ts` holds the fingerprint for outside services: compare, note as sent, note as failed.
 
-**Alerts.** `raiseAlert(kind, subject, values)` queues one row per place: chat, mailbox and dashboard, each with its place at the end of the contract's key, so one place never blocks another. Which place each alert uses at the start is in [P20's plan](../020-messages/plan.md#alerts-to-staff).
+**Outside services.** The job `outside-copies`, every 5 minutes, is this part's. It reads every file in `outside-copies/<service>.ts` and tries again what that service did not take. Such a file is made with `defineOutsideCopy({ service, send, waits, maximumAge })` from `lib/outside-copy.ts`: the sender, the waiting times and the greatest age. This part gives the function; P15 (`algolia`), P22 (`brevo`), P26 (`algolia_orders`, `google_analytics`) and P27 (`merchant`) make their own files, with the times of the table "`outside-copies`" in [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md#jobs). One service that fails does not stop the others. A row that is past its greatest age is closed with its error.
 
-**Jobs.** `defineJob({ name, times, work })` is the only way to write a job. It writes `job_run` with job and turn, which are unique together, checks "jobs stopped", runs the work, and reports to Uptime Kuma. `times` is a cron line for work that runs every few minutes, or a Dutch time for a daily job. For a daily job Medusa's schedule runs every 15 minutes and `dutch-clock.ts` decides. The turn of a daily job is the Dutch date, so the clock change can never give two or none.
+**Alerts.** `raiseAlert(kind, subject, values)` queues one row per place: chat, mailbox and dashboard, each with its place at the end of the contract's key, so one place never blocks another. The kinds, who raises them and the start value per place are the table [Alerts to staff](../001-nextjs-shop/contracts/events-and-messages.md#alerts-to-staff). This part raises `sms_failed`, `message_failed`, `bot_blocked`, `keys_unreadable` and `job_failed`, the last one when a job failed three times in a row.
 
-**Live.** `announce` carries only the kind of change and ids. `GET /admin/shop/live` is server-sent events, allowed for staff who are on, checked at the start and again every 25 seconds together with the sign of life. The hook `useLive` in the dashboard reads changed parts again through the normal addresses, and asks every 10 seconds by itself. So the live connection never carries personal data and is never the only way.
+**Jobs.** `defineJob({ name, times, work })` is the only way to write a job. It writes `job_run` with job and turn, which are unique together, checks `running.jobsStopped`, runs the work, and reports to Uptime Kuma. `times` is a cron line for work that runs every few minutes, or a Dutch time for a daily job. For a daily job Medusa's schedule runs every 15 minutes and `dutch-clock.ts` decides. The turn of a daily job is the Dutch date, so the clock change can never give two or none.
+
+**Reading.** `message-overview.ts` gives `readMessages(state, period)`, `readMessagesOfOrder(orderId)` and `readJobs()` to P16, P20, P21 and P28: kind, channel, time and result, and never the text of a link.
+
+**Live.** `announce` is started by every event that names the dashboard in the contract: received, waiting, changed, picked up and ended orders, refunds, settings, requests and reviews. It carries only the kind of change and ids. `GET /admin/shop/live` is server-sent events, allowed for staff who are on, checked at the start and again every 25 seconds together with the sign of life. The hook `useLive(kinds, keys)` in the dashboard reads changed parts again through the normal addresses, and asks every 10 seconds by itself. So the live connection never carries personal data and is never the only way.
 
 ## Own code, and why
 
@@ -201,16 +206,6 @@ Erasing a person empties both tables for that address and phone number at once. 
 | Bird's answers and sender name | Final round, when the owner has given the key (C35) | Only `modules/bird` changes |
 | Mail arrives at the large mail providers | Days before the switch, switch-plan.md | Sender records are corrected |
 
-## Gaps this plan counts on
+## Settled with the lead
 
-The plan names these fields, events and addresses as they should be in the shared documents. They are reported to the lead and must be in the contracts before the task that uses them starts.
-
-| Gap | Used in |
-| --- | --- |
-| The key of an alert needs its place (mailbox, dashboard or chat) | P04-T002 |
-| `message` needs values, state, lease, number at the service and actor | P04-T002, P04-T005 |
-| Event `shop.message.queued` | P04-T002 |
-| Address for the live connection, `/admin/shop/live` | P04-T011 |
-| The settings store of P03 is needed before this part can read keys and switches | P04-T002 and on |
-| The team key and the signing secret of Lettermint in `keys` | P04-T003, P04-T008 |
-| Period for messages and Medusa's notifications | P04-T010 |
+The gaps that this part found are settled in the shared documents: the place at the end of an alert's key, the event `shop.message.queued` and the job `outside-copies` in [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md); values, state, lease and number at the service on `message`, the periods, and `keys.lettermintTeamKey` and `keys.lettermintSigningSecret` in [data-model.md](../001-nextjs-shop/data-model.md); `GET /admin/shop/live` in [admin-api.md](../001-nextjs-shop/contracts/admin-api.md); the wait for the settings store (P03-T022) in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits).

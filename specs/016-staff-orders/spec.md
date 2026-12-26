@@ -1,6 +1,6 @@
 # Part P16: Orders for Staff
 
-**Branch**: `nextjs-shop-staff-orders` | **Date**: 2026-12-26 | **Waits for**: P02, P03, P04
+**Branch**: `nextjs-shop-staff-orders` | **Date**: 2026-12-26 | **Waits for**: P02, P03, P04, P20-T015; per task in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits)
 
 **Overall spec**: [spec.md](../001-nextjs-shop/spec.md), story 2, story 6 scenario 3 | **Money rules**: [money-rules.md](../001-nextjs-shop/money-rules.md) | **Actions and roles**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md)
 
@@ -65,7 +65,7 @@ Our sections, from top to bottom:
 | Section | Holds |
 | --- | --- |
 | Status | State, pickup time, the buttons below, and everything that needs attention: a payment that was not booked, a chargeback, a place above the limit, a refund that waits or failed, a shortage of points or stock |
-| Gerechten en bedragen | Each dish with number, choices and package as ordered; full price, package discount, coupon, points and net amount per line; deposit; total; VAT per rate; what was refunded per line |
+| Gerechten en bedragen | Each dish with number, choices and package as ordered; its allergens, of dish and choices together, or "niet gecontroleerd"; full price, package discount, coupon, points and net amount per line; deposit; total; VAT per rate; what was refunded per line |
 | Betaling en terugbetalingen | Each payment at Mollie with number, way, amount, state and time; cash with person and time; each refund with amount, way, state, reason and person; chargebacks; the buttons for the owner |
 | Klant | Name, phone with "Kopieer" and a link to call, email, a link to the customer and to earlier orders with the same phone or email, name and phone of another collector on old orders, and where the order came from |
 | Notities | The customer's note and all staff notes, with a field to add one |
@@ -170,7 +170,7 @@ Only the owner, while the order waits for payment, is received or is being prepa
 3. "Controleer wijziging" shows the old and the new order next to each other, per line: added, removed, changed.
 4. Below it: old total, new total, already paid, and one clear line: "De klant betaalt € 3,50 bij", "De klant krijgt € 3,50 terug" or "Het bedrag blijft gelijk". Also VAT per rate, points, and "Het pakket is niet meer compleet. De pakketkorting van € 4,00 vervalt" when that is so.
 5. When the customer must pay more on a paid order, the owner chooses "Met een betaallink" or "Bij het afhalen". For an order that waits for payment, the text says that the old payment closes and a new link goes out. For less on a paid order it says how the money goes back.
-6. "Wijziging opslaan" confirms this preview. The changed order gets a new receipt; one that waits in the print queue does not print any more (P18).
+6. "Wijziging opslaan" confirms this preview. With the tick "Stuur de klant de nieuwe gegevens" the customer gets the changed order by mail. The changed order gets a new receipt; one that waits in the print queue does not print any more (P18).
 
 **Pickup time** changes with "Afhaaltijd verzetten…", **contact details** with "Contactgegevens wijzigen…": name, phone and email in one small window, checked like in the checkout. A new phone or email changes only this order.
 
@@ -202,6 +202,7 @@ Only the owner, while the order waits for payment, is received or is being prepa
 24. **Given** a cash order that becomes cheaper, **When** the owner saves, **Then** the new amount is what staff collect.
 25. **Given** a package from which one dish is removed, **When** the owner looks at the preview, **Then** it says that the package discount ends, with the new total.
 26. **Given** staff who are not the owner, **When** they send any owner action, **Then** it is refused and in the log, whatever the screen shows.
+27. **Given** a customer at the counter who asks about an allergen, **When** staff open the order, **Then** every line shows its allergens, also a dish inside a package, or "niet gecontroleerd".
 
 ## Edge cases
 

@@ -7,7 +7,7 @@ A reviewer marks an item when the documents answer it, not when code exists.
 - [ ] CHK001 Does every line of "Settings the owner can change" marked P28 stand in a table by its exact name?
 - [ ] CHK002 Has every setting a field, a kind, a check and a start value or "same as now"?
 - [ ] CHK003 Are lines that are only a heading today marked as page or block?
-- [ ] CHK004 Are the settings that exist in the code but not in the inventory named?
+- [ ] CHK004 Has every line under "Also in use, missing above", and every field of data-model.md "Settings", a page and a task?
 - [ ] CHK005 Is it said which settings are rows of another table, and which workflow changes them?
 - [ ] CHK006 Is it said what happens to existing bookings, orders and points when a setting changes?
 - [ ] CHK007 Is it said which changes count at once and which after a restart?

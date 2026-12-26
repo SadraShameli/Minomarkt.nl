@@ -21,7 +21,7 @@
 ## The connector
 
 - [ ] CHK010 Does the plan name every address, header, limit and answer that the connector's code expects? [machine-addresses.md]
-- [ ] CHK011 Is everything named that the connector demands of the stylesheet: address, kind, first rule, nothing from outside?
+- [ ] CHK011 Is everything named that the connector demands of the stylesheet: address, kind, first rule, nothing from outside, and which step makes that file from Tailwind?
 - [ ] CHK012 Is it clear what must stay the same so that a paired computer keeps working? [FR-043]
 - [ ] CHK013 Is it written what happens to the start command, and when it must be changed?
 - [ ] CHK014 Is the key shown once, stored only as a hash, and absent from logs? [FR-069]

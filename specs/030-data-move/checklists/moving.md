@@ -22,7 +22,7 @@ The reviewer ticks a line when the documents answer it. A tick says nothing abou
 ## People
 
 - [ ] CHK010 Do refusals keep working without a known address? [plan "Refusals"]
-- [ ] CHK011 Is consent for allergens moved with its time and text, or asked again?
+- [ ] CHK011 Is it said that saved allergens move with an empty time of consent, keep warning, and who asks the customer?
 - [ ] CHK012 Is it said where private data may stand, and when it is deleted? [plan "Limits and faults", T035]
 - [ ] CHK013 Is this folder free of names, addresses, counts of customers and amounts?
 

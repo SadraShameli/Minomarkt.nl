@@ -8,7 +8,9 @@
 .github/workflows/       secret-search.yml, shop-release.yml
 shop/packages/observing/ cleaning of error reports, Sentry's settings, measuring
 shop/apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-up.ts,
-                         src/jobs/backup-check.ts, src/api/internal/check/route.ts, src/scripts/measure.ts
+                         src/jobs/backup-check.ts, src/api/internal/check/route.ts, src/api/rules/running.ts,
+                         src/subscribers/errors/settings-changed.ts,
+                         src/scripts/measure.ts, src/scripts/after-restore.ts
 shop/apps/web/           src/instrumentation.ts, src/instrumentation-client.ts, src/app/global-error.tsx,
                          src/app/api/shop-check/route.ts
 shop/infra/
@@ -54,7 +56,7 @@ Patterns taken from the owner's projects: asking Dokploy again but never startin
 - The copy of the photos runs in the PostgreSQL container, which has the photo disk next to its own. So there is one place with the passphrases and the way to the second server.
 - PostgreSQL runs as a Dokploy **application** with our image, not as a Dokploy database, because schedules work on applications.
 - PostgreSQL and Redis have the order **"stop first"**. Dokploy's normal order starts the new one first, and then two programs would open the same files.
-- When the second server is away, PostgreSQL keeps the changes on its own disk. `archive-push-queue-max` stays unset, because it would throw changes away. The alert comes after 5 minutes, from the shop itself, because the watching runs on that same second server. So the job `backup-check` looks every 5 minutes at the changes, and at 06:00 at everything.
+- When the second server is away, PostgreSQL keeps the changes on its own disk. `archive-push-queue-max` stays unset, because it would throw changes away. The alert `backup_late` comes after 5 minutes, from the shop itself, because the watching runs on that same second server. So the job `backup-check` looks every 5 minutes at the changes, and at 06:00 at everything.
 - The restore test starts its scratch database with pgBackRest's `--archive-mode=off`. Otherwise it would send its own changes into the live copies.
 - Redis is not copied. After its loss people sign in again and limits start at zero. Orders, messages and jobs stand in PostgreSQL, and the jobs `repair-orders` and `messages` go on from there.
 
@@ -62,7 +64,7 @@ Patterns taken from the owner's projects: asking Dokploy again but never startin
 
 The image starts through `start.sh`. When `RESTORE_ID` has a value that the disk has not seen, it puts the copy back first: the newest, or the moment in `RESTORE_TO`. Then it writes that id on the disk, so a restart never puts back twice. A disk that already holds data also needs `RESTORE_REPLACES_DATA=yes`; the old files are moved aside, not deleted.
 
-After a restore, in this order: Redis is emptied; jobs stay off with the setting that the switch also uses; the counter of order numbers goes up by 100, so a lost number is never given twice; `missing-payments.ts` lists every payment at Mollie from 10 minutes before the restored moment that the shop does not know; the payments that do have an order are booked by `sync-payments`; the others are shown to staff with amount, time and description; then jobs go on.
+After a restore the lead starts one command, `scripts/after-restore.ts`, which runs the workflow `after-restore`, in this order: Redis is emptied; jobs stay off with `running.jobsStopped`, the setting that the switch also uses; the counter of order numbers goes up by 100, so a lost number is never given twice; `missing-payments.ts` lists every payment at Mollie from 10 minutes before the restored moment that the shop does not know; the payments that do have an order are booked by `sync-payments`; the others are shown to staff with amount, time and description, with the alert `restore_check`; then jobs go on.
 
 A new server: `make-applications.ts` makes every Dokploy application from one typed list, the settings come from the owner's own store, the photos come back with restic, the address records are changed by the owner's word.
 
@@ -76,7 +78,7 @@ A merge to `release` that touches `shop/` starts a release, as the owner is used
 | 2 | Save: a copy of what changed, then `pgbackrest check`, then the photos | Stop, nothing changed |
 | 3 | Start the application `step` with the new image. It serves nobody and exists only during a release. It runs `medusa db:migrate --execute-safe-links` and Payload's `migrate`, with a lock wait of 5 seconds | Stop; the old version runs on, because changes only add |
 | 4 | Deploy `render`, `worker`, `medusa`, `web`. Each waits until it is healthy | Go back |
-| 5 | `step` asks every program inside the network which commit it runs (`/internal/state`, and the worker's note in Redis). Dokploy's "done" is not enough: it can go back by itself afterwards | Go back |
+| 5 | `step` asks every program inside the network which commit it runs (`GET /internal/state`, and the note that P01's job `worker-state` writes in Redis). Dokploy's "done" is not enough: it can go back by itself afterwards | Go back |
 | 6 | Home page, menu, cart and checkout from outside, with `check-shop.ts` | Go back |
 | 7 | Stop `step`, write the commit down as the last good one | |
 
@@ -100,16 +102,18 @@ Two checks look from the second server, so they also work when the shop's server
 
 ## Error reports
 
-`packages/observing` holds one list of what may leave: kind of error, place in the code, commit, program, address without its search part and with names and numbers replaced. Everything else goes, also cookies, bodies, headers, internet addresses and parts of database questions. Texts are searched for email addresses, phone numbers and private links. The settings are group `errors`, with the fields of [P28](../028-settings/plan.md): they count at once, a new key after a restart. When the owner switches `sendPersonalData` on, only the account number and email address are added. Session replay stays possible as today, hides all text and input, and runs only after a yes to statistics.
+`packages/observing` holds one list of what may leave: kind of error, place in the code, commit, program, address without its search part and with names and numbers replaced. Everything else goes, also cookies, bodies, headers, internet addresses and parts of database questions. Texts are searched for email addresses, phone numbers and private links. The settings are group `errors`, with the fields of [P28](../028-settings/plan.md). This part's subscriber on `shop.settings.changed` puts new values in Redis, where every program reads them, so they count at once; a new address of Sentry counts after a restart. When the owner switches `sendPersonalData` on, only the account number and email address are added. Session replay stays possible as today, hides all text and input, and runs only after a yes to statistics.
 
 ## Clean-up
 
-One job at 04:00, one step per kind, at most 500 records at a time. Each step uses the owning module's own functions. Payload's kinds are removed by the site itself (P06), asked through `POST /internal/clean-up`. Receivers of messages go through `forgetReceiver` (P04), prints through `clearOldContent` (P18), and Telegram cards through `forget-card` (P17), so each rule stays with its owner.
+One job at 04:00, one step per kind, at most 500 records at a time. Each step uses the owning module's own functions. Payload's kinds are removed by the site itself (P06), asked through `POST /internal/clean-up`. Receivers of messages go through `forgetReceiver` (P04), prints through `clearOldContent` (P18), and Telegram cards through `forget-card` (P17), so each rule stays with its owner. A part that failed gives the alert `job_failed`.
 
 | Kind | Period | How |
 | --- | --- | --- |
 | The rows of "How long data stays" in data-model.md | As there | As there |
 | `message` and Medusa's notifications | 90 days | Receiver and content go; the key stays, so nothing is sent twice |
+| Used or expired links, confirmations, sessions of Telegram, `telegram_update` | 7 days | Deleted, except `newsletter` links, which stay as long as their signup |
+| Carts | `ordering.cartDays`, with an account `ordering.cartDaysAccount` | Deleted, unless it became an order |
 | Newsletter signups that were never confirmed | 30 days | Deleted |
 | Stock alerts | 30 days after sending; 1 year when never sent | Deleted |
 | Privacy requests | 1 year after the answer; the file with data 7 days | Contact and file go, the fact stays |
@@ -117,7 +121,7 @@ One job at 04:00, one step per kind, at most 500 records at a time. Each step us
 | Reviews | Stay until the customer asks | The name is the one the customer chose to show |
 | Files of measuring | 14 days | Deleted, as now |
 
-Rows from `message` on are not in the data model yet; they are reported to the lead and built as written here.
+The periods stand in "How long data stays" of data-model.md; this table adds how each goes. Only the files of measuring are this part's own.
 
 An order that goes after 7 years takes along its payments, refunds, chargebacks, amounts, document, prints, notes, booking and coupon use. Its points entries stay without the link to the order as long as the account exists, so the balance stays right.
 
@@ -133,7 +137,7 @@ The mode of P01 decides what may leave. This part checks that every outgoing cal
 
 ## Contracts it follows
 
-[events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (jobs `clean-up` and `backup-check`, `raiseAlert` and `defineJob` of [P04](../005-messages-base/plan.md)), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Rules for every workflow"), [data-model.md](../001-nextjs-shop/data-model.md).
+[events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (jobs `clean-up` and `backup-check`, the alerts `backup_late`, `restore_check` and `job_failed`, `raiseAlert` and `defineJob` of [P04](../005-messages-base/plan.md)), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#internal-addresses) (internal addresses), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Rules for every workflow", `clean-up`, `after-restore`), [data-model.md](../001-nextjs-shop/data-model.md).
 
 ## Own code, and why
 
@@ -156,4 +160,5 @@ The mode of P01 decides what may leave. This part checks that every outgoing cal
 | C20 | "Clean-up" |
 | C26 | Own programs and scripts on Bun or Bash. Uptime Kuma is a ready program in its maker's image, on another server |
 | C27, C32 | gitleaks before the push; history stays |
+| C27, decision on "je" | The privacy and cookie texts of T021 say "je". The cookie notice and the cookie list are P26's, also in "je" |
 | C31 | The checks send no statistics |

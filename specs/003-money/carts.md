@@ -188,4 +188,4 @@ The current shop refunds an amount without lines (`CancellationRefund.php:42`) a
 | 109 | Cart 82, one dish of the package removed by the owner | Package saving goes, coupon stays |
 | 110 | Cart 48 paid, Mint tea removed | Coupon stays below the minimum; difference paid back |
 | 111 | Cart 48 paid, 1 Wine added | Discounts calculated again, open difference |
-| 112 | Preorder before a change of the rate, collected after it, for both values of `vat_day` | Rate by date (FR-053) |
+| 112 | Preorder before a change of the rate, collected after it, for both values of `ordering.vatDay` | Rate by date (FR-053) |

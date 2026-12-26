@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md)
 
-**Follows**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md) (`stop-ordering`, `start-ordering`), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [content.md](../001-nextjs-shop/contracts/content.md) ("Reading"), [data-model.md](../001-nextjs-shop/data-model.md) ("Settings", `staff`, `system`)
+**Follows**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Messages, staff and system", `set-day-hours`), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#shared-read-functions), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [content.md](../001-nextjs-shop/contracts/content.md) ("Reading"), [data-model.md](../001-nextjs-shop/data-model.md) ("Settings", `staff`, `system`)
 
 The fields were read from the current code (`src/ThirdParty/ACF/Options/`, `src/Core/Config/`, `src/Cli/`, `src/Admin/Screen/`) on 26 December 2026.
 
@@ -33,16 +33,17 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `admin/routes/settings/logboek/page.tsx` | Log |
 | `admin/routes/settings/status/page.tsx`, `admin/components/status/` | Status |
 | `admin/i18n/settings.ts` | All Dutch texts of this part |
-| `workflows/settings/` | `check-settings.ts`, `after-settings.ts`, `save-chats.ts`, `stop-ordering.ts`, `start-ordering.ts`, `set-day-hours.ts` |
+| `workflows/settings/` | `check-settings.ts`, `after-settings.ts`, `save-chats.ts`, `set-day-hours.ts`. `save-settings` and `restore-settings` are P03's, `stop-ordering` and `start-ordering` P02's |
 | `workflows/system/` | `refresh-site.ts`, `restart.ts` |
-| `workflows/staff/` | `save-staff.ts`, `remove-staff.ts`, `invite-staff.ts`, `link-invited-staff.ts` |
-| `subscribers/staff/invited-user.ts`, `password-reset.ts`, `subscribers/settings/refresh-site.ts` | Accepted invitation; mail with a password link; site refresh after a change |
-| `modules/staff/overview.ts`, `log-overview.ts` | Reading staff and log, for the pages, Telegram and commands |
-| `api/admin/shop/ordering/`, `system/refresh/`, `system/restart/`, `staff/`, `log/`, `status/`, `pickup/days/[day]/hours/` | Addresses |
+| `workflows/staff/` | `save-staff.ts`, `remove-staff.ts`, `invite-staff.ts`, `link-invited-staff.ts`, `may-send-password-link.ts` |
+| `subscribers/staff/invited-user.ts` | Accepted invitation. The mail with a password link has P20's listener. The refresh of the site after a change is P06's alone |
+| `modules/staff/overview.ts`, `log-overview.ts` | `readStaff` and `readLog`, for the pages, Telegram and commands |
+| `api/admin/shop/ordering/`, `system/refresh/`, `system/restart/`, `staff/`, `log/`, `status/`, `messages/[id]/retry/`, `pickup/days/[day]/hours/` | Addresses |
 | `api/admin/invites/`, `api/admin/users/[id]/route.ts` | Medusa's own addresses, replaced |
 | `api/rules/settings.ts` | The rules of all these addresses |
-| `modules/system/status/` | `collect.ts`, `jobs.ts`, `chats.ts`, `printers.ts`, `connections.ts` |
-| `scripts/shop.ts`, `scripts/shop/` | Runner and one file per command |
+| `modules/system/status/` | `collect.ts` with `readStatus`, `jobs.ts`, `chats.ts`, `printers.ts`, `connections.ts` |
+| `scripts/shop.ts`, `scripts/shop-runner/` | The runner |
+| `scripts/shop/` | One file per command, found by its name. `mails.ts` in it is P20's |
 | `shop/apps/web/src/content/tools/` | `legal-texts.ts`, `photos.ts` |
 | `shop/tests/browser/settings/` | Browser tests |
 
@@ -54,8 +55,8 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 2. The form checks with the same schema as the server.
 3. `check-settings` adds the checks that need the database: does the code exist, which orders fall outside the new hours. A warning needs one extra press; a fault stops.
 4. P03's `save-settings` writes it, with version and log.
-5. `after-settings` does what today happens after saving: a new webhook secret when there is none, `telegram-setup` when the bot's key changed, a full rebuild of the search when its keys changed.
-6. The event `shop.settings.changed` refreshes the site at once; the 60 seconds are the safety net.
+5. `after-settings` does what today happens after saving: a new webhook secret when there is none, `telegram-setup` when the bot's key changed, and the alert `payment_way_on` when a way of paying was switched on.
+6. The event `shop.settings.changed` does the rest, each by its owner: P06's one subscriber refreshes the site at once, with the 60 seconds as the safety net; P15 rebuilds the search when it is switched on or its application or key changed; P29 passes new values on to the error reports.
 
 Every page has "Eerdere versies". Every group is one file, so two people can build two groups side by side.
 
@@ -67,7 +68,7 @@ Every page has "Eerdere versies". Every group is one file, so two people can bui
 
 | Line | Label | Field | Kind and check | Start value |
 | --- | --- | --- | --- | --- |
-| Branding | Huisstijl | Heading of the block with the logo: `company.logo` | Photo of Payload, by number and address; needs an alternative text | Same as now |
+| Branding | Huisstijl | Heading of the block with the logo: `company.logo` | See "Also in use, missing above" | |
 | Company Info | Bedrijfsgegevens | Page of group `company` | | |
 | Contact | Contact | Block on that page | | |
 | Phone | Telefoon | `company.phone` | Dutch phone number, checked with libphonenumber-js; also shown as +31 | Same as now |
@@ -81,7 +82,7 @@ Every page has "Eerdere versies". Every group is one file, so two people can bui
 | Latitude | Breedtegraad | `company.address.latitude` | Number from -90 to 90 | Same as now |
 | Longitude | Lengtegraad | `company.address.longitude` | Number from -180 to 180 | Same as now |
 | Socials | Sociale media | `company.socials` | List, order can be changed | Same as now |
-| Social URL | Link | `company.socials[].url`, with `name` and `icon` | `https` address; icon from the fixed set | Same as now |
+| Social URL | Link | `company.socials[].url`, with `name` and `icon` | `https` address | Same as now |
 | Opening Times | Openingstijden | Page of group `hours`: `hours.groups` | List of named groups | Two groups, as in the live values |
 | Name | Naam | `hours.groups[].name` | Text, required | Same as now |
 | Afhaaltijden webshop | Afhaaltijden webshop | `hours.groups[].isPickup` | On for exactly one group | On for the pickup group |
@@ -90,7 +91,7 @@ Every page has "Eerdere versies". Every group is one file, so two people can bui
 | Opening Time | Open | `hours.groups[].days[].opens` | Time, required unless closed | Pickup 12:00; shop 09:00, Sunday 10:00 |
 | Closing Time | Dicht | `hours.groups[].days[].closes` | Later than the opening | Pickup 21:00; shop 19:00 |
 | Closed | Gesloten | `hours.groups[].days[].closed` | On or off | Off |
-| Restaurant | Restaurant | Page of group `restaurant`; the photo of the business is `restaurant.photo` | Photo as above | Same as now |
+| Restaurant | Restaurant | Page of group `restaurant`, with the photo of the business, `restaurant.photo` | | |
 | Andere namen | Andere namen | `restaurant.alternateNames` | List | Same as now |
 | Naam | Naam | `restaurant.alternateNames[]` | Text, no doubles | |
 | Keukens | Keukens | `restaurant.cuisines` | List | Same as now |
@@ -114,25 +115,24 @@ Every page has "Eerdere versies". Every group is one file, so two people can bui
 | Enable Shopping | Online bestellen staat aan | `ordering.enabled` | Changes only through `stop-ordering` and `start-ordering`, with confirmation (FR-023). A normal save cannot touch it | On |
 | Toon "Geen servicekosten bij afhalen" | Toon "Geen servicekosten bij afhalen" | `ordering.showPickupNote` | On or off | Same as now |
 | Statiegeld tonen | Statiegeld tonen | `ordering.depositMode` | "Uit" or "Inbegrepen in de prijs". "Apart op de bon" is shown and closed until the bookkeeper has approved the VAT on deposits, as today; the owner's answer opens it (FR-009) | Uit |
-| Pagina Over ons | Pagina Over ons | The choice is in Payload's global `page-links`, next to the other pages. The settings page has the row "Pagina's van de site" that opens it | Page of Payload | Same as now |
 
-Other pages of this list (404 texts, menu, shop, contact, catering, articles, cookies) are lines of P23.
+The pages of this list (about, 404 texts, menu, shop, contact, catering, articles, cookies) are lines of P23: they are chosen in Payload's global `page-links` and its other globals. The settings page has the row "Pagina's van de site" that opens them.
 
 ### Google
 
 | Line | Label | Field | Kind and check | Start value |
 | --- | --- | --- | --- | --- |
-| Verbinding | Verbinding | Page of group `google`, block 1: state per permission (business profile, Analytics, Search Console), button "Verbind Google", the return address to copy | Connected only when all three permissions are there for this client, as now | Connect again after the switch |
+| Verbinding | Verbinding | Page of group `google`, block 1: state of each of the four permissions apart (business profile, Analytics, Search Console, Merchant Center) from `connectionState` of P27, button "Verbind Google", the return address to copy (`/admin/shop/google/callback` on the staff address) | Each permission works by itself: one that is missing stops only its own work | Connect again after the switch |
 | OAuth Client ID | OAuth-client-ID | `google.clientId` | Text | Same as now |
 | OAuth Client Secret | OAuth-clientgeheim | `google.clientSecret` | Key. A new one ends the connection, and the page says so | Same as now |
 | Bedrijfsprofiel | Bedrijfsprofiel | Block 2 | | |
-| Menukaart synchroniseren inschakelen | Menukaart naar Google sturen | `google.menuEnabled` | Only with a connection and both numbers | On |
+| Menukaart synchroniseren inschakelen | Menukaart naar Google sturen | `google.menuEnabled` | Only with the permission for the business profile and both numbers | On |
 | Google-account-ID | Google-accountnummer | `google.accountId` | Digits only | Same as now |
 | Google-locatie-ID | Google-locatienummer | `google.locationId` | Digits only | Same as now |
 | Rapportcijfers | Rapportcijfers | Block 3 | | |
 | GA4-property-ID | GA4-propertynummer | `google.analyticsPropertyId` | Digits only | Same as now |
 | Search Console-property | Search Console-property | `google.searchConsoleSite` | `sc-domain:` or an `https` address | Same as now |
-| Klantlogin | Inloggen met Google voor klanten | Block 4: `google.customerClientId`, `google.customerClientSecret` | Text and key. Today these stand in a plugin. A new value counts after a restart; the page offers it | Same as now |
+| Klantlogin | Inloggen met Google voor klanten | Block 4, with the client ID and secret of "Also in use, missing above" | A new value counts after a restart; the page offers it | |
 
 ### Points
 
@@ -160,7 +160,7 @@ A change counts for new orders. An order keeps the value of a point of its own m
 | Line | Label | Field | Kind and check | Start value |
 | --- | --- | --- | --- | --- |
 | Nieuwsbrief inschakelen | Nieuwsbrief inschakelen | `newsletter.enabled` | Only with Brevo's key and list | On |
-| E-mailprovider | E-mailprovider | `newsletter.provider`, with Brevo's key (`newsletter.brevoKey`) and list number (`newsletter.brevoListId`) | Brevo is the only choice today | `brevo` |
+| E-mailprovider | E-mailprovider | `newsletter.provider`, with Brevo's key and list number | Brevo is the only choice today | `brevo` |
 | Webhook secret | Geheim van de webhook | `newsletter.webhookSecret` | Made by the shop at the first save; nobody types it | Same as now, so Brevo needs no change |
 | Webhook-URL voor je e-mailprovider | Webhook-adres voor Brevo | Shown from that secret, with a copy button; owner only | The address of machine-addresses.md | Same as now |
 
@@ -231,7 +231,7 @@ Chats are rows of `telegram_chat`, people are rows of `staff_member` and `staff_
 | Algolia inschakelen | Algolia inschakelen | `search.enabled` | On or off | On |
 | Application ID | Application ID | `search.appId` | Text | Same as now |
 | Search API Key | Zoeksleutel | `search.searchKey` | Text; public by nature. Refused when Algolia says it may write | Same as now |
-| Write API Key | Schrijfsleutel | `search.writeKey` | Key; checked at Algolia for the four rights. A new key or application starts a full rebuild | Same as now |
+| Write API Key | Schrijfsleutel | `search.writeKey` | Key; checked at Algolia for the four rights. A new key or application starts a full rebuild, by P15 at `shop.settings.changed` | Same as now |
 
 ### Error reports
 
@@ -256,27 +256,49 @@ Chats are rows of `telegram_chat`, people are rows of `staff_member` and `staff_
 | --- | --- | --- | --- | --- |
 | Welkomstaanbieding actief | Welkomstaanbieding actief | `welcome.enabled` | Only with a code | Same as now |
 | Kortingscode | Kortingscode | `welcome.promotionId`, chosen by its code | A coupon that exists, is on and is marked as the welcome offer in `coupon_rule` | Same as now; the code stays out of this repository |
-| Welkomstpagina | Welkomstpagina | `welcome.pageId` | Page of Payload | The page with the address `/welkom/` |
+| Welkomstpagina | Welkomstpagina | No field here. A row that shows the chosen page and opens Payload's `page-links`, the only place where it is chosen | Page of Payload | The page with the address `/welkom/` |
 
-### Settings today that the inventory does not name
+### Also in use, missing above
 
-They exist in the code and are built with their group. Reported to the lead for inventory.md.
+These exist in today's code and stand at the end of the inventory's list. Each is built with its group.
 
-| Setting today | Where it stands above |
-| --- | --- |
-| Site logo | "Branding" |
-| Icon of a social link | "Social URL" |
-| Foto van de zaak | "Restaurant" |
-| Brevo API-sleutel, Brevo lijst-ID | "E-mailprovider" |
-| Client ID and secret of the customers' sign-in with Google (plugin Nextend) | "Klantlogin" |
+| Line | Label | Field | Kind and check | Start value |
+| --- | --- | --- | --- | --- |
+| Site logo | Logo | `company.logo` | Photo of Payload, by number and address, through `GET /admin/shop/photos`; needs an alternative text | Same as now |
+| Icoon van een social link | Icoon | `company.socials[].icon` | One of the fixed set | Same as now |
+| Foto van de zaak | Foto van de zaak | `restaurant.photo` | As the logo | Same as now |
+| Brevo API-sleutel | Brevo-sleutel | `newsletter.brevoKey` | Key, asked at Brevo before saving | Same as now |
+| Brevo lijst-ID | Lijst bij Brevo | `newsletter.brevoListId` | Digits, a list that exists at Brevo | Same as now |
+| Client ID voor Inloggen met Google | Client-ID voor klanten | `google.customerClientId` | Text; public by nature | Same as now, from the plugin |
+| Client secret voor Inloggen met Google | Clientgeheim voor klanten | `google.customerClientSecret` | Key | Same as now, from the plugin |
+
+### Fields that other parts need
+
+They come from the table "Settings" in [data-model.md](../001-nextjs-shop/data-model.md#settings). Each has a place on a page.
+
+| Field | Page and label | Kind and check | Start value |
+| --- | --- | --- | --- |
+| `ordering.waysToPay`, `ordering.payMethods` | Bestellen, "Manieren van betalen" | Online and cash, at least one; per method on or off. A way that goes on raises `payment_way_on` | Both; iDEAL and card on, Bancontact, Apple Pay and PayPal off |
+| `ordering.vatDay` | Bestellen, "Btw-dag" | "Dag van bestellen" or "Dag van afhalen". The page warns: only with the bookkeeper's answer, and only for new orders | Dag van bestellen |
+| `ordering.lowStockAt` | Bestellen, "Melding bij lage voorraad" | 0 or more | 2 |
+| `ordering.cartDays`, `ordering.cartDaysAccount` | Bestellen, "Winkelwagen bewaren" | 1 or more days; with an account not less than without | 2 and 7 |
+| `ordering.withdrawalEnabled` | Bestellen, "Knop voor herroepen" | On or off | Off |
+| `messages.shopMailbox` | Berichten, "Adres voor meldingen" | Email address. A new one counts after it is confirmed (`change-mailbox` of P20); the page shows that it waits | Same as now |
+| `newsletter.brevoTemplateId` | Nieuwsbrief, "Bevestigingsmail bij Brevo" | Digits; filled by `prepare-template` of P22 | Same as now |
+| `google.tagManagerId`, `google.measurementId`, `google.measurementSecret` | Google, block 5 "Statistieken" | `GTM-` and `G-` numbers; the secret is a key | Same as now; the secret is new |
+| `google.merchantAccountId`, `google.merchantDataSource` | Google, block 6 "Merchant Center" | Digits | Same as now |
+| `google.refreshToken`, `google.permissions` | Google, block 1 | Never typed or shown: filled by P27, shown as a state per permission | Connect again after the switch |
+| `keys.mollieKey`, `keys.mollieProfileId` | Sleutels, "Mollie" | Key that starts with `live_` or `test_`; the page says which it is. A test shop refuses a live key | Same as now |
+| `keys.lettermintKey`, `keys.lettermintTeamKey`, `keys.lettermintSigningSecret` | Sleutels, "Lettermint" | Keys. Empty: a warning that no mail goes out | New; the lead gives them |
+| `running.jobsStopped` | Jobs, "Alle taken stoppen" | On or off, with a warning. The switch, `after-restore` of P29 and P30 use the same setting | Off |
 
 ### Groups without old lines
 
 | Group | Page |
 | --- | --- |
-| `messages` | "Berichten": every kind of message with a switch (FR-062), grouped as in the inventory. The names come from the registry of `packages/emails` (P04, P20) |
+| `messages` | "Berichten": every kind of message with a switch (FR-062), grouped as in the inventory, for alerts one switch per place, and `messages.shopMailbox`. The names come from the registry of `packages/emails` (P04, P20) |
 | `printing` | Its form is on P18's page "Bonnen", saved through the same address |
-| `keys`, extra | Keys and signing secret of Lettermint, which P04 reads |
+| `running` | "Jobs": `running.jobsStopped`, see below |
 
 ## Start values
 
@@ -287,7 +309,7 @@ The two live lines "Staff" and "Newsletter, search, Google menu, error reports" 
 
 ## Stop and restart
 
-`stop-ordering` and `start-ordering` are the only way to change `ordering.enabled`. Owner, with confirmation. They write a version, a log row, with the reason if the owner types one, and send `shop.settings.changed`. `place-order` reads the setting fresh inside its lock, so nobody slips through after the change. Orders that wait for payment keep their time and can be paid. The settings page and the board show the state on top with who did it and when.
+P02 makes `stop-ordering` and `start-ordering`, the only way to change `ordering.enabled`. This part builds the address `POST /admin/shop/ordering` and the switch. Owner, with confirmation. The workflows write a version, a log row, with the reason if the owner types one, and send `shop.settings.changed`. `place-order` reads the setting fresh inside its lock, so nobody slips through after the change. Orders that wait for payment keep their time and can be paid. The owner can still enter an order. The settings page and the board show the state on top with who did it and when.
 
 ## Empty the caches
 
@@ -299,11 +321,11 @@ The two live lines "Staff" and "Newsletter, search, Google menu, error reports" 
 
 | Step | How |
 | --- | --- |
-| Add | `invite-staff`: name, email address, role and Telegram number. Makes Medusa's invitation and our row without a user, and queues the mail "WordPress: inloggegevens" of P20 in its new form |
+| Add | `invite-staff`: name, email address, role and Telegram number. Makes Medusa's invitation and our row without a user, and queues the mail `staff_invite` of P20 |
 | Accept | Medusa's own page. The event of the new user links it to the row by email address; without a row nothing opens |
 | Send again | New link; the old one stops |
 | Change | Name, role, on or off, Telegram accounts. A lower role, "off" and removal end every session |
-| Password | Link by mail, sent by the owner or asked for on Medusa's own login page (event `auth.password_reset` for a `user`), at most 5 a day per person (limit "Staff password mail"). The owner never sees a password |
+| Password | Link by mail, sent by the owner or asked for on Medusa's own login page (event `auth.password_reset` for a `user`), at most 5 a day per person (limit "Staff password mail"). P20's listener sends the mail; before that it asks `may-send-password-link.ts` of this part, which checks that the person is on and counts the limit. The owner never sees a password |
 | Second step | Reset by P03 |
 | Remove | Medusa's `removeUserAccountWorkflow`, then our row is closed, not deleted, so the log keeps the name. Telegram accounts are freed; form requests become unassigned |
 
@@ -318,14 +340,15 @@ Filters: result, person, channel, action, order number, from and until. 50 lines
 | Block | Shows | From |
 | --- | --- | --- |
 | Needs attention | On top, only when there is something: late or failed jobs, silent printer, disconnected bot, unreadable keys, empty keys that a switched-on function needs, missing VAT number | The blocks below |
-| Jobs | Every job of events-and-messages.md: when, last good run, length, result, last error, late or not | `job_run` through P04's `message-overview` |
-| Messages | Open, failed and not needed in 7 days per channel; each failed one with order, reason and "Opnieuw proberen" | Same |
+| Jobs | Every job of events-and-messages.md: when, last good run, length, result, last error, late or not | `readJobs` of P04 |
+| Messages | Open, failed and not needed in 7 days per channel; each failed one with order, reason and, for the owner, "Opnieuw proberen" (`POST /admin/shop/messages/:id/retry`, workflow `send-message`) | `readMessages` of P04 |
+| Alerts | Every alert of the last days with its subject and what to do | `readMessages` of P04, place `dashboard` |
 | Telegram | Per bot: connected, waiting messages, last error, last delivery; per chat: on, last delivery | Telegram, `telegram_chat` |
-| Printers | Per station: name, paper, last seen, online, message; waiting and uncertain jobs | `print_station`, `print_job` |
-| Connections | Mollie, Lettermint, Bird, Brevo, Algolia, Google (three permissions), Merchant Center, Postcode.eu, Sentry: set, last success, last error, what waits | `outside_copy`, settings, a light call where the service has one |
+| Printers | Per station: name, paper, last seen, online, message; waiting and uncertain jobs | `readPrinting` of P18 |
+| Connections | Mollie, Lettermint, Bird, Brevo, Algolia, Google (four permissions apart, through `connectionState` of P27), Postcode.eu, Sentry: set, last success, last error, what waits | `outside_copy`, settings, a light call where the service has one |
 | Backup | Last backup and last check | Job `backup-check` |
 
-Calls to outside services run side by side and stop after 3 seconds. The answer is kept for 30 seconds. Late means: twice its own time without a good run, or a daily job more than one hour after its time. State is always written in words with an icon; urgent uses the shop's own dark colour, never red (C27). Staff see only "Messages"; the rest is for the owner.
+Calls to outside services run side by side and stop after 3 seconds. The answer is kept for 30 seconds. Late means: twice its own time without a good run, or a daily job more than one hour after its time. State is always written in words with an icon; urgent uses the shop's own dark colour, never red (C27). Staff see only the messages that keep failing, without the button; the rest is for the owner. When `running.jobsStopped` is on, that stands on top.
 
 ## The commands
 
@@ -340,34 +363,34 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 
 | Line | Commands | Does it through |
 | --- | --- | --- |
-| action log | `log [result=] [person=] [order=] [limit=]` | The log page's reading function |
-| roles | `staff list`, `staff owner` | Staff page; P03's `make-owner` |
-| search settings | `search settings` | P15 |
-| ranking | `search ranking` | P15, job `best-sellers` |
-| rebuild and sync | `search rebuild`, `search sync [dish=]` | P15, job `refresh-search` |
+| action log | `log [result=] [person=] [order=] [limit=]` | `readLog` |
+| roles | `staff list`, `staff owner` | `readStaff`; P03's `make-owner` |
+| search settings | `search settings` | P15, `readSearchList` |
+| ranking | `search ranking` | P15, `count-sales-rank` |
+| rebuild and sync | `search rebuild`, `search sync [dish=]` | P15, `refresh-search` |
 | availability | `availability list`, `off`, `on` | P10, `set-availability` |
 | caches | `refresh` | `refresh-site` |
 | Telegram commands and webhook | `telegram status`, `telegram commands`, `telegram connect` | P17, `telegram-setup` |
 | content upgrade | `content:upgrade`, `content:upgrade test`, in the site's container | Payload's migrations and their status |
 | coupons | `coupons list`, `coupons make code= kind= amount= [minimum=] [limit=] [until=]` | P21, `save-coupon` |
-| customer lookup | `customers <words>`, `customers id=` | P21, `POST /people/find` |
-| deposits | `deposits [category=]` | P17's screen, figures of P10 |
+| customer lookup | `customers <words>`, `customers id=` | P21, `findPeople`, `readPerson` |
+| deposits | `deposits [category=]` | P19, `readDeposits` |
 | both reports | `report morning`, `report evening` | P19, jobs `morning-report` and `evening-report` |
-| forms | `requests recent [days=]`, `requests show id=` | P22 |
-| Google menu | `google-menu` | P27, job `google-menu` |
+| forms | `requests recent [days=]`, `requests show id=` | P22, `readRequests` |
+| Google menu | `google-menu` | P27, `sync-google-menu` |
 | legal texts | `content:legal`, in the site's container | Puts the texts of the privacy and cookie page in place when they are not there; the old text stays as a version |
 | points correction | `points correct customer= points= reason= [reference=]` | P21, `correct-points` |
-| expiry and figures | `points expire`, `points figures [days=]` | Job `expire-points`; P19 |
-| all mails as a test | `mails list`, `mails send to= [only=] [order=]`, `mails export` | P20. Only to an address of a staff member |
-| newsletter signups and template | `newsletter signups [id=] [retry]`, `newsletter template [export]` | P22 |
-| stock of choices | `choices stock [order=]` | Job `check-choice-stock` |
-| orders | `orders today [state=]`, `orders open` | P17's screens |
+| expiry and figures | `points expire`, `points figures [days=]` | P21, `expire-points`; P19, `readPointsFigures` |
+| all mails as a test | `mails list`, `mails send to= [only=] [order=]`, `mails export` | P20's file `scripts/shop/mails.ts`. Only to an address of a staff member |
+| newsletter signups and template | `newsletter signups [id=] [retry]`, `newsletter template [export]` | P22, `send-signup`, `prepare-template` |
+| stock of choices | `choices stock [order=]` | P10, `check-choice-stock` |
+| orders | `orders today [state=]`, `orders open` | P16, `readBoard`, `findOrders` |
 | photos | `content:photos count`, `content:photos make [seconds=]`, in the site's container | Counts photos without a file or alternative text, and asks the site for each size once, so the first visitor does not wait. May be stopped and started again |
-| closing and moving pickup | `pickup close day= [reason=]`, `pickup reopen day=`, `pickup move order= to= [full]` | P16, `close-day`, `reopen-day`, `move-order` |
-| preorders | `preorders` | P17's screen |
-| print | `print status [order=]`, `print again order=` | P18, `print-receipt` |
-| reminders | `reminders customers [order=]`, `reminders staff` | Jobs `reminders` and `order-alerts` |
-| review requests | `reviews request [order=]` | Job `review-requests` |
+| closing and moving pickup | `pickup close day= [reason=]`, `pickup reopen day=`, `pickup move order= to= [full]` | P02, `close-day`, `reopen-day`, `move-order` |
+| preorders | `preorders` | P19, `readPreorders` |
+| print | `print status [order=]`, `print again order=` | P18, `readPrinting`, `print-receipt` |
+| reminders | `reminders customers [order=]`, `reminders staff` | P20, `send-reminders`; P17, job `order-alerts` |
+| review requests | `reviews request [order=]` | P20, `send-review-requests` |
 | screens as text | `screen <command> [words]` | Any of P17's 33 screens, written as text |
 | Commands that send can also run without sending | The word `test`, for every command that sends or changes | The runner refuses a command file that sends and has no `test` |
 
@@ -388,7 +411,7 @@ Not taken over: copying old form entries (P30 moves them once) and the queue for
 
 | Constraint | Kept by |
 | --- | --- |
-| C1 | Every line stands in a table above by its own name; five settings that the inventory missed are added |
+| C1 | Every line stands in a table above by its own name; the seven settings that the inventory had missed are in it now |
 | C2, C25 | Medusa's pages, components, invitations and `exec`; Payload's migrations |
 | C4 | "What exists and is used" with what was read |
 | C6, C7, C37 | Tests are written with the code; nothing is run |

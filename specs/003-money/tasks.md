@@ -5,40 +5,42 @@
 - All paths are under `shop/`. `medusa/` stands for `apps/medusa/src/`.
 - **A** and **B** are the two builders, **R** is the second reader. R writes no code of this part.
 - `[P]` can run next to the other `[P]` tasks whose waits are done. Two tasks share a file only when one waits for the other.
-- Everything waits for P01. "Waits for" names only tasks of this part.
+- Everything waits for P01-T003. "Waits for" names tasks of this part without a part in front, and tasks of other parts with their part. The exact waits of all parts are in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits).
+- **Other parts and this one**: another part starts as soon as the exact task it waits for is merged. The amounts (T014 to T017) are used by others only after T021. The parts that use this one are merged into `nextjs-shop` as a whole only after T062; the tasks under "Merging first" in roadmap.md go before. A finding of T061 is changed in every user of it in the same merge.
 - Tests are written in the task of their code, in a file next to it with `.test.ts`. Nobody runs them (C6). "Done when" is judged by reading.
 - "Lines" are the exact names in [coverage.md](../001-nextjs-shop/coverage.md). "Rules" are numbers of money-rules.md.
 - Every workflow that staff can start ends with `logAction`, also when it refuses, and takes the action's key. Every workflow that changes an order sends its event of events-and-messages.md after it is finished, and queues its message with the key named there.
-- A gap in a contract stops the task and goes to the lead. The proposals under "Reported to the lead" in plan.md are used as soon as the lead has put them in the contracts.
+- A gap in a contract stops the task and goes to the lead.
 
 ## Order
 
 | Group | A | B | Merged as |
 | --- | --- | --- | --- |
-| 1 Types and tables | T001 to T005 | T006 to T011, T013 | First merge. P03 and P04 start after it |
+| 1 Types and tables | T001 to T005, T063 | T006 to T011, T013 | First merge. It is used by 15 parts |
 | 2 Amounts | T014 to T017 | T018 to T020 | Second merge, after R has done T021 |
-| 3 Cart; places, stock, Mollie | T022 to T031, then T055 | T012, T032 to T037 | Third merge. P12 can start |
+| 3 Cart; places, stock, Mollie | T022 to T031, then T055 | T012, T032 to T037 | Third merge |
 | 4 Orders and money | T046 to T054 | T038 to T045 | Fourth merge |
-| 5 Proof | T058 | T056, T057, T059, T060 | |
-| 6 Second reading | T062 | R: T061 | Last merge. The other parts can start |
+| 5 Proof | T058 | T057, T059, T060 | |
+| 6 Second reading | T062 | R: T061 | Last merge. After it the parts that use this one are merged |
+| 7 Start data | | T056, as soon as P10-T028 is merged | Own merge, read by R |
 
 Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T040, T041, T046, T047, T049, T045, T059, T061, T062. Whoever has a task of this chain does it first.
 
 ## Group 1: Types and tables
 
 - [ ] **P02-T001** (A) Fixed values and order steps
-  - **Files**: `packages/shared/package.json`, `packages/shared/src/values/order.ts`, `values/catalogue.ts`, `values/people.ts`, `values/staff-actions.ts`, `values/message-kinds.ts`, `values/order-steps.ts`, `values/order-steps.test.ts`
+  - **Files**: `packages/shared/package.json`, `packages/shared/src/values/order.ts`, `values/catalogue.ts`, `values/people.ts`, `values/requests.ts`, `values/staff-actions.ts`, `values/message-kinds.ts`, `values/order-steps.ts`, `values/order-steps.test.ts`
   - **Lines**: FR-025
   - **Rules**: M6, M16, M18
-  - **Builds**: `as const` objects with a type of the same name: `OrderState`, `PayState`, `WayToPay`, `Role`, `Channel`, `PriceRule`, `ChoiceKind`, `PointsKind`, `PointsExpiry`, `PointsMaximum`, `PointsRounding`, `ConsentKind`, `FormKind`, `RequestBox`, `JobState`, `PaperLayout`, `OrderSource`, `ChatTopic`, `StaffAction`, `MessageKind`. `StaffAction` has one value per row of admin-api.md, `MessageKind` one per message of the inventory. The package has no `index.ts`; `package.json` opens each file by its path. `ORDER_STEPS` is the table "Order states" of money-rules.md. `payState(paid, refunded, chargedBack)` calculates `PayState`.
+  - **Builds**: every name of the table "Fixed values" in shared-types.md, except `ShopMode` (P01), as `as const` objects with a type of the same name: `OrderState`, `PayState`, `WayToPay`, `PayMethod`, `Role`, `Channel` (`site`, `dashboard`, `telegram`, `system`), `PriceRule`, `DepositMode`, `VatDay`, `ChoiceKind`, `TermKind`, `DishUnit`, `PointsKind`, `PointsExpiry`, `PointsMaximum`, `PointsRounding`, `ConsentKind`, `MeasuringChoice`, `FormKind`, `RequestBox`, `RequestAction`, `SignupState`, `JobState`, `PaperLayout`, `OrderSource`, `ChatTopic`, `MessageChannel`, `MessageState`, `StaffAction`, `MessageKind`, `AlertKind`, `ReportKind`, `CoolingOff`. `StaffAction` has one value per row of "Staff actions" in admin-api.md. `MessageKind`, `AlertKind` and `ReportKind` have one per name in the tables of events-and-messages.md. Every other column with fixed values in data-model.md has a list with those values. The package has no `index.ts`; `package.json` opens each file by its path. `ORDER_STEPS` is the table "Order states" of money-rules.md. `payState(paid, refunded, chargedBack)` calculates `PayState`.
   - **Waits for**: nothing
   - **Done when**: every step in the table is in the map, and the test names every step that is not allowed
 
 - [ ] **P02-T002** (A) Shapes that parts exchange
-  - **Files**: `packages/shared/src/shapes/catalogue.ts`, `shapes/choices.ts`, `shapes/cart.ts`, `shapes/amounts.ts`, `shapes/pickup.ts`, `shapes/order.ts`, `shapes/refund.ts`, `shapes/receipt.ts`, `shapes/staff.ts`, `shapes/shapes.test.ts`
+  - **Files**: `packages/shared/src/shapes/catalogue.ts`, `shapes/choices.ts`, `shapes/cart.ts`, `shapes/amounts.ts`, `shapes/pickup.ts`, `shapes/order.ts`, `shapes/refund.ts`, `shapes/receipt.ts`, `shapes/staff.ts`, `shapes/people.ts`, `shapes/requests.ts`, `shapes/measuring.ts`, `shapes/report.ts`, `shapes/site-settings.ts`, `shapes/shapes.test.ts`
   - **Lines**: FR-024
   - **Rules**: M8, M9
-  - **Builds**: zod schemas with their types: `Dish`, `DishCard`, `ChoiceGroup`, `LineChoices`, `Package`, `PackageLine`, `CartView`, `CartNotes` (plan "Cart notes"), `Amounts`, `PickupDay`, `PickupTime`, `OrderView`, `OrderForStaff`, `RefundPreview`, `Receipt` with today's `receiptDataSchema` unchanged inside, `StaffPerson`. Amounts end in `Cents`. The input schema of every workflow of this part stands with its subject. Texts have the lengths of today.
+  - **Builds**: zod schemas with their types for every row of "Main shapes" in shared-types.md. Dishes: `Dish`, `DishCard`, `Menu`, `ChoiceGroup`, `LineChoices`, `Package`, `PackageLine`. Cart: `CartView`, `CartNotes` (plan "Cart notes"), `Amounts`, `TotalChange`. Pickup: `ShopStatus`, `PickupDay`, `PickupTime`. Orders: `OrderView`, `OrderForStaff` with the allergens per line, `OrderAgain`, `RefundPreview`, `ChangePreview`, `Receipt` with today's `receiptDataSchema` unchanged inside. The rest: `ReportView`, `StaffPerson`, `PersonForStaff`, `RequestForms`, `RequestInput`, `RequestForStaff`, `OrderOrigin`, `OrderMeasuring`, `BrowserEvent` with the 23 events and their details from the plan of P26, `SiteSettings` with only the fields of store-api.md. The column "Made by" there says which part fills a shape. Amounts end in `Cents`. The input schema of every workflow of this part stands with its subject. Texts have the lengths of today.
   - **Waits for**: T001
   - **Done when**: no shape has a loose text where a fixed value exists, and no `any`
 
@@ -46,17 +48,17 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `packages/shared/src/problems.ts`, `events.ts`, `dates.ts`, `dates.test.ts`, `phone.ts`, `phone.test.ts`
   - **Lines**: FR-016
   - **Rules**: M12
-  - **Builds**: `ShopProblem` with every code of shared-types.md and the values of each code. `ShopEvent` with name and content of every event in events-and-messages.md, ids only. `dates.ts`: day in Europe/Amsterdam, moment of a day and time, adding minutes and days, all with `@date-fns/tz`. `phone.ts`: a number in one form, 06 and +31 the same.
+  - **Builds**: `ShopProblem` with every code of shared-types.md and the values of each code. `ShopEvent` with name and content of every `shop.` event in events-and-messages.md: ids and names of fields only, never a value of a person or a key. `dates.ts`: day in Europe/Amsterdam, moment of a day and time, adding minutes and days, all with `@date-fns/tz`. `phone.ts`: a number in one form, 06 and +31 the same.
   - **Waits for**: T001
   - **Done when**: the tests have both clock changes and the hour that comes twice
 
 - [ ] **P02-T004** [P] (A) Settings with their start values
-  - **Files**: `packages/shared/src/settings/company.ts`, `hours.ts`, `restaurant.ts`, `ordering.ts`, `pickup.ts`, `points.ts`, `welcome.ts`, `reviews.ts`, `newsletter.ts`, `messages.ts`, `telegram.ts`, `printing.ts`, `google.ts`, `search.ts`, `errors.ts`, `keys.ts`, `index.ts`, `settings.test.ts`, all in `settings/`
+  - **Files**: `packages/shared/src/settings/company.ts`, `hours.ts`, `restaurant.ts`, `ordering.ts`, `pickup.ts`, `points.ts`, `welcome.ts`, `reviews.ts`, `newsletter.ts`, `messages.ts`, `telegram.ts`, `printing.ts`, `google.ts`, `search.ts`, `errors.ts`, `keys.ts`, `running.ts`, `groups.ts`, `settings.test.ts`, all in `settings/`
   - **Lines**: Paying, Mollie, Order limits, VAT, Deposit
   - **Rules**: M10
-  - **Builds**: `Settings.<group>`: one schema per group of data-model.md, with the live values of inventory.md. `ordering` holds: on or off, ways of paying (online with iDEAL and card, cash), 100 items, 20 of one dish, 50 kg, deposit `off`, `separate` or `included`, `vat_day` as day of ordering or pickup day (day of ordering at the start, as today), days a cart is kept. `pickup` holds 15 minutes, 5 orders, 30 minutes to prepare, 7 days, hold of 15 minutes (5 to 1440). Bancontact, Apple Pay and PayPal are values that are off. Phone, address and keys have no value in the code.
+  - **Builds**: `Settings.<group>`: one schema per group of data-model.md, with the live values of inventory.md. `groups.ts` maps the name of a group to its schema. The fields are the tables "Every setting" in the plan of P28 and the table "Settings" in data-model.md. `ordering` holds: on or off, `waysToPay` (online and cash) and `payMethods` (iDEAL and card), 100 items, 20 of one dish, 50 kg, deposit `off`, `separate` or `included`, `vatDay` as `order_day` or `pickup_day` (`order_day` at the start, as today), `lowStockAt` 2, `cartDays` 2 and `cartDaysAccount` 7, `withdrawalEnabled` off. `pickup` holds 15 minutes, 5 orders, 30 minutes to prepare, 7 days, hold of 15 minutes (5 to 1440). `running` holds `jobsStopped`. `messages` holds `shopMailbox`; `newsletter` holds `brevoTemplateId`; `google` holds `tagManagerId`, `measurementId`, `measurementSecret`, `merchantAccountId`, `merchantDataSource`, `refreshToken` and `permissions`; `keys` holds `mollieKey`, `mollieProfileId`, `lettermintKey`, `lettermintTeamKey` and `lettermintSigningSecret`. `welcome` holds no page. Bancontact, Apple Pay and PayPal are values that are off. Phone, address and keys have no value in the code.
   - **Waits for**: T001
-  - **Done when**: every live value of the five lines is in a start value, and the shop's own address, numbers and keys are not
+  - **Done when**: every live value of the five lines is in a start value, every field of data-model.md "Settings" exists, and the shop's own address, numbers and keys are not in the code
 
 - [ ] **P02-T005** [P] (A) Rules of dish choices
   - **Files**: `packages/shared/src/choices/visible-groups.ts`, `choices/check-choices.ts`, `choices/check-choices.test.ts`
@@ -70,40 +72,40 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/modules/dish/`, `medusa/modules/choices/`, `medusa/modules/packages/`, each with `models/`, `migrations/`, `service.ts`, `index.ts`
   - **Lines**: FR-013, FR-053
   - **Rules**: M10, M19
-  - **Builds**: `dish_details`, `dish_term`, `price_change`, `catalogue_version`; `choice_group`, `choice`, `dish_choice_group`, `dish_choice`; `package_details`, `package_item`, with exactly the fields of data-model.md. Models with Medusa's data language, services from `MedusaService`. `price_change` has no function to change or delete.
-  - **Waits for**: T001
+  - **Builds**: `dish_details`, `dish_term`, `price_change`, `catalogue_version`; `choice_group`, `choice`, `dish_choice_group`, `dish_choice`; `package_details`, `package_item`, with exactly the fields of data-model.md, also `packaged`, `off_until`, `off_by`, `publish_at`, `sales_rank`, `deposit_cents`, and the search title and description of a dish and a package. Models with Medusa's data language, services from `MedusaService`. `price_change` has no function to change or delete.
+  - **Waits for**: T001, P01-T005
   - **Done when**: every field of data-model.md is there, with an index for each way it is looked up
 
 - [ ] **P02-T007** [P] (B) Tables for pickup, coupons and points
   - **Files**: `medusa/modules/pickup/models/`, `pickup/migrations/`, `pickup/index.ts`, `medusa/modules/pickup/service.ts`, `medusa/modules/coupons/models/`, `coupons/migrations/`, `coupons/index.ts`, `medusa/modules/coupons/service.ts`, `medusa/modules/points/models/`, `points/migrations/`, `points/index.ts`, `medusa/modules/points/service.ts`
   - **Lines**: FR-012
   - **Rules**: M14, M15
-  - **Builds**: `pickup_booking`, `pickup_day`, `coupon_rule`, `coupon_use`, `points_entry`. Unique rules on active rows only: a booking per cart and per order; a coupon use per cart and promotion, and per order and promotion. `points_entry` has a unique key. The three services start with Medusa's generated functions, so Medusa starts after the first merge; T032 to T034 add the rest.
-  - **Waits for**: T001
+  - **Builds**: `pickup_booking`, `pickup_day`, `coupon_rule`, `coupon_use`, `points_entry`. Unique rules on active rows only: a booking per cart and per order; a coupon use per cart and promotion, and per order and promotion. `points_entry` has a unique key, and its link to the order may become empty after 7 years. The three services start with Medusa's generated functions, so Medusa starts after the first merge; T032 to T034 add the rest.
+  - **Waits for**: T001, P01-T005
   - **Done when**: the database itself refuses a second active booking for one cart
 
 - [ ] **P02-T008** [P] (B) Tables for orders, payments and the ledger
   - **Files**: `medusa/modules/orders/`, `medusa/modules/payments/models/`, `payments/migrations/`, `payments/service.ts`, `payments/index.ts`, `medusa/modules/ledger/models/`, `ledger/migrations/`, `ledger/index.ts`, `medusa/modules/ledger/service.ts`
   - **Lines**: FR-024, FR-027, FR-050, FR-053
   - **Rules**: M1, M8
-  - **Builds**: `order_record`, with `email_key` and `phone_key` for finding earlier orders of a person, `order_state_change`, `order_note`, `order_line_amount`; `mollie_payment`, `mollie_message`, `refund_record`, `chargeback`; `amount_row`, `vat_rate`. Unique: Mollie's number, the stored key of a refund, one `amount_row` per source, kind, rate and part. `net = gross - package - coupon - points = base + vat` is a check in the table. A trigger refuses to change or delete `amount_row` and `order_state_change` younger than 7 years. `vat_rate` starts with 900 and 2100.
-  - **Waits for**: T001
+  - **Builds**: with exactly the fields of data-model.md: `order_record`, with `email_key` and `phone_key` for finding earlier orders of a person, `OrderMeasuring`, "wants an account" and "withdrawal asked at", `order_state_change`, `order_note`, `order_line_amount`; `mollie_payment`, `mollie_message`, `refund_record`, `chargeback`; `amount_row` with the booked day and the tax day, `vat_rate`. `mollie_payment` has the method (`PayMethod`), the state `pending` and the outcome. Unique: Mollie's number, the stored key of a refund, one `amount_row` per source, kind, rate and part. `net = gross - package - coupon - points = base + vat` is a check in the table. A trigger refuses to change `amount_row` and `order_state_change`, and to delete them before the 7 years of their order are over. `vat_rate` starts with 900 and 2100.
+  - **Waits for**: T001, P01-T005
   - **Done when**: a wrong sum or a second equal row is refused by the database
 
 - [ ] **P02-T009** [P] (B) Tables for documents, printing, people, reviews and requests
   - **Files**: `medusa/modules/documents/`, `medusa/modules/printing/`, `medusa/modules/people/`, `medusa/modules/reviews/`, `medusa/modules/requests/`, each with `models/`, `migrations/`, `service.ts`, `index.ts`
   - **Lines**: FR-050
   - **Rules**: M8
-  - **Builds**: `document`; `print_station`, `print_job`, `print_job_event`; `customer_profile`, `saved_dish`, `one_time_link`, `message_refusal`, `blocked_address`, `newsletter_signup`, `stock_alert`, `privacy_request`; `review`, `review_request`; `form_request`, `form_request_event`. Tables and Medusa's generated functions only.
-  - **Waits for**: T001
+  - **Builds**: `document`; `print_station`, `print_job`, `print_job_event`; `customer_profile`, `saved_dish`, `one_time_link`, `message_refusal`, `blocked_address`, `newsletter_signup`, `stock_alert`, `privacy_request`; `review`, `review_request`; `form_request`, `form_request_event`. With exactly the fields of data-model.md, such as `sessions_valid_after` and the time of the consent for allergens on `customer_profile` (an empty time means that the consent is still to be asked), all nine kinds of `one_time_link`, and state per source, attempts and file on `privacy_request`. Tables and Medusa's generated functions only.
+  - **Waits for**: T001, P01-T005
   - **Done when**: the parts that own these subjects can add their functions without a new table
 
 - [ ] **P02-T010** [P] (B) Tables for staff, Telegram and the system
   - **Files**: `medusa/modules/staff/models/`, `staff/migrations/001-tables.ts`, `staff/service.ts`, `staff/index.ts`, `medusa/modules/telegram/`, `medusa/modules/system/models/`, `system/migrations/001-tables.ts`, `system/service.ts`, `system/index.ts`
   - **Lines**: FR-050
   - **Rules**: M11, M12
-  - **Builds**: `staff_member`, `staff_account`, `action_log`, `confirmation`; `telegram_chat`, `telegram_card`, `telegram_session`; `setting`, `setting_version`, `message`, `job_run`, `outside_copy`, `search_word`. Unique: the key of `message`, job with turn, chat with order. P03 adds the lock on `action_log` in its own migration.
-  - **Waits for**: T001
+  - **Builds**: `staff_member`, `staff_account`, `action_log`, `confirmation`; `telegram_chat`, `telegram_card`, `telegram_session`, `telegram_update`; `setting`, `setting_version`, `message`, `job_run`, `outside_copy`, `search_word`. `staff_member` has an email address, `sessions_valid_after` and "removed at", and its user may be empty. `message` has values, state, lease, place, result and number at the service. Unique: the key of `message`, job with turn, bot with chat, chat with order, bot with Telegram's number of a message, a Telegram user, service with subject of `outside_copy`. P03 adds the lock on `action_log` in its own migration.
+  - **Waits for**: T001, P01-T005
   - **Done when**: P03 and P04 find every field that data-model.md names
 
 - [ ] **P02-T011** (B) Links and the list of modules
@@ -126,9 +128,17 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/lib/locks.ts`, `medusa/lib/problem.ts`, `medusa/lib/person-key.ts`, `medusa/lib/locks.test.ts`, `medusa/lib/problem.test.ts`, `medusa/lib/person-key.test.ts`
   - **Lines**: FR-025
   - **Rules**: M5, M15
-  - **Builds**: plan "Locks" and "Errors between workflows". `personKeys({ email, phone })` gives the keyed hashes for `email_key` and `phone_key` after cleaning: small letters, one form of a phone number. Lock names as in workflows.md.
+  - **Builds**: `withOrderLock`, `withCartLock`, `underSmallLock`, and `readProblem(error)`: plan "Locks" and "Errors between workflows". `personKeys({ email, phone })` gives the keyed hashes for `email_key` and `phone_key` as data-model.md says: HMAC-SHA256 with the key of the old shop, over the email address without outer spaces and in small letters, and over the phone number as `+31...`. The key is a secret of the environment and never in the code, so old refusals keep working. The function is not in `packages/shared`, because the browser loads that package. Lock names as in workflows.md.
   - **Waits for**: T003
   - **Done when**: a problem from a workflow inside a workflow is still the same problem, and a second click waits instead of failing
+
+- [ ] **P02-T063** [P] (A) Cooling-off period per kind of dish
+  - **Files**: `packages/shared/src/cooling-off.ts`, `packages/shared/src/cooling-off.test.ts`
+  - **Lines**: base for FR-022 (P13)
+  - **Rules**: none; the rule is "Cooling-off period" in store-api.md
+  - **Builds**: `coolingOff(lines)`, which answers `{ answer, dishes }` with `CoolingOff`: `none`, `part` with the names of the dishes, or `all`. A dish is sealed or packaged when `dish_details.packaged` is "yes", or when it is empty and the kind of its category is `drinks`. Every other dish is fresh. `CartView` (P12) and `OrderView` (P13) hold the answer; P13 writes the text; P10 has the field at the dish.
+  - **Waits for**: T002
+  - **Done when**: the test has each of the three values of `packaged` for a drink and for a dish, and a mixed cart names only its sealed dishes
 
 ## Group 2: Amounts
 
@@ -160,7 +170,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `packages/money/src/refund-amounts.ts`, `change-amounts.ts`, `refund-amounts.test.ts`, `change-amounts.test.ts`
   - **Lines**: FR-009, FR-049
   - **Rules**: M7, M8, M13
-  - **Builds**: plan "Refund": lines, a free amount, everything; rows per rate and per part; points earned and spent that follow; division over payments, newest first. `changeAmounts` gives the difference between two `Amounts` as rows.
+  - **Builds**: `refundAmounts`, plan "Refund": lines, a free amount, everything; rows per rate and per part; points earned and spent that follow; division over payments, newest first. `changeAmounts` gives the difference between two `Amounts` as rows.
   - **Waits for**: T016
   - **Done when**: any row of refunds that ends with "everything" adds up to the order, per rate and part
 
@@ -202,7 +212,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/cart/read-cart.ts`, `medusa/workflows/cart/apply-amounts.ts`, `medusa/workflows/hooks/refresh-cart.ts`, `medusa/workflows/cart/apply-amounts.test.ts`
   - **Lines**: FR-008, FR-012
   - **Rules**: M9, M10
-  - **Builds**: `applyAmounts` in the hook `afterPromotionsApplied`: reads the cart again; today's price of dish and choices, own price per dish, offer; package rows; coupons that Medusa left on the cart, in `discountOrder`; points wanted; runs `calculateAmounts`; writes changed line prices; replaces all line adjustments with ours: `is_tax_inclusive: true`, whole cents, `code` and `promotion_id` only for a coupon, a description for points and package. Keeps the deposit line equal to the dishes. Its undo puts prices and adjustments back. `readCart` gives the `CartView`.
+  - **Builds**: `applyAmounts` in the hook `afterPromotionsApplied`: reads the cart again; today's price of dish and choices, own price per dish, offer; package rows; coupons that Medusa left on the cart, in `discountOrder`; points wanted; runs `calculateAmounts`; writes changed line prices; replaces all line adjustments with ours: `is_tax_inclusive: true`, whole cents, `code` and `promotion_id` only for a coupon, a description for points and package. Keeps the deposit line equal to the dishes. Its undo puts prices and adjustments back. `readCart` gives Medusa's cart with our rows, for the calculation. The `CartView` for the site is `readCartView` of P12.
   - **Waits for**: T011, T013, T016
   - **Done when**: Medusa's total of the cart, rounded to cents, is always ours
 
@@ -210,7 +220,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/hooks/promotion-context.ts`, `medusa/workflows/cart/check-coupon.ts`, `medusa/modules/orders/paid-before.ts`, `medusa/workflows/cart/check-coupon.test.ts`
   - **Lines**: FR-012
   - **Rules**: M9, M15
-  - **Builds**: `setPromotionContext` gives `shop_basket_cents`: dishes with VAT at today's prices, before discounts, without deposit. The rule on a promotion is `shop_basket_cents gte <minimum_cents>`; the name is a constant for P21. `validate` compares the codes of the start with the codes on the cart: a new code needs the marker of `add-coupon` in `additional_data`. So a new cart and every refresh pass, and Medusa's own coupon address does not. `checkCoupon` answers with the right problem: unknown, not yet or no longer valid, minimum, used up, used by this person, stands alone, not for these dishes. The welcome offer is also refused for anyone with an earlier paid order. `paidBefore(person)` finds those by account, `email_key` or `phone_key` in `order_record`, without the order at hand; T038 and T043 use it too.
+  - **Builds**: `setPromotionContext` gives `shop_basket_cents`: dishes with VAT at today's prices, before discounts, without deposit. The rule on a promotion is `shop_basket_cents gte <minimum_cents>`; the name is a constant for P21. `validate` compares the codes of the start with the codes on the cart: a new code needs the marker of `add-coupon`, `restore-line` or the remembered offer in `additional_data`. So a new cart and every refresh pass, and Medusa's own coupon address does not. `checkCoupon` answers with the right problem: unknown, not yet or no longer valid, minimum, used up, used by this person, stands alone, not for these dishes. The welcome offer is also refused for anyone with an earlier paid order. `paidBefore(person)` finds those by account, `email_key` or `phone_key` in `order_record`, without the order at hand; T038 and T043 use it too.
   - **Waits for**: T013, T016, T033
   - **Done when**: each refusal has its own code, and a start from Medusa's own address with a new code is refused
 
@@ -226,7 +236,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/modules/vat/index.ts`, `modules/vat/service.ts`, `modules/vat/service.test.ts`, `medusa/modules/ledger/service.ts`, `medusa/workflows/hooks/tax-day.ts`, `medusa/workflows/vat/set-vat-rate.ts`, `medusa/workflows/vat/set-vat-rate.test.ts`
   - **Lines**: FR-053, VAT
   - **Rules**: M8, M9
-  - **Builds**: the hook `setTaxLineContext` in `upsertTaxLinesWorkflow`, `updateTaxLinesWorkflow` and `updateOrderTaxLinesWorkflow` finds the tax day by `vat_day` and passes the day and both percentages from `vat_rate`. The provider picks by the class of the rule (`low`, `high`), gives no VAT line to the hidden product "Statiegeld", whose id the hook passes too, and stops with an error for any other dish without a rule. For an existing order the day is that of the order, never today. `set-vat-rate`, owner only: a rate from a day after today; an entry with a day that has come is never changed. The ledger service gets the reading of rates and sums, without a way to change rows.
+  - **Builds**: the hook `setTaxLineContext` in `upsertTaxLinesWorkflow`, `updateTaxLinesWorkflow` and `updateOrderTaxLinesWorkflow` finds the tax day by `ordering.vatDay` and passes the day and both percentages from `vat_rate`. The provider picks by the class of the rule (`low`, `high`), gives no VAT line to the hidden product "Statiegeld", whose id the hook passes too, and stops with an error for any other dish without a rule. For an existing order the day is that of the order, never today. `set-vat-rate`, owner only, action `tax.rate`, started by P19's address: a rate from a day after today; an entry with a day that has come is never changed. The ledger service gets the reading of rates and sums, without a way to change rows.
   - **Waits for**: T008, T013
   - **Done when**: an order keeps its rate when it is changed after a new rate came in
 
@@ -234,7 +244,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/hooks/products.ts`, `medusa/workflows/hooks/prices.ts`, `medusa/workflows/catalogue/write-price-change.ts`, `medusa/workflows/catalogue/write-version.ts`, `medusa/workflows/catalogue/require-vat-rate.ts`, `medusa/jobs/check-prices.ts`, `medusa/workflows/catalogue/write-price-change.test.ts`
   - **Lines**: FR-008
   - **Rules**: M9
-  - **Builds**: `createProductsWorkflow` `productsCreated` and `updateProductsWorkflow` `productsUpdated` write the version, and the prices too, because Medusa's change of a product writes prices without the variant hook. `updateProductVariantsWorkflow` `productVariantsUpdated` and `createProductVariantsWorkflow` `productVariantsCreated` write `price_change`, only when price or offer differs from the last row. `requireVatRate` refuses publishing without a rule; P10's route calls it. `check-prices` compares every hour. Each sends `shop.dish.changed`.
+  - **Builds**: `createProductsWorkflow` `productsCreated` and `updateProductsWorkflow` `productsUpdated` write the version, and the prices too, because Medusa's change of a product writes prices without the variant hook. `updateProductVariantsWorkflow` `productVariantsUpdated` and `createProductVariantsWorkflow` `productVariantsCreated` write `price_change`, only when price or offer differs from the last row. `requireVatRate`, `writePriceChange` and `writeVersion` are the steps for P10. `requireVatRate` refuses publishing without a rule; P10's route calls it. `check-prices` compares every hour. Each sends `shop.dish.changed`.
   - **Waits for**: T006, T013
   - **Done when**: a price that changes in any way of the dashboard leaves one row
 
@@ -242,7 +252,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/cart/make-cart.ts`, `medusa/workflows/cart/set-details.ts`, `medusa/workflows/cart/write-notes.ts`, `medusa/workflows/cart/set-details.test.ts`
   - **Lines**: FR-016, Paying
   - **Rules**: M5, M17
-  - **Builds**: `make-cart`: region NL, the shop's address with country NL, the one pickup way with price 0, the customer when signed in. `set-details`: name, phone, email, note, chosen time, way of paying, consents, each part alone so a reload loses nothing; only ways that are on. The time is not held yet. When `vat_day` is the pickup day and the day changes, it starts the refresh with `force_refresh`, because Medusa keeps old VAT lines otherwise. Without an effect on the price only the cart is written.
+  - **Builds**: `make-cart`: region NL, the shop's address with country NL, the one pickup way with price 0, the customer when signed in. `set-details`: name, phone, email, note, chosen time, way and method of paying, consents, each part alone so a reload loses nothing; only ways that are on. The time is not held yet. When `ordering.vatDay` is `pickup_day` and the day changes, it starts the refresh with `force_refresh`, because Medusa keeps old VAT lines otherwise. Without an effect on the price only the cart is written.
   - **Waits for**: T012, T022
   - **Done when**: the cart passes every check that Medusa does at completing
 
@@ -314,7 +324,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/stock/choice-stock.ts`, `medusa/workflows/stock/dish-stock.ts`, `medusa/workflows/stock/choice-stock.test.ts`
   - **Lines**: SC-006
   - **Rules**: M19
-  - **Builds**: `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`: reservations with `external_id` from order line and choice, never `line_item_id`, under Medusa's locks per stock item. For dishes: free the reservations of an order, make them again per line, and add a missing one before "ready", with `allow_backorder` only for a late payment or that case. Giving back at a refund per line and amount. Alerts for sold out, low, and sold below stock.
+  - **Builds**: `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`: reservations with `external_id` from order line and choice, never `line_item_id`, under Medusa's locks per stock item. For dishes: free the reservations of an order, make them again per line, and add a missing one before "ready", with `allow_backorder` only for a late payment or that case. Giving back at a refund per line and amount. Alerts `stock_low` at `ordering.lowStockAt`, `stock_out` at zero, and `stock_below` when an order took more than there was. This part alone raises them.
   - **Waits for**: T011, T013
   - **Done when**: every step can run twice with the same result, and its undo gives back exactly what it took
 
@@ -332,7 +342,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/place/change-state.ts`, `place/save-order-record.ts`, `place/save-line-amounts.ts`, `place/write-amount-rows.ts`, `place/order-received.ts`, `place/read-order-money.ts`, `medusa/modules/orders/history.ts`, `medusa/workflows/place/write-amount-rows.test.ts`, `place/change-state.test.ts`
   - **Lines**: FR-024, FR-050
   - **Rules**: M8, M12, M16
-  - **Builds**: steps that others use. `change-state` asks `ORDER_STEPS`, writes `order_state_change` with person, channel, time and reason, and answers `already_done` with who did it. `order_record` with an access key of 32 random bytes; `order_line_amount` with names, choices, rate and cents of that moment. `write-amount-rows` for all seven kinds: `sale`, `change`, `refund`, `refund_failed`, `chargeback`, `chargeback_reversed`, `reversed`. `order-received`: state, sale rows, pending points, messages and the event `shop.order.received`, once per order. When the welcome offer is on an order of someone who already paid another, a note for staff and the alert follow; nothing is cancelled. `readOrderMoney`: paid, refunded, charged back, waiting, left to refund, from our own tables. Existing rows are accepted.
+  - **Builds**: steps that others use. `change-state` asks `ORDER_STEPS`, writes `order_state_change` with person, channel, time and reason, and answers `already_done` with who did it. `order_record` with an access key of 32 random bytes; `order_line_amount` with names, choices, rate and cents of that moment. `write-amount-rows` for all seven kinds: `sale`, `change`, `refund`, `refund_failed`, `chargeback`, `chargeback_reversed`, `reversed`, each with its booked day and the tax day by the table "Tax day" in data-model.md. `order-received`: state, sale rows, pending points, the message `order_confirmed` (`order_received_short` when that one is off, `order_confirmed_sms` without a usable address), the alert `order_new` and the event `shop.order.received`, once per order. An order that waits for payment sends `shop.order.waiting`. When the welcome offer is on an order of someone who already paid another, this step alone writes the note for staff in `order_note` and raises `welcome_twice`; P17 only shows it on the card, and nothing is cancelled. `readOrderMoney`: paid, refunded, charged back, waiting, left to refund, from our own tables. Existing rows are accepted.
   - **Waits for**: T008, T011, T013, T017, T023, T034, T055
   - **Done when**: each step can run again after a crash without a second row, mail or event
 
@@ -340,7 +350,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/place/place-order.ts`, `place/check-before-order.ts`, `place/payment-session.ts`, `place/finish-order.ts`, `medusa/jobs/repair-orders.ts`, `medusa/workflows/place/place-order.test.ts`
   - **Lines**: FR-008, FR-024, FR-025, Paying, Order limits
   - **Rules**: M4, M5, M9, M12, M14, M17
-  - **Builds**: `place-order`, steps 1 to 8 of workflows.md. Before the order: ordering on (a stop counts for the site, not for the owner's own entry), details, attempts limit, limits, preorder, fresh prices and choices, coupons for this person; another total gives `total_changed` with the changes. A Mollie session for online, `pp_system_default` for cash **and for nothing to pay**, because Medusa's unrounded total can be a tiny rest above zero. Note and consents go to `order_note` and `order_record`, and the order's metadata is emptied. Choice stock, order id on booking, coupon use and points, hold until. An order that exists already is returned, with its open attempt. `repair-orders`, every minute: orders older than 3 minutes without a record, under the cart's lock.
+  - **Builds**: `place-order`, steps 1 to 8 of workflows.md, with its whole input: cart, expected total, chosen time, way of paying, agreed changes, key of the page, `PayMethod`, Mollie's card token, `OrderOrigin`, `OrderMeasuring`. The card token is passed on to `start-payment` and never stored, logged or sent to Sentry. Origin and measuring go on `order_record`. Before the order: ordering on (a stop counts for the site, not for the owner's own entry), details, attempts limit, limits, preorder, fresh prices and choices, coupons for this person; another total gives `total_changed` with the changes. A Mollie session for online, `pp_system_default` for cash **and for nothing to pay**, because Medusa's unrounded total can be a tiny rest above zero. Note and consents go to `order_note` and `order_record`, and the order's metadata is emptied. Choice stock, order id on booking, coupon use and points, hold until. An order that exists already is returned, with its open attempt. `repair-orders`, every minute: orders older than 3 minutes without a record, under the cart's lock.
   - **Waits for**: T027, T028, T036, T037, T038
   - **Done when**: scenarios 10 and 27 and both crash rows of the plan can be followed in the code
 
@@ -348,7 +358,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/payments/start-payment.ts`, `payments/close-attempt.ts`, `payments/start-payment.test.ts`
   - **Lines**: FR-025, Mollie
   - **Rules**: M1, M3, M4
-  - **Builds**: `start-payment`: under the order's lock; an open attempt with the right amount is returned; otherwise a row `creating` with its key, the call, number and pay address, then the module's `updatePaymentSession` with old and new data, amount, currency and state together. The ready step of Medusa does not pass the state, so this is an own step. No answer: the row stays, the job repeats. `close-attempt`: asks Mollie if it can be closed, closes it, marks `canceled`, or `replaced` when it cannot. Also used for the difference after a change.
+  - **Builds**: `start-payment`: under the order's lock; an open attempt with the right amount is returned; otherwise a row `creating` with its key, the call, number and pay address, then the module's `updatePaymentSession` with old and new data, amount, currency and state together. The ready step of Medusa does not pass the state, so this is an own step. The attempt keeps the method; a card payment gets the card token. No answer: the row stays, the job repeats the call with the same key. A card payment is not repeated, because its token works once: the job looks for our key in Mollie's list, and when it is not there the attempt is `failed`. `close-attempt`: asks Mollie if it can be closed, closes it, marks `canceled`, or `replaced` when it cannot. Also used for the difference after a change.
   - **Waits for**: T035, T039
   - **Done when**: there is no moment at which a payment exists at Mollie and not in our table
 
@@ -356,7 +366,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/payments/settle-payment.ts`, `payments/decide-payment.ts`, `payments/return-payment.ts`, `payments/decide-payment.test.ts`, `payments/settle-payment.test.ts`
   - **Lines**: FR-025, FR-026, FR-068
   - **Rules**: M1, M3, M5, M12, M18
-  - **Builds**: `decidePayment`, the table "What a payment means" of the plan. `settle-payment`: reads Mollie, decides, and books with `processPaymentWorkflow` as a step after the paying attempt is on the session; an order that was to be paid in the shop first loses its cash payment and gets a Mollie session. An expired order takes place, stock, coupon and points again, over the limit when needed, with an alert. `return-payment` pays back with key `mino-return:`, writes `refund_record` with source `system`, the message `payment_returned`, and an alert. A shown payment gives one alert. A payment that comes in while the state is "cancel requested" is only booked; T045 starts the cancel again.
+  - **Builds**: `decidePayment`, the table "What a payment means" of the plan. `settle-payment`: reads Mollie, decides, and books with `processPaymentWorkflow` as a step after the paying attempt is on the session; an order that was to be paid in the shop first loses its cash payment and gets a Mollie session. An expired order takes place, stock, coupon and points again, over the limit when needed, with the alert `late_payment`. A cash order that was paid online gives `paid_online_after_all`. `pending` at Mollie queues `order_on_hold`, `failed` queues `payment_failed` and raises `order_failed`. `return-payment` pays back with key `mino-return:`, writes `refund_record` with source `system`, the message `payment_returned` to the customer, and the alert `payment_sent_back`. A shown payment gives the alert `payment_check` once. A payment that comes in while the state is "cancel requested" is only booked; T045 starts the cancel again.
   - **Waits for**: T040
   - **Done when**: every row of that table has a test, also for a message that comes twice
 
@@ -364,8 +374,8 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/api/wp-json/mollie/v1/webhook/route.ts`, `medusa/api/rules/money.ts`, `medusa/workflows/payments/handle-message.ts`, `medusa/subscribers/payments/mollie-message.ts`, `medusa/workflows/payments/handle-message.test.ts`
   - **Lines**: FR-068, Mollie
   - **Rules**: M1, M2, M11
-  - **Builds**: `POST /wp-json/mollie/v1/webhook`: takes only a payment number of the right form, saves `mollie_message`, answers 200, also for an unknown number, and 503 only when saving failed, so Mollie sends it again. The work follows in the worker and through `sync-payments`. A number that is not in our table is looked up once at Mollie; without our ids in it nothing happens. The rules file names this address and its proof. It works for payments of the old shop too, because their rows are moved in.
-  - **Waits for**: T041
+  - **Builds**: `POST /wp-json/mollie/v1/webhook`: takes only a payment number of the right form, saves `mollie_message`, answers 200, also for an unknown number, and 503 only when saving failed, so Mollie sends it again. After saving it sends `shop.mollie.message`; the subscriber starts `handle-message` in the worker, and `sync-payments` takes what was left open. A number that is not in our table is looked up once at Mollie; without our ids in it nothing happens. The rules file, made empty by P03, names this address and its proof. It works for payments of the old shop too, because their rows are moved in.
+  - **Waits for**: T041, P03-T005
   - **Done when**: the answer for a known, unknown and made-up number is the same
 
 - [ ] **P02-T043** [P] (B) Paying again, and another way of paying
@@ -380,7 +390,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/payments/expire-hold.ts`, `payments/end-unpaid.ts`, `medusa/jobs/expire-holds.ts`, `medusa/jobs/end-unpaid.ts`, `medusa/workflows/payments/expire-hold.test.ts`
   - **Lines**: Unpaid orders get "payment expired" when the hold ends, with the mail "Geannuleerd, niet betaald", and are cancelled after their pickup time
   - **Rules**: M18, M19
-  - **Builds**: `expire-hold`, every minute: asks Mollie first and books when paid; closes the attempt; no answer means wait, with an alert after 15 minutes; frees place, dish and choice stock, coupon use and points; state "payment expired"; one mail "Geannuleerd, niet betaald" with the link. Bookings, uses and points of a checkout that never became an order are freed too. `end-unpaid`, every 15 minutes: cancels after the pickup time through `cancel-order`, without a second mail. An open difference on a paid order never expires it.
+  - **Builds**: `expire-hold`, every minute: asks Mollie first and books when paid; closes the attempt; no answer means wait, with the alert `payment_check` after 15 minutes; frees place, dish and choice stock, coupon use and points; state "payment expired"; one mail "Geannuleerd, niet betaald" (`order_unpaid`) with the link, by SMS `order_cancelled_sms` without a usable address, and the alerts `order_failed` and `order_cancelled`. Bookings, uses and points of a checkout that never became an order are freed too. `end-unpaid`, every 15 minutes: cancels after the pickup time through `cancel-order`, without a second mail. An open difference on a paid order never expires it.
   - **Waits for**: T041, T049
   - **Done when**: a payment that comes in at the last second is booked, not lost
 
@@ -388,7 +398,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/payments/sync-payments.ts`, `medusa/jobs/sync-payments.ts`, `medusa/workflows/payments/sync-payments.test.ts`
   - **Lines**: FR-026, FR-027, Mollie
   - **Rules**: M1, M2, M6, M7, M8
-  - **Builds**: `sync-payments`, every 5 minutes, per order under its lock: messages that were not handled; attempts that are open or `creating`; refunds that are not done; and Mollie's lists of refunds and chargebacks, newest first until the last known one, for what was made outside the shop. An outside refund gets a `refund_record` with source `mollie_screen`. A refund that fails later gets opposite rows, an alert, and can be tried again. A chargeback that is reversed gets its own row. Refunds that wait for Mollie's hour are sent after it, those without an answer after 15 minutes, with the same key. Then `cancel-order` starts again for each order in "cancel requested" and each cancel that only waited, except when Mollie refused: that needs the owner. Stops after 4 minutes and goes on next time.
+  - **Builds**: `sync-payments`, every 5 minutes, per order under its lock: messages that were not handled; attempts that are open or `creating`; refunds that are not done; and Mollie's lists of refunds and chargebacks, newest first until the last known one, for what was made outside the shop. An outside refund gets a `refund_record` with source `mollie_screen` and the alert `outside_refund`. A refund that fails later gets opposite rows, the alert `refund_failed`, and can be tried again. A chargeback that is reversed gets its own row. Refunds that wait for Mollie's hour are sent after it, those without an answer after 15 minutes, with the same key. Then `cancel-order` starts again for each order in "cancel requested" and each cancel that only waited, except when Mollie refused: that needs the owner. Stops after 4 minutes and goes on next time.
   - **Waits for**: T042, T046, T049
   - **Done when**: every lost message is found by the next turn, and every row stands on the day it happened
 
@@ -396,7 +406,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/hooks/payment-refunded.ts`, `medusa/workflows/refunds/book-refund.ts`, `refunds/book-chargeback.ts`, `refunds/book-refund.test.ts`
   - **Lines**: FR-009, FR-027, FR-050
   - **Rules**: M7, M8
-  - **Builds**: `paymentRefunded` finds the `refund_record` by the key of the newest refunds in the payment, because the hook does not pass the key itself. `book-refund`: amount rows per rate, part and discount; points earned and spent in proportion; the event `shop.refund.changed`. It accepts a replay and rows that exist. `refund_failed` writes the opposite. `book-chargeback`: rows on the day it happened, alert, state unchanged, the amount can no longer be refunded.
+  - **Builds**: `paymentRefunded` finds the `refund_record` by the key of the newest refunds in the payment, because the hook does not pass the key itself. `book-refund`: amount rows per rate, part and discount; points earned and spent in proportion; the event `shop.refund.changed`. It accepts a replay and rows that exist. `refund_failed` writes the opposite. `book-chargeback`: rows on the day it happened, the alert `chargeback`, state unchanged, the amount can no longer be refunded.
   - **Waits for**: T038, T041
   - **Done when**: an error halfway can be repeated with the same key without a second row
 
@@ -420,15 +430,15 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/refunds/cancel-order.ts`, `refunds/cancel-order.test.ts`
   - **Lines**: FR-025, FR-026
   - **Rules**: M5, M6, M12, M19
-  - **Builds**: `cancel-order` in the order of M6: close an unfinished order change; close the open payment; cancel open fulfilments with `cancelOrderFulfillmentWorkflow`; free place, choice stock, coupon use and spent points; stop waiting prints through the event; refund what is left; then Medusa's `cancelOrderWorkflow`, which frees the dish stock and whose own refund our provider refuses; `reversed` rows for what is still open; state, message, `shop.order.ended`. A refused or unanswered refund: "cancel requested" with an alert. Only waiting for Mollie's hour: no alert, and `sync-payments` ends it. A customer may cancel only while unpaid; staff in every state that `ORDER_STEPS` allows.
+  - **Builds**: `cancel-order` in the order of M6: close an unfinished order change; close the open payment; cancel open fulfilments with `cancelOrderFulfillmentWorkflow`; free place, choice stock, coupon use and spent points; stop waiting prints through the event; refund what is left; then Medusa's `cancelOrderWorkflow`, which frees the dish stock and whose own refund our provider refuses; `reversed` rows for what is still open; state, message, `shop.order.ended`. The customer hears it once. An order that had been received: `order_cancelled` (`order_cancelled_short` when that one is off). An order that was never received: `order_unpaid` for its last attempt, and nothing when that attempt already gave it, so the final cancel of an expired order is silent (M18). Without a usable address `order_cancelled_sms` follows the same two cases. For staff it raises `order_cancelled`, once per order. A refused or unanswered refund: "cancel requested" with the alert `refund_failed`. Only waiting for Mollie's hour: no alert, and `sync-payments` ends it. A customer may cancel only while unpaid; staff in every state that `ORDER_STEPS` allows.
   - **Waits for**: T036, T047
-  - **Done when**: it can start again from every step, and scenarios 29, 30 and 33 can be followed
+  - **Done when**: it can start again from every step, scenarios 29, 30 and 33 can be followed, and the test has a received order that gives one mail, an unpaid order cancelled by the customer that gives one, and an expired order that `end-unpaid` cancels without a second one
 
 - [ ] **P02-T050** [P] (A) Preparing and ready
   - **Files**: `medusa/workflows/orders/start-preparing.ts`, `orders/make-ready.ts`, `orders/make-ready.test.ts`
   - **Lines**: FR-025
   - **Rules**: M5, M16, M19
-  - **Builds**: `start-preparing`. `make-ready`: adds a missing reservation, `createOrderFulfillmentWorkflow` for all lines with the deposit, `use-choice-stock`, state, messages `order_ready` and SMS. Both answer `already_done` with person and time.
+  - **Builds**: `start-preparing`. `make-ready`: adds a missing reservation, `createOrderFulfillmentWorkflow` for all lines with the deposit, `use-choice-stock`, state, messages `order_ready` and `order_ready_sms`. Both answer `already_done` with person and time.
   - **Waits for**: T036, T038
   - **Done when**: a dish that got a stock number after the order can become ready
 
@@ -436,23 +446,23 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/orders/hand-over.ts`, `orders/record-cash.ts`, `orders/not-picked-up.ts`, `orders/hand-over.test.ts`
   - **Lines**: FR-025, FR-026, Paying
   - **Rules**: M5, M6, M16, M19
-  - **Builds**: `hand-over` for one or several: closes an open online payment first and books it when it was paid; `record-cash` with `capturePaymentWorkflow`, person and time, also for an open difference; `markOrderFulfillmentAsDeliveredWorkflow`; points final. Several: each order in its own lock, those that no longer qualify are named. `not-picked-up`: only after the pickup time; frees the time, keeps the dish stock; points by FR-015; `reversed` rows for an order that was to be paid in the shop. Picked up after all: a new sale row, points taken again, a shortage shown.
+  - **Builds**: `hand-over` for one or several: closes an open online payment first and books it when it was paid; `record-cash` with `capturePaymentWorkflow`, person and time, also for an open difference; `markOrderFulfillmentAsDeliveredWorkflow`; points final; the message `order_finished`. Several: each order in its own lock, those that no longer qualify are named. `not-picked-up`: only after the pickup time; frees the time, keeps the dish stock; points by FR-015; `reversed` rows for an order that was to be paid in the shop. Picked up after all: a new sale row, points taken again, a shortage shown.
   - **Waits for**: T041, T050
   - **Done when**: money check 8 can be followed in the code
 
 - [ ] **P02-T052** [P] (A) Delay, move, days, stop and start
-  - **Files**: `medusa/workflows/orders/delay-order.ts`, `orders/move-order.ts`, `orders/close-day.ts`, `orders/reopen-day.ts`, `orders/switch-ordering.ts`, `orders/move-order.test.ts`
+  - **Files**: `medusa/workflows/orders/delay-order.ts`, `orders/move-order.ts`, `orders/close-day.ts`, `orders/reopen-day.ts`, `orders/switch-ordering.ts`, `orders/move-order.test.ts`, `orders/switch-ordering.test.ts`
   - **Lines**: FR-016
   - **Rules**: M5, M14
-  - **Builds**: `delay-order`: 15 minutes later when that lies in the hours, is not past and has a place. `move-order`: any offered time; a full one after a second confirmation, saved as over the limit with person; a preorder keeps its day unless the owner confirms. `close-day` with reason and person, and the orders of that day; `reopen-day`. `stop-ordering` and `start-ordering`. Each sends its message and event.
+  - **Builds**: `delay-order`: 15 minutes later when that lies in the hours, is not past and has a place; queues `order_delayed_sms`. `move-order`: any offered time; a full one after a second confirmation, saved as over the limit with person; a preorder keeps its day unless the owner confirms. When `ordering.vatDay` is `pickup_day` and the tax day changes, `reversed` rows on the old day and `sale` rows on the new one, both with this move as their source. `close-day` with reason and person, and the orders of that day; `reopen-day`. `stop-ordering` and `start-ordering` are the only way to change `ordering.enabled`: under a fresh read of the setting, with a `setting_version`, person, the reason when it is given, and `already_done` the second time. A stop counts for the site only; the owner may still enter an order, and a placed order can still be paid. P28 builds the address and the switch. `close-day`, `reopen-day`, `stop-ordering` and `start-ordering` send `shop.settings.changed`; delay and move send `shop.order.changed`.
   - **Waits for**: T032, T038
-  - **Done when**: a delay asked twice at once moves the order once
+  - **Done when**: a delay asked twice at once moves the order once, and after a stop `place-order` refuses the site with `ordering_off` and lets the owner's entry through
 
 - [ ] **P02-T053** (A) Changing an order
   - **Files**: `medusa/workflows/orders/preview-change.ts`, `orders/change-order.ts`, `orders/settle-difference.ts`, `orders/change-order.test.ts`
   - **Lines**: FR-049, FR-050
   - **Rules**: M13, M19
-  - **Builds**: `change-order`, owner only, in `waiting_for_payment`, `received` and `preparing`: preview with key; `close-attempt`; Medusa's order edit (`beginOrderEditOrderWorkflow`, `orderEditAddNewItemWorkflow`, `orderEditUpdateItemQuantityWorkflow`) with today's price for new dishes and the old price for existing ones; choice stock; our discounts on every line as `ITEM_ADJUSTMENTS_REPLACE`, written last; `confirmOrderEditRequestWorkflow`. Coupons and points stay, also below the minimum; an incomplete package loses its saving. Never `carry_over_promotions`. Then the three cases of the plan "After an order change". `change` rows and new line amounts. Then: unpaid online, a payment for the new amount, or received at zero; cash, a new cash payment; paid, a link or paying at pickup for more, `refund-order` for less. An error cancels the edit.
+  - **Builds**: `change-order`, owner only, in `waiting_for_payment`, `received` and `preparing`: preview with key; `close-attempt`; Medusa's order edit (`beginOrderEditOrderWorkflow`, `orderEditAddNewItemWorkflow`, `orderEditUpdateItemQuantityWorkflow`) with today's price for new dishes and the old price for existing ones; choice stock; our discounts on every line as `ITEM_ADJUSTMENTS_REPLACE`, written last; `confirmOrderEditRequestWorkflow`. Coupons and points stay, also below the minimum; an incomplete package loses its saving. Never `carry_over_promotions`. Then the three cases of the plan "After an order change". `change` rows and new line amounts. Then: unpaid online, a payment for the new amount, or received at zero; cash, a new cash payment; paid, a link or paying at pickup for more, `refund-order` for less. An amount to pay online queues `payment_link`; when the owner ticks that the customer gets the new details, `order_details` goes out. An error cancels the edit.
   - **Waits for**: T036, T040, T043, T047
   - **Done when**: money check 6 and scenarios 23 and 24 can be followed for more, less, zero and equal
 
@@ -460,7 +470,7 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/orders/enter-order.ts`, `orders/change-contact.ts`, `orders/enter-order.test.ts`
   - **Lines**: FR-049, FR-050
   - **Rules**: M5, M17
-  - **Builds**: `enter-order`, owner only: a cart through `make-cart`, `add-dish`, `add-package`, `add-coupon`, `set-points`, `set-details`, then `place-order` with the owner as person and channel `staff`; a full time after a confirmation; paid in the shop or by a link. `change-contact`: name, phone, email with `updateOrderWorkflow`, under the order's lock, with the old and new field names in the log, not the values.
+  - **Builds**: `enter-order`, owner only: a cart through `make-cart`, `add-dish`, `add-package`, `add-coupon`, `set-points`, `set-details`, then `place-order` with the owner as person and channel `dashboard`, also while online ordering is stopped; a full time after a confirmation; paid in the shop or by a link, which queues `payment_link`. `change-contact`: name, phone, email with `updateOrderWorkflow`, under the order's lock, with the old and new field names in the log, not the values.
   - **Waits for**: T031, T039, T040
   - **Done when**: an entered order cannot be told from one of the site, except by its channel and person
 
@@ -468,26 +478,18 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Files**: `medusa/workflows/orders/order-points.ts`, `orders/order-points.test.ts`
   - **Lines**: FR-012
   - **Rules**: M6, M15, M16, M18
-  - **Builds**: today's `OrderLedgerReconciler` as one function. It gets state, paid or not, refunded part and settings from the caller, so it waits for no order workflow. From those it gives what an order should have earned and spent, and writes the difference with a key per cause. Pending until pickup, value of a point as saved on the order, taken back after a cancel by the setting. Used at received, picked up, not picked up, refund, cancel, expiry and late payment. Alerts for a shortage and a balance below zero.
+  - **Builds**: today's `OrderLedgerReconciler` as one function. It gets state, paid or not, refunded part and settings from the caller, so it waits for no order workflow. From those it gives what an order should have earned and spent, and writes the difference with a key per cause. Pending until pickup, value of a point as saved on the order, taken back after a cancel by the setting. Used at received, picked up, not picked up, refund, cancel, expiry and late payment. Alerts `points_short` and `points_negative`, and `points_failed` or `points_skipped` when an entry could not be written or the lock was not free.
   - **Waits for**: T017, T034
   - **Done when**: every state of `OrderLifecycleClassifier` has a test with the same answer as today
 
 ## Group 5: Proof
-
-- [ ] **P02-T056** [P] (B) Start data for looking at the shop
-  - **Files**: `medusa/start-data/110-dish-details.ts`, `start-data/120-choices.ts`, `start-data/130-packages.ts`, `start-data/140-coupons.ts`, `start-data/150-orders.ts`
-  - **Lines**: SC-002
-  - **Rules**: M1
-  - **Builds**: loaders for the tables that this part fills, from the invented lists of P01: details, terms, choices, packages, coupons, points and orders in every state. Orders are made through `place-order` and the order steps, with the pretend Mollie.
-  - **Waits for**: T049, T051, T052
-  - **Done when**: every order state can be seen after one local start, and a second start adds nothing
 
 - [ ] **P02-T057** (B) Setting for the workflow tests
   - **Files**: `tests/money/setup.ts`, `tests/money/shop.ts`, `tests/money/mollie.ts`, `tests/money/together.ts`
   - **Lines**: SC-006
   - **Rules**: M2
   - **Builds**: for Vitest: an empty database, a started Medusa as server and as worker, dishes and people for tests, paying and refusing in Mollie's test mode, sending a message twice, late or not at all, stopping the worker halfway, and starting many requests at one moment. It refuses a live key.
-  - **Waits for**: T042
+  - **Waits for**: T042, P01-T013, P01-T017
   - **Done when**: a test of T058 or T059 needs no set-up of its own
 
 - [ ] **P02-T058** (A) Money checks 1 to 4
@@ -507,11 +509,11 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Done when**: each scenario number stands in the name of a test
 
 - [ ] **P02-T060** [P] (B) Fifty people at once
-  - **Files**: `tests/load/ordering.js`, `tests/load/check-after.ts`
+  - **Files**: `tests/load/ordering.js`, `tests/load/check-after.ts`, on the shared base of P01-T019
   - **Lines**: SC-006
   - **Rules**: M5, M14, M19
   - **Builds**: a k6 script on the addresses of store-api.md, with the site key: 50 people fill a cart and order at the same moment, for times with few places and a dish with few portions, half online and half in the shop. Afterwards a check: no order lost or double, no time over its limit, no portion too many, no server error.
-  - **Waits for**: T044
+  - **Waits for**: T044, P01-T019
   - **Done when**: the check counts orders, bookings, reservations and payments against each other
 
 ## Group 6: Second reading
@@ -521,13 +523,25 @@ Longest chain, 18 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T039, T
   - **Lines**: FR-025, FR-026, FR-050
   - **Rules**: M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19
   - **Builds**: reads each workflow line by line next to the source of Medusa 2.25.5 and its Stripe provider: order of steps, fields, locks, undo. For each step the question "what if it stops here". Checks the table "Checked against Medusa" again, and the four checklists.
-  - **Waits for**: T055, T056, T058, T059, T060
+  - **Waits for**: T055, T058, T059, T060
   - **Done when**: every rule has a verdict with file and line
 
 - [ ] **P02-T062** (A) Fixing the findings and handing over
   - **Files**: the files named in the findings, each by its own builder
   - **Lines**: FR-050
   - **Rules**: M5
-  - **Builds**: every finding, also the smallest (C22), then R reads the changes. The lead gets the list of workflows with their input and problems for the parts that wait, and the list of differences for the owner.
+  - **Builds**: every finding, also the smallest (C22), then R reads the changes. A finding in something that another part already uses is changed there in the same merge. The lead gets the list of workflows with their input and problems, and the list of differences for the owner. After this merge the parts that use this one are merged into `nextjs-shop`.
   - **Waits for**: T061
   - **Done when**: R has no finding left
+
+## Group 7: Start data
+
+T056 is merged after P10-T028, and so after T062. T061 does not wait for it.
+
+- [ ] **P02-T056** [P] (B) Start data for looking at the shop
+  - **Files**: `medusa/start-data/150-orders.ts`
+  - **Lines**: SC-002
+  - **Rules**: M1
+  - **Builds**: the loader for orders in every state, with their points, from the invented lists of P01. Dishes, terms, choices, packages and coupons are there already: P10 loads them with the numbers 110 to 149 (P10-T028). Orders are made through `place-order` and the order steps, with the pretend Mollie.
+  - **Waits for**: T049, T051, T052, P01-T012, P01-T013, P10-T028
+  - **Done when**: every order state can be seen after one local start, a second start adds nothing, and R has read it at its own merge

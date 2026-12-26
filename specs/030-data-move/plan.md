@@ -31,7 +31,7 @@ Refused, with numbers, in research.md: ready migrators with 1 star to 67 downloa
 1. A copy of the old database and photos is put on the lead's computer or the new server. It waits for the owner's word; until then the invented old shop of the try-out is used.
 2. The old shop starts from the copy with everything outside closed: no mail, no internet, no jobs.
 3. The export writes one file per row of the table below. It checks itself first: each order must add up on its own.
-4. New databases from the template. Mode `test` (P01), so nothing leaves. The bus for events is replaced during the script, and jobs are off with the setting of the switch.
+4. New databases from the template. Mode `test` (P01), so nothing leaves. The bus for events is replaced during the script, and jobs are off with `running.jobsStopped`.
 5. The writers run in the order of the table. Each reports read, written, skipped with the reason.
 6. The comparison reads both shops apart from the scripts that wrote, with own queries.
 7. A mistake: fix the script, start again at 4. Nobody repairs the new database by hand.
@@ -42,18 +42,18 @@ Seen in the code on 26 December 2026. The number is the row in data-move.md.
 
 | Row | In the old shop | Watch out for |
 | --- | --- | --- |
-| 1 | Options of ACF (`options_*`), WooCommerce and plugins; post type `mino_pickup_closure` | Keys are locked with WordPress' own salts, so read them inside the old shop. In the new one they are locked again |
+| 1 | Options of ACF (`options_*`), WooCommerce and plugins; post type `mino_pickup_closure` | Keys are locked with WordPress' own salts, so read them inside the old shop. In the new one they are locked again, with the new main key. The pages chosen today, also the welcome page and "Over ons", go to Payload's `page-links`; logo and photo of the business to `company.logo` and `restaurant.photo` |
 | 2 | `attachment`, folders of FileBird (`fbv`, `fbv_attachment_folder`), focus points, alternative texts, logos, drawings as SVG | Folders in folders; location data goes away; the old address stays findable |
 | 3 | Products, `product_cat`, `product_tag`, allergens, ingredients, diets, product fields, order of lists, linked extras, id that Google knows | `metadata.google_id` must stay equal (FR-060). Prices with dates come from the backups of the last 30 days |
 | 4 | `mino_option_group`, the choices per product, own price or stock per dish | The short name of a choice is in old orders and favourites |
 | 5 | `mino_bundle` | Address, price rule, id for Google |
 | 6 | Pages, posts and `mino_knowledge_base`, `faq`, `quote`, `logo`, menus, `mino_menu_design`, rows of the Redirection plugin, `mino_former_page_addresses`, `mino_former_category_addresses`, search titles (`_wds_title`, `_wds_metadesc`, `wds_taxonomy_meta`), topics | 26 blocks; drafts, passwords and planned dates; addresses of printed QR codes |
-| 7 | `users` with role customer, `billing_*`, `mino_addresses`, `mino_wishlist`, `mino_preferences_*`, `mino_confirmed_email`, `social_users` (Google sign-in), open links `mino_link_*` | A Google sign-in keeps its Google number. The old shop has no time or text of consent for saved allergens. See "Saved allergens" |
+| 7 | `users` with role customer, `billing_*`, `mino_addresses`, `mino_wishlist`, `mino_preferences_*`, `mino_confirmed_email`, `social_users` (Google sign-in), open links `mino_link_*` | A Google sign-in keeps its Google number. The billing address becomes the default address when the address book has none. Links to undo a change of address move with their old hash. The old shop has no time or text of consent for saved allergens. See "Saved allergens" |
 | 8 | `shop_coupon` with use per person | Use counts over account, email and phone (M15), so it is counted from the orders, and compared with the old counter |
-| 9 | Orders with their fields `_mino_*`, notes, WooCommerce's origin fields, `_mino_order_origin`, `_mino_pickup_collector_name` and `_phone`, order key | The old order key becomes the access key, so old links work |
+| 9 | Orders with their fields `_mino_*`, notes, WooCommerce's origin fields, `_mino_order_origin`, `_mino_pickup_collector_name` and `_phone`, order key | The old order key becomes the access key, so old links work. The mark `_mino_account_opt_in` becomes "wants an account" on `order_record` |
 | 10 | Mollie's number per order, refunds, `_mino_reported_payments` | Never call Mollie to pay or refund; only read |
 | 11 | `mino_loyalty_entry`, a customer's older list `mino_loyalty_ledger`, points that do not count yet, value of a point per order | The older list only when it was not taken over yet (`_mino_loyalty_migrated`) |
-| 12 | Reviews in comments, `_mino_review_request_*`, `mino_suppression`, `_mino_marketing_*`, `mino_newsletter_signups`, stock alerts of WooCommerce, refused measuring | See "Refusals" below |
+| 12 | Reviews in comments, `_mino_review_request_*`, `mino_suppression`, `_mino_marketing_*`, `mino_newsletter_signups`, stock alerts of WooCommerce, refused measuring | See "Refusals" below. An open signup keeps its old link: the hash of the whole old `mino_nieuwsbrief` code is made inside the old shop, because the code is signed with WordPress' own key |
 | 13 | Table `mino_form_entries`, workflow fields | Fields that new forms do not ask stay readable |
 | 14 | Staff in WordPress and in the Telegram settings, `mino_admin_action`, `mino_telegram_forum_topics`, `_mino_chat_messages` | Each person gets an invitation and sets password and second step before the evening |
 | 15 | Tables `mino_print_stations`, `mino_print_jobs` | Station id and hash of the key unchanged |
@@ -65,11 +65,11 @@ Choices with stock also have rows in `mino_option_allocations`: they become rese
 
 ## Refusals
 
-The old shop keeps no address of someone who refused, only a hash: HMAC with SHA-256 over the cleaned address, with an own key from the option `mino_suppression_hash_key`. The address cannot be found back. So the new `email_key` must use **the same key and the same cleaning**: spaces around it off, small letters. The old shop has such refusals for email only. The key moves as a secret, and one task compares the hash of every known customer in both shops.
+The old shop keeps no address of someone who refused, only a hash: HMAC with SHA-256 over the cleaned address, with an own key from the option `mino_suppression_hash_key`. The address cannot be found back. So the new `email_key` must use **the same key and the same cleaning**: spaces around it off, small letters (`personKeys`, `lib/person-key.ts` of P02). The old shop has such refusals for email only. The key moves as a secret of the environment, never in a file of the repository, and one task compares the hash of every known customer in both shops.
 
 ## Saved allergens
 
-The old shop saves them without a moment of consent (seen in `src/Customer/Preferences.php`; only the newsletter has one). FR-003 allows saving only after clear consent, and FR-074 says everything moves. Leaving them out would silently take away a warning that people count on. So they move, without a time of consent, and keep warning. At the first visit to the account the customer is asked: yes writes time and text, no deletes them. The owner decides this before the first rehearsal; the question on the screen belongs to P14.
+The old shop saves them without a moment of consent (seen in `src/Customer/Preferences.php`; only the newsletter has one). FR-003 allows saving only after clear consent, and FR-074 says everything moves. Leaving them out would silently take away a warning that people count on. So they move, without a time of consent, and keep warning. At the first visit to the account the customer is asked: yes writes time and text, no deletes them. This is decided, and it stands on the owner's list of differences. The question on the screen is built by P14.
 
 ## Order states
 
@@ -89,7 +89,7 @@ Medusa's own states follow the table in money-rules.md, also for old orders. So 
 ## Money
 
 - Line amounts, VAT and discounts are taken from the old order and never calculated again. The tax line gets the exact rate, with the real rate and old cents in its `data` (data-move.md).
-- `amount_row` gets sales, refunds and chargebacks on their own days, per VAT rate and for goods and deposit apart. The comparison adds these rows up against the old order.
+- `amount_row` gets sales, refunds and chargebacks on their own booked days, with the tax day that today's rule gives: the day of ordering for a sale, the booked day for a refund or chargeback, per VAT rate and for goods and deposit apart. The comparison adds these rows up against the old order.
 - Orders of which the old parts do not add up are known before the first writer starts. Each gets a written decision of the lead, and of the owner when it changes an amount.
 
 ## The comparison

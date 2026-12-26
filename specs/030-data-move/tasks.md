@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
 
-The lead does this part. Scripts, copies and reports stand in the private folder, outside git, and have no tests (C36). "Row" is the row in [data-move.md](../001-nextjs-shop/contracts/data-move.md). Until the owner gives the word for a copy of the live data, everything runs on the invented old shop. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met.
+The lead does this part. Scripts, copies and reports stand in the private folder, outside git, and have no tests (C36). "Row" is the row in [data-move.md](../001-nextjs-shop/contracts/data-move.md). Until the owner gives the word for a copy of the live data, everything runs on the invented old shop. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met. A number with L is a task in the overall [tasks.md](../001-nextjs-shop/tasks.md).
 
 ## Ground
 
@@ -16,7 +16,7 @@ The lead does this part. Scripts, copies and reports stand in the private folder
   - Files: private `write/base`, `export/base`, `compare/base`
   - Holds: empty databases from a template; events, messages, jobs and outside calls closed; the report read, written, skipped with the reason; a list from old to new number; stop at the first unknown thing
   - Lines: FR-075, FR-076
-  - Waits for: P30-T001, P01-T005, P01-T009, P02, P06
+  - Waits for: P30-T001, P01-T005, P01-T009, P02-T001, P02-T002, P02-T003, P02-T004, P02-T005, P02-T006, P02-T007, P02-T008, P02-T009, P02-T010, P02-T011, P02-T012, P02-T013, P06-T017
   - Done when: an empty run gives an empty report, and a run that tries to send something stops
 - [ ] **P30-T003** [P] Keep the list of emergency changes in the current shop.
   - Files: `specs/030-data-move/emergency-changes.md`
@@ -32,8 +32,8 @@ Each task makes one export and one writer.
 - [ ] **P30-T004** [P] Settings, opening hours, closed days (row 1).
   - Files: private `export/01`, `write/01`
   - Lines: Closed days, days with other hours, all settings
-  - Waits for: P30-T002, P03
-  - Done when: each setting of the inventory is written or named as "not used any more", and the values equal "Live values"
+  - Waits for: P30-T002, P03-T023
+  - Done when: each setting of the inventory, also the ones under "Also in use, missing above" and the fields of data-model.md "Settings", is written or named as "not used any more"; the chosen pages stand in Payload's `page-links`; and the values equal "Live values"
 - [ ] **P30-T005** [P] Photos with folders, logos and drawings (row 2).
   - Files: private `export/02`, `write/02`
   - Lines: Pages, articles, questions, menus, photos with folders, menu designs, legal texts
@@ -41,8 +41,9 @@ Each task makes one export and one writer.
   - Done when: every folder has its parent and photos, no file holds location data, and a second run copies only new files
 - [ ] **P30-T006** Terms, categories, dishes, stock, deposits and preorders (row 3).
   - Files: private `export/03`, `write/03`
+  - Holds: also the fields filled in inside Google for WooCommerce, from the list of L004, and the old number in `metadata.google_id`
   - Lines: Dishes, choices, stock, packages, categories, allergens, ingredients, diets, preorders, deposits
-  - Waits for: P30-T004, P30-T005
+  - Waits for: P30-T004, P30-T005, L004, P10-T003
   - Done when: each dish has its VAT rate, its order in the list, and the number that Google knows
 - [ ] **P30-T007** Prices with their dates (row 3).
   - Files: private `export/03-prices`, `write/03-prices`
@@ -53,7 +54,7 @@ Each task makes one export and one writer.
 - [ ] **P30-T008** Choice groups and packages (rows 4 and 5).
   - Files: private `export/04`, `write/04`, `export/05`, `write/05`
   - Lines: Dishes, choices, stock, packages, categories, allergens, ingredients, diets, preorders, deposits
-  - Waits for: P30-T006
+  - Waits for: P30-T006, P10-T006, P10-T012
   - Done when: group, dish and own price per dish give the same price as the old shop for every choice of every dish
 - [ ] **P30-T009** Pages, articles, questions, quotes, logos, menus, designs and legal texts (row 6).
   - Files: private `export/06`, `write/06`
@@ -68,9 +69,9 @@ Each task makes one export and one writer.
   - Done when: no redirect leads to another redirect, and the list for the check of SC-008 is made from it
 - [ ] **P30-T011** Customers with everything of their account (row 7).
   - Files: private `export/07`, `write/07`
-  - Holds: same address in another spelling stops the run; Google sign-in; old password hash; open links that are still valid; saved allergens as the plan says
+  - Holds: same address in another spelling stops the run; Google sign-in; old password hash; open links that are still valid, with their old hash; the billing address as default when the address book has none; saved allergens with an empty time of consent
   - Lines: Customers, addresses, sign-in methods, saved dishes, allergens to avoid, message choices; Quotes, partner logos, preferred pickup times, personal refusal of measuring
-  - Waits for: P30-T008
+  - Waits for: P30-T008, P14-T001, P14-T002
   - Done when: the old hash and the Google number stand where the sign-in providers read them, staff accounts do not become customers, and the rehearsal signs in with both
 - [ ] **P30-T012** Coupons with their use (row 8).
   - Files: private `export/08`, `write/08`
@@ -79,13 +80,13 @@ Each task makes one export and one writer.
   - Done when: someone who used the welcome offer is refused by account, by email and by phone, and each difference with the old counter is explained
 - [ ] **P30-T013** Orders (row 9).
   - Files: private `export/09`, `write/09`
-  - Holds: the table "Order states" of the plan; lines with choices, package and deposit; notes for staff and customer; history; origin; other collector; access key; line amounts
+  - Holds: the table "Order states" of the plan; lines with choices, package and deposit; notes for staff and customer; history; origin; other collector; access key; the mark "wants an account"; line amounts from the old order; `email_key` and `phone_key`
   - Lines: Orders with their numbers, notes, history, refunds and payment references; Name and phone of another collector on old orders, and form fields that new forms no longer ask; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T011, P30-T012
   - Done when: each order that adds up in the old shop is equal to the cent, and each that does not has a written decision
 - [ ] **P30-T014** [P] Payments, refunds and amounts (row 10).
   - Files: private `export/10`, `write/10`
-  - Holds: Medusa's payment, capture and refund records without a provider; `mollie_payment`, `refund_record`, `chargeback`, `amount_row`
+  - Holds: Medusa's payment, capture and refund records without a provider; `mollie_payment`, `refund_record`, `chargeback`, `amount_row` with booked day and tax day, for a sale the day of ordering
   - Lines: Orders with their numbers, notes, history, refunds and payment references; FR-077
   - Waits for: P30-T013
   - Done when: an old payment can be found by Mollie's number, what is left to refund is right, and Mollie was only read
@@ -96,10 +97,10 @@ Each task makes one export and one writer.
   - Done when: balance, points that do not count yet and next expiry are equal for every customer
 - [ ] **P30-T016** [P] Reviews, refusals, consent, signups and stock alerts (row 12).
   - Files: private `export/12`, `write/12`
-  - Holds: the old key for the hashes as a secret setting, and the plan's comparison of hashes
+  - Holds: the old key for the hashes as a secret of the environment, and the plan's comparison of hashes; for open signups the hash of the whole old `mino_nieuwsbrief` code, made inside the old shop
   - Lines: Marketing opt-outs with the key that makes them usable, newsletter consent, signups waiting for confirmation, stock alerts; reviews, also those waiting for approval
   - Waits for: P30-T013
-  - Done when: every refusal stops the same people as before, and a stop link of an old mail works
+  - Done when: every refusal stops the same people as before, and a stop link and a newsletter link of an old mail work
 - [ ] **P30-T017** [P] Form requests (row 13).
   - Files: private `export/13`, `write/13`
   - Lines: Form requests; Name and phone of another collector on old orders, and form fields that new forms no longer ask
@@ -161,13 +162,13 @@ Each task makes one export and one writer.
   - Files: private `copy/`, `reports/early`
   - Holds: only the move and the comparison, as soon as the tables are fixed, without the evening and without the way back; the questions that only real data can show: orders that do not add up, addresses in two spellings, unknown blocks, states and settings
   - Lines: FR-074, FR-075, FR-076
-  - Waits for: P30-T003 to P30-T022, P03, P04
+  - Waits for: P30-T003 to P30-T022, L005, P03-T023, P04-T002
   - Done when: the comparison is green, each decision about an old record is written down, and the time per step is known
 - [ ] **P30-T027** First rehearsal on a copy of the live data, on the owner's word.
   - Files: private `reports/first`, `specs/030-data-move/evening.md`
   - Holds: the whole evening without changing address records or the live shop; images from P01-T023; two runs from empty; sign-in with an old password and with Google; a paired station with its old key; an old order card; all jobs on for a day in the mode `test` without a second message, print or statistic; new orders of every kind; the way back; time of every step
   - Lines: FR-074, FR-075, FR-076, FR-077, FR-078, FR-081, SC-003
-  - Waits for: P30-T025, P30-T026, all other parts merged, the final round green
+  - Waits for: P30-T025, P30-T026, L005, L031
   - Done when: both runs are equal and green, and each surprise has a changed script or step
 - [ ] **P30-T028** [P] Second rehearsal, with a new copy.
   - Files: private `reports/second`, `specs/030-data-move/evening.md`
@@ -200,7 +201,7 @@ Each task makes one export and one writer.
   - Files: `.github/workflows/deploy-theme.yml` (no start by a push), private `reports/evening`
   - Holds: `evening.md`, step by step, starting with the change of the old deploy; all counts and the comparison; the jobs that were missed, in the order of switch-plan.md; the branch merged into `release`, and after the opening `SHOP_LIVE` on, so releases of P29 work
   - Lines: FR-074, FR-076, FR-077, FR-078, FR-079, SC-003, SC-010
-  - Waits for: P30-T028, P30-T029, P30-T030, P30-T031
+  - Waits for: P30-T028, P30-T029, P30-T030, P30-T031, L036
   - Done when: the comparison is green, the real payment was refunded, all open payments of both shops are booked, and ordering opened between 21:00 and 12:00 the next day by the owner's word
 - [ ] **P30-T033** [P] Keep the way back ready for 7 days.
   - Files: private `reports/week`
@@ -225,11 +226,11 @@ Each task makes one export and one writer.
 | Together | Tasks |
 | --- | --- |
 | First | T001, T003 |
-| When P01, P02 and P06 are merged | T002, T024 |
+| After P02-T001 to T013 and P06-T017 | T002; T024 waits for T001 only |
 | Then | T004, T005, T017, T022 |
 | Then, by one person in this order | T006, T007, T008, T009, T010, T011, T012, T013 |
 | Then | T014, T015, T016, T018, T019 |
 | Then | T020, T021, then T023, then T025 |
 | As soon as T003 to T022 are done | T026 |
-| After the final round | T027, then T028 and T030, then T029 and T031 |
+| After L031, the final round | T027, then T028 and T030, then T029 and T031 |
 | Last | T032, then T033 and T034, then T035 |

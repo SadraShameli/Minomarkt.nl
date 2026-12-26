@@ -14,7 +14,8 @@ shop/
 ├── apps/web/         package.json, tsconfig.json, next.config.ts, src/environment.ts, src/proxy.ts,
 │                     src/app/(site)/layout.tsx, src/app/(site)/page.tsx, src/app/internal/{alive,state}/route.ts
 ├── apps/render/      package.json, tsconfig.json, src/
-├── packages/*/       package.json, tsconfig.json, src/index.ts for shared, money, print, connector, emails, theme
+├── packages/*/       package.json, tsconfig.json for shared, money, print, connector, emails, theme;
+│                     src/index.ts in each, except shared: it opens each file by its own path
 ├── packages/shared/src/mode.ts
 ├── tests/            browser/ (config, fixtures, pages), load/, flows.ts
 └── infra/            local/, start-data/, final-round/, docker/, redis/
@@ -43,13 +44,13 @@ No shadcn and no Payload screen is in this part.
 
 ## Contracts it follows
 
-[shared-types.md](../001-nextjs-shop/contracts/shared-types.md) for the rules of `packages/shared`, [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) for what is closed, "Folder" and "How it fits together" in the overall plan.
+[shared-types.md](../001-nextjs-shop/contracts/shared-types.md) for the rules of `packages/shared`, [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#internal-addresses) for the internal addresses and the render service, [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md#jobs) for the job `worker-state`, [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) for what is closed, "Folder" and "How it fits together" in the overall plan.
 
 ## Decisions
 
 **Settings to start.** `medusa-config.ts` uses `require` and `module.exports`. Payload's commands run with `--disable-transpile`. `baseUrl` is in no `tsconfig.json`. All three come from the trial in research.md.
 
-**Three modes.** `SHOP_MODE` is `local`, `test` or `live`. Without it the shop is `test`. `packages/shared/src/mode.ts` is the only place that answers "may this leave the shop", and every provider asks it before it calls outside. P29 checks that they do (FR-086).
+**Three modes.** `SHOP_MODE` is `local`, `test` or `live`. Without it the shop is `test`. `packages/shared/src/mode.ts` is the only place that answers "may this leave the shop", with `mayLeave(service, receiver?)`, and every provider asks it before it calls outside. P29 checks that they do (FR-086).
 
 | Goes outside | `local` | `test` | `live` |
 | --- | --- | --- | --- |
@@ -71,11 +72,13 @@ No shadcn and no Payload screen is in this part.
 
 **Alive and state are two questions.** The health check of a container asks only whether the program runs: Medusa's own `/health`, and `GET /internal/alive` on the site and the render service. It never asks the database or Redis. Otherwise a short restart of the database would make every program unhealthy, and the hosting would replace them all. `GET /internal/state` gives the commit of the image and whether the database and Redis answer. It is for the release and the watching (P29). Both `/internal` addresses need the header `x-site-key`, as every internal address (P03), and are not reachable from the internet.
 
-**State of the worker.** Medusa loads no routes in the mode `worker` (read in `dist/loaders/index.js` of 2.25.5: `loadEntrypoints` stops there), so only `/health` answers. A small job writes the worker's commit in Redis every minute, with an end after 3 minutes. That also shows that the worker really runs jobs.
+**State of the worker.** Medusa loads no routes in the mode `worker` (read in `dist/loaders/index.js` of 2.25.5: `loadEntrypoints` stops there), so only `/health` answers. The job `worker-state` writes the worker's commit in Redis every minute, with an end after 3 minutes. That also shows that the worker really runs jobs. It is the only job without P04's `defineJob`, because it must also run while `running.jobsStopped` is on.
 
 **Local addresses.** A small gateway gives the site and the dashboard each an own port on `https://localhost`. HTTPS is needed because the cookies are `__Host-` cookies. It uses `mkcert`, as the current shop does, when that is installed. Without it, it makes its own certificate and the browser shows a warning once.
 
-**Start data.** `infra/start-data/data/` holds invented dishes, choices, packages, customers, orders and pages as plain typed lists. A runner loads files called `start-data/<number>-<name>.ts` that stand with the module or collection they fill. P01 writes the lists, the runner and the loaders for Medusa's own records. The part that owns a table writes the loader for it. So P01 waits for nobody.
+**Start data.** `infra/start-data/data/` holds invented dishes, choices, packages, customers, orders and pages as plain typed lists. A runner loads files called `start-data/<number>-<name>.ts` that stand with the module or collection they fill. P01 writes the lists, the runner and the loaders for Medusa's own records. The numbers divide the work: 010 to 099 are P01's, 110 to 149, the catalogue with choices, packages and coupons, P10's, and 150 and on, the orders, P02's. Region, tax region, pickup way, stock location, sales channel and the hidden products are no start data: `migration-scripts/shop-base.ts` of P02 makes them once in every shop. P01 waits for nobody.
+
+**Files that are made.** Some files are made from others and are not in git: the lists of P06 and the receipt stylesheets of P18. One turbo step, `make-files`, makes them all. A package or app joins by having a script `make-files` in its own `package.json`. The step runs before every local start, in the image build before the programs are built, and before the type check of the final round. So nobody changes `start.ts` or a Dockerfile to add one.
 
 **The final round.** `bun run final-round` starts only when the file `.claude/final-round` exists, which only the lead makes. It is the same lock the hook uses. It runs the parts of quickstart.md, keeps the result per part, and can run only the failed parts again.
 
@@ -95,7 +98,7 @@ No shadcn and no Payload screen is in this part.
 | Fault | Handling |
 | --- | --- |
 | Port taken | Free ports are chosen once and kept in `.env.local`, which git ignores |
-| Render gets a very large page, or one that never finishes | 20 seconds and 10 MB at most, 2 at a time, others wait; then a clear error. Chromium starts again after 100 files or a crash |
+| Render gets a very large page, or one that never finishes | 20 seconds, at most 10 MB of HTML and an answer of at most 40 MB, 2 at a time, others wait; then a clear error. Chromium starts again after 100 files or a crash |
 | Render is asked to open another address | Refused: it takes HTML or a path of the shop's own site, and opens nothing else |
 | Memory of Bun on Linux | Bun ignores its own memory limit there (technical-direction.md), so the container limit counts, with an automatic restart |
 | A page of the site is not ready to be drawn | Render waits for `data-ready`, and gives the text of `data-failed` as the error, as P24 needs |

@@ -8,16 +8,16 @@ It decides who may do what, and it does so in one place for the dashboard, Teleg
 
 - **Customers** notice only the limits on attempts, with a clear sentence.
 - **Staff** sign in with a password and a second step, see only what their role may use, and confirm what cannot be undone.
-- **Other parts** get ready functions: check a person, count an attempt, ask for a confirmation, write the log, read and save a setting.
+- **Other parts** get ready functions: check a staff member or a customer, count an attempt, ask for a confirmation, write the log, read and save a setting.
 
-It is part of the foundation. The pages for settings, staff and the log are P28. The accounts of customers are P14. The site's half of the content sign-in is P06.
+It is part of the foundation. The pages for settings, staff and the log are P28. The accounts of customers are P14; the check that a customer's session still counts is here. The site's half of the content sign-in is P06.
 
 ## Lines of this part
 
 | Lines | Where |
 | --- | --- |
 | FR-040, FR-067, FR-069 | [spec.md](../001-nextjs-shop/spec.md) |
-| All 37 lines of "Limits on attempts" | [plan.md](plan.md), "The 37 limits" |
+| All 40 lines of "Limits on attempts" | [plan.md](plan.md), "The 40 limits" |
 
 The work of the roadmap row "P03 Access" without a line of its own is here too: lists of open routes, roles, second step, action log and the store of settings. FR-041, FR-042 and FR-055 are finished by P28 and P23 on top of it.
 
@@ -61,6 +61,11 @@ The work of the roadmap row "P03 Access" without a line of its own is here too: 
 2. **Given** a saved key of an outside service, **When** anybody opens the page or the log, **Then** the key itself is never sent, only that there is one.
 3. **Given** an earlier version, **When** the owner puts it back, **Then** the content returns, the keys stay, and this is a new version.
 4. **Given** a key that can no longer be read, **When** a part asks for it, **Then** it gets "not readable", never an empty or wrong key.
+
+### Story 6: A customer who is signed out everywhere (P1)
+
+1. **Given** a customer with sessions on two devices, **When** they change their password or staff sign them out everywhere, **Then** the older sessions reach nothing of the account any more, at the next click.
+2. **Given** Medusa's own sign-in address for customers, **When** anybody calls it, also with the site key, **Then** it is refused.
 
 ## Edge cases
 

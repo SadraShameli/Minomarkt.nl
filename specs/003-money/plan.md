@@ -33,10 +33,10 @@ All under `shop/`. **A** and **B** are the two builders.
 packages/shared/src/                     A   (mode.ts is P01's, limits.ts is P03's)
 ├── values/          fixed values, ORDER_STEPS, staff actions, message kinds
 ├── shapes/          one file per subject: catalogue, choices, cart, amounts, pickup, order,
-│                    refund, receipt, staff
+│                    refund, receipt, staff, people, requests, measuring, report, site-settings
 ├── choices/         which groups show, and checking an answer
-├── settings/        one schema per group, with its start values
-├── problems.ts, events.ts, dates.ts, phone.ts
+├── settings/        one schema per group, with its start values, and groups.ts
+├── problems.ts, events.ts, dates.ts, phone.ts, cooling-off.ts
 packages/money/src/                      A
 ├── cents.ts, divide.ts, vat.ts, discounts.ts, packages.ts, points.ts
 ├── calculate-amounts.ts, refund-amounts.ts, change-amounts.ts, index.ts
@@ -58,39 +58,40 @@ apps/medusa/src/
 │   └── stock/       B     choice-stock.ts, dish-stock.ts
 ├── jobs/            B     expire-holds, end-unpaid, sync-payments, repair-orders; A  check-prices
 ├── api/wp-json/mollie/v1/webhook/, api/rules/money.ts, subscribers/payments/   B
-└── start-data/      B     loaders for the tables of this part
+└── start-data/      B     150-orders.ts; the catalogue with coupons, 110 to 149, is P10's
 tests/
 ├── carts/           B     the example carts, their runner, the reader of the current shop
 ├── money/           A and B, tests against a started Medusa
 └── load/ordering.js B
 ```
 
-The modules `documents`, `printing`, `people`, `reviews`, `requests`, `staff`, `telegram` are made here with tables and Medusa's generated functions only. After the merge of group 1 their service belongs to P18, P14, P21, P22, P03 and P17. A new column stays P02's work and goes through the lead. `packages/shared` has no `index.ts`: its `package.json` opens each file by its own path, so two parts never change one list.
+The modules `documents`, `printing`, `people`, `reviews`, `requests`, `staff`, `telegram` are made here with tables and Medusa's generated functions only. After the merge of group 1 their service belongs to P18 (`documents`, `printing`), P14 (`people`), P21 (`reviews`), P22 (`requests`), P03 (`staff`) and P17 (`telegram`). The services of `dish`, `choices` and `packages` go to P10, the one of `system` to P03 for settings and P04 for messages and jobs. A new column stays P02's work and goes through the lead. `packages/shared` has no `index.ts`: its `package.json` opens each file by its own path, so two parts never change one list.
 
 ## Functions of other parts that are called
 
-They are imported by path and name. No task waits for them: the paths are fixed in the plans of those parts, and nothing is type checked before the final round. This breaks the circle "P03 and P04 wait for the tables, the workflows need P03 and P04".
+They are imported by path and name. No task waits for them: the paths are fixed in [between-parts.md](../001-nextjs-shop/contracts/between-parts.md), and nothing is type checked before the final round. This breaks the circle "P03 and P04 wait for the tables, the workflows need P03 and P04".
 
 | Function | Path under `apps/medusa/src/` | Part |
 | --- | --- | --- |
 | `queueMessage`, `raiseAlert` | `workflows/messages/queue-message.ts`, `raise-alert.ts` | P04 |
-| `defineJob` | `jobs/lib/run-job.ts` | P04 |
+| `defineJob` | `lib/jobs/run-job.ts` | P04 |
+| `listen` | `lib/listen.ts` | P04 |
+| `isReached`, `countAttempt` | `api/limits/count.ts` | P03 |
 | `logAction` | `workflows/access/log-action.ts` | P03 |
 | `readSettings`, `readKey` | `modules/system/settings/read.ts` | P03 |
 | `mayLeave` | `packages/shared/src/mode.ts` | P01 |
 
 ## Who makes which workflow
 
-`workflows.md` names more workflows than this part makes. So nothing falls between two parts:
+Every table of [workflows.md](../001-nextjs-shop/contracts/workflows.md) names the maker of each workflow. This part makes the rows with P02:
 
-| Section of workflows.md | Made by |
+| Section of workflows.md | Of this part |
 | --- | --- |
-| Cart, Ordering and paying, `cancel-order` and refunds, Changing and entering orders, Order steps, Stock of choices, VAT by date | P02, all of it, with `set-vat-rate` |
-| `set-availability`, `return-availability`, `save-dish`, `set-offer`, `end-offer`, `save-version`, `restore-version`, `publish-planned`, `replace-photo` | P10. P02 gives it `requireVatRate`, `writePriceChange` and `writeVersion` |
-| `correct-points`, `expire-points`, `approve-review`, `answer-review`, `erase-person`, `export-person` | P21. P02 gives it the points service with lots |
-| `claim-orders` | P14 |
-| `take-request`, `handle-request` | P22 |
-| `add-note` (only in admin-api.md) | P16 |
+| Cart, Ordering and paying, `cancel-order` and refunds, Changing and entering orders, Stock of choices | All |
+| Order steps | All, with `stop-ordering` and `start-ordering`, except `set-day-hours` (P28) and `add-note` (P16) |
+| Dishes and customers | `set-vat-rate`. P10 gets the steps `require-vat-rate`, `write-price-change` and `write-version` |
+
+What other parts build on: P10 on those three steps, P21 on the points service with lots, P19 on `set-vat-rate`, for which it builds the address `/tax/rates`, P28 on `stop-ordering` and `start-ordering`, for which it builds the address `/ordering`, P13 on `coolingOff`.
 
 The addresses under `/store/shop` and `/admin/shop` belong to P12, P13, P14 and P16. The only address of P02 is Mollie's.
 
@@ -101,7 +102,7 @@ The addresses under `/store/shop` and `/admin/shop` belong to P12, P13, P14 and 
 | # | Rule | Today |
 | --- | --- | --- |
 | A1 | Gross of a line = (dish price + prices of its choices) x amount | `ProductOptionsPipeline::applyPriceDeltas` |
-| A2 | Order of discounts: amount per product, percentages, then fixed amounts and points. Within a kind: **the order in which they were added** | `sort_coupons_callback`, `class-wc-cart-totals.php`, with "sequential" on. M10 says "smallest first" for fixed amounts; see "Reported to the lead", 10 |
+| A2 | Order of discounts: amount per product, percentages, then fixed amounts and points. Within a kind: **the order in which they were added** (M10) | `sort_coupons_callback`, `class-wc-cart-totals.php`, with "sequential" on |
 | A3 | Amount per product: amount x pieces, never more than what is left of the line | `apply_coupon_fixed_product` |
 | A4 | Percentage: per line rounded **down** on what the earlier discounts left. Then the percentage of the whole, rounded **half down**; the missing cents go one per piece, dearest dish first, equal prices in cart order | `apply_coupon_percent`, `apply_coupon_remainder`, `wc_round_discount` |
 | A5 | Fixed amount and points: the amount divided by the pieces of all lines with a price, rounded down, per piece, at most what is left; repeat with the rest; the last cents one per piece in the order of A4 | `apply_coupon_fixed_cart` |
@@ -123,7 +124,7 @@ The addresses under `/store/shop` and `/admin/shop` belong to P12, P13, P14 and 
 
 ## Cart notes
 
-Medusa has no fields for these. They are one zod schema, `CartNotes`, in the cart's `metadata.shop`: chosen time (day, start, end), way of paying, points wanted, `discountOrder` (codes and the word `points`, in the order they were added), remembered welcome offer, removed lines for the undo with the coupons of that moment, confirmed that they collect it, notice of review requests, measuring choice, note.
+Medusa has no fields for these. They are one zod schema, `CartNotes`, in the cart's `metadata.shop`: chosen time (day, start, end), way and method of paying, points wanted, `discountOrder` (codes and the word `points`, in the order they were added), remembered welcome offer, removed lines for the undo with the coupons of that moment, confirmed that they collect it, notice of review requests, measuring choice, note.
 
 - Medusa copies cart metadata to the order. `place-order` moves the note to `order_note` and the rest to `order_record`, and leaves the order's metadata empty, so erasing a person has one place less.
 - Name and phone stand on the cart's address, email on the cart, as [data-model.md](../001-nextjs-shop/data-model.md) says.
@@ -150,7 +151,7 @@ Medusa turns an error into plain data when it passes from an inner to an outer w
 | --- | --- |
 | Time | The client has no setting for it and tries a 5xx answer three times. So each call races with 10 seconds. After that the result is `no_answer`, never "failed", because the request may still arrive |
 | Keys | `mino-pay:<attempt id>`, `mino-refund:<refund record id>`, `mino-return:<attempt id>` |
-| Finding back | Each payment and refund has its key in Mollie's `metadata`. Mollie forgets a key after an hour. So before a refund is sent, the provider reads the refunds of that payment and takes the one with the same key. For a payment that stays `creating` longer than 50 minutes the job looks in Mollie's list the same way |
+| Finding back | Each payment and refund has its key in Mollie's `metadata`. Mollie forgets a key after an hour. So before a refund is sent, the provider reads the refunds of that payment and takes the one with the same key. For a payment that stays `creating` longer than 50 minutes the job looks in Mollie's list the same way. A card payment without an answer is never sent again, because its token works once and is not stored: the job looks in the list at once, and when our key is not there the attempt is `failed` |
 | Refund number | The provider adds `{ key: number }` to `refunds` in the data it returns. Medusa stores that as `payment.data`. `refund-order` reads it from there and fills `refund_record` |
 | Closing | Our step `close-attempt` closes at Mollie itself and writes `canceled` or `replaced`. Medusa throws away what a provider answers to `deletePayment`, so the provider's own closing is only a second safety |
 | Where it may go | `mayLeave` of P01: pretend Mollie in `local`, only a `test_` key in `test` |
@@ -163,14 +164,14 @@ One pure function, `decidePayment`, answers for M3. Input: our attempt, the orde
 
 | Payment at Mollie | Order | Answer |
 | --- | --- | --- |
-| Paid, right amount, euro | Waiting or expired | Book. Expired: take place, stock, coupon and points again, over the limit when needed, with an alert |
+| Paid, right amount, euro | Waiting or expired | Book, with the alert `late_payment` for a time that is full or impossible. Expired: take place, stock, coupon and points again, over the limit when needed, with an alert |
 | Same, from an older attempt | Waiting or expired | Book this one, close the other |
-| Same | Received, to be paid in the shop | Book, cancel the cash payment, tell staff not to collect |
+| Same | Received, to be paid in the shop | Book, cancel the cash payment, tell staff not to collect (`paid_online_after_all`) |
 | Paid, amount of an open difference | Any open state | Book on the difference |
-| Paid | Already paid, or an old amount of a replaced attempt | Pay back, tell staff and customer |
-| Paid | Cancelled | Pay back, tell staff and customer |
+| Paid | Already paid, or an old amount of a replaced attempt | Pay back, tell staff (`payment_sent_back`) and customer (`payment_returned`) |
+| Paid | Cancelled | The same |
 | Paid | Cancel requested | Book it. The state stays, and `sync-payments` starts the cancel again, which refunds it |
-| Paid, any other difference in amount or currency | Any | Show, do not book |
+| Paid, any other difference in amount or currency | Any | Show, do not book (`payment_check`) |
 | Failed, cancelled, expired | Waiting | Mark the attempt; the hold goes on until its end |
 | Open, pending | Any | Nothing |
 | Unknown number | None | Save, answer 200, nothing else |
@@ -194,9 +195,9 @@ Medusa's `createOrUpdateOrderPaymentCollectionWorkflow` leaves three cases open.
 
 ## Checked against Medusa 2.25.5
 
-Paths are in `@medusajs/core-flows/dist` unless another package is named. "Yes" means the contract is right.
+Paths are in `@medusajs/core-flows/dist` unless another package is named. "Yes" means that Medusa works this way. "No" means that an earlier text counted on it; the contracts now say the other way, and the tasks follow them.
 
-| Contract says | Right | Source |
+| Point | Right | Source |
 | --- | --- | --- |
 | A workflow as a step skips its lock | Yes. Its waiting time is 0 without `timeout` | `locking/steps/acquire-lock.js:28`, `33` |
 | Order: VAT, coupons, `afterPromotionsApplied`, amount to pay | Yes | `cart/workflows/refresh-cart-items.js:176`, `207`, `227`, `232` |
@@ -223,8 +224,6 @@ Paths are in `@medusajs/core-flows/dist` unless another package is named. "Yes" 
 | `productVariantsUpdated` sees every price change | **No** | `product/workflows/update-products.js:332` writes prices itself |
 | A deposit line can stand without a dish record | **No** | `cart/steps/validate-shipping.js:53`, `tax/dist/services/tax-module-service.js:189`, `198` |
 
-For each "No" the tasks follow the proposal under "Reported to the lead".
-
 ## Hooks
 
 One file per row of [hooks.md](../001-nextjs-shop/contracts/hooks.md), one handler per hook.
@@ -240,32 +239,18 @@ One file per row of [hooks.md](../001-nextjs-shop/contracts/hooks.md), one handl
 | `createProductsWorkflow` `productsCreated`, `updateProductsWorkflow` `productsUpdated` | `products.ts` | P02-T026 |
 | `updateProductVariantsWorkflow` `productVariantsUpdated`, `createProductVariantsWorkflow` `productVariantsCreated` | `prices.ts` | P02-T026 |
 
-## Reported to the lead
+## Settled with the lead
 
-Not solved in this part. The tasks follow the proposal and change with the lead's answer. Medusa paths are in `@medusajs/core-flows/dist` unless another package is named; contracts are in `specs/001-nextjs-shop/`.
+The twenty faults that this part found are settled. The contracts now say what the tasks do.
 
-| # | Where | Fault and proof | Proposed text |
-| --- | --- | --- | --- |
-| 1 | `contracts/hooks.md:12` | "Refuses a start that does not come from Medusa's own refresh" breaks `make-cart`: `cart/workflows/create-carts.js:226` starts the same workflow for every new cart | "Refuses a code that is not on the cart yet, unless `add-coupon`, `restore-line` or the remembered offer put their marker in `additional_data`" |
-| 2 | `contracts/hooks.md:14` | `updateCartWorkflow` `validate` never sees `promo_codes`: `cart/workflows/update-cart.js:19` takes them out, and line 220 gives the hook the rest | "`createCartWorkflow` refuses `promo_codes`; both refuse another region or currency. Codes sent with a change of a cart are refused in `promotion-context.ts`" |
-| 3 | `contracts/hooks.md:16`, `contracts/workflows.md:149` | A tax provider lives in the Tax Module's container and cannot reach the module `ledger` by itself: `tax/dist/services/tax-provider.js:30` | "The hook reads `vat_rate` and passes the tax day and the percentage of each class; the provider only picks" |
-| 4 | `contracts/hooks.md:16` | With the pickup day as `vat_day`, another day leaves the old VAT lines: `cart/workflows/refresh-cart-items.js:173` makes new ones only for the lines passed to it | "`set-details` refreshes with `force_refresh` when the tax day changes" |
-| 5 | `contracts/hooks.md:17`, `18` | A change of a product writes prices without the variant hook: `product/workflows/update-products.js:332` | At `products.ts`: "Saves the version, and writes `price_change`" |
-| 6 | `contracts/workflows.md:14` | `acquireLockStep` waits 0 seconds by default (`locking/steps/acquire-lock.js:33`), so a second click gets an error instead of `already_done` | Add: "Every lock waits at most 30 seconds. `ownerId` is made inside a `transform`" |
-| 7 | `contracts/workflows.md:14` | `@mollie/api-client` 4.7.0 has no setting for a time limit and repeats a 5xx answer up to three times | "Our client stops waiting after 10 seconds. That is 'no answer', never 'failed'" |
-| 8 | `contracts/workflows.md:53` | A workflow cannot get `cannot_close` through Medusa: `payment/dist/services/payment-module.js:217` to `223` throws the provider's answer away | "The workflow closes the payment through our own step `close-attempt` first and marks the attempt. The provider's own closing is a second safety and returns nothing that counts" |
-| 9 | `contracts/workflows.md:68` | For nothing to pay a session is needed too: `cart/steps/validate-cart-payments.js:28` compares Medusa's unrounded total, which can be a tiny rest above zero | "`pp_system_default` for cash and for nothing to pay" |
-| 10 | `money-rules.md:18` (M10) | "Fixed amounts and points, smallest first" is not what the shop does with "sequential" on: WooCommerce 11.4.1, `class-wc-cart-totals.php:427`, compares the order of adding before the amount | "then fixed amounts and points, in the order in which they were added". That order must be kept on the cart |
-| 11 | `money-rules.md:15` (M7), `contracts/workflows.md:94` | "Medusa itself resumes" is blocked for 15 minutes after an interruption (`payment/dist/services/payment-module.js:24`), and Mollie forgets the key after an hour | Add: "An interrupted refund is tried again after 15 minutes. Before each try the provider looks for a refund with the same key in Mollie's `metadata`" |
-| 12 | `contracts/workflows.md:96` | The hook `paymentRefunded` passes no key and no refund number (`payment/workflows/refund-payment.js:212`) | Add: "finds its row by the keys of the refunds in the payment it gets; the provider keeps Mollie's number per key in the payment's data" |
-| 13 | `contracts/workflows.md:105` | Medusa leaves the old payment collection when a cash order becomes zero, or when an open difference becomes negative, and can make one for a rest below a cent: `order/workflows/create-or-update-order-payment-collection.js:81`, `92`, `104` | Add: "After the confirm we cancel a collection for which nothing is open any more, in whole cents" |
-| 14 | `data-model.md:32` | A deposit line without a dish record stops the order when it needs a shipping profile like the dishes (`cart/steps/validate-shipping.js:53`), and VAT rules hang on a product (`tax/dist/services/tax-module-service.js:198`) | "Variant of a hidden product, 'Statiegeld'" |
-| 15 | `data-model.md:119` | Today a separate deposit has no VAT (`src/ThirdParty/Woo/DepositFee.php`, `add_fee(..., false)`); the table knows only low and high | "A separate deposit has rate 0 in `order_line_amount` and `amount_row`, and no row in `vat_rate`" |
-| 16 | `data-model.md:100` | The welcome offer needs earlier paid orders by account, email or phone. `coupon_use` knows only orders with that coupon | Add to `order_record`: "`email_key`, `phone_key`" |
-| 17 | `roadmap.md:20` to `22` | A circle: P03 and P04 wait for tables of P02, and P02 calls `queueMessage`, `defineJob`, `logAction` and `readSettings` of P03 and P04 | "P02 merges its types and tables first. It calls the functions of P03 and P04 by the paths in their plans and does not wait for them" |
-| 18 | `contracts/workflows.md:130` | The section "Dishes and customers" has no owner per row, and `roadmap.md:20` does not name `set-vat-rate` | The table "Who makes which workflow" of this plan |
-| 19 | `specs/002-base/tasks.md:69` | Region, tax region, pickup way, location and hidden products are only made as local start data (`010-region.ts`). The live shop needs them too | "`migration-scripts/shop-base.ts` of P02 makes them once in every shop; `010-region.ts` is dropped" |
-| 20 | `technical-direction.md:15`, `research.md:191`, `242` | `@mollie/api-client` 4.7.0 calls itself "in maintenance mode" (`dist/types/Options.d.ts:25`). Its successor `mollie-api-typescript` 1.13.11 has 24 stars and 112,761 downloads a month | A fact for research.md. C3 is a reason to keep the decided one; only `modules/mollie/client.ts` imports it |
+| Subject | Stands in |
+| --- | --- |
+| The marker for a new coupon code, `promo_codes`, the tax day passed by the hook, `force_refresh`, prices written by `productsUpdated` | [hooks.md](../001-nextjs-shop/contracts/hooks.md) |
+| Waiting 30 seconds for a lock, `ownerId` inside a `transform`, no answer from Mollie after 10 seconds, `close-attempt`, a session for nothing to pay, trying a refund again after 15 minutes, finding a refund by its key, cancelling payment collections with nothing open | [workflows.md](../001-nextjs-shop/contracts/workflows.md) |
+| Fixed amounts and points in the order in which they were added | M10 in [money-rules.md](../001-nextjs-shop/money-rules.md) |
+| Deposit as a variant of "Statiegeld" with rate 0, `email_key` and `phone_key` on `order_record` | [data-model.md](../001-nextjs-shop/data-model.md) |
+| P02 merges types and tables first and waits for no function of P03 or P04; a maker per workflow; `shop-base.ts` for every shop | [roadmap.md](../001-nextjs-shop/roadmap.md), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md) |
+| `@mollie/api-client` stays: it is Mollie's own and the most used. It is in maintenance mode, and its successor is too young. Only `modules/mollie/client.ts` imports it | [research.md](../001-nextjs-shop/research.md) |
 
 ## Limits and faults
 
@@ -274,7 +259,7 @@ Not solved in this part. The tasks follow the proposal and change with the lead'
 | Two clicks on "order" | Cart lock, then the existing order is returned. An order without an attempt still gets one |
 | Crash between Medusa's order and our record | `repair-orders`, every minute, after 3 minutes |
 | Crash between our record and Mollie | The order waits without an attempt; the page offers to pay; the hold ends by itself |
-| Mollie does not answer | Payment: the row stays `creating`, the same key again. Refund: `requested`, looked up first |
+| Mollie does not answer | Payment: the row stays `creating`, the same key again; a card payment is only looked up. Refund: `requested`, looked up first |
 | Mollie message lost, double or out of order | State is always read at Mollie; `sync-payments` every 5 minutes |
 | Error in the `paymentRefunded` hook | Medusa takes back its own rows, not the money. The same key gives a replay, so `book-refund` can be repeated and writes each row once |
 | Redis away | No lock, so no order, payment or refund. The customer reads the general sentence, nothing is half done |

@@ -1,6 +1,6 @@
 # Part P18: Printing and Receipts
 
-**Branch**: `nextjs-shop-printing` | **Date**: 2026-12-26 | **Waits for**: P02, P03, P04, P05 (the roadmap still says P02 and P03, see the plan)
+**Branch**: `nextjs-shop-printing` | **Date**: 2026-12-26 | **Waits for**: P02, P03, P04, P05, P01-T007; per task in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits)
 
 **Overall spec**: [spec.md](../001-nextjs-shop/spec.md), story 2 scenarios 1 and 8 | **Addresses**: [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) | **Actions and roles**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md)
 

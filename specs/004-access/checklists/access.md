@@ -19,6 +19,8 @@ A reviewer marks an item when the documents answer it, not when code exists.
 - [ ] CHK008 Is it said what happens with addresses of plugins and of later updates, also outside `/admin`?
 - [ ] CHK009 Is it clear which proof each machine address uses, and which part builds it?
 
+- [ ] CHK017 Is it said how the session of a customer ends before its time, and which addresses use that check?
+
 ## Confirmations
 
 - [ ] CHK010 Is it said how long a code works, who may use it, and what ends it?
@@ -27,7 +29,7 @@ A reviewer marks an item when the documents answer it, not when code exists.
 
 ## Limits
 
-- [ ] CHK013 Are all 37 limits there with today's number, period and behaviour without a counter?
+- [ ] CHK013 Are all 40 limits there with today's number, period and behaviour without a counter?
 - [ ] CHK014 Has every limit a subject and a place where it counts, and a part that places it?
 - [ ] CHK015 Is it said which limits count only wrong tries?
 - [ ] CHK016 Is it said how the visitor's address is known and when it is not trusted?

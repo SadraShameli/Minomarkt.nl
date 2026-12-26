@@ -4,12 +4,12 @@
 
 ## What this part does
 
-- **The owner** changes every setting of the shop in the dashboard, stops and restarts ordering, manages staff, reads the action log, and sees whether jobs, messages and connections work.
+- **The owner** changes every setting of the shop in the dashboard, stops and restarts ordering and the jobs, manages staff, reads the action log, and sees whether jobs, messages and connections work.
 - **Staff** see which messages keep failing.
 - **Customers** notice it when ordering is off, and when a new opening time or phone number is on the site within a minute.
 - **The lead and the owner** have the same maintenance commands on the server as today, and can run each one first without sending or changing anything.
 
-The store behind the settings, the check of a person and the log table are P03. The jobs and messages are P04.
+The store behind the settings, the check of a person and the log table are P03. The jobs and messages are P04. The workflows that stop and restart ordering are P02.
 
 ## Lines of this part
 
@@ -18,7 +18,7 @@ The store behind the settings, the check of a person and the log table are P03. 
 | FR-023, FR-039, FR-041, FR-042 | 4 | tasks.md |
 | Live values: Staff; Newsletter, search, Google menu, error reports | 2 | plan.md, "Start values", and tasks.md |
 | Staff actions: Empty the caches; Stop or restart online ordering; Add, change or remove staff | 3 | tasks.md |
-| Settings the owner can change | 137 | plan.md, "Every setting", one table per group |
+| Settings the owner can change, also the seven under "Also in use, missing above" | 143 | plan.md, "Every setting", one table per group |
 | Commands and "Commands that send can also run without sending" | 30 | plan.md, "The commands" |
 
 ## Scenarios
@@ -61,7 +61,7 @@ The store behind the settings, the check of a person and the log table are P03. 
 1. **Given** the page "Status", **When** the owner opens it, **Then** each job shows its last good run, how long it took and whether it is late.
 2. **Given** a job that did not run in time or failed, **When** the page opens, **Then** it stands on top with what to do.
 3. **Given** the bot is disconnected or the printer is silent, **When** the page opens, **Then** it says so in words, not only in colour.
-4. **Given** a message that failed for the last time, **When** staff open the page, **Then** they see the kind, the order, the reason and what to do, and can try it again.
+4. **Given** a message that failed for the last time, **When** staff open the page, **Then** they see the kind, the order, the reason and what to do. The owner can also try it again.
 5. **Given** an outside service does not answer, **When** the page loads, **Then** the rest shows within a few seconds and that service says "geen antwoord".
 
 ### Story 6: Commands on the server (P3)

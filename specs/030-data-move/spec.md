@@ -49,7 +49,7 @@ Nothing of it is part of the new shop: no program, screen or test in `shop/`. Th
 | A key in the old settings cannot be read outside the old shop | The export runs inside the old shop; a key that still cannot be read is named, and typed in by the lead or owner |
 | A photo without a file, or a file without a photo | Named in the report; a page that uses it stops the move |
 | Text in a page that no block knows | Stops the move; no text disappears silently |
-| Allergens that a customer saved without a noted consent | They move and keep warning, and the customer is asked at the next visit to the account; the owner confirms this rule |
+| Allergens that a customer saved without a noted consent | They move and keep warning, and the customer is asked once at the next visit to the account (P14); "no" deletes them |
 | Technical data older than 90 days | Not moved, counted as skipped with that reason |
 | An emergency change in the old shop after a rehearsal | In the list of FR-088; the next run takes it along |
 | The internet or a computer fails during the evening | The evening goes on from the last finished step; the scripts start from empty |
@@ -57,4 +57,4 @@ Nothing of it is part of the new shop: no program, screen or test in `shop/`. Th
 
 ## Not in this part
 
-The modules and tables (P02 to P06), the sign-in provider for old passwords (P14), the redirects and old addresses in the site (P25), the address for Mollie's messages (P02), the copy of the new shop's data (P29), and the final round (overall `tasks.md`).
+The modules and tables (P02), the collections of Payload (P06), the sign-in provider for old passwords (P14), the redirects and old addresses in the site (P25), the address for Mollie's messages (P02), the copy of the new shop's data (P29), and the final round (overall `tasks.md`).

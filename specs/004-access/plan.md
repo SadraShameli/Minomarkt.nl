@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md)
 
-**Follows**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [content.md](../001-nextjs-shop/contracts/content.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [data-model.md](../001-nextjs-shop/data-model.md) (`staff`, `system`, `telegram`, `printing`)
+**Follows**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [content.md](../001-nextjs-shop/contracts/content.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p03), [data-model.md](../001-nextjs-shop/data-model.md) (`staff`, `system`, `telegram`, `printing`, `people`)
 
 Nothing here was run for this plan. "Read" means read in the source of Medusa 2.25.5. "Seen" means seen on 26 December in the private example of the staff sign-in, which may be used as a start.
 
@@ -44,13 +44,14 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `modules/staff/access/confirm.ts` | `askConfirmation`, `useConfirmation`, `cancelConfirmation` |
 | `modules/staff/access/telegram-person.ts` | `requireTelegramPerson(scope, chatId, userId)` |
 | `modules/staff/access/print-station.ts` | `requireStation(scope, id, key)`, `requireOwnJob` |
+| `modules/people/access/require-customer.ts` | `requireCustomer(scope, auth)`: the one check of a customer. The rest of `people` is P14's |
 | `modules/staff/access/content-code.ts` | Code and handle for the content admin |
 | `modules/staff/migrations/` one new file | The lock on `action_log` |
 | `api/middlewares.ts` | The only file with middleware: people, addresses, limits, site key |
 | `api/rules/types.ts`, `index.ts`, `medusa-admin.ts`, `medusa-store.ts`, `medusa-auth.ts`, `access.ts` | The lists of open addresses |
 | `api/rules/<part>.ts` | One file per part, made empty here and then owned by that part |
 | `api/limits/visitor.ts`, `count.ts`, `apply.ts` | Who the visitor is, the counter, the middleware |
-| `shop/packages/shared/src/limits.ts` | `LIMITS`, the table below. The only file of that package that is P03's (roadmap.md, "Files that more than one part would touch") |
+| `shop/packages/shared/src/limits.ts` | `LIMITS`, the table below. The only file of that package that is P03's (roadmap.md, "Files with one owner") |
 | `api/admin/shop/me/route.ts` | Own person, role, second step ready |
 | `api/admin/shop/confirmations/cancel/route.ts` | Cancel a question |
 | `api/admin/shop/content-link/route.ts`, `api/internal/staff/exchange/route.ts`, `check/route.ts` | Medusa's half of the content sign-in |
@@ -81,6 +82,8 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 7. The role may do this action.
 
 It reads the database at every request and keeps nothing. In the example, one check took 19 ms on average, with the network included.
+
+**Customers.** `requireCustomer(scope, auth)` answers `{ customerId }` or refuses. It asks Medusa's `authenticate` first, and then compares the moment of the token with `sessions_valid_after` of `customer_profile` in the database, because Medusa does not end a token before its time. Every address of the site that reads a customer uses it (P11 to P14, P18).
 
 ## Open addresses
 
@@ -122,9 +125,10 @@ Read from the 60 folders of `api/admin` in 2.25.5. "Closed" needs no rule.
 
 | Addresses | Rule |
 | --- | --- |
-| `/auth/user/providers`, `/auth/user/emailpass`, `/register`, `/reset-password`, `/update`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa/*`, `/auth/verification/*` | Open, with limits |
+| `/auth/user/providers`, `/auth/user/emailpass`, `/register`, `/reset-password`, `/update`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa/*`, `/auth/verification/*` | Open on the staff address, for a `user` only, with limits |
 | `DELETE /auth/mfa/factors/:id` | Refused for staff: the second step is compulsory |
-| `/auth/customer/*`, `/store/*` | Only with the right `x-site-key`, and only the list in store-api.md |
+| `/store/*` | Only with the right `x-site-key`, and only the list in store-api.md |
+| `/auth/customer/*`, and `/auth/verification/*` and `/auth/token/refresh` for a customer | Closed, also with the site key. The addresses under `/store/shop/account` replace them, because a token from here would go around our limits and our linking of accounts |
 | `POST /auth/:provider/user` | Closed. It can make a Medusa user from a sign-in (read), and staff come in only by invitation |
 | `/hooks/*`, `/cloud/*` | Closed. Mollie uses our own address (M2) |
 | `/internal/*` | Only with the right `x-site-key` |
@@ -134,7 +138,7 @@ Read from the 60 folders of `api/admin` in 2.25.5. "Closed" needs no rule.
 
 ## What staff see
 
-`GET /admin/layouts/:zone/configuration` gives one default per role, and `POST` and `DELETE` are closed, so nobody can show a hidden part again. For staff these are hidden: price lists, promotions, campaigns, customer groups, Medusa's own settings except the profile, and on the order page the parts for payment, returns, claims and exchanges. For both: gift cards, collections, translations, draft orders, Medusa's own user list in the menu (the page "Medewerkers" links to a person), return reasons, and the "customize" control. Each part can add the id of its own page for one role in its rules file. Hiding is never the protection.
+`GET /admin/layouts/:zone/configuration` gives one default per role, and `POST` and `DELETE` are closed, so nobody can show a hidden part again. For staff these are hidden: price lists, promotions, campaigns, customer groups, and Medusa's own settings except the profile. For both: on the order page the ten sections that the [plan of P16](../016-staff-orders/plan.md#hiding-medusas-sections) names; gift cards, collections, translations, draft orders, Medusa's own user list in the menu (the page "Medewerkers" links to a person), return reasons, and the "customize" control. Each part can add the id of its own page for one role in its rules file. Hiding is never the protection.
 
 A new address by hand still shows Medusa's own page "Toegang geweigerd" (seen).
 
@@ -161,9 +165,9 @@ A row is written for: every change, refused, cancelled and expired, and every vi
 - The command line writes the channel `system` with the person who was named.
 - The database refuses to change, delete or empty the table for rows younger than 7 years, with a trigger in a migration. Only `clean-up` removes older rows.
 
-## The 37 limits
+## The 40 limits
 
-One table, `LIMITS`, with the numbers of today. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
+One table, `LIMITS`, with the numbers of today. The last three rows are new. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
 
 The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on the staff address it is the address that the proxy gives. IPv4 counts whole, IPv6 by its first 64 bits, as today. A page that the site makes for its cache has no visitor and is not counted.
 
@@ -172,25 +176,25 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Ajax nonce | 120 in 10 minutes | Let through | Visitor | By address: `POST /store/shop/cart`. Today it guards the call that gives a page its proof; in the new shop starting a cart is that first call |
 | Ajax bundle | 60 in 10 minutes | Let through | Visitor | By address: the three addresses of packages in a cart |
 | Ajax coupon | 30 in 10 minutes | Let through | Visitor | By address: `coupon`, `coupon/remove`, `welcome` |
-| Ajax cart | 300 in 10 minutes | Let through | Visitor | By address: every other change of a cart |
+| Ajax cart | 300 in 10 minutes | Let through | Visitor | By address: lines, points and details of a cart; `me/dishes`, `me/allergens` |
 | Checkout submit | 5 in 30 minutes | Let through | Visitor | By address: `place` |
 | Product review | 5 in 1 hour | Let through | Visitor | By address: `reviews` |
-| Site form | 5 in 15 minutes | Let through | Visitor and form | By address: `requests`, `newsletter`, `stock-alerts`, `privacy` |
-| Form start | 120 in 10 minutes | Let through | Visitor | By address: the start of a form with its spam check |
+| Site form | 5 in 15 minutes | Let through | Visitor and form | By address: `requests`, `newsletter`, `stock-alerts` with `confirm` and `stop`, `privacy` with `confirm`, and `withdraw` of an order |
+| Form start | 120 in 10 minutes | Let through | Visitor | By address: `requests/challenge`, `requests/start` |
 | Form mail total | 30 in 1 day | Refuse | Everybody together | In the work: P22, before a mail about a form |
 | Doubtful form mail | 10 in 1 day | Refuse | Everybody together | In the work: P22, before a mail about a doubtful request |
 | Doubtful newsletter entry | 20 in 1 day | Let through | Everybody together | In the work: P22, before a doubtful signup is kept |
 | Form receipt | 1 in 1 day | Refuse | Email address | In the work: P22, before the receipt to the sender |
-| Login ip | 20 in 15 minutes | Refuse | Visitor | By address: signing in with a password, customers and staff. Only wrong tries count |
-| Login user | 5 in 15 minutes | Refuse | Account name | Same; and P14 when an email change asks for the password |
+| Login ip | 20 in 15 minutes | Refuse | Visitor | By address: `account/sign-in`, and signing in of staff. Only wrong tries count |
+| Login user | 5 in 15 minutes | Refuse | Account name | Same; and `account/password/change`, where the current password is asked |
 | Lost password ip | 5 in 1 hour | Refuse | Visitor | By address: `account/password` and `/auth/user/emailpass/reset-password` |
 | Lost password identifier | 5 in 1 hour | Refuse | Account name | Same |
-| Register ip | 10 in 1 hour | Refuse | Visitor | By address: `register` of customers and staff; and P14 when a sign-in link offers a new account |
-| Google sign in ip | 20 in 15 minutes | Refuse | Visitor | By address: coming back from Google |
-| Reorder | 30 in 1 hour | Let through | Visitor | By address: `again`, `pay`, `way`, `cancel`, `me/reorder` |
-| Reorder click | 1 in 10 seconds | Let through | Customer or cart, with the order | By address: `again`, `me/reorder`. The second click gives the first answer, without a message |
+| Register ip | 10 in 1 hour | Refuse | Visitor | By address: `register` of staff. In the work: P14, before a new account, whichever way it is made |
+| Google sign in ip | 20 in 15 minutes | Refuse | Visitor | By address: `account/google/finish` |
+| Reorder | 30 in 1 hour | Let through | Visitor | By address: `again`, `pay`, `way`, `cancel` of an order |
+| Reorder click | 1 in 10 seconds | Let through | Customer or cart, with the order | By address: `again`. The second click gives the first answer, without a message |
 | Magic link ip | 10 in 1 hour | Refuse | Visitor | By address: `account/link` |
-| Magic link email | 5 in 1 hour | Refuse | Email address | By address: `account/link`, and `account/email` for the new address |
+| Magic link email | 5 in 1 hour | Refuse | Email address | By address: `account/link`, `me/claim`, and `account/email` for the new address |
 | Email change | 5 in 1 day | Refuse | Customer | By address: `account/email` |
 | Magic link ip day | 10 in 1 day | Refuse | Visitor | By address: `account/link` |
 | Account mail total | 30 in 1 day | Refuse | Everybody together | In the work: P14, before a mail about an account. Order mails never count (FR-065) |
@@ -206,6 +210,13 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Admin interaction | 10 in 1 minute | Refuse | Person, channel and action | By address: every change under `/admin/shop`; P17 for Telegram |
 | Admin personal data | 20 in 1 minute | Refuse | Person, channel and screen | By address: every rule with `view`; P17 for Telegram |
 | Measuring refusal | 30 in 1 hour | Let through | Visitor | By address: `refusals` |
+| Own search | 300 in 1 hour | Let through | Visitor | By address: `GET /store/shop/search`, `search/words` |
+| Menu files | 120 in 10 minutes | Refuse | Visitor | In the work: P24, on the site, for `/menu-bestanden/` |
+| Page password | 10 in 15 minutes | Refuse | Visitor | In the work: P06, on the site. Only wrong tries count |
+
+**On the site.** The site counts the last two itself, on the same Redis and with the same table `LIMITS`.
+
+**A page that refreshes itself.** A refresh that a dashboard page makes by itself is not counted under "Admin personal data", so two open pages of the dashboard never block each other.
 
 **How it counts.** A fixed window from the first try, and the try after the number is refused, both as today. Subjects are stored as a keyed hash, never as an address or email. A wrong password is seen from Medusa's answer 401.
 
@@ -215,10 +226,10 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 
 ## Settings
 
-- **Reading:** `readSettings(group)` gives the content after its schema from `packages/shared`, with the start values for what is missing. Kept in memory for at most 5 seconds; `place-order` asks for the fresh ones.
-- **Keys:** each group keeps its own keys, encrypted, in `setting.encrypted_keys`. The group `keys` holds the ones without a group of their own: Google Maps, Postcode.eu and Bird. The main key comes from the environment (`SETTINGS_KEY`). A short mark of that key is stored with each value, so a wrong main key is noticed. `readKey(group, name)` answers `{ ok, value }` or `{ ok: false, reason: "missing" | "unreadable" }`.
+- **Reading:** `readSettings(group, { fresh? })` gives the content after its schema from `packages/shared`, with the start values for what is missing. Kept in memory for at most 5 seconds; `place-order` asks for the fresh ones. `readSettings` and `readKey` need no container: they read with one small connection of their own, because a provider (Mollie, Lettermint, Bird, Algolia, statistics) lives in the container of its module and cannot reach our module `system`.
+- **Keys:** each group keeps its own keys, encrypted, in `setting.encrypted_keys`. The group `keys` holds the ones without a group of their own: Mollie, Lettermint, Google Maps, Postcode.eu and Bird. The main key comes from the environment (`SETTINGS_KEY`). A short mark of that key is stored with each value, so a wrong main key is noticed. `readKey(group, name)` answers `{ ok, value }` or `{ ok: false, reason: "missing" | "unreadable" }`. A key that cannot be read gives the alert `keys_unreadable`, once a day per service.
 - **Saving:** owner only, with the version the page was opened with. Another version since then: `changed_meanwhile`. An empty key field keeps the stored key. A key that is read back is replaced by "set" or "not set". Each save writes a `setting_version` without keys, a log row with the names of the changed fields, and sends `shop.settings.changed` with the group and those names.
-- **For the site:** `GET /store/shop/settings` gives a fixed choice of fields: company, hours, restaurant, ordering without inside notes, pickup, points, welcome, and the keys that are public by nature (Algolia search key, Google Maps key, browser address of Sentry). The choice is a schema, so a new field stays private until somebody adds it.
+- **For the site:** `GET /store/shop/settings` gives `SiteSettings`: exactly the fields of the table "Settings for the site" in [store-api.md](../001-nextjs-shop/contracts/store-api.md#settings-for-the-site). That holds `company`, `hours`, `restaurant`, `pickup` and `points` whole, and a choice of `ordering`, `welcome` (never the code), `reviews`, `newsletter`, `messages`, `google`, `search`, `errors` and `keys`. The name of the Algolia list in use comes from `readSearchList` of P15. Whether Mollie is in test mode is read from the key itself, which never leaves. The choice is a schema, so a new field stays private until the contract names it.
 - **Before Medusa starts:** `read-at-start.ts` reads a group with one plain query, for the values that a program needs at its start (error reports, customers' sign-in with Google).
 
 ## Faults
@@ -229,13 +240,13 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Redis away | Medusa has no sessions, so staff cannot work; customers can still read and fill the cart. Limits follow their column |
 | Log cannot be written | The step is tried again; then the workflow fails and undoes itself. So no action without a line |
 | Medusa away while someone is in the content admin | The check stops after 3 seconds and refuses |
-| Wrong `SETTINGS_KEY` | Keys answer "unreadable", the page "Status" and an alert say which; nothing is overwritten |
+| Wrong `SETTINGS_KEY` | Keys answer "unreadable", the page "Status" and the alert `keys_unreadable` say which; nothing is overwritten |
 
 ## Constraints that touch this part
 
 | Constraint | Kept by |
 | --- | --- |
-| C1 | All 37 limits have a place; no limit is left to "the framework" |
+| C1 | All 40 limits have a place; no limit is left to "the framework" |
 | C2, C3, C4 | "What exists and is used", "Own code, and why" |
 | C5, C25 | Only Medusa's dashboard, layouts and components |
 | C6, C7, C37 | Tests stand next to the code in tasks.md and none is run |

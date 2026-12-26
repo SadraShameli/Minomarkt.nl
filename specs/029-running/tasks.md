@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
 
-Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, lint, format, type check or build; the search for secrets may run (C6). Nothing on a server happens without the owner's word. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met.
+Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, lint, format, type check or build; the search for secrets may run (C6). Nothing on a server happens without the owner's word. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met. T001 to T004 and T021 wait for no other part. The exact waits are in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits).
 
 ## Keeping things private
 
@@ -52,16 +52,16 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Waits for: P29-T006
   - Done when: it can write neither in the live folder nor in the copies, and a difference or a missing turn gives an alert
 - [ ] **P29-T008** [P] Find the payments that a restore lost.
-  - Files: `infra/restore/missing-payments.ts`, `infra/restore/missing-payments.test.ts`, `apps/medusa/src/workflows/running/after-restore.ts`
-  - Holds: the steps "After a restore" of the plan; the list for staff through `raiseAlert`; never makes an order or refund by itself
+  - Files: `infra/restore/missing-payments.ts`, `infra/restore/missing-payments.test.ts`, `apps/medusa/src/workflows/running/after-restore.ts`, `apps/medusa/src/scripts/after-restore.ts`
+  - Holds: the steps after a restore in the plan's "Putting back", as the workflow `after-restore` with the command that starts it; `running.jobsStopped` on at the start and off at the end; the list for staff through the alert `restore_check`; never makes an order or refund by itself
   - Lines: FR-083
-  - Waits for: P29-T005, P04
+  - Waits for: P29-T005, P02-T045, P04-T002
   - Done when: a payment with an order is left to `sync-payments`, one without is shown once with amount, time and description
 - [ ] **P29-T009** [P] Write the job that watches the copies.
   - Files: `apps/medusa/src/jobs/backup-check.ts`, `apps/medusa/src/workflows/running/read-backup-state.ts`, `apps/medusa/src/workflows/running/read-backup-state.test.ts`
-  - Holds: every 5 minutes the last change sent; at 06:00 also the last copy, last photo copy and last restore test; one alert per fault through `raiseAlert`, with what to do
+  - Holds: every 5 minutes the last change sent; at 06:00 also the last copy, last photo copy and last restore test; the alert `backup_late` once per fault, with what to do
   - Lines: FR-083, FR-084
-  - Waits for: P29-T005, P04
+  - Waits for: P29-T005, P04-T002, P04-T007
   - Done when: a change that is not sent for 5 minutes and a copy older than 26 hours both count as "not good"
 
 ## Watching
@@ -70,17 +70,17 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Files: `packages/observing/{package.json,tsconfig.json}`, `packages/observing/src/{clean,sentry,settings,index}.ts`, `packages/observing/src/clean.test.ts`
   - Holds: the list of what may leave; the search in texts; the settings of group `errors` with P28's field names, followed through Redis. The private example `staff-sign-in/shop/apps/medusa/instrument.ts` may be the start
   - Lines: FR-071, FR-084
-  - Waits for: P01-T003, P03
+  - Waits for: P01-T003, P03-T022
   - Done when: an invented name, phone number, email address, private link, cookie and internet address are each caught by a test
 - [ ] **P29-T011** [P] Send the errors of all programs.
-  - Files: `apps/medusa/instrument.ts`, `apps/render/instrument.ts`, `apps/web/src/instrumentation.ts`, `apps/web/src/instrumentation-client.ts`, `apps/web/src/app/global-error.tsx`
-  - Holds: `--preload` for Medusa, worker and render; the site through Sentry's own Next.js package; replay with everything hidden and only after a yes; the general sentence for customers with the "try again" button
+  - Files: `apps/medusa/instrument.ts`, `apps/render/instrument.ts`, `apps/web/src/instrumentation.ts`, `apps/web/src/instrumentation-client.ts`, `apps/web/src/app/global-error.tsx`, `apps/medusa/src/subscribers/errors/settings-changed.ts`
+  - Holds: the subscriber on `shop.settings.changed` that puts new values of the group `errors` in Redis; `--preload` for Medusa, worker and render; the site through Sentry's own Next.js package; replay with everything hidden and only after a yes; the general sentence for customers with the "try again" button
   - Lines: FR-084, FR-072
   - Waits for: P29-T010, P01-T005, P01-T006, P01-T007
   - Done when: without a key nothing is sent and nothing breaks, and in the modes `local` and `test` nothing leaves
 - [ ] **P29-T012** [P] Write the check of the shop.
-  - Files: `apps/medusa/src/workflows/running/read-shop-state.ts`, `apps/medusa/src/workflows/running/read-shop-state.test.ts`, `apps/medusa/src/api/internal/check/route.ts`, `apps/web/src/app/api/shop-check/route.ts`
-  - Holds: every part of the plan's table; one time limit of 5 seconds per part, so one slow service does not hide the rest; failed jobs from `job_run`; the worker's note in Redis; a wrong key gives 404
+  - Files: `apps/medusa/src/workflows/running/read-shop-state.ts`, `apps/medusa/src/workflows/running/read-shop-state.test.ts`, `apps/medusa/src/api/internal/check/route.ts`, `apps/medusa/src/api/rules/running.ts`, `apps/web/src/app/api/shop-check/route.ts`
+  - Holds: every part of the plan's table; one time limit of 5 seconds per part, so one slow service does not hide the rest; failed jobs from `job_run`; the note of the job `worker-state` in Redis; a wrong key gives 404
   - Lines: FR-084, Measuring slow pages: waiting prints and failed jobs
   - Waits for: P29-T009
   - Done when: an order without a sent message to staff turns it "not good" after 2 minutes, and the answer holds no number, name or address. P28 can show the same state on its page through `read-shop-state`
@@ -88,7 +88,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Files: `infra/watch/check-shop.ts`, `infra/watch/cart.ts`
   - Holds: menu, a dish with a required choice, cart, checkout with form and times; when ordering is off or it is closed it looks for that text instead; one cart that is emptied again; no statistics; reports to Uptime Kuma; can also run once from GitHub for a release
   - Lines: FR-084, FR-085
-  - Waits for: P01-T007, P11, P12, P13
+  - Waits for: P01-T007, P11-T031, P12-T023, P13-T020
   - Done when: it never presses the last button, and a second run finds the cart of the first
 - [ ] **P29-T014** [P] Write the watching server.
   - Files: `infra/watch/compose.yaml`, `infra/watch/monitors.md`
@@ -122,25 +122,25 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 - [ ] **P29-T018** [P] Write the clean-up of orders and of what belongs to them.
   - Files: `apps/medusa/src/workflows/running/clean-up/{orders,periods}.ts`, `apps/medusa/src/workflows/running/clean-up/orders.test.ts`
-  - Holds: 7 years after the end of the year in which the order was finished; what waits; the points entries as in the plan
+  - Holds: 7 years after the end of the year in which the order was finished; what waits; `amount_row` goes only with its order; the points entries stay and lose the link to the order
   - Lines: FR-071
-  - Waits for: P04
+  - Waits for: P02-T008, P04-T007
   - Done when: the tests cover the last day of a year, an order finished in another year than it was made, an open refund, and an equal balance
 - [ ] **P29-T019** [P] Write the clean-up of everything else in Medusa's own tables.
   - Files: `apps/medusa/src/workflows/running/clean-up/{requests,technical,links,carts,people}.ts`, `apps/medusa/src/workflows/running/clean-up/kinds.test.ts`
-  - Holds: the rows of the plan's table and of "How long data stays" that no other part removes; closing requests that nobody touched; the search log after 90 days; signups, stock alerts and privacy requests
+  - Holds: the rows of the plan's table and of "How long data stays" that no other part removes; closing requests that nobody touched; the search log after 90 days; signups, stock alerts and privacy requests; `telegram_update`, links, confirmations and sessions after 7 days; carts by `ordering.cartDays` and `ordering.cartDaysAccount`
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days
   - Waits for: P29-T018
   - Done when: each kind has a test for the day before and the day after its period
 - [ ] **P29-T020** [P] Join all kinds in the one job.
   - Files: `apps/medusa/src/jobs/clean-up.ts`, `apps/medusa/src/workflows/running/clean-up/{index,elsewhere}.ts`, `apps/medusa/src/workflows/running/clean-up/elsewhere.test.ts`
-  - Holds: the order of the steps; the site's own clean-up through `POST /internal/clean-up`; `forgetReceiver`, `clearOldContent` and `forget-card`; a count per kind in `job_run`; one failed kind does not stop the others and gives one alert
+  - Holds: the order of the steps; the site's own clean-up through `POST /internal/clean-up`; `forgetReceiver`, `clearOldContent` and `forget-card`; a count per kind in `job_run`; one failed kind does not stop the others and gives the alert `job_failed`
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days
-  - Waits for: P29-T018, P29-T019, P04, P06-T022, P17-T015, P18-T006
+  - Waits for: P29-T018, P29-T019, P04-T010, P06-T022, P17-T015, P18-T006
   - Done when: every table with personal data in data-model.md is in one step, or is named with the reason why it stays
 - [ ] **P29-T021** [P] Write the list of services and the two legal texts.
   - Files: `infra/legal/{services.ts,privacybeleid.html,cookiebeleid.html}`
-  - Holds: from the current texts in `deployment/legal`, brought to the new shop: Mollie, Lettermint, Brevo, Bird, Telegram, Google with each of its services, Microsoft, Algolia, Sentry, Postcode.eu, the hosting and the second server; for each the data, purpose, period, country and link; the periods of C20; right to see, change and erase; the saved allergens with their consent; Dutch with "je". Services that stop are out: WPMU DEV and the hosting of the old shop
+  - Holds: the privacy text and the cookie text, both in "je". The cookie notice and the cookie list are P26's. From the current texts in `deployment/legal`, brought to the new shop: Mollie, Lettermint, Brevo, Bird, Telegram, Google with each of its services, Microsoft, Algolia, Sentry, Postcode.eu, the hosting and the second server; for each the data, purpose, period, country and link; the periods of C20; right to see, change and erase; the saved allergens with their consent, also the ones that moved and are asked once; Dutch with "je". Services that stop are out: WPMU DEV and the hosting of the old shop
   - Lines: FR-072, FR-071
   - Waits for: nothing
   - Done when: every outside service in technical-direction.md stands in both list and text, and each fact has its source in the pull request. The owner reads it before the switch
@@ -166,7 +166,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Files: `tests/medusa/running/test-mode.test.ts`, `tests/browser/running/test-mode.spec.ts`
   - Holds: one case for Mollie, Lettermint, Bird, Telegram, Brevo, Google, Merchant Center, Algolia, Tag Manager and robots, each with live keys in the settings and the mode `test`
   - Lines: FR-086
-  - Waits for: P01-T004, P01-T017, P01-T018, P02, P04, P15, P17, P22, P26, P27
+  - Waits for: P01-T004, P01-T017, P01-T018, P02-T057, P04-T013, P15-T009, P17-T004, P22-T010, P26-T016, P27-T001
   - Done when: a new provider without a case makes this test red
 - [ ] **P29-T025** [P] Write the browser and module tests of this part.
   - Files: `tests/medusa/running/{clean-up,shop-state,after-restore}.test.ts`, `tests/browser/running/{shop-check,errors}.spec.ts`
@@ -185,12 +185,12 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 | Together | Tasks |
 | --- | --- |
 | At once, before anything of the new shop is pushed | T001, T004, T021, then T002, then T003 |
-| After P01 | T005, T015 |
+| After P01-T009 and P01-T022 | T005, T015 |
 | Then | T006 |
-| After P03 and P04 | T008, T009, T010, T018 |
+| When their waits in P02, P03 and P04 are merged | T008, T009, T010, T018 |
 | Then | T007, T011, T012, T019, T022 |
-| After P06, P17 and P18 | T020, T023 |
-| After the pages and every provider: P11, P12, P13, P15, P22, P26, P27 | T013, T024 |
+| After P06-T022, P17-T015 and P18-T006 | T020; T023 waits for T012 and T022 only |
+| When their waits in the pages and the providers are merged | T013, T024 |
 | Then | T014, T016, T025 |
 | Then | T017 |
 | Last | T026 |

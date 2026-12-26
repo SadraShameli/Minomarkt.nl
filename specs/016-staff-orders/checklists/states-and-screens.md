@@ -10,6 +10,8 @@
 - [ ] CHK003 Is it clear from when "not picked up" can be pressed? [FR-033]
 - [ ] CHK004 Is it clear in which states an order can be delayed, moved or changed, and why not in the others? [FR-034, FR-049]
 
+- [ ] CHK016 Does staff see the allergens of every line of an order, also when nobody checked them? [FR-003, P11]
+
 ## Two people
 
 - [ ] CHK005 Is there an answer for each pair of actions that can meet: the same step, step and cancel, delay, move, refund, change, several at once?

@@ -1,6 +1,6 @@
 # Spec P02: Money
 
-**Branch**: `nextjs-shop-money` | **Date**: 2026-12-26 | **Waits for**: P01
+**Branch**: `nextjs-shop-money` | **Date**: 2026-12-26 | **Waits for**: P01; the exact tasks are in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits)
 
 **Rules**: [spec.md](../001-nextjs-shop/spec.md), [money-rules.md](../001-nextjs-shop/money-rules.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md). This file points to them and changes none.
 
@@ -11,7 +11,7 @@ This part is the ground under all others. It has no page of its own.
 - **For customers:** the price is right to the cent, one press gives one order, a payment is never lost and never taken twice, and money comes back by itself when it should.
 - **For staff:** every order has one state with clear steps, a cancel brings the money back or says that it did not, and nobody can go around the rules.
 - **For the owner:** refunds of a part, orders by phone and changes to an order keep the VAT right, and a new VAT rate starts on a chosen day.
-- **For the other parts:** shared types, all tables, one function for amounts, and one set of workflows.
+- **For the other parts:** shared types, all tables, one function for amounts, one set of workflows, and the script that sets up every shop.
 
 ## Its lines
 

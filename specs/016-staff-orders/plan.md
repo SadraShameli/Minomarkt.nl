@@ -41,13 +41,13 @@ api/admin/orders/[id]/cancel/route.ts           replaces Medusa's
 api/admin/payments/[id]/refund/route.ts         replaces Medusa's
 workflows/staff-orders/
 ├── add-note.ts
-└── read/{board,read-order,history,find-orders,pickup-days,to-tell}.ts
+└── read/{board,read-order,history,find-orders,pickup-days,to-tell}.ts      the shared read functions
 admin/routes/afhalen/page.tsx                   with board/, days/ and hand-over/ beside it
 admin/routes/bestelling-invoeren/page.tsx
 admin/routes/bestelling-invoeren/[id]/page.tsx  change
 admin/widgets/order-{status,amounts,payments,customer,notes,history}.tsx
 admin/widgets/order-messages-place.tsx          puts the section of P20 on the page
-admin/widgets/order-search.tsx                  zone order.list.before
+admin/widgets/order-search.tsx                  zone order.list
 admin/components/orders/                        order-card, order-actions, state-badge, move-drawer,
                                                 contact-drawer, refund-modal/, order-form/,
                                                 change-compare
@@ -61,13 +61,15 @@ shop/tests/browser/staff-orders/
 | This part uses | From |
 | --- | --- |
 | `cancel-order`, `refund-order`, `refund-by-hand`, `change-order`, `enter-order`, `change-contact`, all of "Order steps" | P02, [workflows.md](../001-nextjs-shop/contracts/workflows.md) |
-| `ORDER_STEPS`, `OrderState`, `PayState`, `OrderForStaff`, `RefundPreview`, `Amounts`, `LineChoices`, `ShopProblem` | P02, [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) |
+| `ORDER_STEPS`, `OrderState`, `PayState`, `OrderForStaff`, `RefundPreview`, `ChangePreview`, `PickupDay`, `Amounts`, `LineChoices`, `ShopProblem` | P02, [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) |
 | `requireStaff`, `ADMIN_RULES`, `askConfirmation`, `useConfirmedAction`, `OwnerOnly`, action log, layout per role | P03, [its plan](../004-access/plan.md) and [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) |
-| `shop.order.*` and `shop.refund.changed`, `useLive` | P04, [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) |
+| `shop.order.*` and `shop.refund.changed`, `useLive`, `readMessagesOfOrder` | P02 and P04, [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) |
+| `lineAllergens`: the allergens of each line, dish and choices together | P11, `workflows/menu/line-allergens.ts` |
+| `readPrinting` for the section with prints; `OrderMessages` for the section with messages | P18, P20 |
 
-The one workflow this part makes is `add-note`; admin-api.md names it and no other part has it.
+The one workflow this part makes is `add-note`. The hours of a day (`/pickup/days/:day/hours`, `set-day-hours`) and the switch for online ordering are P28's.
 
-Telegram (P17) reads through the same functions as this dashboard. They are exported under the names its plan uses: `readBoard`, `findOrders`, `readOrder`, `readPickupDay`, `readFreeTimes` and `readClosings`.
+Telegram (P17) reads through the same functions as this dashboard. They are exported under the names of [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#shared-read-functions), each with `scope` as its first argument: `readBoard` (`board.ts`), `findOrders` (`find-orders.ts`), `readOrder` (`read-order.ts`), `readPickupDays`, `readPickupDay`, `readFreeTimes` and `readClosings` (`pickup-days.ts`) and `readToTell` (`to-tell.ts`). None checks a role: the caller did that.
 
 ## How a button works
 
@@ -91,7 +93,7 @@ One way for all, so no screen has a rule of its own:
 
 ## Reading
 
-`OrderForStaff` is put together in one function, `readOrder`, for this page, the board and Telegram's card (P17). It reads Medusa's order through Query and the own tables through their modules. Amounts come only from `order_line_amount` and `amount_row`, never from Medusa's totals, so an old order shows the cents of that time.
+`OrderForStaff` is put together in one function, `readOrder`, for this page, the board and Telegram's card (P17). It reads Medusa's order through Query and the own tables through their modules. Each line has its allergens from `lineAllergens` of P11, also for a dish inside a package, with "niet gecontroleerd" when nobody checked them. Amounts come only from `order_line_amount` and `amount_row`, never from Medusa's totals, so an old order shows the cents of that time.
 
 `history.ts` joins what already exists and stores nothing itself: `order_state_change`, `order_note`, `action_log`, `mollie_payment`, `refund_record`, `chargeback`, `message`, `print_job_event`. A move writes its old and new time in the details of the action log.
 
@@ -105,7 +107,9 @@ Medusa's table `layout_configuration` allows one default per page, not one per r
 
 Hidden on `order.details`: `OrderActiveEditSection`, `ActiveOrderClaimSection`, `ActiveOrderExchangeSection`, `ActiveOrderReturnSection`, `OrderGeneralSection`, `OrderSummarySection`, `OrderPaymentSection`, `OrderFulfillmentSection`, `OrderCustomerSection`, `OrderActivitySection`, and the metadata and JSON entries. Each has buttons that ADMIN_RULES refuses, or shows Medusa's states next to ours. P18's section is an own widget file. P20's is a component; `order-messages-place.tsx` only puts it in the zone.
 
-**Medusa's own addresses.** A route of ours at the same address replaces Medusa's: `routes-loader.js` keeps the route that was registered last, and the file must have the same parameter name, `[id]`. The buttons that call them are hidden. Medusa's addresses for fulfilments stay closed: no button of ours needs them. What the two routes do without a confirmation is an open question to the lead, see "Reported to the lead".
+**Medusa's own addresses.** A route of ours at the same address replaces Medusa's: `routes-loader.js` keeps the route that was registered last, and the file must have the same parameter name, `[id]`. The buttons that call them are hidden. Medusa's addresses for fulfilments stay closed: no button of ours needs them. The two routes start nothing without our confirmation: without a code they answer `needs_confirmation` with a text that points to our button, so M11 holds also for someone who calls the address by hand. Each row for a replaced address opens in the same merge as its route.
+
+**Places of the widgets.** Only the plain zone names: state with next steps, amounts, history and messages in `order.details`; pickup time, payments, customer and notes in `order.details.side`; the search in `order.list`. Medusa 2.25.5 takes the endings `.before` and `.after` off and ignores them, so the order of the widgets stands in the layout per role.
 
 ## Own code, and why
 
@@ -123,7 +127,7 @@ No package is added.
 
 | Limit or fault | Handled by |
 | --- | --- |
-| Limits on staff actions and personal data | "Admin interaction" and "Admin personal data", 10 and 20 a minute, belong to P03 and cover all addresses here |
+| Limits on staff actions and personal data | "Admin interaction" and "Admin personal data", 10 and 20 a minute, belong to P03 and cover all addresses here. The refresh that a page makes by itself is not counted under "Admin personal data" |
 | Note 1,000, reason of closing 120, reason of refund 200 characters | Schemas in `packages/shared`, counted in the field |
 | A form with many dishes | The server checks the same limits as the site; `too_many_items` and the others show at the line |
 | Mollie does not answer during a refund | The workflow leaves the row open; the screen shows "Aangevraagd" and the job asks Mollie |
@@ -135,22 +139,22 @@ Seeing names and phone numbers is personal data: `GET /board`, `/orders/search` 
 
 Keyboard: every window returns the focus to its button, a refreshed list never moves the focus, and new orders are announced to a screen reader once.
 
-## Reported to the lead
+## Settled with the lead
 
-Not solved here. The tasks follow the proposal and change with the lead's answer.
+All ten points of this part are in the contracts now.
 
-| # | Point | Proposal used in the tasks |
-| --- | --- | --- |
-| 1 | No address gives one order, the days or the dishes to choose from | `GET /orders/:id`, `/pickup/days`, `/pickup/days/:day`, `/orders/menu` |
-| 2 | The functions that Telegram and the dashboard share for reading have no names in a contract | The names of P17's plan |
-| 3 | Medusa's own cancel and refund button "still works", but a cancel needs our confirmation and a refund the preview of FR-047 | Both routes exist, start nothing without a code, and answer with a text that points to our button |
-| 4 | P03 hides on the order page only payment, returns, claims and exchanges, and only for staff | The ten sections above, for both roles |
-| 5 | In which states an order may be changed is not written | Waiting for payment, received, preparing |
-| 6 | `add-note` is not in workflows.md | This part makes it |
-| 7 | `place-order` refuses when online ordering is stopped, also for the owner's own entry | Only for the site |
-| 8 | The search widget has no place in the table of widgets | `order.list.before` |
-| 9 | "Admin personal data", 20 a minute per person and screen, would also count the board's own refreshing. With live changes at dinner time that can close the board | A refresh that the page makes by itself is not counted |
-| 10 | P20 delivers "Berichten" as a component, so this part waits for a task of P20 | T020 waits for P20-T015 |
+| Point | Answer |
+| --- | --- |
+| Addresses for one order, the days and the dishes to choose from | In [admin-api.md](../001-nextjs-shop/contracts/admin-api.md#more-addresses) |
+| Names of the shared read functions | In [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#shared-read-functions) |
+| Medusa's own cancel and refund button | They start nothing without our confirmation |
+| Hidden sections on the order page | The ten above, for both roles |
+| States in which an order may be changed | `waiting_for_payment`, `received` and `preparing` |
+| `add-note` | Made here, in workflows.md |
+| Entering an order while online ordering is stopped | The owner may |
+| Place of the search widget | `order.list` |
+| The page's own refresh | Not counted under "Admin personal data" |
+| "Berichten" of P20 | T020 waits for P20-T015 |
 
 ## Constraints
 
