@@ -6,6 +6,10 @@ import {
     waitFor,
     within,
 } from '@testing-library/react';
+import {
+    withNuqsTestingAdapter,
+    type UrlUpdateEvent,
+} from 'nuqs/adapters/testing';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,8 +18,9 @@ import { MenuCard } from '~/features/menu/card/menu-card';
 
 import { MENU } from '../catalogue/examples';
 
-const { openWindow, visitor } = vi.hoisted(() => ({
+const { openWindow, searchCard, visitor } = vi.hoisted(() => ({
     openWindow: vi.fn(),
+    searchCard: vi.fn(),
     visitor: { mayOrder: true },
 }));
 
@@ -43,6 +48,8 @@ vi.mock('~/features/dish', () => ({
     prepareWindow: vi.fn(),
     WindowKind: { Dish: 'dish' },
 }));
+vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
+vi.mock('~/features/menu/card/search-card-action', () => ({ searchCard }));
 vi.mock('~/features/menu/visitor', () => ({ useVisitor: () => visitor }));
 vi.mock('~/lib/use-back-closes', () => ({ useBackCloses: () => undefined }));
 
@@ -74,9 +81,22 @@ const CATEGORIES = first
     : [];
 
 const scrollIntoView = vi.fn();
+const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
 
-function show(): void {
-    render(<MenuCard anchor="menukaart" categories={CATEGORIES} />);
+function show(searchParams = ''): void {
+    render(<MenuCard anchor="menukaart" categories={CATEGORIES} />, {
+        wrapper: withNuqsTestingAdapter({
+            hasMemory: true,
+            onUrlUpdate,
+            searchParams,
+        }),
+    });
+}
+
+function typeWord(word: string): void {
+    fireEvent.change(screen.getByRole('searchbox'), {
+        target: { value: word },
+    });
 }
 
 beforeEach(() => {
@@ -89,6 +109,11 @@ beforeEach(() => {
         },
     );
     Element.prototype.scrollIntoView = scrollIntoView;
+    vi.stubGlobal('scrollTo', vi.fn());
+    Object.defineProperty(document, 'fonts', {
+        configurable: true,
+        value: { ready: Promise.resolve() },
+    });
 });
 
 afterEach(() => {
@@ -172,5 +197,59 @@ describe('the way through the card', () => {
         expect(
             index.getByRole('link', { name: /Drinken 2 dranken/ }),
         ).toBeDefined();
+    });
+});
+
+describe('searching on the card', () => {
+    it('keeps what fits, remembers it and can be cleared', async () => {
+        searchCard.mockResolvedValue(['cola']);
+        show();
+        typeWord('cola');
+        await screen.findByText('1 gerecht');
+        expect(screen.queryByRole('link', { name: 'lahmacun' })).toBeNull();
+        expect(onUrlUpdate.mock.lastCall?.[0]).toMatchObject({
+            options: { history: 'push' },
+            queryString: '?_menu_search=cola',
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Wis zoekwoord' }));
+        await screen.findByRole('link', { name: 'lahmacun' });
+        expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe('');
+    });
+
+    it('shows the same for a shared address', async () => {
+        searchCard.mockResolvedValue(['cola', 'wrap-kip']);
+        show('?_menu_search=kip&_menu_labels=spicy');
+        await screen.findByText('1 gerecht');
+        expect(screen.getByRole('link', { name: 'wrap-kip' })).toBeDefined();
+        expect(screen.getByDisplayValue('kip')).toBeDefined();
+    });
+
+    it('keeps the whole card when the search fails', async () => {
+        searchCard.mockResolvedValue(null);
+        show();
+        typeWord('cola');
+        await screen.findByText(
+            'Zoeken lukt nu even niet. Probeer het zo opnieuw.',
+        );
+        expect(screen.getByRole('link', { name: 'lahmacun' })).toBeDefined();
+        expect(screen.getByDisplayValue('cola')).toBeDefined();
+    });
+
+    it('says when nothing fits', async () => {
+        searchCard.mockResolvedValue([]);
+        show();
+        typeWord('sushi');
+        await screen.findByText('Geen gerechten gevonden');
+        expect(screen.queryByRole('navigation')).toBeNull();
+    });
+
+    it('clears the filter for a category that is hidden', async () => {
+        show('?_menu_labels=spicy');
+        expect(document.getElementById('menu-drinken')).toBeNull();
+        window.history.replaceState(null, '', '/menu/#menu-drinken');
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        await waitFor(() => {
+            expect(document.getElementById('menu-drinken')).not.toBeNull();
+        });
     });
 });
