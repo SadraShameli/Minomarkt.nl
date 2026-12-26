@@ -3,10 +3,12 @@ import type { ComponentType } from 'react';
 
 import { CompanyGroup } from './company.tsx';
 import { HoursGroup } from './hours.tsx';
+import { RestaurantGroup } from './restaurant.tsx';
 
 export const GROUP_PAGES: Readonly<
     Partial<Record<SettingGroup, ComponentType>>
 > = {
     [SettingGroup.Company]: CompanyGroup,
     [SettingGroup.Hours]: HoursGroup,
+    [SettingGroup.Restaurant]: RestaurantGroup,
 };

@@ -1,9 +1,11 @@
 import { company } from './company.ts';
 import { hours } from './hours.ts';
+import { restaurant } from './restaurant.ts';
 
 const parts = {
     company,
     hours,
+    restaurant,
 };
 
 type Parts = typeof parts;
