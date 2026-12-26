@@ -4,4 +4,7 @@
 @import './tokens.css';
 @import './fonts.css';
 @import './base.css';
+@import './utilities.css';
+@import './typeset.css';
+@import './motion.css';
 @import './print.css';
