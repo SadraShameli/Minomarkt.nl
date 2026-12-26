@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import { type ReactNode, useCallback, useRef } from 'react';
 
 import { useMouseArrival } from '~/components/motion/pointer';
@@ -7,6 +8,17 @@ import { useMouseArrival } from '~/components/motion/pointer';
 import { type MovementName, MOVEMENTS } from './motions';
 
 const AREA = '[data-drawing-area]';
+
+function unfinishedMotions(drawing: SVGSVGElement): Animation[] {
+    return drawing
+        .getAnimations({ subtree: true })
+        .filter(
+            ({ effect, playState, timeline }) =>
+                timeline === document.timeline &&
+                playState !== 'finished' &&
+                effect?.getTiming().iterations !== Infinity,
+        );
+}
 
 interface MovingDrawingProps {
     readonly children: ReactNode;
@@ -39,9 +51,7 @@ export function MovingDrawing({
 
         isPlaying.current = true;
         await Promise.allSettled(
-            drawing
-                .getAnimations({ subtree: true })
-                .map(({ finished }) => finished),
+            unfinishedMotions(drawing).map(({ finished }) => finished),
         );
         if (area.current?.matches(':hover')) {
             await Promise.allSettled(
@@ -57,7 +67,7 @@ export function MovingDrawing({
 
     return (
         <span
-            className={className}
+            className={cn('block [&>svg]:overflow-visible', className)}
             data-movement={movement}
             data-repeating={isRepeating || undefined}
             ref={findArea}
