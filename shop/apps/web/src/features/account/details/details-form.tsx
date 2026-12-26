@@ -72,10 +72,7 @@ interface DetailsFormProps {
 export function DetailsForm({ account, address }: DetailsFormProps) {
     const id = useId();
     const router = useRouter();
-    const [earlier, action] = useActionState(
-        detailsWithoutScripts.bind(null, account.customerId),
-        null,
-    );
+    const [earlier, action] = useActionState(detailsWithoutScripts, null);
     const stored = detailsOf(account, address);
     const form = useForm<DetailsEntry>({
         defaultValues: earlier?.entry ?? stored,
@@ -170,6 +167,11 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
                     void form.handleSubmit(save)(event);
                 }}
             >
+                <input
+                    name="owner"
+                    type="hidden"
+                    value={account.customerId}
+                />
                 <AccountPart>
                     <div>
                         <PartTitle>Account</PartTitle>

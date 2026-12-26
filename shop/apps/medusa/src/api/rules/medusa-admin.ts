@@ -243,7 +243,6 @@ export const medusaAdmin: PartRules = {
             address: '/admin/layouts/:zone/configuration',
             methods: [Method.Delete, Method.Post],
         },
-        { address: '/admin/layouts/configurations', methods: [Method.Get] },
         { address: '/admin/locales', methods: [Method.Get] },
         { address: '/admin/locales/:code', methods: [Method.Get] },
         { address: '/admin/order-changes/:id', methods: [Method.Post] },
@@ -749,6 +748,11 @@ export const medusaAdmin: PartRules = {
         },
         {
             address: '/admin/layouts/:zone/configuration',
+            method: Method.Get,
+            role: Access.SettingUp,
+        },
+        {
+            address: '/admin/layouts/configurations',
             method: Method.Get,
             role: Access.SettingUp,
         },

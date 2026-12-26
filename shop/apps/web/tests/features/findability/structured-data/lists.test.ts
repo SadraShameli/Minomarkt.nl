@@ -66,7 +66,6 @@ describe('the menu for search engines', () => {
                     photo: photo('klein'),
                     terms: ['halal', 'vegan', 'suikervrij'].map((address) => ({
                         address,
-                        drawing: null,
                         id: address,
                         kind: 'diet' as const,
                         name: address,

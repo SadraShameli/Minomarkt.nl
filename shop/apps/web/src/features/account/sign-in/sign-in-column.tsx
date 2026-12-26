@@ -31,7 +31,7 @@ export function SignInColumn({
 }: SignInColumnProps) {
     const { address = null, returnTo } = card;
     const [earlier, action] = useActionState(
-        signInWithoutScripts.bind(null, { address, returnTo }),
+        signInWithoutScripts,
         NOTHING_SENT,
     );
     const [isSentHere, setIsSent] = useState<boolean | null>(null);

@@ -34,6 +34,7 @@ describe('saving details', () => {
     const typed = form({
         currentPassword: 'verzonnen woord',
         firstName: 'Noor',
+        owner: 'cus_1',
     });
 
     it('says that they are saved', async () => {
@@ -41,7 +42,7 @@ describe('saving details', () => {
             newEmail: null,
             result: 'done',
         });
-        await detailsWithoutScripts('cus_1', null, typed);
+        await detailsWithoutScripts(null, typed);
         expect(mocks.goWithMessages).toHaveBeenCalledExactlyOnceWith(DETAILS, [
             { kind: 'success', text: 'Je gegevens zijn opgeslagen.' },
         ]);
@@ -50,7 +51,7 @@ describe('saving details', () => {
     it('gives back what was typed, without the password', async () => {
         const texts = { lastName: 'Achternaam is een verplicht veld.' };
         mocks.submitDetails.mockResolvedValue({ result: 'faults', texts });
-        const state = await detailsWithoutScripts('cus_1', null, typed);
+        const state = await detailsWithoutScripts(null, typed);
         expect(state.texts).toEqual(texts);
         expect(state.entry).toMatchObject({
             currentPassword: '',

@@ -1,13 +1,12 @@
 'use server';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type * as z from 'zod';
 
 import { goWithMessages } from '~/components/messages/pass-messages';
 
 import { readText } from '../form-text';
-import { returnAddress } from '../frame/sections';
+import { askedPlace, returnAddress } from '../frame/sections';
 import { submitPassword, submitSignInLink } from './actions';
 import { LinkEntry, PasswordEntry, type SignInEntry } from './schema';
 import {
@@ -22,11 +21,6 @@ import {
 
 const OWN_PAGE = /^\/(?![/\\])/;
 
-interface SignInGoal {
-    readonly address: string | null;
-    readonly returnTo: AccountPlace;
-}
-
 function faultOf({ issues }: z.ZodError<SignInEntry>): SignInFault | null {
     const [issue] = issues;
     return (
@@ -38,11 +32,12 @@ function faultOf({ issues }: z.ZodError<SignInEntry>): SignInFault | null {
 }
 
 export async function signInWithoutScripts(
-    { address, returnTo }: SignInGoal,
     _earlier: SignInState,
     data: FormData,
 ): Promise<SignInState> {
     const way = readText(data, WAY_FIELD);
+    const address = readText(data, 'address');
+    const returnTo = askedPlace(readText(data, 'returnTo'));
     const typed = {
         email: readText(data, 'email'),
         password: readText(data, 'password'),
@@ -73,9 +68,7 @@ export async function signInWithoutScripts(
     }
     return isPasswordShown
         ? goWithMessages(
-              address !== null && OWN_PAGE.test(address)
-                  ? address
-                  : returnAddress(returnTo),
+              OWN_PAGE.test(address) ? address : returnAddress(returnTo),
               [],
           )
         : { ...state, isSent: true };

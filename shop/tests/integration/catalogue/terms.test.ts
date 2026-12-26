@@ -39,7 +39,7 @@ let shop: StartedShop;
 let owner: StaffPerson;
 
 function term(name: string, address: string = randomUUID()): TermInput {
-    return { address, description: null, drawing: null, name };
+    return { address, description: null, name };
 }
 
 async function make(

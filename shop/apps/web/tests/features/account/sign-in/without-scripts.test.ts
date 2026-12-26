@@ -28,11 +28,9 @@ function send(
     for (const [name, value] of Object.entries(fields)) {
         data.set(name, value);
     }
-    return signInWithoutScripts(
-        { address, returnTo: AccountPlace.Dashboard },
-        NOTHING_SENT,
-        data,
-    );
+    data.set('address', address ?? '');
+    data.set('returnTo', AccountPlace.Dashboard);
+    return signInWithoutScripts(NOTHING_SENT, data);
 }
 
 beforeEach(() => {

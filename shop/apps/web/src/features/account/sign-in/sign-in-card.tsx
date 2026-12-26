@@ -148,6 +148,8 @@ export function SignInCard({
                     void handleSubmit(send)(event);
                 }}
             >
+                <input name="address" type="hidden" value={address ?? ''} />
+                <input name="returnTo" type="hidden" value={returnTo} />
                 <CardPart>
                     <EmailInput
                         {...register('email')}

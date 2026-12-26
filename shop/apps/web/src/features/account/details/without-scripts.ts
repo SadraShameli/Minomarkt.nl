@@ -46,12 +46,14 @@ function entryFrom(data: FormData): DetailsEntry {
 }
 
 export async function detailsWithoutScripts(
-    owner: Id,
     _earlier: DetailsState | null,
     data: FormData,
 ): Promise<DetailsState> {
     const entry = entryFrom(data);
-    const answer = await submitDetails({ entry, owner });
+    const answer = await submitDetails({
+        entry,
+        owner: readText(data, 'owner'),
+    });
     switch (answer.result) {
         case AddressResult.Done:
             return goWithMessages(DETAILS, [savedMessage(answer.newEmail)]);

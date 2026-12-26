@@ -1,5 +1,8 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
+
+import { useStaff } from '../components/access/use-staff.ts';
 
 const CLOSED_PAGES = [
     '/customers/export',
@@ -9,14 +12,34 @@ const CLOSED_PAGES = [
     '/products/create',
     '/products/export',
     '/products/import',
+    '/settings/translations',
 ];
+
+const READ_BY_STAFF =
+    /^\/(?:categories|inventory|product-options|products)(?<item>\/.+)?$/;
+const MENU = 'button[aria-haspopup="menu"]';
+const CHANGES = ['main a[href$="/create"]', 'main a[href$="/organize"]'];
+
+function closedForStaff(pathname: string): string[] {
+    const page = READ_BY_STAFF.exec(pathname);
+    if (page === null) {
+        return [];
+    }
+    return [
+        ...CHANGES,
+        page.groups?.item === undefined ? `main td ${MENU}` : `main ${MENU}`,
+    ];
+}
 
 export default function HiddenButtons() {
     const { t } = useTranslation('translation');
+    const { isOwner } = useStaff();
+    const { pathname } = useLocation();
     const customize = JSON.stringify(t('layout.customizeLayout'));
     const hidden = [
         ...CLOSED_PAGES.map((page) => `a[href*="${page}"]`),
         `button[aria-label=${customize}]`,
+        ...(isOwner ? [] : closedForStaff(pathname)),
     ];
     return <style>{`${hidden.join(',')}{display:none}`}</style>;
 }
