@@ -11,7 +11,7 @@ import { LayerReveal } from './layer-reveal';
 
 const LONGEST_SHORT = 20;
 
-const TITLE = 'font-extrabold tracking-[-0.03em] text-balance leading-none';
+const TITLE = 'font-extrabold tracking-[-0.03em] text-balance';
 
 const SHORT =
     'max-w-[5em] text-[clamp(44px,14.3vw,67px)] desktop:text-[clamp(52px,min(7.4vw,11.4svh),120px)] low:text-[min(7.4vw,10svh)] lowest:text-[min(7.4vw,9svh)] large-text:text-[min(44px,17vw)]';
@@ -35,7 +35,11 @@ export function OpeningTitle({
 
     return (
         <LayerReveal
-            className={cn(TITLE, text.length > LONGEST_SHORT ? LONG : SHORT)}
+            className={cn(
+                TITLE,
+                text.length > LONGEST_SHORT ? LONG : SHORT,
+                'leading-none',
+            )}
             moving={{ movement: RevealMovement.Title, time: 1000 }}
             render={<h2 />}
         >
