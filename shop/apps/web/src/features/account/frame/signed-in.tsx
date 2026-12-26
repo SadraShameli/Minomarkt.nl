@@ -25,12 +25,16 @@ export interface KnownCustomer {
 interface SignedInProps {
     readonly address: string;
     readonly children: (known: KnownCustomer) => ReactNode;
+    readonly heading?: string;
+    readonly intro?: string;
     readonly returnTo?: AccountPlace;
 }
 
 export async function SignedIn({
     address,
     children,
+    heading,
+    intro,
     returnTo = AccountPlace.Dashboard,
 }: SignedInProps) {
     const [account, settings, session] = await Promise.all([
@@ -42,6 +46,8 @@ export async function SignedIn({
         return (
             <SignInPage
                 address={address}
+                heading={heading}
+                intro={intro}
                 notice={session === null ? undefined : SESSION_ENDED}
                 returnTo={returnTo}
             />

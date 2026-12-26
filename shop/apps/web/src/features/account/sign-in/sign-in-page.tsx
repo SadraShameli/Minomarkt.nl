@@ -14,6 +14,8 @@ import { SignInColumn } from './sign-in-column';
 
 interface SignInPageProps {
     readonly address?: string;
+    readonly heading?: string;
+    readonly intro?: string;
     readonly notice?: string;
     readonly returnTo: AccountPlace;
 }
