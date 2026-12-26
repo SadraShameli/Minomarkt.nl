@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ProblemCode } from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import type { Channel } from '@minomarkt/shared/values/people';
@@ -35,6 +35,14 @@ export async function readConfirmed<Content>(
     return stored.success
         ? stored.data
         : throwProblem(ProblemCode.NotFound, {});
+}
+
+export function requireEmail(email: string | null): void {
+    if (email === null) {
+        throwProblem(ProblemCode.DetailsMissing, {
+            fields: [{ fault: DetailFault.Required, field: 'email' }],
+        });
+    }
 }
 
 export function orderLine({

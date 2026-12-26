@@ -137,9 +137,11 @@ function PreviewOf({
             <Text size="small">{t(`entry.ways.${payment.way}`)}</Text>
             <Text size="small">
                 {t(
-                    customer.texts.email.trim() === ''
-                        ? 'entry.getsSms'
-                        : 'entry.getsMail',
+                    payment.way === WayToPay.Online
+                        ? 'entry.getsLink'
+                        : customer.texts.email.trim() === ''
+                          ? 'entry.getsSms'
+                          : 'entry.getsMail',
                 )}
             </Text>
             <Text className="text-ui-fg-subtle" size="small">

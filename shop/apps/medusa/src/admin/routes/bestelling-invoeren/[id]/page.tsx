@@ -245,8 +245,8 @@ function Change({
     const mustChooseWay =
         preview !== null &&
         preview.differenceCents > 0 &&
-        order.paidCents > 0 &&
-        order.state !== OrderState.WaitingForPayment;
+        order.state !== OrderState.WaitingForPayment &&
+        !(order.way === WayToPay.Cash && order.paidCents === 0);
     return (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <Container className="flex flex-col gap-y-4">
@@ -323,6 +323,7 @@ function Change({
                         <div className="flex items-center gap-x-3">
                             <Checkbox
                                 checked={tellCustomer}
+                                disabled={order.contact.email === null}
                                 id={id}
                                 onCheckedChange={(isOn) =>
                                     setTellCustomer(isOn === true)
@@ -332,6 +333,9 @@ function Change({
                                 {t('entry.tellCustomer')}
                             </Label>
                         </div>
+                        {order.contact.email === null && (
+                            <Text size="small">{t('entry.needsEmail')}</Text>
+                        )}
                         <Button
                             isLoading={isRunning}
                             onClick={() => void save(preview)}

@@ -24,7 +24,12 @@ import {
     previewEnteredOrder,
 } from '../orders/enter-order.ts';
 import { readBody } from '../settings/input.ts';
-import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';
+import {
+    type Asker,
+    Confirmed,
+    readConfirmed,
+    requireEmail,
+} from './confirmation.ts';
 import { EntryWork } from './shapes.ts';
 
 const { shape } = EnterOrderInput;
@@ -96,11 +101,21 @@ async function fullLine(): Promise<string> {
         : `Alle ${ordersPerSlot} plaatsen op dit tijdstip zijn bezet. Toch inplannen?`;
 }
 
+function requireLinkAddress({
+    contact,
+    way,
+}: Pick<OrderToPlace, 'contact' | 'way'>): void {
+    if (way === WayToPay.Online) {
+        requireEmail(contact.email);
+    }
+}
+
 async function askToPlace(
     scope: MedusaContainer,
     asker: Asker,
     asked: OrderToPlace,
 ): Promise<never> {
+    requireLinkAddress(asked);
     const order: AgreedOrder = {
         ...asked,
         key: randomUUID(),
@@ -124,7 +139,7 @@ async function askToPlace(
         `Afhalen op ${pickupText(asked.pickup)}.`,
         asked.way === WayToPay.Cash
             ? 'De klant betaalt bij het afhalen.'
-            : 'De klant krijgt een betaallink. Tot die betaald is, houden we de afhaaltijd even vast.',
+            : 'De klant krijgt een betaallink per e-mail. Tot die betaald is, houden we de afhaaltijd even vast.',
         ...(pickupState === PickupTimeState.Full
             ? ['Dit tijdstip is vol. Daarna vragen we nog of je toch wilt inplannen.']
             : []),
@@ -174,6 +189,7 @@ export async function startEntering(
         return askToPlace(scope, asker, asked);
     }
     const { work: _work, ...asked } = body;
+    requireLinkAddress(asked);
     return previewEnteredOrder(
         scope,
         inputOf(asker, {
