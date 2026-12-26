@@ -26,8 +26,8 @@ import type { SystemService } from '../../modules/system/service.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { continueCancel } from '../refunds/cancel-order.ts';
 import {
-    findReplacedAttempt,
     isOpenAttempt,
+    lookUpAttempt,
     mayStillBePaid,
     OPEN_ATTEMPTS,
     readAttempts,
@@ -82,7 +82,7 @@ const resumeAttempts = createStep(
                 mayStillBePaid(attempt),
         );
         for (const attempt of replaced) {
-            await findReplacedAttempt(container, attempt);
+            await lookUpAttempt(container, attempt);
         }
         return new StepResponse(creating.length + replaced.length);
     },
