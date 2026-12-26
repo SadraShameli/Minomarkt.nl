@@ -19,18 +19,18 @@ From [coverage.md](../001-nextjs-shop/coverage.md). The name in the first column
 
 | Line | Kind | Scenarios here |
 | --- | --- | --- |
-| FR-008 | Requirement | 1, 2, 3 |
+| FR-008 | Requirement | 1, 2, 3, 45 |
 | FR-009 | Requirement | 4 |
-| FR-012 | Requirement | 2, 5, 6 |
+| FR-012 | Requirement | 2, 5, 6, 47 |
 | FR-013 | Requirement | 3, 7 |
 | FR-016 | Requirement | 8 |
 | FR-024 | Requirement | 9 |
-| FR-025 | Requirement | 10, 11, 12 |
-| FR-026 | Requirement | 13, 14, 15 |
-| FR-027 | Requirement | 16 |
-| FR-049 | Requirement | 22, 23, 24 |
-| FR-050 | Requirement | 9, 25 |
-| FR-053 | Requirement | 26 |
+| FR-025 | Requirement | 10, 11, 12, 37, 38, 43 |
+| FR-026 | Requirement | 13, 14, 15, 40, 44 |
+| FR-027 | Requirement | 16, 41 |
+| FR-049 | Requirement | 22, 23, 24, 39, 48 |
+| FR-050 | Requirement | 9, 25, 37, 39, 46 |
+| FR-053 | Requirement | 26, 42, 45 |
 | FR-068 | Requirement | 17 |
 | SC-002 | Success criterion | 1 to 7, [carts.md](carts.md) |
 | SC-006 | Success criterion | 18 |
@@ -84,7 +84,7 @@ It also makes the workflows behind lines that other parts finish, such as the pi
 
 **Cancelling and refunding**
 
-29. **Given** a paid order, **When** staff cancel it, **Then** the open payment is closed, place and stock are freed, the money goes back once, and the order is cancelled when Mollie has accepted it.
+29. **Given** a paid order, **When** staff cancel it, **Then** "cancel requested" is saved first, the open payment is closed, place and stock are freed, the money goes back once, and the order is cancelled when Mollie has accepted it.
 30. **Given** Mollie refuses the refund, **When** staff cancel, **Then** the order shows "cancel requested" with an alert, and the owner can try again or record that it was paid back by hand.
 31. **Given** an order with two payments, **When** a part is refunded, **Then** it comes from the newest first, each up to what is left.
 32. **Given** a refund that was accepted and fails days later, **When** the job sees it, **Then** opposite rows are written, staff are told, and a new attempt is possible, also when the order is already cancelled.
@@ -96,6 +96,28 @@ It also makes the workflows behind lines that other parts finish, such as the pi
 35. **Given** two members of staff who press the same step, **When** both arrive, **Then** it happens once and the second reads who did it.
 36. **Given** ten ready orders of which one was cancelled, **When** they are handed over together, **Then** nine are picked up and the tenth is named.
 
+37. **Given** an order that was marked picked up by mistake, **When** the owner puts the step back with a reason, **Then** it is ready again, the cash counts as still to receive, earned points are pending, nothing is deleted, the customer hears nothing, and every next step, also a cancel, is possible.
+38. **Given** a cash order that is ready, **When** the customer opens an online payment and stops, **Then** nothing changes; **When** the customer pays, **Then** staff are told not to collect.
+
+**Money that adds up**
+
+39. **Given** a paid order that became cheaper, **When** the difference is paid back, **Then** the figures go down once, and a later cancel ends at exactly zero.
+40. **Given** a payment that was paid twice, **When** one goes back by itself, **Then** the figures and what is left to refund stay as with one payment.
+41. **Given** a refund in Mollie's own screens just before one of ours, or a chargeback that is reversed weeks later, **When** the job runs, **Then** both are found.
+42. **Given** the pickup day decides the VAT and a new rate from 1 January, **When** an order moves from 30 December to 2 January, **Then** it has the new rate within the same total, and the old day ends at zero.
+43. **Given** the server stops between Medusa's order and ours and is back after 6 minutes, **When** the jobs run, **Then** the order still has its place, coupon and points.
+44. **Given** a payment that comes in while the order is being cancelled, **When** it is booked, **Then** it is paid back, the customer gets no confirmation, and the figures end at zero.
+45. **Given** a cart from before a new VAT rate, **When** it is ordered on or after that day, **Then** the order has the new rate.
+46. **Given** a paid order with an unpaid difference, **When** it is not picked up, **Then** only that difference is taken back in the figures, on a day that is not in a closed period.
+
+**Coupon conditions**
+
+47. **Given** a coupon with a maximum amount, not for offers, for some dishes or categories, for some email addresses, or for a number of items, **When** a cart changes, **Then** it counts as in WooCommerce today, and a refusal names its own reason.
+
+**A change after a refund**
+
+48. **Given** a paid order of which a dish or an amount was refunded, **When** the owner changes the order, **Then** the refunded piece cannot be removed again, and a removed dish gives back only what was left on it.
+
 ## Edge cases
 
 | Case | What happens |
@@ -104,7 +126,9 @@ It also makes the workflows behind lines that other parts finish, such as the pi
 | A price, choice or package disappears while in the cart | The line is named and must be chosen again; the cart still opens |
 | A coupon ends between adding and ordering | It leaves the cart, the total changes, the customer agrees again |
 | Payment while a cancel is running | The lock makes one wait. The payment is then refunded in the cancel |
+| A coupon is only for some email addresses and none is filled in yet | It waits with `coupon_email`; at ordering it is refused without the right address |
 | Mollie cannot close an open payment | It is marked as replaced; if it is paid, it is paid back |
+| A dish may go below zero | It can still be ordered; staff get `stock_below` |
 | Second equal refund within an hour | "Waiting", tried again after the hour, without an alert |
 | Money given back by hand, then a cancel | Our provider refuses Medusa's own refund, so nobody is paid twice |
 | A stock number is set after the order was placed | "Ready" adds the missing reservation first |

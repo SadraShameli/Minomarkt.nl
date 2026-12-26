@@ -1,18 +1,18 @@
 # The Example Carts
 
-**Plan**: [plan.md](plan.md), rules A1 to A12 | **Proves**: SC-002, money check 4
+**Plan**: [plan.md](plan.md), rules A1 to A12 and R1 to R4 | **Expected amounts**: [cart-amounts.md](cart-amounts.md) | **Proves**: SC-002, money check 4
 
-112 carts. Each is one entry in `shop/tests/carts/`, with its input and the expected amounts per line, per rate and in total. All dishes and prices are invented.
+112 carts. Each is one entry in `shop/tests/carts/`, with its input and the expected amounts per line, per rate and in total. All dishes and prices are invented. Every cart names every rule it needs, so two people reach the same cents. **Builder A does not open cart-amounts.md before T016 and T017 are written.**
 
 ## How the expected amounts are made
 
-1. Builder B works them out from today's code: `src/ThirdParty/Bundle`, `Loyalty`, `Woo`, `Checkout`, and WooCommerce 11.4.1 (`class-wc-discounts.php`, `class-wc-cart-totals.php`, `class-wc-tax.php`). Never from `calculateAmounts`, which builder A writes.
+1. They stand in [cart-amounts.md](cart-amounts.md). They were made on 26 December 2026 with today's own code: WooCommerce 11.4.1 and the theme's package and points classes, started by a script outside the repository, on these dishes. A second script worked out rules A1 to A12 in whole cents by itself. The two agree on every cart, except 84 and 85, and on some 3,800 random carts, except where A7 or A8 differs on purpose. Builder B copies the amounts and writes the `steps`. The code of today that decides: `src/ThirdParty/Bundle`, `Loyalty`, `Woo`, `Checkout`, and WooCommerce 11.4.1 (`class-wc-discounts.php`, `class-wc-cart-totals.php`, `class-wc-tax.php`). Never from `calculateAmounts`, which builder A writes. A cart that does not fit is a question for the lead, not a change of the amount.
 2. Each entry has `steps`: the sums in between, so another person can follow them.
-3. The second reader works them out again without looking at the first answer. Two different answers go back to the code.
+3. The second reader works 30 of them out again without looking at cart-amounts.md, and then compares. Two different answers go back to the code.
 4. In the final round `current-shop.php` puts the same carts through the current shop on the lead's own computer and writes its amounts. The runner compares three things: expected, current shop, new shop. It is written now and not started.
 5. A difference on purpose has `difference` with the reason. It goes on the owner's list (SC-002). A cart about something the current shop cannot do has `onlyNew: true` and is not sent to it.
 
-Live settings at the start: "sequential" on, prices with VAT, VAT per line, 1 point per euro rounded down, €0.05 per point, from 50 points, no maximum, deposit off, 100 items, 20 of one dish, 50 kg. A cart names only what differs.
+Live settings at the start: "sequential" on, prices with VAT, VAT per line, 1 point per euro rounded down, €0.05 per point, from 50 points, no maximum, deposit off, 100 items, 20 of one dish, 50 kg. A cart names only what differs. Without a word Grill has garlic, Toast has white bread, and dishes and coupons stand in the order in which they were added. A refused coupon, dish or number of points leaves the cart without it; the amounts are of that cart.
 
 ## Dishes in the examples
 
@@ -58,15 +58,15 @@ Live settings at the start: "sequential" on, prices with VAT, VAT per line, 1 po
 | 18 | 1 Grill garlic, 10% | €1.245 is rounded half down to €1.24 (A4) |
 | 19 | 3 Fries, 10% | Down per line, missing cent back |
 | 20 | 1 Fries, 1 Mint tea, 1 Soup, 10% | Missing cents to the dearest dish first |
-| 21 | 1 Toast, 1 Toast brown, 1 Fries, 7% | Several missing cents over several lines |
+| 21 | 1 Toast, 1 Toast brown, 1 Fries, 1 Soup, 7% | Two missing cents: one to each of the two dearest lines |
 | 22 | 2 Soup on two lines, 15% | Equal prices: cart order decides |
 | 23 | 1 Soup, 1 Beer, 10% | Discount in both rates |
 | 24 | 1 Grill, 100% | Everything free, nothing to pay |
 | 25 | 5 Grill truffle, 1 Wine, 12.5% | Percentage with a decimal |
 | 26 | 1 Sample, 10% | Discount of nothing |
 | 27 | 2 Soup and 1 Mint tea, 10% from €13.95 | Exactly the minimum counts |
-| 28 | Same, 10% from €13.96 | One cent below: refused with `coupon_minimum` |
-| 29 | Soup, Beer, minimum €9.00, only reached with VAT | Minimum counts with VAT (M15) |
+| 28 | 2 Soup and 1 Mint tea, 10% from €13.96 | One cent below: refused with `coupon_minimum` |
+| 29 | 1 Soup, 1 Beer, 10% from €9.00, only reached with VAT | Minimum counts with VAT (M15) |
 
 ## Coupons, amounts, and several together
 
@@ -81,25 +81,25 @@ Live settings at the start: "sequential" on, prices with VAT, VAT per line, 1 po
 | 36 | 4 Soup, €0.03 off | Less than one cent per piece |
 | 37 | 3 Toast, €1.50 off per product | Amount per product (A3) |
 | 38 | 2 Mint tea, €3.50 off per product | Per product, not more than the price |
-| 39 | 2 Grill, 10% then 5% | One after the other, not added up |
-| 40 | Same, 5% then 10% | Order of adding changes the cents |
+| 39 | 1 Grill, 1 Toast brown, 10% then 5% | One after the other, not added up |
+| 40 | 1 Grill, 1 Toast brown, 5% then 10% | Order of adding changes the total: one cent less than 39 |
 | 41 | 2 Grill, €3.00 off, added before 10% | Percentage still goes first (A2) |
 | 42 | 2 Grill, €0.50 per product, 10%, €3.00 off | All three kinds in their order |
-| 43 | 2 Grill, €3.00 off and €2.00 off, larger one added first | Two fixed amounts: order of adding |
+| 43 | 1 Wine, 1 Beer, 1 Toast, €10.00 off and €5.00 off, larger one added first | Two fixed amounts: the other order gives 21% VAT of €2.32 instead of €2.31. It takes three lines, one of them too cheap; with two lines the order never changes a line |
 | 44 | 1 Soup, 1 Beer, €6.00 off and €4.00 off | The second amount meets what is left |
-| 45 | 10% that stands alone, with 5% | Second refused with `coupon_stands_alone` |
-| 46 | 10% with an end date of yesterday | `coupon_expired` |
+| 45 | 2 Soup, 10% that stands alone, then 5% | Second refused with `coupon_stands_alone` |
+| 46 | 2 Soup, 10% with an end date of yesterday | `coupon_expired` |
 
 ## Welcome offer
 
 | # | Cart | Proves |
 | --- | --- | --- |
 | 47 | 2 Soup, 1 Fries, offer 10% from €15 remembered | Not there yet at €14.33 |
-| 48 | Same with 1 Mint tea more | Comes by itself at €17.28 |
+| 48 | 2 Soup, 1 Fries, 1 Mint tea, the same offer | Comes by itself at €17.28 |
 | 49 | 48 with the Mint tea removed again | Goes away and stays remembered |
-| 50 | 3 Soup, another coupon, offer remembered | Offer is not applied |
-| 51 | 3 Soup, offer, phone number of an earlier order | Refused, with the new total |
-| 52 | 3 Soup, offer, email address of an earlier order in capitals | Refused |
+| 50 | 3 Soup, another coupon of 5%, offer 10% from €15 remembered | Offer is not applied |
+| 51 | 3 Soup, offer 10% from €15, phone number of an earlier order | Refused, with the new total |
+| 52 | 3 Soup, offer 10% from €15, email address of an earlier order in capitals | Refused |
 
 ## Points
 
@@ -118,35 +118,35 @@ Live settings at the start: "sequential" on, prices with VAT, VAT per line, 1 po
 | 63 | 4 Soup, 10% coupon, 200 points, maximum 20% | Maximum counts before the coupon |
 | 64 | 4 Soup, 200 points, maximum €5 | Fixed maximum |
 | 65 | 2 Grill, 10% then 60 points | Points after the percentage |
-| 66 | 2 Grill, €3.00 off, 60 points, points added first | Points and amount: order of adding |
+| 66 | 1 Wine, 1 Beer, 1 Toast brown, 100 points and €10.00 off, points added first | Points and amount: the other order gives 21% VAT of €2.31 instead of €2.32 |
 | 67 | 1 Soup, 110 points | Free order: received at once, earns nothing |
 
 ## Packages
 
-Package P1: 1 Grill, 1 Toast, 2 Mint tea. P2: 2 Soup, 1 Beer. P3: 3 Fries.
+Package P1: 1 Grill, 1 Toast, 2 Mint tea. P2: 2 Soup, 1 Beer. P3: 1 Grill, 1 Grill, 1 Fries, as three rows.
 
 | # | Cart | Proves |
 | --- | --- | --- |
 | 68 | P1, 10% | Saving on the basic price (A6) |
-| 69 | P1, 10%, with truffle and cheese | Extra prices are not discounted |
+| 69 | P1, 10%, Grill with truffle and cheese | Extra prices are not discounted |
 | 70 | P1, €4.00 off | Fixed discount |
 | 71 | P1, fixed price €22.50 | Fixed price |
 | 72 | P1, rule `sum` | No saving |
-| 73 | P1, fixed price above the sum | Never negative |
+| 73 | P1, fixed price €30.00, above the sum | Never negative |
 | 74 | P2, 10% | Saving over two rates, VAT per rate |
 | 75 | P2, 12.5% | €1.8375 is rounded to €1.84, rest cents in the VAT |
-| 76 | P3, 10% | Last cent over equal lines |
-| 77 | 2 x P1 with the same choices | Rounded per copy, then added |
-| 78 | 2 x P1 with different choices | Two copies, one saving each |
-| 79 | P1 and P2 | Two packages |
-| 80 | P1 and 1 Grill apart | The dish outside gets no saving |
-| 81 | P1 with one Mint tea missing | Not complete: no saving |
+| 76 | P3, 10%, first Grill garlic, second Grill truffle | Three lines, two with the same basic price and the same rest: the last cent goes to the first of the two |
+| 77 | 2 x P1, 5%, the same choices | Rounded per copy, then added: €1.32 twice, not €2.63 |
+| 78 | 2 x P1, 5%, second copy with truffle and brown bread | Two copies, one saving each, on the basic prices |
+| 79 | P1, 10%, and P2, 12.5% | Two packages |
+| 80 | P1, 10%, and 1 Grill apart | The dish outside gets no saving |
+| 81 | P1, 10%, with one Mint tea missing | Not complete: no saving |
 | 82 | P1, 10%, and coupon 10% | Coupon on full line prices, package taken off last |
 | 83 | P1, €20.00 off, and coupon €25.00 | Together more than the price: stops at zero |
 | 84 | P2, €9.00 off, and coupon €4.50 | Cents move to the line with the other rate. `difference` |
 | 85 | P2, 50%, and 120 points | Same with points. `difference` |
-| 86 | P1, coupon, 50 points | All three on the same lines |
-| 87 | P1 with a dish at an offer price | Saving on the offer price |
+| 86 | P1, 10%, coupon 10%, 50 points | All three on the same lines |
+| 87 | P1, 10%, Toast at an offer price of €6.49 | Saving on the offer price |
 
 ## Deposit
 
@@ -158,8 +158,8 @@ Package P1: 1 Grill, 1 Toast, 2 Mint tea. P2: 2 Soup, 1 Beer. P3: 3 Fries.
 | 91 | 6 Beer, separate, 100% | Only the deposit is left to pay |
 | 92 | 6 Beer, deposit included | Part of the price, shown apart |
 | 93 | 6 Beer, included, 10% | Discount on the whole price, as today |
-| 94 | P2 with separate deposit | Package saving without deposit |
-| 95 | 6 Beer, separate, maximum 20% on points | Maximum without deposit |
+| 94 | P2, 10%, separate deposit | Package saving without deposit |
+| 95 | 6 Beer, separate, 100 points, maximum 20% | Maximum without deposit |
 
 ## Limits and preorders
 
@@ -167,25 +167,43 @@ Package P1: 1 Grill, 1 Toast, 2 Mint tea. P2: 2 Soup, 1 Beer. P3: 3 Fries.
 | --- | --- | --- |
 | 96 | 20 Fries | Allowed |
 | 97 | 21 Fries | `too_many_of_dish` |
-| 98 | 19 Mint tea and P1 | Dishes in packages count: refused |
-| 99 | 100 pieces over 6 dishes | Allowed |
-| 100 | 101 pieces | `too_many_items` |
-| 101 | 6 dishes of 9 kg | `too_heavy` |
+| 98 | 19 Mint tea, then P1 | Dishes in packages count: refused with `too_many_of_dish` |
+| 99 | 20 Fries, 20 Soup, 20 Toast, 20 Mint tea, 10 Grill, 10 Beer | 100 pieces: allowed |
+| 100 | Cart 99, then 1 Beer more | 101 pieces: `too_many_items` |
+| 101 | 5 Grill that weigh 9 kg each, then 1 more | 54 kg: `too_heavy` |
 | 102 | 1 Feast for Saturday, 1 Soup | One pickup day for the whole order |
-| 103 | Feast for Saturday and one for Sunday | `preorder_other_day` |
+| 103 | 1 Feast for Saturday, then one for Sunday | `preorder_other_day` |
 | 104 | 1 Feast after its order time | `preorder_too_late` |
 
 ## Refunds and changes
 
-The current shop refunds an amount without lines (`CancellationRefund.php:42`) and has no VAT per refund. So only the points of 105 to 108 come from today's code. Their amounts and VAT, and all of 109 to 112, are rules of the new shop (FR-047, M8, M13) and have `onlyNew`.
+The current shop refunds an amount without lines (`CancellationRefund.php:42`) and has no VAT per refund. So only the points of 105 to 108 come from today's code. Their amounts and VAT, and all of 109 to 112, are rules of the new shop (R1 to R4 of the plan, FR-047, M8, M13) and have `onlyNew`.
 
 | # | Order | Proves |
 | --- | --- | --- |
-| 105 | Cart 86, 1 Mint tea refunded | Share of every discount, VAT, points earned and spent |
-| 106 | Cart 23, €3.00 refunded | Free amount over two rates |
+| 105 | Cart 86, picked up, 1 Mint tea refunded | Share of every discount, VAT, points earned and spent |
+| 106 | Cart 23, picked up, €3.00 refunded | Free amount over two rates |
 | 107 | Cart 105, then all that is left | Two refunds equal the order, per rate |
 | 108 | Cart 89, everything refunded before pickup | Deposit goes back too; this is a cancel |
-| 109 | Cart 82, one dish of the package removed by the owner | Package saving goes, coupon stays |
+| 109 | Cart 82 paid, the Toast removed by the owner | Package saving goes, coupon stays |
 | 110 | Cart 48 paid, Mint tea removed | Coupon stays below the minimum; difference paid back |
 | 111 | Cart 48 paid, 1 Wine added | Discounts calculated again, open difference |
-| 112 | Preorder before a change of the rate, collected after it, for both values of `ordering.vatDay` | Rate by date (FR-053) |
+| 112 | 1 Feast, ordered on 30 December, collected on 2 January, low rate 9% until and with 31 December and 10% from 1 January, for both values of `ordering.vatDay` | Rate by date (FR-053) |
+
+## Conditions of a coupon
+
+Not part of the 112, because no coupon of today uses them. They are examples for the tests of P02-T015 and P02-T023, with amounts made in the same way.
+
+| # | Cart | Proves |
+| --- | --- | --- |
+| K1 | 1 Grill, 1 Toast at an offer price of €6.49, 10% not with offers | The offer gets nothing, the rest does |
+| K2 | The same dishes, €3.00 off not with offers | A fixed amount is refused whole: `coupon_not_on_offer` |
+| K3 | 1 Grill, 2 Beer, 10% only for Beer | Only that dish |
+| K4 | 1 Grill, 2 Beer, 10% not for Beer | All but that dish |
+| K5 | 1 Grill, 2 Beer, €3.00 off only for Beer | One Beer is enough; the amount counts on the whole cart |
+| K6 | 1 Grill, 2 Beer, €3.00 off not for Beer | Refused whole: `coupon_not_for_all` |
+| K7 | 1 Grill, 3 Toast, 10% for at most 2 items | Dearest pieces first: the Grill and one Toast |
+| K8 | 1 Grill, 3 Fries, €1.50 per product for at most 2 items | Same for an amount per product |
+| K9 | 2 Soup, 10% up to and with €11.00 | Exactly the maximum counts |
+| K10 | 2 Soup, 10% up to and with €10.99 | `coupon_maximum` |
+| K11 | 1 Grill, 3 Toast, 10% for at most 2 items, then 5% | The one without a maximum goes first, whatever was added first (A2) |

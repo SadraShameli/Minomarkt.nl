@@ -26,14 +26,14 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Category, tag such as "Pittig" | Product category, product tag | In the category's `metadata`: `kind` (kind of dish, 11 values), `home_name`, `home_position`, `hidden_places`, `photo_id` with address, search title and description, `reported_address`. A tag has only `reported_address` |
 | Price and stock of a choice | Variant of one hidden product, "Keuzes" | Never shown, searched or sold by itself |
 | Package | Product of the type "pakket", with status, photo and address | Never a line in a cart; its dishes are. `metadata.google_id` as for a dish |
-| Stock | Inventory item and reservation | No number means unlimited: `manage_inventory` is off. Reservations of choices have an `external_id`, never an order line id ([why](contracts/workflows.md#stock-of-choices)) |
+| Stock | Inventory item and reservation | No number means unlimited: `manage_inventory` is off. "May go below zero" is Medusa's own `allow_backorder` on the variant. Reservations of choices have an `external_id`, never an order line id ([why](contracts/workflows.md#stock-of-choices)) |
 | Cart | Cart and line items | Our own notes in `metadata.shop` (schema `CartNotes`); `place-order` moves them to our tables and leaves the order's `metadata` empty. One line per dish with the same choices. The choices are in the line's `metadata.choices` (schema `LineChoices`), the package in `metadata.package` |
 | Discounts in a cart or order | Line adjustments, including VAT, in amounts of whole cents | `code` is filled only for a coupon. Points and package discounts have none, so Medusa does not count them as coupon use |
 | Deposit | Its own line, next to the dish: a variant of a hidden product, "Statiegeld" | `metadata.kind` is `deposit`. Medusa refuses an order with a line without a product, and VAT rules hang on a product |
 | Order | Order, with contact details on its address | Name and phone are the address of the customer who collects; country NL (M17). Medusa's visible number goes on after the highest old one |
 | Payment, refund | Payment collection, session, payment, capture, refund | Next to our own payment table (M1) |
 | Ready and picked up | Fulfilment, pickup type | |
-| Coupon | Promotion, with campaign dates | Its limits in Medusa stay empty (M15) |
+| Coupon | Promotion, with campaign dates | Its limits in Medusa stay empty (M15). It has exactly one rule, the same for every coupon: `shop_coupons` `in` its own id. Our hook fills `shop_coupons` with the coupons whose own conditions hold ([hooks.md](contracts/hooks.md)) |
 | Customer, address | Customer and customer address | Label in `address_name` |
 | Sign-in, second step | Auth identity | |
 | Staff | User | The role is in our own table |
@@ -48,7 +48,7 @@ Each module is a folder in `shop/apps/medusa/src/modules/`.
 
 | Table | Fields |
 | --- | --- |
-| `dish_details`, one per product | available (the switch "off" without an end), position, packaged (yes, no, or empty: by the kind of its category), usage text, `deposit_cents`, preorder day, order until, unit (piece or kilo), hidden from the list, texts above related dishes (title, text, button), linked extras (dishes), allergens checked with person and time, `off_until`, `off_by`, `publish_at`, search title, search description, `sales_rank` |
+| `dish_details`, one per product | available (the switch "off" without an end), position, packaged (yes, no, or empty: by the kind of its category), usage text, `deposit_cents`, preorder day, order until, unit (piece or kilo), own low limit for the stock (empty: `ordering.lowStockAt`), at most one per order, note under the dish in the mails of a paid order, hidden from the list, texts above related dishes (title, text, button), linked extras (dishes), allergens checked with person and time, `off_until`, `off_by`, `publish_at`, search title, search description, `sales_rank` |
 | `dish_term` | kind (`allergen`, `ingredient`, `diet`), name, address, description, drawing, position, `reported_address`, `old_id`. Linked to dishes; allergens and one ingredient also to choices |
 | `price_change` | subject (variant), `price_cents`, `offer_cents`, valid from, valid to. Written at every price change; never changed |
 | `catalogue_version` | subject (dish or package), number, full content, person, time. For looking back and restoring; the last 50 stay |
@@ -82,14 +82,18 @@ Weekly hours are a setting. Counting works as in M14: overlapping active booking
 
 | Table | Fields |
 | --- | --- |
-| `coupon_rule`, one per promotion | `minimum_cents`, stands alone, times per person, times in total, is the welcome offer, note for staff |
+| `coupon_rule`, one per promotion | `minimum_cents`, `maximum_cents`, not with offers, only these dishes, only these categories, not these dishes, not these categories, `max_items` (empty: no limit), `allowed_emails`, stands alone, times per person, times in total, is the welcome offer, note for staff. Dishes and categories are lists of Medusa ids |
 | `coupon_use` | promotion, `cart_id`, `order_id`, customer, `email_key`, `phone_key`, state (`held`, `used`, `given_back`), `hold_until`. Unique while active, per cart and promotion, and per order and promotion |
+
+`allowed_emails` is stored encrypted, because the owner must be able to read the list again. An entry is an address in small letters, or a pattern with `*` for any text, such as `*@example.nl`, as WooCommerce allows today. When a person is erased, the address becomes its `email_key` and keeps counting. The address of the account and the one in the checkout are both compared.
+
+`hold_until` in `pickup_booking`, `coupon_use` and `points_entry` is the end of a hold. **Empty means: for good.** Receiving an order empties it.
 
 ### `points`
 
 | Table | Fields |
 | --- | --- |
-| `points_entry` | customer, order, kind (`earned`, `redeemed`, `reversed`, `restored`, `expired`, `manual`), cause, points (plus or minus), state (`pending`, `held`, `final`, `void`), `cart_id`, `hold_until`, value of a point in hundredths of a cent, expires at, reason, person, unique key. The link to the order may become empty after 7 years; the entry stays |
+| `points_entry` | customer, order, kind (`earned`, `redeemed`, `reversed`, `restored`, `expired`, `manual`), cause, points (plus or minus), state (`pending`, `held`, `final`, `void`), `cart_id`, `hold_until`, value of a point in hundredths of a cent, expires at, reason, person, unique key. An entry by hand may have an order and an expiry date, both optional. The link to the order may become empty after 7 years; the entry stays |
 
 The balance is the sum of the final entries. What can be spent is that sum minus what is held. Nothing stores a balance.
 
@@ -97,19 +101,34 @@ The balance is the sum of the final entries. What can be spent is that sum minus
 
 | Table | Fields |
 | --- | --- |
-| `order_record`, one per order | state (see below), visible number, access key of the private page, way of paying (`online`, `cash`), channel (`Channel`: `site` or `dashboard`), `email_key`, `phone_key`, origin with detail, `hold_until`, preorder day, ordered with notice of review requests, objected to them, confirmed that they collect it, `OrderMeasuring` (90 days), asked for a Google review at, wants an account, withdrawal asked at, placed / received / picked up / ended at |
+| `order_record`, one per order | state (see below), visible number, access key of the private page, way of paying (`online`, `cash`), channel (`Channel`: `site` or `dashboard`), `email_key`, `phone_key`, origin with detail, `hold_until`, preorder day, ordered with notice of review requests, objected to them, confirmed that they collect it, handed over together with others (gets no review request), `OrderMeasuring` (90 days), asked for a Google review at, wants an account, withdrawal asked at, placed / received / picked up / ended at |
 | `order_state_change` | order, from, to, person or system, channel, time, reason |
 | `order_note` | order, text, person or customer, visible to the customer |
-| `order_line_amount` | order, line, amount, name and choices at that time, VAT rate, part (`goods`, `deposit`), `gross_cents`, `package_cents`, `coupon_cents`, `points_cents`, `net_cents`, `vat_cents`, refunded amount and cents |
+| `order_line_amount` | order, line, amount, name and choices at that time, VAT rate, part (`goods`, `deposit`), `gross_cents`, `package_cents`, `coupon_cents`, `points_cents`, `net_cents`, `vat_cents`, and what was refunded of it: number of pieces, `gross_cents`, `package_cents`, `coupon_cents`, `points_cents`, `net_cents`, `vat_cents`. The next refund counts on what is left in each of them. A refund counts here from the moment its record is written, and is taken off again when it fails |
 
 ### `payments`
 
 | Table | Fields |
 | --- | --- |
-| `mollie_payment` | Mollie's number (unique), order, Medusa's session and payment, attempt number, method (`PayMethod`), `amount_cents`, state (`creating`, `open`, `pending`, `paid`, `failed`, `canceled`, `expired`, `replaced`), what it is for (`order`, `difference`), key sent to Mollie, pay address, can be closed, outcome (`none`, `booked`, `paid_back`, `shown`), times |
+| `mollie_payment` | Mollie's number (unique), order, Medusa's session and payment (both empty for an online attempt on an order that is to be paid in the shop, until it is paid), attempt number, method (`PayMethod`), `amount_cents`, state (`creating`, `open`, `pending`, `paid`, `failed`, `canceled`, `expired`, `replaced`), what it is for (`order`, `difference`), key sent to Mollie, pay address, can be closed, outcome (`none`, `booked`, `paid_back`, `shown`), times |
 | `mollie_message` | Mollie's number, received, handled, attempts, error (90 days) |
-| `refund_record` | order, payment, Medusa's refund, Mollie's refund number, `amount_cents`, way (`online`, `by_hand`), stored key (unique), state (`requested`, `waiting`, `at_mollie`, `done`, `failed`), source (`staff`, `system`, `mollie_screen`), lines, reason, person, times |
+| `cash_payment` | order, Medusa's payment, `amount_cents`, received at, person, and when the step was put back: taken back at, by, reason. At most one per order that was not taken back |
+| `refund_record` | order, payment (Mollie's or cash), Medusa's refund, Mollie's refund number (unique together with the purpose), purpose (`RefundPurpose`: `order`, `difference`), the change it belongs to, the record it tries again, `amount_cents`, way (`online`, `by_hand`), stored key (unique), state (`requested`, `waiting`, `at_mollie`, `done`, `failed`), source (`staff`, `system`, `mollie_screen`), lines, reason, person, times |
 | `chargeback` | Mollie's number (unique), payment, `amount_cents`, on, reversed on |
+
+**Purpose of a refund.** `order`: the customer gets back a part of what the order costs. `difference`: the order became cheaper and the money for that goes back; the `change` rows stand in the ledger already. A refund of a payment with the outcome `paid_back` belongs to no sale. Only a refund with the purpose `order`, of a payment with the outcome `booked` or of cash, writes rows in `amount_row`. A new try after a refusal or a late failure is always a new record with a new key. Only a try after "no answer" uses the same record and key.
+
+**What an order still owes.** One function, `readOrderMoney`, adds it up, and nobody else does:
+
+| Name | Sum |
+| --- | --- |
+| Paid | `mollie_payment` with the outcome `booked`, and `cash_payment` that was not taken back |
+| Back | `refund_record` of those payments that Mollie accepted or that was given by hand, both purposes, and `chargeback` that was not reversed |
+| On the way | `refund_record` of those payments that is `requested` or `waiting` |
+| Left to refund | Paid, minus back, minus on the way |
+| Open | The sum of `net_cents` in `amount_row`, minus paid, plus back. More than zero: the customer still owes it. Less than zero: we owe it, because the order became cheaper. Before an order is received it is the total of the order |
+
+So one sum holds after every step of every path: **ledger = paid - back + open**. A payment that was sent back by itself stands on neither side.
 
 ### `ledger`
 
@@ -122,15 +141,18 @@ The balance is the sum of the final entries. What can be spent is that sum minus
 
 | Row | Tax day |
 | --- | --- |
-| `sale`, `change` | The order's tax day by `ordering.vatDay`, at the moment of writing |
+| `sale`, the first one | The order's tax day by `ordering.vatDay`. When the payment came after the hold had ended: the later of that day and the booked day |
+| `change`, and a `sale` that follows on `reversed` when an order is picked up or paid after all | The later of the order's tax day and the booked day |
 | `refund`, `refund_failed`, `chargeback`, `chargeback_reversed` | The booked day |
-| `reversed` | The tax day of the sale it takes back when that day is still to come, otherwise the booked day |
+| `reversed` | The tax day of the sale it takes back when that day is not over yet, otherwise the booked day |
 
-An order that moves over a tax day while the pickup day counts writes `reversed` on the old day and `sale` on the new one, both with that move as their source, so the rows stay unique. A separate deposit has rate 0 in `order_line_amount` and `amount_row`, and no row in `vat_rate`: today it has no VAT.
+So no row ever gets a tax day in a period that is over, and a report that was downloaded stays right.
 
-`amount_row` is the only source for reports, the tax report, receipts of refunds and the comparison with Mollie. `net = gross - package - coupon - points = base + vat`, per row. The sale is written when the order is received; an order change writes the difference; a refund or chargeback writes its share (M8). Orders that never were received write nothing.
+An order that moves over a tax day while the pickup day counts writes `reversed` on the old day and `sale` on the new one, both with that move as their source, so the rows stay unique. `reversed` takes back what stands in the ledger for this order at that moment: sale, changes and refunds together. **The percentage of the new day counts.** The gross amount and every discount stay the same to the cent. Per line the VAT is calculated again over what was not refunded, rounded half down, and `order_line_amount` and Medusa's tax lines get the new rate. A receipt that exists is replaced by a new one. A separate deposit has rate 0 in `order_line_amount` and `amount_row`, and no row in `vat_rate`: today it has no VAT.
 
-`reversed` takes back what is still open in the ledger and was never paid: when an order is cancelled (after its refunds and chargebacks), and when an order that was to be paid in the shop is not picked up. If that one is picked up after all, a new `sale` row follows, with that step as its source. An order that was paid online and not picked up stays a sale: the money stays (FR-015). The report joins the order for the other dates (FR-045, FR-053).
+`amount_row` is the only source for reports, the tax report, receipts of refunds and the comparison with Mollie. `net = gross - package - coupon - points = base + vat`, per row. The sale is written when the order is received; an order change writes the difference; a refund with the purpose `order` or a chargeback writes its share (M8). A payment that comes in while its order is being cancelled writes the sale too, so its refund has something to take back. An order that was never received and never paid writes nothing.
+
+`reversed` takes back what is still open in the ledger and was never paid: when an order is cancelled (after its refunds and chargebacks), and when an order is not picked up. That counts for every order: the whole sale of an order that was to be paid in the shop, and an unpaid difference of an order that was paid online. Which rows: from the newest `sale` or `change` back, each whole, until the open amount is reached. A last one that is only partly open is divided over its rates with `divideAmount`. If the order is picked up or paid after all, a new `sale` row follows for exactly what was reversed, with that step or payment as its source. What was paid online stays a sale: the money stays (FR-015). The report joins the order for the other dates (FR-045, FR-053).
 
 ### `documents`
 
@@ -198,7 +220,8 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `setting` | group (unique), content, encrypted keys. Schemas in `packages/shared` |
 | `setting_version` | group, content without keys, person, time |
 | `message` | unique key, kind, channel, place, receiver, subject, person, values (encrypted, emptied after sending), state (`MessageState`), result (such as `no_address`), due at, lease until, sent at, number at the service, attempts, last error. Written together with the change it reports, so nothing is lost in a crash |
-| `job_run` | job, turn (unique together), started, finished, result, error |
+| `job_run` | job, turn (unique together), started, finished, complete (yes, or stopped halfway), result, error |
+| `report_file` | kind, name, type of file, content (encrypted), person who asked, state (`working`, `ready`, `failed`), made at, ends at (24 hours later). For report files and the order export that are made in the background (P19). Only the person who asked can open one |
 | `outside_copy` | service (`algolia`, `algolia_orders`, `google_analytics`, `merchant`, `business_profile`, `brevo`), subject, fingerprint, sent at, attempts, next attempt, error. Unique per service and subject |
 | `search_word` | day, words, results, times. No visitor |
 
@@ -216,7 +239,7 @@ The fields of each group are the tables "Every setting" in the plan of P28. Thes
 | --- | --- | --- |
 | `ordering.waysToPay`, `ordering.payMethods` | Online and cash; iDEAL and card on, Bancontact, Apple Pay and PayPal off | P02, P13 |
 | `ordering.vatDay` | `order_day` at the start, as today; the bookkeeper's answer changes it | P02, P19 |
-| `ordering.lowStockAt` | From which stock number staff hear "low"; 2, as WooCommerce has by itself | P02 |
+| `ordering.lowStockAt` | From which stock number staff hear "low", for a dish without an own limit; 2, read from the live shop on 26 December 2026 | P02, P10 |
 | `ordering.cartDays`, `ordering.cartDaysAccount` | 2 and 7 | P02, P12, P29 |
 | `ordering.withdrawalEnabled` | Off | P13 |
 | `messages.shopMailbox` | The address for alerts; a new one counts after it is confirmed | P04, P20 |
@@ -250,7 +273,7 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 
 | Data | Period | Done by |
 | --- | --- | --- |
-| Orders, payments, refunds, amounts, documents, bookings, coupon use | 7 years after the end of the year in which the order was finished; then the order is deleted | Job "clean-up", 04:00 |
+| Orders, payments, cash, refunds, amounts, documents, bookings, coupon use | 7 years after the end of the year in which the order was finished; then the order is deleted | Job "clean-up", 04:00 |
 | Points entries | As long as the account. When an order goes after 7 years they lose the link to it, so the balance stays right (FR-031) | Same |
 | Receiver in `message` and in Medusa's notification | 90 days, then emptied; key, kind and times stay with the order | Same |
 | Form requests | 1 year after closing; untouched for 1 year closes by itself | Same |
@@ -266,6 +289,8 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Reviews | Until the customer asks to remove them | Customer or staff |
 | Carts | As long as today: `ordering.cartDays` and `ordering.cartDaysAccount` | Same |
 | Accounts, saved dishes, allergens | Until the customer deletes them | Customer or staff |
+| Report files made in the background | 24 hours | Same |
+| Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |
 | Backups | 35 days | Backup tool |
 
 Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo, Algolia and Lettermint as far as they hold them. Amounts, VAT and dishes stay.

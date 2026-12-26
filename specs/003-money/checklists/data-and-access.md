@@ -11,4 +11,5 @@
 - [ ] CHK009 Are all examples invented: names, prices, codes and numbers? [carts.md]
 - [ ] CHK010 Does no text hold a secret, address of a server or sales figure?
 - [ ] CHK011 Is it clear which files other parts may not touch, and whom they ask? [plan "Files"]
+- [ ] CHK013 Are the addresses in a coupon's condition stored encrypted, and what happens to them when a person is erased? [data-model.md "coupons"]
 - [ ] CHK012 Does no task start a test, lint, format, type check, build or trial? [tasks.md]

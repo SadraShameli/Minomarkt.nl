@@ -12,12 +12,14 @@ Every workflow is in one table of this file, with the part that makes it. The na
 | --- | --- |
 | Locks | The outermost workflow takes the locks. Medusa's own workflows run inside it as a step (`runAsStep`). **A Medusa workflow that runs as a step skips its own lock** (read in `acquire-lock.js`), so a workflow that wraps a cart workflow must lock the cart itself |
 | Order of locks | Request sender or address, cart, order, pickup day, coupon, points of a customer, document. Always in this order, so two workflows never wait for each other. Two locks of one kind: in the order of their names |
+| What follows on a lock | A workflow that is started by itself does not share the lock of the one that started it: only a step does. So a locked run never starts `sendRefund`, `cancel-order` or `finish-cancel`. It saves what must follow and answers it; the outermost function starts that when the lock is free. A crash in between is found by `sync-payments` |
 | Names of locks | See the table below |
 | Waiting | Every lock waits at most 30 seconds. Medusa's step waits 0 seconds unless told otherwise, so a second click would get an error instead of `already_done`. After 30 seconds the answer is `busy` |
 | Time of a lock | 120 seconds for an order or cart. A call to Mollie stops after 10 seconds, so a cancel with several calls still fits. Every run passes its own `ownerId`, made inside a `transform`, so a run that took too long can never release the lock of another. The small locks are held only while counting and writing, with `locking.execute`, which also renews itself |
 | No answer from Mollie | Mollie's package has no setting for a time limit and repeats a 5xx answer by itself. Our client stops waiting after 10 seconds. That is "no answer", never "failed", because the request may still arrive |
 | Once | Every workflow that changes money, points, stock or messages gets a key. The same key again gives the same answer and changes nothing |
-| Undo | Every step that writes has an undo step. A step that called Mollie does not undo by guessing: it leaves the row open and a job asks Mollie |
+| Work after an event | The bus tries a failed listener again, and a job finds what is still missing: the table "When a listener fails" in [events-and-messages.md](events-and-messages.md). So every workflow that an event starts can start twice |
+| Undo | Every step that writes has an undo step. A step inside a workflow that fails undoes everything before it. So what must stay, such as "cancel requested" or a `refund_record`, is saved in an own run that is finished before the risky call starts. A step that called Mollie does not undo by guessing: it leaves the row open and a job asks Mollie |
 | Person | Every start has an actor: customer, guest, staff member, system. Staff actions write `action_log`, also when refused |
 | Order states | Only through `ORDER_STEPS`. A step that is no longer possible gives `already_done` or `not_possible_now` with the current state |
 | Events | Sent after the outermost workflow is finished, never halfway |
@@ -41,7 +43,7 @@ All made by P02. All lock the cart and end with `applyAmounts` (see [hooks.md](h
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
 | `make-cart` | Site, `enter-order` | Region NL, the shop's address with country NL (M17) and the one pickup way with price 0. Medusa refuses to finish a cart without them | P02 |
-| `add-dish` | Site, `order-again` | Checks choices, stock, allergens to avoid, limits and preorder day. Then Medusa's `addToCartWorkflow` with the price from Medusa plus the choices | P02 |
+| `add-dish` | Site, `order-again` | Checks choices, stock, allergens to avoid, limits (also "at most one per order") and preorder day. Then Medusa's `addToCartWorkflow` with the price from Medusa plus the choices | P02 |
 | `change-line`, `remove-line`, `restore-line` | Site | Amount, other choices, undo of a removal, also of a whole package | P02 |
 | `add-package`, `change-package`, `remove-package` | Site | All dishes of a package as one. Refused with the name of the dish that is not available | P02 |
 | `add-coupon`, `remove-coupon` | Site | Our own checks (M15), then Medusa's `refreshCartItemsWorkflow` with the new list of `promo_codes`. Not `updateCartPromotionsWorkflow` by itself: that one never reaches our amounts step | P02 |
@@ -75,52 +77,73 @@ Medusa calls a payment provider as soon as a cart gets a payment session. A Moll
 
 ### `place-order`
 
-Input: cart, expected total, chosen time, way of paying, agreed changes, key from the page, `PayMethod`, for a card Mollie's card token, `OrderOrigin`, `OrderMeasuring`. Locks the cart. Made by P02.
+Input: cart, expected total, chosen time, way of paying, agreed changes, key from the page, the owner's pass when there is one, `PayMethod`, for a card Mollie's card token, `OrderOrigin`, `OrderMeasuring`. Locks the cart. Made by P02.
 
 | Step | What |
 | --- | --- |
 | 1 | The cart already has an order: return that order with its open payment attempt and stop. Pressing the button twice never starts a second attempt |
-| 2 | Ordering is open (only asked for the site: the owner may enter an order while online ordering is stopped), details are complete, the attempts limit is not reached |
-| 3 | Prices, choices, stock and discounts again, with fresh data. Another total than the customer saw: stop with `total_changed` and the list of changes |
+| 2 | Ordering is open (only asked for the site: the owner may enter an order while online ordering is stopped, and a pass for which `orderPassWorks` says yes skips only this question), details are complete, the attempts limit is not reached |
+| 3 | Prices, choices, stock, VAT and discounts again, always through Medusa's refresh with `force_refresh`, so the percentage of the tax day counts, also in an old cart. Another total than the customer saw: stop with `total_changed` and the list of changes |
 | 4 | Payment session at Medusa for the way of paying, `pp_system_default` for cash **and for nothing to pay**: Medusa's unrounded total can stay a tiny rest above zero, and then it asks a session |
 | 5 | Medusa's `completeCartWorkflow` as a step. Its `validate` hook takes the pickup place, coupon use and points ([hooks.md](hooks.md)) |
-| 6 | Own order record with origin and measuring, line amounts, order id on the booking, coupon use and points. `hold-choice-stock` (see below) |
-| 7 | State: `received` for cash or nothing to pay, otherwise `waiting_for_payment` with the end of the hold |
+| 6 | Own order record with origin and measuring, line amounts, order id on the booking, coupon use and points. `hold-choice-stock` (see below). `useOrderPass` when a pass was used |
+| 7 | State: `received` for cash or nothing to pay, and then the end of the hold is taken away from place, coupon use (now `used`) and points. Otherwise `waiting_for_payment`, with the end of the hold on the order and on all three |
 | 8 | Messages of that state, written with the order |
 
-After the workflow, `start-payment` runs when something must be paid online. Steps 6 to 8 do **not** use Medusa's hooks `beforePaymentAuthorization` and `orderCreated`: Medusa marks them internal and does not list them as usable. A crash between 5 and 6 is found by the job `repair-orders`, every minute. It looks only at orders older than 3 minutes without an own record, takes the cart's lock, looks again, and then does steps 6 to 8 through Medusa's link between order and cart. Steps 6 to 8 accept rows that already exist, so the job and a slow `place-order` never undo each other.
+After the workflow, `start-payment` runs when something must be paid online. Steps 6 to 8 do **not** use Medusa's hooks `beforePaymentAuthorization` and `orderCreated`: Medusa marks them internal and does not list them as usable. A crash between 5 and 6 is found by the job `repair-orders`, every minute. It looks only at orders older than 3 minutes without an own record, takes the cart's lock, looks again, and then does steps 6 to 8 through Medusa's link between order and cart. When the place, coupon or points were freed meanwhile it takes them again with `take-again`, over the limit if needed, with the alert `late_payment`. `expire-holds` never frees a row whose cart has such a link. Steps 6 to 8 accept rows that already exist, so the job and a slow `place-order` never undo each other.
 
 ### Payment workflows
 
 | Workflow | Started by | Locks | Does | Made by |
 | --- | --- | --- | --- | --- |
-| `start-payment` | After `place-order`, `retry-payment`, `change-order` | Order | Writes the attempt with method and its own key as `creating`; makes the payment at Mollie with that key; writes number and pay address; sets them on Medusa's session with `updatePaymentSession`. That function replaces the session's whole `data` and does not add a key, so the caller passes the old data, the new data, amount, currency and state together. No answer from Mollie: the row stays `creating`, and the job repeats the call with the same key. **A card payment is not repeated**, because its token works once and is not stored: the job looks for our key in Mollie's list, and when it is not there the attempt is `failed` | P02 |
-| `retry-payment` | Site, private order page | Order | M4 and M18: takes place, stock, coupon and points again if they were freed, closes the old attempt, then `start-payment` with the chosen method | P02 |
-| `change-way-of-paying` | Site, private order page. No staff action | Order | M4: closes the open session or cash payment, makes the other | P02 |
+| `start-payment` | After `place-order`, `retry-payment`, `change-way-of-paying`, `change-order` | Order | For an order that is to be paid in the shop it only writes our own row and makes the payment at Mollie: no session at Medusa, no hold, no change of state. Otherwise it writes the attempt with method and its own key as `creating`; makes the payment at Mollie with that key; writes number and pay address; sets them on Medusa's session with `updatePaymentSession`. That function replaces the session's whole `data` and does not add a key, so the caller passes the old data, the new data, amount, currency and state together. No answer from Mollie: the row stays `creating`, and the job repeats the call with the same key. **A card payment is not repeated**, because its token works once and is not stored: the job looks for our key in Mollie's list, and when it is not there the attempt is `failed` | P02 |
+| `retry-payment` | Site, private order page | Order | M4 and M18: `take-again` with a new hold if they were freed, closes the old attempt, then `start-payment` with the chosen method | P02 |
+| `change-way-of-paying` | Site, private order page. No staff action | Order | M4. To the shop: `take-again` first when the order had expired, closes the attempt and the waiting session, makes the cash payment; the order is received. To online, from `received`, `preparing` or `ready`: only `start-payment`; state and cash payment stay until Mollie says "paid" | P02 |
 | `handle-message` | Event `shop.mollie.message` | Order | Matches the saved message to an attempt and starts `settle-payment`. An unknown number is looked up once at Mollie; without our ids in it nothing happens | P02 |
-| `settle-payment` | Mollie's message, return from paying, job | Order | Reads the payment at Mollie and follows M3. To book: puts the paying attempt on the session, then Medusa's `processPaymentWorkflow` as a step with "successful". That makes the payment, the capture and the order's transaction once, also when repeated: Medusa skips a transaction that exists. An amount that is owed after an order change is on the payment collection that Medusa made at the change, with the same step. Then state, sale rows, messages. Anything that may not be booked is paid back or shown, as M3 says | P02 |
-| `record-cash` | Inside `hand-over` | The order's lock, from `hand-over` | Medusa's `capturePaymentWorkflow` on the cash payment | P02 |
-| `expire-hold` | Job, every minute | Order | M18: first asks Mollie, then frees place, stock, coupon and points | P02 |
+| `settle-payment` | Mollie's message, return from paying, job | Order | Reads the payment at Mollie and follows M3. An expired order: `take-again` first. An order that is to be paid in the shop: `close-cash-payment`, then a session of Mollie on the same payment collection. To book: puts the paying attempt on the session, then Medusa's `processPaymentWorkflow` as a step with "successful". That makes the payment, the capture and the order's transaction once, also when repeated: Medusa skips a transaction that exists. An amount that is owed after an order change is on the payment collection that Medusa made at the change, with the same step. Then state, sale rows, messages. Anything that may not be booked is shown, or saved with the outcome `paid_back`; the money goes back through `sendRefund` when the lock is free, as M3 says | P02 |
+| `record-cash` | Inside `hand-over` | The order's lock, from `hand-over` | Records exactly what `readOrderMoney` says is open, in `cash_payment` and at Medusa. An uncancelled cash payment of that amount: `capturePaymentWorkflow`. Otherwise, after a change or for an open difference: Medusa's `markPaymentCollectionAsPaid` on the newest open collection. That one accepts only `not_paid`, so an open link is closed first and a collection that says `awaiting` is set to `not_paid`. Captured before (a step was put back): only our own row | P02 |
+| `expire-hold` | Job, every minute | Order | M18: first asks Mollie, then frees place, stock, coupon and points. For a checkout without an order: only when Medusa has no link between that cart and an order | P02 |
 | `end-unpaid` | Job | Order | Cancels an unpaid order after its pickup time | P02 |
-| `sync-payments` | Job, every 5 minutes | Per order | M2: all open payments, refunds that are not done, and chargebacks and refunds made at Mollie | P02 |
+| `sync-payments` | Job, every 5 minutes | Per order | M2: all open payments, refunds that are not done, payments with the outcome `paid_back` without a refund, what we owe because of a cheaper order without a refund, cancels that are not finished, and chargebacks and refunds made at Mollie. Reads both lists of Mollie back to the start of the last complete turn (`job_run`) minus 24 hours, or 180 days when there is none; a turn that stopped halfway does not count | P02 |
+| `reopen-cart` | Site, private order page: "Bestelling wijzigen" | Order for the payment and the cancel, the new cart for its lines, never both at once | Only in `waiting_for_payment` and `payment_expired`. Reads the payment, puts dishes, choices, packages and details in a cart, closes the order with `cancel-order` and the cause `changed`, then puts coupon, points and welcome offer on the cart. The six steps are in the plan of P13 | P13 |
 
 ### `cancel-order` and refunds
 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
-| `cancel-order` | Staff; the customer in `waiting_for_payment` or `payment_expired`; `end-unpaid`; refund of everything before pickup | M6, in that order. Medusa's `cancelOrderWorkflow` runs last, after Mollie accepted every refund or the owner recorded it by hand. Then `reversed` rows for what is still open in the ledger | P02 |
-| `refund-order` | Owner: lines, a free amount, or all | Shows first (`preview`), then does it with the key of that preview. Medusa's `refundPaymentWorkflow` with the key, once per payment. Not `refundPaymentsWorkflow`: it has no hook and no key. A payment that was not booked goes to Mollie directly (M7). A refund that was interrupted is tried again after 15 minutes, because Medusa blocks the same key until then | P02 |
-| `refund-by-hand` | Owner | Records money given back in the shop, or after a refusal | P02 |
-| `book-refund` | Medusa's `paymentRefunded` hook, `sync-payments` | Amount rows per VAT rate, points. The hook passes no key, so it finds its row by the keys of the refunds in the payment it gets. The refund receipt is made by P18 when the refund is done | P02 |
+| `cancel-order` | Staff, also for several orders, each by itself; the customer in `waiting_for_payment` or `payment_expired`; `end-unpaid`; `reopen-cart`; refund of everything before pickup | Run 1 of the three below. The cause says who hears of it: `changed` sends no message and no alert | P02 |
+| `finish-cancel` | `cancel-order`, `sync-payments`, `refund-by-hand` | Run 3 of the three below | P02 |
+| `sendRefund` in `send-refund.ts` | `cancel-order`, `refund-order`, `change-order`, `settle-payment` for a payment that goes back, `sync-payments` | **The only function that sends money.** A function with separate runs, never a step in another workflow; see below | P02 |
+| `refund-order` | Owner: lines, a free amount, or all | Shows first (`preview`), then does it with the key of that preview, through `sendRefund` with the purpose `order`. Everything that is left before pickup: `cancel-order` instead. A refund of a difference never leads to a cancel | P02 |
+| `refund-by-hand` | Owner | Records money given back in the shop, or after a refusal. In "cancel requested" it then starts `finish-cancel` | P02 |
+| `book-refund` | Medusa's `paymentRefunded` hook, `sendRefund` for a refund straight to Mollie, `sync-payments` | Purpose `order`: amount rows per VAT rate, and points. Purpose `difference`, or a payment that was sent back by itself: no rows. The hook passes no key, so it goes through every refund of the payment and books each record of ours without rows. The refund receipt is made by P18 when the refund is done | P02 |
 | `book-chargeback` | `sync-payments` | Amount rows on the day it happened, alert | P02 |
 
-**Cancel, and Medusa's own refund.** `cancelOrderWorkflow` always tries to refund what Medusa thinks is left: captured minus Medusa's refunds. After a chargeback, a refund made in Mollie's own screens or money given back by hand, that is too much, and the customer would be paid twice. Medusa passes such a refund the key of its own refund row (`refund.idempotency_key ?? refund.id`), never ours. So the Mollie provider refuses every key without `mino-`. Medusa then writes the error to its log and finishes the cancel (`refund-payments.js` catches it). Money leaves only through `refund-order` and `refund_record`.
+**A cancel in three runs.** One workflow would undo itself when Mollie refuses the refund, and "cancel requested" would be lost (read in `transaction-orchestrator.js`). Each run takes the order's lock itself.
+
+| Run | Does |
+| --- | --- |
+| 1 `cancel-order` | Saves `cancel_requested` with person, reason and cause. Closes an unfinished order change (`cancelBeginOrderEditWorkflow`) and the open attempt. Frees place, coupon use, spent points and stock of choices. Sends `shop.order.changed`, so waiting prints stop. Last step: `cancelOrderFulfillmentWorkflow` for an open fulfilment, because its own last step has no undo |
+| 2 `sendRefund` | Only when something is left to refund. A refusal or no answer is saved on the record and stops here, with the alert `refund_failed` (for no answer after 20 minutes) |
+| 3 `finish-cancel` | Only when nothing is on the way or refused and nothing is left. `reversed` rows for what is still open, state `cancelled`, message, alert `order_cancelled`, `shop.order.ended`. Last step: Medusa's `cancelOrderWorkflow` |
+
+Every run accepts work that is done already. After a crash `sync-payments` starts the first run that is not finished. A payment that comes in between run 1 and 3 is booked with its sale, and run 2 then refunds it.
+
+**`sendRefund(scope, { orderId, amountCents or lines, source, person, reason, changeId?, retryOf? })`**
+
+1. Own run under the order's lock: reads `readOrderMoney`, refuses more than what is left, divides over the payments, newest first, and writes one `refund_record` per payment and purpose in the state `requested`, each with its key. What we owe because of a cheaper order comes first, as `difference`; the rest is `order`. This run is finished before anything is sent.
+2. Per record an own run under the order's lock. Medusa's `refundPaymentWorkflow` as a step, with the key. Not `refundPaymentsWorkflow`: it has no hook and no key. Straight to Mollie, and then `book-refund` ourselves: when Medusa does not know the payment, or when Medusa has less left on that payment than we do before this refund, because Mollie failed an earlier refund that Medusa counts as done. Then every record of that payment goes this way.
+3. The answer is saved in an own run: accepted `at_mollie`, waiting for Mollie's hour `waiting`, refused `failed` with the alert, no answer stays `requested`. No answer is tried again after 15 minutes with the same record and key, because Medusa may block that key until then. After a refusal or a late failure a new try makes a new record.
+
+A payment that goes back by itself (M3) takes the same way with its own key, outside the sums of the order.
+
+**Cancel, and Medusa's own refund.** `cancelOrderWorkflow` always tries to refund what Medusa thinks is left: captured minus Medusa's refunds. After a chargeback, a refund made in Mollie's own screens or money given back by hand, that is too much, and the customer would be paid twice. Medusa passes such a refund the key of its own refund row (`refund.idempotency_key ?? refund.id`), never ours. So the Mollie provider refuses every key without `mino-`. Medusa then writes the error to its log and finishes the cancel (`refund-payments.js` catches it). Money leaves only through `sendRefund` and its `refund_record`.
 
 ### Changing and entering orders
 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
-| `change-order` | Owner. Only in `waiting_for_payment`, `received` and `preparing`; after "ready" a refund is the way | M13, in this order: preview; close the open payment; Medusa's order edit with the new lines; stock of choices; our discounts, written last **before** the confirm, because the confirm calculates the amount; Medusa's `confirmOrderEditRequestWorkflow`, which by itself updates or makes the payment collection (we never make a second one); **then we cancel a collection for which nothing is open any more, in whole cents**: Medusa leaves the old one when a cash order becomes zero or a difference turns negative, and can make one for a rest below a cent; for an open cash order a new cash payment on it; a `change` row; then pay or pay back the difference | P02 |
+| `change-order` | Owner. Only in `waiting_for_payment`, `received` and `preparing`; after "ready" a refund is the way | M13, in this order: preview; close the open payment, for a cash order with `close-cash-payment`; Medusa's order edit with the new lines; stock of choices; our discounts, written last **before** the confirm, because the confirm calculates the amount; Medusa's `confirmOrderEditRequestWorkflow`, which by itself updates or makes the payment collection (we never make a second one); **then we cancel a collection for which nothing is open any more, in whole cents**: Medusa leaves the old one when a cash order becomes zero or a difference turns negative, and can make one for a rest below a cent; a cash order gets no new cash payment, `record-cash` takes the new amount at pickup; a `change` row; then, after the workflow is finished, `start-payment` for more or `sendRefund` with the purpose `difference` for less | P02 |
 | `enter-order` | Owner | Makes a cart for the customer and starts `place-order` with the owner as person and the channel `dashboard`. So there is one way to an order, with the same place, coupon, points and amounts. Medusa's draft orders are not used | P02 |
 | `change-contact` | Owner | Name, phone, email | P02 |
 
@@ -132,12 +155,14 @@ All lock the order, write `order_state_change`, and send the new state to dashbo
 | --- | --- | --- | --- |
 | `start-preparing` | Staff | None | P02 |
 | `make-ready` | Staff | `createOrderFulfillmentWorkflow` | P02 |
-| `hand-over`, also for several orders at once | Staff | Closes an open online payment first; `record-cash`; `markOrderFulfillmentAsDeliveredWorkflow`; points become final | P02 |
-| `not-picked-up` | Staff, after the pickup time | None; frees the time | P02 |
+| `hand-over`, also for several orders at once | Staff | Closes an open online payment first; `record-cash`; `markOrderFulfillmentAsDeliveredWorkflow`; points become final. For several, each order gets "handed over together with others" | P02 |
+| `not-picked-up` | Staff, after the pickup time | None; closes an open link, frees the time, and writes `reversed` for what is still open, for every order | P02 |
+| `correct-step` | Owner, with a reason | One step back, by `CORRECT_STEPS` ([money-rules.md](../money-rules.md#order-states)): ready to preparing with `cancelOrderFulfillmentWorkflow`, picked up to ready with `updateFulfillmentWorkflow` and `delivered_at: null` | P02 |
 | `delay-order` | Staff | None; moves the booking by 15 minutes when that is possible | P02 |
-| `move-order` | Owner | None; a full time needs a second confirmation. When `ordering.vatDay` is the pickup day and the tax day changes, it writes `reversed` on the old day and `sale` on the new one | P02 |
+| `move-order` | Owner | None; a full time needs a second confirmation. When `ordering.vatDay` is the pickup day and the tax day changes, the percentage of the new day counts: `updateOrderTaxLinesWorkflow`, new VAT in `order_line_amount` within the same amounts, `reversed` on the old day and `sale` on the new one, and a new receipt | P02 |
 | `close-day`, `reopen-day` | Owner | None; shows the orders of that day | P02 |
 | `set-day-hours` | Owner | None; shows the orders of that day | P28 |
+| `make-order-pass` | Owner, while ordering is off | None; a link for one own test order | P28 |
 | `stop-ordering`, `start-ordering` | Owner | None. The only way to change `ordering.enabled`; writes a version of the setting | P02 |
 | `add-note` | Staff | None; writes `order_note` | P16 |
 
@@ -145,7 +170,7 @@ All lock the order, write `order_state_change`, and send the new state to dashbo
 
 A choice with a stock number is a Medusa variant with its own inventory item. Its reservation does **not** get the order line's id, but `external_id` with order line and choice. Reason, read in `cancel-order-fulfillment.js`: with a second reservation on one line, Medusa stops with an error when a ready order is cancelled, or never gives that stock back.
 
-Three steps in one file of P02 are the only ones that touch these reservations: `hold-choice-stock` (place, pay again, change), `use-choice-stock` (ready: number down, reservation gone) and `free-choice-stock` (expiry, cancel, change; after ready the number goes up again). Every workflow that calls Medusa's step for the dish calls ours next to it.
+Three steps in one file of P02 are the only ones that touch these reservations: `hold-choice-stock` (place, pay again, change), `use-choice-stock` (ready: number down, reservation gone) and `free-choice-stock` (expiry, cancel, change; after ready the number goes up again). A step back from ready to preparing is `free-choice-stock` and then `hold-choice-stock`. Every workflow that calls Medusa's step for the dish calls ours next to it.
 
 ## Dishes and customers
 
@@ -183,10 +208,10 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |
 | `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Site | Review that waits for approval; heart; allergens with consent; stock alert | P11 |
 | `ask-withdrawal` | Site, private order page | Request to withdraw, with its two mails. Changes nothing on the order | P13 |
-| `correct-customer`, `send-password-link`, `sign-out-everywhere` | Owner | Corrections of an account | P21 |
-| `correct-points`, `expire-points` | Owner, job | With key and lock per customer | P21 |
+| `correct-customer`, `send-password-link`, `sign-out-everywhere` | Owner | Corrections of an account and its addresses | P21 |
+| `correct-points`, `expire-points` | Owner, job | With key and lock per customer; by hand an order and an expiry date may be given | P21 |
 | `check-order-points` | Events of an order | Compares the points of an order with what they should be, and repairs or gives an alert | P21 |
-| `save-coupon` | Owner | Promotion, campaign and `coupon_rule` as one | P21 |
+| `save-coupon` | Owner | Promotion, campaign and `coupon_rule` as one, with the one rule `shop_coupons` on the promotion. Also behind Medusa's own address for promotions | P21 |
 | `approve-review`, `answer-review` | Owner | Approved, refused or back to waiting; saves or removes the answer | P21 |
 | `erase-person`, `export-person` | Staff; `shop.privacy.confirmed` | Waits for open orders. Removes every sign-in identity, because Medusa's own workflow removes only the first | P21 |
 | `release-waiting-requests` | `shop.order.picked_up`, `shop.order.ended`, `shop.refund.changed`, job | Starts privacy requests that waited for an open order | P21 |
@@ -222,7 +247,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `reset-second-step` | Owner | After a lost phone; ends every session | P03 |
 | `save-settings`, `restore-settings` | Owner | One group with version, encrypted keys and the event | P03 |
 | `after-settings`, `save-chats` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key; rows of chats and accounts | P28 |
-| `refresh-site`, `restart` | Owner | Empties caches; restarts the programs one after the other | P28 |
+| `refresh-site`, `restart` | Owner | Empties caches; writes the mark in Redis that makes the programs restart one after the other ([between-parts.md](between-parts.md#internal-addresses)) | P28 |
 | `invite-staff`, `link-invited-staff`, `save-staff`, `remove-staff` | Owner; accepted invitation | Staff with role and Telegram accounts | P28 |
 | `telegram-setup` | Owner, `after-settings` | Connection, commands and topics | P17 |
 | `save-telegram-update` | Telegram's address | Saves a message before the answer 200 | P17 |
@@ -245,7 +270,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
-| `make-report`, `make-tax-report` | Staff, owner | A file of a report | P19 |
+| `make-report`, `make-tax-report` | Staff, owner | A file of a report; a large one and the order export go to `report_file` in the background | P19 |
 | `send-report` | Jobs of 09:00 and 21:00 | A report to the chats, once per day | P19 |
 | `send-order-event`, `send-algolia-order` | Events of an order, job `outside-copies` | `order_placed` and `purchase` to Google; the order to Algolia | P26 |
 | `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself | P27 |
@@ -260,7 +285,7 @@ They are no workflows of their own. Their paths and signatures are in [between-p
 | --- | --- |
 | `queue-message`, `raise-alert` | P04 |
 | `log-action` | P03 |
-| `apply-amounts`, `close-attempt`, `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`, `require-vat-rate`, `write-price-change`, `write-version` | P02 |
+| `apply-amounts`, `close-attempt`, `close-cash-payment`, `take-again`, `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`, `require-vat-rate`, `write-price-change`, `write-version` | P02 |
 
 ## VAT by date
 
@@ -268,4 +293,4 @@ Medusa's tax rates say which dish has the low and which the high rate, through o
 
 ## Money in one place
 
-`packages/money` has one function, `calculateAmounts`. It gets lines, rules and settings and returns every amount per line in whole cents: gross, package, coupon, points, net and VAT, and the totals per VAT rate. It reads no database and no clock. The cart, `place-order`, `change-order`, the preview of a refund, the old orders and the list of example carts all use it. `divideAmount` in the same package is the only function that divides cents over lines or rates, with the rule for the last cent.
+`packages/money` has one function, `calculateAmounts`. It gets lines, rules and settings and returns every amount per line in whole cents: gross, package, coupon, points, net and VAT, and the totals per VAT rate. It reads no database and no clock. The cart, `place-order`, `change-order`, the old orders and the list of example carts all use it. `refundAmounts`, `changeAmounts` and `moveAmounts` in the same package do the same for refunds, changes and a new percentage. `divideAmount` in the same package is the only function that divides cents over lines or rates, with the rule for the last cent.
