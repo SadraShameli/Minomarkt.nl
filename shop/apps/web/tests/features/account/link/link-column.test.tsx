@@ -6,8 +6,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { LinkColumn } from '~/features/account/link/link-column';
 import { textsOfLink } from '~/features/account/link/link-texts';
 
-const { submitLink } = vi.hoisted(() => ({ submitLink: vi.fn() }));
+const { showMessage, submitLink } = vi.hoisted(() => ({
+    showMessage: vi.fn(),
+    submitLink: vi.fn(),
+}));
 
+vi.mock('~/components/messages', () => ({ showMessage }));
 vi.mock('~/features/account/link/actions', () => ({ submitLink }));
 
 const EMAIL = 'gast@example.test';
@@ -49,6 +53,20 @@ it('says that the address changed', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bevestigen' }));
     await screen.findByText('Je adres is gewijzigd.');
     expect(submitLink).toHaveBeenCalledExactlyOnceWith(LinkKind.EmailChange);
+});
+
+it('says at once what changed in the cart', async () => {
+    const text = 'De korting is vervallen.';
+    submitLink.mockImplementation(async () => {
+        document.cookie = `mino_messages=${encodeURIComponent(JSON.stringify([text]))}; Path=/`;
+        return { done: '1 eerdere bestelling is aan je account toegevoegd.' };
+    });
+    show(LinkKind.ClaimOrders);
+    fireEvent.click(screen.getByRole('button', { name: 'Bevestigen' }));
+    await screen.findByText(/1 eerdere bestelling/);
+    expect(showMessage).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ stays: true, text }),
+    );
 });
 
 it('says why an address is refused', async () => {

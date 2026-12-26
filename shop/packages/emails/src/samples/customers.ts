@@ -97,23 +97,14 @@ export const customerSamples: Samples<MailOrSmsKind> = {
     ],
     [MessageKind.StockAlertConfirmed]: [
         {
-            name: 'Zonder account',
-            values: { accountAddress: null, dish, stopAddress },
-        },
-        {
-            name: 'Met account',
-            values: {
-                accountAddress: '/account/voorkeuren/',
-                dish,
-                stopAddress,
-            },
+            name: 'Gewoon',
+            values: { dish, stopAddress },
         },
     ],
     [MessageKind.StockAlertBack]: [
         {
             name: 'Gewoon',
             values: {
-                accountAddress: null,
                 dish,
                 dishAddress: '/product/pizza/',
                 stopAddress,
