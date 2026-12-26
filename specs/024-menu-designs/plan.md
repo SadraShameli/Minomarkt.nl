@@ -165,8 +165,45 @@ Who shows designs calls `screens` while rendering, and renders `MeasuredScreens`
 | `data-fit-title`, `data-fit-name` | A title, and a name that may not stick out of its line |
 | `data-fit-column`, `data-fit-own` | A column that shares its size with the others, and a box with its own size |
 | `data-kit-panel` | On a dark panel: the colours of dark ground |
+| `--kit-unit`, `--kit-fit-unit` | One pixel times the scale, and that times the fit. Only the kit's own sizes; a design may use them, never set them |
+| `--kit-box-title-size` | Title of a box, in pixels before the scale; without it 24px |
+| `--kit-photo-tilt`, `--kit-photo-shift` | How far the line behind a photo is turned (-3deg), and behind a round photo moved to the side (10 pixels) |
+| `data-fit-ready` | Set by `Sheet` when fonts and photos are there and the letters fit; gone while they are not. A photo that failed counts as there, so who waits looks at the photos too |
 
 `kit/items/` has the leaf and the pepper; `kit/icons.tsx` has the other icons.
+
+### Boxes, photos and extra pages
+
+Every screen or page of a design starts with one `Sheet`. It fills the `Surface`, and makes the letters fit. The design gives it its own room and `--kit-scale` through `className`, such as `[--kit-scale:0.47]`. All parts take the shapes of `menu/` as they are. An empty list or a missing photo shows nothing, so a design asks nothing first.
+
+| Part | File in `kit/` | Props |
+| --- | --- | --- |
+| `Sheet` | `sheet.tsx` | `children`, `className` |
+| `Box` | `boxes.tsx` | `children`, `className`, `isRaised`: white instead of tinted |
+| `ItemBox` | `boxes.tsx` | `items`, `title`, `isRaised`. Title above the dishes, sizes as columns beside it. Today's `TintBox` "sized" |
+| `SideTitleBox` | `boxes.tsx` | `items`, `title`, `note`, `isRaised`. Title left of the dishes. Today's `TintBox` "aside" |
+| `DarkPanel` | `boxes.tsx` | `title`, `intro`, `photo` (any part, on the right), `children` |
+| `DishPhoto` | `photos.tsx` | `item`, `className` with its size, `hasName`, `captionPlace` (`CaptionPlace.Middle`, `End` or `Inside`), `isRound`. **Round only with `isRound`**; today it is the other way around, with `rounded` for a corner |
+| `PhotoFrame` | `photos.tsx` | The same with `photo`, `alternativeText` and `caption`, for a photo that is not of a dish |
+| `FillingPhoto` | `photos.tsx` | `item`. Takes the room that is left in a column; hidden when that is too flat or lower than 90 pixels |
+| `ShopLogo` | `photos.tsx` | `business`, `className` with its size |
+| `PriceBadge` | `price-badge.tsx` | `item`, `hasName`, `className` with its place |
+| `HalalSeal` | `halal-seal.tsx` | `className` with its size |
+| `QrCode` | `qr-code.tsx` | `address`. As large as its parent |
+| `BoardFooter` | `board-footer.tsx` | `business`, `children`, `className` |
+| `OpeningHours` | `opening-hours.tsx` | `groups` (`business.openingGroups`), `isStacked` |
+| `DrinksBox` | `drinks.tsx` | `items`, `title`, `className` |
+| `KitIcon` | `icons.tsx` | `name` (`KitIconName`: check, delivery, phone, pickup, pin, star), `className` with its size |
+
+`kit/overflow/` makes the extra pages:
+
+| Name | What it is |
+| --- | --- |
+| `Placement` | `{ placedCategories, boxedDishes }`, two sets of ids: the categories that have a place on the design, and the dishes that stand in a box or panel of their own |
+| `extraScreens({ format, menu, placement })` | The finished pages `meer-1` and on, for the four print designs. A design puts them behind its own: `screens: (source) => [...own, ...extraScreens(...)]`. The table menu does not call it |
+| `extraPages({ format, menu, placement, drinks })` | The same division without the look, for Crème: per page `categoryIds` and `columns`. `drinks` holds the categories that become a compact price list. Crème names its keys `extra-1` and on |
+| `ExtraSections` | `column`, `drinksClassName`: what stands in one column of such a page. Crème gives `drinksClassName="mt-0"` |
+| `unplacedCategories(menu, placement)` | The categories without a place that still have dishes |
 
 ### What the live page shows
 
