@@ -13,6 +13,7 @@ const SMALL_HOLD_SECONDS = 10;
 
 const LockKind = {
     Cart: 'cart',
+    Catalogue: 'catalogue',
     Order: 'order',
 } as const;
 
@@ -69,6 +70,10 @@ export function withOrderLock<Result>(
     steps: () => Result,
 ): Result {
     return withLock(LockKind.Order, orderId, steps);
+}
+
+export function withCatalogueLock<Result>(steps: () => Result): Result {
+    return withLock(LockKind.Catalogue, LockKind.Catalogue, steps);
 }
 
 export function underSmallLock<Result>(

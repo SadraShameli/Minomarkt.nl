@@ -31,6 +31,8 @@ shop/apps/medusa/src/
 ├── telegram/
 │   ├── bot.ts                 one grammY bot per connection, middleware in fixed order
 │   ├── access.ts              person, chat, role; the screen with the own Telegram number
+│   ├── connection.ts          key, address and mode of one bot; every call asks mayLeave
+│   ├── context.ts, answer.ts, faults.ts   what a handler gets, short answers, errors without content
 │   ├── command-list.ts        name, old names, text, role, group and usage of the 33 commands
 │   ├── screen.ts              shape of a screen, pages, private and protected
 │   ├── screen-text.ts         a screen as plain text, for the command "screen" of P28

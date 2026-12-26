@@ -3,15 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '../../../../src/api/internal/state/route';
 
-const { withRedis } = vi.hoisted(() => ({ withRedis: vi.fn() }));
+const { askStores } = vi.hoisted(() => ({ askStores: vi.fn() }));
 
 vi.mock('../../../../src/environment', () => ({
     readEnvironment: () => ({
         MEDUSA_DATABASE_URL: 'postgres://medusa:invented@127.0.0.1:1/medusa',
+        REDIS_URL: 'redis://127.0.0.1:1',
     }),
 }));
 
-vi.mock('../../../../src/lib/redis', () => ({ withRedis }));
+vi.mock('@minomarkt/observing/stores', () => ({ askStores }));
 
 async function ask() {
     const response = {
@@ -19,14 +20,14 @@ async function ask() {
         set: vi.fn().mockReturnThis(),
     };
     await GET(
-        {} as MedusaRequest,
+        {} as unknown as MedusaRequest,
         response as unknown as MedusaResponse,
     );
     return response;
 }
 
 beforeEach(() => {
-    withRedis.mockReset().mockResolvedValue('PONG');
+    askStores.mockReset().mockResolvedValue({ database: true, redis: true });
     vi.stubEnv('SHOP_MODE', 'test');
     vi.stubEnv('SHOP_COMMIT', '0123abc');
 });
@@ -36,21 +37,18 @@ afterEach(() => {
 });
 
 describe('the state of Medusa', () => {
-    it('answers when the database is away', async () => {
+    it('tells commit, mode and whether its own stores answer', async () => {
+        askStores.mockResolvedValue({ database: false, redis: true });
         const response = await ask();
+        expect(askStores).toHaveBeenCalledWith({
+            database: 'postgres://medusa:invented@127.0.0.1:1/medusa',
+            redis: 'redis://127.0.0.1:1',
+        });
         expect(response.json).toHaveBeenCalledWith({
             commit: '0123abc',
             mode: 'test',
             database: false,
             redis: true,
         });
-    });
-
-    it('answers when Redis is away', async () => {
-        withRedis.mockRejectedValue(new Error('no Redis'));
-        const response = await ask();
-        expect(response.json).toHaveBeenCalledWith(
-            expect.objectContaining({ redis: false }),
-        );
     });
 });

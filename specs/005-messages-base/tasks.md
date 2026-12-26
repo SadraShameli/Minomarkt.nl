@@ -75,7 +75,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: every job of the contract's table can be written with it, and the command prints which jobs ran, which failed and which are not there yet
   - Tests: `dutch-clock.test.ts` with both clock changes, a missed turn, and a turn that is too late; `run-job.test.ts` with two workers
 
-- [ ] **P04-T008 [P] Reports from Lettermint and blocked addresses**
+- [x] **P04-T008 [P] Reports from Lettermint and blocked addresses**
   - Files: `apps/medusa/src/api/mail-events/route.ts`, `apps/medusa/src/api/rules/mail-events.ts` (with `body: { preserveRawBody: true }`), `apps/medusa/src/workflows/messages/block-address.ts`, `release-address.ts`
   - Does: the signed address with the raw body, a report counted once, the plan's table of reports, and releasing an address here and at Lettermint. The rewrite of `/api/mail-events` in `proxy.ts` is asked from the lead
   - Lines: FR-065
@@ -91,7 +91,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a listener that starts twice does its work once, shown for a unique key and for a fingerprint, and every listener of the contract has its row in that table
   - Tests: `listen.test.ts`, `outside-copy.test.ts`
 
-- [ ] **P04-T010 [P] Forgetting a receiver**
+- [x] **P04-T010 [P] Forgetting a receiver**
   - Files: `apps/medusa/src/workflows/messages/forget-receiver.ts`
   - Does: `forgetReceiver({ email?, phone?, before? })`, the workflow `forget-receiver`: removes address, phone number and values from `message` and Medusa's notification, for one person or for everything older than the period. `clean-up` (P29) and `erase-person` (P21) call it
   - Lines: FR-065
@@ -99,7 +99,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: after the call no address, number, name or link is left in either table, and keys and times are
   - Tests: `forget-receiver.test.ts`
 
-- [ ] **P04-T011 [P] Live connection**
+- [x] **P04-T011 [P] Live connection**
   - Files: `apps/medusa/src/workflows/live/announce.ts`, `apps/medusa/src/subscribers/live/announce.ts`, `apps/medusa/src/api/admin/shop/live/route.ts`, `apps/medusa/src/api/rules/live.ts`, `apps/medusa/src/admin/lib/live.ts`
   - Does: passes the kind of change and ids of every event that names the dashboard in the contract (orders, refunds, settings, requests, reviews) from the worker to every open dashboard, checks the person again every 25 seconds, and gives pages one hook with the question every 10 seconds
   - Lines: FR-065

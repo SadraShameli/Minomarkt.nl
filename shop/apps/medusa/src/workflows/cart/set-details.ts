@@ -35,7 +35,7 @@ function withoutEmpty<Values extends object>(values: Values): Partial<Values> {
     ) as Partial<Values>;
 }
 
-function requireWayThatIsOn(
+export function requireWayThatIsOn(
     { method, way }: CartDetails,
     { payMethods, waysToPay }: WaysToPay,
 ): void {

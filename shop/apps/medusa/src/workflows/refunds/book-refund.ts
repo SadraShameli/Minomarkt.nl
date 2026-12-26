@@ -9,7 +9,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
-import { oppositeRows } from '@minomarkt/money';
+import { giveBackRefund, oppositeRows } from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -21,6 +21,8 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { throwProblem } from '../../lib/problem.ts';
+import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+import type { OrdersService } from '../../modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { PointsCause } from '../../modules/points/service.ts';
@@ -29,15 +31,19 @@ import {
     settleOrderPoints,
 } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
+import { type LineRow, orderedLineOf } from '../place/save-line-amounts.ts';
 import {
     ledgerRowOf,
     type NewAmountRows,
     readRows,
     rowsOfSource,
+    standingRows,
     type StoredRow,
     writeAmountRows,
 } from '../place/write-amount-rows.ts';
 import {
+    type CorrectedVat,
+    refundedColumns,
     type RefundRow,
     saveRefundedSharesStep,
     sharesOf,
@@ -45,7 +51,8 @@ import {
 
 interface PlannedBooking {
     readonly orderId: string;
-    readonly rows: NewAmountRows;
+    readonly rows: readonly NewAmountRows[];
+    readonly correctedVat: readonly CorrectedVat[];
     readonly points: OrderPointsInput | null;
 }
 
@@ -67,6 +74,60 @@ export function rowsOfRefund(
         rows: isBooked || !belongsToSale ? [] : oppositeRows(wanted),
         bookedOn: day === null ? null : dayOf(day),
         paidAfterHold: false,
+    };
+}
+
+export function correctionOfFailure(
+    refund: RefundRow,
+    lines: readonly LineRow[],
+    refunds: readonly RefundRow[],
+    stored: readonly StoredRow[],
+): Pick<PlannedBooking, 'correctedVat' | 'rows'> {
+    const isCorrected =
+        rowsOfSource(stored, AmountRowKind.Sale, refund.id).length > 0;
+    if (refund.state !== RefundState.Failed || isCorrected) {
+        return { correctedVat: [], rows: [] };
+    }
+    const whileItCounted = [
+        ...refunds.filter(({ id }) => id !== refund.id),
+        { ...refund, state: RefundState.Requested },
+    ];
+    const after = giveBackRefund({
+        lines: lines.map((line) =>
+            orderedLineOf({
+                ...line,
+                ...refundedColumns(line, whileItCounted),
+            }),
+        ),
+        refundLines: sharesOf(refund),
+    });
+    const isInLedger = standingRows(stored).length > 0;
+    const booking = {
+        orderId: refund.order_id,
+        sourceId: refund.id,
+        bookedOn: refund.failed_at === null ? null : dayOf(refund.failed_at),
+        paidAfterHold: false,
+    };
+    return {
+        correctedVat: after.lines.map(({ lineId, part, vatCents }) => ({
+            lineId,
+            part,
+            vatCents,
+        })),
+        rows: isInLedger
+            ? [
+                  {
+                      ...booking,
+                      kind: AmountRowKind.Reversed,
+                      rows: after.reversedRows,
+                  },
+                  {
+                      ...booking,
+                      kind: AmountRowKind.Sale,
+                      rows: after.saleRows,
+                  },
+              ]
+            : [],
     };
 }
 
@@ -97,22 +158,31 @@ async function planBooking(
         return throwProblem(ProblemCode.NotFound, {});
     }
     const orderId = refund.order_id;
-    const rows = rowsOfRefund(
-        refund,
-        await isOfSale(payments, refund),
-        await readRows(scope, orderId),
-    );
-    if (rows.rows.length === 0) {
-        return { orderId, rows, points: null };
+    const [belongsToSale, stored, lines, refunds] = await Promise.all([
+        isOfSale(payments, refund),
+        readRows(scope, orderId),
+        scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderLineAmounts({ order_id: orderId }),
+        payments.listRefundRecords({ order_id: orderId }),
+    ]);
+    const booked = rowsOfRefund(refund, belongsToSale, stored);
+    const correction = correctionOfFailure(refund, lines, refunds, stored);
+    const planned = {
+        orderId,
+        correctedVat: correction.correctedVat,
+        rows: [booked, ...correction.rows],
+    };
+    if (booked.rows.length === 0) {
+        return { ...planned, points: null };
     }
     const before = await readOrderPoints(scope, orderId, PointsCause.Refunded);
-    const bookedCents = rows.rows.reduce(
+    const bookedCents = booked.rows.reduce(
         (sum, { netCents }) => sum + netCents,
         0,
     );
     return {
-        orderId,
-        rows,
+        ...planned,
         points: {
             ...before,
             refundedCents: before.refundedCents - bookedCents,
@@ -130,7 +200,10 @@ export const bookRefund = createWorkflow(
     'book-refund',
     (input: WorkflowData<BookRefundInput>) => {
         const planned = planRefundBooking(input);
-        saveRefundedSharesStep(planned.orderId);
+        saveRefundedSharesStep({
+            orderId: planned.orderId,
+            correctedVat: planned.correctedVat,
+        });
         when(
             'refund-changes-points',
             { planned },

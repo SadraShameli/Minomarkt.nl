@@ -1,8 +1,10 @@
 import type { Condition, Field, SelectField } from 'payload';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { menus, MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
+
+vi.mock('~/environment', () => ({ environment: {} }));
 
 type Place = Extract<SelectField, { hasMany?: false }>;
 

@@ -12,7 +12,12 @@ const line = (
     lineId: string,
     pieceCents: number,
     pieces = 1,
-): PricedLine => ({ lineId, pieceCents, pieces });
+): PricedLine => ({
+    lineId,
+    pieceCents,
+    pieces,
+    grossCents: pieceCents * pieces,
+});
 
 const grill = line('grill', 1245);
 const toast = line('toast', 795);

@@ -113,7 +113,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055
   - Waits for: P06-T001, P02-T002, P02-T004
   - Done when: no other file of the site knows Medusa's address, and the tests cover no answer, an answer in another shape and a `ShopProblem`
-- [ ] **P06-T017** Write the door to Payload, with its unit tests.
+- [x] **P06-T017** Write the door to Payload, with its unit tests.
   - Files: `apps/web/src/server/content.ts`, `apps/web/src/server/content.test.ts`
   - Holds: a function per collection and global, also the icon and the social picture of `site`, by address, by id and as a list, for P05, P15, P23, P24 and P25; the usual address when a link of `page-links` is empty; cache names; the start of the clock for planned pages; no draft, password or hidden field in an answer
   - Lines: FR-055, All content

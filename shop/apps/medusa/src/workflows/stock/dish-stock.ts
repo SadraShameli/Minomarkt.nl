@@ -174,7 +174,7 @@ async function readReservations(
     );
 }
 
-async function readGivenBack(
+export async function readGivenBack(
     scope: MedusaContainer,
     lineIds: readonly string[],
 ): Promise<GivenBackRow[]> {
@@ -208,7 +208,7 @@ async function readGivenBack(
     }));
 }
 
-async function readUsedPieces(
+export async function readUsedPieces(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<UsedPieces[]> {

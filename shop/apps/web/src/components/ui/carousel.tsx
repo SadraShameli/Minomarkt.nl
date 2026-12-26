@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cn } from "~/lib/utils"
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
@@ -139,8 +141,26 @@ function Carousel({
   )
 }
 
-function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
+function CarouselContent({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel()
+  const track = useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        className: cn(
+          "flex gap-3 desktop:gap-4",
+          orientation === "vertical" && "flex-col",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+  })
 
   return (
     <div
@@ -151,28 +171,31 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
       )}
       data-slot="carousel-content"
     >
-      <div
-        className={cn(
-          "flex gap-3 desktop:gap-4",
-          orientation === "vertical" && "flex-col",
-          className
-        )}
-        {...props}
-      />
+      {track}
     </div>
   )
 }
 
-function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      role="group"
-      aria-roledescription="dia"
-      data-slot="carousel-item"
-      className={cn("min-w-0 flex-none", className)}
-      {...props}
-    />
-  )
+function CarouselItem({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"div">) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        "aria-roledescription": "dia",
+        className: cn("min-w-0 flex-none", className),
+        role: "group",
+      },
+      props
+    ),
+    render,
+    state: {
+      slot: "carousel-item",
+    },
+  })
 }
 
 function CarouselPrevious({

@@ -1,5 +1,6 @@
 import type {
     AmountColumns,
+    LineAmounts,
     RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
 import { AmountPart } from '@minomarkt/shared/values/order';
@@ -10,8 +11,14 @@ import {
     oppositeRows,
     subtractColumns,
     subtractRows,
+    sumPerRate,
 } from './columns.ts';
-import { leftOfLines, type OrderedLine } from './refund-amounts.ts';
+import {
+    between,
+    leftOfLines,
+    type OrderedLine,
+    subtractCoupons,
+} from './refund-amounts.ts';
 import { vatInside } from './vat.ts';
 
 export type MoveInput = {
@@ -24,6 +31,11 @@ export type MoveAmounts = {
     lines: OrderedLine[];
     reversedRows: RateAmounts[];
     saleRows: RateAmounts[];
+};
+
+export type FailedRefundInput = {
+    lines: readonly OrderedLine[];
+    refundLines: readonly LineAmounts[];
 };
 
 type WithRate = AmountColumns &
@@ -75,5 +87,58 @@ export function moveAmounts({
             rows.length === 0
                 ? []
                 : subtractRows([...rows, ...left.map(withNewVat)], left),
+    };
+}
+
+export function giveBackRefund({
+    lines,
+    refundLines,
+}: FailedRefundInput): MoveAmounts {
+    const atOldRate: LineAmounts[] = [];
+    const atNewRate: LineAmounts[] = [];
+
+    const linesAfter = lines.map((line) => {
+        const share = refundLines.find(
+            ({ lineId, part }) => lineId === line.lineId && part === line.part,
+        );
+        if (share === undefined) {
+            return line;
+        }
+        const isAtOtherRate = share.vatRate !== line.vatRate;
+        const left = subtractColumns(line, line.refunded);
+        const vatCents = isAtOtherRate
+            ? between(
+                  vatInside(left.netCents + share.netCents, line.vatRate) -
+                      left.vatCents,
+                  0,
+                  share.netCents,
+              )
+            : share.vatCents;
+        const corrected = {
+            ...share,
+            vatRate: line.vatRate,
+            vatCents,
+            baseCents: share.netCents - vatCents,
+        };
+        if (isAtOtherRate) {
+            atOldRate.push(share);
+            atNewRate.push(corrected);
+        }
+        return {
+            ...line,
+            ...addColumns(subtractColumns(line, share), corrected),
+            refundedPieces: line.refundedPieces - share.pieces,
+            refunded: subtractColumns(line.refunded, share),
+            refundedCoupons: subtractCoupons(
+                line.refundedCoupons,
+                share.coupons,
+            ),
+        };
+    });
+
+    return {
+        lines: linesAfter,
+        reversedRows: oppositeRows(atOldRate),
+        saleRows: sumPerRate(atNewRate),
     };
 }
