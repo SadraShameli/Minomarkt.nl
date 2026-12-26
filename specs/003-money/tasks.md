@@ -363,7 +363,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T035, T039
   - **Done when**: there is no moment at which a payment exists at Mollie and not in our table, and after `close-cash-payment` the old amount can never be recorded
 
-- [ ] **P02-T041** (B) Booking a payment
+- [x] **P02-T041** (B) Booking a payment
   - **Files**: `medusa/workflows/payments/settle-payment.ts`, `payments/decide-payment.ts`, `payments/return-payment.ts`, `payments/decide-payment.test.ts`, `payments/settle-payment.test.ts`
   - **Lines**: FR-025, FR-026, FR-068
   - **Rules**: M1, M3, M5, M12, M18
@@ -387,7 +387,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T041
   - **Done when**: paths 5 and 7 to 10 can be followed; no path brings a received order back to "waiting for payment" or "payment expired"
 
-- [ ] **P02-T044** [P] (B) End of the hold
+- [x] **P02-T044** [P] (B) End of the hold
   - **Files**: `medusa/workflows/payments/expire-hold.ts`, `payments/end-unpaid.ts`, `medusa/jobs/expire-holds.ts`, `medusa/jobs/end-unpaid.ts`, `medusa/workflows/payments/expire-hold.test.ts`
   - **Lines**: Unpaid orders get "payment expired" when the hold ends, with the mail "Geannuleerd, niet betaald", and are cancelled after their pickup time
   - **Rules**: M18, M19
