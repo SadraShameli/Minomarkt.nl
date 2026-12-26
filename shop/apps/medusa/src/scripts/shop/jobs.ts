@@ -1,35 +1,20 @@
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import {
-    ActionResult,
     SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { nextTurn } from '../../lib/jobs/dutch-clock.ts';
-import {
-    type Job,
-    type JobAnswer,
-    JobOutcome,
-    loadJobs,
-    runJobOnce,
-} from '../../lib/jobs/run-job.ts';
+import { type Job, loadJobs } from '../../lib/jobs/run-job.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { readJobs } from '../../workflows/messages/message-overview.ts';
 import {
-    type CommandContext,
     defineCommand,
     defineWork,
     NoInput,
 } from '../shop-runner/define-command.ts';
-import { logWork } from '../shop-runner/log-work.ts';
-
-const RESULTS: Readonly<Record<JobOutcome, ActionResult>> = {
-    [JobOutcome.AlreadyRan]: ActionResult.Refused,
-    [JobOutcome.Done]: ActionResult.Done,
-    [JobOutcome.Failed]: ActionResult.Failed,
-    [JobOutcome.Unknown]: ActionResult.Refused,
-};
+import { startJob } from '../shop-runner/start-job.ts';
 
 const JobName = z.strictObject({ name: z.string().min(1) });
 
@@ -47,38 +32,6 @@ async function findJob(name: string): Promise<Job> {
         );
     }
     return job;
-}
-
-function linesOf(name: string, answer: JobAnswer): string[] {
-    switch (answer.outcome) {
-        case JobOutcome.Done:
-            return [
-                `${name} is klaar.`,
-                ...(answer.result === null
-                    ? []
-                    : [JSON.stringify(answer.result)]),
-            ];
-        case JobOutcome.AlreadyRan:
-            throw new Error(
-                `${name} is voor deze beurt al gelukt of is nu bezig. Er is niets gestart.`,
-            );
-        case JobOutcome.Failed:
-            throw new Error(`${name} is mislukt: ${answer.error}`);
-        case JobOutcome.Unknown:
-            throw new Error(`De taak "${name}" bestaat niet.`);
-    }
-}
-
-function runAndLog(
-    context: CommandContext,
-    name: string,
-): Promise<JobAnswer> {
-    return logWork(
-        context,
-        name,
-        () => runJobOnce(context.scope, name),
-        ({ outcome }) => RESULTS[outcome],
-    );
 }
 
 export default defineCommand({
@@ -116,7 +69,7 @@ export default defineCommand({
             input: JobName,
             run: async (context, { name }) => {
                 await findJob(name);
-                return { lines: linesOf(name, await runAndLog(context, name)) };
+                return startJob(context, name);
             },
             summary:
                 'Start één taak één keer, ook als alle taken gestopt zijn: name=',

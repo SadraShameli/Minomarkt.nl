@@ -1,6 +1,10 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
-import { CartAnswer, CartView } from '@minomarkt/shared/shapes/cart';
+import {
+    CartAnswer,
+    type CartDetails,
+    CartView,
+} from '@minomarkt/shared/shapes/cart';
 import { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
@@ -29,6 +33,15 @@ export interface ReadyCart {
     readonly pickup: ChosenTime;
     readonly totalCents: number;
     readonly way: WayToPay;
+}
+
+export interface CartWish {
+    readonly chooseTime?: (
+        times: readonly ChosenTime[],
+    ) => ChosenTime | undefined;
+    readonly details?: Pick<CartDetails, 'email' | 'phone'>;
+    readonly dishAddresses?: readonly string[];
+    readonly packageAddress?: string;
 }
 
 function inventPhone(): string {
@@ -64,16 +77,41 @@ export class Store {
         );
     }
 
-    public async fillCart(way: WayToPay = WayToPay.Cash): Promise<ReadyCart> {
+    public async menu(): Promise<Menu> {
+        const answer = await this.request.get('/store/shop/menu');
+        return Menu.parse(await answer.json());
+    }
+
+    public async fillCart(
+        way: WayToPay = WayToPay.Cash,
+        {
+            chooseTime = (times) => times.at(-1),
+            details = {},
+            dishAddresses,
+            packageAddress,
+        }: CartWish = {},
+    ): Promise<ReadyCart> {
         const { cartId } = await this.send('', CartAnswer);
-        await this.send(`/${cartId}/dishes`, z.unknown(), {
-            choices: [],
-            dishId: await this.findDish(),
-            pieces: 1,
-        });
+        for (const address of dishAddresses ??
+            (packageAddress === undefined ? [undefined] : [])) {
+            await this.send(`/${cartId}/dishes`, z.unknown(), {
+                choices: [],
+                dishId: await this.findDish(address),
+                pieces: 1,
+            });
+        }
+        if (packageAddress !== undefined) {
+            await this.send(
+                `/${cartId}/packages`,
+                z.unknown(),
+                await this.findPackage(packageAddress),
+            );
+        }
         const { otherDays } = await this.status();
-        const pickup = (await this.freeTimes(cartId)).findLast(
-            (time) => !otherDays.some(({ day }) => day === time.day),
+        const pickup = chooseTime(
+            (await this.freeTimes(cartId)).filter(
+                (time) => !otherDays.some(({ day }) => day === time.day),
+            ),
         );
         if (pickup === undefined) {
             throw new Error('The invented shop has no free ordinary time.');
@@ -84,6 +122,7 @@ export class Store {
                 phone: inventPhone(),
                 pickup,
                 way,
+                ...details,
             },
         });
         return { cartId, pickup, totalCents: amounts.total.netCents, way };
@@ -117,16 +156,33 @@ export class Store {
         return PlacedOrder.parse(await placed.json());
     }
 
-    private async findDish(): Promise<string> {
-        const answer = await this.request.get('/store/shop/menu');
-        const dish = Menu.parse(await answer.json()).dishes.find(
-            ({ availability, hasChoices }) =>
-                availability === DishAvailability.Available && !hasChoices,
+    private async findDish(address?: string): Promise<string> {
+        const dish = (await this.menu()).dishes.find((one) =>
+            address === undefined
+                ? one.availability === DishAvailability.Available &&
+                  !one.hasChoices
+                : one.address === address,
         );
         if (dish === undefined) {
-            throw new Error('The invented menu has no dish without choices.');
+            throw new Error(
+                `The invented menu has no ${address ?? 'dish without choices'}.`,
+            );
         }
         return dish.id;
+    }
+
+    private async findPackage(address: string): Promise<object> {
+        const found = (await this.menu()).packages.find(
+            (one) => one.address === address,
+        );
+        if (found === undefined) {
+            throw new Error(`The invented menu has no ${address}.`);
+        }
+        return {
+            items: found.items.map(({ id }) => ({ choices: [], itemId: id })),
+            packageId: found.id,
+            pieces: 1,
+        };
     }
 
     private post(path: string, data: object = {}): Promise<APIResponse> {

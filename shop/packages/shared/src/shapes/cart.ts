@@ -82,6 +82,8 @@ export const CartLine = z.object({
     name: z.string(),
     photo: Photo.nullable(),
     choices: LineChoices,
+    hasChoices: z.boolean(),
+    preorder: Preorder.nullable(),
     pieces: Pieces,
     maximumPieces: Pieces,
     pieceCents: Cents,

@@ -127,7 +127,7 @@ describe('/klant', () => {
             'Anna Voorbeeld · +31612345678 · 3 bestellingen · gast',
         );
         expect(screen?.items?.[0]).toMatchObject({
-            data: '2:s:cu:order_1:',
+            data: '2:s:cu:order_1.cu.~abcdefghijkl:',
         });
     });
 

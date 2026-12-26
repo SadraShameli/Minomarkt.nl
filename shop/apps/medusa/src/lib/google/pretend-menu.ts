@@ -1,12 +1,11 @@
 import * as z from 'zod';
 
 import { withRedis } from '../redis.ts';
+import { PRETEND_MENU } from './pretend-names.ts';
 
 const LOCATION_HOST = 'mybusinessbusinessinformation.googleapis.com';
 const MENU_HOST = 'mybusiness.googleapis.com';
 const PATCH = 'PATCH';
-
-export const PRETEND_MENU = 'pretend-google:menu';
 
 const Menus = z.object({ menus: z.array(z.unknown()) });
 

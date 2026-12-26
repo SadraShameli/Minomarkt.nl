@@ -24,7 +24,7 @@ import {
 } from '../../lib/google/errors.ts';
 import { dropPending, keepPending } from '../../lib/google/pending.ts';
 import { GOOGLE_SCOPES } from '../../lib/google/permissions.ts';
-import { PRETEND_CODE } from '../../lib/google/pretend.ts';
+import { PRETEND_CODE } from '../../lib/google/pretend-names.ts';
 import { throwProblem } from '../../lib/problem.ts';
 
 export interface StartGoogleConnectionInput {

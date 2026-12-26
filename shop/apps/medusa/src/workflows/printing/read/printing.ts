@@ -49,7 +49,7 @@ const Named = z.array(
 
 interface OrderFacts {
     readonly bookings: readonly Booking[];
-    readonly money: ReadonlyMap<string, MoneyRows>;
+    readonly moneyOf: (orderId: string) => MoneyRows;
     readonly names: ReadonlyMap<string, string>;
 }
 
@@ -78,13 +78,10 @@ async function readNames(
 
 function toPrintedOrder(
     record: OrderRow,
-    { bookings, money, names }: OrderFacts,
+    { bookings, moneyOf, names }: OrderFacts,
 ): PrintedOrder {
     const orderId = record.order_id;
-    const rows = money.get(orderId);
-    if (!rows) {
-        throw new Error(`The money of order ${orderId} was not read.`);
-    }
+    const rows = moneyOf(orderId);
     const own = bookings.filter(({ order_id }) => order_id === orderId);
     const booking =
         own.find(({ state }) => state === BookingState.Active) ?? own.at(-1);
@@ -120,8 +117,8 @@ async function readOrders(
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords({ order_id: [...orderIds] });
-    const [money, names, bookings] = await Promise.all([
-        readMoneyRows(scope, records),
+    const [moneyOf, names, bookings] = await Promise.all([
+        readMoneyRows(scope, orderIds),
         readNames(scope, orderIds),
         scope
             .resolve<PickupService>(PICKUP_MODULE)
@@ -135,7 +132,7 @@ async function readOrders(
             try {
                 const order = toPrintedOrder(record, {
                     bookings,
-                    money,
+                    moneyOf,
                     names,
                 });
                 return [[record.order_id, order] as const];

@@ -23,7 +23,7 @@ import { TELEGRAM_MODULE } from '../modules/telegram/index.ts';
 import type { TelegramService } from '../modules/telegram/service.ts';
 import { topicsOf } from '../modules/telegram/topics.ts';
 import { COMMANDS } from './command-list.ts';
-import { connectBot } from './connection.ts';
+import { connectBot, readBots } from './connection.ts';
 import { isRefused } from './faults.ts';
 
 const GROUP_CHAT_PREFIX = '-';
@@ -376,6 +376,31 @@ function faultOf(error: unknown): SetupFault | null {
     return readSendFault(error)?.name === SendFaultName.HeldBack
         ? SetupFault.HeldBack
         : null;
+}
+
+export interface SetupPlan {
+    readonly address: string;
+    readonly bot: string;
+    readonly chats: readonly string[];
+}
+
+export async function readSetupPlan(
+    scope: MedusaContainer,
+): Promise<SetupPlan[]> {
+    const [bots, chats] = await Promise.all([
+        readBots(),
+        telegramOf(scope).listTelegramChats(
+            { on: true },
+            { order: { label: 'ASC' }, take: null },
+        ),
+    ]);
+    return bots.map((bot) => ({
+        address: webhookAddress(bot),
+        bot: bot.id,
+        chats: chats
+            .filter((chat) => chat.bot === bot.id)
+            .map(({ label }) => label),
+    }));
 }
 
 export async function setUpBot(

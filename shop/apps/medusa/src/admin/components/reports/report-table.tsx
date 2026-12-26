@@ -43,7 +43,7 @@ function Cell({
         return (
             <Link
                 className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-                to={`/orders?q=${number}`}
+                to={`/orders?words=${number}`}
             >
                 #{number}
             </Link>

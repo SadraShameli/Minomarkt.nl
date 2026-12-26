@@ -308,6 +308,21 @@ async function goOnCancelling(
     );
 }
 
+export async function tryCancellingAgain(
+    scope: MedusaContainer,
+    asker: Asker,
+    orderId: string,
+    key: ActionKey,
+): Promise<OrderForStaff> {
+    await goOnCancelling(scope, asker, {
+        from: OrderState.CancelRequested,
+        key,
+        orderId,
+        reason: '',
+    });
+    return readOrder(scope, orderId);
+}
+
 async function carryOut(
     scope: MedusaContainer,
     asker: Asker,

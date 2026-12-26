@@ -213,7 +213,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P24-T003, P24-T004
   - Done when: `bun run local` shows every state of the board without the owner's data
 
-- [ ] **P24-T025 Browser tests**
+- [x] **P24-T025 Browser tests**
   - Files: `tests/e2e/menu-designs/board.spec.ts`, `files.spec.ts`, `menu-book.spec.ts`
   - Does: stories 1 to 5 on phone and computer: groups, swipe, viewer, light and dark, receipt, one file, bundle with its content, stop, failed photo, changed price, settings; accessibility tool of P05
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`, `own settings and downloads as image PDF or bundle`, `Menu board`, `Menu book`, `Light and dark choice on the menu board`

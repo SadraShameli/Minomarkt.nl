@@ -60,4 +60,13 @@ describe('saved addresses', () => {
         ).toEqual(FROM_HOME);
         expect(startCollector(NOBODY, null, [])).toEqual(NOBODY);
     });
+
+    it('fills in from the first address when none is the default', () => {
+        const [home, ...others] = ADDRESSES;
+        const without = [
+            ...(home ? [{ ...home, isDefault: false }] : []),
+            ...others,
+        ];
+        expect(startCollector(NOBODY, null, without)).toEqual(FROM_HOME);
+    });
 });

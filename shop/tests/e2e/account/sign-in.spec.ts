@@ -8,6 +8,7 @@ import {
     inventEmail,
     inventPassword,
     LINK_PAGE,
+    said,
 } from './account-page.ts';
 
 const SESSION = '__Host-mino_customer';
@@ -210,6 +211,6 @@ test('signing in works with the keyboard alone', async ({
     await page.keyboard.type(email);
     await page.keyboard.press('Enter');
     await expect(
-        page.getByRole('heading', { name: 'E-mail verzonden' }),
+        page.getByRole('heading', { name: said('E-mail verzonden') }),
     ).toBeVisible();
 });

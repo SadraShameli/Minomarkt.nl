@@ -1,4 +1,21 @@
 export const catalogue = {
+    availability: {
+        allOn: 'Alles staat aan.',
+        example: 'Naam van een gerecht of keuze',
+        explanation:
+            'Zet een gerecht of keuze uit als het op is. Klanten kunnen het dan meteen niet meer bestellen.',
+        failed: 'We weten nu niet zeker wat er uit staat. Ververs de pagina.',
+        found: 'Gevonden',
+        kinds: {
+            choice: 'Keuze in {{place}}',
+            choice_of_dish: 'Keuze bij {{place}}',
+            dish: 'Gerecht',
+        },
+        notFound: 'Niets gevonden met deze naam.',
+        off: 'Nu uit of op',
+        search: 'Zoek een gerecht of keuze',
+        title: 'Beschikbaarheid',
+    },
     category: {
         kinds: {
             burgers: 'Burgers en snacks',
@@ -84,13 +101,27 @@ export const catalogue = {
                 off_until_tomorrow: 'Uit tot morgen',
                 on: 'Aanzetten',
             },
-            delivery: 'Zet dit gerecht ook uit bij Thuisbezorgd.',
+            delivery: 'Zet dit ook uit bij Thuisbezorgd.',
+            done: {
+                off: '{{name}} staat uit.',
+                off_until_tomorrow: '{{name}} staat uit tot morgen.',
+                on: '{{name}} staat aan.',
+            },
             failed: 'We weten nu niet of dit gerecht aan staat. Ververs de pagina.',
             held: 'Open bestellingen houden er {{count}} vast. Er zijn er nog {{free}} vrij.',
+            noneLeft: 'De voorraad is op. De eigenaar kan het aantal aanpassen.',
             offSince: 'Uit sinds {{moment}}.',
             offSinceBy: 'Uit sinds {{moment}}, door {{name}}.',
+            onAgain: 'Gaat vanzelf weer aan op {{moment}}.',
             openDelivery: 'Open Thuisbezorgd',
+            problems: {
+                already_done: 'Iemand anders was je voor: dit was al gedaan.',
+                changed_meanwhile:
+                    'Iemand anders heeft {{name}} net gewijzigd. Je ziet nu hoe het staat.',
+                not_found: '{{name}} bestaat niet meer.',
+            },
             short: 'Er zijn er {{count}} te weinig voor de open bestellingen.',
+            soldOut: 'Op',
             states: {
                 off: 'Uit',
                 off_until_tomorrow: 'Uit tot morgen',
@@ -197,9 +228,33 @@ export const catalogue = {
         choice_groups: { label: 'Keuzegroepen' },
         choices: {
             allergen_ids: { label: 'Allergenen van een keuze' },
+            each: {
+                allergen_ids: { label: 'Allergenen' },
+                available: { label: 'Beschikbaar' },
+                ingredient_id: {
+                    hint: 'Zit dit ingrediënt in een gerecht, dan staat deze keuze daar vooraf aan. Dat geldt alleen als klanten één keuze maken.',
+                    label: 'Gekoppeld ingrediënt',
+                },
+                label: { label: 'Naam van de keuze' },
+                preselected: { label: 'Vooraf gekozen' },
+                price_cents: {
+                    fault: 'Vul 0 of een hoger bedrag in.',
+                    label: 'Toeslag',
+                },
+                short_text: { label: 'Korte omschrijving' },
+                stock: {
+                    fault: 'Vul een heel aantal in, van 0 tot 100.000.',
+                    hint: 'Laat dit leeg als er altijd genoeg is.',
+                    label: 'Voorraad',
+                },
+            },
+            fault: 'Voeg minstens één keuze toe.',
             ingredient_id: { label: 'Ingrediënt van een keuze' },
             label: 'Keuzes',
-            preselected: { label: 'Keuzes die vooraf gekozen zijn' },
+            preselected: {
+                fault: 'Er staan meer keuzes vooraf aan dan klanten mogen kiezen.',
+                label: 'Keuzes die vooraf gekozen zijn',
+            },
         },
         description: { label: 'Omschrijving' },
         details: {
@@ -346,7 +401,10 @@ export const catalogue = {
         required: { label: 'Verplicht' },
         search_description: { label: 'Omschrijving in Google' },
         search_title: { label: 'Titel in Google' },
-        shown_when: { label: 'Alleen tonen als' },
+        shown_when: {
+            fault: 'Kies een groep en minstens één keuze daaruit.',
+            label: 'Alleen tonen als',
+        },
         square_photo: {
             hint: 'Zonder vierkante foto snijden we de hoofdfoto vierkant.',
             label: 'Vierkante foto',
@@ -374,6 +432,84 @@ export const catalogue = {
         tooLong:
             '{{length}} tekens. Google toont er meestal {{longest}}, de rest valt weg.',
         wait: 'Even geduld.',
+    },
+    groups: {
+        add: 'Keuzegroep toevoegen',
+        addChoice: 'Keuze toevoegen',
+        back: 'Alle keuzegroepen',
+        close: '{{name}} dichtklappen',
+        closeShort: 'Dichtklappen',
+        columns: {
+            choices: 'Keuzes',
+            dishes: 'Gerechten',
+            staffName: 'Naam voor jezelf',
+            title: 'Naam voor klanten',
+        },
+        condition: {
+            always: 'Altijd tonen',
+            choices: 'Een van deze keuzes is gemaakt',
+        },
+        dishes: 'Gerechten met deze groep',
+        explanation:
+            'Een wijziging geldt voor alle gerechten met deze groep. Per gerecht kun je een eigen naam, toeslag of voorraad instellen.',
+        form: 'Gegevens en keuzes',
+        kinds: {
+            multiple: 'Klanten kiezen er meer',
+            single: 'Klanten kiezen er één',
+        },
+        new: 'Nieuwe keuzegroep',
+        newChoice: 'Nieuwe keuze',
+        noDishes: 'Nog geen gerecht gebruikt deze groep.',
+        none: 'Er zijn nog geen keuzegroepen.',
+        open: '{{name}} aanpassen',
+        openShort: 'Aanpassen',
+        order: 'Klanten zien de keuzes in deze volgorde.',
+        remove: 'Keuzegroep verwijderen',
+        removeText:
+            'Je verwijdert de keuzegroep "{{name}}" met alle keuzes. Dit kun je niet ongedaan maken.',
+        title: 'Keuzes',
+        titleHint: 'Klanten lezen deze naam boven de keuzes.',
+    },
+    export: 'Exporteren',
+    import: {
+        agree: '{{amount}} gerechten opslaan',
+        amounts: {
+            changed: '{{amount}} gewijzigd.',
+            new: '{{amount}} nieuw.',
+            unchanged: '{{amount}} hetzelfde.',
+            wrong: '{{amount}} fout.',
+        },
+        change: '{{column}}: {{from}} wordt {{to}}',
+        done: 'Opgeslagen: {{made}} nieuw en {{changed}} gewijzigd.',
+        empty: 'leeg',
+        faults: {
+            invalid: 'dit klopt niet',
+            missing_cells: 'deze rij mist cellen',
+            required: 'dit is nog leeg',
+            too_long: 'dit is te lang',
+            twice_in_file: '"{{value}}" staat twee keer in het bestand',
+            unknown_name: '"{{value}}" bestaat niet',
+        },
+        file: 'Kies een bestand',
+        hint: 'Een CSV-bestand van hoogstens 2 MB en 1000 rijen. Begin met een export, dan kloppen de kolommen. Je ziet eerst wat er verandert.',
+        more: 'Meer rijen tonen',
+        nothing: 'Er verandert niets.',
+        repairFirst:
+            'Verbeter eerst de foute rijen in je bestand en kies het opnieuw. Er is niets veranderd.',
+        results: {
+            changed: 'Gewijzigd',
+            new: 'Nieuw',
+            unchanged: 'Hetzelfde',
+            wrong: 'Fout',
+        },
+        row: 'Rij {{number}}: {{name}}',
+        title: 'Importeren',
+        wait: 'We lezen het bestand. Dit kan even duren.',
+        wrong: {
+            columns: 'Deze kolommen kennen we niet: {{names}}.',
+            file: 'Dit bestand is leeg of groter dan 2 MB.',
+            rows: 'Dit bestand heeft meer dan 1000 rijen.',
+        },
     },
     listOrder: {
         dish: 'Gerechten',
@@ -560,6 +696,13 @@ export const catalogue = {
         restore: 'Terugzetten',
         restored: 'De eerdere versie is teruggezet.',
         title: 'Eerdere versies',
+    },
+};
+
+export const dishPageTexts = {
+    products: {
+        attributes: 'Maten en gewicht',
+        editAttributes: 'Maten en gewicht aanpassen',
     },
 };
 

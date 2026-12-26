@@ -20,6 +20,7 @@ import { syncCard } from '../../workflows/telegram/sync-card.ts';
 import type { ShopContext } from '../context.ts';
 import { answerShort, isOnScreen } from '../deliver.ts';
 import { reportFault } from '../faults.ts';
+import { listButtonOn } from '../list-place.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
 import { showOrder } from './order.ts';
@@ -106,7 +107,9 @@ async function changeOrder(
         await refreshCard(context, orderId);
     }
     await answerShort(context, text);
-    return (await isOnScreen(context)) ? showOrder(context, number) : null;
+    return (await isOnScreen(context))
+        ? showOrder(context, number, listButtonOn(context))
+        : null;
 }
 
 const part: TelegramPart = {

@@ -35,7 +35,7 @@ import type { Screen } from '../screen.ts';
 const BETWEEN = ' · ';
 const NOT_READ = `${Sign.Warning} Deze status is nu niet te lezen.`;
 
-const CONNECTION_TEXTS = {
+export const CONNECTION_TEXTS = {
     [BotConnection.Connected]: 'gekoppeld',
     [BotConnection.Disconnected]: 'controle nodig',
     [BotConnection.NoKey]: 'sleutel ontbreekt',
