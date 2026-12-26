@@ -115,8 +115,10 @@ async function change(
     await client.waitForAppTask({ taskID });
 }
 
-function remove(entry: DictionaryEntry): BatchDictionaryEntriesRequest {
-    return { action: 'deleteEntry', body: entry };
+function remove({
+    objectID,
+}: DictionaryEntry): BatchDictionaryEntriesRequest {
+    return { action: 'deleteEntry', body: { objectID } };
 }
 
 export async function writeCompounds(

@@ -143,6 +143,8 @@ export default async function loadCustomers({
     if (!service) {
         container
             .resolve(ContainerRegistrationKeys.LOGGER)
-            .warn('Skipped the profiles: the module people is not connected yet');
+            .warn(
+                'Overgeslagen: de profielen, want module people is nog niet gekoppeld',
+            );
     }
 }

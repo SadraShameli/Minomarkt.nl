@@ -1,0 +1,387 @@
+import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import {
+    ContainerRegistrationKeys,
+    ProductStatus,
+} from '@medusajs/framework/utils';
+import {
+    CategoryKind,
+    CategoryPlace,
+} from '@minomarkt/shared/values/catalogue';
+import type { VatClass } from '@minomarkt/shared/values/order';
+import { ReviewState } from '@minomarkt/shared/values/people';
+import { z } from 'zod';
+
+import { HiddenProduct } from '../../lib/hidden-products.ts';
+import { CHOICES_MODULE } from '../../modules/choices/index.ts';
+import type { ChoiceGroup } from '../../modules/choices/models/choice-group.ts';
+import type { Choice } from '../../modules/choices/models/choice.ts';
+import type { DishChoiceGroup } from '../../modules/choices/models/dish-choice-group.ts';
+import type { DishChoice } from '../../modules/choices/models/dish-choice.ts';
+import type { ChoicesService } from '../../modules/choices/service.ts';
+import { DISH_MODULE } from '../../modules/dish/index.ts';
+import type { DishDetails } from '../../modules/dish/models/dish-details.ts';
+import type { DishTerm } from '../../modules/dish/models/dish-term.ts';
+import type { DishService } from '../../modules/dish/service.ts';
+import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
+import type { PackageDetails } from '../../modules/packages/models/package-details.ts';
+import type { PackageItem } from '../../modules/packages/models/package-item.ts';
+import type { PackagesService } from '../../modules/packages/service.ts';
+import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
+import type { ReviewsService } from '../../modules/reviews/service.ts';
+import { readVatClasses } from '../catalogue/require-vat-rate.ts';
+import { PACKAGE_TYPE } from '../catalogue/subjects.ts';
+import {
+    type PriceOfVariant,
+    type PriceRow,
+    readMedusaPrices,
+} from '../catalogue/write-price-change.ts';
+import { freePiecesAt, readFreePieces } from '../stock/stock-levels.ts';
+
+const HIDDEN: readonly string[] = Object.values(HiddenProduct);
+
+const text = z.string().nullable();
+
+const manyOf = <Row extends z.ZodType>(row: Row) =>
+    z
+        .array(row.nullable())
+        .nullish()
+        .transform((rows) => (rows ?? []).filter((one) => one !== null));
+
+const WithId = z.object({ id: z.string() });
+
+const StoredProduct = z.object({
+    id: z.string(),
+    title: z.string(),
+    subtitle: text,
+    description: text,
+    handle: z.string(),
+    weight: z.coerce.number().nullable(),
+    metadata: z
+        .object({ google_id: z.coerce.string().optional() })
+        .nullish(),
+    type: z.object({ value: z.string() }).nullish(),
+    images: manyOf(
+        z.object({
+            id: z.string(),
+            url: z.string(),
+            rank: z.number(),
+            metadata: z
+                .object({ photo_id: z.coerce.string().optional() })
+                .nullish(),
+        }),
+    ),
+    categories: manyOf(WithId),
+    tags: manyOf(z.object({ id: z.string(), value: z.string() })),
+    dish_terms: manyOf(WithId),
+    variants: manyOf(z.object({ id: z.string(), sku: text })),
+});
+export type StoredProduct = z.infer<typeof StoredProduct>;
+
+const StoredCategory = z.object({
+    id: z.string(),
+    name: z.string(),
+    description: text,
+    handle: z.string(),
+    rank: z.number(),
+    metadata: z
+        .object({
+            hidden_places: z.array(z.enum(CategoryPlace)).nullish(),
+            home_name: z.string().nullish(),
+            home_position: z.int().nullish(),
+            kind: z.enum(CategoryKind).nullish(),
+            photo_address: z.string().nullish(),
+            photo_id: z.coerce.string().nullish(),
+            search_description: z.string().nullish(),
+            search_title: z.string().nullish(),
+        })
+        .nullish(),
+});
+export type StoredCategory = z.infer<typeof StoredCategory>;
+
+const StoredVariant = z.object({
+    id: z.string(),
+    allow_backorder: z.boolean(),
+    inventory_items: manyOf(
+        z.object({
+            inventory_item_id: z.string(),
+            inventory: z
+                .object({
+                    location_levels: manyOf(
+                        z.object({ location_id: z.string() }),
+                    ),
+                })
+                .nullish(),
+        }),
+    ),
+});
+
+const ChoiceWithTerms = z.object({
+    id: z.string(),
+    dish_terms: manyOf(WithId),
+});
+
+export interface Stars {
+    readonly dishId: string;
+    readonly stars: number;
+}
+
+export interface StoredCatalogue {
+    readonly categories: readonly StoredCategory[];
+    readonly choices: readonly InferTypeOf<typeof Choice>[];
+    readonly choiceTermIds: ReadonlyMap<string, readonly string[]>;
+    readonly details: readonly InferTypeOf<typeof DishDetails>[];
+    readonly dishChoices: readonly InferTypeOf<typeof DishChoice>[];
+    readonly dishes: readonly StoredProduct[];
+    readonly dishGroups: readonly InferTypeOf<typeof DishChoiceGroup>[];
+    readonly groups: readonly InferTypeOf<typeof ChoiceGroup>[];
+    readonly packageDetails: readonly InferTypeOf<typeof PackageDetails>[];
+    readonly packageItems: readonly InferTypeOf<typeof PackageItem>[];
+    readonly packages: readonly StoredProduct[];
+    readonly priceRows: ReadonlyMap<string, readonly PriceRow[]>;
+    readonly prices: ReadonlyMap<string, PriceOfVariant>;
+    readonly stars: readonly Stars[];
+    readonly stock: ReadonlyMap<string, number>;
+    readonly terms: readonly InferTypeOf<typeof DishTerm>[];
+    readonly vatClasses: ReadonlyMap<string, VatClass>;
+}
+
+function queryOf(scope: MedusaContainer) {
+    return scope.resolve(ContainerRegistrationKeys.QUERY);
+}
+
+async function readProducts(
+    scope: MedusaContainer,
+    draftAddress: string | null,
+): Promise<StoredProduct[]> {
+    const { data } = await queryOf(scope).graph({
+        entity: 'product',
+        fields: [
+            'id',
+            'title',
+            'subtitle',
+            'description',
+            'handle',
+            'weight',
+            'metadata',
+            'type.value',
+            'images.id',
+            'images.url',
+            'images.rank',
+            'images.metadata',
+            'categories.id',
+            'tags.id',
+            'tags.value',
+            'dish_terms.id',
+            'variants.id',
+            'variants.sku',
+        ],
+        filters:
+            draftAddress === null
+                ? { status: ProductStatus.PUBLISHED }
+                : {
+                      $or: [
+                          { status: ProductStatus.PUBLISHED },
+                          { handle: draftAddress },
+                      ],
+                  },
+    });
+    return z
+        .array(StoredProduct)
+        .parse(data)
+        .filter(({ handle }) => !HIDDEN.includes(handle));
+}
+
+async function readCategories(
+    scope: MedusaContainer,
+): Promise<StoredCategory[]> {
+    const { data } = await queryOf(scope).graph({
+        entity: 'product_category',
+        fields: ['id', 'name', 'description', 'handle', 'rank', 'metadata'],
+        filters: { is_active: true, is_internal: false },
+    });
+    return z
+        .array(StoredCategory)
+        .parse(data)
+        .toSorted((one, other) => one.rank - other.rank);
+}
+
+async function readChoiceTermIds(
+    scope: MedusaContainer,
+): Promise<ReadonlyMap<string, readonly string[]>> {
+    const { data } = await queryOf(scope).graph({
+        entity: 'choice',
+        fields: ['id', 'dish_terms.id'],
+    });
+    return new Map(
+        z
+            .array(ChoiceWithTerms)
+            .parse(data)
+            .map(({ dish_terms, id }) => [
+                id,
+                dish_terms.map((term) => term.id),
+            ]),
+    );
+}
+
+async function readStock(
+    scope: MedusaContainer,
+    variantIds: readonly string[],
+): Promise<ReadonlyMap<string, number>> {
+    const { data } = await queryOf(scope).graph({
+        entity: 'product_variant',
+        fields: [
+            'id',
+            'allow_backorder',
+            'inventory_items.inventory_item_id',
+            'inventory_items.inventory.location_levels.location_id',
+        ],
+        filters: { id: [...variantIds], manage_inventory: true },
+    });
+    const counted = z
+        .array(StoredVariant)
+        .parse(data)
+        .filter(({ allow_backorder }) => !allow_backorder)
+        .map(({ id, inventory_items: [item] }) => {
+            const [level] = item?.inventory?.location_levels ?? [];
+            return {
+                id,
+                place:
+                    item && level
+                        ? {
+                              itemId: item.inventory_item_id,
+                              locationId: level.location_id,
+                          }
+                        : null,
+            };
+        });
+    const free = await readFreePieces(
+        scope,
+        counted.flatMap(({ place }) => place ?? []),
+    );
+    return new Map(
+        counted.map(({ id, place }) => [
+            id,
+            place ? Math.max(0, freePiecesAt(free, place)) : 0,
+        ]),
+    );
+}
+
+async function readStars(
+    scope: MedusaContainer,
+    dishIds: readonly string[],
+): Promise<Stars[]> {
+    const rows = await scope
+        .resolve<ReviewsService>(REVIEWS_MODULE)
+        .listReviews(
+            {
+                dish_id: [...dishIds],
+                state: ReviewState.Approved,
+            },
+            { select: ['dish_id', 'stars'] },
+        );
+    return rows.flatMap(({ dish_id, stars }) =>
+        stars === null ? [] : [{ dishId: dish_id, stars }],
+    );
+}
+
+export function variantOf(
+    product: StoredProduct,
+    dishChoices: StoredCatalogue['dishChoices'],
+): StoredProduct['variants'][number] | undefined {
+    const ofChoices = new Set(
+        dishChoices.map(({ variant_id }) => variant_id),
+    );
+    return product.variants.find(({ id }) => !ofChoices.has(id));
+}
+
+export async function readStoredCatalogue(
+    scope: MedusaContainer,
+    draftAddress: string | null,
+    now: Date,
+): Promise<StoredCatalogue> {
+    const dishService = scope.resolve<DishService>(DISH_MODULE);
+    const choiceService = scope.resolve<ChoicesService>(CHOICES_MODULE);
+    const packageService = scope.resolve<PackagesService>(PACKAGES_MODULE);
+    const products = await readProducts(scope, draftAddress);
+    const isPackage = ({ type }: StoredProduct): boolean =>
+        type?.value === PACKAGE_TYPE;
+    const packages = products.filter(isPackage);
+    const dishes = products.filter((product) => !isPackage(product));
+    const dishIds = dishes.map(({ id }) => id);
+    const packageIds = packages.map(({ id }) => id);
+
+    const [
+        categories,
+        choices,
+        choiceTermIds,
+        details,
+        dishChoices,
+        dishGroups,
+        groups,
+        packageDetails,
+        packageItems,
+        stars,
+        terms,
+        vatClasses,
+    ] = await Promise.all([
+        readCategories(scope),
+        choiceService.listChoices({}, { order: { position: 'ASC' } }),
+        readChoiceTermIds(scope),
+        dishService.listDishDetails({ product_id: dishIds }),
+        choiceService.listDishChoices({ product_id: dishIds }),
+        choiceService.listDishChoiceGroups({ product_id: dishIds }),
+        choiceService.listChoiceGroups({}),
+        packageService.listPackageDetails({ product_id: packageIds }),
+        packageService.listPackageItems(
+            { package_id: packageIds },
+            { order: { position: 'ASC' } },
+        ),
+        readStars(scope, dishIds),
+        dishService.listDishTerms(
+            {},
+            { order: { position: 'ASC', name: 'ASC' } },
+        ),
+        readVatClasses(scope, dishIds),
+    ]);
+
+    const dishVariantIds = dishes.flatMap(
+        (dish) => variantOf(dish, dishChoices)?.id ?? [],
+    );
+    const pricedIds = [
+        ...new Set([
+            ...dishVariantIds,
+            ...choices.map(({ variant_id }) => variant_id),
+        ]),
+    ];
+    const countedIds = [
+        ...new Set([
+            ...pricedIds,
+            ...dishChoices.flatMap(({ variant_id }) => variant_id ?? []),
+        ]),
+    ];
+    const [priceRows, prices, stock] = await Promise.all([
+        dishService.listPriceChanges({ variant_id: dishVariantIds }),
+        readMedusaPrices(scope, pricedIds, now),
+        readStock(scope, countedIds),
+    ]);
+
+    return {
+        categories,
+        choices,
+        choiceTermIds,
+        details,
+        dishChoices,
+        dishes,
+        dishGroups,
+        groups,
+        packageDetails,
+        packageItems,
+        packages,
+        priceRows: Map.groupBy(priceRows, ({ variant_id }) => variant_id),
+        prices,
+        stars,
+        stock,
+        terms,
+        vatClasses,
+    };
+}

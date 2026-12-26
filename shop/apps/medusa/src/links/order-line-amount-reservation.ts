@@ -16,3 +16,16 @@ defineLink(
     },
     { readOnly: true },
 );
+
+defineLink(
+    {
+        linkable: InventoryModule.linkable.reservationItem,
+        field: 'line_item_id',
+        isList: true,
+    },
+    {
+        ...OrdersModule.linkable.orderLineAmount.id,
+        primaryKey: 'line_item_id',
+    },
+    { readOnly: true },
+);

@@ -403,6 +403,27 @@ describe('a refusal', () => {
         });
     });
 
+    it("has a sentence for Medusa's own sign-in page", async () => {
+        const headers = {};
+        const body = { email: 'staff@example.test' };
+        const signIn: Rule = {
+            address: '/auth/user/emailpass',
+            limit: [LimitName.LoginIp, LimitName.LoginUser],
+            method: Method.Post,
+            role: Access.StaffSignIn,
+        };
+        for (let turn = 0; turn < 5; turn += 1) {
+            await askAndAnswer(signIn, 401, { body, headers });
+        }
+        const { response } = await ask(signIn, { body, headers });
+        expect(response.statusCode).toBe(429);
+        expect(response.body).toMatchObject({
+            code: 'too_many_attempts',
+            message:
+                'Te veel inlogpogingen. Probeer het over een paar minuten opnieuw.',
+        });
+    });
+
     it('follows the column when there is no counter', async () => {
         ways.hasCounter = false;
         const cart = siteRule('/store/shop/cart', [LimitName.AjaxNonce]);
