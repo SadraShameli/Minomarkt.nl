@@ -50,6 +50,18 @@ describe.each(PAPERS)('a receipt on %s', (paper) => {
         }
     });
 
+    it('names what is still to be paid under the total', () => {
+        const page = receiptPage(
+            inventReceipt(
+                inventOrder([inventLine('Soep', [inventAmounts('a', 1090, 90)])], {
+                    openCents: 340,
+                }),
+            ),
+            paper,
+        );
+        expect(page).toMatch(/Totaal.*Al betaald.*7,50.*Nog te betalen.*3,40/s);
+    });
+
     it('goes to the connector without a style of its own', () => {
         const page = receiptPage(inventReceipt(), paper);
         expect(page).not.toMatch(/<style|<link|<script|https?:/);

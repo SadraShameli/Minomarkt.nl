@@ -70,7 +70,7 @@ Others finish lines that this part helps with: limits on attempts (P03), the tex
 5. **Given** Brevo does not answer, **When** someone signs up or clicks the link, **Then** the visitor reads what to do, and the signup is tried again by itself.
 6. **Given** 100 confirmation mails went out today, **When** another person signs up, **Then** they read that the mail comes at another moment, "op een drukke dag is dat morgen", and it is sent then.
 7. **Given** a customer with a confirmed email address, **When** they switch the newsletter on in the account, **Then** they are on the list at once, unless they unsubscribed at Brevo before: then they get the mail with the link.
-8. **Given** a customer switches it off, **When** Brevo cannot be reached, **Then** the shop remembers the choice at once, tries again, and after 7 days the shop's mailbox gets the alert to remove the address by hand. Telegram gets it too when the owner switched that on.
+8. **Given** a customer switches it off, **When** Brevo cannot be reached, **Then** the shop remembers the choice at once, tries again for 7 days, and tells the shop's mailbox after 1 day. After 7 days the mailbox gets the alert to remove the address by hand. Telegram gets it too when the owner switched that on.
 9. **Given** someone unsubscribes in a newsletter, **When** Brevo tells the shop, **Then** the switch in the account goes off, the consent is removed and a waiting signup is cancelled.
 10. **Given** a customer with the newsletter on and a stored moment of consent, **When** their order is picked up, **Then** Brevo gets their first name, the day of the last order and the number of orders. Without consent nothing is sent.
 

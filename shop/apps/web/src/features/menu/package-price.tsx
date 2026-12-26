@@ -1,9 +1,8 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
 import { Badge } from '~/components/ui/badge';
-import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
-
 
 type PricedPackage = Pick<
     Package,

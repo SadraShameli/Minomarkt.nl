@@ -10,13 +10,12 @@ import {
 
 import { POINTS } from './points-settings';
 
-const EURO = '€';
 const REVERSAL =
     'Wordt een bestelling geannuleerd of terugbetaald, dan draaien we de punten terug.';
 
 const MAXIMUMS = [
-    ['none', PointsMaximum.None, 0, `${EURO}2,50 `, `${EURO}3,00 `],
-    ['fixed', PointsMaximum.Fixed, 200, `${EURO}2,00 `, `${EURO}2,00 `],
+    ['none', PointsMaximum.None, 0, '€2,50 ', '€3,00 '],
+    ['fixed', PointsMaximum.Fixed, 200, '€2,00 ', '€2,00 '],
     ['percent', PointsMaximum.Percent, 20, '', null],
 ] as const;
 
@@ -78,7 +77,7 @@ describe.each(MAXIMUMS)(
 
         it('explains redeeming', () => {
             expect(pointsSteps(settings).at(2)?.text).toBe(
-                `Vanaf 50 punten krijg je ${reward}korting. Elk punt is ${EURO}0,05 waard. Je wisselt ze in bij het afrekenen.`,
+                `Vanaf 50 punten krijg je ${reward}korting. Elk punt is €0,05 waard. Je wisselt ze in bij het afrekenen.`,
             );
         });
 
@@ -116,14 +115,14 @@ describe('the rest of the rules', () => {
 
     it('leaves the minimum out when there is none', () => {
         expect(pointsSteps({ ...POINTS, minimumPoints: 0 }).at(2)?.text).toBe(
-            `Elk punt is ${EURO}0,05 waard. Je wisselt ze in bij het afrekenen.`,
+            'Elk punt is €0,05 waard. Je wisselt ze in bij het afrekenen.',
         );
     });
 
     it('shows parts of a cent in the value of a point', () => {
         expect(
             pointsSteps({ ...POINTS, pointValueHundredths: 125 }).at(2)?.text,
-        ).toContain(`Elk punt is ${EURO}0,0125 waard.`);
+        ).toContain('Elk punt is €0,0125 waard.');
     });
 
     it('says nothing about redeeming when that is not possible', () => {
@@ -136,7 +135,7 @@ describe('the rest of the rules', () => {
         const settings = { ...POINTS, minimumPoints: 0 };
         expect(goalText(0, settings)).toBeNull();
         expect(goalText(-4, POINTS)).toBe(
-            `Nog 54 punten tot ${EURO}2,50 korting.`,
+            'Nog 54 punten tot €2,50 korting.',
         );
     });
 });

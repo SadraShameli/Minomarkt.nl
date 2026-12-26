@@ -15,7 +15,6 @@ const PICTURE_HEIGHT = 20;
 const REAL_FILE_MS = 60_000;
 const PHOTO_FAULT = JSON.stringify({
     photo: 'Rol Noorderwind',
-    reason: 'photo',
     text: 'de foto van Rol Noorderwind laadt niet.',
 });
 const BUNDLE = /^menu-mino-\d{4}-\d{2}-\d{2}\.zip$/;

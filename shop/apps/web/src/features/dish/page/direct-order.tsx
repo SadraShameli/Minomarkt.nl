@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
@@ -27,7 +28,6 @@ import {
     useOrderActions,
     useVisitor,
 } from '~/features/menu';
-import { amountText } from '~/lib/dutch';
 import { holdPress } from '~/lib/press-guard';
 import { cn } from '~/lib/utils';
 

@@ -94,7 +94,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Put a guest's order on an account | `customer.claim` | Owner | Yes, with the points that come along | `POST /customers/:id/orders` | `claim-orders` | No | P21 |
 | Set stock numbers | `dish.stock` | Owner | No | `POST /dishes/:id/stock` | `set-dish-stock` | No | P10 |
 | Change a choice for one dish | `dish.choice` | Owner | No | `POST /dishes/:id/choices` | `save-dish-choices` | No | P10 |
-| Change anything else in the catalogue | `catalogue.edit` | Owner | When a dish is published whose allergens were not checked | "Catalogue" below | "Dishes" in workflows.md | No | P10 |
+| Change anything else in the catalogue | `catalogue.edit` | Owner | When a dish is published whose allergens were not checked, and when a new price ends an offer | "Catalogue" below | "Dishes" in workflows.md | No | P10 |
 | Pair or withdraw a printer station | `print.station` | Owner | Yes | `POST /printing/stations`, `/printing/stations/:id/revoke` | `save-station` | No | P18 |
 | Release, retry or cancel a print job | `print.job` | Staff | Only when uncertain | `POST /printing/jobs/:id/release`, `/printing/jobs/:id/retry`, `/printing/jobs/:id/cancel` | `handle-print-job` | No | P18 |
 | Add, change or remove staff; new link, password link, reset of the second step | `staff.change` | Owner | Yes | `POST /staff`, `POST` and `DELETE /staff/:id`, `POST /staff/:id/invite`, `/staff/:id/password-link`, `/staff/:id/second-step` | `invite-staff`, `save-staff`, `remove-staff`, `reset-second-step` | No | P28 |
@@ -121,6 +121,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /settings/:group`, `/settings/:group/versions` | Content without keys; earlier versions | Owner | P03 |
 | `GET /live` | The live connection | Staff | P04 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |
+| `GET /api/media/file/:file`, outside `/admin/shop` | Sends the browser on to the same photo on the site. Medusa's own lists ask the dashboard's address for it | Open: the photos are public | P06 |
 | `GET /board`, `/orders/search`, `/orders/:id` | Board, search, `OrderForStaff`. View | Staff | P16 |
 | `GET /orders/:id/messages` | What was sent about an order, with time, way and result; the messages that fit it now, each by mail, by SMS or not possible; and by which way a note goes. No address and no text of a message. `OrderMessagesView` in `workflows/order-messages/shapes.ts` | Staff | P20 |
 | `GET /orders/menu` | Dishes, choices and packages for entering an order | Owner | P16 |
@@ -142,6 +143,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `POST /staff/email/confirm` | A new address of oneself counts, with the code of the mail; for the page `/app/verify` | Staff | P28 |
 | `GET /telegram/chats`, `POST /telegram/chats` | The chats of the bots; saving them is `settings.change` | Owner | P28 |
 | `GET`, `POST` and `DELETE` of Medusa's own `/admin/invites`, `POST` and `DELETE /admin/users/:id` | Run the workflows of staff. An invitation is given without its token; an invitation from Medusa's own screen makes a staff member with the role `staff` | Owner | P28 |
+| `GET /system/restart` | How far the restart of the programs is | Owner | P28 |
 | `GET /status` | Jobs, Telegram, printer, connections, messages. Staff get only the messages that keep failing | Staff | P28 |
 
 ### Catalogue
@@ -154,12 +156,12 @@ All P10 and all for the owner, except the first two rows. Writing is `catalogue.
 | `GET /dishes`, `/dishes/:id`, `/packages`, `/packages/:id` | Reading. Staff |
 | `POST /dishes`, `/dishes/:id`, `/dishes/:id/copy`, `/dishes/:id/preview` | Make, change, copy; the address of the preview on the site, for a dish and a package |
 | `GET /dishes/export`, `POST /dishes/import/look`, `/dishes/import` | File out; look; do |
-| `GET` and `POST /terms`, `/terms/:id`, `POST /terms/:id/join` | Allergens, ingredients, diets |
-| `GET` and `POST /choice-groups`, `/choice-groups/:id` | Choice groups |
+| `GET` and `POST /terms`, `/terms/:id`, `DELETE /terms/:id`, `POST /terms/:id/join` | Allergens, ingredients, diets |
+| `GET` and `POST /choice-groups`, `/choice-groups/:id`, `DELETE /choice-groups/:id` | Choice groups |
 | `POST /packages`, `/packages/:id`, `/packages/price` | Packages; the price while editing |
-| `GET` and `POST /offers`, `/offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses. `?dish=` or `?list=` gives those of one dish or one price list |
+| `GET` and `POST /offers`, `/offers/:id`, `DELETE /offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses. `?dish=` or `?list=` gives those of one dish or one price list |
 | `GET /price-history?list=` | Every earlier price and offer of the dishes in one price list, newest first |
-| `POST /categories/:id`, `/catalogue-order` | Extra fields of a category; order of a list |
+| `GET` and `POST /categories/:id`, `POST /catalogue-order` | Extra fields of a category; order of a list: `{ ids, subject }` with every dish, every package or every term of one kind (`dish`, `package`, `allergen`, `ingredient`, `diet`) |
 | `GET /versions`, `POST /versions/:id/restore` | Earlier versions |
 
 An address that removes something uses `DELETE` on the same address and has the same row.
@@ -200,9 +202,8 @@ Use only the plain zone names below. Medusa 2.25.5 still accepts the old endings
 | Prints, receipts and invoice | `order.details` | P18 |
 | Search on dish, phone, pickup time, state and payment | `order.list` | P16 |
 | Actions above the list of dishes | `product.list` | P10 |
-| Photos, choices, terms, extras, texts, Google, versions | `product.details` | P10 |
-| Price and VAT, stock and availability, showing, preorder | `product.details.side` | P10 |
-| Offer of this dish | `product.details.side` | P10 |
+| Photos, price and VAT, offer, stock and availability, choices, terms, extras, texts, Google, versions, in this order | `product.details` | P10 |
+| Showing, preorder | `product.details.side` | P10 |
 | Points, saved dishes, allergens | `customer.details` | P21 |
 | Message choices, blocked address, account actions | `customer.details.side` | P21 |
 | Extra fields of a category | `product_category.details.side` | P10 |

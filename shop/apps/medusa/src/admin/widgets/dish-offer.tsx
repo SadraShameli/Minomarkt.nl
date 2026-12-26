@@ -9,7 +9,7 @@ import {
     toast,
     usePrompt,
 } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -347,5 +347,5 @@ export default function DishOffer({ data }: DetailWidgetProps<AdminProduct>) {
 
 export const config = defineWidgetConfig({
     id: 'dish-offer',
-    zone: 'product.details.side',
+    zone: 'product.details',
 });

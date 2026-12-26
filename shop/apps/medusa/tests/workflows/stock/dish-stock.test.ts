@@ -17,9 +17,18 @@ import {
     type GiveBackDishStock,
     holdDishStock,
     type HoldDishStock,
+    moveDishStock,
+    type MoveDishStock,
     reportDishStock,
 } from '../../../src/workflows/stock/dish-stock.ts';
-import { DISH_VARIANT, LINE, ORDER, PretendStock } from './pretend-stock.ts';
+import {
+    DISH_VARIANT,
+    itemOf,
+    LINE,
+    ORDER,
+    PLACE,
+    PretendStock,
+} from './pretend-stock.ts';
 
 const PHOTO = vi.hoisted(() => ({
     address: '/fotos/verzonnen.webp',
@@ -91,6 +100,21 @@ const report = createWorkflow(
         return new WorkflowResponse(input.orderId);
     },
 );
+const move = createWorkflow(
+    'dish-stock-test-move',
+    (input: WorkflowData<MoveDishStock>) => {
+        moveDishStock(input);
+        return new WorkflowResponse(input.orderId);
+    },
+);
+const moveAndFail = createWorkflow(
+    'dish-stock-test-move-and-fail',
+    (input: WorkflowData<MoveDishStock>) => {
+        moveDishStock(input);
+        fail();
+        return new WorkflowResponse(input.orderId);
+    },
+);
 const holdAndFail = createWorkflow(
     'dish-stock-test-hold-and-fail',
     (input: WorkflowData<HoldDishStock>) => {
@@ -118,6 +142,10 @@ const giveBackAndFail = createWorkflow(
 
 const ORDER_INPUT: DishStockOfOrder = { orderId: ORDER };
 const HOLD: HoldDishStock = { allowBackorder: false, orderId: ORDER };
+const MOVE: MoveDishStock = {
+    before: [{ lineId: LINE, pieces: 2, variantId: DISH_VARIANT }],
+    orderId: ORDER,
+};
 const REFUND: GiveBackDishStock = {
     key: 'refund_1',
     lines: [{ lineId: LINE, pieces: 1 }],
@@ -247,6 +275,58 @@ describe('stock of dishes', () => {
         ]);
         expect(alerts.raised[0]).toMatchObject({ values: { left: 2 } });
         expectWholeAlerts();
+    });
+});
+
+describe('stock of a changed order', () => {
+    async function codeAfter(pieces: number): Promise<string | undefined> {
+        shop.pieces = pieces;
+        const error: unknown = await move(shop.scope)
+            .run({ input: MOVE })
+            .catch((thrown: unknown) => thrown);
+        return readProblem(error)?.code;
+    }
+
+    it('checks only what the order takes extra', async () => {
+        shop.stock(DISH_VARIANT, 3);
+        shop.reserveDish();
+        expect(await codeAfter(4)).toBe(ProblemCode.NotEnoughStock);
+        expect(numbers()).toEqual({ free: 1, stocked: 3 });
+        expect(await codeAfter(3)).toBeUndefined();
+        expect(numbers()).toEqual({ free: 0, stocked: 3 });
+        expect(shop.reservations).toHaveLength(1);
+    });
+
+    it('becomes smaller, also far below zero', async () => {
+        shop.stock(DISH_VARIANT, -3);
+        shop.reserveDish();
+        expect(await codeAfter(3)).toBe(ProblemCode.NotEnoughStock);
+        expect(await codeAfter(1)).toBeUndefined();
+        expect(numbers()).toEqual({ free: -4, stocked: -3 });
+    });
+
+    it('moves to a line with other choices, also below zero', async () => {
+        shop.stock(DISH_VARIANT, 0);
+        await shop.createReservationItems({
+            inventory_item_id: itemOf(DISH_VARIANT),
+            line_item_id: 'ordli_old',
+            location_id: PLACE,
+            quantity: 2,
+        });
+        const before = [
+            { lineId: 'ordli_old', pieces: 2, variantId: DISH_VARIANT },
+        ];
+        await expect(
+            moveAndFail(shop.scope).run({ input: { ...MOVE, before } }),
+        ).rejects.toMatchObject({ message: 'Invented fault' });
+        expect(shop.reservations).toMatchObject([
+            { line_item_id: 'ordli_old', quantity: 2 },
+        ]);
+        await move(shop.scope).run({ input: { ...MOVE, before } });
+        expect(numbers()).toEqual({ free: -2, stocked: 0 });
+        expect(shop.reservations).toMatchObject([
+            { line_item_id: LINE, quantity: 2 },
+        ]);
     });
 });
 

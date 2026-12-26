@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import Link from 'next/link';
 import { useRef } from 'react';
@@ -12,7 +13,6 @@ import {
     prepareWindow,
     WindowKind,
 } from '~/features/dish';
-import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

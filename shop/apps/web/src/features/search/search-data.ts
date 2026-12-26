@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Dish, Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
@@ -20,7 +21,6 @@ import {
     type PricedDish,
     priceNow,
 } from '~/features/menu';
-import { amountText } from '~/lib/dutch';
 import { readPage, readPageLinks } from '~/server/content';
 import { addressOf } from '~/server/content-address';
 import { readMenu } from '~/server/shop';

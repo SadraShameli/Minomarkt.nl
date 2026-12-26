@@ -61,7 +61,7 @@ export function PasswordView({ address }: { readonly address: string }) {
                                 value={address}
                             />
                             <Field data-invalid={isRefused || undefined}>
-                                <FieldLabel htmlFor={FIELD}>
+                                <FieldLabel>
                                     Wachtwoord
                                 </FieldLabel>
                                 <Input

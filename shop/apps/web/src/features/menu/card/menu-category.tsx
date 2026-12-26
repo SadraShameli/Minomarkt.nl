@@ -1,12 +1,12 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
-import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

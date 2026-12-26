@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { AnimatePresence, motion } from 'motion/react';
@@ -13,7 +14,6 @@ import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
-import { amountText } from '~/lib/dutch';
 import { holdPress } from '~/lib/press-guard';
 
 import { useCart } from '../cart-provider';
@@ -181,7 +181,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                 }}
             />
             <Field className="text-white" invalid={fault !== null}>
-                <FieldLabel className="sr-only" htmlFor={id}>
+                <FieldLabel className="sr-only">
                     Kortingscode
                 </FieldLabel>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 large-text:grid-cols-1">

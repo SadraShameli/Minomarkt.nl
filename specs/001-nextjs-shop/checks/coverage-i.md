@@ -4,22 +4,7 @@ Lines 738 to 868 of [coverage.md](../coverage.md), read by an agent of P21 on 26
 
 ## Open
 
-Ten lines, all of them commands. The work behind each one is there and is used by the dashboard, Telegram or a job; only the file in `apps/medusa/src/scripts/shop/` is missing. They are the unticked tasks P28-T032 and P28-T033.
-
-| Line | Missing command | Today | What it can start |
-| --- | --- | --- | --- |
-| Commands for: search settings | `search.ts`: `search settings` | `wp mino algolia configure` puts settings and synonyms in place, without touching the dishes | `upsertIndex` in `modules/algolia/service.ts`, which puts settings and synonyms in place without the dishes. The plan of P28 names `readSearchList`, which only reads, so the plan falls short of today |
-| Commands for: ranking | `search.ts`: `search ranking` | `wp mino algolia ranking`, sales of 90 days | `countSalesRank` in `workflows/search/count-sales-rank.ts` |
-| Commands for: rebuild and sync | `search.ts`: `search rebuild`, `search sync [dish=]`. Also `search forget-compounds`, for the way back | `wp mino algolia reindex`, `sync [--post=]` | `refreshSearch` in `workflows/search/refresh-search.ts`; `forgetCompounds` in `compounds.ts` |
-| Commands for: availability | `availability.ts`: `list [words]`, `off`, `on` | `wp mino availability` | `setAvailability` in `workflows/catalogue/set-availability.ts` |
-| Commands for: stock of choices | `choices.ts`: `choices stock [order=]` | `wp mino options reconcile [--order=]` | `checkChoiceStock` in `workflows/catalogue/check-choice-stock.ts` |
-| Commands for: orders | `orders.ts`: `orders today [state=]`, `orders open` | `wp mino orders today`, `pending` | `readBoard`, `findOrders` in `workflows/staff-orders/read/` |
-| Commands for: closing and moving pickup | `pickup.ts`: `close day= [reason=]`, `reopen day=`, `move order= to= [full]` | `wp mino pickup close`, `reschedule`, both with a dry run | `closeDay`, `reopenDay`, `moveOrder` in `workflows/orders/` |
-| Commands for: preorders | `preorders.ts` | `wp mino preorders` | `readPreorders` in `workflows/reports/read/preorders.ts` |
-| Commands for: print | `print.ts`: `print status [order=]`, `print again order=` | `wp mino print status`, `requeue` | `readPrinting`, `printReceipt` in `workflows/printing/` |
-| Commands for: reminders | `reminders.ts`: `customers [order=]`, `staff` | `wp mino pickup reminder` with a dry run, and the alerts for staff | `sendReminders` in `workflows/order-messages/send-reminders.ts`; the job `order-alerts` |
-
-Each needs its `test` word. `pickup close test` must show the orders of that day, and `reminders customers test` must name the orders and send nothing.
+Nothing. The ten commands that were missing are built with P28-T032 (`e6ff1716`) and P28-T033. Each one that changes something has its `test` word.
 
 ## Repaired
 
@@ -153,10 +138,10 @@ The numbers stand in `packages/shared/src/limits.ts`. What happens without a cou
 | --- | --- | --- | --- |
 | Commands for: action log | `log`, `log.ts` | Only reads | built |
 | Commands for: roles | `staff list`, `staff owner`, `staff.ts` | `staff owner test` | built |
-| Commands for: search settings | None |  | open, see above |
-| Commands for: ranking | None |  | open, see above |
-| Commands for: rebuild and sync | None |  | open, see above |
-| Commands for: availability | None |  | open, see above |
+| Commands for: search settings | `search settings`, `search.ts`; through `workflows/search/put-search-settings.ts` | `test` | built |
+| Commands for: ranking | `search ranking`, `search.ts` | `test` counts | built |
+| Commands for: rebuild and sync | `search rebuild`, `sync`, `forget-compounds`, `search.ts` | `test` counts what would be sent | built |
+| Commands for: availability | `availability list`, `off`, `on`, `availability.ts` | `test` | built |
 | Commands for: caches | `refresh`, `refresh.ts` | `test` | built |
 | Commands for: Telegram commands and webhook | `telegram status`, `commands`, `connect`, `telegram.ts` | `test` | built |
 | Commands for: content upgrade | `content:upgrade`, `apps/web/src/content/tools/command.ts` | `test` | built |
@@ -171,13 +156,13 @@ The numbers stand in `packages/shared/src/limits.ts`. What happens without a cou
 | Commands for: expiry and figures | `points expire`, `points figures`, `points.ts` | `test`; figures only reads | built |
 | Commands for: all mails as a test | `mails list`, `send`, `export`, `mails.ts` | `test`, or `export` to files | built |
 | Commands for: newsletter signups and template | `newsletter signups`, `template`, `template export`, `newsletter.ts` | `test` | built |
-| Commands for: stock of choices | None |  | open, see above |
-| Commands for: orders | None |  | open, see above |
+| Commands for: stock of choices | `choices stock`, `choices.ts` | `test` names the orders | built |
+| Commands for: orders | `orders today`, `open`, `orders.ts` | Only reads | built |
 | Commands for: photos | `content:photos count`, `make`, `command.ts` | `count`. Sends nothing | built |
-| Commands for: closing and moving pickup | None |  | open, see above |
-| Commands for: preorders | None |  | open, see above |
-| Commands for: print | None |  | open, see above |
-| Commands for: reminders | None |  | open, see above |
+| Commands for: closing and moving pickup | `pickup close`, `reopen`, `move`, `pickup.ts` | `test` shows the orders of that day | built |
+| Commands for: preorders | `preorders`, `preorders.ts` | Only reads | built |
+| Commands for: print | `print status`, `again`, `print.ts` | `test` | built |
+| Commands for: reminders | `reminders customers`, `staff`, `reminders.ts` | `test` names the orders and sends nothing | built |
 | Commands for: review requests | `reviews request`, `reviews.ts` | `test` | built |
 | Commands for: screens as text | `screen`, `screen.ts` | Only reads | built |
 | Commands for: jobs | `jobs list`, `run`, `jobs.ts` | `test` | built |
@@ -187,4 +172,4 @@ The numbers stand in `packages/shared/src/limits.ts`. What happens without a cou
 | Measuring slow pages: figures per address | `apps/medusa/src/workflows/running/read-speed.ts` | Only reads | built. The number of all requests and the database time come from Sentry and need its read key on the live shop |
 | Measuring slow pages: waiting prints and failed jobs | Same file, `readWaitingWork` | Only reads | built |
 | Page to start, stop and remove measurements of slow pages | `apps/medusa/src/admin/components/status/speed.tsx` |  | different on purpose: a block on the page "Status", [differences.md](../differences.md) |
-| Commands that send can also run without sending | `apps/medusa/src/scripts/shop-runner/runner.ts` | The runner starts nothing when a command that changes something has no `test` | built, for the commands that exist |
+| Commands that send can also run without sending | `apps/medusa/src/scripts/shop-runner/runner.ts` | The runner starts nothing when a command that changes something has no `test` | built |

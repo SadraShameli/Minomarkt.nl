@@ -1,6 +1,6 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
@@ -76,5 +76,5 @@ export default function DishPriceVat({
 
 export const config = defineWidgetConfig({
     id: 'dish-price-vat',
-    zone: 'product.details.side',
+    zone: 'product.details',
 });

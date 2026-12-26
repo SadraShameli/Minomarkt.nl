@@ -1,4 +1,7 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
+import type {
+    MedusaContainer,
+    PaymentCollectionDTO,
+} from '@medusajs/framework/types';
 import { Modules, PaymentCollectionStatus } from '@medusajs/framework/utils';
 import {
     createStep,
@@ -84,6 +87,10 @@ interface CollectionPlan {
     readonly mustMake: boolean;
 }
 
+type SavedCollection = Pick<PaymentCollectionDTO, 'id' | 'status'> & {
+    readonly amount: string;
+};
+
 const PAYMENT_CAN_FOLLOW: readonly (ProblemCode | undefined)[] = [
     ProblemCode.PaymentNotPossible,
     ProblemCode.PaymentUnanswered,
@@ -120,6 +127,54 @@ export function decideSettlement(
     };
 }
 
+function readSavedCollections(
+    scope: MedusaContainer,
+    ids: readonly string[],
+): Promise<PaymentCollectionDTO[]> {
+    return ids.length === 0
+        ? Promise.resolve([])
+        : scope.resolve(Modules.PAYMENT).listPaymentCollections(
+              { id: [...ids] },
+              { select: ['id', 'amount', 'status'], take: ids.length },
+          );
+}
+
+function savedCollections(
+    collections: readonly PaymentCollectionDTO[],
+): SavedCollection[] {
+    return collections.map(({ amount, id, status }) => ({
+        amount: String(amount),
+        id,
+        status,
+    }));
+}
+
+async function putCollectionsBack(
+    scope: MedusaContainer,
+    before: readonly SavedCollection[],
+): Promise<void> {
+    const service = scope.resolve(Modules.PAYMENT);
+    for (const { amount, id, status } of before) {
+        await service.updatePaymentCollections(id, { amount, status });
+    }
+}
+
+export const rememberCollections = createStep(
+    'remember-payment-collections',
+    async ({ orderId }: OfOrder, { container }) => {
+        const ids = (await readCollections(container, orderId)).map(
+            ({ id }) => id,
+        );
+        return new StepResponse(
+            ids,
+            savedCollections(await readSavedCollections(container, ids)),
+        );
+    },
+    async (before, { container }) => {
+        await putCollectionsBack(container, before ?? []);
+    },
+);
+
 const matchCollection = createStep(
     'match-payment-collection',
     async ({ orderId }: OfOrder, { container }) => {
@@ -133,16 +188,9 @@ const matchCollection = createStep(
             .map(({ id }) => id);
         const keptId = openCents > 0 ? openIds[0] : undefined;
         const service = container.resolve(Modules.PAYMENT);
-        const before =
-            openIds.length === 0
-                ? []
-                : await service.listPaymentCollections(
-                      { id: openIds },
-                      {
-                          select: ['id', 'amount', 'status'],
-                          take: openIds.length,
-                      },
-                  );
+        const before = savedCollections(
+            await readSavedCollections(container, openIds),
+        );
         for (const id of openIds) {
             await service.updatePaymentCollections(
                 id,
@@ -155,20 +203,10 @@ const matchCollection = createStep(
             amount,
             mustMake: openCents > 0 && keptId === undefined,
         };
-        return new StepResponse(
-            plan,
-            before.map(({ amount: amountBefore, id, status }) => ({
-                amount: String(amountBefore),
-                id,
-                status,
-            })),
-        );
+        return new StepResponse(plan, before);
     },
     async (before, { container }) => {
-        const service = container.resolve(Modules.PAYMENT);
-        for (const { amount, id, status } of before ?? []) {
-            await service.updatePaymentCollections(id, { amount, status });
-        }
+        await putCollectionsBack(container, before ?? []);
     },
 );
 

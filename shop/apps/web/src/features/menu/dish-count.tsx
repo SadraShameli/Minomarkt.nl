@@ -1,12 +1,12 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
-import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { priceNow } from './dish-price';

@@ -1,9 +1,4 @@
-import type { ReportCell } from '@minomarkt/emails/lib/report-value';
-import { toEuros } from '@minomarkt/money';
-import {
-    ReportBlockKind,
-    ReportValueKind,
-} from '@minomarkt/shared/shapes/report';
+import { ReportBlockKind } from '@minomarkt/shared/shapes/report';
 import { z } from 'zod';
 
 import {
@@ -13,22 +8,13 @@ import {
 import {
     defineCommand,
     defineWork,
-    type Row,
     WITHOUT_WORD,
 } from '../shop-runner/define-command.ts';
+import { tableRows } from '../shop-runner/table-rows.ts';
 
 const DepositsInput = z.strictObject({
     category: z.string().trim().min(1).max(200).optional(),
 });
-
-function valueOf(cell: ReportCell): Row[string] {
-    if (cell === null) {
-        return null;
-    }
-    return cell.kind === ReportValueKind.Cents
-        ? toEuros(cell.value)
-        : cell.value;
-}
 
 export default defineCommand({
     summary: 'Statiegeld',
@@ -46,14 +32,7 @@ export default defineCommand({
                     rows: blocks.flatMap((block) =>
                         block.kind === ReportBlockKind.Table &&
                         block.columns[0] === firstColumn
-                            ? block.rows.map((cells) =>
-                                  Object.fromEntries(
-                                      block.columns.map((column, place) => [
-                                          column.toLowerCase(),
-                                          valueOf(cells[place] ?? null),
-                                      ]),
-                                  ),
-                              )
+                            ? tableRows(block)
                             : [],
                     ),
                 };

@@ -52,7 +52,6 @@ const stored = {
 export function inventTerm(id: string): Term {
     return {
         address: id,
-        drawing: null,
         id,
         kind: TermKind.Allergen,
         name: id,
@@ -79,6 +78,7 @@ export function inventLine(values: Partial<Line> = {}): Line {
         points_cents: 0,
         net_cents: net,
         vat_cents: 90,
+        deposit_in_price_cents: 0,
         refunded_amount: 0,
         refunded_gross_cents: 0,
         refunded_package_cents: 0,

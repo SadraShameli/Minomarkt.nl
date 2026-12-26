@@ -9,7 +9,8 @@ import {
     Text,
     useDataTable,
 } from '@medusajs/ui';
-import { amountText, dateText, dayText } from '@minomarkt/emails/lib/dutch';
+import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

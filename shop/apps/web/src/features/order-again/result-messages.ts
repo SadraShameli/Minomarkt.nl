@@ -2,8 +2,8 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import type { OrderAgain } from '@minomarkt/shared/shapes/order';
 import { LimitName } from '@minomarkt/shared/limits';
-import * as z from 'zod';
 
+import type { PassedMessage } from '~/components/messages/passed-message';
 import { cartProblemText } from '~/components/problem-text/cart';
 import { checkoutProblemTexts } from '~/components/problem-text/checkout';
 
@@ -16,13 +16,6 @@ const NOT_AVAILABLE: readonly ProblemCode[] = [
     ProblemCode.DishGone,
     ProblemCode.DishOff,
 ];
-
-export const AgainMessage = z.object({
-    kind: z.enum(['error', 'info', 'success']),
-    link: z.object({ address: z.string(), text: z.string() }).optional(),
-    text: z.string(),
-});
-export type AgainMessage = z.infer<typeof AgainMessage>;
 
 type NotAdded = OrderAgain['skipped'][number];
 
@@ -52,7 +45,7 @@ function isUnavailable({ problem }: NotAdded): boolean {
     return NOT_AVAILABLE.includes(problem.code);
 }
 
-export function againMessages(again: OrderAgain): AgainMessage[] {
+export function againMessages(again: OrderAgain): PassedMessage[] {
     const { added, separated, skipped } = again;
     const kind = added.length > 0 ? 'info' : 'error';
     const unavailable = new Set(
@@ -60,7 +53,7 @@ export function againMessages(again: OrderAgain): AgainMessage[] {
     );
     return [
         ...separated.map(
-            ({ address, name, problem }): AgainMessage => ({
+            ({ address, name, problem }): PassedMessage => ({
                 kind,
                 link:
                     address === null
@@ -81,7 +74,7 @@ export function againMessages(again: OrderAgain): AgainMessage[] {
         ...skipped
             .filter((dish) => !isUnavailable(dish))
             .map(
-                ({ address, name, problem }): AgainMessage => ({
+                ({ address, name, problem }): PassedMessage => ({
                     kind,
                     ...(address === null
                         ? {}
@@ -111,7 +104,7 @@ export function againMessages(again: OrderAgain): AgainMessage[] {
     ];
 }
 
-export function refusedMessages(problem: Refusal): AgainMessage[] {
+export function refusedMessages(problem: Refusal): PassedMessage[] {
     if (
         problem.code === ProblemCode.TooManyAttempts &&
         problem.values.limit === LimitName.ReorderClick

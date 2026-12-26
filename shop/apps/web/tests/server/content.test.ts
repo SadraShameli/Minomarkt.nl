@@ -26,14 +26,25 @@ import {
 
 type Row = Readonly<Record<string, unknown>>;
 
-const { find, findByID, findGlobal, getPayload, isOwner, readMenu, tagsOf } =
-    vi.hoisted(() => ({
+const shownAsDraft = vi.hoisted(() => new Set<string>());
+
+const {
+    find,
+    findByID,
+    findGlobal,
+    getPayload,
+    isOwner,
+    readMenu,
+    readSettings,
+    tagsOf,
+} = vi.hoisted(() => ({
     find: vi.fn(),
     findByID: vi.fn(),
     findGlobal: vi.fn(),
     getPayload: vi.fn(),
     isOwner: vi.fn(),
     readMenu: vi.fn(),
+    readSettings: vi.fn(),
     tagsOf: new Map<string, readonly string[]>(),
 }));
 
@@ -51,7 +62,10 @@ vi.mock('payload', async (load) => ({
     ...(await load<typeof import('payload')>()),
     getPayload,
 }));
-vi.mock('~/content/sign-in/is-owner', () => ({ isOwner }));
+vi.mock('~/server/drafts', () => ({
+    openDrafts: isOwner,
+    showsDrafts: (collection: string) => shownAsDraft.has(collection),
+}));
 vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/payload.config', () => ({
     default: Promise.resolve({
@@ -69,6 +83,7 @@ vi.mock('~/payload.config', () => ({
 vi.mock('~/server/shop', () => ({
     isProblem: (answer: object) => 'code' in answer,
     readMenu,
+    readSettings,
 }));
 vi.mock('~/content/lists/made', () => {
     const button: Field = {
@@ -169,6 +184,7 @@ function fits(row: Row, where: Row): boolean {
 
 beforeEach(() => {
     findByID.mockReset();
+    shownAsDraft.clear();
     tagsOf.clear();
     stored = { pages: [ABOUT, PLANNED, CLOSED] };
     globals = {};
@@ -308,6 +324,48 @@ describe('a draft', () => {
         });
     });
 
+    it('of a question shows it in a page of its own', async () => {
+        const question = {
+            ...DRAFT,
+            answer: textOf(words('Ja.')),
+            id: 5,
+            question: 'Nog niet?',
+        };
+        stored.questions = [question];
+        findByID.mockResolvedValue(question);
+        shownAsDraft.add('questions');
+        await expect(readDraft('questions', '5')).resolves.toMatchObject({
+            page: {
+                blocks: [{ questions: [{ id: '5', name: 'Nog niet?' }] }],
+            },
+        });
+        await expect(readQuestions()).resolves.toMatchObject([
+            { question: 'Nog niet?' },
+        ]);
+        expect(tagsOf.has('all questions')).toBe(false);
+    });
+
+    it('of a menu shows the home page around it', async () => {
+        stored.pages = [{ ...ABOUT, address: '/' }];
+        stored.menus = [
+            {
+                ...DRAFT,
+                id: 1,
+                items: [{ kind: 'own_address', text: 'Nieuw', url: '/x/' }],
+                place: 'footer',
+            },
+        ];
+        findByID.mockResolvedValue({ id: 1 });
+        await expect(readMenus()).resolves.toMatchObject({ footer: [] });
+        shownAsDraft.add('menus');
+        await expect(readDraft('menus', '1')).resolves.toMatchObject({
+            page: { address: '/' },
+        });
+        await expect(readMenus()).resolves.toMatchObject({
+            footer: [{ link: { text: 'Nieuw' } }],
+        });
+    });
+
     it.each([
         ['users', '1'],
         ['media', '1'],
@@ -372,6 +430,21 @@ describe('a text', () => {
         ).resolves.toMatchObject([{ fields: { rows: [{ word: 'Vers' }] } }]);
     });
 
+    it('writes the days of the cart as the settings say', async () => {
+        readSettings.mockResolvedValue({
+            ordering: { cartDays: 3, cartDaysAccount: 10 },
+        });
+        const words = (blockType: string) => ({
+            fields: { blockType, id: 'a' },
+            type: 'inlineBlock',
+        });
+        await expect(
+            answerWith(words('cart-period'), words('unknown')),
+        ).resolves.toMatchObject([
+            { text: '3 dagen, met een account 10 dagen', type: 'text' },
+        ]);
+    });
+
     it('leaves out a photo that is gone', async () => {
         await expect(
             answerWith(
@@ -434,6 +507,7 @@ describe('menus', () => {
     it('leave out what leads nowhere', async () => {
         stored.menus = [
             {
+                ...LIVE,
                 id: 1,
                 items: [
                     {
@@ -475,7 +549,7 @@ describe('menus', () => {
             { dish: 'prod_1', kind: 'dish', text: 'Kebab' },
             { kind: 'own_address', text: 'Bel', url: 'tel:+31600000000' },
         ];
-        stored.menus = [{ id: 1, items, place: 'footer' }];
+        stored.menus = [{ ...LIVE, id: 1, items, place: 'footer' }];
         const { footer } = await readMenus();
         expect(footer.map(({ link }) => link.text)).toEqual(['Bel']);
     });

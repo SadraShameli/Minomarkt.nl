@@ -19,7 +19,6 @@ import {
 } from '~/features/order/order-state';
 
 const PHONE = '020 000 1042';
-const EURO = '€';
 
 const around: OrderAround = {
     isSignedIn: false,
@@ -108,7 +107,7 @@ const TABLE: readonly Expected[] = [
     [
         11,
         'Bestelling geplaatst!',
-        `${BY_MAIL} Je betaalt ${EURO}25,00 als je je bestelling ophaalt.`,
+        `${BY_MAIL} Je betaalt €25,00 als je je bestelling ophaalt.`,
         ['Nu online betalen', 'Opnieuw bestellen', REVIEW],
     ],
     [
@@ -153,7 +152,7 @@ const TABLE: readonly Expected[] = [
     [
         21,
         'Bestelling geannuleerd',
-        `Deze bestelling wordt niet klaargemaakt. Je krijgt ${EURO}25,00 terug. Dat staat meestal binnen een paar werkdagen op je rekening.`,
+        'Deze bestelling wordt niet klaargemaakt. Je krijgt €25,00 terug. Dat staat meestal binnen een paar werkdagen op je rekening.',
         ['Opnieuw bestellen'],
     ],
     [
@@ -482,7 +481,7 @@ describe('a cancelled order', () => {
         );
         const state = orderState({ ...view, refunds }, around);
         expect(state.row).toBe(21);
-        expect(state.text).toContain(`Je krijgt ${EURO}15,00 terug.`);
+        expect(state.text).toContain('Je krijgt €15,00 terug.');
     });
 
     it('is on its way before the first refund is asked', () => {
@@ -567,7 +566,7 @@ describe('next to the state', () => {
             {
                 buttons: ['Nu online betalen'],
                 kind: OrderExtra.OnlineFailed,
-                text: `Online betalen is niet gelukt. Je betaalt ${EURO}25,00 bij het afhalen, of probeer het opnieuw.`,
+                text: 'Online betalen is niet gelukt. Je betaalt €25,00 bij het afhalen, of probeer het opnieuw.',
             },
         ]);
         expect(labelsOf(view)).not.toContain('Nu online betalen');
@@ -592,7 +591,7 @@ describe('next to the state', () => {
             {
                 buttons: ['Nu betalen'],
                 kind: OrderExtra.Difference,
-                text: `Nog te betalen: ${EURO}5,50. Je kunt dit ook betalen bij het afhalen.`,
+                text: 'Nog te betalen: €5,50. Je kunt dit ook betalen bij het afhalen.',
             },
         ]);
     });
@@ -612,7 +611,7 @@ describe('next to the state', () => {
 
     it('names money that came twice or went back to the bank', () => {
         expect(extrasOf(named('Dubbel betaald'))[0]?.text).toBe(
-            `Je hebt ${EURO}25,00 te veel betaald. We hebben dit teruggestuurd.`,
+            'Je hebt €25,00 te veel betaald. We hebben dit teruggestuurd.',
         );
         expect(
             extrasOf(named('Betaling teruggehaald door de bank'))[0]?.text,

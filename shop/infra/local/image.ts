@@ -50,17 +50,26 @@ export class ReleaseImage {
             ),
             stop,
         );
+    }
+
+    public async makeContentTables(
+        publishableKey: string,
+        stop: AbortSignal,
+    ): Promise<void> {
+        const work = this.once(
+            'tabellen-payload',
+            ImageProgram.Site,
+            '/shop/apps/web',
+            ['run', 'content:upgrade'],
+        );
         await runToEnd(
-            this.once(
-                'tabellen-payload',
-                ImageProgram.Site,
-                '/shop/apps/web',
-                [
-                    '/shop/apps/web/node_modules/.bin/payload',
-                    'migrate',
-                    '--disable-transpile',
-                ],
-            ),
+            {
+                ...work,
+                settings: {
+                    ...work.settings,
+                    MEDUSA_PUBLISHABLE_KEY: publishableKey,
+                },
+            },
             stop,
         );
     }

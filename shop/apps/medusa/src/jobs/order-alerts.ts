@@ -21,6 +21,10 @@ import {
     readBookedOrders,
     readMovesAhead,
 } from '../workflows/orders/read/booked-orders.ts';
+import {
+    moneyForStaff,
+    readMoneyRows,
+} from '../workflows/staff-orders/read/order-money.ts';
 import { repairCards } from '../workflows/telegram/repair-cards.ts';
 
 const MINUTE = 60_000;
@@ -41,6 +45,7 @@ function minutesBetween(from: Date, until: Date): number {
 function alertOf(
     kind: typeof AlertKind.OrderDue | typeof AlertKind.OrderOverdue,
     { booking, record }: BookedOrder,
+    toCollectCents: number,
     minutes: number,
     event?: string,
 ): AlertInput {
@@ -60,8 +65,21 @@ function alertOf(
                 startsAt: booking.starts_at,
             }),
             state: record.state,
+            toCollectCents,
         },
     };
+}
+
+async function readToCollect(
+    scope: MedusaContainer,
+    orders: readonly BookedOrder[],
+): Promise<(order: BookedOrder) => number> {
+    const moneyOf = await readMoneyRows(
+        scope,
+        orders.map(({ record }) => record.order_id),
+    );
+    return ({ record }) =>
+        moneyForStaff(record.state, moneyOf(record.order_id)).toCollectCents;
 }
 
 async function findDue(
@@ -83,10 +101,12 @@ async function findDue(
         orders,
         MINUTES_BEFORE_PICKUP,
     );
+    const toCollect = await readToCollect(scope, orders);
     return orders.map((order) =>
         alertOf(
             AlertKind.OrderDue,
             order,
+            toCollect(order),
             minutesBetween(now, order.booking.starts_at),
             moves.get(order.record.order_id),
         ),
@@ -102,10 +122,12 @@ async function findOverdue(
         { ends_at: { $gte: subHours(now, HOURS_OVERDUE), $lt: now } },
         NOT_PICKED_UP,
     );
+    const toCollect = await readToCollect(scope, orders);
     return orders.map((order) =>
         alertOf(
             AlertKind.OrderOverdue,
             order,
+            toCollect(order),
             minutesBetween(order.booking.ends_at, now),
             order.booking.starts_at.toISOString(),
         ),
@@ -128,13 +150,19 @@ async function withoutRaised(
     return alerts.filter((alert) => !known.has(keyOf(alert)));
 }
 
-async function raiseOrderAlerts(scope: MedusaContainer): Promise<number> {
+export async function findOrderAlerts(
+    scope: MedusaContainer,
+): Promise<AlertInput[]> {
     const now = new Date();
     const found = await Promise.all([
         findDue(scope, now),
         findOverdue(scope, now),
     ]);
-    return doEach(await withoutRaised(scope, found.flat()), (input) =>
+    return withoutRaised(scope, found.flat());
+}
+
+async function raiseOrderAlerts(scope: MedusaContainer): Promise<number> {
+    return doEach(await findOrderAlerts(scope), (input) =>
         raiseAlertAlone(scope).run({ input }),
     );
 }

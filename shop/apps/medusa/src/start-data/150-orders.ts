@@ -605,6 +605,16 @@ async function bringToState(shop: Shop, made: MadeOrder): Promise<void> {
     }
 }
 
+async function keepOldNumber(
+    { container }: Shop,
+    orderId: string,
+    oldNumber: number,
+): Promise<void> {
+    const orders = container.resolve<OrdersService>(ORDERS_MODULE);
+    const { id } = await readRecord(orders, orderId);
+    await orders.updateOrderRecords({ id, visible_number: oldNumber });
+}
+
 async function ensureOrders(shop: Shop): Promise<void> {
     const planned = orders
         .map((order) => ({ order, placedAt: placingMoment(order) }))
@@ -621,6 +631,9 @@ async function ensureOrders(shop: Shop): Promise<void> {
                 ? enterByOwner(shop, order, pickup)
                 : placeOnSite(shop, order, pickup),
         );
+        if (order.oldNumber !== null) {
+            await keepOldNumber(shop, orderId, order.oldNumber);
+        }
         await bringToState(shop, { order, orderId, placedAt });
     }
 }

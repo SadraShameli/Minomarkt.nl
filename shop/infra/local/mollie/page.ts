@@ -1,3 +1,5 @@
+import { amountText } from '@minomarkt/shared/amounts';
+
 import { html, showPage, type Markup } from '../page.ts';
 import {
     PaymentChoice,
@@ -66,19 +68,11 @@ const REFUND_ANSWERS = {
     [RefundAnswer.NoAnswer]: 'Terugbetalen lukt, maar zonder antwoord',
 } as const satisfies Record<RefundAnswer, string>;
 
-const euros = new Intl.NumberFormat('nl-NL', {
-    style: 'currency',
-    currency: 'EUR',
-});
 const moments = new Intl.DateTimeFormat('nl-NL', {
     dateStyle: 'short',
     timeStyle: 'medium',
     timeZone: 'Europe/Amsterdam',
 });
-
-function showCents(cents: number): string {
-    return euros.format(cents / 100);
-}
 
 function showMoment(moment: string): string {
     return moments.format(new Date(moment));
@@ -140,7 +134,7 @@ function choices(payment: Payment): Markup {
 function refundRow(address: string, refund: Refund): Markup {
     return html`<tr>
         <td>${refund.id}<br />${showMoment(refund.createdAt)}</td>
-        <td>${showCents(refund.cents)}</td>
+        <td>${amountText(refund.cents)}</td>
         <td>${REFUND_NAMES[refund.status]}</td>
         <td>
             ${refund.status === RefundStatus.Queued ||
@@ -167,7 +161,7 @@ function refundRow(address: string, refund: Refund): Markup {
 function chargebackRow(address: string, chargeback: Chargeback): Markup {
     return html`<tr>
         <td>${chargeback.id}<br />${showMoment(chargeback.createdAt)}</td>
-        <td>${showCents(chargeback.cents)}</td>
+        <td>${amountText(chargeback.cents)}</td>
         <td>
             ${chargeback.reversedAt
                 ? `Teruggedraaid op ${showMoment(chargeback.reversedAt)}`
@@ -204,7 +198,7 @@ function moneyBack(store: MollieStore, payment: Payment): Markup {
     const address = `/pay/${payment.id}/actions`;
     const remaining = store.remainingCents(payment.id);
     return html`<h2>Terugbetalen</h2>
-        <p>Nog terug te betalen: ${showCents(remaining)}</p>
+        <p>Nog terug te betalen: ${amountText(remaining)}</p>
         <form method="post" action="${address}">
             <select name="answer" aria-label="Antwoord op een terugbetaling">
                 ${Object.entries(REFUND_ANSWERS).map(
@@ -252,7 +246,7 @@ export function showPayment(store: MollieStore, id: string): Response {
         payment.status === PaymentStatus.Open ||
         payment.status === PaymentStatus.Pending;
     return showPage(
-        `${payment.description}: ${showCents(payment.cents)}`,
+        `${payment.description}: ${amountText(payment.cents)}`,
         WARNING,
         html`<p>
                 ${STATUS_NAMES[payment.status]},
@@ -318,7 +312,7 @@ export function showOverview(store: MollieStore): Response {
                                     >${payment.description}</a
                                 >
                             </td>
-                            <td>${showCents(payment.cents)}</td>
+                            <td>${amountText(payment.cents)}</td>
                             <td>${STATUS_NAMES[payment.status]}</td>
                             <td>${showMoment(payment.createdAt)}</td>
                         </tr>`,

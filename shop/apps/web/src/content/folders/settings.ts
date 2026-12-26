@@ -1,4 +1,4 @@
-import type { CollectionConfig, Config } from 'payload';
+import type { CollectionConfig, Config, SanitizedConfig } from 'payload';
 
 import { ownerOnly } from '~/content/access/owner';
 
@@ -28,6 +28,17 @@ export function guardFolders({
         },
         labels: { plural: 'Mappen', singular: 'Map' },
     };
+}
+
+export function nameFoldersInDutch(config: SanitizedConfig): SanitizedConfig {
+    for (const { fields } of config.collections) {
+        for (const field of fields) {
+            if ('label' in field && field.label === 'Folder') {
+                field.label = 'Map';
+            }
+        }
+    }
+    return config;
 }
 
 export const FOLDER_SETTINGS: Config['folders'] = {

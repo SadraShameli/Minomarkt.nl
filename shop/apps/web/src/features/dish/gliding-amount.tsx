@@ -1,11 +1,11 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import { useLayoutEffect, useRef } from 'react';
 
 import { play } from '~/components/motion/effects';
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { amountText } from '~/lib/dutch';
 
 const GLIDE_MS = 320;
 

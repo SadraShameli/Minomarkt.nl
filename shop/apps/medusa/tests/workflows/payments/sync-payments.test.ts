@@ -1,4 +1,5 @@
 import {
+    AmountRowKind,
     RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
@@ -12,8 +13,11 @@ import { RefundStatus } from '../../../src/modules/mollie/schemas.ts';
 import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
 import { splitOutsideRefund } from '../../../src/workflows/payments/sync-outside.ts';
 import { startOfLists } from '../../../src/workflows/payments/sync-payments.ts';
+import type { StoredRow } from '../../../src/workflows/place/write-amount-rows.ts';
 import {
     endOfRefund,
+    failedWithoutRows,
+    givenWithoutRows,
     isDueAgain,
     wasRefused,
 } from '../../../src/workflows/payments/sync-refunds.ts';
@@ -100,6 +104,44 @@ describe('wasRefused', () => {
             retry_of: 'refrec_1',
         };
         expect(wasRefused([failed, retry], minutesAgo(20))).toBe(false);
+    });
+});
+
+describe('failedWithoutRows', () => {
+    const failed = { id: 'refrec_1', state: RefundState.Failed } as RefundRow;
+    const row = (kind: AmountRowKind) =>
+        ({ kind, source_id: 'refrec_1' }) as StoredRow;
+
+    it('finds a failure that stopped before its opposite rows (23)', () => {
+        expect(failedWithoutRows([failed], [row(AmountRowKind.Refund)])).toEqual(
+            [failed],
+        );
+    });
+
+    it('leaves a refund that wrote nothing, or has its rows', () => {
+        expect(failedWithoutRows([failed], [])).toEqual([]);
+        expect(
+            failedWithoutRows(
+                [failed],
+                [row(AmountRowKind.Refund), row(AmountRowKind.RefundFailed)],
+            ),
+        ).toEqual([]);
+    });
+});
+
+describe('givenWithoutRows', () => {
+    const given = { id: 'refrec_1', state: RefundState.Done } as RefundRow;
+
+    it('finds a refund by hand that stopped before its rows (24)', () => {
+        expect(givenWithoutRows([given], [])).toEqual([given]);
+    });
+
+    it('leaves a refund that has its rows', () => {
+        const row = {
+            kind: AmountRowKind.Refund,
+            source_id: 'refrec_1',
+        } as StoredRow;
+        expect(givenWithoutRows([given], [row])).toEqual([]);
     });
 });
 

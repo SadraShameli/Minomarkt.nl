@@ -8,7 +8,7 @@ import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import type { TrailLink } from '~/components/page/trail';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
-import { PickupText } from '~/features/pickup-status';
+import { PickupStatus } from '~/features/pickup-status';
 import { cn } from '~/lib/utils';
 
 import { OpeningGlide } from './opening-glide';
@@ -25,6 +25,12 @@ interface CatalogueOpeningProps {
 
 const BAG_ROOM =
     'desktop:pr-[calc(var(--bag-width)+56px)] [--bag-width:clamp(92px,30vw,172px)] desktop:[--bag-width:clamp(170px,16vw,210px)]';
+
+const INTRO = [
+    'smallest:[&_[data-slot=opening-introduction]]:mt-2',
+    '[&_[data-slot=opening-text]]:max-w-[36em] min-[600px]:max-desktop:[&_[data-slot=opening-text]]:max-w-[calc(100%-var(--bag-width)-24px)]',
+    'max-desktop:[&_[data-slot=opening-text]]:leading-[1.35] smallest:[&_[data-slot=opening-text]]:leading-tight',
+].join(' ');
 
 export function CatalogueOpening({
     deliveryUrl,
@@ -49,17 +55,11 @@ export function CatalogueOpening({
                     )}
                     effect={EntranceEffect.Rise}
                 >
-                    {status.pickupHours.length > 0 && (
-                        <p className="flex items-start gap-2 desktop:items-center desktop:gap-space-10 min-[1001px]:max-[1141px]:min-h-[2lh]">
-                            <Icon
-                                className="mt-px size-[18px] flex-none desktop:mt-0 desktop:size-size-24"
-                                name={IconName.Clock}
-                            />
-                            <span>
-                                <PickupText status={status} />
-                            </span>
-                        </p>
-                    )}
+                    <PickupStatus
+                        className="min-[1001px]:max-[1140px]:min-h-[2lh]"
+                        hasClock
+                        status={status}
+                    />
                     {deliveryUrl !== '' && (
                         <a
                             className="group inline-flex min-h-touch items-center gap-space-9 font-bold"
@@ -85,8 +85,7 @@ export function CatalogueOpening({
                 BAG_ROOM,
                 !hasIntro &&
                     'max-desktop:[&_h1]:max-w-[calc(100%-var(--bag-width)-8px)] max-desktop:[&_h1]:[--title-inset:calc(2*var(--spacing-gutter)+var(--bag-width)+8px)]',
-                hasIntro &&
-                    'min-[600px]:max-desktop:[&_[data-slot=opening-text]]:max-w-[calc(100%-var(--bag-width)-24px)]',
+                hasIntro && INTRO,
             )}
             layout={OpeningLayout.Plain}
             picture={

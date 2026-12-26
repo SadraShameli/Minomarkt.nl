@@ -35,12 +35,16 @@ export async function generateMetadata(
     props: ConfirmedPageProps,
 ): Promise<Metadata> {
     return {
-        referrer: 'no-referrer',
+        referrer: 'strict-origin',
         robots: { follow: false, index: false },
         title: RESULT_TEXTS[await readResult(props)].title,
     };
 }
 
 export default async function ConfirmedPage(props: ConfirmedPageProps) {
-    return <NewsletterResult result={await readResult(props)} />;
+    return (
+        <main>
+            <NewsletterResult result={await readResult(props)} />
+        </main>
+    );
 }

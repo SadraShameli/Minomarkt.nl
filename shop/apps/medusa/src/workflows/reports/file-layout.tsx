@@ -14,7 +14,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 const BAR_WIDTH = 100;
 const CELL =
-    'border-b border-dark-50 px-[2mm] py-[1.5mm] align-top wrap-anywhere';
+    'border-b border-dark-50 px-[2mm] py-[1.5mm] align-top wrap-break-word';
 const HEADING = `${CELL} text-left text-[9pt] font-semibold text-dark-450`;
 const NUMBER = 'text-right whitespace-nowrap tabular-nums';
 

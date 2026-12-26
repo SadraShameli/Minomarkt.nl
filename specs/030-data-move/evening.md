@@ -25,6 +25,7 @@ Real values stand only in `evening/evening-private.md` of the private folder. It
 | `NEW`, `NEW_IP`, `NEW_IP6` | SSH name of the new server, and its addresses. `NEW_IP6` is empty when it has none |
 | `RESOLVERS` | Three public name servers of different companies |
 | `OWNER` | The address with which the owner signs in |
+| `OWNER_PHONE` | The mobile number of the owner, for the test SMS |
 | `OPENS`, `OPENS_UTC` | The promised hour of opening, in Dutch time as `2027-01-10 11:00` and in UTC as `2027-01-10T10:00:00Z` |
 
 And these short forms:
@@ -41,8 +42,8 @@ ask() { inside postgres "gosu postgres psql --set=ON_ERROR_STOP=1 --tuples-only 
 
 ## Rules for the whole evening
 
-1. **From step 4 on: no deploy, no "Way back" and no restore of the old shop.** `deployment/go-back.sh` and `deployment/restore-database.sh` would open it, and orders after the copy would be lost.
-2. The five files go to the old server **once**, in step 1. Never upload them again after step 4: `open-old.sh` needs the folder `state` that `close-old.sh` makes next to them.
+1. **From step 4 on: no deploy, no "Way back" and no restore of the old shop.** They would open it, and orders after the copy would be lost. `deployment/go-back.sh` and `deployment/restore-database.sh` refuse while the shop is closed for the move; take the version of `COMMIT`, not an older one.
+2. The five files go to the old server **once**, in step 1. `close-old.sh` keeps the usual closed page at two places: next to the five files in `state`, and in the folder with the backups of the shop (`backups/<name of the shop>/.closed-for-move`). One of them is enough for `open-old.sh`, and without both it still opens the shop.
 3. Nobody repairs a new database by hand. A mistake means: repair the script, and start again at step 8.
 4. The times "at most" and "ready by" stop the evening, not the wish to finish.
 5. Write down of every step when it started, when it ended and what was seen, in `reports/evening.md` of the private folder.
@@ -55,7 +56,7 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | --- | --- | --- |
 | **The keys of the move are those of the new server.** In `write/.env-evening`: `SETTINGS_KEY`, `MFA_ENCRYPTION_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `ALTCHA_SECRET` and `PAYLOAD_SECRET` as in Dokploy. Made keys of the script itself make every taken-over key and second step unreadable | The query at the end of step 9 is good in the rehearsal | Lead |
 | **`PERSON_KEY` in Dokploy is the key of the old shop**, as export 01 gives it (`data.environment`). Without it no refusal counts any more | The hash of a known refusal is equal in both shops (`compare 12`) | Lead |
-| `write/.env-evening` names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The templates are made from `COMMIT`: `MOVE_SIDE=evening bun write/databases.ts up`, then `templates` | With migrations and not by push: `WAITS` L015, see the end | Lead |
+| `write/.env-evening` names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The templates are made from `COMMIT`: `MOVE_SIDE=evening bun write/databases.ts up`, then `templates` | The last line of Payload says that all migrations were carried out, and both templates are there | Lead |
 | The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted | Read days before, with P30-T029. No rehearsal changes them | Lead |
 | All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos` | A run copies only new ones | Lead |
 | Copies of the old database of the last 30 days stand in one folder, each with its day in the name | The oldest is more than 30 days old | Lead |
@@ -63,7 +64,7 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | `SHOP_LIVE` is `false`, and the description of `step` in Dokploy holds no `live` | Read at GitHub and in Dokploy | Lead |
 | Staff know: nobody works in the old dashboard after 20:45, and all tabs of it are closed | Said | **OWNER** |
 | The owner is signed in at Google Merchant Center, GitHub and the staff address in the browser that is used on the evening | Each page opens without a password | **OWNER**, once, before the evening |
-| The hour that visitors read (`OPENS`) is chosen. Planned opening is 09:45, and 11:15 is the latest of the plan | In writing | **OWNER** |
+| The hour that visitors read (`OPENS`) is chosen. Planned opening is 09:45, and 11:15 is the latest of the plan, so best not earlier than 11:15 | In writing | **OWNER** |
 
 ## A. The old shop closes
 
@@ -90,7 +91,7 @@ cd "$MOVE/evening"
 rsync -a close-old.sh open-old.sh closed-page.php pause.php fingerprint.php "$OLD:$OLD_MOVE/"
 ```
 
-Read how the server's list of jobs starts WP-CLI (`ssh -n "$OLD" 'crontab -l'`, or the hosting's panel). Closing waits only for jobs with `/usr/local/bin/wp` in their command. When another program stands there, step 4 gets `JOB_PROGRAM=<that program>` in front of `bash`.
+Read how the server's list of jobs starts WP-CLI (`ssh -n "$OLD" 'crontab -l'`, or the hosting's panel). Closing waits for every command that starts `wp`, a versioned `wp-cli` or `wp-cron.php`. When another program stands there, step 4 gets `JOB_PROGRAM='<a part of that command>'` in front of `bash`.
 
 - **Good:** every merge in that list stands in `emergency-changes.md` with where it was taken over, or changed only the paths of the new shop. No deploy runs. Both disks have room for twice the databases. The newest copy on the second server is younger than a day. No monitor of Uptime Kuma is red. The page "Status" of the prepared shop asks for nothing. Everybody who is needed answers.
 - **OWNER says "go"**, in writing, and whether step 11 and 15 may go on without waking them when everything is green.
@@ -149,10 +150,11 @@ It puts the closed page up at once and then waits for visits and jobs to end, wh
 cd "$MOVE" && bun evening/look.ts "https://$SITE" "${OPENS#* }"
 ```
 
-This look is a part of closing: its first visit empties the page cache. Until then some visitors still see old pages, although they cannot order.
+`close-old.sh` makes the first visit itself, which empties the page cache, and stops when that visit does not get 503. This look checks all addresses.
 
 - **Good:** `GREEN: 24 addresses give 503`. Open the shop on a phone too: it says that ordering opens again at the hour of `OPENS`.
-- **500 instead of 503:** the hour in the command does not exist. Run the closing again with the right one, which is allowed.
+- **Another hour:** run the closing again with it, which is allowed. An hour that does not exist or is over is refused, and nothing changes.
+- **Cut off halfway:** the script says where it stopped: still open, closed or not, or closed. Run it again; it goes on where it was.
 - **When it fails:** `ssh "$OLD" "bash '$OLD_MOVE/open-old.sh' '$OLD_SITE'"`, and another evening. When that says that it did not close this shop, see "The old shop does not open" below.
 
 ### 5. The old shop stands still
@@ -183,20 +185,21 @@ cd "$MOVE"
 export MOVE_SIDE=evening MOVE_ASK_MOLLIE=1
 export MOVE_NOW="$(TZ=Europe/Amsterdam date +%Y-%m-%dT%H:%M:%S%z | sed 's/..$/:&/')"
 export MOVE_REOPENS_AT="$OPENS_UTC" MOVE_OLDER_FOLDER="$MOVE/copy/older-real"
+export MOVE_UPLOADS_FOLDER="$MOVE/copy/site/wp-content/uploads" MOVE_PREPARED=yes
 rm -rf export/out
 bun export/run.ts 01 09 10
 bun export/run.ts unpaid
 ```
 
-**Steps 6 to 10 stay in this one window, because these settings count for all of them.** When it closes, set them again with the same `MOVE_NOW`: it stands as `now` in `export/out/01.json`. Without `MOVE_NOW` the move thinks that it is another day; without `MOVE_ASK_MOLLIE=1` nobody asks Mollie and a paid order can move as not paid; without `MOVE_REOPENS_AT` the new shop has no hour of opening and step 13 stops.
+**Steps 6 to 10 stay in this one window, because these settings count for all of them.** When it closes, set them again with the same `MOVE_NOW`: it stands as `now` in `export/out/01.json`. On a copy of a real shop every export and the move itself stop at once when one of these six is missing or wrong, and name all of them in one list.
 
 ```bash
-printf '%s\n' "$MOVE_SIDE" "$MOVE_ASK_MOLLIE" "$MOVE_NOW" "$MOVE_REOPENS_AT" "$MOVE_OLDER_FOLDER"
+printf '%s\n' "$MOVE_SIDE" "$MOVE_ASK_MOLLIE" "$MOVE_NOW" "$MOVE_REOPENS_AT" "$MOVE_OLDER_FOLDER" "$MOVE_UPLOADS_FOLDER" "$MOVE_PREPARED"
 bun -e 'const { report, data } = await Bun.file("export/out/unpaid.json").json(); console.log(report.payments, Object.values(data.payments).reduce((all, { state }) => ({ ...all, [state]: (all[state] ?? 0) + 1 }), {}))'
 ```
 
 - **Good:** `read` is `written` plus `skipped`, and every one that was skipped "has no payment at Mollie". It only reads (`GET`). The answers stand next to the copy, never in the old shop.
-- **When it fails:** start `unpaid` again. No answer from Mollie for ten minutes: that order must move as "waiting for payment", and step 19 asks again. `WAITS` repair 11 of the reading: today one missing answer stops the whole list.
+- **When it fails:** start `unpaid` again. An order without an answer is asked three times, then moves as "waiting for payment" and is named; step 19 asks again. When Mollie refuses the key, the script stops: look at the key first.
 
 ## B. The data moves
 
@@ -217,7 +220,6 @@ gzip -dc copy/real/old-shop.sql.gz | tail -n 5 | grep 'Dump completed'
 Then step 6, and the photos that are new since yesterday:
 
 ```bash
-export MOVE_UPLOADS_FOLDER="$MOVE/copy/site/wp-content/uploads"
 rsync -a --delete --exclude 'mino-avif/' --stats "$OLD:$OLD_SITE/wp-content/uploads/" "$MOVE_UPLOADS_FOLDER/"
 ```
 
@@ -233,7 +235,7 @@ bun copy/shop.ts wp eval-file "$MOVE/evening/newest.php"
 
 ### 8. New databases, and what was prepared
 
-Planned 22:25 | at most 15 min | ready by 05:15 | measured: – | decides: lead
+Planned 22:25 | at most 15 min | ready by 05:05 | measured: – | decides: lead
 
 1. In Dokploy, press "Stop" at `web`, `medusa`, `worker` and `render` of the prepared shop, in that order. `postgres` and `redis` stay on. Pause its monitors in Uptime Kuma.
 2. Take the prepared databases from the server. **Never `write/databases.ts keep`**: that keeps the last run on this computer, without what staff and owner did.
@@ -260,7 +262,7 @@ New databases from the template are made by step 9 itself, each time it starts, 
 
 ### 9. The move
 
-Planned 22:40 | at most 90 min | ready by 06:45 | measured: – | decides: lead
+Planned 22:40 | at most 90 min | ready by 06:35 | measured: – | decides: lead
 
 ```bash
 cd "$MOVE"
@@ -273,7 +275,7 @@ bun compare/run.ts 01 14
 
 `WAITS` P30-T026: the last writer, `links`, is not there yet. Without it `write/run.ts` refuses to start.
 
-The exports run again as a whole, because all files must be of one copy and one moment. Keep the same `MOVE_NOW`. `17` has no export, so it is not in the list.
+The exports run again as a whole, because all files must be of one copy and one moment; `write/run.ts` refuses files of another copy or moment, and a missing file. Keep the same `MOVE_NOW`. `17` has no export, so it is not in the list.
 
 - **Good:** `00` names no unknown table, option or field. Every export ends without `STOP`. The last line of the move is `MOVE ready in ...s`. In each report `written` plus `skipped` is `read`, and each reason is known from the rehearsals. The comparison of 01 and 14 is `GREEN`: each prepared member of staff, second step, key and permission is there once.
 - **OWNER**, only when the move stops at something a person must decide: two customers with one address in two spellings, or an order that does not add up. The answer goes in `export/decisions.json` or `write/decisions.json`.
@@ -281,7 +283,7 @@ The exports run again as a whole, because all files must be of one copy and one 
 
 ### 10. The comparison, and to the new server
 
-Planned 00:10 | at most 30 min | ready by 07:15 | measured: – | decides: lead
+Planned 00:10 | at most 50 min: 30 to compare, 20 to load | ready by 07:25, green by 07:05 | measured: – | decides: lead
 
 `WAITS` P30-T022: the comparison is still being written, and must first look at the fields of finding 6 of the reading.
 
@@ -290,7 +292,7 @@ cd "$MOVE" && bun compare/run.ts
 ```
 
 - **Good:** the last line is `GREEN`: all counts, and of every order total, VAT per rate, discount and refunds, are equal to the cent. `reports/vat-per-quarter.json` has two equal numbers per quarter.
-- **When it fails:** `reports/comparison.json` names each record by its old number. Repair the script and start again at step 8. One more turn takes at most 135 minutes. Red at 07:15: way back 1.
+- **When it fails:** `reports/comparison.json` names each record by its old number. Repair the script and start again at step 8. One more turn takes at most 135 minutes, without the time to repair. Red at 07:05: way back 1.
 
 As soon as it is green, while the owner reads step 11, the result goes to the new server. No program runs there. The prepared databases are put aside, not deleted:
 
@@ -341,34 +343,29 @@ inside postgres "bash -c 'cd /photos && find . -type f -exec stat -c \"%n %s\" {
 
 ### 11. The owner reads the result
 
-Planned 00:40 | at most 10 min | ready by 07:25 | measured: – | decides: **OWNER**
+Planned 00:40, beside the loading of step 10 | at most 10 min | ready by 07:25 | measured: – | decides: **OWNER**
 
 The lead sends the owner: green or red, the number of orders, customers and dishes in both shops, the order value and VAT of the last quarter in both, and the list of what was left out with the reason. No name and no address in a message.
 
 - **OWNER says "go on"**, or gave it in step 1 for the case that everything is green.
-- **When it fails:** red at 07:15, or the owner says no: way back 1.
+- **When it fails:** red at 07:05, or the owner says no: way back 1.
 
 ## C. The new shop goes live, still unseen
 
 ### 12. From `test` to `live`
 
-Planned 00:50 | at most 5 min | ready by 07:30 | measured: – | decides: lead
+Planned 01:00 | at most 5 min | ready by 07:30 | measured: – | decides: lead
 
-1. Write the present `MEDUSA_PUBLISHABLE_KEY` of Dokploy down in `evening/out/prepared-key`, because way back 1 needs it. Then read the key with which the site asks Medusa. It belongs to the database, so the one of the prepared shop does not count any more:
-
-```bash
-ask medusa <<<"SELECT token FROM api_key WHERE type = 'publishable' AND revoked_at IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT 1"
-```
-
-2. In Dokploy, in the environment of the shop: `MEDUSA_PUBLISHABLE_KEY` gets that key, and `SHOP_MODE` gets `live`. Save. All five programs `web`, `medusa`, `worker`, `render` and `step` read both from there.
-3. Open the environment again and read both lines back. Look that the settings of each of the five programs still say `${{environment.SHOP_MODE}}`, and that the description of `step` holds no `live`.
+1. Write the present `MEDUSA_PUBLISHABLE_KEY` of Dokploy down in `evening/out/prepared-key`, because way back 1 needs it. The key belongs to the database. The release of step 13 reads the new one and writes it in Dokploy by itself, so leave the line as it is.
+2. In Dokploy, in the environment of the shop: `SHOP_MODE` gets `live`. Save. All five programs `web`, `medusa`, `worker`, `render` and `step` read it from there.
+3. Open the environment again and read the line back. Look that the settings of each of the five programs still say `${{environment.SHOP_MODE}}`, and that the description of `step` holds no `live`.
 
 - **Good:** all of that. No program runs, so nothing can start in the wrong mode; the new value counts from step 13.
 - **When it fails:** set it again.
 
 ### 13. The first release
 
-Planned 00:55 | at most 40 min | ready by 08:10 | measured: – | decides: lead, on the owner's word of step 11
+Planned 01:05 | at most 40 min | ready by 08:10 | measured: – | decides: lead, on the owner's word of step 11
 
 ```bash
 cd "$REPO" && test "$(git rev-parse HEAD)" = "$COMMIT"
@@ -378,7 +375,7 @@ gh run list --repo "$GITHUB_REPO" --workflow shop-release.yml --limit 1
 gh run watch --repo "$GITHUB_REPO" <number of that run>
 ```
 
-It saves the data, changes the tables, starts the four programs, asks each for commit and mode, and looks at the home page, menu, cart and checkout at the new server's own address, with the shop's host name and ordering off.
+It saves the data, changes the tables, writes the publishable key of the new database in Dokploy, starts the four programs, asks each for commit and mode, and looks at the home page, menu, cart and checkout at the new server's own address, with the shop's host name and ordering off.
 
 - **Good:** the last line is `The shop runs <COMMIT>`. `inside postgres 'gosu postgres pgbackrest info'` shows a copy of tonight.
 - **"The form first is refused":** the description of `step` still names a live version of an earlier evening. Take `live` out of it, look why it was there, and start again with another tag.
@@ -386,7 +383,7 @@ It saves the data, changes the tables, starts the four programs, asks each for c
 
 ### 14. The look from inside
 
-Planned 01:35 | at most 25 min | ready by 08:35 | measured: – | decides: lead; **OWNER** signs in
+Planned 01:45 | at most 25 min | ready by 08:35 | measured: – | decides: lead; **OWNER** signs in
 
 For the looks in a browser, start one that knows the new server. The address records still lead to the old one:
 
@@ -409,7 +406,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Parts of the shop, also Mollie's live key | `unseen --header "x-check-key: $(cat "$MOVE/evening/check-key")" "https://$SITE/api/shop-check"`. The key stands in that file only, never in a command | `200`. The part `mollie` is good only when its live key gives a list of ways to pay |
 | Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
 | Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
-| SMS | `WAITS` P20: there is no command or button that sends one test SMS | **OWNER** has it |
+| SMS | `shop "shop.js mails sms to=$OWNER_PHONE person=$OWNER confirm"` (it says "je bestelling is klaar"); SMS must be on in the settings | **OWNER** has it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
 | Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is missing or unreadable |
 
@@ -417,7 +414,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 
 ### 15. The last moment to go back without losing anything
 
-Planned 02:00 | at most 10 min | ready by 08:45 | measured: – | decides: **OWNER**
+Planned 02:10 | at most 10 min | ready by 08:45 | measured: – | decides: **OWNER**
 
 - **OWNER says "go on"**, or gave it in step 1 for the case that all of step 14 is good. An SMS or mail that did not arrive is not "all good".
 - **When it fails:** way back 1. The old shop is open within 15 minutes.
@@ -426,7 +423,7 @@ Planned 02:00 | at most 10 min | ready by 08:45 | measured: – | decides: **OWN
 
 ### 16. The address records
 
-Planned 02:10 | at most 15 min | ready by 09:00 | measured: – | decides: **OWNER** says yes to the DNS change
+Planned 02:20 | at most 15 min | ready by 09:00 | measured: – | decides: **OWNER** says yes to the DNS change
 
 The records of the shop's domain are changed through the API of the company that keeps them. The private file sets `zone`, the address of the domain there, and `dns`, a `curl` that signs in without showing the key. First the old state, which way back 2 needs:
 
@@ -462,7 +459,7 @@ curl --silent --show-error --include "https://$SITE/" | head -20
 
 ### 17. The connections
 
-Planned 02:25 | at most 20 min | ready by 09:20 | measured: – | decides: lead
+Planned 02:35 | at most 20 min | ready by 09:20 | measured: – | decides: lead
 
 One connection that fails stops nothing. Telegram or the printer must work before step 22.
 
@@ -633,7 +630,7 @@ inside redis 'redis-cli flushall'
 
 `MEDUSA_PUBLISHABLE_KEY` gets the value of `evening/out/prepared-key` again. Then deploy `medusa`, `worker`, `render` and `web`, in the mode `test`.
 
-**The old shop does not open.** `open-old.sh` says that it did not close this shop when its folder `state` is gone. Then by hand, in this order: put `.wordpress/maintenance.php` of the repository at `wp-content/maintenance.php`; remove `.maintenance` in the folder of the site; remove `wp-content/mu-plugins/0-pause.php`. Look first that `0-pause.php` is the one of the move: it says "closed for the move". Then go on at 3.
+**The old shop does not open.** `open-old.sh` opens it also when both kept pages are gone, because it knows `0-pause.php` of the move by its text. It refuses only when something else closed the shop, or when a deploy, backup or restore still works. By hand, when the script itself cannot run: look that `wp-content/mu-plugins/0-pause.php` says "closed for the move"; remove `.maintenance` in the folder of the site; remove `0-pause.php`. Then go on at 3. **After way back 2 or 3** its last line can say that the home page answers something else than 200, because the server may still find the new shop at the address: look with a browser.
 
 ### 2. After that, before ordering opened
 
@@ -693,14 +690,9 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 
 | Step | Waits for | What comes here |
 | --- | --- | --- |
-| Before, 13 | L015 | Payload's own migrations. The template is made by push today. `payload migrate` then finds the mark of a push, asks a question that nobody answers, and ends **as if it went well** without changing anything. So first the migrations, and then a template that is made with `payload migrate` |
-| 4, 5, way back 1 | Repairs 2, 3, 13, 14, 15 and 16 of the reading of P30-T024 | Until then the rules at the top, the look at once in step 4, emptying the caches by hand, and "The old shop does not open" stand in for them |
-| 6 | Repair 11 | An order without an answer moves as "waiting for payment" |
-| 6 to 9 | Repairs 4 and 12 | Until then the settings are read back by hand, and `out/` is emptied first |
 | 7 | P30-T026 | Loading a real copy, with the salts of the old shop |
 | 9 | P30-T026 | The last writer, `links`, that gives rows their old dates |
-| 9, 10 | P30-T022 and repairs 1, 5 to 10 | The whole comparison |
-| 14 | P20 | A way to send one test SMS |
+| 9, 10 | P30-T022 | The whole comparison |
 | 16 | P30-T029 | The exact commands for the address records, after reading them |
 | Way back 2, part 8, and way back 3 | P30-T023 | The commands, their times and their report |
 | All | P30-T027 and T028 | "Measured", and the exact words of every "good" |

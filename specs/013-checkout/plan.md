@@ -72,7 +72,7 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `blocks/checkout/` | Block with the fields Heading and Intro tekst |
 | `shop/tests/e2e/checkout/` | Browser tests |
 
-Doors for other parts: `features/order/index.ts` gives `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps` and `PayPart` to P14, and `OrderSlot` for the sections of P18 (receipt), P11 (review) and P26 (map, Google's question for a review). `features/pickup-status/index.ts` gives `PickupStatus` with the hint to P11, for the order page, and `readOrderingForVisitor` for its order buttons. Header, footer, home and contact pages use P05's `OpeningStatus` with the same answer of `GET /status`. `features/checkout/index.ts` gives nothing.
+Doors for other parts: `features/order/index.ts` gives `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps` and `PayPart` to P14. `features/pickup-status/index.ts` gives `PickupStatus` with the hint to P11, for the order page, and `readOrderingForVisitor` for its order buttons. Header, footer, home and contact pages use P05's `OpeningStatus` with the same answer of `GET /status`. `features/checkout/index.ts` gives nothing.
 
 Direction, so no circle: `checkout` uses `cart`, `order`, `account` (sign-in card). `account` uses `order` and `order-again`. `order` uses `order-again`. Nothing uses `checkout`.
 
@@ -112,7 +112,7 @@ Today the dishes stay in the cart until the order is paid (`tests/e2e/specs/payi
 `reopen-cart`, started by `POST /orders/:id/change`. It takes the lock of the order for steps 1 and 4 and that of the new cart for steps 2, 3 and 5, never both at once:
 
 1. Read the payment at Mollie (`settle-payment`). Paid: answer with the order, stop.
-2. Make a new cart. A browser that has another cart already keeps that one, and the dishes go into it.
+2. Make a new cart. A browser that has another cart already keeps that one, and so does an account with an open cart: the dishes go into it, next to what is there.
 3. Put in the same dishes, choices and packages at today's price, and name, phone, email, note, time and way to pay.
 4. `cancel-order` with the cause `changed`. It closes the open attempt first; when Mollie cannot close it, M3 counts, and money that still arrives is paid back by itself. Then place, stock, coupon and points are free, no mail to the customer, no alert to staff, because the kitchen never had this order.
 5. Put coupon, points and the remembered welcome offer on the new cart through the normal steps. What no longer applies is named as a change of the cart.
@@ -177,7 +177,7 @@ The private page calls `returned` once, on the server, before it shows anything,
 - `orders/[id]` takes the visible number. The number alone gives nothing.
 - `OrderView` holds nothing about staff: no internal note, person or reason.
 - Name, phone, email, note and key never go to a measuring event, a log or Sentry. The events of the checkout hold only what today's hold.
-- The checkout allows scripts and frames only from Mollie besides our own and the ones the cookie choice allows.
+- The checkout allows scripts and frames only from Mollie besides our own and the ones the cookie choice allows. `proxy.ts` writes this as a Content-Security-Policy with a new nonce per visit, in Next.js's own way (`lib/checkout-policy.ts`), on `/afrekenen/` and `/afrekenen/order-pay/`: the pages of the checkout's own layout, which always open with a full load. Tag Manager and Clarity are allowed until statistics are refused, Google's ads only after a yes to marketing, and on the private pay page neither. The header is about scripts, frames and workers only, so photos, reports to Sentry and other calls are not touched. Other pages have no nonce, so their caching stays
 - The amount to pay is never taken from the browser; the total that was shown is only compared.
 
 ## Measuring

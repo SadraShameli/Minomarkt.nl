@@ -1,10 +1,10 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { CartScreen } from '~/features/cart/page/cart-screen';
-import { amountText } from '~/lib/dutch';
 
 import { EXAMPLE_CART } from '../../checkout/example-cart';
 import { sampleLine } from '../sample-cart';
@@ -78,6 +78,7 @@ function show(loaded: CartAnswer, showsExtras = true): string {
                 showsExtras={showsExtras}
                 showsPickupNote={false}
                 title="Winkelmandje"
+                toldCoupons={[]}
                 trail={[]}
             />,
         ).container.textContent ?? ''

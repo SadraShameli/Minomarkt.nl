@@ -2359,6 +2359,48 @@
         ]
     },
     {
+        "address": "/welkom/?utm_source=qr&utm_medium=flyer&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=pizzadoos&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=raamposter&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=tas-afhalen&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=tas-thuisbezorgd&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=toonbank&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
         "address": "/winkel/",
         "answer": "page",
         "sources": [

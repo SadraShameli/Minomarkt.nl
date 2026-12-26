@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { OwnerOnly } from '../../../components/access/owner-only.tsx';
 import { useConfirmedAction } from '../../../components/access/use-confirmed-action.tsx';
+import { CALM_WHEN_WRONG } from '../../../components/settings/field-frame.tsx';
 import {
     CUSTOMER_ADDRESSES,
     CUSTOMERS_KEY,
@@ -94,6 +95,7 @@ function CorrectPointsForm({
                 <Input
                     aria-describedby={`${id}-hint`}
                     aria-invalid={isWrong}
+                    className={CALM_WHEN_WRONG}
                     id={id}
                     onChange={({ target }) =>
                         setValues({ ...values, [name]: target.value })

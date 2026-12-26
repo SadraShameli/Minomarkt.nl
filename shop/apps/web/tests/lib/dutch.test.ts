@@ -1,7 +1,7 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { describe, expect, it } from 'vitest';
 
 import {
-    amountText,
     dayText,
     momentText,
     pickupText,

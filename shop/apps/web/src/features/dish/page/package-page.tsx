@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type {
     Category,
     Dish,
@@ -28,7 +29,6 @@ import {
     RowTitle,
 } from '~/features/menu';
 import { pickupWindowText } from '~/features/pickup-status';
-import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { NamedDrawing } from '~/views/parts/named-drawing';

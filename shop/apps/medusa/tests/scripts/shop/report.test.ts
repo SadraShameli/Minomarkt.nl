@@ -183,8 +183,8 @@ describe('the command google-menu', () => {
             input: { previewOnly: true },
         });
         expect(text).toContain('Er is niets naar Google gestuurd');
-        expect(text).toContain('Pizza Voorbeeld: € 12,05');
-        expect(text).toContain('Pizza Voorbeeld, groot: € 15,50');
+        expect(text).toContain('Pizza Voorbeeld: €12,05');
+        expect(text).toContain('Pizza Voorbeeld, groot: €15,50');
         expect(calls.writeLog).not.toHaveBeenCalled();
     });
 

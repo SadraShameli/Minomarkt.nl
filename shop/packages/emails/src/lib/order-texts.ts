@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type {
     HistoryEntry,
     OrderForStaff,
@@ -15,7 +16,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { amountText, shortPickupText } from './dutch.ts';
+import { shortPickupText } from './dutch.ts';
 import { ORDER_STATE_NAMES, POINTS_BOOKING_NAMES } from './names.ts';
 
 type Attention = OrderForStaff['attention'][number];

@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { amountText } from '@minomarkt/shared/amounts';
 import {
     ActionResult,
     StaffAction,
@@ -24,13 +25,15 @@ import {
 } from '../shop-runner/define-command.ts';
 import { logWork } from '../shop-runner/log-work.ts';
 
+const CENTS_IN_EURO = 100;
 const SUBJECT = 'google-menu';
 
 type Option = Pick<GoogleMenuItem, 'attributes' | 'labels'>;
 
 function optionText({ attributes: { price }, labels: [label] }: Option): string {
-    const cents = String(price.nanos / NANOS_PER_CENT).padStart(2, '0');
-    return `${label.displayName}: € ${price.units},${cents}`;
+    const cents =
+        Number(price.units) * CENTS_IN_EURO + price.nanos / NANOS_PER_CENT;
+    return `${label.displayName}: ${amountText(cents)}`;
 }
 
 function menuLines({ labels: [title], sections, sourceUrl }: GoogleMenu) {

@@ -1,5 +1,5 @@
 import { Input, Label, RadioGroup, Text } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
@@ -127,12 +127,12 @@ export function Choose({ choice, leftCents, lines, onChange }: ChooseProps) {
             )}
             {choice.what === RefundWhat.Amount && (
                 <div className="flex flex-col gap-y-2">
-                    <Label htmlFor={`${id}-amount`} size="small" weight="plus">
+                    <Label htmlFor={`${id}-cents`} size="small" weight="plus">
                         {t('refund.amount')}
                     </Label>
                     <Input
                         aria-describedby={`${id}-most`}
-                        id={`${id}-amount`}
+                        id={`${id}-cents`}
                         inputMode="decimal"
                         onChange={({ target }) =>
                             onChange({ ...choice, amount: target.value })

@@ -1,9 +1,9 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AmountLines } from '~/features/cart/page/amount-lines';
-import { amountText } from '~/lib/dutch';
 
 import { EXAMPLE_CART } from '../../checkout/example-cart';
 

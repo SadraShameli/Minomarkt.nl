@@ -7,7 +7,7 @@ import { inDatabase } from '../access/own-staff.ts';
 import { heldByUnitTests } from '../account/unit-tests.ts';
 import { makeAccount } from '../customers/invented.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { packageOf } from '../menu/shop-data.ts';
+import { dishOf, packageOf } from '../menu/shop-data.ts';
 import { Inbox } from '../messages/ordering.ts';
 import {
     agree,
@@ -301,6 +301,18 @@ test('scenario 12: points and the coupon come back', async ({
     expect(history).toContainEqual(
         expect.objectContaining({ givenBack: true, kind: 'coupon' }),
     );
+});
+
+test('scenario 12: the stock is free again', async ({ desk }) => {
+    const { address } = dishOf('salade-vijver');
+    const before = await desk.stockOf(address);
+    expect(before).toBeGreaterThan(0);
+    const order = await desk.order({ dishAddresses: [address] });
+    await expect
+        .poll(() => desk.stockOf(address))
+        .toBe((before ?? 0) - 1);
+    await desk.cancel(order);
+    await expect.poll(() => desk.stockOf(address)).toBe(before);
 });
 
 test('scenario 13: a refund that Mollie refuses leaves two ways on', async ({

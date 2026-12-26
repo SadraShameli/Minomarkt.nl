@@ -15,6 +15,7 @@ import {
     RefundPurpose,
     RefundSource,
     RefundState,
+    RefundWay,
 } from '@minomarkt/shared/values/order';
 import { subDays } from 'date-fns';
 
@@ -31,6 +32,10 @@ import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { raiseOrderAlerts, sendAlerts } from '../orders/alerts.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
+import {
+    rowsOfSource,
+    type StoredRow,
+} from '../place/write-amount-rows.ts';
 import { bookRefund } from '../refunds/book-refund.ts';
 import type { RefundRow } from '../refunds/refund-shares.ts';
 import {
@@ -99,20 +104,26 @@ const saveEnd = createStep(
             { id: refundId },
             { take: 1 },
         );
+        const record = await readRecord(
+            container.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
+        const hasFailed = state === RefundState.Failed;
+        if (refund?.state === RefundState.Failed && hasFailed) {
+            return new StepResponse(
+                [refundFailedAlert(record, refund, FAILED_LATER)],
+                null,
+            );
+        }
         if (refund?.state !== RefundState.AtMollie) {
             return new StepResponse([], null);
         }
         const now = new Date();
-        const hasFailed = state === RefundState.Failed;
         await payments.updateRefundRecords({
             id: refundId,
             state,
             ...(hasFailed ? { failed_at: now } : { done_at: now }),
         });
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
         return new StepResponse(
             hasFailed ? [refundFailedAlert(record, refund, FAILED_LATER)] : [],
             refundId,
@@ -239,6 +250,82 @@ export async function planRefunds(
             ? [() => sendAgain(scope, refund, payment)]
             : [];
     });
+}
+
+export function failedWithoutRows(
+    refunds: readonly RefundRow[],
+    rows: readonly StoredRow[],
+): RefundRow[] {
+    return refunds.filter(
+        ({ id }) =>
+            rowsOfSource(rows, AmountRowKind.Refund, id).length > 0 &&
+            rowsOfSource(rows, AmountRowKind.RefundFailed, id).length === 0,
+    );
+}
+
+export async function planFailedRefunds(
+    scope: MedusaContainer,
+): Promise<SyncWork[]> {
+    const refunds = await paymentsOf(scope).listRefundRecords({
+        state: RefundState.Failed,
+        failed_at: { $gte: subDays(new Date(), DAYS_TO_LOOK_FOR_CHANGES) },
+    });
+    const rows = await scope
+        .resolve<LedgerService>(LEDGER_MODULE)
+        .listAmountRows({
+            kind: [AmountRowKind.Refund, AmountRowKind.RefundFailed],
+            order_id: [...new Set(refunds.map((refund) => refund.order_id))],
+        });
+    return failedWithoutRows(refunds, rows).map(
+        ({ id: refundId, order_id: orderId }) =>
+            () =>
+                endRefund(scope).run({
+                    input: { orderId, refundId, state: RefundState.Failed },
+                }),
+    );
+}
+
+export function givenWithoutRows(
+    refunds: readonly RefundRow[],
+    rows: readonly StoredRow[],
+): RefundRow[] {
+    return refunds.filter(
+        ({ id }) => rowsOfSource(rows, AmountRowKind.Refund, id).length === 0,
+    );
+}
+
+export async function planRefundsByHand(
+    scope: MedusaContainer,
+): Promise<SyncWork[]> {
+    const refunds = await paymentsOf(scope).listRefundRecords({
+        purpose: RefundPurpose.Order,
+        requested_at: { $gte: subDays(new Date(), DAYS_TO_LOOK_FOR_CHANGES) },
+        state: RefundState.Done,
+        way: RefundWay.ByHand,
+    });
+    const orderIds = [...new Set(refunds.map((refund) => refund.order_id))];
+    const [rows, cancelled] = await Promise.all([
+        scope.resolve<LedgerService>(LEDGER_MODULE).listAmountRows({
+            kind: AmountRowKind.Refund,
+            order_id: orderIds,
+        }),
+        scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderRecords(
+                { order_id: orderIds, state: OrderState.Cancelled },
+                { select: ['id', 'order_id'] },
+            ),
+    ]);
+    const closed = new Set(cancelled.map((record) => record.order_id));
+    return givenWithoutRows(refunds, rows)
+        .filter((refund) => !closed.has(refund.order_id))
+        .map(
+            ({ id: refundId, order_id: orderId }) =>
+                () =>
+                    endRefund(scope).run({
+                        input: { orderId, refundId, state: RefundState.Done },
+                    }),
+        );
 }
 
 export async function planReturns(

@@ -1,7 +1,6 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
@@ -15,17 +14,13 @@ import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
 
+import { DEAD_LINKS } from '../link/link-address';
 import { CardPart } from '../sign-in/auth-card';
 import { AUTH_FORM, AUTH_INTRODUCTION } from '../sign-in/auth-look';
 import { PasswordField } from '../sign-in/password-field';
 import { submitNewPassword } from './actions';
 import { LEAST_LETTERS, NewPasswordEntry } from './schema';
-
-const DEAD_LINKS: readonly ProblemCode[] = [
-    ProblemCode.LinkExpired,
-    ProblemCode.LinkUnknown,
-    ProblemCode.LinkUsed,
-];
+import { newPasswordWithoutScripts } from './without-scripts';
 
 interface NewPasswordProps {
     readonly email: string;
@@ -73,9 +68,9 @@ export function NewPasswordForm({
                 {wholeEmailWord(introduction)}
             </p>
             <form
+                action={newPasswordWithoutScripts}
                 aria-busy={isSubmitting}
                 className={AUTH_FORM}
-                method="post"
                 noValidate
                 onSubmit={(event) => {
                     if (isSubmitting) {

@@ -1,4 +1,4 @@
-import { OrderState } from '@minomarkt/shared/values/order';
+import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -71,6 +71,28 @@ describe('the list of orders', () => {
         expect(link.getAttribute('href')).toBe('/orders/order_1042');
         expect(screen.getAllByText('states.ready')).not.toHaveLength(0);
         expect(screen.getAllByText('payStates.to_pay')).toHaveLength(2);
+    });
+
+    it('never calls an order paid while an amount is open', async () => {
+        ask.mockImplementation(async () =>
+            Response.json({
+                orders: [
+                    inventShort(1042, undefined, {
+                        payState: PayState.Paid,
+                        toCollectCents: 340,
+                    }),
+                ],
+                page: 1,
+                perPage: 20,
+                total: 1,
+            }),
+        );
+        show();
+        const row = (
+            await screen.findByRole('link', { name: 'card.open 1042' })
+        ).closest('tr');
+        expect(row?.textContent).toMatch(/board\.toCollect .*3,40/);
+        expect(row?.textContent).not.toContain('payStates.paid');
     });
 
     it('asks what stands in the address, and nothing else', async () => {

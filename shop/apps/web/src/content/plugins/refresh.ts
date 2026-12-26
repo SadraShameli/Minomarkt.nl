@@ -6,7 +6,11 @@ import {
     refreshAfterGlobal,
 } from '~/content/hooks/refresh';
 
-const NOT_ON_THE_SITE: readonly string[] = ['unknown-addresses', 'users'];
+const NOT_ON_THE_SITE: readonly string[] = [
+    'earlier-photos',
+    'unknown-addresses',
+    'users',
+];
 
 export const refresh: Plugin = (config) => ({
     ...config,

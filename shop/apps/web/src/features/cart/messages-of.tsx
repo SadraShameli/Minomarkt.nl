@@ -190,8 +190,10 @@ function confirmationOf(
     }
 }
 
-function lostCoupons({ after, before, wish }: CartEvent): ScreenMessage[] {
-    const takenOff = wish.kind === WishKind.RemoveCoupon ? wish.code : null;
+export function lostCoupons(
+    { after, before }: Carts,
+    takenOff: string | null = null,
+): ScreenMessage[] {
     return (after?.changes ?? [])
         .filter(
             ({ name, subject }) =>
@@ -227,7 +229,10 @@ export function messagesOf(
                 ...confirmationOf(event, facts),
                 ...welcomeArrived(event, facts),
             ],
-            standing: lostCoupons(event),
+            standing: lostCoupons(
+                event,
+                wish.kind === WishKind.RemoveCoupon ? wish.code : null,
+            ),
         };
     }
     const isShownAtField =

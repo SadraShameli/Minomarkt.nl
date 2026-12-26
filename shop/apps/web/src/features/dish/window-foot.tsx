@@ -1,12 +1,12 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { Button } from '~/components/ui/button';
 import { AmountField } from '~/features/menu';
-import { amountText } from '~/lib/dutch';
 
 import { GlidingAmount } from './gliding-amount';
 

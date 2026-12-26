@@ -16,12 +16,14 @@ import { readProblem } from '../lib/problem.ts';
 import { STAFF_ACTIONS } from '../modules/staff/access/actions.ts';
 import {
     askConfirmation,
+    type AskedQuestion,
     cancelConfirmation,
     type Question,
-    subjectOfQuestion,
+    readQuestion,
     useConfirmation,
 } from '../modules/staff/access/confirm.ts';
 import type { ShopContext } from './context.ts';
+import { answerShort } from './deliver.ts';
 import type { ActionHandler } from './part.ts';
 import type { Screen, ScreenButton } from './screen.ts';
 
@@ -150,12 +152,24 @@ export async function askFirst(
     );
 }
 
-function textIfGone(error: unknown): string {
-    const problem = readProblem(error);
-    if (problem === null || !GONE.has(problem.code)) {
-        throw error;
+async function keepFirstAnswer(
+    context: ShopContext,
+    use: () => Promise<Screen>,
+): Promise<Screen | null> {
+    try {
+        return await use();
+    } catch (error) {
+        const problem = readProblem(error);
+        if (problem === null || !GONE.has(problem.code)) {
+            throw error;
+        }
+        const text = problemText(problem);
+        if (problem.code === ProblemCode.ConfirmationExpired) {
+            return resultScreen(text);
+        }
+        await answerShort(context, text);
+        return null;
     }
-    return problemText(problem);
 }
 
 async function orRefusalScreen(
@@ -172,44 +186,60 @@ async function orRefusalScreen(
     }
 }
 
+function answerAgain(
+    context: ShopContext,
+    { action }: AskedQuestion,
+    secret: string,
+): Promise<Screen | null> {
+    const { person, scope } = context.shop;
+    return keepFirstAnswer(context, async () => {
+        await useConfirmation(scope, person, secret, {
+            action,
+            channel: Channel.Telegram,
+        });
+        throw new Error('A question was answered twice');
+    });
+}
+
 export async function confirmWork(
     context: ShopContext,
     { afterConfirming, code }: ActionHandler,
     secret: string,
-): Promise<Screen> {
+): Promise<Screen | null> {
     if (afterConfirming === undefined) {
         throw new Error(`The button ${code} needs no confirmation`);
     }
     const { person, scope } = context.shop;
+    const question = await readQuestion(scope, secret);
+    if (question?.isAnswered && question.person === person.id) {
+        return answerAgain(context, question, secret);
+    }
     if ('confirm' in afterConfirming) {
-        return orRefusalScreen(async () =>
+        return orRefusalScreen(() =>
             afterConfirming.confirm(
                 context,
                 secret,
-                await subjectOfQuestion(scope, secret),
+                question?.subject ?? null,
             ),
         );
     }
-    let content: unknown;
-    try {
-        content = await useConfirmation(scope, person, secret, {
-            action: afterConfirming.action,
+    const { action, carryOut } = afterConfirming;
+    return keepFirstAnswer(context, async () => {
+        const content = await useConfirmation(scope, person, secret, {
+            action,
             channel: Channel.Telegram,
         });
-    } catch (error) {
-        return resultScreen(textIfGone(error));
-    }
-    return orRefusalScreen(() => afterConfirming.carryOut(context, content));
+        return orRefusalScreen(() => carryOut(context, content));
+    });
 }
 
-export async function cancelWork(
-    { shop: { person, scope } }: ShopContext,
+export function cancelWork(
+    context: ShopContext,
     secret: string,
-): Promise<Screen> {
-    try {
+): Promise<Screen | null> {
+    const { person, scope } = context.shop;
+    return keepFirstAnswer(context, async () => {
         await cancelConfirmation(scope, person, secret, Channel.Telegram);
-    } catch (error) {
-        return resultScreen(textIfGone(error));
-    }
-    return resultScreen(Notice.Cancelled);
+        return resultScreen(Notice.Cancelled);
+    });
 }

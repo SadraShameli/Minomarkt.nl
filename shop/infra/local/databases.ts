@@ -1,7 +1,9 @@
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { PUBLISHABLE_KEY_QUESTION } from '../publishable-key.ts';
 import { runToEnd } from './processes.ts';
+import { chooseSubnet } from './project.ts';
 import type { LocalSettings } from './settings.ts';
 
 const FOLDER = resolve(import.meta.dirname, '../..');
@@ -9,10 +11,10 @@ const COMPOSE_FILE = join(import.meta.dirname, 'compose.yaml');
 
 const LAST_DATABASE =
     "SELECT 'complete' FROM pg_database WHERE datname = 'payload'";
-const PUBLISHABLE_KEY =
-    "SELECT token FROM api_key WHERE type = 'publishable' AND revoked_at IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT 1";
 
 export class Databases {
+    private subnet: Promise<string> | undefined;
+
     public constructor(
         private readonly project: string,
         private readonly settings: LocalSettings,
@@ -49,7 +51,7 @@ export class Databases {
     public async publishableKey(
         stop: AbortSignal,
     ): Promise<string | undefined> {
-        const answer = await this.ask('medusa', PUBLISHABLE_KEY, stop);
+        const answer = await this.ask('medusa', PUBLISHABLE_KEY_QUESTION, stop);
         return /pk_\w+/.exec(answer)?.[0];
     }
 
@@ -86,10 +88,12 @@ export class Databases {
         );
     }
 
-    private compose(
+    private async compose(
         parameters: readonly string[],
         stop?: AbortSignal,
     ): Promise<string> {
+        this.subnet ??= chooseSubnet(this.project);
+        const SHOP_SUBNET = await this.subnet;
         return runToEnd(
             {
                 command: [
@@ -103,7 +107,11 @@ export class Databases {
                 ],
                 folder: FOLDER,
                 name: 'databases',
-                settings: { ...this.settings, SHOP_PROJECT: this.project },
+                settings: {
+                    ...this.settings,
+                    SHOP_PROJECT: this.project,
+                    SHOP_SUBNET,
+                },
             },
             stop,
         );

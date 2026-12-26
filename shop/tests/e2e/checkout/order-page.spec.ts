@@ -2,6 +2,7 @@ import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import type { Request } from '@playwright/test';
 
 import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+import { inDatabase } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore, type Store } from '../fixtures/store.ts';
 import { chooseBefore, EVERYTHING } from '../measuring/visit.ts';
@@ -198,6 +199,24 @@ test.describe('without scripts', () => {
         await expect(question).toBeVisible();
         await order.button('Bestelling annuleren').click();
         await order.says(OrderTitle.Cancelled);
+    });
+
+    test('a refusal stands next to the button', async ({ page }) => {
+        const placed = await store.order(WayToPay.Online);
+        await inDatabase(
+            (sql) => sql`
+                update "mollie_payment"
+                set "state" = 'pending', "mollie_id" = null
+                where "order_id" = ${placed.orderId}
+            `,
+        );
+        const order = new OrderPage(page);
+        await order.open(placed);
+        await order.button('Bestelling wijzigen').click();
+        await expect(order.main.getByRole('alert')).toHaveText(
+            'Je betaling wordt nog gecontroleerd. Wacht even, of annuleer eerst.',
+        );
+        await expect(order.button('Bestelling wijzigen')).toBeVisible();
     });
 
     test('an unpaid order is changed in the cart', async ({ page }) => {

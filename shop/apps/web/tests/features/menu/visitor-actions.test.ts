@@ -16,7 +16,6 @@ vi.mock('~/server/shop', () => ({ readOwnAllergens, readSavedDishes }));
 
 const GLUTEN = {
     address: 'gluten',
-    drawing: null,
     id: 'gluten',
     kind: TermKind.Allergen,
     name: 'gluten',

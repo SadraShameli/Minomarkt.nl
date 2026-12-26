@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 
 import { PageBase } from '~/components/frame/page-base';
@@ -6,19 +7,22 @@ import { CONTENT_ID, SkipLink } from '~/components/frame/skip-link';
 import { CheckoutHeader } from '~/features/checkout/checkout-header';
 import { CheckoutPartsProvider } from '~/features/checkout/checkout-parts';
 import { OrderAgainMessages } from '~/features/order-again';
+import { NONCE_HEADER } from '~/lib/checkout-policy';
 
 export const metadata: Metadata = {
     robots: { follow: false, index: false },
     title: 'Afrekenen',
 };
 
-export default function CheckoutLayout({
+export default async function CheckoutLayout({
     children,
 }: {
     children: ReactNode;
 }) {
+    const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
+
     return (
-        <PageBase>
+        <PageBase nonce={nonce}>
             <SkipLink />
             <CheckoutPartsProvider>
                 <CheckoutHeader />

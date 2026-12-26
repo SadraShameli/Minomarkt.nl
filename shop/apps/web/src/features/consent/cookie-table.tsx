@@ -9,6 +9,8 @@ import {
     TableRow,
 } from '~/components/ui/table';
 
+import type { CartDays } from '~/lib/cart-period';
+
 import { COOKIE_LIST_TEXTS, KIND_TITLES } from './notice/texts';
 import { type ConsentService, SERVICES, type StoredValue } from './services';
 
@@ -19,17 +21,26 @@ const CELL =
 const STACKED_CELL =
     '@max-[680px]:mt-1 @max-[680px]:grid @max-[680px]:w-auto @max-[680px]:grid-cols-[122px_minmax(0,1fr)] @max-[680px]:gap-2';
 
-export function CookieTable() {
+type DaysProps = { readonly cartDays: CartDays };
+
+export function CookieTable({ cartDays }: DaysProps) {
     return (
         <FoldCards data-not-typeset="">
             {SERVICES.map((service) => (
-                <ServiceFold key={service.name} service={service} />
+                <ServiceFold
+                    cartDays={cartDays}
+                    key={service.name}
+                    service={service}
+                />
             ))}
         </FoldCards>
     );
 }
 
-function ServiceFold({ service }: { readonly service: ConsentService }) {
+function ServiceFold({
+    cartDays,
+    service,
+}: DaysProps & { readonly service: ConsentService }) {
     return (
         <FoldCard
             contentClassName="px-2.75"
@@ -57,13 +68,16 @@ function ServiceFold({ service }: { readonly service: ConsentService }) {
                     {COOKIE_LIST_TEXTS.nothingStored}
                 </p>
             ) : (
-                <StoredTable stored={service.stored} />
+                <StoredTable cartDays={cartDays} stored={service.stored} />
             )}
         </FoldCard>
     );
 }
 
-function StoredTable({ stored }: { readonly stored: readonly StoredValue[] }) {
+function StoredTable({
+    cartDays,
+    stored,
+}: DaysProps & { readonly stored: readonly StoredValue[] }) {
     const { name, period, purpose } = COOKIE_LIST_TEXTS;
 
     return (
@@ -97,7 +111,14 @@ function StoredTable({ stored }: { readonly stored: readonly StoredValue[] }) {
                             >
                                 {value.name}
                             </TableHead>
-                            <StoredCell label={period} text={value.period} />
+                            <StoredCell
+                                label={period}
+                                text={
+                                    typeof value.period === 'string'
+                                        ? value.period
+                                        : value.period(cartDays)
+                                }
+                            />
                             <StoredCell label={purpose} text={value.purpose} />
                         </TableRow>
                     ))}

@@ -17,6 +17,7 @@ export const OrderLineAmount = model
         points_cents: model.number(),
         net_cents: model.number(),
         vat_cents: model.number(),
+        deposit_in_price_cents: model.number().default(0),
         refunded_amount: model.number().default(0),
         refunded_gross_cents: model.number().default(0),
         refunded_package_cents: model.number().default(0),

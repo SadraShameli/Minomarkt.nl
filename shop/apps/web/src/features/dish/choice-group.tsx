@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { DishWithChoices } from '@minomarkt/shared/choices/check-choices';
 import {
     answersOf,
@@ -31,7 +32,6 @@ import {
 import { Label } from '~/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
 import { conflictTitle } from '~/features/menu';
-import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import {

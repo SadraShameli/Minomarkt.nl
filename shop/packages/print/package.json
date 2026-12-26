@@ -14,7 +14,6 @@
         "typecheck": "bun check"
     },
     "dependencies": {
-        "@minomarkt/money": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@minomarkt/theme": "workspace:*",
         "@tailwindcss/postcss": "catalog:",
