@@ -46,7 +46,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 | Address | Does | Part | Used by | Limit |
 | --- | --- | --- | --- | --- |
 | `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Ajax nonce |
-| `GET /cart/:id` | `CartView`. When its order is not paid yet, the same `CartView` with `openOrder`; when its order is received or later, `cart_already_ordered` with the private address | P12 | P12, P13 | |
+| `GET /cart/:id` | `CartView`. When its order is not paid yet, or ended before the shop received it, the same `CartView` with `openOrder`; when its order was received, `cart_already_ordered` with the private address | P12 | P12, P13 | |
 | `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
 | `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle |
 | `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Ajax coupon |
@@ -58,7 +58,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 
 The card token is used once. It is never stored, logged or sent to Sentry.
 
-**The cart after ordering.** As today, the dishes stay in the cart until the order is received. As long as the order waits for payment or its payment expired, `GET /cart/:id` gives the normal `CartView` with `openOrder`: the private address and until when the time is held. Medusa cannot change a cart that became an order, so a change to it is refused with `cart_already_ordered`, and the site first opens it again through `POST /orders/:id/change`. Only when the order is received does the site empty both cookies.
+**The cart after ordering.** As today, the dishes stay in the cart until the order is received. As long as the order waits for payment or its payment expired, and also when it ended before the shop received it (cancelled, or closed by `reopen-cart` itself), `GET /cart/:id` gives the normal `CartView` with `openOrder`: the private address and until when the time is held. Medusa cannot change a cart that became an order, so a change to it is refused with `cart_already_ordered`, and the site first opens it again through `POST /orders/:id/change`. Only when the order is received does the site empty both cookies.
 
 **Ordering is off.** Cart, checkout and account stay open and say so. Changing the cart works; `place` answers `ordering_off`.
 
@@ -81,7 +81,7 @@ The card token is used once. It is never stored, logged or sent to Sentry.
 | `GET /orders/:id?key=` | `OrderView` | P13 | |
 | `POST /orders/:id/pay`, `/orders/:id/way` | Pay again with a method, other way of paying | P13 | Reorder |
 | `POST /orders/:id/cancel` | Cancel, only in `waiting_for_payment` or `payment_expired` | P13 | Reorder |
-| `POST /orders/:id/change` | "Bestelling wijzigen", only in the same two states: `reopen-cart` reads the payment at Mollie first, puts the same lines, choices, packages, coupon, points and details in a new cart and closes the unpaid order, without a mail. Answers with the `CartView` and the new line per old line; paid meanwhile: the order. A payment that comes in afterwards is paid back by itself (M3) | P13 | Reorder |
+| `POST /orders/:id/change` | "Bestelling wijzigen", in the same two states, and for the cart of an order that ended before the shop received it, which is not closed again. An unpaid order is refused with `ordering_off` while ordering is off, so it can still be paid. `reopen-cart` reads the payment at Mollie first, puts the same lines, choices, packages, coupon, points and details in a new cart and closes the unpaid order, without a mail. Answers with the `CartView` and the new line per old line; paid meanwhile: the order. A payment that comes in afterwards is paid back by itself (M3) | P13 | Reorder |
 | `POST /orders/:id/returned` | Back from Mollie: `settle-payment` at once | P13 | |
 | `POST /orders/:id/withdraw` | Request to withdraw. Off at the start, switch `ordering.withdrawalEnabled` | P13 | Site form |
 | `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder, Reorder click |
