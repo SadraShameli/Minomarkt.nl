@@ -22,7 +22,8 @@ import { plainText } from '~/server/content-view';
 import { readOpenedPage } from '~/server/page-password';
 import { readSettings } from '~/server/shop';
 
-import { PasswordView, pickView, VIEWS } from './index';
+import { pickView, VIEWS } from './index';
+import { PasswordView } from './password/password-view';
 import type { SearchParams } from './types';
 
 const MENU_BOARD = 'menu-board';

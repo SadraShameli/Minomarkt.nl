@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload';
 
 import { GLOBAL_ACCESS } from '~/content/access/global';
+import { USUAL_NOT_FOUND } from '~/content/error-page-texts';
 import { GLOBAL_VERSIONS } from '~/content/versions';
 
 export const errorPages: GlobalConfig = {
@@ -12,7 +13,7 @@ export const errorPages: GlobalConfig = {
     fields: [
         {
             admin: { description: 'De grote kop onder de tekening.' },
-            defaultValue: 'Deze pagina is op',
+            defaultValue: USUAL_NOT_FOUND.title,
             label: 'Titel van de 404-pagina',
             name: 'notFoundTitle',
             required: true,
@@ -20,8 +21,7 @@ export const errorPages: GlobalConfig = {
         },
         {
             admin: { description: 'Staat onder de titel.', rows: 3 },
-            defaultValue:
-                'Deze pagina bestaat niet of is verhuisd. Zoek een gerecht of kies een categorie.',
+            defaultValue: USUAL_NOT_FOUND.text,
             label: 'Tekst van de 404-pagina',
             name: 'notFoundText',
             required: true,

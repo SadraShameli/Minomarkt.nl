@@ -1,10 +1,11 @@
 import Link from 'next/link';
 
-import { MovingRow } from '~/components/page/moving-row';
 import { Words } from '~/components/page/words';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 import type { ArticleSummary } from '~/server/content';
+
+import { RowWhenNear } from './row-when-near';
 
 const NAMES = { next: 'Volgende artikelen', previous: 'Vorige artikelen' };
 
@@ -29,7 +30,7 @@ export function ArticleRow({
 }) {
     return (
         articles.length > 0 && (
-            <MovingRow
+            <RowWhenNear
                 buttonsClassName="[--step-disabled:var(--color-white)] low:[&_button]:size-[46px]"
                 cardClassName={CARD}
                 className={ROW}
@@ -58,7 +59,7 @@ export function ArticleRow({
                         </span>
                     </Link>
                 ))}
-            </MovingRow>
+            </RowWhenNear>
         )
     );
 }
