@@ -24,7 +24,7 @@ import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
-import { changeNotes, type NotesChange } from '../cart/write-notes.ts';
+import { writeNotes } from '../cart/write-notes.ts';
 import { findOrderOfCart, type StartOfOrder } from '../hooks/complete-cart.ts';
 import { orderAddresses } from '../orders/order-messages.ts';
 import {
@@ -87,17 +87,6 @@ const findPlacedOrder = createStep(
         }),
 );
 
-const saveChosenNotes = createStep(
-    'save-chosen-notes',
-    async (change: NotesChange, { container }) =>
-        new StepResponse(undefined, await changeNotes(container, change)),
-    async (before, { container }) => {
-        if (before) {
-            await changeNotes(container, before);
-        }
-    },
-);
-
 const readPlacedOrder = createStep(
     'read-placed-order',
     async ({ cartId }: { cartId: string }, { container }) => {
@@ -113,7 +102,7 @@ export const orderCart = createWorkflow(
     'order-cart',
     (input: WorkflowData<OrderCartInput>) => {
         const checked = checkBeforeOrder(input);
-        saveChosenNotes(
+        writeNotes(
             transform({ input }, ({ input: { cartId, ...order } }) => ({
                 cartId,
                 notes: {
