@@ -1,13 +1,24 @@
 import { randomUUID } from 'node:crypto';
 
+import {
+    ContainerRegistrationKeys,
+    Modules,
+} from '@medusajs/framework/utils';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
-import { RefusalKind } from '@minomarkt/shared/values/people';
+import {
+    PayMethod,
+    TotalChangeKind,
+    TotalChangeSubject,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { ActorKind, RefusalKind } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
+import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
+import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
 import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
 import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
 import { setDetails } from '../../../apps/medusa/src/workflows/cart/set-details.ts';
@@ -18,6 +29,7 @@ import {
     type MadeGroup,
     type MadeProduct,
     makeGroup,
+    makeTerm,
 } from '../catalogue/catalogue.ts';
 import { makeStaff } from '../customers/invented-owner.ts';
 import { guest, inputFor, nextTime, place } from '../money/ordering.ts';
@@ -276,6 +288,107 @@ describe('a package', () => {
             values: { dish: { name: 'Uitverkocht' } },
         });
         expect(cart?.count).toBe(0);
+    });
+});
+
+describe('a package that left the menu', () => {
+    it('loses its saving, and the new total is shown first', async () => {
+        const made = await makePackage(
+            shop.scope,
+            [
+                [toast.productId, 1],
+                [soup.productId, 1],
+            ],
+            200,
+        );
+        const visitor = await Visitor.withCart(shop);
+        const before = await visitor.orderPackage(made);
+        expect(before.amounts.total.netCents).toBe(1145);
+        await saveContact(visitor.cartId, newAddress());
+        await unpublish(shop.scope, made.packageId);
+
+        const refusal = await place(
+            shop.scope,
+            await inputFor(shop.scope, visitor.cartId, {
+                expectedTotalCents: 1145,
+            }),
+        ).then(
+            () => null,
+            (error: unknown) => readProblem(error),
+        );
+        expect(refusal).toMatchObject({
+            code: ProblemCode.TotalChanged,
+            values: {
+                changes: [
+                    {
+                        change: TotalChangeKind.Gone,
+                        name: 'Pakketkorting',
+                        newCents: 0,
+                        oldCents: 200,
+                        subject: TotalChangeSubject.Discount,
+                    },
+                ],
+                newCents: 1345,
+                oldCents: 1145,
+            },
+        });
+
+        const cart = await visitor.read();
+        expect(cart.amounts.total.netCents).toBe(1345);
+        expect(cart.packages).toMatchObject([
+            {
+                problems: [{ code: ProblemCode.PackageGone }],
+                savingCents: 0,
+                totalCents: 1345,
+            },
+        ]);
+        const { orderId } = await place(
+            shop.scope,
+            await inputFor(shop.scope, visitor.cartId, {
+                expectedTotalCents: 1345,
+            }),
+        );
+        expect(orderId).not.toBe('');
+    });
+});
+
+describe('an allergen the customer avoids', () => {
+    it('warns in the cart, stops adding and never stops ordering', async () => {
+        const dish = await makeDish(shop.scope, 'Kaassoep', 6);
+        const termId = await makeTerm(shop.scope);
+        await shop.scope.resolve(ContainerRegistrationKeys.LINK).create({
+            [Modules.PRODUCT]: { product_id: dish.productId },
+            [DISH_MODULE]: { dish_term_id: termId },
+        });
+        const customerId = await accountsOf(shop).makeAccount(newAddress());
+        const visitor = await Visitor.withCart(shop, customerId);
+        await visitor.order(dish.productId);
+        await saveContact(visitor.cartId, newAddress());
+        await shop.scope
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .changeProfile(customerId, { allergens: [termId] });
+
+        const { lines } = await visitor.read();
+        expect(lines[0]?.problems).toMatchObject([
+            { code: ProblemCode.HasYourAllergen },
+        ]);
+        expect(
+            await visitor.codeOf(`lines/${lines[0]?.id}`, { pieces: 2 }),
+        ).toBe(ProblemCode.HasYourAllergen);
+        expect(
+            await visitor.codeOf('dishes', {
+                choices: [],
+                dishId: dish.productId,
+                pieces: 1,
+            }),
+        ).toBe(ProblemCode.HasYourAllergen);
+        const { orderId } = await place(
+            shop.scope,
+            await inputFor(shop.scope, visitor.cartId, {
+                actor: { customerId, kind: ActorKind.Customer },
+            }),
+        );
+        expect(orderId).not.toBe('');
     });
 });
 

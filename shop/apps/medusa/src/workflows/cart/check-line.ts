@@ -416,30 +416,52 @@ async function nameMissingDish(
         : problem;
 }
 
+async function acceptLines(
+    scope: MedusaContainer,
+    change: Omit<LineChange, 'limits' | 'sale'>,
+): Promise<readonly AcceptedLine[]> {
+    const { cart, wanted } = change;
+    const [sale, limits] = await Promise.all([
+        readSaleNow(scope, [
+            ...new Set([...cart.lines, ...wanted].map(({ dishId }) => dishId)),
+        ]),
+        readSettings(SettingGroup.Ordering),
+    ]);
+    const checked = checkLines({ ...change, limits, sale });
+    if ('problem' in checked) {
+        const { code, values } = await nameMissingDish(scope, checked.problem);
+        return throwProblem(code, values);
+    }
+    return checked.lines;
+}
+
 export async function requireLines(
     scope: MedusaContainer,
     cart: ShopCart,
     wanted: readonly WantedLine[],
     leavingIds: readonly string[] = [],
 ): Promise<readonly AcceptedLine[]> {
-    const [sale, limits, allergenIdsToAvoid] = await Promise.all([
-        readSaleNow(scope, [
-            ...new Set([...cart.lines, ...wanted].map(({ dishId }) => dishId)),
-        ]),
-        readSettings(SettingGroup.Ordering),
-        readAllergensToAvoid(scope, cart),
-    ]);
-    const checked = checkLines({
-        allergenIdsToAvoid,
+    return acceptLines(scope, {
+        allergenIdsToAvoid: await readAllergensToAvoid(scope, cart),
         cart,
         leavingIds,
-        limits,
-        sale,
         wanted,
     });
-    if ('problem' in checked) {
-        const { code, values } = await nameMissingDish(scope, checked.problem);
-        return throwProblem(code, values);
-    }
-    return checked.lines;
+}
+
+export async function requireLinesToOrder(
+    scope: MedusaContainer,
+    { lines }: Pick<ShopCart, 'lines'>,
+): Promise<void> {
+    await acceptLines(scope, {
+        allergenIdsToAvoid: [],
+        cart: { lines: [] },
+        leavingIds: [],
+        wanted: lines.map((line) => ({
+            choices: answersFrom(line.choices),
+            dishId: line.dishId,
+            package: line.package,
+            pieces: line.pieces,
+        })),
+    });
 }
