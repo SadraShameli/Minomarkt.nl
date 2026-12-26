@@ -60,12 +60,12 @@ interface OfferFormProps {
     readonly onSaved: () => void;
 }
 
-function useOfferSave() {
+function useOfferSave(dishId: string) {
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
 
     function explain(problem: ShopProblem | null): void {
-        const refusal = refusalOfOffer(problem);
+        const refusal = refusalOfOffer(problem, dishId);
         const general = t('access:problems.general');
         if (refusal !== null) {
             toast.warning(
@@ -107,7 +107,7 @@ function useOfferSave() {
 
 function OfferForm({ dishId, offer, onSaved }: OfferFormProps) {
     const { t } = useTranslation('catalogue');
-    const { isSaving, saveOffer } = useOfferSave();
+    const { isSaving, saveOffer } = useOfferSave(dishId);
     const values: OfferValues = {
         offer: {
             ends_at: offer?.endsAt ?? null,
@@ -213,12 +213,12 @@ function OfferRow({
             </div>
             <Text size="small">{t(...daysOf(offer))}</Text>
             <Text size="small">
-                {t('dish.offer.was', {
-                    price:
-                        offer.wasCents === null
-                            ? t(`offerList.noWas.${offer.whyNoWasPrice}`)
-                            : amountText(offer.wasCents),
-                })}
+                {t('dish.offer.was')}{' '}
+                <span>
+                    {offer.wasCents === null
+                        ? t(`offerList.noWas.${offer.whyNoWasPrice}`)
+                        : amountText(offer.wasCents)}
+                </span>
             </Text>
             {otherDishes.length > 0 && (
                 <Text size="small">
@@ -259,7 +259,8 @@ function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
     const { t } = useTranslation('catalogue');
     const { data, isError, refetch } = useOffersOfDish(id);
     const [openForm, setOpenForm] = useState<string | null>(null);
-    const offers = data?.filter(({ state }) => state !== OfferState.Ended) ?? [];
+    const offers =
+        data?.filter(({ state }) => state !== OfferState.Ended) ?? [];
     const changing = offers.find((offer) => offer.id === openForm) ?? null;
     const hasPrice = dish.price_cents !== null;
 

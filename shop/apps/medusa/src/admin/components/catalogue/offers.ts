@@ -28,6 +28,7 @@ const FIELD_OF_FAULT: Readonly<Record<string, string>> = {
 
 export type OfferRefusal =
     | { readonly key: 'double'; readonly offer: string }
+    | { readonly key: 'shared'; readonly names: string }
     | { readonly key: 'end' | 'noPrice' | 'tooHigh' };
 
 export function useOffersOfDish(dishId: string) {
@@ -40,6 +41,7 @@ export function useOffersOfDish(dishId: string) {
                 )
             ).offers,
         queryKey: [...CATALOGUE_KEY, 'offers', dishId],
+        staleTime: 0,
     });
 }
 
@@ -60,9 +62,16 @@ export function wrongOfferFields(
 
 export function refusalOfOffer(
     problem: ShopProblem | null,
+    dishId: string,
 ): OfferRefusal | null {
     if (problem?.code === ProblemCode.StillUsed) {
-        return { key: 'double', offer: problem.values.by[1]?.name ?? '' };
+        const [dish, other] = problem.values.by;
+        return dish?.id === dishId && other !== undefined
+            ? { key: 'double', offer: other.name }
+            : {
+                  key: 'shared',
+                  names: problem.values.by.map(({ name }) => name).join(', '),
+              };
     }
     if (problem?.code !== ProblemCode.DetailsMissing) {
         return null;

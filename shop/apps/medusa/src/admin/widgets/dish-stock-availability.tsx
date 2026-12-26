@@ -182,7 +182,10 @@ function StockForm({ dish }: { readonly dish: DishForStaff }) {
             <OnOrOff dishId={dish.id} />
             <NumberField name="number" />
             <StockFacts stock={dish.stock} />
-            <NumberField name="low_stock_at" />
+            <NumberField
+                name="low_stock_at"
+                textName="details.low_stock_at"
+            />
             <SwitchField name="one_per_order" />
             <SwitchField name="allow_backorder" />
         </FormSection>
