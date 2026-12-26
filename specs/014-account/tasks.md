@@ -178,7 +178,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028, FR-029
   - Waits for: P14-T007, P14-T008, P14-T009, P14-T011, P14-T017, P14-T028
   - Done when: each error stands under its own field, is read by a screen reader, and nothing typed is lost
-- [ ] **P14-T028** [P] Build the addresses.
+- [x] **P14-T028** [P] Build the addresses.
   - Files: `apps/web/src/features/account/addresses/address-form.tsx`, `address-fields.tsx`, `address-card.tsx`, `street-number.ts`, `street-number.test.ts`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/adres/page.tsx`
   - Holds: ID, label, first and last name, company, postcode, street, house number, place, phone and default, kept in Medusa's own address fields; searching by postcode; splitting a street that the browser filled in; removing with the question in the card
   - Lines: Address of a customer; Address by postcode; FR-029
