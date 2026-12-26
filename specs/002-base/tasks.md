@@ -34,7 +34,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: Redis modules for events, workflows, locks and cache; two-step sign-in; the dashboard on `/app`, off in the worker; Medusa's paid cloud plugin off; settings checked by zod; the pretend Mollie refused outside `local`
   - Waits for: P01-T004
   - Done when: server and worker start from the same code with another `WORKER_MODE`, and a missing setting stops the start with its name
-- [ ] **P01-T006** [P] Make the site start.
+- [x] **P01-T006** [P] Make the site start.
   - Files: `apps/web/package.json`, `apps/web/tsconfig.json`, `apps/web/next.config.ts`, `apps/web/src/environment.ts`, `apps/web/src/environment.test.ts`, `apps/web/src/proxy.ts`, `apps/web/src/proxy.test.ts`, `apps/web/src/app/(site)/layout.tsx`, `apps/web/src/app/(site)/page.tsx`
   - Holds: `skipTrailingSlashRedirect` on; `proxy.ts` that puts the slash at the end of pages only and refuses `/internal` for anyone without the key; `noindex` in the modes `local` and `test`; the security headers of today; no value of a place in the browser code
   - Waits for: P01-T004
