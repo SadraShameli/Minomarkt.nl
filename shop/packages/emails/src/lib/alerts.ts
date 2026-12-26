@@ -211,6 +211,7 @@ export const ALERT_VALUES = {
     [AlertKind.OptOutFailed]: z.object({
         customerId: Id.nullable(),
         email: Email,
+        isGivenUp: z.boolean(),
     }),
     [AlertKind.SmsFailed]: z.object({
         ...aboutOrder,

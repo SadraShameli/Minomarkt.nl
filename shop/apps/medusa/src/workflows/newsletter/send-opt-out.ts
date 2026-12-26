@@ -143,6 +143,7 @@ export function sendOptOut(
 export async function alertAboutOptOut(
     scope: MedusaContainer,
     { customerId, signupId }: OptOut,
+    isGivenUp: boolean,
 ): Promise<void> {
     await underAddress(scope, signupId, async (email) => {
         await raiseAlertAlone(scope).run({
@@ -153,9 +154,11 @@ export async function alertAboutOptOut(
                     id: customerId,
                     type: 'customer',
                 },
-                values: { customerId, email },
+                values: { customerId, email, isGivenUp },
             },
         });
-        await forgetAddress(scope, signupId);
+        if (isGivenUp) {
+            await forgetAddress(scope, signupId);
+        }
     });
 }

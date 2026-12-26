@@ -150,15 +150,26 @@ describe('switching the newsletter off', () => {
         expect(signups[0]?.contact).toBe(EMAIL);
     });
 
+    it('keeps the address while the shop goes on trying', async () => {
+        hasConsent = false;
+        await alertAboutOptOut(scope, await optOut(), false);
+        expect(raiseAlert).toHaveBeenCalledExactlyOnceWith({
+            input: expect.objectContaining({
+                values: { customerId: 'cus_1', email: EMAIL, isGivenUp: false },
+            }),
+        });
+        expect(signups[0]?.contact).toBe(EMAIL);
+    });
+
     it('asks staff to do it at Brevo, once', async () => {
         hasConsent = false;
         const asked = await optOut();
-        await alertAboutOptOut(scope, asked);
-        await alertAboutOptOut(scope, asked);
+        await alertAboutOptOut(scope, asked, true);
+        await alertAboutOptOut(scope, asked, true);
         expect(raiseAlert).toHaveBeenCalledExactlyOnceWith({
             input: expect.objectContaining({
                 kind: AlertKind.OptOutFailed,
-                values: { customerId: 'cus_1', email: EMAIL },
+                values: { customerId: 'cus_1', email: EMAIL, isGivenUp: true },
             }),
         });
         expect(signups[0]?.contact).toBeNull();

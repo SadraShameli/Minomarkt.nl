@@ -371,3 +371,48 @@ describe('the greatest age', () => {
         });
     });
 });
+
+describe('a copy that is late', () => {
+    const HOUR = 60;
+    const DAY = 24 * HOUR;
+
+    function failingSender(tell: () => Promise<void>) {
+        return makeSender({
+            late: { after: { days: 1 }, tell },
+            maximumAge: { days: 7 },
+            send: async () => {
+                throw new Error('invented fault');
+            },
+            waits: [{ hours: 1 }],
+        });
+    }
+
+    it('is told once and still tried until it is given up', async () => {
+        const scope = makeScope();
+        const tell = vi.fn(async () => {});
+        const sender = failingSender(tell);
+        const results: SendResult[] = [];
+        for (let hour = 0; hour <= 7 * 24; hour += 1) {
+            vi.setSystemTime(minutesLater(hour * HOUR));
+            results.push(await sendOutsideCopy(scope, sender, copy.subject));
+            expect(tell).toHaveBeenCalledTimes(hour < 24 ? 0 : 1);
+        }
+        expect(tell).toHaveBeenCalledWith(scope, copy.subject);
+        expect(results.slice(0, -1)).not.toContain(SendResult.Closed);
+        expect(results.at(-1)).toBe(SendResult.Closed);
+    });
+
+    it('is told again when the telling failed', async () => {
+        const scope = makeScope();
+        const tell = vi
+            .fn(async () => {})
+            .mockRejectedValueOnce(new Error('invented fault'));
+        const sender = failingSender(tell);
+        const send = () => sendOutsideCopy(scope, sender, copy.subject);
+        await send();
+        vi.setSystemTime(minutesLater(DAY));
+        await expect(send()).rejects.toThrow('invented fault');
+        expect(await send()).toBe(SendResult.Waiting);
+        expect(tell).toHaveBeenCalledTimes(2);
+    });
+});
