@@ -60,6 +60,7 @@ function category(id: string, changes: Partial<Category> = {}): Category {
         hiddenPlaces: [],
         homePosition: null,
         id,
+        parentId: null,
         kind: null,
         name: id,
         photo: null,

@@ -17,6 +17,7 @@ interface FieldFrameProps {
     readonly isBeside?: boolean;
     readonly isEmpty: boolean;
     readonly isWrong: boolean;
+    readonly label?: string;
     readonly textKey: string;
 }
 
@@ -26,6 +27,7 @@ export function FieldFrame({
     isBeside = false,
     isEmpty,
     isWrong,
+    label: ownLabel,
     textKey,
 }: FieldFrameProps) {
     const id = useId();
@@ -35,7 +37,7 @@ export function FieldFrame({
     const faultId = isWrong ? `${id}-fault` : null;
     const label = (
         <Label htmlFor={id} size="small" weight="plus">
-            {t(`${textKey}.label`)}
+            {ownLabel ?? t(`${textKey}.label`)}
         </Label>
     );
     const control = children({

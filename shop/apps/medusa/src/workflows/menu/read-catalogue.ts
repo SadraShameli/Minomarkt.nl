@@ -445,6 +445,7 @@ function toCategory(
         id,
         metadata,
         name,
+        parent_category_id,
         rank,
         updated_at,
     }: StoredCategory,
@@ -454,6 +455,7 @@ function toCategory(
     const photoAddress = metadata?.photo_address;
     return {
         id,
+        parentId: parent_category_id,
         address: handle,
         name,
         shortName: metadata?.home_name || name,

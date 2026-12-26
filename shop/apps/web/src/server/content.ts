@@ -1074,6 +1074,8 @@ export async function readPhotoList(
             return photo ? [{ ...photo, name: filename }] : [];
         }),
     };
+}
+
 export async function readSearchPages(): Promise<SearchPage[]> {
     const lists = await keep('search pages', [], (payload) =>
         Promise.all(

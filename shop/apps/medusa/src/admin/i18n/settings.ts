@@ -165,10 +165,14 @@ const content = {
 };
 
 const photos = {
+    allFolders: 'Alle mappen',
     choose: 'Foto kiezen',
     failed: 'De foto’s kunnen nu niet worden gelezen. Probeer het zo nog eens.',
+    folder: 'Map',
     needsText: 'Geef deze foto eerst een beschrijving bij Inhoud.',
+    next: 'Volgende',
     none: 'Geen foto’s gevonden.',
+    previous: 'Vorige',
     remove: 'Weghalen',
     search: 'Zoek op naam',
 };

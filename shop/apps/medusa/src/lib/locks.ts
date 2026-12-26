@@ -34,6 +34,7 @@ export const SmallLock = {
         `card:${orderId}:${chatId}` as const,
     telegram: (chatId: string, userId: string) =>
         `telegram:${chatId}:${userId}` as const,
+    enteredOrder: (key: string) => `entered-order:${key}` as const,
     googleMenu: () => 'google-menu' as const,
 };
 

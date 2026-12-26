@@ -92,7 +92,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P04-T007; P22-T003, T010
   - Done when: a full day uses no attempt, a changed list ends as failed, and a repeated start sends one mail
   - Tests: `states.test.ts`, `send-signup.test.ts`: every row of both tables, a crash in `processing`, 101 signups on one day
-- [ ] **P22-T012 The link and its page**
+- [x] **P22-T012 The link and its page**
   - Files: `apps/medusa/src/workflows/newsletter/confirm-signup.ts`, `apps/medusa/src/api/store/shop/newsletter/confirm/route.ts`, `apps/web/src/app/(site)/nieuwsbrief/bevestigd/page.tsx`, `apps/web/src/features/requests/newsletter-result.tsx`
   - Does: checks the code, puts the address on the list, switches the account on, and shows one of the three results with P05's notice page
   - Lines: `FR-056`; `Newsletter signups that still have to be sent on`
@@ -130,7 +130,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T010
   - Done when: a catering request without an email address is found by phone, and a Brevo that refuses is reported to the caller instead of hidden
   - Tests: `person-requests.test.ts`, `forget-contact.test.ts`
-- [ ] **P22-T017 Browser tests**
+- [x] **P22-T017 Browser tests**
   - Files: `tests/e2e/requests/forms.spec.ts`, `tests/e2e/requests/newsletter.spec.ts`, `tests/e2e/requests/staff.spec.ts`
   - Does: every scenario of the spec that a person can see, on phone and computer, with and without scripts, with the pretend Brevo
   - Lines: `FR-056`; `Change a form request`; `Form`

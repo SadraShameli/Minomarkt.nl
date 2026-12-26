@@ -59,6 +59,7 @@ export const SMS_FAULT_TEXTS = {
 export const BACKUP_PART_NAMES = {
     [BackupPart.Changes]: 'wijzigingen versturen',
     [BackupPart.Copy]: 'volledige kopie',
+    [BackupPart.Photos]: "kopie van de foto's",
     [BackupPart.RestoreTest]: 'test om de kopie terug te zetten',
 } as const satisfies Readonly<Record<BackupPart, string>>;
 

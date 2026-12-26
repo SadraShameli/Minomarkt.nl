@@ -85,6 +85,7 @@ const StoredCategory = z.object({
     description: text,
     handle: z.string(),
     rank: z.number(),
+    parent_category_id: z.string().nullable(),
     metadata: z
         .object({
             hidden_places: z.array(z.enum(CategoryPlace)).nullish(),
@@ -210,6 +211,7 @@ async function readCategories(
             'description',
             'handle',
             'rank',
+            'parent_category_id',
             'metadata',
         ],
         filters: { is_active: true, is_internal: false },
