@@ -74,6 +74,8 @@ type HoldPoints = PointsOwner & {
     mayGoBelowZero: boolean;
 };
 
+type Part = number | 'all';
+
 interface GivePointsToOrder {
     customerId: string;
     cartId: string;
@@ -81,7 +83,7 @@ interface GivePointsToOrder {
     holdUntil: Date | null;
 }
 
-type GivePointsBack = Booking & PointsOwner & { points: number | 'all' };
+type GivePointsBack = Booking & PointsOwner & { points: Part };
 
 interface EarnPoints extends Booking {
     orderId: string;
@@ -92,7 +94,7 @@ interface EarnPoints extends Booking {
 
 interface ReversePoints extends Booking {
     orderId: string;
-    points: number | 'all';
+    points: Part;
 }
 
 interface AddPoints {
@@ -163,6 +165,10 @@ function heldFor(
         (entry) =>
             entry.state === PointsState.Held && belongsTo(entry, owner),
     );
+}
+
+function partOf(total: number, part: Part): number {
+    return part === 'all' ? total : Math.min(total, part);
 }
 
 function pendingFor(entries: readonly Entry[], orderId: string): Entry[] {
@@ -242,11 +248,8 @@ export class PointsService extends MedusaService({ PointsEntry }) {
                 );
                 return { shortBy };
             }
-            const round = entries.filter(
-                (entry) =>
-                    entry.kind === PointsKind.Redeemed &&
-                    belongsTo(entry, input),
-            ).length;
+            const round = `hold:${customerId}:${orderId ?? cartId}:`;
+            const rounds = entries.filter(({ key }) => key.startsWith(round));
             await this.createPointsEntries(
                 {
                     ...hold,
@@ -254,7 +257,7 @@ export class PointsService extends MedusaService({ PointsEntry }) {
                     cart_id: cartId,
                     kind: PointsKind.Redeemed,
                     state: PointsState.Held,
-                    key: `hold:${customerId}:${orderId ?? cartId}:${round}`,
+                    key: `${round}${rounds.length}`,
                 },
                 context,
             );
@@ -302,18 +305,14 @@ export class PointsService extends MedusaService({ PointsEntry }) {
         const { orderId, points } = input;
         return this.changeOnce(scope, input, async (entries, context) => {
             const own = heldFor(entries, input);
-            if (own) {
-                await this.voidEntries([own], context);
-            }
+            await this.voidWhole(own ? [own] : [], points, context);
             const spent = spentOn(entries, orderId);
-            const open =
-                points === 'all' ? spent : points + (own?.points ?? 0);
             await this.book(
                 input,
                 {
                     kind: PointsKind.Restored,
                     order_id: orderId,
-                    points: Math.max(0, Math.min(open, spent)),
+                    points: Math.max(0, partOf(spent, points)),
                 },
                 context,
             );
@@ -344,9 +343,12 @@ export class PointsService extends MedusaService({ PointsEntry }) {
     reverse(scope: MedusaContainer, input: ReversePoints): Promise<void> {
         const { orderId, points } = input;
         return this.changeOnce(scope, input, async (entries, context) => {
-            await this.voidEntries(pendingFor(entries, orderId), context);
-            const earned = earnedWith(entries, orderId);
-            const taken = points === 'all' ? earned : Math.min(points, earned);
+            await this.voidWhole(
+                pendingFor(entries, orderId),
+                points,
+                context,
+            );
+            const taken = partOf(earnedWith(entries, orderId), points);
             await this.book(
                 input,
                 {
@@ -363,7 +365,7 @@ export class PointsService extends MedusaService({ PointsEntry }) {
         const { orderId, points } = input;
         return this.changeOnce(scope, input, async (entries, context) => {
             const free = balanceOf(entries.filter(counts));
-            if (points < 0 && free + points < 0) {
+            if (free + points < 0) {
                 throwProblem(ProblemCode.PointsTooFew, {
                     balance: Math.max(0, free),
                 });
@@ -447,6 +449,19 @@ export class PointsService extends MedusaService({ PointsEntry }) {
             })),
             context,
         );
+    }
+
+    private async voidWhole(
+        entries: readonly Entry[],
+        part: Part,
+        context: Context,
+    ): Promise<void> {
+        if (entries.length > 0 && part !== 'all') {
+            throw new Error(
+                'Change held points with hold and pending points with earn.',
+            );
+        }
+        await this.voidEntries(entries, context);
     }
 
     private async book(
