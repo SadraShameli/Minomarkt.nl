@@ -9,6 +9,7 @@ import { buildConfig } from 'payload';
 import sharp from 'sharp';
 
 import { ADMIN_TEXTS } from '~/content/admin/texts';
+import { media } from '~/content/collections/media';
 import { users } from '~/content/collections/users';
 import { globals, plugins } from '~/content/lists/made';
 import { environment } from '~/environment';
@@ -48,7 +49,7 @@ export default buildConfig({
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },
         user: users.slug,
     },
-    collections: [users],
+    collections: [media, users],
     cors: [],
     csrf: [environment.SITE_ADDRESS],
     db: postgresAdapter({
