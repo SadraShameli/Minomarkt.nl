@@ -106,6 +106,7 @@ export interface CheckoutFormProps {
     readonly addresses: readonly SavedAddress[];
     readonly card: CardSettings | null;
     readonly collector: Collector;
+    readonly contactUrl: string;
     readonly firstCart: CartView;
     readonly firstPickup: PickupForCart;
     readonly loaded: CartAnswer;
@@ -162,6 +163,7 @@ export function CheckoutForm({
     addresses,
     card,
     collector,
+    contactUrl,
     firstCart,
     firstPickup,
     loaded,
@@ -474,6 +476,7 @@ export function CheckoutForm({
                 <PickupPart
                     chosen={time}
                     className="min-[1001px]:col-start-1"
+                    contactUrl={contactUrl}
                     note={register('note', {
                         onBlur: () => {
                             void saver.saveNow();
