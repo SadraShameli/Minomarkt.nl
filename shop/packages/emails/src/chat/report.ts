@@ -94,12 +94,12 @@ export function reportSections(
     return {
         page,
         sections: [
+            { lines: [[italic(`${dateName}${BETWEEN}${contents}`)]] },
             ...(page === 1 ? wholeSections(blocks) : []),
             ...[...shown].map(([{ title }, own]) => ({
                 heading: title,
                 lines: own.map(rowLine),
             })),
-            { lines: [[italic(`${dateName}${BETWEEN}${contents}`)]] },
         ],
         total,
     };

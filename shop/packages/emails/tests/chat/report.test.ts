@@ -68,12 +68,14 @@ describe('a report as a message', () => {
         expect(text).not.toContain('Falafel');
     });
 
-    it('always names the date and what counts', () => {
+    it('names the date and what counts first, so a cut never takes it', () => {
         const blocks = [table('Lijst', ['Falafel', 'Pizza', 'Soep'])];
         for (const page of [1, 2]) {
-            expect(pageOf(blocks, page).text).toContain(
-                'Afhaaldag · Zonder geannuleerde bestellingen.',
-            );
+            expect(
+                pageOf(blocks, page).text.startsWith(
+                    'Afhaaldag · Zonder geannuleerde bestellingen.',
+                ),
+            ).toBe(true);
         }
     });
 
