@@ -151,6 +151,8 @@ Publishing has one check, `mayPublish`, used by `save-dish`, by the route rule o
 
 `catalogue_version` holds the whole dish or package as one checked JSON document with a number for its shape, so an old version can still be read after a change of fields. In it: every field of the tables above except stock numbers, what is off, and offers. The last 50 stay. A save that changes nothing makes no version. Restoring is a normal save, with its own version and its own line in the price history. The list shows person, time and which fields differ.
 
+**Photos in an old version.** A replaced photo has a new file, and the file of the old address is gone. So `restore-version` never puts an old address back. It looks up every `photo_id` of the version with `readPhotoOfNow(id)` of `workflows/content/ask-photos.ts` (P06): the address of now, and in the image's `metadata` also `alternativeText`, `width`, `height` and `focus`. The square photo of a package goes the same way, with number and address only. A photo that Payload no longer has is left out and named, like everything else that is gone. A photo without a number keeps its address. No answer from the site: nothing is restored, and the owner reads that it can be tried again. `restore-settings` does the same for `company.logo` and `restaurant.photo`.
+
 ### Preview
 
 "Bekijk voorbeeld" asks Medusa for a code that is signed over the dish and an end time of one hour, and opens the site with it (P06 shows it). Nothing is stored.
