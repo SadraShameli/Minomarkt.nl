@@ -100,12 +100,12 @@ describe('the price in the package form', () => {
     it('follows the rule at once and asks the shop only for the dishes', async () => {
         const asked = show();
         await waitFor(() =>
-            expect(amounts()).toEqual(['€ 20,00', '€ 2,00', '€ 18,00']),
+            expect(amounts()).toEqual(['€20,00', '€2,00', '€18,00']),
         );
         fireEvent.change(field('price.percentHundredths'), {
             target: { value: '25' },
         });
-        expect(amounts()).toEqual(['€ 20,00', '€ 5,00', '€ 15,00']);
+        expect(amounts()).toEqual(['€20,00', '€5,00', '€15,00']);
         expect(asked.filter(({ address }) => address === PRICE)).toEqual([
             {
                 address: PRICE,

@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import {
     CouponAddress,
     CouponMoment,
@@ -7,7 +8,7 @@ import {
 } from '@minomarkt/shared/problems';
 
 import { shortMomentText } from '../chat/texts.ts';
-import { amountText, dayText } from './dutch.ts';
+import { dayText } from './dutch.ts';
 
 function pieces(count: number): string {
     return count === 1 ? '1 stuk' : `${count} stuks`;

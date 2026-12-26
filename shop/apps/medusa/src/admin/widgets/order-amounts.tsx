@@ -4,7 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Badge, Heading, Table, Text } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type {
     OrderForStaff,

@@ -32,7 +32,7 @@ describe('the order in a mail', () => {
             }),
             shop,
         );
-        expect(valueOf(totals, 'Te betalen bij afhalen')).toBe('€ 28,30');
+        expect(valueOf(totals, 'Te betalen bij afhalen')).toBe('€28,30');
         expect(valueOf(totals, 'Betaalmethode')).toBe('Contant bij afhalen');
     });
 
@@ -41,7 +41,7 @@ describe('the order in a mail', () => {
             inventOrder({ openCents: 1370, payState: PayState.Paid }),
             shop,
         );
-        expect(valueOf(totals, 'Nog te betalen')).toBe('€ 13,70');
+        expect(valueOf(totals, 'Nog te betalen')).toBe('€13,70');
     });
 
     it('shows a package once, with its dishes, price and saving', () => {
@@ -51,10 +51,10 @@ describe('the order in a mail', () => {
         );
         expect(rows).toHaveLength(2);
         expect(rows[0]).toMatchObject({
-            amount: '€\u00A013,00',
+            amount: '€13,00',
             dishes: [{ inPackage: true }, { inPackage: true }],
             name: 'Pakket Voorbeeld',
-            saving: '€\u00A03,00',
+            saving: '€3,00',
         });
     });
 
@@ -63,17 +63,17 @@ describe('the order in a mail', () => {
             inventOrder({ lines: DISCOUNT_LINES }),
             shop,
         );
-        expect(valueOf(totals, 'Subtotaal')).toBe('€ 33,00');
-        expect(valueOf(totals, 'Kortingscode PROEF10')).toBe('€ -1,30');
-        expect(valueOf(totals, 'Mino Punten')).toBe('€ -1,20');
-        expect(valueOf(totals, 'Totaal')).toBe('€ 30,50');
+        expect(valueOf(totals, 'Subtotaal')).toBe('€33,00');
+        expect(valueOf(totals, 'Kortingscode PROEF10')).toBe('-€1,30');
+        expect(valueOf(totals, 'Mino Punten')).toBe('-€1,20');
+        expect(valueOf(totals, 'Totaal')).toBe('€30,50');
         expect(valueOf(totals, 'Inclusief 9% btw')).toBeDefined();
         expect(valueOf(totals, 'Inclusief 21% btw')).toBeDefined();
     });
 
     it('shows a separate deposit in the totals', () => {
         const { facts, totals } = orderContent(inventOrder(), shop);
-        expect(valueOf(totals, 'Statiegeld')).toBe('€ 0,30');
+        expect(valueOf(totals, 'Statiegeld')).toBe('€0,30');
         expect(valueOf(facts, 'Inbegrepen statiegeld')).toBeUndefined();
     });
 
@@ -84,7 +84,7 @@ describe('the order in a mail', () => {
             inventOrder({ amounts, lines }),
             shop,
         );
-        expect(valueOf(facts, 'Inbegrepen statiegeld')).toBe('€ 0,15');
+        expect(valueOf(facts, 'Inbegrepen statiegeld')).toBe('€0,15');
         expect(valueOf(totals, 'Statiegeld')).toBeUndefined();
     });
 
@@ -94,12 +94,12 @@ describe('the order in a mail', () => {
             shop,
         );
         expect(rows[0]).toMatchObject({
-            amount: { now: '€\u00A011,50', was: '€\u00A023,00' },
+            amount: { now: '€11,50', was: '€23,00' },
             pieces: { now: '1', was: '2' },
         });
         expect(rows[1]).toMatchObject({ amount: { was: null } });
-        expect(valueOf(facts, 'Terugbetaald bedrag')).toBe('€ 11,50');
-        expect(valueOf(totals, 'Terugbetaald')).toBe('€ -11,50');
+        expect(valueOf(facts, 'Terugbetaald bedrag')).toBe('€11,50');
+        expect(valueOf(totals, 'Terugbetaald')).toBe('-€11,50');
     });
 
     it('shows a dish that no longer exists by its name and price', () => {
@@ -112,7 +112,7 @@ describe('the order in a mail', () => {
         });
         const { rows } = orderContent(inventOrder({ lines: [gone] }), shop);
         expect(rows[0]).toMatchObject({
-            amount: { now: '€\u00A07,00' },
+            amount: { now: '€7,00' },
             name: 'Oud gerecht',
             photo: null,
         });

@@ -1,4 +1,5 @@
-import { priceOfPiece, toEuros } from '@minomarkt/money';
+import { priceOfPiece } from '@minomarkt/money';
+import { AmountLook, amountText } from '@minomarkt/shared/amounts';
 import type { Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { Dish, Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { ChoiceGroup } from '@minomarkt/shared/shapes/choices';
@@ -7,16 +8,10 @@ import { DepositMode } from '@minomarkt/shared/values/order';
 
 import { type FactValue, KnownGroup } from './fact';
 
-const CENTS_IN_EURO = 100;
 const LIST_SEPARATOR = ', ';
 const NUMBER_BEFORE_WORD = /(\d)\s+/g;
 const FIXED_SPACE = '\u00A0';
 
-const wholeEuros = new Intl.NumberFormat('nl-NL');
-const eurosWithCents = new Intl.NumberFormat('nl-NL', {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-});
 const eitherOf = new Intl.ListFormat('nl', { type: 'disjunction' });
 
 export interface MenuPrice {
@@ -48,17 +43,8 @@ export interface SizeGroup {
     readonly items: readonly MenuItem[];
 }
 
-function priceText(cents: Cents): string {
-    return `€${eurosWithCents.format(Number(toEuros(cents)))}`;
-}
-
 function surchargeText(cents: Cents): string {
-    if (cents === 0) {
-        return '';
-    }
-    return cents % CENTS_IN_EURO === 0
-        ? `€${wholeEuros.format(cents / CENTS_IN_EURO)}`
-        : priceText(cents);
+    return cents === 0 ? '' : amountText(cents, { look: AmountLook.Short });
 }
 
 function depositText(cents: Cents, mode: DepositMode): string {
@@ -66,8 +52,8 @@ function depositText(cents: Cents, mode: DepositMode): string {
         return '';
     }
     return mode === DepositMode.Included
-        ? `incl. ${priceText(cents)} statiegeld`
-        : `+ ${priceText(cents)} statiegeld`;
+        ? `incl. ${amountText(cents)} statiegeld`
+        : `+ ${amountText(cents)} statiegeld`;
 }
 
 function namesOf({ terms }: Dish, kind: TermKind): string[] {
@@ -83,7 +69,7 @@ function optionsOf({ choices }: ChoiceGroup, dishCents: Cents): MenuOption[] {
         .filter(({ available }) => available)
         .map(({ label, priceCents }) => ({
             label,
-            price: priceText(
+            price: amountText(
                 priceOfPiece({ choices: [{ priceCents }], dishCents }),
             ),
             surcharge: surchargeText(priceCents),
@@ -123,8 +109,8 @@ export function toMenuItem(dish: Dish, depositMode: DepositMode): MenuItem {
                   ),
         price: {
             deposit: depositText(dish.depositCents, depositMode),
-            now: nowCents === null ? '' : priceText(nowCents),
-            was: wasCents === null ? '' : priceText(wasCents),
+            now: nowCents === null ? '' : amountText(nowCents),
+            was: wasCents === null ? '' : amountText(wasCents),
         },
         title: dish.name.replaceAll(NUMBER_BEFORE_WORD, `$1${FIXED_SPACE}`),
     };

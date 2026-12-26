@@ -10,7 +10,7 @@ describe('the words of the menu designs', () => {
         [word('board_theme'), 'Achtergrond'],
         [word('screen_view', 'Klassiek 1/3'), 'Bekijk Klassiek 1/3'],
         [word('card_position', 2, 7), '2 van 7'],
-        [word('price_with', 'cola', '€ 2,00'), 'met cola + € 2,00'],
+        [word('price_with', 'cola', '€2,00'), 'met cola + €2,00'],
         [word('halal_promise'), '100% halal'],
         [word('card_position', 2), '2 van '],
     ])('fills in %s', (text, expected) => {

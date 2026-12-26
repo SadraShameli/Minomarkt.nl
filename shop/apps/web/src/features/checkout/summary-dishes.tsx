@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
@@ -6,7 +7,6 @@ import { DrawingName, DRAWINGS } from '~/components/drawings';
 import { Photo } from '~/components/photo/photo';
 import { Badge } from '~/components/ui/badge';
 import { unitOf } from '~/features/order';
-import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 const PHOTO_SIZES = '(max-width: 50em) 48px, 56px';

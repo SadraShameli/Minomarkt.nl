@@ -119,7 +119,7 @@ Texts of the consent, all new:
 | Allergens not checked | Nothing extra | "De allergenen van dit gerecht zijn nog niet gecontroleerd. Vraag het ons voor je bestelt." | Yes |
 | Ordering is off for the whole shop | No button | "Bekijk alle gerechten" | No. Only the owner with an own test order (P13-T029) sees the normal buttons |
 | No price | No button | "Bekijk alle gerechten" | No |
-| With deposit | Price as the setting says | "+ € 0,15 statiegeld" or "incl. € 0,15 statiegeld" | Yes |
+| With deposit | Price as the setting says | "+ €0,15 statiegeld" or "incl. €0,15 statiegeld" | Yes |
 | Hidden from the list | Not in lists or search | Page works | Yes |
 
 ## Edge cases

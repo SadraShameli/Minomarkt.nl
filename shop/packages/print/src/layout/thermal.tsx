@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { DocumentKind } from '@minomarkt/shared/values/order';
@@ -11,11 +12,7 @@ import {
     settledRows,
     totalLabel,
 } from '../receipt/connector-data.ts';
-import {
-    amountText,
-    momentText,
-    RECEIPT_TEXTS,
-} from '../receipt/texts.ts';
+import { momentText, RECEIPT_TEXTS } from '../receipt/texts.ts';
 import { InvoiceHeading } from './invoice.tsx';
 import { RefundHeading } from './refund.tsx';
 import { VatTable } from './vat-table.tsx';
