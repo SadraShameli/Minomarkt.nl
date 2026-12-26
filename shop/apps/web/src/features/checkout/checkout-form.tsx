@@ -74,7 +74,6 @@ import {
     noAnswerText,
     shownRefusal,
 } from './place-order';
-import { safeNext } from './safe-next';
 import { saveDetails } from './save-details';
 import { CheckoutEntry } from './schema';
 import {
@@ -106,6 +105,7 @@ export interface CheckoutFormProps {
     readonly addresses: readonly SavedAddress[];
     readonly card: CardSettings | null;
     readonly collector: Collector;
+    readonly contactUrl: string;
     readonly firstCart: CartView;
     readonly firstPickup: PickupForCart;
     readonly loaded: CartAnswer;
@@ -162,6 +162,7 @@ export function CheckoutForm({
     addresses,
     card,
     collector,
+    contactUrl,
     firstCart,
     firstPickup,
     loaded,
@@ -357,9 +358,9 @@ export function CheckoutForm({
             showMessages([noAnswerText(payment.way)]);
             return false;
         }
-        if ('placed' in answer) {
+        if ('next' in answer) {
             forgetDraft();
-            return leaveFor(answer.placed.payAddress, answer.placed.address);
+            return leaveFor(answer.next);
         }
         const { kept: present, problem } = answer;
         store.take({ kept: present, problem: null });
@@ -370,18 +371,8 @@ export function CheckoutForm({
         return refuse(problem);
     }
 
-    function leaveFor(...addresses: readonly (string | null)[]): boolean {
-        const next = addresses
-            .map(
-                (address) =>
-                    address && safeNext(address, window.location.href),
-            )
-            .find(Boolean);
-        if (!next) {
-            showMessages([GENERAL_FAULT]);
-            return false;
-        }
-        window.location.assign(next);
+    function leaveFor(address: string): boolean {
+        window.location.assign(address);
         return true;
     }
 
@@ -474,6 +465,7 @@ export function CheckoutForm({
                 <PickupPart
                     chosen={time}
                     className="min-[1001px]:col-start-1"
+                    contactUrl={contactUrl}
                     note={register('note', {
                         onBlur: () => {
                             void saver.saveNow();

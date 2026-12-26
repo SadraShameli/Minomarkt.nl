@@ -1,6 +1,7 @@
 import {
     createDataTableColumnHelper,
     DataTable,
+    StatusBadge,
     Text,
     useDataTable,
 } from '@medusajs/ui';
@@ -59,7 +60,7 @@ function OrderCell({ job: { id, order, orderId } }: CellProps) {
     const { now, onSelect, selectedId } = useQueue();
     const { t } = useTranslation(['printing', 'orders']);
     return (
-        <div className="flex flex-col items-start gap-y-1 py-3">
+        <div className="flex w-52 flex-col items-start gap-y-1 py-3 whitespace-normal">
             <button
                 aria-current={id === selectedId}
                 className="txt-compact-small-plus text-left underline-offset-2 hover:underline aria-[current=true]:underline"
@@ -108,7 +109,7 @@ function PickupCell({ job }: CellProps) {
     const isOverdue =
         pickup !== null && new Date(pickup.endsAt) < now && isActive(job);
     return (
-        <div className="flex flex-col gap-y-1 py-3">
+        <div className="flex w-48 flex-col gap-y-1 py-3 whitespace-normal">
             <Text size="small" weight="plus">
                 {pickup ? momentText(pickup.startsAt) : t('board.noPickup')}
             </Text>
@@ -118,9 +119,9 @@ function PickupCell({ job }: CellProps) {
                 </Text>
             )}
             {isOverdue && (
-                <Text className="text-ui-tag-orange-text" size="small">
+                <StatusBadge className="self-start" color="orange">
                     {t('board.overdue')}
-                </Text>
+                </StatusBadge>
             )}
             <Text size="xsmall">
                 {station?.name ?? t('stations.none')} · {t(`papers.${job.paper}`)}
@@ -130,9 +131,10 @@ function PickupCell({ job }: CellProps) {
 }
 
 function StateCell({ job }: CellProps) {
+    const { settings } = useQueue();
     const { t } = useTranslation('printing');
     return (
-        <div className="flex flex-col items-start gap-y-1 py-3">
+        <div className="flex w-60 flex-col items-start gap-y-1 py-3 whitespace-normal">
             <JobBadge state={job.state} />
             <Text size="xsmall">
                 <time dateTime={job.changedAt}>
@@ -140,16 +142,12 @@ function StateCell({ job }: CellProps) {
                 </time>
                 {job.attempt > 0 && ` · ${t('board.attempt')} ${job.attempt}`}
             </Text>
-            <Text className="whitespace-normal" size="xsmall">
+            <Text size="xsmall">
                 {job.message}
             </Text>
+            <JobButtons job={job} settings={settings} />
         </div>
     );
-}
-
-function ActionsCell({ job }: CellProps) {
-    const { settings } = useQueue();
-    return <JobButtons job={job} settings={settings} />;
 }
 
 export function JobList({ jobs, onWords, words, ...queue }: JobListProps) {
@@ -171,11 +169,6 @@ export function JobList({ jobs, onWords, words, ...queue }: JobListProps) {
                 header: t('columns.state'),
                 id: 'state',
             }),
-            column.display({
-                cell: ({ row }) => <ActionsCell job={row.original} />,
-                header: t('columns.actions'),
-                id: 'actions',
-            }),
         ],
         [t],
     );
@@ -193,7 +186,10 @@ export function JobList({ jobs, onWords, words, ...queue }: JobListProps) {
         <QueueContext value={queue}>
             <DataTable instance={table}>
                 <DataTable.Toolbar>
-                    <DataTable.Search placeholder={t('board.search')} />
+                    <DataTable.Search
+                        className="min-w-80"
+                        placeholder={t('board.search')}
+                    />
                 </DataTable.Toolbar>
                 <DataTable.Table emptyState={{ empty, filtered: empty }} />
             </DataTable>
