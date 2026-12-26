@@ -23,8 +23,8 @@ secondary one at an unrecorded date). The owner approved Afhaalrestaurant as pri
 and it was set through the Business Information API, with Catering moved to the secondary list. The
 store code was empty and is now `minomarkt-alkmaar`. See [the direct sales plan](../direct-sales-plan.md).
 
-Profile: "Mino Markt & Grill Alkmaar", Europaplein 48, verified. It has 148 reviews (3,9 stars) and
-2.528 customer interactions. It is managed as minomarkt@gmail.com (`authuser=5` in the owner's
+Profile: "Mino Markt & Grill Alkmaar", Europaplein 48, verified. Review and interaction
+figures are kept outside the repository. It is managed as minomarkt@gmail.com (`authuser=5` in the owner's
 Chrome).
 
 | Field | Before | Now |
@@ -78,9 +78,8 @@ the appeal with the new extract.
 
 The review request email already links to the profile's review form
 (`https://g.page/r/CUrzk2jFtLwYEBM/review`, the same place ID as the link Google hands out now).
-The owner answers reviews; nobody else posts replies in the business's name. One reply (to Onno
-Kip, 5 stars) was posted on 29 okt 2026 before that was agreed. Two recent 1-star reviews (the
-parcel counter, "eigenaar is chronisch chagrijnig") are waiting for the owner.
+The owner answers reviews; nobody else posts replies in the business's name. One reply
+was posted on 29 okt 2026 before that was agreed. Two recent 1-star reviews are waiting for the owner.
 
 ## Merchant Center (5891586415) and Google for WooCommerce
 

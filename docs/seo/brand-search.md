@@ -43,7 +43,7 @@ Shop searches (same period, Search Console API):
   statements, the Google Maps place name option (links still resolve through the place ID), the
   logo link and the product category meta descriptions. The old name only remains as schema
   `alternateName`.
-- "Toko" stays out of visible copy (11 clicks in 90 days, and the owner does not like the word). It
+- "Toko" stays out of visible copy (few clicks, and the owner does not like the word). It
   only appears where Google reads it and visitors do not see it on the page: the `/winkel/` meta
   description and the schema description (`ShopFacts::summary()`). Never hide it in page markup
   (hidden text or a Googlebot-only version): that is cloaking under Google's spam policies.
