@@ -57,7 +57,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `CustomerReview`, `GuestReview` | What a visitor sends as a review: dish, 1 to 5 stars, text of at most 2000 signs, `orderKey`; a guest also a name of at most 245 signs and an email address. In `shapes/people.ts` | P11 | Site, Medusa |
 | `Menu` | All dishes with choices, terms, packages, and categories with kind, short name, place, hidden places and the ids of the 4 best sold dishes that are on sale | P11 | Site, menu designs |
 | `ChoiceGroup`, `LineChoices` | Groups with rules; the answers on a line with name and price of that moment | P02 | Cart, checkout, receipts, order again |
-| `Package`, `PackageLine` | Package with items and rule; which lines form one package | P02 | Same |
+| `Package`, `PackageLine` | Package with items and rule; which lines form one package. `PackageLine` also holds the price rule and `items`, the full contents of that copy (dish and pieces), as they were when the package was added. So an old cart and an order keep their own contents. Empty in `OrderedPackage` for an order of the old shop | P02 | Same |
 | `CartView` | See below | P12 | Site |
 | `CouponConditions` | Minimum and maximum amount in cents, not with offers, only or not for these dishes and categories, only for these email addresses, at most this number of items, stands alone, times per person, times in total | P02 | P02, P12, P21 |
 | `CartNotes` | What is kept in the cart's `metadata.shop`; see the plan of P02 | P02 | P02, P12, P13 |

@@ -130,6 +130,10 @@ export const Package = z.object({
 });
 export type Package = z.infer<typeof Package>;
 
+const PackageContents = z
+    .array(z.object({ dishId: Id, pieces: Pieces }))
+    .min(1);
+
 export const PackageLine = z.object({
     key: Id,
     packageId: Id,
@@ -137,6 +141,7 @@ export const PackageLine = z.object({
     pieces: Pieces,
     name: z.string(),
     price: PackagePrice,
+    items: PackageContents,
 });
 export type PackageLine = z.infer<typeof PackageLine>;
 
@@ -144,6 +149,7 @@ export const OrderedPackage = PackageLine.extend({
     packageId: Id.nullable(),
     itemId: Id.nullable(),
     price: PackagePrice.nullable(),
+    items: PackageContents.nullable(),
 });
 export type OrderedPackage = z.infer<typeof OrderedPackage>;
 
