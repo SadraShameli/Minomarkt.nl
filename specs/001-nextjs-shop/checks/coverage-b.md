@@ -12,7 +12,6 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | --- | --- | --- |
 | Moving pages, redirects, customers, coupons, orders, payments, points, reviews, staff, print stations, the marks "already sent" and open orders. The base, settings, photos, dishes, prices, choices, packages and form requests are ticked; their scripts are private and were not read here | FR-074, FR-075, FR-076, FR-077, SC-003, Coupons, Pages, Passwords, Staff | P30-T009 to T016, T018 to T021 |
 | The move of dishes, choices, packages and photos, and closing the old shop, are ticked but were not read here. The lead made them, so another reader should look | FR-078, Packages, Dishes, Choice groups, Photos | P30-T005, T006, T008, T024 |
-| The search for secrets over all files finds 140 places that are no named exception. 136 are in `shop/` or `specs/`, mostly phone numbers in tests and start data that look invented; 4 are in files of the current shop. The folder with plugins was left out. Each has to be judged: replaced by an invented form that the rules know, or named as an exception. A push of such a commit is refused until then | FR-073 | P29-T003 again |
 | The comparison of old and new, and the way back | FR-074, FR-081, SC-003, SC-012 | P30-T022, T023 |
 | The written evening. The steps stand in `switch-plan.md`, without commands and measured times | FR-079, SC-010 | P30-T025 |
 | Rehearsals, proof of certificates and mail, the kept copy | FR-079, FR-080, FR-081, SC-003 | P30-T026 to T029, T033, T034 |
@@ -56,7 +55,7 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-070 | `W/content/hooks/check-photo.ts` | built | Kind read from the content, size limit, written again as WebP without hidden data, scripts taken out of SVG. An order opens with its own key or the account Everybody else gets "not found". |
 | FR-071 | `M/workflows/running/clean-up/` | built | Orders 7 years, requests 1 year, technical data 90 days, also Telegram, prints and the site. Copies of the database end after about a month, of photos after 30 days, see `infra/postgres/`. Periods at other services are set by hand, see `infra/running.md` |
 | FR-072 | `infra/legal/` | built | All 19 services of `services.ts` stand in the privacy text, and both texts say "je". Payload gets them with `legal-texts.ts` |
-| FR-073 | `infra/secrets/pre-push` | open | The search runs before a push on the computer, and again at GitHub. For the files that are there now it is not finished, see above |
+| FR-073 | `infra/secrets/pre-push` | built | The search runs before a push on the computer, and again at GitHub. `--all-files` looks at every file that is there now and finds nothing: invented values have one known form, and four public places of the current shop are named exceptions in the README there |
 | FR-074 | private scripts | open | See above |
 | FR-075 | private scripts | open | Base ticked, most kinds missing |
 | FR-076 | private scripts | open | Asking Mollie about unpaid orders is step 6 of `switch-plan.md`; the open orders are P30-T021 |
