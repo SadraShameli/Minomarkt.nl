@@ -49,15 +49,10 @@ export async function readPersonOrders(
             { order_id: [...ids] },
             { order: { placed_at: 'DESC', order_id: 'DESC' } },
         );
-    const money = await readMoneyRows(scope, records);
+    const moneyOf = await readMoneyRows(scope, ids);
     return {
         orders: records.map((record) => {
-            const rows = money.get(record.order_id);
-            if (!rows) {
-                throw new Error(
-                    `The money of order ${record.order_id} was not read.`,
-                );
-            }
+            const rows = moneyOf(record.order_id);
             return {
                 id: record.order_id,
                 number: String(record.visible_number),
