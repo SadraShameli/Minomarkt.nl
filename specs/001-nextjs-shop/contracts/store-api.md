@@ -45,7 +45,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 
 | Address | Does | Part | Used by | Limit |
 | --- | --- | --- | --- | --- |
-| `POST /cart` | Makes a cart, at the first dish, package or remembered offer | P12 | P12, P14 | Ajax nonce |
+| `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Ajax nonce |
 | `GET /cart/:id` | `CartView`. When its order is not paid yet, the same `CartView` with `openOrder`; when its order is received or later, `cart_already_ordered` with the private address | P12 | P12, P13 | |
 | `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
 | `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle |
