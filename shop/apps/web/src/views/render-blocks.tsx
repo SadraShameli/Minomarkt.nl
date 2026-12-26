@@ -82,12 +82,18 @@ export function Blocks({
     );
 }
 
-export function PageText({ className, page, searchParams }: PageBlocksProps) {
+export function PageText({
+    className,
+    entersByPart,
+    page,
+    searchParams,
+}: PageBlocksProps & { readonly entersByPart?: boolean }) {
     const anchors = anchorsOf(page);
 
     return (
         <SiteText
             className={className}
+            entersByPart={entersByPart}
             showBlock={(node) => {
                 const block = BlockNode.parse(node).fields;
                 return (
