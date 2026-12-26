@@ -4,6 +4,15 @@ on:
     workflow_dispatch:
     push:
         branches: [release]
+        paths-ignore:
+            - 'shop/**'
+            - 'specs/**'
+            - '.agents/**'
+            - '.claude/**'
+            - '.specify/**'
+            - 'docs/**'
+            - '.github/**'
+            - 'CLAUDE.md'
 
 concurrency:
     group: deploy-theme-production
@@ -133,7 +142,10 @@ jobs:
                         --exclude="/logs/" \
                         --exclude="/content/" \
                         --filter="P /dist/assets/**" \
+                        --filter="H /.agents/" \
+                        --filter="H /.claude/" \
                         --filter="H /.github/" \
+                        --filter="H /.specify/" \
                         --filter="H /.impeccable/" \
                         --filter="H /.vscode/" \
                         --filter="H /.env.example" \
@@ -154,6 +166,8 @@ jobs:
                         --filter="H /package.json" \
                         --filter="H /phpstan.neon" \
                         --filter="H /prettier.config.js" \
+                        --filter="H /shop/" \
+                        --filter="H /specs/" \
                         --filter="H /tests/" \
                         --filter="H /tsconfig.json" \
                         --filter="H /vite.config.ts" \
