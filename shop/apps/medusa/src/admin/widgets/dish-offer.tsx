@@ -15,7 +15,7 @@ import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import type { OfferForOwner } from '../../workflows/catalogue/offer-overview.ts';
+import type { OfferForOwner } from '../../workflows/catalogue/offer-shapes.ts';
 import type { DishForStaff } from '../../workflows/catalogue/read/read-dishes.ts';
 import {
     type SaveOutcome,

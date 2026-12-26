@@ -18,7 +18,10 @@ vi.mock('~/server/content', () => ({
     readQuotes: vi.fn(),
 }));
 vi.mock('~/server/shop', () => shop);
-vi.mock('~/views/parts/read-trail', () => ({ readTrail: async () => [] }));
+vi.mock('~/views/parts/read-trail', () => ({
+    readPageBreadcrumb: async () => ({ links: [] }),
+    trailOf: () => [],
+}));
 
 const OFFER: SiteSettings['welcome'] = {
     amountCents: null,
