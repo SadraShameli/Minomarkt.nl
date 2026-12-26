@@ -21,7 +21,7 @@ import {
     readMedusaPrices,
 } from '../../catalogue/write-price-change.ts';
 import { offerNow } from '../../menu/dish-price.ts';
-import { splitRows } from './money-facts.ts';
+import { BACK_KINDS } from './money-facts.ts';
 import type { Period } from './period.ts';
 import {
     buildReport,
@@ -226,20 +226,18 @@ async function bookedBlock(
     scope: MedusaContainer,
     period: Period,
 ): Promise<ReportBlock> {
-    const rows = await scope.resolve<LedgerService>(LEDGER_MODULE).listAmountRows(
-        {
+    const rows = await scope
+        .resolve<LedgerService>(LEDGER_MODULE)
+        .listAmountRows({
             booked_on: { $gte: period.from, $lte: period.to },
             part: AmountPart.Deposit,
-        },
-        { order: { created_at: 'ASC', id: 'ASC' } },
-    );
-    const split = splitRows(rows);
+        });
     const total = (
         amounts: typeof rows,
         column: 'net_cents' | 'vat_cents',
     ): number => amounts.reduce((sum, row) => sum + row[column], 0);
-    const sold = [...split.sales, ...split.dropped];
-    const back = [...split.refunds, ...split.chargebacks];
+    const back = rows.filter(({ kind }) => BACK_KINDS.includes(kind));
+    const sold = rows.filter(({ kind }) => !BACK_KINDS.includes(kind));
     return figuresBlock(`Verkocht op boekdag: ${periodText(period)}`, [
         figure('Statiegeld verkocht', cents(total(sold, 'net_cents'))),
         figure('Statiegeld teruggegeven', cents(0 - total(back, 'net_cents'))),

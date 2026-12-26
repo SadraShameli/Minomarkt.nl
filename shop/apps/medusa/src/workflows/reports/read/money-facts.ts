@@ -27,6 +27,11 @@ const CHARGEBACK_KINDS: readonly AmountRowKind[] = [
     AmountRowKind.ChargebackReversed,
 ];
 
+export const BACK_KINDS: readonly AmountRowKind[] = [
+    ...REFUND_KINDS,
+    ...CHARGEBACK_KINDS,
+];
+
 export interface SplitRows {
     readonly chargebacks: readonly StoredRow[];
     readonly dropped: readonly StoredRow[];
