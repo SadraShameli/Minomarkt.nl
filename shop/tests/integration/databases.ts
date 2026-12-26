@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
+import { chooseSubnet } from '../../infra/local/project.ts';
 import { findFreePort, LOCALHOST, SHOP_FOLDER } from './places.ts';
 import { runCommand, type Settings } from './run-command.ts';
 
@@ -50,6 +51,7 @@ export async function choosePlace(): Promise<DatabasePlace> {
             POSTGRES_PORT: String(postgresPort),
             REDIS_PORT: String(redisPort),
             SHOP_PROJECT: project,
+            SHOP_SUBNET: await chooseSubnet(project),
         },
         postgresAddress: `postgres://medusa:${medusaPassword}@${LOCALHOST}:${postgresPort}`,
         project,
