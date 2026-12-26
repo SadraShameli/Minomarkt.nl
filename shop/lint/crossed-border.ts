@@ -1,0 +1,62 @@
+import { posix } from 'node:path';
+
+export const Border = {
+    Feature: 'feature',
+    Module: 'module',
+} as const;
+
+export type Border = (typeof Border)[keyof typeof Border];
+
+const SITE_FOLDER = 'apps/web/src/';
+const FEATURE = /^apps\/web\/(?:src|tests)\/features\/([^/]+)/;
+const MODULE = /^apps\/medusa\/(?:src|tests)\/modules\/([^/]+)\//;
+const FILE_ENDING = /(?:\/index)?(?:\.[cm]?[jt]sx?)?$/;
+
+const OPEN_TO_FEATURES: ReadonlySet<string> = new Set([
+    'apps/web/src/features/menu/order-actions',
+    'apps/web/src/features/search/server',
+]);
+
+const OPEN_TO_MODULES: ReadonlySet<string> = new Set([
+    'apps/medusa/src/modules/system/settings/read',
+]);
+
+function findTarget(file: string, source: string): string | undefined {
+    if (source.startsWith('~/')) {
+        return `${SITE_FOLDER}${source.slice(2)}`;
+    }
+    return source.startsWith('.')
+        ? posix.join(posix.dirname(file), source)
+        : undefined;
+}
+
+export function findCrossedBorder(
+    file: string,
+    source: string,
+): Border | undefined {
+    const target = findTarget(file, source);
+    if (target === undefined) {
+        return undefined;
+    }
+    const place = target.replace(FILE_ENDING, '');
+    const feature = FEATURE.exec(place);
+    if (
+        feature !== null &&
+        feature[1] !== FEATURE.exec(file)?.[1] &&
+        feature[0] !== place &&
+        !OPEN_TO_FEATURES.has(place)
+    ) {
+        return Border.Feature;
+    }
+    const ownModule = MODULE.exec(file)?.[1];
+    const otherModule = MODULE.exec(`${place}/`)?.[1];
+    if (
+        ownModule !== undefined &&
+        otherModule !== undefined &&
+        ownModule !== otherModule &&
+        !OPEN_TO_MODULES.has(place)
+    ) {
+        return Border.Module;
+    }
+    return undefined;
+}

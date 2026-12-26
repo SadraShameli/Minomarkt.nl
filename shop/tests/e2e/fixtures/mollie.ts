@@ -1,0 +1,84 @@
+import { expect, type Page } from '@playwright/test';
+
+import {
+    PaymentChoice,
+    type RefundAnswer,
+} from '../../../infra/local/mollie/store.ts';
+import { readSetting } from './settings.ts';
+
+const PAY_TIME = 30_000;
+const REAL_PAGE = /^https:\/\/www\.mollie\.com\/checkout\//;
+const REAL_TEST_PAGE = /^https:\/\/www\.mollie\.com\/checkout\/test-mode/;
+
+const REAL_CHOICES: ReadonlySet<PaymentChoice> = new Set([
+    PaymentChoice.Canceled,
+    PaymentChoice.Expired,
+    PaymentChoice.Failed,
+    PaymentChoice.Paid,
+]);
+
+export class MolliePage {
+    public constructor(private readonly page: Page) {}
+
+    public async answer(choice: PaymentChoice): Promise<void> {
+        if (await this.opensPretendPage()) {
+            await this.page
+                .locator(`button[name="choice"][value="${choice}"]`)
+                .click();
+        } else {
+            await this.answerOnRealPage(choice);
+        }
+        await this.page.waitForURL(`${readSetting('SITE_ADDRESS')}/**`, {
+            timeout: PAY_TIME,
+        });
+    }
+
+    public async answerRefunds(answer: RefundAnswer): Promise<void> {
+        if (!(await this.opensPretendPage())) {
+            throw new Error(
+                'Only the pretend Mollie can refuse a refund, and this shop uses the real one.',
+            );
+        }
+        await this.page.locator('select[name="answer"]').selectOption(answer);
+        await this.page
+            .locator('button[name="action"][value="refund_answer"]')
+            .click();
+        await expect(this.page.locator('select[name="answer"]')).toHaveValue(
+            answer,
+        );
+    }
+
+    private async answerOnRealPage(choice: PaymentChoice): Promise<void> {
+        if (!REAL_CHOICES.has(choice)) {
+            throw new Error(
+                `Only the pretend Mollie can answer "${choice}", and this shop uses the real one.`,
+            );
+        }
+        const bank = this.page.locator('button[name="issuer"]').first();
+        const states = this.page.locator('input[name="final_state"]').first();
+        await expect(bank.or(states)).toBeVisible();
+        if (await bank.isVisible()) {
+            await bank.click();
+        }
+        await this.page.waitForURL(REAL_TEST_PAGE);
+        const state = this.page.locator(
+            `input[name="final_state"][value="${choice}"]`,
+        );
+        await this.page.locator('label', { has: state }).click();
+        await expect(state).toBeChecked();
+        await this.page.locator('button[name="submit"]').click();
+    }
+
+    private async opensPretendPage(): Promise<boolean> {
+        const pretendPort = process.env.MOLLIE_PORT;
+        const isPretend = ({ hostname, port }: URL): boolean =>
+            ['127.0.0.1', 'localhost'].includes(hostname) &&
+            port !== '' &&
+            port === pretendPort;
+        await this.page.waitForURL(
+            (address) => isPretend(address) || REAL_PAGE.test(address.href),
+            { timeout: PAY_TIME },
+        );
+        return isPretend(new URL(this.page.url()));
+    }
+}
