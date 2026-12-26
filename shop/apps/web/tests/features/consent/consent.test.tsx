@@ -14,6 +14,7 @@ function clearBrowser(): void {
         document.cookie = `${entry.split('=')[0]?.trim()}=; Max-Age=0; Path=/`;
     }
     window.sessionStorage.clear();
+    window.localStorage.clear();
     Reflect.deleteProperty(window, '_ccRun');
 }
 
@@ -99,6 +100,8 @@ describe('saving a choice', () => {
         );
         window.sessionStorage.setItem('sentryReplaySession', '{}');
         window.sessionStorage.setItem('mino-checkout-draft', '{}');
+        window.localStorage.setItem('AlgoliaObjectQueryCache', '{}');
+        window.localStorage.setItem('mino-tv-print', '{}');
         const { saveChoice } = await loadConsent();
         const written = vi.spyOn(document, 'cookie', 'set');
         saveChoice({ statistics: false, marketing: true });
@@ -108,6 +111,10 @@ describe('saving a choice', () => {
         expect(written.mock.calls.join()).not.toContain('__Host-');
         expect(window.sessionStorage.getItem('sentryReplaySession')).toBeNull();
         expect(window.sessionStorage.getItem('mino-checkout-draft')).toBe('{}');
+        expect(
+            window.localStorage.getItem('AlgoliaObjectQueryCache'),
+        ).toBeNull();
+        expect(window.localStorage.getItem('mino-tv-print')).toBe('{}');
     });
 
     it('stops statistics before their cookies go', async () => {
