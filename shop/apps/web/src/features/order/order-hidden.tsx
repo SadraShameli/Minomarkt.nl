@@ -2,13 +2,17 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import type { PageLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { FOOD_ADDRESS } from '~/features/account/frame/sections';
 
-import { CONTACT_LINK, OrderButtonLink, OrderLink } from './order-links';
+import {
+    contactLink,
+    OrderButtonLink,
+    OrderLink,
+    shoppingLink,
+} from './order-links';
 import { OPENING_ACTIONS, OPENING_TEXT } from './order-opening';
+import type { ShopPages } from './shop-pages';
 
 export const Unseen = {
     Hidden: 'hidden',
@@ -21,8 +25,6 @@ const NOT_TO_BE_SEEN: readonly ProblemCode[] = [
     ProblemCode.NotAllowed,
     ProblemCode.NotFound,
 ];
-
-const SHOPPING: PageLink = { title: 'Verder winkelen', url: FOOD_ADDRESS };
 
 const TEXTS: Readonly<Record<Unseen, string>> = {
     [Unseen.Hidden]:
@@ -37,15 +39,20 @@ export function unseenAfter({ code }: ShopProblem): Unseen {
 
 export function OrderHidden({
     address,
+    pages,
     reason,
 }: {
     readonly address: string;
+    readonly pages: ShopPages;
     readonly reason: Unseen;
 }) {
     const [first, second] =
         reason === Unseen.Hidden
-            ? [CONTACT_LINK, SHOPPING]
-            : [{ title: 'Probeer opnieuw', url: address }, CONTACT_LINK];
+            ? [contactLink(pages), shoppingLink(pages)]
+            : [
+                  { title: 'Probeer opnieuw', url: address },
+                  contactLink(pages),
+              ];
     return (
         <Panels>
             <Panel tone={PanelTone.Sand}>
