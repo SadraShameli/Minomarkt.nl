@@ -29,7 +29,7 @@ export function TimeSelect({
 }) {
     return (
         <Field className="mb-space-20" data-invalid={fault !== null}>
-            <FieldLabel htmlFor={ID}>
+            <FieldLabel>
                 Tijdstip <span aria-hidden>*</span>
             </FieldLabel>
             <NativeSelect

@@ -9,6 +9,7 @@ import { readProblem, throwProblem } from '../../src/lib/problem.ts';
 import {
     askConfirmation,
     cancelConfirmation,
+    readQuestion,
     useConfirmation,
 } from '../../src/modules/staff/access/confirm.ts';
 import {
@@ -17,20 +18,29 @@ import {
     confirmWork,
 } from '../../src/telegram/confirm.ts';
 import type { ShopContext } from '../../src/telegram/context.ts';
+import { answerShort } from '../../src/telegram/deliver.ts';
 import { toText } from '../../src/telegram/screen-text.ts';
 import type { Screen } from '../../src/telegram/screen.ts';
 
 vi.mock('../../src/modules/staff/access/confirm.ts', () => ({
     askConfirmation: vi.fn(),
     cancelConfirmation: vi.fn(),
-    subjectOfQuestion: vi.fn(async () => 'cus_1'),
+    readQuestion: vi.fn(),
     useConfirmation: vi.fn(),
 }));
+
+vi.mock('../../src/telegram/deliver.ts', () => ({ answerShort: vi.fn() }));
 
 const SECRET = 'abcdefghijklmnopqrst_-';
 const person = { id: 'staff_1' };
 const scope = {} as MedusaContainer;
 const context = { shop: { person, scope } } as ShopContext;
+const QUESTION = {
+    action: StaffAction.PointsCorrect,
+    isAnswered: false,
+    person: person.id,
+    subject: 'cus_1',
+};
 const done: Screen = {
     isPrivate: true,
     isProtected: false,
@@ -44,12 +54,19 @@ const handler = {
     start: async () => null,
 };
 
-function refuseWith(code: 'confirmation_expired' | 'not_allowed') {
+function shown(screen: Screen | null): string {
+    return screen === null ? '' : toText(screen);
+}
+
+function refuseWith(
+    code: 'confirmation_expired' | 'confirmation_used' | 'not_allowed',
+) {
     return async (): Promise<never> => throwProblem(code, {});
 }
 
 beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(readQuestion).mockResolvedValue(QUESTION);
 });
 
 describe('a question', () => {
@@ -105,7 +122,7 @@ describe('pressing yes', () => {
             refuseWith(ProblemCode.ConfirmationExpired),
         );
         const screen = await confirmWork(context, handler, SECRET);
-        expect(toText(screen)).toContain('Deze bevestiging is verlopen.');
+        expect(shown(screen)).toContain('Deze bevestiging is verlopen.');
         expect(carryOut).not.toHaveBeenCalled();
     });
 
@@ -126,7 +143,7 @@ describe('pressing yes', () => {
             throwProblem(ProblemCode.Busy, {}),
         );
         const screen = await confirmWork(context, handler, SECRET);
-        expect(toText(screen)).toContain('Iemand anders is hier net mee bezig');
+        expect(shown(screen)).toContain('Iemand anders is hier net mee bezig');
     });
 });
 
@@ -148,7 +165,7 @@ describe('work that takes its own confirmation', () => {
         confirm.mockImplementationOnce(
             refuseWith(ProblemCode.ConfirmationExpired),
         );
-        expect(toText(await confirmWork(context, own, SECRET))).toContain(
+        expect(shown(await confirmWork(context, own, SECRET))).toContain(
             'Deze bevestiging is verlopen.',
         );
     });
@@ -156,7 +173,7 @@ describe('work that takes its own confirmation', () => {
 
 describe('pressing no', () => {
     it('says that nothing happened', async () => {
-        expect(toText(await cancelWork(context, SECRET))).toContain(
+        expect(shown(await cancelWork(context, SECRET))).toContain(
             Notice.Cancelled,
         );
         expect(cancelConfirmation).toHaveBeenCalledWith(
@@ -165,5 +182,65 @@ describe('pressing no', () => {
             SECRET,
             'telegram',
         );
+    });
+});
+
+describe('pressing twice', () => {
+    const USED = 'Deze bevestiging is al gebruikt.';
+    const confirm = vi.fn(async () => done);
+    const handlers = [
+        ['work of the bot', handler],
+        [
+            'work that takes its own confirmation',
+            {
+                afterConfirming: { confirm },
+                code: ActionCode.OrderCancel,
+                start: async () => null,
+            },
+        ],
+    ] as const;
+
+    it.each(handlers)(
+        'keeps the first answer in view: %s',
+        async (_name, own) => {
+            vi.mocked(readQuestion).mockResolvedValue({
+                ...QUESTION,
+                isAnswered: true,
+            });
+            vi.mocked(useConfirmation).mockImplementation(
+                refuseWith(ProblemCode.ConfirmationUsed),
+            );
+            expect(await confirmWork(context, own, SECRET)).toBeNull();
+            expect(answerShort).toHaveBeenCalledExactlyOnceWith(
+                context,
+                expect.stringContaining(USED),
+            );
+            expect(confirm).not.toHaveBeenCalled();
+            expect(carryOut).not.toHaveBeenCalled();
+        },
+    );
+
+    it('keeps it also after "no"', async () => {
+        vi.mocked(cancelConfirmation).mockImplementation(
+            refuseWith(ProblemCode.ConfirmationUsed),
+        );
+        expect(await cancelWork(context, SECRET)).toBeNull();
+        expect(answerShort).toHaveBeenCalledOnce();
+    });
+
+    it('says nothing about it to somebody else', async () => {
+        vi.mocked(readQuestion).mockResolvedValue({
+            ...QUESTION,
+            isAnswered: true,
+            person: 'staff_2',
+        });
+        vi.mocked(useConfirmation).mockImplementation(
+            refuseWith(ProblemCode.NotAllowed),
+        );
+        const error = await confirmWork(context, handler, SECRET).catch(
+            (reason: unknown) => reason,
+        );
+        expect(readProblem(error)?.code).toBe('not_allowed');
+        expect(answerShort).not.toHaveBeenCalled();
     });
 });

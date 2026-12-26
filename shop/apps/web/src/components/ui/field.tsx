@@ -113,7 +113,7 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
 function FieldLabel({
   className,
   ...props
-}: React.ComponentProps<typeof Label>) {
+}: Omit<React.ComponentProps<typeof Label>, "htmlFor">) {
   return (
     <FieldPrimitive.Label
       render={

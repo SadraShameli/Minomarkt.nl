@@ -133,6 +133,15 @@ describe(`cancelling a paid order in Telegram ${FlowTag.OrderSteps}`, () => {
                 OrderState.Cancelled,
             ),
         );
+        await soon(() =>
+            expect(telegram.notices).toContainEqual({
+                text: expect.stringContaining('al gebruikt'),
+                userId: STAFF.id,
+            }),
+        );
+        expect(messageNow(question).text).toContain(
+            `Bestelling #${order.number} is geannuleerd.`,
+        );
         expect(await refundsAtMollie(order)).toBe(1);
         expect(await readRefunds(money, order.id)).toMatchObject([
             { amount_cents: PRICE_CENTS },

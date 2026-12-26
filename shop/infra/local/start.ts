@@ -335,7 +335,11 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
     } finally {
         console.log('\nStoppen...');
         await Promise.all(programs.map((program) => program.stop()));
-        await (isKept ? databases.stop() : throwAway(databases, kind));
+        try {
+            await (isKept ? databases.stop() : throwAway(databases, kind));
+        } catch (error) {
+            tellCommandProblem(error);
+        }
     }
 }
 

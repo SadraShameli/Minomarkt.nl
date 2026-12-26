@@ -214,7 +214,7 @@ Heading in coverage.md: "To the shop's mailbox (16)". Receiver: the address for 
 | beheeradres gewijzigd | `shop_mailbox_changed` | On | On | The new address is confirmed | To the old address | `alert:mailbox_changed:shop:<link>:mailbox` | T "Meldingen van de winkel gaan vanaf nu naar <adres>." |
 | nieuw account | `shop_account_new` | On | On | A customer account is made | Not for moved accounts | `alert:account_new:<customer>:created:mailbox` | W name, email, registered on; B "Klant bekijken" |
 | terugbetaling mislukt | `shop_refund_failed` | On | On | A refund is refused, has no answer for 20 minutes, or Mollie fails it later | | `alert:refund_failed:<order>:<refund>:mailbox` | T, W amount and reason, B "Bestelling bekijken en handmatig terugbetalen" |
-| nieuwsbrief-afmelding verwerken | `shop_opt_out_failed` | On | On | P22: an opt-out did not reach Brevo | After its last try | `alert:opt_out_failed:<customer>:<opt-out>:mailbox` | T which address must be removed at Brevo, B |
+| nieuwsbrief-afmelding verwerken | `shop_opt_out_failed` | On | On | P22: an opt-out did not reach Brevo | After 1 day, and after its last try | `alert:opt_out_failed:<customer>:<opt-out>:mailbox` | T which address must be removed at Brevo, B |
 | lage voorraad | `shop_stock_low` | On, from 2 left. No dish has a stock number now | On | Stock falls to `ordering.lowStockAt` | The dish or choice has a stock number | `alert:stock_low:<variant>:<change>:mailbox` | D with the number left, B "Gerecht bekijken" |
 | uitverkocht | `shop_stock_out` | On, at 0 | On | Stock becomes 0 | Same | `alert:stock_out:<variant>:<change>:mailbox` | D, T "Zet het product ook uit op Thuisbezorgd.", B |
 | nabestelling | `shop_stock_below` | On, no switch | On | An order took more than there was, such as after a late payment (M19) | Same | `alert:stock_below:<variant>:<order>:mailbox` | D with number and order, B |
@@ -306,7 +306,7 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 | `stock_alert_back` | "Goed nieuws: dit gerecht is weer te bestellen." |
 | `shop_mailbox_confirm` | "Dit adres is ingevuld voor meldingen van <winkel>. Bevestig het, dan komen de meldingen voortaan hier binnen." |
 | `shop_refund_failed` | "De terugbetaling van <bedrag> voor bestelling #<nr> is niet gelukt. Controleer de bestelling en betaal het bedrag zo nodig zelf terug." |
-| `shop_opt_out_failed` | "<adres> heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit niet over. Haal het adres daar zelf van de lijst." |
+| `shop_opt_out_failed` | "<adres> heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit na 1 dag nog niet over. De winkel blijft het proberen tot 7 dagen na de afmelding. Kijk of Brevo goed is gekoppeld." After 7 days: "... nam dit niet over. De winkel probeert het niet meer. Haal het adres daar zelf van de lijst." |
 | `shop_stock_low` | "Er zijn nog <aantal> stuks van <gerecht>." |
 | `shop_stock_below` | "Van <gerecht> zijn er <aantal> te weinig voor bestelling #<nr>. Bel de klant als het niet meer lukt." |
 | `shop_points_failed`, `shop_points_skipped` | "De punten van bestelling #<nr> konden niet worden geboekt. Controleer de bestelling en het puntensaldo." |
