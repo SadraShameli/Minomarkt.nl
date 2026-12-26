@@ -61,10 +61,16 @@ export async function findAskedOrder(
         : throwProblem(ProblemCode.NotFound, {});
 }
 
+export async function viewOfOrder(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<OrderView> {
+    return OrderView.parse(await readCustomerOrder(scope, orderId));
+}
+
 export async function readOrderView(
     scope: MedusaContainer,
     asked: AskedOrder,
 ): Promise<OrderView> {
-    const orderId = await findAskedOrder(scope, asked);
-    return OrderView.parse(await readCustomerOrder(scope, orderId));
+    return viewOfOrder(scope, await findAskedOrder(scope, asked));
 }

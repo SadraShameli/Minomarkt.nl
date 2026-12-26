@@ -21,5 +21,11 @@ export const checkout: PartRules = {
             method: Method.Get,
             role: Access.Site,
         },
+        {
+            address: '/store/shop/orders/:id/withdraw',
+            limit: [LimitName.SiteForm],
+            method: Method.Post,
+            role: Access.Site,
+        },
     ],
 };

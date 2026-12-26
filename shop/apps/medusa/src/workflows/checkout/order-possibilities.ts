@@ -147,6 +147,16 @@ function payInShop({
     });
 }
 
+export function isWithdrawalOver(
+    pickedUpAt: Date | null,
+    now: Date,
+): boolean {
+    return (
+        pickedUpAt !== null &&
+        now.getTime() - pickedUpAt.getTime() > WITHDRAWAL_DAYS * DAY_IN_MS
+    );
+}
+
 function withdraw({
     coolingOff,
     now,
@@ -165,12 +175,9 @@ function withdraw({
             },
         });
     }
-    const isInTime =
-        pickedUpAt === null ||
-        now.getTime() - pickedUpAt.getTime() <= WITHDRAWAL_DAYS * DAY_IN_MS;
     return when(
         ordering.withdrawalEnabled &&
-            isInTime &&
+            !isWithdrawalOver(pickedUpAt, now) &&
             coolingOff !== CoolingOff.None &&
             !UNPAID.includes(state) &&
             !CANCELLED.includes(state),
