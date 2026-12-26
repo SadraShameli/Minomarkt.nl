@@ -67,7 +67,7 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `scripts/make-owner.ts` | The first owner, and a reset when the only owner lost their phone |
 | `shop/tests/browser/access/` | Browser tests |
 
-**Asked from the lead**, because these files are the lead's: in `medusa-config.ts` a session name `__Host-medusa` with 10 hours, `mfa.disable_policy: "session"`, `mfa.encryption_key` from the environment, `authMethodsPerActor.user: ["emailpass"]`, and the `redis` package that Medusa itself uses as a dependency of the app for the counter. `disable_policy` matters: with `"challenge"` the owner cannot reset a lost phone, because Medusa then asks for its code (read and seen).
+**Asked from the lead**, because these files are the lead's: in `medusa-config.ts` a session name `__Host-medusa` with 10 hours, `cookieOptions: { secure: true, sameSite: "lax", path: "/" }` (outside production Medusa leaves out `Secure`, and a browser then refuses a `__Host-` cookie, read in `express-loader.js`), `mfa.disable_policy: "session"`, `mfa.encryption_key` from the environment, `authMethodsPerActor.user: ["emailpass"]`, and the `redis` package that Medusa itself uses as a dependency of the app for the counter. `disable_policy` matters: with `"challenge"` the owner cannot reset a lost phone, because Medusa then asks for its code (read and seen).
 
 ## One check for every channel
 
@@ -87,7 +87,9 @@ It reads the database at every request and keeps nothing. In the example, one ch
 
 ## Open addresses
 
-A rule is `{ method, address, role, action?, view?, limit? }`. The middleware compares the address after cleaning it: without the question part, decoded once, without double slashes. No rule means 403 and a line "refused" in the log. `HEAD` counts as `GET`.
+A rule is `{ method, address, role, action?, view?, limit?, body? }`. The middleware compares the address after cleaning it: without the question part, decoded once, without double slashes. No rule means 403 and a line "refused" in the log. `HEAD` counts as `GET`.
+
+**Large and signed bodies.** Medusa reads the body before our middleware runs, with Express' own limit of 100 kB, and does not keep the unchanged text (read in `bodyparser.js` and `router.js`). Both can only be set in `middlewares.ts`. So a rule may have `body: { sizeLimit?, preserveRawBody? }`, and `middlewares.ts` turns it into Medusa's `bodyParser` of that address. Two addresses need it: `POST /api/mail-events` keeps the raw body for Lettermint's signature (P04), and the two addresses of the import of dishes accept 3 MB, for a file of 2 MB (P10). Every other address keeps the 100 kB.
 
 An address that must be **replaced** is not in P03's list. It opens when the part that owns the replacement adds its route and its rule in the same merge. So Medusa's own handler can never be reached by mistake.
 
@@ -102,7 +104,7 @@ Read from the 60 folders of `api/admin` in 2.25.5. "Closed" needs no rule.
 | `POST /admin/invites/accept` | Open to an invited person who is not staff yet | | P03 |
 | `/admin/stores`, `/admin/stores/:id` | Read: the sidebar stops with an error without it (read in `main-layout.tsx`) | Read | P03 |
 | `/admin/orders` list, one, `changes`, `line-items`, `preview` | Read | Read | P03 |
-| `POST /admin/orders/export` | Closed: its file arrives in Medusa's notifications, which staff may not read | Open | P03 |
+| `POST /admin/orders/export`, `/admin/products/export`, `/admin/products/import`, `/admin/products/imports` and what is below it | Closed | Closed. Without a File Module of our own Medusa writes the file to `static/`, serves that folder before our middleware and gives a `localhost` link (read in `local-file.js`, `express-loader.js` and `export-orders.js`). The order export is P19's, dishes P10's | |
 | `POST /admin/orders/:id/cancel`, `/complete`, `/archive`, `/transfer`, `/credit-lines`, `/fulfillments`, `/payment-sessions`, `POST /admin/orders/:id` | Replaced or closed | Replaced or closed | P16 for cancel and fulfilments; the rest stays closed |
 | `/admin/order-edits`, `/order-changes`, `/draft-orders`, `/returns`, `/exchanges`, `/claims`, `/return-reasons`, `/fulfillments` | Closed | Closed | |
 | `/admin/payments`, `/payments/:id`, `/payments/payment-providers` | Closed | Read | P03 |
@@ -112,7 +114,7 @@ Read from the 60 folders of `api/admin` in 2.25.5. "Closed" needs no rule.
 | `/admin/products`, `/product-variants`, `/product-categories`, `/product-tags`, `/product-options`, `/product-types` | Read | Read | P03 |
 | The same with `POST` and `DELETE` | Closed | Write, through P10's rules, because publishing without a VAT rate is refused in the route | P10 |
 | `/admin/shipping-profiles`, `/admin/price-preferences`, `/admin/currencies`, `/admin/regions`, `/admin/sales-channels`, `/admin/stock-locations`, `/admin/shipping-options`, `/admin/shipping-option-types`, `/admin/fulfillment-providers`, `/admin/tax-regions`, `/admin/tax-rates`, `/admin/tax-providers`, `/admin/api-keys` | Closed | Read. A key is shown only in part, as Medusa does | P03 |
-| `/admin/price-lists`, `/admin/promotions`, `/admin/campaigns` | Closed | Read | P03 |
+| `/admin/price-lists`, `/admin/promotions`, `/admin/campaigns` | Closed | Read; writing is replaced: P10's routes run `set-offer`, P21's run `save-coupon`. What they do not replace, such as rules and campaigns, stays closed | P03; P10 and P21 |
 | `/admin/inventory-items` | Read | Read; writing through P10's rules | P03, P10 |
 | `/admin/reservations` | Read | Read | P03 |
 | `/admin/customers`, `/customer-groups` with addresses | Read | Read; writing through P21's rules | P03, P21 |
@@ -128,6 +130,8 @@ Read from the 60 folders of `api/admin` in 2.25.5. "Closed" needs no rule.
 | `/auth/user/providers`, `/auth/user/emailpass`, `/register`, `/reset-password`, `/update`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa/*`, `/auth/verification/*` | Open on the staff address, for a `user` only, with limits |
 | `DELETE /auth/mfa/factors/:id` | Refused for staff: the second step is compulsory |
 | `/store/*` | Only with the right `x-site-key`, and only the list in store-api.md |
+| `/store/customers/me` and everything below it | The same, and `requireCustomer` runs in the middleware before Medusa's own route. Medusa itself only uses `authenticate`, so a stolen token would keep reading and changing the address book for up to 14 days after a password change |
+| `/static/*` | Closed. The server in front does not pass it either (P29-T015) |
 | `/auth/customer/*`, and `/auth/verification/*` and `/auth/token/refresh` for a customer | Closed, also with the site key. The addresses under `/store/shop/account` replace them, because a token from here would go around our limits and our linking of accounts |
 | `POST /auth/:provider/user` | Closed. It can make a Medusa user from a sign-in (read), and staff come in only by invitation |
 | `/hooks/*`, `/cloud/*` | Closed. Mollie uses our own address (M2) |
@@ -138,7 +142,7 @@ Read from the 60 folders of `api/admin` in 2.25.5. "Closed" needs no rule.
 
 ## What staff see
 
-`GET /admin/layouts/:zone/configuration` gives one default per role, and `POST` and `DELETE` are closed, so nobody can show a hidden part again. For staff these are hidden: price lists, promotions, campaigns, customer groups, and Medusa's own settings except the profile. For both: on the order page the ten sections that the [plan of P16](../016-staff-orders/plan.md#hiding-medusas-sections) names; gift cards, collections, translations, draft orders, Medusa's own user list in the menu (the page "Medewerkers" links to a person), return reasons, and the "customize" control. Each part can add the id of its own page for one role in its rules file. Hiding is never the protection.
+`GET /admin/layouts/:zone/configuration` gives one default per role, and `POST` and `DELETE` are closed, so nobody can show a hidden part again. For staff these are hidden: price lists, promotions, campaigns, customer groups, and Medusa's own settings except the profile. For both: on the order page the ten sections that the [plan of P16](../016-staff-orders/plan.md#hiding-medusas-sections) names; gift cards, collections, translations, draft orders, Medusa's own user list in the menu (the page "Medewerkers" links to a person), return reasons, the "customize" control, and the buttons for Medusa's own exports and imports. Each part can add the id of its own page for one role in its rules file. Hiding is never the protection.
 
 A new address by hand still shows Medusa's own page "Toegang geweigerd" (seen).
 
@@ -159,6 +163,7 @@ A new question for the same person, action and subject ends the older one. Rows 
 
 A row is written for: every change, refused, cancelled and expired, and every view of personal data. Not for ordinary reading, as today (`AuditPolicy`).
 
+- `log-action` also queues the line in the topic "Log" with `queueMessage` of P04 (`staff_log`, key `log:<action id>:<chat>`), for emptying caches, points, coupons, availability, and closing or reopening a day, as today. The text is P17's. No subscriber is needed.
 - `log-action` is the last step of a workflow and has the action's key, so a repeated workflow writes one row. If the workflow fails, the caller writes `failed`.
 - `details` holds ids, amounts and choices. A schema per action refuses other fields, so no name, address or phone number gets in.
 - A view is logged once per person, subject and 10 minutes, because Medusa's dashboard reads the same record again by itself when a window gets the focus.
@@ -169,7 +174,7 @@ A row is written for: every change, refused, cancelled and expired, and every vi
 
 One table, `LIMITS`, with the numbers of today. The last three rows are new. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
 
-The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on the staff address it is the address that the proxy gives. IPv4 counts whole, IPv6 by its first 64 bits, as today. A page that the site makes for its cache has no visitor and is not counted.
+The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on the staff address it is the address that the proxy gives. The site's `proxy.ts` (L010) removes both headers from every request that comes in and sets them itself on every rewrite, also for Telegram, Brevo, Lettermint, Mollie and the print connector. A machine address that arrives without a visitor counts each caller apart by its own proof and is never counted together with others, so a mistake there can never lock out Telegram. IPv4 counts whole, IPv6 by its first 64 bits, as today. A page that the site makes for its cache has no visitor and is not counted.
 
 | Limit | Number | Without counter | Subject | Where it counts |
 | --- | --- | --- | --- | --- |
@@ -229,7 +234,7 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 - **Reading:** `readSettings(group, { fresh? })` gives the content after its schema from `packages/shared`, with the start values for what is missing. Kept in memory for at most 5 seconds; `place-order` asks for the fresh ones. `readSettings` and `readKey` need no container: they read with one small connection of their own, because a provider (Mollie, Lettermint, Bird, Algolia, statistics) lives in the container of its module and cannot reach our module `system`.
 - **Keys:** each group keeps its own keys, encrypted, in `setting.encrypted_keys`. The group `keys` holds the ones without a group of their own: Mollie, Lettermint, Google Maps, Postcode.eu and Bird. The main key comes from the environment (`SETTINGS_KEY`). A short mark of that key is stored with each value, so a wrong main key is noticed. `readKey(group, name)` answers `{ ok, value }` or `{ ok: false, reason: "missing" | "unreadable" }`. A key that cannot be read gives the alert `keys_unreadable`, once a day per service.
 - **Saving:** owner only, with the version the page was opened with. Another version since then: `changed_meanwhile`. An empty key field keeps the stored key. A key that is read back is replaced by "set" or "not set". Each save writes a `setting_version` without keys, a log row with the names of the changed fields, and sends `shop.settings.changed` with the group and those names.
-- **For the site:** `GET /store/shop/settings` gives `SiteSettings`: exactly the fields of the table "Settings for the site" in [store-api.md](../001-nextjs-shop/contracts/store-api.md#settings-for-the-site). That holds `company`, `hours`, `restaurant`, `pickup` and `points` whole, and a choice of `ordering`, `welcome` (never the code), `reviews`, `newsletter`, `messages`, `google`, `search`, `errors` and `keys`. The name of the Algolia list in use comes from `readSearchList` of P15. Whether Mollie is in test mode is read from the key itself, which never leaves. The choice is a schema, so a new field stays private until the contract names it.
+- **For the site:** `GET /store/shop/settings` gives `SiteSettings`: exactly the fields of the table "Settings for the site" in [store-api.md](../001-nextjs-shop/contracts/store-api.md#settings-for-the-site). That holds `company`, `hours`, `restaurant`, `pickup` and `points` whole, and a choice of `ordering`, `welcome` (with the code, only while the offer is valid), `reviews`, `newsletter`, `messages`, `google`, `search`, `errors` and `keys`. The name of the Algolia list in use comes from `readSearchList` of P15. Whether Mollie is in test mode is read from the key itself, which never leaves. The choice is a schema, so a new field stays private until the contract names it.
 - **Before Medusa starts:** `read-at-start.ts` reads a group with one plain query, for the values that a program needs at its start (error reports, customers' sign-in with Google).
 
 ## Faults
@@ -240,6 +245,7 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Redis away | Medusa has no sessions, so staff cannot work; customers can still read and fill the cart. Limits follow their column |
 | Log cannot be written | The step is tried again; then the workflow fails and undoes itself. So no action without a line |
 | Medusa away while someone is in the content admin | The check stops after 3 seconds and refuses |
+| The line for the topic "Log" cannot be queued | The action and its row in the log stay; the line is left out and reported to Sentry. The log itself is never held up by Telegram |
 | Wrong `SETTINGS_KEY` | Keys answer "unreadable", the page "Status" and the alert `keys_unreadable` say which; nothing is overwritten |
 
 ## Constraints that touch this part

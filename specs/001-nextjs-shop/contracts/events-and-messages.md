@@ -11,7 +11,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | `shop.order.changed` | Every order step, change, move, delay (P02), note (P16) | Telegram card (P17), dashboard (P04), print jobs that wait (P18) |
 | `shop.order.picked_up` | `hand-over` (P02) | Points checked (P21), statistics `purchase` (P26), Brevo with consent (P22), review request planned (P20), receipt mail and print queue (P18), Telegram card (P17), dashboard (P04), waiting privacy requests (P21) |
 | `shop.order.ended` | Cancel, end of an unpaid order (P02) | Points checked (P21), waiting print jobs cancelled (P18), Telegram card (P17), dashboard (P04), waiting privacy requests (P21) |
-| `shop.refund.changed` | `refund-order`, `refund-by-hand`, `book-refund`, `sync-payments` (P02) | Dashboard (P04), Telegram card (P17), refund mails (P20), refund receipt (P18), points checked and waiting privacy requests (P21) |
+| `shop.refund.changed` | `send-refund`, `refund-by-hand`, `book-refund`, `sync-payments` (P02) | Dashboard (P04), Telegram card (P17), refund mails (P20), refund receipt (P18), points checked and waiting privacy requests (P21) |
 | `shop.mollie.message` | Mollie's address, after saving (P02) | `handle-message` (P02) |
 | `shop.dish.changed` | One subscriber for product, choice, package, availability, price, stock (P10) | Site refresh (P06), both search lists (P15), Merchant Center (P27), stock alerts (P20), checks of the dish (P10) |
 | `shop.address.changed` | `save-term`, `join-terms` (P10); holds kind, id, old and new address | Redirect (P25) |
@@ -32,6 +32,36 @@ An alert has no event of its own: `raise-alert` writes its rows in the same work
 
 A listener may be started twice. It must give the same result: by a unique key, or by comparing a fingerprint. Exactly one subscriber refreshes the site for `shop.settings.changed`: `subscribers/site/refresh.ts` of P06.
 
+### When a listener fails
+
+Medusa's bus on Redis tries an event **once** when nothing else is set: one fault in a listener then loses the work for good, and Medusa only writes a warning (read in `event-bus-redis.js`, `buildEvents`: `attempts: 1`). So there are two nets:
+
+1. The lead sets `jobOptions` on the bus (L009): 5 attempts, with a wait that doubles from 5 seconds. Medusa then starts only the listeners that failed, and passes over the ones that were ready (read in the same file).
+2. For every event below a job finds what is still missing afterwards, also when Redis was emptied. It looks back at least 3 days unless another time stands there, leaves everything from before the switch alone, and uses the same unique key, so nothing goes out twice.
+
+| Event and work | Found by | Part |
+| --- | --- | --- |
+| `shop.mollie.message`: booking | `sync-payments` | P02 |
+| `shop.message.queued`: sending | `messages` | P04 |
+| `shop.telegram.update`, order cards in Telegram | `order-alerts` | P17 |
+| `shop.order.received`: print job; `shop.order.changed` and `shop.order.ended`: print jobs that must stop | Every call of the page "Bonnen" or of a connector looks for received orders without a job. A receipt compares its order and fingerprint again just before it prints | P18 |
+| `shop.order.picked_up`: receipt mail; `shop.refund.changed`: refund receipt | `missing-documents`: picked-up orders and refunds that are done without their document or mail | P18 |
+| `shop.refund.changed`: `order_refunded`, `order_part_refunded` | `reminders`: refunds that are done without a mail | P20 |
+| `shop.order.picked_up`: planning a review request | `review-requests`, first step: picked-up orders without a row in `review_request` | P20 |
+| `shop.dish.changed`: stock alerts | `reminders`: open alerts for a dish that can be ordered again | P20 |
+| `shop.order.received`: an account from an order | `order-accounts`: received orders with "wants an account", older than 10 minutes and without a customer | P14 |
+| Points at received, picked up, ended and refunded | `expire-points`, first step: `check-order-points` for the orders of the past 7 days | P21 |
+| `shop.privacy.confirmed`, waiting privacy requests | `privacy-requests`: every confirmed request that did not start | P21 |
+| `shop.review.received`: alert | `privacy-requests`: waiting reviews without `review_new` | P21 |
+| `order_placed`, `purchase`, orders to Algolia | `outside-copies`, `findMissing` over 72 hours | P26 |
+| Brevo's contact after a pickup | `outside-copies`, `findMissing` | P22 |
+| `shop.dish.changed`: site, search lists, Merchant Center, checks of the dish | The site keeps nothing longer than 60 seconds; `outside-copies` rebuilds a part of the Algolia list, `refresh-search` all of it; the first step of `google-menu`; the job `offers` for `dish_no_vat` and `preorder_no_limit` | P06, P15, P27, P10 |
+| `shop.address.changed`, renamed addresses | `moved-addresses` | P25 |
+| `shop.settings.changed`: site, search, error reports | 60 seconds; `refresh-search`; `backup-check` writes the group `errors` in Redis again | P06, P15, P29 |
+| `user.created`: linking an accepted invitation | `invitations` | P28 |
+| `auth.password_reset`, `auth.verification_requested` for staff | None: the person asks again, and nothing else hangs on it | P20 |
+| Everything only the dashboard shows | None needed: open pages ask again every 10 seconds | P04 |
+
 ## Messages
 
 Mail, SMS and Telegram alerts go through one function, `queueMessage`, which writes a row in `message` in the same workflow as the change. The worker sends it through Medusa's notification module, with the same key. A row that is still open after one minute is picked up by a job. So a crash loses nothing, and the key prevents a second one.
@@ -46,7 +76,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | Account, privacy, stock alert | `account:<kind>:<id of the link, request or change>` |
 | Form request | `request:<id>:<kind>` |
 | Report | `report:<kind>:<day>:<chat>` |
-| Line in the topic "Log". `log-action` queues it in the same step, for emptying caches, points, coupons, availability, and closing or reopening a day | `log:<action id>:<chat>` |
+| Line in the topic "Log" (`staff_log`). `log-action` of P03 queues it in the same step, so it needs no event, for emptying caches, points, coupons, availability, and closing or reopening a day | `log:<action id>:<chat>` |
 | Moved from the old shop as already sent | The same key, written by the move with the old time |
 
 | Agreement | Detail |
@@ -60,7 +90,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | Not useful any more | A message about a state the order has left is not sent (`order_ready` after pickup, `order_reminder` after the time). Its row becomes `not_needed` |
 | Values | Stored encrypted on the row until it is sent, then emptied. A sign-in link cannot be made again from its hash |
 | Refused addresses | Lettermint's messages about addresses that do not exist or complaints fill `blocked_address` |
-| Mails WordPress and plugins sent | The ones that are about WordPress itself (updates, app, reports) end with WordPress. Every other one is built; the ones of which it is not known whether they are on start switched on |
+| Mails WordPress and plugins sent | The ones that are about WordPress itself (updates, app, reports) end with WordPress. Every other one is built. Which were on was read from the live shop on 26 December 2026 and stands in [inventory.md](../inventory.md), "Live values"; each starts as it is today |
 
 ### Every message
 
@@ -93,6 +123,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `stock_alert_confirmed`, `stock_alert_back` | The person | Alert | P20 |
 | `newsletter_confirm` | The person, sent by Brevo | At Brevo | P22 |
 | `form_receipt` | The sender | Request | P22 |
+| `staff_log` | Telegram, topic "Log" of a chat | `log:<action id>:<chat>` | P03; the text is P17's |
 | `staff_invite` | Staff member | Invitation | P28 |
 | `staff_password_reset`, `staff_email_confirm` | Staff member | Link, request | P20 |
 | `shop_form_new`, `shop_form_doubtful`, `shop_form_newsletter` | Mailbox | Request | P22 |
@@ -153,13 +184,13 @@ A failed alert never gives a new alert: it is shown under "Status" and goes to S
 
 ## Jobs
 
-Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each start writes `job_run` with its job and turn, so two workers never do the same turn. Times are in Europe/Amsterdam: Medusa's schedule runs every 15 minutes for daily jobs, and the job checks the Dutch clock itself, so summer time changes nothing. A daily job that was missed still runs within one hour. During the switch and after a restore, the setting `running.jobsStopped` stops all jobs, and one command of P04 (`scripts/run-daily-jobs.ts`) runs the daily ones in the order of [switch-plan.md](../switch-plan.md).
+Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each start writes `job_run` with its job and turn, so two workers never do the same turn. Times are in Europe/Amsterdam: Medusa's schedule runs every 15 minutes for daily jobs, and the job checks the Dutch clock itself, so summer time changes nothing. A daily job that was missed still runs within one hour. During the switch and after a restore, the setting `running.jobsStopped` stops all jobs, and one command of P04 (`scripts/run-daily-jobs.ts`) runs the daily ones in the order of [switch-plan.md](../switch-plan.md). Any other job runs once with `jobs run name=<job>` (P28).
 
 | Job | When | Inventory line | Part |
 | --- | --- | --- | --- |
 | `messages` | Every minute | | P04 |
 | `repair-orders`, `expire-holds` | Every minute | Unpaid orders | P02 |
-| `worker-state` | Every minute | Writes the commit of the worker in Redis, with an end after 3 minutes. The only job without `defineJob`: it must also run while jobs are stopped | P01 |
+| `worker-state` | Every minute | Writes the commit and the mode of the worker in Redis, with an end after 3 minutes. The only job without `defineJob`: it must also run while jobs are stopped | P01 |
 | `order-alerts` | Every 2 minutes | 60 minutes before pickup, and overdue. Also repairs cards and takes messages from Telegram that were left open | P17 |
 | `reminders` | Every 5 minutes | Reminder | P20 |
 | `newsletter-signups` | Every 5 minutes | Signups | P22 |
@@ -170,6 +201,9 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | `return-availability`, `publish-planned`, `offers` | Every 15 minutes | Start and end of offers | P10 |
 | `end-unpaid` | Every 15 minutes | Unpaid orders | P02 |
 | `privacy-requests` | Every 15 minutes | | P21 |
+| `missing-documents` | Every 15 minutes | Receipts, refund receipts and their mails that a failed listener left out | P18 |
+| `order-accounts` | Every hour | An account that an order asked for and that was not made | P14 |
+| `invitations` | Every 15 minutes | Links an accepted invitation that was not linked | P28 |
 | `google-menu` | Every hour | Google menu. Its first step compares the dishes in Merchant Center | P27 |
 | `check-prices` | Every hour | | P02 |
 | `moved-addresses` | Every hour | Sends again every address that differs from `reported_address`, so no redirect is lost when the site did not answer | P25 |
@@ -183,7 +217,7 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 
 "Smaller copies of new photos" needs no job any more: `next/image` makes them when asked. Each job reports to Uptime Kuma when it is done; silence gives an alert.
 
-**`outside-copies`** is one job of P04 with one file per service in `apps/medusa/src/outside-copies/<service>.ts`. A file gives the sender, the waiting times and the greatest age.
+**`outside-copies`** is one job of P04 with one file per service in `apps/medusa/src/outside-copies/<service>.ts`. A file gives the sender, the waiting times, the greatest age and, where the table "When a listener fails" says so, `findMissing`.
 
 | Service in `outside_copy` | File by | Again after | At most |
 | --- | --- | --- | --- |

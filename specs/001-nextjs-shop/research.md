@@ -23,7 +23,7 @@ Read in source and official guides on 26 December 2026. What was run is in secti
 | VAT report | None in Medusa. Searched npm and GitHub for "medusa vat report", "medusa tax report", "medusa accounting export": only Polish invoice plugins and RSC analytics (83 stars, no tax) | RSC analytics | The report and the comparison with Mollie |
 | Receipts and invoices | Official Invoice example, for numbering and storing only | Its step that marks invoices outdated and makes them again; RSC documents (92 stars, last release April 2025) | Layout in Dutch, 80 mm, a receipt that never changes afterwards |
 | Sign-in | Medusa password, Google, email check, password reset and two-step sign-in; the official `phone-auth` example as the pattern for a sign-in link: one-time code, expiry and the message | Better Auth plugin (11 stars); @perseidesjs/auth-otp (archived) | Link by email on that pattern, undo of an email change, forcing two steps for staff |
-| Old passwords | bcryptjs, with the browser and server's own crypto functions | phpass (23,000 downloads) and wordpress-hash-node (2016): too little used, and for older kinds that no customer has | A small provider that checks the old password once and saves a new one, for the one kind the live shop has: `$wp` (SHA-384 with key `wp-sha384`, then bcrypt) |
+| Old passwords | Bun itself: its own SHA-384 and `Bun.password.verify`, which checks every bcrypt hash of the kinds `$2a`, `$2b`, `$2x` and `$2y` (read in the source of Bun 1.5.0) | bcryptjs (87.7 million downloads): not needed next to Bun; phpass (23,000 downloads) and wordpress-hash-node (2016): too little used, and for older kinds that no customer has | A small provider that checks the old password once and saves a new one, for the one kind the live shop has: `$wp` (SHA-384 with key `wp-sha384`, then bcrypt) |
 | Roles and action log | Medusa users and its user table | Medusa's own roles and log need the paid Enterprise licence; plugins have 0 to 11 stars | Small owner and staff roles, and the log |
 | Reviews, saved dishes, order again, preorders | The official Medusa examples | Small plugins | Our own rules on top |
 | Limits on attempts | rate-limiter-flexible (3,614 stars, 22.8 million downloads) | Medusa limits only wrong second-step codes; its rate-limit plugin is archived | Which limit counts where |
@@ -52,11 +52,11 @@ The money rules that follow from this, with every Medusa fault behind them, are 
 | Receipts and report files | One HTML layout for screen, connector and files; `puppeteer-core` only for downloads and images, because the connector makes its own PDF | pdfmake, react-pdf, pdfkit: PDF only, so a second layout | The templates |
 | Order lists | Medusa's order pages; status names and live updates from the restaurant example | Till and kitchen projects (few users or no licence) | One pickup page |
 | Reports | Medusa's totals with recharts, because Medusa's own component set has no chart | medusa-analytics-studio (6 stars), Agilo (31), RSC-Labs (83); Metabase (extra server, no shop rules) | One report service for dashboard, Telegram and files |
-| Google figures and menu | Google's own packages for sign-in, Search Console, GA4 and profile figures | The whole googleapis package: much larger | Turning dishes into Google's menu format |
+| Google figures and menu | Google's own packages for sign-in, Search Console and GA4. The figures and the menu of the business profile through `google-auth-library`, which calls any address of Google with the right permission | The whole googleapis package: much larger. `@googleapis/businessprofileperformance` (50,500 downloads): little used, and its two sister packages were refused for the same reason | Turning dishes into Google's menu format |
 | Form requests | A page in Medusa's dashboard (C25), with Medusa's table, filters, bulk bar and its soft delete for the trash | Payload: saves three screen parts, but needs its own roles, log, Telegram link, erasing and second step. Its form builder does not check values on the server | Status, assignee, read mark, repeated request |
 | Spam | ALTCHA, on our own server (1.8 million downloads) | Turnstile (visitor data to another company) | A failed check means "doubtful" |
-| Mail | Medusa's notification module, `react-email` 6 (not the old `@react-email/components`), and Lettermint's own package, which the owner already uses in two projects and which prevents double sending. The official Resend guide as the pattern | Mail over SMTP: no protection against double sending | A thin provider and the templates |
-| SMS | Bird's web address, called from a Medusa SMS provider as the current shop does | Bird's own package (first published June 2026, 0 stars) and its Medusa plugin (2,000 downloads): too young (C3) | A thin provider |
+| Mail | Medusa's notification module, `react-email` 6 (not the old `@react-email/components`) with its own `Tailwind` part, which turns the classes and values of `packages/theme` into inline styles and fills in the variables, so mails need no second list of colours (C11), and Lettermint's own package, which the owner already uses in two projects and which prevents double sending. The official Resend guide as the pattern | Mail over SMTP: no protection against double sending | A thin provider and the templates |
+| SMS | Bird's web address, called from a Medusa SMS provider as the current shop does | Bird's own new package `@messagebird/sdk` (first published June 2026, 404,448 downloads, version 0.180.0) and its Medusa plugin (2,000 downloads): too young (C3). Its older official package `messagebird` (since 2014, 241,949 downloads, last release 4.0.2 of 11 December 2026): serves the maker's old web address, not the one of today | A thin provider |
 | Newsletter | Brevo's own package, with Medusa's official Mailchimp guide as the pattern | Brevo's hosted form (loses the design and the link with the account) | Account link, stop messages, open signups |
 | Timed jobs | Medusa scheduled jobs, with the official abandoned-cart guide as the pattern for reminders and review requests | pg-boss, BullMQ: a second system | Dutch time zone, catching up a missed daily job, messages left behind after a crash |
 
@@ -76,8 +76,8 @@ Most of the 38,756 script lines and 34,025 style lines are replaced or disappear
 | Folding parts, menus, loading shapes | shadcn Accordion, Collapsible, Navigation Menu, Skeleton | The browser's own `details`: no height animation in Safari and Firefox | When the order bar hides |
 | Filters | nuqs with shadcn | InstantSearch routing: ties filters to Algolia | Reading the old filter addresses |
 | Forms | shadcn Field, react-hook-form, zod, Server Actions | Payload's form builder: only checks that a value is not empty | The schemas and texts |
-| Search | Algolia behind Medusa's Search Module with an own provider, react-instantsearch 7.49.1 inside shadcn; the same module's PostgreSQL provider when Algolia is down. See "Algolia through the Search Module" below | Medusa's Algolia guide: deprecated since 2.21.1; the PostgreSQL provider alone: no synonyms or highlighting; `@medusajs/instantsearch-adapter` (since 2026, 138,538 downloads): sends every search through `/store/search`, which stays closed; small Algolia plugins | The provider, record fields, synonyms, best-seller order |
-| Statistics | Tag Manager through Next.js' own package; Medusa's Analytics Module for orders | GA4 plugin for Medusa (made for 2.5.1) | Consent before Tag Manager, no private links, one request to Google per order |
+| Search | Algolia behind Medusa's Search Module with an own provider, react-instantsearch 7.57.0 inside shadcn; the same module's PostgreSQL provider when Algolia is down. See "Algolia through the Search Module" below | Medusa's Algolia guide: deprecated since 2.21.1; the PostgreSQL provider alone: no synonyms or highlighting; `@medusajs/instantsearch-adapter` (since 2026, 138,538 downloads): sends every search through `/store/search`, which stays closed; small Algolia plugins | The provider, record fields, synonyms, best-seller order. Algolia itself splits Dutch compound words (`decompoundedAttributes` for `nl`, with an own dictionary for compounds); only joined forms, kinds of meat and the PostgreSQL list need our own word parts |
+| Statistics | Tag Manager through Next.js' own package; Medusa's Analytics Module for orders | The small providers for Google that exist: `@variablevic/google-analytics-medusa` (3 stars, 12,691 downloads, since April 2025) and a GA4 plugin made for Medusa 2.5.1: too little used (C3), and neither asks for the visitor's consent | Consent before Tag Manager, no private links, one request to Google per order |
 | Map | @vis.gl/react-google-maps (12.9 million) | Google's embed: not our colours | The pin |
 | Content | Payload blocks, settings, drafts, versions, live preview, import and export | Nothing else needed: Payload has all of it | The field lists |
 | Google data | Next.js metadata, schema-dts, Payload SEO plugin | next-seo, next-sitemap: Next.js does it | Mapping for menu, restaurant, packages |
@@ -99,7 +99,7 @@ Most of the 38,756 script lines and 34,025 style lines are replaced or disappear
 | Database and Redis | One PostgreSQL 18 with two databases; Redis | PostgreSQL 19: not documented yet by the backup tool | None |
 | Releases and way back | Dokploy's Application type: starts the new version first and goes back when it is unhealthy | Dokploy Compose: no automatic way back | A short release script, from ShiftPilot |
 | Backup, 5 minutes at most | pgBackRest (4,565 stars) to storage outside the server | Dokploy's backup: a timed copy only; WAL-G: equal | A database image and a restore test |
-| Is the shop up | Uptime Kuma (95,942 stars), with its push monitors for the jobs, and a small browser check, on another machine of the owner | Checkly ($24 to $64 a month); Healthchecks.io: Uptime Kuma does the same | One check address |
+| Is the shop up | Uptime Kuma (95,942 stars), with its push monitors for the jobs, and a small browser check, on another machine of the owner. It runs on Node.js in its own container, so the owner is asked (C26) | Checkly ($24 to $64 a month); Healthchecks.io: Uptime Kuma does the same | One check address |
 | Limits on attempts | rate-limiter-flexible (22.8 million downloads) | Medusa has none, except on the second sign-in step | The table of limits |
 | Leaked secrets | GitHub's push protection (on, checked) and gitleaks (32,154 stars) | TruffleHog | Rules for server addresses |
 | Errors and slow pages | Errors through `@sentry/bun` with preload, and Payload's and Next.js' own parts. Speed tracing works on Bun with Sentry 11; the share of traces can change while running, a new key needs a restart | Pyroscope: needs its own server | Removing personal data |
@@ -145,7 +145,7 @@ With invented data, Bun 1.5.0, on a Mac. The owner stopped them (C37); this is w
 
 | Subject | Result |
 | --- | --- |
-| Vitest, Playwright with a site it starts itself, trace and video, k6 | Work on Bun without Node.js. WebKit in Playwright was not confirmed |
+| Vitest, Playwright with a site it starts itself, trace and video, k6 | Work on Bun without Node.js, Playwright with Chromium. **WebKit in Playwright was not confirmed**: see "Not proven yet" in [plan.md](plan.md) |
 | Medusa's Jest kit | Did not start on Bun: refused |
 | Print connector, unchanged, through a rewrite to Medusa | Printed exactly once, also with two connectors; stopped halfway became `uncertain` and stayed so; wrong key 401; late answer after the 120 seconds 409. Changed order and slash handling not finished |
 | Staff sign-in for Medusa and Payload | Works, see [content.md](contracts/content.md). The list of open addresses also held for double slashes, capitals and encoded letters |
@@ -166,7 +166,7 @@ Medusa's [Algolia guide](https://docs.medusajs.com/resources/integrations/guides
 | Need | Answer | Where it was read |
 | --- | --- | --- |
 | Synonyms | Yes. The definition's `settings.provider_options` reaches `upsertIndex`, where the provider sends settings and synonyms to Algolia | `@medusajs/types`, `search/index-definition.d.ts` |
-| Parts of words | Yes. `seed` and `consume` are our own functions, so a record may hold any extra words | The same file |
+| Parts of words | Yes. Algolia splits Dutch compounds itself through the settings in `provider_options`; `seed` and `consume` are our own functions, so a record may hold any extra words besides | The same file; Algolia's guide on compound words |
 | Best-seller order | Yes. The rank is a number in the record, and Algolia's own order stands in `provider_options` | The same file |
 | Pages and articles | Yes. The `seed` of the list reads them from the site and yields them next to the dishes, so a rebuild keeps them. A changed page goes in through `upsertDocuments`, which takes documents "that no event describes, such as data coming from a third-party system" | `search/service.d.ts` |
 | Replacing everything without a gap | Yes. `reindex` fills a new version and then changes over | The same file |
@@ -185,7 +185,7 @@ The endings `.before` and `.after` still show a widget, but their place is ignor
 ## Settled between the reports
 
 - **Medusa's Payload guide** copies dishes into Payload. We use only its connection part, because nothing is stored twice.
-- **InstantSearch:** version 8 is 12 days old, so start with 7.49.1.
+- **InstantSearch:** version 8 is 12 days old, so start with the newest version 7: 7.57.0, of 14 December 2026.
 - **"Preparing" and "ready":** the names and live updates come from Medusa's restaurant example; the flow is ours.
 - **Receipts:** one HTML layout, because the connector needs HTML. The invoice example is used for numbering and storing.
 - **Watching the shop:** free tools on another machine instead of a paid service.
@@ -209,7 +209,6 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [altcha-lib](https://www.npmjs.com/package/altcha-lib) | 2.10.0, 2026-11-21 | 2024 | MIT | 121 | 2,685,324 |
 | [@axe-core/playwright](https://www.npmjs.com/package/@axe-core/playwright) | 4.14.1, 2026-11-24 | 2021 | MPL-2.0 | 749 | 132,782,890 |
 | [@base-ui/react](https://www.npmjs.com/package/@base-ui/react) | 1.10.0, 2026-12-18 | 2025 | MIT | 11,745 | 146,855,439 |
-| [bcryptjs](https://www.npmjs.com/package/bcryptjs) | 3.0.3, 2025-11-02 | 2013 | BSD-3-Clause | 3,797 | 87,669,002 |
 | [class-variance-authority](https://www.npmjs.com/package/class-variance-authority) | 0.7.1, 2024-11-26 | 2022 | Apache-2.0 | 6,931 | 385,371,820 |
 | [cmdk](https://www.npmjs.com/package/cmdk) | 1.1.1, 2025-03-14 | 2020 | MIT | 13,523 | 218,231,347 |
 | [cn](https://www.npmjs.com/package/cn) | 0.5.2, 2026-11-02 | 2013 | MIT | 1,843 | 124,345,264 |
@@ -223,7 +222,6 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [@getbrevo/brevo](https://www.npmjs.com/package/@getbrevo/brevo) | 6.5.0, 2026-12-21 | 2023 | MIT | 123 | 1,546,504 |
 | [@google-analytics/data](https://www.npmjs.com/package/@google-analytics/data) | 7.4.1, 2026-12-17 | 2020 | Apache-2.0 | 3,221 | 3,211,576 |
 | [google-auth-library](https://www.npmjs.com/package/google-auth-library) | 11.4.1, 2026-12-14 | 2015 | Apache-2.0 | 3,221 | 659,065,284 |
-| [@googleapis/businessprofileperformance](https://www.npmjs.com/package/@googleapis/businessprofileperformance) | 9.0.3, 2026-11-12 | 2022 | Apache-2.0 | 12,305 | 50,500 |
 | [@googleapis/searchconsole](https://www.npmjs.com/package/@googleapis/searchconsole) | 11.1.0, 2026-12-03 | 2021 | Apache-2.0 | 12,305 | 515,149 |
 | [grammy](https://www.npmjs.com/package/grammy) | 1.48.1, 2026-12-25 | 2021 | MIT | 3,832 | 13,595,243 |
 | [@grammyjs/auto-retry](https://www.npmjs.com/package/@grammyjs/auto-retry) | 2.0.2, 2024-07-30 | 2021 | MIT | 10 | 246,732 |
@@ -272,7 +270,7 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [react-dom](https://www.npmjs.com/package/react-dom) | 19.3.1, 2026-10-14 | 2014 | MIT | 251,632 | 1,165,843,378 |
 | [react-email](https://www.npmjs.com/package/react-email) | 6.11.23, 2026-12-23 | 2016 | MIT | 20,098 | 35,691,030 |
 | [react-hook-form](https://www.npmjs.com/package/react-hook-form) | 7.94.0, 2026-12-18 | 2019 | MIT | 44,964 | 291,696,598 |
-| [react-instantsearch](https://www.npmjs.com/package/react-instantsearch) | 7.49.1 chosen; 8.0.1 is newest, 2026-12-22 | 2016 | MIT | 4,066 | 3,540,001 |
+| [react-instantsearch](https://www.npmjs.com/package/react-instantsearch) | 7.57.0 chosen, 2026-12-14; 8.0.1 is newest, 2026-12-22 | 2016 | MIT | 4,066 | 3,540,001 |
 | [react-resizable-panels](https://www.npmjs.com/package/react-resizable-panels) | 4.28.1, 2026-12-24 | 2022 | MIT | 5,505 | 141,620,704 |
 | [react-zoom-pan-pinch](https://www.npmjs.com/package/react-zoom-pan-pinch) | 4.4.0, 2026-11-19 | 2019 | MIT | 1,980 | 16,960,492 |
 | [recharts](https://www.npmjs.com/package/recharts) | 3.11.3, 2026-11-29 | 2015 | MIT | 27,971 | 302,915,875 |
@@ -283,6 +281,7 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [@sentry/nextjs](https://www.npmjs.com/package/@sentry/nextjs) | 11.29.0, 2026-12-21 | 2021 | MIT | 8,818 | 75,151,960 |
 | [shadcn](https://www.npmjs.com/package/shadcn) | 4.24.1, 2026-12-04 | 2024 | MIT | 131,667 | 80,312,681 |
 | [sharp](https://www.npmjs.com/package/sharp) | 0.35.6, 2026-11-28 | 2013 | Apache-2.0 | 32,967 | 783,919,443 |
+| [simple-icons](https://www.npmjs.com/package/simple-icons) | 16.41.0, 2026-12-13 | 2017 | CC0-1.0 | 26,420 | 14,153,348 |
 | [stylelint](https://www.npmjs.com/package/stylelint) | 18.3.0, 2026-12-23 | 2014 | MIT | 11,582 | 65,515,501 |
 | [svgo](https://www.npmjs.com/package/svgo) | 4.1.0, 2026-08-24 | 2012 | MIT | 22,894 | 230,458,920 |
 | [@t3-oss/env-nextjs](https://www.npmjs.com/package/@t3-oss/env-nextjs) | 0.13.11, 2026-03-22 | 2023 | MIT | 4,029 | 16,292,465 |
@@ -314,6 +313,7 @@ What the added packages are for:
 | `sharp`, `svgo` | Payload needs sharp to rewrite photos; svgo cleans a drawing, because Payload only refuses a dangerous one |
 | `feed`, `json-2-csv` | News feed; table files. Medusa itself uses json-2-csv |
 | `altcha-lib`, `search-insights` | The server's half of the spam check; Algolia's clicks after a yes |
+| `simple-icons` | Brand icons of the social links: 13 of the 15 that the owner can choose. |
 | `redis` | The counter of attempts. Medusa's framework asks for `^6.3.0`, so the app takes the same one |
 | `@napi-rs/keyring`, `iconv-lite` | The print connector, which moves unchanged |
 | `class-variance-authority`, `cn`, `cmdk`, `input-otp`, `react-resizable-panels`, `tw-animate-css` | Come along with the shadcn parts that P05 installs, read from shadcn's own list for the style `base-nova` |
@@ -325,20 +325,42 @@ What the added packages are for:
 - **GraphQL:** Payload asks for 16. Version 17 comes with Medusa's side; `isolated` keeps them apart.
 - `sonner`, `next-themes`, `vaul` and `@shadcn/react` are not added: none of the parts that P05 installs brings them.
 
-Young or little used, and why they stay (C3):
+### Every young or little used package (C3)
 
-| Package | Why |
-| --- | --- |
-| `cn` | The name is from 2013, but shadcn took it over; the repository is from August 2026. It is shadcn's own, every shadcn part of today imports it, and it has 124 million downloads a month. Without it no part could be installed as it is |
-| `tw-animate-css` | From 2025 with 829 stars, but shadcn's own style file names it: 226 million downloads |
-| `altcha-lib` | 121 stars, but the maker's own other half of ALTCHA, which was chosen already |
-| `search-insights` | 58 stars and no release since 2024, but Algolia's own, used today, 17 million downloads |
-| `@napi-rs/keyring` | 109 stars, 36 million downloads. The connector uses it today and must stay unchanged (FR-043) |
-| `json-2-csv` | 458 stars, since 2014, and already part of Medusa |
+C3 is hard: no young or little used package. Below stands **every** chosen package that was first published less than two years ago, or has fewer than one million downloads a month. No package outside this list falls under either line. The owner gives one yes for the whole list at the go (L005); without it the package goes out and its part is planned again. Numbers of 26 December 2026.
 
-Used for one thing: `@payloadcms/plugin-search` sends pages to Algolia, `libphonenumber-js` checks phone numbers, `qrcode` makes the codes on the print menus, `react-zoom-pan-pinch` is the viewer of the menu designs.
+| Package | First published | Downloads a month | Stars | Used for | Why it stays |
+| --- | --- | --- | --- | --- | --- |
+| `lettermint` | May 2025 | 197,906 | 12 | Sending the shop's mail (P04) | The maker's own package for the mail service the owner chose (C17) and already uses in two projects. It holds the key against double sending and the check of the signature. The other way is calling the same web address with own code. Next to it, Bird's own package was refused although it has more downloads: it is from June 2026, had 180 versions in half a year, and the shop needs only two calls of it |
+| `@grammyjs/conversations` | 2022 | 90,231 | 66 | Forms in several steps in Telegram (P17) | grammY's own plugin; grammY itself has 13.6 million |
+| `@grammyjs/auto-retry` | 2021 | 246,732 | 10 | Waiting when Telegram asks for it (P04, P17) | The same |
+| `@mollie/api-client` | 2018 | 659,428 | 297 | Paying and refunding (P02) | Mollie's own and its most used one. See "Mollie's package" |
+| `@googleapis/searchconsole` | 2021 | 515,149 | 12,305 | Search figures (P19) | Google's own, one part of the package that everybody uses |
+| `tw-animate-css` | March 2025 | 226,597,658 | 829 | Movement of the shadcn parts (P05) | shadcn's own style file names it |
 
-Small packages that stay, with the reason: Lettermint's and Brevo's packages and grammY's plugins are the makers' own, and `@mollie/api-client` is Mollie's official one.
+**Parts of what the owner chose himself.** Medusa, Payload and shadcn (C10, C11) are made of many packages with the same version, maker and repository. These are the young or less used ones among them that the shop really uses:
+
+| Package | Part of | First published | Downloads a month | Used for |
+| --- | --- | --- | --- | --- |
+| `@medusajs/search` | Medusa | Name from 2023, first real release August 2026 | 952,353 | The Search Module (P15) |
+| `@medusajs/search-postgres` | Medusa | August 2026 | 907,508 | Our own search when Algolia does not answer (P15) |
+| `@medusajs/analytics` | Medusa | May 2025 | 1,303,345 | `order_placed` and `purchase` (P26) |
+| `@medusajs/caching`, `@medusajs/caching-redis` | Medusa | September 2025 | 1,303,117 and 1,299,696 | Codes that work once, and Medusa's own cache (P01, P03, P28) |
+| `@payloadcms/plugin-import-export` | Payload | March 2025 | 257,224 | Import and export of content (P06) |
+| `@payloadcms/plugin-redirects` | Payload | 2023 | 880,815 | Redirects (P25) |
+| `@payloadcms/plugin-search` | Payload | 2022 | 613,554 | Search records of pages (P06, P15) |
+| `@base-ui/react` | shadcn | December 2025 | 146,855,439 | The base under every shadcn part (P05) |
+| `cn` | shadcn | Name from 2013, taken over by shadcn in August 2026 | 124,345,264 | Every shadcn part of today imports it |
+
+Medusa also brings younger parts of itself along that the shop does not use directly, such as `@medusajs/bundler`, `@medusajs/audit` and `@medusajs/settings`. They belong to its one version and cannot be left out.
+
+The Search Module is the youngest of all. It is Medusa's own answer to its Algolia guide, which it calls deprecated, and the site keeps working without it: customers ask Algolia directly, and the menu does not need the search.
+
+Not under either line, but with few stars, so named here too: `altcha-lib` (121 stars, 2.7 million; the maker's own other half of ALTCHA), `search-insights` (58, no release since 2024, 17 million; Algolia's own, used today), `@napi-rs/keyring` (109, 36 million; the print connector uses it and must stay unchanged, FR-043), `json-2-csv` (458, since 2014, part of Medusa), `@getbrevo/brevo` (123, 1.5 million; Brevo's own), `feed` (1,417, since 2013).
+
+**Programs in their own container:** Uptime Kuma (since 2021, 95,942 stars) is neither young nor little used, but its official image runs on Node.js, not on Bun. Whether C26 allows that on the second server is a question to the owner (L005).
+
+Used for one thing: `@payloadcms/plugin-search` sends pages to Algolia, `libphonenumber-js` checks phone numbers, `qrcode` makes the codes on the print menus, `react-zoom-pan-pinch` is the viewer of the menu designs, `simple-icons` has the brand icons of the social links.
 
 Official guides, all in [medusajs/examples](https://github.com/medusajs/examples): `product-builder`, `bundled-products`, `first-purchase-discount`, `loyalty-points`, `preorder`, `invoice-generator`, `product-reviews`, `wishlist-plugin`, `re-order`, `restock-notification`, `product-feed`, `phone-auth`, `resend-integration`, `slack-integration`, `mailchimp-integration`, `abandoned-cart`, `algolia-integration`, `payload-integration`, `sentry-integration`, `restaurant-marketplace`, `ticket-booking`. The ones checked are made for Medusa 2.14.0, so each is first brought to the installed version.
 

@@ -34,3 +34,7 @@ The reviewer ticks a line when the documents answer it. A tick says nothing abou
 - [ ] CHK017 Is the last moment to go back without loss fixed by a measured time? [T028]
 - [ ] CHK018 Do both rehearsals include the way back with orders made in the new shop? [T027, T028]
 - [ ] CHK019 Is every step on live data, the server or address records marked with the owner's word? (C27)
+- [ ] CHK020 Is it said what is taken over from the prepared shop, with which keys, and what is lost? [plan "The prepared shop"]
+- [ ] CHK021 Does each of the 24 steps of switch-plan.md have a longest time, a check and what to do when it fails, and do the times fit before 12:00? [switch-plan.md, T025]
+- [ ] CHK022 Is it said who changes `test` to `live`, when, and what is cleaned afterwards? [switch-plan.md, steps 12 to 14]
+- [ ] CHK023 Does the way back name erased people, prices, availability, closed days, signups and reviews, and what it does not take along? [plan "Way back", T023]

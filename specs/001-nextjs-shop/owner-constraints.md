@@ -36,7 +36,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C28 | Later the owner wants to buy ads at Google (no ads on the site itself). The shop must be ready to measure them | Yes |
 | C29 | No money trials before building. Paying, refunds, rounding and VAT are checked in the one test round at the end | Yes |
 | C30 | Everyone may write a review; reviews from real buyers are marked | Yes |
-| C31 | Google Analytics is the only visitor counter; the WPMU DEV counter stops with WordPress | Yes |
+| C31 | Google Analytics is the only visitor counter; the WPMU DEV counter stops with WordPress. Microsoft Clarity stays next to it: it stands in the inventory that the owner approved on 26 December 2026, as a tool that records visits, only after a yes to statistics. Its numbers are not used as a count of visitors | Yes |
 | C32 | The git history stays as it is | Yes |
 | C33 | A double payment, or a payment for a cancelled order, is paid back by itself, with a message to staff and customer | Yes |
 | C34 | The live values in inventory.md are right; the new shop starts with them | Yes |
@@ -54,6 +54,7 @@ Reviewers are new agents who did not write or research the part. They get this f
 Each reviewer:
 
 - gives every constraint above a verdict, kept, broken or not provable, with the file and line that shows it;
+- answers every line of the checklists of the parts it reads, with the place that shows it;
 - searches again for existing solutions wherever the plan says "own code" or "nothing found", and tries to prove it wrong;
 - checks numbers, versions and claims at the source instead of trusting them;
 - looks for contradictions between the files, and for inventory lines that no requirement or task covers.

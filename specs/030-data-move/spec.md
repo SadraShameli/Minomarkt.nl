@@ -35,8 +35,13 @@ Nothing of it is part of the new shop: no program, screen or test in `shop/`. Th
 9. **Given** a link in an old message to an order, a payment or a refusal, **When** it is opened after the switch, **Then** it works, or the page explains what to do.
 10. **Given** the last copy has started, **When** a customer, a job or Mollie reaches the old shop, **Then** nothing changes there, nothing is sent, and Mollie gets 503.
 11. **Given** a red comparison on the evening, **When** the owner decides to stop, **Then** the old shop is open again before 12:00 with its data unchanged.
-12. **Given** three days of orders in the new shop, **When** the owner decides to go back, **Then** the old shop has those orders, payments, refunds, points, coupon use, refusals, requests and customers, with the same numbers, and no mail was sent.
+12. **Given** three days of orders in the new shop, **When** the owner decides to go back, **Then** the old shop has those orders, payments, refunds, points, coupon use, refusals, requests, signups, reviews and customers, with the same numbers, and today's prices, availability and closed days, and no mail was sent.
 13. **Given** the old hosting ends, **When** the tax office asks for an old order, **Then** the owner can read it in the kept copy without any program of the shop.
+14. **Given** a customer whose data was erased in the new shop, **When** the owner goes back, **Then** that person is erased in the old shop too, before anything else is written.
+15. **Given** staff who chose a password and second step in the prepared shop, **When** the evening is over, **Then** they sign in with the same password and the same app on their phone, without a new invitation.
+16. **Given** Google that was connected in the prepared shop, **When** the evening is over, **Then** it is still connected, with the same permissions.
+17. **Given** ordering that is still off on the evening, **When** the owner opens the link for one test order, **Then** a real order goes through the checkout, is paid and refunded, while every visitor still reads that ordering is off.
+18. **Given** the old address records still count, **When** the first release checks itself, **Then** it looks at the new server and not at the old shop, and when something is wrong the new programs stop.
 
 ## Edge cases
 
@@ -53,7 +58,9 @@ Nothing of it is part of the new shop: no program, screen or test in `shop/`. Th
 | Technical data older than 90 days | Not moved, counted as skipped with that reason |
 | An emergency change in the old shop after a rehearsal | In the list of FR-088; the next run takes it along |
 | The internet or a computer fails during the evening | The evening goes on from the last finished step; the scripts start from empty |
-| The evening takes too long | The last moment to go back without loss is fixed after the second rehearsal, with at least 2 hours to spare |
+| The evening takes too long | Every step of [switch-plan.md](../001-nextjs-shop/switch-plan.md) has a time at which it must be ready. The last moment to go back without any loss is 08:45, more than 3 hours before 12:00; the measured times of the second rehearsal confirm or change it |
+| A staff member did not finish the invitation before the evening | The invitation moves along and still works; the owner can send it again |
+| A key or permission in the prepared shop stopped working | Seen at step 14 or 17, named on "Status", and typed in again. Ordering does not wait for Google |
 
 ## Not in this part
 

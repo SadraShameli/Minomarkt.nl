@@ -28,17 +28,17 @@ Only after every line of the whole project is written, refactored and merged, an
 | --- | --- | --- |
 | 1 | Release image, built once | It starts and becomes healthy. This image goes live |
 | 2 | Money checks 1 to 8 of [technical-direction.md](technical-direction.md), in Mollie's test mode | All as described there |
-| 3 | The 100 example carts (SC-002) | Every amount equals the current shop to the cent |
+| 3 | The 112 example carts (SC-002) | Every amount equals the current shop to the cent, except the two that the owner approved in writing: carts 84 and 85 |
 | 4 | Types, ESLint, Stylelint, Prettier, Knip | No finding |
 | 5 | Unit tests, and tests of modules and workflows against a started Medusa with an empty database, all with Vitest | All green |
-| 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit | All green |
+| 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit. If WebKit does not start on Bun: the same flows by hand in Safari on an iPhone and a Mac | All green, or every flow walked through and written down |
 | 7 | 50 people ordering at once (SC-006) | No lost or double order, no overbooked time, no server error |
 | 8 | Speed (SC-004, SC-005) | Cart and checkout twice as fast; page measures good |
 | 9 | Keyboard, screen reader, WCAG 2.2 AA with `@axe-core/playwright` (SC-013) | No finding |
 | 10 | Every old address (SC-008), also the 22 redirects and what Search Console knows | Right page, at most one redirect |
 | 11 | Structured data per page type | No errors at Google's check |
-| 12 | Everything closed that must be closed: addresses of Medusa, other people's orders, roles, limits | Refused, and written down |
-| 13 | On the server: a bad version, a restore, a day under load within the memory limits | Within the limits of FR-083 and FR-085, no restart, steady memory |
+| 12 | Everything closed that must be closed: addresses of Medusa, `/static` and the rest on the staff address, other people's orders, roles, limits | Refused, and written down |
+| 13 | On the server: a bad version, a restore, a day under load within the memory limits; the first release with the change from `test` to `live`, with invented data and the keys of test accounts; the worker that stops before the new one starts; the restart button; a photo of 19 MB through the site | Within the limits of FR-083 and FR-085, no restart that nobody asked for, steady memory. After the first release every program says `live`, pages lose their `noindex`, and a new job runs at its first turn |
 | 14 | The unchanged print connector with a pretend printer: once, uncertain, changed order, two connectors, wrong key | As in [machine-addresses.md](contracts/machine-addresses.md) |
 
 ### Who runs what
@@ -63,11 +63,11 @@ Each is one story of [spec.md](spec.md), with its scenarios:
 
 1. Order a dish with a required choice and a paid extra; pay online; the order page says paid.
 2. The same with paying in the shop, without an email address: the SMS is queued.
-3. A payment that fails, is paid again, and is paid after the hold ended.
+3. A payment that fails, is paid again, and is paid after the hold ended. The dishes stay in the cart, and "Bestelling wijzigen" opens them again.
 4. Two people take the last place, and the last portion.
-5. A package, a coupon, points and the welcome offer; each refusal with its text.
+5. A package, a coupon with each of its conditions, points and the welcome offer; each refusal with its text.
 6. A preorder dish, and one for another day.
-7. New order to picked up, delayed, not picked up, and cancelled with a refund, in the dashboard and in Telegram.
+7. New order to picked up, delayed, not picked up, and cancelled with a refund, in the dashboard and in Telegram; several orders at once; a wrong step put right.
 8. Refund one dish; enter an order; change a paid order.
 9. Print, print again, and a printer that does not answer.
 10. New account, sign-in link, Google, another email address and its undo, order again, saved dishes, allergens.
@@ -85,6 +85,7 @@ Each is one story of [spec.md](spec.md), with its scenarios:
 | Every mail on a phone, in light and dark | Lead |
 | The inventory, line by line (SC-014) | Lead, then owner |
 | A real receipt from the shop's own printer | Owner |
+| Safari on a real iPhone and a Mac: the 14 flows when WebKit did not run, otherwise the first five | Lead |
 
 ## Only on the owner's word
 

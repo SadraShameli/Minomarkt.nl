@@ -5,9 +5,9 @@
 - The browser talks only to the site. The site's server talks to Medusa over the server's own network. **Medusa's shop addresses (`/store`, `/auth/customer`) are not reachable from the internet.**
 - Medusa's publishable key stays on the site's server.
 - The customer's sign-in token and the cart id are in cookies that scripts cannot read ([Cookies and storage](#cookies-and-storage)).
-- The site passes the visitor's address in `x-visitor-ip`, for the limits on attempts. Medusa trusts it only together with the secret `x-site-key`.
+- The site passes the visitor's address in `x-visitor-ip`, for the limits on attempts. Medusa trusts it only together with the secret `x-site-key`. This also counts for the machine addresses that the site passes on: `proxy.ts` first removes both headers from **every** incoming request, and then sets them itself on **every** rewrite to Medusa. Without that all callers count as one visitor, and ten wrong secrets would close Telegram for everybody.
 - A Server Action or route on the site checks its input with the shared schema, calls one address below, and returns a `CartView`, an `OrderView` or a `ShopProblem`.
-- Every address that reads a customer uses `requireCustomer` (P03): Medusa's `authenticate`, and then the token's moment against `sessions_valid_after` in the database. Medusa itself does not end a token before its time.
+- Every address that reads a customer uses `requireCustomer` (P03): Medusa's `authenticate`, and then the token's moment against `sessions_valid_after` in the database. Medusa itself does not end a token before its time. For **Medusa's own** addresses `/store/customers/me` and everything below it, P03's middleware does the same check, because Medusa's route only uses `authenticate` (read in `store/customers/middlewares.js`).
 
 ## Medusa's own addresses: closed unless on this list
 
@@ -45,17 +45,31 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 | Address | Does | Part | Used by | Limit |
 | --- | --- | --- | --- | --- |
 | `POST /cart` | Makes a cart, at the first dish, package or remembered offer | P12 | P12, P14 | Ajax nonce |
-| `GET /cart/:id` | `CartView`. A cart that has an order gives `cart_already_ordered` with the private address | P12 | P12, P13 | |
+| `GET /cart/:id` | `CartView`. When its order is not paid yet, the same `CartView` with `openOrder`; when its order is received or later, `cart_already_ordered` with the private address | P12 | P12, P13 | |
 | `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
 | `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle |
 | `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Ajax coupon |
 | `POST /cart/:id/points` | Points | P12 | P12, P13 | Ajax cart |
 | `POST /cart/:id/join` | At sign-in | P12 | P14 | |
 | `POST /cart/:id/details` | Contact, time, note, way and method of paying | P13 | P13 | Ajax cart |
-| `POST /cart/:id/place` | `place-order`, then `start-payment`. Input: expected total, agreed changes, key of the page, `PayMethod`, for a card Mollie's card token, `OrderOrigin` and `OrderMeasuring`, both read from the cookies by the site's server. Returns the order's private address and, for online, Mollie's pay address | P13 | P13 | Checkout submit |
+| `POST /cart/:id/place` | `place-order`, then `start-payment`. Input: expected total, agreed changes, key of the page, the owner's pass when there is one, `PayMethod`, for a card Mollie's card token, `OrderOrigin` and `OrderMeasuring`, both read from the cookies by the site's server. Returns the order's private address and, for online, Mollie's pay address | P13 | P13 | Checkout submit |
 | `GET /pickup` | Days and times for this cart | P13 | P13 | Pickup slots |
 
 The card token is used once. It is never stored, logged or sent to Sentry.
+
+**The cart after ordering.** As today, the dishes stay in the cart until the order is received. As long as the order waits for payment or its payment expired, `GET /cart/:id` gives the normal `CartView` with `openOrder`: the private address and until when the time is held. Medusa cannot change a cart that became an order, so a change to it is refused with `cart_already_ordered`, and the site first opens it again through `POST /orders/:id/change`. Only when the order is received does the site empty both cookies.
+
+**Ordering is off.** Cart, checkout and account stay open and say so. Changing the cart works; `place` answers `ordering_off`.
+
+**The owner's test order.** While ordering is off, the owner can place one real order through the checkout (`ordering.pass` in [admin-api.md](admin-api.md#staff-actions)):
+
+| Step | What | Part |
+| --- | --- | --- |
+| 1 | The owner presses "Eén testbestelling toestaan" and confirms. The dashboard shows a link to `/afrekenen/testbestelling/?code=` that works for 60 minutes. Medusa's Caching Module keeps only a hash of the code, with the person | P28 |
+| 2 | The page asks for one press, moves the code into the cookie `__Host-mino_order_pass` and goes to the menu. Another visitor never gets it, and no cached page changes | P13 |
+| 3 | `GET /status`, asked with the pass and never from the cache, answers this visitor that ordering is on. The order buttons, "Naar afrekenen" in the cart and the checkout follow that answer | P13 (the answer); P11, P12, P13 (the buttons) |
+| 4 | `POST /cart/:id/place` sends the pass. `place-order` skips only the question "is ordering on"; every other check stays | P02 |
+| 5 | The pass is used up when the order exists, not when the page opens. So a reload or a refused checkout does not lose it, and a second order is refused with `ordering_off` | P02, with `useOrderPass` of P28 |
 
 ### One order
 
@@ -66,6 +80,7 @@ The card token is used once. It is never stored, logged or sent to Sentry.
 | `GET /orders/:id?key=` | `OrderView` | P13 | |
 | `POST /orders/:id/pay`, `/orders/:id/way` | Pay again with a method, other way of paying | P13 | Reorder |
 | `POST /orders/:id/cancel` | Cancel, only in `waiting_for_payment` or `payment_expired` | P13 | Reorder |
+| `POST /orders/:id/change` | "Bestelling wijzigen", only in the same two states: `reopen-cart` reads the payment at Mollie first, puts the same lines, choices, packages, coupon, points and details in a new cart and closes the unpaid order, without a mail. Answers with the `CartView` and the new line per old line; paid meanwhile: the order. A payment that comes in afterwards is paid back by itself (M3) | P13 | Reorder |
 | `POST /orders/:id/returned` | Back from Mollie: `settle-payment` at once | P13 | |
 | `POST /orders/:id/withdraw` | Request to withdraw. Off at the start, switch `ordering.withdrawalEnabled` | P13 | Site form |
 | `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder, Reorder click |
@@ -131,8 +146,8 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 | Group | Fields for the site |
 | --- | --- |
 | `company`, `hours`, `restaurant`, `pickup`, `points` | All |
-| `ordering` | On or off, limits, ways and methods of paying, deposit mode, pickup note, saved addresses, withdrawal |
-| `welcome` | On or off, minimum and percentage of the coupon, never the code |
+| `ordering` | On or off, when it opens again (`reopensAt`), limits, ways and methods of paying, deposit mode, pickup note, saved addresses, withdrawal |
+| `welcome` | On or off, minimum, percentage or amount, end date, and the code as it is typed. The code is public on the welcome page. It is absent when the offer is off, expired or without a coupon |
 | `reviews` | Google's review link |
 | `newsletter`, `messages` | Whether the newsletter is on; whether `stock_alert_confirm` is on |
 | `google` | Tag Manager id, measurement id, customers' client id, Merchant Center number |
@@ -158,7 +173,8 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 
 | Name | Purpose | Period | Read by scripts | Kind | Part |
 | --- | --- | --- | --- | --- | --- |
-| `__Host-mino_cart` | Which cart belongs to this visitor | `ordering.cartDays`: 2 days, with an account 7 | No | Functional | P12 |
+| `__Host-mino_cart` | Which cart belongs to this visitor. Emptied when its order is received | `ordering.cartDays`: 2 days, with an account 7 | No | Functional | P12 |
+| `__Host-mino_order_pass` | The owner's own test order while ordering is off | 60 minutes, or until the order exists | No | Functional | P13 |
 | `mino_cart_count` | Number of items and a changing mark, for the header and other tabs | Same | Yes | Functional | P12 |
 | `__Host-mino_customer` | Keeps a customer signed in | 14 days with "Ingelogd blijven", otherwise session, at most 2 days | No | Functional | P14, written through `server/session.ts` |
 | `__Host-mino_account_link` | Holds the code of a link from a mail, so it leaves the address bar | Until the link is used, at most 1 hour | No | Functional | P14 |
@@ -211,7 +227,7 @@ The browser asks Algolia directly with the search-only key, as today. Clicks are
 | Need | How it fits |
 | --- | --- |
 | Synonyms | `settings.provider_options.algolia` of the index definition; the provider sets them when it makes a list |
-| Parts of words | Ordinary fields of a document, filled by the functions of P15 |
+| Parts of words | Algolia's own splitting of Dutch compound words: `decompoundedAttributes` for `nl`, with the special dish words in its dictionary for compounds. Own fields only for what that cannot do: joined forms, kinds of meat, and the PostgreSQL list |
 | Best-seller order | The field `sales_rank` of `dish_details` and `package_details`, with Algolia's own ranking in `provider_options` |
 
 What Medusa then does for us: starts at events, fills a new list next to the old one and changes over at once, keeps the old list when a rebuild fails, and rebuilds when the settings change.

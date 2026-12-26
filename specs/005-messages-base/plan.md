@@ -17,7 +17,7 @@ Versions are those of [research.md](../001-nextjs-shop/research.md), section 5. 
 | Events | Medusa's `emitEventStep`: sends after the workflow is finished | Medusa core flows |
 | Timed work | Medusa's scheduled jobs, worker only | [Documentation](https://docs.medusajs.com/learn/fundamentals/scheduled-jobs) |
 | From worker to open dashboards | Medusa's workflow engine on Redis, `subscribe`, as in the official restaurant example | `@medusajs/workflow-engine-redis` 2.25.5, `workflow-orchestrator.js` |
-| Notices of Medusa's own exports | `@medusajs/notification-local` on the channel `feed`, kept as it is | `export-orders.js` |
+| Notices of Medusa's own work in the dashboard | `@medusajs/notification-local` on the channel `feed`, kept as it is | `export-orders.js` |
 | Watching the jobs | Uptime Kuma push monitors | research.md, section 4 |
 
 ## What the sources show, and what follows
@@ -29,7 +29,7 @@ Versions are those of [research.md](../001-nextjs-shop/research.md), section 5. 
 | A provider gets the notification without a typed key | We pass the key in `provider_data.key` |
 | Medusa has a field `content` that is handed to the provider, while its table has no column for it | The finished mail goes in `content`, and `data` stays empty. So no link or address text stays behind in Medusa's table, except the receiver |
 | Lettermint answers 409 in three cases: another body with that key, a request that is still busy, or an earlier 5xx with an unknown result | A 409 is not "sent" and not "failed". The provider looks for the message by its tag at Lettermint. Found: sent. Not found: the next try |
-| Lettermint's reports are signed over the unchanged body, and the number of a report stays the same when it is sent again | The route keeps the raw body, checks with `Webhook.verify`, and saves the number |
+| Lettermint's reports are signed over the unchanged body, and the number of a report stays the same when it is sent again. Medusa reads the body first and does not keep it (`bodyparser.js`) | The rule of this address has `body: { preserveRawBody: true }` (P03). The route takes that raw body, checks with `Webhook.verify`, and saves the number |
 | Lettermint keeps its own list of blocked addresses | Releasing an address also removes it there, with the team key |
 | Bird answers 202 for "accepted". The real result comes later | The job asks for the state of each SMS until it is final, for at most 30 minutes. This needs no extra public address |
 | Medusa loads every file in `src/jobs`, also in folders below it, and stops at the start when one has no `config`. Files that start with `_` and tests are skipped (`resource-files.js`, `job-loader.js`) | Helpers are in `src/lib/`, never in `jobs/` or `subscribers/` |
@@ -149,13 +149,13 @@ A blocked address of staff or of the shop's own mailbox gives `message_failed` i
 
 ## Events, jobs and live
 
-**Events.** `ShopEvent` in `packages/shared` names them. `listen(event, name, handler)` in `lib/listen.ts` wraps every subscriber: it checks the content with the schema, skips nothing silently, and lets an error reach Medusa's own retries. The handler gives the same result twice by a unique key or a fingerprint; `lib/outside-copy.ts` holds the fingerprint for outside services: compare, note as sent, note as failed.
+**Events.** `ShopEvent` in `packages/shared` names them. `listen(event, name, handler, { foundBy })` in `lib/listen.ts` wraps every subscriber: it checks the content with the schema, skips nothing silently, and lets an error reach Medusa's bus. That bus tries an event only once by itself, so the lead sets 5 attempts with a growing wait (L009). After the last one the job in the table ["When a listener fails"](../001-nextjs-shop/contracts/events-and-messages.md#when-a-listener-fails) finds the work. Every listener names its safety net in `foundBy`: the job, or `none` with the reason. The field is required, so a new listener without one does not compile. The handler gives the same result twice by a unique key or a fingerprint; `lib/outside-copy.ts` holds the fingerprint for outside services: compare, note as sent, note as failed.
 
-**Outside services.** The job `outside-copies`, every 5 minutes, is this part's. It reads every file in `outside-copies/<service>.ts` and tries again what that service did not take. Such a file is made with `defineOutsideCopy({ service, send, waits, maximumAge })` from `lib/outside-copy.ts`: the sender, the waiting times and the greatest age. This part gives the function; P15 (`algolia`), P22 (`brevo`), P26 (`algolia_orders`, `google_analytics`) and P27 (`merchant`) make their own files, with the times of the table "`outside-copies`" in [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md#jobs). One service that fails does not stop the others. A row that is past its greatest age is closed with its error.
+**Outside services.** The job `outside-copies`, every 5 minutes, is this part's. It reads every file in `outside-copies/<service>.ts` and tries again what that service did not take. Such a file is made with `defineOutsideCopy({ service, send, waits, maximumAge })` from `lib/outside-copy.ts`: the sender, the waiting times and the greatest age. An optional `findMissing(since)` names the subjects that should have a row and have none, for a listener that failed for good. This part gives the function; P15 (`algolia`), P22 (`brevo`), P26 (`algolia_orders`, `google_analytics`) and P27 (`merchant`) make their own files, with the times of the table "`outside-copies`" in [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md#jobs). One service that fails does not stop the others. A row that is past its greatest age is closed with its error.
 
 **Alerts.** `raiseAlert(kind, subject, values)` queues one row per place: chat, mailbox and dashboard, each with its place at the end of the contract's key, so one place never blocks another. The kinds, who raises them and the start value per place are the table [Alerts to staff](../001-nextjs-shop/contracts/events-and-messages.md#alerts-to-staff). This part raises `sms_failed`, `message_failed`, `bot_blocked`, `keys_unreadable` and `job_failed`, the last one when a job failed three times in a row.
 
-**Jobs.** `defineJob({ name, times, work })` is the only way to write a job. It writes `job_run` with job and turn, which are unique together, checks `running.jobsStopped`, runs the work, and reports to Uptime Kuma. `times` is a cron line for work that runs every few minutes, or a Dutch time for a daily job. For a daily job Medusa's schedule runs every 15 minutes and `dutch-clock.ts` decides. The turn of a daily job is the Dutch date, so the clock change can never give two or none.
+**Jobs.** `defineJob({ name, times, work })` is the only way to write a job. It writes `job_run` with job and turn, which are unique together, checks `running.jobsStopped`, runs the work, and reports to Uptime Kuma. `runJobOnce(scope, name)` runs one job once, also while jobs are stopped; that turn counts in `job_run`, so it does not run twice. `times` is a cron line for work that runs every few minutes, or a Dutch time for a daily job. For a daily job Medusa's schedule runs every 15 minutes and `dutch-clock.ts` decides. The turn of a daily job is the Dutch date, so the clock change can never give two or none.
 
 **Reading.** `message-overview.ts` gives `readMessages(state, period)`, `readMessagesOfOrder(orderId)` and `readJobs()` to P16, P20, P21 and P28: kind, channel, time and result, and never the text of a link.
 
@@ -169,6 +169,7 @@ A blocked address of staff or of the shop's own mailbox gives `message_failed` i
 | Providers `lettermint` and `bird` | Medusa has none. Lettermint's own package is used; Bird's is refused in research.md for its age |
 | Provider `telegram-chat` | Medusa has none; the small plugins are refused in research.md. grammY does the transport |
 | `defineJob` with the Dutch clock | The contract asks it: Medusa's schedule does not catch up a missed turn, and nothing about a time zone per job is in its documentation |
+| The table of safety nets | Medusa's bus gives up after its attempts, and an empty Redis loses what waited |
 | `useLive` | Medusa's dashboard has no live connection; the pattern is from its restaurant example |
 
 ## Personal data

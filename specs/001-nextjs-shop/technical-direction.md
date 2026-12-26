@@ -30,7 +30,7 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 | Database | One PostgreSQL 18 with a database for Medusa and one for Payload | Each system owns and migrates its own data. Version 18 is documented by the backup tool |
 | Backup | pgBackRest and a copy of the photos, sent encrypted to the owner's second server, with the database log at least every 60 seconds. Redis saves to disk and never throws running work away | Loses at most minutes and costs nothing extra; Dokploy's own backup is a timed copy |
 | Limits, spam, secrets | rate-limiter-flexible, ALTCHA, GitHub push protection with gitleaks | Medusa limits only wrong second-step codes |
-| Watching the shop | Uptime Kuma and a browser check on the owner's second server | Free, keeps working when the server stops, and also watches the timed jobs |
+| Watching the shop | Uptime Kuma and a browser check on the owner's second server | Free, keeps working when the server stops, and also watches the timed jobs. It runs on Node.js in its own container; the owner is asked whether C26 allows that |
 | Redis | For Medusa's sessions, events, locks and workflows | Needed by Medusa in production |
 | Customer sign-in | Medusa's customer accounts with password and Google; the link by email is an own provider | One customer record, next to the orders |
 | Staff sign-in | Medusa users for everything, with Medusa's built-in two-step sign-in; Payload accepts that sign-in | One account per person. Forcing the second step, and the link between Payload and Medusa, are ours |
@@ -38,13 +38,13 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 | Customer forms | react-hook-form with zod | 44,964 stars, 292 million downloads a month |
 | Customer pages | Server Components and Server Actions, `useOptimistic` for the cart | No separate API or state library needed |
 | Menu filters in the address | nuqs | 10,935 stars, 36 million downloads a month |
-| Components | shadcn on Base UI, with the ready blocks first; lucide-react for icons | 131,667 stars; Base UI is shadcn's recommended base since July 2026. All its components are installed in the foundation, so every agent has them; unused ones go out at the end |
+| Components | shadcn on Base UI, with the ready blocks first; lucide-react for icons | 131,667 stars; Base UI is shadcn's recommended base since July 2026. Its components are installed in the foundation by the list in the plan of P05, so every agent has them. That plan names each one that is left out, with the reason. Unused ones go out at the end. Brand icons come from `simple-icons` |
 | Animation | CSS and Motion | Replaces the own card and motion code; only the shop's own drawings stay |
 | Cookie notice | vanilla-cookieconsent, core only, with shadcn cards | 5,828 stars; remembers the choice and removes cookies |
 | Maps | @vis.gl/react-google-maps | 12.9 million downloads |
 | Tag Manager and order statistics | `@next/third-parties` and Medusa's Analytics Module | Official packages |
 | Background work | Medusa's worker, scheduled jobs and events | Part of Medusa |
-| Mail and SMS | Medusa's notification module, react-email, Lettermint's own package, and Bird's web address called directly | No limit of 100 mails a day. Bird's own package is too young |
+| Mail and SMS | Medusa's notification module, react-email, Lettermint's own package, and Bird's web address called directly | No limit of 100 mails a day. Bird's own package is too young. Mails are written in Tailwind through react-email's own `Tailwind`, with the values of `packages/theme` |
 | Telegram | grammY with its conversations and auto-retry plugins; buttons with its own `InlineKeyboard` | Replaces most of the own transport code |
 | Menu designs, PDF and image files | `puppeteer-core`, in its own container | 154.7 million downloads a month; the print connector makes its own PDF from the same HTML |
 | Structured data | Next metadata, `schema-dts`, Payload SEO plugin | Replaces SmartCrawl and the own schema classes |
@@ -53,7 +53,7 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 | Money and VAT sums | Medusa's own totals and tax lines, with discounts per line and VAT per rate saved in whole cents | Medusa does not round discounts to whole cents (issue 17630). Rules M8 to M10 in [money-rules.md](money-rules.md) |
 | Settings to start | `@t3-oss/env-nextjs` | 4,029 stars, 16 million downloads a month |
 | Checks, run once at the end | Vitest, Playwright with axe, k6, ESLint, Prettier, Stylelint, Knip | As in the other projects; Medusa's own test kit needs Jest, which did not start on Bun |
-| Stays | Algolia, Brevo, Mollie, Bird, Postcode.eu, Sentry, Tag Manager and GA4, Microsoft Clarity (through Tag Manager), Google customer reviews (own small script, only after a yes to marketing), Google APIs, print connector | Work today |
+| Stays | Algolia, Brevo, Mollie, Bird, Postcode.eu, Sentry, Tag Manager and GA4, Microsoft Clarity (through Tag Manager, after a yes to statistics, C31), Google customer reviews (own small script, only after a yes to marketing), Google APIs, print connector | Work today |
 
 Left out: Payload's ecommerce plugin (beta, only Stripe listed, no refund code found), `@openprim/commerce-orders` (days old, 3 stars; refused by the owner), an own order system, Better Auth, Vendure (8,668 stars), EverShop (10,604 stars, 11,438 downloads a month), Sanity, Redux, Zustand, Three.js, Lenis and next-intl.
 
@@ -67,7 +67,7 @@ Left out: Payload's ecommerce plugin (beta, only Stripe listed, no refund code f
 - **Own rules as Medusa modules and workflows.** The website, the admin, Telegram and background work start the same workflows, such as cancel, refund and move pickup time.
 - **Refunds.** Every refund passes Medusa's `idempotency_key`, which the Mollie provider sends on to Mollie. Mollie forgets a key after one hour, so a later retry first looks the refund up at Mollie. Cancelling, paying again, late payments and the rest follow [money-rules.md](money-rules.md).
 - **Server.** Medusa runs as a server and a worker and asks for at least 2 GB of memory, next to Next.js with Payload, PostgreSQL and Redis. Bun ignores a memory limit of its own on Linux ([issue 34917](https://github.com/oven-sh/bun/issues/34917)), so each part gets a container limit with room to spare, a process limit, automatic restart and a memory alert.
-- **Releases.** GitHub Actions builds the images, never the live server, as Dokploy advises. Database changes only add; removing comes one release later, so the previous version keeps working. One separate step runs them. Going back needs Dokploy's "Failure action: Rollback" and a health check in the image.
+- **Releases.** GitHub Actions builds the images, never the live server, as Dokploy advises. Database changes only add; removing comes one release later, so the previous version keeps working. One separate step runs them. Going back needs Dokploy's "Failure action: Rollback" and a health check in the image. The worker stops before the new one starts; the site and the server start the new one first.
 - **Timed work and events.** See M2, M7 and M12 in [money-rules.md](money-rules.md).
 - **Staff dashboard.** Decided: Medusa's own, on a separate address, with its own sign-in. No own dashboard is built (C25). Its built-in buttons follow our roles and money rules (M11).
 - **shadcn first, for the site's own screens.** Not for Medusa's or Payload's admin. Order: block, component, components together, own component with a reason. Expected use:
@@ -93,7 +93,7 @@ Left out: Payload's ecommerce plugin (beta, only Stripe listed, no refund code f
 | Map | @vis.gl's map inside a Card; shadcn has no map |
 | Menu book and menu board | Own designs, unique to this shop |
 
-- **Emails.** The current designs are rebuilt with react-email, one shared layout with the shop's logo, colours and letter type. shadcn is not for emails: mail programs cannot show it. Lettermint sends all shop mail, Brevo only the newsletter, and the mailbox stays where people write to. Answers to shop mail go to that mailbox. The domain's mail records must name all three senders before the switch. One command shows and sends every mail as a test, as now.
+- **Emails.** The current designs are rebuilt with react-email in Tailwind, one shared layout with the shop's logo, colours and letter type from the same theme as the site. shadcn is not for emails: mail programs cannot show it. Lettermint sends all shop mail, Brevo only the newsletter, and the mailbox stays where people write to. Answers to shop mail go to that mailbox. The domain's mail records must name all three senders before the switch. One command shows and sends every mail as a test, as now.
 - **Google ads later (C28).** Tag Manager gets the four consent signals Google asks for, with the three for advertising off until the visitor says yes to marketing. An ad tag can then be added in Tag Manager without changing the shop. Google Analytics gets no link with Google Ads: such a link would mean that all statistics need a yes first.
 - **Fonts and scale.** The Tailwind theme is built from the current colour, type and spacing values, so the design stays the same.
 
@@ -103,10 +103,10 @@ Hard rule from the owner. "Guide" is an official Medusa tutorial with code that 
 
 | Part | Medusa's own feature | What we still add, and why |
 | --- | --- | --- |
-| Dishes, categories, prices | Products, categories, price lists, admin | Allergens, diets and deposit as linked fields: Medusa has no such fields |
+| Dishes, categories, prices | Products, categories, price lists, admin, with its own screens where they work | Allergens, diets and deposit as linked fields: Medusa has no such fields |
 | Dish choices | Products and variants as paid extras with their own price and stock; Product Builder guide | Groups, minimum and maximum, and conditions: the guide has only required text fields and extras with amount 1 |
 | Packages | Bundled Products guide, promotions | The four price rules |
-| Coupons | Promotions and campaigns | One count per person over account, email and phone (M15) |
+| Coupons | Promotions and campaigns, with Medusa's own screen and a widget where that works | One count per person over account, email and phone (M15); the conditions of today that Medusa lacks |
 | Welcome offer | First-Purchase Discount guide | Match by phone number, remembered offer |
 | Points | Loyalty Points guide for the parts around it | The history with expiry, pending points and returns, and our own discount step (M9, M10): Medusa divides and orders discounts differently |
 | Preorders | Preorder guide, only its date field, because it charges later | Order deadline, limit, one pickup day for the whole order, paying at once |
@@ -118,14 +118,14 @@ Hard rule from the owner. "Guide" is an official Medusa tutorial with code that 
 | Customers and sign-in | Customer accounts, email and password, Google, two-step sign-in; the phone-auth guide as pattern | Sign-in link on that pattern, old passwords |
 | Order again, reviews, saved dishes | Re-order, Product Reviews and Wishlist guides | Our own rules on top |
 | Stock and stock alerts | Inventory, reservations, Restock Notification guide | "Off until tomorrow" |
-| Search | Medusa's Search Module, with an own provider for Algolia as its official guide describes; when Algolia does not answer, the same module's PostgreSQL provider in Dutch | The provider, synonyms, word parts and best-seller order as now. Medusa's Algolia guide is deprecated since 2.21.1 |
+| Search | Medusa's Search Module, with an own provider for Algolia as its official guide describes; when Algolia does not answer, the same module's PostgreSQL provider in Dutch | The provider, synonyms and best-seller order as now. Dutch compound words are split by Algolia itself; own word parts only for joined forms, kinds of meat and PostgreSQL. Medusa's Algolia guide is deprecated since 2.21.1 |
 | Content | The connection part of the Payload guide, not its copy of dishes | Page blocks |
 | Google products | Product Feed guide | Google menu: other format |
 | Mail and SMS | Notification module, Resend guide as pattern | Thin providers for Lettermint and Bird |
-| Background work, events | Scheduled jobs, subscribers, workflows, abandoned-cart guide as pattern | Dutch time zone, catching up missed daily jobs, messages left behind after a crash |
+| Background work, events | Scheduled jobs, subscribers, workflows, abandoned-cart guide as pattern. The bus tries again as often as we set | Dutch time zone, catching up missed daily jobs, messages left behind after a crash, finding work of a listener that failed for good |
 | Error reports | Sentry guide | Removing personal data before sending |
 | Admin and staff | Medusa's dashboard in Dutch, with its official system for own pages and widgets | Pickup board, printing, reports, form requests and points, as pages inside it |
-| Order export | Built-in export | PDF and image |
+| Order export | None. Its built-in export is closed: without a File Module of our own it writes the file to a folder that anyone can open | The order export on the page "Cijfers", as a table file, with PDF and image for reports |
 | Telegram, printing | Slack guide as pattern for staff messages; no printing | Both, on top of the same workflows. The small Telegram plugins are refused, see research.md |
 
 Medusa's roles, action log and single sign-on need its paid Enterprise licence. We add our own small roles (owner and staff) and action log. The evidence for every line is in [research.md](research.md).
@@ -162,7 +162,7 @@ Because nothing is tried beforehand, the building guards against surprises:
 
 - Every rule of [money-rules.md](money-rules.md) sits in one own module with one set of functions. Cart, checkout, dashboard, Telegram and reports call only those, so a fix stays in one place.
 - That module is written first, by one small group, from Medusa's own source and its Stripe provider, not from memory. A second agent reads it line by line against that source before others build on it.
-- The list of at least 100 example carts with the expected amounts (SC-002) is written next to it, from the current shop's code and, read-only, its settings.
+- The list of 112 example carts with the expected amounts (SC-002) is written next to it, from the current shop's code and, read-only, its settings.
 - The test round starts with these checks, because their faults take longest to repair.
 
 ## Order of the remaining steps
@@ -187,7 +187,7 @@ The owner wants up to 20 Opus 5.6 agents at medium effort, with the work planned
 1. **Foundation first, by a few agents:** Medusa with its own modules, Payload, sign-in, the Mollie provider, design parts and test setup. One small group first fixes amounts and rounding, order states, the payment table, the order lock, the pickup booking, once-only events and roles, because cart, checkout, staff, Telegram, printing, points, reports and the data move all wait for these. The design parts, Payload's pages, the menu designs and redirects can start next to it. The lead writes the scripts for the data move there too (C36). The exact waits are in [roadmap.md](roadmap.md).
 2. **Then side by side:** each agent owns one part with its own folder, such as menu, cart, checkout, account, staff orders, Telegram, printing, email, Google or content. Two agents never edit the same files.
 3. **Tasks say so:** every task in `tasks.md` names its files, what it waits for and which agent group takes it.
-4. **One lead** reviews and merges every branch. Agent branches are called `nextjs-shop-<part>`, so the lock recognises them. Nobody runs a test, lint, format or type check while building.
+4. **One lead** reviews and merges every branch, into `nextjs-shop-build` as soon as it is read, and from there into `nextjs-shop` after the last reading of the money part. Agent branches are called `nextjs-shop-<part>`, so the lock recognises them. Nobody runs a test, lint, format or type check while building.
 5. **One test round at the very end:** after every line is written, refactored and merged, and before going live. It is split over many agents at once: lint, types, unit tests, and browser tests per part. The old shop's tests are not run.
 6. **What makes this safe:** the foundation fixes the shared types and functions first, and each shared file has one owner. Medusa allows one handler per hook, so `validate`, `afterPromotionsApplied` and `setPromotionContext` each have one owner in the foundation. Payload's migrations are made once by the lead, when all fields are merged. A change is announced and applied to everything that uses it in the same merge, so parts fit together without test runs in between.
 7. **The owner's steps run during the build:** pages are approved as they finish, and an early run of the data move starts as soon as the tables are fixed. The two full rehearsals follow the final round.

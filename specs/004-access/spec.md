@@ -48,6 +48,7 @@ The work of the roadmap row "P03 Access" without a line of its own is here too: 
 3. **Given** Redis does not answer, **When** someone signs in, **Then** it is refused; **When** someone changes the cart, **Then** it goes through. Each limit follows its own column in the inventory.
 4. **Given** a visitor with an IPv6 address, **When** they change the last half of it, **Then** they still count as the same visitor.
 5. **Given** a visitor who sends a made-up `x-visitor-ip` from the internet, **When** it reaches Medusa, **Then** it is ignored.
+6. **Given** ten calls to Telegram's address with a wrong secret, **When** Telegram itself calls next, **Then** its message still comes in.
 
 ### Story 4: Machines and chats prove who they are (P1)
 
@@ -66,6 +67,7 @@ The work of the roadmap row "P03 Access" without a line of its own is here too: 
 
 1. **Given** a customer with sessions on two devices, **When** they change their password or staff sign them out everywhere, **Then** the older sessions reach nothing of the account any more, at the next click.
 2. **Given** Medusa's own sign-in address for customers, **When** anybody calls it, also with the site key, **Then** it is refused.
+3. **Given** a stolen token of a customer, **When** the customer changed the password or pressed "this was not me", **Then** that token reads and changes nothing any more, also not the address book.
 
 ## Edge cases
 

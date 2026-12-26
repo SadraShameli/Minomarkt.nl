@@ -34,12 +34,15 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `admin/routes/settings/status/page.tsx`, `admin/components/status/` | Status |
 | `admin/i18n/settings.ts` | All Dutch texts of this part |
 | `workflows/settings/` | `check-settings.ts`, `after-settings.ts`, `save-chats.ts`, `set-day-hours.ts`. `save-settings` and `restore-settings` are P03's, `stop-ordering` and `start-ordering` P02's |
-| `workflows/system/` | `refresh-site.ts`, `restart.ts` |
+| `workflows/system/` | `refresh-site.ts`, `restart.ts`, `make-order-pass.ts` |
+| `modules/system/order-pass.ts` | `orderPassWorks`, `useOrderPass` |
+| `jobs/invitations.ts` | Links an accepted invitation that was not linked |
 | `workflows/staff/` | `save-staff.ts`, `remove-staff.ts`, `invite-staff.ts`, `link-invited-staff.ts`, `may-send-password-link.ts` |
 | `subscribers/staff/invited-user.ts` | Accepted invitation. The mail with a password link has P20's listener. The refresh of the site after a change is P06's alone |
 | `modules/staff/overview.ts`, `log-overview.ts` | `readStaff` and `readLog`, for the pages, Telegram and commands |
-| `api/admin/shop/ordering/`, `system/refresh/`, `system/restart/`, `staff/`, `log/`, `status/`, `messages/[id]/retry/`, `pickup/days/[day]/hours/` | Addresses |
+| `api/admin/shop/ordering/` with `pass/`, `speed/`, `system/refresh/`, `system/restart/`, `staff/`, `log/`, `status/`, `messages/[id]/retry/`, `pickup/days/[day]/hours/` | Addresses |
 | `api/admin/invites/`, `api/admin/users/[id]/route.ts` | Medusa's own addresses, replaced |
+| `api/internal/order-pass/route.ts` | Does the code of a test order still work; for the site |
 | `api/rules/settings.ts` | The rules of all these addresses |
 | `modules/system/status/` | `collect.ts` with `readStatus`, `jobs.ts`, `chats.ts`, `printers.ts`, `connections.ts` |
 | `scripts/shop.ts`, `scripts/shop-runner/` | The runner |
@@ -53,7 +56,7 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 
 1. `GET /admin/shop/settings/:group` gives content, version number, and per key "ingesteld", "niet ingesteld" or "kan niet worden gelezen".
 2. The form checks with the same schema as the server.
-3. `check-settings` adds the checks that need the database: does the code exist, which orders fall outside the new hours. A warning needs one extra press; a fault stops.
+3. `check-settings` adds the checks that need the database: does the code exist, which orders fall outside the new hours. A key that is asked at its service first (Telegram, Brevo, Algolia, Lettermint, Bird, Postcode.eu) goes through `mayLeave("key-check")` of P01, which also works in the mode `test`, so the keys can be filled in before the switch. A warning needs one extra press; a fault stops.
 4. P03's `save-settings` writes it, with version and log.
 5. `after-settings` does what today happens after saving: a new webhook secret when there is none, `telegram-setup` when the bot's key changed, and the alert `payment_way_on` when a way of paying was switched on.
 6. The event `shop.settings.changed` does the rest, each by its owner: P06's one subscriber refreshes the site at once, with the 60 seconds as the safety net; P15 rebuilds the search when it is switched on or its application or key changed; P29 passes new values on to the error reports.
@@ -122,7 +125,7 @@ The pages of this list (about, 404 texts, menu, shop, contact, catering, article
 
 | Line | Label | Field | Kind and check | Start value |
 | --- | --- | --- | --- | --- |
-| Verbinding | Verbinding | Page of group `google`, block 1: state of each of the four permissions apart (business profile, Analytics, Search Console, Merchant Center) from `connectionState` of P27, button "Verbind Google", the return address to copy (`/admin/shop/google/callback` on the staff address) | Each permission works by itself: one that is missing stops only its own work | Connect again after the switch |
+| Verbinding | Verbinding | Page of group `google`, block 1: state of each of the four permissions apart (business profile, Analytics, Search Console, Merchant Center) from `connectionState` of P27, button "Verbind Google", the return address to copy (`/admin/shop/google/callback` on the staff address) | Each permission works by itself: one that is missing stops only its own work | Connected in the prepared shop, before the first rehearsal; the evening takes the connection over |
 | OAuth Client ID | OAuth-client-ID | `google.clientId` | Text | Same as now |
 | OAuth Client Secret | OAuth-clientgeheim | `google.clientSecret` | Key. A new one ends the connection, and the page says so | Same as now |
 | Bedrijfsprofiel | Bedrijfsprofiel | Block 2 | | |
@@ -279,6 +282,7 @@ They come from the table "Settings" in [data-model.md](../001-nextjs-shop/data-m
 | Field | Page and label | Kind and check | Start value |
 | --- | --- | --- | --- |
 | `ordering.waysToPay`, `ordering.payMethods` | Bestellen, "Manieren van betalen" | Online and cash, at least one; per method on or off. A way that goes on raises `payment_way_on` | Both; iDEAL and card on, Bancontact, Apple Pay and PayPal off |
+| `ordering.reopensAt` | Bestellen, next to the switch: "Weer open op" | Day and time, may be empty. Visitors read it while ordering is off (FR-078); `start-ordering` empties it. It does not open ordering by itself | Empty; on the evening of the switch the hour of opening |
 | `ordering.vatDay` | Bestellen, "Btw-dag" | "Dag van bestellen" or "Dag van afhalen". The page warns: only with the bookkeeper's answer, and only for new orders | Dag van bestellen |
 | `ordering.lowStockAt` | Bestellen, "Melding bij lage voorraad" | 0 or more | 2 |
 | `ordering.cartDays`, `ordering.cartDaysAccount` | Bestellen, "Winkelwagen bewaren" | 1 or more days; with an account not less than without | 2 and 7 |
@@ -287,7 +291,7 @@ They come from the table "Settings" in [data-model.md](../001-nextjs-shop/data-m
 | `newsletter.brevoTemplateId` | Nieuwsbrief, "Bevestigingsmail bij Brevo" | Digits; filled by `prepare-template` of P22 | Same as now |
 | `google.tagManagerId`, `google.measurementId`, `google.measurementSecret` | Google, block 5 "Statistieken" | `GTM-` and `G-` numbers; the secret is a key | Same as now; the secret is new |
 | `google.merchantAccountId`, `google.merchantDataSource` | Google, block 6 "Merchant Center" | Digits | Same as now |
-| `google.refreshToken`, `google.permissions` | Google, block 1 | Never typed or shown: filled by P27, shown as a state per permission | Connect again after the switch |
+| `google.refreshToken`, `google.permissions` | Google, block 1 | Never typed or shown: filled by P27, shown as a state per permission | Taken over from the prepared shop on the evening ([data-move.md](../001-nextjs-shop/contracts/data-move.md#how)) |
 | `keys.mollieKey`, `keys.mollieProfileId` | Sleutels, "Mollie" | Key that starts with `live_` or `test_`; the page says which it is. A test shop refuses a live key | Same as now |
 | `keys.lettermintKey`, `keys.lettermintTeamKey`, `keys.lettermintSigningSecret` | Sleutels, "Lettermint" | Keys. Empty: a warning that no mail goes out | New; the lead gives them |
 | `running.jobsStopped` | Jobs, "Alle taken stoppen" | On or off, with a warning. The switch, `after-restore` of P29 and P30 use the same setting | Off |
@@ -304,25 +308,27 @@ They come from the table "Settings" in [data-model.md](../001-nextjs-shop/data-m
 
 The two live lines "Staff" and "Newsletter, search, Google menu, error reports" are the start of this part:
 
-- **Staff**: three people with Telegram, each in an own chat, with all five events and all three forms. In WordPress there is one role; from now on each person has owner or staff. Passwords of WordPress staff do not move: each person gets an invitation once the shop is live, and sets up the second step.
+- **Staff**: three people with Telegram, each in an own chat, with all five events and all three forms. In WordPress there is one role; from now on each person has owner or staff. Passwords of WordPress staff do not move: each person gets an invitation in the prepared shop, in the days before the evening, and sets password, second step and Telegram number there. The evening takes this over ([switch-plan.md](../001-nextjs-shop/switch-plan.md)), so everybody can sign in at once and nobody needs a new invitation.
 - **Newsletter, search, Google menu, error reports**: all four are on.
 
 ## Stop and restart
 
 P02 makes `stop-ordering` and `start-ordering`, the only way to change `ordering.enabled`. This part builds the address `POST /admin/shop/ordering` and the switch. Owner, with confirmation. The workflows write a version, a log row, with the reason if the owner types one, and send `shop.settings.changed`. `place-order` reads the setting fresh inside its lock, so nobody slips through after the change. Orders that wait for payment keep their time and can be paid. The owner can still enter an order. The settings page and the board show the state on top with who did it and when.
 
+**One own test order.** Next to the switch, only while ordering is off, stands "Eén testbestelling toestaan" for the owner, with confirmation. `make-order-pass` makes a random code of 32 bytes, keeps its hash with the person in Medusa's Caching Module for 60 minutes, and shows the link `/afrekenen/testbestelling/?code=` once, to open or copy. A new link ends the older one. With it the owner orders and pays through the real checkout while every visitor still reads that ordering is off; the steps are in [store-api.md](../001-nextjs-shop/contracts/store-api.md#cart-and-checkout). `useOrderPass` takes the code away with one step that only one call can win, after the order exists. The order is a normal one: it is on the board, prints, and is refunded by the owner. When Redis was emptied the code is gone and the owner makes a new one.
+
 ## Empty the caches
 
 `refresh-site` calls `POST /internal/refresh` on every running site with **all** names of content.md, then clears Medusa's own cache of prices and layouts. It keeps sessions, limits, locks and codes: those are not a cache. The answer names what was emptied, and what did not answer. A log line goes to the Telegram topic `log`, as today.
 
-`restart` (for a new key of Sentry or of the customers' Google sign-in) asks Medusa's server, worker and the site to stop in the normal way, one after the other. The host starts them again. Owner, with confirmation and a warning at opening hours.
+`restart` (for a new key of Sentry or of the customers' Google sign-in) makes the worker, the site and Medusa's server stop in the normal way, one after the other. The site and the worker have no address for that, so the workflow writes the mark `restart:wanted` in Redis, and each program looks at it every 10 seconds and waits for its turn ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#internal-addresses); the looking is P01's). The host starts them again. The page follows `restart:started:<program>` and says which are back; one that is not back after 5 minutes is named, and the next ones keep running. Owner, with confirmation and a warning at opening hours.
 
 ## Staff
 
 | Step | How |
 | --- | --- |
 | Add | `invite-staff`: name, email address, role and Telegram number. Makes Medusa's invitation and our row without a user, and queues the mail `staff_invite` of P20 |
-| Accept | Medusa's own page. The event of the new user links it to the row by email address; without a row nothing opens |
+| Accept | Medusa's own page. The event of the new user links it to the row by email address; without a row nothing opens. When that event got lost, the job `invitations` links it within 15 minutes |
 | Send again | New link; the old one stops |
 | Change | Name, role, on or off, Telegram accounts. A lower role, "off" and removal end every session |
 | Password | Link by mail, sent by the owner or asked for on Medusa's own login page (event `auth.password_reset` for a `user`), at most 5 a day per person (limit "Staff password mail"). P20's listener sends the mail; before that it asks `may-send-password-link.ts` of this part, which checks that the person is on and counts the limit. The owner never sees a password |
@@ -347,6 +353,7 @@ Filters: result, person, channel, action, order number, from and until. 50 lines
 | Printers | Per station: name, paper, last seen, online, message; waiting and uncertain jobs | `readPrinting` of P18 |
 | Connections | Mollie, Lettermint, Bird, Brevo, Algolia, Google (four permissions apart, through `connectionState` of P27), Postcode.eu, Sentry: set, last success, last error, what waits | `outside_copy`, settings, a light call where the service has one |
 | Backup | Last backup and last check | Job `backup-check` |
+| Snelheidsmeting | As the page "Snelheidsmeting" of today: whether measuring runs, until when and for what; "Starten" with a time (15 minutes, at most a day), a share of the visits (2%), a kind (page, dashboard, address for machines, job) and "alleen langzamer dan ... ms"; "Stoppen"; the list of measurements with number of files and size, download, and "Verwijderen" with a question. Owner only | The functions of P29 in `packages/observing` |
 
 Calls to outside services run side by side and stop after 3 seconds. The answer is kept for 30 seconds. Late means: twice its own time without a good run, or a daily job more than one hour after its time. State is always written in words with an icon; urgent uses the shop's own dark colour, never red (C27). Staff see only the messages that keep failing, without the button; the rest is for the owner. When `running.jobsStopped` is on, that stands on top.
 
@@ -365,6 +372,7 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 | --- | --- | --- |
 | action log | `log [result=] [person=] [order=] [limit=]` | `readLog` |
 | roles | `staff list`, `staff owner` | `readStaff`; P03's `make-owner` |
+| jobs | `jobs list`: every job with its times, last run and next turn, as `wp mino schedule list` today. `jobs run name=<job>`: one job once, also while all are stopped; needs `confirm` | `readJobs` and `runJobOnce` of P04 |
 | search settings | `search settings` | P15, `readSearchList` |
 | ranking | `search ranking` | P15, `count-sales-rank` |
 | rebuild and sync | `search rebuild`, `search sync [dish=]` | P15, `refresh-search` |
@@ -393,6 +401,8 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 | review requests | `reviews request [order=]` | P20, `send-review-requests` |
 | screens as text | `screen <command> [words]` | Any of P17's 33 screens, written as text |
 | Commands that send can also run without sending | The word `test`, for every command that sends or changes | The runner refuses a command file that sends and has no `test` |
+
+| extra words of the search | `search forget-compounds`: takes our entries out of Algolia's dictionary, only for the way back | P15 |
 
 Not taken over: copying old form entries (P30 moves them once) and the queue for smaller photos (`next/image` makes them). Measuring slow pages is P29. Running the daily jobs is P04's own script.
 

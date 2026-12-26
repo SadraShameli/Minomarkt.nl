@@ -18,7 +18,7 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | `POST /admin/invites/accept` | Open to an invited person | |
 | `stores` | Read: Medusa's menu stops with an error without it | Read |
 | Orders: list, one, changes, preview | Read | Read |
-| Orders: export | Refused: the file arrives in Medusa's notifications, which staff may not read | Open |
+| Every export and import of Medusa itself: orders, products, customers | Refused | Refused. Medusa writes such a file with its File Module. We set up none, and the one it then takes by itself puts the file under `/static`, open to anyone who knows the name (read in `local-file.js` and `express-loader.js`). Their buttons are hidden. The order export is on the page "Cijfers" (P19), dishes on the list of dishes (P10), a person on "Klantgegevens" (P21) |
 | Orders: cancel | Replaced | Replaced |
 | Orders: complete, archive, transfer, credit lines, line items, fulfilments, payment sessions | Refused | Refused |
 | Order edits and draft orders | Refused | Refused; the page "Bestelling invoeren" uses our workflows |
@@ -27,9 +27,9 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | Payments, refund reasons | Refused | Read |
 | Products, variants, categories, tags, options | Read | Read and write. The route refuses to publish a dish without a VAT rate (FR-008) |
 | Product types | Read | Read |
-| Price lists | Refused | Read; writing through `set-offer` |
+| Price lists | Refused | Read and write in Medusa's own screens, called "Aanbiedingen" (P10). The addresses that write are P10's routes on the same address: they run `set-offer`, so overlap, "was" price and price history are always right |
 | Stock, reservations | Read | Stock: read and write. Reservations: read |
-| Promotions, campaigns | Refused | Read; writing through our coupon page |
+| Promotions, campaigns | Refused | Read, in Medusa's own pages, called "Kortingscodes", which P21 fills with widgets. Its plan shows per screen why Medusa's form cannot be used. `POST /admin/promotions` and `POST` and `DELETE /admin/promotions/:id` are P21's routes: they run `save-coupon`, so Medusa's own limits stay empty (M15). Rules and campaigns: refused |
 | Customers, addresses, customer groups | Read | Read. Create, change and delete are replaced by `correct-customer` and `erase-person`, or refused |
 | Users, invites | Refused, except the own profile | Read. Inviting, changing and removing are replaced, together with our role |
 | Regions, tax regions and rates, sales channels, locations, shipping options and profiles, price preferences, API keys, currencies | Refused | Read. Percentages change through our tax page |
@@ -60,6 +60,9 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Delay an order by 15 minutes | `order.delay` | Staff | No | `POST /orders/:id/delay` | `delay-order` | Yes | P16 |
 | Add an order note | `order.note` | Staff | No | `POST /orders/:id/notes` | `add-note` | Yes | P16 |
 | Change the order status | `order.step` | Staff | No | `POST /orders/:id/step` | `start-preparing`, `make-ready`, `hand-over`, `not-picked-up` | Yes | P16 |
+| Change the status of several orders at once: preparing, ready or not picked up | `order.step_many` | Staff | Yes | `POST /orders/steps` | Per order: `start-preparing`, `make-ready`, `not-picked-up` | No | P16 |
+| Put a wrong step right | `order.correct_step` | Owner | Yes, with a reason | `POST /orders/:id/correct-step` | `correct-step` | No | P16 |
+| Cancel several orders at once, with refund | `order.cancel_many` | Staff | Yes: the number of orders and the total that goes back | `POST /orders/cancel` | `cancel-order`, per order | No | P16 |
 | Mark several orders picked up | `order.hand_over_many` | Staff | Yes | `POST /orders/hand-over` | `hand-over` | Yes | P16 |
 | Close a pickup day | `pickup.close` | Owner | Yes | `POST /pickup/days/:day/close` | `close-day` | Yes | P16 |
 | Reopen a pickup day | `pickup.reopen` | Owner | Yes | `POST /pickup/days/:day/reopen` | `reopen-day` | Yes | P16 |
@@ -78,10 +81,13 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | See personal data of one person, order or request | `person.view` | Staff | No | Every address with "view" below | None; one log row per person, subject and 10 minutes | Yes | P03 |
 | Erase the data of a customer or guest | `person.erase` | Staff | Yes | `POST /people/erase` | `erase-person` | No | P21 |
 | Stop or restart online ordering | `ordering.switch` | Owner | Yes | `POST /ordering` | `stop-ordering`, `start-ordering` | No | P28 |
+| Open ordering for one own test order, while it is off for everyone else | `ordering.pass` | Owner | Yes | `POST /ordering/pass` | `make-order-pass` | No | P28 |
+| Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id` | The functions of P29 in [between-parts.md](between-parts.md#from-other-parts) | No | P28 |
 | Send an order mail again, or a note to the customer | `order.mail` | Staff | No | `POST /orders/:id/messages` | `send-order-message` | No | P20 |
 | Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `send-message` | No | P28 |
 | Approve or answer a review | `review.handle` | Owner | No | `POST /reviews/:id` | `approve-review`, `answer-review` | No | P21 |
-| Correct an account, send a password link, sign out everywhere, release an address | `customer.correct` | Owner | Yes | `POST /customers/:id`, `/customers/:id/password-link`, `/customers/:id/sign-out`, `/customers/:id/address-block` | `correct-customer`, `send-password-link`, `sign-out-everywhere`, `release-address` | No | P21 |
+| Correct an account and its addresses, send a password link, sign out everywhere, release a blocked email address | `customer.correct` | Owner | Yes | `POST /customers/:id`, `/customers/:id/password-link`, `/customers/:id/sign-out`, `/customers/:id/address-block`, `/customers/:id/addresses`; `POST` and `DELETE /customers/:id/addresses/:address` | `correct-customer`, `send-password-link`, `sign-out-everywhere`, `release-address` | No | P21 |
+| Put a guest's order on an account | `customer.claim` | Owner | Yes, with the points that come along | `POST /customers/:id/orders` | `claim-orders` | No | P21 |
 | Set stock numbers | `dish.stock` | Owner | No | `POST /dishes/:id/stock` | `set-dish-stock` | No | P10 |
 | Change a choice for one dish | `dish.choice` | Owner | No | `POST /dishes/:id/choices` | `save-dish-choices` | No | P10 |
 | Change anything else in the catalogue | `catalogue.edit` | Owner | No | "Catalogue" below | "Dishes" in workflows.md | No | P10 |
@@ -92,7 +98,11 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Connect Google | `google.connect` | Owner | No | `POST /google/connect` | `start-google-connection`, `finish-google-connection` | No | P27 |
 | See or download the action log | `log.view` | Owner | No | `GET /log`, `/log/file` | None | Yes, seeing | P28 |
 
-Points history, points, visitors, Google, standard reports and every period other than today are for the owner. Staff see today, deposits, preorders and reviews. `periodAllowed(role, period)` of P19 decides, also in Telegram.
+The points report, visitors, search words, Google, standard reports and every period other than today are for the owner. Staff may read the points of one customer. Staff see today, deposits, preorders and reviews. `periodAllowed(role, period)` of P19 decides, also in Telegram.
+
+**Several orders at once.** One confirmation names the action and the orders. At most 50 orders in one go. After that each order goes through its own workflow, with its own lock, key and log row. An order that no longer qualifies is skipped and named; the others go on. When a refund is refused, that order stays "cancel requested" with its own alert, as with one order.
+
+**Putting a wrong step right.** One step back, for a mistake: picked up to ready, ready to preparing, preparing to received. New rows take back the cash, points and used stock that the wrong step wrote; nothing is deleted. The customer gets no message, staff see it in the history with the reason. What Medusa cannot undo stays as it is there, and only our own state goes back ([money-rules.md](../money-rules.md#order-states)).
 
 ### More addresses
 
@@ -111,7 +121,9 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /pickup/days`, `/pickup/days/:day` | Days with hours, places and customers still to tell | Staff | P16 |
 | `GET /printing/board`, `/printing/test` | Jobs and stations; a test receipt | Staff | P18 |
 | `GET /figures` | Sales figures. Staff get today only; `periodAllowed` refuses every other period with `not_allowed` | Staff | P19 |
-| `GET /figures/requests/:name` | Points, deposits, preorders or reviews | Staff; points: owner | P19 |
+| `GET /figures/requests/:name` | Points, deposits, preorders, reviews or `search-words` | Staff; points and search words: owner | P19 |
+| `GET /figures/file?id=` | A report file or order export that was made in the background, only for the person who asked for it, for 24 hours | Staff; the order export: owner | P19 |
+| `GET /speed`, `/speed/:id/file` | The measurements of slow pages with number and size, and what runs now; one as a file | Owner | P28 |
 | `GET /tax`, `/tax/mollie`, `/tax/rates` | Tax report, comparison with Mollie, percentages with their start | Owner | P19 |
 | `GET /people/requests`, `/points`, `/reviews` | Privacy requests, points per customer, reviews. View | Staff | P21 |
 | `GET /coupons`, `/coupons/:id` | Coupons | Owner | P21 |
@@ -149,18 +161,19 @@ Own pages (`src/admin/routes`) and widgets (`src/admin/widgets`), only with Medu
 | Bestelling invoeren | Enter and change an order | Owner | P16 |
 | Bonnen | Queue, stations, preview, sound, test receipt, settings for printing | Staff; stations and settings: owner | P18 |
 | Beschikbaarheid | What is off, on or off until tomorrow, reminder for Thuisbezorgd | Staff | P10 |
-| Cijfers | Sales, best dishes, busiest hours, comparison, points, deposits, preorders, reviews, downloads | Staff: today, deposits, preorders, reviews. Owner: every other period, points, visitors, Google, standard reports | P19 |
+| Cijfers | Sales, best dishes, busiest hours, comparison, points, deposits, preorders, reviews, "Zoekwoorden", downloads and the order export | Staff: today, deposits, preorders, reviews. Owner: every other period, points, search words, visitors, Google, standard reports, order export | P19 |
 | Btw | VAT per rate and period, comparison with Mollie, rates with a start date, download | Owner | P19 |
-| Pakketten, Keuzes, Aanbiedingen | Catalogue parts Medusa lacks | Owner | P10 |
+| Pakketten, Keuzes | Catalogue parts Medusa lacks | Owner | P10 |
+| Aanbiedingen | Medusa's own pages for price lists, with our widgets | Owner | P10 |
 | Kenmerken | Allergens, ingredients and diets | Owner | P10 |
-| Kortingscodes | Coupons | Owner | P21 |
+| Kortingscodes | Medusa's own pages for promotions, with our list, details and form in them | Owner | P21 |
 | Aanvragen | Form requests with table, filters and bulk bar | Staff read, owner handles | P22 |
 | Beoordelingen | Approving and answering | Staff read, owner changes | P21 |
 | Punten | Points per customer, history and correcting | Staff read, owner changes | P21 |
 | Klantgegevens | Find, download, erase | Staff | P21 |
 | Instellingen | Every group of settings, including opening hours, with earlier versions | Owner | P28 |
 | Medewerkers, Logboek | Staff, action log | Owner | P28 |
-| Status | Jobs and connections; messages that keep failing | Owner; staff: only the messages. Trying again: owner | P28 |
+| Status | Jobs and connections; messages that keep failing; the block "Snelheidsmeting" | Owner; staff: only the messages. Trying again: owner | P28 |
 | Inhoud | Hands the owner over to Payload | Owner | P03 |
 
 ### Widgets
@@ -179,8 +192,12 @@ Use only the plain zone names below. Medusa 2.25.5 still accepts the old endings
 | Points, saved dishes, allergens | `customer.details` | P21 |
 | Message choices, blocked address, account actions | `customer.details.side` | P21 |
 | Extra fields of a category | `product_category.details.side` | P10 |
+| What a price list lacks | `price_list.details`, `price_list.details.side` | P10 |
+| List of coupons; one coupon with its conditions and use | `promotion.list`; `promotion.details`, `promotion.details.side` | P21 |
 | Role and Telegram account | `user.details` | P28 |
 | To the page that sets up the second step | `topbar` | P03 |
+
+The zones for price lists and promotions exist in Medusa 2.25.5 (named by the first review).
 
 New orders reach the open dashboard and the board through one live connection, `GET /admin/shop/live` (server-sent events, as in Medusa's restaurant example), with a refresh every 10 seconds as the safety net.
 

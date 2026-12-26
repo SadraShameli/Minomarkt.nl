@@ -44,6 +44,10 @@ This part keeps the shop running and its data safe: saving and putting back, wat
 9. **Given** the data cannot be saved, **When** a release starts, **Then** it stops and nothing has changed.
 10. **Given** a new version that does not start, or fails the check of home page, menu, cart or checkout, **When** the release sees it, **Then** all programs go back to the previous version together, and orders placed meanwhile stay.
 11. **Given** two merges shortly after each other, **When** the first release has not changed anything yet, **Then** it stops and the newest one goes on.
+17. **Given** the first release on the new server, while the shop's address still points to the old one, **When** it checks itself, **Then** it looks at the new server, and a fault stops the new programs without touching the old shop.
+18. **Given** a visitor with an open page, **When** a new version goes live, **Then** the page keeps working or loads itself again, and what was typed in the checkout is still there.
+19. **Given** a job that is new in a version, **When** that version goes live, **Then** the job runs at its first turn.
+20. **Given** the staff address, **When** anybody asks for `/static`, `/store` or `/internal` there, **Then** the answer is 404 from the server in front.
 
 **Keeping things private**
 
@@ -54,7 +58,7 @@ This part keeps the shop running and its data safe: saving and putting back, wat
 
 **Slow pages**
 
-16. **Given** the owner or lead starts measuring for 15 minutes at 2%, **When** the time is over, **Then** it is off, also after a restart, and the report shows the slowest addresses.
+16. **Given** the owner or lead starts measuring for 15 minutes at 2%, if they want only for requests slower than a chosen time, **When** the time is over, **Then** it is off, also after a restart, and the report shows the slowest addresses.
 
 ## Edge cases
 

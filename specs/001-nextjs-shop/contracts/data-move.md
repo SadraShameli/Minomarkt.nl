@@ -7,10 +7,23 @@ The lead does this once, with small scripts. They are kept outside git, next to 
 ## How
 
 1. A copy of the old database and photos on the lead's own machine or the new server. Never in git, never in a message.
-2. Empty databases for Medusa and Payload, with only their tables and the settings.
+2. Empty databases for Medusa and Payload, with only their tables and the settings. Then what was **prepared** is taken over, see below.
 3. The scripts read the copy and write through Medusa's and Payload's own functions in the order below, with every event, message, print job and call to another service switched off.
 4. The comparison: counts, and per order total, VAT per rate, discount and refunds to the cent. One difference stops everything.
 5. A mistake means: fix the script, empty, start again. Nothing is repaired by hand in the new database.
+
+**What was prepared before the evening.** Each run starts from empty databases, also the real one. Without more care that would wipe what staff and owner set up beforehand. So there is always one **prepared shop**: the newest run that finished, which stays on in the mode `test`. The first is the result of the early run, where the keys and Google are filled in; the last is the result of the second rehearsal, where staff come in. From its database the scripts take over, always with the same encryption keys of the environment, because without those nothing can be read:
+
+| Taken over | From | Written by |
+| --- | --- | --- |
+| Users with the same id, their sign-in identities with the password, and the factors and recovery codes of the second step | Medusa's `user` and `auth` tables | P30-T018 |
+| `staff_member` and `staff_account`, joined with the staff of the old shop on the email address. The prepared row wins for role, name and "on"; nobody stands there twice | Module `staff` | P30-T018 |
+| Google's lasting token and permissions (`google.refreshToken`, `google.permissions`) | `setting`, group `google` | P30-T004 |
+| New keys that the old shop does not have: Lettermint, Bird, Postcode.eu, `google.measurementSecret`, and the shop's VAT number | `setting`, groups `keys`, `google`, `company` | P30-T004 |
+
+Everything else comes from the old shop. An own query compares the prepared rows with the new ones afterwards. The prepared database is put aside and kept until day 8. Both rehearsals practise this too: the first with the real keys and two invented members of staff, the second with what is there.
+
+**Mollie's live key** comes from the old shop. The move writes it encrypted, and in the mode `test` no program may use it: the page refuses to *type* it there, and `mayLeave` refuses to *use* it. It counts from the moment the mode is `live`.
 
 Two rehearsals and the real evening use the same scripts. Working on a copy of the live data waits for the owner's word; until then invented data is used.
 
@@ -59,7 +72,17 @@ Orders that are not finished also get their pickup booking, stock, coupon use, s
 
 ## Going back
 
-For 7 days a second small script can write new orders, payments, refunds, points, coupon use, refusals, requests and customers to the old shop, with the same numbers and with its mails off. It is rehearsed with the move.
+For 7 days a second small script can write everything that changed in the new shop to the old one, with the same numbers and with its mails off. It is rehearsed with the move.
+
+| Written back | How it is found |
+| --- | --- |
+| New orders, payments, refunds, points, coupon use, refusals, requests, customers, and changed states of older orders | By number; what is there already is not written twice |
+| Newsletter signups and who stopped, reviews with their answer | By `old_id`, or new |
+| Prices, offers, stock numbers and what is off | Every dish and choice by `old_id`, compared with the old shop |
+| Closed days and days with other hours, opening hours, and ordering on or off | Per day |
+| Every erasing that was finished | Each done `privacy_request` of the kind `erase` is done again in the old shop, first of all. The request keeps the old customer number, `email_key` and `phone_key`; these find the person, because name and address are gone in the new shop |
+
+Not written back, and named in the report: changed texts and photos of pages and dishes, packages, choice groups and other settings. The owner gets that list and decides before going back.
 
 ## After the switch
 

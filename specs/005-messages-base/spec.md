@@ -69,6 +69,7 @@ This is the only line that P04 must finish. It also builds the road for these li
 
 ## Edge cases
 
+- A listener keeps failing, for example because a service of another part is broken: it is tried 5 times, and after that a job finds the missing work. Nothing is lost and nothing goes out twice.
 - The content of a message is fixed when it is saved. An order that changes afterwards does not change a message that is still waiting.
 - A message about a state that the order has left is closed as "not needed", never sent late.
 - Mail services keep a key for a limited time: Lettermint 24 hours, Bird 3 hours. The last try of a mail is after about 14.6 hours. An SMS that got no answer is not tried again after 3 hours, because it could then arrive twice.

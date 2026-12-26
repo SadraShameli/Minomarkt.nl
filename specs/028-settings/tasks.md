@@ -21,7 +21,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. "Lines" of th
 - [ ] **P28-T004** **Checks and what follows a save.** `workflows/settings/check-settings.ts`, `after-settings.ts`, `check-settings.test.ts`, `after-settings.test.ts`. `after-settings` makes a webhook secret, starts `telegram-setup` for a new bot key and raises `payment_way_on`. It does not refresh the site (P06) and does not rebuild the search (P15): those listen to `shop.settings.changed`.
   - Lines: FR-039
   - Waits for: P28-T001
-  - Done when: the tests cover orders outside new hours, a code that does not exist, a new webhook secret, a new bot key, a way of paying that goes on, and a save that changes nothing and therefore starts nothing
+  - Done when: the tests cover orders outside new hours, a code that does not exist, a new webhook secret, a new bot key, a way of paying that goes on, a key that is asked at its service in the mode `test`, and a save that changes nothing and therefore starts nothing
 
 ## Group B: The groups
 
@@ -42,8 +42,8 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
 - [ ] **P28-T008** [P] **Keys of services.** `keys.tsx`, `keys.test.tsx`. Also `keys.mollieKey`, `keys.mollieProfileId`, `keys.lettermintKey`, `keys.lettermintTeamKey` and `keys.lettermintSigningSecret`.
   - Lines: same table: API, Google Maps API Key, Google Maps Place ID, Google Maps Place Name, Postcode.eu API Key, Postcode.eu API Secret, Bird API Key, Bird afzender, SMS naar klanten
   - Waits for: P28-T003, P28-T004
-  - Done when: the sender follows Bird's rule, Postcode.eu needs both or none, a missing Bird key with SMS on warns, a test shop refuses a live key of Mollie, a missing key of Lettermint warns, and no closed key ever reaches the browser
-- [ ] **P28-T009** [P] **Ordering.** `ordering.tsx`, `ordering.test.tsx`. Also `ordering.waysToPay`, `ordering.payMethods`, `ordering.vatDay`, `ordering.lowStockAt`, `ordering.cartDays`, `ordering.cartDaysAccount` and `ordering.withdrawalEnabled`.
+  - Done when: the sender follows Bird's rule, Postcode.eu needs both or none, a missing Bird key with SMS on warns, a test shop refuses to take a live key of Mollie that somebody types, and shows a live key that moved as "ingesteld, wordt hier niet gebruikt", a missing key of Lettermint warns, and no closed key ever reaches the browser
+- [ ] **P28-T009** [P] **Ordering.** `ordering.tsx`, `ordering.test.tsx`. Also `ordering.waysToPay`, `ordering.payMethods`, `ordering.reopensAt`, `ordering.vatDay`, `ordering.lowStockAt`, `ordering.cartDays`, `ordering.cartDaysAccount` and `ordering.withdrawalEnabled`.
   - Lines: same table: Shop, Shopping, Enable Shopping, Toon "Geen servicekosten bij afhalen", Statiegeld tonen; table "Pickup and order limits": Bestellimieten, Max artikelen per bestelling, Max gewicht per bestelling (kg), Max per product, Afrekenen, Opgeslagen adressen tonen bij afrekenen
   - Waits for: P28-T003, P28-T004, P28-T020
   - Done when: a normal save cannot change `ordering.enabled`, "Apart op de bon" cannot be chosen before the bookkeeper's answer, the last way of paying cannot go off, and another VAT day warns that it counts for new orders only
@@ -94,17 +94,17 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T001, P28-T004, P02-T052
   - Done when: `place-order` refuses with `ordering_off` from that moment, `enter-order` and paying a placed order still work, the switch shows who and when, and stopping twice gives `already_done`
-- [ ] **P28-T021** **Empty the caches, and restart.** `workflows/system/refresh-site.ts`, `restart.ts`, `refresh-site.test.ts`, `api/admin/shop/system/refresh/route.ts`, `api/admin/shop/system/restart/route.ts`, `admin/components/settings/system-actions.tsx`.
+- [ ] **P28-T021** **Empty the caches, and restart.** `workflows/system/refresh-site.ts`, `restart.ts`, `refresh-site.test.ts`, `api/admin/shop/system/refresh/route.ts`, `api/admin/shop/system/restart/route.ts`, `restart.test.ts`, `admin/components/settings/system-actions.tsx`. `restart` writes the mark `restart:wanted` in Redis with the order worker, site, server; P01-T024 does the looking and stopping.
   - Lines: "Empty the caches"
   - Waits for: P28-T001, P06-T019
-  - Done when: every cache name of content.md is refreshed, sessions, limits, locks and codes stay, the answer names what did not answer, and `/cache` of P17 uses the same workflow
+  - Done when: every cache name of content.md is refreshed, sessions, limits, locks and codes stay, the answer names what did not answer, `/cache` of P17 uses the same workflow, and the tests of `restart` cover a program that does not come back, a second press, and Redis that is away
 
 ## Group D: Staff
 
-- [ ] **P28-T022** **Adding, changing, removing.** `workflows/staff/invite-staff.ts`, `link-invited-staff.ts`, `save-staff.ts`, `remove-staff.ts`, `subscribers/staff/invited-user.ts` (event `user.created`), `save-staff.test.ts`, `invite-staff.test.ts`. The invitation queues `staff_invite`.
+- [ ] **P28-T022** **Adding, changing, removing.** `workflows/staff/invite-staff.ts`, `link-invited-staff.ts`, `save-staff.ts`, `remove-staff.ts`, `subscribers/staff/invited-user.ts` (event `user.created`), `jobs/invitations.ts` (every 15 minutes, for an event that got lost), `save-staff.test.ts`, `invite-staff.test.ts`. The invitation queues `staff_invite`.
   - Lines: FR-041; "Add, change or remove staff"; "Staff" (live value)
-  - Waits for: P28-T001, P03-T014, P04-T002
-  - Done when: the tests cover the last owner, oneself, a Telegram number in use, an address in use, an expired invitation, a user without an invitation, and every session ended after a lower role, "off" and removal
+  - Waits for: P28-T001, P03-T014, P04-T002, P04-T007
+  - Done when: the tests cover the last owner, oneself, a Telegram number in use, an address in use, an expired invitation, a user without an invitation, an accepted invitation whose event was lost, and every session ended after a lower role, "off" and removal
 - [ ] **P28-T023** **Addresses of staff.** `api/admin/shop/staff/route.ts`, `api/admin/shop/staff/[id]/route.ts`, `api/admin/shop/staff/[id]/invite/route.ts`, `password-link/route.ts`, `second-step/route.ts` in the same folder, `api/admin/invites/route.ts`, `api/admin/invites/[id]/route.ts`, `api/admin/invites/[id]/resend/route.ts`, `api/admin/users/[id]/route.ts`, `workflows/staff/may-send-password-link.ts`, `staff.test.ts`. P20's listener on `auth.password_reset` sends the mail `staff_password_reset` and asks `may-send-password-link.ts` first.
   - Lines: FR-041; "Add, change or remove staff"
   - Waits for: P28-T022
@@ -132,7 +132,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-039; "Newsletter, search, Google menu, error reports" (live value: that they are on and work)
   - Waits for: P28-T001
   - Done when: the tests cover a job that never ran, a late job, a service that does not answer within 3 seconds, an unreadable key, a switched-on function without a key, four permissions of Google of which one is missing, and a staff member who gets only the messages that keep failing
-- [ ] **P28-T029** **The status page.** `admin/routes/settings/status/page.tsx`, `admin/components/status/attention.tsx`, `jobs.tsx`, `messages.tsx`, `telegram.tsx`, `printers.tsx`, `connections.tsx`.
+- [ ] **P28-T029** **The status page.** `admin/routes/settings/status/page.tsx`, `admin/components/status/attention.tsx`, `jobs.tsx`, `messages.tsx`, `telegram.tsx`, `printers.tsx`, `connections.tsx`. The block "Snelheidsmeting" is T044.
   - Lines: FR-039; "Newsletter, search, Google menu, error reports"
   - Waits for: P28-T028, P28-T021, P04-T012
   - Done when: urgent things stand on top in words with what to do, the owner can try a failed message again, stopped jobs stand on top, and nothing is red
@@ -145,6 +145,15 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Waits for: P28-T003, P28-T004
   - Done when: the page shows who stopped the jobs and when, and "Status" says it on top
 
+- [ ] **P28-T043** **One own test order.** `workflows/system/make-order-pass.ts`, `modules/system/order-pass.ts`, `order-pass.test.ts`, `api/admin/shop/ordering/pass/route.ts`, `api/internal/order-pass/route.ts`, `admin/components/settings/order-pass.tsx`. `orderPassWorks` and `useOrderPass` for P02 and P13.
+  - Lines: FR-023; "Stop or restart online ordering"
+  - Waits for: P28-T020
+  - Done when: the tests cover ordering that is on (no pass is made), a staff member who is refused, a second link that ends the first, 61 minutes, two orders at once with one code of which one wins, a checkout that was refused and keeps the code, and a log row that never holds the code
+- [ ] **P28-T044** [P] **Snelheidsmeting.** `admin/components/status/speed.tsx`, `speed.test.tsx`, `api/admin/shop/speed/route.ts`, `api/admin/shop/speed/start/route.ts`, `stop/route.ts`, `[id]/route.ts`, `[id]/file/route.ts` in the same folder. The block of the plan's status table, on the functions of P29.
+  - Lines: FR-039; Page to start, stop and remove measurements of slow pages
+  - Waits for: P28-T001, P28-T029, P29-T022
+  - Done when: the owner can do everything that today's page "Snelheidsmeting" can, also "alleen langzamer dan", removing asks first, staff are refused, and the block shows the measurement of a command too
+
 ## Group F: Commands on the server
 
 Each command is one file in `scripts/shop/`, with its test next to it, and only starts what the plan's table names. The runner finds a command by the name of its file. `mails.ts` in that folder is P20's (P20-T018).
@@ -153,12 +162,12 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands that send can also run without sending"
   - Waits for: P28-T001
   - Done when: the tests cover `test`, `confirm`, `person`, a role that is too low, an unknown word, and a command file that sends without a `test`, which stops the runner
-- [ ] **P28-T031** [P] **Own commands.** `log.ts`, `staff.ts`, `refresh.ts`, with tests.
-  - Lines: "Commands for": action log, roles, caches
-  - Waits for: P28-T021, P28-T025, P28-T026, P28-T030
-  - Done when: the lists equal the pages
+- [ ] **P28-T031** [P] **Own commands.** `log.ts`, `staff.ts`, `refresh.ts`, `jobs.ts`, with tests. `jobs list` reads `readJobs` of P04, `jobs run name=<job>` starts `runJobOnce`: the evening of the switch needs it for `sync-payments` while the jobs are stopped.
+  - Lines: "Commands for": action log, roles, caches, jobs
+  - Waits for: P28-T021, P28-T025, P28-T026, P28-T030, P04-T007, P04-T012
+  - Done when: the lists equal the pages, and one job runs once while `running.jobsStopped` is on
 - [ ] **P28-T032** [P] **Dishes and search.** `search.ts`, `availability.ts`, `choices.ts`, with tests.
-  - Lines: "Commands for": search settings, ranking, rebuild and sync, availability, stock of choices
+  - Lines: "Commands for": search settings, ranking, rebuild and sync, availability, stock of choices. Also `search forget-compounds` of P15 for the way back
   - Waits for: P28-T030, P10-T007, P10-T008, P10-T009, P15-T006, P15-T011
   - Done when: `search rebuild test` counts what would be sent
 - [ ] **P28-T033** [P] **Orders, pickup and printing.** `orders.ts`, `pickup.ts`, `preorders.ts`, `print.ts`, `reminders.ts`, with tests.
@@ -188,9 +197,9 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: FR-039, FR-055 as far as settings go
   - Waits for: P28-T005 to P28-T019, P28-T042
   - Done when: story 1 is followed step by step
-- [ ] **P28-T039** [P] **Ordering off and on.** `shop/tests/browser/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again.
+- [ ] **P28-T039** [P] **Ordering off and on.** `shop/tests/browser/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again; the hour of opening on the site; the owner's test order with its link, while another browser still reads that ordering is off, and a second order with the same link that is refused.
   - Lines: FR-023
-  - Waits for: P28-T020, P01-T018, P11-T020, P12-T023, P13-T020, P16-T014
+  - Waits for: P28-T020, P28-T043, P01-T018, P11-T020, P12-T023, P13-T020, P16-T014
   - Done when: story 2 is followed step by step
 - [ ] **P28-T040** [P] **Staff, log and status.** `shop/tests/browser/settings/staff.spec.ts`, `log.spec.ts`, `status.spec.ts`.
   - Lines: FR-041, FR-042
@@ -204,6 +213,6 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
 | 1 | T001 |
 | 2 | T002, T004, T021, T022, T025, T026, T028, T030 |
 | 3 | T003, T020, T023, T027, T031, T041 |
-| 4 | T005 to T010, T012 to T019, T024, T029, T042 |
-| 5 | T040 |
+| 4 | T005 to T010, T012 to T019, T024, T029, T042, T043 |
+| 5 | T040, T044 |
 | When their waits in other parts are merged | T011, T032 to T037, T039, and T038 after T011 |

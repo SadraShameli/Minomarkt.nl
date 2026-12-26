@@ -21,7 +21,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P04-T001 [P] Kinds, registry and rendering**
   - Files: `packages/emails/src/define.ts`, `registry.ts`, `render.tsx`, `messages/index.ts`, `chat/index.ts`, `package.json`
-  - Does: `defineMessage` with kind, channels, schema of the values, subject, body for mail, text for SMS, `isStillUseful`, on or off at the start, group and Dutch label. The registry refuses two entries for one kind. `render.tsx` gives subject, HTML and plain text with react-email's own `render`. Both lists start empty and are handed to P20 and P17
+  - Does: `defineMessage` with kind, channels, schema of the values, subject, body for mail, text for SMS, `isStillUseful`, on or off at the start, group and Dutch label. The registry refuses two entries for one kind. `render.tsx` gives subject, HTML and plain text with react-email's own `render`. Both lists start empty and are handed to P20 and P17. `render.tsx` leaves the look to P20's layout, which uses react-email's own `Tailwind` with the values of `packages/theme`; there is no second list of colours
   - Lines: FR-065
   - Waits for: nothing
   - Done when: another package can add a kind with one file and one line in its own list, with full types and no `any`
@@ -69,14 +69,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P04-T007 [P] Jobs on Dutch time**
   - Files: `apps/medusa/src/lib/jobs/run-job.ts`, `dutch-clock.ts`, `heartbeat.ts`, `apps/medusa/src/scripts/run-daily-jobs.ts`
-  - Does: `defineJob`, one run per turn, catching up within one hour, `running.jobsStopped`, `job_failed` after three failures in a row, the report to Uptime Kuma, and the command that runs the daily jobs once in the order of switch-plan.md, also when they are hours late
+  - Does: `defineJob`, one run per turn, catching up within one hour, `running.jobsStopped`, `job_failed` after three failures in a row, the report to Uptime Kuma, `runJobOnce(scope, name)`, and the command that runs the daily jobs once in the order of switch-plan.md, also when they are hours late
   - Lines: FR-065
   - Waits for: P02-T010, P03-T022
   - Done when: every job of the contract's table can be written with it, and the command prints which jobs ran, which failed and which are not there yet
   - Tests: `dutch-clock.test.ts` with both clock changes, a missed turn, and a turn that is too late; `run-job.test.ts` with two workers
 
 - [ ] **P04-T008 [P] Reports from Lettermint and blocked addresses**
-  - Files: `apps/medusa/src/api/mail-events/route.ts`, `apps/medusa/src/api/rules/mail-events.ts`, `apps/medusa/src/workflows/messages/block-address.ts`, `release-address.ts`
+  - Files: `apps/medusa/src/api/mail-events/route.ts`, `apps/medusa/src/api/rules/mail-events.ts` (with `body: { preserveRawBody: true }`), `apps/medusa/src/workflows/messages/block-address.ts`, `release-address.ts`
   - Does: the signed address with the raw body, a report counted once, the plan's table of reports, and releasing an address here and at Lettermint. The rewrite of `/api/mail-events` in `proxy.ts` is asked from the lead
   - Lines: FR-065
   - Waits for: P04-T002, P04-T003, P03-T005
@@ -85,10 +85,10 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P04-T009 [P] Events and listeners**
   - Files: `apps/medusa/src/lib/listen.ts`, `apps/medusa/src/lib/outside-copy.ts`
-  - Does: `listen(event, name, handler)` around every subscriber, and for outside services the fingerprint (compare, note as sent, note as failed) and `defineOutsideCopy({ service, send, waits, maximumAge })`, for all events of the contract
+  - Does: `listen(event, name, handler, { foundBy })` around every subscriber, and for outside services the fingerprint (compare, note as sent, note as failed) and `defineOutsideCopy({ service, send, waits, maximumAge, findMissing? })`, for all events of the contract. `listen` asks each listener for the job that finds its work when it failed for good, or a written reason why none is needed; the list is the contract's table "When a listener fails"
   - Lines: FR-065
   - Waits for: P02-T003
-  - Done when: a listener that starts twice does its work once, shown for a unique key and for a fingerprint
+  - Done when: a listener that starts twice does its work once, shown for a unique key and for a fingerprint, and every listener of the contract has its row in that table
   - Tests: `listen.test.ts`, `outside-copy.test.ts`
 
 - [ ] **P04-T010 [P] Forgetting a receiver**
@@ -117,14 +117,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [ ] **P04-T015 [P] The job for outside services**
   - Files: `apps/medusa/src/jobs/outside-copies.ts`, `apps/medusa/src/outside-copies/README.md`
-  - Does: every 5 minutes, with `defineJob`: reads the files of `outside-copies/`, takes the open rows of each service in `outside_copy`, starts its `send` when its waiting time is over, notes the result, and closes a row past its greatest age. The README says what a file holds and which part makes which: `algolia` P15, `brevo` P22, `algolia_orders` and `google_analytics` P26, `merchant` P27
+  - Does: every 5 minutes, with `defineJob`: reads the files of `outside-copies/`, takes the open rows of each service in `outside_copy`, starts its `send` when its waiting time is over, asks `findMissing` for subjects that have no row and makes one, notes the result, and closes a row past its greatest age. The README says what a file holds and which part makes which: `algolia` P15, `brevo` P22, `algolia_orders` and `google_analytics` P26, `merchant` P27
   - Lines: FR-065
   - Waits for: P04-T007, P04-T009
   - Done when: a new service needs one file and no change here, and a service that fails does not stop the others
-  - Tests: `outside-copies.test.ts`: waiting times, greatest age, two workers, one failing service, no file at all
+  - Tests: `outside-copies.test.ts`: waiting times, greatest age, two workers, one failing service, no file at all, a subject that `findMissing` names twice
 
 - [ ] **P04-T013 Wiring**
-  - Files: list for the lead: `medusa-config.ts` (Notification Module with `email`, `sms`, `telegram` and Medusa's own `feed`; workflow engine and events on Redis), `proxy.ts` (`/api/mail-events`)
+  - Files: list for the lead: `medusa-config.ts` (Notification Module with `email`, `sms`, `telegram` and Medusa's own `feed`; workflow engine and events on Redis, the events with `jobOptions`: 5 attempts and a wait that doubles from 5 seconds), `proxy.ts` (`/api/mail-events`)
   - Does: hands the lead the exact lines and checks them after the lead's merge
   - Lines: FR-065
   - Waits for: P04-T003, P04-T004, P04-T006, P04-T008

@@ -4,30 +4,43 @@
 
 Only the lead's own work. The parts have their own `tasks.md`; the data move is P30, which the lead does too. Nothing here is optional, and nothing runs a test, lint, format, type check or build before "The one test round" (C6). Steps on the server, with DNS, with real data, real money or real customers wait for the owner's word (C27).
 
+## Before the go
+
+- [ ] **L050** Answer every line of every checklist
+  - Does: Every file in `checklists/` of all parts. Someone who did not write the part answers each line, with the place that shows it. A line that the documents do not answer is a finding and is repaired first
+  - Waits for: L054
+  - Done when: No line is open. The building program (`speckit-implement`) stops at an open checklist
+- [ ] **L054** Check the repairs with new reviewers
+  - Does: New agents who wrote nothing of it. One follows every way of the money again and recalculates the 49 example carts that nobody did yet. Others lay the parts of today's code that no reviewer read completely next to the plan: in `src/` Schema, ThirdParty/Seo, Redirection, Customer, Forms, Newsletter, Google, Helpers, Deployment, Development, Cli, Reports, Profiling, Rest, Core, Printing, Loyalty, Algolia and Woo; in `assets/` the scripts, the styles and printing; `tests/e2e`; and the texts of the mails. One reads the evening and the way back as if doing it
+  - Waits for: Nothing
+  - Done when: No finding is open, and each folder of that list has the name of who read it
+- [ ] **L005** Ask the owner everything in one go
+  - Does: The two lists of [plan.md](plan.md#what-only-the-owner-can-give), word for word. **At the go**, in writing: the VAT cents of example orders 84 and 85; the lines with "Your choice" in differences.md; one yes for the list of young or little used packages; Uptime Kuma on Node.js. **Later**, each with its date: the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and the word for the server, DNS, live data, deploys and the date
+  - Waits for: L050, L054
+  - Done when: Every point of the first list has an answer, and every point of the second an answer or a date. Until the bookkeeper answers, today's rules count
+
 ## Before the building
 
 - [ ] **L001** Make the branch and the rules for the agents
-  - Does: Branch `nextjs-shop` from `release`, with these documents. Branches of agents are called `nextjs-shop-<part>`. The hook that blocks checks counts for all of them. Every agent gets the owner's hard rules, owner-constraints.md, its own folder and the contracts
-  - Waits for: The owner's go
-  - Done when: A push to the branch starts no deploy, and the hook refuses a test on it
-- [ ] **L002** Read the 22 redirects of today
+  - Does: Branch `nextjs-shop` from `release`, with these documents, and from it `nextjs-shop-build`, where every part is merged as soon as it is read. Branches of agents are called `nextjs-shop-<part>` and start from `nextjs-shop-build`. The hook that blocks checks counts for all of them, because it knows every name that starts with `nextjs-shop`. Every agent gets the owner's hard rules, owner-constraints.md, its own folder and the contracts
+  - Waits for: L005, the owner's go
+  - Done when: A push to one of these branches starts no deploy, and the hook refuses a test on it
+- [x] **L002** Read the 22 redirects of today
   - Does: One read-only look at the live shop. The list goes to P25-T018, without anything private in it
-  - Waits for: L001
+  - Waits for: Nothing
   - Done when: All 22 are in the list with old and new address
+  - Result: Read on 26 December 2026. All 22 are public addresses; they stand in the plan of P25
 - [ ] **L003** Get the list of known addresses from Search Console
   - Does: Export of addresses, without keys and without figures, for P25-T018
   - Waits for: L001
   - Done when: Every address that Google knows is in the list once
-- [ ] **L004** Read the fields filled in inside Google for WooCommerce
-  - Does: One read-only look at the live shop: fields per dish and local stock that was sent by hand. The result goes to P27-T008 and to P30-T006
-  - Waits for: L001
+- [x] **L004** Read the fields filled in inside Google for WooCommerce, and which mails are on
+  - Does: One read-only look at the live shop: fields per dish and local stock that was sent by hand. The result goes to P27-T008 and to P30-T006. In the same look: which mails are on today, also the ones of WordPress and plugins
+  - Waits for: Nothing
   - Done when: Each field has a place in the new shop, or a written reason why nothing uses it. New lines are in inventory.md and coverage.md
-- [ ] **L005** Ask the owner for the five things of plan.md
-  - Does: The bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, the word for the steps on the server, and Google connected once more. Asked once, together, with the moment each is needed
-  - Waits for: L001
-  - Done when: Each has an answer or a date. Until the bookkeeper answers, today's rules count
+  - Result: Read on 26 December 2026. No dish has a field filled in by hand and there are no mapping rules, so nothing is lost. The mails stand in inventory.md, "Live values"
 - [ ] **L006** Prepare the accounts for testing
-  - Does: Mollie in test mode, an own list at Algolia with another name, a test chat in Telegram, a test sender at Lettermint, a test place at Sentry. Keys stand outside the repository
+  - Does: Mollie in test mode, an own account at Algolia, because its dictionary of words counts for a whole account, a test chat in Telegram, a test sender at Lettermint, a test place at Sentry. Keys stand outside the repository
   - Waits for: L005
   - Done when: Nothing of the live shop is used by a test
 
@@ -36,43 +49,48 @@ Only the lead's own work. The parts have their own `tasks.md`; the data move is 
 These tasks come back at every merge.
 
 - [ ] **L007** Read and merge every branch
-  - Does: In the order of roadmap.md, "Merging first" and "Exact waits". Per merge: the files are the ones of its tasks, its lines are built, no shared file was changed, the contracts are followed, C1 to C37 hold, and nothing private is in it
+  - Does: Into `nextjs-shop-build`, in the order of roadmap.md, "Merging first" and "Exact waits". A wait is met when the task is merged there. Per merge: the files are the ones of its tasks, its lines are built, no shared file was changed, the contracts are followed, C1 to C37 hold, and nothing private is in it
   - Waits for: L001
   - Done when: Every part is merged and read by someone who did not write it
 - [ ] **L008** Own every `package.json` and `bun.lock`
-  - Does: Exact versions from research.md, section 5, and nothing else. TypeScript 6.0.3, recharts 3.11.3 for site and dashboard, the list from P05-T004, `@axe-core/playwright` for P05-T032, `jsdom` and `@testing-library/react` for P01-T017, `altcha` and `altcha-lib` for P22, `redis` for P03, `svgo`, `sharp`, `feed` and `json-2-csv` for P06, P10 and P25. The scripts that P18, P28 and P20 ask for
+  - Does: Exact versions from research.md, section 5, and nothing else. TypeScript 6.0.3, recharts 3.11.3 for site and dashboard, the list from P05-T004, `@axe-core/playwright` for P05-T032, `jsdom` and `@testing-library/react` for P01-T017, `altcha` and `altcha-lib` for P22, `redis` for P03, `simple-icons` for P05, `react-instantsearch` 7.57.0 for P15, `svgo`, `sharp`, `feed` and `json-2-csv` for P06, P10 and P25. Not any more: `bcryptjs` (P14 uses `Bun.password.verify`) and `@googleapis/businessprofileperformance` (P27 calls that address through `google-auth-library`). The scripts that P18, P28 and P20 ask for
   - Waits for: P01-T001, P01-T003
   - Done when: No package is installed that research.md does not name
 - [ ] **L009** Own `medusa-config.ts`
-  - Does: The lines asked by P03 (session, second step), P04 (notifications, events and workflows on Redis), P26 (analytics), P15 (Search Module with both providers and Dutch, name in front per environment) and P02 (list of modules, payment and tax providers)
+  - Does: The lines asked by P03 (session, second step), with `cookieOptions: { secure: true, sameSite: "lax", path: "/" }`, because Medusa leaves out `Secure` outside production and a browser then refuses the `__Host-` cookie; P04 (notifications, events and workflows on Redis), with `jobOptions` on the event bus: `attempts: 5` and `backoff: { type: "exponential", delay: 5000 }`, because the bus tries once by itself; P26 (analytics), P15 (Search Module with both providers and Dutch, name in front per environment) and P02 (list of modules, payment and tax providers). No File Module and no provider for files: Medusa's own exports are closed
   - Waits for: P01-T005, P02-T011
   - Done when: Each line has the part that asked for it in the pull request, and the program starts
 - [ ] **L010** Own `proxy.ts` and `next.config.ts`
-  - Does: In `proxy.ts`: `answerFor` of P25, the addresses of Mollie, Telegram, Brevo, Lettermint and the printer, `/print/` stylesheets, `/api/mail-events`, `/api/afmelden`, `/?s=` to `/zoeken/`, `/?mino_nieuwsbrief=`, `/?mino_auth=`, `/?mino_email_link=` and `/?mino_email_undo=` to `/account/link/open`, old stop links as `GET` and `POST`, and `Referrer-Policy` for private addresses. In `next.config.ts`: the photo settings of P06, and the list maker of P06 before every start and image
+  - Does: In `proxy.ts`: first the headers `x-site-key` and `x-visitor-ip` are removed from every request that comes in; then they are set again on **every** rewrite to Medusa, the visitor's address from the server in front, so every caller of a machine address is counted by itself. `/api/media` stands outside the `matcher`, because Next.js cuts a body off after 10 MB where a proxy runs, without an error. Further `answerFor` of P25, the addresses of Mollie, Telegram, Brevo, Lettermint and the printer, `/print/` stylesheets, `/api/mail-events`, `/api/afmelden`, `/?s=` to `/zoeken/`, `/?mino_nieuwsbrief=`, `/?mino_auth=`, `/?mino_email_link=` and `/?mino_email_undo=` to `/account/link/open`, old stop links as `GET` and `POST`, and `Referrer-Policy` for private addresses. In `next.config.ts`: `deploymentId` with the commit of the image, the photo settings of P06, and the list maker of P06 before every start and image
   - Waits for: P01-T006, P25-T003
-  - Done when: Every row of machine-addresses.md has its line, and no machine address is redirected
-- [ ] **L011** Own the layout after P05
-  - Does: `EarlyScript` as first script, and one line per place in `slots.tsx`: search (P15), cart number and messages (P12), account (P14), newsletter (P22), menu sections (P24), order window (P11), cookies (P26), and the providers around all pages (P11, P12)
-  - Waits for: P05-T029
-  - Done when: Every place is filled
+  - Done when: Every row of machine-addresses.md has its line, no machine address is redirected, every rewrite carries both headers, and a header with these names from outside never reaches Medusa
+- [ ] **L011** Own the layouts after P05 and P13
+  - Does: One line per place in `slots.tsx`, which through `PageBase` of P05 counts for the site **and** the checkout: `EarlyScript` of P26 in the place `early`, so Tag Manager starts on both with every choice refused, search (P15), cart number and messages (P12), account (P14), newsletter (P22), menu sections (P24), order window (P11), cookies (P26), and the providers around all pages (P11, P12)
+  - Waits for: P05-T029, P05-T035
+  - Done when: Every place is filled, and the checkout has the same early script, cookies, messages and cart as the other pages
 - [ ] **L012** Change contracts when a part finds a gap
   - Does: The document first, then the announcement, then every user of it in the same merge
   - Waits for: L001
   - Done when: No part works from an old text
 - [ ] **L013** Take over emergency changes of the current shop
-  - Does: With the list of P30-T003
-  - Waits for: P30-T003
-  - Done when: Every line of that list is in the new shop
+  - Does: With the list that P30-T003 keeps until the evening. Each line the same day (C16)
+  - Waits for: L001
+  - Done when: Every line of that list is in the new shop. The last look is step 1 of the evening
 - [ ] **L014** Show finished pages to the owner
   - Does: With the lists of P23-T037 and P24-T026: phone and computer, next to today's page. Each remark goes to its part
   - Waits for: P23-T037, P24-T026
   - Done when: Every page type and design has "goed" (SC-007)
 
+- [ ] **L051** Take the build branch over into `nextjs-shop`
+  - Does: `nextjs-shop-build` holds everything that was read. `nextjs-shop` gets it for the first time after the last reading of the money part (P02-T062), and from then on after every merge. A finding of that reading is first changed in every user of it. No task waits for this step while the parts are built
+  - Waits for: P02-T062
+  - Done when: Both branches are the same after the last merge
+
 ## Joining, after the last part is merged
 
 - [ ] **L015** Make Payload's migrations once
   - Does: One set, for all fields together. Medusa's migrations of all modules are put in order next to it, and `shop-base.ts` runs after them
-  - Waits for: L007, P06-T017, P02-T012
+  - Waits for: L007, L051, P06-T017, P02-T012
   - Done when: Both databases can be made from empty, and starting twice changes nothing
 - [ ] **L016** Start the whole shop once and walk through it
   - Does: `bun run local`, every page and every screen of staff opened. Looking only, no test (C6)
@@ -80,7 +98,7 @@ These tasks come back at every merge.
   - Done when: Every address of the contracts answers, and every screen shows real parts instead of empty places
 - [ ] **L017** Lay the code next to coverage.md
   - Does: Every line with the file that does it. Split over the agents, nobody checks an own part
-  - Waits for: L007
+  - Waits for: L007, L051
   - Done when: No line is open. An open line is built first, whatever the date (C1)
 - [ ] **L018** Independent review of all parts together
   - Does: New agents, with owner-constraints.md and without the lead's opinion: C1 to C37, money-rules.md against the code, contradictions between parts, own code where something ready exists
@@ -124,15 +142,15 @@ Starts on the owner's word, after every line is written, refactored and merged (
   - Waits for: L021
   - Done when: All green
 - [ ] **L027** Browser tests with the check for WCAG (6, 9)
-  - Does: Six agents, by part; Chromium and WebKit, phone and computer; the 14 flows; keyboard and screen reader
+  - Does: Six agents, by part; Chromium and WebKit, phone and computer; the 14 flows; keyboard and screen reader. When Playwright's WebKit does not start on Bun, the lead walks through the same 14 flows by hand in Safari, on an iPhone and on a Mac, and writes the result per flow in the report
   - Waits for: L022
-  - Done when: All green and no finding
+  - Done when: All green and no finding, in both kinds of browser
 - [ ] **L028** Old addresses, structured data, closed addresses, print connector (10, 11, 12, 14)
   - Does: Two agents
   - Waits for: L022
   - Done when: As in quickstart.md
 - [ ] **L029** Load, speed and the server (7, 8, 13)
-  - Does: One after the other, with nothing else running: 50 people at once, SC-004 and SC-005, a bad version, a restore, a day under load. The steps on the server on the owner's word
+  - Does: One after the other, with nothing else running: 50 people at once, SC-004 and SC-005, a bad version, a restore, a day under load; the first release with the change from `test` to `live`, with invented data and the keys of the test accounts; the worker that stops first; the restart button; a photo of 19 MB; the closed paths of the staff address. The steps on the server on the owner's word
   - Waits for: L023, L024, L025, L026, L027, L028
   - Done when: As in quickstart.md, with the final memory limits written down
 - [ ] **L030** Fix every finding, also the smallest
@@ -144,7 +162,7 @@ Starts on the owner's word, after every line is written, refactored and merged (
   - Waits for: L030
   - Done when: Fully green in one go. The number of the image is written down
 - [ ] **L032** Looked at by people
-  - Does: Every mail and SMS on a real phone, light and dark; a day of test orders by staff (SC-009); signing in once with a real Google account; Tag Manager in preview; a real receipt from the shop's printer
+  - Does: Every mail and SMS on a real phone, light and dark; a day of test orders by staff (SC-009); signing in once with a real Google account; Tag Manager in preview; Safari on a real iPhone and Mac; a real receipt from the shop's printer
   - Waits for: L031
   - Done when: Each is approved by the one named in quickstart.md
 
@@ -157,11 +175,11 @@ The work is in P30; these tasks are what the lead decides and joins around it. E
   - Waits for: P30-T020, P30-T021, P30-T022, L005
   - Done when: The comparison is green and every decision about an old record is written down
 - [ ] **L034** First full rehearsal
-  - Does: P30-T027, with the way back
+  - Does: P30-T027, with the three ways back. The keys, the VAT number and the connection with Google are filled in before it
   - Waits for: L031, L033, P30-T025, L005
   - Done when: Both runs are equal and green
 - [ ] **L035** Second full rehearsal, with a new copy
-  - Does: P30-T028, from the final text of the evening
+  - Does: P30-T028, from the final text of the evening. Its result stays on as the prepared shop
   - Waits for: L034
   - Done when: Green without a change. With a change another rehearsal follows
 - [ ] **L036** Everything ready for the date
@@ -171,29 +189,37 @@ The work is in P30; these tasks are what the lead decides and joins around it. E
 
 ## The evening of the switch
 
-[switch-plan.md](switch-plan.md) and P30-T032 hold the exact steps. Two people read along.
+[switch-plan.md](switch-plan.md) holds the 24 steps with their times; P30-T032 does them. Two people read along.
 
-- [ ] **L037** Close the old shop
-  - Does: After 21:00 and after the evening report: the old deploy loses its start by a push, ordering closes, jobs through WP-CLI stop, Mollie gets 503
+- [ ] **L037** Close the old shop (steps 1 to 6)
+  - Does: The last look at the list of emergency changes; the old deploy loses its start by a push. After 21:00 and after the evening report: ordering closes, jobs through WP-CLI stop, Mollie gets 503, every unpaid order is asked at Mollie
   - Waits for: L036
   - Done when: No visit, job or message changes a row in the old shop
-- [ ] **L038** Last copy, move and comparison
-  - Does: Every unpaid order is checked at Mollie first. Then the copy, the move and the comparison
+- [ ] **L038** Last copy, move and comparison (steps 7 to 11)
+  - Does: The copy, empty databases in the mode `test`, what was prepared taken over, the move and the comparison
   - Waits for: L037
   - Done when: Everything is equal to the cent. If not, the old shop opens again
-- [ ] **L039** Point the addresses to the new shop
-  - Does: The owner decides. The old plugin's connection with Merchant Center is ended. Menu, cart, checkout, printer and Telegram are looked at, and one real payment is made and refunded
+- [ ] **L052** From `test` to `live`, and the first release (steps 12 to 15)
+  - Does: `SHOP_MODE=live` on every program; the first release of P29-T016, which looks at the new server's own address; cache and search list made again; robots file, Mollie's live key, one mail and one SMS to the owner, signing in with the prepared account. Then the last moment to go back without loss
   - Waits for: L038
-  - Done when: The payment is back, and one receipt was printed
-- [ ] **L040** Open ordering before 12:00
-  - Does: Open payments of both shops are compared with Mollie, missed jobs run in the order of switch-plan.md, then ordering opens. The branch is merged into `release`, and `SHOP_LIVE` goes on
+  - Done when: Every program answers with the same commit and with `live`, ordering is still off, and the owner said "go on"
+- [ ] **L039** Point the addresses to the new shop (steps 16 to 19)
+  - Does: The owner decides. The address records change, Telegram is connected, the old plugin's connection with Merchant Center is ended. Menu, cart, checkout, account, printer, dashboard and Telegram are looked at from outside, and all open payments of both shops are compared with Mollie
+  - Waits for: L052
+  - Done when: Everything that ordering needs is good, and no payment is without its order
+- [ ] **L053** The owner's order through the checkout (step 20)
+  - Does: One real order with the link that opens ordering only for the owner (P28-T043), paid with iDEAL and refunded at once, while every visitor still reads that ordering is off
   - Waits for: L039
+  - Done when: The order was on the board, in Telegram and on paper, the confirmation arrived, and Mollie accepted the refund. That the money is back on the account is seen in L041
+- [ ] **L040** Open ordering before 12:00 (steps 21 to 24)
+  - Does: Missed jobs run in the order of switch-plan.md, then ordering opens, planned at 09:55 and at 11:15 at the latest. After the first real order the branch is merged into `release`, and `SHOP_LIVE` goes on
+  - Waits for: L053
   - Done when: The first real order reached staff in the dashboard, in Telegram and on paper
 
 ## The week after
 
 - [ ] **L041** Watch every day for 7 days
-  - Does: Payments, messages that fail, unknown addresses, jobs, copies, memory, errors, Search Console. A fault is fixed the same day through a release with its own copy first
+  - Does: Payments, also the money of the owner's test order that came back, messages that fail, unknown addresses, jobs, copies, memory, errors, Search Console. A fault is fixed the same day through a release with its own copy first
   - Waits for: L040
   - Done when: Seven days without an open fault
 - [ ] **L042** Keep the way back ready
@@ -218,7 +244,7 @@ After day 8 and on the owner's word. The git history stays (C32).
   - Waits for: L042
   - Done when: A receipt is printed after a restart of each computer
 - [ ] **L046** Take out the bridge to the old shop
-  - Does: Writing the cookie `mino_consent` and its line in the cookie list; the scripts of P30 (P30-T035); the links to the old shop at Telegram, Brevo and Google
+  - Does: The prepared databases; writing the cookie `mino_consent` and its line in the cookie list; the scripts of P30 (P30-T035); the links to the old shop at Telegram, Brevo and Google
   - Waits for: L041, L042, L043
   - Done when: Nothing in the new shop knows a way back any more. Old links in mails and old numbers keep working
 - [ ] **L047** Take the old shop's code out of the repository
@@ -238,12 +264,13 @@ After day 8 and on the owner's word. The git history stays (C32).
 
 | When | Tasks |
 | --- | --- |
-| At once after the go | L001, then L002 to L006 side by side |
-| At every merge | L007 to L014 |
+| Before the go | L054, then L050, then L005 at the go. L002 and L004 are done |
+| At once after the go | L001, then L003 and L006 side by side |
+| At every merge | L007 to L014; L051 after P02-T062 |
 | After the last merge | L015 and L017, then L016, L018, then L019 and L020 |
 | The round | L021, L022, then L023 to L028 side by side, then L029, L030, L031, L032 |
 | As soon as the tables are fixed | L033 |
 | After the round | L034, L035, L036 |
-| The evening | L037 to L040, one after the other |
+| The evening | L037, L038, L052, L039, L053, L040, one after the other |
 | Week after | L041, L042, L043; L044 after four weeks |
 | After day 8 | L045 and L046, then L047, L048, L049 |

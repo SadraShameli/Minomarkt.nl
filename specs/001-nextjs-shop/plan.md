@@ -28,7 +28,7 @@ One site for customers (Next.js, with Payload for the pages inside it) and one s
 
 **Limits**: whole cents, no double payment or booking, no personal data in this repository, WCAG 2.2 AA, at most 5 minutes of data lost, open again within 2 hours.
 
-**Size**: 89 requirements, 115 dishes, 12 packages, 15 pages, 26 page blocks, 6 menu designs, 33 Telegram commands, 33 staff actions, 82 emails and 3 per form, 40 limits.
+**Size**: 89 requirements, 115 dishes, 12 packages, 15 pages, 26 page blocks, 6 menu designs, 33 Telegram commands, 37 staff actions in the inventory, 82 emails and 3 per form, 40 limits.
 
 ## How it fits together
 
@@ -85,17 +85,17 @@ Checked before writing and again after the contracts.
 | --- | --- |
 | C1 | "Requirements and their home"; every fallback below keeps the function, none removes it |
 | C2, C4 | "Own code"; research.md |
-| C3 | research.md, section 5, with the reason for each young or small package; no package outside that list |
+| C3 | research.md, section 5: one complete table of every young or little used package with its reason, for which the owner gives one yes at the go; no package outside section 5 |
 | C5 | technical-direction.md, "shadcn first"; `components/ui` holds shadcn's parts only |
 | C6, C7 | quickstart.md; tasks.md, "The one test round"; the hook in `.claude/hooks`; no automatic check on GitHub besides the search for secrets |
-| C8 | "Who builds what"; roadmap.md, with the exact waits and at most 20 agents per wave |
+| C8 | "Who builds what"; roadmap.md, with the exact waits, the build branch that keeps nobody waiting, and at most 20 agents per wave |
 | C9 | The order of building below; no date is a reason to leave something out |
 | C10 | "How it fits together" |
-| C11 | `packages/theme`, made from the current colours and sizes before any page. Receipts too are written in Tailwind and compiled to one stylesheet per paper size with `@page` (P18) |
+| C11 | `packages/theme`, made from the current colours and sizes before any page. Receipts too are written in Tailwind and compiled to one stylesheet per paper size with `@page` (P18), and mails through react-email's own `Tailwind` with the same theme (P20) |
 | C12 | switch-plan.md |
 | C13, C36 | data-move.md |
 | C14 | One set of workflows for both, admin-api.md |
-| C15 | Folder `shop/`, branch `nextjs-shop` |
+| C15 | Folder `shop/`, branch `nextjs-shop`, and `nextjs-shop-build` in front of it while the parts are built |
 | C16 | Emergency changes go to `release` and are taken over in the new shop the same day |
 | C17 | Lettermint sends; the mailbox's own records stay |
 | C18 | events-and-messages.md, "Channel for a customer" |
@@ -103,14 +103,14 @@ Checked before writing and again after the contracts.
 | C20 | data-model.md, "How long data stays" |
 | C21 | `review_request`, `message_refusal`, notice in the checkout |
 | C22 | Findings are listed per review and closed before the next step |
-| C23, C24 | Open questions for the owner are only the five under "What only the owner can give" |
+| C23, C24 | The questions for the owner are only the two lists under "What only the owner can give", asked in one go |
 | C25 | admin-api.md; pages and widgets inside Medusa's dashboard |
-| C26 | Bun images, `bunfig.toml`; no tool needs Node.js; Vitest, Playwright and k6 ran on Bun on 26 December |
+| C26 | Bun images, `bunfig.toml`; no tool of the shop needs Node.js. Vitest, k6 and Playwright with Chromium ran on Bun on 26 December; Playwright's WebKit did not get that far, see "Not proven yet". Uptime Kuma, a ready program on the second server, runs on Node.js in its own container: a question to the owner |
 | C27 | `shop/CLAUDE.md`; gitleaks before every push. All texts say "je", also the legal pages, the cookie notice and the cookie list |
 | C28 | Four consent signals to Tag Manager; no link between Analytics and Ads |
 | C29, C37 | No trials; the money checks open the final round, and "Not proven yet" names the rest |
 | C30 | `review`, with the order line for a real buyer |
-| C31 | Only Google Analytics counts visitors |
+| C31 | Only Google Analytics counts visitors. Clarity records visits after a yes to statistics and counts nothing for the shop ([owner-constraints.md](owner-constraints.md)) |
 | C32 | The branch is added to the existing history |
 | C33 | `settle-payment`, M3 |
 | C34 | Start values of `setting` |
@@ -166,7 +166,7 @@ shop/
 │   └── theme/                 Tailwind theme and fonts
 ├── tests/
 │   ├── browser/               one folder per part, pages/ and fixtures shared
-│   ├── carts/                 the 100 example carts with today's amounts
+│   ├── carts/                 the 112 example carts with today's amounts
 │   └── load/
 └── infra/                     Dockerfiles, local compose, PostgreSQL with pgBackRest, release and restore scripts
 ```
@@ -180,7 +180,7 @@ One small group builds this first, because everything else stands on it. The exa
 | Step | What | Waits for |
 | --- | --- | --- |
 | F1 | Folder, Bun workspaces, configuration, `shop/CLAUDE.md`, local start with one command | |
-| F2 | `packages/shared` and `packages/money`, with the 100 example carts written from the current code | F1 |
+| F2 | `packages/shared` and `packages/money`, with the 112 example carts written from the current code | F1 |
 | F3 | `packages/theme`, all shadcn components, header, footer, basic page | F1 |
 | F4 | Modules `dish`, `choices`, `packages`, `pickup`, `coupons`, `points`, `orders`, `payments`, `ledger`, `system`, `staff`, `people`, `reviews`, `requests`, `telegram`, `printing`, `documents`, with their tables and links. Of `printing`, `documents`, `people`, `reviews`, `requests` and `telegram` only the tables; the work belongs to their parts | F2 |
 | F5 | Hooks and cart workflows | F4 |
@@ -202,7 +202,7 @@ F3, F10 and F11 run next to F2 to F9. The second reading starts when F7 is done;
 | Lists instead of shared files | Commands, dashboard pages, page blocks, jobs, mail templates and settings are each one file in a folder, so adding one changes no other file |
 | Contracts first | A change to a contract is made in the document, announced, and applied everywhere in the same merge |
 | Tests with the code | Unit tests next to it, browser tests in the part's own folder. Written, not run |
-| Merging | The lead reads every branch and merges it into `nextjs-shop` |
+| Merging | The lead reads every branch and merges it into `nextjs-shop-build` as soon as it is read; a wait is met there. From there it goes to `nextjs-shop`, for the first time after the last reading of the money part (P02-T062) |
 
 ## Requirements and their home
 
@@ -247,7 +247,7 @@ What was searched and refused, with numbers, is in [research.md](research.md).
 | Own code | Reason in one line |
 | --- | --- |
 | Mollie provider and payment table | No plugin handles an order that is not paid yet; the biggest has 33 stars |
-| Provider for Algolia | Medusa's Search Module has an official way to write one, and none is ready. Synonyms, word parts and best-seller order fit in it ([research.md](research.md)) |
+| Provider for Algolia | Medusa's Search Module has an official way to write one, and none is ready. Synonyms, Algolia's own splitting of Dutch compound words and best-seller order fit in it ([research.md](research.md)) |
 | `packages/money` | Medusa divides and rounds discounts differently, which moves cents and VAT |
 | Pickup times and bookings | Medusa has none |
 | Choice groups with conditions | Medusa's guide has only required text fields |
@@ -256,9 +256,11 @@ What was searched and refused, with numbers, is in [research.md](research.md).
 | Points history | The official example stores one total, without expiry or pending points |
 | Cancel, refund and order steps around Medusa's | Medusa cancels also when the refund failed, and has no kitchen states |
 | VAT provider | Medusa's rates have no start date |
+| Safety nets after a failed event | Medusa's bus tries an event once, or as often as we set, and then forgets it ([events-and-messages.md](contracts/events-and-messages.md#when-a-listener-fails)) |
+| Putting a wrong step right | Medusa has no action for it, and our states, cash and points are ours |
 | Tax report and amount rows | Medusa's refunds have no VAT, and it has no report |
 | Roles and action log | Medusa's own are paid |
-| Dashboard pages | Medusa has no pickup board, printing, reports, requests or points |
+| Dashboard pages | Medusa has no pickup board, printing, reports, requests or points. Its own screens for price lists are used, with widgets for what they lack, and its pages for promotions with our list and form in them; the plans of P10 and P21 give the reason per screen |
 | Telegram commands and cards | The rules are this shop's; grammY does the transport |
 | Print queue | The connector in the shop must keep working unchanged |
 | Lettermint, Bird, sign-in link and old-password providers | Thin; Medusa has none for them |
@@ -274,16 +276,37 @@ What was searched and refused, with numbers, is in [research.md](research.md).
 | Staff sign-in for Payload | Worked, with the way in content.md | Final round | |
 | Print connector | Printed once, `uncertain` after a stop, wrong key refused | Final round | Our route changes, never the connector |
 | Page addresses with a slash next to machine addresses without | Not finished | Final round, and visible at once when the site is started | `proxy.ts` handles the machine addresses itself |
+| WebKit (Safari) in the browser tests | Playwright with Chromium ran on Bun; WebKit was not confirmed | Final round, at the first browser test | The lead walks through the same 14 flows by hand in Safari on a real iPhone and a Mac, and writes the result per flow in the report |
+| Dokploy: the order "stop first", going back by itself, starting again after a normal stop, and running a command through its API | Read in its documentation and in the source of 0.32.0; nothing was run | Final round, part 13 | Our release script stops, starts and goes back itself, step by step |
+| From `test` to `live`, with the first release | Text only | Final round, part 13, with invented data and the keys of test accounts; the same steps without the change in both rehearsals | The step is fixed and practised again before the owner gives the date |
+| Restart button and `restart-watch.ts` | Text only | Final round, part 13 | Restarting through Dokploy's own panel, by the lead |
+| A photo above 10 MB through the site | Read: Next.js cuts it off only where a proxy runs | Final round, with a photo of 19 MB | `experimental.proxyClientMaxBodySize` goes to 21 MB |
+| pgBackRest: a scratch restore that sends nothing back | Read: `--archive-mode=off` is an option of its `restore` command | Final round, with the restore test | The scratch database starts with `archive_mode=off` in its own settings file |
 | Design in Tailwind | Theme made from the current values; no page compared yet | The owner looks at pages as they finish | The theme is adjusted |
 | Server: memory, load, bad version, restore | Nothing on Linux yet | Final round | Limits are changed; a larger server is the owner's choice |
 
 ## What only the owner can give
 
-1. The bookkeeper's three answers (date for VAT, VAT on deposits, receipt or invoice), before F2 is finished if possible; until then today's rules count.
-2. The shop's VAT number, before the receipts are shown to customers.
-3. The Bird account and key, and the Postcode.eu key, before the final round.
-4. The word for working on the server and with DNS, for a copy of the live data, for the date of the switch and for every deploy.
-5. Google connected once more, with the extra permission for Merchant Center, and the new return address added at Google. Before the first rehearsal.
+Asked once, together (L005). Nothing else is a question to the owner.
+
+**At the go, in writing.** Without an answer to 1, 3 and 4 the building does not start.
+
+| # | Question | What we advise |
+| --- | --- | --- |
+| 1 | Two of the 112 example orders, 84 and 85, get other VAT cents than today: at most two cents per rate. The total that the customer pays stays the same. The old shop puts the VAT at the wrong rate there. The exact amounts are in [differences.md](differences.md) | Yes |
+| 2 | The lines with **Your choice** in [differences.md](differences.md): do you want one of them differently? | As written. No answer means as written |
+| 3 | Six packages and ten parts of Medusa, Payload and shadcn are young or little used. The complete list with the reason per package is in [research.md](research.md#every-young-or-little-used-package-c3). One yes for the whole list? | Yes. Most are the makers' own packages for services you chose |
+| 4 | Uptime Kuma, the program that watches the shop, is ready made and runs on Node.js, in its own container on your second server. Everything of the shop itself runs on Bun. May it stay? | Yes. It is no part of the shop, and it is the most used one. Otherwise we write a small check ourselves |
+
+**Later, each before its moment.**
+
+| # | What | Needed before |
+| --- | --- | --- |
+| 5 | The bookkeeper's three answers: the date for VAT, VAT on deposits, receipt or invoice | The money part is finished, if possible. Until then today's rules count |
+| 6 | The shop's VAT number | The first rehearsal, because every receipt shows it |
+| 7 | The Bird account and key, and the Postcode.eu key | The final round |
+| 8 | Google connected once more, with the extra permission for Merchant Center, and the new return address added at Google | The first rehearsal. The evening takes the connection over |
+| 9 | The word for working on the server and with DNS, for a copy of the live data, for the date of the switch, for the one real order on the evening, and for every deploy | Each of these steps |
 
 ## Verification and Acceptance
 

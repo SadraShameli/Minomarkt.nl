@@ -23,7 +23,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Done when: each package can be imported by its name from an app, and a file of `packages/shared` by its path
 - [ ] **P01-T004** [P] Write the three modes, with their unit tests.
   - Files: `packages/shared/src/mode.ts`, `packages/shared/src/mode.test.ts`
-  - Holds: the table "Three modes" of the plan as one typed map; `ShopMode` with `local`, `test` and `live`; `mayLeave(service, receiver?)`; without a mode the answer is that of `test`
+  - Holds: the table "Three modes" of the plan as one typed map; `ShopMode` with `local`, `test` and `live`; `mayLeave(service, receiver?)`; the two services `key-check` and `google-sign-in` that `test` allows; a live key of Mollie that is never used in `test`; without a mode the answer is that of `test`
   - Waits for: P01-T003
   - Done when: every cell of the table has a test
 
@@ -46,9 +46,9 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Done when: both addresses give a file for a small page, and an address outside the shop is refused
 - [ ] **P01-T008** [P] Make the addresses for alive and state.
   - Files: `apps/medusa/src/api/internal/state/route.ts`, `apps/medusa/src/jobs/worker-state.ts`, `apps/web/src/app/internal/{alive,state}/route.ts`, `infra/docker/health.sh`
-  - Holds: alive says only that the program runs; state gives commit, database and Redis; the job `worker-state` with the worker's commit in Redis every minute, with an end after 3 minutes, without `defineJob` so that it also runs while jobs are stopped; the health script asks alive, never state, and uses Bash only, as sadra.nl does, because the Bun image has no `curl`
+  - Holds: alive says only that the program runs; state gives commit, mode, database and Redis; the job `worker-state` with the worker's commit and mode in Redis every minute, with an end after 3 minutes, without `defineJob` so that it also runs while jobs are stopped; the health script asks alive, never state, and uses Bash only, as sadra.nl does, because the Bun image has no `curl`
   - Waits for: P01-T005, P01-T006, P01-T007
-  - Done when: a stopped database changes the state and never the health of a program, the worker's commit is known without a route, and without the key nobody learns anything
+  - Done when: a stopped database changes the state and never the health of a program, the worker's commit and mode are known without a route, and without the key nobody learns anything
 
 ## Local start
 
@@ -59,8 +59,9 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Done when: both start healthy and keep their data after a stop
 - [ ] **P01-T010** [P] Write the local gateway.
   - Files: `infra/local/gateway.ts`, `infra/local/certificate.ts`
+  - Holds: `x-forwarded-proto: https` on every request to Medusa and the site, because Medusa sends its secure session cookie only then
   - Waits for: P01-T001
-  - Done when: site and dashboard open on `https://localhost`, and live connections and the reload of Next.js pass through
+  - Done when: site and dashboard open on `https://localhost`, someone can sign in at the dashboard and stays signed in, and live connections and the reload of Next.js pass through
 - [ ] **P01-T011** [P] Write the invented data.
   - Files: `infra/start-data/data/{dishes,choices,packages,terms,customers,orders,settings,pages,requests}.ts`, `infra/start-data/data/photos/`
   - Holds: enough of every kind to see every state: all choice kinds with a condition, both VAT rates, deposit, preorder, offer, stock, switched off, the four package rules, every order state, guest and customer, all three forms; addresses that end in `example.test`, numbers from a range that nobody has; photos that are drawn or free to use
@@ -124,12 +125,18 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Waits for: P01-T016, P01-T017, P01-T018, P01-T019, P01-T020
   - Done when: without the lead's file it refuses, and a flow without a test makes it red
 
+- [ ] **P01-T024** [P] Write the watcher for a restart.
+  - Files: `infra/docker/restart-watch.ts`, `infra/docker/restart-watch.test.ts`
+  - Holds: the plan's "Restarting": writes `restart:started:<program>` at the start with the id it found; looks every 10 seconds at `restart:wanted`; stops with `SIGTERM` when the mark is new and the program before it has started with that id; does nothing without Redis, and tries again
+  - Waits for: P01-T001
+  - Done when: the tests cover the first, second and last program, a mark that is older than the start, a program that does not come back, and a second press during a restart
+
 ## Images
 
 - [ ] **P01-T022** [P] Write the images.
   - Files: `infra/docker/shop.Dockerfile`, `infra/docker/render.Dockerfile`
-  - Holds: `oven/bun:1.5.0-slim` in every stage; packages first and code after, so layers are kept; the step `make-files` before the programs are built, with its results in the image; own user without rights; the health script; the commit as a label and setting; Chromium and the fonts only in `render`
-  - Waits for: P01-T008
+  - Holds: `oven/bun:1.5.0-slim` in every stage; packages first and code after, so layers are kept; the step `make-files` before the programs are built, with its results in the image; own user without rights; the health script; start commands of `web`, `medusa` and `worker` that load `restart-watch.ts` first; the commit as a label, as a setting and as Next.js' `deploymentId`; Chromium and the fonts only in `render`
+  - Waits for: P01-T008, P01-T024
   - Done when: no stage starts from a Node.js image, no build argument holds a secret or address, and one image starts as `web`, `medusa` and `worker`
 - [ ] **P01-T023** [P] Let GitHub Actions build them.
   - Files: `.github/workflows/shop-images.yml`
@@ -145,7 +152,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 | Then | T003, T009, T010, T013, T014, T019, T020 |
 | Then | T004, T011, T015, T017, T018 |
 | Then | T005, T006, T007 |
-| Then | T008, T012 |
+| Then | T008, T012, T024 |
 | Then | T016, T022 |
 | Last | T021, T023 |
 

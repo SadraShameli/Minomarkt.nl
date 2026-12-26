@@ -8,13 +8,15 @@
 | The staff address | Medusa | Only `/app`, `/admin`, `/auth/user`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa` and `/auth/verification`: the ones Medusa's dashboard calls |
 | Inside the server's network | Medusa's `/store`, `/auth/customer` and `/internal`, the site's `/internal`, the render container, PostgreSQL, Redis | Nothing |
 
+**Only what is in this table passes.** The server in front (Dokploy's own proxy) gets the list of paths for the staff address from `infra/release/applications.ts` (P29-T015) and answers 404 for everything else, before Medusa sees it. That matters for `/static`: Medusa serves that folder before our own checks (read in `express-loader.js`). `/store`, `/internal`, `/hooks`, `/health` and `/static` are never on that list.
+
 The real staff address is not written in this public repository. Every internal address, with who builds and who uses it, is in [between-parts.md](between-parts.md#internal-addresses). Medusa's `/hooks/*` and `/cloud/*` are closed, and so is every address without a rule.
 
 Addresses on the staff address that are ours stand under `/admin/shop`, also the live connection (`/admin/shop/live`) and the return from Google (`/admin/shop/google/callback`). There is no `/live`.
 
 ## Addresses for machines
 
-The site passes these on to Medusa, except the ones that say "answered by the site", with a **rewrite in the site's proxy, never a redirect**: the print connector refuses redirects, and Mollie, Telegram and Brevo should not need a new address if we go back. The body reaches Medusa unchanged.
+The site passes these on to Medusa, except the ones that say "answered by the site", with a **rewrite in the site's proxy, never a redirect**, and with the two headers of [store-api.md](store-api.md#who-talks-to-whom) set by the site itself: the print connector refuses redirects, and Mollie, Telegram and Brevo should not need a new address if we go back. The body reaches Medusa unchanged.
 
 | Address on the shop | From | Proof | Answer | Part |
 | --- | --- | --- | --- | --- |
@@ -23,7 +25,7 @@ The site passes these on to Medusa, except the ones that say "answered by the si
 | `GET /print/receipt-<paper>.css` | Print connector, through the address in the claim's answer | None needed, holds only styling | `text/css`, on the shop's own address. `<paper>` is `thermal` or `a4` | P18 |
 | `POST /wp-json/mino/v1/telegram/webhook/<channel>` | Telegram | Telegram's secret header | 200 after the message is saved; 200 without work for an unknown channel; 401 for a wrong secret | P17 |
 | `POST /wp-json/mino/v1/newsletter/brevo?token=` | Brevo | The secret in the address, as now | 200; 401 for a wrong secret; 503 when storing failed, so Brevo sends it again | P22 |
-| `POST /api/mail-events` | Lettermint | Lettermint's signature | 200 | P04 |
+| `POST /api/mail-events` | Lettermint | Lettermint's signature over the unchanged body, so its rule keeps the raw body (`preserveRawBody`, P03) | 200 | P04 |
 | `POST /api/afmelden?` | Mail programs, with one click | The key in the address | 200. Answered by the site | P20 |
 | `GET /api/shop-check` | Uptime Kuma | A key in the header | "Good" or "not good" per part, without numbers or names. Answered by the site, which asks Medusa's `/internal/check` | P29 |
 
@@ -47,6 +49,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/cart/` | Cart | P12 |
 | `/afrekenen/` | Checkout | P13 |
 | `/afrekenen/order-received/<number>/?key=`, `/afrekenen/order-pay/<number>/?key=` | Private order page and pay link, as in old messages | P13 |
+| `/afrekenen/testbestelling/?code=` | The owner's own test order while ordering is off: one button, then the menu. Another code or an old one shows the ordinary text that ordering is off. Never in Google | P13 |
 | `/afrekenen/order-received/<number>/bon/?key=` | The receipt as PDF | P18 |
 | `/account/`, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/`, `/account/voorkeuren/`, `/account/loyaliteit/`, `/account/verlanglijst/`, `/account/adres/` | Account | P14 |
 | `/account/wachtwoord-vergeten/` (as now; `/account/lost-password/` goes there with its parameters), `/account/link/open`, `/account/link/`, `/account/google/`, `/account/opnieuw/` | Password, where a link in a mail arrives (it moves the code into a cookie), the page after it, return from Google, order again from a link | P14 |
@@ -60,7 +63,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/admin` | Payload, for the owner | P06 |
 | `/staff/start`, `/staff/callback`, `/staff/leave` | Hand-over between dashboard and Payload | P06 |
 | `/voorbeeld/<collection>/<id>/`, `/voorbeeld/?code=` | Preview of a page or article; of a dish or package, only with the owner's session or a preview code; never cached | P06 |
-| `/api/<collection>/...` of Payload | One published photo by its name is open to everyone. Everything else only for the owner | P06 |
+| `/api/<collection>/...` of Payload | One published photo by its name is open to everyone. Everything else only for the owner. `/api/media` stands outside the `matcher` of `proxy.ts`: where a proxy runs, Next.js keeps only the first 10 MB of a body and cuts off the rest without an error (read in `body-streams.js`), and a photo may be 20 MB | P06 |
 | `/api/requests/challenge`, `/api/requests/start` | Spam check of the forms | P22 |
 | `/api/measuring/refusal` | Refusing statistics | P26 |
 

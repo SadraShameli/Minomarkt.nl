@@ -31,3 +31,6 @@ The reviewer ticks a line when the documents answer it. A tick says nothing abou
 
 - [ ] CHK015 Are all five lines of "Measuring slow pages" in a task, by their exact names? [T012, T022, T023]
 - [ ] CHK016 Does measuring stop by itself in every case? [T022]
+- [ ] CHK017 Is it said what the first release checks, where, and what happens when it fails? [plan "The first release", T016]
+- [ ] CHK018 Does every application have its order of stopping and starting, and its way back? [plan "Saving", T015]
+- [ ] CHK019 Is it said which paths the staff address lets through, and who closes the rest? [plan "What the staff address lets through"]

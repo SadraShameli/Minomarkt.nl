@@ -14,10 +14,10 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: base for FR-042 (P28)
   - Waits for: P02-T010
   - Done when: also Medusa's own soft delete of such a row is refused
-- [ ] **P03-T003** **Writing the log.** `modules/staff/access/log.ts`, `workflows/access/log-action.ts` with the step `logAction`, `log.test.ts`. Schema of details per action, key per action so a repeat writes one row, `failed` when the workflow fails, a view once per person, subject and 10 minutes.
+- [ ] **P03-T003** **Writing the log.** `modules/staff/access/log.ts`, `workflows/access/log-action.ts` with the step `logAction`, `log.test.ts`. Schema of details per action, key per action so a repeat writes one row, `failed` when the workflow fails, a view once per person, subject and 10 minutes. The step also queues the line in the topic "Log" (`staff_log`, one per chat) for the actions that the plan names, through `queueMessage` of P04, called by its path.
   - Lines: base for FR-042 (P28)
   - Waits for: P03-T001, P03-T002, P02-T010
-  - Done when: a detail outside the schema, such as an email address, is refused in the test, and the five results can all be written
+  - Done when: a detail outside the schema, such as an email address, is refused in the test, the five results can all be written, and each action that the plan names queues one line per chat, also when the workflow is repeated
 - [ ] **P03-T004** **One check for a person.** `modules/staff/access/require-staff.ts` with `requireStaff` and `requireRole`, `require-staff.test.ts`, `api/admin/shop/me/route.ts`. The seven steps of the plan, in that order, read from the database every time.
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T001, P03-T003, P02-T010
@@ -29,18 +29,18 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group B: Addresses
 
-- [ ] **P03-T005** **Rules and their files.** `api/rules/types.ts`, `api/rules/index.ts`, `api/rules/access.ts`, and one empty file per part: `money.ts`, `catalogue.ts`, `menu.ts`, `cart.ts`, `checkout.ts`, `account.ts`, `search.ts`, `staff-orders.ts`, `telegram.ts`, `printing.ts`, `reports.ts`, `messages.ts`, `customers.ts`, `requests.ts`, `pages.ts`, `menu-designs.ts`, `findability.ts`, `measuring.ts`, `google.ts`, `settings.ts`, `running.ts`, `content.ts`, `live.ts`, `mail-events.ts`. After the merge each file belongs to its part.
+- [ ] **P03-T005** **Rules and their files.** `api/rules/types.ts`, `api/rules/index.ts`, `api/rules/access.ts`, and one empty file per part: `money.ts`, `catalogue.ts`, `menu.ts`, `cart.ts`, `checkout.ts`, `account.ts`, `search.ts`, `staff-orders.ts`, `telegram.ts`, `printing.ts`, `reports.ts`, `messages.ts`, `customers.ts`, `requests.ts`, `pages.ts`, `menu-designs.ts`, `findability.ts`, `measuring.ts`, `google.ts`, `settings.ts`, `running.ts`, `content.ts`, `live.ts`, `mail-events.ts`. After the merge each file belongs to its part. The type of a rule has `body?: { sizeLimit?, preserveRawBody? }`.
   - Lines: base for FR-067 and FR-069
   - Waits for: P03-T001
   - Done when: a part opens an address by changing only its own file, and two rules for one address stop the start with a clear error
-- [ ] **P03-T006** **Medusa's own addresses.** `api/rules/medusa-admin.ts`, `medusa-store.ts`, `medusa-auth.ts`, `rules.test.ts`. The two tables of the plan and the list "Open, Medusa's own" of store-api.md. Everything else under `/store` and all of `/auth/customer/*` is in the written closed list.
+- [ ] **P03-T006** **Medusa's own addresses.** `api/rules/medusa-admin.ts`, `medusa-store.ts`, `medusa-auth.ts`, `rules.test.ts`. The two tables of the plan and the list "Open, Medusa's own" of store-api.md. Everything else under `/store`, all of `/auth/customer/*`, and Medusa's own exports and imports are in the written closed list.
   - Lines: base for FR-067 and FR-069
   - Waits for: P03-T005
   - Done when: the test walks through every route file of the installed Medusa and fails when an address is in neither the open list nor the written closed list, so an update shows its new addresses
-- [ ] **P03-T007** **The middleware.** `api/middlewares.ts`, `middlewares.test.ts`. Cleans the address, checks `x-site-key` in constant time for `/store` and `/internal`, keeps `/auth/customer/*` closed also with that key, calls `requireStaff`, applies rule and limit, refuses switching off the second step, answers 404 for every address without a rule, and keeps Medusa's own error handler.
+- [ ] **P03-T007** **The middleware.** `api/middlewares.ts`, `middlewares.test.ts`. Cleans the address, checks `x-site-key` in constant time for `/store` and `/internal`, keeps `/auth/customer/*` closed also with that key, calls `requireStaff`, applies rule and limit, runs `requireCustomer` before every address under `/store/customers/me`, turns `body` of a rule into Medusa's `bodyParser` for that address, refuses switching off the second step, answers 404 for every address without a rule, and keeps Medusa's own error handler.
   - Lines: base for FR-067 and FR-069
-  - Waits for: P03-T003, P03-T004, P03-T006, P03-T010
-  - Done when: the tests cover double slashes, capitals, encoded letters, `HEAD`, a question part, an unknown address a plugin's address outside `/admin`, and `/auth/customer/*` with the right site key
+  - Waits for: P03-T003, P03-T004, P03-T006, P03-T010, P03-T027
+  - Done when: the tests cover double slashes, capitals, encoded letters, `HEAD`, a question part, an unknown address, a plugin's address outside `/admin`, `/auth/customer/*` with the right site key, an old token of a customer on `/store/customers/me` and on its addresses, a body of 1 MB on an address with and without its own limit, and a raw body that stays the same to the letter
 
 ## Group C: Limits
 
@@ -48,10 +48,10 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: all 40 in the table "The 40 limits" of [plan.md](plan.md): Ajax nonce, Ajax bundle, Ajax coupon, Ajax cart, Checkout submit, Product review, Site form, Form start, Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Login ip, Login user, Lost password ip, Lost password identifier, Register ip, Google sign in ip, Reorder, Reorder click, Magic link ip, Magic link email, Email change, Magic link ip day, Account mail total, Staff password mail, Chat webhook volume, Chat webhook auth fail, Product options, Postcode, Newsletter webhook, Newsletter invite, Newsletter invite total, Pickup slots, Admin interaction, Admin personal data, Measuring refusal, Own search, Menu files, Page password
   - Waits for: nothing
   - Done when: the test compares every number and "without counter" with the inventory
-- [ ] **P03-T009** **Visitor and counter.** `api/limits/visitor.ts`, `visitor.test.ts`, `api/limits/count.ts`, `count.test.ts`. `countAttempt`, `isReached`, hashed subjects, IPv6 by its first 64 bits, Redis away as the column says, one report per limit and minute.
+- [ ] **P03-T009** **Visitor and counter.** `api/limits/visitor.ts`, `visitor.test.ts`, `api/limits/count.ts`, `count.test.ts`. `countAttempt`, `isReached`, hashed subjects, IPv6 by its first 64 bits, Redis away as the column says, one report per limit and minute. Without a trusted visitor address the count of that caller stands apart, never in one shared count.
   - Lines: FR-067
   - Waits for: P03-T008
-  - Done when: the tests cover the last allowed try, the first refused one, the end of the period, Redis away for one limit of each kind, and an IPv4 address written as IPv6
+  - Done when: the tests cover the last allowed try, the first refused one, the end of the period, Redis away for one limit of each kind, an IPv4 address written as IPv6, and ten wrong Telegram secrets from one address that leave another address free
 - [ ] **P03-T010** **Counting by address.** `api/limits/apply.ts`, `apply.test.ts`. Counts every limit that says "By address". `Login ip`, `Login user` and `Chat webhook auth fail` count only wrong tries. `Reorder click` answers with the first answer. Refused is 429 with `too_many_attempts` and the time to wait. A refresh that a dashboard page makes by itself is not counted under `Admin personal data`.
   - Lines: FR-067, and the 30 limits with "By address" in the plan's table
   - Waits for: P03-T005, P03-T009
@@ -81,7 +81,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 - [ ] **P03-T015** **One layout per role.** `modules/staff/access/layouts.ts`, `layouts.test.ts`, `api/admin/layouts/[zone]/configuration/route.ts`. The ten sections of the order page come from P16's rules file and are hidden for both roles.
   - Lines: base for FR-039 (P28)
   - Waits for: P03-T004, P03-T005
-  - Done when: the parts under "What staff see" are hidden per role and a personal layout cannot be saved
+  - Done when: the parts under "What staff see" are hidden per role, no button for an export or import of Medusa is left, and a personal layout cannot be saved
 - [ ] **P03-T016** [P] **Text files of the dashboard.** `admin/i18n/index.ts`, `admin/i18n/access.ts`, and one empty file per part with dashboard pages: `content.ts`, `catalogue.ts`, `orders.ts`, `telegram.ts`, `printing.ts`, `reports.ts`, `messages.ts`, `customers.ts`, `requests.ts`, `google.ts`, `settings.ts`. Dutch is the default. Holds the missing Dutch line of Medusa's second-step screen.
   - Lines: base for FR-039 (P28)
   - Waits for: nothing
@@ -112,7 +112,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: base for FR-055 (P23) and the settings of P28
   - Waits for: nothing
   - Done when: the tests cover a changed letter, another main key, and an empty value
-- [ ] **P03-T022** **Reading.** `modules/system/settings/read.ts`, `read-at-start.ts`, `read.test.ts`, `api/store/shop/settings/route.ts`. `readSettings(group, { fresh? })` and `readKey(group, name)` work without a container, so a provider can call them. The site gets `SiteSettings`: the table "Settings for the site" of store-api.md, with the list in use from P15's `readSearchList`.
+- [ ] **P03-T022** **Reading.** `modules/system/settings/read.ts`, `read-at-start.ts`, `read.test.ts`, `api/store/shop/settings/route.ts`. `readSettings(group, { fresh? })` and `readKey(group, name)` work without a container, so a provider can call them. The site gets `SiteSettings`: the table "Settings for the site" of store-api.md, with the list in use from P15's `readSearchList`, and the code of the welcome offer only while that offer is on, valid and has a coupon.
   - Lines: same
   - Waits for: P03-T021, P02-T004, P02-T010
   - Done when: an unknown or missing field gives the start value, and the test proves that no field outside that table and no closed key leaves through the site's address; a key that cannot be read raises `keys_unreadable` once a day per service
@@ -131,7 +131,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: FR-040, FR-067
   - Waits for: P03-T010, P03-T013
   - Done when: stories 2 and 3 are followed step by step
-- [ ] **P03-T026** [P] **Closed addresses.** `shop/tests/browser/access/closed.spec.ts`: calls every address of the closed lists as nobody, customer, staff and owner; Telegram and printer proofs.
+- [ ] **P03-T026** [P] **Closed addresses.** `shop/tests/browser/access/closed.spec.ts`: calls every address of the closed lists as nobody, customer, staff and owner; Telegram and printer proofs; `/static`, `/store`, `/internal`, `/hooks` and `/health` on the staff address; a request from outside that brings its own `x-site-key` and `x-visitor-ip` on a machine address; Medusa's own exports and imports.
   - Lines: FR-069
   - Waits for: P03-T007, P03-T019, P03-T020
   - Done when: story 4 and part 12 of the final round are covered

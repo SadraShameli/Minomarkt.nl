@@ -55,6 +55,7 @@ One folder per block in `shop/apps/web/src/blocks/<name>/`, with the fields (`co
 | Screen blocks | Product overview, Cart, Checkout, Account dashboard, Welcome offer and Menu board. Such a block gets the whole page and shows the other blocks of that page itself |
 | Known pages | Home, shop, about, contact, catering, articles, menu and the legal pages have a view in `src/views/<name>/` (P23) that places their blocks. Other pages show each block in its plain look |
 | Fields | Every field that today's code has counts, also where the inventory does not name it. The list per block is in the plan of the part that makes it. Every block has "Anchor" |
+| Large photos | Up to 20 MB. They go to `/api/media`, which `proxy.ts` does not touch ([machine-addresses.md](machine-addresses.md#addresses-for-visitors)) |
 | Adding a block, global, plugin or menu design | One file in its folder. `make-lists.ts` of P06 reads the folders and writes the lists before the local start, the image build and the type check |
 
 | Blocks | Part |

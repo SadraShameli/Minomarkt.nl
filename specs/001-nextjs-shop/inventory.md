@@ -30,7 +30,9 @@ A function that is not used today is still built (C1). This list says with which
 | Printing | No station is paired; receipts wait in the queue |
 | Newsletter, search, Google menu, error reports | On |
 
-**Mails that are on:** to the shop: new, cancelled and failed order, payment method switched on. To customers: pickup confirmation, reminder, ready, cancelled, failed order, on hold, refunded, note, new account, new password, confirm email address, review request. **Off:** the shop system's own "received", "completed", "cancelled", "order details" and till receipts, order withdrawal, shipping, stock alerts.
+**Mails that are on:** to the shop: new, cancelled and failed order, payment method switched on; and, read on 26 December 2026, low stock (from 2 left), sold out, sold below stock, new review and review to approve. To customers: pickup confirmation, reminder, ready, cancelled, failed order, on hold, refunded, note, new account, new password, confirm email address, review request. **Off:** the shop system's own "received", "completed", "cancelled", "order details" and till receipts, order withdrawal, shipping, stock alerts.
+
+**On without a switch,** because WordPress or a plugin always sends them: the mails about a request to see or erase data, "password changed", "new user", updates and a technical problem, a report that is ready, the app, and photos made smaller. WordPress updates itself, and so does one plugin. **Could not be read:** the weekly overview of mail; it ends with WordPress either way.
 
 **Not working today, and must work in the new shop:**
 
@@ -42,7 +44,7 @@ A function that is not used today is still built (C1). This list says with which
 
 ## Staff actions
 
-"Staff" means staff and owner. The first rows come from Telegram and count for the dashboard too. The rows from "Refund one dish" on are for the dashboard only; Telegram keeps what it can do today. They come from the requirements or today's rights in WordPress.
+"Staff" means staff and owner. The first rows come from Telegram and count for the dashboard too. The rows from "Refund one dish" on, and the ones that say so, are for the dashboard only; Telegram keeps what it can do today. They come from the requirements or today's rights in WordPress. The three about several orders and a wrong step, and the one about a guest's order, were added on 26 December 2026: today's order screens in WordPress can do them.
 
 | Action | Role | Asks to confirm | Touches personal data |
 | --- | --- | --- | --- |
@@ -59,6 +61,9 @@ A function that is not used today is still built (C1). This list says with which
 | Add an order note | Staff | No | Yes |
 | Change the order status | Staff | No | No |
 | Mark several orders picked up | Staff | Yes | No |
+| Change the status of several orders at once: preparing, ready or not picked up | Staff, in the dashboard only | Yes | No |
+| Cancel several orders at once, with refund | Staff, in the dashboard only | Yes, with the number and the total that goes back | Yes |
+| Put a wrong step right | Owner, in the dashboard only | Yes, with a reason | Yes |
 | Close a pickup day | Owner | Yes | Yes |
 | Reopen a pickup day | Owner | Yes | No |
 | Move an order to another time | Owner | Yes | No |
@@ -75,6 +80,7 @@ A function that is not used today is still built (C1). This list says with which
 | Send an order mail again, or a note to the customer | Staff | No | Yes |
 | Approve or answer a review | Owner | No | Yes |
 | Correct an account or send a password link | Owner | Yes | Yes |
+| Put a guest's order on an account | Owner, in the dashboard only | Yes, with the points that come along | Yes |
 | Set stock numbers, or change a choice for one dish | Owner | No | No |
 | Pair or withdraw a printer station | Owner | Yes | No |
 | Release, retry or cancel a print job | Staff | Only when uncertain | No |
@@ -139,7 +145,7 @@ A function that is not used today is still built (C1). This list says with which
 
 The first three stand under "Shop, company", the Brevo two under "Newsletter", the last two in a plugin.
 
-Fields that were filled in by hand inside the plugin Google for WooCommerce, and local stock sent by hand for single dishes, are read once from the live shop, without changing anything, before P27 is finished (lead's task L004).
+Fields that were filled in by hand inside the plugin Google for WooCommerce, and local stock sent by hand for single dishes, were read from the live shop on 26 December 2026 (lead's task L004): no dish has one and there are no mapping rules, so nothing is lost.
 
 ## Background work
 
@@ -192,17 +198,17 @@ A daily job that was missed may still run within one hour, except on the day of 
 - By SMS: order ready, order delayed; for a guest without email also the confirmation with a link, and a cancellation
 - Account: new account, sign-in link, forgotten password, new email address to confirm, "this was not me" link to the old address, "your password was changed", "your email address was changed"
 - Privacy: confirming a request to see or erase data, and its result
-- To confirm on the live shop: receipt or invoice mail, order on hold, order withdrawal to customer and staff, notices in the WooCommerce phone app, weekly mail overview
+- Looked at on the live shop: receipt or invoice mail (off), order on hold (on), order withdrawal to customer and staff (off), notices in the WooCommerce phone app (one phone is signed in; the app ends with WordPress), weekly mail overview (could not be read; it ends)
 - Other: receipt of the contact form, confirmation of a newsletter signup, stock alert and its confirmation
 
 ## Every email
 
-Read from the test list in the code, which can send each one (79, and three per form). The names are the Dutch ones used there. The live shop still has to show which are switched on; every one that is on gets built.
+Read from the test list in the code, which can send each one (79, and three per form). The names are the Dutch ones used there. Which are on today stands under "Live values", read from the live shop; every one gets built, also the ones that are off (C1).
 
 - **To customers (34):** Afhaalbevestiging; Afhaalbevestiging, contant betalen; Afhaalbevestiging met korting; Afhaalherinnering; Klaar om op te halen; Geannuleerd; Geannuleerd, niet betaald; Beoordeling vragen; Bestelling ontvangen; Bestelling afgerond; Geannuleerd, standaard; In de wacht; Betaling mislukt; Betaallink; Bestelgegevens, betaald; Terugbetaald; Gedeeltelijk terugbetaald; Notitie bij bestelling; Kassabon; Kassabon, terugbetaald; Wachtwoord gewijzigd; E-mailadres gewijzigd; Nieuw account, wachtwoord instellen; Nieuw account, eigen wachtwoord; Nieuw wachtwoord; E-mailadres bevestigen; Inloglink; Nieuw e-mailadres bevestigen; E-mailadres wijzigen: melding aan het oude adres; Nieuwsbrief: aanmelding bevestigen (live verstuurt Brevo deze); Inloglink na afrekenen (no screen of today starts it; it is built); WordPress: inloggegevens; WordPress: nieuw wachtwoord; WordPress: nieuw e-mailadres bevestigen
 - **To the shop's mailbox (16):** nieuwe bestelling; bestelling geannuleerd; bestelling mislukt; nieuw beheeradres bevestigen; beheeradres gewijzigd; nieuw account; terugbetaling mislukt; nieuwsbrief-afmelding verwerken; lage voorraad; uitverkocht; nabestelling; betaalmethode ingeschakeld; Mino Punten-boeking mislukt; Mino Punten-saldo onvoldoende; negatief Mino Punten-saldo; Mino Punten-boeking overgeslagen
 - **Per form (catering, contact, newsletter):** confirmation to the sender, a message to the shop, and a message to the shop when the request is doubtful
-- **From WordPress, WooCommerce or plugins, to check on the live shop (29):** Beheer: WordPress-update mislukt; Beheer: genoemd in een notitie; Beheer: WooCommerce-rapport klaar; Beheer: WooCommerce-app aangemeld; Beheer: afbeeldingen verkleind; Beheer: weekoverzicht van de e-mail; WordPress: gegevens opvragen bevestigen; WordPress: gegevens wissen bevestigen; WordPress: gegevens klaar; WordPress: gegevens gewist; Beheer: gegevensverzoek bevestigd; Beheer: WordPress nieuw account; Beheer: wachtwoord gewijzigd; Beheer: nieuwe beoordeling; Beheer: beoordeling goedkeuren; Beheer: plugins bijgewerkt; Beheer: plugin-update mislukt; Beheer: WordPress bijgewerkt; Beheer: technisch probleem; Kassabon, gedeeltelijk terugbetaald; Annulering aangevraagd; Beheer: annulering aangevraagd; Verzending aangemaakt; Verzending gewijzigd; Verzending verwijderd; Voorraadmelding bevestigen; Voorraadmelding bevestigd; Weer op voorraad; Beoordeling vragen, van WooCommerce
+- **From WordPress, WooCommerce or plugins (29):** Beheer: WordPress-update mislukt; Beheer: genoemd in een notitie; Beheer: WooCommerce-rapport klaar; Beheer: WooCommerce-app aangemeld; Beheer: afbeeldingen verkleind; Beheer: weekoverzicht van de e-mail; WordPress: gegevens opvragen bevestigen; WordPress: gegevens wissen bevestigen; WordPress: gegevens klaar; WordPress: gegevens gewist; Beheer: gegevensverzoek bevestigd; Beheer: WordPress nieuw account; Beheer: wachtwoord gewijzigd; Beheer: nieuwe beoordeling; Beheer: beoordeling goedkeuren; Beheer: plugins bijgewerkt; Beheer: plugin-update mislukt; Beheer: WordPress bijgewerkt; Beheer: technisch probleem; Kassabon, gedeeltelijk terugbetaald; Annulering aangevraagd; Beheer: annulering aangevraagd; Verzending aangemaakt; Verzending gewijzigd; Verzending verwijderd; Voorraadmelding bevestigen; Voorraadmelding bevestigd; Weer op voorraad; Beoordeling vragen, van WooCommerce
 
 All of them have the shop's own look: logo, colours, own letter type, dish photos, order table, contact details and Chamber of Commerce number. In the new shop each also has a plain text version.
 
@@ -221,6 +227,7 @@ The newsletter itself is written and sent in Brevo, with the shop's template the
 - Staff: sales, orders, best-selling dishes, busiest hours, figures per day, order source, payment method, outcome, comparison with earlier periods, cash received and still due
 - Owner: day, week and month with orders, visitors, Google search and Google business profile together
 - On request: points, deposits, preorders, reviews
+- Zoekwoorden, what visitors search for: the words searched most and the words without a result (today the page "User searches" of the search plugin)
 - Standard shop reports: orders, dishes, categories, coupons, customers, stock and tax
 - Downloads: PDF, image and table file
 
@@ -288,9 +295,10 @@ Every block with the fields the owner fills in (26). Every block also has an Anc
 
 ## Fields per kind of content
 
-- **Dish:** Gebruiksaanwijzing, Related Products Title, Related Products Text, Related Products Button, Statiegeld, Voorbestelling, Afhaaldatum voorbestelling, Bestellen kan tot; also name, texts, price, offer price with start and end (the "was" price is calculated, FR-022), product number, weight, stock, photos, categories, tags such as "Pittig", allergens, ingredients, diets, order in the list, hidden from the list, linked extras, price per piece or per kilo
+- **Dish:** Gebruiksaanwijzing, Related Products Title, Related Products Text, Related Products Button, Statiegeld, Voorbestelling, Afhaaldatum voorbestelling, Bestellen kan tot; also name, texts, price, offer price with start and end (the "was" price is calculated, FR-022), product number, weight, stock with an own low limit, at most one per order, and ordering beyond the stock, photos, categories, tags such as "Pittig", allergens, ingredients, diets, order in the list, hidden from the list, linked extras, price per piece or per kilo
 - **Choices of a dish:** Product-opties, Toegewezen optie-groepen, Optie-groep, Overrides per optie, Optie slug, Beschikbaarheid, Toeslag override (€, leeg = erven), Voorraad (leeg = onbeperkt), Label override
 - **Choice group:** Titel, Hulptekst, Selectietype, Verplicht, Min. selecties, Max. selecties (0 = ongelimiteerd), Alleen tonen als groep, bij optie(s), Opties, Label, Toeslag (€), Korte beschrijving, Standaard geselecteerd, Beschikbaar, Allergenen, Gekoppeld ingrediënt
+- **Coupon:** code, percentage or amount, minimum and maximum amount, end date, stands alone, not with offers, only or not for these dishes and categories, only for these email addresses, at most this number of items, times per person and in total (today's fields of WooCommerce; free shipping has no meaning for pickup)
 - **Package:** Subtitel, Omschrijving, Vierkante foto, Producten in dit pakket, Product, Aantal, Prijsmodus, Waarde (percentage of bedrag)
 - **Category:** Soort gerecht, Hier niet tonen, Korte naam op de homepage, Plek op de homepage; also name, text, photo, order
 - **Menu item:** Tekst overzichtslink, Link onderaan submenu, Pakketten in submenu, Menusecties in submenu; also a picture. There are three menus: main, footer and legal
@@ -385,5 +393,6 @@ A page that refreshes itself is not counted by "Admin personal data", so two ope
 
 ## Tools for maintenance
 
-- Commands for: action log, roles, search settings, ranking, rebuild and sync, availability, caches, Telegram commands and webhook, content upgrade, coupons, customer lookup, deposits, both reports, forms, Google menu, legal texts, points correction, expiry and figures, all mails as a test, newsletter signups and template, stock of choices, orders, photos, closing and moving pickup, preorders, print, reminders, review requests, screens as text. Commands that send can also run without sending
-- Measuring slow pages: start, stop, report and export; figures per address, waiting prints and failed jobs
+- Commands for: action log, roles, search settings, ranking, rebuild and sync, availability, caches, Telegram commands and webhook, content upgrade, coupons, customer lookup, deposits, both reports, forms, Google menu, legal texts, points correction, expiry and figures, all mails as a test, newsletter signups and template, stock of choices, orders, photos, closing and moving pickup, preorders, print, reminders, review requests, screens as text, jobs. Commands that send can also run without sending
+- Measuring slow pages: start, stop, report and export; figures per address, waiting prints and failed jobs; also only for requests slower than a chosen time
+- Page to start, stop and remove measurements of slow pages (today "Snelheidsmeting" in wp-admin), with their number and size

@@ -163,6 +163,9 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | Add an order note | P16 |
 | Change the order status | P16 |
 | Mark several orders picked up | P16 |
+| Change the status of several orders at once | P16 |
+| Cancel several orders at once, with refund | P16 |
+| Put a wrong step right | P16 |
 | Close a pickup day | P16 |
 | Reopen a pickup day | P16 |
 | Move an order to another time | P16 |
@@ -179,6 +182,7 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | Send an order mail again, or a note to the customer | P20 |
 | Approve or answer a review | P21 |
 | Correct an account or send a password link | P21 |
+| Put a guest's order on an account | P21 |
 | Set stock numbers, or change a choice for one dish | P10 |
 | Pair or withdraw a printer station | P18 |
 | Release, retry or cancel a print job | P18 |
@@ -467,11 +471,11 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | Account: "your email address was changed" | P20 |
 | Privacy: confirming a request to see or erase data | P20 |
 | Privacy: and its result | P20 |
-| To confirm on the live shop: receipt or invoice mail | P20 |
-| To confirm on the live shop: order on hold | P20 |
-| To confirm on the live shop: order withdrawal to customer and staff | P20 |
-| To confirm on the live shop: notices in the WooCommerce phone app | P20 |
-| To confirm on the live shop: weekly mail overview | P20 |
+| Looked at on the live shop: receipt or invoice mail | P20 |
+| Looked at on the live shop: order on hold | P20 |
+| Looked at on the live shop: order withdrawal to customer and staff | P20 |
+| Looked at on the live shop: notices in the WooCommerce phone app | P20 |
+| Looked at on the live shop: weekly mail overview | P20 |
 | Other: receipt of the contact form | P20 |
 | Other: confirmation of a newsletter signup | P20 |
 | Other: stock alert and its confirmation | P20 |
@@ -533,35 +537,35 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | Per form (catering, contact, newsletter): confirmation to the sender | P20 |
 | Per form (catering, contact, newsletter): a message to the shop | P20 |
 | Per form (catering, contact, newsletter): and a message to the shop when the request is doubtful | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: WordPress-update mislukt | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: genoemd in een notitie | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: WooCommerce-rapport klaar | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: WooCommerce-app aangemeld | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: afbeeldingen verkleind | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: weekoverzicht van de e-mail | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): WordPress: gegevens opvragen bevestigen | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): WordPress: gegevens wissen bevestigen | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): WordPress: gegevens klaar | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): WordPress: gegevens gewist | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: gegevensverzoek bevestigd | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: WordPress nieuw account | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: wachtwoord gewijzigd | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: nieuwe beoordeling | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: beoordeling goedkeuren | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: plugins bijgewerkt | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: plugin-update mislukt | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: WordPress bijgewerkt | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: technisch probleem | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Kassabon, gedeeltelijk terugbetaald | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Annulering aangevraagd | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beheer: annulering aangevraagd | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Verzending aangemaakt | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Verzending gewijzigd | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Verzending verwijderd | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Voorraadmelding bevestigen | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Voorraadmelding bevestigd | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Weer op voorraad | P20 |
-| From WordPress, WooCommerce or plugins, to check on the live shop (29): Beoordeling vragen, van WooCommerce | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: WordPress-update mislukt | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: genoemd in een notitie | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: WooCommerce-rapport klaar | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: WooCommerce-app aangemeld | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: afbeeldingen verkleind | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: weekoverzicht van de e-mail | P20 |
+| From WordPress, WooCommerce or plugins (29): WordPress: gegevens opvragen bevestigen | P20 |
+| From WordPress, WooCommerce or plugins (29): WordPress: gegevens wissen bevestigen | P20 |
+| From WordPress, WooCommerce or plugins (29): WordPress: gegevens klaar | P20 |
+| From WordPress, WooCommerce or plugins (29): WordPress: gegevens gewist | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: gegevensverzoek bevestigd | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: WordPress nieuw account | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: wachtwoord gewijzigd | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: nieuwe beoordeling | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: beoordeling goedkeuren | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: plugins bijgewerkt | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: plugin-update mislukt | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: WordPress bijgewerkt | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: technisch probleem | P20 |
+| From WordPress, WooCommerce or plugins (29): Kassabon, gedeeltelijk terugbetaald | P20 |
+| From WordPress, WooCommerce or plugins (29): Annulering aangevraagd | P20 |
+| From WordPress, WooCommerce or plugins (29): Beheer: annulering aangevraagd | P20 |
+| From WordPress, WooCommerce or plugins (29): Verzending aangemaakt | P20 |
+| From WordPress, WooCommerce or plugins (29): Verzending gewijzigd | P20 |
+| From WordPress, WooCommerce or plugins (29): Verzending verwijderd | P20 |
+| From WordPress, WooCommerce or plugins (29): Voorraadmelding bevestigen | P20 |
+| From WordPress, WooCommerce or plugins (29): Voorraadmelding bevestigd | P20 |
+| From WordPress, WooCommerce or plugins (29): Weer op voorraad | P20 |
+| From WordPress, WooCommerce or plugins (29): Beoordeling vragen, van WooCommerce | P20 |
 | Also sent today, missing in the test list (3): Maak je account aan | P20 |
 | Also sent today, missing in the test list (3): Inloggen op je account | P20 |
 | Also sent today, missing in the test list (3): E-mailadres handmatig terugzetten | P20 |
@@ -588,6 +592,7 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | On request: deposits | P19 |
 | On request: preorders | P19 |
 | On request: reviews | P19 |
+| On request: Zoekwoorden | P19 |
 | Standard shop reports: orders | P19 |
 | Standard shop reports: dishes | P19 |
 | Standard shop reports: categories | P19 |
@@ -709,6 +714,7 @@ The line of a block stands for all its fields in inventory.md, also the ones add
 | Choices of a dish | P10 |
 | Choice group | P10 |
 | Package | P10 |
+| Coupon | P21 |
 | Category | P10 |
 | Menu item | P06 |
 | Quote, partner logo, question, article | P06 |
@@ -851,9 +857,11 @@ The line of a block stands for all its fields in inventory.md, also the ones add
 | Commands for: reminders | P28 |
 | Commands for: review requests | P28 |
 | Commands for: screens as text | P28 |
+| Commands for: jobs | P28 |
 | Measuring slow pages: start | P29 |
 | Measuring slow pages: stop | P29 |
 | Measuring slow pages: report and export | P29 |
 | Measuring slow pages: figures per address | P29 |
 | Measuring slow pages: waiting prints and failed jobs | P29 |
+| Page to start, stop and remove measurements of slow pages | P28 |
 | Commands that send can also run without sending | P28 |

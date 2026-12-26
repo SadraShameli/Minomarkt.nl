@@ -9,7 +9,7 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | Address | On | Does | Part | Used by |
 | --- | --- | --- | --- | --- |
 | `GET /internal/alive` | Site, render | The program runs. Asks no database | P01 | Health check of the containers |
-| `GET /internal/state` | Site, Medusa, render | Commit of the image; whether database and Redis answer | P01 | P29 (release, watching) |
+| `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer | P01 | P29 (release, watching) |
 | `POST /internal/refresh` | Site | Clears cache names, or all of them | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
 | `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload | P06 | P29 |
@@ -21,10 +21,20 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `POST /internal/staff/exchange` | Medusa | A code of the hand-over for person and role | P03 | P06 |
 | `POST /internal/staff/check` | Medusa | Is this person still on, with which role | P03 | P06, at every request of Payload |
 | `GET` and `POST /internal/photos` | Medusa | Where a photo is used; starts `replace-photo` | P06 | P06 in Payload |
+| `POST /internal/order-pass` | Medusa | A code of the owner's test order: does it still work, and until when | P28 | P13 |
 | `GET /internal/check` | Medusa | "Good" or "not good" per part of the shop | P29 | `GET /api/shop-check` on the site |
 | `POST /pdf`, `POST /image` | Render | From HTML or a path of the site itself, with paper size or pixels and scale. Waits for `data-ready`; `data-failed` gives an error with its text. HTML at most 10 MB, answer at most 40 MB, 20 seconds | P01 | P18, P19, P24 |
 
 The worker loads no routes. Its state is the note that the job `worker-state` writes in Redis.
+
+**Restarting the programs.** The site and the worker have no address for it, so it goes through a mark in Redis:
+
+| Key | Written by | Holds |
+| --- | --- | --- |
+| `restart:wanted` | Workflow `restart` (P28) | An own id and the order `worker`, `web`, `medusa`. Ends by itself after 10 minutes |
+| `restart:started:<program>` | Every program at its start (P01) | The id it found at that moment |
+
+Every program looks every 10 seconds, in one file of P01, `shop/infra/docker/restart-watch.ts`, which the start command of the image loads first. A program stops in the normal way when the mark is new to it **and** the program before it in the order has started with that id. The server in front starts it again. So never two stop at the same time, and commands such as `medusa exec` do not watch. When a program does not come back within 5 minutes, the next ones stay up and "Status" says so.
 
 The other addresses: the site's calls to Medusa in [store-api.md](store-api.md), the dashboard in [admin-api.md](admin-api.md), and what the internet can reach in [machine-addresses.md](machine-addresses.md).
 
@@ -48,6 +58,7 @@ Dashboard, Telegram, reports and commands read only through these. Each gets `sc
 | `readStandardReport`, `readTaxReport`, `compareWithMollie` | P19 | `workflows/reports/read/standard/`, `tax.ts`, `mollie.ts` | Name, period, sorting | `ReportView` | Cijfers, Btw, files |
 | `findPeople`, `readPerson`, `readPersonOrders`, `readPointsHistory` | P21 | `workflows/customers/read/find-people.ts`, `person.ts`, `person-orders.ts`, `points-history.ts` | Words; customer id or guest key; page | `PersonForStaff`, orders, entries | Klantgegevens, widgets, Telegram, P28 |
 | `readCoupons` | P21 | `workflows/customers/read/coupons.ts` | State, page | Coupons with state and use | Kortingscodes, Telegram, P28 |
+| `readSearchWords` | P19 | `workflows/reports/read/search-words.ts` | Period of 1 to 90 days | `ReportView`: words searched most, and words without a result | Cijfers, files |
 | `readRequests` | P22 | `workflows/requests/read-requests.ts` | View, form, period, words, page | `RequestForStaff` | Aanvragen, Telegram, P28 |
 | `readStaff`, `readLog` | P28 | `modules/staff/overview.ts`, `log-overview.ts` | Filters, page | Staff with accounts; rows of the log | Medewerkers, Logboek, Telegram |
 | `readStatus` | P28 | `modules/system/status/collect.ts` | None | Jobs, chats, printers, connections | Status, Telegram |
@@ -67,7 +78,7 @@ These read for one screen or one customer and are not shared. They have other na
 
 ## Calls to a part that is not merged yet
 
-Import by path and name, and go on. Nothing is type checked before the final round, so no part waits for these. A part starts when the exact tasks that it waits for are merged. Parts that use P02 are merged into `nextjs-shop` only after P02's last reading (P02-T062). Paths without a folder in front are under `shop/apps/medusa/src/`.
+Import by path and name, and go on. Nothing is type checked before the final round, so no part waits for these. A task starts when the exact tasks that it waits for are merged into `nextjs-shop-build`. Only the step from there to `nextjs-shop` waits for P02's last reading (P02-T062). Paths without a folder in front are under `shop/apps/medusa/src/`.
 
 ### From P01
 
@@ -84,8 +95,11 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `personKeys` | `lib/person-key.ts` | `({ email?, phone? }) => { emailKey?, phoneKey? }`. Not in `packages/shared`, because its key is secret and the browser loads that package |
 | `requireVatRate`, `writePriceChange`, `writeVersion` | `workflows/catalogue/require-vat-rate.ts`, `write-price-change.ts`, `write-version.ts` | Steps for P10 |
 | Points service | `modules/points/service.ts` | `hold`, `finish`, `giveBack`, `earn`, `reverse`, `add`, `expiringBy`, `nextExpiry`, each with a unique key |
-| Pickup service | `modules/pickup/service.ts`, `times.ts` | `take`, `free`, `move`, `giveOrder`, `extend`; one function for days and times, for the list and for the check |
-| `calculateAmounts`, `divideAmount`, `refundAmounts` | `shop/packages/money/src/` | Pure, whole cents |
+| Pickup service | `modules/pickup/service.ts`, `times.ts` | `take`, `keep`, `free`, `move`, `giveOrder`, `extend`; one function for days and times, for the list and for the check. `keep` takes the end of the hold away when the order is received |
+| Coupon service | `modules/coupons/service.ts` | `take`, `use`, `giveBack`. `use` goes from `held` to `used` when the order is received |
+| `sendRefund` | `workflows/refunds/send-refund.ts` | The only function that sends money back. Its own run, never a step inside a cancel |
+| `takeAgain` | `workflows/payments/take-again.ts` | Place, stock, coupon and points once more, for paying again, another way of paying and a late payment |
+| `calculateAmounts`, `divideAmount`, `refundAmounts`, `changeAmounts`, `moveAmounts` | `shop/packages/money/src/` | Pure, whole cents |
 | `coolingOff` | `shop/packages/shared/src/cooling-off.ts` | `(lines) => { answer: CoolingOff, dishes }` |
 
 ### From P03
@@ -97,7 +111,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key)` |
 | `requireCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId }>`. Compares the token with `sessions_valid_after` |
 | `askConfirmation`, `useConfirmation`, `cancelConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines)`; `(scope, person, code) => content` |
-| `logAction` | `workflows/access/log-action.ts` | Step: `{ person, action, subject, result, details, key }` |
+| `logAction` | `workflows/access/log-action.ts` | Step: `{ person, action, subject, result, details, key }`. Also queues the line in the topic "Log" (`staff_log`) |
 | `readSettings`, `readKey` | `modules/system/settings/read.ts` | `(group, { fresh? })`; `(group, name) => { ok, value }` or `{ ok: false, reason }` |
 | `countAttempt`, `isReached` | `api/limits/count.ts` | `(limit, subject) => Promise<{ allowed, waitSeconds }>` |
 | `useConfirmedAction`, `useStaff`, `OwnerOnly` | `admin/components/access/` | For dashboard screens |
@@ -111,9 +125,10 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `queueMessage` | `workflows/messages/queue-message.ts` | Step: `{ kind, subject: { type, id }, values, key, dueAt? } => { id }`, `off` or `no_address` |
 | `raiseAlert` | `workflows/messages/raise-alert.ts` | Step: `(kind, subject, values)`; one row per place |
 | `defineJob` | `lib/jobs/run-job.ts` | `({ name, times, work })` |
-| `listen` | `lib/listen.ts` | `(event, name, handler)` around every subscriber |
+| `listen` | `lib/listen.ts` | `(event, name, handler, { foundBy })` around every subscriber. `foundBy` is the job that finds the work when the listener failed for good, or `none` with the reason |
+| `runJobOnce` | `lib/jobs/run-job.ts` | `(scope, name) => result`: one job once, also while all jobs are stopped. For the command `jobs run` of P28 |
 | Fingerprints | `lib/outside-copy.ts` | Compare, note as sent, note as failed |
-| Sender of an outside service | `outside-copies/<service>.ts`, one file per part | `defineOutsideCopy({ service, send, waits, maximumAge })`; P04 gives the function, the part the file |
+| Sender of an outside service | `outside-copies/<service>.ts`, one file per part | `defineOutsideCopy({ service, send, waits, maximumAge, findMissing? })`; P04 gives the function, the part the file. `findMissing(since)` names the subjects that should have a row and have none |
 | `forgetReceiver` | `workflows/messages/forget-receiver.ts` | `({ email?, phone?, before? })`. Also erases at Lettermint, as far as it allows |
 | `useLive` | `admin/lib/live.ts` | `(kinds, keys)`: reads the changed parts again |
 
@@ -122,6 +137,10 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | Function | Part | Path | Used by |
 | --- | --- | --- | --- |
 | `measure` | P05 | `shop/apps/web/src/lib/measure.ts`: `(event: BrowserEvent) => void`. Keeps events until P26 connects it, and does nothing without consent. `connectMeasure(send)` in the same file connects it | P26 only |
+| `orderPassWorks`, `useOrderPass` | P28 | `modules/system/order-pass.ts`: `(scope, code) => Promise<boolean>`; `useOrderPass` lets it work once | P02 (`place-order`), P13 |
+| `startMeasuring`, `stopMeasuring`, `readMeasurements`, `removeMeasurement`, `measurementFile` | P29 | `shop/packages/observing/src/measuring.ts`; `SpeedMeasurement` of shared-types.md | P28, P29's commands |
+| `showMissingPart` | P05 | `shop/apps/web/src/components/messages/messages.ts`: "Dit onderdeel kon niet worden geladen." with "Pagina vernieuwen", once per page | P11, P15, P26 |
+| `PageBase` | P05 | `shop/apps/web/src/components/frame/page-base.tsx` (P05-T035): everything both outer layouts share, see below | P05, P13 |
 | `forgetMeasuring` | P26 | `shop/apps/medusa/src/workflows/measuring/forget.ts`: `(orderIds)` removes the measuring values of these orders and the visitor token at Algolia | P21 |
 | All functions per event, `openPrivatePage`, `algoliaMeasuring`, half a card in view | P26 | `shop/apps/web/src/features/measuring/index.ts` (P26-T001, merged early) | P11 to P15, P22, P23 |
 | `checkPreviewCode` | P10 | `workflows/catalogue/preview-code.ts` | P11 |
@@ -149,18 +168,21 @@ Files under `features/` without a folder in front are in `shop/apps/web/src/`.
 
 ### Places in the site's frame
 
+The site has two outer layouts: `app/(site)/layout.tsx` (P05) and `app/(checkout)/layout.tsx` (P13). Both put their content inside **one** shared component, `PageBase` of P05. It holds the language, theme and fonts; the place `early` as the first script of the head, so Tag Manager always starts with every choice refused; the place `providers` around everything; the messages; and the places `messagesFromCart` and `consent`. So the checkout has the same cart, coupon, points and cookie choice as the rest, and one line in `slots.tsx` reaches both.
+
 `app/(site)/slots.tsx` starts with every place empty (P05). After that the lead puts one line per part in it. An empty place leaves a working page.
 
 | Place | Filled by |
 | --- | --- |
-| `providers`, around all pages | P11 (visitor), P12 (cart) |
+| `early`, first script in the head, also in the checkout | P26 (`EarlyScript`) |
+| `providers`, around all pages, also the checkout | P11 (visitor), P12 (cart) |
 | `search` | P15 |
 | `cartCount`, `messagesFromCart` | P12 |
 | `account` | P14 |
 | `newsletterForm` | P22 |
 | `menuSections` | P24 |
 | `orderWindow` | P11 |
-| `consent` | P26 |
+| `consent`, also in the checkout | P26 |
 
 ## Who builds what in Medusa
 

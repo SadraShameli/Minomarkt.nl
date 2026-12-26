@@ -59,7 +59,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Done when: a payment with an order is left to `sync-payments`, one without is shown once with amount, time and description
 - [ ] **P29-T009** [P] Write the job that watches the copies.
   - Files: `apps/medusa/src/jobs/backup-check.ts`, `apps/medusa/src/workflows/running/read-backup-state.ts`, `apps/medusa/src/workflows/running/read-backup-state.test.ts`
-  - Holds: every 5 minutes the last change sent; at 06:00 also the last copy, last photo copy and last restore test; the alert `backup_late` once per fault, with what to do
+  - Holds: every 5 minutes the last change sent; at 06:00 also the last copy, last photo copy and last restore test; writes the settings of the group `errors` in Redis again; the alert `backup_late` once per fault, with what to do
   - Lines: FR-083, FR-084
   - Waits for: P29-T005, P04-T002, P04-T007
   - Done when: a change that is not sent for 5 minutes and a copy older than 26 hours both count as "not good"
@@ -86,7 +86,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Done when: an order without a sent message to staff turns it "not good" after 2 minutes, and the answer holds no number, name or address. P28 can show the same state on its page through `read-shop-state`
 - [ ] **P29-T013** [P] Write the check in a browser.
   - Files: `infra/watch/check-shop.ts`, `infra/watch/cart.ts`
-  - Holds: menu, a dish with a required choice, cart, checkout with form and times; when ordering is off or it is closed it looks for that text instead; one cart that is emptied again; no statistics; reports to Uptime Kuma; can also run once from GitHub for a release
+  - Holds: menu, a dish with a required choice, cart, checkout with form and times; when ordering is off or it is closed it looks for that text instead; one cart that is emptied again; no statistics; reports to Uptime Kuma; can also run once from GitHub for a release, at the shop's address or at a server's own address with the shop's host name
   - Lines: FR-084, FR-085
   - Waits for: P01-T007, P11-T031, P12-T023, P13-T020
   - Done when: it never presses the last button, and a second run finds the cart of the first
@@ -101,16 +101,16 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 - [ ] **P29-T015** [P] Describe the applications.
   - Files: `infra/release/{applications,dokploy,make-applications}.ts`, `infra/release/dokploy.test.ts`
-  - Holds: `web`, `medusa`, `worker`, `render`, `postgres`, `redis` and `step`, for live and test; memory limits of the overall plan; process limit; health check; the disks: photos (site and PostgreSQL), database, room for changes that wait to be sent, Redis, files of measuring; "start first" with rollback, but "stop first" for PostgreSQL and Redis; time to stop of 2 minutes for Medusa, longer than a call to Mollie; schedules for the copies, the restore test and the steps of a release; names of settings without values; Dokploy's own alerts for memory and disk
+  - Holds: `web`, `medusa`, `worker`, `render`, `postgres`, `redis` and `step`, for live and test; memory limits of the overall plan; process limit; health check; the disks: photos (site and PostgreSQL), database, room for changes that wait to be sent, Redis, files of measuring; the whole "Update config" for each, because Dokploy fills in nothing once a part of it is given: "start first" with rollback for `web`, `medusa` and `render`, "stop first" with rollback for `worker`, "stop first" for PostgreSQL and Redis; started again after every stop, also a normal one; the list of paths that the staff address lets through, and 404 for the rest; time to stop of 2 minutes for Medusa, longer than a call to Mollie; schedules for the copies, the restore test and the steps of a release; names of settings without values; Dokploy's own alerts for memory and disk
   - Lines: FR-085, FR-086
   - Waits for: P01-T022
-  - Done when: a new server gets all applications from this list, and a question to Dokploy is repeated while a start never is
+  - Done when: `dokploy.test.ts` compares the paths of the staff address with machine-addresses.md and finds `/static`, `/store`, `/internal`, `/hooks` and `/health` closed; `worker` is never started before the old one stopped; a new server gets all applications from this list, and a question to Dokploy is repeated while a start never is
 - [ ] **P29-T016** [P] Write the release and the way back.
   - Files: `infra/release/{release,step,go-back}.ts`, `infra/release/release.test.ts`
-  - Holds: the seven steps of the plan; output without addresses or answers of Dokploy
+  - Holds: the seven steps of the plan; the form `first` of the plan's "The first release", with the check at the new server's address and stopping the programs as its way back; opening every category, dish and package once after the check; `check-shop.ts` of T013 called by its path, `infra/watch/check-shop.ts`, so this task does not wait for the pages; output without addresses or answers of Dokploy
   - Lines: FR-085
-  - Waits for: P29-T006, P29-T013, P29-T015
-  - Done when: with a pretend Dokploy each of the seven steps has a test for its failure, and none of them leaves two commits running
+  - Waits for: P29-T006, P29-T015
+  - Done when: with a pretend Dokploy each of the seven steps has a test for its failure, and none of them leaves two commits running; the form `first` is refused when a last good commit in the mode `live` exists and allowed after any number of runs in `test`, never opens the public address, stops when one program says another mode than the settings, and leaves no program running after a failure
 - [ ] **P29-T017** Start releases from GitHub.
   - Files: `.github/workflows/shop-release.yml`
   - Holds: a merge to `release` that touches `shop/**`, only when `SHOP_LIVE` is `true`; a tag `shop-release-*`; one at a time; Tailscale's action with a key that lives for that run only; GitHub's own machines; a button for the way back once the file is on the default branch
@@ -128,7 +128,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Done when: the tests cover the last day of a year, an order finished in another year than it was made, an open refund, and an equal balance
 - [ ] **P29-T019** [P] Write the clean-up of everything else in Medusa's own tables.
   - Files: `apps/medusa/src/workflows/running/clean-up/{requests,technical,links,carts,people}.ts`, `apps/medusa/src/workflows/running/clean-up/kinds.test.ts`
-  - Holds: the rows of the plan's table and of "How long data stays" that no other part removes; closing requests that nobody touched; the search log after 90 days; signups, stock alerts and privacy requests; `telegram_update`, links, confirmations and sessions after 7 days; carts by `ordering.cartDays` and `ordering.cartDaysAccount`
+  - Holds: the rows of the plan's table and of "How long data stays" that no other part removes; closing requests that nobody touched; the search log after 90 days; signups, stock alerts and privacy requests; `telegram_update`, links, confirmations and sessions after 7 days; carts by `ordering.cartDays` and `ordering.cartDaysAccount`; report files and order exports of P19 after 24 hours
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days
   - Waits for: P29-T018
   - Done when: each kind has a test for the day before and the day after its period
@@ -149,7 +149,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 - [ ] **P29-T022** [P] Write measuring on and off.
   - Files: `packages/observing/src/{measuring,profile}.ts`, `packages/observing/src/measuring.test.ts`
-  - Holds: end time (15 minutes, at most a day), share of the visits (2%), kind (page, dashboard, address for machines, job), kept in Redis with an own end, so it stops by itself; the profiler of Bun in short pieces; at most 500 files or 50 MB, then it stops itself; no address with a name, number or key
+  - Holds: end time (15 minutes, at most a day), share of the visits (2%), kind (page, dashboard, address for machines, job), only requests slower than a chosen number of milliseconds, kept in Redis with an own end, so it stops by itself; the profiler of Bun in short pieces; at most 500 files or 50 MB, then it stops itself; no address with a name, number or key; `startMeasuring`, `stopMeasuring`, `readMeasurements`, `removeMeasurement` and `measurementFile`, which P28's block "Snelheidsmeting" and the commands of T023 both use
   - Lines: Measuring slow pages: start, Measuring slow pages: stop
   - Waits for: P29-T010
   - Done when: after the end time nothing is measured, also after a restart, and an error in measuring never reaches a visitor
@@ -175,7 +175,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Done when: scenarios 1, 5 to 8, 13 and 14 of the spec each have a test
 - [ ] **P29-T026** Write the guide.
   - Files: `infra/running.md`
-  - Holds: release, way back, restore on the same and on a new server with the time per step, each alarm with what to do, the quarterly test, changing a key, updating PostgreSQL, Redis, Medusa (hooks.md first) and Uptime Kuma; which periods are set at which service; the steps for part 13 of the final round. No real name or address
+  - Holds: release, way back, restore on the same and on a new server with the time per step, each alarm with what to do, the quarterly test, changing a key, updating PostgreSQL, Redis, Medusa (hooks.md first) and Uptime Kuma; which periods are set at which service; the steps for part 13 of the final round, also: the change from `test` to `live` with the first release, invented data and the keys of test accounts, the order "stop first", the restart button, and the closed paths of the staff address. No real name or address
   - Lines: FR-083, FR-084, FR-085, FR-071
   - Waits for: P29-T004, P29-T007, P29-T014, P29-T017, P29-T019, P29-T021, P29-T023
   - Done when: someone who did not build it can restore from this text alone, and the steps add up to less than 2 hours
@@ -190,7 +190,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 | When their waits in P02, P03 and P04 are merged | T008, T009, T010, T018 |
 | Then | T007, T011, T012, T019, T022 |
 | After P06-T022, P17-T015 and P18-T006 | T020; T023 waits for T012 and T022 only |
+| After T006 and T015 | T016, then T017 |
 | When their waits in the pages and the providers are merged | T013, T024 |
-| Then | T014, T016, T025 |
-| Then | T017 |
+| Then | T014, T025 |
 | Last | T026 |

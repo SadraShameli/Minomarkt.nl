@@ -7,7 +7,7 @@
 | Where | What |
 | --- | --- |
 | Private folder, outside git | `copy/` (database and photos of the old shop), `export/`, `write/`, `compare/`, `back/`, `reports/`, `evening-private.md`. Thrown away after day 8, on the owner's word |
-| This folder | `evening.md` (steps, times, who decides), `emergency-changes.md`, `inventory-check.md`. No name, address, number of customers or amount |
+| This folder | `evening.md` (every step of switch-plan.md with command, measured time and how good looks), `emergency-changes.md`, `inventory-check.md`. No name, address, number of customers or amount |
 | `.github/workflows/deploy-theme.yml` | One change on the evening: no start by a push any more |
 
 Nothing in `shop/`. The private examples of the first try-out are the start; they are read again before use, because they knew only orders, customers, dishes by name and points.
@@ -31,10 +31,26 @@ Refused, with numbers, in research.md: ready migrators with 1 star to 67 downloa
 1. A copy of the old database and photos is put on the lead's computer or the new server. It waits for the owner's word; until then the invented old shop of the try-out is used.
 2. The old shop starts from the copy with everything outside closed: no mail, no internet, no jobs.
 3. The export writes one file per row of the table below. It checks itself first: each order must add up on its own.
-4. New databases from the template. Mode `test` (P01), so nothing leaves. The bus for events is replaced during the script, and jobs are off with `running.jobsStopped`.
+4. New databases from the template. Mode `test` (P01), so nothing leaves. The bus for events is replaced during the script, and jobs are off with `running.jobsStopped`. Ordering is off, with `ordering.reopensAt`. Then what was prepared is taken over, see "The prepared shop".
 5. The writers run in the order of the table. Each reports read, written, skipped with the reason.
 6. The comparison reads both shops apart from the scripts that wrote, with own queries.
 7. A mistake: fix the script, start again at 4. Nobody repairs the new database by hand.
+
+## The prepared shop
+
+A run starts from empty databases, also on the evening. What staff and owner did before it would be gone. So the newest run that finished stays on as the **prepared shop**, in the mode `test`, and the next run takes over its rows. The first one is the result of the early run (T026): there the keys, the VAT number and the connection with Google are typed in. After the second rehearsal staff come in too. The evening takes everything over from that one.
+
+| What | Rule |
+| --- | --- |
+| Which rows | The table in [data-move.md](../001-nextjs-shop/contracts/data-move.md#how): users with their id, sign-in identities, factors and recovery codes; `staff_member` and `staff_account`; Google's token and permissions; the new keys and the VAT number |
+| Keys of the environment | The same on the prepared shop and the live one: `SETTINGS_KEY`, the key of the second step, the secret of the sessions. A script first reads one setting and one factor back, and stops when that fails |
+| Staff in both | The old shop's staff and the prepared staff are joined on the email address. The prepared row wins; someone who is only in the old shop gets a row without a user, and an invitation after the evening |
+| Settings in both | The old shop wins for everything it has. The prepared shop only gives the fields of that table |
+| Sessions | Not taken over: Redis starts empty, so everyone signs in once more |
+| Changed in the prepared shop, and not in the table | Lost, and that is said to staff and owner beforehand: they only set up themselves there. Test orders and test texts do not come along |
+| The prepared databases | Put aside on the evening, and deleted on day 8 |
+
+The first rehearsal practises this with the real keys and two invented members of staff, the second with whatever is there.
 
 ## What moves, and where it is today
 
@@ -55,7 +71,7 @@ Seen in the code on 26 December 2026. The number is the row in data-move.md.
 | 11 | `mino_loyalty_entry`, a customer's older list `mino_loyalty_ledger`, points that do not count yet, value of a point per order | The older list only when it was not taken over yet (`_mino_loyalty_migrated`) |
 | 12 | Reviews in comments, `_mino_review_request_*`, `mino_suppression`, `_mino_marketing_*`, `mino_newsletter_signups`, stock alerts of WooCommerce, refused measuring | See "Refusals" below. An open signup keeps its old link: the hash of the whole old `mino_nieuwsbrief` code is made inside the old shop, because the code is signed with WordPress' own key |
 | 13 | Table `mino_form_entries`, workflow fields | Fields that new forms do not ask stay readable |
-| 14 | Staff in WordPress and in the Telegram settings, `mino_admin_action`, `mino_telegram_forum_topics`, `_mino_chat_messages` | Each person gets an invitation and sets password and second step before the evening |
+| 14 | Staff in WordPress and in the Telegram settings, `mino_admin_action`, `mino_telegram_forum_topics`, `_mino_chat_messages` | Joined with the staff of the prepared shop, who set password and second step there before the evening |
 | 15 | Tables `mino_print_stations`, `mino_print_jobs` | Station id and hash of the key unchanged |
 | 16 | `_mino_pickup_reminder_sent`, `_mino_ready_dispatched`, `_mino_staff_*_alerted`, `_mino_printed_at`, `_mino_review_request_outcome`, `_mino_ga_*_sent`, `_mino_algolia_conversion_sent` | The new keys come from the list in events-and-messages.md |
 | 17 | Receipt data of an order | As it was then, not made again from today's settings |
@@ -108,15 +124,23 @@ The result names records by their old number only. It stays in the private folde
 
 ## The evening
 
-`evening.md` gives each step of switch-plan.md its command, expected time, measured time from both rehearsals, who decides and how it looks when it is right. The version with addresses is private.
+The steps, their order, their times and what happens when one fails stand once, in [switch-plan.md](../001-nextjs-shop/switch-plan.md). `evening.md` has the same 24 numbers and gives each its command, the measured time from both rehearsals and how it looks when it is right. The version with addresses is private.
 
-- **Closing the old shop** follows the pattern of `deployment/restore-database.sh`: the closed page with an end time far away, **and** the file that stops WP-CLI jobs, because the closed page alone does not stop them. Then wait until running jobs have ended. The closed page gets a text with the hour at which ordering opens. It gives 503 to Mollie too.
-- **The old deploy must not open it again.** `deploy-theme.yml` opens the shop at its end, and starts by every push to `release` outside the ignored folders. Before step 1 its start by a push is taken out; the button stays until day 8. That change is in `.github/`, which starts no deploy.
+- **Closing the old shop** follows the pattern of `deployment/restore-database.sh`: the closed page with an end time far away, **and** the file that stops WP-CLI jobs, because the closed page alone does not stop them. Then wait until running jobs have ended. This is steps 4 and 5. The closed page gets a text with the hour at which ordering opens. It gives 503 to Mollie too.
+- **The old deploy must not open it again.** `deploy-theme.yml` opens the shop at its end, and starts by every push to `release` outside the ignored folders. In step 2, before anything closes, its start by a push is taken out; the button stays until day 8. That change is in `.github/`, which starts no deploy.
 - **Only one shop acts** (FR-078): jobs, mail, Telegram's connection, Brevo's messages and the printer's address are off in one before they go on in the other. Mollie needs no change, because the address stays the same.
+
+- **From `test` to `live`** is steps 12 to 14, with the first release of P29-T016 in the middle. The rehearsals do the same and leave the mode on `test`, because a copy of real data may never run in `live` (FR-086). That the change itself works is seen in the final round, with invented data.
+- **The first order is the owner's** (step 20), through the real checkout, with the pass of P28-T043.
+- **Merchant Center** is disconnected from the old plugin in step 17. The way back connects it again.
 
 ## Way back
 
-The second script reads the new shop and writes to the old one: customers, orders with the same numbers, payments, refunds, points, coupon use, refusals, requests, changed states of older orders, stock. All order hooks of WooCommerce are off, also the one that counts sales per dish. Customers with a new password get a link. The same comparison runs the other way. After day 7 going back is over; on day 8 the old deploy file goes, on the owner's word.
+The three ways back, with their steps and times, stand in [switch-plan.md](../001-nextjs-shop/switch-plan.md#way-back). The script here is for the third, and for step 4 of the second: there it runs while the old shop is open, only for what visitors left between steps 16 and 22 (requests, signups and stops, new accounts, changed details, reviews, erasings), without orders.
+
+It starts with the people who were erased. The new shop has no name or address of them any more. So a done `privacy_request` of the kind `erase` keeps three things that name nobody: the customer's number in the old shop, `email_key` and `phone_key`. The number names the record in the old shop. For a guest, and for orders without an account, the keyed hash finds it: the script makes the same hash of every address and number in the old shop and compares. Then the old shop's own erasing does the work.
+
+After that the script reads the new shop and writes to the old one: customers, orders with the same numbers, payments, refunds, points, coupon use, refusals, requests, changed states of older orders, stock, prices and offers, what is off, closed days and days with other hours, opening hours, newsletter signups with their state, and reviews with their answer. What does not come along (texts, photos, packages, choice groups, other settings) it lists for the owner. All order hooks of WooCommerce are off, also the one that counts sales per dish. Customers with a new password get a link. The same comparison runs the other way. After day 7 going back is over; on day 8 the old deploy file goes, on the owner's word.
 
 ## The kept copy
 
@@ -130,6 +154,8 @@ For the legal period (C20): per year one table file with orders, lines, VAT, dis
 | Old shop unreachable while copying | Nothing has changed yet: open again and choose another evening |
 | Address records take long | The waiting time is lowered days before; the old server keeps answering 503 |
 | Two shops send at once | The list "only one shop acts" is checked by two people reading along |
+| The first release on the new server fails | It stops the four programs. No visitor has seen them; once more, or way back 1 |
+| Staff cannot sign in after the move | The takeover is checked by its own query in step 8, and the owner signs in at step 14, before any visitor comes |
 | Private data on a computer | Disk encryption, no cloud folder, no message; deleted after day 8 |
 
 ## Constraints that this part must show

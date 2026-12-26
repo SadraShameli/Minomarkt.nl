@@ -19,7 +19,8 @@ The store behind the settings, the check of a person and the log table are P03. 
 | Live values: Staff; Newsletter, search, Google menu, error reports | 2 | plan.md, "Start values", and tasks.md |
 | Staff actions: Empty the caches; Stop or restart online ordering; Add, change or remove staff | 3 | tasks.md |
 | Settings the owner can change, also the seven under "Also in use, missing above" | 143 | plan.md, "Every setting", one table per group |
-| Commands and "Commands that send can also run without sending" | 30 | plan.md, "The commands" |
+| Commands, also jobs, and "Commands that send can also run without sending" | 31 |
+| Page to start, stop and remove measurements of slow pages | 1 | plan.md, "The commands" |
 
 ## Scenarios
 
@@ -40,6 +41,8 @@ The store behind the settings, the check of a person and the log table are P03. 
 3. **Given** ordering is off, **When** a customer opens an unpaid order that still has its time, **Then** they can view and pay it.
 4. **Given** ordering is off, **When** the owner enters an order by hand, **Then** that works.
 5. **Given** ordering is on again, **When** a visitor reloads, **Then** they can order.
+6. **Given** ordering is off and an hour of opening is filled in, **When** a visitor opens the menu, cart or checkout, **Then** they read when ordering opens again.
+7. **Given** ordering is off, **When** the owner allows one own test order and opens its link, **Then** the owner can order and pay through the real checkout once, for at most 60 minutes, and every other visitor still reads that ordering is off.
 
 ### Story 3: Staff (P1)
 
@@ -63,6 +66,7 @@ The store behind the settings, the check of a person and the log table are P03. 
 3. **Given** the bot is disconnected or the printer is silent, **When** the page opens, **Then** it says so in words, not only in colour.
 4. **Given** a message that failed for the last time, **When** staff open the page, **Then** they see the kind, the order, the reason and what to do. The owner can also try it again.
 5. **Given** an outside service does not answer, **When** the page loads, **Then** the rest shows within a few seconds and that service says "geen antwoord".
+6. **Given** a slow shop, **When** the owner starts "Snelheidsmeting" on the page "Status" for 15 minutes, **Then** it stops by itself, and the measurement stands in the list with its size, to download or remove.
 
 ### Story 6: Commands on the server (P3)
 

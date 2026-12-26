@@ -46,6 +46,8 @@ It also carries what the roadmap gives P01 without a line of its own: folder, Bu
 | A program crashes during `bun run local` | Its last lines are shown with its name; the others keep running |
 | A setting is missing or wrong | The program does not start and names the setting, never its value |
 | A mode is not given | The shop runs as a test system: nothing reaches real people (FR-086) |
+| A live key of Mollie stands in a test system | It is never used; the shop says that paying does not work here |
+| The owner restarts the programs | They stop one after the other, each only when the one before it is back |
 
 ## Not in this part
 

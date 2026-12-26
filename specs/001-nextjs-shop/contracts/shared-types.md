@@ -43,9 +43,10 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `MessageKind` | Every value in the table "Every message" of [events-and-messages.md](events-and-messages.md#every-message) |
 | `AlertKind`, `ReportKind` | The tables "Alerts to staff" and "Reports" of the same file |
 | `CoolingOff` | `none`, `part`, `all` |
+| `RefundPurpose` | `order`, `difference`. A `difference` is the money that goes back after an order change made it cheaper: it writes no rows in the ledger and never starts a cancel (M8, M13) |
 | `BrowserEvent` | The 23 browser events of inventory.md with their details, from the plan of P26 |
 
-`ORDER_STEPS` is the map of allowed steps between order states, from [money-rules.md](../money-rules.md). Each other column with fixed values in [data-model.md](../data-model.md) has a list with the values that stand there.
+`ORDER_STEPS` is the map of allowed steps between order states, and `CORRECT_STEPS` the map of the steps that the owner may put back, both from [money-rules.md](../money-rules.md). Each other column with fixed values in [data-model.md](../data-model.md) has a list with the values that stand there.
 
 ## Main shapes
 
@@ -56,17 +57,19 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `ChoiceGroup`, `LineChoices` | Groups with rules; the answers on a line with name and price of that moment | P02 | Cart, checkout, receipts, order again |
 | `Package`, `PackageLine` | Package with items and rule; which lines form one package | P02 | Same |
 | `CartView` | See below | P12 | Site |
+| `CouponConditions` | Minimum and maximum amount in cents, not with offers, only or not for these dishes and categories, only for these email addresses, at most this number of items, stands alone, times per person, times in total | P02 | P02, P12, P21 |
 | `CartNotes` | What is kept in the cart's `metadata.shop`; see the plan of P02 | P02 | P02, P12, P13 |
 | `Amounts` | What `calculateAmounts` returns: per line and per VAT rate gross, package, coupon, points, net, base and VAT, and the totals | P02 | Cart, orders, refunds, receipts, reports |
-| `ShopStatus` | Pickup and shop hours, days with other hours, days ahead, minutes of a time and of preparing, ordering on or off, the server's moment | P13 | Site |
+| `ShopStatus` | Pickup and shop hours, days with other hours, days ahead, minutes of a time and of preparing, ordering on or off, when it opens again, whether it is on only for this visitor (the owner's pass), the server's moment | P13 | Site |
 | `PickupDay`, `PickupTime` | Day with times: free, full, not offered | P13, P16 | Site, dashboard, Telegram |
 | `OrderView` | See below | P13 | Order page, account, emails |
-| `OrderForStaff` | Order page of the dashboard: lines with choices and **their allergens**, amounts, VAT, payments, refunds, chargebacks, contact, origin, notes, history, points of attention | P16 | Dashboard, Telegram |
+| `OrderForStaff` | Order page of the dashboard: lines with choices and **their allergens**, amounts, VAT, payments, refunds, chargebacks, contact, origin, notes, history, points of attention. Also: the allergens this customer avoids and which lines hold one (nothing for a guest), "Bezwaar marketing" when the customer objected at the checkout, and the loyalty points spent, expected, earned and given back | P16 | Dashboard, Telegram |
 | `OrderAgain` | Added, skipped with the reason, packages that became separate dishes | P14 | P13, P14 |
 | `TotalChange` | List inside `total_changed`: line or discount, what changed (price, choice, discount, gone), old and new cents | P02 | P13 |
 | `RefundPreview`, `ChangePreview` | Lines, amounts per VAT rate, points, stock choice, difference, key | P02 | Dashboard |
 | `Receipt` | The content of a receipt or invoice; contains today's `receiptDataSchema` unchanged | P18 | Printing, emails, files |
 | `ReportView` | Title, name of the date, what is in it, made on, and blocks: `figures`, `table`, `bars`, `text`. A value has a kind: `cents`, `count`, `percent`, `text`, `day` | P19 | Dashboard, Telegram, files |
+| `SpeedMeasurement` | Name, start, end, share, kind, slower than how many milliseconds, number of files, size | P29 | P28 |
 | `StaffPerson` | User, role, Telegram accounts, second step done | P03 | Every staff route |
 | `PersonForStaff` | Contact, counts, balance, next expiry, blocked address, sign-in ways | P21 | Dashboard, Telegram |
 | `RequestForms`, `RequestInput`, `RequestForStaff` | Fields per form with label and check; what a visitor sends; what staff see | P22 | Site, dashboard, Telegram, emails |
@@ -77,11 +80,11 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 
 ### `CartView`
 
-Lines and packages, each with photo, choices, amount, prices, **its own problems** and, for a removed line, the key for the undo; amounts; coupons with their saving; remembered welcome offer; extras; way of paying and `PayMethod`; chosen time and first pickup time; preorder day with its deadline; points: balance, what can be spent, what is spent, what this order earns, what is still needed; the [cooling-off period](store-api.md#cooling-off-period); what changed since the last visit; problems of the whole cart.
+Lines and packages, each with photo, choices, amount, prices, **its own problems** and, for a removed line, the key for the undo; amounts; coupons with their saving; remembered welcome offer; extras; way of paying and `PayMethod`; chosen time and first pickup time; preorder day with its deadline; points: balance, what can be spent, what is spent, what this order earns, what is still needed; the [cooling-off period](store-api.md#cooling-off-period); what changed since the last visit; `openOrder` for a cart whose order is not paid yet (private address, held until); problems of the whole cart.
 
 ### `OrderView`
 
-Number, state, pay state, lines, amounts, VAT per rate; pickup day and time; contact details; last payment attempt with method and state; `hold until`; late (`over` or `full`) for a payment that came after its time; open difference; refunds with their state; chargeback; points; receipts that exist; the cooling-off period; what is possible now (pay, other way, cancel, order again, withdraw), each with the reason when it is not. It holds no internal note, no staff member and no key.
+Number, state, pay state, lines, amounts, VAT per rate; pickup day and time; contact details; last payment attempt with method and state; `hold until`; late (`over` or `full`) for a payment that came after its time; open difference; refunds with their state; chargeback; points; receipts that exist; the cooling-off period; what is possible now (pay, other way, change the order, cancel, order again, withdraw), each with the reason when it is not. It holds no internal note, no staff member and no key.
 
 ## `ShopProblem`
 
@@ -93,7 +96,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | Pickup | `time_missing`, `time_invalid`, `time_full`, `time_not_offered`, `day_closed`, `preorder_other_day`, `preorder_too_late`, `no_time_left` |
 | Dishes | `dish_off`, `choice_off`, `choice_required`, `choice_too_few`, `choice_too_many`, `not_enough_stock`, `has_your_allergen`, `package_incomplete`, `dish_gone`, `line_gone`, `package_gone` |
 | Limits | `too_many_items`, `too_many_of_dish`, `too_heavy`, `too_many_attempts` |
-| Coupons and points | `coupon_unknown`, `coupon_expired`, `coupon_minimum`, `coupon_used`, `coupon_stands_alone`, `coupon_not_for_these`, `coupon_already_added`, `points_too_few`, `points_minimum`, `points_maximum` |
+| Coupons and points | `coupon_unknown`, `coupon_expired`, `coupon_minimum`, `coupon_maximum`, `coupon_used`, `coupon_stands_alone`, `coupon_not_for_these`, `coupon_not_for_all`, `coupon_not_on_offer`, `coupon_email`, `coupon_already_added`, `points_too_few`, `points_minimum`, `points_maximum` |
 | Payment | `payment_not_possible`, `payment_unanswered`, `refund_too_much`, `refund_waiting`, `refund_refused` |
 | Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `already_done`, `not_possible_now`, `changed_meanwhile` |
 | Account | `link_used`, `link_expired`, `link_unknown`, `sign_in_failed`, `wrong_password`, `password_too_short`, `address_in_use`, `google_in_use`, `google_unconfirmed`, `second_step_needed`, `mail_limit`, `message_off` |
@@ -106,10 +109,14 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | `details_missing` | Per field: `required`, `too_long` with the maximum, `invalid` |
 | `total_changed` | Old and new total, list of `TotalChange` |
 | `too_many_attempts` | Seconds to wait, name of the limit |
-| `needs_confirmation` | Code, end time, lines to show |
+| `needs_confirmation` | Code, end time, lines to show; for several orders also their number and the total that goes back |
+| `ordering_off` | When ordering opens again, when that is known |
 | `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time |
 | `coupon_expired` | `before` the start or `after` the end |
 | `coupon_stands_alone` | The code that stands alone |
+| `coupon_minimum`, `coupon_maximum` | The amount in cents |
+| `coupon_not_for_these`, `coupon_not_for_all` | Nothing more. The first: no dish in the cart counts. The second: a fixed amount, and one dish in the cart does not count. The number of items is no refusal: the discount then counts for that number |
+| `coupon_email` | Whether an address was filled in: `missing` or `other`. Never which address it belongs to |
 | `mail_limit` | `day` or `hour` |
 | `message_off` | The kind that the owner switched off, so the page never says that a mail was sent |
 | `not_found` | Nothing. A wrong key, an unknown order and an order of somebody else all give this |
