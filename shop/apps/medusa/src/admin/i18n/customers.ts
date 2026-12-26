@@ -12,6 +12,40 @@ export const customers = {
         of: 'Pagina {{page}} van {{last}}',
         previous: 'Vorige',
     },
+    people: {
+        account: 'account',
+        alsoAccount:
+            'Er is ook een account met dit e-mailadres. Alleen de klant kan deze bestellingen zelf aan het account toevoegen.',
+        back: 'Terug naar zoeken',
+        contact: 'Contact',
+        email: 'E-mailadres',
+        explanation:
+            'Vind een klant met of zonder account. Zoek op naam, e-mailadres of telefoonnummer.',
+        field: 'Naam, e-mailadres of telefoonnummer',
+        guest: 'gast',
+        lastOrder: 'laatste op {{day}}',
+        menu: 'Klantgegevens',
+        name: 'Naam',
+        noName: 'Zonder naam',
+        none: 'We vinden niemand. Probeer een ander deel van de naam of het nummer.',
+        notGiven: 'Niet ingevuld',
+        orders_one: '{{count}} bestelling',
+        orders_other: '{{count}} bestellingen',
+        phone: 'Telefoon',
+        sameEmail: 'zelfde e-mailadres',
+        search: 'Zoeken',
+        title: 'Klantgegevens',
+    },
+    orders: {
+        columns: {
+            number: 'Nummer',
+            placedAt: 'Geplaatst',
+            state: 'Status',
+            total: 'Totaal',
+        },
+        empty: 'Er zijn geen bestellingen.',
+        title: 'Bestellingen',
+    },
     points: {
         balance: 'Saldo',
         columns: {
