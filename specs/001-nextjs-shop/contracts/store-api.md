@@ -84,6 +84,7 @@ The card token is used once. It is never stored, logged or sent to Sentry.
 | `POST /orders/:id/returned` | Back from Mollie: `settle-payment` at once | P13 | |
 | `POST /orders/:id/withdraw` | Request to withdraw. Off at the start, switch `ordering.withdrawalEnabled` | P13 | Site form |
 | `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder, Reorder click |
+| `POST /orders/:id/review-question?key=` | Answers `{ ask: true }` only the first time for an order that is received: then the page may ask for a review at Google. Fills "Asked for a Google review at" of `order_record` | P13 | |
 | `GET /orders/:id/receipt?key=` | Receipt as PDF, never cached | P18 | |
 
 ### Account
