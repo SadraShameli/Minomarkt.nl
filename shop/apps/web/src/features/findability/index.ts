@@ -10,6 +10,7 @@ export {
 export {
     categoryDescription,
     dishDescription,
+    inSentence,
     packageDescription,
     tagDescription,
     termDescription,

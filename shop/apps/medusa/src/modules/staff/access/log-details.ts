@@ -104,6 +104,7 @@ export const LOG_DETAILS = {
         fields,
     }),
     [LoggedAction.CouponStop]: details({ code: CouponCode }),
+    [LoggedAction.CouponRemove]: details({ code: CouponCode }),
     [LoggedAction.RequestHandle]: details({
         action: z.enum(RequestAction),
         form: z.enum(FormKind),

@@ -1,11 +1,8 @@
 import { defineJob } from '../lib/jobs/run-job.ts';
-import {
-    PUBLISH_JOB,
-    publishPlanned,
-} from '../workflows/catalogue/publish-planned.ts';
+import { publishPlanned } from '../workflows/catalogue/publish-planned.ts';
 
 const publishPlannedJob = defineJob({
-    name: PUBLISH_JOB,
+    name: 'publish-planned',
     times: '*/15 * * * *',
     work: (scope) => publishPlanned(scope),
 });

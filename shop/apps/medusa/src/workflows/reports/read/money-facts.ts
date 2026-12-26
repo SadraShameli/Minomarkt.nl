@@ -12,17 +12,17 @@ import {
 } from '../../staff-orders/read/order-money.ts';
 import { type ReportOrder, type WayPaid, wayPaid } from './order-facts.ts';
 
-const SALE_KINDS: readonly AmountRowKind[] = [
+export const SALE_KINDS: readonly AmountRowKind[] = [
     AmountRowKind.Sale,
     AmountRowKind.Change,
 ];
 
-const REFUND_KINDS: readonly AmountRowKind[] = [
+export const REFUND_KINDS: readonly AmountRowKind[] = [
     AmountRowKind.Refund,
     AmountRowKind.RefundFailed,
 ];
 
-const CHARGEBACK_KINDS: readonly AmountRowKind[] = [
+export const CHARGEBACK_KINDS: readonly AmountRowKind[] = [
     AmountRowKind.Chargeback,
     AmountRowKind.ChargebackReversed,
 ];

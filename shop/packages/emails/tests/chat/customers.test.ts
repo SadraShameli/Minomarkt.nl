@@ -1,5 +1,6 @@
 import { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { PointsKind } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import { CHAT_MESSAGES } from '../../src/registry.ts';
@@ -36,6 +37,17 @@ describe('alerts about customers', () => {
         const { buttons, text } = writtenAlert(kind);
         expect(text).toContain(words);
         expect(buttons[0]).toEqual(CUSTOMER);
+    });
+
+    it('leads to the customer when no order was booked', () => {
+        const { buttons, text } = CHAT_MESSAGES.find(
+            AlertKind.PointsFailed,
+        ).write(
+            { booking: PointsKind.Expired, customerId: 'cus_voorbeeld' },
+            shop,
+        );
+        expect(text).toContain('Een klant');
+        expect(JSON.stringify(buttons)).toContain('cus_voorbeeld');
     });
 
     it('leads to the dashboard for an address without an account', () => {

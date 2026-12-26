@@ -175,6 +175,25 @@ describe('"this was not me"', () => {
         expect((await signIn(oldEmail, 'een nieuw woord')).status).toBe(200);
     });
 
+    it('ends a link for own data that was asked in between', async () => {
+        const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
+        await confirm(await makeCode(LinkKind.EmailChange, newEmail));
+        const request = await accounts.people.createPrivacyRequests({
+            contact: newEmail,
+            email_key: personKeys({ email: newEmail }).emailKey ?? null,
+            kind: 'erase',
+        });
+        const { code } = await accounts.people.makeLink({
+            kind: LinkKind.Privacy,
+            subject: request.id,
+            target: newEmail,
+        });
+        await undo(undoCode);
+        expect(
+            await accounts.post('privacy/confirm', { code }),
+        ).toMatchObject({ answer: { code: 'link_used' } });
+    });
+
     it('cancels a change that was not confirmed yet', async () => {
         const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
         const code = await makeCode(LinkKind.EmailChange, newEmail);
@@ -187,7 +206,7 @@ describe('"this was not me"', () => {
         expect(await addressOfAccount()).toBe(oldEmail);
     });
 
-    it('asks staff when the old address has another account', async () => {
+    it('3.5 asks staff when the old address has another account', async () => {
         const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
         await confirm(await makeCode(LinkKind.EmailChange, newEmail));
         await accounts.makeAccount(oldEmail);

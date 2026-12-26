@@ -271,6 +271,13 @@ export const alertSamples: AlertSamples = {
     ],
     [AlertKind.PointsFailed]: [
         { name: usual, values: { ...order, booking: PointsKind.Earned } },
+        {
+            name: 'Bij een klant',
+            values: {
+                booking: PointsKind.Expired,
+                customerId: customer.customerId,
+            },
+        },
     ],
     [AlertKind.PointsSkipped]: [
         { name: usual, values: { ...order, booking: PointsKind.Redeemed } },
@@ -449,6 +456,16 @@ export const alertSamples: AlertSamples = {
         {
             name: 'Pre-order zonder maximum',
             values: { ...check, alert: AlertKind.PreorderNoLimit },
+        },
+    ],
+    [AlertKind.PublishRefused]: [
+        {
+            name: 'Niet online gezet',
+            values: {
+                ...check,
+                alert: AlertKind.PublishRefused,
+                reason: 'Dit kan nog niet op de site. Er ontbreekt nog: een prijs.',
+            },
         },
     ],
     [AlertKind.KeysUnreadable]: [

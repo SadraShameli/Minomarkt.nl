@@ -51,7 +51,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T006
   - Done when: Every row of the spec's table is there, also on a day without orders and on a closed day
 
-- [ ] **P19-T008** [P] Sending a report once per chat and day; the jobs of 09:00 and 21:00
+- [x] **P19-T008** [P] Sending a report once per chat and day; the jobs of 09:00 and 21:00
   - Files: `shop/apps/medusa/src/workflows/reports/send-report.ts`, `shop/apps/medusa/src/jobs/morning-report.ts`, `shop/apps/medusa/src/jobs/evening-report.ts`, `shop/apps/medusa/src/workflows/reports/send-report.test.ts`
   - Lines: FR-044; Morning report; Evening report
   - Waits for: P02-T001 to T011; P03-T005; P04-T002, T007; P19-T007
@@ -157,13 +157,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Holds: the two parts of the check in the plan, sums and sources
   - Done when: Scenarios 2 to 5 and 16; tests make a row wrong, write one twice and leave one out, and each time the difference is shown with its order
 
-- [ ] **P19-T022** [P] Calculation of a past quarter for comparing with the old shop: one line per old order and refund, per rate
+- [x] **P19-T022** [P] Calculation of a past quarter for comparing with the old shop: one line per old order and refund, per rate
   - Files: `shop/apps/medusa/src/workflows/reports/read/tax-lines.ts`, `shop/apps/medusa/src/workflows/reports/read/tax-lines.test.ts`
   - Lines: SC-012
   - Waits for: P02-T001 to T011; P03-T005; P19-T021
   - Done when: The lead can lay its lines next to the list from the old orders in the rehearsal (P30); every difference has a place for its reason
 
-- [ ] **P19-T023** [P] Comparison with Mollie
+- [x] **P19-T023** [P] Comparison with Mollie
   - Files: `shop/apps/medusa/src/workflows/reports/read/mollie.ts`, `shop/apps/medusa/src/workflows/reports/read/mollie.test.ts`
   - Lines: FR-052
   - Waits for: P02-T001 to T011, T045; P03-T005; P19-T003, T004

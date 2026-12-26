@@ -25,6 +25,7 @@ import type { PeopleService } from '../../../apps/medusa/src/modules/people/serv
 import brevo, {
     pickupSubject,
 } from '../../../apps/medusa/src/outside-copies/brevo.ts';
+import { setNewsletter } from '../../../apps/medusa/src/workflows/newsletter/set-newsletter.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;
@@ -145,6 +146,19 @@ describe('Brevo after a pickup', () => {
         expect(await send(orderId)).toBe('done');
         expect(update).not.toHaveBeenCalled();
         expect(await rowOf(orderId)).toBeNull();
+    });
+
+    it('takes somebody off the list before anything else', async () => {
+        const update = vi.spyOn(pretendBrevo, 'updateContact');
+        const remove = vi.spyOn(pretendBrevo, 'removeFromList');
+        const customerId = await addCustomer('stopt@example.test');
+        const orderId = await addOrder(customerId);
+        await setNewsletter(shop.scope).run({
+            input: { customerId, on: false },
+        });
+        await send(orderId);
+        expect(remove).toHaveBeenCalledOnce();
+        expect(update).not.toHaveBeenCalled();
     });
 
     it('is asked again after a fault', async () => {
