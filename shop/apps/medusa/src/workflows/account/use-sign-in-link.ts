@@ -103,7 +103,7 @@ export async function lookAtAccountLink(
     }
 }
 
-const findLinkIdentity = createStep(
+export const findLinkIdentity = createStep(
     'find-identity-of-link',
     async (email: string, { container }) => {
         const { authIdentity } = await container
