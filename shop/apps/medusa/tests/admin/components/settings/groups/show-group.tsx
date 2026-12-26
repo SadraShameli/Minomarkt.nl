@@ -34,6 +34,7 @@ export async function showGroup(
                           brevoAddress: null,
                           mode: 'live',
                           mollieKey: null,
+                          welcomeCoupons: [],
                           ...facts,
                       },
                       keys,

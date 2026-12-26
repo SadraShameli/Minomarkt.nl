@@ -157,6 +157,11 @@ const content = {
             'Kies bij Inhoud welke pagina het menu, contact, catering en de rest is.',
         title: 'Pagina’s van de site',
     },
+    welcome: {
+        explanation:
+            'De pagina waar de aanbieding op staat. Die kies je bij Inhoud.',
+        title: 'Welkomstpagina',
+    },
 };
 
 const photos = {

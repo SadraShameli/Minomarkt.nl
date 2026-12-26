@@ -4,6 +4,8 @@ import { keys } from './keys.ts';
 import { pickup } from './pickup.ts';
 import { points } from './points.ts';
 import { restaurant } from './restaurant.ts';
+import { reviews } from './reviews.ts';
+import { welcome } from './welcome.ts';
 
 const parts = {
     company,
@@ -12,6 +14,8 @@ const parts = {
     pickup,
     points,
     restaurant,
+    reviews,
+    welcome,
 };
 
 type Parts = typeof parts;

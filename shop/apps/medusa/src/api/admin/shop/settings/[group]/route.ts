@@ -28,7 +28,7 @@ export async function GET(
     const group = readGroup(params.group);
     const [settings, facts] = await Promise.all([
         readOwnerSettings(scope, group),
-        readOwnerFacts(group),
+        readOwnerFacts(scope, group),
     ]);
     response.set('cache-control', 'no-store').json({ ...settings, facts });
 }

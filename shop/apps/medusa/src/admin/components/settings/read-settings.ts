@@ -11,6 +11,7 @@ const Facts = z.object({
     brevoAddress: z.string().nullable(),
     mode: z.enum(ShopMode),
     mollieKey: z.enum(['live', 'test']).nullable(),
+    welcomeCoupons: z.array(z.object({ code: z.string(), id: z.string() })),
 });
 
 export type Facts = z.infer<typeof Facts>;
