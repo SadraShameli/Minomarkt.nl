@@ -235,6 +235,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `__Host-mino_order_pass` | The owner's own test order while ordering is off | 60 minutes, or until the order exists | No | Functional | P13 |
 | `mino_cart_count` | Number of items and a changing mark, for the header and other tabs | Same | Yes | Functional | P12 |
 | `__Host-mino_customer` | Keeps a customer signed in | 14 days with "Ingelogd blijven", otherwise session, at most 2 days | No | Functional | P14, written through `server/session.ts` |
+| `mino_signed_in` | Tells the page that somebody is signed in, so a guest causes no request. Holds only `1` | Same as `__Host-mino_customer` | Yes | Functional | P14, written with it through `server/session.ts` |
 | `__Host-mino_account_link` | Holds the code of a link from a mail, so it leaves the address bar | Until the link is used, at most 1 hour | No | Functional | P14 |
 | `__Host-mino_google_state` | Ties a sign-in with Google to this browser | 20 minutes | No | Functional | P14 |
 | `mino_page_<page id>` | Opens a page behind a password | 10 days | No | Functional | P06 |

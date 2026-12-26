@@ -1,6 +1,10 @@
 'use client';
 
-import { answersOf } from '@minomarkt/shared/choices/visible-groups';
+import type { DishWithChoices } from '@minomarkt/shared/choices/check-choices';
+import {
+    answersOf,
+    visibleGroups,
+} from '@minomarkt/shared/choices/visible-groups';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type {
     Choice,
@@ -18,13 +22,22 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '~/components/ui/collapsible';
-import { FieldError, FieldLegend, FieldSet } from '~/components/ui/field';
+import {
+    Field,
+    FieldError,
+    FieldLegend,
+    FieldSet,
+} from '~/components/ui/field';
 import { Label } from '~/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
-import { amountText } from '~/features/menu/dish-price';
+import { amountText, conflictTitle } from '~/features/menu';
 import { cn } from '~/lib/utils';
 
-import { type ChoiceState, conflictsOfChoice } from './choice-state';
+import {
+    type ChoiceState,
+    conflictsOfChoice,
+    pressChoice,
+} from './choice-state';
 
 const GROUP_MARK = 'data-choice-group';
 const POSSIBLE_CHOICE =
@@ -45,12 +58,18 @@ const BLOCK_IN_ROW =
 const SIGN =
     'col-start-1 row-start-1 size-size-20 transition-[opacity,scale] duration-250 ease-soft [stroke-width:2.8] motion-reduce:transition-none';
 
-const allergenList = new Intl.ListFormat('nl');
-
 interface ChoiceGroupProps {
     readonly avoidedIds: readonly Id[];
     readonly group: Group;
     readonly onPress: (choiceId: Id) => void;
+    readonly state: ChoiceState;
+}
+
+interface ChoiceGroupsProps {
+    readonly avoidedIds: readonly Id[];
+    readonly className?: string;
+    readonly dish: DishWithChoices;
+    readonly onChange: (state: ChoiceState) => void;
     readonly state: ChoiceState;
 }
 
@@ -69,23 +88,30 @@ interface ChoicesProps {
     readonly renderChoice: (choice: Choice) => ReactNode;
 }
 
-export function goToGroup(within: Element | null, groupId: Id): void {
-    const group = within?.querySelector(
-        `[${GROUP_MARK}="${CSS.escape(groupId)}"]`,
+function groupIn(within: Element | null, groupId: Id): Element | null {
+    return (
+        within?.querySelector(`[${GROUP_MARK}="${CSS.escape(groupId)}"]`) ??
+        null
     );
-    group?.scrollIntoView({
+}
+
+export function firstControl(
+    within: Element | null,
+    groupId: Id,
+): HTMLElement | null {
+    return (
+        groupIn(within, groupId)?.querySelector<HTMLElement>(
+            POSSIBLE_CHOICE,
+        ) ?? null
+    );
+}
+
+export function goToGroup(within: Element | null, groupId: Id): void {
+    groupIn(within, groupId)?.scrollIntoView({
         behavior: hasReducedMotion() ? 'instant' : 'smooth',
         block: 'center',
     });
-    group
-        ?.querySelector<HTMLElement>(POSSIBLE_CHOICE)
-        ?.focus({ preventScroll: true });
-}
-
-function namesOf(allergens: Choice['allergens']): string {
-    return allergenList.format(
-        allergens.map(({ name }) => name.toLocaleLowerCase('nl')),
-    );
+    firstControl(within, groupId)?.focus({ preventScroll: true });
 }
 
 function allergenNote(
@@ -94,10 +120,10 @@ function allergenNote(
 ): string | null {
     const conflicts = conflictsOfChoice(choice, avoidedIds);
     if (conflicts.length > 0) {
-        return `Bevat ${namesOf(conflicts)}`;
+        return conflictTitle(conflicts.map(({ name }) => name));
     }
     return choice.allergens.length > 0
-        ? `Allergenen: ${namesOf(choice.allergens)}`
+        ? `Allergenen: ${choice.allergens.map(({ name }) => name).join(', ')}`
         : null;
 }
 
@@ -223,7 +249,7 @@ function Choices({
                 </div>
             </CollapsibleContent>
             <CollapsibleTrigger className="group/more mt-2 inline-flex min-h-size-48 items-center gap-2 font-bold">
-                <span className="link-line-always">
+                <span className="link-line">
                     {isOpen
                         ? 'Toon minder opties'
                         : `Toon alle ${choices.length} opties`}
@@ -252,7 +278,7 @@ function layoutOf(
     );
 }
 
-export function ChoiceGroup({
+function ChoiceGroup({
     avoidedIds,
     group,
     onPress,
@@ -355,12 +381,56 @@ export function ChoiceGroup({
                     renderChoice={renderCheckbox}
                 />
             )}
-            <FieldError
-                className="mt-space-12 w-fit items-center gap-space-10 rounded-corner-22 bg-primary-700 py-space-10 pr-space-18 pl-space-12 leading-[1.25] text-white [&>span]:first:border-2 [&>span]:first:border-current"
-                id={`${id}-error`}
-            >
-                {text}
-            </FieldError>
+            <Field>
+                <FieldError
+                    className="mt-space-12 w-fit items-center gap-space-10 rounded-corner-22 bg-primary-700 py-space-10 pr-space-18 pl-space-12 leading-[1.25] text-white [&>span]:first:border-2 [&>span]:first:border-current"
+                    id={`${id}-error`}
+                >
+                    {text}
+                </FieldError>
+            </Field>
         </FieldSet>
+    );
+}
+
+export function ChoiceGroups({
+    avoidedIds,
+    className,
+    dish,
+    onChange,
+    state,
+}: ChoiceGroupsProps) {
+    const groups = visibleGroups(dish.choiceGroups, state.answers);
+    if (groups.length === 0) {
+        return null;
+    }
+
+    return (
+        <div
+            className={cn(
+                'mt-4 grid grid-cols-1 gap-[23px] desktop:mt-space-28 desktop:gap-space-36',
+                className,
+            )}
+        >
+            {groups.map((group) => (
+                <ChoiceGroup
+                    avoidedIds={avoidedIds}
+                    group={group}
+                    key={group.id}
+                    onPress={(choiceId) => {
+                        onChange(
+                            pressChoice(
+                                dish,
+                                state,
+                                group,
+                                choiceId,
+                                avoidedIds,
+                            ),
+                        );
+                    }}
+                    state={state}
+                />
+            ))}
+        </div>
     );
 }

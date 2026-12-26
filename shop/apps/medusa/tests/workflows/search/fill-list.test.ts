@@ -16,7 +16,6 @@ import {
     followDishes,
     type ListChange,
     SearchList,
-    TOO_FEW_DOCUMENTS,
 } from '../../../src/workflows/search/fill-list.ts';
 import { makeDish } from '../menu/examples.ts';
 import { makeCategory, makeMenu, makePackage } from './examples.ts';
@@ -179,7 +178,9 @@ describe('a full rebuild', () => {
     it('stops when it finds far less than the list holds', async () => {
         hold([], 20);
         await expect(fill(SearchList.Dishes)).rejects.toMatchObject({
-            code: TOO_FEW_DOCUMENTS,
+            code: 'too_few_documents',
+            found: 3,
+            present: 20,
         });
     });
 

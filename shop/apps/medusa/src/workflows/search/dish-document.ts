@@ -4,21 +4,13 @@ import type {
     Menu,
     Package,
 } from '@minomarkt/shared/shapes/catalogue';
+import { ListGroup } from '@minomarkt/shared/shapes/search';
 
 import { wordsOfName, wordsOfText } from './dish-words.ts';
 
 const LONGEST_CONTENT = 4000;
 const EXCERPT_WORDS = 24;
 const WEIGHT = 2;
-
-export const ListGroup = {
-    Dishes: 'products',
-    Packages: 'bundles',
-    Articles: 'articles',
-    Pages: 'pages',
-} as const;
-
-export type ListGroup = (typeof ListGroup)[keyof typeof ListGroup];
 
 export const GROUP_TITLES: Readonly<Record<ListGroup, string>> = {
     [ListGroup.Dishes]: 'Gerechten',

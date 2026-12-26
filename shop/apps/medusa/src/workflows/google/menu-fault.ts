@@ -1,0 +1,38 @@
+import * as z from 'zod';
+
+const FAULT_NAME = 'GoogleMenuFault';
+
+export const MenuFault = {
+    ChoicesTooLong: 'choices_too_long',
+    NoFixedPrice: 'no_fixed_price',
+} as const;
+
+export type MenuFault = (typeof MenuFault)[keyof typeof MenuFault];
+
+const FaultyDish = z.object({ id: z.string(), name: z.string() });
+
+export type FaultyDish = z.infer<typeof FaultyDish>;
+
+const ThrownMenuFault = z.object({
+    dish: FaultyDish.nullable(),
+    fault: z.enum(MenuFault),
+    name: z.literal(FAULT_NAME),
+});
+
+export type ThrownMenuFault = z.infer<typeof ThrownMenuFault>;
+
+export function throwMenuFault(
+    fault: MenuFault,
+    dish: FaultyDish | null = null,
+): never {
+    throw Object.assign(new Error(`The Google menu stops: ${fault}`), {
+        dish: dish && { id: dish.id, name: dish.name },
+        fault,
+        name: FAULT_NAME,
+    });
+}
+
+export function readMenuFault(error: unknown): ThrownMenuFault | null {
+    const thrown = ThrownMenuFault.safeParse(error);
+    return thrown.success ? thrown.data : null;
+}

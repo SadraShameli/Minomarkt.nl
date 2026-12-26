@@ -30,13 +30,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P04-T006; P17-T001 to T003
   - Done when: Every row of "Who gets an answer" in the spec has its answer and its line in the log
 
-- [ ] **P17-T005** [P] Route for Telegram's messages, saving them in `telegram_update` with `save-telegram-update`, sending `shop.telegram.update`, and handling them in the worker at that event, one by one per person
+- [x] **P17-T005** [P] Route for Telegram's messages, saving them in `telegram_update` with `save-telegram-update`, sending `shop.telegram.update`, and handling them in the worker at that event, one by one per person
   - Files: `shop/apps/medusa/src/api/wp-json/mino/v1/telegram/webhook/[channel]/route.ts`, `shop/apps/medusa/src/workflows/telegram/save-telegram-update.ts`, `shop/apps/medusa/src/subscribers/telegram/updates.ts`, `shop/apps/medusa/src/api/wp-json/mino/v1/telegram/webhook/[channel]/route.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T004
   - Done when: Wrong secret 401, unknown channel 200, the same number once, a message older than 10 minutes changes nothing
 
-- [ ] **P17-T006** [P] Private messages in a group, falling back to the own chat, files to the own chat, closing a message
+- [x] **P17-T006** [P] Private messages in a group, falling back to the own chat, files to the own chat, closing a message
   - Files: `shop/apps/medusa/src/telegram/deliver.ts`, `shop/apps/medusa/src/telegram/deliver.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T004
