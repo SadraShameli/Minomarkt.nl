@@ -9,6 +9,7 @@ import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import {
     AmountPart,
+    DocumentKind,
     PayState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
@@ -212,7 +213,7 @@ function shownPayState({
         : payState;
 }
 
-export function presentOf(
+function presentOf(
     order: ReceiptOrder,
 ): Pick<Receipt, 'customer' | 'method' | 'note' | 'payState' | 'pickup' | 'way'> {
     const { collector, contact, method, note, pickup, way } = order;
@@ -244,6 +245,20 @@ export function buildReceipt(
         ...amounts,
         orderNumber: order.number,
         orderedAt: order.placedAt,
+    });
+}
+
+export function withPresent(receipt: Receipt, order: ReceiptOrder): Receipt {
+    if (receipt.kind === DocumentKind.RefundReceipt) {
+        return receipt;
+    }
+    const isErased = receipt.customer?.name === RECEIPT_TEXTS.erased;
+    return finishReceipt({
+        ...receipt,
+        ...presentOf(order),
+        ...(isErased
+            ? { customer: receipt.customer, note: receipt.note }
+            : {}),
     });
 }
 

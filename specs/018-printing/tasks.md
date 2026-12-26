@@ -87,7 +87,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: the connector's own check on origin and kind accepts the answer
   - Tests: `route.test.ts`
 
-- [ ] **P18-T009 [P] Files: PDF and image**
+- [x] **P18-T009 [P] Files: PDF and image**
   - Files: `apps/medusa/src/workflows/documents/render-document.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/receipt/route.ts`, `apps/medusa/src/api/admin/shop/printing/test/route.ts`
   - Does: HTML, PDF or PNG on A4 or 80 mm, through the render container; preview without and print with the browser's print window; the test receipt; the file names of now; name and phone only while the order is open
   - Lines: Download a receipt, preview, test receipt
@@ -95,7 +95,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 16 and 17 hold, and a render container that is down gives the plan's text and loses no number
   - Tests: `receipt-route.test.ts` (each paper and kind, unknown order, closed order, no container)
 
-- [ ] **P18-T010 [P] Printing from staff**
+- [x] **P18-T010 [P] Printing from staff**
   - Files: `apps/medusa/src/workflows/printing/print-receipt.ts`, `handle-print-job.ts`, `save-station.ts`, `read/printing.ts` in the same folder
   - Does: first and new prints with `request_id`; release, retry and cancel; pairing and withdrawing; the default station and automatic release from the settings `printing`; the board with order data through `readPrinting`; the search for orders without a first job
   - Lines: Print a receipt again, Release, retry or cancel a print job, Pair or withdraw a printer station, Hold and release, automatic release, default printer and paper size, reprint, Printing
@@ -103,7 +103,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 1 to 3, 6 to 9 and 13 to 15 hold, and P17 and P28 can start the same workflows
   - Tests: `print-receipt.test.ts` (twice, active job, uncertain job, no station, cash, paid), `handle-print-job.test.ts` (two people, old confirmation), `printing.test.ts` (lost event, moved order without a job, broken order)
 
-- [ ] **P18-T011 [P] The connector's four addresses**
+- [x] **P18-T011 [P] The connector's four addresses**
   - Files: `apps/medusa/src/api/wp-json/mino/v1/print/connector/[action]/route.ts`, `apps/medusa/src/workflows/printing/connector/claim.ts`, `begin.ts`, `heartbeat.ts`, `result.ts` in the same folder
   - Does: the workflows `claim-print-job`, `begin-print-job`, `station-heartbeat` and `finish-print-job`; who is calling through P03's `requireStation` and `requireOwnJob`, checks of the input, the answers of the plan's table, the check of order and fingerprint at `claim` and `begin`, the address of the stylesheet from the settings
   - Lines: FR-043, The connector's code and the pairing of the computers in the shop

@@ -106,7 +106,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P14-T011; P22-T012
   - Done when: off counts in the shop at once, also when Brevo is silent, and an event sent twice changes nothing the second time
   - Tests: `set-newsletter.test.ts`, `opt-out.test.ts`: confirmed and unconfirmed address, unsubscribed at Brevo before, wrong secret, 501 events, storage fault
-- [ ] **P22-T014 [P] After a pickup**
+- [x] **P22-T014 [P] After a pickup**
   - Files: `apps/medusa/src/workflows/newsletter/update-contact.ts`, `apps/medusa/src/subscribers/brevo/picked-up.ts`, `apps/medusa/src/outside-copies/brevo.ts`
   - Does: sends the three values, only with consent, once per state; the sender for the job `outside-copies` with its waiting times and 7 days, for a contact and for an opt-out, finding pickups without a row through `findMissing` of `defineOutsideCopy`, and the alert `opt_out_failed` at the end
   - Lines: `Brevo contact updated after a pickup, with consent`; `FR-056`
@@ -130,7 +130,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T010
   - Done when: a catering request without an email address is found by phone, and a Brevo that refuses is reported to the caller instead of hidden
   - Tests: `person-requests.test.ts`, `forget-contact.test.ts`
-- [x] **P22-T017 Browser tests**
+- [ ] **P22-T017 Browser tests**
   - Files: `tests/e2e/requests/forms.spec.ts`, `tests/e2e/requests/newsletter.spec.ts`, `tests/e2e/requests/staff.spec.ts`
   - Does: every scenario of the spec that a person can see, on phone and computer, with and without scripts, with the pretend Brevo
   - Lines: `FR-056`; `Change a form request`; `Form`

@@ -32,6 +32,7 @@ const MEMBER = {
     accounts: [{ telegram_user_id: '1001' }],
     email: 'invented@example.test',
     id: 'staff_invented',
+    last_sign_in_at: null as Date | null,
     name: 'Invented Person',
     on: true,
     removed_at: null as Date | null,
@@ -58,6 +59,12 @@ let rows: NewLogRow[];
 let scope: MedusaContainer;
 let users: { id: string }[];
 
+const updateStaffMembers = vi.fn(
+    async ({ last_sign_in_at }: { id: string; last_sign_in_at: Date }) => {
+        members = members.map((member) => ({ ...member, last_sign_in_at }));
+    },
+);
+
 const listStaffMembers = vi.fn(
     async (wanted: { on: boolean; removed_at: null; user_id: string }) =>
         members.filter(
@@ -80,6 +87,7 @@ beforeEach(() => {
         [STAFF_MODULE]: {
             addLogRow: async (row: NewLogRow) => rows.push(row) > 0,
             listStaffMembers,
+            updateStaffMembers,
         },
     };
     scope = {
@@ -125,6 +133,30 @@ describe('requireStaff', () => {
         await expect(
             requireStaffSettingUp(scope, auth),
         ).rejects.toMatchObject(UNAUTHORIZED);
+    });
+
+    it('notes the last sign-in once per session', async () => {
+        await requireStaff(scope, AUTH);
+        await requireStaff(scope, AUTH);
+        expect(updateStaffMembers).toHaveBeenCalledExactlyOnceWith({
+            id: 'staff_invented',
+            last_sign_in_at: new Date('2027-01-09T12:00:01.000Z'),
+        });
+        const later = '2027-01-10T12:00:00.000Z';
+        await requireStaff(scope, {
+            ...AUTH,
+            mfa_challenge_completed_at: later,
+        });
+        await requireStaff(scope, AUTH);
+        expect(updateStaffMembers).toHaveBeenCalledTimes(2);
+        expect(members[0]?.last_sign_in_at).toEqual(new Date(later));
+    });
+
+    it('notes no sign-in that is refused', async () => {
+        await expect(
+            requireStaff(scope, { ...AUTH, iat: SECOND_OF_CHANGE - 60 }),
+        ).rejects.toThrow();
+        expect(updateStaffMembers).not.toHaveBeenCalled();
     });
 
     it('refuses a user who was removed from Medusa', async () => {

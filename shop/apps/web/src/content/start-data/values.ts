@@ -22,10 +22,6 @@ interface Filled {
     readonly values: Values;
 }
 
-const OTHER_NAMES: Readonly<Record<string, string>> = {
-    line: 'eyebrow',
-    showsTitle: 'showContent',
-};
 const SHOWS = /^shows(?=[A-Z])/;
 
 const Keys = z.union([
@@ -150,6 +146,13 @@ async function valueFor(
             );
             return field.hasMany === true ? ids : ids[0];
         }
+        case 'select': {
+            const named = field.options.find(
+                (option) =>
+                    typeof option !== 'string' && option.label === value,
+            );
+            return typeof named === 'object' ? named.value : value;
+        }
         default:
             return value;
     }
@@ -177,7 +180,6 @@ export async function fill(
     for (const [name, value] of Object.entries(data)) {
         const field =
             known.get(name) ??
-            known.get(OTHER_NAMES[name] ?? '') ??
             known.get(name.replace(SHOWS, 'show'));
         if (field !== undefined && !isEmpty(value)) {
             values[field.name] = await valueFor(field, value, finder);

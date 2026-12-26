@@ -1,9 +1,12 @@
 'use client';
 
+import { useRender } from '@base-ui/react/use-render';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
     type ComponentProps,
     type MouseEvent,
+    type ReactElement,
     type ReactNode,
     useEffect,
     useRef,
@@ -21,16 +24,21 @@ import {
     navigationMenuTriggerStyle,
 } from '~/components/ui/navigation-menu';
 import { unbroken } from '~/lib/unbroken';
+import { useBackCloses } from '~/lib/use-back-closes';
 import { cn } from '~/lib/utils';
 
 import { HeaderPanel, PANEL_BOX, type ShopVisit } from './header-panel';
 import type { NavigationItem } from './navigation';
+import { PhoneMenu } from './phone-menu';
 
 export interface HeaderBarProps {
     readonly account: ReactNode;
     readonly cartCount: ReactNode;
+    readonly className?: string;
+    readonly contactUrl: string;
     readonly items: readonly NavigationItem[];
     readonly logo: ReactNode;
+    readonly render?: ReactElement;
     readonly search: ReactNode;
     readonly shopName: string;
     readonly visit: ShopVisit | null;
@@ -63,7 +71,7 @@ function leaveToBrowser({
     return altKey || ctrlKey || metaKey || shiftKey;
 }
 
-export function useStillPage(isOpen: boolean): void {
+function useStillPage(isOpen: boolean): void {
     useEffect(() => {
         if (!isOpen) {
             return undefined;
@@ -115,6 +123,39 @@ function MainItem({
     );
 }
 
+function BarPlace({
+    children,
+    className,
+    render,
+}: Pick<HeaderBarProps, 'className' | 'render'> & {
+    readonly children: ReactNode;
+}) {
+    return useRender({
+        defaultTagName: 'header',
+        props: {
+            children,
+            className: cn(
+                'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden',
+                SIDES,
+                className,
+            ),
+        },
+        render,
+    });
+}
+
+function SearchPlace({ children }: { readonly children: ReactNode }) {
+    const place = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const field = place.current?.querySelector('input');
+        field?.focus({ preventScroll: true });
+        field?.select();
+    }, []);
+
+    return <div ref={place}>{children}</div>;
+}
+
 function SearchButton({ search }: { readonly search: ReactNode }) {
     if (!search) {
         return (
@@ -142,7 +183,7 @@ function SearchButton({ search }: { readonly search: ReactNode }) {
                 <NavigationMenuContent
                     className={cn(PANEL_BOX, 'w-(--anchor-width)')}
                 >
-                    {search}
+                    <SearchPlace>{search}</SearchPlace>
                 </NavigationMenuContent>
             </NavigationMenuItem>
         </NavigationMenuList>
@@ -152,20 +193,36 @@ function SearchButton({ search }: { readonly search: ReactNode }) {
 export function HeaderBar({
     account,
     cartCount,
+    className,
+    contactUrl,
     items,
     logo,
+    render,
     search,
     shopName,
     visit,
 }: HeaderBarProps) {
     const bar = useRef<HTMLDivElement>(null);
     const [panel, setPanel] = useState<string | null>(null);
-    const isOpen = panel !== null;
+    const [isMenuOpen, setMenuOpen] = useState(false);
+    const [isOnPhone, setOnPhone] = useState(false);
+    const pathname = usePathname();
+    const [shownPage, setShownPage] = useState(pathname);
+    if (shownPage !== pathname) {
+        setShownPage(pathname);
+        setPanel(null);
+        setMenuOpen(false);
+    }
+    const isOpen = panel !== null || isMenuOpen;
     useStillPage(isOpen);
+    useBackCloses(isOnPhone && panel !== null, () => setPanel(null));
 
     useEffect(() => {
         const wide = window.matchMedia(WIDE);
-        const close = () => setPanel(null);
+        const close = () => {
+            setPanel(null);
+            setMenuOpen(false);
+        };
         wide.addEventListener('change', close);
         window.addEventListener('pageshow', close);
         return () => {
@@ -184,6 +241,7 @@ export function HeaderBar({
                 ?.querySelector<HTMLElement>(OPENED)
                 ?.focus({ preventScroll: true });
         }
+        setOnPhone(!window.matchMedia(WIDE).matches);
         setPanel(value);
     };
 
@@ -198,12 +256,7 @@ export function HeaderBar({
                 data-slot="header-dim"
                 onMouseDown={(event) => event.preventDefault()}
             />
-            <header
-                className={cn(
-                    'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden',
-                    SIDES,
-                )}
-            >
+            <BarPlace className={className} render={render}>
                 <NavigationMenu
                     anchor={bar}
                     className="max-w-none"
@@ -217,12 +270,15 @@ export function HeaderBar({
                     value={panel}
                 >
                     <div
-                        className="flex min-h-14 w-full items-center rounded-pill bg-white pr-1.5 pl-4 shadow-float desktop:min-h-19 desktop:gap-1.5 desktop:pr-3 desktop:pl-[26px]"
+                        className={cn(
+                            'flex min-h-14 w-full items-center rounded-pill bg-white pr-1.5 pl-4 shadow-float desktop:min-h-19 large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5 desktop:gap-1.5 desktop:pr-3 desktop:pl-[26px]',
+                            isMenuOpen && '[anchor-name:--header-bar]',
+                        )}
                         ref={bar}
                     >
                         <Link
                             aria-label={`${shopName}, naar de homepage`}
-                            className="mr-auto flex-none tap-target"
+                            className="mr-auto min-w-0 tap-target large-text:pl-2"
                             href="/"
                         >
                             {logo}
@@ -241,7 +297,7 @@ export function HeaderBar({
                                 ))}
                             </NavigationMenuList>
                         </nav>
-                        <div className="flex items-center gap-0.5">
+                        <div className="flex flex-none items-center gap-0.5">
                             <SearchButton search={search} />
                             <Link
                                 className={cn(
@@ -258,10 +314,17 @@ export function HeaderBar({
                                 <span className="sr-only">Winkelmandje</span>
                                 {cartCount}
                             </Link>
+                            <PhoneMenu
+                                account={account}
+                                contactUrl={contactUrl}
+                                isOpen={isMenuOpen}
+                                items={items}
+                                onOpenChange={setMenuOpen}
+                            />
                         </div>
                     </div>
                 </NavigationMenu>
-            </header>
+            </BarPlace>
         </>
     );
 }

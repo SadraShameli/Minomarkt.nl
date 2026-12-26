@@ -145,21 +145,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the same moments and times as `assets/scripts/motion/details.ts` and `count-up.ts`
   - Tests: `count-up.test.ts`: Dutch thousands, zero, text around the number
 
-- [ ] **P05-T016 [P] Movements of food drawings**
+- [x] **P05-T016 [P] Movements of food drawings**
   - Files: `apps/web/src/components/drawings/motions/` for burger, stacked-burger, pizza, cut-pizza, heart-pizza, points-pizza, wrap, wheat, plate, platter, round-dish, served-dish, dinner, cloche, grill, butcher, `apps/web/src/app/(site)/onderdelen/examples/food-drawings.tsx`
   - Does: `enter` and `hover` of each, with the values of `assets/scripts/motion/drawings`
   - Lines: `SC-013`
   - Waits for: P05-T012, P05-T014
   - Done when: each looks as today on entering and on hover; a repeating one stops within 5 seconds
 
-- [ ] **P05-T017 [P] Movements of order drawings**
+- [x] **P05-T017 [P] Movements of order drawings**
   - Files: `apps/web/src/components/drawings/motions/` for bag, takeaway, parcel, groceries, coin, coins, card, clock, calendar, cookie, menu-screen, `apps/web/src/app/(site)/onderdelen/examples/order-drawings.tsx`
   - Does: the same
   - Lines: `SC-013`
   - Waits for: P05-T012, P05-T014
   - Done when: as T016
 
-- [ ] **P05-T018 [P] Movements of drawings of people and contact**
+- [x] **P05-T018 [P] Movements of drawings of people and contact**
   - Files: `apps/web/src/components/drawings/motions/` for envelope, phone, receiver, chat, route, lock, house, heart, birthday, gathering, review, `apps/web/src/app/(site)/onderdelen/examples/people-drawings.tsx`
   - Does: the same
   - Lines: `SC-013`
@@ -218,7 +218,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2 works at 1081 pixels and wider, by mouse and keyboard, and without scripts
   - Tests: `navigation.test.ts`: each switch of a menu item, categories that no link names, item without lower items; `tests/e2e/design-base/header.spec.ts`: open, Escape, click beside, Tab order
 
-- [ ] **P05-T025 Menu on a phone**
+- [x] **P05-T025 Menu on a phone**
   - Files: `apps/web/src/components/frame/phone-menu.tsx`, `apps/web/src/app/(site)/onderdelen/examples/phone-menu.tsx`
   - Does: the panel with folding groups, small photos, overview links, account and contact; the browser's back button closes it
   - Lines: `SC-013`
@@ -314,7 +314,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each rule of today's file has its line, and a text without such words stays the same to the letter
   - Tests: `unbroken.test.ts`: one case per rule, and an address and a key that must not change
 
-- [ ] **P05-T037 [P] Presses before the scripts are ready**
+- [x] **P05-T037 [P] Presses before the scripts are ready**
   - Files: `apps/web/src/components/frame/early-presses.tsx`, `early-presses.test.ts`
   - Does: as `src/Core/early-clicks.js` today. A press before the scripts are ready is kept and done afterwards. A button that still slides stands still when pressed. A form is not sent twice within 30 seconds. After 20 seconds without scripts the page says that a part did not load. What React does by itself with an early press comes first; own code only for the rest. `PageBase` of T035 calls it by its path, after the place `early`, so it counts for the site and the checkout
   - Lines: `SC-013`

@@ -12,13 +12,13 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-058, FR-059, SC-008
   - Waits for: P06-T015
   - Done when: every row of the fixed table, every machine address of machine-addresses.md and scenarios 1 to 3, 5, 6 and 8 have a test. The function reads nothing by itself
-- [ ] **P25-T002** Make the address book, with its unit tests.
+- [x] **P25-T002** Make the address book, with its unit tests.
   - Files: `W/features/addresses/address-book.ts`, `W/features/addresses/address-book.test.ts`, `W/app/internal/addresses/route.ts`
   - Holds: all kinds of pages through `shop.ts` and `content.ts`; again every 10 seconds, at once for an unknown address, at most once a second; the old list when it fails
   - Lines: FR-058, SC-008
   - Waits for: P25-T001, P06-T017
   - Done when: the tests cover a new page, a page that went away, no answer, and a start without a list
-- [ ] **P25-T003** Give the proxy its one function, with unit tests.
+- [x] **P25-T003** Give the proxy its one function, with unit tests.
   - Files: `W/features/addresses/answer-for.ts`, `W/features/addresses/answer-for.test.ts`
   - Holds: `answerFor(request)`; 308 and 404 before the page starts; files, Payload, internal and machine addresses untouched; any fault lets the request through
   - Lines: FR-058, SC-008
@@ -41,7 +41,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-058
   - Waits for: P06-T006
   - Done when: the tests find a photo by its full name, a small copy, an AVIF copy, and give 404 for a name that is not there
-- [ ] **P25-T007** [P] Remember unknown addresses, with unit tests.
+- [x] **P25-T007** [P] Remember unknown addresses, with unit tests.
   - Files: `W/features/addresses/unknown.ts`, `W/features/addresses/unknown.test.ts`
   - Holds: the limits of the plan; never what stands after `?`; after the answer has gone out
   - Lines: FR-058
@@ -83,7 +83,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-059
   - Waits for: P25-T011, P11-T003, P11-T034
   - Done when: scenario 17 has a test for each state, and the price equals what the page shows
-- [ ] **P25-T013** [P] Write menu, lists, article and questions, with unit tests.
+- [x] **P25-T013** [P] Write menu, lists, article and questions, with unit tests.
   - Files: `W/features/findability/structured-data/{menu,list,article,questions}.ts`, `W/features/findability/structured-data/lists.test.ts`
   - Holds: sections with their own sections; diets of today; the ingredients only when the page shows them; only what is on the page
   - Lines: FR-059

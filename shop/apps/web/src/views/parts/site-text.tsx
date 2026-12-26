@@ -1,4 +1,5 @@
 import type {
+    SerializedHeadingNode,
     SerializedTableCellNode,
     SerializedTableNode,
     SerializedTableRowNode,
@@ -17,7 +18,9 @@ import { cn } from '~/lib/utils';
 import type { TextView } from '~/server/content';
 
 import { PhotoValue } from './block-values';
+import { headingIdOf } from './headings';
 import { isFilled } from './is-filled';
+import { withEntrances } from './text-entrances';
 
 export const TEXT_PHOTO_SIZES = '(max-width: 50em) 92vw, 800px';
 
@@ -89,12 +92,26 @@ function convertCell({
     );
 }
 
+function convertHeading({
+    node,
+    nodesToJSX,
+}: JSXConverterArgs<SerializedHeadingNode>) {
+    const Tag = node.tag;
+
+    return (
+        <Tag id={headingIdOf(node)}>
+            {nodesToJSX({ nodes: node.children })}
+        </Tag>
+    );
+}
+
 function convertersFor(
     defaults: JSXConverters,
     showBlock: ShowBlock | undefined,
 ): JSXConverters {
     return {
         ...defaults,
+        heading: convertHeading,
         table: convertTable,
         tablecell: convertCell,
         tablerow: ({
@@ -113,18 +130,30 @@ function convertersFor(
 
 export interface SiteTextProps {
     readonly className?: string;
+    readonly entersByPart?: boolean;
     readonly showBlock?: ShowBlock;
     readonly text: TextView | null;
 }
 
-export function SiteText({ className, showBlock, text }: SiteTextProps) {
+export function SiteText({
+    className,
+    entersByPart = false,
+    showBlock,
+    text,
+}: SiteTextProps) {
     return (
         isFilled(text) && (
             <RichText
                 className={cn('typeset-site [&_strong]:font-bold', className)}
-                converters={({ defaultConverters }) =>
-                    convertersFor(defaultConverters, showBlock)
-                }
+                converters={({ defaultConverters }) => {
+                    const converters = convertersFor(
+                        defaultConverters,
+                        showBlock,
+                    );
+                    return entersByPart
+                        ? withEntrances(converters)
+                        : converters;
+                }}
                 data={text as unknown as SerializedEditorState}
             />
         )

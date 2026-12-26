@@ -31,7 +31,7 @@ export interface PortionsView {
     readonly title: string;
 }
 
-const PHOTO_SIZES = [
+export const PORTION_PHOTO_SIZES = [
     '(max-width: 50em) calc(40vw - 23px)',
     '(max-width: 73.75em) calc(33.4vw - 37px)',
     'min(32vw - 28px, 432px)',
@@ -87,7 +87,7 @@ export function Portions({ article, portions, title }: PortionsView) {
                             <Photo
                                 boxShape={1}
                                 photo={photo}
-                                sizes={PHOTO_SIZES}
+                                sizes={PORTION_PHOTO_SIZES}
                             />
                         </span>
                         <h3 className="self-end text-[25px] leading-none font-extrabold tracking-[-0.02em] desktop:mt-6 desktop:text-[clamp(30px,3.3vw,48px)]">

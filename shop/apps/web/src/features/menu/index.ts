@@ -20,6 +20,7 @@ export {
 } from './dish-price';
 export { DishRow } from './dish-row';
 export {
+    DirectOrderField,
     type DishChange,
     type OrderActions,
     OrderActionsContext,
@@ -30,6 +31,7 @@ export {
 export { OrderButton } from './order-button';
 export {
     looksInList,
+    looksInRow,
     PackageCard,
     type PackageLook,
     PackageTone,
@@ -38,5 +40,6 @@ export {
 export { PackagePrice, PackageSaving } from './package-price';
 export { PackageRow } from './package-row';
 export { PHOTO_SIZES, type PhotoPlace } from './photo-sizes';
+export { RowTitle } from './row-title';
 export { SaveDish } from './save-dish';
 export { useVisitor, type Visitor, VisitorProvider } from './visitor';

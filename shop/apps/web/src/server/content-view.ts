@@ -78,14 +78,14 @@ const PublicRecord = z.object({
 });
 
 const LinkValues = z.object({
-    article: z.unknown(),
+    article: z.unknown().optional(),
     category: z.string().nullish(),
     dish: z.string().nullish(),
     kind: z.enum(LinkKind).nullish(),
     look: z.enum(ButtonLook).nullish(),
     newTab: z.boolean().nullish(),
     package: z.string().nullish(),
-    page: z.unknown(),
+    page: z.unknown().optional(),
     text: z.string().nullish(),
     url: z.string().nullish(),
 });

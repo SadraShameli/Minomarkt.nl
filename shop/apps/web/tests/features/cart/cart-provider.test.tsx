@@ -1,0 +1,279 @@
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { act, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { CartAnswer } from '~/features/cart/cart-answer';
+import { type Cart, CartProvider, useCart } from '~/features/cart';
+import { JOIN_MS } from '~/features/cart/change-queue';
+import type { OrderActions } from '~/features/menu/order-actions';
+import { useOrderActions } from '~/features/menu/order-actions';
+
+import { EXAMPLE_CART } from '../checkout/example-cart';
+import { sampleLine } from './sample-cart';
+
+const { actions, openPrivatePage } = vi.hoisted(() => ({
+    actions: {
+        askCart: vi.fn(),
+        submitChangedLine: vi.fn(),
+        submitDish: vi.fn(),
+        submitRemovedLine: vi.fn(),
+    },
+    openPrivatePage: vi.fn(),
+}));
+
+vi.mock('~/features/cart/server/cart-actions', () => actions);
+vi.mock('~/features/measuring', () => ({ openPrivatePage }));
+vi.mock('~/features/menu', async () => {
+    const own = await vi.importActual<
+        typeof import('~/features/menu/order-actions')
+    >('~/features/menu/order-actions');
+    return { OrderActionsContext: own.OrderActionsContext };
+});
+
+const BUSY = { code: 'busy', values: {} } as const;
+
+let cart: Cart;
+let order: OrderActions;
+
+function Page() {
+    cart = useCart();
+    order = useOrderActions();
+    return null;
+}
+
+function cartWith(pieces: number, mark = String(pieces)): CartView {
+    return {
+        ...EXAMPLE_CART,
+        count: pieces,
+        lines: pieces === 0 ? [] : [sampleLine('line_1', { pieces })],
+        mark,
+    };
+}
+
+function kept(pieces: number): CartAnswer {
+    return {
+        kept: {
+            cart: cartWith(pieces),
+            keptUntil: Date.now() / 1000 + 86_400,
+        },
+        problem: null,
+    };
+}
+
+function setCookie(value: string, seconds = 1000): void {
+    document.cookie = `mino_cart_count=${value}; Path=/; Max-Age=${seconds}`;
+}
+
+const pass = (milliseconds: number) =>
+    act(() => vi.advanceTimersByTimeAsync(milliseconds));
+
+async function open(pieces: number): Promise<void> {
+    if (pieces > 0) {
+        setCookie(`${pieces}.${pieces}`);
+        actions.askCart.mockResolvedValueOnce(kept(pieces));
+    }
+    render(
+        <CartProvider>
+            <Page />
+        </CartProvider>,
+    );
+    await pass(0);
+}
+
+beforeEach(() => {
+    vi.useFakeTimers();
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+    vi.resetAllMocks();
+    setCookie('', 0);
+});
+
+describe('CartProvider', () => {
+    it('asks nothing for a visitor without a cart', async () => {
+        await open(0);
+        expect(actions.askCart).not.toHaveBeenCalled();
+        expect(cart.count).toBe(0);
+        expect(cart.isWaiting).toBe(false);
+    });
+
+    it('knows the number from the cookie before the cart is read', async () => {
+        setCookie('3.abc');
+        let answer: (loaded: CartAnswer) => void = () => undefined;
+        actions.askCart.mockReturnValue(
+            new Promise((resolve) => {
+                answer = resolve;
+            }),
+        );
+        render(
+            <CartProvider>
+                <Page />
+            </CartProvider>,
+        );
+        await pass(0);
+        expect(cart.count).toBe(3);
+        expect(cart.cart).toBeNull();
+        await act(async () => {
+            answer(kept(3));
+        });
+        await pass(0);
+        expect(order.amountOf('kapsalon')).toBe(3);
+        expect(cart.isWaiting).toBe(false);
+    });
+
+    it('shows a pressed amount at once and sends the last one', async () => {
+        await open(1);
+        actions.submitChangedLine.mockResolvedValue(kept(3));
+        act(() => {
+            void order.setAmount('kapsalon', 2);
+        });
+        act(() => {
+            void order.setAmount('kapsalon', 3);
+        });
+        expect(order.amountOf('kapsalon')).toBe(3);
+        expect(order.isBusy('kapsalon')).toBe(true);
+        await pass(JOIN_MS);
+
+        expect(actions.submitChangedLine).toHaveBeenCalledOnce();
+        expect(actions.submitChangedLine.mock.lastCall?.[0]).toMatchObject({
+            lineId: 'line_1',
+            pieces: 3,
+        });
+        expect(cart.count).toBe(3);
+        expect(order.isBusy('kapsalon')).toBe(false);
+        expect(document.cookie).toContain('mino_cart_count=3.3');
+    });
+
+    it('adds an absent dish and removes one that goes to zero', async () => {
+        await open(0);
+        actions.submitDish.mockResolvedValue(kept(1));
+        act(() => {
+            void order.setAmount('kapsalon', 1);
+        });
+        await pass(JOIN_MS);
+        expect(actions.submitDish).toHaveBeenCalledOnce();
+
+        actions.submitRemovedLine.mockResolvedValue(kept(0));
+        act(() => {
+            void order.setAmount('kapsalon', 0);
+        });
+        await pass(JOIN_MS);
+        expect(actions.submitRemovedLine.mock.lastCall?.[0]).toMatchObject({
+            lineId: 'line_1',
+        });
+        expect(cart.count).toBe(0);
+    });
+
+    it('adds to the dishes that it did not know yet', async () => {
+        setCookie('3.3');
+        actions.askCart.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    setTimeout(resolve, 500, kept(3));
+                }),
+        );
+        actions.submitChangedLine.mockResolvedValue(kept(4));
+        render(
+            <CartProvider>
+                <Page />
+            </CartProvider>,
+        );
+        act(() => {
+            void order.setAmount('kapsalon', 1);
+        });
+        await pass(500);
+        await pass(0);
+        expect(actions.submitChangedLine.mock.lastCall?.[0]).toMatchObject({
+            pieces: 4,
+        });
+    });
+
+    it('goes back to what the shop accepted, and tells why', async () => {
+        await open(2);
+        const problem = {
+            code: 'too_many_of_dish',
+            values: { dish: { id: 'kapsalon', name: 'Kapsalon' }, maximum: 2 },
+        } as const;
+        actions.submitChangedLine.mockResolvedValue({ ...kept(2), problem });
+        const listener = vi.fn();
+        cart.store.listen(listener);
+        const answer = vi.fn();
+        act(() => {
+            void order.setAmount('kapsalon', 3).then(answer);
+        });
+        await pass(JOIN_MS);
+
+        expect(answer).toHaveBeenCalledWith(problem);
+        expect(order.amountOf('kapsalon')).toBe(2);
+        expect(listener).toHaveBeenCalledOnce();
+        expect(listener.mock.lastCall?.[0]).toMatchObject({ problem });
+        expect(await cart.store.settled()).toBe(false);
+    });
+
+    it('never throws, and reads the cart after no answer', async () => {
+        await open(1);
+        actions.submitDish.mockRejectedValue(new Error('No connection'));
+        actions.askCart.mockResolvedValue(kept(2));
+        const answer = vi.fn();
+        act(() => {
+            void order
+                .addDish({ choices: [], dishId: 'kapsalon', pieces: 1 })
+                .then(answer);
+        });
+        await pass(0);
+        await pass(0);
+
+        expect(answer).toHaveBeenCalledWith(BUSY);
+        expect(actions.askCart).toHaveBeenCalledTimes(2);
+        expect(cart.count).toBe(2);
+    });
+
+    it('follows another tab as soon as it is looked at', async () => {
+        await open(1);
+        setCookie('5.5');
+        actions.askCart.mockResolvedValue(kept(5));
+        act(() => {
+            window.dispatchEvent(new Event('focus'));
+        });
+        await pass(0);
+        expect(cart.count).toBe(5);
+
+        act(() => {
+            window.dispatchEvent(new Event('focus'));
+        });
+        await pass(0);
+        expect(actions.askCart).toHaveBeenCalledTimes(2);
+    });
+
+    it('is empty when the cart was ordered in another tab', async () => {
+        await open(1);
+        setCookie('', 0);
+        act(() => {
+            window.dispatchEvent(new Event('focus'));
+        });
+        expect(cart.cart).toBeNull();
+        expect(cart.count).toBe(0);
+        expect(actions.askCart).toHaveBeenCalledOnce();
+    });
+
+    it('goes to the order that was paid meanwhile', async () => {
+        await open(1);
+        const address = '/afrekenen/order-received/1042/?key=test';
+        actions.submitDish.mockResolvedValue({
+            kept: null,
+            problem: { code: 'cart_already_ordered', values: { address } },
+        });
+        act(() => {
+            void order.addDish({
+                choices: [],
+                dishId: 'kapsalon',
+                pieces: 1,
+            });
+        });
+        await pass(0);
+        expect(openPrivatePage).toHaveBeenCalledWith(address);
+        expect(cart.orderAddress).toBe(address);
+        expect(cart.count).toBe(0);
+    });
+});

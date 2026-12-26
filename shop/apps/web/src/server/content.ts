@@ -7,6 +7,7 @@ import type {
 } from '@minomarkt/shared/shapes/photos';
 import { subDays } from 'date-fns';
 import type { SearchPage } from '@minomarkt/shared/shapes/search';
+import type { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
 import { unstable_cache } from 'next/cache';
 import {
     flattenAllFields,
@@ -22,6 +23,7 @@ import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
+import { passOnPhoto } from '~/content/hooks/photo-changed';
 import { blocks, designs } from '~/content/lists/made';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { MadeBy, RedirectTarget } from '~/content/redirect-values';
@@ -118,25 +120,25 @@ const PageDocument = z.object({
     blocks: Rows,
     createdAt: z.string().optional(),
     meta: SearchTexts,
-    photo: z.unknown(),
-    text: z.unknown(),
+    photo: z.unknown().optional(),
+    text: z.unknown().optional(),
 });
 
 const ArticleRow = z.object({
     address: z.string(),
     date: z.string(),
     id: Key,
-    photo: z.unknown(),
+    photo: z.unknown().optional(),
     summary: z.string(),
     title: z.string(),
-    topic: z.unknown(),
+    topic: z.unknown().optional(),
     updatedAt: z.string(),
 });
 
 const ArticleDocument = ArticleRow.extend({
     meta: SearchTexts,
     summary: Words,
-    text: z.unknown(),
+    text: z.unknown().optional(),
 });
 
 const TopicRow = z.object({
@@ -148,8 +150,8 @@ const TopicRow = z.object({
 const GroupRow = z.object({ id: Key, name: z.string() });
 
 const QuestionRow = z.object({
-    answer: z.unknown(),
-    group: z.unknown(),
+    answer: z.unknown().optional(),
+    group: z.unknown().optional(),
     id: Key,
     question: z.string(),
 });
@@ -157,16 +159,16 @@ const QuestionRow = z.object({
 const QuoteRow = z.object({
     id: Key,
     name: z.string(),
-    photo: z.unknown(),
+    photo: z.unknown().optional(),
     role: Words,
     text: Words,
 });
 
 const LogoRow = z.object({
     id: Key,
-    link: z.unknown(),
+    link: z.unknown().optional(),
     name: z.string(),
-    picture: z.unknown(),
+    picture: z.unknown().optional(),
 });
 
 const DesignRow = z.looseObject({
@@ -178,7 +180,7 @@ const DesignRow = z.looseObject({
 const MenuLinkRow = z.object({
     atBottom: Tick,
     description: Words,
-    photo: z.unknown(),
+    photo: z.unknown().optional(),
 });
 
 const MenuItemRow = MenuLinkRow.extend({
@@ -191,8 +193,8 @@ const MenuItemRow = MenuLinkRow.extend({
 const MenuRow = z.object({ items: Rows, place: z.enum(MenuPlace) });
 
 const SiteDocument = z.object({
-    icon: z.unknown(),
-    socialPhoto: z.unknown(),
+    icon: z.unknown().optional(),
+    socialPhoto: z.unknown().optional(),
 });
 
 const RedirectRow = z.object({
@@ -213,8 +215,10 @@ const DraftQuestion = z.object({
     id: z.coerce.number().int().positive(),
 });
 
+const ArticleDraft = ArticleDocument.extend({ address: Words, title: Words });
+
 const DraftRow = z.object({
-    address: z.string().nullish(),
+    address: Words,
     id: Key,
     title: Words,
     updatedAt: z.string(),
@@ -348,6 +352,15 @@ export interface RedirectView {
     readonly goal: RedirectGoal;
     readonly madeBy: MadeBy;
 }
+
+export interface FoundContent {
+    readonly collection: SearchedCollection;
+    readonly id: Id;
+}
+
+export type Draft =
+    | { readonly article: ArticleView }
+    | { readonly page: OpenPage };
 
 interface ListQuestion {
     readonly collection: string;
@@ -841,7 +854,7 @@ export const readAddressesOfOldRecords = cache(
 export async function readDraft(
     collection: string,
     id: string,
-): Promise<OpenPage | null> {
+): Promise<Draft | null> {
     const wanted = DraftQuestion.safeParse({ collection, id });
     if (!wanted.success || !(await isOwner())) {
         return null;
@@ -858,19 +871,35 @@ export async function readDraft(
     if (!found) {
         return null;
     }
-    const row = DraftRow.parse(found);
-    const kind =
-        wanted.data.collection === 'pages' ? LinkKind.Page : LinkKind.Article;
-    return openPageOf(
-        {
-            address: row.address ? addressOf(kind, row.address) : '',
-            id: row.id,
-            needsPassword: false,
-            title: row.title,
-            updatedAt: row.updatedAt,
+    if (wanted.data.collection === 'pages') {
+        const { address, title, updatedAt, ...row } = DraftRow.parse(found);
+        return {
+            page: await openPageOf(
+                {
+                    address: address && addressOf(LinkKind.Page, address),
+                    id: row.id,
+                    needsPassword: false,
+                    title,
+                    updatedAt,
+                },
+                found,
+            ),
+        };
+    }
+    const { address, meta, photo, summary, text, topic, ...article } =
+        ArticleDraft.parse(found);
+    return {
+        article: {
+            ...article,
+            address: address && addressOf(LinkKind.Article, address),
+            photo: photoOf(photo),
+            searchDescription: meta.description,
+            searchTitle: meta.title,
+            summary: summary || (text ? firstWords(text) : ''),
+            text: await textFrom(text, fieldsOfBlock),
+            topic: recordFrom('topics', topic),
         },
-        found,
-    );
+    };
 }
 
 const readOldPhotos = cache(async () => {
@@ -969,13 +998,28 @@ async function deleteOld(
     return docs.length;
 }
 
-export async function cleanUpContent(now: Date): Promise<{
-    readonly finishedJobs: number;
-    readonly unknownAddresses: number;
-}> {
+async function passOnWaitingPhotos(
+    payload: Payload,
+): Promise<Pick<SiteCleanUp, 'photosPassedOn' | 'photosWaiting'>> {
+    const { docs } = await payload.find({
+        collection: 'media',
+        depth: 0,
+        pagination: false,
+        select: { waitsForShop: true },
+        where: { waitsForShop: { equals: true } },
+    });
+    let photosPassedOn = 0;
+    for (const { id } of docs) {
+        photosPassedOn += (await passOnPhoto(payload, id)) ? 1 : 0;
+    }
+    return { photosPassedOn, photosWaiting: docs.length - photosPassedOn };
+}
+
+export async function cleanUpContent(now: Date): Promise<SiteCleanUp> {
     const payload = await getPayload({ config, cron: true });
     const before = (days: number) => subDays(now, days).toISOString();
     return {
+        ...(await passOnWaitingPhotos(payload)),
         finishedJobs: await deleteOld(payload, 'payload-jobs', {
             and: [
                 {
