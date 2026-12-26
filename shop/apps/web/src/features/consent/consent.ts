@@ -1,6 +1,13 @@
+'use client';
+
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
 import { useSyncExternalStore } from 'react';
-import { acceptCategory, eraseCookies, reset, run } from 'vanilla-cookieconsent';
+import {
+    acceptCategory,
+    eraseCookies,
+    reset,
+    run,
+} from 'vanilla-cookieconsent';
 
 import { connectMeasure } from '~/lib/measure';
 
