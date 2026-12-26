@@ -64,7 +64,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T034; P03-T003, T005
   - Done when: Scenarios 4 and 5; zero, too large, below zero, an unknown order and a day in the past are refused; a correction without a day never expires; Telegram can start the same workflow
 
-- [ ] **P21-T009** [P] Points expiry in all three settings, and the job of 03:00, which first checks the points of the orders of the past 7 days
+- [x] **P21-T009** [P] Points expiry in all three settings, and the job of 03:00, which first checks the points of the orders of the past 7 days
   - Files: `shop/apps/medusa/src/workflows/customers/expire-points.ts`, `shop/apps/medusa/src/jobs/expire-points.ts`, `shop/apps/medusa/src/workflows/customers/expire-points.test.ts`
   - Lines: Points expiry; Points; FR-031
   - Waits for: P02-T001 to T011, T034; P03-T003, T005; P04-T007; P21-T010

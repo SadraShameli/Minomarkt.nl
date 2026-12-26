@@ -43,7 +43,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: same table: API, Google Maps API Key, Google Maps Place ID, Google Maps Place Name, Postcode.eu API Key, Postcode.eu API Secret, Bird API Key, Bird afzender, SMS naar klanten
   - Waits for: P28-T003, P28-T004
   - Done when: the sender follows Bird's rule, Postcode.eu needs both or none, a missing Bird key with SMS on warns, a test shop refuses to take a live key of Mollie that somebody types, and shows a live key that moved as "ingesteld, wordt hier niet gebruikt", a missing key of Lettermint warns, and no closed key ever reaches the browser
-- [ ] **P28-T009** [P] **Ordering.** `ordering.tsx`, `ordering.test.tsx`. Also `ordering.waysToPay`, `ordering.payMethods`, `ordering.reopensAt`, `ordering.vatDay`, `ordering.lowStockAt`, `ordering.cartDays`, `ordering.cartDaysAccount` and `ordering.withdrawalEnabled`.
+- [x] **P28-T009** [P] **Ordering.** `ordering.tsx`, `ordering.test.tsx`. Also `ordering.waysToPay`, `ordering.payMethods`, `ordering.reopensAt`, `ordering.vatDay`, `ordering.lowStockAt`, `ordering.cartDays`, `ordering.cartDaysAccount` and `ordering.withdrawalEnabled`.
   - Lines: same table: Shop, Shopping, Enable Shopping, Toon "Geen servicekosten bij afhalen", Statiegeld tonen; table "Pickup and order limits": Bestellimieten, Max artikelen per bestelling, Max gewicht per bestelling (kg), Max per product, Afrekenen, Opgeslagen adressen tonen bij afrekenen
   - Waits for: P28-T003, P28-T004, P28-T020
   - Done when: a normal save cannot change `ordering.enabled`, "Apart op de bon" cannot be chosen before the bookkeeper's answer, the last way of paying cannot go off, and another VAT day warns that it counts for new orders only
@@ -83,7 +83,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Google": Verbinding, OAuth Client ID, OAuth Client Secret, Bedrijfsprofiel, Menukaart synchroniseren inschakelen, Google-account-ID, Google-locatie-ID, Rapportcijfers, GA4-property-ID, Search Console-property, Klantlogin; table "Also in use, missing above": Client ID voor Inloggen met Google, Client secret voor Inloggen met Google
   - Waits for: P28-T003, P28-T004, P28-T021, P27-T002, P27-T003
   - Done when: each of the four permissions shows its own state, one that is missing leaves the other three working, the menu cannot be switched on without its own permission and both numbers, and the return address can be copied
-- [ ] **P28-T019** [P] **Messages on or off.** `messages.tsx`, `messages.test.tsx`. Also one switch per place for each alert, and `messages.shopMailbox`.
+- [x] **P28-T019** [P] **Messages on or off.** `messages.tsx`, `messages.test.tsx`. Also one switch per place for each alert, and `messages.shopMailbox`.
   - Lines: FR-039 (FR-062 is finished by P20)
   - Waits for: P28-T003, P28-T004, P20-T001
   - Done when: every kind of the registry has a switch without a list of its own here, and switching off the order confirmation warns that the customer gets nothing; a new mailbox shows that it waits for its confirmation (`change-mailbox` of P20)

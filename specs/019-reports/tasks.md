@@ -59,13 +59,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Owner figures
 
-- [ ] **P19-T009** [P] Google Analytics: visitors, visits and channels
+- [x] **P19-T009** [P] Google Analytics: visitors, visits and channels
   - Files: `shop/apps/medusa/src/workflows/reports/read/google/analytics.ts`, `shop/apps/medusa/src/workflows/reports/read/google/analytics.test.ts`
   - Lines: Owner: visitors
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004; P27-T001
   - Done when: Channels are tested in the order of the spec; an answer with another shape gives "Niet beschikbaar"
 
-- [ ] **P19-T010** [P] Search Console and business profile
+- [x] **P19-T010** [P] Search Console and business profile
   - Files: `shop/apps/medusa/src/workflows/reports/read/google/search.ts`, `shop/apps/medusa/src/workflows/reports/read/google/profile.ts`, `shop/apps/medusa/src/workflows/reports/read/google/search.test.ts`, `shop/apps/medusa/src/workflows/reports/read/google/profile.test.ts`
   - Lines: Owner: Google search and Google business profile together
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004; P27-T001

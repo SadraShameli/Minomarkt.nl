@@ -379,7 +379,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T041, P03-T005
   - **Done when**: the answer for a known, unknown and made-up number is the same
 
-- [ ] **P02-T043** [P] (B) Paying again, and another way of paying
+- [x] **P02-T043** [P] (B) Paying again, and another way of paying
   - **Files**: `medusa/workflows/payments/retry-payment.ts`, `payments/change-way-of-paying.ts`, `payments/retry-payment.test.ts`, `payments/change-way-of-paying.test.ts`
   - **Lines**: FR-025, FR-026, Paying
   - **Rules**: M4, M18
@@ -395,7 +395,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T041, T049
   - **Done when**: a payment that comes in at the last second is booked, not lost, and paths 6, 9 and 37 can be followed
 
-- [ ] **P02-T045** (B) Comparing with Mollie
+- [x] **P02-T045** (B) Comparing with Mollie
   - **Files**: `medusa/workflows/payments/sync-payments.ts`, `medusa/jobs/sync-payments.ts`, `medusa/workflows/payments/sync-payments.test.ts`
   - **Lines**: FR-026, FR-027, Mollie
   - **Rules**: M1, M2, M6, M7, M8

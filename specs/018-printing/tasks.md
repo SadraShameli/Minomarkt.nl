@@ -71,7 +71,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: twenty calls at the same moment give one job to one caller, and a station that is withdrawn is refused at its next call
   - Tests: `claim.test.ts` (twenty at once, two stations, two in the same second), `stations.test.ts` (wrong key, other station's key, withdrawn)
 
-- [ ] **P18-T007 [P] Documents and their numbers**
+- [x] **P18-T007 [P] Documents and their numbers**
   - Files: `apps/medusa/src/modules/documents/service.ts`, `numbering.ts` in the same folder, `apps/medusa/src/workflows/documents/receipt-source.ts`, `apps/medusa/src/workflows/documents/make-document.ts`
   - Does: receipt, refund receipt and invoice from the saved amounts; the next number in the same transaction; the same content gives the same document; a changed order gets a new one that names the old; a refund of a difference reads the `change` rows; none for a payment that was never booked; `forgetPerson` for documents
   - Lines: FR-054
@@ -79,7 +79,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 18 to 20 and 22 hold, and a write that fails uses no number
   - Tests: `numbering.test.ts` (ten at once, a failed write, a new year), `make-document.test.ts` (again, changed order, moved over a new VAT rate, two refunds, refund of a difference, a payment that was sent back by itself, invoice then refund, erased person)
 
-- [ ] **P18-T008 [P] The stylesheet's address**
+- [x] **P18-T008 [P] The stylesheet's address**
   - Files: `apps/medusa/src/api/print/[file]/route.ts`
   - Does: the compiled files at `/print/receipt-thermal.css` and `/print/receipt-a4.css` as `text/css`; any other name is 404. The rewrite in `proxy.ts` is asked from the lead
   - Lines: FR-043
