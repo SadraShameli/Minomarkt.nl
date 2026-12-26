@@ -118,13 +118,13 @@ Each task makes one export and one writer.
   - Lines: Form requests; Name and phone of another collector on old orders, and form fields that new forms no longer ask
   - Waits for: P30-T002
   - Done when: box, read, assigned, closed and every answer are equal, also of fields that no form has any more
-- [ ] **P30-T018** [P] Staff, Telegram and the action log (row 14).
+- [x] **P30-T018** [P] Staff, Telegram and the action log (row 14).
   - Files: private `export/14`, `write/14`
   - Holds: roles, accounts, chats, topics, chosen events; the log without personal data in its details; order cards that are still shown. From the prepared shop: users with the same id, sign-in identities with the password, factors and recovery codes, `staff_member` and `staff_account`, by the plan's "The prepared shop"
   - Lines: staff and their Telegram accounts; the staff action log
   - Waits for: P30-T013
   - Done when: each person has the same role and chats as now, nobody stands there twice, someone who set password and second step in the prepared shop signs in with both after a run from empty, and the number of each order card is equal
-- [ ] **P30-T019** [P] Print stations and prints (row 15).
+- [x] **P30-T019** [P] Print stations and prints (row 15).
   - Files: private `export/15`, `write/15`
   - Lines: printer stations and print history
   - Waits for: P30-T013
