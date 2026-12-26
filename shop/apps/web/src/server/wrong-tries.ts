@@ -47,8 +47,9 @@ export async function startTry(name: LimitName, visitor: string): Promise<Try> {
         return await withRedis(async (redis) => {
             await redis.send('SET', [key, '0', 'EX', String(seconds), 'NX']);
             const count = await redis.incr(key);
-            const left = count > number ? await redis.ttl(key) : 0;
-            return { giveBack, waitSeconds: count > number ? Math.max(1, left) : 0 };
+            const waitSeconds =
+                count > number ? Math.max(1, await redis.ttl(key)) : 0;
+            return { giveBack, waitSeconds };
         });
     } catch (error) {
         console.error(`The limit ${name} could not be counted.`, error);

@@ -118,6 +118,7 @@ import { environment } from '~/environment';
 
 import { CacheName } from './cache-names';
 import { readSession } from './session';
+import { readVisitorAddress } from './visitor-address';
 
 const LONGEST_WAIT_MS = 10_000;
 const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
