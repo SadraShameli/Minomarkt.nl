@@ -22,7 +22,7 @@ import type { PackagesService } from '../../../apps/medusa/src/modules/packages/
 import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import { makeSession } from '../../../apps/medusa/src/workflows/account/customer-token.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/workflows/catalogue/subjects.ts';
+import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import {
     type CouponDiscount,
     CouponInput,
