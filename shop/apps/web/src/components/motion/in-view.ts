@@ -32,8 +32,11 @@ export function usePartInView(
 
 export function isBelowScreen(element: Element): boolean {
     const { height, top } = element.getBoundingClientRect();
+    const { m42: lowered } = new DOMMatrixReadOnly(
+        getComputedStyle(element).transform,
+    );
 
-    return height > 0 && top >= window.innerHeight;
+    return height > 0 && top - lowered >= window.innerHeight;
 }
 
 export interface EnteringPart extends Turn {
