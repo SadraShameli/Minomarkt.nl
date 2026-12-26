@@ -2,7 +2,7 @@
 
 Lines 229 to 315 of [coverage.md](../coverage.md), without the 4 lines of P11. 79 lines: 77 built, of which 4 repaired during this check, 2 different on purpose, 0 open.
 
-Judged by reading. The new tests are written, not run, and no shop was started.
+Judged by reading. The new tests are written, not run. The chosen pages were changed in a started shop afterwards, see "Seen in a started shop".
 
 ## Open
 
@@ -12,6 +12,15 @@ None.
 
 - **Menupagina, Winkelpagina, Contactpagina** (`1a0dcbdf`): the three links under every notice, "Contact opnemen" on a link that failed and "Neem contact met ons op." at the checkout went to fixed addresses. They now go to the pages the owner chose. Without a shop page its link is left out, and without a contact page the links in the header and under a notice call the shop, as today.
 - **Product Overview Page** (`9a4a64f9`): "Bestel online" in the order bar, "Bekijk alle gerechten" at a dish and a package, "Eten bestellen" in the account and the categories in the header kept to `/producten/`. They now follow the chosen order page (023 plan.md, "Which view a page gets").
+
+## Seen in a started shop
+
+At 390 and 1280 pixels, with other pages chosen for Menupagina, Winkelpagina, Contactpagina and Bestelpagina: the contact link and the menu sections in the header, the order bar, the links under a notice, "Contact opnemen" on a wrong link, "Bekijk alle gerechten" at a dish, the contact link at the checkout without pickup times and "Eten bestellen" in the account all went to the chosen pages. Everything was put back.
+
+Two faults came out, both repaired:
+
+- Every dish page answered 500 since `9a4a64f9` (`e6fad973`).
+- The categories and packages that the header adds by itself had a bare name as address, so these links were broken and a category could stand there twice. Repaired after the shop was stopped, so not seen again.
 
 ## Notes
 
