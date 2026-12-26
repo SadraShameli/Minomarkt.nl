@@ -105,6 +105,7 @@ export function RequestForm({
                         aria-disabled={isSending}
                         className="w-full desktop:w-fit"
                         type="submit"
+                        variant="dark"
                     >
                         {isSending && (
                             <Spinner className="size-[1em] border-2" />

@@ -101,6 +101,7 @@ export function NewsletterForm() {
                     aria-disabled={isSending}
                     className="col-start-2 row-start-1 h-size-50 px-space-24 text-17 max-[350px]:px-2.5 large-text:col-auto large-text:row-auto large-text:-mx-[5px]"
                     type="submit"
+                    variant="dark"
                 >
                     {isSending && <Spinner className="size-[1em] border-2" />}
                     {SEND_TEXTS[FormKind.Newsletter]}
