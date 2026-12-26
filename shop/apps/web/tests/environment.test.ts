@@ -6,6 +6,7 @@ const SECRET = 'invented-secret-of-this-test-only';
 const settings = {
     ALTCHA_SECRET: SECRET,
     DASHBOARD_ADDRESS: 'https://staff.example.test',
+    MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
     MEDUSA_URL: 'http://medusa.example.test:9000',
     PAYLOAD_DATABASE_URL: `postgres://payload:${SECRET}@example.test/payload`,
     PAYLOAD_SECRET: SECRET,

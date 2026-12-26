@@ -16,6 +16,7 @@ import {
     type StockPlace,
     takePieces,
     underStockLock,
+    withAdjustedStock,
 } from './stock-levels.ts';
 
 const GIVEN_BACK = 'dish-back';
@@ -245,20 +246,8 @@ async function readUsedPieces(
         );
 }
 
-async function adjustStock(
-    scope: MedusaContainer,
-    rows: readonly UsedPieces[],
-    direction: 1 | -1,
-): Promise<void> {
-    if (rows.length > 0) {
-        await scope.resolve(Modules.INVENTORY).adjustInventory(
-            rows.map(({ itemId, locationId, pieces }) => ({
-                adjustment: direction * pieces,
-                inventoryItemId: itemId,
-                locationId,
-            })),
-        );
-    }
+function takenOff(rows: readonly UsedPieces[]): UsedPieces[] {
+    return rows.map((row) => ({ ...row, pieces: -row.pieces }));
 }
 
 const holdDishStockStep = createStep(
@@ -412,12 +401,13 @@ export const freeDishStock = createStep(
         );
         const rows = [...reservations, ...givenBack];
         if (rows.length > 0) {
-            await underStockLock(container, rows, async () => {
-                await adjustStock(container, givenBack, -1);
-                await container
-                    .resolve(Modules.INVENTORY)
-                    .softDeleteReservationItems(idsOf(rows));
-            });
+            await underStockLock(container, rows, () =>
+                withAdjustedStock(container, takenOff(givenBack), () =>
+                    container
+                        .resolve(Modules.INVENTORY)
+                        .softDeleteReservationItems(idsOf(rows)),
+                ),
+            );
         }
         return new StepResponse<string[], FreedDishStock>(
             reservations.map(({ lineId }) => lineId),
@@ -432,12 +422,13 @@ export const freeDishStock = createStep(
         if (rows.length === 0) {
             return;
         }
-        await underStockLock(container, rows, async () => {
-            await container
-                .resolve(Modules.INVENTORY)
-                .restoreReservationItems(idsOf(rows));
-            await adjustStock(container, freed?.givenBack ?? [], 1);
-        });
+        await underStockLock(container, rows, () =>
+            withAdjustedStock(container, freed?.givenBack ?? [], () =>
+                container
+                    .resolve(Modules.INVENTORY)
+                    .restoreReservationItems(idsOf(rows)),
+            ),
+        );
     },
 );
 
@@ -480,26 +471,21 @@ export const giveBackDishStock = createStep(
         if (wanted.length === 0) {
             return new StepResponse<string[], GivenBackRow[]>([], []);
         }
-        const made = await underStockLock(container, wanted, async () => {
-            const inventory = container.resolve(Modules.INVENTORY);
-            const rows = await inventory.createReservationItems(
-                wanted.map((row) => ({
-                    allow_backorder: true,
-                    external_id: row.externalId,
-                    inventory_item_id: row.itemId,
-                    location_id: row.locationId,
-                    metadata: { lineId: row.lineId, pieces: row.pieces },
-                    quantity: 0,
-                })),
-            );
-            try {
-                await adjustStock(container, wanted, 1);
-            } catch (error) {
-                await inventory.deleteReservationItems(idsOf(rows));
-                throw error;
-            }
-            return idsOf(rows);
-        });
+        const rows = await underStockLock(container, wanted, () =>
+            withAdjustedStock(container, wanted, () =>
+                container.resolve(Modules.INVENTORY).createReservationItems(
+                    wanted.map((row) => ({
+                        allow_backorder: true,
+                        external_id: row.externalId,
+                        inventory_item_id: row.itemId,
+                        location_id: row.locationId,
+                        metadata: { lineId: row.lineId, pieces: row.pieces },
+                        quantity: 0,
+                    })),
+                ),
+            ),
+        );
+        const made = idsOf(rows);
         return new StepResponse(
             wanted.map(({ lineId }) => lineId),
             wanted.map((row, index) => ({ ...row, id: made[index] ?? '' })),
@@ -509,11 +495,12 @@ export const giveBackDishStock = createStep(
         if (given === undefined || given.length === 0) {
             return;
         }
-        await underStockLock(container, given, async () => {
-            await adjustStock(container, given, -1);
-            await container
-                .resolve(Modules.INVENTORY)
-                .deleteReservationItems(idsOf(given));
-        });
+        await underStockLock(container, given, () =>
+            withAdjustedStock(container, takenOff(given), () =>
+                container
+                    .resolve(Modules.INVENTORY)
+                    .deleteReservationItems(idsOf(given)),
+            ),
+        );
     },
 );

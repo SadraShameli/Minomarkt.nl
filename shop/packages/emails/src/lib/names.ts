@@ -1,5 +1,7 @@
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import {
+    OrderSource,
+    OrderState,
     PayMethod,
     PointsKind,
     WayToPay,
@@ -66,3 +68,32 @@ export const CHANNEL_NAMES = {
     [MessageChannel.Telegram]: 'Telegram',
     [MessageChannel.Dashboard]: 'Dashboard',
 } as const satisfies Readonly<Record<MessageChannel, string>>;
+
+export const ORDER_STATE_NAMES = {
+    [OrderState.WaitingForPayment]: 'Wacht op betaling',
+    [OrderState.PaymentExpired]: 'Niet betaald',
+    [OrderState.Received]: 'Ontvangen',
+    [OrderState.Preparing]: 'In voorbereiding',
+    [OrderState.Ready]: 'Klaar voor afhalen',
+    [OrderState.PickedUp]: 'Opgehaald',
+    [OrderState.NotPickedUp]: 'Niet opgehaald',
+    [OrderState.CancelRequested]: 'Annulering aangevraagd',
+    [OrderState.Cancelled]: 'Geannuleerd',
+} as const satisfies Readonly<Record<OrderState, string>>;
+
+export const SOURCE_NAMES = {
+    [OrderSource.GoogleBusiness]: 'Google Bedrijfsprofiel',
+    [OrderSource.GoogleAds]: 'Google Ads',
+    [OrderSource.SearchEngine]: 'Zoekmachine',
+    [OrderSource.Instagram]: 'Instagram',
+    [OrderSource.Facebook]: 'Facebook',
+    [OrderSource.TikTok]: 'TikTok',
+    [OrderSource.QrCode]: 'QR-code',
+    [OrderSource.Email]: 'E-mail',
+    [OrderSource.ReorderLink]: 'Opnieuw-bestellen-link',
+    [OrderSource.Campaign]: 'Campagne',
+    [OrderSource.Referral]: 'Verwijzende website',
+    [OrderSource.Direct]: 'Direct',
+    [OrderSource.Admin]: 'Beheer',
+    [OrderSource.Unknown]: 'Onbekend',
+} as const satisfies Readonly<Record<OrderSource, string>>;

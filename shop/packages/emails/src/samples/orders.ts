@@ -79,7 +79,7 @@ function addColumns(all: readonly AmountColumns[]): AmountColumns {
     );
 }
 
-function inventLine({
+export function inventLine({
     id,
     name,
     pieces,
@@ -232,7 +232,7 @@ const drink = inventLine({
     depositCents: 15,
 });
 
-const PLAIN_LINES = [pizza, drink];
+export const PLAIN_LINES = [pizza, drink];
 
 const inPackage = {
     key: 'pakket_1',
@@ -241,6 +241,10 @@ const inPackage = {
     pieces: 1,
     name: 'Pakket Voorbeeld',
     price: { rule: PriceRule.FixedDiscount, discountCents: 300 },
+    items: [
+        { dishId: 'prod_burger', pieces: 1 },
+        { dishId: 'prod_friet', pieces: 1 },
+    ],
 };
 
 export const DISCOUNT_LINES = [

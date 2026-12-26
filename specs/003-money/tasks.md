@@ -491,7 +491,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T031, T039, T040
   - **Done when**: an entered order cannot be told from one of the site, except by its channel and person
 
-- [ ] **P02-T055** (A) Points of an order
+- [x] **P02-T055** (A) Points of an order
   - **Files**: `medusa/workflows/orders/order-points.ts`, `orders/order-points.test.ts`
   - **Lines**: FR-012
   - **Rules**: M6, M15, M16, M18

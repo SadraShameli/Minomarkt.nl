@@ -8,10 +8,15 @@ const expiresAt = '2027-01-09T12:00:00.000Z';
 const link = { address: '/account/link/open?code=voorbeeld', expiresAt };
 const personalLink = { ...person, ...link };
 
+const photo = {
+    id: 'foto_1',
+    address: '/api/media/file/voorbeeld-pizza.jpg',
+    alternativeText: 'Pizza',
+};
 const dish = {
     id: 'prod_pizza',
     name: 'Pizza Voorbeeld',
-    photo: null,
+    photo,
     choices: ['Dikke bodem'],
     priceCents: 1150,
 };
@@ -24,7 +29,7 @@ const review = {
     stopAtOnceAddress: '/api/afmelden?key=voorbeeld',
 };
 const reviewed = [
-    { address: '/product/pizza/#reviews', name: 'Pizza Voorbeeld', photo: null },
+    { address: '/product/pizza/#reviews', name: 'Pizza Voorbeeld', photo },
     { address: '/product/cola/#reviews', name: 'Cola Voorbeeld', photo: null },
 ];
 const googleUrl = 'https://google.example.test/review';
