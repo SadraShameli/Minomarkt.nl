@@ -47,5 +47,25 @@ export const account: PartRules = {
             method: Method.Get,
             role: Access.Site,
         },
+        {
+            address: '/store/shop/account/link',
+            limit: [
+                LimitName.MagicLinkIp,
+                LimitName.MagicLinkIpDay,
+                LimitName.MagicLinkEmail,
+            ],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/link/look',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/link/use',
+            method: Method.Post,
+            role: Access.Site,
+        },
     ],
 };
