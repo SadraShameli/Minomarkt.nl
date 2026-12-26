@@ -1,0 +1,19 @@
+@media print {
+    @layer base {
+        ::details-content {
+            content-visibility: visible;
+        }
+
+        h2,
+        h3,
+        h4 {
+            break-after: avoid;
+        }
+
+        blockquote,
+        figure,
+        tr {
+            break-inside: avoid;
+        }
+    }
+}

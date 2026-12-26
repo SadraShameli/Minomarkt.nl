@@ -5,9 +5,12 @@
     "type": "module",
     "description": "The Tailwind theme and the fonts.",
     "exports": {
-        ".": "./src/index.ts"
+        "./colors": "./src/colors.ts",
+        "./fonts/*": "./fonts/*",
+        "./*.css": "./src/*.css"
     },
     "scripts": {
+        "make-files": "bun scripts/write-colors.ts",
         "typecheck": "bun check"
     },
     "dependencies": {
