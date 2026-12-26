@@ -219,7 +219,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | Table | Fields |
 | --- | --- |
 | `setting` | group (unique), content, encrypted keys. Schemas in `packages/shared` |
-| `setting_version` | id (names the version in the address), group, content without keys, person, time |
+| `setting_version` | id (names the version in the address), group, content without keys, person, reason that the owner typed (`reason`, may be empty), time |
 | `message` | unique key, kind, channel, place, receiver, subject, person, values (encrypted, emptied after sending), state (`MessageState`), result (such as `no_address`), due at, lease until, sent at, number at the service (`service_number`), attempts, last error. Written together with the change it reports, so nothing is lost in a crash |
 | `job_run` | job, turn (unique together), started, finished, complete (yes, or stopped halfway), result, error |
 | `report_file` | kind, name, type of file (`file_type`), content (encrypted), person who asked, state (`working`, `ready`, `failed`), made at, ends at (24 hours later). For report files and the order export that are made in the background (P19). Only the person who asked can open one |

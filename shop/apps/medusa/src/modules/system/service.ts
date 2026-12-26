@@ -45,6 +45,7 @@ export interface SettingChange {
     readonly encryptedKeys?: KeyTexts;
     readonly group: SettingGroup;
     readonly person: string | null;
+    readonly reason?: string | null;
     readonly version?: string | null;
 }
 
@@ -90,6 +91,7 @@ export class SystemService extends MedusaService({
         encryptedKeys = {},
         group,
         person,
+        reason = null,
         version,
     }: SettingChange): Promise<SettingResult> {
         return this.underSettingLock(group, async (manager, context) => {
@@ -122,7 +124,7 @@ export class SystemService extends MedusaService({
                 },
             });
             const saved = await this.createSettingVersions(
-                { group, content, person, time: new Date() },
+                { group, content, person, reason, time: new Date() },
                 context,
             );
             return {
