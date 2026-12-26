@@ -1,0 +1,191 @@
+# Tasks: P13 Checkout and Order Page
+
+**Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
+
+Paths start in `shop/`. Medusa files are under `apps/medusa/src/`, web files under `apps/web/src/`. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met. Nobody runs a test, lint, format, type check or build. K1 to K10 are the contract points in [plan.md](plan.md): a task that names one starts when the contract has it.
+
+All tasks wait for the merged parts P02, P03, P04, P05 and P06. "Waits for" names only what comes on top of that.
+
+## Medusa
+
+- [ ] **P13-T001** [P] Give the status of pickup, store and ordering.
+  - Files: `apps/medusa/src/workflows/checkout/read-status.ts`, `read-status.test.ts`, `apps/medusa/src/api/store/shop/status/route.ts`
+  - Holds: hours of pickup and of "Winkel en pakketpunt" apart; days with other hours and closed days from today on; days ahead, minutes of a time and of preparing; ordering on or off; the server's moment
+  - Lines: FR-007; Shop and parcels; Pickup
+  - Waits for: nothing
+  - Done when: the test starts from the live values of the inventory, and a closed day changes pickup and not the store
+- [ ] **P13-T002** [P] Give the days and times for a cart.
+  - Files: `apps/medusa/src/workflows/checkout/read-pickup-days.ts`, `read-pickup-days.test.ts`, `apps/medusa/src/api/store/shop/pickup/route.ts`
+  - Holds: `modules/pickup/times.ts` of P02, nothing calculated twice; full times stay in the list; only the day of a preorder; none with two preorder days, with the reason; the time already held by this cart; the time to choose beforehand: the one on the cart, else the customer's preferred time on the first day that has it free, else the first free one
+  - Lines: FR-019; Pickup
+  - Waits for: nothing
+  - Done when: scenarios 2.1 to 2.6 have tests, also for both changes of the clock, and the number of days equals the setting
+- [ ] **P13-T003** [P] Save the details and place the order.
+  - Files: `apps/medusa/src/api/store/shop/cart/[id]/details/route.ts`, `cart/[id]/place/route.ts`, `cart/[id]/place/place.test.ts`
+  - Holds: schemas from `packages/shared`; the address of the account for a signed-in customer; `set-details`; `place-order`, then `start-payment`; the method and the card token, which is kept nowhere; the private address in the answer; the limit "Checkout submit" after the other checks
+  - Lines: FR-017; FR-021
+  - Waits for: K1, K3
+  - Done when: each code of the table "Refusals when ordering" has a test, two presses give one order, and the test finds the token in no table and no log
+- [ ] **P13-T004** [P] Give an order to the one who may see it.
+  - Files: `apps/medusa/src/workflows/checkout/read-order.ts`, `order-possibilities.ts`, `read-order.test.ts`, `order-possibilities.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/route.ts`
+  - Holds: key in constant time, or the signed-in owner; `OrderView` with state, payment, last attempt, hold, time, what was late, open difference, refunds with their state, chargeback, points; what is possible now with the reason when not; names and prices of the moment of ordering
+  - Lines: FR-018; FR-020
+  - Waits for: K2, K5
+  - Done when: a wrong key, a wrong number and another customer give the same answer, and every situation of the state tables can be made in the test
+- [ ] **P13-T005** Let the customer act on an order.
+  - Files: `apps/medusa/src/api/store/shop/orders/[id]/pay/route.ts`, `apps/medusa/src/api/store/shop/orders/[id]/way/route.ts`, `apps/medusa/src/api/store/shop/orders/[id]/cancel/route.ts`, `apps/medusa/src/api/store/shop/orders/[id]/returned/route.ts`, `apps/medusa/src/api/store/shop/orders/[id]/actions.test.ts`
+  - Holds: `retry-payment`, `change-way-of-paying`, `cancel-order` and `settle-payment` of P02, each after the check of T004; the same method and token as T003
+  - Lines: FR-018; FR-020; FR-021
+  - Waits for: P13-T004, K1, K4
+  - Done when: each button of the state tables has a test for "allowed" and for "not any more"
+- [ ] **P13-T006** [P] Build the request to withdraw.
+  - Files: `apps/medusa/src/workflows/checkout/ask-withdrawal.ts`, `ask-withdrawal.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/withdraw/route.ts`
+  - Holds: the switch, off at the start; once per order; note on the order; messages `withdrawal_received` and `shop_withdrawal` of P20; the order itself does not change
+  - Lines: FR-018
+  - Waits for: P13-T004, K7
+  - Done when: with the switch off the address does not exist for the customer, and two requests give one pair of messages
+- [ ] **P13-T007** Write the rules for the addresses of this part.
+  - Files: `apps/medusa/src/api/rules/checkout.ts` (made empty by P03), `checkout.test.ts`
+  - Lines: FR-017; FR-018
+  - Waits for: P13-T001, P13-T002, P13-T003, P13-T005, P13-T006
+  - Done when: every route file of this part has a rule and its limit by name
+
+## Site: shared pieces
+
+- [ ] **P13-T008** [P] Write the texts per code.
+  - Files: `apps/web/src/components/problem-text/checkout.ts`, `checkout.test.ts`
+  - Holds: text and place (field, message, page) for the groups Ordering, Pickup and Payment
+  - Lines: FR-017; FR-019
+  - Waits for: K8
+  - Done when: the test goes through all codes of these groups, so a new code without a text is noticed
+- [ ] **P13-T009** [P] Show open or closed with the hint.
+  - Files: `apps/web/src/features/pickup-status/pickup-status.tsx`, `order-hint.ts`, `order-hint.test.ts`, `index.ts`
+  - Holds: `OpeningStatus` of P05; the hint from 75 minutes before the last moment, also on a day with other hours; the text when ordering is off; `daysAhead` for texts of the shop
+  - Lines: The hint "order before ... for today" near closing time; FR-007
+  - Waits for: P13-T001
+  - Done when: the test has 18:59, 19:00, 20:14, 20:15 and 21:00 with the live values, a day with other hours, a closed tomorrow, and both changes of the clock
+- [ ] **P13-T010** [P] Build Mollie's card fields.
+  - Files: `apps/web/src/features/order/pay/card-fields.tsx`, `mollie-script.ts`, `mollie-script.test.ts`
+  - Holds: loading the script only when card is chosen; four frames with today's labels, sizes and letters; mistakes under the field and read out; asking a token; closing without moving the chosen way on the screen
+  - Lines: FR-021
+  - Waits for: K1, K6
+  - Done when: without the script the card says it is not possible and the other ways work, and nothing typed there can be read by our page
+- [ ] **P13-T011** Build choosing a way to pay, and the last button.
+  - Files: `apps/web/src/features/order/pay/pay-part.tsx`, `pay-choice.tsx`, `last-button.tsx`, `last-button.test.ts`, `order-conditions.tsx`, `seller-details.tsx`
+  - Holds: Radio Group with the logos of today; the ways that are on, from the settings; button texts per situation; total above it; time, way and the text on the cooling-off period below it; the seller's details from the settings
+  - Lines: FR-021; FR-022
+  - Waits for: P13-T010, K6
+  - Done when: the button names paying in every situation in which money is due, and a missing company field leaves no empty line
+- [ ] **P13-T012** [P] Write the state table.
+  - Files: `apps/web/src/features/order/order-state.ts`, `order-state.test.ts`, `order-examples.ts`
+  - Holds: the 23 rows and "Next to the state", in the order of the spec; drawing and tone; steps; buttons; invented examples of every row
+  - Lines: FR-018
+  - Waits for: K2
+  - Done when: the test checks title, text and buttons of every row, and every pair of `OrderState` and `PayState` that can exist ends in a row
+- [ ] **P13-T013** [P] Build the lines, amounts and steps of an order.
+  - Files: `apps/web/src/features/order/order-lines.tsx`, `order-amounts.tsx`, `order-steps.tsx`, `order-slot.tsx`, `index.ts`
+  - Holds: dishes and packages with choices, photo and price of that time; discounts, points, deposit, VAT per rate, refunds; four steps with `aria-current`; the places for P18, P11 and P26; `index.ts` with every name of the plan's "Doors for other parts"
+  - Lines: FR-018
+  - Waits for: P13-T012
+  - Done when: an order with a package, a coupon, points, a deposit and a refund adds up on the page, and a dish that is gone has no link
+
+## Site: the checkout
+
+- [ ] **P13-T014** [P] Build the frame of the checkout.
+  - Files: `apps/web/src/app/(checkout)/layout.tsx`, `apps/web/src/features/checkout/checkout-header.tsx`, `checkout-steps.tsx`, `steps-done.ts`, `steps-done.test.ts`
+  - Holds: an own outer layout with the same letters, theme, messages and cookie notice as `app/(site)/layout.tsx`; logo, three links that go to their part and follow the page, a check when a part is filled in, with "ingevuld" for a screen reader; no navigation, bar or footer; the same steps without links on the pay page
+  - Lines: FR-017
+  - Waits for: nothing
+  - Done when: it looks like today's on a phone and a computer, and at 320 pixels with large text the steps go to a second row
+- [ ] **P13-T015** [P] Keep what is typed.
+  - Files: `apps/web/src/features/checkout/draft.ts`, `draft.test.ts`, `save-details.ts`
+  - Holds: sending when a field is left, half a second after a choice; the copy in the tab; which of the two is newer; emptying after the order
+  - Lines: FR-017
+  - Waits for: P13-T003
+  - Done when: the test reloads at every moment between typing and saving and loses nothing
+- [ ] **P13-T016** Build the details.
+  - Files: `apps/web/src/features/checkout/details-part.tsx`, `saved-addresses.tsx`, `review-notice.tsx`, `schema.ts`, `schema.test.ts`
+  - Holds: the fields of the spec; filling in from the account or the default address; saved addresses behind their setting; the line with the address of a signed-in customer; the notice with "Liever niet"
+  - Lines: FR-017
+  - Waits for: P13-T008, P13-T015
+  - Done when: the right keyboard opens for each field on a phone, the browser can fill them in, and a mistake is read out with its field
+- [ ] **P13-T017** Build choosing day and time.
+  - Files: `apps/web/src/features/checkout/pickup-part.tsx`, `day-tiles.tsx`, `time-select.tsx`, `fresh-times.ts`, `fresh-times.test.ts`
+  - Holds: tiles as a radio group; the list with "(vol)"; keeping the time when another day has it; reading again after 60 seconds or when the page comes back; a time that is gone, named under the list; the note of a preorder; no times left; the note field
+  - Lines: FR-019; Pickup
+  - Waits for: P13-T002, P13-T008, P13-T015
+  - Done when: scenarios 2.2 and 2.4 to 2.7 can be seen, and the days can be chosen with the arrow keys
+- [ ] **P13-T018** Build your order beside it.
+  - Files: `apps/web/src/features/checkout/summary.tsx`, `summary-dishes.tsx`
+  - Holds: dishes and packages behind "Producten bekijken"; amount lines, coupon and points from P12; staying in view on a computer; the page does not jump when it opens
+  - Lines: FR-022
+  - Waits for: P13-T014
+  - Done when: the amounts are those of the cart, to the cent, and change together with it
+- [ ] **P13-T019** Build ordering.
+  - Files: `apps/web/src/features/checkout/checkout-form.tsx`, `place-order.ts`, `place-order.test.ts`, `collect-box.tsx`, `changes-window.tsx`, `safe-next.ts`, `safe-next.test.ts`
+  - Holds: the five steps of the plan; one key per page; the box and when it is emptied; going to the first mistake; the window with changes; asking again after no answer; going only to Mollie's or our own address
+  - Lines: FR-017; FR-021; FR-022
+  - Waits for: P13-T003, P13-T011, P13-T016, P13-T017, P13-T018
+  - Done when: every row of "Refusals when ordering" and "States" can be seen with invented answers, and nothing typed is lost in any of them
+- [ ] **P13-T020** Make the page and its block.
+  - Files: `apps/web/src/app/(checkout)/afrekenen/page.tsx`, `apps/web/src/blocks/checkout/config.ts`, `Checkout.tsx`, `apps/web/src/features/checkout/checkout-screen.tsx`, `empty-checkout.tsx`, `measure-checkout.ts`, `measure-checkout.test.ts`
+  - Holds: the page `afrekenen` of Payload gives the block; fields Heading and Intro tekst; the states empty, ordering off, already ordered; no cache, `noindex`, the allowed scripts; the events of the plan
+  - Lines: Checkout; FR-017
+  - Waits for: P13-T019, K3
+  - Done when: the block only places the feature, going back from Mollie shows the order, and the events hold what today's hold
+
+## Site: the order
+
+- [ ] **P13-T021** Build the private page.
+  - Files: `apps/web/src/app/(site)/afrekenen/order-received/[number]/page.tsx`, `apps/web/src/features/order/order-page.tsx`, `order-opening.tsx`, `order-cards.tsx`, `order-hidden.tsx`, `follow-order.tsx`, `follow-order.test.ts`
+  - Holds: `returned` on the server first; the opening with drawing; cards of the spec; asking again as in the plan; the live region; the cart cookie emptied; the header with navigation, as today
+  - Lines: FR-018; FR-020
+  - Waits for: P13-T005, P13-T012, P13-T013
+  - Done when: every invented example can be seen, no request goes to a measuring service, and the page works without scripts
+- [ ] **P13-T022** Build the buttons of an order.
+  - Files: `apps/web/src/features/order/order-buttons.tsx`, `cancel-order.tsx`, `withdraw-order.tsx`, `actions.ts`
+  - Holds: P14's `OrderAgainButton`; cancelling and withdrawing with a question first; a button that is no longer possible gives the new state instead of an error
+  - Lines: FR-018
+  - Waits for: P13-T005, P13-T006, P13-T021, P14-T030
+  - Done when: each button of the table "What the buttons do" acts and shows its answer
+- [ ] **P13-T023** Build the pay page.
+  - Files: `apps/web/src/app/(checkout)/afrekenen/order-pay/[number]/page.tsx`, `apps/web/src/features/order/pay-page.tsx`
+  - Holds: `PayPart` with the last button; paying a difference; rows 5 to 8 when it is closed; going to the private page when nothing is due; ignoring old words in the address
+  - Lines: FR-018; FR-021; FR-022
+  - Waits for: P13-T005, P13-T011, P13-T013, P13-T014
+  - Done when: a pay link of the old shop opens it without a sign-in, and each closed row can be seen
+
+## Browser tests
+
+- [ ] **P13-T024** Write the tests for ordering.
+  - Files: `tests/browser/checkout/ordering.spec.ts`, `pickup.spec.ts`, `under-two-minutes.spec.ts`, `checkout-page.ts`
+  - Holds: stories 1 and 2; two browsers for the last place; the order at the pace of a person, 80 milliseconds per letter and one second per choice, on a phone, from the menu to the private page; the whole checkout with the keyboard
+  - Lines: SC-001; FR-017; FR-019; FR-022; Checkout
+  - Waits for: P13-T020, P13-T021
+  - Done when: the test measures the time and passes only under 2 minutes, and each scenario of the two stories is a named test or a unit test named in the file
+- [ ] **P13-T025** Write the tests for paying and the private page.
+  - Files: `tests/browser/checkout/paying.spec.ts`, `card.spec.ts`, `order-page.spec.ts`, `order-page.ts`
+  - Holds: story 3 in Mollie's test mode, card included; story 4; every request of a private page looked at for measuring and for the key; both pages at 320 pixels with large text and with a screen reader's names
+  - Lines: FR-018; FR-020; FR-021
+  - Waits for: P13-T022, P13-T023
+  - Done when: each scenario of the two stories is a named test or a unit test named in the file
+- [ ] **P13-T026** Write the tests for open or closed, and for the texts of FR-022 on other pages.
+  - Files: `tests/browser/checkout/status.spec.ts`, `honest-prices.spec.ts`
+  - Holds: story 5 with a set clock, on the order page, home page, contact and footer; the text about reviews and the "was" price on P11's pages: shown only with 30 days of history, and then the lowest
+  - Lines: FR-007; FR-022; Shop and parcels; The hint "order before ... for today" near closing time
+  - Waits for: P13-T009
+  - Done when: each text of the table "Open or closed" is in a test
+
+## Side by side
+
+| Group | Tasks |
+| --- | --- |
+| Start at once | T001, T002, T014 |
+| When the contract has their points | T003, T004, T008, T010, T012 |
+| After T004 | T005, T006, then T007 |
+| After T001 | T009, then T026 |
+| After T012 | T013 |
+| Checkout | T015 after T003; T016 and T017 next to each other after T015; T011 after T010; T018 after T014; then T019, T020, T024 |
+| Order | T021 after T005 and T013; T023 next to it; then T022 and T025 |
+
+Two people fit well: one takes Medusa and the order (T001 to T007, T012, T013, T021 to T023), one the shared pieces and the checkout (T008 to T011, T014 to T020). The tests come at the end, one each.

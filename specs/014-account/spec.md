@@ -1,0 +1,245 @@
+# Feature Specification: P14 Account
+
+**Part**: P14 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [spec.md](../001-nextjs-shop/spec.md), story 4 | **Date**: 2026-12-26
+
+This file says what the part does, every state and every text. It points to the overall spec and changes no rule of it. Dutch texts are today's texts, unless "new" stands next to them. `<telefoon>` and `<adres>` are filled in from the settings or the customer.
+
+## What it does
+
+**For customers:** sign in with a password, a link by email or Google; make an account without a form; see, follow, search and repeat orders; manage name, email address, password, Google, several addresses, messages, preferred pickup time, points and saved dishes; add earlier guest orders; ask a copy of their data or remove the account.
+
+**For guests:** order again from the private order page and from a mail, without an account.
+
+**For staff:** nothing directly. Staff see and correct customers in the dashboard (P21).
+
+## Its lines from coverage.md
+
+| Line | What this part finishes |
+| --- | --- |
+| FR-028 | Every way to sign in, connecting Google, resetting a password, changing the address with undo |
+| FR-029 | Orders, details, addresses, messages, points, saved dishes, ordering again, adding guest orders |
+| Passwords | Every old password works once more and is then saved in the new way |
+| Address by postcode | Works again, once the key is there |
+| Account dashboard | The page block with Heading and Intro tekst |
+| Address of a customer | All fields of an address |
+| Preferred pickup time in the account, chosen beforehand at the checkout | Choosing and storing it, and giving it to the checkout. The checkout (P13) selects it |
+
+Others finish lines that this part helps with: limits (P03), mail texts (P20), events `login` and `sign_up` (P26), points rules (P21), finding and erasing (P21), Brevo (P22), old addresses (P25), moving customers (P30).
+
+## Scenarios
+
+### 1. Signing in (P1)
+
+1. **Given** an address with an account, **When** the customer asks for a link, opens it within 15 minutes and presses "Inloggen", **Then** they are signed in, and the same link says it was used.
+2. **Given** an address without an account, **When** the same is done, **Then** the page says "Account aanmaken", and one press makes the account and signs in.
+3. **Given** any address, known or not, **When** a link or a new password is asked, **Then** page and answer are the same.
+4. **Given** a customer with a password from the old shop, **When** they sign in with it, **Then** they reach the same account, and the next time the new kind of password is checked.
+5. **Given** five wrong passwords for one address in 15 minutes, **When** the right one follows, **Then** it is refused with the text about too many tries, and a link by mail still works.
+6. **Given** a Google account that is connected, **When** the customer chooses "Doorgaan met Google", **Then** they are signed in without a password.
+7. **Given** a Google account with an address that has an account and was confirmed, **When** they sign in with Google, **Then** Google is connected to it by itself.
+8. **Given** the same, but the address was never confirmed, **When** they sign in with Google, **Then** they are asked to use a link by mail first, and nothing is connected.
+9. **Given** a Google sign-in that began in another browser, **When** its return address is opened here, **Then** nobody is signed in.
+10. **Given** a visitor who signs in from the checkout, **When** they are signed in, **Then** they are back at the checkout, and the dishes of both carts are there (P12).
+11. **Given** "Ingelogd blijven", **When** the browser is closed and opened after a week, **Then** the customer is still signed in. Without it they are not.
+
+### 2. Password (P1)
+
+1. **Given** a forgotten password, **When** the customer opens the mail within 24 hours and types a new one twice, **Then** it is saved, every other device is signed out and the mail "Wachtwoord gewijzigd" goes out.
+2. **Given** a customer who never had a password, **When** they open "Gegevens", **Then** they see "Wachtwoord instellen" with a button that mails a link, and no field for a current password.
+3. **Given** a customer with a password, **When** the current one is wrong, **Then** the text stands under that field and nothing changes.
+
+### 3. Another email address (P1)
+
+1. **Given** a new address and the right current password, **When** it is saved, **Then** the old address gets the mail with "Dit was ik niet", the new address gets the mail to confirm, and the old address counts until then.
+2. **Given** the link in the new mailbox, **When** it is confirmed within 1 hour, **Then** customer and password both have the new address, and no order loses its customer.
+3. **Given** the button "Dit was ik niet" within 7 days, also after the change, **When** it is confirmed, **Then** the old address is back, every device is signed out, Google is disconnected, the password no longer works, and the customer chooses a new one at once.
+4. **Given** two changes after each other, **When** the older link is opened, **Then** it no longer works.
+5. **Given** the old address was taken by another account meanwhile, **When** undo is pressed, **Then** all devices are signed out, the customer reads to contact the shop, and staff get the alert "Email address that must be put back by hand".
+6. **Given** a new address that already has an account, **When** it is confirmed, **Then** nothing changes and the customer reads why.
+
+### 4. Orders (P1)
+
+1. **Given** a customer with an order for today, **When** they open the account, **Then** the overview starts with its day, time, state and "Volg bestelling".
+2. **Given** an unpaid order that can still be paid, **When** they look at the overview, the list or the order, **Then** "Nu betalen" is there.
+3. **Given** a number or part of the name of a dish, **When** they search, **Then** only their own orders with it are shown, and the address can be kept.
+4. **Given** the number of another person's order, **When** it is opened, **Then** the page says "Bestelling niet gevonden", the same as for a number that does not exist.
+5. **Given** an earlier order, **When** they press "Opnieuw", **Then** the dishes that can be ordered go into the cart next to what is there, at today's price, and everything missing is named.
+6. **Given** a package that is no longer possible, **When** it is ordered again, **Then** its dishes come in one by one without the discount, and the customer reads it.
+7. **Given** a guest with the link in a mail of the old or new shop, **When** they press it, **Then** the same happens without signing in.
+8. **Given** two quick presses on "Opnieuw", **When** both arrive, **Then** the dishes are added once.
+
+### 5. Adding guest orders (P2)
+
+1. **Given** a confirmed address with three guest orders, one already picked up, **When** the customer presses "Voeg toe aan mijn account", **Then** they read how many orders and points were added and how many points follow after pickup.
+2. **Given** an address that was not confirmed, **When** the customer opens the overview, **Then** the page offers a mail link to confirm it first, and says no number of orders.
+3. **Given** two devices that press at the same moment, **When** both arrive, **Then** every order and point is added once.
+4. **Given** an order that belongs to another account, **When** the address is the same, **Then** it is not added.
+
+### 6. Details, addresses, preferences (P2)
+
+1. **Given** a postcode and house number, **When** both are filled in, **Then** street and place are filled in and can be changed. When the search does not work, the fields stay open to type.
+2. **Given** a street filled in by the browser with its number, **When** the number field is empty, **Then** the number moves to its own field.
+3. **Given** several addresses, **When** another becomes the default, **Then** exactly one is.
+4. **Given** the default address is removed, **When** others are left, **Then** none is the default until the customer chooses, and the checkout uses the first.
+5. **Given** a preferred time of 18:00, **When** the checkout opens, **Then** the first day that has 18:00 free is selected (P13).
+6. **Given** the newsletter is switched off while Brevo gives no answer, **When** it is saved, **Then** it is off in the shop, and staff get the alert to do it at Brevo.
+
+### 7. Points and saved dishes (P2)
+
+1. **Given** a balance, **When** the page opens, **Then** balance, value, goal, points on their way and history agree, and the sum of the history is the balance.
+2. **Given** an expiry rule, **When** points will expire, **Then** the next date and number are shown.
+3. **Given** the programme is off, **When** the page is opened, **Then** it says so and the link in the navigation is gone.
+4. **Given** a saved dish that is removed from the list, **When** the customer presses undo, **Then** it is back in its place.
+
+### 8. Own data (P2)
+
+1. **Given** a customer who asks a copy, **When** they confirm by mail, **Then** they get it by a link that works once (P21 makes it).
+2. **Given** a customer who removes the account, **When** they confirm by mail, **Then** the account goes and orders keep what the tax law requires. With an open order it waits, and the customer reads that.
+
+## Screens, states and texts
+
+### Sign in, `/account/`
+
+| State | Shown |
+| --- | --- |
+| Start | "Mijn account", "Inloggen of account aanmaken". Button "Doorgaan met Google". "of met je e-mailadres". Field "E-mailadres", button "Ga verder", "We mailen je een link om in te loggen of een account te maken." Below: "Liever inloggen met een wachtwoord?" |
+| With a password | Fields "E-mailadres" and "Wachtwoord" with "Toon", box "Ingelogd blijven", "Wachtwoord vergeten?", button "Inloggen", "Liever een link per e-mail?". The part opens by itself when a password manager fills it in |
+| Google is off | No button and no separator |
+| Mail sent | "E-mail verzonden", "Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.", "Terug naar inloggen" |
+| Mail sent, from the checkout | Back at the checkout: "Je ontvangt binnen een minuut een e-mail met een link. Open de link in deze browser, dan blijft je winkelmandje bewaard." |
+| Address empty, wrong, longer than 100 | "E-mailadres is een verplicht veld.", "Vul een geldig e-mailadres in.", "Dit e-mailadres is te lang. Gebruik een adres van maximaal 100 tekens." |
+| Password refused | "Dit e-mailadres of wachtwoord klopt niet." (new; the old text speaks of a user name) |
+| Below the card | "Met een account": Mino Punten, Verlanglijst, Adressen, as today. Points only when the programme is on |
+
+### After a link, `/account/link/`
+
+| Kind | State | Shown |
+| --- | --- | --- |
+| Sign in | Good | "Inloggen", "Je logt in als `<adres>`", button "Inloggen". New: "Account aanmaken", "Je maakt een account aan voor `<adres>`", with the link to the privacy text |
+| | Used, too old, unknown | "Deze inloglink is al gebruikt. Vraag een nieuwe aan.", "Deze inloglink is verlopen. Vraag een nieuwe aan.", "Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan." |
+| | Used, and already signed in | Overview, without a message |
+| New address | Good | "E-mailadres bevestigen", "Dit wordt het nieuwe e-mailadres van je account: `<adres>`", button "Bevestigen" |
+| | After it | "Je e-mailadres is gewijzigd." |
+| | Refused | "Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.", "Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.", "Deze link is al gebruikt. Je e-mailadres staat bij je gegevens." |
+| Undo | Good | "Was jij dit niet?", "We zetten je oude e-mailadres terug en loggen alle apparaten uit. Daarna kies je een nieuw wachtwoord.", button "Dit was ik niet" |
+| | After it | Page for a new password with "Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.", or before the change "De wijziging is geannuleerd en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord." |
+| | Could not be put back | "Alle apparaten zijn uitgelogd, maar we konden je oude e-mailadres niet terugzetten. Neem contact met ons op." |
+| | Dead | "Deze link werkt niet. Klopt er iets niet? Neem contact op." |
+
+### Password, `/account/lost-password/`
+
+| State | Shown |
+| --- | --- |
+| Ask | "Wachtwoord vergeten", "Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord aan te maken." (new: without the user name, which new accounts do not have), button "Stuur de link" |
+| Sent | "Als er een account bestaat voor dit e-mailadres, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen." |
+| New password | "Nieuw wachtwoord instellen", two fields, "Gebruik minimaal 8 tekens.", "Wachtwoorden komen niet overeen.", button "Wachtwoord opslaan", then "Je wachtwoord is gewijzigd." |
+| Dead link, also every old one from before the switch | "Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan." above the form to ask one |
+
+Somebody who types the user name of an old account reads that an email address is needed. User names do not move.
+
+### Frame
+
+Navigation: Overzicht, Bestellingen, Mino Punten (only when on), Verlanglijst, Gegevens. Under Gegevens: Accountdetails, Adressen, Voorkeuren. "Uitloggen" stands in the row on a computer and at the end of the page on a phone. An address that does not exist gives the overview with "Deze pagina bestaat niet. Hier is je overzicht."
+
+### Overview
+
+| State | First card |
+| --- | --- |
+| An order with a pickup time that is not more than 4 hours past, and still open | Day, time, bars of progress, state, number, products, total, photos, "Volg bestelling" |
+| No such order, last one can be paid | Its state, "Nu betalen" |
+| Last one open without a coming time | Its state, "Volg bestelling" |
+| Last one ended | "Bestel dit opnieuw", names, date, total, "Opnieuw" |
+| No orders | "Nog geen bestellingen", "Eten bestellen" |
+
+Then: guest orders to add ("We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.", "Voeg toe aan mijn account"); tiles for points, saved dishes, addresses, preferences and details; the last 3 orders with "Bekijk alle bestellingen". An address that is not confirmed gives instead: "Bevestig je e-mailadres om eerdere bestellingen toe te voegen." with "Stuur de link" (new).
+
+After adding: "3 eerdere bestellingen zijn aan je account toegevoegd. Je hebt 24 Mino Punten ontvangen. Nog 12 Mino Punten worden bijgeschreven na afhalen." Each sentence only when its number is not 0, with its own form for 1.
+
+### Orders and one order
+
+- List: open orders first, then by date; 10 per page. Search "Zoek op gerecht of nummer". Kinds: Lopend, Opgehaald, Niet opgehaald, Geannuleerd; a kind without orders cannot be pressed. "Geen bestellingen gevonden" with "Probeer een ander woord.", "Probeer een ander woord of wis de filters." or "Kies een ander filter."
+- One order shows the state, text and buttons of the table "What the customer sees per state" in [P13](../013-checkout/spec.md). The account and the private page use one function, so they never differ. Next to it: lines, amounts, VAT, what was paid back, points, name, phone and note, and "Bestel dit opnieuw".
+- Points of the order: "Je spaart 12 Mino Punten zodra deze bestelling is opgehaald.", "Je hebt 12 Mino Punten gespaard met deze bestelling.", "12 gespaarde Mino Punten van deze bestelling zijn teruggedraaid.", "50 ingewisselde Mino Punten zijn teruggeboekt."
+
+### Ordering again
+
+| Result | Text |
+| --- | --- |
+| Added | "3 producten opnieuw toegevoegd." |
+| Not available | "Sommige producten zijn niet beschikbaar en zijn overgeslagen: `<namen>`" |
+| Refused with a reason (choice gone, allergen, limit) | "`<gerecht>` is niet toegevoegd. `<reden>`", with a link to the dish |
+| Package not possible | "`<pakket>` kan niet als pakket worden toegevoegd. `<reden>` De producten uit `<pakket>` staan los in je winkelmandje, zonder pakketkorting." with "Bekijk het pakket" or "Bekijk alle pakketten" |
+| Nothing left | "Geen producten uit deze bestelling konden opnieuw worden toegevoegd." |
+| Wrong link, too many tries | "Bestelling kon niet opnieuw worden geplaatst." |
+| Ordering is off | "Online bestellen staat op dit moment uit." |
+
+It always ends in the cart. A choice that is gone is never replaced by itself: the dish is named and the customer chooses it on the dish page.
+
+### Points, `/account/loyaliteit/`
+
+Balance with value; the pizza with slices; "Nog 12 punten tot €2,50 korting.", "Je kunt nu €3,00 korting inwisselen bij het afrekenen." or "Je hebt genoeg punten voor korting. Wissel ze in bij het afrekenen."; how much is earned; "Eten bestellen". History, 10 per page, kinds Gespaard and Ingewisseld: Onderweg ("Bijgeschreven na afhalen"), Gespaard, Ingewisseld, Teruggedraaid, Teruggeboekt, Vervallen, Correctie, each with date, order, value and points, and the balance below. "Zo werkt sparen" in three steps from the settings. Expiry in three ways: never, a number of days after earning, a number of days without a change. A negative balance is shown as it is, with "Dit verrekenen we met je volgende punten." (new). None yet: "Je hebt nog geen punten gespaard." Programme off: "Mino Punten sparen is op dit moment niet actief."
+
+### Saved dishes, `/account/verlanglijst/`
+
+Tiles, 9 per page, search "Zoek in je verlanglijst", kinds by category. Empty: "Je verlanglijst is nog leeg." A dish that no longer exists is not shown. One that is off stays, with its state.
+
+### Details, `/account/bewerken/`
+
+| Part | Holds |
+| --- | --- |
+| Google | "Nog niet gekoppeld aan je account." with "Koppelen", or "Gekoppeld aan je account." with "Ontkoppelen". After it "Google-account gekoppeld." or "Google-account ontkoppeld." Refused: "Dit Google-account hoort al bij een ander account." (new) |
+| Account | Voornaam, Achternaam, Weergavenaam, E-mailadres, all needed; "Huidig wachtwoord" with "Alleen nodig als je je e-mailadres wijzigt.", only when there is a password. Errors: "Vul je huidige wachtwoord in om je e-mailadres te wijzigen.", "Dit wachtwoord klopt niet. Probeer het opnieuw." |
+| Standaardadres | Telefoon, Bedrijf, Postcode, Nummer en toevoeging, Straat, Plaats. May stay empty. Changes the default address, or makes it when there is none |
+| Save | "Je gegevens zijn opgeslagen.", or "Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan `<adres>` om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden." |
+| Password | Three fields, or "Je hebt nog geen eigen wachtwoord. We mailen je een link om er een te kiezen." with "Stuur de link". Answers: "We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.", "We hebben je net al een link gestuurd. Wacht even voordat je een nieuwe aanvraagt." |
+| Je gegevens (new) | "Vraag een kopie van je gegevens aan" and "Account verwijderen", each confirmed by mail |
+
+### Addresses, `/account/adres/`
+
+Fields: Label, Voornaam, Achternaam, Telefoon, Bedrijf, Postcode, Nummer en toevoeging, Straat, Plaats, "Gebruik als standaardadres". Needed: postcode, number, street, place. Empty names take those of the account. "Vul een postcode in zoals 1234 AB.", "Vul een geldig telefoonnummer in." Cards with "Standaard", "Bewerken", "Maak standaard", and removing with "Adres verwijderen?", "Annuleren", "Verwijderen". Results: "Adres opgeslagen.", "Adres verwijderd.", "Standaardadres bijgewerkt." None: "Nog geen adressen". Postcode search: "Ongeldige postcode.", "Huisnummer ontbreekt.", "Adres niet gevonden.", "Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in."
+
+### Preferences, `/account/voorkeuren/`
+
+| Part | Holds |
+| --- | --- |
+| Allergieën | P11, with consent |
+| Communicatie | Switches Nieuwsbrief, Afhaalherinnering and Beoordelingsverzoeken. The last two are new here; the stop link in the mail changes the same choice. The newsletter is shown only when it is on |
+| Voorkeur afhaaltijd | "Geen voorkeur", or a time from the first opening to the last closing of the week. "Bij het afrekenen selecteren we deze afhaaltijd als die beschikbaar is." |
+| Save | "Voorkeuren opgeslagen." Newsletter on, not yet confirmed: "Voorkeuren opgeslagen. Klik op de link in de e-mail die we je sturen om je aan te melden voor de nieuwsbrief." Daily limit: "Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan." Failed: "Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw." |
+
+## Links in old messages
+
+| Link | After the switch |
+| --- | --- |
+| `/?mino_auth=`, `/?mino_email_link=` | At most 15 minutes and 1 hour old, so they are over: the text for an invalid link, and the form to ask a new one |
+| `/?mino_email_undo=` | Works for the rest of its 7 days when its row was moved (P30). Otherwise "Neem contact op" |
+| `/account/lost-password/?key=&id=&login=` | Invalid, with the form to ask a new one |
+| `/account/bestelgegevens/<number>/`, `/account/view-order/<number>/` | The order, after signing in |
+| `/account/orders/`, `/edit-account/`, `/edit-address/`, `/customer-logout/` | One step to the page that replaces it; the last one signs out after a press |
+| `/wp-admin/admin-post.php?action=mino_reorder&order_id=&key=` | Orders again, as before |
+| `/.well-known/change-password` | `/account/bewerken/` |
+
+New mails keep the names `mino_auth`, `mino_email_link` and `mino_email_undo`, so there is one way to read both.
+
+## Edge cases
+
+- A customer signs in while a guest order is being paid: the order stays a guest order and can be added afterwards.
+- Signed out elsewhere while a form is open: nothing is saved, the text stays on the page, and signing in brings the customer back.
+- Mail address in capitals, or with a space: it is the same account.
+- A staff member with a customer account signs in here as a customer. That never opens the dashboard. Without a customer account, a link is not sent, and the mail says to use the staff address (P20).
+- Google sends another address than before: the connection goes by Google's number, not by the address, so the same account opens. The address of the account does not change by itself.
+- Disconnecting Google without having a password is allowed: a link by mail always works.
+- A blocked email address (`blocked_address`): the page for a link says the same as always; staff see the block on the customer.
+- Ordering is switched off: the account stays open, and orders can be seen and paid. Today it closes; FR-023 asks this.
+- An order again while the cart is full: what fits is added, the rest is named with the limit.
+- Two forms open with an old and a new default address: the last one saved counts, and exactly one default is left.
+
+## Needs from others
+
+P02 (modules `people` and `points`, cart workflows), P03 (`requireCustomer`, limits, settings), P04 (`queueMessage`), P05 (theme, shadcn, frame of a page), P06 (`server/shop.ts`, blocks). Side by side, through an `index.ts`: P11, P12, P13, P18, P21, P22.
+
+## Success
+
+- The scenarios above are browser tests or unit tests, named in [tasks.md](tasks.md), and pass in the final round.
+- Every screen works with a keyboard and a screen reader, at 320 pixels wide and with text twice as large.
+- Nothing red, and no text without "je".

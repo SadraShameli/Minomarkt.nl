@@ -1,0 +1,185 @@
+# Plan P13: Checkout and Order Page
+
+**Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md)
+
+**Follows**: [workflows.md](../001-nextjs-shop/contracts/workflows.md) ("Ordering and paying"), [store-api.md](../001-nextjs-shop/contracts/store-api.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [money-rules.md](../001-nextjs-shop/money-rules.md) M3, M4, M12, M13, M14, M17, M18
+
+Places marked **K1** and so on use text that the contracts do not have yet. They are listed under "Contract points". A task that needs one starts when the lead has changed the contract.
+
+This part changes no money and no booking itself. It reads, asks the workflows of P02 to act, and shows the answer.
+
+## What is used first
+
+| Need | Existing solution | Left for us |
+| --- | --- | --- |
+| Making an order, paying, cancelling | Workflows of P02 on Medusa's cart, order and payment modules | Routes that check who asks, and the texts |
+| Days and times | `modules/pickup/times.ts` of P02 (P02-T032), one function for the list and for the check at ordering | Turning them into `PickupDay` for this cart and customer |
+| Reading an order | Medusa's `query.graph` over order, own record, booking and payments | `OrderView` with what is possible now (K2) |
+| Typing and checking | react-hook-form with zod, Server Actions, shadcn Field | Texts, focus on the first mistake |
+| Typed card details | Mollie Components: Mollie's own script `js.mollie.com/v1/mollie.js`, as the live shop uses now | Putting the four fields in our Field |
+| Phone numbers | `phone.ts` in `packages/shared` on `libphonenumber-js` | |
+| Amounts, coupon, points in "Jouw bestelling" | Exported by P12 | Place |
+| Open or closed | `OpeningStatus` and `opening-text.ts` of P05 | The hint for today, and the answer `GET /status` |
+| New state while the page is open | Next.js `router.refresh()` with a timer | When to ask. The live connection of the dashboard is for staff and asks a sign-in |
+| Map | The map card of P26, with its permission | Place |
+
+## Screens and shadcn
+
+| Screen or part | From shadcn | Remark |
+| --- | --- | --- |
+| Checkout as a whole | Card for each part | shadcn has no ready block for a checkout; its list was read on 26 December 2026 |
+| Details | Field, Input, Textarea | |
+| Saved addresses, ways to pay | Radio Group inside Field with the look of a card | |
+| Card fields | Field and Label around Mollie's fields | Own component, below |
+| Day | Radio Group with tiles | The overall plan names Calendar and Toggle Group. At most 30 days are offered, today 7, and the design is a row of tiles. One choice out of a list is a radio group for a screen reader |
+| Time | Native Select | As now; on a phone it opens the phone's own list. A full time is a disabled option with "(vol)" in its text |
+| Collecting, review request | Checkbox | |
+| Your order | Collapsible, Item, Separator, Badge | Beside on a computer |
+| Coupon and points | From P12 | |
+| Seller's details | Collapsible | |
+| Last button | Button with Spinner | |
+| Changes before ordering | Alert Dialog | It asks a decision; a Dialog could be closed by a press beside it |
+| Refusals | Field error, or Toast that stays | Never red |
+| Private page | Card, Badge, Item, Separator, Alert, Button | |
+| Progress | `ol` with `aria-current="step"` in a Card | shadcn's Progress is a bar with a number. Four named steps are a list |
+| Cancel | Alert Dialog | |
+| Empty checkout, order not shown | Empty, Button | |
+
+### Own components, and why
+
+| Own component | Reason |
+| --- | --- |
+| `CardFields` | Card numbers may only be typed in Mollie's own frames. No component of shadcn or React from Mollie exists. The part only loads the script, places four frames in Field, and asks for a token |
+| `CheckoutSteps` | Three links in the header that follow the page and show what is filled in. shadcn has no stepper. The dark shape moves with Motion's `layoutId`; what is in view comes from Motion's `useInView` |
+| `OrderSteps` | Four steps of an order, see "Progress" |
+
+## Files
+
+Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/src/`.
+
+| Files | Holds |
+| --- | --- |
+| `workflows/checkout/` | Reading: status, pickup days, order view. Acting: only the request to withdraw |
+| `api/store/shop/status/`, `pickup/`, `cart/[id]/details/`, `cart/[id]/place/`, `orders/[id]/` with `pay/`, `way/`, `cancel/`, `returned/`, `withdraw/` | Routes. `orders/[id]/again/` is P14's |
+| `api/rules/checkout.ts` | Their rules and limits (made empty by P03) |
+| `features/checkout/` | The checkout and the shared parts for paying |
+| `features/order/` | State table, private page, pay page, lines and amounts of an order |
+| `features/pickup-status/` | Open or closed with the hint |
+| `components/problem-text/checkout.ts` | Dutch texts for the codes of Ordering, Pickup and Payment |
+| `app/(checkout)/afrekenen/` | Checkout and pay page, with the header of the checkout |
+| `app/(site)/afrekenen/order-received/` | Private page, with the normal header and footer, as today |
+| `blocks/checkout/` | Block with the fields Heading and Intro tekst |
+| `shop/tests/browser/checkout/` | Browser tests |
+
+Doors for other parts: `features/order/index.ts` gives `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps` and `PayPart` to P14, and `OrderSlot` for the sections of P18 (receipt), P11 (review) and P26 (map, Google's question for a review). `features/pickup-status/index.ts` gives `PickupStatus` with the hint to P11, for the order page. Header, footer, home and contact pages use P05's `OpeningStatus` with the same answer of `GET /status`. `features/checkout/index.ts` gives nothing.
+
+Direction, so no circle: `checkout` uses `cart`, `order`, `account` (sign-in card). `account` uses `order` and `order-again`. `order` uses `order-again`. Nothing uses `checkout`.
+
+### Page addresses
+
+| Address | Page |
+| --- | --- |
+| `/afrekenen/` | Checkout |
+| `/afrekenen/order-received/<number>/?key=` | Private page. Mollie sends the customer back here too |
+| `/afrekenen/order-pay/<number>/?key=` | Pay page |
+
+All three: never cached, `noindex`. The last two are private addresses of P26: `Referrer-Policy: strict-origin`, no measuring, and they are opened and left with a full load through its `openPrivatePage`.
+
+## How it works
+
+### Keeping what is typed
+
+Each field is sent to `POST /cart/:id/details` when it is left, and half a second after the last change of a choice. It stays in the tab as well, as today, so a reload within that half second loses nothing. The tab wins when it is newer. After the order both are emptied. The box for collecting is never kept.
+
+### Ordering
+
+1. The browser checks the schema. A mistake stops here.
+2. Card: Mollie's script gives a token. A mistake in a card field stops here, and no order is made.
+3. The Server Action calls `POST /cart/:id/place` with the total that was shown, the chosen time, the way and method, the box, the agreed changes, a key made when the page opened, and the token (K1).
+4. The answer is a `ShopProblem`, or the private address and, for paying online, where to go. The site goes there with a full load, only when the address is Mollie's or our own.
+5. An answer that does not come is asked again with the same key. `place-order` then gives the order that exists.
+
+The cart cookie stays until the private page has opened. So "back" from Mollie shows the order instead of an empty cart (K3).
+
+### Card token
+
+The token works once and for a short time. It goes from the action to `start-payment` and to Mollie, and nowhere else: not in a table, log, Sentry or key. So when Mollie gave no answer, the job cannot repeat the call as it does for iDEAL. It looks for a payment with our key in Mollie's list. When there is none, the attempt becomes `failed`, and the customer pays again from row 3. This is part of K1.
+
+### Coming back from Mollie
+
+The private page calls `returned` once, on the server, before it shows anything, when the order waits for payment. While row 1 or 2 is shown it asks again every 5 seconds for 2 minutes, then only with the button. While row 9 to 15 is shown it asks every 30 seconds when the page is visible. A change is read out once by a polite live region. No timer runs in a hidden tab.
+
+### State of an order
+
+`orderState(view)` in `features/order/order-state.ts` is the only place with the state table of the spec. It is pure: `OrderView` in, title, text, tone, drawing, steps and buttons out. What is *possible* (pay again, cancel, pay online) comes from the server in `OrderView`, never from a guess with the browser's clock.
+
+### Status
+
+`GET /status` gives hours, days with other hours, days ahead, minutes of a time and of preparing, whether ordering is on, and the server's moment. The site may keep it 60 seconds. The text is decided in the browser each minute.
+
+## Limits and faults
+
+| What | Handling |
+| --- | --- |
+| Checkout submit, 5 in 30 minutes | Counts a try that passed all other checks, as now, so a typing mistake does not count. Text of the spec |
+| Pickup slots, 120 an hour | The times that were read stay on the page |
+| Reorder limit on `pay`, `way`, `cancel` (P03) | Message, the page stays |
+| Counter does not work | Lets through, as in the inventory |
+| Redis is down | No order can be made. The general sentence; everything typed stays |
+| Medusa gives no answer | Checkout: texts of the spec. Private page: "We kunnen je bestelling nu niet laten zien. Probeer het over een paar minuten opnieuw. Je bestelling blijft gewoon staan." (new) |
+| Mollie is down | Paying in the shop works. Online: row 1 with its second text |
+| Mollie's script does not load in 10 seconds | Card is shown as not possible, the rest stays |
+| Two tabs | The cart's lock and key give one order. The second tab goes to it |
+| Hold ends while the pay page is open | Pressing checks again and gives row 5 to 7 |
+| Mail or SMS is down | The order and the page work; the message follows (P04) |
+
+## Privacy and safety
+
+- The key is compared in constant time. A wrong key, an unknown number and an order of somebody else give the same answer in the same shape.
+- `orders/[id]` takes the visible number (K5). The number alone gives nothing.
+- `OrderView` holds nothing about staff: no internal note, person or reason.
+- Name, phone, email, note and key never go to a measuring event, a log or Sentry. The events of the checkout hold only what today's hold.
+- The checkout allows scripts and frames only from Mollie besides our own and the ones the cookie choice allows.
+- The amount to pay is never taken from the browser; the total that was shown is only compared.
+
+## Measuring
+
+`begin_checkout`, `select_pickup_slot`, `add_payment_info`, `checkout_rejected`, `coupon_applied` and `coupon_rejected` start here with today's names and contents, through the function of P26. The private page and the pay page measure nothing. `order_placed` and `purchase` come from the server.
+
+## Tests
+
+Unit tests stand next to the code, tests of routes run against a started Medusa, browser tests are in `shop/tests/browser/checkout/`. Nobody runs them before the final round (C6). While building, the pretend Mollie of P01 gives paid, failed, expired, late, double or no answer, for looking at the screens only. Card fields exist only at Mollie: in the final round they are tested in Mollie's test mode.
+
+## Own code, and why
+
+| Own code | Reason |
+| --- | --- |
+| `orderState` | The nine states of the shop with their payments; Medusa has no texts for customers |
+| `CardFields`, `CheckoutSteps`, `OrderSteps` | See "Own components" |
+| Hint "order before" | One sum and two sentences on top of `opening-text.ts` |
+| Keeping a draft in the tab | A few lines on the browser's own storage; the server copy alone comes too late at a quick reload |
+
+## Contract points
+
+Reported to the lead. None is solved inside this part.
+
+| | Point |
+| --- | --- |
+| K1 | The method (iDEAL, card) and the card token are nowhere in `shared-types.md`, `workflows.md` or `store-api.md`; the repeat by the job does not work for a token |
+| K2 | `shared-types.md`: the fields of `OrderView` |
+| K3 | `store-api.md`: `GET /cart/:id` of a cart that has an order gives the private address |
+| K4 | `workflows.md`: who may cancel "while unpaid" |
+| K5 | `store-api.md`: what `:id` is in `/orders/:id` |
+| K6 | `store-api.md`: `GET /settings` is missing; it must also hold Mollie's profile number and whether it is a test |
+| K7 | `store-api.md`, `data-model.md`: the request to withdraw, which P20 counts on |
+| K8 | `shared-types.md`: a code for a busy lock and one for a wrong email address, and the shape of the list of changes |
+| K9 | `events-and-messages.md` against `inventory.md`: no measuring on a private page, while Google customer reviews asks right there (also reported by P26). This part only keeps a place for it |
+| K10 | `roadmap.md`: P13 also waits for P03, P04 and P06 |
+
+## Constitution check
+
+- [x] Owner constraints: C1 (ways to pay and withdrawing that are off are built), C5 (tables above), C6, C11 (same layout and tiles), C18 (email or SMS), C21 (notice and refusal), C27, C33 (row "paid twice"), C34 (live values in scenarios 2.1 and 5.2).
+- [x] Existing solutions first: no new library. Mollie's script is the maker's own.
+- [x] Money: only P02's workflows change something; this part shows their answer.
+- [x] Customer data: "Privacy and safety".
+- [x] One source: one state table, one function for times, texts per code in one file.
