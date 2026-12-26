@@ -7,6 +7,7 @@ import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
 import type { ReviewsService } from '../../modules/reviews/service.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
+import { readDishPhotos } from '../messages/dish-photos.ts';
 import { AlertPlace, raiseAlertAlone } from '../messages/raise-alert.ts';
 import type { ReviewRow } from './approve-review.ts';
 import { showReviews } from './read/reviews.ts';
@@ -22,7 +23,17 @@ async function tellReviews(
     scope: MedusaContainer,
     rows: readonly ReviewRow[],
 ): Promise<void> {
-    for (const review of await showReviews(scope, rows)) {
+    if (rows.length === 0) {
+        return;
+    }
+    const [reviews, photos] = await Promise.all([
+        showReviews(scope, rows),
+        readDishPhotos(
+            scope,
+            rows.map((row) => row.dish_id),
+        ),
+    ]);
+    for (const review of reviews) {
         if (review.stars === null || review.text === null) {
             continue;
         }
@@ -34,7 +45,7 @@ async function tellReviews(
                     dish: {
                         choices: [],
                         ...review.dish,
-                        photo: null,
+                        photo: photos.get(review.dish.id) ?? null,
                         priceCents: null,
                     },
                     name: review.name ?? '',

@@ -3,6 +3,7 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { ActionInput, isProblem } from '@minomarkt/shared/shapes/answers';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
+import { redirect } from 'next/navigation';
 import * as z from 'zod';
 
 import {
@@ -14,17 +15,16 @@ import {
     askWithdrawal,
     cancelOrder,
     changeWayOfPaying,
-    readOrder,
     reopenCart,
     retryPayment,
 } from '~/server/shop';
 
 import { AskedOrder, privateAddress } from './order-address';
 import { isShown, readShownOrder, type ShownOrder } from './order-shown';
-import { trustedPayAddress } from './pay/pay-address';
+import { whereToPay } from './pay/pay-address';
 import {
+    AfterPress,
     afterRefusal,
-    afterReopening,
     LOOK_AGAIN,
     type PressAnswer,
 } from './press-answer';
@@ -85,12 +85,7 @@ export async function submitPayment(
             ? { next: privateAddress(order) }
             : { problem };
     }
-    const { payAddress } = answer;
-    return {
-        next:
-            (payAddress && trustedPayAddress(payAddress)) ||
-            privateAddress(order),
-    };
+    return { next: whereToPay(answer) };
 }
 
 export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
@@ -99,10 +94,7 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
         return LOOK_AGAIN;
     }
     const { key, order } = press.data;
-    const [visitor, before] = await Promise.all([
-        readCartOfVisitor(),
-        readOrder(order),
-    ]);
+    const visitor = await readCartOfVisitor();
     const answer = await reopenCart(order, {
         cartId: visitor?.id ?? null,
         key,
@@ -114,10 +106,7 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
         return LOOK_AGAIN;
     }
     await keepCart(answer.cartId, answer.cart);
-    return afterReopening(
-        answer.cart,
-        isProblem(before) ? 0 : before.amounts.pointsSpent,
-    );
+    return { after: AfterPress.ToCart };
 }
 
 export async function submitCancel(sent: OrderPress): Promise<PressAnswer> {
@@ -140,4 +129,36 @@ export async function submitWithdrawal(
     const { key, order } = press.data;
     const answer = await askWithdrawal(order, { key });
     return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
+}
+
+function newPress(sent: FormData): OrderPress {
+    return {
+        key: crypto.randomUUID(),
+        order: {
+            key: String(sent.get('key') ?? '') || null,
+            number: String(sent.get('number') ?? ''),
+        },
+    };
+}
+
+export async function changeWithoutScripts(
+    _before: PressAnswer | null,
+    sent: FormData,
+): Promise<PressAnswer> {
+    const answer = await submitChange(newPress(sent));
+    return answer.after === AfterPress.ToCart ? redirect('/cart/') : answer;
+}
+
+export async function cancelWithoutScripts(
+    _before: PressAnswer | null,
+    sent: FormData,
+): Promise<PressAnswer> {
+    return submitCancel(newPress(sent));
+}
+
+export async function withdrawWithoutScripts(
+    _before: PressAnswer | null,
+    sent: FormData,
+): Promise<PressAnswer> {
+    return submitWithdrawal(newPress(sent));
 }

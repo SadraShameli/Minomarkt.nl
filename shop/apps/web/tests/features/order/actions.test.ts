@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     askOrder,
+    cancelWithoutScripts,
+    changeWithoutScripts,
     claimReviewQuestion,
     submitCancel,
     submitChange,
@@ -22,20 +24,21 @@ const PLACED = {
     payAddress: null,
 };
 
-const { cookie, doors, readShownOrder } = vi.hoisted(() => ({
+const { cookie, doors, readShownOrder, redirect } = vi.hoisted(() => ({
+    redirect: vi.fn(),
     cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
     doors: {
         askReviewQuestion: vi.fn(),
         askWithdrawal: vi.fn(),
         cancelOrder: vi.fn(),
         changeWayOfPaying: vi.fn(),
-        readOrder: vi.fn(),
         reopenCart: vi.fn(),
         retryPayment: vi.fn(),
     },
     readShownOrder: vi.fn(),
 }));
 
+vi.mock('next/navigation', () => ({ redirect }));
 vi.mock('~/server/shop', () => doors);
 vi.mock('~/features/cart/server/cart-cookie', () => cookie);
 vi.mock('~/environment', () => ({
@@ -52,6 +55,13 @@ const online = {
     method: PayMethod.Ideal,
     order: ORDER,
 };
+
+function form(): FormData {
+    const sent = new FormData();
+    sent.set('key', ORDER.key);
+    sent.set('number', ORDER.number);
+    return sent;
+}
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -136,12 +146,11 @@ describe('the question of Google', () => {
 
 describe('changing an order', () => {
     const press = { key: PRESS, order: ORDER };
-    const CART = { changes: [], points: null };
+    const CART = { count: 1 };
     const lookAgain = { after: AfterPress.LookAgain };
 
     beforeEach(() => {
         cookie.readCartOfVisitor.mockResolvedValue(null);
-        doors.readOrder.mockResolvedValue({ amounts: { pointsSpent: 0 } });
     });
 
     it('goes to the cart with everything of the order', async () => {
@@ -156,7 +165,6 @@ describe('changing an order', () => {
         });
         await expect(submitChange(press)).resolves.toEqual({
             after: AfterPress.ToCart,
-            messages: [],
         });
         expect(doors.reopenCart).toHaveBeenCalledExactlyOnceWith(ORDER, {
             cartId: 'cart_other',
@@ -184,6 +192,38 @@ describe('changing an order', () => {
             text: expect.stringContaining('nog gecontroleerd'),
         });
         expect(cookie.keepCart).not.toHaveBeenCalled();
+    });
+
+    it('goes to the cart without scripts too', async () => {
+        doors.reopenCart.mockResolvedValue({
+            cart: CART,
+            cartId: 'cart_new',
+            lines: [],
+        });
+        await changeWithoutScripts(null, form());
+        expect(redirect).toHaveBeenCalledExactlyOnceWith('/cart/');
+    });
+
+    it('stays on the page without scripts when the shop refuses', async () => {
+        const problem = {
+            code: ProblemCode.PaymentUnanswered,
+            values: {},
+        };
+        doors.reopenCart.mockResolvedValue(problem);
+        await expect(changeWithoutScripts(null, form())).resolves.toMatchObject(
+            { after: AfterPress.Stay },
+        );
+        expect(redirect).not.toHaveBeenCalled();
+    });
+
+    it('cancels without scripts', async () => {
+        doors.cancelOrder.mockResolvedValue({ number: '1001' });
+        await expect(cancelWithoutScripts(null, form())).resolves.toEqual(
+            lookAgain,
+        );
+        expect(doors.cancelOrder).toHaveBeenCalledExactlyOnceWith(ORDER, {
+            key: expect.stringMatching(/.{8,}/),
+        });
     });
 
     it.each([

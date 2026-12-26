@@ -41,6 +41,7 @@ import type { PointsService } from '../../../apps/medusa/src/modules/points/serv
 import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import { encryptText } from '../../../apps/medusa/src/modules/system/settings/cipher.ts';
+import { readCartView } from '../../../apps/medusa/src/workflows/cart-reading/read-cart-view.ts';
 import { makeSession } from '../../../apps/medusa/src/workflows/account/customer-token.ts';
 import {
     SubjectType,
@@ -434,9 +435,11 @@ describe('what comes along', () => {
                 id: coupon.id,
                 status: PromotionStatus.INACTIVE,
             });
-        const { cart } = await reopened(order);
+        const { cart, cartId } = await reopened(order);
         expect(cart.coupons).toEqual([]);
         expect(cart.changes.map(({ name }) => name)).toEqual([coupon.code]);
+        const later = await readCartView(shop.scope, cartId);
+        expect(later.changes).toEqual(cart.changes);
     });
 
     it('gives points back and spends them again', async () => {

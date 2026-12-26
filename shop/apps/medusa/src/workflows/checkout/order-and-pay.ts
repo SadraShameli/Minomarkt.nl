@@ -14,9 +14,7 @@ export async function orderAndPay(
     scope: MedusaContainer,
     { cardToken, ...order }: PlaceOrderInput,
 ): Promise<PlacedOrder> {
-    const {
-        result: { mustStartPayment, ...placed },
-    } = await placeOrder(scope).run({ input: order });
+    const { mustStartPayment, ...placed } = await placeOrder(scope, order);
     if (!mustStartPayment) {
         return placed;
     }

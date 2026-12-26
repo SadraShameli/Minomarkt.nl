@@ -9,7 +9,6 @@ export const Term = z.object({
     name: z.string(),
     address: z.string(),
     text: z.string(),
-    drawing: z.string().nullable(),
     position: z.int(),
 });
 export type Term = z.infer<typeof Term>;

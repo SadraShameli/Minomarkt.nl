@@ -11,6 +11,7 @@ import {
     useEffect,
     useRef,
     useState,
+    useSyncExternalStore,
 } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
@@ -54,6 +55,7 @@ const PRESS_BESIDE = 'outside-press';
 const OPENED = '[aria-expanded="true"]';
 const WIDE = '(width >= 1081px)';
 const HIGH_BAR = 60;
+const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
 const STANDS_STILL = ['overflow-hidden', '[scrollbar-gutter:stable]'] as const;
 
 const SIDES =
@@ -69,6 +71,18 @@ function leaveToBrowser({
     shiftKey,
 }: MouseEvent): boolean {
     return altKey || ctrlKey || metaKey || shiftKey;
+}
+
+function neverChanges(): () => void {
+    return () => {};
+}
+
+function useHasScripts(): boolean {
+    return useSyncExternalStore(
+        neverChanges,
+        () => true,
+        () => false,
+    );
 }
 
 function useStillPage(isOpen: boolean): void {
@@ -89,6 +103,7 @@ function MainItem({
     readonly item: NavigationItem;
     readonly visit: ShopVisit | null;
 }) {
+    const hasScripts = useHasScripts();
     const title = unbroken(item.title);
     if (item.links.length === 0) {
         return (
@@ -114,7 +129,12 @@ function MainItem({
                         event.preventDefault();
                     }
                 }}
-                render={<a {...linkTarget(item)} />}
+                render={
+                    <a
+                        {...linkTarget(item)}
+                        {...(hasScripts ? {} : PLAIN_LINK)}
+                    />
+                }
             >
                 {title}
             </NavigationMenuTrigger>

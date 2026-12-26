@@ -9,7 +9,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { VersionSubject } from '@minomarkt/shared/values/catalogue';
+import { TermKind, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import {
     ActionResult,
     StaffAction,
@@ -24,6 +24,7 @@ import type { PackagesService } from '../../modules/packages/service.ts';
 import { logAction } from '../access/log-action.ts';
 import { readDishList } from './read/read-dishes.ts';
 import { readPackageList } from './read/read-packages.ts';
+import { dishesWithTerms } from './save-term.ts';
 import {
     asStaff,
     type CatalogueAct,
@@ -35,9 +36,12 @@ import { tellDishesChanged } from './tell-dishes.ts';
 const MOST_IN_LIST = 2000;
 const MOST_IN_LOG = 200;
 
+const OrderSubject = { ...TermKind, ...VersionSubject } as const;
+type OrderSubject = (typeof OrderSubject)[keyof typeof OrderSubject];
+
 export const SaveOrderBody = z.strictObject({
     ids: z.array(Id).min(1).max(MOST_IN_LIST),
-    subject: z.enum(VersionSubject),
+    subject: z.enum(OrderSubject),
 });
 export type SaveOrderBody = z.infer<typeof SaveOrderBody>;
 
@@ -56,37 +60,66 @@ interface NewRow {
 }
 
 interface Places {
-    readonly create: (rows: NewRow[]) => Promise<readonly { id: string }[]>;
-    readonly list: () => Promise<
-        readonly (PlacedRow & { readonly product_id: string })[]
-    >;
-    readonly remove: (ids: string[]) => Promise<unknown>;
+    readonly added: {
+        readonly create: (rows: NewRow[]) => Promise<readonly PlacedRow[]>;
+        readonly remove: (ids: string[]) => Promise<unknown>;
+    } | null;
+    readonly list: () => Promise<ReadonlyMap<string, PlacedRow>>;
     readonly update: (rows: PlacedRow[]) => Promise<unknown>;
 }
 
-function placesOf(scope: MedusaContainer, subject: VersionSubject): Places {
+function isTermKind(subject: OrderSubject): subject is TermKind {
+    return Object.values<string>(TermKind).includes(subject);
+}
+
+function perProduct(
+    rows: readonly (PlacedRow & { readonly product_id: string })[],
+): ReadonlyMap<string, PlacedRow> {
+    return new Map(rows.map((row) => [row.product_id, row]));
+}
+
+function placesOf(scope: MedusaContainer, subject: OrderSubject): Places {
+    const dishes = scope.resolve<DishService>(DISH_MODULE);
+    if (isTermKind(subject)) {
+        return {
+            added: null,
+            list: async () => {
+                const terms = await dishes.listDishTerms({ kind: subject });
+                return new Map(terms.map((term) => [term.id, term]));
+            },
+            update: (rows) => dishes.updateDishTerms(rows),
+        };
+    }
     if (subject === VersionSubject.Package) {
         const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
         return {
-            create: (rows) => packages.createPackageDetails(rows),
-            list: () => packages.listPackageDetails({}),
-            remove: (ids) => packages.deletePackageDetails(ids),
+            added: {
+                create: (rows) => packages.createPackageDetails(rows),
+                remove: (ids) => packages.deletePackageDetails(ids),
+            },
+            list: async () =>
+                perProduct(await packages.listPackageDetails({})),
             update: (rows) => packages.updatePackageDetails(rows),
         };
     }
-    const dishes = scope.resolve<DishService>(DISH_MODULE);
     return {
-        create: (rows) => dishes.createDishDetails(rows),
-        list: () => dishes.listDishDetails({}),
-        remove: (ids) => dishes.deleteDishDetails(ids),
+        added: {
+            create: (rows) => dishes.createDishDetails(rows),
+            remove: (ids) => dishes.deleteDishDetails(ids),
+        },
+        list: async () => perProduct(await dishes.listDishDetails({})),
         update: (rows) => dishes.updateDishDetails(rows),
     };
 }
 
 async function readIds(
     scope: MedusaContainer,
-    subject: VersionSubject,
+    subject: OrderSubject,
+    stored: ReadonlyMap<string, PlacedRow>,
 ): Promise<string[]> {
+    if (isTermKind(subject)) {
+        return [...stored.keys()];
+    }
     const listed =
         subject === VersionSubject.Package
             ? await readPackageList(scope)
@@ -97,19 +130,17 @@ async function readIds(
 const writeOrder = createStep(
     'write-catalogue-order',
     async ({ ids, subject }: SaveOrderBody, { container }) => {
-        const known = await readIds(container, subject);
+        const places = placesOf(container, subject);
+        const stored = await places.list();
+        const known = await readIds(container, subject, stored);
         refuseOtherState(
             known.toSorted().join(' '),
             ids.toSorted().join(' '),
         );
-        const places = placesOf(container, subject);
-        const stored = new Map(
-            (await places.list()).map((row) => [row.product_id, row]),
-        );
-        const wanted = ids.map((productId, position) => ({
+        const wanted = ids.map((id, position) => ({
+            id,
             position,
-            productId,
-            row: stored.get(productId),
+            row: stored.get(id),
         }));
         const moved = wanted.flatMap(({ position, row }) =>
             row && row.position !== position
@@ -117,15 +148,15 @@ const writeOrder = createStep(
                 : [],
         );
         const previous = moved.map(({ id, was }) => ({ id, position: was }));
-        const added = wanted.flatMap(({ position, productId, row }) =>
-            row ? [] : [{ position, product_id: productId }],
+        const missing = wanted.flatMap(({ id, position, row }) =>
+            row ? [] : [{ position, product_id: id }],
         );
         await places.update(
             moved.map(({ id, position }) => ({ id, position })),
         );
-        let made: readonly { id: string }[];
+        let made: readonly PlacedRow[];
         try {
-            made = await places.create(added);
+            made = (await places.added?.create(missing)) ?? [];
         } catch (error) {
             await places.update(previous);
             throw error;
@@ -133,7 +164,7 @@ const writeOrder = createStep(
         return new StepResponse(
             wanted
                 .filter(({ position, row }) => row?.position !== position)
-                .map(({ productId }) => productId),
+                .map(({ id }) => id),
             { madeIds: made.map(({ id }) => id), previous, subject },
         );
     },
@@ -141,9 +172,20 @@ const writeOrder = createStep(
         if (written) {
             const places = placesOf(container, written.subject);
             await places.update(written.previous);
-            await places.remove(written.madeIds);
+            await places.added?.remove(written.madeIds);
         }
     },
+);
+
+const findMovedDishes = createStep(
+    'find-moved-dishes',
+    async (
+        { ids, subject }: { ids: string[]; subject: OrderSubject },
+        { container },
+    ) =>
+        new StepResponse(
+            isTermKind(subject) ? await dishesWithTerms(container, ids) : ids,
+        ),
 );
 
 export const saveOrder = createWorkflow('save-order', (input: SaveOrderInput) =>
@@ -154,7 +196,12 @@ export const saveOrder = createWorkflow('save-order', (input: SaveOrderInput) =>
             { movedIds },
             (data) => data.movedIds.length > 0,
         ).then(() => {
-            tellDishesChanged({ productIds: movedIds });
+            tellDishesChanged({
+                productIds: findMovedDishes({
+                    ids: movedIds,
+                    subject: input.order.subject,
+                }),
+            });
             logAction(
                 transform({ input, movedIds }, (data) => ({
                     action: StaffAction.CatalogueEdit,

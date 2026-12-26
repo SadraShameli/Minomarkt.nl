@@ -76,6 +76,4 @@ export function orderAddress(number: string): string {
     return `${ADDRESSES[AccountSection.Order]}${encodeURIComponent(number)}/`;
 }
 
-export const FOOD_ADDRESS = '/producten/';
-
 export const PASSWORD_ADDRESS = '/account/wachtwoord-vergeten/';

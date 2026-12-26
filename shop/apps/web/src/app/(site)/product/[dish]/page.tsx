@@ -82,6 +82,7 @@ export default async function ShownDishPage({ params }: DishAddress) {
             <DishTags dish={dish} />
             <DishPage
                 menu={menu}
+                orderUrl={orderPage.address}
                 page={page}
                 privacyUrl={privacyUrl}
                 settings={shop.settings}

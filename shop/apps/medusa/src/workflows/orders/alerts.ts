@@ -4,9 +4,10 @@ import type {
 } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import type { AlertValues } from '@minomarkt/emails/lib/alerts';
-import type { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import type { ShopOrder } from '@minomarkt/emails/lib/values';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
-import type { SubjectType } from '../messages/person-message.ts';
+import { SubjectType } from '../messages/person-message.ts';
 import {
     type AlertSubject,
     raiseAlertAlone,
@@ -38,6 +39,23 @@ interface AlertOf<Kind extends OrderAlertKind> {
 export type OrderAlert = {
     [Kind in OrderAlertKind]: AlertOf<Kind>;
 }[OrderAlertKind];
+
+export const NEVER_RECEIVED = 'never_received';
+
+export function orderCancelledAlert(
+    { orderId, shop }: { readonly orderId: string; readonly shop: ShopOrder },
+    cancellation: string,
+): OrderAlert {
+    return {
+        kind: AlertKind.OrderCancelled,
+        subject: {
+            event: cancellation,
+            id: orderId,
+            type: SubjectType.Order,
+        },
+        values: { order: shop },
+    };
+}
 
 export interface SentAlert {
     readonly kind: OrderAlertKind;

@@ -9,7 +9,11 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
+import {
+    type CartNotes,
+    POINTS_DISCOUNT,
+    ReopenedCart,
+} from '@minomarkt/shared/shapes/cart';
 import type {
     ChangedOrder,
     ReopenCartInput,
@@ -37,12 +41,11 @@ import {
     answerOnce,
     type CartChange,
     type CartContact,
-    changeCartOnce,
     changeOf,
     nextPosition,
     REFRESH,
 } from '../cart/change-cart.ts';
-import { staysOnCart } from '../cart/check-coupon.ts';
+import { codeThatStandsAlone, staysOnCart } from '../cart/check-coupon.ts';
 import { isSameDish } from '../cart/check-line.ts';
 import { copyLinesStep, type LineToCopy } from '../cart/copy-lines.ts';
 import { joinNotes } from '../cart/join-carts.ts';
@@ -53,6 +56,7 @@ import {
     readOpenCart,
     type ShopCart,
 } from '../cart/read-cart.ts';
+import { changeNotes, readNotes } from '../cart/write-notes.ts';
 import { readFreePoints } from '../cart-reading/cart-points.ts';
 import { givesCartBack } from '../cart-reading/open-order.ts';
 import { readCartView } from '../cart-reading/read-cart-view.ts';
@@ -257,8 +261,10 @@ async function pointsFor(
         readSettings(SettingGroup.Points),
         readFreePoints(scope, cart),
     ]);
-    const points = Math.min(old.notes.pointsWanted, free);
-    return enabled && points >= minimumPoints ? Math.max(0, points) : 0;
+    const { pointsWanted } = old.notes;
+    return enabled && pointsWanted >= minimumPoints && pointsWanted <= free
+        ? pointsWanted
+        : 0;
 }
 
 const planDiscounts = createStep(
@@ -286,32 +292,72 @@ const planDiscounts = createStep(
                 ...new Set([...codesOf(cart), ...codesOf(old)]),
             ]),
         ]);
+        const staying = coupons.filter(staysOnCart).map(({ code }) => code);
+        const lonely = await codeThatStandsAlone(container, staying);
         return new StepResponse(
             changeOf(cartId, {
                 answer: cartId,
-                notes,
+                notes: {
+                    ...notes,
+                    ...(lonely !== null && { pointsWanted: 0 }),
+                },
                 refresh: {
                     ...REFRESH,
-                    promoCodes: coupons
-                        .filter(staysOnCart)
-                        .map(({ code }) => code)
-                        .filter((code) => code !== remembered),
+                    promoCodes: staying.filter((code) => code !== remembered),
                 },
             }),
         );
     },
 );
 
+export function withLostNames(
+    { discountOrder, pointsWanted }: CartNotes,
+    old: Pick<ShopCart, 'notes' | 'promotions'>,
+): string[] {
+    const hasLostPoints = pointsWanted === 0 && old.notes.pointsWanted > 0;
+    return [
+        ...new Set([
+            ...discountOrder,
+            ...codesOf(old),
+            ...(hasLostPoints ? [POINTS_DISCOUNT] : []),
+        ]),
+    ];
+}
+
+const keepLostNames = createStep(
+    'keep-lost-names',
+    async ({ cartId, oldCartId }: Reopening, { container }) => {
+        const [notes, old] = await Promise.all([
+            readNotes(container, cartId),
+            readCart(container, oldCartId),
+        ]);
+        const before = await changeNotes(container, {
+            cartId,
+            notes: { discountOrder: withLostNames(notes, old) },
+        });
+        return new StepResponse(undefined, before);
+    },
+    async (before, { container }) => {
+        if (before) {
+            await changeNotes(container, before);
+        }
+    },
+);
+
 const addOldDiscounts = createWorkflow(
     'add-old-discounts',
     (input: WorkflowData<Reopening>) => {
-        const cartId = changeCartOnce(
-            transform({ input }, (data) => ({
-                cartId: data.input.cartId,
-                key: `${refillKey(data.input.orderId)}-discounts`,
-            })),
-            () => planDiscounts(input),
-        );
+        const cartId = withCartLock(input.cartId, () => {
+            const answer = answerOnce(
+                transform({ input }, (data) => ({
+                    cartId: data.input.cartId,
+                    key: `${refillKey(data.input.orderId)}-discounts`,
+                })),
+                () => planDiscounts(input),
+            );
+            keepLostNames(input);
+            return answer;
+        });
         return new WorkflowResponse({ cartId });
     },
 );
@@ -407,7 +453,7 @@ async function answerFrom(
 ): Promise<ReopenedCart> {
     const old = await readCart(scope, oldCartId);
     return {
-        cart: await readCartView(scope, cartId, codesOf(old)),
+        cart: await readCartView(scope, cartId),
         cartId,
         lines: movedLines(await readCart(scope, cartId), old),
     };

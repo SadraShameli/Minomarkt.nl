@@ -38,7 +38,7 @@ const SETTINGS = {
         },
         email: 'winkel@example.test',
         kvk: '',
-        phone: '0201234567',
+        phone: '0200001234',
         vat: '',
     },
     hours: { groups: [group(true, '12:00'), group(false, '10:00')] },

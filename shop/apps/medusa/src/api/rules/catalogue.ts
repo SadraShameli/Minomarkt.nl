@@ -5,6 +5,12 @@ import { hide, inOrder } from '../../modules/staff/access/layouts.ts';
 import { Access, Method } from './types.ts';
 import type { Address, PartRules, StaffRule } from './types.ts';
 
+const PAGES_WITH_DATA = [
+    'price_list.details',
+    'product_category.details',
+    'product_tag.details',
+] as const;
+
 const IMPORT_BODY = { sizeLimit: '3mb' } as const;
 
 function reads(role: Role, ...addresses: readonly Address[]): StaffRule[] {
@@ -39,7 +45,11 @@ export const catalogue: PartRules = {
                     'core:ProductVariantSection',
                 ),
                 ...inOrder(
+                    'package-editor',
                     'dish-photos',
+                    'dish-price-vat',
+                    'dish-offer',
+                    'dish-stock-availability',
                     'dish-choices',
                     'dish-terms',
                     'dish-extras',
@@ -47,18 +57,22 @@ export const catalogue: PartRules = {
                     'dish-google',
                     'dish-versions',
                 ),
-                ...inOrder(
-                    'dish-price-vat',
-                    'dish-offer',
-                    'dish-stock-availability',
-                    'dish-visibility',
-                    'dish-preorder',
-                ),
-                'core:ProductOrganizationSection': { order: 6 },
-                'core:ProductAttributeSection': { order: 7 },
+                ...inOrder('dish-visibility', 'dish-preorder'),
+                'core:ProductOrganizationSection': { order: 3 },
+                'core:ProductAttributeSection': { order: 4 },
             },
             zone: 'product.details',
         },
+        {
+            roles: Object.values(Role),
+            widgets: { 'widget:dish-list-actions': { order: -1 } },
+            zone: 'product.list',
+        },
+        ...PAGES_WITH_DATA.map((zone) => ({
+            roles: Object.values(Role),
+            widgets: hide('core:JsonViewSection', 'core:MetadataSection'),
+            zone,
+        })),
     ],
     rules: [
         ...reads(

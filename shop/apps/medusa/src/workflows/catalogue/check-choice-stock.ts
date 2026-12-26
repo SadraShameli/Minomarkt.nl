@@ -443,9 +443,15 @@ async function checkOrder(
     }
 }
 
-export async function checkChoiceStock(
+interface HoldsToCheck {
+    readonly forNobody: readonly HeldRow[];
+    readonly orders: readonly OrderToCheck[];
+}
+
+async function readHoldsToCheck(
     scope: MedusaContainer,
-): Promise<ChoiceStockCheck> {
+    onlyOrder: string | null,
+): Promise<HoldsToCheck> {
     const held = await readHeldRows(scope);
     const orderOf = await readOrdersOfLines(
         scope,
@@ -455,25 +461,66 @@ export async function checkChoiceStock(
         [...new Set(held.map(({ lineId }) => lineId))],
         (lineId) => orderOf.get(lineId),
     );
-    const forNobody = held.filter(({ lineId }) => !orderOf.has(lineId));
+    const orderIds =
+        onlyOrder === null
+            ? [
+                  ...new Set([
+                      ...(await readWronglyHolding(scope, [
+                          ...orderOf.values(),
+                      ])),
+                      ...(await readRecentOrders(scope)),
+                  ]),
+              ].slice(0, MOST_ORDERS)
+            : [onlyOrder];
+    return {
+        forNobody:
+            onlyOrder === null
+                ? held.filter(({ lineId }) => !orderOf.has(lineId))
+                : [],
+        orders: orderIds.map((orderId) => ({
+            orderId,
+            strayLineIds: linesOf.get(orderId) ?? [],
+        })),
+    };
+}
+
+export async function findWrongChoices(
+    scope: MedusaContainer,
+    onlyOrder: string | null = null,
+): Promise<{
+    readonly checked: number;
+    readonly forNobody: number;
+    readonly wrongOrders: readonly string[];
+}> {
+    const { forNobody, orders } = await readHoldsToCheck(scope, onlyOrder);
+    const wrongOrders: string[] = [];
+    for (const order of orders) {
+        const { wrongIds } = await readRepair(scope, order);
+        if (wrongIds.length > 0) {
+            wrongOrders.push(order.orderId);
+        }
+    }
+    return {
+        checked: orders.length,
+        forNobody: forNobody.length,
+        wrongOrders,
+    };
+}
+
+export async function checkChoiceStock(
+    scope: MedusaContainer,
+    onlyOrder: string | null = null,
+): Promise<ChoiceStockCheck> {
+    const { forNobody, orders } = await readHoldsToCheck(scope, onlyOrder);
     for (const row of forNobody) {
         await tellHeldForNobody(scope, row);
     }
-    const orderIds = [
-        ...new Set([
-            ...(await readWronglyHolding(scope, [...orderOf.values()])),
-            ...(await readRecentOrders(scope)),
-        ]),
-    ].slice(0, MOST_ORDERS);
     let repaired = 0;
     let wrong = forNobody.length;
-    for (const orderId of orderIds) {
-        const answer = await checkOrder(scope, {
-            orderId,
-            strayLineIds: linesOf.get(orderId) ?? [],
-        });
+    for (const order of orders) {
+        const answer = await checkOrder(scope, order);
         repaired += answer === 'repaired' ? 1 : 0;
         wrong += answer === 'wrong' ? 1 : 0;
     }
-    return { checked: orderIds.length, repaired, wrong };
+    return { checked: orders.length, repaired, wrong };
 }

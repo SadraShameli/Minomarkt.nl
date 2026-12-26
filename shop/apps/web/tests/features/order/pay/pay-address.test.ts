@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { trustedPayAddress } from '~/features/order/pay/pay-address';
+import {
+    trustedPayAddress,
+    whereToPay,
+} from '~/features/order/pay/pay-address';
 
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
@@ -36,5 +39,15 @@ describe('where a payment may go', () => {
         expect(trustedPayAddress(pretend)).toBe(pretend);
         vi.stubEnv('SHOP_MODE', 'live');
         expect(trustedPayAddress(pretend)).toBeNull();
+    });
+
+    it('goes to the order when there is nowhere safe to pay', () => {
+        const address = '/afrekenen/order-received/1/?key=abc';
+        const payAddress = 'https://www.mollie.com/checkout/example';
+        expect(whereToPay({ address, payAddress })).toBe(payAddress);
+        expect(whereToPay({ address, payAddress: null })).toBe(address);
+        expect(
+            whereToPay({ address, payAddress: 'https://evil.example.test/' }),
+        ).toBe(address);
     });
 });

@@ -426,7 +426,7 @@ describe('around the order', () => {
 
     it('names another collector of an old order', async () => {
         expect((await read()).collector).toBeNull();
-        const collector = { name: 'Alex Voorbeeld', phone: '0687654321' };
+        const collector = { name: 'Alex Voorbeeld', phone: '0600000021' };
         expect((await read({ collector })).collector).toEqual(collector);
     });
 

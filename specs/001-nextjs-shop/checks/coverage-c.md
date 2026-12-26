@@ -90,6 +90,15 @@ Role, question and channel stand in `modules/staff/access/actions.ts` and are th
 | /log | `telegram/commands/log.ts` | built | Owner. By result, and also by order or person |
 | /hulp | `telegram/commands/hulp.ts` | built | Staff. Only the commands of the own role |
 
-## Seen on the way, not a line of this check
+## Is a refusal only a hidden button?
 
-- Searching people by name in Klantgegevens writes no line in the log; opening one does. A unit test holds this on purpose, while the search in Telegram is logged.
+No, nowhere.
+
+- **Dashboard**: `api/middlewares.ts` checks the role of every address before its code runs, and an address without a rule is closed. After that every writing address of the 37 actions checks its own `StaffAction` again, through `requireStaff`, `answerJobWork` or `startStaffChange`.
+- **Confirmations**: `useConfirmation` checks the role again, and takes a question only from the person who asked it.
+- **Telegram**: every command and screen checks its role on the server. Buttons for the owner check it when pressed and once more at the confirmation; a form that was open when somebody lost the role still changes nothing.
+- **Medusa's own addresses**: staff may write only their own profile. Those that change orders, customers or money are closed or replaced.
+
+## Decided after the check
+
+- Searching people by name in Klantgegevens is logged like the search in Telegram: once per person and 10 minutes, without the words.

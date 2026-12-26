@@ -217,8 +217,14 @@ function savedLines(
 
 const NOT_PAID: Pick<
     MoneyFacts,
-    'cash' | 'chargebacks' | 'online' | 'refunds'
-> = { cash: [], chargebacks: [], online: [], refunds: [] };
+    'bookedRefundIds' | 'cash' | 'chargebacks' | 'online' | 'refunds'
+> = {
+    bookedRefundIds: [],
+    cash: [],
+    chargebacks: [],
+    online: [],
+    refunds: [],
+};
 
 function paidOnline(cents: number): MoneyFacts['online'] {
     const at = new Date('2027-03-31T12:00:00Z');
@@ -238,6 +244,7 @@ function refunded(cents: number): MoneyFacts['refunds'] {
         {
             amount_cents: cents,
             cash_payment_id: null,
+            id: 'refund',
             mollie_payment_id: 'payment',
             purpose: RefundPurpose.Order,
             state: RefundState.AtMollie,

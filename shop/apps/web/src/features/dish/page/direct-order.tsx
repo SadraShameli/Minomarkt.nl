@@ -12,7 +12,7 @@ import {
     useState,
 } from 'react';
 
-import { ButtonLink } from '~/components/page/button-link';
+import { OrderPageLink } from '~/components/page/order-page-link';
 import { Button } from '~/components/ui/button';
 import {
     AmountField,
@@ -187,13 +187,9 @@ export function DishOrder({
     switch (useDishAction(dish)) {
         case DishAction.Browse:
             return (
-                <ButtonLink
-                    className={buttonClassName}
-                    href="/producten/"
-                    variant="dark"
-                >
+                <OrderPageLink className={buttonClassName} variant="dark">
                     Bekijk alle gerechten
-                </ButtonLink>
+                </OrderPageLink>
             );
         case DishAction.Direct:
             return (

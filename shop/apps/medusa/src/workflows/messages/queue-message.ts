@@ -162,17 +162,25 @@ async function prepareForPerson(
     }: ForPerson,
     { kinds, shopMailbox }: MessagesSettings,
 ): Promise<Prepared | null> {
-    if (!byHand && !kinds[kind]) {
-        return null;
-    }
+    const isOn = (wanted: MailOrSmsKind): boolean =>
+        byHand === true || kinds[wanted];
     const message = MESSAGES.find(kind);
     const { smsEnabled } = await readSettings(SettingGroup.Keys);
-    if (message.channel === MessageChannel.Sms && !smsEnabled) {
+    const smsKind = hasSmsKind(kind) ? SMS_WITHOUT_ADDRESS[kind] : null;
+    const smsMessage = smsKind ? MESSAGES.find(smsKind) : null;
+    const sms =
+        smsMessage?.channel === MessageChannel.Sms &&
+        smsEnabled &&
+        isOn(smsMessage.kind)
+            ? smsMessage
+            : null;
+    if (
+        (!isOn(kind) && sms === null) ||
+        (message.channel === MessageChannel.Sms && !smsEnabled)
+    ) {
         return null;
     }
     const checked = message.values.parse(values);
-    const smsKind = hasSmsKind(kind) ? SMS_WITHOUT_ADDRESS[kind] : null;
-    const smsMessage = smsKind ? MESSAGES.find(smsKind) : null;
     const checkedSms = smsMessage?.values.parse(smsValues);
     const contact = await contactFor(scope, {
         mailbox: message.group === MessageGroup.Shop ? shopMailbox : null,
@@ -180,14 +188,11 @@ async function prepareForPerson(
         subject,
     });
     const usable = await readUsable(scope, contact);
-    const sms =
-        smsMessage?.channel === MessageChannel.Sms &&
-        smsEnabled &&
-        (byHand || kinds[smsMessage.kind])
-            ? smsMessage
-            : null;
     const route = chooseChannel(message, sms, usable);
     const isSmsInstead = route.message !== message;
+    if (!isSmsInstead && !isOn(kind)) {
+        return null;
+    }
     const chosenKey = keyForKind(key, kind, route.message.kind);
     const chosenValues = isSmsInstead ? checkedSms : checked;
     const messages = [

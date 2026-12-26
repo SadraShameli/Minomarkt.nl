@@ -26,6 +26,7 @@ import {
 import { readBody } from '../../../../../workflows/settings/input.ts';
 
 const SCREEN = 'people-find';
+const SEARCHED = 'customers';
 
 const AsksForData = z.object({ contact: z.unknown().refine(Boolean) });
 
@@ -55,7 +56,14 @@ export async function POST(
         return;
     }
     if (!AsksForPerson.safeParse(body).success) {
-        response.json(await searchPeople(scope, readBody(SearchPeople, body)));
+        const question = readBody(SearchPeople, body);
+        await logView(scope, {
+            channel: Channel.Dashboard,
+            person: actorOf(staff),
+            screen: SCREEN,
+            subject: SEARCHED,
+        });
+        response.json(await searchPeople(scope, question));
         return;
     }
     const page = await openPerson(scope, readBody(OpenPerson, body));

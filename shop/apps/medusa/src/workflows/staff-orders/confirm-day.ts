@@ -82,9 +82,9 @@ function requireSameDay(asked: Day, stored: Day): void {
     }
 }
 
-async function closingLines(
+export async function closingLines(
     scope: MedusaContainer,
-    { channel }: Asker,
+    { channel }: Pick<Asker, 'channel'>,
     day: Day,
     reason: string,
 ): Promise<string[]> {
@@ -114,7 +114,7 @@ async function closingLines(
     ];
 }
 
-async function reopeningLines(
+export async function reopeningLines(
     scope: MedusaContainer,
     day: Day,
 ): Promise<string[]> {

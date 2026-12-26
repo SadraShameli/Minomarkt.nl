@@ -66,7 +66,7 @@ const SELLER = {
     email: 'winkel@example.test',
     kvk: '12345678',
     legalName: 'Voorbeeldwinkel',
-    phone: '0201234567',
+    phone: '0200001234',
     vat: 'NL000000000B00',
 };
 
@@ -80,10 +80,11 @@ function openCheckout(): void {
             accountEmail={null}
             addresses={[]}
             card={null}
-            collector={{ firstName: 'Noor', lastName: '', phone: '0201234567' }}
+            collector={{ firstName: 'Noor', lastName: '', phone: '0200001234' }}
             firstCart={CART}
             firstPickup={EXAMPLE_PICKUP}
             loaded={LOADED}
+            contactUrl="/bezoek/"
             privacyUrl="/privacybeleid/"
             seller={SELLER}
             ways={{
@@ -156,6 +157,21 @@ describe('CheckoutForm', () => {
                 text: 'Online bestellen staat op dit moment uit.',
             },
         ]);
+    });
+
+    it('goes where the shop says after a placed order', async () => {
+        const assign = vi
+            .spyOn(window.location, 'assign')
+            .mockImplementation(() => undefined);
+        const next = 'https://www.mollie.com/checkout/example';
+        submitOrder.mockResolvedValue({ next });
+        openCheckout();
+        fireEvent.click(box());
+        await press();
+        await waitFor(() =>
+            expect(assign).toHaveBeenCalledExactlyOnceWith(next),
+        );
+        assign.mockRestore();
     });
 
     it('puts a full time at the list', async () => {

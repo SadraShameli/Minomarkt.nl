@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
+import { subDays } from 'date-fns';
 
 import {
     defineOutsideCopy,
@@ -20,6 +21,8 @@ const service = OutsideCopyService.Brevo;
 
 const OPT_OUT = 'opt-out:';
 const PICKUP = 'pickup:';
+const PICKUP_DAYS = 7;
+const OPT_OUT_DAYS = 1;
 
 export function optOutSubject({ customerId, signupId }: OptOut): string {
     return `${OPT_OUT}${customerId}:${signupId}`;
@@ -62,13 +65,17 @@ export default defineOutsideCopy({
         { minutes: 40 },
         { hours: 1 },
     ],
-    maximumAge: { days: 7 },
+    maximumAge: (subject) => ({
+        days: subject.startsWith(PICKUP) ? PICKUP_DAYS : OPT_OUT_DAYS,
+    }),
     send: (scope, subject) =>
         subject.startsWith(PICKUP)
             ? sendPickup(scope, subject)
             : sendOptOut(scope, optOutOf(subject)),
-    findMissing: async (since, scope) =>
-        (await findPickupsToSend(scope, since)).map(pickupSubject),
+    findMissing: async (_since, scope) =>
+        (
+            await findPickupsToSend(scope, subDays(new Date(), PICKUP_DAYS))
+        ).map(pickupSubject),
     whenClosed: async (scope, subject) => {
         if (!subject.startsWith(PICKUP)) {
             await alertAboutOptOut(scope, optOutOf(subject));

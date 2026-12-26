@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import { ReportBlockKind } from '@minomarkt/shared/shapes/report';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
@@ -17,6 +18,8 @@ import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index
 import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
 import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
 import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
+import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
+import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import loadCatalogue from '../../../apps/medusa/src/start-data/020-catalogue.ts';
 import loadCustomers from '../../../apps/medusa/src/start-data/030-customers.ts';
 import loadStaff from '../../../apps/medusa/src/start-data/040-staff.ts';
@@ -30,6 +33,7 @@ import loadOrders from '../../../apps/medusa/src/start-data/150-orders.ts';
 import { changeOrder } from '../../../apps/medusa/src/workflows/orders/change-order.ts';
 import { previewChange } from '../../../apps/medusa/src/workflows/orders/preview-change.ts';
 import { readCustomerOrder } from '../../../apps/medusa/src/workflows/orders/read/customer-order.ts';
+import { syncPayments } from '../../../apps/medusa/src/workflows/payments/sync-payments.ts';
 import { readPrinting } from '../../../apps/medusa/src/workflows/printing/read/printing.ts';
 import { readCodedLines } from '../../../apps/medusa/src/workflows/refunds/coded-lines.ts';
 import { couponsReport } from '../../../apps/medusa/src/workflows/reports/read/standard/coupons.ts';
@@ -134,6 +138,24 @@ it('puts the orders of earlier days in the past, by number', async () => {
         records.filter(({ picked_up_at: at }) => at !== null && at < new Date()),
     ).toHaveLength(
         past.filter(({ state }) => state === OrderState.PickedUp).length,
+    );
+});
+
+it('matches Mollie, with one payment that never answers', async () => {
+    const { scope } = shop;
+    const readAlerts = () =>
+        scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
+            { kind: AlertKind.Chargeback },
+            { select: ['id', 'key'], take: null },
+        );
+    const first = await readAlerts();
+    expect(first.length).toBeGreaterThan(0);
+
+    await syncPayments(scope);
+    await syncPayments(scope);
+
+    expect((await readAlerts()).map(({ key }) => key).toSorted()).toEqual(
+        first.map(({ key }) => key).toSorted(),
     );
 });
 
