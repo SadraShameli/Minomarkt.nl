@@ -37,7 +37,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: nothing
   - **Done when**: every step in the table is in the map, and the test names every step that is not allowed
 
-- [ ] **P02-T002** (A) Shapes that parts exchange
+- [x] **P02-T002** (A) Shapes that parts exchange
   - **Files**: `packages/shared/src/shapes/catalogue.ts`, `shapes/choices.ts`, `shapes/cart.ts`, `shapes/amounts.ts`, `shapes/pickup.ts`, `shapes/order.ts`, `shapes/refund.ts`, `shapes/receipt.ts`, `shapes/staff.ts`, `shapes/people.ts`, `shapes/requests.ts`, `shapes/measuring.ts`, `shapes/report.ts`, `shapes/site-settings.ts`, `shapes/coupon.ts`, `shapes/shapes.test.ts`
   - **Lines**: FR-024
   - **Rules**: M8, M9
