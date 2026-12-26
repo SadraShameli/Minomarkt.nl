@@ -19,6 +19,7 @@ import {
 } from '../../../src/workflows/refunds/finish-cancel.ts';
 
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+    raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
 }));
 vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({

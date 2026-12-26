@@ -41,9 +41,9 @@ import type { PaymentsService } from '../../modules/payments/service.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
-import { readLines } from '../place/save-line-amounts.ts';
 import { bookChargeback } from '../refunds/book-chargeback.ts';
 import { bookRefund } from '../refunds/book-refund.ts';
+import { readCodedLines } from '../refunds/coded-lines.ts';
 import type { AttemptRow } from './attempts.ts';
 import { endOfRefund, type SyncWork } from './sync-refunds.ts';
 
@@ -143,7 +143,7 @@ const saveOutside = createStep(
                 orderId,
             ),
             readOrderMoney(container, orderId),
-            readLines(container, orderId),
+            readCodedLines(container, orderId),
         ]);
         const pieces =
             payment?.outcome === PaymentOutcome.Booked

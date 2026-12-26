@@ -33,7 +33,7 @@ import {
     type OrderMoney,
     readOrderMoney,
 } from '../place/read-order-money.ts';
-import { readLines } from '../place/save-line-amounts.ts';
+import { readCodedLines } from './coded-lines.ts';
 import {
     type RefundRow,
     restoreLines,
@@ -68,7 +68,7 @@ function targetOf({ amountCents, lines }: SendRefundInput): RefundTarget {
 export function divideRefund(
     target: RefundTarget,
     money: OrderMoney,
-    lines: Awaited<ReturnType<typeof readLines>>,
+    lines: Awaited<ReturnType<typeof readCodedLines>>,
 ) {
     if (
         target.what === RefundWhat.Amount &&
@@ -242,7 +242,7 @@ export const saveRefundRecords = createStep(
     async (input: RefundToSave, { container }) => {
         const [money, lines] = await Promise.all([
             readOrderMoney(container, input.orderId),
-            readLines(container, input.orderId),
+            readCodedLines(container, input.orderId),
         ]);
         const { amountCents, parts } = divideRefund(
             targetOf(input),
