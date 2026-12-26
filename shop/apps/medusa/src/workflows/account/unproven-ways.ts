@@ -51,7 +51,7 @@ function isUnproven(
     });
 }
 
-const dropWays = createStep(
+export const dropWays = createStep(
     'drop-unproven-ways',
     async (email: string, { container }) => {
         const customerId = await findCustomerId(container, email);
