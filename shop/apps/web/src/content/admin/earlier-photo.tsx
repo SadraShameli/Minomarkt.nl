@@ -57,7 +57,12 @@ function LastEarlierPhoto({ id }: { readonly id: number | string }) {
                 Op {DAY.format(new Date(earlier.createdAt))} is deze foto
                 vervangen. We bewaren de vorige 90 dagen.
             </p>
-            <img alt="De vorige foto" src={earlier.url} width="100%" />
+            <img
+                alt="De vorige foto"
+                src={earlier.url}
+                style={{ marginTop: 'calc(var(--base) / 2)' }}
+                width="100%"
+            />
             <Button
                 buttonStyle="secondary"
                 disabled={isBusy}
