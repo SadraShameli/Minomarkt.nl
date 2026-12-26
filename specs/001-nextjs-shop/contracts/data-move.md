@@ -75,6 +75,7 @@ The sitemap and the menu give Google `updatedAt` of each dish, package and categ
 | `valid_from` and `valid_to` of a price | The real days of the change, as in row 3. When the start is not known: the old date of the dish, never the day of the move |
 | `catalogue_version.saved_at` | The move leaves no version with the day of the move: a version it makes gets the old date of its dish or package |
 | `updatedAt` of pages and articles in Payload | `post_modified_gmt`, for the same reason |
+| `updatedAt` of the global `packages-page` in Payload | The newest old date of the packages; the sitemap uses it for `/pakketten/` |
 
 The comparison reads `GET /menu` and `/sitemap.xml` afterwards. No date may be later than the newest old one; one that is stops the move, as every other difference.
 
