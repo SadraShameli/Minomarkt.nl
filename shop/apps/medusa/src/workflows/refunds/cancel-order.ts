@@ -19,12 +19,7 @@ import {
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CancelOrderInput } from '@minomarkt/shared/shapes/refund';
-import {
-    OrderState,
-    PaymentOutcome,
-    PaymentState,
-    RefundSource,
-} from '@minomarkt/shared/values/order';
+import { OrderState, RefundSource } from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -48,9 +43,8 @@ import {
     settleOrderPoints,
 } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
-import { readAttempts } from '../payments/attempts.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
-import { settlePayment } from '../payments/settle-payment.ts';
+import { askMollie } from '../payments/settle-payment.ts';
 import {
     changeState,
     checkState,
@@ -247,16 +241,18 @@ const requestCancel = createWorkflow(
     },
 );
 
-async function settlePaidAttempts(
+async function hasAnswerOfMollie(
     scope: MedusaContainer,
     orderId: string,
-): Promise<void> {
-    const paid = (await readAttempts(scope, orderId)).filter(
-        ({ outcome, state }) =>
-            state === PaymentState.Paid && outcome === PaymentOutcome.None,
-    );
-    for (const { id } of paid) {
-        await settlePayment(scope, { orderId, paymentId: id });
+): Promise<boolean> {
+    try {
+        await askMollie(scope, orderId);
+        return true;
+    } catch (error) {
+        if (readProblem(error)?.code === ProblemCode.PaymentUnanswered) {
+            return false;
+        }
+        throw error;
     }
 }
 
@@ -265,7 +261,9 @@ export async function continueCancel(
     orderId: string,
     refund: RefundReason = BY_THE_SYSTEM,
 ): Promise<SentRefund[]> {
-    await settlePaidAttempts(scope, orderId);
+    if (!(await hasAnswerOfMollie(scope, orderId))) {
+        return [];
+    }
     const { leftToRefundCents } = await readOrderMoney(scope, orderId);
     const refunds =
         leftToRefundCents > 0

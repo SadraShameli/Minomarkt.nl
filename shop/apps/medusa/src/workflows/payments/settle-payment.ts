@@ -553,3 +553,18 @@ export async function settlePayment(
     }
     return decision;
 }
+
+export async function askMollie(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    const attempts = (await readAttempts(scope, orderId)).filter(
+        (attempt) =>
+            attempt.mollie_id !== null &&
+            attempt.outcome === PaymentOutcome.None &&
+            (attempt.state === PaymentState.Paid || isOpenAttempt(attempt)),
+    );
+    for (const { id } of attempts) {
+        await settlePayment(scope, { orderId, paymentId: id });
+    }
+}
