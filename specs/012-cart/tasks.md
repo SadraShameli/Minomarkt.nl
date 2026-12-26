@@ -96,21 +96,21 @@
   - **Does**: Holds the cart for all pages, shows changes at once with `useOptimistic`, gives the working `OrderActions` to P11, follows other tabs through the mark in the cookie, and keeps older answers from replacing newer ones. Exports what other parts use. The lead puts it in the place `providers` of `slots.tsx`, which stands around all pages.
   - **Done when**: A dish ordered on any page changes the header, the cards and the cart page without a new page.
 
-- [ ] **P12-T013** [P] Number in the header
+- [x] **P12-T013** [P] Number in the header
   - **Files**: `shop/apps/web/src/features/cart/cart-count.tsx`
   - **Lines**: FR-010
   - **Waits for**: P12-T012, P05-T024
   - **Does**: Badge with the number, for the place `cartCount` in `slots.tsx`. The bar "Winkelmandje bekijken" of the order page on a computer (P11-T020) gets the same number through `OrderActions`, so P11 imports nothing from here. Three soft dots while it waits, hidden at zero, read out as "3 producten".
   - **Done when**: The number is right at once from the cookie, also on a cached page.
 
-- [ ] **P12-T014** [P] Messages
+- [x] **P12-T014** [P] Messages
   - **Files**: `shop/apps/web/src/features/cart/cart-messages.tsx`
   - **Lines**: FR-010, FR-011, FR-014
   - **Waits for**: P12-T012, P05-T010
   - **Does**: Through `showMessage` of the design base, source `cart`, for the place `messagesFromCart`: added (with photo and link, no link on the cart page), removed with undo, coupon, welcome offer and points applied or taken off, and refused. The same text shows once. A refusal stays until it is closed; a confirmation leaves after 6 seconds, on a phone after 4. Messages of an old refusal go when the next change works.
   - **Done when**: Screen readers hear a confirmation politely and a refusal at once, and no message covers the bar at the bottom.
 
-- [ ] **P12-T015** [P] Links that wait
+- [x] **P12-T015** [P] Links that wait
   - **Files**: `shop/apps/web/src/features/cart/waiting-link.tsx`
   - **Lines**: FR-010
   - **Waits for**: P12-T012
@@ -191,14 +191,14 @@
 
 ## Group D: Welcome offer
 
-- [ ] **P12-T026** [P] Remembering the offer
+- [x] **P12-T026** [P] Remembering the offer
   - **Files**: `shop/apps/web/src/features/cart/welcome/remember-offer.tsx`
   - **Lines**: FR-014, Welcome offer
   - **Waits for**: P12-T009
   - **Does**: Small client part on the welcome page that starts the action once the page is really shown, not while it is loaded ahead.
   - **Done when**: The page itself can come from the cache, and a robot without scripts remembers nothing.
 
-- [ ] **P12-T027** [P] Ticket and benefits
+- [x] **P12-T027** [P] Ticket and benefits
   - **Files**: `shop/apps/web/src/features/cart/welcome/welcome-ticket.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-benefits.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-state.ts`, `shop/apps/web/src/features/cart/welcome/welcome-state.test.ts`
   - **Lines**: FR-014, Welcome offer
   - **Waits for**: P12-T012

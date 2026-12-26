@@ -1,14 +1,13 @@
 import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, PrivacyKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ChatAudience, type ChatMessage } from '../define.ts';
 import { DashboardPage } from '../lib/addresses.ts';
-import { dueText, technicalText } from '../lib/alert-texts.ts';
+import { technicalText } from '../lib/alert-texts.ts';
 import { momentText } from '../lib/dutch.ts';
 import { PAY_METHOD_NAMES } from '../lib/names.ts';
-import { IN_THE_KITCHEN, untilExpired, whileOrderIs } from '../lib/useful.ts';
+import { untilExpired } from '../lib/useful.ts';
 import {
     defineAlert,
     toCustomer,
@@ -35,26 +34,6 @@ export const generalAlerts: readonly ChatMessage[] = [
             title: `Bestelling #${order.number} geannuleerd`,
         }),
         topic: ChatTopic.Orders,
-    }),
-    defineAlert(AlertKind.OrderDue, {
-        isStillUseful: whileOrderIs(
-            OrderState.Received,
-            OrderState.Preparing,
-        ),
-        label: 'Bestelling binnen een uur klaarmaken',
-        tell: (values) => ({
-            ...dueText(values),
-            links: [toOrder(values.number)],
-        }),
-        topic: ChatTopic.Orders,
-    }),
-    defineAlert(AlertKind.OrderOverdue, {
-        isStillUseful: whileOrderIs(...IN_THE_KITCHEN),
-        label: 'Bestelling over de afhaaltijd',
-        tell: (values) => ({
-            ...dueText(values),
-            links: [toOrder(values.number)],
-        }),
     }),
     defineAlert(AlertKind.WelcomeTwice, {
         label: 'Welkomstkorting een tweede keer gebruikt',

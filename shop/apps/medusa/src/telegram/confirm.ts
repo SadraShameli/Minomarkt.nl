@@ -112,12 +112,12 @@ export function questionScreen(
     };
 }
 
-export async function showQuestion(
-    ask: () => Promise<unknown>,
+export async function orQuestion(
     about: Pick<AskedWork, 'action' | 'code' | 'look'>,
+    work: () => Promise<Screen>,
 ): Promise<Screen> {
     try {
-        await ask();
+        return await work();
     } catch (error) {
         const problem = readProblem(error);
         if (problem?.code !== ProblemCode.NeedsConfirmation) {
@@ -125,21 +125,28 @@ export async function showQuestion(
         }
         return questionScreen(problem.values, about);
     }
-    throw new Error(`The action ${about.action} asked nothing`);
 }
 
-export function askFirst(
+export function showQuestion(
+    ask: () => Promise<unknown>,
+    about: Pick<AskedWork, 'action' | 'code' | 'look'>,
+): Promise<Screen> {
+    return orQuestion(about, async () => {
+        await ask();
+        throw new Error(`The action ${about.action} asked nothing`);
+    });
+}
+
+export async function askFirst(
     { shop: { person, scope } }: ShopContext,
     work: AskedWork,
 ): Promise<Screen> {
     const { action, content, lines, orders, subject } = work;
-    return showQuestion(
-        () =>
-            askConfirmation(scope, person, action, content, lines, {
-                orders,
-                subject,
-            }),
-        work,
+    return orQuestion(work, () =>
+        askConfirmation(scope, person, action, content, lines, {
+            orders,
+            subject,
+        }),
     );
 }
 

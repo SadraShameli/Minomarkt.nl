@@ -21,12 +21,11 @@ const Order = z.object({
     contact: z.object({ email: z.string().nullable(), phone: z.string() }),
 });
 
-const PHONE_NUMBERS = 100_000_000;
-const PHONE_DIGITS = 8;
+const FIRST_PHONE = 610_000_000;
+const LAST_PHONE = 659_999_999;
 
 function inventPhone(): string {
-    const digits = String(randomInt(PHONE_NUMBERS));
-    return `06${digits.padStart(PHONE_DIGITS, '0')}`;
+    return `0${randomInt(FIRST_PHONE, LAST_PHONE)}`;
 }
 
 async function send<Schema extends z.ZodType>(

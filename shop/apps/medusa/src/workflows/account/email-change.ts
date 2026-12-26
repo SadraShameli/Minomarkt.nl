@@ -64,9 +64,9 @@ const askChange = createWorkflow(
             name: 'allow-mail-to-new-address',
         });
         endOpenLinks({
-            customerId: input.customerId,
             kinds: [LinkKind.EmailChange],
             since: null,
+            subjects: [input.customerId],
         });
         const undoLink = makeOneTimeLink({
             kind: LinkKind.EmailUndo,

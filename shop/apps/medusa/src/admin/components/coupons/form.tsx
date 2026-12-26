@@ -8,11 +8,13 @@ import {
     Text,
     Textarea,
     toast,
+    usePrompt,
 } from '@medusajs/ui';
 import { DiscountKind } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import {
     FormProvider,
     useController,
@@ -52,6 +54,7 @@ type TextName = Exclude<NameOf<string>, 'kind'>;
 interface CouponFormProps {
     readonly coupon: OpenedCoupon | null;
     readonly onClose: () => void;
+    readonly onEdited: (isEdited: boolean) => void;
     readonly onSaved: (id: string) => void;
 }
 
@@ -250,18 +253,29 @@ function DishFields() {
     );
 }
 
-export function CouponForm({ coupon, onClose, onSaved }: CouponFormProps) {
+function CouponForm({
+    coupon,
+    onClose,
+    onEdited,
+    onSaved,
+}: CouponFormProps) {
     const { t } = useTranslation('coupons');
     const queryClient = useQueryClient();
     const { isRunning, run } = useConfirmedAction();
     const form = useForm<CouponFormValues>({
         defaultValues: valuesOf(coupon?.coupon ?? null),
     });
+    const { isDirty } = form.formState;
     const isLocked = coupon?.isUsed ?? false;
     const erasedAddresses = (
         coupon?.coupon.conditions.allowedEmails ?? []
     ).filter(isErasedAddress);
     const erased = erasedText(erasedAddresses);
+
+    useEffect(() => {
+        onEdited(isDirty);
+        return () => onEdited(false);
+    }, [isDirty, onEdited]);
 
     function showFaults(faults: readonly CouponField[]): void {
         faults.forEach((name, index) => {
@@ -368,31 +382,73 @@ export function CouponForm({ coupon, onClose, onSaved }: CouponFormProps) {
     );
 }
 
+function isListOpen({ target }: KeyboardEvent): boolean {
+    return (
+        target instanceof Element &&
+        target.matches('[role="combobox"][aria-expanded="true"]')
+    );
+}
+
 export function CouponDrawer({
+    coupon,
     isOpen,
-    ...props
-}: CouponFormProps & { readonly isOpen: boolean }) {
+    onClose,
+    onSaved,
+}: Omit<CouponFormProps, 'onEdited'> & { readonly isOpen: boolean }) {
+    const [isEdited, setIsEdited] = useState(false);
+    const prompt = usePrompt();
     const { t } = useTranslation('coupons');
+
+    async function leave(): Promise<void> {
+        const mayLeave =
+            !isEdited ||
+            (await prompt({
+                cancelText: t('form.stay'),
+                confirmText: t('form.leave'),
+                description: t('form.leaveText'),
+                title: t('form.leaveTitle'),
+                variant: 'confirmation',
+            }));
+        if (mayLeave) {
+            onClose();
+        }
+    }
+
     return (
         <Drawer
             onOpenChange={(opens) => {
                 if (!opens) {
-                    props.onClose();
+                    void leave();
                 }
             }}
             open={isOpen}
         >
-            <Drawer.Content aria-describedby={undefined}>
+            <Drawer.Content
+                aria-describedby={undefined}
+                onEscapeKeyDown={(event) => {
+                    if (isListOpen(event)) {
+                        event.preventDefault();
+                    } else if (isEdited) {
+                        event.preventDefault();
+                        setTimeout(() => void leave());
+                    }
+                }}
+            >
                 <Drawer.Header>
                     <Drawer.Title>
                         {t(
-                            props.coupon === null
+                            coupon === null
                                 ? 'form.makeTitle'
                                 : 'form.changeTitle',
                         )}
                     </Drawer.Title>
                 </Drawer.Header>
-                <CouponForm {...props} />
+                <CouponForm
+                    coupon={coupon}
+                    onClose={() => void leave()}
+                    onEdited={setIsEdited}
+                    onSaved={onSaved}
+                />
             </Drawer.Content>
         </Drawer>
     );

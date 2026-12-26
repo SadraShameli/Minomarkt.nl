@@ -339,7 +339,7 @@ describe('putting a step back', () => {
 
 describe('a move with its questions', () => {
     const move = (orderId: string, body: MoveBody) =>
-        moveWithQuestion(shop.scope, noor, orderId, body);
+        moveWithQuestion(shop.scope, by(noor), orderId, body);
 
     async function asked(orderId: string, pickup: ChosenTime) {
         const { starts_at } = await bookingOf(orderId);

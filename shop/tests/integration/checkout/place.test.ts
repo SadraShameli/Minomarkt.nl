@@ -11,7 +11,6 @@ import type { CartDetails } from '@minomarkt/shared/shapes/cart';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import {
     PayMethod,
-    VatClass,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
@@ -35,6 +34,7 @@ import { calculateCart } from '../../../apps/medusa/src/workflows/cart/apply-amo
 import { makeCart } from '../../../apps/medusa/src/workflows/cart/make-cart.ts';
 import { readCart } from '../../../apps/medusa/src/workflows/cart/read-cart.ts';
 import { setDetails } from '../../../apps/medusa/src/workflows/cart/set-details.ts';
+import { findStartDishes } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
 const TOKEN = 'tkn_InventedCardToken1042';
@@ -211,22 +211,8 @@ beforeAll(async () => {
     shop = await startShop();
     await loadCatalogue({ container: shop.scope, args: [] });
     const products = shop.scope.resolve(Modules.PRODUCT);
-    const [dish, otherDish] = await products.listProducts(
-        { status: 'published' },
-        { take: 2 },
-    );
-    dishId = dish?.id ?? '';
-    otherDishId = otherDish?.id ?? '';
+    [dishId = '', otherDishId = ''] = await findStartDishes(shop.scope, 2);
     await products.updateProducts(dishId, { weight: 2000 });
-    const taxes = shop.scope.resolve(Modules.TAX);
-    const [low] = await taxes.listTaxRates({ code: VatClass.Low });
-    await taxes.createTaxRateRules(
-        [dishId, otherDishId].map((reference_id) => ({
-            reference: 'product',
-            reference_id,
-            tax_rate_id: low?.id ?? '',
-        })),
-    );
 });
 
 afterAll(() => shop.stop());

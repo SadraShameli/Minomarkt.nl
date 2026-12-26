@@ -17,11 +17,11 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '../../lib/problem.ts';
+import { CouponState } from '../../workflows/customers/coupon-state.ts';
 import {
     type CouponForStaff,
     CouponQuestion,
     COUPONS_PER_PAGE,
-    CouponState,
     readCoupon,
     readCoupons,
 } from '../../workflows/customers/read/coupons.ts';

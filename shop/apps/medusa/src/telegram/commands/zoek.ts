@@ -192,8 +192,8 @@ export function searchScreen({
     };
 }
 
-async function readOrders(
-    { scope }: ShopContext['shop'],
+export async function readFound(
+    { scope }: Pick<ShopContext['shop'], 'scope'>,
     words: string,
 ): Promise<OrderInShort[]> {
     const found: OrderInShort[] = [];
@@ -218,7 +218,7 @@ async function search(
     await openPersonal(shop, ScreenCode.Search, 'search');
     const isForOwner = shop.person.role === Role.Owner && words !== '';
     const [orders, people, { found: dishes }] = await Promise.all([
-        readOrders(shop, words),
+        readFound(shop, words),
         isForOwner ? findPeople(shop.scope, words) : [],
         words === ''
             ? { found: [] }

@@ -14,7 +14,9 @@ import { keysUnreadable } from './keys.ts';
 import { latePayment } from './late-payment.ts';
 import { messageFailed } from './message-failed.ts';
 import { optOutFailed } from './opt-out-failed.ts';
+import { orderDue } from './order-due.ts';
 import { orderFailed } from './order-failed.ts';
+import { orderOverdue } from './order-overdue.ts';
 import { outsideRefund } from './outside-refund.ts';
 import {
     paidOnlineAfterAll,
@@ -37,6 +39,8 @@ import { stockBelow, stockLow, stockOut } from './stock.ts';
 export const chatMessages: readonly ChatMessage[] = [
     staffLog,
     orderFailed,
+    orderDue,
+    orderOverdue,
     refundFailed,
     chargeback,
     outsideRefund,

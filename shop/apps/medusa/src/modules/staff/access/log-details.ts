@@ -91,6 +91,7 @@ export const LOG_DETAILS = {
         unanswered: count,
     }),
     [LoggedAction.SystemRestart]: details({ programs: ids }),
+    [LoggedAction.JobRun]: details({}),
     [LoggedAction.TelegramCommands]: details({ bot: LogId }),
     [LoggedAction.TelegramConnect]: details({ bot: LogId }),
     [LoggedAction.CouponMake]: details({

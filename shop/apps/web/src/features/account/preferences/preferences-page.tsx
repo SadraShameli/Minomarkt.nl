@@ -1,0 +1,63 @@
+import type { Account } from '@minomarkt/shared/shapes/account';
+import type { Term } from '@minomarkt/shared/shapes/choices';
+import {
+    AllergenConsent,
+    type OwnAllergens,
+} from '@minomarkt/shared/shapes/own-dishes';
+
+import { Panel, PanelTone } from '~/components/page/panels';
+import { AllergenSettings } from '~/features/dish';
+
+import { PARTS } from '../account-part';
+import { AccountFrame } from '../frame/account-frame';
+import { AccountSection } from '../frame/sections';
+import { SignOutOnPhone } from '../frame/sign-out';
+import { PreferencesForm } from './preferences-form';
+
+interface PreferencesPageProps {
+    readonly account: Account;
+    readonly allergens: readonly Term[];
+    readonly isNewsletterOn: boolean;
+    readonly own: OwnAllergens;
+    readonly slotMinutes: number;
+}
+
+export function PreferencesPage({
+    account,
+    allergens,
+    isNewsletterOn,
+    own,
+    slotMinutes,
+}: PreferencesPageProps) {
+    const { customerId, messages, pickupTime, pickupTimes, points } = account;
+
+    return (
+        <AccountFrame
+            section={AccountSection.Preferences}
+            showsPoints={points !== null}
+        >
+            <Panel tone={PanelTone.Light}>
+                <div className={PARTS} key={customerId}>
+                    {allergens.length > 0 && (
+                        <AllergenSettings
+                            allergens={allergens}
+                            key={String(own.consent === AllergenConsent.ToAsk)}
+                            own={own}
+                        />
+                    )}
+                    <PreferencesForm
+                        account={{
+                            customerId,
+                            messages,
+                            pickupTime,
+                            pickupTimes,
+                        }}
+                        isNewsletterOn={isNewsletterOn}
+                        slotMinutes={slotMinutes}
+                    />
+                </div>
+                <SignOutOnPhone />
+            </Panel>
+        </AccountFrame>
+    );
+}
