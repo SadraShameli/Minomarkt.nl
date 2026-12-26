@@ -9,115 +9,111 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { Moment } from '@minomarkt/shared/shapes/basics';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import * as z from 'zod';
+import { z } from 'zod';
 
 import { throwProblem } from '../../lib/problem.ts';
 import { withRedis } from '../../lib/redis.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
+import type { SystemActInput } from './refresh-site.ts';
 
-const WANTED = 'restart:wanted';
-const ENDS_AFTER_SECONDS = '600';
-const AWAY_AFTER_MS = 5 * 60_000;
+export const RESTART_WANTED = 'restart:wanted';
+
+const RESTART_STARTED = 'restart:started:';
+const KEEP_SECONDS = 10 * 60;
+const SECONDS_TO_COME_BACK = 5 * 60;
 
 export const RESTART_ORDER = ['worker', 'web', 'medusa'] as const;
 
-type Program = (typeof RESTART_ORDER)[number];
+export type RestartedProgram = (typeof RESTART_ORDER)[number];
 
-const Wanted = z.object({ at: Moment, id: z.string().min(1) });
-
-export const ProgramState = {
-    Away: 'away',
-    Back: 'back',
-    Waiting: 'waiting',
-} as const;
-
-export type ProgramState = (typeof ProgramState)[keyof typeof ProgramState];
+const Mark = z.object({ id: z.string().min(1) });
 
 export interface RestartProgress {
-    readonly isBusy: boolean;
-    readonly programs: readonly {
-        readonly name: Program;
-        readonly state: ProgramState;
-    }[];
+    readonly back: readonly RestartedProgram[];
+    readonly isReady: boolean;
+    readonly missing: readonly RestartedProgram[];
+    readonly waiting: readonly RestartedProgram[];
 }
 
-export interface RestartInput {
-    readonly key: string;
-    readonly person: StaffPerson;
+type Redis = Bun.RedisClient;
+
+async function progressOf(
+    redis: Redis,
+    id: string,
+    secondsLeft: number,
+): Promise<RestartProgress> {
+    const marks = await Promise.all(
+        RESTART_ORDER.map(async (program) => ({
+            program,
+            startedWith: await redis.get(`${RESTART_STARTED}${program}`),
+        })),
+    );
+    const isLate = KEEP_SECONDS - secondsLeft >= SECONDS_TO_COME_BACK;
+    const back = marks.filter(({ startedWith }) => startedWith === id);
+    const missing = marks.filter(
+        ({ startedWith }) => startedWith === null && isLate,
+    );
+    return {
+        back: back.map(({ program }) => program),
+        isReady: back.length === marks.length,
+        missing: missing.map(({ program }) => program),
+        waiting: marks
+            .filter((mark) => !back.includes(mark) && !missing.includes(mark))
+            .map(({ program }) => program),
+    };
 }
 
-const NOTHING: RestartProgress = { isBusy: false, programs: [] };
-
-export function readProgress(
-    wanted: z.infer<typeof Wanted>,
-    started: readonly (string | null)[],
-    now: number,
-): RestartProgress {
-    const isLate = now - new Date(wanted.at).getTime() >= AWAY_AFTER_MS;
-    const programs = RESTART_ORDER.map((name, index) => {
-        if (started[index] === wanted.id) {
-            return { name, state: ProgramState.Back };
-        }
-        return {
-            name,
-            state:
-                isLate && started[index] === null
-                    ? ProgramState.Away
-                    : ProgramState.Waiting,
-        };
-    });
-    const isBusy =
-        !programs.every(({ state }) => state === ProgramState.Back) &&
-        !programs.some(({ state }) => state === ProgramState.Away);
-    return { isBusy, programs };
+async function readProgress(redis: Redis): Promise<RestartProgress | null> {
+    const [text, secondsLeft] = await Promise.all([
+        redis.get(RESTART_WANTED),
+        redis.ttl(RESTART_WANTED),
+    ]);
+    return text === null
+        ? null
+        : progressOf(redis, Mark.parse(JSON.parse(text)).id, secondsLeft);
 }
 
-export function readRestart(): Promise<RestartProgress> {
-    return withRedis(async (redis) => {
-        const [mark, ...started] = await Promise.all([
-            redis.get(WANTED),
-            ...RESTART_ORDER.map((name) => redis.get(`restart:started:${name}`)),
-        ]);
-        return mark === null || mark === undefined
-            ? NOTHING
-            : readProgress(Wanted.parse(JSON.parse(mark)), started, Date.now());
-    });
+export function readRestart(): Promise<RestartProgress | null> {
+    return withRedis(readProgress);
 }
 
-const markStep = createStep(
-    'mark-restart',
-    async () => {
-        const { isBusy } = await readRestart();
-        if (isBusy) {
-            throwProblem(ProblemCode.AlreadyDone, {
-                at: null,
-                person: null,
-                state: null,
-            });
-        }
-        const mark = JSON.stringify({
-            at: new Date().toISOString(),
-            id: randomUUID(),
-            order: RESTART_ORDER,
+async function writeMark(redis: Redis, id: string): Promise<void> {
+    const running = await readProgress(redis);
+    if (running && !running.isReady && running.missing.length === 0) {
+        throwProblem(ProblemCode.AlreadyDone, {
+            at: null,
+            person: null,
+            state: null,
         });
-        await withRedis((redis) =>
-            redis.set(WANTED, mark, 'EX', ENDS_AFTER_SECONDS),
-        );
-        return new StepResponse(null, mark);
+    }
+    await redis.set(
+        RESTART_WANTED,
+        JSON.stringify({ id, order: RESTART_ORDER }),
+        'EX',
+        KEEP_SECONDS,
+    );
+}
+
+const markRestartStep = createStep(
+    'mark-restart',
+    async (_: SystemActInput) => {
+        const id = randomUUID();
+        await withRedis((redis) => writeMark(redis, id));
+        return new StepResponse({ programs: [...RESTART_ORDER] }, id);
     },
-    async (mark) => {
-        if (mark) {
+    async (id) => {
+        if (id) {
             await withRedis(async (redis) => {
-                if ((await redis.get(WANTED)) === mark) {
-                    await redis.del(WANTED);
+                const text = await redis.get(RESTART_WANTED);
+                if (
+                    text !== null &&
+                    Mark.parse(JSON.parse(text)).id === id
+                ) {
+                    await redis.del(RESTART_WANTED);
                 }
             });
         }
@@ -126,19 +122,25 @@ const markStep = createStep(
 
 export const restart = createWorkflow(
     'restart',
-    (input: WorkflowData<RestartInput>) => {
-        markStep();
+    (input: WorkflowData<SystemActInput>) => {
+        const marked = markRestartStep(input);
         logAction(
-            transform({ input }, ({ input: { key, person } }) => ({
-                action: StaffAction.SystemRestart,
-                channel: Channel.Dashboard,
-                details: { programs: [...RESTART_ORDER] },
-                key,
-                person: actorOf(person),
-                result: ActionResult.Done,
-                subject: null,
-            })),
+            transform(
+                { input, marked },
+                ({
+                    input: { actor, channel, key },
+                    marked: { programs },
+                }) => ({
+                    action: StaffAction.SystemRestart,
+                    channel,
+                    details: { programs },
+                    key,
+                    person: actor,
+                    result: ActionResult.Done,
+                    subject: null,
+                }),
+            ),
         );
-        return new WorkflowResponse(undefined);
+        return new WorkflowResponse(marked);
     },
 );

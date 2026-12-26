@@ -7,7 +7,7 @@ import { KeyField } from '../key-field.tsx';
 import { Notice } from '../notice.tsx';
 import type { SettingsFormValues } from '../settings-context.ts';
 import { Block, SettingsForm } from '../settings-form.tsx';
-import { RestartButton } from '../system-actions.tsx';
+import { RestartAction } from '../system-actions.tsx';
 
 const CONNECTION_KEY = ['shop', 'google', 'connection'] as const;
 
@@ -49,7 +49,7 @@ export function GoogleGroup() {
                     <Notice name="restart" />
                     <TextField name="customerClientId" />
                     <KeyField name="customerClientSecret" />
-                    <RestartButton />
+                    <RestartAction />
                 </Block>
                 <Block name="google.statistics">
                     <TextField name="tagManagerId" />

@@ -67,10 +67,15 @@ export function throwSourceFault(fault: SourceFault): never {
     });
 }
 
+export function readSourceFault(error: unknown): SourceFault | null {
+    const thrown = ThrownSourceFault.safeParse(error);
+    return thrown.success ? thrown.data.fault : null;
+}
+
 function reasonOf(error: unknown): string {
-    const own = ThrownSourceFault.safeParse(error);
-    if (own.success) {
-        return SOURCE_REASONS[own.data.fault];
+    const own = readSourceFault(error);
+    if (own !== null) {
+        return SOURCE_REASONS[own];
     }
     const fault = readGoogleFault(error)?.fault;
     if (fault === GoogleFault.HeldBack) {

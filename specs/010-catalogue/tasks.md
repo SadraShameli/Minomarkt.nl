@@ -18,7 +18,8 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Package
   - Waits for: P10-T001
   - Done when: the tests restore a dish and a package with a changed price, photo, group and term, and keep stock and what is off
-- [ ] **P10-T003** Write saving a dish, with tests against a started Medusa.
+  - Added: photos by their number, plan "Versions"; goes in `M/workflows/catalogue/read-version.ts`, in `readEarlierVersion`, before `restore-dish.ts` and `restore-package.ts` read the photos
+- [x] **P10-T003** Write saving a dish, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/{save-dish,may-publish,copy-dish}.ts`, `M/workflows/catalogue/save-dish.test.ts`, `M/api/admin/shop/dishes/route.ts`, `M/api/admin/shop/dishes/[id]/route.ts`, `M/api/admin/shop/dishes/[id]/copy/route.ts`
   - Holds: every row of the table "Dish", also `packaged`, own low limit, at most one per order and the note under the dish in the mails of a paid order; VAT through tax rate rules; the question first when the allergens were not checked, a refusal without a VAT rate; the moment the dish was read; undo of every step
   - Lines: Dish, Dishes

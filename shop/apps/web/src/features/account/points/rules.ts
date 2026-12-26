@@ -4,9 +4,8 @@ import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import { PointsExpiry } from '@minomarkt/shared/values/order';
 
 import { DrawingName } from '~/components/drawings';
-import { amountText } from '~/lib/dutch';
+import { amountText, dateText } from '~/lib/dutch';
 
-import { longDateText } from '../dates';
 import { discountCents, isRedeemable, pointsGoal } from './goal';
 
 const HUNDREDTHS_IN_EURO = 10_000;
@@ -120,7 +119,7 @@ function nextExpiryText(next: OwnPoints['nextExpiry']): string | null {
         return null;
     }
     const { day, points } = next;
-    const date = longDateText(momentOf(day, '12:00').toISOString());
+    const date = dateText(momentOf(day, '12:00').toISOString());
     return `${points} ${pointsWord(points)} ${points === 1 ? 'vervalt' : 'vervallen'} op ${date}.`;
 }
 

@@ -1,110 +1,88 @@
 import { createMedusaContainer } from '@medusajs/framework/utils';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Channel, Role } from '@minomarkt/shared/values/people';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    isCache,
-    refreshSite,
-} from '../../../src/workflows/system/refresh-site.ts';
+import { refreshSite } from '../../../src/workflows/system/refresh-site.ts';
 
-const calls = vi.hoisted(() => ({
-    fetch: vi.fn(),
-    logAction: vi.fn(),
-    send: vi.fn(),
-}));
+const { ask, logged } = vi.hoisted(() => ({ ask: vi.fn(), logged: vi.fn() }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('../../../src/environment.ts', () => ({
     readEnvironment: () => ({
-        SITE_KEY: 'invented-site-key',
-        SITE_URL: 'http://web.example.test:3000',
+        SITE_KEY: 'invented',
+        SITE_URL: 'http://site.example.test',
     }),
-}));
-vi.mock('../../../src/lib/redis.ts', () => ({
-    withRedis: (work: (redis: object) => unknown) =>
-        work({ send: calls.send }),
 }));
 vi.mock('../../../src/workflows/access/log-action.ts', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (line: unknown) => {
-            calls.logAction(line);
+            logged(line);
             return new sdk.StepResponse(null);
         }),
     };
 });
 
-const owner: StaffPerson = {
-    id: 'staff_1',
-    userId: 'user_1',
-    name: 'Invented Owner',
-    email: 'owner@example.test',
-    role: Role.Owner,
-    telegramNumbers: [],
-    secondStepDone: true,
-};
-
 async function refresh() {
-    const { result } = await refreshSite(createMedusaContainer()).run({
-        input: { channel: Channel.Telegram, key: 'invented-key', person: owner },
+    const container = createMedusaContainer();
+    container.register({
+        logger: { resolve: () => ({ error: vi.fn() }) } as never,
+    });
+    const { result } = await refreshSite(container).run({
+        input: {
+            actor: {
+                kind: ActorKind.Staff,
+                name: 'Invented Owner',
+                role: Role.Owner,
+                staffId: 'staff_1',
+            },
+            channel: Channel.Dashboard,
+            key: 'invented-key',
+        },
     });
     return result;
 }
 
 beforeEach(() => {
-    vi.stubGlobal('fetch', calls.fetch);
-    calls.fetch.mockResolvedValue(new Response(null, { status: 204 }));
-    calls.send.mockResolvedValue(['0', []]);
+    vi.resetAllMocks();
+    vi.stubGlobal('fetch', ask);
 });
 
 afterEach(() => {
-    vi.resetAllMocks();
     vi.unstubAllGlobals();
 });
 
 describe('emptying the caches', () => {
-    it('empties every name of the site', async () => {
+    it('asks the site for all names at once', async () => {
+        ask.mockResolvedValue(new Response(null, { status: 204 }));
         expect(await refresh()).toEqual({
-            emptied: ['shop', 'site'],
+            emptied: ['site'],
             unanswered: [],
         });
-        expect(JSON.parse(calls.fetch.mock.calls[0]?.[1].body)).toEqual({
-            all: true,
-        });
-    });
-
-    it('goes through all keys and leaves codes alone', async () => {
-        calls.send
-            .mockResolvedValueOnce(['7', ['mc:123', 'mc:order-pass']])
-            .mockResolvedValueOnce([1])
-            .mockResolvedValueOnce(['0', ['mc:content-code:abc']]);
-        await refresh();
-        expect(
-            calls.send.mock.calls.filter(([command]) => command === 'UNLINK'),
-        ).toEqual([['UNLINK', ['mc:123']]]);
+        const [address, request] = ask.mock.calls[0] ?? [];
+        expect(String(address)).toBe(
+            'http://site.example.test/internal/refresh',
+        );
+        expect(JSON.parse(request.body)).toEqual({ all: true });
+        expect(logged).toHaveBeenCalledWith(
+            expect.objectContaining({
+                details: { emptied: 1, unanswered: 0 },
+                result: ActionResult.Done,
+            }),
+        );
     });
 
     it.each([
-        'limit:login_ip:1',
-        'sess:1',
-        'mc:claim-orders:1',
-        'mc:content-code:1',
-        'mc:content-handle:1',
-        'mc:reorder_click:1',
-    ])('never takes %s for a cache', (key) => {
-        expect(isCache(key)).toBe(false);
-    });
-
-    it('names what did not answer', async () => {
-        calls.fetch.mockRejectedValue(new Error('no answer'));
+        ['refuses', () => Promise.resolve(new Response(null, { status: 500 }))],
+        ['is away', () => Promise.reject(new Error('private words'))],
+    ])('names the site when it %s', async (_, answer) => {
+        ask.mockImplementation(answer);
         expect(await refresh()).toEqual({
-            emptied: ['shop'],
+            emptied: [],
             unanswered: ['site'],
         });
-        expect(calls.logAction.mock.calls[0]?.[0]).toMatchObject({
-            channel: 'telegram',
-            details: { emptied: 1, unanswered: 1 },
-        });
+        expect(logged).toHaveBeenCalledWith(
+            expect.objectContaining({ result: ActionResult.Failed }),
+        );
     });
 });

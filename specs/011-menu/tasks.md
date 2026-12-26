@@ -133,14 +133,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: The filter rules of plan.md, counts, options that still give a result, the 16 most used ingredients, categories with photo, drawing and number, the groups of plan.md from the kinds of pizza and from the links of the main menu, each with title, breadcrumb, kinds and the text for everything, and the order of the block. P25 uses the same function for the title and breadcrumb of a group.
   - **Done when**: Same dishes, same order and same counts as the current page for the same address; the test has the three groups of the live menu, a link with three categories and a link with a category that is gone.
 
-- [ ] **P11-T018** [P] Filters
+- [x] **P11-T018** [P] Filters
   - **Files**: `shop/apps/web/src/features/menu/catalogue/filter-sheet.tsx`, `shop/apps/web/src/features/menu/catalogue/chosen-filters.tsx`
   - **Lines**: FR-001
   - **Waits for**: P11-T016, P11-T017
   - **Does**: Sheet with "Voorkeur", "Categorie" and "Ingrediënten", "Toon alle 98 ingrediënten", "Wis filters" and "Toon 24 gerechten" that counts along. The list behind it changes at once. Chosen filters as badges, "Verwijder filter Kip". Focus stays on the pressed box; after removing a badge it goes to the next one or the filter button.
   - **Done when**: It works with keys only, and closing shows the start of the list when something changed.
 
-- [ ] **P11-T019** [P] Categories and search
+- [x] **P11-T019** [P] Categories and search
   - **Files**: `shop/apps/web/src/features/menu/catalogue/category-list.tsx`, `shop/apps/web/src/features/menu/catalogue/category-drawer.tsx`, `shop/apps/web/src/features/menu/catalogue/catalogue-bar.tsx`, `shop/apps/web/src/features/menu/catalogue/search-field.tsx`
   - **Lines**: FR-001, Product overview
   - **Waits for**: P11-T016, P11-T017
@@ -182,7 +182,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Payload global with the four fields and today's standard texts as start values: "Pakketten en maaltijddeals", its introduction and its Google text. The photo is chosen by package.
   - **Done when**: An empty field falls back to the standard text, and saving clears the right cache name.
 
-- [ ] **P11-T025** [P] List of packages
+- [x] **P11-T025** [P] List of packages
   - **Files**: `shop/apps/web/src/features/menu/packages/packages-screen.tsx`, `shop/apps/web/src/features/menu/packages/packages-selection.ts`, `shop/apps/web/src/features/menu/packages/packages-selection.test.ts`, `shop/apps/web/src/app/(site)/pakketten/page.tsx`
   - **Lines**: FR-001, Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P11-T015, P11-T024
@@ -221,7 +221,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group D: Dish and package pages
 
-- [ ] **P11-T030** [P] Dish page: opening
+- [x] **P11-T030** [P] Dish page: opening
   - **Files**: `shop/apps/web/src/features/dish/page/dish-opening.tsx`, `shop/apps/web/src/features/dish/page/dish-photos.tsx`, `shop/apps/web/src/features/dish/page/direct-order.tsx`, `shop/apps/web/src/features/dish/page/dish-bar.tsx`
   - **Lines**: FR-001, FR-002, FR-003, FR-004, SC-005
   - **Waits for**: P11-T015

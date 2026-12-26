@@ -6,29 +6,46 @@ import type {
 } from '@medusajs/framework/http';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
+import * as z from 'zod';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
 import {
-    type RefreshAnswer,
+    askConfirmation,
+    useConfirmation,
+} from '../../../../../modules/staff/access/confirm.ts';
+import { actorOf } from '../../../../../modules/staff/access/log.ts';
+import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { readBody } from '../../../../../workflows/settings/input.ts';
+import {
+    type Refreshed,
     refreshSite,
 } from '../../../../../workflows/system/refresh-site.ts';
-import { isConfirmed } from '../is-confirmed.ts';
+
+const Body = z.strictObject({
+    confirmation: z.string().min(1).max(200).optional(),
+});
 
 const LINES = [
-    'De site leest daarna alles opnieuw. Bezoekers merken alleen dat de eerste pagina’s iets trager zijn.',
+    'De site maakt elke pagina opnieuw bij het eerste bezoek. Dat bezoek duurt iets langer.',
+    'Niemand wordt uitgelogd en winkelwagens blijven staan.',
 ];
 
 export async function POST(
     { auth_context: auth, body, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<RefreshAnswer>,
+    response: MedusaResponse<Refreshed>,
 ): Promise<void> {
     const action = StaffAction.SystemRefresh;
+    const channel = Channel.Dashboard;
     const person = await requireStaff(scope, auth, action);
-    if (!(await isConfirmed({ action, body, lines: LINES, person, scope }))) {
+    const { confirmation } = readBody(Body, body);
+    if (confirmation === undefined) {
+        await askConfirmation(scope, person, action, {}, LINES, {
+            subject: null,
+        });
         return;
     }
+    await useConfirmation(scope, person, confirmation, { action, channel });
     const { result } = await refreshSite(scope).run({
-        input: { channel: Channel.Dashboard, key: randomUUID(), person },
+        input: { actor: actorOf(person), channel, key: randomUUID() },
     });
     response.json(result);
 }

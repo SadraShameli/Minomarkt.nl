@@ -1,26 +1,14 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { Photo } from '@minomarkt/shared/shapes/catalogue';
+import type { PhotoUse } from '@minomarkt/shared/shapes/photos';
+import { PhotoPlace } from '@minomarkt/shared/values/photos';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
 import type { PackagesService } from '../../modules/packages/service.ts';
 import { readOwnerSettings } from '../settings/read/owner-settings.ts';
-
-export const PhotoPlace = {
-    Category: 'category',
-    Company: 'company',
-    Product: 'product',
-    Restaurant: 'restaurant',
-} as const;
-
-export type PhotoPlace = (typeof PhotoPlace)[keyof typeof PhotoPlace];
-
-export interface PhotoUse {
-    readonly name: string;
-    readonly place: PhotoPlace;
-}
 
 const Metadata = z
     .looseObject({ photo_id: z.coerce.string().nullish() })

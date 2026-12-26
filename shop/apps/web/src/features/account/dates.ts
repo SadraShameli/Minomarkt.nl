@@ -7,10 +7,6 @@ import { nl } from 'date-fns/locale';
 
 const inShop = { in: tz(SHOP_TIME_ZONE), locale: nl };
 
-export function longDateText(moment: Moment): string {
-    return format(moment, 'd MMMM yyyy', inShop);
-}
-
 export function shortDateText(moment: Moment): string {
     return format(moment, 'd MMM yyyy', inShop).replace('.', '');
 }

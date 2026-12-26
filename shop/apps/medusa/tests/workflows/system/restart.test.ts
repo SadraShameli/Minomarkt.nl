@@ -1,126 +1,164 @@
 import { createMedusaContainer } from '@medusajs/framework/utils';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Role } from '@minomarkt/shared/values/people';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    RESTART_WANTED as WATCHED_MARK,
+    ShopProgram,
+    startedKey,
+} from '../../../../../infra/docker/restart-turn.ts';
+import {
     readRestart,
     restart,
+    RESTART_ORDER,
+    RESTART_WANTED,
 } from '../../../src/workflows/system/restart.ts';
 
-const { kept, state } = vi.hoisted(() => ({
-    kept: new Map<string, string>(),
-    state: { isAway: false },
+const redis = vi.hoisted(() => ({
+    isAway: false,
+    marks: new Map<string, string>(),
+    secondsLeft: 600,
 }));
+const logged = vi.hoisted(() => vi.fn());
 
 vi.mock('../../../src/lib/redis.ts', () => ({
-    withRedis: async (work: (redis: object) => unknown) => {
-        if (state.isAway) {
+    withRedis: async (work: (client: unknown) => unknown) => {
+        if (redis.isAway) {
             throw new Error('Redis is away');
         }
         return work({
-            del: async (key: string) => kept.delete(key),
-            get: async (key: string) => kept.get(key) ?? null,
-            set: async (key: string, value: string) => kept.set(key, value),
+            del: async (key: string) => redis.marks.delete(key),
+            get: async (key: string) => redis.marks.get(key) ?? null,
+            set: async (
+                key: string,
+                value: string,
+                _unit: string,
+                seconds: number,
+            ) => {
+                redis.marks.set(key, value);
+                redis.secondsLeft = seconds;
+            },
+            ttl: async () => redis.secondsLeft,
         });
     },
 }));
 vi.mock('../../../src/workflows/access/log-action.ts', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
-        logAction: sdk.createStep(
-            'log-action',
-            async () => new sdk.StepResponse(null),
-        ),
+        logAction: sdk.createStep('log-action', async (line: unknown) => {
+            logged(line);
+            return new sdk.StepResponse(null);
+        }),
     };
 });
 
-const owner: StaffPerson = {
-    id: 'staff_1',
-    userId: 'user_1',
-    name: 'Invented Owner',
-    email: 'owner@example.test',
-    role: Role.Owner,
-    telegramNumbers: [],
-    secondStepDone: true,
-};
-const PROGRAMS = ['worker', 'web', 'medusa'];
-
 function press() {
     return restart(createMedusaContainer()).run({
-        input: { key: 'invented-key', person: owner },
+        input: {
+            actor: {
+                kind: ActorKind.Staff,
+                name: 'Invented Owner',
+                role: Role.Owner,
+                staffId: 'staff_1',
+            },
+            channel: Channel.Dashboard,
+            key: 'invented-key',
+        },
     });
 }
 
-function markOf() {
-    return JSON.parse(kept.get('restart:wanted') ?? '{}');
+function wantedId(): string {
+    return JSON.parse(redis.marks.get(RESTART_WANTED) ?? '{}').id;
+}
+
+function comeBack(...programs: ShopProgram[]): void {
+    for (const program of programs) {
+        redis.marks.set(startedKey(program), wantedId());
+    }
 }
 
 beforeEach(() => {
-    kept.clear();
-    state.isAway = false;
-    for (const program of PROGRAMS) {
-        kept.set(`restart:started:${program}`, 'earlier');
+    logged.mockReset();
+    redis.isAway = false;
+    redis.secondsLeft = 600;
+    redis.marks.clear();
+    for (const program of Object.values(ShopProgram)) {
+        redis.marks.set(startedKey(program), '');
     }
 });
 
-describe('restarting the programs', () => {
-    it('marks the order: worker, site, server', async () => {
+describe('a restart', () => {
+    it('writes the mark that every program looks at', async () => {
         await press();
-        expect(markOf().order).toEqual(PROGRAMS);
-        expect(await readRestart()).toMatchObject({ isBusy: true });
+        expect(RESTART_WANTED).toBe(WATCHED_MARK);
+        expect(
+            JSON.parse(redis.marks.get(RESTART_WANTED) ?? '{}'),
+        ).toEqual({
+            id: expect.any(String),
+            order: [ShopProgram.Worker, ShopProgram.Web, ShopProgram.Medusa],
+        });
+        expect(redis.secondsLeft).toBe(600);
+        expect(logged).toHaveBeenCalledWith(
+            expect.objectContaining({
+                details: { programs: [...RESTART_ORDER] },
+            }),
+        );
     });
 
-    it('is not started twice', async () => {
+    it('says which programs are back', async () => {
         await press();
-        const { id } = markOf();
+        comeBack(ShopProgram.Worker);
+        redis.marks.delete(startedKey(ShopProgram.Web));
+        expect(await readRestart()).toEqual({
+            back: ['worker'],
+            isReady: false,
+            missing: [],
+            waiting: ['web', 'medusa'],
+        });
+        comeBack(ShopProgram.Web, ShopProgram.Medusa);
+        expect(await readRestart()).toMatchObject({ isReady: true });
+    });
+
+    it('names a program that is not back after 5 minutes', async () => {
+        await press();
+        redis.marks.delete(startedKey(ShopProgram.Worker));
+        redis.secondsLeft = 300;
+        expect(await readRestart()).toEqual({
+            back: [],
+            isReady: false,
+            missing: ['worker'],
+            waiting: ['web', 'medusa'],
+        });
+    });
+
+    it('is refused while one runs', async () => {
+        await press();
+        const first = wantedId();
+        comeBack(ShopProgram.Worker);
         await expect(press()).rejects.toMatchObject({
             code: 'shop:already_done',
         });
-        expect(markOf().id).toBe(id);
+        expect(wantedId()).toBe(first);
+        expect(logged).toHaveBeenCalledTimes(1);
     });
 
-    it('is ready when all three are back, and can start again', async () => {
+    it('can be done again when all are back, or one stayed away', async () => {
         await press();
-        const { id } = markOf();
-        for (const program of PROGRAMS) {
-            kept.set(`restart:started:${program}`, id);
-        }
-        const { isBusy, programs } = await readRestart();
-        expect(isBusy).toBe(false);
-        expect(programs.map((program) => program.state)).toEqual([
-            'back',
-            'back',
-            'back',
-        ]);
+        const first = wantedId();
+        comeBack(...Object.values(ShopProgram));
         await press();
-        expect(markOf().id).not.toBe(id);
+        const second = wantedId();
+        expect(second).not.toBe(first);
+        redis.marks.delete(startedKey(ShopProgram.Worker));
+        redis.secondsLeft = 200;
+        await press();
+        expect(wantedId()).not.toBe(second);
     });
 
-    it('names a program that does not come back', async () => {
-        await press();
-        const mark = markOf();
-        kept.set(
-            'restart:wanted',
-            JSON.stringify({
-                ...mark,
-                at: new Date(Date.now() - 6 * 60_000).toISOString(),
-            }),
-        );
-        kept.set('restart:started:worker', mark.id);
-        kept.delete('restart:started:web');
-        expect(await readRestart()).toEqual({
-            isBusy: false,
-            programs: [
-                { name: 'worker', state: 'back' },
-                { name: 'web', state: 'away' },
-                { name: 'medusa', state: 'waiting' },
-            ],
-        });
-    });
-
-    it('fails when Redis is away', async () => {
-        state.isAway = true;
+    it('fails without a line in the log when Redis is away', async () => {
+        redis.isAway = true;
         await expect(press()).rejects.toThrow('Redis is away');
+        expect(logged).not.toHaveBeenCalled();
+        await expect(readRestart()).rejects.toThrow('Redis is away');
     });
 });

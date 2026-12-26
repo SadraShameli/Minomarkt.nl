@@ -43,7 +43,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: same table: API, Google Maps API Key, Google Maps Place ID, Google Maps Place Name, Postcode.eu API Key, Postcode.eu API Secret, Bird API Key, Bird afzender, SMS naar klanten
   - Waits for: P28-T003, P28-T004
   - Done when: the sender follows Bird's rule, Postcode.eu needs both or none, a missing Bird key with SMS on warns, a test shop refuses to take a live key of Mollie that somebody types, and shows a live key that moved as "ingesteld, wordt hier niet gebruikt", a missing key of Lettermint warns, and no closed key ever reaches the browser
-- [ ] **P28-T009** [P] **Ordering.** `ordering.tsx`, `ordering.test.tsx`. Also `ordering.waysToPay`, `ordering.payMethods`, `ordering.reopensAt`, `ordering.vatDay`, `ordering.lowStockAt`, `ordering.cartDays`, `ordering.cartDaysAccount` and `ordering.withdrawalEnabled`.
+- [x] **P28-T009** [P] **Ordering.** `ordering.tsx`, `ordering.test.tsx`. Also `ordering.waysToPay`, `ordering.payMethods`, `ordering.reopensAt`, `ordering.vatDay`, `ordering.lowStockAt`, `ordering.cartDays`, `ordering.cartDaysAccount` and `ordering.withdrawalEnabled`.
   - Lines: same table: Shop, Shopping, Enable Shopping, Toon "Geen servicekosten bij afhalen", Statiegeld tonen; table "Pickup and order limits": Bestellimieten, Max artikelen per bestelling, Max gewicht per bestelling (kg), Max per product, Afrekenen, Opgeslagen adressen tonen bij afrekenen
   - Waits for: P28-T003, P28-T004, P28-T020
   - Done when: a normal save cannot change `ordering.enabled`, "Apart op de bon" cannot be chosen before the bookkeeper's answer, the last way of paying cannot go off, and another VAT day warns that it counts for new orders only
@@ -67,7 +67,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Newsletter": Nieuwsbrief inschakelen, E-mailprovider, Webhook secret, Webhook-URL voor je e-mailprovider; table "Also in use, missing above": Brevo API-sleutel, Brevo lijst-ID
   - Waits for: P28-T003, P28-T004
   - Done when: the address for Brevo can be copied, only by an owner, and the moved secret stays the same
-- [ ] **P28-T015** [P] **Telegram.** `telegram.tsx`, `telegram.test.tsx`, `workflows/settings/save-chats.ts`, `save-chats.test.ts`.
+- [x] **P28-T015** [P] **Telegram.** `telegram.tsx`, `telegram.test.tsx`, `workflows/settings/save-chats.ts`, `save-chats.test.ts`.
   - Lines: table "Telegram and staff": Notificaties, Kanalen, Type, Inschakelen, Bot token, Ontvangers, Label, Chat ID, Ingeschakeld, Gebeurtenissen, Webhook secret, Webhook basis-URL (lokaal testen), Webhook, Formulierinzendingen in de chat
   - Waits for: P28-T003, P28-T004, P28-T025
   - Done when: a wrong bot key is refused before saving, the name of the bot is shown, a double chat number is refused, and the local address is neither shown nor used on the live shop
@@ -83,7 +83,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Google": Verbinding, OAuth Client ID, OAuth Client Secret, Bedrijfsprofiel, Menukaart synchroniseren inschakelen, Google-account-ID, Google-locatie-ID, Rapportcijfers, GA4-property-ID, Search Console-property, Klantlogin; table "Also in use, missing above": Client ID voor Inloggen met Google, Client secret voor Inloggen met Google
   - Waits for: P28-T003, P28-T004, P28-T021, P27-T002, P27-T003
   - Done when: each of the four permissions shows its own state, one that is missing leaves the other three working, the menu cannot be switched on without its own permission and both numbers, and the return address can be copied
-- [ ] **P28-T019** [P] **Messages on or off.** `messages.tsx`, `messages.test.tsx`. Also one switch per place for each alert, and `messages.shopMailbox`.
+- [x] **P28-T019** [P] **Messages on or off.** `messages.tsx`, `messages.test.tsx`. Also one switch per place for each alert, and `messages.shopMailbox`.
   - Lines: FR-039 (FR-062 is finished by P20)
   - Waits for: P28-T003, P28-T004, P20-T001
   - Done when: every kind of the registry has a switch without a list of its own here, and switching off the order confirmation warns that the customer gets nothing; a new mailbox shows that it waits for its confirmation (`change-mailbox` of P20)
@@ -94,7 +94,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T001, P28-T004, P02-T052
   - Done when: `place-order` refuses with `ordering_off` from that moment, `enter-order` and paying a placed order still work, the switch shows who and when, and stopping twice gives `already_done`
-- [ ] **P28-T021** **Empty the caches, and restart.** `workflows/system/refresh-site.ts`, `restart.ts`, `refresh-site.test.ts`, `api/admin/shop/system/refresh/route.ts`, `api/admin/shop/system/restart/route.ts`, `restart.test.ts`, `admin/components/settings/system-actions.tsx`. `restart` writes the mark `restart:wanted` in Redis with the order worker, site, server; P01-T024 does the looking and stopping.
+- [x] **P28-T021** **Empty the caches, and restart.** `workflows/system/refresh-site.ts`, `restart.ts`, `refresh-site.test.ts`, `api/admin/shop/system/refresh/route.ts`, `api/admin/shop/system/restart/route.ts`, `restart.test.ts`, `admin/components/settings/system-actions.tsx`. `restart` writes the mark `restart:wanted` in Redis with the order worker, site, server; P01-T024 does the looking and stopping.
   - Lines: "Empty the caches"
   - Waits for: P28-T001, P06-T019
   - Done when: every cache name of content.md is refreshed, sessions, limits, locks and codes stay, the answer names what did not answer, `/cache` of P17 uses the same workflow, and the tests of `restart` cover a program that does not come back, a second press, and Redis that is away

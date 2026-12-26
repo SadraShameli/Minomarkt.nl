@@ -1,3 +1,5 @@
+import type { PhotoUse } from '@minomarkt/shared/shapes/photos';
+import type { PhotoPlace } from '@minomarkt/shared/values/photos';
 import {
     APIError,
     type CollectionBeforeDeleteHook,
@@ -9,11 +11,7 @@ import {
 } from 'payload';
 import { extractID } from 'payload/shared';
 
-import {
-    type PhotoPlace,
-    type PhotoUses,
-    readPhotoUses,
-} from '~/content/ask-shop-about-photo';
+import { readPhotoUses } from '~/content/ask-shop-about-photo';
 import { blocks } from '~/content/lists/made';
 
 type PhotoId = number | string;
@@ -157,7 +155,7 @@ function refuse(message: string): never {
     throw new APIError(message, 400, undefined, true);
 }
 
-async function askShop(id: PhotoId, payload: Payload): Promise<PhotoUses> {
+async function askShop(id: PhotoId, payload: Payload): Promise<PhotoUse[]> {
     try {
         return await readPhotoUses(String(id));
     } catch (error) {

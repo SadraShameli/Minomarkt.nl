@@ -63,7 +63,11 @@ export default function RequestsPage() {
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
     const { data, isError, isPending, refetch } = useQuery({
         placeholderData: keepPreviousData,
-        queryFn: () => readRequests(question),
+        queryFn: ({ client, queryKey }) =>
+            readRequests(
+                question,
+                client.getQueryData(queryKey) !== undefined,
+            ),
         queryKey: [...REQUESTS_KEY, 'list', question.toString()],
     });
     const handleMany = useHandleMany(refetch);
@@ -102,7 +106,7 @@ export default function RequestsPage() {
                     ))}
                 </Tabs.List>
             </Tabs>
-            {isError ? (
+            {isError && data === undefined ? (
                 <div className="flex flex-col items-start gap-y-4 px-6 py-4">
                     <Text>{t('failed')}</Text>
                     <Button onClick={() => void refetch()} variant="secondary">

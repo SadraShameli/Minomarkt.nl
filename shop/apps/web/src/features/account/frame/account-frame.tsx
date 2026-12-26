@@ -5,6 +5,7 @@ import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, type PanelTone } from '~/components/page/panels';
+import { cn } from '~/lib/utils';
 
 import { AccountDrawing, DrawingShadow } from './account-drawing';
 import {
@@ -62,7 +63,10 @@ export function AccountFrame({
     return (
         <main>
             <Panels className={ACCOUNT_ROOM}>
-                <Panel className={OPENING} tone={tone ?? look.tone}>
+                <Panel className={cn(
+                        OPENING,
+                        picture && 'pb-[59px] desktop:pb-14',
+                    )} tone={tone ?? look.tone}>
                     {question}
                     <AccountNavigation
                         section={section}
