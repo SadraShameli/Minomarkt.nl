@@ -8,7 +8,7 @@ import {
     readTaxLines,
     readTaxLinesReport,
 } from '../../../../src/workflows/reports/read/tax-lines.ts';
-import { rowsOf } from './blocks.ts';
+import { NAMES_WHAT_COUNTS, rowsOf } from './blocks.ts';
 import { DAY, pretendShop, tablesOf } from './pretend-shop.ts';
 
 vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
@@ -85,6 +85,9 @@ describe('the lines of a past quarter', () => {
             9,
             ...[1100, 0, 10, 0, 1090, 1000, 90],
         ]);
+        for (const named of NAMES_WHAT_COUNTS) {
+            expect(report.contents).toMatch(named);
+        }
     });
 });
 
