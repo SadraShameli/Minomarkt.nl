@@ -66,6 +66,7 @@ import {
     NewsletterAnswer,
     type OrderAgainInput,
     OrderedAgain,
+    OrderPassState,
     OwnAllergens,
     OwnOrders,
     type OwnOrdersQuestion,
@@ -79,6 +80,7 @@ import {
     PrivacyAsked,
     type PrivacyInput,
     Received,
+    type Refusal,
     type RefusalInput,
     RemovedAddress,
     type SaveAllergensInput,
@@ -125,8 +127,6 @@ interface Keeping extends Pick<RequestInit, 'cache' | 'next'> {
     readonly headers?: Readonly<Record<string, string>>;
 }
 
-export type Refusal = ShopProblem & { readonly cart?: CartView };
-
 export type ShopAnswer<Result> = Promise<Refusal | Result>;
 
 type Sent<Input, Known extends PropertyKey = never> = Input extends unknown
@@ -143,12 +143,6 @@ const HeldCart = z.object({ cart: CartView });
 const BUSY: Refusal = { code: ProblemCode.Busy, values: {} };
 const NOT_ALLOWED: Refusal = { code: ProblemCode.NotAllowed, values: {} };
 const NOT_FOUND: Refusal = { code: ProblemCode.NotFound, values: {} };
-
-export function isProblem<Result extends object>(
-    answer: Refusal | Result,
-): answer is Refusal {
-    return 'code' in answer && 'values' in answer;
-}
 
 function reasonOf(error: unknown): string {
     if (error instanceof z.ZodError) {
@@ -485,6 +479,10 @@ export function placeOrder(
     input: Sent<PlaceOrderInput, 'cartId' | 'overTheLimit'>,
 ) {
     return tell(`${OWN}/cart/:id/place`, input, PlacedOrder, { id });
+}
+
+export function checkOrderPass(input: CodeInput) {
+    return tell('/internal/order-pass', input, OrderPassState);
 }
 
 export function readPickup(cartId: Id) {

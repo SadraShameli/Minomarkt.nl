@@ -9,7 +9,11 @@ import {
     Moment,
     SignedCents,
 } from '@minomarkt/shared/shapes/basics';
-import { CartAnswer, ReopenedCart } from '@minomarkt/shared/shapes/cart';
+import {
+    CartAnswer,
+    type CartView,
+    ReopenedCart,
+} from '@minomarkt/shared/shapes/cart';
 import { Term } from '@minomarkt/shared/shapes/choices';
 import { OrderAgain, OrderView } from '@minomarkt/shared/shapes/order';
 import { ChosenTime, PickupDay } from '@minomarkt/shared/shapes/pickup';
@@ -84,6 +88,14 @@ const password = z.string().min(1).max(LONGEST_PASSWORD);
 const name = z.string().trim().max(LONGEST_NAME);
 const medusaText = z.string().nullable();
 
+export type Refusal = ShopProblem & { readonly cart?: CartView };
+
+export function isProblem<Result extends object>(
+    answer: Refusal | Result,
+): answer is Refusal {
+    return 'code' in answer && 'values' in answer;
+}
+
 export const Received = z.object({ received: z.literal(true) });
 export type Received = z.infer<typeof Received>;
 
@@ -92,6 +104,12 @@ export type CodeInput = z.infer<typeof CodeInput>;
 
 export const ActionInput = z.object({ key: ActionKey });
 export type ActionInput = z.infer<typeof ActionInput>;
+
+export const OrderPassState = z.discriminatedUnion('works', [
+    z.object({ works: z.literal(true), until: Moment }),
+    z.object({ works: z.literal(false) }),
+]);
+export type OrderPassState = z.infer<typeof OrderPassState>;
 
 export const PickupForCart = z.object({
     days: z.array(PickupDay),
