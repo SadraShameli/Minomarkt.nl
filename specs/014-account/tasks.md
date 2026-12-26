@@ -140,7 +140,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T007, P14-T018
   - Done when: a return without the cookie signs nobody in, and stopping at Google gives the text
-- [ ] **P14-T022** Write the browser tests for signing in.
+- [x] **P14-T022** Write the browser tests for signing in.
   - Files: `tests/e2e/account/sign-in.spec.ts`, `password.spec.ts`, `email-change.spec.ts`, `account-page.ts`
   - Holds: stories 1, 2 and 3 except the parts at Google itself; keyboard only once; two browsers for "signed out everywhere"
   - Lines: FR-028, Passwords

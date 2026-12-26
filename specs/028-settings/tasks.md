@@ -124,7 +124,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-042; "Commands for: action log"
   - Waits for: P28-T001
   - Done when: result, person, channel, action, order and period can be combined, only an owner gets in, and there is no address that writes, changes or deletes. A filter on an order also finds actions on several orders at once
-- [ ] **P28-T027** **The log page.** `admin/routes/settings/logboek/page.tsx`.
+- [x] **P28-T027** **The log page.** `admin/routes/settings/logboek/page.tsx`.
   - Lines: FR-042
   - Waits for: P28-T026
   - Done when: refused, cancelled, expired, failed and views of personal data can each be filtered, and an order number opens that order
