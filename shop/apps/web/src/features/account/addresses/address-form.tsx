@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useActionState, useEffect, useEffectEvent } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
@@ -11,9 +10,10 @@ import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { Icon, IconName } from '~/components/icons';
 import { MessageType, showMessage } from '~/components/messages';
 import { ArrowLink } from '~/components/page/arrow-link';
+import { ButtonLink } from '~/components/page/button-link';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert, AlertContent } from '~/components/ui/alert';
-import { Button, buttonVariants } from '~/components/ui/button';
+import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
 import {
     Field,
@@ -192,17 +192,15 @@ export function AddressForm({ address, owner }: AddressFormProps) {
                             )}
                         />
                         <FieldActions>
-                            <Link
-                                className={buttonVariants({
-                                    size: 'link',
-                                    variant: 'link',
-                                })}
+                            <ButtonLink
                                 href={ADDRESSES}
                                 onNavigate={expectFocus}
                                 scroll={false}
+                                size="link"
+                                variant="link"
                             >
                                 <span className="link-line">Annuleren</span>
-                            </Link>
+                            </ButtonLink>
                             <Button
                                 aria-disabled={isBusy}
                                 type="submit"

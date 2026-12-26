@@ -30,10 +30,10 @@ export type HeaderMenu = Pick<Menu, 'categories' | 'dishes' | 'packages'>;
 export interface NavigationSource {
     readonly items: readonly MenuItemView[];
     readonly menu: HeaderMenu;
+    readonly orderPage: string;
     readonly sections: readonly MenuSection[];
 }
 
-const ORDER_PAGE = '/producten/';
 const OVERVIEW = 'Bekijk alles';
 const CATEGORY_PARAMETER = '_product_category';
 const SEPARATOR = ',';
@@ -118,25 +118,24 @@ function unlinkedCategories(
         });
 }
 
-function layoutOf({
-    link,
-    showMenuSections,
-    showPackages,
-}: MenuItemView): PanelLayout {
+function layoutOf(
+    { link, showMenuSections, showPackages }: MenuItemView,
+    orderPage: string,
+): PanelLayout {
     if (showMenuSections) {
         return PanelLayout.Menu;
     }
     if (showPackages) {
         return PanelLayout.Bundles;
     }
-    return pathOf(link.address) === ORDER_PAGE
+    return pathOf(link.address) === pathOf(orderPage)
         ? PanelLayout.Dishes
         : PanelLayout.Shop;
 }
 
 function linksOf(
     item: MenuItemView,
-    { menu, sections }: NavigationSource,
+    { menu, orderPage, sections }: NavigationSource,
 ): NavigationLink[] {
     const linksAt = (atBottom: boolean) =>
         item.children
@@ -154,7 +153,7 @@ function linksOf(
               }))
         : [];
     const categories =
-        pathOf(item.link.address) === ORDER_PAGE
+        pathOf(item.link.address) === pathOf(orderPage)
             ? unlinkedCategories(menu, [...above, ...packages, ...atBottom])
             : [];
     const menuSections = item.showMenuSections
@@ -171,7 +170,7 @@ function linksOf(
 export function navigationOf(source: NavigationSource): NavigationItem[] {
     return source.items.map((item, place) => ({
         id: `panel-${place + 1}`,
-        layout: layoutOf(item),
+        layout: layoutOf(item, source.orderPage),
         links: linksOf(item, source),
         opensNewTab: item.link.newTab,
         overview: item.overviewText.trim() || OVERVIEW,

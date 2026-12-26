@@ -23,8 +23,8 @@ const company = {
 
 const telegram = {
     bots: [
-        { enabled: true, id: 'kitchen' },
-        { enabled: false, id: 'off' },
+        { enabled: true, id: 'kitchen', type: 'telegram' },
+        { enabled: false, id: 'off', type: 'telegram' },
     ],
 };
 

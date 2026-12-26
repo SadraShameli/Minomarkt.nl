@@ -60,6 +60,7 @@ const EXPECTED = {
         '020-catalogue',
         '030-customers',
         STAFF_LOADER,
+        '045-settings',
         '110-terms',
         '120-choices',
         '130-packages',

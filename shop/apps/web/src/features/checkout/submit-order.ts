@@ -15,6 +15,7 @@ import {
     forgetPassCode,
     readPassCode,
 } from '~/features/pickup-status/pass-cookie';
+import { whereToPay } from '~/features/order/pay/pay-address';
 import { placeOrder, readSettings } from '~/server/shop';
 
 import type { OrderAnswer } from './place-order';
@@ -67,7 +68,7 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
     });
     if (!isProblem(answer)) {
         await forgetPassCode();
-        return { placed: answer };
+        return { next: whereToPay(answer) };
     }
     const { cart, ...problem } = answer;
     return {

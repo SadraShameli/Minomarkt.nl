@@ -186,6 +186,23 @@ describe('correcting an account', () => {
         );
     });
 
+    it('names an address that changed after the question', async () => {
+        const { code } = await questionOf(
+            ask({ work: CorrectionWork.SignOut }),
+        );
+        await correct({ email: newAddress(), work: CorrectionWork.Email });
+        const late = await problemOf(
+            confirmCorrection(
+                shop.scope,
+                act(),
+                customerId,
+                { works: [CorrectionWork.SignOut] },
+                { confirmation: code },
+            ),
+        );
+        expect(late?.code).toBe(ProblemCode.ChangedMeanwhile);
+    });
+
     it('makes an account for a guest, once', async () => {
         const address = newAddress();
         const guestId = await makeCustomer(shop.scope, {

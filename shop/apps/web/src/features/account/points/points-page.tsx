@@ -3,7 +3,6 @@ import type {
     PointsQuestion,
 } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
-import Link from 'next/link';
 
 import { DrawingName } from '~/components/drawings';
 import { CountUp } from '~/components/motion/count-up';
@@ -14,10 +13,10 @@ import { List, ListResults } from '~/components/page/list';
 import { ListBar } from '~/components/page/list-bar';
 import { ListEmpty } from '~/components/page/list-empty';
 import { ListStatus } from '~/components/page/list-status';
+import { OrderPageLink } from '~/components/page/order-page-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Pager } from '~/components/page/pager';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { buttonVariants } from '~/components/ui/button';
 import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
@@ -28,7 +27,7 @@ import {
     ACCOUNT_TEXT,
     AccountFrame,
 } from '../frame/account-frame';
-import { AccountSection, FOOD_ADDRESS } from '../frame/sections';
+import { AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import { PointsPizza } from '../overview/points-pizza';
 import { pointsGoal, worthCents } from './goal';
@@ -114,12 +113,12 @@ function PointsOpening({ balance, settings }: PointsOpeningProps) {
                 </Enter>
                 <Enter
                     beat={ORDER_BEAT}
-                    className={buttonVariants({
-                        className:
-                            'mt-4 w-full desktop:mt-[calc(14px+var(--account-room)*0.06)] desktop:w-auto [@media(max-width:800px)_and_(max-height:700px)]:mt-[11px] [@media(max-width:800px)_and_(max-height:700px)]:h-11',
-                    })}
                     effect={EntranceEffect.Rise}
-                    render={<Link href={FOOD_ADDRESS} />}
+                    render={
+                        <OrderPageLink
+                            className="mt-4 w-full desktop:mt-[calc(14px+var(--account-room)*0.06)] desktop:w-auto [@media(max-width:800px)_and_(max-height:700px)]:mt-[11px] [@media(max-width:800px)_and_(max-height:700px)]:h-11"
+                        />
+                    }
                 >
                     Eten bestellen
                 </Enter>

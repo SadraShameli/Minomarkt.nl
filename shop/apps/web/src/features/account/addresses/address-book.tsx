@@ -4,8 +4,8 @@ import { DrawingName } from '~/components/drawings';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
+import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { buttonVariants } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
 import { PART_TEXT, PART_TITLE } from '../account-part';
@@ -53,12 +53,15 @@ function NoAddresses() {
                     {WHY}
                 </Enter>
                 <Enter
-                    className={buttonVariants({
-                        className: 'mt-5 w-full desktop:mt-8 desktop:w-auto',
-                        variant: 'dark',
-                    })}
                     effect={EntranceEffect.Rise}
-                    render={<OpeningLink href={NEW_ADDRESS} />}
+                    render={
+                        <ButtonLink
+                            as={OpeningLink}
+                            className="mt-5 w-full desktop:mt-8 desktop:w-auto"
+                            href={NEW_ADDRESS}
+                            variant="dark"
+                        />
+                    }
                 >
                     Nieuw adres
                 </Enter>
@@ -104,9 +107,14 @@ function Addresses({
                     </Enter>
                 </div>
                 <Enter
-                    className={buttonVariants({ variant: 'dark' })}
                     effect={EntranceEffect.Rise}
-                    render={<OpeningLink href={NEW_ADDRESS} />}
+                    render={
+                        <ButtonLink
+                            as={OpeningLink}
+                            href={NEW_ADDRESS}
+                            variant="dark"
+                        />
+                    }
                 >
                     Nieuw adres
                 </Enter>

@@ -11,8 +11,8 @@ import { Icon, IconName } from '~/components/icons';
 import { MessageType, showMessage } from '~/components/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { Button, buttonVariants } from '~/components/ui/button';
-import { cn } from '~/lib/utils';
+import { ButtonLink } from '~/components/page/button-link';
+import { Button } from '~/components/ui/button';
 
 import { accountAddress, AccountSection } from '../frame/sections';
 import {
@@ -167,12 +167,8 @@ export function AddressCard({
                     >
                         Adres verwijderen?
                     </strong>
-                    <Link
-                        className={buttonVariants({
-                            className: SMALL,
-                            size: 'sm',
-                            variant: 'secondary',
-                        })}
+                    <ButtonLink
+                        className={SMALL}
                         href={ADDRESSES}
                         onNavigate={(event) => {
                             event.preventDefault();
@@ -181,9 +177,11 @@ export function AddressCard({
                         prefetch={false}
                         ref={keep}
                         scroll={false}
+                        size="sm"
+                        variant="secondary"
                     >
                         Annuleren
-                    </Link>
+                    </ButtonLink>
                     <form
                         action={removeWithoutScripts}
                         onSubmit={(event) => {
@@ -205,16 +203,16 @@ export function AddressCard({
                 </div>
             ) : (
                 <div className={ACTIONS}>
-                    <OpeningLink
+                    <ButtonLink
                         aria-label={`Bewerk adres: ${name}`}
-                        className={cn(
-                            buttonVariants({ size: 'sm', variant: 'dark' }),
-                            SMALL,
-                        )}
+                        as={OpeningLink}
+                        className={SMALL}
                         href={`${ADDRESSES}?edit=${query}`}
+                        size="sm"
+                        variant="dark"
                     >
                         Bewerken
-                    </OpeningLink>
+                    </ButtonLink>
                     {!isDefault && (
                         <form
                             action={makeDefaultWithoutScripts}

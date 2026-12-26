@@ -1,6 +1,6 @@
 'use client';
 
-import { submitCancel } from './actions';
+import { cancelWithoutScripts, submitCancel } from './actions';
 import {
     OrderQuestion,
     type OrderQuestionButtonProps,
@@ -11,6 +11,7 @@ export function CancelOrder(props: OrderQuestionButtonProps) {
         <OrderQuestion
             description="We maken je bestelling dan niet klaar en je afhaalmoment komt vrij."
             submit={submitCancel}
+            submitWithoutScripts={cancelWithoutScripts}
             title="Bestelling annuleren?"
             yes="Bestelling annuleren"
             {...props}

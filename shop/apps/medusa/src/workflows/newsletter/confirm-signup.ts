@@ -12,7 +12,7 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { RequestBox, SignupState } from '@minomarkt/shared/values/requests';
 
 import { BrevoResult, ContactStanding } from '../../lib/brevo/answers.ts';
-import { openBrevo } from '../../lib/brevo/client.ts';
+import { isNewsletterOn, openBrevo } from '../../lib/brevo/client.ts';
 import { SmallLock, underSmallLock } from '../../lib/locks.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
@@ -49,7 +49,7 @@ async function leftInbox(
 }
 
 async function putOnList(email: string): Promise<boolean> {
-    const brevo = await openBrevo();
+    const brevo = (await isNewsletterOn()) ? await openBrevo() : null;
     if (brevo === null) {
         return false;
     }

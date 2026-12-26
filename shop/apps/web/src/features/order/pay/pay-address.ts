@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
+import type { PlacedOrder } from '@minomarkt/shared/shapes/order';
 
 import { environment } from '~/environment';
 
@@ -27,4 +28,11 @@ export function trustedPayAddress(address: string): string | null {
         isMollie(target) ||
         isPretendMollie(target);
     return isTrusted ? target.href : null;
+}
+
+export function whereToPay({
+    address,
+    payAddress,
+}: Pick<PlacedOrder, 'address' | 'payAddress'>): string {
+    return (payAddress && trustedPayAddress(payAddress)) || address;
 }

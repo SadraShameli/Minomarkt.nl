@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { SettingKeys, Settings } from '../../src/settings/groups.ts';
-import { BotKey, botKeyName } from '../../src/settings/telegram.ts';
+import {
+    BotKey,
+    botKeyName,
+    botsOn,
+    TelegramSettings,
+} from '../../src/settings/telegram.ts';
 import {
     CompanyForSite,
     HoursForSite,
@@ -194,6 +199,20 @@ describe('refused settings', () => {
         };
         const groups = [{ ...pickup, days: [closed] }];
         expect(Settings.hours.safeParse({ groups }).success).toBe(true);
+    });
+});
+
+describe('the bots that are on', () => {
+    it('leave out a bot that is off or of another service', () => {
+        const [on, off] = TelegramSettings.parse({
+            bots: [{ id: 'on' }, { enabled: false, id: 'off' }],
+        }).bots;
+        const other = JSON.parse('{"enabled":true,"id":"x","type":"other"}');
+        expect(
+            botsOn({
+                bots: [on, off, other].filter((bot) => bot !== undefined),
+            }).map(({ id }) => id),
+        ).toEqual(['on']);
     });
 });
 
