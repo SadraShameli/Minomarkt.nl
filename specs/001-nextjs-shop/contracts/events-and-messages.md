@@ -108,7 +108,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `order_note` | Customer | Note | P20 |
 | `review_request` | Customer | None. Each link to a dish carries the order's `access_key`, the key of the private page, so `POST /reviews` can mark the review as a real buyer's | P20 |
 | `receipt`, `receipt_refunded`, `receipt_part_refunded` | Customer | Document | P18 |
-| `withdrawal_received` | Customer | Request | P13 |
+| `withdrawal_received` | Customer | `order:<id>:withdrawal_received`: one per order | P13 |
 | `order_ready_sms`, `order_confirmed_sms` | Customer, by SMS | None | P02 |
 | `order_cancelled_sms` | Customer, by SMS | None, or attempt | P02 |
 | `order_delayed_sms` | Customer, by SMS | Delay | P02 |
