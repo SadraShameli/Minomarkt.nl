@@ -28,7 +28,7 @@ import {
     signIn,
 } from './catalogue.ts';
 
-const PUBLISHED = { status: ProductStatus.PUBLISHED };
+const PUBLISHED = { status: ProductStatus.PUBLISHED } as const;
 
 let shop: StartedShop;
 let owner: StaffPerson;
@@ -115,7 +115,7 @@ describe('saving a package', () => {
             photos: [{ ...photo, alternativeText: 'Pakket' }],
             position: 5,
             price: { priceCents: 3000, rule: PriceRule.FixedPrice },
-            publish_at: '2027-01-02T10:00:00.000Z',
+            publish_at: '2099-01-02T10:00:00.000Z',
             search_description: 'Voor Google',
             search_title: 'Titel voor Google',
             square_photo: photo,
