@@ -45,6 +45,7 @@ import { savePlacing } from '../../../apps/medusa/src/workflows/place/placing.ts
 import { type StartedShop, startShop } from '../start.ts';
 import { fillTime, inputFor, newCart, nextTime, place } from './ordering.ts';
 
+const DISH = 'Salade Boomgaard';
 const PASS = 'verzonnen-code';
 const PEOPLE_AT_ONCE = 10;
 
@@ -95,8 +96,11 @@ beforeAll(async () => {
     await loadCatalogue({ container: shop.scope, args: [] });
     const [dish] = await shop.scope
         .resolve(Modules.PRODUCT)
-        .listProducts({ status: 'published' }, { take: 1 });
-    dishId = dish?.id ?? '';
+        .listProducts({ title: DISH }, { take: 1 });
+    if (!dish) {
+        throw new Error(`The start data has no "${DISH}".`);
+    }
+    dishId = dish.id;
     const taxes = shop.scope.resolve(Modules.TAX);
     const [low] = await taxes.listTaxRates({ code: VatClass.Low });
     await taxes.createTaxRateRules({
