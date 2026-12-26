@@ -13,7 +13,7 @@ export interface StaffMessage {
         | typeof MessageKind.StaffEmailConfirm
         | typeof MessageKind.StaffPasswordReset;
     readonly subject: { readonly id: string; readonly type: string };
-    readonly to: { readonly email: string };
+    readonly receiver: string;
     readonly values: object;
 }
 
