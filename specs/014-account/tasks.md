@@ -110,7 +110,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
 
 ## Site: signing in
 
-- [ ] **P14-T017** [P] Build the frame of the account.
+- [x] **P14-T017** [P] Build the frame of the account.
   - Files: `apps/web/src/features/account/frame/account-frame.tsx`, `account-navigation.tsx`, `account-navigation-marker.tsx`, `order-title.tsx`, `header-account.tsx`, `apps/web/src/app/(site)/account/layout.tsx`, `apps/web/src/app/(site)/account/[...missing]/page.tsx`
   - Holds: row of five links and three tabs with `aria-current`; tone and drawing per page; "Uitloggen"; the account in the header for the place `account` of P05, which shows "Account" or "Inloggen" after the page is there; a place above every page for the question of T035; text for an unknown page
   - Lines: FR-029
