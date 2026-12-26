@@ -114,25 +114,25 @@ const PageDocument = z.object({
     blocks: Rows,
     createdAt: z.string().optional(),
     meta: SearchTexts,
-    photo: z.unknown(),
-    text: z.unknown(),
+    photo: z.unknown().optional(),
+    text: z.unknown().optional(),
 });
 
 const ArticleRow = z.object({
     address: z.string(),
     date: z.string(),
     id: Key,
-    photo: z.unknown(),
+    photo: z.unknown().optional(),
     summary: z.string(),
     title: z.string(),
-    topic: z.unknown(),
+    topic: z.unknown().optional(),
     updatedAt: z.string(),
 });
 
 const ArticleDocument = ArticleRow.extend({
     meta: SearchTexts,
     summary: Words,
-    text: z.unknown(),
+    text: z.unknown().optional(),
 });
 
 const TopicRow = z.object({
@@ -144,8 +144,8 @@ const TopicRow = z.object({
 const GroupRow = z.object({ id: Key, name: z.string() });
 
 const QuestionRow = z.object({
-    answer: z.unknown(),
-    group: z.unknown(),
+    answer: z.unknown().optional(),
+    group: z.unknown().optional(),
     id: Key,
     question: z.string(),
 });
@@ -153,16 +153,16 @@ const QuestionRow = z.object({
 const QuoteRow = z.object({
     id: Key,
     name: z.string(),
-    photo: z.unknown(),
+    photo: z.unknown().optional(),
     role: Words,
     text: Words,
 });
 
 const LogoRow = z.object({
     id: Key,
-    link: z.unknown(),
+    link: z.unknown().optional(),
     name: z.string(),
-    picture: z.unknown(),
+    picture: z.unknown().optional(),
 });
 
 const DesignRow = z.looseObject({
@@ -174,7 +174,7 @@ const DesignRow = z.looseObject({
 const MenuLinkRow = z.object({
     atBottom: Tick,
     description: Words,
-    photo: z.unknown(),
+    photo: z.unknown().optional(),
 });
 
 const MenuItemRow = MenuLinkRow.extend({
@@ -187,8 +187,8 @@ const MenuItemRow = MenuLinkRow.extend({
 const MenuRow = z.object({ items: Rows, place: z.enum(MenuPlace) });
 
 const SiteDocument = z.object({
-    icon: z.unknown(),
-    socialPhoto: z.unknown(),
+    icon: z.unknown().optional(),
+    socialPhoto: z.unknown().optional(),
 });
 
 const RedirectRow = z.object({
@@ -209,8 +209,10 @@ const DraftQuestion = z.object({
     id: z.coerce.number().int().positive(),
 });
 
+const ArticleDraft = ArticleDocument.extend({ address: Words, title: Words });
+
 const DraftRow = z.object({
-    address: z.string().nullish(),
+    address: Words,
     id: Key,
     title: Words,
     updatedAt: z.string(),
@@ -366,6 +368,10 @@ export interface FoundContent {
     readonly collection: SearchedCollection;
     readonly id: Id;
 }
+
+export type Draft =
+    | { readonly article: ArticleView }
+    | { readonly page: OpenPage };
 
 interface ListQuestion {
     readonly collection: string;
@@ -859,7 +865,7 @@ export const readAddressesOfOldRecords = cache(
 export async function readDraft(
     collection: string,
     id: string,
-): Promise<OpenPage | null> {
+): Promise<Draft | null> {
     const wanted = DraftQuestion.safeParse({ collection, id });
     if (!wanted.success || !(await isOwner())) {
         return null;
@@ -876,19 +882,35 @@ export async function readDraft(
     if (!found) {
         return null;
     }
-    const row = DraftRow.parse(found);
-    const kind =
-        wanted.data.collection === 'pages' ? LinkKind.Page : LinkKind.Article;
-    return openPageOf(
-        {
-            address: row.address ? addressOf(kind, row.address) : '',
-            id: row.id,
-            needsPassword: false,
-            title: row.title,
-            updatedAt: row.updatedAt,
+    if (wanted.data.collection === 'pages') {
+        const { address, title, updatedAt, ...row } = DraftRow.parse(found);
+        return {
+            page: await openPageOf(
+                {
+                    address: address && addressOf(LinkKind.Page, address),
+                    id: row.id,
+                    needsPassword: false,
+                    title,
+                    updatedAt,
+                },
+                found,
+            ),
+        };
+    }
+    const { address, meta, photo, summary, text, topic, ...article } =
+        ArticleDraft.parse(found);
+    return {
+        article: {
+            ...article,
+            address: address && addressOf(LinkKind.Article, address),
+            photo: photoOf(photo),
+            searchDescription: meta.description,
+            searchTitle: meta.title,
+            summary: summary || (text ? firstWords(text) : ''),
+            text: await textFrom(text, fieldsOfBlock),
+            topic: recordFrom('topics', topic),
         },
-        found,
-    );
+    };
 }
 
 const readOldPhotos = cache(async () => {
@@ -1074,6 +1096,8 @@ export async function readPhotoList(
             return photo ? [{ ...photo, name: filename }] : [];
         }),
     };
+}
+
 export async function readSearchPages(): Promise<SearchPage[]> {
     const lists = await keep('search pages', [], (payload) =>
         Promise.all(
