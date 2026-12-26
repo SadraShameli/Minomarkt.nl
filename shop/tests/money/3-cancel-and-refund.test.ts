@@ -518,7 +518,7 @@ describe('money check 3: money that moves outside the shop', () => {
 describe('money check 3: after a change of the order', () => {
     async function dearerOrder(): Promise<string> {
         const orderId = await paidOrder({ dishes: [{ dishId: dish.id }] });
-        await changeDishes(shop, orderId, {
+        await changeDishes(shop, owner, orderId, {
             newDishes: [{ choices: [], dishId: soup.id, pieces: 1 }],
         });
         expect((await shop.checkMoney(orderId)).openCents).toBe(SOUP_CENTS);
@@ -547,7 +547,7 @@ describe('money check 3: after a change of the order', () => {
     it('scenario 39: a cheaper order goes down once, then to zero', async () => {
         const orderId = await paidOrder();
         const [first] = await readLines(shop.scope, orderId);
-        await changeDishes(shop, orderId, {
+        await changeDishes(shop, owner, orderId, {
             lines: [{ lineId: first?.lineId ?? '', pieces: 1 }],
         });
         expect(await countOf(orderId, AmountRowKind.Change)).toBe(-SOUP_CENTS);
