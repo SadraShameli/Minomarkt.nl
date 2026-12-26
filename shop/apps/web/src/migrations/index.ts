@@ -1,5 +1,6 @@
 import * as migration_20261226_220850_first_tables from './20261226_220850_first_tables';
 import * as migration_20261226_221435_earlier_photos_and_menu_drafts from './20261226_221435_earlier_photos_and_menu_drafts';
+import * as migration_20261226_224159_clock_drawing from './20261226_224159_clock_drawing';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261226_221435_earlier_photos_and_menu_drafts.up,
     down: migration_20261226_221435_earlier_photos_and_menu_drafts.down,
-    name: '20261226_221435_earlier_photos_and_menu_drafts'
+    name: '20261226_221435_earlier_photos_and_menu_drafts',
+  },
+  {
+    up: migration_20261226_224159_clock_drawing.up,
+    down: migration_20261226_224159_clock_drawing.down,
+    name: '20261226_224159_clock_drawing'
   },
 ];
