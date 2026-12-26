@@ -81,7 +81,7 @@ export function CartNotices({
                             <a
                                 className={buttonVariants({
                                     className:
-                                        'bg-none text-white! no-underline',
+                                        'bg-primary-700! bg-none! hover:bg-primary-800!',
                                     size: 'sm',
                                 })}
                                 href={openOrder.address}
