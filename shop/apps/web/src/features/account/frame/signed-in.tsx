@@ -14,6 +14,9 @@ import { readSettings } from '~/server/shop';
 import { readOwnAccount } from '../server/own-account';
 import { AccountOutOfReach } from './out-of-reach';
 
+const SESSION_ENDED =
+    'Je was intussen uitgelogd. Log in, dan ga je verder waar je was.';
+
 export interface KnownCustomer {
     readonly account: Account;
     readonly settings: SiteSettings;
@@ -39,7 +42,7 @@ export async function SignedIn({
         return (
             <SignInPage
                 address={address}
-                hasEnded={session !== null}
+                notice={session === null ? undefined : SESSION_ENDED}
                 returnTo={returnTo}
             />
         );

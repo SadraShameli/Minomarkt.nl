@@ -1,7 +1,6 @@
 'use client';
 
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
-import { DishUnit, TermKind } from '@minomarkt/shared/values/catalogue';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { usePathname } from 'next/navigation';
 
 import { ArrowLink } from '~/components/page/arrow-link';
@@ -12,42 +11,20 @@ import {
     DishNotices,
     DishPhoto,
     DishPrice,
+    MeasureViewedDish,
     PHOTO_SIZES,
     PriceLook,
     SaveDish,
 } from '~/features/menu';
 
 import { DishForm, type DishFormProps } from './dish-form';
+import { ingredientsOf } from './ingredients';
 import { StockAlert } from './stock-alert';
 import { OrderWindowHead, OrderWindowTitle } from './window-layout';
 import type { DishForWindow } from './window-shapes';
 
 type DishWindowProps = DishForWindow &
     Omit<DishFormProps, 'children' | 'dish' | 'side'>;
-
-const LIST_END = /[\s.]+$/;
-
-function asList(text: string): string {
-    return text
-        .toLocaleLowerCase('nl')
-        .split(/,|\ben\b/)
-        .map((part) => part.replace(LIST_END, '').trim())
-        .join();
-}
-
-export function ingredientsOf({
-    description,
-    terms,
-    text,
-}: Pick<Dish, 'description' | 'terms' | 'text'>): string | null {
-    const names = terms
-        .filter(({ kind }) => kind === TermKind.Ingredient)
-        .map(({ name }) => name)
-        .join(', ');
-    return names === '' || asList(names) === asList(description || text)
-        ? null
-        : names;
-}
 
 export function DishWindow({
     depositMode,
@@ -79,6 +56,7 @@ export function DishWindow({
                 </div>
             }
         >
+            <MeasureViewedDish dish={dish} />
             <OrderWindowHead
                 smallPhoto={
                     <>

@@ -25,7 +25,9 @@ import type { SystemService } from '../../modules/system/service.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { continueCancel } from '../refunds/cancel-order.ts';
 import {
+    findReplacedAttempt,
     isOpenAttempt,
+    mayStillBePaid,
     OPEN_ATTEMPTS,
     readAttempts,
     repeatAttempt,
@@ -52,6 +54,7 @@ const MINUTES_FOR_THE_FIRST_TRY = 1;
 const DAYS_BEFORE_LAST_TURN = 1;
 const DAYS_WITHOUT_A_TURN = 180;
 const DAYS_TO_LOOK_FOR_CANCELS = 3;
+const DAYS_TO_ASK_REPLACED = 30;
 const HOURLY_BEFORE_MINUTE = 5;
 
 const resumeAttempts = createStep(
@@ -61,7 +64,8 @@ const resumeAttempts = createStep(
             container.resolve<OrdersService>(ORDERS_MODULE),
             orderId,
         );
-        const creating = (await readAttempts(container, orderId)).filter(
+        const attempts = await readAttempts(container, orderId);
+        const creating = attempts.filter(
             (attempt) =>
                 isOpenAttempt(attempt) &&
                 attempt.state === PaymentState.Creating,
@@ -69,7 +73,16 @@ const resumeAttempts = createStep(
         for (const attempt of creating) {
             await repeatAttempt(container, attempt, record);
         }
-        return new StepResponse(creating.length);
+        const replaced = attempts.filter(
+            (attempt) =>
+                attempt.state === PaymentState.Replaced &&
+                attempt.mollie_id === null &&
+                mayStillBePaid(attempt),
+        );
+        for (const attempt of replaced) {
+            await findReplacedAttempt(container, attempt);
+        }
+        return new StepResponse(creating.length + replaced.length);
     },
 );
 
@@ -117,14 +130,21 @@ async function planMessages(scope: MedusaContainer): Promise<SyncWork[]> {
 }
 
 async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
+    const now = new Date();
     const attempts = await scope
         .resolve<PaymentsService>(PAYMENTS_MODULE)
         .listMolliePayments({
             created_at: {
-                $lte: subMinutes(new Date(), MINUTES_FOR_THE_FIRST_TRY),
+                $lte: subMinutes(now, MINUTES_FOR_THE_FIRST_TRY),
             },
             outcome: PaymentOutcome.None,
-            state: [...OPEN_ATTEMPTS, PaymentState.Paid],
+            $or: [
+                { state: [...OPEN_ATTEMPTS, PaymentState.Paid] },
+                {
+                    state: PaymentState.Replaced,
+                    created_at: { $gte: subDays(now, DAYS_TO_ASK_REPLACED) },
+                },
+            ],
         });
     return [...new Set(attempts.map((attempt) => attempt.order_id))].map(
         (orderId) => async () => {

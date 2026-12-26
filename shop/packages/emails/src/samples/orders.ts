@@ -1,9 +1,9 @@
 import type { AmountColumns, Amounts } from '@minomarkt/shared/shapes/amounts';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
-import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
+    DocumentKind,
     OrderSource,
     OrderState,
     PaymentOutcome,
@@ -14,6 +14,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
+import type { ReceiptValues } from '../lib/receipt-values.ts';
 import type { CustomerOrder, ShopOrder } from '../lib/values.ts';
 
 const LOW_RATE = 900;
@@ -389,14 +390,25 @@ export function inventShopOrder(change: Partial<ShopOrder> = {}): ShopOrder {
     };
 }
 
+export const PART_REFUND = amountsOf([
+    inventLine({
+        id: 'pizza',
+        name: 'Pizza Voorbeeld',
+        pieces: 1,
+        pieceCents: 1150,
+    }),
+]);
+
 export function inventReceipt(
-    order: CustomerOrder,
-): Pick<Receipt, 'madeOn' | 'number' | 'rates' | 'seller' | 'total'> {
+    { rates, total }: Pick<Amounts, 'rates' | 'total'>,
+    kind: DocumentKind = DocumentKind.Receipt,
+): ReceiptValues['receipt'] {
     return {
+        kind,
         number: 'V-2027-0042',
         madeOn: '2027-01-09T17:10:00.000Z',
-        rates: order.amounts.rates,
-        total: order.amounts.total,
+        rates,
+        total,
         seller: {
             name: 'Voorbeeldwinkel',
             legalName: null,

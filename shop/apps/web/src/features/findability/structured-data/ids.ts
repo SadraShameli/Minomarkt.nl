@@ -2,6 +2,7 @@ import type { IdReference } from 'schema-dts';
 
 export const NodeName = {
     Catering: 'catering',
+    Menu: 'menu',
     Organization: 'schema-publishing-organization',
     OrganizationLogo: 'schema-organization-logo',
     Restaurant: 'restaurant',

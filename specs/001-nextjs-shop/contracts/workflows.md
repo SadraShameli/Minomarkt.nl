@@ -192,17 +192,18 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
 | `set-availability` | Staff | Off, off until tomorrow, on; for a dish, a choice, or a choice on one dish | P10 |
-| `return-availability` | Job, 00:00 and every 15 minutes | What was off until tomorrow, unless someone changed it | P10 |
 | `save-dish` | Owner | Refuses publishing without a VAT rate; asks first when the allergens were not checked (FR-003); saves the version | P10 |
 | `copy-dish`, `set-dish-stock`, `save-dish-choices` | Owner | Copy as draft; stock number; choices of one dish | P10 |
 | `save-choice-group`, `save-package`, `save-term`, `join-terms`, `save-category`, `save-order` | Owner | One subject each. `save-term` sends `shop.address.changed` when the address changes | P10 |
 | `set-offer`, `end-offer` | Owner, job | Offer price with dates: Medusa's price list, together with `price_change` | P10 |
-| `save-version`, `restore-version`, `publish-planned` | Owner, job | Versions and planned publishing of dishes and packages | P10 |
+| `save-version`, `restore-version` | Owner | Versions of dishes and packages | P10 |
 | `import-dishes`, `export-dishes` | Owner | All rows or none; the file | P10 |
 | `check-choice-stock` | Job | Compares orders with the reservations of choices and repairs with the three steps above | P10 |
 | `set-vat-rate` | Owner | A percentage from a chosen day (FR-053) | P02 |
 | `replace-photo` | Payload, owner | One new photo everywhere: product images, categories, packages, terms, and the settings `company.logo` and `restaurant.photo` | P06 |
 | `refresh-search`, `count-sales-rank` | Jobs, `shop.settings.changed` with a new search key | A full rebuild through Medusa's own reindex; best-seller order of the last 90 days | P15 |
+
+Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-dish` and `save-package` through its function `publishPlanned`, dishes first. `return-availability`, at 00:00 and every 15 minutes, switches on what was off until tomorrow, unless someone changed it: `returnAvailability` does that in one statement per table.
 
 ### Customers and accounts
 
@@ -217,6 +218,8 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `save-details`, `save-messages`, `save-pickup-time` | Customer | Details and preferences | P14 |
 | `claim-orders` | Customer; the owner for one named order of a guest (`customer.claim`), with confirmation and the points shown first | Guest orders with the confirmed address, and their points. Not confirmed yet: sends the link first. An order of another account is refused | P14 |
 | `ask-claim-link` | `claim-orders` of the customer, when the address is not confirmed yet | The link of the kind `claim_orders` and its mail `email_confirm`. Using it at `/account/link/use` notes the address as confirmed, signs in, and then adds the orders | P14 |
+| `use-claim-link` | `/account/link/use` with a link of the kind `claim_orders` | Notes the address as confirmed and signs in; `claim-orders` follows by itself | P14 |
+| `tell-staff-where-to-sign-in` | `ask-sign-in-link`, for the address of a staff member without a customer account | The mail `sign_in_link_staff`, without a link that signs in | P14 |
 | `make-account-from-order` | Event `shop.order.received`, when the order has "wants an account" | A guest order whose customer asked for an account gets one, with the mail `sign_in_link_checkout`. An address that has an account already only marks the order for claiming | P14 |
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |
@@ -231,7 +234,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `release-waiting-requests` | `shop.order.picked_up`, `shop.order.ended`, `shop.refund.changed`, job | Starts privacy requests that waited for an open order | P21 |
 | `refuse-measuring` | Site, through `/refusals` | Removes the measuring values of every order with that visitor number | P26 |
 
-**About `make-account-from-order`.** Today's shop has this moment (`GuestCheckout.php`: an order becomes paid and has the mark `_mino_account_opt_in`), but no screen of today sets the mark. So the function and its mail exist and nothing starts them, as now. Orders that have the mark keep it at the move.
+**About `make-account-from-order`.** Today's shop has this moment (`GuestCheckout.php`: an order becomes paid and has the mark `_mino_account_opt_in`), but no screen of today sets the mark. So the function and its mail exist and nothing starts them, as now. Moved orders lose the mark, so nobody gets an account or a mail they do not expect.
 
 ### Requests and newsletter
 
@@ -258,12 +261,15 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `plan-review-request`, `send-review-requests` | `shop.order.picked_up`, job | Review requests with all their checks | P20 |
 | `refuse-messages` | Site, through `/refusals` and `/api/afmelden` | Stops review requests or reminders for an address | P20 |
 | `confirm-stock-alert`, `stop-stock-alert`, `send-stock-alerts` | Links in the mail, `shop.dish.changed` | Stock alerts | P20 |
-| `change-mailbox` | `save-settings`, link in the mail | The shop's mailbox for alerts counts after it is confirmed | P20 |
+| `change-mailbox` | `save-settings` | Asks the new address for the shop's alerts to confirm; the old one counts until then | P20 |
+| `confirm-mailbox` | Link in the mail, `POST /store/shop/mailbox/confirm` | The new address counts; the old one hears it. Only the newest request works | P20 |
 | `reset-second-step` | Owner | After a lost phone; ends every session | P03 |
 | `save-settings`, `restore-settings` | Owner | One group with version, encrypted keys and the event | P03 |
-| `after-settings`, `save-chats` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key; rows of chats and accounts | P28 |
+| `after-settings` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key, the alert `payment_way_on`, the address of the stock location | P28 |
+| `save-chats` | Owner, `POST /admin/shop/telegram/chats` | The chats of the bots, saved apart from the settings of the bots; then `telegram-setup` | P28 |
 | `refresh-site`, `restart` | Owner | Empties caches; writes the mark in Redis that makes the programs restart one after the other ([between-parts.md](between-parts.md#internal-addresses)) | P28 |
-| `invite-staff`, `link-invited-staff`, `save-staff`, `remove-staff` | Owner; accepted invitation | Staff with role and Telegram accounts | P28 |
+| `invite-staff`, `invite-staff-again`, `link-invited-staff`, `save-staff`, `remove-staff` | Owner; accepted invitation | Staff with role and Telegram accounts. An invited person is linked only when no invitation is open for that address any more | P28 |
+| `confirm-staff-email` | The staff member, with the code of the mail `staff_email_confirm` | The new address counts for signing in and for our row | P28 |
 | `telegram-setup` | Owner, `after-settings` | Connection, commands and topics | P17 |
 | `save-telegram-update` | Telegram's address | Saves a message before the answer 200 | P17 |
 | `sync-card`, `repair-cards`, `forget-card` | Events of an order, job `order-alerts`, `clean-up` | The card of an order in a chat | P17 |

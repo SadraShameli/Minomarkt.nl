@@ -255,7 +255,7 @@ async function readRows<Row>(
     return done(rows);
 }
 
-async function readRowsSince<Row extends { createdAt: string }>(
+export async function readRowsSince<Row extends { createdAt: string }>(
     schema: z.ZodType<Row>,
     readPage: (mollie: MollieClient, part: PagePart) => Promise<PageAtMollie>,
     since: Date,
@@ -316,17 +316,23 @@ export async function readPayment(
     );
 }
 
+export function readPaymentsSince(
+    since: Date,
+): Promise<ReadAnswer<PaymentAtMollie[]>> {
+    return readRowsSince(
+        PaymentAtMollie,
+        (mollie, part) => mollie.payments.page(part),
+        since,
+    );
+}
+
 export async function findPayment(
     attemptId: string,
     madeAt: Date,
 ): Promise<ReadAnswer<PaymentAtMollie>> {
     const key = payKey(attemptId);
     return findRow(
-        await readRowsSince(
-            PaymentAtMollie,
-            (mollie, part) => mollie.payments.page(part),
-            subMinutes(madeAt, CLOCK_DIFFERENCE_MINUTES),
-        ),
+        await readPaymentsSince(subMinutes(madeAt, CLOCK_DIFFERENCE_MINUTES)),
         ({ metadata }) => metadata?.key === key,
     );
 }

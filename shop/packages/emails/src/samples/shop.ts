@@ -85,6 +85,15 @@ const newsletterRequest: MailRequest = {
     page: '/',
 };
 
+const doubtfulRequests = [
+    {
+        name: 'Twijfelachtig',
+        values: {
+            request: { ...contactRequest, box: RequestBox.Doubtful },
+        },
+    },
+];
+
 export const alertSamples: AlertSamples = {
     [AlertKind.OrderNew]: [
         { name: usual, values: { order: inventShopOrder() } },
@@ -114,6 +123,7 @@ export const alertSamples: AlertSamples = {
             values: {
                 order: inventShopOrder({
                     heldUntil: '2027-01-09T11:20:00.000Z',
+                    openCents: 2830,
                     paidCents: 0,
                     payments: [],
                     payState: PayState.ToPay,
@@ -261,6 +271,13 @@ export const alertSamples: AlertSamples = {
     ],
     [AlertKind.PointsFailed]: [
         { name: usual, values: { ...order, booking: PointsKind.Earned } },
+        {
+            name: 'Bij een klant',
+            values: {
+                booking: PointsKind.Expired,
+                customerId: customer.customerId,
+            },
+        },
     ],
     [AlertKind.PointsSkipped]: [
         { name: usual, values: { ...order, booking: PointsKind.Redeemed } },
@@ -280,6 +297,21 @@ export const alertSamples: AlertSamples = {
     [AlertKind.RequestNew]: [
         { name: 'Contact', values: { request: contactRequest } },
         { name: 'Catering', values: { request: cateringRequest } },
+        ...doubtfulRequests,
+        {
+            name: 'Lang bericht',
+            values: {
+                request: {
+                    ...contactRequest,
+                    answers: [
+                        {
+                            label: 'Bericht',
+                            value: 'Een lang bericht. '.repeat(250).trim(),
+                        },
+                    ],
+                },
+            },
+        },
     ],
     [AlertKind.ReviewNew]: [
         {
@@ -426,6 +458,16 @@ export const alertSamples: AlertSamples = {
             values: { ...check, alert: AlertKind.PreorderNoLimit },
         },
     ],
+    [AlertKind.PublishRefused]: [
+        {
+            name: 'Niet online gezet',
+            values: {
+                ...check,
+                alert: AlertKind.PublishRefused,
+                reason: 'Dit kan nog niet op de site. Er ontbreekt nog: een prijs.',
+            },
+        },
+    ],
     [AlertKind.KeysUnreadable]: [
         {
             name: 'Sleutel geweigerd',
@@ -538,15 +580,10 @@ for (const alert of Object.values(AlertKind)) {
 
 export const shopSamples: Samples<MailOrSmsKind> = {
     ...mailSamples,
-    [MessageKind.ShopFormNew]: alertSamples[AlertKind.RequestNew],
-    [MessageKind.ShopFormDoubtful]: [
-        {
-            name: usual,
-            values: {
-                request: { ...contactRequest, box: RequestBox.Doubtful },
-            },
-        },
-    ],
+    [MessageKind.ShopFormNew]: alertSamples[AlertKind.RequestNew].filter(
+        ({ values }) => values.request.box === RequestBox.Active,
+    ),
+    [MessageKind.ShopFormDoubtful]: doubtfulRequests,
     [MessageKind.ShopFormNewsletter]: [
         { name: usual, values: { request: newsletterRequest } },
         {

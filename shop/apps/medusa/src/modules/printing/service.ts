@@ -202,12 +202,11 @@ export class PrintingService extends MedusaService({
         });
     }
 
-    async findNextJob(stationId: string): Promise<JobRow | null> {
-        const [job] = await this.listPrintJobs(
+    listQueuedJobs(stationId: string, atMost: number): Promise<JobRow[]> {
+        return this.listPrintJobs(
             { state: JobState.Queued, station_id: stationId },
-            { order: OLDEST_FIRST, take: 1 },
+            { order: OLDEST_FIRST, take: atMost },
         );
-        return job ?? null;
     }
 
     async expireJobs(now: Date): Promise<void> {

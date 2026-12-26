@@ -145,21 +145,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the same moments and times as `assets/scripts/motion/details.ts` and `count-up.ts`
   - Tests: `count-up.test.ts`: Dutch thousands, zero, text around the number
 
-- [ ] **P05-T016 [P] Movements of food drawings**
+- [x] **P05-T016 [P] Movements of food drawings**
   - Files: `apps/web/src/components/drawings/motions/` for burger, stacked-burger, pizza, cut-pizza, heart-pizza, points-pizza, wrap, wheat, plate, platter, round-dish, served-dish, dinner, cloche, grill, butcher, `apps/web/src/app/(site)/onderdelen/examples/food-drawings.tsx`
   - Does: `enter` and `hover` of each, with the values of `assets/scripts/motion/drawings`
   - Lines: `SC-013`
   - Waits for: P05-T012, P05-T014
   - Done when: each looks as today on entering and on hover; a repeating one stops within 5 seconds
 
-- [ ] **P05-T017 [P] Movements of order drawings**
+- [x] **P05-T017 [P] Movements of order drawings**
   - Files: `apps/web/src/components/drawings/motions/` for bag, takeaway, parcel, groceries, coin, coins, card, clock, calendar, cookie, menu-screen, `apps/web/src/app/(site)/onderdelen/examples/order-drawings.tsx`
   - Does: the same
   - Lines: `SC-013`
   - Waits for: P05-T012, P05-T014
   - Done when: as T016
 
-- [ ] **P05-T018 [P] Movements of drawings of people and contact**
+- [x] **P05-T018 [P] Movements of drawings of people and contact**
   - Files: `apps/web/src/components/drawings/motions/` for envelope, phone, receiver, chat, route, lock, house, heart, birthday, gathering, review, `apps/web/src/app/(site)/onderdelen/examples/people-drawings.tsx`
   - Does: the same
   - Lines: `SC-013`

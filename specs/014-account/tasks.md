@@ -38,13 +38,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T003, P14-T004, P04-T002
   - Done when: scenarios 1.1 to 1.3 have tests, and an unknown address gives no other answer or time
-- [ ] **P14-T006** Make signing in with a password.
+- [x] **P14-T006** Make signing in with a password.
   - Files: `apps/medusa/src/workflows/account/sign-in-with-password.ts`, `sign-in-with-password.test.ts`, `apps/medusa/src/api/store/shop/account/sign-in/route.ts`
   - Holds: first `emailpass`, then `old-password`; after a good old password the new hash is saved and the old identity removed, in one workflow with undo; the two limits count only wrong tries, once per try; spaces at both ends of a password are taken off here and when a password is chosen, as WordPress does, so an old habit keeps working
   - Lines: Passwords, FR-028
   - Waits for: P14-T001, P14-T003
   - Done when: scenarios 1.4 and 1.5 have tests, and a crash after saving the new hash leaves an account that opens with the same password
-- [ ] **P14-T007** Make signing in with Google, connecting and disconnecting.
+- [x] **P14-T007** Make signing in with Google, connecting and disconnecting.
   - Files: `apps/medusa/src/workflows/account/google.ts`, `google.test.ts`, `apps/medusa/src/api/store/shop/account/google/start/route.ts`, `google/finish/route.ts`, `google/disconnect/route.ts`
   - Holds: `sign-in-with-google`, `connect-google` and `disconnect-google`; Medusa's provider and `validateAuthCallbackWorkflow`; the purpose (sign in or connect) stays with the state; our own fixed return address; the rules for a confirmed and an unconfirmed address; a Google account of somebody else is refused; the limit; every fault as one of our codes; before going to Google it asks `mayLeave("google-sign-in")`, which the mode `test` allows
   - Lines: FR-028
@@ -56,13 +56,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028, Passwords
   - Waits for: P14-T001, P14-T003, P14-T004
   - Done when: the scenarios of story 2 have tests for a customer with a new password, an old one and none
-- [ ] **P14-T009** Make changing the email address, with undo.
+- [x] **P14-T009** Make changing the email address, with undo.
   - Files: `apps/medusa/src/workflows/account/email-change.ts`, `email-undo.ts`, `email-change.test.ts`, `email-undo.test.ts`, `apps/medusa/src/api/store/shop/account/email/route.ts`, `email/confirm/route.ts`, `email/undo/route.ts`
   - Holds: `ask-email-change`, `confirm-email-change` and `undo-email-change`; current password when there is one; Medusa's `updateCustomersWorkflow` for the customer; first the mail `email_change_notice` to the old address, then `email_change_confirm` to the new; customer, `emailpass`, `sign-in-link` identity and confirmed address change together; only the newest request counts; undo ends open links made since, signs out everywhere, removes the password and Google, and gives a link for a new password; the mail `email_changed` after an undo; the alert `email_by_hand` when it cannot be put back
   - Lines: FR-028
   - Waits for: P14-T003, P14-T004, P14-T008
   - Done when: the six scenarios of story 3 have tests
-- [ ] **P14-T010** Write the rules for the addresses of this part.
+- [x] **P14-T010** Write the rules for the addresses of this part.
   - Files: `apps/medusa/src/api/rules/account.ts` (made empty by P03), `account.test.ts`
   - Holds: per address: method, whether it needs `requireCustomer`, and its limit by name from `packages/shared`
   - Lines: FR-028, FR-029
@@ -122,7 +122,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T005, P14-T006, P14-T017, P05-T006
   - Done when: every state of the table "Sign in" can be seen, and nothing typed is lost after a refusal
-- [ ] **P14-T019** Build the page after a link.
+- [x] **P14-T019** Build the page after a link.
   - Files: `apps/web/src/features/account/link/link-page.tsx`, `link-cookie.ts`, `actions.ts`, `link-cookie.test.ts`, `apps/web/src/app/(site)/account/link/page.tsx`, `apps/web/src/app/(site)/account/link/open/route.ts`
   - Holds: the code from the address into the cookie `__Host-mino_account_link` and on to a clean address, for the names `mino_auth`, `mino_email_link` and `mino_email_undo` of new and old mails; `no-referrer`, no cache; one page for the kinds sign in, new account, new address, undo and privacy; block `signup-01` for a new account
   - Lines: FR-028
@@ -134,13 +134,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T008, P14-T017
   - Done when: an old link from WordPress shows the form with the reason, and a password manager offers to save the new password with the right address
-- [ ] **P14-T021** Build going to Google and coming back.
+- [x] **P14-T021** Build going to Google and coming back.
   - Files: `apps/web/src/features/account/google/google-button.tsx`, `actions.ts`, `state-cookie.ts`, `state-cookie.test.ts`, `apps/web/src/app/(site)/account/google/route.ts`
   - Holds: Google's own rules for the look of the button in our style, with the logo `google-colors` of P05; the state in the cookie `__Host-mino_google_state` for 20 minutes, compared at return; no measuring on this address; back to the right page with the text
   - Lines: FR-028
   - Waits for: P14-T007, P14-T018
   - Done when: a return without the cookie signs nobody in, and stopping at Google gives the text
-- [ ] **P14-T022** Write the browser tests for signing in.
+- [x] **P14-T022** Write the browser tests for signing in.
   - Files: `tests/e2e/account/sign-in.spec.ts`, `password.spec.ts`, `email-change.spec.ts`, `account-page.ts`
   - Holds: stories 1, 2 and 3 except the parts at Google itself; keyboard only once; two browsers for "signed out everywhere"
   - Lines: FR-028, Passwords
@@ -172,13 +172,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T017, P11-T015
   - Done when: search, kind and page work together and stay after a reload
-- [ ] **P14-T027** Build the details page.
+- [x] **P14-T027** Build the details page.
   - Files: `apps/web/src/features/account/details/details-form.tsx`, `password-form.tsx`, `google-connection.tsx`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/bewerken/page.tsx`
   - Holds: the parts of the table "Details", also "Wachtwoord vergeten? Stuur een link per e-mail" under the three password fields; the sign of the owner of the form; keeping what was typed
   - Lines: FR-028, FR-029
   - Waits for: P14-T007, P14-T008, P14-T009, P14-T011, P14-T017, P14-T028
   - Done when: each error stands under its own field, is read by a screen reader, and nothing typed is lost
-- [ ] **P14-T028** [P] Build the addresses.
+- [x] **P14-T028** [P] Build the addresses.
   - Files: `apps/web/src/features/account/addresses/address-form.tsx`, `address-fields.tsx`, `address-card.tsx`, `street-number.ts`, `street-number.test.ts`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/adres/page.tsx`
   - Holds: ID, label, first and last name, company, postcode, street, house number, place, phone and default, kept in Medusa's own address fields; searching by postcode; splitting a street that the browser filled in; removing with the question in the card
   - Lines: Address of a customer; Address by postcode; FR-029
@@ -190,13 +190,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Preferred pickup time in the account, chosen beforehand at the checkout; FR-029
   - Waits for: P14-T012, P14-T017, P11-T033, P22-T013
   - Done when: every answer of the newsletter can be seen, and the choices are right after a reload
-- [ ] **P14-T030** [P] Build ordering again on the site.
+- [x] **P14-T030** [P] Build ordering again on the site.
   - Files: `apps/web/src/features/order-again/order-again-button.tsx`, `index.ts`, `actions.ts`, `result-messages.ts`, `result-messages.test.ts`, `apps/web/src/app/(site)/account/opnieuw/route.ts`
   - Holds: `OrderAgainButton` for the account and the private page; the address for mails; the origin `reorder_link` for an order from a link; the messages stay until they are closed; then the cart
   - Lines: FR-029
   - Waits for: P14-T014, P12-T012
   - Done when: each row of the table "Ordering again" has its text in the test, with links to dish and package
-- [ ] **P14-T031** [P] Build asking a copy and removing the account.
+- [x] **P14-T031** [P] Build asking a copy and removing the account.
   - Files: `apps/web/src/features/account/privacy/own-data.tsx`, `actions.ts`
   - Holds: Alert Dialog before asking to remove, with what stays and why; "Er loopt nog een bestelling. We verwijderen je account zodra die klaar is."
   - Lines: FR-029
@@ -217,7 +217,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
 
 ## Added after the contracts were settled
 
-- [ ] **P14-T034** Make an account for an order that asked for one.
+- [x] **P14-T034** Make an account for an order that asked for one.
   - Files: `apps/medusa/src/workflows/account/make-account-from-order.ts`, `make-account-from-order.test.ts`, `apps/medusa/src/subscribers/account/order-received.ts`, `apps/medusa/src/jobs/order-accounts.ts`
   - Holds: the table "An account for an order that asked for one" of the plan; only at `shop.order.received`, or by the job `order-accounts` when that event got lost, for an order with the mark "wants an account" and without a customer; `finish-sign-in`'s own step for a new account, without signing anyone in; the link of T004; only the mail `sign_in_link_checkout` and never `account_created` next to it; the alert `account_new`; the mail counts in "Account mail total"; "Register ip" does not count here, because no visitor asks
   - Lines: FR-028, FR-029
@@ -229,7 +229,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T017, P14-T029
   - Done when: yes, no, leaving without an answer and a refusal can be seen; after "no" the hearts, orders and other choices are unchanged and no dish warns
-- [ ] **P14-T036** [P] Keep the old account addresses working.
+- [x] **P14-T036** [P] Keep the old account addresses working.
   - Files: `apps/web/src/app/(site)/account/orders/route.ts`, `apps/web/src/app/(site)/account/lost-password/route.ts`, `apps/web/src/app/(site)/account/view-order/[number]/route.ts`, `apps/web/src/app/(site)/account/edit-account/route.ts`, `apps/web/src/app/(site)/account/edit-address/[[...kind]]/route.ts`, `apps/web/src/app/(site)/account/customer-logout/page.tsx`, `apps/web/src/app/wp-admin/admin-post.php/route.ts`, `apps/web/src/features/account/frame/old-addresses.ts`, `old-addresses.test.ts`
   - Holds: one permanent step to `/account/wachtwoord-vergeten/` with its parameters, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/` and `/account/adres/`; signing out only after a press; `admin-post.php` answers only `action=mino_reorder` with number and key, which goes to `/account/opnieuw/`, and gives 404 for everything else
   - Lines: FR-029

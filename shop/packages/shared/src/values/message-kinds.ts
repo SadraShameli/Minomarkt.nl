@@ -125,6 +125,7 @@ export const AlertKind = {
     ChatRenumbered: 'chat_renumbered',
     DishNoVat: 'dish_no_vat',
     PreorderNoLimit: 'preorder_no_limit',
+    PublishRefused: 'publish_refused',
     KeysUnreadable: 'keys_unreadable',
     MailboxConfirm: 'mailbox_confirm',
     MailboxChanged: 'mailbox_changed',

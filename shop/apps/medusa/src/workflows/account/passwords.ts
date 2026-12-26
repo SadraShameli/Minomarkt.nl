@@ -3,9 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {
-    createStep,
     createWorkflow,
-    StepResponse,
     transform,
     type WorkflowData,
     WorkflowResponse,
@@ -24,6 +22,12 @@ import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
+import { noteConfirmedAddress } from './confirmed-address.ts';
+import {
+    type AccountContact,
+    readContact,
+    readContactOfLink,
+} from './contact.ts';
 import { endSessions, startSession } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import {
@@ -32,20 +36,13 @@ import {
     useOneTimeLink,
 } from './one-time-links.ts';
 import {
+    findPassword,
     requireNewPassword,
-    requirePassword,
     savePassword,
 } from './password-identity.ts';
 
-interface Account {
-    readonly customerId: string;
-    readonly email: string;
-    readonly firstName: string;
-    readonly name: string;
-}
-
 interface NewPassword {
-    readonly account: Account;
+    readonly account: AccountContact;
     readonly password: string;
     readonly staySignedIn: boolean;
 }
@@ -59,28 +56,9 @@ interface AskedChange extends ChangePasswordInput {
     readonly staySignedIn: boolean;
 }
 
-export async function readContact(
-    scope: MedusaContainer,
-    customerId: string,
-): Promise<Account> {
-    const [customer] = await scope
-        .resolve(Modules.CUSTOMER)
-        .listCustomers({ has_account: true, id: customerId }, { take: 1 });
-    if (!customer) {
-        return throwProblem(ProblemCode.NotFound, {});
-    }
-    const { email, first_name, last_name } = customer;
-    return {
-        customerId,
-        email: cleanAddress(email),
-        firstName: first_name ?? '',
-        name: [first_name, last_name].filter(Boolean).join(' '),
-    };
-}
-
 const sendPasswordLink = createWorkflow(
     'ask-password-link',
-    (account: WorkflowData<Account>) => {
+    (account: WorkflowData<AccountContact>) => {
         const link = makeOneTimeLink({
             kind: LinkKind.SetPassword,
             subject: account.customerId,
@@ -119,28 +97,6 @@ export async function askPasswordLink(
     }
 }
 
-const confirmByPasswordLink = createStep(
-    'confirm-address-by-password-link',
-    async ({ customerId, email }: Account, { container }) => {
-        const before = await container
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .changeProfile(customerId, { confirmed_email: email });
-        return new StepResponse(undefined, {
-            confirmedEmail: before.confirmed_email,
-            customerId,
-        });
-    },
-    async (undo, { container }) => {
-        if (undo) {
-            await container
-                .resolve<PeopleService>(PEOPLE_MODULE)
-                .changeProfile(undo.customerId, {
-                    confirmed_email: undo.confirmedEmail,
-                });
-        }
-    },
-);
-
 function replacePassword(
     input: WorkflowData<NewPassword>,
 ): WorkflowData<Session> {
@@ -153,9 +109,9 @@ function replacePassword(
     );
     endOpenLinks(
         transform({ input }, ({ input: { account } }) => ({
-            customerId: account.customerId,
             kinds: [LinkKind.SetPassword],
             since: null,
+            subjects: [account.customerId],
         })),
     );
     endSessions(input.account.customerId);
@@ -180,7 +136,12 @@ const setByLink = createWorkflow(
             code: input.code,
             kind: LinkKind.SetPassword,
         });
-        confirmByPasswordLink(input.account);
+        noteConfirmedAddress(
+            transform({ input }, ({ input: { account } }) => ({
+                customerId: account.customerId,
+                email: account.email,
+            })),
+        );
         const session = replacePassword(
             transform({ input }, ({ input: { account, password } }) => ({
                 account,
@@ -215,17 +176,14 @@ export async function setPassword(
     { code, password: typed }: SetPasswordInput,
 ): Promise<Session> {
     const password = requireNewPassword(typed);
-    const { kind, subject, target } = await scope
+    const link = await scope
         .resolve<PeopleService>(PEOPLE_MODULE)
         .lookAtLink({ code });
-    if (kind !== LinkKind.SetPassword || subject === null) {
+    if (link.kind !== LinkKind.SetPassword) {
         return throwProblem(ProblemCode.LinkUnknown, {});
     }
-    return underAddressLocks(scope, [cleanAddress(target)], async () => {
-        const account = await readContact(scope, subject);
-        if (account.email !== cleanAddress(target)) {
-            throwProblem(ProblemCode.LinkUnknown, {});
-        }
+    return underAddressLocks(scope, [cleanAddress(link.target)], async () => {
+        const account = await readContactOfLink(scope, link);
         const { result } = await setByLink(scope).run({
             input: { account, code, password },
         });
@@ -241,11 +199,11 @@ const changeOwnPassword = createWorkflow(
 
 export async function requireOwnPassword(
     scope: MedusaContainer,
-    { customerId, email }: Pick<Account, 'customerId' | 'email'>,
+    { customerId, email }: Pick<AccountContact, 'customerId' | 'email'>,
     typed: string,
 ): Promise<void> {
-    const right = await requirePassword(scope, email, typed);
-    if (right.customerId !== customerId) {
+    const right = await findPassword(scope, email, typed);
+    if (right?.customerId !== customerId) {
         throwProblem(ProblemCode.WrongPassword, {});
     }
 }

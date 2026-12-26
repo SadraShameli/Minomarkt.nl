@@ -12,10 +12,10 @@ import { Enter } from '~/components/motion/enter';
 import { Parts } from '~/components/page/parts';
 import { buttonVariants } from '~/components/ui/button';
 import { type OrderAround, orderState } from '~/features/order';
-import { amountText } from '~/lib/dutch';
+import { amountText, dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
-import { longDateText, pickupDayText, pickupTimeText } from '../dates';
+import { pickupDayText, pickupTimeText } from '../dates';
 import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
 import { titleOfOrder } from '../frame/order-title';
 import { FOOD_ADDRESS } from '../frame/sections';
@@ -162,7 +162,7 @@ function LatestOrder({ around, beat, order }: OrderCardProps) {
                                       pickupTimeText(pickup),
                                       total,
                                   ]
-                                : [`Besteld op ${longDateText(placedAt)}`, total]
+                                : [`Besteld op ${dateText(placedAt)}`, total]
                         }
                     />
                 </p>

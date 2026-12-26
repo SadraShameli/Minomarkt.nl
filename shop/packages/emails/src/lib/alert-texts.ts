@@ -27,6 +27,7 @@ export type PaymentCheckValues = AlertValues<
 export type SetupValues = AlertValues<
     | typeof AlertKind.DishNoVat
     | typeof AlertKind.PreorderNoLimit
+    | typeof AlertKind.PublishRefused
     | typeof AlertKind.KeysUnreadable
 >;
 
@@ -95,7 +96,9 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
                     values.received
                         ? `Er kwam een betaling binnen voor bestelling #${values.number} die niet vanzelf past. Verwacht: ${amountText(values.expectedCents)}. Ontvangen: ${amountText(values.received.amountCents, values.received.currency)}.`
                         : `Mollie geeft geen antwoord over de betaling van ${amountText(values.expectedCents)} voor bestelling #${values.number}.`,
-                    'Controleer de betaling bij Mollie.',
+                    values.received
+                        ? 'Er is niets geboekt. Controleer de betaling bij Mollie en bel de klant.'
+                        : 'De afhaaltijd blijft bezet tot er antwoord is. Controleer de betaling bij Mollie.',
                 ],
             };
     }
@@ -117,6 +120,14 @@ export function setupText(values: SetupValues): AlertText {
                 paragraphs: [
                     `${values.name} is een pre-order zonder voorraad, dus er is geen maximum.`,
                     'Vul bij het gerecht in hoeveel je er kunt maken.',
+                ],
+            };
+        case AlertKind.PublishRefused:
+            return {
+                title: 'Niet online gezet',
+                paragraphs: [
+                    `${values.name} zou nu op de site komen, maar dat is niet gelukt. ${values.reason}`,
+                    'Los het op, dan komt het binnen een kwartier vanzelf online.',
                 ],
             };
         case AlertKind.KeysUnreadable:

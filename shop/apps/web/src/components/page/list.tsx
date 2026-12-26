@@ -1,7 +1,6 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useOffline } from 'next/offline';
 import {
     type ComponentProps,
     createContext,
@@ -93,8 +92,7 @@ export function List({
     const [isTyping, setTyping] = useState(false);
     const [isLate, setLate] = useState(false);
     const [good, setGood] = useState(children);
-    const isCutOff = useOffline() && isMoving;
-    const isGivenUp = isMoving && (isLate || isCutOff);
+    const isGivenUp = isMoving && isLate;
     if (!hasFailed && good !== children) {
         setGood(children);
     }
@@ -177,12 +175,6 @@ export function List({
         }, LONGEST_WAIT);
         return () => window.clearTimeout(timer);
     }, [isMoving]);
-
-    useEffect(() => {
-        if (isCutOff) {
-            complain(NO_INTERNET);
-        }
-    }, [isCutOff]);
 
     return (
         <ListContext value={state}>

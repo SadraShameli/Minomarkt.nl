@@ -4,6 +4,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
     Modules,
+    ProductStatus,
 } from '@medusajs/framework/utils';
 import {
     createWorkflow,
@@ -25,6 +26,8 @@ import {
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 
 import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
+import { Availability } from '../../../infra/start-data/data/choices.ts';
+import { dishes, PublishState } from '../../../infra/start-data/data/dishes.ts';
 import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
 import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
 import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
@@ -137,6 +140,7 @@ export async function inventDish(
             products: [
                 {
                     title: 'Soep',
+                    status: ProductStatus.PUBLISHED,
                     shipping_profile_id: await readId(
                         scope,
                         'shipping_profile',
@@ -165,6 +169,29 @@ export async function inventDish(
         },
     ]);
     return { productId, variantId: result[0]?.variants[0]?.id ?? '' };
+}
+
+export async function findStartDishes(
+    scope: MedusaContainer,
+    amount: number,
+): Promise<string[]> {
+    const wanted = dishes
+        .filter(
+            ({ availability, preorder, state, stock }) =>
+                availability === Availability.On &&
+                preorder === null &&
+                state === PublishState.Published &&
+                stock === null,
+        )
+        .slice(0, amount)
+        .map(({ address }) => address);
+    const products = await scope
+        .resolve(Modules.PRODUCT)
+        .listProducts({ handle: wanted }, { select: ['id'] });
+    if (products.length !== amount) {
+        throw new Error('The start data has too few dishes to order.');
+    }
+    return products.map(({ id }) => id);
 }
 
 export async function inventStaff(

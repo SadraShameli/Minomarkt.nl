@@ -21,12 +21,16 @@ import {
     ORDER,
 } from '../staff-orders/invent-facts.ts';
 
-const { clear, report } = vi.hoisted(() => ({
+const { clear, move, report } = vi.hoisted(() => ({
     clear: vi.fn(),
+    move: vi.fn(),
     report: vi.fn(),
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('../../../src/workflows/telegram/move-chat.ts', () => ({
+    moveChat: () => ({ run: move }),
+}));
 vi.mock('../../../src/telegram/connection.ts', () => ({
     connectBot: vi.fn(),
 }));
@@ -68,7 +72,11 @@ let cards: Card[];
 let refuse: (
     method: string,
     payload: object,
-) => { description: string; error_code: number } | null;
+) => {
+    description: string;
+    error_code: number;
+    parameters?: object;
+} | null;
 
 const telegram = {
     createTelegramCards: async (card: Omit<Card, 'id'>) => {
@@ -258,6 +266,19 @@ describe('a chat with trouble', () => {
         expect(report).toHaveBeenCalledExactlyOnceWith({
             input: { bot: 'kitchen', chat: '-100' },
         });
+    });
+
+    it('with a new number is changed, and tried again', async () => {
+        refuse = () => ({
+            description: 'Bad Request: group chat was upgraded',
+            error_code: 400,
+            parameters: { migrate_to_chat_id: -200 },
+        });
+        expect(await sync()).toBe(1);
+        expect(move).toHaveBeenCalledExactlyOnceWith({
+            input: { bot: 'kitchen', from: '-100', to: '-200' },
+        });
+        expect(report).not.toHaveBeenCalled();
     });
 
     it('takes the mark away when it works again', async () => {

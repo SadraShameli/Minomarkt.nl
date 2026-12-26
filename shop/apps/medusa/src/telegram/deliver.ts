@@ -69,6 +69,11 @@ async function isScreen(
     );
 }
 
+export async function isOnScreen(context: ShopContext): Promise<boolean> {
+    const source = sourceOf(context);
+    return source !== null && isScreen(context, source);
+}
+
 async function remember(
     { shop }: ShopContext,
     chat: number,

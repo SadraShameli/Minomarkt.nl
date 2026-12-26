@@ -15,6 +15,7 @@ import type { PointsService } from '../../modules/points/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { readOrdersToClaim } from './claim-orders.ts';
 import { isConfirmed } from './email-address.ts';
+import { GOOGLE_PROVIDER } from './move-identities.ts';
 import { PASSWORD_PROVIDER, readIdentitiesOf } from './password-identity.ts';
 import { type OwnOrder, readOwnOrders, readViews } from './read-orders.ts';
 import { readMessages } from './save-messages.ts';
@@ -22,7 +23,6 @@ import { keepOffered, readOfferedTimes } from './save-pickup-time.ts';
 
 const LAST_ORDERS = 3;
 const MINUTES_OF_PATIENCE = 4 * 60;
-const GOOGLE_PROVIDER = 'google';
 
 const IN_THE_KITCHEN: readonly OrderState[] = [
     OrderState.Received,

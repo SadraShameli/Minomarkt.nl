@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 
 import { PasswordPage } from '~/features/account/password/password-page';
+import {
+    UNDO_PARAMETER,
+    undoneText,
+} from '~/features/account/password/undone';
 
 const OLD_KEY = 'key';
 
@@ -18,7 +22,12 @@ interface ForgottenPasswordPageProps {
 export default async function ForgottenPasswordPage({
     searchParams,
 }: ForgottenPasswordPageProps) {
-    const hasOldLink = (await searchParams)[OLD_KEY] !== undefined;
+    const asked = await searchParams;
 
-    return <PasswordPage hasOldLink={hasOldLink} />;
+    return (
+        <PasswordPage
+            hasOldLink={asked[OLD_KEY] !== undefined}
+            undone={undoneText(asked[UNDO_PARAMETER])}
+        />
+    );
 }

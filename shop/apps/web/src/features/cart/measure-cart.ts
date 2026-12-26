@@ -1,0 +1,82 @@
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
+
+import {
+    cartItems,
+    measureAddToCart,
+    measureCouponApplied,
+    measureCouponRejected,
+    measureOrderedAgain,
+    measureRemoveFromCart,
+    measureViewCart,
+} from '~/features/measuring';
+
+import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
+
+const MEASURED_CHANGES: readonly WishKind[] = [
+    WishKind.AddDish,
+    WishKind.AddPackage,
+    WishKind.ChangeLine,
+    WishKind.ChangePackage,
+    WishKind.RemoveLine,
+    WishKind.RemovePackage,
+    WishKind.Restore,
+];
+
+function isDiscount(wish: CartWish): boolean {
+    return (
+        wish.kind === WishKind.AddCoupon ||
+        (wish.kind === WishKind.SetPoints && wish.points > 0)
+    );
+}
+
+function itemsById(cart: CartView | null): Map<string, MeasuredItem> {
+    const items = new Map<string, MeasuredItem>();
+    for (const item of cart === null ? [] : cartItems(cart)) {
+        const quantity = items.get(item.googleId)?.quantity ?? 0;
+        items.set(item.googleId, {
+            ...item,
+            quantity: quantity + item.quantity,
+        });
+    }
+    return items;
+}
+
+function increase(
+    from: ReadonlyMap<string, MeasuredItem>,
+    to: ReadonlyMap<string, MeasuredItem>,
+): MeasuredItem[] {
+    return [...to.values()]
+        .map((item) => ({
+            ...item,
+            quantity:
+                item.quantity - (from.get(item.googleId)?.quantity ?? 0),
+        }))
+        .filter(({ quantity }) => quantity > 0);
+}
+
+export function measureCartEvent({
+    after,
+    before,
+    problem,
+    wish,
+}: CartEvent): void {
+    if (isDiscount(wish)) {
+        const measure =
+            problem === null ? measureCouponApplied : measureCouponRejected;
+        measure();
+        return;
+    }
+    if (problem !== null || !MEASURED_CHANGES.includes(wish.kind)) {
+        return;
+    }
+    const former = itemsById(before);
+    const present = itemsById(after);
+    measureAddToCart(increase(former, present));
+    measureRemoveFromCart(increase(present, former));
+}
+
+export function measureCartPage(cart: CartView): void {
+    measureViewCart(cart);
+    measureOrderedAgain(cart);
+}

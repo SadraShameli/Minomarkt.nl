@@ -24,7 +24,12 @@ export {
     measureViewCart,
     measureViewItem,
 } from './events';
-export { flashCookie, measureFlash, measureOrderedAgain } from './flash';
+export {
+    type AddedPieces,
+    flashCookie,
+    measureFlash,
+    measureOrderedAgain,
+} from './flash';
 export {
     cartItems,
     cartLineItem,
@@ -44,3 +49,4 @@ export {
 } from './page-types';
 export { isPrivateAddress, openPrivatePage } from './private-address';
 export { measureTypedWord } from './search-words';
+export { TagManager } from './tag-manager';

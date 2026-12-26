@@ -99,7 +99,7 @@ async function requireConfirmed(
         throwProblem(
             way === SignInWay.Google
                 ? ProblemCode.AddressInUse
-                : ProblemCode.WrongPassword,
+                : ProblemCode.SignInFailed,
             {},
         );
     }
@@ -126,7 +126,7 @@ export async function findAccount(
         await requireConfirmed(scope, customerId, input);
     }
     return customerId === null && way === SignInWay.Password
-        ? throwProblem(ProblemCode.WrongPassword, {})
+        ? throwProblem(ProblemCode.SignInFailed, {})
         : { customerId, isLinked: false };
 }
 
@@ -158,7 +158,7 @@ const countNewAccount = createStep(
     },
 );
 
-const keepProfile = createStep(
+export const keepProfile = createStep(
     'keep-profile-of-sign-in',
     async (
         {
@@ -190,6 +190,31 @@ const keepProfile = createStep(
                 .resolve<PeopleService>(PEOPLE_MODULE)
                 .changeProfile(undo.customerId, {
                     confirmed_email: undo.confirmedEmail,
+                });
+        }
+    },
+);
+
+const noteSignInStep = createStep(
+    'note-sign-in-of-customer',
+    async (customerId: string, { container }) => {
+        const before = await container
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .changeProfile(customerId, { last_sign_in_at: new Date() });
+        return new StepResponse(undefined, {
+            customerId,
+            lastSignInAt: before.last_sign_in_at?.toISOString() ?? null,
+        });
+    },
+    async (undo, { container }) => {
+        if (undo) {
+            await container
+                .resolve<PeopleService>(PEOPLE_MODULE)
+                .changeProfile(undo.customerId, {
+                    last_sign_in_at:
+                        undo.lastSignInAt === null
+                            ? null
+                            : new Date(undo.lastSignInAt),
                 });
         }
     },
@@ -282,6 +307,7 @@ export const finishSignIn = createWorkflow(
                 })),
             );
         });
+        noteSignInStep(customerId);
         const session = startSession({
             customerId,
             staySignedIn: input.staySignedIn,

@@ -24,6 +24,10 @@ vi.mock('../../../../../src/modules/staff/access/log.ts', () => ({
 vi.mock('../../../../../src/modules/staff/access/require-staff.ts', () => ({
     requireStaff: async () => ({ id: 'staff_1', role: Role.Staff }),
 }));
+vi.mock(
+    '../../../../../src/workflows/customers/read/account-details.ts',
+    () => ({ readAccountDetails: vi.fn() }),
+);
 vi.mock('../../../../../src/workflows/customers/read/find-people.ts', () => ({
     findPeople: calls.findPeople,
 }));

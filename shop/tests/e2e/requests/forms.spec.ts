@@ -1,18 +1,23 @@
+import { randomInt } from 'node:crypto';
+
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
 import { FlowTag } from '../../flows.ts';
+import { keepInside } from '../fixtures/borders.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     fillContact,
     fillTrap,
+    forgetSharedLimits,
     formWith,
     inDays,
     inventEmail,
     inventName,
     NO_SCRIPT_REST_MS,
+    openList,
     sendContact,
 } from './requests.ts';
 
@@ -59,6 +64,9 @@ test('1.4 a date of today is refused, tomorrow can be chosen by keyboard', async
     await expect(form.getByText('Kies een datum vanaf morgen.')).toBeVisible();
     await date.fill('');
     await date.press('ArrowDown');
+    await expect(
+        page.getByRole('dialog', { name: 'Datum' }).locator('td button:focus'),
+    ).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(date).toHaveValue(inDays(1));
     await expect(date).toBeFocused();
@@ -80,7 +88,7 @@ test(
         await expect(
             page.getByText('We bellen je zo snel mogelijk.'),
         ).toBeVisible();
-        await staffPage.goto('/app/aanvragen');
+        await openList(staffPage, { words: name });
         await expect(staffPage.getByText(name)).toBeVisible();
     },
 );
@@ -90,6 +98,7 @@ test(
     { tag: FlowTag.Forms },
     async ({ messages, page }) => {
         const email = inventEmail();
+        await forgetSharedLimits();
         await sendContact(page, { email, name: inventName() });
         await expect(
             page.getByRole('status').filter({ hasText: 'Bedankt!' }),
@@ -147,7 +156,7 @@ test('2.1 a filled trap gives the normal thanks, and lands in spam', async ({
         .getByRole('button', { name: 'Versturen' })
         .click();
     await expect(page.getByText('Bedankt!')).toBeVisible();
-    await ownerPage.goto('/app/aanvragen?view=spam');
+    await openList(ownerPage, { view: 'spam', words: name });
     await expect(ownerPage.getByText(name)).toBeVisible();
 });
 
@@ -157,13 +166,12 @@ test('2.2 and 3.2 a request without a proof is checked, until a valid one comes'
     page,
 }) => {
     const content = { email: inventEmail(), name: inventName() };
-    const words = encodeURIComponent(content.name);
     await page.route('**/api/requests/challenge', (route) => route.abort());
     await sendContact(page, content);
-    await ownerPage.goto(`/app/aanvragen?view=doubtful&words=${words}`);
+    await openList(ownerPage, { view: 'doubtful', words: content.name });
     await expect(ownerPage.getByText(content.name)).toBeVisible();
     await sendContact(await newVisitor(), content);
-    await ownerPage.goto(`/app/aanvragen?words=${words}`);
+    await openList(ownerPage, { words: content.name });
     await expect(ownerPage.getByText(content.name)).toHaveCount(1);
 });
 
@@ -173,7 +181,6 @@ test('3.3 a valid request after spam is a new one', async ({
     page,
 }) => {
     const content = { email: inventEmail(), name: inventName() };
-    const words = encodeURIComponent(content.name);
     await fillContact(page, content);
     await fillTrap(page);
     await formWith(page, 'Versturen')
@@ -182,7 +189,7 @@ test('3.3 a valid request after spam is a new one', async ({
     await expect(page.getByText('Bedankt!')).toBeVisible();
     await sendContact(await newVisitor(), content);
     for (const view of ['spam', 'inbox']) {
-        await ownerPage.goto(`/app/aanvragen?view=${view}&words=${words}`);
+        await openList(ownerPage, { view, words: content.name });
         await expect(ownerPage.getByText(content.name)).toHaveCount(1);
     }
 });
@@ -195,9 +202,7 @@ test('3.1 the same message twice stays one request', async ({
     const content = { email: inventEmail(), name: inventName() };
     await sendContact(page, content);
     await sendContact(await newVisitor(), content);
-    await staffPage.goto(
-        `/app/aanvragen?words=${encodeURIComponent(content.name)}`,
-    );
+    await openList(staffPage, { words: content.name });
     await expect(staffPage.getByText(content.name)).toHaveCount(1);
 });
 
@@ -239,29 +244,55 @@ test.describe('without scripts', () => {
         ).toBeVisible();
         await expect(form.getByLabel('Bericht')).toHaveValue('Blijft staan');
     });
+});
 
-    test('2.4 a plain text goes to the inbox, one with a link is checked', async ({
-        ownerPage,
-        page,
-    }) => {
-        const plain = inventName();
-        const linked = inventName();
-        for (const [name, message] of [
-            [plain, 'Zijn jullie open?'],
-            [linked, 'Kijk op www.example.test'],
-        ] as const) {
-            await fillContact(page, { message, name });
-            await page.waitForTimeout(NO_SCRIPT_REST_MS);
-            await formWith(page, 'Versturen')
-                .getByRole('button', { name: 'Versturen' })
-                .click();
-            await expect(page.getByText('Bedankt!')).toBeVisible();
-        }
-        await ownerPage.goto('/app/aanvragen');
-        await expect(ownerPage.getByText(plain)).toBeVisible();
-        await ownerPage.goto('/app/aanvragen?view=doubtful');
-        await expect(ownerPage.getByText(linked)).toBeVisible();
-    });
+test('2.4 without scripts a plain text goes to the inbox, one with a link is checked', async ({
+    browser,
+    ownerPage,
+}) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const refused = await keepInside(
+        context,
+        `10.22.${randomInt(1, 255)}.${randomInt(1, 255)}`,
+    );
+    const page = await context.newPage();
+    const plain = inventName();
+    const linked = inventName();
+    for (const [name, message] of [
+        [plain, 'Zijn jullie open?'],
+        [linked, 'Kijk op www.example.test'],
+    ] as const) {
+        await fillContact(page, { message, name });
+        await page.waitForTimeout(NO_SCRIPT_REST_MS);
+        await formWith(page, 'Versturen')
+            .getByRole('button', { name: 'Versturen' })
+            .click();
+        await expect(page.getByText('Bedankt!')).toBeVisible();
+    }
+    await context.close();
+    expect(refused).toEqual([]);
+    await openList(ownerPage, { words: plain });
+    await expect(ownerPage.getByText(plain)).toBeVisible();
+    await openList(ownerPage, { view: 'doubtful', words: linked });
+    await expect(ownerPage.getByText(linked)).toBeVisible();
+});
+
+test('2.3 a proof counts once', async ({ newVisitor, ownerPage, page }) => {
+    const challenge = '**/api/requests/challenge';
+    const first = { email: inventEmail(), name: inventName() };
+    const second = { email: inventEmail(), name: inventName() };
+    const given = page.waitForResponse(challenge);
+    await sendContact(page, first);
+    const body = await (await given).text();
+    const visitor = await newVisitor();
+    await visitor.route(challenge, (route) =>
+        route.fulfill({ body, contentType: 'application/json' }),
+    );
+    await sendContact(visitor, second);
+    await openList(ownerPage, { words: first.name });
+    await expect(ownerPage.getByText(first.name)).toBeVisible();
+    await openList(ownerPage, { view: 'doubtful', words: second.name });
+    await expect(ownerPage.getByText(second.name)).toBeVisible();
 });
 
 test('2.5 the sixth form in 15 minutes is refused', async ({ page }) => {

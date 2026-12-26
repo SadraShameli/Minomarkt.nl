@@ -5,7 +5,8 @@ import { DepositMode } from '@minomarkt/shared/values/order';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DishWindow, ingredientsOf } from '~/features/dish/dish-window';
+import { DishWindow } from '~/features/dish/dish-window';
+import { ingredientsOf } from '~/features/dish/ingredients';
 import { OrderWindow } from '~/features/dish/order-window';
 import {
     type OrderActions,
@@ -25,7 +26,10 @@ vi.mock('~/components/problem-text/cart', () => ({
     cartProblemText: ({ code }: { readonly code: string }) => code,
 }));
 vi.mock('~/features/dish/stock-alert', () => ({ StockAlert: () => null }));
-vi.mock('~/features/measuring', () => ({}));
+vi.mock('~/features/measuring', () => ({
+    dishItem: vi.fn(),
+    measureViewItem: vi.fn(),
+}));
 vi.mock('~/features/menu/save-dish', () => ({ SaveDish: () => null }));
 vi.mock('~/features/menu/visitor', () => ({
     useVisitor: () => ({
@@ -47,6 +51,7 @@ const DISH = sampleDish('kapsalon', {
 
 const actions: OrderActions = {
     addDish,
+    addDishWithoutScripts: vi.fn(),
     addPackage: vi.fn(),
     amountOf: () => 0,
     changeDish: vi.fn(),

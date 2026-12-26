@@ -17,6 +17,7 @@ const DEFAULT_PROFILE = 'default';
 interface NewProduct {
     readonly handle?: string;
     readonly title: string;
+    readonly type_id?: string;
 }
 
 export async function freeHandle(
@@ -39,7 +40,7 @@ export async function freeHandle(
 
 const describeProduct = createStep(
     'describe-new-product',
-    async ({ handle, title }: NewProduct, { container }) => {
+    async ({ handle, title, type_id }: NewProduct, { container }) => {
         const [[store], [profile]] = await Promise.all([
             container.resolve(Modules.STORE).listStores(),
             container
@@ -57,6 +58,7 @@ const describeProduct = createStep(
             shipping_profile_id: profile.id,
             status: ProductStatus.DRAFT,
             title,
+            ...(type_id !== undefined && { type_id }),
             variants: [
                 {
                     manage_inventory: false,
