@@ -10,6 +10,7 @@ export const environment = createEnv({
     server: {
         ALTCHA_SECRET: z.string().min(32),
         DASHBOARD_ADDRESS: webAddress,
+        MEDUSA_PUBLISHABLE_KEY: z.string().min(1),
         MEDUSA_URL: webAddress,
         PAYLOAD_DATABASE_URL: z.url({ protocol: /^postgres(?:ql)?$/ }),
         PAYLOAD_SECRET: z.string().min(32),

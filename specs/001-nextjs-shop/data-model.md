@@ -28,9 +28,9 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Price and stock of a choice | Variant of one hidden product, "Keuzes" | Never shown, searched or sold by itself |
 | Package | Product of the type "pakket", with status, photo and address | Never a line in a cart; its dishes are. `metadata.google_id` as for a dish |
 | Stock | Inventory item and reservation | No number means unlimited: `manage_inventory` is off. "May go below zero" is Medusa's own `allow_backorder` on the variant. Reservations of choices have an `external_id`, never an order line id ([why](contracts/workflows.md#stock-of-choices)) |
-| Cart | Cart and line items | Our own notes in `metadata.shop` (schema `CartNotes`); `place-order` moves them to our tables and leaves the order's `metadata` empty. One line per dish with the same choices. The choices are in the line's `metadata.choices` (schema `LineChoices`), the package in `metadata.package` |
+| Cart | Cart and line items | Our own notes in `metadata.shop` (schema `CartNotes`); `place-order` moves them to our tables and leaves the order's `metadata` empty. One line per dish with the same choices. The choices are in the line's `metadata.choices` (schema `LineChoices`), the package in `metadata.package` (schema `PackageLine`), with the price rule and full contents of that copy from when it was added. `metadata.position` is the place of the line in the cart: a removed line leaves its number free, so it can come back there |
 | Discounts in a cart or order | Line adjustments, including VAT, in amounts of whole cents | `code` is filled only for a coupon. Points and package discounts have none, so Medusa does not count them as coupon use |
-| Deposit | Its own line, next to the dish: a variant of a hidden product, "Statiegeld" | `metadata.kind` is `deposit`. Medusa refuses an order with a line without a product, and VAT rules hang on a product |
+| Deposit | Its own line, next to the dish: a variant of a hidden product, "Statiegeld" | `metadata.kind` is `deposit`. One line per cart with amount 1 and all deposits together as its price; our own amounts keep the deposit per dish, with the `lineId` of that dish. Medusa refuses an order with a line without a product, and VAT rules hang on a product |
 | Order | Order, with contact details on its address | Name and phone are the address of the customer who collects; country NL (M17). Medusa's visible number goes on after the highest old one |
 | Payment, refund | Payment collection, session, payment, capture, refund | Next to our own payment table (M1) |
 | Ready and picked up | Fulfilment, pickup type | |
@@ -114,8 +114,8 @@ The balance is the sum of the final entries. What can be spent is that sum minus
 | `mollie_payment` | Mollie's number (unique), order, Medusa's session and payment (both empty for an online attempt on an order that is to be paid in the shop, until it is paid), attempt number, method (`PayMethod`), `amount_cents`, state (`creating`, `open`, `pending`, `paid`, `failed`, `canceled`, `expired`, `replaced`), what it is for (`order`, `difference`), key sent to Mollie, pay address, can be closed, outcome (`none`, `booked`, `paid_back`, `shown`), times |
 | `mollie_message` | Mollie's number, received, handled, attempts, error (90 days) |
 | `cash_payment` | order, Medusa's payment, `amount_cents`, received at, person (may be empty: a moved payment whose person is not known), and when the step was put back: taken back at, by, reason. At most one per order that was not taken back |
-| `refund_record` | order, payment (Mollie's or cash), Medusa's refund, Mollie's refund number (unique together with the purpose), purpose (`RefundPurpose`: `order`, `difference`), the change it belongs to, the record it tries again, `amount_cents`, way (`online`, `by_hand`), stored key (unique), state (`requested`, `waiting`, `at_mollie`, `done`, `failed`), source (`staff`, `system`, `mollie_screen`), lines, reason, person, times |
-| `chargeback` | Mollie's number (unique), payment, `amount_cents`, on, reversed on |
+| `refund_record` | order, payment (`mollie_payment_id` or `cash_payment_id`: the id of our own row, never Mollie's number), Medusa's refund, Mollie's refund number (unique together with the purpose), purpose (`RefundPurpose`: `order`, `difference`), the change it belongs to, the record it tries again, `amount_cents`, way (`online`, `by_hand`), stored key (unique), state (`requested`, `waiting`, `at_mollie`, `done`, `failed`), source (`staff`, `system`, `mollie_screen`), lines, reason, person, times |
+| `chargeback` | Mollie's number (unique), payment (`mollie_payment_id`: the id of our own row in `mollie_payment`), `amount_cents`, on, reversed on |
 
 **Purpose of a refund.** `order`: the customer gets back a part of what the order costs. `difference`: the order became cheaper and the money for that goes back; the `change` rows stand in the ledger already. A refund of a payment with the outcome `paid_back` belongs to no sale. Only a refund with the purpose `order`, of a payment with the outcome `booked` or of cash, writes rows in `amount_row`. A new try after a refusal or a late failure is always a new record with a new key. Only a try after "no answer" uses the same record and key.
 
@@ -180,7 +180,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `blocked_address` | `email_key`, reason (does not exist, complaint), time, released by |
 | `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time, `old_id` (unique) |
 | `stock_alert` | dish, email address, confirmed, sent, stopped |
-| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, file (encrypted) and its end, result without contact. It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
+| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted) and its end, result without contact. It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
 
 ### `reviews`
 
@@ -219,11 +219,11 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | Table | Fields |
 | --- | --- |
 | `setting` | group (unique), content, encrypted keys. Schemas in `packages/shared` |
-| `setting_version` | id (names the version in the address), group, content without keys, person, time |
+| `setting_version` | id (names the version in the address), group, content without keys, person, reason that the owner typed (`reason`, may be empty), time |
 | `message` | unique key, kind, channel, place, receiver, subject, person, values (encrypted, emptied after sending), state (`MessageState`), result (such as `no_address`), due at, lease until, sent at, number at the service (`service_number`), attempts, last error. Written together with the change it reports, so nothing is lost in a crash |
 | `job_run` | job, turn (unique together), started, finished, complete (yes, or stopped halfway), result, error |
 | `report_file` | kind, name, type of file (`file_type`), content (encrypted), person who asked, state (`working`, `ready`, `failed`), made at, ends at (24 hours later). For report files and the order export that are made in the background (P19). Only the person who asked can open one |
-| `outside_copy` | service (`algolia`, `algolia_orders`, `google_analytics`, `merchant`, `business_profile`, `brevo`), subject, fingerprint, sent at, attempts, next attempt, error. Unique per service and subject |
+| `outside_copy` | service (`algolia`, `algolia_orders`, `google_analytics`, `merchant`, `business_profile`, `brevo`), subject, fingerprint, sent at, attempts, next attempt, failing since (`failing_since`: the first failure after the last success, for the greatest age), error. Unique per service and subject |
 | `search_word` | day, words (unique together), results, times. No visitor |
 
 ## States of an order

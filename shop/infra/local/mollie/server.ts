@@ -275,7 +275,7 @@ export function startMollie(settings: Settings): PretendMollie {
 
     function writePayment(payment: Payment, root: string): object {
         const self = `${root}/v2/payments/${payment.id}`;
-        const page = `${root}/pay/${payment.id}`;
+        const page = `http://localhost:${server.port}/pay/${payment.id}`;
         const isOpen = payment.status === PaymentStatus.Open;
         const changedAt = moment(payment.changedAt);
         return {

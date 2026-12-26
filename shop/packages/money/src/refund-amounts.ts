@@ -168,7 +168,7 @@ function netOf(lines: readonly AmountColumns[]): number {
     return sumColumns(lines).netCents;
 }
 
-export function takeAmount(
+function takeAmount(
     left: readonly LineAmounts[],
     amountCents: number,
 ): LineAmounts[] {
@@ -299,11 +299,12 @@ function readTarget(
 }
 
 export function refundAmounts(input: RefundInput): RefundAmounts {
-    const { owedDifferenceCents, lines } = readTarget(
+    const { owedDifferenceCents, lines: chosenLines } = readTarget(
         input,
         leftOfLines(input.lines),
     );
-    const orderCents = netOf(lines);
+    const orderCents = netOf(chosenLines);
+    const lines = orderCents === 0 ? [] : chosenLines;
 
     const difference = takeFromPayments(
         input.paymentsNewestFirst,

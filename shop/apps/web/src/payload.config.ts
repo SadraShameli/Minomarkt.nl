@@ -9,8 +9,13 @@ import { buildConfig } from 'payload';
 import sharp from 'sharp';
 
 import { ADMIN_TEXTS } from '~/content/admin/texts';
+import { articles } from '~/content/collections/articles';
 import { media } from '~/content/collections/media';
+import { pages } from '~/content/collections/pages';
+import { topics } from '~/content/collections/topics';
 import { users } from '~/content/collections/users';
+import { FOLDER_SETTINGS } from '~/content/folders/settings';
+import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
 import { globals, plugins } from '~/content/lists/made';
 import { environment } from '~/environment';
 
@@ -25,6 +30,9 @@ export default buildConfig({
     admin: {
         avatar: 'default',
         components: {
+            beforeDashboard: [
+                '/content/admin/missing-shop-items#MissingShopItems',
+            ],
             logout: { Button: '/content/admin/leave#Leave' },
             views: {
                 inactivity: {
@@ -49,7 +57,7 @@ export default buildConfig({
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },
         user: users.slug,
     },
-    collections: [media, users],
+    collections: [pages, articles, topics, media, users],
     cors: [],
     csrf: [environment.SITE_ADDRESS],
     db: postgresAdapter({
@@ -58,9 +66,10 @@ export default buildConfig({
         push: readMode() === ShopMode.Local,
     }),
     editor: lexicalEditor(),
-    folders: { browseByFolder: true, collectionSpecific: false },
+    folders: FOLDER_SETTINGS,
     globals,
     graphQL: { disable: true },
+    hooks: { afterError: [unknownErrorInDutch] },
     i18n: {
         fallbackLanguage: 'nl',
         supportedLanguages: { nl },

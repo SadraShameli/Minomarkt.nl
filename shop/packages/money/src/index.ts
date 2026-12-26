@@ -14,7 +14,7 @@ export {
     openRows,
 } from './change-amounts.ts';
 export { roundToCents, toCents, toEuros } from './cents.ts';
-export { oppositeRows } from './columns.ts';
+export { oppositeRows, sumPerRate } from './columns.ts';
 export {
     type Discount,
     DiscountKind,
@@ -35,6 +35,7 @@ export {
     pointsEarned,
     type PointsLimit,
     type PointsRules,
+    pointsSpent,
     readPointsRules,
     worthOfPoints,
 } from './points.ts';

@@ -67,7 +67,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: enough of every kind to see every state: all choice kinds with a condition, both VAT rates, deposit, preorder, offer, stock, switched off, the four package rules, every order state, guest and customer, all three forms; addresses that end in `example.test`, numbers from a range that nobody has; photos that are drawn or free to use
   - Waits for: P01-T003
   - Done when: no name, number, address, price list or order is copied from the live shop, and every order state of money-rules.md occurs
-- [ ] **P01-T012** [P] Write the runner for start data, and the loaders for Medusa's own records.
+- [x] **P01-T012** [P] Write the runner for start data, and the loaders for Medusa's own records.
   - Files: `infra/start-data/run.ts`, `infra/start-data/run.test.ts`, `apps/medusa/src/start-data/{020-catalogue,030-customers,040-staff}.ts`
   - Holds: files in order of their number, from both apps; a loader that finds its data does nothing; region, tax, pickup way and hidden products are there already, because `shop-base.ts` of P02 runs with the tables; 110 to 149 are P10's loaders and 150 and on P02's; refuses in the mode `live`; a staff member and a customer with passwords that the start shows on the screen
   - Waits for: P01-T005, P01-T011
@@ -87,7 +87,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: a list of every template file in `packages/emails`, shown wide, on a phone, dark and as plain text; SMS with its length; Telegram texts; next to it the messages that the local shop kept instead of sending
   - Waits for: P01-T003
   - Done when: a new template appears without a change here, an empty folder gives an empty list and no error, and a kept message can be opened with its links
-- [ ] **P01-T016** [P] Write the one command.
+- [x] **P01-T016** [P] Write the one command.
   - Files: `infra/local/start.ts`, `infra/local/ports.ts`, `infra/local/ports.test.ts`
   - Holds: checks of Bun and Docker; ports; settings with new random keys in `.env.local`; databases; the step `make-files`; tables of both apps; start data; all programs with `bun --bun`; the addresses on the screen; a clean stop; `local:empty`
   - Waits for: P01-T007, P01-T008, P01-T009, P01-T010, P01-T012, P01-T013
@@ -118,7 +118,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: no comments, no `any`, no red, no colour outside the theme, no import across a border of "Who may use whom", no call to an outside service without `mayLeave`
   - Waits for: P01-T001
   - Done when: each rule of `shop/CLAUDE.md` that a program can check is in one of these files
-- [ ] **P01-T021** [P] Write the final round.
+- [x] **P01-T021** [P] Write the final round.
   - Files: `infra/final-round/{run,parts,report,missing}.ts`, `infra/final-round/{report,missing}.test.ts`
   - Holds: `make-files` before the first check; the 14 parts of quickstart.md, side by side where they can; the lock; only the failed parts again; one report that the owner can read; the list of parts and flows without a test
   - Lines: FR-089
@@ -138,7 +138,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: `oven/bun:1.5.0-slim` in every stage; packages first and code after, so layers are kept; the step `make-files` before the programs are built, with its results in the image; own user without rights; the health script; start commands of `web`, `medusa` and `worker` that load `restart-watch.ts` first; the commit as a label, as a setting and as Next.js' `deploymentId`; Chromium and the fonts only in `render`
   - Waits for: P01-T008, P01-T024
   - Done when: no stage starts from a Node.js image, no build argument holds a secret or address, and one image starts as `web`, `medusa` and `worker`
-- [ ] **P01-T023** [P] Let GitHub Actions build them.
+- [x] **P01-T023** [P] Let GitHub Actions build them.
   - Files: `.github/workflows/shop-images.yml`
   - Holds: starts on a tag `shop-image-*`, which works from any branch, also when the file is not on the default branch, and can be called by the release of P29; every action pinned to its commit; the images named after the commit; no build when that commit has one already; rights only to read code and write packages
   - Waits for: P01-T022

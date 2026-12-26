@@ -18,7 +18,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
 
 ## Tasks
 
-- [ ] **P20-T001 All kinds, their values and invented data**
+- [x] **P20-T001 All kinds, their values and invented data**
   - Files: `packages/emails/src/messages/index.ts`, one file per kind under `messages/orders/`, `customers/`, `shop/`, `staff/`, `sms/` with kind, schema, group, label, start value and `isStillUseful`; `packages/emails/src/samples/`; `apps/medusa/src/api/rules/messages.ts`
   - Does: the rows of `ADMIN_RULES` for every address of this part, also the stop links, the stock alerts and the mailbox, so that no address of T008, T013 and T014 stays closed; every value of `MessageKind`, and every mail in the table "Alerts to staff" of the contract, with the content of the plan's tables A to H and SMS, so that other parts can queue at once. The lead merges this task before the others
   - Lines: FR-062
@@ -26,7 +26,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: every address of this part has its rule; the registry holds every kind of the plan, each start value equals the plan, and each kind has invented data
   - Tests: `messages/index.test.ts`: the list of kinds, their switches and the invented data are complete and equal
 
-- [ ] **P20-T002 Layout and blocks**
+- [x] **P20-T002 Layout and blocks**
   - Files: `packages/emails/src/layout/tailwind.tsx`, `layout.tsx`, `blocks.tsx`, `packages/emails/src/lib/dutch.ts`
   - Does: react-email's `Tailwind` with `pixelBasedPreset` and the theme of `packages/theme` as the one wrapper; no colour is written in a mail itself; today's look (`views/emails/layout.twig` and `parts/`) with react-email: head, foot, all blocks of the plan except the order, light and dark, Outlook, small screens of at most 480 pixels, plain text, preview line
   - Lines: FR-062
@@ -34,7 +34,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: one example with every block stands next to today's mail and looks the same on a phone and a computer, and its plain text reads well
   - Tests: `layout.test.ts`: no class or CSS variable is left in the finished mail, no red, contrast, an alternative text for each photo, plain text has every link
 
-- [ ] **P20-T003 [P] The order in a mail**
+- [x] **P20-T003 [P] The order in a mail**
   - Files: `packages/emails/src/lib/order-content.ts`, `packages/emails/src/layout/order.tsx`
   - Does: block O from `OrderForStaff` or `OrderView`: card, facts, dishes with choices, packages with savings, refunded amounts, deposit, discounts, points, totals with "Te betalen bij afhalen", customer's note, the confirmation text of a dish; the extra facts, product numbers and the link to the dashboard for the shop
   - Lines: FR-062
@@ -42,7 +42,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: every field of today's `OrderEmailField` and every total of today's mail is there, and amounts come only from `Amounts`
   - Tests: `order-content.test.ts`: cash, discount, package, deposit, both VAT rates, part refund, guest, a dish that no longer exists
 
-- [ ] **P20-T004 [P] Mails about an order: received to picked up**
+- [x] **P20-T004 [P] Mails about an order: received to picked up**
   - Files: in `packages/emails/src/messages/orders/`: `order-confirmed.tsx`, `order-received-short.tsx`, `order-reminder.tsx`, `order-ready.tsx`, `order-finished.tsx`, `order-details.tsx`, `order-note.tsx`
   - Lines, all in table A: To customers (34): Afhaalbevestiging; Afhaalbevestiging, contant betalen; Afhaalbevestiging met korting; Bestelling ontvangen; Afhaalherinnering; Klaar om op te halen; Bestelling afgerond; Bestelgegevens, betaald; Notitie bij bestelling
   - Lines under "Messages to customers":
@@ -80,7 +80,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: a receipt mail shows VAT per rate and the shop's details from the `Receipt` shape, and links to the receipt that P18 made
   - Tests: `orders/receipts.test.ts`
 
-- [ ] **P20-T007 [P] Mails about accounts**
+- [x] **P20-T007 [P] Mails about accounts**
   - Files: in `packages/emails/src/messages/customers/`: `password-changed.tsx`, `email-changed.tsx`, `account-created.tsx`, `account-created-set-password.tsx`, `password-reset.tsx`, `email-confirm.tsx`, `sign-in-link.tsx` (with the variants `sign_in_link_checkout`, `sign_in_link_new`, `sign_in_link_staff`), `email-change-confirm.tsx`, `email-change-notice.tsx`
   - Lines, all in table B: To customers (34): Wachtwoord gewijzigd; E-mailadres gewijzigd; Nieuw account, wachtwoord instellen; Nieuw account, eigen wachtwoord; Nieuw wachtwoord; E-mailadres bevestigen; Inloglink; Nieuw e-mailadres bevestigen; E-mailadres wijzigen: melding aan het oude adres; Inloglink na afrekenen (no screen of today starts it; it is built)
   - Lines under "Also sent today, missing in the test list (3)": Maak je account aan; Inloggen op je account
@@ -96,7 +96,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each row of table B, also `sign_in_link_new`, and `sign_in_link_staff` can be seen, with the validity of FR-028 (15 minutes, 1 hour, 7 days)
   - Tests: `customers/accounts.test.ts`: validity in the text equals the validity of the link in `packages/shared`
 
-- [ ] **P20-T008 [P] Mails for staff who sign in, and the shop's mailbox address**
+- [x] **P20-T008 [P] Mails for staff who sign in, and the shop's mailbox address**
   - Files: in `packages/emails/src/messages/staff/`: `staff-invite.tsx`, `staff-password-reset.tsx`, `staff-email-confirm.tsx`; in `messages/shop/`: `shop-mailbox-confirm.tsx`, `shop-mailbox-changed.tsx`, `shop-password-changed.tsx`; `apps/medusa/src/subscribers/staff-messages/password.ts`, `verification.ts`; `apps/medusa/src/workflows/shop-mailbox/change-mailbox.ts`, `apps/medusa/src/api/store/shop/mailbox/confirm/route.ts`, `apps/web/src/app/(site)/winkelmail/page.tsx`, `apps/web/src/app/(site)/winkelmail/actions.ts`
   - Does: the mails, the listeners on Medusa's events, which act only for staff; P28 queues the invitation; and the change of the mailbox for shop alerts that counts only after confirming: the link in `shop_mailbox_confirm` opens `/winkelmail/`, with one button that calls `POST /store/shop/mailbox/confirm`. The listener for a staff password link first asks `maySendPasswordLink` of P28
   - Lines in table D: To customers (34): WordPress: inloggegevens; WordPress: nieuw wachtwoord; WordPress: nieuw e-mailadres bevestigen
@@ -106,7 +106,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: a new staff member, a forgotten staff password and a new shop mailbox each work with the right mail, and the old mailbox stays until the new one is confirmed
   - Tests: `staff/staff.test.ts`, `change-mailbox.test.ts`
 
-- [ ] **P20-T009 [P] Mails to the shop**
+- [x] **P20-T009 [P] Mails to the shop**
   - Files: in `packages/emails/src/messages/shop/`: `shop-order.tsx` (new, cancelled, failed), `shop-alert.tsx` (every other alert of table E, `shop_email_by_hand`, and the table "Alerts to staff"), `shop-account-new.tsx`, `shop-stock.tsx`, `shop-review-new.tsx`, `shop-privacy-request.tsx`, `shop-technical.tsx`
   - Lines, all in table E: To the shop's mailbox (16): nieuwe bestelling; bestelling geannuleerd; bestelling mislukt; nieuw account; terugbetaling mislukt; nieuwsbrief-afmelding verwerken; lage voorraad; uitverkocht; nabestelling; betaalmethode ingeschakeld; Mino Punten-boeking mislukt; Mino Punten-saldo onvoldoende; negatief Mino Punten-saldo; Mino Punten-boeking overgeslagen
   - Lines in table G: Beheer: gegevensverzoek bevestigd; Beheer: WordPress nieuw account; Beheer: nieuwe beoordeling; Beheer: beoordeling goedkeuren; Beheer: technisch probleem
@@ -117,7 +117,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each has the reply address, button and start value of the plan, and names what happened and what to do (FR-038)
   - Tests: `shop/shop.test.ts`: every value of `AlertKind` has the mail kind and the start value of the contract
 
-- [ ] **P20-T010 [P] Mails for forms, newsletter, privacy and stock**
+- [x] **P20-T010 [P] Mails for forms, newsletter, privacy and stock**
   - Files: in `packages/emails/src/messages/customers/`: `form-receipt.tsx`, `newsletter-confirm.tsx`, `privacy-confirm.tsx` (copy and erase), `privacy-copy-ready.tsx`, `privacy-erased.tsx`, `stock-alert.tsx` (confirm, confirmed, back); in `messages/shop/`: `shop-form.tsx` (new, doubtful, newsletter); `packages/emails/src/messages/customers/newsletter-template.ts`
   - Does: the mails, and the file with the newsletter template for Brevo that P22 sends there
   - Lines in table C: To customers (34): Nieuwsbrief: aanmelding bevestigen (live verstuurt Brevo deze)
@@ -132,7 +132,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each row of tables C and F and the rows named here can be seen, and the newsletter mail has Brevo's own link in the button
   - Tests: `customers/requests.test.ts`
 
-- [ ] **P20-T011 [P] SMS**
+- [x] **P20-T011 [P] SMS**
   - Files: in `packages/emails/src/messages/sms/`: `order-ready.ts`, `order-delayed.ts`, `order-confirmed.ts`, `order-cancelled.ts`, `order-note.ts`
   - Does: the texts of the SMS table, also the ones for not paid and for a late payment. Together with P04's provider this makes SMS work, which it does not today
   - Lines:
@@ -185,7 +185,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: scenario 4 of the spec holds, for staff and owner, and the section shows what was sent, when and with which result
   - Tests: `send-order-message.test.ts` (every state, double click, no address, switched off), browser test `tests/e2e/messages/send-again.spec.ts`
 
-- [ ] **P20-T016 [P] Senders, reply address and the mailbox**
+- [x] **P20-T016 [P] Senders, reply address and the mailbox**
   - Files: `packages/emails/src/lib/sender.ts`, `packages/emails/src/lib/MAIL-RECORDS.md`
   - Does: one function that gives sender, reply address and route per kind. The document lists which sender records Lettermint, Brevo and the mailbox need, that the mailbox's own records stay, and what is checked on which day, without real addresses. Setting them waits for the owner's word
   - Lines:

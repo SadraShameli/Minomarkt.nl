@@ -117,7 +117,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T006, T007, T008, T009, T010
   - **Done when**: `query.graph` can go from an order to its record, amounts, payments and booking
 
-- [ ] **P02-T012** (B) First set-up of a shop
+- [x] **P02-T012** (B) First set-up of a shop
   - **Files**: `medusa/migration-scripts/shop-base.ts`, `medusa/migration-scripts/shop-base.test.ts`, `medusa/modules/index.ts`
   - **Lines**: Paying, VAT, Deposit
   - **Rules**: M14, M15, M17
@@ -199,7 +199,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T018, T019
   - **Done when**: the list of differences can go to the owner as it is
 
-- [ ] **P02-T021** (R) Second reading of the amounts
+- [x] **P02-T021** (R) Second reading of the amounts
   - **Files**: none; findings go to A and B
   - **Lines**: SC-002, FR-008
   - **Rules**: M9, M10
@@ -209,7 +209,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 3: Cart, places, stock and Mollie
 
-- [ ] **P02-T022** (A) Our amounts in Medusa's cart
+- [x] **P02-T022** (A) Our amounts in Medusa's cart
   - **Files**: `medusa/workflows/cart/read-cart.ts`, `medusa/workflows/cart/apply-amounts.ts`, `medusa/workflows/hooks/refresh-cart.ts`, `medusa/workflows/cart/apply-amounts.test.ts`
   - **Lines**: FR-008, FR-012
   - **Rules**: M9, M10
@@ -217,7 +217,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T011, T013, T016
   - **Done when**: Medusa's total of the cart, rounded to cents, is always ours
 
-- [ ] **P02-T023** (A) When a coupon counts
+- [x] **P02-T023** (A) When a coupon counts
   - **Files**: `medusa/workflows/hooks/promotion-context.ts`, `medusa/workflows/cart/check-coupon.ts`, `medusa/modules/orders/paid-before.ts`, `medusa/workflows/cart/check-coupon.test.ts`
   - **Lines**: FR-012
   - **Rules**: M9, M15
@@ -241,7 +241,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T008, T013
   - **Done when**: an order keeps its rate when it is changed after a new rate came in
 
-- [ ] **P02-T026** [P] (A) Versions and price history
+- [x] **P02-T026** [P] (A) Versions and price history
   - **Files**: `medusa/workflows/hooks/products.ts`, `medusa/workflows/hooks/prices.ts`, `medusa/workflows/catalogue/write-price-change.ts`, `medusa/workflows/catalogue/write-version.ts`, `medusa/workflows/catalogue/require-vat-rate.ts`, `medusa/jobs/check-prices.ts`, `medusa/workflows/catalogue/write-price-change.test.ts`
   - **Lines**: FR-008
   - **Rules**: M9
@@ -249,7 +249,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T006, T013
   - **Done when**: a price that changes in any way of the dashboard leaves one row
 
-- [ ] **P02-T027** (A) Making a cart, and its details
+- [x] **P02-T027** (A) Making a cart, and its details
   - **Files**: `medusa/workflows/cart/make-cart.ts`, `medusa/workflows/cart/set-details.ts`, `medusa/workflows/cart/write-notes.ts`, `medusa/workflows/cart/set-details.test.ts`
   - **Lines**: FR-016, Paying
   - **Rules**: M5, M17
@@ -313,7 +313,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T007, T013
   - **Done when**: the same key twice gives one entry, and the balance always equals the history
 
-- [ ] **P02-T035** [P] (B) Mollie
+- [x] **P02-T035** [P] (B) Mollie
   - **Files**: `medusa/modules/mollie/client.ts`, `modules/mollie/provider.ts`, `modules/mollie/index.ts`, `modules/mollie/schemas.ts`, `modules/mollie/client.test.ts`, `modules/mollie/provider.test.ts`
   - **Lines**: Mollie, Paying, FR-068
   - **Rules**: M2, M4, M6, M7
@@ -321,7 +321,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T008, T013, T014
   - **Done when**: no path sends money for a key of Medusa itself, and "no answer" can never be read as "failed"
 
-- [ ] **P02-T036** [P] (B) Stock of dishes and choices
+- [x] **P02-T036** [P] (B) Stock of dishes and choices
   - **Files**: `medusa/workflows/stock/choice-stock.ts`, `medusa/workflows/stock/dish-stock.ts`, `medusa/workflows/stock/choice-stock.test.ts`
   - **Lines**: SC-006
   - **Rules**: M19
@@ -339,7 +339,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 4: Orders and money
 
-- [ ] **P02-T038** (B) State, record and amount rows of an order
+- [x] **P02-T038** (B) State, record and amount rows of an order
   - **Files**: `medusa/workflows/place/change-state.ts`, `place/save-order-record.ts`, `place/save-line-amounts.ts`, `place/write-amount-rows.ts`, `place/order-received.ts`, `place/read-order-money.ts`, `medusa/modules/orders/history.ts`, `medusa/workflows/place/write-amount-rows.test.ts`, `place/change-state.test.ts`
   - **Lines**: FR-024, FR-050
   - **Rules**: M8, M12, M16
@@ -403,7 +403,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T042, T046, T049
   - **Done when**: every lost message is found by the next turn, every row stands on the day it happened, and paths 15, 21 to 23, 25, 26 and 28 can be followed
 
-- [ ] **P02-T046** (A) Booking refunds and chargebacks
+- [x] **P02-T046** (A) Booking refunds and chargebacks
   - **Files**: `medusa/workflows/hooks/payment-refunded.ts`, `medusa/workflows/refunds/book-refund.ts`, `refunds/book-chargeback.ts`, `refunds/book-refund.test.ts`
   - **Lines**: FR-009, FR-027, FR-050
   - **Rules**: M7, M8
@@ -491,7 +491,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T031, T039, T040
   - **Done when**: an entered order cannot be told from one of the site, except by its channel and person
 
-- [ ] **P02-T055** (A) Points of an order
+- [x] **P02-T055** (A) Points of an order
   - **Files**: `medusa/workflows/orders/order-points.ts`, `orders/order-points.test.ts`
   - **Lines**: FR-012
   - **Rules**: M6, M15, M16, M18

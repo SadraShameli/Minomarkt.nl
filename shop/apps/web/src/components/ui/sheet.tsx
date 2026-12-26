@@ -4,11 +4,18 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "~/lib/utils"
 
-import { Button } from "~/components/ui/button"
-import { XIcon } from "lucide-react"
+import { Icon, IconName } from "~/components/icons"
+import {
+  windowBodyStyle,
+  windowCloseVariants,
+  windowOverlayStyle,
+} from "~/components/ui/dialog"
+import { useWindowRoot } from "~/lib/use-window-root"
 
-function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+function Sheet(props: SheetPrimitive.Root.Props) {
+  const root = useWindowRoot(props)
+
+  return <SheetPrimitive.Root {...props} {...root} />
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
@@ -27,10 +34,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-black/10 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs",
-        className
-      )}
+      className={cn(windowOverlayStyle, className)}
       {...props}
     />
   )
@@ -53,7 +57,12 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          "fixed z-50 flex flex-col overflow-clip bg-popover text-popover-foreground outline-none transition-[clip-path,opacity,translate] duration-500 ease-soft [--sheet-corner:32px] [--sheet-pad:20px] data-ending-style:duration-250 data-ending-style:ease-in motion-reduce:transition-none desktop:[--sheet-corner:44px] desktop:[--sheet-pad:36px] [&>form]:flex [&>form]:min-h-0 [&>form]:flex-auto [&>form]:flex-col",
+          "data-[side=left]:left-2.5 data-[side=right]:right-2.5 data-[side=left]:data-ending-style:-translate-x-15 data-[side=left]:data-starting-style:-translate-x-15 data-[side=right]:data-ending-style:translate-x-15 data-[side=right]:data-starting-style:translate-x-15 desktop:data-[side=left]:left-6 desktop:data-[side=right]:right-6",
+          "data-[side=left]:inset-y-2.5 data-[side=left]:w-[calc(100%-20px)] data-[side=left]:rounded-(--sheet-corner) data-[side=left]:data-ending-style:opacity-0 data-[side=left]:data-starting-style:opacity-0 desktop:data-[side=left]:inset-y-6 desktop:data-[side=left]:w-[min(620px,calc(100%-48px))]",
+          "data-[side=right]:inset-y-2.5 data-[side=right]:w-[calc(100%-20px)] data-[side=right]:rounded-(--sheet-corner) data-[side=right]:data-ending-style:opacity-0 data-[side=right]:data-starting-style:opacity-0 desktop:data-[side=right]:inset-y-6 desktop:data-[side=right]:w-[min(620px,calc(100%-48px))]",
+          "data-[side=top]:inset-0 data-[side=top]:m-auto data-[side=top]:h-fit data-[side=top]:max-h-[calc(100dvh-24px)] data-[side=top]:w-[calc(100%-24px)] data-[side=top]:max-w-[1120px] data-[side=top]:rounded-(--sheet-corner) data-[side=top]:bg-primary-200 data-[side=top]:[clip-path:inset(0_round_var(--sheet-corner))] data-[side=top]:data-ending-style:-translate-y-5 data-[side=top]:data-ending-style:opacity-0 data-[side=top]:data-ending-style:[clip-path:inset(0_0_100%_round_var(--sheet-corner))] data-[side=top]:data-starting-style:-translate-y-5 data-[side=top]:data-starting-style:opacity-0 data-[side=top]:data-starting-style:[clip-path:inset(0_0_100%_round_var(--sheet-corner))] desktop:data-[side=top]:max-h-[calc(100dvh-48px)] desktop:data-[side=top]:w-[calc(100%-48px)]",
+          "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:mx-auto data-[side=bottom]:max-h-[calc(100dvh-var(--spacing-below-82))] data-[side=bottom]:max-w-[560px] data-[side=bottom]:rounded-t-corner-32 data-[side=bottom]:data-ending-style:translate-y-full data-[side=bottom]:data-starting-style:translate-y-full",
           className
         )}
         {...props}
@@ -62,17 +71,13 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-3 right-3"
-                size="icon-sm"
-              />
-            }
+            aria-label="Sluiten"
+            className={cn(
+              windowCloseVariants(),
+              "top-3.5 right-3 desktop:top-[26px] desktop:right-7"
+            )}
           >
-            <XIcon
-            />
-            <span className="sr-only">Close</span>
+            <Icon name={IconName.Close} />
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>
@@ -84,7 +89,20 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-0.5 p-4", className)}
+      className={cn(
+        "flex min-h-[62px] flex-none flex-col justify-center gap-1 pt-3.5 pr-16 pb-1 pl-(--sheet-pad) desktop:min-h-[84px] desktop:pt-[26px] desktop:pr-24 desktop:pb-1.5",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sheet-body"
+      className={cn(windowBodyStyle, "px-(--sheet-pad) pb-space-28", className)}
       {...props}
     />
   )
@@ -94,7 +112,10 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
+      className={cn(
+        "mt-auto flex flex-none items-center gap-space-12 border-t-2 border-primary-100 px-3 pt-[9px] pb-[max(12px,calc(env(safe-area-inset-bottom)-9px))] large-text:flex-col large-text:items-stretch large-text:gap-0 desktop:px-7 desktop:py-4",
+        className
+      )}
       {...props}
     />
   )
@@ -105,7 +126,7 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
     <SheetPrimitive.Title
       data-slot="sheet-title"
       className={cn(
-        "text-base font-medium text-foreground",
+        "text-[29px] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance desktop:text-[44px]",
         className
       )}
       {...props}
@@ -120,7 +141,7 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-18 text-pretty", className)}
       {...props}
     />
   )
@@ -132,6 +153,7 @@ export {
   SheetClose,
   SheetContent,
   SheetHeader,
+  SheetBody,
   SheetFooter,
   SheetTitle,
   SheetDescription,

@@ -9,14 +9,9 @@ import {
     addColumns,
     oppositeRows,
     subtractColumns,
-    sumColumns,
-    sumPerRate,
+    subtractRows,
 } from './columns.ts';
-import {
-    leftOfLines,
-    type OrderedLine,
-    takeAmount,
-} from './refund-amounts.ts';
+import { leftOfLines, type OrderedLine } from './refund-amounts.ts';
 import { vatInside } from './vat.ts';
 
 export type MoveInput = {
@@ -72,17 +67,13 @@ export function moveAmounts({
         return { ...line, ...moved, vatRate };
     });
 
+    const left = leftOfLines(lines);
     return {
         lines: movedLines,
         reversedRows: oppositeRows(rows),
         saleRows:
             rows.length === 0
                 ? []
-                : sumPerRate(
-                      takeAmount(
-                          leftOfLines(lines),
-                          sumColumns(rows).netCents,
-                      ).map(withNewVat),
-                  ),
+                : subtractRows([...rows, ...left.map(withNewVat)], left),
     };
 }

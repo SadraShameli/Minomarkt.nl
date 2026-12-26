@@ -1,0 +1,138 @@
+import { toCents } from '@minomarkt/money';
+import { PaymentState, PayMethod } from '@minomarkt/shared/values/order';
+import { z } from 'zod';
+
+export const OUR_KEY_PREFIX = 'mino-';
+
+export function payKey(attemptId: string): string {
+    return `${OUR_KEY_PREFIX}pay:${attemptId}`;
+}
+
+export function refundKey(refundRecordId: string): string {
+    return `${OUR_KEY_PREFIX}refund:${refundRecordId}`;
+}
+
+export function returnKey(attemptId: string, attempt: number): string {
+    return `${OUR_KEY_PREFIX}return:${attemptId}:${attempt}`;
+}
+
+export const RefundStatus = {
+    Queued: 'queued',
+    Pending: 'pending',
+    Processing: 'processing',
+    Refunded: 'refunded',
+    Failed: 'failed',
+    Canceled: 'canceled',
+} as const;
+
+export type RefundStatus = (typeof RefundStatus)[keyof typeof RefundStatus];
+
+export const PaymentNumber = z.string().regex(/^tr_[A-Za-z0-9]+$/);
+
+const amount = z
+    .object({ currency: z.string(), value: z.string() })
+    .transform(({ currency, value }) => ({
+        currency,
+        amountCents: toCents(value),
+    }));
+
+const moment = z.iso
+    .datetime({ offset: true })
+    .transform((value) => new Date(value).toISOString());
+
+const momentOrNull = moment.nullish().transform((value) => value ?? null);
+
+const paymentMetadata = z
+    .object({
+        key: z.string(),
+        orderId: z.string(),
+        attemptId: z.string(),
+    })
+    .nullable()
+    .catch(null);
+
+const refundMetadata = z
+    .object({ key: z.string() })
+    .nullable()
+    .catch(null);
+
+const payMethod = z.enum(PayMethod).nullable().catch(null);
+
+export const PaymentAtMollie = z
+    .object({
+        id: z.string(),
+        status: z.enum([
+            PaymentState.Open,
+            PaymentState.Pending,
+            PaymentState.Paid,
+            PaymentState.Failed,
+            PaymentState.Canceled,
+            PaymentState.Expired,
+        ]),
+        amount,
+        method: payMethod,
+        metadata: paymentMetadata,
+        isCancelable: z.boolean().nullish(),
+        createdAt: moment,
+        paidAt: momentOrNull,
+        failedAt: momentOrNull,
+        canceledAt: momentOrNull,
+        expiredAt: momentOrNull,
+        _links: z.object({
+            checkout: z.object({ href: z.url() }).nullish(),
+        }),
+    })
+    .transform((payment) => ({
+        id: payment.id,
+        status: payment.status,
+        ...payment.amount,
+        method: payment.method,
+        metadata: payment.metadata,
+        canBeClosed: payment.isCancelable ?? false,
+        payAddress: payment._links.checkout?.href ?? null,
+        createdAt: payment.createdAt,
+        paidAt: payment.paidAt,
+        endedAt:
+            payment.failedAt ?? payment.canceledAt ?? payment.expiredAt,
+    }));
+
+export type PaymentAtMollie = z.output<typeof PaymentAtMollie>;
+
+export const RefundAtMollie = z
+    .object({
+        id: z.string(),
+        paymentId: z.string(),
+        status: z.enum(RefundStatus),
+        amount,
+        metadata: refundMetadata,
+        createdAt: moment,
+    })
+    .transform(({ amount: money, metadata, ...refund }) => ({
+        ...refund,
+        ...money,
+        key: metadata?.key ?? null,
+    }));
+
+export type RefundAtMollie = z.output<typeof RefundAtMollie>;
+
+export const ChargebackAtMollie = z
+    .object({
+        id: z.string(),
+        paymentId: z.string(),
+        amount,
+        createdAt: moment,
+        reversedAt: momentOrNull,
+    })
+    .transform(({ amount: money, ...chargeback }) => ({
+        ...chargeback,
+        ...money,
+    }));
+
+export type ChargebackAtMollie = z.output<typeof ChargebackAtMollie>;
+
+export const SessionData = z.looseObject({
+    mollieId: z.string().nullish(),
+    refunds: z.record(z.string(), z.string()).default({}),
+});
+
+export type SessionData = z.output<typeof SessionData>;

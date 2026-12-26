@@ -48,13 +48,13 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-070, Photos, All content
   - Waits for: P06-T005
   - Done when: the tests upload a photo with a place in it, a turned photo, a see-through PNG, a moving GIF, a text file called `.jpg`, a file above the limit, and SVG files with a script, an event, foreign content and `javascript:`
-- [ ] **P06-T007** [P] Guard the folders, with unit tests.
+- [x] **P06-T007** [P] Guard the folders, with unit tests.
   - Files: `apps/web/src/content/folders/{not-below-itself,only-empty}.ts`, `apps/web/src/content/folders/folders.test.ts`, `apps/web/src/content/folders/settings.ts`
   - Holds: the two refusals with a Dutch reason; the rights of T005 on Payload's folder collection
   - Lines: FR-055, Photos
   - Waits for: P06-T005
   - Done when: the tests cover a folder in itself, in its child and in its grandchild, and deleting an empty and a full folder
-- [ ] **P06-T008** [P] Show photos in the right size.
+- [x] **P06-T008** [P] Show photos in the right size.
   - Files: `apps/web/src/server/photo.ts`, `apps/web/src/server/photo.test.ts`, `apps/web/src/components/photo/photo.tsx`, `apps/web/src/content/photo-settings.ts`
   - Holds: widths, AVIF and WebP of the plan; `sizes` per place; focus point; alternative text; the first photo of a page loads at once, all others when they come near; the settings that the lead puts into `next.config.ts`
   - Lines: Smaller copies of new photos, Photos
@@ -69,13 +69,13 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 ## Content
 
-- [ ] **P06-T010** Write the shared fields, with their unit tests.
+- [x] **P06-T010** Write the shared fields, with their unit tests.
   - Files: `apps/web/src/content/fields/{address,link,button,photo,rich-text,shop-items,old-record}.ts`, `apps/web/src/content/fields/address.test.ts`, `apps/web/src/content/admin/{shop-items,missing-shop-items}.tsx`, `apps/web/src/content/hooks/missing-shop-items.ts`
   - Holds: cleaning and refusing an address; fixed addresses of the shop that no page may take; choosing dishes, categories and packages by name; the panel with pages that point to something that is gone
   - Lines: FR-055, All content
   - Waits for: P06-T005, P06-T016
   - Done when: scenario 19 of the spec can be followed, and `cart`, `account`, `product` and the other fixed addresses are refused
-- [ ] **P06-T011** [P] Make pages, articles and topics.
+- [x] **P06-T011** [P] Make pages, articles and topics.
   - Files: `apps/web/src/content/collections/{pages,articles,topics}.ts`, `apps/web/src/content/plugins/seo.ts`
   - Holds: fields of the plan; blocks from the made list; drafts, planning, 50 versions, copying, own order; password; search title and description with the help text of today
   - Lines: FR-055, All content, "Quote, partner logo, question, article"
@@ -107,7 +107,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 ## Reading
 
-- [ ] **P06-T016** Write the door to Medusa, with its unit tests.
+- [x] **P06-T016** Write the door to Medusa, with its unit tests.
   - Files: `apps/web/src/server/shop.ts`, `apps/web/src/server/shop.test.ts`, `apps/web/src/server/cache-names.ts`
   - Holds: one typed function per address of store-api.md; both keys; the visitor's address; the shared schema on every answer; cache names for menu, dish, package, category, settings and hours; `no-store` for everything of a visitor; 10 seconds
   - Lines: FR-055

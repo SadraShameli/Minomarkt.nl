@@ -120,9 +120,15 @@ describe('set-vat-rate', () => {
         expect(writeLog).toHaveBeenCalledWith(
             expect.objectContaining({
                 action: 'tax.rate',
+                channel: 'dashboard',
+                details: {
+                    vatClass: 'low',
+                    rate: 1000,
+                    startsOn: '2027-02-01',
+                },
                 key: INPUT.key,
                 result: 'done',
-                subject: 'low',
+                subject: '2027-02-01',
             }),
         );
     });

@@ -45,7 +45,9 @@ const LogId = z.string().regex(/^(?![\d-]{9,}$)[\w:-]{1,200}$/);
 
 export const LogSubject = z.union([Day, LogId]);
 
-const FieldName = z.string().regex(/^[a-z][\w.]{0,79}$/i);
+const FieldName = z.string().regex(/^(?![\d.:-]+$)[\w.:-]{1,120}$/);
+
+const CouponCode = z.string().regex(/^[a-z0-9][\w-]{2,31}$/i);
 
 const PlainWord = /^[a-z-]{1,40}$/i;
 
@@ -71,7 +73,11 @@ const maskedAddress = z.string().transform((address) =>
 
 function details<Shape extends z.ZodRawShape>(shape: Shape) {
     return z
-        .strictObject({ ...shape, problem: z.enum(ProblemCode) })
+        .strictObject({
+            ...shape,
+            changed: z.boolean(),
+            problem: z.enum(ProblemCode),
+        })
         .partial();
 }
 
@@ -79,7 +85,6 @@ export const LOG_DETAILS = {
     [LoggedAction.AvailabilitySet]: details({
         on: z.boolean(),
         untilTomorrow: z.boolean(),
-        changed: z.boolean(),
     }),
     [LoggedAction.SystemRefresh]: details({
         emptied: count,
@@ -89,7 +94,7 @@ export const LOG_DETAILS = {
     [LoggedAction.TelegramCommands]: details({ bot: LogId }),
     [LoggedAction.TelegramConnect]: details({ bot: LogId }),
     [LoggedAction.CouponMake]: details({
-        code: LogId,
+        code: CouponCode,
         isNew: z.boolean(),
         amountCents: Cents,
         percent: z.number().min(0).max(100),
@@ -98,7 +103,7 @@ export const LOG_DETAILS = {
         endsAt: Moment.nullable(),
         fields,
     }),
-    [LoggedAction.CouponStop]: details({ code: LogId }),
+    [LoggedAction.CouponStop]: details({ code: CouponCode }),
     [LoggedAction.RequestHandle]: details({
         action: z.enum(RequestAction),
         form: z.enum(FormKind),
@@ -257,7 +262,15 @@ export const LOG_DETAILS = {
     }),
     [LoggedAction.AddressOpen]: details({
         address: maskedAddress,
-        method: z.enum(['DELETE', 'GET', 'PATCH', 'POST', 'PUT']),
+        method: z.enum([
+            'DELETE',
+            'GET',
+            'HEAD',
+            'OPTIONS',
+            'PATCH',
+            'POST',
+            'PUT',
+        ]),
     }),
     [LoggedAction.ChatMessage]: details({
         reason: z.enum(TelegramRefusal),

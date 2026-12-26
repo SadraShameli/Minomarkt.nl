@@ -1,0 +1,463 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { toHandle } from '@medusajs/framework/utils';
+import { packageSaving } from '@minomarkt/money';
+import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
+import type {
+    Category,
+    Dish,
+    Menu,
+    Package,
+    PackagePrice,
+    Photo,
+    Rating,
+} from '@minomarkt/shared/shapes/catalogue';
+import type {
+    Choice,
+    ChoiceGroup,
+    Term,
+} from '@minomarkt/shared/shapes/choices';
+import {
+    DishLabel,
+    DishUnit,
+    PriceRule,
+    TermKind,
+} from '@minomarkt/shared/values/catalogue';
+
+import {
+    lacksRequiredAnswer,
+    orderGroups,
+    priceDependsOnChoice,
+    withStartAnswer,
+} from './dish-choices.ts';
+import { offerNow } from './dish-price.ts';
+import { availabilityOf, isOrderable, preorderOf } from './dish-state.ts';
+import { dishText } from './dish-text.ts';
+import {
+    readStoredCatalogue,
+    type Stars,
+    type StoredCatalogue,
+    type StoredCategory,
+    type StoredProduct,
+    variantOf,
+} from './stored-catalogue.ts';
+
+const VEGETARIAN_DIET = 'vegetarisch';
+const SPICY_TAG = 'pittig';
+const MOST_BEST_SOLD = 4;
+
+type StoredGroup = StoredCatalogue['groups'][number];
+type StoredItem = StoredCatalogue['packageItems'][number];
+
+interface Placed {
+    readonly googleId: string;
+    readonly position: number;
+}
+
+function inOrder(one: Placed, other: Placed): number {
+    return (
+        one.position - other.position ||
+        one.googleId.localeCompare(other.googleId, 'en', {
+            numeric: true,
+        })
+    );
+}
+
+function toTerm(term: StoredCatalogue['terms'][number]): Term {
+    return {
+        id: term.id,
+        kind: term.kind,
+        name: term.name,
+        address: term.address,
+        text: term.description ?? '',
+        drawing: term.drawing,
+        position: term.position,
+    };
+}
+
+function toPhoto(id: string, address: string): Photo {
+    return { id, address, alternativeText: '' };
+}
+
+function photosOf({ images }: StoredProduct): Photo[] {
+    return images
+        .toSorted((one, other) => one.rank - other.rank)
+        .map(({ id, metadata, url }) =>
+            toPhoto(metadata?.photo_id ?? id, url),
+        );
+}
+
+function ratingOf(reviews: readonly Stars[]): Rating | null {
+    const count = reviews.length;
+    const total = reviews.reduce((sum, { stars }) => sum + stars, 0);
+    return count === 0 ? null : { average: total / count, count };
+}
+
+function toChoices(
+    dishId: string,
+    group: StoredGroup,
+    stored: StoredCatalogue,
+    terms: readonly Term[],
+): Choice[] {
+    return stored.choices
+        .filter(({ group_id }) => group_id === group.id)
+        .map((choice) => {
+            const own = stored.dishChoices.find(
+                ({ choice_id, product_id }) =>
+                    choice_id === choice.id && product_id === dishId,
+            );
+            const ownPrice = own?.price_cents ?? null;
+            const groupPrice = stored.prices.get(choice.variant_id);
+            const isPriced = ownPrice !== null || groupPrice !== undefined;
+            const stock =
+                stored.stock.get(own?.variant_id ?? choice.variant_id) ??
+                null;
+            const termIds = stored.choiceTermIds.get(choice.id) ?? [];
+            const linked = terms.filter(({ id }) => termIds.includes(id));
+            return {
+                id: choice.id,
+                label: own?.label ?? choice.label,
+                text: choice.short_text ?? '',
+                priceCents: choicePriceCents(
+                    groupPrice?.priceCents ?? 0,
+                    ownPrice,
+                ),
+                startAnswer: choice.preselected,
+                available:
+                    isPriced &&
+                    stock !== 0 &&
+                    (own?.available ?? choice.available),
+                stock,
+                allergens: linked.filter(
+                    ({ kind }) => kind === TermKind.Allergen,
+                ),
+                ingredientId:
+                    linked.find(({ kind }) => kind === TermKind.Ingredient)
+                        ?.id ?? null,
+                position: choice.position,
+            };
+        });
+}
+
+function shownWhenOf(group: StoredGroup): ChoiceGroup['shownWhen'] {
+    const groupId = group.shown_when_group_id;
+    const choiceIds = group.shown_when_choice_ids;
+    return groupId === null || choiceIds.length === 0
+        ? null
+        : { groupId, choiceIds };
+}
+
+function groupsOf(
+    dishId: string,
+    stored: StoredCatalogue,
+    terms: readonly Term[],
+    ingredientIds: ReadonlySet<string>,
+): ChoiceGroup[] {
+    const groups = stored.dishGroups
+        .filter(({ product_id }) => product_id === dishId)
+        .flatMap(({ group_id, position }): ChoiceGroup[] => {
+            const group = stored.groups.find(({ id }) => id === group_id);
+            const choices = group
+                ? toChoices(dishId, group, stored, terms)
+                : [];
+            return group && choices.length > 0
+                ? [
+                      {
+                          id: group.id,
+                          title: group.title,
+                          helpText: group.help_text ?? '',
+                          kind: group.kind,
+                          required: group.required,
+                          minimum: group.minimum,
+                          maximum: group.maximum,
+                          shownWhen: shownWhenOf(group),
+                          choices,
+                          position,
+                      },
+                  ]
+                : [];
+        });
+    return orderGroups(groups).map((group) =>
+        withStartAnswer(group, ingredientIds),
+    );
+}
+
+function toDish(
+    product: StoredProduct,
+    stored: StoredCatalogue,
+    allTerms: readonly Term[],
+    now: Date,
+): Dish {
+    const details = stored.details.find(
+        ({ product_id }) => product_id === product.id,
+    );
+    const termIds = new Set(product.dish_terms.map(({ id }) => id));
+    const terms = allTerms.filter(({ id }) => termIds.has(id));
+    const ingredients = terms.filter(
+        ({ kind }) => kind === TermKind.Ingredient,
+    );
+    const choiceGroups = groupsOf(
+        product.id,
+        stored,
+        allTerms,
+        new Set(ingredients.map(({ id }) => id)),
+    );
+    const variant = variantOf(product, stored.dishChoices);
+    const price = stored.prices.get(variant?.id ?? '');
+    const priceCents = price?.priceCents ?? null;
+    const stock = stored.stock.get(variant?.id ?? '') ?? null;
+    const preorder = preorderOf(
+        details?.preorder_day ?? null,
+        details?.order_until ?? null,
+    );
+    const photos = photosOf(product);
+    const tags = product.tags.map(({ id, value }) => ({
+        id,
+        name: value,
+        address: toHandle(value),
+    }));
+    const isVegetarian = terms.some(
+        ({ address, kind }) =>
+            kind === TermKind.Diet && address === VEGETARIAN_DIET,
+    );
+    const isSpicy = tags.some(({ address }) => address === SPICY_TAG);
+    return {
+        id: product.id,
+        googleId: product.metadata?.google_id ?? product.id,
+        address: product.handle,
+        name: product.title,
+        text: dishText({
+            ingredients: ingredients.map(({ name }) => name),
+            name: product.title,
+            shortText: product.subtitle ?? '',
+        }),
+        photo: photos[0] ?? null,
+        categoryIds: stored.categories
+            .filter(({ id }) =>
+                product.categories.some((category) => category.id === id),
+            )
+            .map(({ id }) => id),
+        priceCents,
+        priceFrom: priceDependsOnChoice(choiceGroups),
+        offer: price
+            ? offerNow(
+                  price,
+                  stored.priceRows.get(variant?.id ?? '') ?? [],
+                  now,
+              )
+            : null,
+        unit: details?.unit ?? DishUnit.Piece,
+        depositCents: details?.deposit_cents ?? 0,
+        labels: [
+            ...(isVegetarian ? [DishLabel.Vegetarian] : []),
+            ...(isSpicy ? [DishLabel.Spicy] : []),
+        ],
+        terms,
+        allergensChecked: (details?.allergens_checked_at ?? null) !== null,
+        availability: availabilityOf(
+            {
+                isOff:
+                    details?.available === false ||
+                    stock === 0 ||
+                    lacksRequiredAnswer(choiceGroups),
+                preorder,
+                priceCents,
+            },
+            now,
+        ),
+        preorder,
+        hasChoices: choiceGroups.length > 0,
+        onePerOrder: details?.one_per_order ?? false,
+        hiddenFromList: details?.hidden ?? false,
+        rating: ratingOf(
+            stored.stars.filter(({ dishId }) => dishId === product.id),
+        ),
+        position: details?.position ?? 0,
+        description: product.description ?? '',
+        usage: details?.usage_text ?? '',
+        photos,
+        tags,
+        choiceGroups,
+        productNumber: variant?.sku ?? null,
+        weightGrams:
+            product.weight === null ? null : Math.round(product.weight),
+        stock,
+        packaged: details?.packaged ?? null,
+        vatClass: stored.vatClasses.get(product.id) ?? null,
+        relatedTitle: details?.related_title ?? '',
+        relatedText: details?.related_text ?? '',
+        relatedButton: details?.related_button ?? '',
+        extraDishIds: details?.extras ?? [],
+        salesRank: details?.sales_rank ?? null,
+        searchTitle: details?.search_title ?? '',
+        searchDescription: details?.search_description ?? '',
+    };
+}
+
+function toPackagePrice(rule: PriceRule, value: number): PackagePrice {
+    switch (rule) {
+        case PriceRule.Sum:
+            return { rule };
+        case PriceRule.Percent:
+            return { rule, percentHundredths: value };
+        case PriceRule.FixedDiscount:
+            return { rule, discountCents: value };
+        case PriceRule.FixedPrice:
+            return { rule, priceCents: value };
+    }
+}
+
+function dishesCentsOf(
+    items: readonly StoredItem[],
+    dishes: ReadonlyMap<string, Dish>,
+): number | null {
+    const prices = items.map(({ amount, product_id }) => {
+        const dish = dishes.get(product_id);
+        const priceCents = dish?.offer?.priceCents ?? dish?.priceCents;
+        return priceCents === undefined || priceCents === null
+            ? null
+            : priceCents * amount;
+    });
+    return items.length === 0
+        ? null
+        : prices.reduce<number | null>(
+              (sum, cents) =>
+                  sum === null || cents === null ? null : sum + cents,
+              0,
+          );
+}
+
+function unavailableDishes(
+    items: readonly StoredItem[],
+    dishes: ReadonlyMap<string, Dish>,
+): string[] {
+    const pieces = new Map<string, number>();
+    for (const { amount, product_id } of items) {
+        pieces.set(product_id, (pieces.get(product_id) ?? 0) + amount);
+    }
+    return [...pieces]
+        .filter(([dishId, needed]) => {
+            const dish = dishes.get(dishId);
+            return (
+                dish === undefined ||
+                !isOrderable(dish) ||
+                (dish.stock !== null && dish.stock < needed)
+            );
+        })
+        .map(([dishId]) => dishId);
+}
+
+function toPackage(
+    product: StoredProduct,
+    stored: StoredCatalogue,
+    dishes: ReadonlyMap<string, Dish>,
+): Package {
+    const details = stored.packageDetails.find(
+        ({ product_id }) => product_id === product.id,
+    );
+    const items = stored.packageItems.filter(
+        ({ package_id }) => package_id === product.id,
+    );
+    const price = toPackagePrice(
+        details?.price_rule ?? PriceRule.Sum,
+        details?.value ?? 0,
+    );
+    const dishesCents = dishesCentsOf(items, dishes);
+    const savingCents =
+        dishesCents === null ? 0 : packageSaving(dishesCents, price);
+    const unavailableDishIds = unavailableDishes(items, dishes);
+    const square = details?.square_photo ?? null;
+    return {
+        id: product.id,
+        googleId: product.metadata?.google_id ?? product.id,
+        address: product.handle,
+        name: product.title,
+        subtitle: details?.subtitle ?? '',
+        description: product.description ?? '',
+        photo: photosOf(product)[0] ?? null,
+        squarePhoto: square ? toPhoto(square.photo_id, square.address) : null,
+        items: items.map(({ amount, id, position, product_id }) => ({
+            id,
+            dishId: product_id,
+            pieces: amount,
+            position,
+        })),
+        price,
+        priceCents: dishesCents === null ? null : dishesCents - savingCents,
+        dishesCents,
+        savingCents,
+        available: items.length > 0 && unavailableDishIds.length === 0,
+        unavailableDishIds,
+        position: details?.position ?? 0,
+        salesRank: details?.sales_rank ?? null,
+        searchTitle: details?.search_title ?? '',
+        searchDescription: details?.search_description ?? '',
+    };
+}
+
+function bestSoldIn(categoryId: string, dishes: readonly Dish[]): string[] {
+    const rankOf = ({ salesRank }: Dish): number =>
+        salesRank ?? Number.MAX_SAFE_INTEGER;
+    return dishes
+        .filter(
+            (dish) =>
+                dish.categoryIds.includes(categoryId) &&
+                !dish.hiddenFromList &&
+                isOrderable(dish),
+        )
+        .toSorted((one, other) => rankOf(one) - rankOf(other))
+        .slice(0, MOST_BEST_SOLD)
+        .map(({ id }) => id);
+}
+
+function toCategory(
+    { description, handle, id, metadata, name, rank }: StoredCategory,
+    dishes: readonly Dish[],
+): Category {
+    const photoId = metadata?.photo_id;
+    const photoAddress = metadata?.photo_address;
+    return {
+        id,
+        address: handle,
+        name,
+        shortName: metadata?.home_name || name,
+        kind: metadata?.kind ?? null,
+        text: description ?? '',
+        photo:
+            photoId && photoAddress ? toPhoto(photoId, photoAddress) : null,
+        position: rank,
+        homePosition: metadata?.home_position ?? null,
+        hiddenPlaces: metadata?.hidden_places ?? [],
+        bestSoldDishIds: bestSoldIn(id, dishes),
+        searchTitle: metadata?.search_title ?? '',
+        searchDescription: metadata?.search_description ?? '',
+    };
+}
+
+export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
+    const terms = stored.terms.map(toTerm);
+    const dishes = stored.dishes
+        .map((product) => toDish(product, stored, terms, now))
+        .toSorted(inOrder);
+    const dishesById = new Map(dishes.map((dish) => [dish.id, dish]));
+    return {
+        dishes,
+        packages: stored.packages
+            .map((product) => toPackage(product, stored, dishesById))
+            .toSorted(inOrder),
+        categories: stored.categories.map((category) =>
+            toCategory(category, dishes),
+        ),
+        terms,
+    };
+}
+
+export async function readCatalogue(
+    scope: MedusaContainer,
+    draftAddress: string | null = null,
+): Promise<Menu> {
+    const now = new Date();
+    return assembleCatalogue(
+        await readStoredCatalogue(scope, draftAddress, now),
+        now,
+    );
+}

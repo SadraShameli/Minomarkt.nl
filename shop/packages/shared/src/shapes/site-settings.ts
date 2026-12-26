@@ -137,6 +137,8 @@ export const OrderingForSite = z.object({
     showPickupNote: z.boolean(),
     showSavedAddresses: z.boolean(),
     withdrawalEnabled: z.boolean(),
+    cartDays: z.int().positive(),
+    cartDaysAccount: z.int().positive(),
 });
 export type OrderingForSite = z.infer<typeof OrderingForSite>;
 

@@ -6,14 +6,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group A: Taking a request
 
-- [ ] **P22-T001 [P] The judge**
+- [x] **P22-T001 [P] The judge**
   - Files: `apps/medusa/src/workflows/requests/judge.ts`, `apps/medusa/src/api/store/shop/requests/challenge/route.ts`, `apps/medusa/src/api/store/shop/requests/start/route.ts`, `apps/web/src/app/api/requests/challenge/route.ts`, `apps/web/src/app/api/requests/start/route.ts`
   - Does: the table "Judge", making and checking a challenge with `altcha-lib`, a proof that counts once, the noted start for browsers without scripts
   - Lines: `FR-056`; `doubtful`
   - Waits for: P02-T001 to T011; P03-T005, T010
   - Done when: each row of the table gives its box, and the answers of both site routes are never cached
   - Tests: `judge.test.ts`: trap, good proof, 2 seconds old, older than 24 hours, used twice, wrong signature, no proof with and without a start, each kind of link, Redis silent
-- [ ] **P22-T002 [P] Repeated requests**
+- [x] **P22-T002 [P] Repeated requests**
   - Files: `apps/medusa/src/workflows/requests/repeat.ts`
   - Does: the key of a sender and the table "Repeated"
   - Lines: `a repeated request is kept once`
@@ -78,7 +78,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group D: Newsletter
 
-- [ ] **P22-T010 [P] Brevo client**
+- [x] **P22-T010 [P] Brevo client**
   - Files: `apps/medusa/src/lib/brevo/client.ts`, `apps/medusa/src/lib/brevo/answers.ts`
   - Does: one thin layer over `@getbrevo/brevo` with key and list from the settings, 5 seconds at most per call, each answer as accepted, invited, try again or refused, and a pretend Brevo wherever `mayLeave` says no
   - Lines: `Newsletter signups that still have to be sent on`

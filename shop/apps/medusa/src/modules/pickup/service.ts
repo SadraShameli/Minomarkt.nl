@@ -1,4 +1,8 @@
+import { LockMode } from '@medusajs/framework/mikro-orm/core';
 import type {
+    Context,
+    DAL,
+    FindConfig,
     InferTypeOf,
     MedusaContainer,
 } from '@medusajs/framework/types';
@@ -10,7 +14,8 @@ import {
     PickupTimeState,
 } from '@minomarkt/shared/values/order';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
+import { lockedTransaction } from '../../lib/locked-transaction.ts';
+import { SmallLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { isHeld, laterEnd, type TimeSpan } from './count.ts';
 import { PickupBooking } from './models/pickup-booking.ts';
@@ -28,7 +33,16 @@ import {
     type WantedTime,
 } from './times.ts';
 
-export type Booking = InferTypeOf<typeof PickupBooking>;
+type BookingRow = InferTypeOf<typeof PickupBooking>;
+
+export type Booking = Omit<
+    BookingRow,
+    'created_at' | 'updated_at' | 'deleted_at'
+>;
+
+const FOR_CHANGE: FindConfig<BookingRow> = {
+    options: { lockMode: LockMode.PESSIMISTIC_WRITE },
+};
 
 export type BookingOwner =
     | { readonly cartId: string }
@@ -97,33 +111,28 @@ function isHeldAt(
     );
 }
 
-function underDayLocks<Result>(
-    scope: MedusaContainer,
-    days: readonly Day[],
-    work: () => Promise<Result>,
-): Promise<Result> {
-    const [first, ...others] = days;
-    return first === undefined
-        ? work()
-        : underSmallLock(scope, SmallLock.pickup(first), () =>
-              underDayLocks(scope, others, work),
-          );
-}
-
 export class PickupService extends MedusaService({
     PickupBooking,
     PickupDay,
 }) {
+    protected readonly baseRepository_: DAL.RepositoryService;
+
+    constructor(container: { baseRepository: DAL.RepositoryService }) {
+        super(container);
+        this.baseRepository_ = container.baseRepository;
+    }
+
     async readDays({
         onlyDay,
         leaveOut,
         ...rules
     }: DaysRequest): Promise<OfferedDay[]> {
         const now = new Date();
-        const own = leaveOut === null ? null : await this.findActive(leaveOut);
+        const own =
+            leaveOut === null ? null : await this.findActive(leaveOut, {});
         const days = daysToOffer(now, rules.pickup.daysAhead, onlyDay);
         return offerDays(
-            await this.readSituation(now, days, rules, own),
+            await this.readSituation(now, days, rules, own, {}),
             onlyDay,
         );
     }
@@ -135,10 +144,17 @@ export class PickupService extends MedusaService({
     }: TimeQuestion): Promise<PickupTimeState> {
         const now = new Date();
         const wanted = withDates(place);
-        const own = leaveOut === null ? null : await this.findActive(leaveOut);
+        const own =
+            leaveOut === null ? null : await this.findActive(leaveOut, {});
         const time = judgeTime(
             wanted,
-            await this.readSituation(now, [dayOfWanted(wanted)], rules, own),
+            await this.readSituation(
+                now,
+                [dayOfWanted(wanted)],
+                rules,
+                own,
+                {},
+            ),
         );
         if (time === null) {
             return PickupTimeState.NotOffered;
@@ -153,28 +169,39 @@ export class PickupService extends MedusaService({
         { owner, holdUntil, ...request }: TakeRequest,
     ): Promise<Booking> {
         const end = holdUntil === null ? null : new Date(holdUntil);
-        return this.underLocks(
+        return this.changeDay(
             scope,
-            owner,
-            [dayOfWanted(withDates(request.wanted))],
-            async (own) => {
+            dayOfWanted(withDates(request.wanted)),
+            async (context) => {
+                const own = await this.findOwnForChange(owner, context);
                 const { holdsIt, ...place } = await this.judgePlace(
                     request,
                     own,
+                    context,
                 );
-                const booking = {
-                    ...place,
-                    hold_until:
-                        holdsIt && own !== null
+                if (own === null) {
+                    return this.createPickupBookings(
+                        {
+                            cart_id: null,
+                            order_id: null,
+                            ...columnOf(owner),
+                            ...place,
+                            hold_until: end,
+                            state: BookingState.Active,
+                        },
+                        context,
+                    );
+                }
+                return this.updatePickupBookings(
+                    {
+                        id: own.id,
+                        ...place,
+                        hold_until: holdsIt
                             ? laterEnd(own.hold_until, end)
                             : end,
-                };
-                return own === null
-                    ? this.createPickupBookings({
-                          ...columnOf(owner),
-                          ...booking,
-                      })
-                    : this.updatePickupBookings({ id: own.id, ...booking });
+                    },
+                    context,
+                );
             },
         );
     }
@@ -183,21 +210,25 @@ export class PickupService extends MedusaService({
         scope: MedusaContainer,
         { orderId, ...request }: MoveRequest,
     ): Promise<Booking> {
-        return this.underLocks(
+        return this.changeDay(
             scope,
-            { orderId },
-            [dayOfWanted(withDates(request.wanted))],
-            async (own) => {
+            dayOfWanted(withDates(request.wanted)),
+            async (context) => {
+                const own = await this.findOwnForChange({ orderId }, context);
                 if (own === null) {
                     return throwProblem(ProblemCode.NotFound, {});
                 }
                 const { holdsIt, ...place } = await this.judgePlace(
                     request,
                     own,
+                    context,
                 );
                 return holdsIt
                     ? own
-                    : this.updatePickupBookings({ id: own.id, ...place });
+                    : this.updatePickupBookings(
+                          { id: own.id, ...place },
+                          context,
+                      );
             },
         );
     }
@@ -207,13 +238,13 @@ export class PickupService extends MedusaService({
         cartId: string,
         orderId: string,
     ): Promise<Booking | null> {
-        return this.underLocks(scope, { cartId }, [], async (own) =>
-            own === null || own.order_id === orderId
+        return this.changeOwn(scope, { cartId }, async (own, context) =>
+            own.order_id === orderId
                 ? own
-                : this.updatePickupBookings({
-                      id: own.id,
-                      order_id: orderId,
-                  }),
+                : this.updatePickupBookings(
+                      { id: own.id, order_id: orderId },
+                      context,
+                  ),
         );
     }
 
@@ -236,8 +267,8 @@ export class PickupService extends MedusaService({
         scope: MedusaContainer,
         owner: BookingOwner,
     ): Promise<Booking | null> {
-        return this.underLocks(scope, owner, [], async (own) =>
-            own === null ? null : this.markFreed(own),
+        return this.changeOwn(scope, owner, async (own, context) =>
+            this.markFreed(own, context),
         );
     }
 
@@ -245,10 +276,8 @@ export class PickupService extends MedusaService({
         scope: MedusaContainer,
         owner: BookingOwner,
     ): Promise<Booking | null> {
-        return this.underLocks(scope, owner, [], async (own) =>
-            own === null || isHeld(own, new Date())
-                ? null
-                : this.markFreed(own),
+        return this.changeOwn(scope, owner, async (own, context) =>
+            isHeld(own, new Date()) ? null : this.markFreed(own, context),
         );
     }
 
@@ -257,46 +286,76 @@ export class PickupService extends MedusaService({
         owner: BookingOwner,
         holdUntil: Date | null,
     ): Promise<Booking | null> {
-        return this.underLocks(scope, owner, [], async (own) =>
-            own === null || !isHeld(own, new Date())
-                ? null
-                : this.updatePickupBookings({
-                      id: own.id,
-                      hold_until: laterEnd(own.hold_until, holdUntil),
-                  }),
+        return this.changeOwn(scope, owner, async (own, context) =>
+            isHeld(own, new Date())
+                ? this.updatePickupBookings(
+                      {
+                          id: own.id,
+                          hold_until: laterEnd(own.hold_until, holdUntil),
+                      },
+                      context,
+                  )
+                : null,
         );
     }
 
-    private markFreed({ id }: Booking): Promise<Booking> {
-        return this.updatePickupBookings({ id, state: BookingState.Freed });
+    private markFreed({ id }: Booking, context: Context): Promise<Booking> {
+        return this.updatePickupBookings(
+            { id, state: BookingState.Freed },
+            context,
+        );
     }
 
-    private async underLocks<Result>(
+    private changeDay<Result>(
+        scope: MedusaContainer,
+        day: Day,
+        work: (context: Context) => Promise<Result>,
+    ): Promise<Result> {
+        return lockedTransaction(
+            scope,
+            SmallLock.pickup(day),
+            this.baseRepository_,
+            work,
+        );
+    }
+
+    private async changeOwn(
         scope: MedusaContainer,
         owner: BookingOwner,
-        otherDays: readonly Day[],
-        work: (own: Booking | null) => Promise<Result>,
-    ): Promise<Result> {
-        const before = await this.findActive(owner);
-        const days = [
-            ...new Set(
-                before === null ? otherDays : [...otherDays, before.day],
-            ),
-        ].sort();
-        return underDayLocks(scope, days, async () => {
-            const own = await this.findActive(owner);
-            if (own !== null && !days.includes(own.day)) {
-                return throwProblem(ProblemCode.Busy, {});
+        work: (own: Booking, context: Context) => Promise<Booking | null>,
+    ): Promise<Booking | null> {
+        const before = await this.findActive(owner, {});
+        if (before === null) {
+            return null;
+        }
+        return this.changeDay(scope, before.day, async (context) => {
+            const own = await this.findOwnForChange(owner, context);
+            if (own === null) {
+                return null;
             }
-            return work(own);
+            return own.day === before.day
+                ? work(own, context)
+                : throwProblem(ProblemCode.Busy, {});
         });
     }
 
-    private async findActive(owner: BookingOwner): Promise<Booking | null> {
-        const [booking] = await this.listPickupBookings({
-            ...columnOf(owner),
-            state: BookingState.Active,
-        });
+    private findOwnForChange(
+        owner: BookingOwner,
+        context: Context,
+    ): Promise<Booking | null> {
+        return this.findActive(owner, context, { ...FOR_CHANGE });
+    }
+
+    private async findActive(
+        owner: BookingOwner,
+        context: Context,
+        config: FindConfig<BookingRow> = {},
+    ): Promise<Booking | null> {
+        const [booking] = await this.listPickupBookings(
+            { ...columnOf(owner), state: BookingState.Active },
+            config,
+            context,
+        );
         return booking ?? null;
     }
 
@@ -305,14 +364,14 @@ export class PickupService extends MedusaService({
         days: Day[],
         rules: PickupRules,
         own: Booking | null,
+        context: Context,
     ): Promise<Situation> {
-        const [otherDays, bookings] = await Promise.all([
-            this.listPickupDays({ day: days }),
-            this.listPickupBookings({
-                day: days,
-                state: BookingState.Active,
-            }),
-        ]);
+        const otherDays = await this.listPickupDays({ day: days }, {}, context);
+        const bookings = await this.listPickupBookings(
+            { day: days, state: BookingState.Active },
+            {},
+            context,
+        );
         return {
             pickup: rules.pickup,
             hours: rules.hours,
@@ -332,13 +391,14 @@ export class PickupService extends MedusaService({
     private async judgePlace(
         { wanted: wantedPlace, mayGoOver, ...rules }: PlaceRequest,
         own: Booking | null,
+        context: Context,
     ) {
         const now = new Date();
         const wanted = withDates(wantedPlace);
         const day = dayOfWanted(wanted);
         const time = judgeTime(
             wanted,
-            await this.readSituation(now, [day], rules, own),
+            await this.readSituation(now, [day], rules, own, context),
         );
         const label =
             wanted.rule === TimeRule.Offered

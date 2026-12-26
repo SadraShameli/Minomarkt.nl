@@ -1,0 +1,145 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+
+import { ShopMode } from '@minomarkt/shared/mode';
+
+import { runToEnd, type Settings, type Work } from '../local/processes.ts';
+
+const App = {
+    Medusa: 'medusa',
+    Web: 'web',
+} as const;
+
+type App = (typeof App)[keyof typeof App];
+
+export interface Loader {
+    readonly app: App;
+    readonly name: string;
+}
+
+interface FoundLoaders {
+    readonly missing: readonly Loader[];
+    readonly ready: readonly Loader[];
+}
+
+interface LoadResult {
+    readonly missing: readonly Loader[];
+    readonly skipped: readonly string[];
+}
+
+interface Loading {
+    readonly isEmptyShop: boolean;
+    readonly run?: (work: Work, stop?: AbortSignal) => Promise<string>;
+    readonly settings: Settings;
+    readonly shop?: string;
+    readonly stop?: AbortSignal;
+}
+
+const SHOP_FOLDER = resolve(import.meta.dirname, '../..');
+const LOADER_FILE = /^\d{3}-[a-z0-9-]+\.ts$/;
+const SKIPPED = /Overgeslagen: (.+)$/gm;
+const STAFF_LOADER = '040-staff';
+
+const APP_FOLDERS = {
+    [App.Medusa]: 'apps/medusa',
+    [App.Web]: 'apps/web',
+} as const satisfies Record<App, string>;
+
+const LOADER_FOLDERS = {
+    [App.Medusa]: 'src/start-data',
+    [App.Web]: 'src/content/start-data',
+} as const satisfies Record<App, string>;
+
+const COMMANDS = {
+    [App.Medusa]: ['bun', '--bun', 'medusa', 'exec'],
+    [App.Web]: ['bun', '--bun', 'payload', 'run', '--disable-transpile'],
+} as const satisfies Record<App, readonly [string, ...string[]]>;
+
+const EXPECTED = {
+    [App.Medusa]: [
+        '020-catalogue',
+        '030-customers',
+        STAFF_LOADER,
+        '110-terms',
+        '120-choices',
+        '130-packages',
+        '140-dish-details',
+        '145-coupons',
+        '150-orders',
+    ],
+    [App.Web]: [
+        '010-photos',
+        '020-content',
+        '030-pages',
+        '040-menus',
+        '050-menu-designs',
+    ],
+} as const satisfies Record<App, readonly string[]>;
+
+function byNumber(one: Loader, other: Loader): number {
+    return (
+        Number.parseInt(one.name, 10) - Number.parseInt(other.name, 10) ||
+        one.app.localeCompare(other.app) ||
+        one.name.localeCompare(other.name)
+    );
+}
+
+function readNames(folder: string): readonly string[] {
+    return existsSync(folder)
+        ? readdirSync(folder)
+              .filter((file) => LOADER_FILE.test(file))
+              .map((file) => basename(file, '.ts'))
+        : [];
+}
+
+export function findLoaders(shop = SHOP_FOLDER): FoundLoaders {
+    const perApp = Object.values(App).map((app) => {
+        const names = readNames(
+            join(shop, APP_FOLDERS[app], LOADER_FOLDERS[app]),
+        );
+        return {
+            missing: EXPECTED[app]
+                .filter((name) => !names.includes(name))
+                .map((name) => ({ app, name })),
+            ready: names.map((name) => ({ app, name })),
+        };
+    });
+    return {
+        missing: perApp.flatMap(({ missing }) => missing).toSorted(byNumber),
+        ready: perApp.flatMap(({ ready }) => ready).toSorted(byNumber),
+    };
+}
+
+export async function loadStartData({
+    isEmptyShop,
+    run = runToEnd,
+    settings,
+    shop = SHOP_FOLDER,
+    stop,
+}: Loading): Promise<LoadResult> {
+    if (settings.SHOP_MODE === ShopMode.Live) {
+        throw new Error('In de echte winkel komen geen verzonnen gegevens.');
+    }
+    const isWanted = ({ name }: Loader): boolean =>
+        !isEmptyShop || name === STAFF_LOADER;
+    const { missing, ready } = findLoaders(shop);
+    const skipped: string[] = [];
+    for (const { app, name } of ready.filter(isWanted)) {
+        const output = await run(
+            {
+                command: [
+                    ...COMMANDS[app],
+                    `./${LOADER_FOLDERS[app]}/${name}.ts`,
+                ],
+                folder: join(shop, APP_FOLDERS[app]),
+                name: `${app}-${name}`,
+                settings,
+            },
+            stop,
+        );
+        skipped.push(
+            ...[...output.matchAll(SKIPPED)].flatMap(([, what]) => what ?? []),
+        );
+    }
+    return { missing: missing.filter(isWanted), skipped };
+}

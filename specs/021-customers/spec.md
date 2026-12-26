@@ -69,7 +69,8 @@ Owner only, with a confirmation that shows old and new.
 | --- | --- | --- |
 | Waiting for payment | Spent points are held for this order. Nothing is earned yet | P02 |
 | Order received | Points to earn, as pending. Spent points are taken for good | P02 |
-| Preparing, ready, cancel requested | Nothing changes | |
+| Preparing, ready | Nothing changes | |
+| Cancel requested | The points used come back at once, as in the first of the three runs of a cancel (M6) | |
 | Picked up | Earned points count. Amount paid, without deposit, after every discount | P02 |
 | Not picked up | Paid: nothing earned, spent points stay spent. Not paid, or nothing to pay: spent points come back | P02 |
 | Picked up after all | Earned as usual; points that came back are taken again. A shortage gives an alert | P02 |

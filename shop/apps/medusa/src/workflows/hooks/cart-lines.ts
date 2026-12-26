@@ -22,7 +22,7 @@ const NewCart = z.object({
     region_id: z.string(),
     items: z.array(z.unknown()).nullish(),
     promo_codes: z.array(z.string()).nullish(),
-    additional_data: z.unknown(),
+    additional_data: z.unknown().optional(),
 });
 
 const ChangedCart = z.object({
