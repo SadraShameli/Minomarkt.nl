@@ -54,6 +54,11 @@ import {
     PickupForCart,
     type ReopenCartInput,
 } from '@minomarkt/shared/shapes/checkout';
+import {
+    type ContentCodeInput,
+    ContentHandle,
+    ContentPerson,
+} from '@minomarkt/shared/shapes/content-staff';
 import { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
 import {
     type ChangeWayOfPayingInput,
@@ -116,6 +121,7 @@ import { readSession } from './session';
 
 const LONGEST_WAIT_MS = 10_000;
 const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
+const LONGEST_WAIT_FOR_STAFF_MS = 3000;
 const LONGEST_KEPT_SECONDS = 60;
 const MOST_REPORTED_ISSUES = 5;
 
@@ -123,6 +129,8 @@ const OWN = '/store/shop';
 const CUSTOMER = '/store/customers/me';
 
 const NO_ADDRESS_PART = /^\.{0,2}$/;
+
+const NOT_ALLOWED_STATUS: readonly number[] = [401, 403];
 
 const PDF = ['application/pdf'] as const;
 const OWN_DATA = ['text/html', 'application/json'] as const;
@@ -213,7 +221,7 @@ async function readRefusal(
     if (response.status === 404) {
         return NOT_FOUND;
     }
-    if (response.status === 401) {
+    if (NOT_ALLOWED_STATUS.includes(response.status)) {
         return NOT_ALLOWED;
     }
     report(question, `status ${response.status}`);
@@ -327,6 +335,31 @@ function tell<Shape extends z.ZodType>(
         { address, body, method: Method.Post, parts },
         shape,
     );
+}
+
+function askAboutStaff<Shape extends z.ZodType>(
+    address: string,
+    body: object,
+    shape: Shape,
+): ShopAnswer<z.output<Shape>> {
+    return askMedusa(
+        {
+            address,
+            body,
+            method: Method.Post,
+            waitMs: LONGEST_WAIT_FOR_STAFF_MS,
+        },
+        { cache: 'no-store' },
+        readAs(shape),
+    );
+}
+
+export function exchangeContentCode(input: ContentCodeInput) {
+    return askAboutStaff('/internal/staff/exchange', input, ContentHandle);
+}
+
+export function checkContentPerson(input: ContentHandle) {
+    return askAboutStaff('/internal/staff/check', input, ContentPerson);
 }
 
 export const readMenu = cache(() =>

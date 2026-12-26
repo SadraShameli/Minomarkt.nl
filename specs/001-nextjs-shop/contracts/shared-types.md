@@ -79,6 +79,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `SiteSettings` | The fields of the settings that the site may know, see [store-api.md](store-api.md#settings-for-the-site) | P03 | Site |
 | `Settings.*` | One schema per group of settings, with the start values. The fields are the tables "Every setting" in the plan of P28 and "Settings" in [data-model.md](../data-model.md#settings) | P02 | Medusa, site |
 | `ShopEvent` | Name and content per event | P02 | Workflows, subscribers |
+| `ContentCodeInput`, `ContentHandle`, `ContentPerson` | `shapes/content-staff.ts`: the hand-over of staff to the content admin | P06 | P03, P06 |
 | `Refusal`, `isProblem`, `Received`, `CodeInput`, `ActionInput` | `shapes/answers.ts`: a refusal with the cart that came with it, how to tell it from an answer, "received", the code of a mail, the key of an action | P06 | Site, browser, every route of store-api.md |
 | `PickupForCart`, `ReopenCartInput`, `ChangedOrder`, `OrderAgainInput`, `OrderedAgain`, `OrderPassState` | `shapes/checkout.ts`: days and times for a cart, opening an order again, ordering again, the owner's pass | P06 | P13, P14, P28 |
 | `SearchQuestion`, `SearchFound`, `SearchWordInput` | `shapes/search.ts`: word and kind (`dish`, `package`), ids of dishes and packages, a counted word | P06 | P15 |
@@ -131,6 +132,6 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | `mail_limit` | `day` or `hour` |
 | `message_off` | The kind that the owner switched off, so the page never says that a mail was sent |
 | `not_found` | Nothing. A wrong key, an unknown order and an order of somebody else all give this |
-| `busy` | Nothing. The lock was not free within 30 seconds |
+| `busy` | Nothing. The lock was not free within 30 seconds, or the site got no good answer from Medusa: ask again with the same key ([store-api.md](store-api.md#what-is-sent-and-answered)) |
 
 An unknown error never reaches a customer as text. They read one general sentence, and staff see the error in Sentry.

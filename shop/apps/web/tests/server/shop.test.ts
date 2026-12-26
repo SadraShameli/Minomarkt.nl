@@ -341,6 +341,7 @@ describe('a refusal', () => {
 
     it.each([
         [401, ProblemCode.NotAllowed],
+        [403, ProblemCode.NotAllowed],
         [404, ProblemCode.NotFound],
     ])('without a problem and with status %i is %s', async (status, code) => {
         ask.mockResolvedValue(
