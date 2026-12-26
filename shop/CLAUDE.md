@@ -71,7 +71,7 @@ The folder tree is in [plan.md](../specs/001-nextjs-shop/plan.md#folder).
 | **Route** `api/store/shop/` (site), `api/admin/shop/` (staff), `api/internal/` | `route.ts` exports `GET`, `POST` or `DELETE` and does four things: who is it, check the input with a shared schema, start one workflow or reading function, answer. No rule of the shop stands in a route |
 | **Rule of a route** `api/rules/<part>.ts` | Every address is closed until its row is here, in the same merge as the route. Limits, roles and body size stand in that row. Never write middleware |
 | **Job** `jobs/<name>.ts` | Made with `defineJob`, also exports Medusa's `config`. Only `worker-state` does without. Safe to run twice |
-| **Subscriber** `subscribers/<service>/<name>.ts` | Wrapped in `listen(event, name, handler, { foundBy })`. `foundBy` names the job that finds lost work. Safe to run twice |
+| **Subscriber** `subscribers/<service>/<name>.ts` | `const listener = listen(event, '<service>/<name>', handler, { foundBy })`, then `export default listener` and `export const config = listener.config`: without `config` Medusa skips the file. `foundBy` names the job that finds lost work. Safe to run twice |
 | **Helper** `lib/` | Never in `jobs/` or `subscribers/`: Medusa loads every file there and stops at one without `config` |
 | **Dashboard** `admin/routes/<dutch-name>/page.tsx`, `admin/widgets/`, `admin/components/<part>/` | Only `@medusajs/ui`, no shadcn or own look. Texts in `admin/i18n/<part>.ts`. Role and confirmation through `useStaff`, `OwnerOnly` and `useConfirmedAction` |
 | **Telegram** `telegram/` | Starts the same workflows and reading functions as the dashboard |

@@ -130,7 +130,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `listen` | `lib/listen.ts` | `(event, name, handler, { foundBy })` around every subscriber. `foundBy` is the job that finds the work when the listener failed for good, or `none` with the reason |
 | `runJobOnce` | `lib/jobs/run-job.ts` | `(scope, name) => result`: one job once, also while all jobs are stopped. For the command `jobs run` of P28 |
 | Fingerprints | `lib/outside-copy.ts` | Compare, note as sent, note as failed |
-| Sender of an outside service | `outside-copies/<service>.ts`, one file per part | `defineOutsideCopy({ service, send, waits, maximumAge, findMissing? })`; P04 gives the function, the part the file. `findMissing(since)` names the subjects that should have a row and have none |
+| Sender of an outside service | `outside-copies/<service>.ts`, one file per part | `defineOutsideCopy({ service, send, waits, maximumAge, findMissing?, whenClosed? })`; P04 gives the function, the part the file. `send` gives `{ fingerprint, sentAt?, againAt? }`; everybody sends through `sendOutsideCopy(scope, sender, subject)`. `whenClosed(scope, subject)` runs when it is given up. `findMissing(since, scope)` names the subjects that should have a row and have none |
 | `forgetReceiver` | `workflows/messages/forget-receiver.ts` | `({ email?, phone?, before? })`. Also erases at Lettermint, as far as it allows |
 | `useLive` | `admin/lib/live.ts` | `(kinds, keys)`: reads the changed parts again |
 
