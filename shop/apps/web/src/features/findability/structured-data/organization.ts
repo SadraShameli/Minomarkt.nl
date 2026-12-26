@@ -1,3 +1,4 @@
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { OrganizationLeaf } from 'schema-dts';
 
 import { nodeId, NodeName } from './ids';
@@ -7,7 +8,6 @@ import {
     phone,
     pictureNode,
     profiles,
-    SHOP_NAME,
     type ShopFacts,
     STORE_NAME,
     summary,

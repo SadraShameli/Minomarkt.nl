@@ -1,3 +1,4 @@
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 
 import type { AskedKind } from './choice';
@@ -62,7 +63,7 @@ function inBrowser(name: string): StoredValue {
 
 export const SERVICES: readonly ConsentService[] = [
     {
-        name: 'Mino Grill & Toast',
+        name: SHOP_NAME,
         kind: ConsentKind.Functional,
         start: ServiceStart.Always,
         use: 'Winkelmandje, bestellen, inloggen in je account en je keuze voor cookies.',

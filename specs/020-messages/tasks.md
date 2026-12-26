@@ -194,7 +194,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: no kind can be sent without a reply address, and the list matches step 2 of switch-plan.md
   - Tests: `sender.test.ts`: every kind has a sender and the right reply address
 
-- [ ] **P20-T017 [P] What ends with WordPress, and messages that keep failing**
+- [x] **P20-T017 [P] What ends with WordPress, and messages that keep failing**
   - Files: `packages/emails/src/messages/shop/shop-message-failed.tsx`, `packages/emails/src/messages/ended.ts`
   - Does: the alert for a message that keeps failing, on top of P04's sending. `ended.ts` is the list of names that end, with their replacement, and `mails list` prints it below the list, so the owner sees that nothing disappeared silently
   - Lines:

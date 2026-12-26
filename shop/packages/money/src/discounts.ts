@@ -36,6 +36,7 @@ export type PricedLine = {
     lineId: string;
     pieces: number;
     pieceCents: number;
+    grossCents: number;
 };
 
 export type OpenLine = PricedLine & { leftCents: number };
@@ -103,12 +104,18 @@ export function amountPerProduct(
     maximumPieces: number | null,
 ): number[] {
     const counted = countPieces(lines, maximumPieces);
-    return lines.map(({ leftCents, pieceCents }, index) => {
+    return lines.map(({ leftCents, pieces, pieceCents, grossCents }, index) => {
         const perPiece =
             maximumPieces === null
                 ? amountCents
                 : Math.min(amountCents, pieceCents);
-        return Math.min(leftCents, perPiece * at(counted, index));
+        const wanted = shareOf(
+            perPiece * at(counted, index),
+            grossCents,
+            pieces * pieceCents,
+            Rounding.HalfUp,
+        );
+        return Math.min(leftCents, wanted);
     });
 }
 
@@ -218,7 +225,7 @@ export function giveDiscounts(
 ): GivenDiscount[] {
     let openLines: OpenLine[] = dearestFirst(lines).map((line) => ({
         ...line,
-        leftCents: line.pieces * line.pieceCents,
+        leftCents: line.grossCents,
     }));
 
     return inOrderOfDiscounts(discounts).map((discount) => {

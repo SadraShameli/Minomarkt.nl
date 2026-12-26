@@ -90,7 +90,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Put a guest's order on an account | `customer.claim` | Owner | Yes, with the points that come along | `POST /customers/:id/orders` | `claim-orders` | No | P21 |
 | Set stock numbers | `dish.stock` | Owner | No | `POST /dishes/:id/stock` | `set-dish-stock` | No | P10 |
 | Change a choice for one dish | `dish.choice` | Owner | No | `POST /dishes/:id/choices` | `save-dish-choices` | No | P10 |
-| Change anything else in the catalogue | `catalogue.edit` | Owner | No | "Catalogue" below | "Dishes" in workflows.md | No | P10 |
+| Change anything else in the catalogue | `catalogue.edit` | Owner | When a dish is published whose allergens were not checked | "Catalogue" below | "Dishes" in workflows.md | No | P10 |
 | Pair or withdraw a printer station | `print.station` | Owner | Yes | `POST /printing/stations`, `/printing/stations/:id/revoke` | `save-station` | No | P18 |
 | Release, retry or cancel a print job | `print.job` | Staff | Only when uncertain | `POST /printing/jobs/:id/release`, `/printing/jobs/:id/retry`, `/printing/jobs/:id/cancel` | `handle-print-job` | No | P18 |
 | Add, change or remove staff; new link, password link, reset of the second step | `staff.change` | Owner | Yes | `POST /staff`, `POST` and `DELETE /staff/:id`, `POST /staff/:id/invite`, `/staff/:id/password-link`, `/staff/:id/second-step` | `invite-staff`, `save-staff`, `remove-staff`, `reset-second-step` | No | P28 |

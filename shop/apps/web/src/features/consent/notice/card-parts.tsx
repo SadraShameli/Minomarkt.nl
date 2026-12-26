@@ -12,7 +12,7 @@ import { Megaphone } from '~/components/drawings/megaphone';
 import { Progress, ProgressValue } from '~/components/ui/progress';
 import { cn } from '~/lib/utils';
 
-import { BEHIND, FLAT, openingOf, poseBehind } from './pile';
+import { type BEHIND, FLAT, openingOf, poseBehind } from './pile';
 import { NOTICE_TEXTS, progressText } from './texts';
 
 export const START = 'start';
@@ -50,10 +50,17 @@ type SheetProps = {
     readonly leanX: MotionValue<number>;
     readonly leanY: MotionValue<number>;
     readonly order: number;
+    readonly sheet: (typeof BEHIND)[number];
 };
 
-export function Sheet({ isShown, isSmallScreen, leanX, leanY, order }: SheetProps) {
-    const sheet = BEHIND[order] ?? BEHIND[0];
+export function Sheet({
+    isShown,
+    isSmallScreen,
+    leanX,
+    leanY,
+    order,
+    sheet,
+}: SheetProps) {
     const x = useTransform(leanX, (lean) => -sheet.depth * lean);
     const y = useTransform(leanY, (lean) => -sheet.depth * lean);
 
