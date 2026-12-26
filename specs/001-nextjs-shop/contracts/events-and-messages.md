@@ -26,6 +26,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | --- | --- |
 | Product, variant, category, tag, price list and stock | `shop.dish.changed` (P10); renamed addresses of products, categories and tags (P25); category upkeep (P10) |
 | `auth.password_reset`, `auth.verification_requested`, only for staff | Mail (P20), after the limit and the check of P28 |
+| `auth.credentials_updated`, only for staff who are not an owner | Alert `password_changed` (P20) |
 | `user.created` | Links an accepted invitation (P28) |
 
 An alert has no event of its own: `raise-alert` writes its rows in the same workflow as the change. The dashboard sees an alert through the question that `useLive` asks every 10 seconds.
@@ -61,6 +62,7 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 | `shop.settings.changed`: site, search, error reports | 60 seconds; `refresh-search`; `backup-check` writes the group `errors` in Redis again | P06, P15, P29 |
 | `user.created`: linking an accepted invitation | `invitations` | P28 |
 | `auth.password_reset`, `auth.verification_requested` for staff | None: the person asks again, and nothing else hangs on it | P20 |
+| `auth.credentials_updated` for staff | None: the password is changed, only the notice is missing | P20 |
 | Everything only the dashboard shows | None needed: open pages ask again every 10 seconds | P04 |
 
 ## Messages
@@ -139,7 +141,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `AlertKind` | When | Raised by | Chat | Mail |
 | --- | --- | --- | --- | --- |
 | `order_new` | An order is received | P02 | The card | `shop_order_new`, on |
-| `order_cancelled` | An order is cancelled, or its hold ends | P02 | The card | `shop_order_cancelled`, on |
+| `order_cancelled` | An order is cancelled, or its hold ends. Once per cancellation: the id of the event is the request to cancel, and `never_received` for an order that was never received, so an ended hold and the cancel that follows it give one alert. An order that is paid after its hold ended and cancelled later gives a second one | P02 | The card | `shop_order_cancelled`, on |
 | `order_failed` | Mollie says "failed" while the hold still runs. When the hold ends, only `order_cancelled` goes out | P02 | On | `shop_order_failed`, on |
 | `order_due`, `order_overdue` | 60 minutes before pickup; the time has passed | P17 | On | `shop_order_due`, off |
 | `refund_failed` | A refund is refused, fails later, or has no answer for 20 minutes | P02 | On | `shop_refund_failed`, on |
@@ -154,7 +156,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `request_new` | A form request that is not spam | P22 | On, silent, only the forms the chat chose | `shop_form_new` and the others above, with their own key. `raiseAlert` writes no mailbox row for this kind, so the shop gets one mail |
 | `review_new` | A review waits for approval | P21, at `shop.review.received` | On, silent | `shop_review_new`, on |
 | `account_new` | A customer made an account | P14 | Off | `shop_account_new`, on |
-| `password_changed` | A new password through a link | P14 | Off | `shop_password_changed`, on |
+| `password_changed` | A new password through a link, of a customer, or of a staff member who is not an owner | P14, P20 | Off | `shop_password_changed`, on |
 | `email_by_hand` | The old address could not be put back after "this was not me" | P14 | Off | `shop_email_by_hand`, on |
 | `privacy_request` | A person confirmed a request | P14 | Off | `shop_privacy_request`, on |
 | `withdrawal` | A customer asks to withdraw | P13 | Off | `shop_withdrawal`, off |
