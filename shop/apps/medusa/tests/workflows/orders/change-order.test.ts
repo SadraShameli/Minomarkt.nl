@@ -48,7 +48,7 @@ import { dividedRows } from '../../../src/workflows/orders/save-changed-lines.ts
 import {
     decideSettlement,
     Settlement,
-} from '../../../src/workflows/orders/settle-difference.ts';
+} from '../../../src/workflows/orders/book-difference.ts';
 import {
     addUpMoney,
     type MoneyFacts,
@@ -57,6 +57,9 @@ import type { LineRow } from '../../../src/workflows/place/save-line-amounts.ts'
 import { withCodes } from '../../../src/workflows/refunds/coded-lines.ts';
 import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
@@ -284,7 +287,6 @@ function orderFor({
         depositMode: DepositMode.Off,
         differenceOnTheWayCents: 0,
         discountsAsAdded: coupons.map(({ code }) => code),
-        hasOpenEdit: false,
         lines,
         money: addUpMoney({
             ...NOT_PAID,

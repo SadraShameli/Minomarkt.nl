@@ -22,7 +22,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { withCartLock, withOrderLock } from '../../lib/locks.ts';
+import { withCartLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
 import type { CouponsService } from '../../modules/coupons/service.ts';
@@ -55,6 +55,7 @@ import {
 } from '../orders/order-messages.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { changeState } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { freePlaceAndCoupons } from '../refunds/free-holds.ts';
@@ -204,7 +205,7 @@ const endHold = createWorkflow(
 const expireOrder = createWorkflow(
     'expire-hold',
     (input: WorkflowData<OrderOfHold>) => {
-        const closed = withOrderLock(input.orderId, () => {
+        const closed = withWholeOrder(input.orderId, () => {
             const attempts = closeForExpiry(input);
             when(
                 'hold-has-ended-unpaid',

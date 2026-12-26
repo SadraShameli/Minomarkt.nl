@@ -28,6 +28,9 @@ import {
     RefundAnswer,
 } from '../../../src/workflows/refunds/send-refund.ts';
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
     raiseAlertAlone: vi.fn(),
 }));

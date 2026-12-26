@@ -2,7 +2,6 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
     Modules,
-    OrderChangeStatus,
 } from '@medusajs/framework/utils';
 import {
     type ChangedLine,
@@ -85,7 +84,6 @@ export interface OrderToChange {
     readonly depositMode: DepositMode;
     readonly differenceOnTheWayCents: number;
     readonly discountsAsAdded: readonly string[];
-    readonly hasOpenEdit: boolean;
     readonly lines: readonly LineOnOrder[];
     readonly money: OrderMoney;
     readonly orderId: string;
@@ -311,10 +309,13 @@ async function readItems(
     );
 }
 
-async function readStoredOrder(scope: MedusaContainer, orderId: string) {
-    const query = scope.resolve(ContainerRegistrationKeys.QUERY);
-    const [{ data: orders }, { data: edits }] = await Promise.all([
-        query.graph(
+async function readStoredOrder(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<z.infer<typeof StoredOrder>> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph(
             {
                 entity: 'order',
                 fields: [
@@ -331,24 +332,8 @@ async function readStoredOrder(scope: MedusaContainer, orderId: string) {
                 filters: { id: orderId },
             },
             { throwIfKeyNotFound: true },
-        ),
-        query.graph({
-            entity: 'order_change',
-            fields: ['id'],
-            filters: {
-                order_id: orderId,
-                change_type: 'edit',
-                status: [
-                    OrderChangeStatus.PENDING,
-                    OrderChangeStatus.REQUESTED,
-                ],
-            },
-        }),
-    ]);
-    return {
-        hasOpenEdit: edits.length > 0,
-        order: StoredOrder.parse(orders[0]),
-    };
+        );
+    return StoredOrder.parse(data[0]);
 }
 
 export async function readOrderToChange(
@@ -366,7 +351,7 @@ export async function readOrderToChange(
         bookings,
         ordering,
         pointsSettings,
-        { hasOpenEdit, order },
+        order,
     ] = await Promise.all([
         readRecord(orders, orderId),
         orders.listOrderLineAmounts(
@@ -489,7 +474,6 @@ export async function readOrderToChange(
             ],
             pointsDiscountCents > 0,
         ),
-        hasOpenEdit,
         lines,
         money,
         orderId,

@@ -16,7 +16,6 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { TimeRule } from '../../modules/pickup/times.ts';
 import { logAction } from '../access/log-action.ts';
 import { SubjectType } from '../messages/person-message.ts';
@@ -28,6 +27,7 @@ import {
 } from './move-booking.ts';
 import { readMessageOrderStep, smsValuesOf } from './order-messages.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 const DELAY_MINUTES = 15;
 
@@ -71,7 +71,7 @@ export const delayOrder = createWorkflow(
     'delay-order',
     (input: WorkflowData<DelayOrderInput>) => {
         const orderId = checkedOrderId(input);
-        const moved = withOrderLock(orderId, () => {
+        const moved = withWholeOrder(orderId, () => {
             const delayed = delayBooking(input);
             const order = readMessageOrderStep({
                 orderId,
