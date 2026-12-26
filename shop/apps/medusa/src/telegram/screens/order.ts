@@ -4,6 +4,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 
 import { readProblem } from '../../lib/problem.ts';
+import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
 import { readOrder } from '../../workflows/staff-orders/read/read-order.ts';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
@@ -37,9 +38,10 @@ export async function showOrder(
     { shop }: ShopContext,
     number: string,
 ): Promise<Screen> {
-    await openPersonal(shop, ScreenCode.Order, number);
     try {
-        return orderScreen(await readOrder(shop.scope, number), new Date());
+        const { order_id: orderId } = await findRecord(shop.scope, number);
+        await openPersonal(shop, ScreenCode.Order, orderId);
+        return orderScreen(await readOrder(shop.scope, orderId), new Date());
     } catch (error) {
         if (readProblem(error)?.code !== ProblemCode.NotFound) {
             throw error;
