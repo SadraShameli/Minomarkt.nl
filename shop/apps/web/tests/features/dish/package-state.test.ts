@@ -1,4 +1,4 @@
-import type { CartLine } from '@minomarkt/shared/shapes/cart';
+import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import type { LineChoice } from '@minomarkt/shared/shapes/choices';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
@@ -84,14 +84,19 @@ function answer(groupId: string, choiceId: string): LineChoice {
     };
 }
 
-function orderedLine(dishId: string, choices: LineChoice[] = []): CartLine {
+function orderedLine(
+    itemId: string,
+    dishId: string,
+    choices: LineChoice[] = [],
+): CartPackage['lines'][number] {
     return {
         address: dishId,
         choices,
         depositCents: 0,
         dishId,
         googleId: dishId,
-        id: dishId,
+        id: itemId,
+        itemId,
         maximumPieces: 20,
         name: dishId,
         photo: null,
@@ -186,9 +191,9 @@ describe('changing a package', () => {
             PARTS,
             {
                 lines: [
-                    orderedLine('kapsalon', [answer('sauce', 'garlic')]),
-                    orderedLine('pizza', [answer('size', 'gone')]),
-                    orderedLine('cola'),
+                    orderedLine('first', 'kapsalon', [answer('sauce', 'garlic')]),
+                    orderedLine('second', 'pizza', [answer('size', 'gone')]),
+                    orderedLine('third', 'cola'),
                 ],
             },
             [],

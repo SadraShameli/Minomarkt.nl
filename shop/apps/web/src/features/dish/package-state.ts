@@ -67,20 +67,10 @@ export function partsOf(
         });
 }
 
-export function choicesPerItem(
-    parts: readonly PackagePart[],
+function choicesPerItem(
     { lines }: Pick<CartPackage, 'lines'>,
 ): Map<Id, LineChoices> {
-    const left = [...lines];
-    return new Map(
-        parts.map(({ item }) => {
-            const place = left.findIndex(
-                ({ dishId }) => dishId === item.dishId,
-            );
-            const [line] = place === -1 ? [] : left.splice(place, 1);
-            return [item.id, line?.choices ?? []];
-        }),
-    );
+    return new Map(lines.map(({ choices, itemId }) => [itemId, choices]));
 }
 
 function seeStep(state: PackageState, index: number): PackageState {
@@ -116,7 +106,7 @@ export function fillPackage(
     ordered: Pick<CartPackage, 'lines'>,
     avoidedIds: AvoidedIds,
 ): { readonly lostGroupId: Id | null; readonly state: PackageState } {
-    const choices = choicesPerItem(parts, ordered);
+    const choices = choicesPerItem(ordered);
     const steps = parts
         .filter(({ dish }) => mustChoose(dish))
         .map((part) => ({
