@@ -1,0 +1,66 @@
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { useFormContext, useFormState } from 'react-hook-form';
+
+import { GoogleConnection } from '../../google/connection.tsx';
+import { SwitchField, TextField } from '../fields.tsx';
+import { KeyField } from '../key-field.tsx';
+import { Notice } from '../notice.tsx';
+import type { SettingsFormValues } from '../settings-context.ts';
+import { Block, SettingsForm } from '../settings-form.tsx';
+import { RestartButton } from '../system-actions.tsx';
+
+const CONNECTION_KEY = ['shop', 'google', 'connection'] as const;
+
+function ProfileBlock() {
+    const { control } = useFormContext<SettingsFormValues>();
+    const { errors } = useFormState({ control });
+    return (
+        <Block name="google.profile">
+            <Notice
+                isWarning
+                name="permission"
+                when={errors.content?.permissions !== undefined}
+            />
+            <SwitchField name="menuEnabled" />
+            <TextField name="accountId" />
+            <TextField name="locationId" />
+        </Block>
+    );
+}
+
+export function GoogleGroup() {
+    return (
+        <>
+            <GoogleConnection />
+            <SettingsForm
+                alsoReads={CONNECTION_KEY}
+                group={SettingGroup.Google}
+            >
+                <Block name="google.client">
+                    <TextField name="clientId" />
+                    <KeyField name="clientSecret" />
+                </Block>
+                <ProfileBlock />
+                <Block name="google.figures">
+                    <TextField name="analyticsPropertyId" />
+                    <TextField name="searchConsoleSite" />
+                </Block>
+                <Block name="google.customers">
+                    <Notice name="restart" />
+                    <TextField name="customerClientId" />
+                    <KeyField name="customerClientSecret" />
+                    <RestartButton />
+                </Block>
+                <Block name="google.statistics">
+                    <TextField name="tagManagerId" />
+                    <TextField name="measurementId" />
+                    <KeyField name="measurementSecret" />
+                </Block>
+                <Block name="google.merchant">
+                    <TextField name="merchantAccountId" />
+                    <TextField name="merchantDataSource" />
+                </Block>
+            </SettingsForm>
+        </>
+    );
+}
