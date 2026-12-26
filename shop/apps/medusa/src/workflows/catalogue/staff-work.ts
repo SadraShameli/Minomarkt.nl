@@ -26,6 +26,7 @@ export const CatalogueWork = {
     RemoveGroup: 'remove-choice-group',
     RemoveTerm: 'remove-term',
     RestoreVersion: 'restore-version',
+    SaveCategory: 'save-category',
     SaveDish: 'save-dish',
     SaveGroup: 'save-choice-group',
     SavePackage: 'save-package',

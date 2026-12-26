@@ -49,6 +49,7 @@ export const catalogue: PartRules = {
         ),
         ...reads(
             Access.Owner,
+            '/admin/shop/categories/:id',
             '/admin/shop/choice-groups',
             '/admin/shop/choice-groups/:id',
             '/admin/shop/dishes/export',

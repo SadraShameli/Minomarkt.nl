@@ -1,4 +1,26 @@
 export const catalogue = {
+    category: {
+        kinds: {
+            burgers: 'Burgers en snacks',
+            calzone: 'Calzone',
+            desserts: 'Nagerechten',
+            drinks: 'Dranken',
+            kapsalon: 'Kapsalon',
+            kumpir: 'Kumpir',
+            pizza: 'Pizza',
+            platters: 'Schotels',
+            salads: 'Salades',
+            turkish_pizza: 'Turkse pizza',
+            wraps: 'Wraps en broodjes',
+        },
+        noKind: 'Geen soort',
+        places: {
+            header: 'Menubalk, onder Eten bestellen (links die je zelf in het menu zette, blijven staan)',
+            home: 'Homepage, bij de gerechten',
+            menu: 'Menukaart',
+        },
+        title: 'Categorie op de site',
+    },
     dishes: {
         add: 'Gerecht toevoegen',
         failed: 'De gerechten zijn nu niet bereikbaar. Ververs de pagina.',
@@ -16,6 +38,28 @@ export const catalogue = {
         allergens_checked: {
             hint: 'Zonder deze controle lezen klanten dat de allergenen nog niet zijn gecontroleerd.',
             label: 'Allergenen gecontroleerd',
+        },
+        category: {
+            hidden_places: {
+                hint: 'Een categorie met gerechten komt vanzelf overal te staan. Vink aan waar je deze categorie niet wilt zien.',
+                label: 'Hier niet tonen',
+            },
+            home_name: {
+                hint: 'De tekst op de knop bij de gerechten op de homepage. Leeg: de naam van de categorie. Verander je de naam van de categorie, dan wordt dit veld leeg, zodat de homepage de nieuwe naam toont. Bij de soort Pizza staat er altijd Pizza.',
+                label: 'Korte naam op de homepage',
+            },
+            home_position: {
+                fault: 'Vul 1 of hoger in, of laat dit leeg.',
+                hint: 'Nummer 1 staat vooraan, direct na Favorieten. Leeg: achteraan, in de volgorde van de lijst met categorieën.',
+                label: 'Plek op de homepage',
+            },
+            kind: {
+                hint: 'Bepaalt de getekende plaatjes bij Eten bestellen, Zoeken en Pakketten. Alle categorieën met de soort Pizza staan samen in één groep op de homepage en bij Eten bestellen. Leeg: een getekend bord.',
+                label: 'Soort gerecht',
+            },
+            photo: { label: 'Foto' },
+            search_description: { label: 'Omschrijving in Google' },
+            search_title: { label: 'Titel in Google' },
         },
         category_ids: { label: 'Categorieën' },
         choice_groups: { label: 'Keuzegroepen' },
