@@ -341,6 +341,16 @@ describe('the clean-up', () => {
         expect(await kind.cleanUp(shop.scope)).toBe(0);
     });
 
+    it('leaves what Telegram still shows to its own part', async () => {
+        const shown = await add('telegram_session', {
+            content: {},
+            expires_at: subDays(NOW, 1),
+            key: 'shown:invented:1:2',
+        });
+        await removeTelegramSessions(shop.scope);
+        expect(await holds({ table: 'telegram_session' }, shown)).toBe(true);
+    });
+
     it('removes search words after 90 days', async () => {
         const today = dayOf(NOW);
         const row = (day: string) =>

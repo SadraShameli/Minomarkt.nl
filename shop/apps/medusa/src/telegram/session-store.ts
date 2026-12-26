@@ -23,7 +23,7 @@ const PERSONAL_SCREEN_STAYS_IN_MS = 90 * DAY_IN_MS;
 const ARGUMENT_BYTES = 9;
 const ARGUMENT_MARK = '~';
 
-const KeyStart = {
+export const KeyStart = {
     Argument: 'arg:',
     Form: 'form:',
     Shown: 'shown:',
