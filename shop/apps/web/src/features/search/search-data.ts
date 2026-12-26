@@ -1,0 +1,165 @@
+import 'server-only';
+
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { Dish, Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
+import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { cache } from 'react';
+import * as z from 'zod';
+
+import { HOME_ADDRESS } from '~/content/fields/address';
+import {
+    addressOfSelection,
+    amountText,
+    canBeOrdered,
+    categoryRows,
+    dishCountText,
+    dishesInOrder,
+    EVERYTHING,
+    inCategories,
+    listedDishes,
+    type PricedDish,
+    priceNow,
+} from '~/features/menu';
+import { readPage, readPageLinks } from '~/server/content';
+import { addressOf } from '~/server/content-address';
+import { readMenu } from '~/server/shop';
+
+import {
+    type ListAtAlgolia,
+    readListAtAlgolia,
+} from './server/search-algolia';
+import type { Suggestion } from './suggestion-groups';
+import type { SuggestionPrices } from './suggestion-list';
+
+const FAVOURITES_BLOCK = 'product-selection';
+const MOST_FAVOURITES = 6;
+const PACKAGES_ADDRESS = '/pakketten/';
+const ORDER_PAGE = '/producten/';
+
+const NO_MENU: Menu = {
+    categories: [],
+    dishes: [],
+    packages: [],
+    terms: [],
+};
+
+const ChosenDishes = z.object({ dishes: z.array(z.string()) });
+
+export interface SearchData {
+    readonly favourites: readonly Suggestion[];
+    readonly list: ListAtAlgolia | null;
+    readonly prices: SuggestionPrices;
+}
+
+export interface SearchCategory {
+    readonly count: string;
+    readonly name: string;
+    readonly photo: Photo | null;
+    readonly url: string;
+}
+
+async function readMenuOrNothing(): Promise<Menu> {
+    const menu = await readMenu();
+    return isProblem(menu) ? NO_MENU : menu;
+}
+
+export const readFavourites = cache(async (): Promise<Dish[]> => {
+    const [menu, home] = await Promise.all([
+        readMenuOrNothing(),
+        readPage(HOME_ADDRESS),
+    ]);
+    const block =
+        home !== null && !home.needsPassword
+            ? home.blocks.find(
+                  ({ blockType }) => blockType === FAVOURITES_BLOCK,
+              )
+            : undefined;
+    const chosen = ChosenDishes.safeParse(block);
+    return dishesInOrder(
+        listedDishes(menu).filter(
+            (dish) => dish.photo !== null && canBeOrdered(dish),
+        ),
+        chosen.success ? chosen.data.dishes : [],
+    ).slice(0, MOST_FAVOURITES);
+});
+
+function priceText(dish: PricedDish): string | null {
+    const cents = priceNow(dish);
+    if (cents === null) {
+        return null;
+    }
+    return dish.priceFrom ? `vanaf ${amountText(cents)}` : amountText(cents);
+}
+
+function pricesOf({ dishes, packages }: Menu): SuggestionPrices {
+    return Object.fromEntries([
+        ...dishes.flatMap((dish) => {
+            const price = priceText(dish);
+            return price === null ? [] : [[dish.id, price]];
+        }),
+        ...packages.flatMap(({ id, priceCents }) =>
+            priceCents === null ? [] : [[id, amountText(priceCents)]],
+        ),
+    ]);
+}
+
+function suggestionOf(dish: Dish, index: number): Suggestion {
+    return {
+        address: addressOf('dish', dish.address),
+        excerpt: dish.text,
+        group: ListGroup.Dishes,
+        id: dish.id,
+        name: dish.name,
+        nameParts: [{ isMarked: false, text: dish.name }],
+        photo: dish.photo?.address ?? null,
+        place: index + 1,
+    };
+}
+
+export const readSearchData = cache(async (): Promise<SearchData> => {
+    const [menu, favourites, list] = await Promise.all([
+        readMenuOrNothing(),
+        readFavourites(),
+        readListAtAlgolia(),
+    ]);
+    return {
+        favourites: favourites.map(suggestionOf),
+        list,
+        prices: pricesOf(menu),
+    };
+});
+
+export const readSearchCategories = cache(
+    async (): Promise<SearchCategory[]> => {
+        const [menu, { order }] = await Promise.all([
+            readMenuOrNothing(),
+            readPageLinks(),
+        ]);
+        const orderPage = order?.address ?? ORDER_PAGE;
+        const [, ...rows] = categoryRows(menu, listedDishes(menu));
+        const cards = rows.map(({ categories, count, name, photo }) => ({
+            count: dishCountText(count, categories, menu.categories),
+            name,
+            photo,
+            url: addressOfSelection(inCategories(EVERYTHING, categories), {
+                orderPage,
+            }),
+        }));
+        const { packages } = menu;
+        if (packages.length === 0) {
+            return cards;
+        }
+        const pictured = packages.find(
+            ({ photo, squarePhoto }) => (squarePhoto ?? photo) !== null,
+        );
+        return [
+            ...cards,
+            {
+                count: `${packages.length} ${packages.length === 1 ? 'pakket' : 'pakketten'}`,
+                name: 'Pakketten',
+                photo: pictured?.squarePhoto ?? pictured?.photo ?? null,
+                url: PACKAGES_ADDRESS,
+            },
+        ];
+    },
+);

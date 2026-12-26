@@ -28,12 +28,11 @@ import { inviteStaff } from './invite-staff.ts';
 import { removeStaff } from './remove-staff.ts';
 import { saveStaff } from './save-staff.ts';
 import { sendPasswordLink } from './send-password-link.ts';
+import { NewStaff, StaffChanges } from './staff-input.ts';
 import {
     type Member,
-    NewStaff,
     requireMember,
     type StaffAct,
-    StaffChanges,
 } from './staff-rules.ts';
 
 export const StaffWork = {
@@ -47,7 +46,7 @@ export const StaffWork = {
 
 export type StaffWork = (typeof StaffWork)[keyof typeof StaffWork];
 
-const ROLE_NAMES = {
+export const ROLE_NAMES = {
     [Role.Owner]: 'eigenaar',
     [Role.Staff]: 'medewerker',
 } as const satisfies Readonly<Record<Role, string>>;

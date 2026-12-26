@@ -102,4 +102,31 @@ describe('an action with a question', () => {
         expect(await run()).toEqual({ isDone: false, problem: null });
         expect(warning).toHaveBeenLastCalledWith('problems.general');
     });
+
+    it('makes its button from the question and gives a refusal away', async () => {
+        answerWith(409, QUESTION);
+        answerWith(409, { code: ProblemCode.Busy, values: {} });
+        prompt.mockResolvedValue(true);
+        const onRefused = vi.fn();
+        const { result } = renderHook(() => useConfirmedAction());
+        await act(() =>
+            result.current.run({
+                ...ACTION,
+                cancelText: 'Nee, terug',
+                confirmText: ({ lines }) => `Ja, ${lines.length} regels`,
+                onRefused,
+            }),
+        );
+        expect(prompt).toHaveBeenCalledWith(
+            expect.objectContaining({
+                cancelText: 'Nee, terug',
+                confirmText: 'Ja, 2 regels',
+            }),
+        );
+        expect(onRefused).toHaveBeenCalledWith({
+            code: ProblemCode.Busy,
+            values: {},
+        });
+        expect(warning).not.toHaveBeenCalled();
+    });
 });

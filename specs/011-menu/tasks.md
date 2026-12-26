@@ -147,21 +147,21 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: List beside the dishes with a gliding marker; on a phone the bar at the bottom with drawing, category, filters and loupe, and the drawer with drawings. Search waits 0.3 seconds after typing, Enter sends at once, Escape closes and clears. The bar goes away at the footer. Kinds of a category as a row that shows the active one.
   - **Done when**: Category, word and filters work together while an earlier answer is still under way: the last wish wins.
 
-- [ ] **P11-T020** [P] Order page
+- [x] **P11-T020** [P] Order page
   - **Files**: `shop/apps/web/src/features/menu/catalogue/catalogue-screen.tsx`, `shop/apps/web/src/features/menu/catalogue/catalogue-opening.tsx`, `shop/apps/web/src/features/menu/catalogue/catalogue-list.tsx`
   - **Lines**: FR-001, SC-005
   - **Waits for**: P11-T018, P11-T019, P05-T021, P05-T026, P06-T017, P15-T008
   - **Does**: Built from `PageOpening`, `ListBar`, `ListEmpty` and `Pager` of the design base and `PickupStatus` of P13, which also has the hint "order before". Opening with breadcrumb, title, first sentence of the category, opening status and the drawn bag whose dishes change; count; list of 12 in a transition with soft shapes; Pagination; packages row; the rest of the text about the category, without the first sentence that stands in the opening, with a photo; the facts of the page. In the opening the link to Thuisbezorgd with an arrow outward, in a new tab, only when it is in the settings; P26 measures it with placement `catalogue`. From 1001 px wide a floating `PageBar` of P05 with "Winkelmandje bekijken" and the number of `countOf`, away while the cart is empty or a message shows; below 1001 px the category bar of T019 stands there. Empty states with the three advices of today. The first 4 photos load at once, the first with high priority.
   - **Done when**: Story 3 can be followed on the local shop on a phone and a computer, and nothing jumps when the list changes.
 
-- [ ] **P11-T021** [P] Block Product overview
+- [x] **P11-T021** [P] Block Product overview
   - **Files**: `shop/apps/web/src/blocks/product-overview/config.ts`, `shop/apps/web/src/blocks/product-overview/product-overview.tsx`
   - **Lines**: Product overview
   - **Waits for**: P11-T020, P06-T011
   - **Does**: Payload block, with P06's field `shopItems`, with Titel, Tekst, "Titel en tekst tonen", "Volgorde van de categorieën" (category ids) and "Anchor". Places the order page.
   - **Done when**: The owner can fill the fields and sees them on `/producten/`.
 
-- [ ] **P11-T022** [P] Category and term pages
+- [x] **P11-T022** [P] Category and term pages
   - **Files**: `shop/apps/web/src/app/(site)/product-category/[...category]/page.tsx`, `shop/apps/web/src/app/(site)/product-tag/[tag]/page.tsx`, `shop/apps/web/src/app/(site)/allergen/[term]/page.tsx`, `shop/apps/web/src/app/(site)/ingredient/[term]/page.tsx`, `shop/apps/web/src/app/(site)/diet/[term]/page.tsx`, `shop/apps/web/src/features/menu/catalogue/term-texts.ts`
   - **Lines**: FR-001, Pages per diet, next to the ones per allergen and ingredient
   - **Waits for**: P11-T020
@@ -198,7 +198,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Turns the menu into categories with first sentence and rest, facts such as sauces with their extra price, prices per size as columns, extras per dish, allergens, and the panels in their fixed rhythm of colours. Takes the settings of the block Menu book as input: automatic or chosen categories, column, extra choices, dishes, show ingredients, show allergens.
   - **Done when**: Same categories, prices and texts as the current card with the same settings.
 
-- [ ] **P11-T027** [P] Menu card with guide
+- [x] **P11-T027** [P] Menu card with guide
   - **Files**: `shop/apps/web/src/features/menu/card/menu-card.tsx`, `shop/apps/web/src/features/menu/card/menu-category.tsx`, `shop/apps/web/src/features/menu/card/menu-dish.tsx`, `shop/apps/web/src/features/menu/card/menu-guide.tsx`, `shop/apps/web/src/features/menu/card/menu-index.tsx`
   - **Lines**: FR-001, FR-003, SC-005
   - **Waits for**: P11-T026
@@ -228,7 +228,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Breadcrumb, photos with small ones to choose ("Foto 2"), name, rating with link to the reviews, notices, text, ingredients (left out when the text already is that list), labels, allergens, price, and the action of plan.md. For a direct order the amount changes every price shown; it is a normal form with a Server Action, so ordering a dish without choices also works without scripts, as today. The bar at the bottom of a phone shows price and button and goes away where the button itself is in view.
   - **Done when**: It matches the private reference images of the dish page at 390, 800, 960, 1280 and 1600 px.
 
-- [ ] **P11-T031** [P] Dish page: rest
+- [x] **P11-T031** [P] Dish page: rest
   - **Files**: `shop/apps/web/src/features/dish/page/dish-page.tsx`, `shop/apps/web/src/app/(site)/product/[dish]/page.tsx`
   - **Lines**: FR-001, FR-006, SC-005
   - **Waits for**: P11-T030, P11-T034
@@ -242,7 +242,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Opening with drawings of what is in it with their number, title, first sentence, price and saving; "In dit pakket" with the rest of the text after the first sentence and each dish, its price, labels and allergens, "Uitverkocht" when off; the fact "100% halal" with "Al ons vlees is halal en wordt elke dag vers bereid."; "Prijsoverzicht" with "Los besteld", "Pakketvoordeel" and "Pakketprijs"; "Zo werkt afhalen", with as first step "Stel dit pakket samen" when there are choices and otherwise "Bestel dit pakket"; "Meer pakketten"; the bar on a phone.
   - **Done when**: The allergens of every dish in the package can be read before ordering, and every amount comes from `packages/money`.
 
-- [ ] **P11-T033** [P] Allergen settings
+- [x] **P11-T033** [P] Allergen settings
   - **Files**: `shop/apps/web/src/features/dish/allergen-settings.tsx`, `shop/apps/medusa/src/api/store/shop/me/allergens/route.ts`, `shop/apps/medusa/src/workflows/menu/save-allergens.ts`
   - **Lines**: FR-002, FR-003
   - **Waits for**: P11-T015
@@ -279,7 +279,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group E: Measuring and flows
 
-- [ ] **P11-T038** [P] Events of this part
+- [x] **P11-T038** [P] Events of this part
   - **Files**: `shop/apps/web/src/features/menu/measure-lists.tsx`, `shop/apps/web/src/features/menu/measure-lists.test.tsx`
   - **Lines**: FR-001, FR-006
   - **Waits for**: P11-T015, P26-T001, P26-T002

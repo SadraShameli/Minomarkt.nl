@@ -242,7 +242,7 @@ export const pages: readonly Page[] = [
         blocks: [
             { block: 'hero-header-compact', title: 'Eten voor een groep', photo: 'feestschaal-lantaarn' },
             { block: 'split-icon', title: 'Zo gaat het', parts: [{ drawing: 'Groep mensen', title: 'Vertel met hoeveel je bent', text: 'Een schatting is genoeg.', photo: null, button: null }, { drawing: 'Verjaardag', title: 'Kies wat je wilt eten', text: 'We denken met je mee.', photo: 'schaal-kampvuur', button: orderButton }] },
-            { block: 'form', title: 'Vraag het aan', text: 'We bellen je terug.', form: 'catering', amounts: { title: 'Hoeveel heb je nodig?', dishes: [{ name: 'Schaal Kampvuur', advice: 'Een schaal voor twee mensen', photo: 'schaal-kampvuur' }, { name: 'Taart Honingraat', advice: 'Een stuk per persoon', photo: 'taart-honingraat' }], article: 'artikel-groep' } },
+            { block: 'form', anchor: 'aanvraag', title: 'Vraag het aan', text: 'Je vertelt ons wat je wilt eten. We bellen je terug om alles af te spreken. Vul het formulier in.', form: 'catering', amounts: { title: 'Hoeveel heb je nodig?', dishes: [{ name: 'Schaal Kampvuur', advice: 'Een schaal voor twee mensen', photo: 'schaal-kampvuur' }, { name: 'Taart Honingraat', advice: 'Een stuk per persoon', photo: 'taart-honingraat' }], article: 'artikel-groep' } },
         ],
     },
     {

@@ -4,7 +4,10 @@ import { subMinutes } from 'date-fns';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { ORDERS_MODULE } from '../modules/orders/index.ts';
 import type { OrdersService } from '../modules/orders/service.ts';
-import { giveAskedAccount } from '../workflows/account/make-account-from-order.ts';
+import {
+    ENDED_BY_CANCEL,
+    giveAskedAccount,
+} from '../workflows/account/make-account-from-order.ts';
 
 const MINUTES_FOR_THE_EVENT = 10;
 
@@ -18,6 +21,7 @@ export async function makeForgottenAccounts(
                 received_at: {
                     $lt: subMinutes(new Date(), MINUTES_FOR_THE_EVENT),
                 },
+                state: { $nin: [...ENDED_BY_CANCEL] },
                 wants_account: true,
             },
             { order: { received_at: 'ASC' }, select: ['id', 'order_id'] },

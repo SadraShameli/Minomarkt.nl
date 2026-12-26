@@ -1,7 +1,7 @@
 import type { ChatMessage } from '../define.ts';
 import { accountNew } from './account.ts';
 import { chargeback } from './chargeback.ts';
-import { dishNoVat, preorderNoLimit } from './dish-check.ts';
+import { dishNoVat, preorderNoLimit, publishRefused } from './dish-check.ts';
 import { emailByHand } from './email-by-hand.ts';
 import { generalAlerts } from './general.ts';
 import { latePayment } from './late-payment.ts';
@@ -41,6 +41,7 @@ export const chatMessages: readonly ChatMessage[] = [
     stockBelow,
     dishNoVat,
     preorderNoLimit,
+    publishRefused,
     pointsFailed,
     pointsSkipped,
     pointsShort,

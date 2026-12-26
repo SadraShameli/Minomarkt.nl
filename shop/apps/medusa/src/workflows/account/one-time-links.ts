@@ -77,9 +77,9 @@ export const endOpenLinks = createStep(
     'end-open-links',
     async (
         input: {
-            readonly customerId: string;
             readonly kinds: readonly AccountLinkKind[];
             readonly since: string | null;
+            readonly subjects: readonly string[];
         },
         { container },
     ) => {
@@ -88,7 +88,7 @@ export const endOpenLinks = createStep(
             .endLinks({
                 kinds: input.kinds,
                 since: input.since === null ? null : new Date(input.since),
-                subject: input.customerId,
+                subjects: input.subjects,
             });
         return new StepResponse(undefined, ended);
     },

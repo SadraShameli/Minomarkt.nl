@@ -8,6 +8,8 @@ import { Icon, IconName } from '~/components/icons';
 import { showMessage } from '~/components/messages/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { enterFoldContent } from '~/components/motion/fold-content';
+import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Button } from '~/components/ui/button';
 import {
@@ -21,7 +23,6 @@ import { cn } from '~/lib/utils';
 import type { AskedKind, Choice } from './choice';
 
 import { saveChoice, useConsent } from './consent';
-import { enterFoldContent, FOLD_PART_MARK } from './fold-content';
 import { type Answers, KindChoice } from './kind-choice';
 import {
     KIND_EXPLANATIONS,
