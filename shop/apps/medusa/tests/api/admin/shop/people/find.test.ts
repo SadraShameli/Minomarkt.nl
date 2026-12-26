@@ -61,12 +61,20 @@ beforeEach(() => {
 });
 
 describe('finding people', () => {
-    it('searches without a line in the log', async () => {
+    it('writes a line for a search, without the words', async () => {
         calls.findPeople.mockResolvedValue([]);
         await ask({ words: ' noor ' });
         expect(calls.findPeople).toHaveBeenCalledWith({}, 'noor');
         expect(json).toHaveBeenCalledWith({ people: [] });
-        expect(calls.logView).not.toHaveBeenCalled();
+        expect(calls.logView).toHaveBeenCalledExactlyOnceWith(
+            {},
+            {
+                channel: Channel.Dashboard,
+                person: { staffId: 'staff_1' },
+                screen: 'people-find',
+                subject: 'customers',
+            },
+        );
     });
 
     it('refuses one letter', async () => {
@@ -75,6 +83,7 @@ describe('finding people', () => {
             code: ProblemCode.DetailsMissing,
             values: { fields: [{ field: 'words' }] },
         });
+        expect(calls.logView).not.toHaveBeenCalled();
     });
 
     it('shows what is kept about one address, and writes a line', async () => {
