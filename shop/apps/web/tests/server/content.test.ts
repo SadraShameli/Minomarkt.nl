@@ -15,7 +15,7 @@ import {
     readPageById,
     readPageLinks,
     readPages,
-    readPhotosByOldAddress,
+    readOldPhoto,
     readQuestions,
     readRedirects,
     readSearchPages,
@@ -107,7 +107,14 @@ const DAY = '2027-01-09T12:00:00.000Z';
 const LIVE = { _status: 'published', updatedAt: DAY };
 const DRAFT = { _status: 'draft', updatedAt: DAY };
 
-const ABOUT = { ...LIVE, address: 'over-ons', id: 1, title: 'Over ons' };
+const MADE = '2025-03-08T20:19:43.000Z';
+const ABOUT = {
+    ...LIVE,
+    address: 'over-ons',
+    createdAt: MADE,
+    id: 1,
+    title: 'Over ons',
+};
 const PLANNED = { ...DRAFT, address: 'gepland', id: 2, title: 'Gepland' };
 const CLOSED = {
     ...LIVE,
@@ -184,6 +191,7 @@ describe('a page', () => {
         expect(page).toMatchObject({
             address: '/over-ons/',
             id: '1',
+            madeAt: MADE,
             needsPassword: false,
             title: 'Over ons',
         });
@@ -530,6 +538,21 @@ describe('the other doors', () => {
         ]);
     });
 
+    it('keep every redirect when one goes to a page that was deleted', async () => {
+        const row = { madeBy: 'itself', on: true };
+        stored.redirects = [
+            { ...row, from: '/a/', to: { type: 'reference' } },
+            { ...row, from: '/b/', to: { reference: null, type: 'reference' } },
+            { ...row, from: '/c/', to: { type: 'custom', url: '/d/' } },
+        ];
+        const redirects = await readRedirects();
+        expect(redirects.map(({ goal }) => goal)).toEqual([
+            { collection: null, record: null, type: 'content' },
+            { collection: null, record: null, type: 'content' },
+            { address: '/d/', type: 'address' },
+        ]);
+    });
+
     it('know the old numbers and the old photos', async () => {
         stored.pages = [
             { ...ABOUT, oldId: 12 },
@@ -539,9 +562,10 @@ describe('the other doors', () => {
         await expect(readAddressesOfOldRecords()).resolves.toEqual(
             new Map([[12, '/over-ons/']]),
         );
-        const photos = await readPhotosByOldAddress();
-        expect([...photos.keys()]).toEqual([OLD_PHOTO]);
-        expect(photos.get(OLD_PHOTO)).toMatchObject({ id: '7' });
+        expect(await readOldPhoto({ oldAddress: OLD_PHOTO })).toMatchObject({
+            id: '7',
+        });
+        expect(await readOldPhoto({ oldAddress: '/unknown.jpg' })).toBeNull();
     });
 });
 

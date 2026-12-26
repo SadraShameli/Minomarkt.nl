@@ -1,7 +1,7 @@
 import { ArrowDownMini, ArrowUpMini, Trash } from '@medusajs/icons';
 import { Button, IconButton, Text } from '@medusajs/ui';
 import type { ReactNode } from 'react';
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -24,7 +24,9 @@ export function ListField({ children, makeItem, name }: ListFieldProps) {
     const watched: unknown = useWatch({ control, name: `content.${name}` });
     const items: readonly unknown[] = Array.isArray(watched) ? watched : [];
     const textKey = textKeyOf(group, name);
-    const { error } = getFieldState(`content.${name}`);
+    const formState = useFormState({ control });
+    const { error } = getFieldState(`content.${name}`, formState);
+    const isWrong = Boolean(error?.message ?? error?.root?.message);
 
     function change(next: readonly unknown[]): void {
         clearErrors(`content.${name}`);
@@ -85,7 +87,7 @@ export function ListField({ children, makeItem, name }: ListFieldProps) {
                     </IconButton>
                 </div>
             ))}
-            {typeof error?.message === 'string' && (
+            {isWrong && (
                 <Text role="alert" size="small" weight="plus">
                     {t([`${textKey}.fault`, 'faults.invalid'])}
                 </Text>

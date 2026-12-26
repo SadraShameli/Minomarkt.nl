@@ -43,10 +43,10 @@ export function RatingStars({ label, stars }: RatingStarsProps) {
             {STARS.map((star) => (
                 <Icon
                     className={cn(
-                        'size-size-20',
+                        'size-size-22',
                         star <= Math.round(stars)
-                            ? 'fill-current text-primary-500'
-                            : 'text-dark-300',
+                            ? 'fill-current text-primary-700'
+                            : 'text-primary-300',
                     )}
                     key={star}
                     name={IconName.Star}
@@ -175,9 +175,13 @@ export function DishReviews({
                 </Enter>
                 {googleUrl && (
                     <Enter effect="rise">
-                        <ArrowLink href={googleUrl} target="_blank">
-                            Beoordeel ons op Google
-                        </ArrowLink>
+                        <ArrowLink
+                            link={{
+                                opensNewTab: true,
+                                title: 'Beoordeel ons op Google',
+                                url: googleUrl,
+                            }}
+                        />
                     </Enter>
                 )}
             </div>

@@ -131,6 +131,10 @@ The private page calls `returned` once, on the server, before it shows anything,
 
 `orderState(view)` in `features/order/order-state.ts` is the only place with the state table of the spec. It is pure: `OrderView` in, title, text, tone, drawing, steps and buttons out. What is *possible* (pay again, cancel, pay online) comes from the server in `OrderView`, never from a guess with the browser's clock.
 
+### Withdrawing
+
+`ask-withdrawal` takes a request once per order, while `ordering.withdrawalEnabled` is on, for an order that is received and not cancelled. Never when the order holds only fresh food (`coolingOff` is `none`). A request that comes more than 14 days after pickup is taken as well, as today: the mail and the alert to staff then say "Let op: de bedenktijd is voorbij.", and staff decide.
+
 ### Status
 
 `GET /status` gives hours, days with other hours, days ahead, minutes of a time and of preparing, whether ordering is on, and the server's moment. The site may keep it 60 seconds. The text is decided in the browser each minute. With the owner's pass in the header `x-order-pass`, set only by the site's server from the cookie, it is asked fresh and never kept, and answers for that visitor alone.

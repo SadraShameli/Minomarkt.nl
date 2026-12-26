@@ -28,9 +28,6 @@ const calls = vi.hoisted(() => ({
 vi.mock('../../../src/workflows/order-messages/order-facts.ts', () => ({
     readOrderFacts: calls.facts,
 }));
-vi.mock('../../../src/workflows/order-messages/queue-refund-message.ts', () => ({
-    refundValues: vi.fn(),
-}));
 vi.mock('../../../src/workflows/orders/order-messages.ts', () => ({
     smsValuesOf: () => ({ name: 'Femke', number: '1042' }),
 }));

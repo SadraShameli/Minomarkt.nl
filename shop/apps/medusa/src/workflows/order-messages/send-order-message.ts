@@ -42,7 +42,6 @@ import { readStateOfNow } from '../place/change-state.ts';
 import { noteIdOf } from '../staff-orders/add-note.ts';
 import { findRecord } from '../staff-orders/read/find-record.ts';
 import { type OrderFacts, readOrderFacts } from './order-facts.ts';
-import { refundValues } from './queue-refund-message.ts';
 import { receiptAddress } from './refund-message.ts';
 import { sendableKinds, wayOf } from './sendable.ts';
 import type { SendableKind, SendOrderMessageBody } from './shapes.ts';
@@ -153,7 +152,14 @@ async function contentOf(
         case MessageKind.OrderRefunded:
             return refund === null
                 ? throwProblem(ProblemCode.NotFound, {})
-                : { kind, values: await refundValues(scope, order, refund) };
+                : {
+                      kind,
+                      values: {
+                          amountCents: refund.amountCents,
+                          changed: refund.changed,
+                          order,
+                      },
+                  };
         case MessageKind.Receipt:
         case MessageKind.ReceiptPartRefunded:
         case MessageKind.ReceiptRefunded:

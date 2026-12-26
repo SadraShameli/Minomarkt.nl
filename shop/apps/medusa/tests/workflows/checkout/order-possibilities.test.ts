@@ -38,10 +38,8 @@ const TIME = {
 
 const FACTS: PossibilityFacts = {
     coolingOff: CoolingOff.None,
-    now: NOW,
     openCents: 2500,
     ordering: OrderingSettings.parse({}),
-    pickedUpAt: null,
     refusal: null,
     state: OrderState.WaitingForPayment,
     withdrawalAskedAt: null,
@@ -103,20 +101,18 @@ describe('withdrawing', () => {
         coolingOff: CoolingOff.Part,
         openCents: 0,
         ordering: OrderingSettings.parse({ withdrawalEnabled: true }),
-        pickedUpAt: NOW,
         state: OrderState.PickedUp,
     };
-    const later = (days: number) =>
-        new Date(NOW.getTime() + days * 86_400_000);
 
-    it('is possible within 14 days, for sealed goods', () => {
-        expect(possibleNow(on)).toContain('withdraw');
-        expect(possibleNow({ ...on, now: later(14) })).toContain('withdraw');
-    });
+    it.each([CoolingOff.Part, CoolingOff.All])(
+        'is possible for sealed goods: %s',
+        (coolingOff) => {
+            expect(possibleNow({ ...on, coolingOff })).toContain('withdraw');
+        },
+    );
 
     it.each([
         ['off', { ordering: OrderingSettings.parse({}) }],
-        ['too late', { now: later(15) }],
         ['only fresh food', { coolingOff: CoolingOff.None }],
         ['cancelled', { state: OrderState.Cancelled }],
         ['asked before', { withdrawalAskedAt: NOW }],

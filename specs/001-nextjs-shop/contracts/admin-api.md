@@ -120,6 +120,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /live` | The live connection | Staff | P04 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |
 | `GET /board`, `/orders/search`, `/orders/:id` | Board, search, `OrderForStaff`. View | Staff | P16 |
+| `GET /orders/:id/messages` | What was sent about an order, with time, way and result; the messages that fit it now, each by mail, by SMS or not possible; and by which way a note goes. No address and no text of a message. `OrderMessagesView` in `workflows/order-messages/shapes.ts` | Staff | P20 |
 | `GET /orders/menu` | Dishes, choices and packages for entering an order | Owner | P16 |
 | `GET /pickup/days`, `/pickup/days/:day` | Days with hours, places and customers still to tell | Staff | P16 |
 | `GET /printing/board`, `/printing/test` | Jobs and stations; a test receipt | Staff | P18 |
@@ -132,6 +133,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /coupons`, `/coupons/:id` | Coupons | Owner | P21 |
 | `DELETE /coupons/:id` | Deletes a coupon that was never used | Owner | P21 |
 | `GET /requests`, `/requests/:id`, `POST /requests/:id/read` | Requests; opening one marks it as read, for staff and owner, without a question. View | Staff | P22 |
+| `GET /google/connect` | State of the connection with Google: each permission by itself, and the return address | Owner | P27 |
 | `GET /google/callback`, `/google/menu` | Return from Google; preview of the Google menu | Owner | P27 |
 | `GET /staff`, `/staff/:id` | Staff with accounts | Owner | P28 |
 | `GET /status` | Jobs, Telegram, printer, connections, messages. Staff get only the messages that keep failing | Staff | P28 |

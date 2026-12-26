@@ -50,7 +50,13 @@ function settingsWith(deliveryUrl: string, enabled = true) {
 }
 
 function itemTo(address: string) {
-    return { link: { address, newTab: false, text: address } };
+    return {
+        children: [],
+        link: { address, newTab: false, text: address },
+        overviewText: '',
+        showMenuSections: false,
+        showPackages: false,
+    };
 }
 
 function choicesWith(changed: object = {}) {
@@ -106,7 +112,10 @@ describe('readFrame', () => {
         ]);
         expect(footer.partners.map(({ id }) => id)).toEqual(['2', '1']);
         expect(footer.routeAddress).toContain('destination_place_id=place');
-        expect(header.contactAddress).toBe('/bezoek/');
+        expect(header.contactUrl).toBe('/bezoek/');
+        expect(header.visit?.address).toBe(
+            'Voorbeeldstraat 1 in Voorbeeldstad',
+        );
         expect(captureException).not.toHaveBeenCalled();
     });
 
@@ -114,9 +123,7 @@ describe('readFrame', () => {
         const fault = new Error('no menus');
         content.readMenus.mockRejectedValue(fault);
         const { footer, header } = await readFrame();
-        const addresses = header.navigation.items.map(
-            ({ link }) => link.address,
-        );
+        const addresses = header.items.map(({ url }) => url);
         expect(addresses).toEqual(['/menu/', '/contact/']);
         expect(footer.links.map(({ address }) => address)).toEqual(addresses);
         expect(footer.legalLinks).toEqual([]);
@@ -126,7 +133,8 @@ describe('readFrame', () => {
     it('stands without settings, so without a logo', async () => {
         shop.readSettings.mockResolvedValue(REFUSAL);
         const { bar, footer, header } = await readFrame();
-        expect(header.company).toBeNull();
+        expect(header.logo).toBeNull();
+        expect(header.visit).toBeNull();
         expect(header.shopName).not.toBe('');
         expect(footer.routeAddress).toBeNull();
         expect(bar).toEqual({ deliveryUrl: '', isOrderingOn: true });

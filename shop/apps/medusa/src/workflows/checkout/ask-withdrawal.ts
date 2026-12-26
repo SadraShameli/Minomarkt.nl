@@ -28,10 +28,12 @@ import { readSettings } from '../../modules/system/settings/read.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import { isWithdrawalOver } from './order-possibilities.ts';
 
 export const WITHDRAWAL_NOTE =
     'De klant heeft gevraagd om deze bestelling te herroepen. De bestelling zelf is niet veranderd.';
+
+const PERIOD_DAYS = 14;
+const DAY_IN_MS = 86_400_000;
 
 export interface AskWithdrawalInput extends ActorInput {
     readonly orderId: Id;
@@ -51,6 +53,14 @@ export interface AskedWithdrawal {
 interface SavedWithdrawal {
     readonly noteId: string;
     readonly recordId: string;
+}
+
+function isPeriodOver(pickedUpAt: Moment | null, now: Date): boolean {
+    return (
+        pickedUpAt !== null &&
+        now.getTime() - new Date(pickedUpAt).getTime() >
+            PERIOD_DAYS * DAY_IN_MS
+    );
 }
 
 async function forgetWithdrawal(
@@ -93,10 +103,7 @@ async function readAsked(
         isNew: withdrawalAskedAt === null,
         name: `${contact.firstName} ${contact.lastName}`.trim(),
         number,
-        periodOver: isWithdrawalOver(
-            pickedUpAt === null ? null : new Date(pickedUpAt),
-            now,
-        ),
+        periodOver: isPeriodOver(pickedUpAt, now),
         placedAt,
     };
 }

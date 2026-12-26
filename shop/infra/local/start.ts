@@ -308,7 +308,11 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
         await makeContentTables(settings, stop);
         let isFilled = false;
         if (programs.some(({ isMedusa, isUp }) => isMedusa && isUp)) {
-            isFilled = await fillShop(loading, isEmptyShop, stop);
+            isFilled = await fillShop(
+                { ...loading, MEDUSA_PUBLISHABLE_KEY },
+                isEmptyShop,
+                stop,
+            );
         } else {
             console.error('Zonder Medusa worden er geen gegevens geladen.');
         }

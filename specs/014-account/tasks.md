@@ -20,7 +20,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: nothing more
   - Done when: nobody can sign in with this provider through one of Medusa's own addresses
-- [ ] **P14-T003** Make the one end of every way to sign in, with its tests.
+- [x] **P14-T003** Make the one end of every way to sign in, with its tests.
   - Files: `apps/medusa/src/workflows/account/finish-sign-in.ts`, `customer-token.ts`, `email-address.ts`, `finish-sign-in.test.ts`, `customer-token.test.ts`
   - Holds: the six steps of the plan; the lock on the address; new account with `createCustomerAccountWorkflow` and the limit "Register ip"; `customer_profile`; the token for 2 or 14 days, and nothing else that gives one; addresses in small letters, at most 100 characters; `endSessions(customerId)` for this part and P21; the mail `account_created` and the alert `account_new` for a new account; the answer that lets the site send `login` and `sign_up` through P26
   - Lines: FR-028
@@ -32,7 +32,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: nothing more
   - Done when: ten uses at once give one success, and looking never uses a link
-- [ ] **P14-T005** Make the sign-in link: asking, looking and using.
+- [x] **P14-T005** Make the sign-in link: asking, looking and using.
   - Files: `apps/medusa/src/workflows/account/ask-sign-in-link.ts`, `use-sign-in-link.ts`, `sign-in-link.test.ts`, `apps/medusa/src/api/store/shop/account/link/route.ts`, `link/look/route.ts`, `link/use/route.ts`
   - Holds: the same answer for every address; `mail_limit` with day or hour, and `message_off` when the owner switched the mail off; the limits by address, by visitor per hour and per day, and the total of mails; the mail through `queueMessage`, sent after the answer, with the kinds `sign_in_link`, `sign_in_link_new` and `sign_in_link_staff` of P20; the place to return to from the fixed list
   - Lines: FR-028
@@ -50,7 +50,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T003
   - Done when: scenarios 1.6 to 1.9 and each refusal have tests
-- [ ] **P14-T008** Make choosing, forgetting and changing a password.
+- [x] **P14-T008** Make choosing, forgetting and changing a password.
   - Files: `apps/medusa/src/workflows/account/passwords.ts`, `passwords.test.ts`, `apps/medusa/src/api/store/shop/account/password/route.ts`, `password/set/route.ts`, `password/change/route.ts`
   - Holds: `ask-password-link`, `set-password` and `change-password`; one link for "forgotten" and "first password"; making the `emailpass` identity when there is none, and removing the old one; at least 8 characters; the current password for a change; `sessions_valid_after` set to now, and a new token for this device; the mails `password_reset` and `password_changed`, and the alert `password_changed` after a link
   - Lines: FR-028, Passwords
@@ -89,7 +89,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P02-T034
   - Done when: the scenarios of story 5 have tests, also twice at the same moment, and so does the owner's start: another address, an order of another account, only looking
-- [ ] **P14-T014** [P] Order again.
+- [x] **P14-T014** [P] Order again.
   - Files: `apps/medusa/src/workflows/account/order-again.ts`, `order-again.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/again/route.ts`
   - Holds: key of the order or its signed-in owner; `add-dish` and `add-package` as steps under one lock on the cart; today's prices; amounts as before; a package that is not possible as separate dishes; every reason as a `ShopProblem`; the mark that gives the order its origin `reorder_link` for 2 hours; both limits
   - Lines: FR-029
@@ -116,7 +116,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P05-T008, P05-T019
   - Done when: the frame looks like today's on a phone and a computer, and works with the keyboard and at 320 pixels
-- [ ] **P14-T018** Build the sign-in card and page.
+- [x] **P14-T018** Build the sign-in card and page.
   - Files: `apps/web/src/features/account/sign-in/sign-in-card.tsx`, `password-part.tsx`, `mail-sent.tsx`, `benefits.tsx`, `actions.ts`, `schema.ts`, `sign-in.test.tsx`, `apps/web/src/components/problem-text/account.ts`, `account.test.ts`, `apps/web/src/app/(site)/account/page.tsx`
   - Holds: blocks `login-05` and `login-01` as in the plan; opening the password part by itself for a password manager; focus to the right field; every text of the spec; `SignInCard` with a place to return to, for the checkout; signing out through `clearSession`; the draft `mino-form-draft` for a session that ended; the Dutch text of every code of the groups Account and Address, also `message_off`, which never says that a mail was sent, with a test that goes through all codes
   - Lines: FR-028
@@ -128,7 +128,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T005, P14-T009, P14-T016, P14-T017
   - Done when: every row of the table "After a link" can be seen, and opening the link twice without pressing changes nothing
-- [ ] **P14-T020** Build the pages for a password.
+- [x] **P14-T020** Build the pages for a password.
   - Files: `apps/web/src/features/account/password/ask-password.tsx`, `new-password.tsx`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/wachtwoord-vergeten/page.tsx`
   - Holds: the states of the table "Password", with the own text after the daily limit
   - Lines: FR-028
@@ -149,7 +149,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
 
 ## Site: the account
 
-- [ ] **P14-T023** [P] Build the overview.
+- [x] **P14-T023** [P] Build the overview.
   - Files: `apps/web/src/features/account/overview/overview.tsx`, `next-pickup.tsx`, `tiles.tsx`, `recent-orders.tsx`, `claim-orders.tsx`, `points-pizza.tsx`, `actions.ts`
   - Lines: FR-029
   - Waits for: P14-T011, P14-T013, P14-T017
@@ -160,13 +160,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T011, P14-T017, P14-T030, P13-T013
   - Done when: an order in each state shows the same text and buttons as the private page, and another person's number gives "Bestelling niet gevonden"
-- [ ] **P14-T025** [P] Build the points page.
+- [x] **P14-T025** [P] Build the points page.
   - Files: `apps/web/src/features/account/points/points-page.tsx`, `points-table.tsx`, `rules.ts`, `rules.test.ts`, `apps/web/src/app/(site)/account/loyaliteit/page.tsx`
   - Holds: the sentences made from the settings, for each kind of maximum and expiry; table that becomes cards on a phone and keeps its headings for a screen reader
   - Lines: FR-029
   - Waits for: P14-T011, P14-T023
   - Done when: `rules.test.ts` has every combination of the settings, and the states none, negative and off can be seen
-- [ ] **P14-T026** [P] Build the page of saved dishes.
+- [x] **P14-T026** [P] Build the page of saved dishes.
   - Files: `apps/web/src/features/account/saved/saved-page.tsx`, `apps/web/src/app/(site)/account/verlanglijst/page.tsx`
   - Holds: tiles and heart from `features/menu` (P11); removing with undo in the same place; the last one removed shows the empty state
   - Lines: FR-029
@@ -178,7 +178,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028, FR-029
   - Waits for: P14-T007, P14-T008, P14-T009, P14-T011, P14-T017, P14-T028
   - Done when: each error stands under its own field, is read by a screen reader, and nothing typed is lost
-- [ ] **P14-T028** [P] Build the addresses.
+- [x] **P14-T028** [P] Build the addresses.
   - Files: `apps/web/src/features/account/addresses/address-form.tsx`, `address-fields.tsx`, `address-card.tsx`, `street-number.ts`, `street-number.test.ts`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/adres/page.tsx`
   - Holds: ID, label, first and last name, company, postcode, street, house number, place, phone and default, kept in Medusa's own address fields; searching by postcode; splitting a street that the browser filled in; removing with the question in the card
   - Lines: Address of a customer; Address by postcode; FR-029

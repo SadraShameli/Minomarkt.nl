@@ -180,6 +180,7 @@ function recordOf(
     input: RefundToSave,
     { amountCents, lines, paymentId, purpose }: RefundPart,
     money: OrderMoney,
+    requestedAt: Date,
 ) {
     const id = generateEntityId(undefined, REFUND_ID);
     const givenAt =
@@ -213,8 +214,17 @@ function recordOf(
         lines: lines as unknown as Record<string, unknown>,
         reason: input.reason || null,
         person: input.person?.id ?? null,
-        requested_at: new Date(),
+        requested_at: requestedAt,
     };
+}
+
+export function recordsOf(
+    input: RefundToSave,
+    parts: readonly RefundPart[],
+    money: OrderMoney,
+) {
+    const requestedAt = new Date();
+    return parts.map((part) => recordOf(input, part, money, requestedAt));
 }
 
 async function removeRecords(
@@ -240,7 +250,7 @@ export const saveRefundRecords = createStep(
             lines,
         );
         await checkRetry(container, input, amountCents, lines, money);
-        const records = parts.map((part) => recordOf(input, part, money));
+        const records = recordsOf(input, parts, money);
         const refundIds = records.map(({ id }) => id);
         await container
             .resolve<PaymentsService>(PAYMENTS_MODULE)

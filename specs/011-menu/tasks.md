@@ -119,28 +119,28 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group B: Order page and lists
 
-- [ ] **P11-T016** [P] Address of a selection
+- [x] **P11-T016** [P] Address of a selection
   - **Files**: `shop/apps/web/src/features/menu/catalogue/selection.ts`, `shop/apps/web/src/features/menu/catalogue/selection.test.ts`
   - **Lines**: FR-001
   - **Waits for**: P11-T015
   - **Does**: nuqs parsers for `_product_search`, `_product_category`, `_product_ingredients`, `_product_allergens`, `_product_labels` and `_paged`, the same names as today, with values split by a comma and also as a list (`[]`). Turns a selection into its one right address: one category goes to its own page. Unknown values fall away, former names of categories are understood, a page number too high becomes the last.
   - **Done when**: The tests hold today's addresses with their expected selection and address.
 
-- [ ] **P11-T017** [P] Filtering, counting and ordering
+- [x] **P11-T017** [P] Filtering, counting and ordering
   - **Files**: `shop/apps/web/src/features/menu/catalogue/filter-dishes.ts`, `shop/apps/web/src/features/menu/catalogue/filter-dishes.test.ts`, `shop/apps/web/src/features/menu/catalogue/category-rows.ts`
   - **Lines**: FR-001, Product overview
   - **Waits for**: P11-T015
   - **Does**: The filter rules of plan.md, counts, options that still give a result, the 16 most used ingredients, categories with photo, drawing and number, the groups of plan.md from the kinds of pizza and from the links of the main menu, each with title, breadcrumb, kinds and the text for everything, and the order of the block. P25 uses the same function for the title and breadcrumb of a group.
   - **Done when**: Same dishes, same order and same counts as the current page for the same address; the test has the three groups of the live menu, a link with three categories and a link with a category that is gone.
 
-- [ ] **P11-T018** [P] Filters
+- [x] **P11-T018** [P] Filters
   - **Files**: `shop/apps/web/src/features/menu/catalogue/filter-sheet.tsx`, `shop/apps/web/src/features/menu/catalogue/chosen-filters.tsx`
   - **Lines**: FR-001
   - **Waits for**: P11-T016, P11-T017
   - **Does**: Sheet with "Voorkeur", "Categorie" and "Ingrediënten", "Toon alle 98 ingrediënten", "Wis filters" and "Toon 24 gerechten" that counts along. The list behind it changes at once. Chosen filters as badges, "Verwijder filter Kip". Focus stays on the pressed box; after removing a badge it goes to the next one or the filter button.
   - **Done when**: It works with keys only, and closing shows the start of the list when something changed.
 
-- [ ] **P11-T019** [P] Categories and search
+- [x] **P11-T019** [P] Categories and search
   - **Files**: `shop/apps/web/src/features/menu/catalogue/category-list.tsx`, `shop/apps/web/src/features/menu/catalogue/category-drawer.tsx`, `shop/apps/web/src/features/menu/catalogue/catalogue-bar.tsx`, `shop/apps/web/src/features/menu/catalogue/search-field.tsx`
   - **Lines**: FR-001, Product overview
   - **Waits for**: P11-T016, P11-T017

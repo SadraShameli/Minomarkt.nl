@@ -819,10 +819,8 @@ export async function readCustomerOrder(
         withdrawalAskedAt: momentOf(record.withdrawal_asked_at),
         possible: orderPossibilities({
             coolingOff: answer.answer,
-            now,
             openCents: money.openCents,
             ordering,
-            pickedUpAt: record.picked_up_at,
             refusal,
             state: record.state,
             withdrawalAskedAt: record.withdrawal_asked_at,

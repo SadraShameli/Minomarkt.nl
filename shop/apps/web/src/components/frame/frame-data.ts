@@ -1,12 +1,8 @@
 import 'server-only';
 
-import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type {
-    CompanyForSite,
-    SiteSettings,
-} from '@minomarkt/shared/shapes/site-settings';
+import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { dayOf } from '@minomarkt/shared/dates';
 import { captureException } from '@sentry/nextjs';
@@ -14,7 +10,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { cache } from 'react';
 import * as z from 'zod';
 
-import { type MenuSection, SLOTS } from '~/app/(site)/slots';
+import { SLOTS } from '~/app/(site)/slots';
 import { MenuPlace } from '~/content/collections/menus';
 import {
     type LinkView,
@@ -25,21 +21,15 @@ import {
     readMenus,
     readPageLinks,
 } from '~/server/content';
+import { pickupSummary } from '~/components/page/opening-text';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
+import { navigationOf, type NavigationSource } from './navigation';
 import type { SiteFooterProps } from './site-footer';
+import type { SiteHeaderProps } from './site-header';
 
-export interface HeaderData {
-    readonly company: CompanyForSite | null;
-    readonly contactAddress: string;
-    readonly hours: SiteFooterProps['hours'];
-    readonly isOrderingOn: boolean;
-    readonly navigation: {
-        readonly items: readonly MenuItemView[];
-        readonly menu: Pick<Menu, 'categories' | 'dishes' | 'packages'>;
-        readonly sections: readonly MenuSection[];
-    };
-    readonly shopName: string;
+export interface HeaderData extends SiteHeaderProps {
+    readonly contactUrl: string;
 }
 
 export interface FrameData {
@@ -80,7 +70,7 @@ type FooterChoices = z.infer<typeof FooterChoices>;
 const ROUTE = 'https://google.com/maps/dir/';
 const MENU_ADDRESS = '/menu/';
 const CONTACT_ADDRESS = '/contact/';
-const NO_MENU: HeaderData['navigation']['menu'] = {
+const NO_MENU: NavigationSource['menu'] = {
     categories: [],
     dishes: [],
     packages: [],
@@ -234,16 +224,18 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             year: dayOf(new Date()).slice(0, 4),
         },
         header: {
-            company,
-            contactAddress: pageLinks?.contact?.address ?? CONTACT_ADDRESS,
-            hours,
-            isOrderingOn,
-            navigation: {
+            contactUrl: pageLinks?.contact?.address ?? CONTACT_ADDRESS,
+            logo: company?.logo ?? null,
+            items: navigationOf({
                 items: menus?.[MenuPlace.Main] ?? FIXED_ITEMS,
                 menu: menu ?? NO_MENU,
                 sections: sections ?? [],
-            },
+            }),
             shopName: SHOP_NAME,
+            visit: company && {
+                address: `${company.address.street} in ${company.address.city}`,
+                hours: pickupSummary(hours?.days ?? []),
+            },
         },
     };
 });
