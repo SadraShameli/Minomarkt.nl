@@ -74,6 +74,7 @@ describe('the answer before the page starts', () => {
         for (const method of ['GET', 'HEAD']) {
             const response = await open(path, { method });
             expect(response?.status).toBe(308);
+            expect(response?.headers.get('cache-control')).toBe('no-cache');
             expect(response?.headers.get('location')).toBe(`${SITE}${target}`);
         }
     });

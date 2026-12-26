@@ -11,6 +11,8 @@ import { rememberUnknown } from './unknown';
 const LONGEST_WAIT_MS = 3000;
 const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
 
+const MAY_CHANGE_BACK = { 'cache-control': 'no-cache' } as const;
+
 export const MISSING_PAGE = '/~/';
 
 async function askSite(init: RequestInit): Promise<Response> {
@@ -57,10 +59,10 @@ async function findAnswer(request: NextRequest): Promise<NextResponse | null> {
             ? resolveAddress(address, (await keeper.readAgain()) ?? known)
             : first;
     if (answer.kind === AddressAnswerKind.Moved) {
-        return NextResponse.redirect(
-            new URL(answer.address, request.url),
-            308,
-        );
+        return NextResponse.redirect(new URL(answer.address, request.url), {
+            headers: MAY_CHANGE_BACK,
+            status: 308,
+        });
     }
     if (
         answer.kind === AddressAnswerKind.Gone &&
