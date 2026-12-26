@@ -211,10 +211,10 @@ Medusa's own price screen, `save-dish`, offers, restoring and the import all end
 | Widget | Zone |
 | --- | --- |
 | Actions above the list: new dish, order, import, export | `product.list` |
-| Prijs en btw, Aanbieding, Voorraad en beschikbaarheid, Tonen, Voorbestelling | `product.details.side` |
+| Tonen, Voorbestelling | `product.details.side` |
 | Van-prijs en controle | `price_list.details` |
 | Prijsgeschiedenis | `price_list.details.side` |
-| Foto's, Keuzes, Kenmerken, Extra's, Teksten, Google, Versies | `product.details` |
+| Foto's, Prijs en btw, Aanbieding, Voorraad en beschikbaarheid, Keuzes, Kenmerken, Extra's, Teksten, Google, Versies, in this order. On a phone Medusa puts the right column below the whole left one, so what changes often stands here | `product.details` |
 | Category details | `product_category.details.side` |
 
 The place of a widget in its zone comes from the layout per role of P03 (P03-T015).

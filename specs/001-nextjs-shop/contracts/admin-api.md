@@ -198,9 +198,8 @@ Use only the plain zone names below. Medusa 2.25.5 still accepts the old endings
 | Prints, receipts and invoice | `order.details` | P18 |
 | Search on dish, phone, pickup time, state and payment | `order.list` | P16 |
 | Actions above the list of dishes | `product.list` | P10 |
-| Photos, choices, terms, extras, texts, Google, versions | `product.details` | P10 |
-| Price and VAT, stock and availability, showing, preorder | `product.details.side` | P10 |
-| Offer of this dish | `product.details.side` | P10 |
+| Photos, price and VAT, offer, stock and availability, choices, terms, extras, texts, Google, versions, in this order | `product.details` | P10 |
+| Showing, preorder | `product.details.side` | P10 |
 | Points, saved dishes, allergens | `customer.details` | P21 |
 | Message choices, blocked address, account actions | `customer.details.side` | P21 |
 | Extra fields of a category | `product_category.details.side` | P10 |
