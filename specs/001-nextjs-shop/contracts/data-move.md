@@ -94,6 +94,7 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 - **Received:** `order_record.received_at` is filled for every old order that the old shop received, also when it was cancelled later: the moment it was paid, or placed when it was to be paid in the shop. Without it a cancelled order is missing in "Totaal" of the reports, because it then looks like one that was never received. It stays empty for an order that was never paid and never received.
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
 - **Passwords:** the old password works once and is then replaced by a new hash.
+- **Google accounts of customers:** one sign-in identity per connection, with the provider `google`, Google's account number as `entity_id`, `customer_id` in `app_metadata`, and the mark `from_old_shop: true` in `user_metadata`. Without the mark the connection is removed when a link confirms the customer's address for the first time (P14).
 - **Back to WooCommerce:** all order hooks are switched off during the script, also the one that counts sales per dish (`ProductSales`), or dishes get wrong sales numbers.
 
 The scripts of this try-out are with the private copies, as a start.

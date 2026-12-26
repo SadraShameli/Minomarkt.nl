@@ -1,0 +1,117 @@
+import type { AuthIdentityDTO } from '@medusajs/framework/types';
+import {
+    createStep,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+} from '@medusajs/framework/workflows-sdk';
+import { LinkKind } from '@minomarkt/shared/values/people';
+
+import { PEOPLE_MODULE } from '../../modules/people/index.ts';
+import type { PeopleService } from '../../modules/people/service.ts';
+import { endSessions } from './customer-token.ts';
+import { cleanAddress, isConfirmed } from './email-address.ts';
+import { findCustomerId } from './finish-sign-in.ts';
+import {
+    GOOGLE_PROVIDER,
+    takeBack,
+    takeIdentities,
+} from './move-identities.ts';
+import { makeOneTimeLink } from './one-time-links.ts';
+import {
+    isFromOldShop,
+    isOfProvider,
+    PASSWORD_PROVIDER,
+    readIdentitiesOf,
+} from './password-identity.ts';
+
+interface Dropped {
+    readonly customerId: string | null;
+    readonly hadPassword: boolean;
+}
+
+const NOTHING: Dropped = { customerId: null, hadPassword: false };
+
+function isUnproven(
+    { provider_identities }: AuthIdentityDTO,
+    email: string,
+): boolean {
+    return (provider_identities ?? []).some(({ provider, user_metadata }) => {
+        if (isFromOldShop(user_metadata)) {
+            return false;
+        }
+        const address = user_metadata?.email;
+        const isProvenByGoogle =
+            typeof address === 'string' && cleanAddress(address) === email;
+        return (
+            provider === PASSWORD_PROVIDER ||
+            (provider === GOOGLE_PROVIDER && !isProvenByGoogle)
+        );
+    });
+}
+
+const dropWays = createStep(
+    'drop-unproven-ways',
+    async (email: string, { container }) => {
+        const customerId = await findCustomerId(container, email);
+        if (customerId === null) {
+            return new StepResponse(NOTHING, null);
+        }
+        const [profile] = await container
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .listCustomerProfiles({ customer_id: customerId }, { take: 1 });
+        const unproven = isConfirmed(email, profile?.confirmed_email)
+            ? []
+            : (await readIdentitiesOf(container, customerId)).filter(
+                  (identity) => isUnproven(identity, email),
+              );
+        if (unproven.length === 0) {
+            return new StepResponse(NOTHING, null);
+        }
+        const dropped: Dropped = {
+            customerId,
+            hadPassword: unproven.some((identity) =>
+                isOfProvider(identity, PASSWORD_PROVIDER),
+            ),
+        };
+        return new StepResponse(
+            dropped,
+            await takeIdentities(container, customerId, unproven),
+        );
+    },
+    async (undo, { container }) => {
+        if (undo) {
+            await takeBack(container, undo);
+        }
+    },
+);
+
+export function dropUnprovenWays(
+    email: WorkflowData<string>,
+): WorkflowData<string | null> {
+    const dropped = dropWays(email);
+    const customerId = transform(
+        { dropped },
+        (given) => given.dropped.customerId ?? '',
+    );
+    when(
+        'an-unproven-way-was-dropped',
+        { dropped },
+        (given) => given.dropped.customerId !== null,
+    ).then(() => {
+        endSessions(customerId);
+    });
+    const link = when(
+        'an-unproven-password-was-dropped',
+        { dropped },
+        (given) => given.dropped.hadPassword,
+    ).then(() =>
+        makeOneTimeLink({
+            kind: LinkKind.SetPassword,
+            subject: customerId,
+            target: email,
+        }),
+    );
+    return transform({ link }, (given) => given.link?.code ?? null);
+}
