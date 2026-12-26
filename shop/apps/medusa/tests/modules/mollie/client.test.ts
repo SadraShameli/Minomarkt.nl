@@ -183,6 +183,7 @@ describe('a payment', () => {
     it('without our ids has no metadata', async () => {
         const server = answerWith(() =>
             Response.json({
+                resource: 'payment',
                 id: 'tr_old',
                 status: 'paid',
                 amount: { currency: 'EUR', value: '12.45' },
@@ -415,6 +416,7 @@ describe('lists', () => {
 
     it('follow every page', async () => {
         const row = (id: string) => ({
+            resource: 'refund',
             id,
             paymentId: 'tr_1',
             status: 'refunded',
@@ -460,7 +462,22 @@ describe('no certain answer', () => {
     );
 
     it('after an answer that cannot be read is never a refusal', async () => {
-        const bodies = ['<html>', '{}', '{"id":"tr_1","status":"unheard"}'];
+        const payment = {
+            resource: 'payment',
+            id: 'tr_1',
+            status: 'open',
+            amount: { currency: 'EUR', value: '25.00' },
+            method: null,
+            metadata: null,
+            createdAt: '2027-01-09T12:00:00+00:00',
+            _links: {},
+        };
+        const bodies = [
+            '<html>',
+            '{}',
+            JSON.stringify({ ...payment, status: 'unheard' }),
+            JSON.stringify({ ...payment, amount: null }),
+        ];
         for (const body of bodies) {
             const server = answerWith(
                 () => new Response(body, { status: 201 }),
@@ -471,6 +488,15 @@ describe('no certain answer', () => {
             });
             await server.stop();
         }
+    });
+
+    it('when our own key cannot be read is never a refusal', async () => {
+        readKey.mockRejectedValue(new Error('Invented'));
+
+        expect(await pay()).toMatchObject({ result: MollieResult.NoAnswer });
+        expect(await closePayment('tr_1')).toMatchObject({
+            result: MollieResult.NoAnswer,
+        });
     });
 
     it('when nobody listens is never a refusal', async () => {
