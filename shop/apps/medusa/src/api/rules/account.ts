@@ -111,5 +111,25 @@ export const account: PartRules = {
             method: Method.Post,
             role: Access.Customer,
         },
+        {
+            address: '/store/shop/account/email',
+            limit: [
+                LimitName.EmailChange,
+                LimitName.MagicLinkEmail,
+                LimitName.LoginUser,
+            ],
+            method: Method.Post,
+            role: Access.Customer,
+        },
+        {
+            address: '/store/shop/account/email/confirm',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/email/undo',
+            method: Method.Post,
+            role: Access.Site,
+        },
     ],
 };
