@@ -205,7 +205,7 @@
   - **Does**: Ticket with "Wordt automatisch toegepast in je winkelmandje.", "Of gebruik de code" with the code of `GET /settings` as it is typed, "Kopieer", and the conditions with minimum and end date. After pressing it says "Gekopieerd"; when copying is refused, the code is selected and it says "Geselecteerd". The result is read out, and the label returns after 2.5 seconds; "De welkomstkorting zit al in je winkelmandje."; or "... geldt alleen voor je eerste online bestelling." Benefits with a drawing each.
   - **Done when**: The three states and an offer that is switched off, expired or without a coupon are covered; then the ticket is not shown at all.
 
-- [ ] **P12-T028** [P] Block Welcome offer
+- [x] **P12-T028** [P] Block Welcome offer
   - **Files**: `shop/apps/web/src/blocks/welcome-offer/config.ts`, `shop/apps/web/src/blocks/welcome-offer/welcome-offer.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-screen.tsx`
   - **Lines**: Welcome offer
   - **Waits for**: P12-T026, P12-T027, P11-T009

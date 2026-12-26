@@ -167,7 +167,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Choice group
   - Waits for: P10-T005, P10-T016
   - Done when: allergens, ingredients and diets can be made, changed, ordered, joined and deleted
-- [ ] **P10-T027** [P] Make the widget at a category, with tests against a started Medusa.
+- [x] **P10-T027** [P] Make the widget at a category, with tests against a started Medusa.
   - Files: `M/admin/widgets/category-details.tsx`, `M/workflows/catalogue/save-category.ts`, `M/workflows/catalogue/save-category.test.ts`, `M/api/admin/shop/categories/[id]/route.ts`, `M/subscribers/catalogue/category-upkeep.ts`
   - Holds: every row of the table "Category" with today's help texts; new category last; a changed name empties the short name
   - Lines: Category
