@@ -8,6 +8,7 @@
 - The site passes the visitor's address in `x-visitor-ip`, for the limits on attempts. Medusa trusts it only together with the secret `x-site-key`. This also counts for the machine addresses that the site passes on: `proxy.ts` first removes both headers from **every** incoming request, and then sets them itself on **every** rewrite to Medusa. Without that all callers count as one visitor, and ten wrong secrets would close Telegram for everybody.
 - A Server Action or route on the site checks its input with the shared schema, calls one address below, and returns a `CartView`, an `OrderView` or a `ShopProblem`.
 - Every address that reads a customer uses `requireCustomer` (P03): Medusa's `authenticate`, and then the token's moment against `sessions_valid_after` in the database. Medusa itself does not end a token before its time. For **Medusa's own** addresses `/store/customers/me` and everything below it, P03's middleware does the same check, because Medusa's route only uses `authenticate` (read in `store/customers/middlewares.js`).
+- An address for a guest **or** a customer, such as `GET /pickup`, `GET /orders/:id` and `POST /reviews`, has the role `Access.GuestOrCustomer` in its rule. The middleware does the same check, and a session that ended elsewhere counts as a guest instead of a refusal.
 
 ## Medusa's own addresses: closed unless on this list
 

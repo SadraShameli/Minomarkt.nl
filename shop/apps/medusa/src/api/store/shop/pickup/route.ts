@@ -9,7 +9,6 @@ import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { z } from 'zod';
 
 import { throwProblem } from '../../../../lib/problem.ts';
-import { readCustomer } from '../../../../modules/people/access/require-customer.ts';
 import { readPickupForCart } from '../../../../workflows/checkout/read-pickup-for-cart.ts';
 
 type VisitorRequest = MedusaRequest &
@@ -25,11 +24,10 @@ export async function GET(
     if (!question.success) {
         return throwProblem(ProblemCode.NotFound, {});
     }
-    const customer = await readCustomer(scope, auth_context);
     response.set('cache-control', 'no-store').json(
         await readPickupForCart(scope, {
             cartId: question.data.cart,
-            customerId: customer?.customerId ?? null,
+            customerId: auth_context?.actor_id ?? null,
         }),
     );
 }
