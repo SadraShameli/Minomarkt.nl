@@ -7,6 +7,7 @@ import {
     type WorkflowData,
 } from '@medusajs/framework/workflows-sdk';
 import { pointsSpent } from '@minomarkt/money';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -21,6 +22,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { personKeys } from '../../lib/person-key.ts';
+import { readProblem } from '../../lib/problem.ts';
 import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
 import type { CouponsService } from '../../modules/coupons/service.ts';
 import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
@@ -289,15 +291,23 @@ async function takeCoupons(
         .filter((promotion) => promotion != null)
         .toSorted((one, other) => one.id.localeCompare(other.id));
     for (const { code, id: promotionId } of coupons) {
-        await service.takeAgain(scope, {
-            promotionId,
-            orderId,
-            cartId,
-            code,
-            person,
-            holdUntil: dateOf(holdUntil),
-            mayGoOverLimit: mayGoOver,
-        });
+        try {
+            await service.takeAgain(scope, {
+                promotionId,
+                orderId,
+                cartId,
+                code,
+                person,
+                holdUntil: dateOf(holdUntil),
+                mayGoOverLimit: mayGoOver,
+            });
+        } catch (error) {
+            const isDeleted =
+                readProblem(error)?.code === ProblemCode.CouponUnknown;
+            if (!mayGoOver || !isDeleted) {
+                throw error;
+            }
+        }
     }
 }
 
