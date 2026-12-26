@@ -24,6 +24,9 @@ export function ordered(
         refundedPieces: 0,
         refunded: NO_AMOUNTS,
         refundedCoupons: [],
+        dishId:
+            cartLines.find(({ lineId }) => lineId === line.lineId)?.dishId ??
+            line.lineId,
         packageKey:
             cartLines.find(({ lineId }) => lineId === line.lineId)
                 ?.packageKey ?? null,
@@ -31,7 +34,7 @@ export function ordered(
 }
 
 export function afterChange(
-    before: readonly OrderedLine[],
+    before: readonly ChangedLine[],
     amounts: Amounts,
     cartLines: readonly AmountsLine[] = [],
 ): ChangedLine[] {
@@ -44,6 +47,8 @@ export function afterChange(
             refundedPieces: old?.refundedPieces ?? 0,
             refunded: old?.refunded ?? NO_AMOUNTS,
             refundedCoupons: old?.refundedCoupons ?? [],
+            dishId: old?.dishId ?? line.dishId,
+            packageKey: old?.packageKey ?? line.packageKey,
         };
     });
 }

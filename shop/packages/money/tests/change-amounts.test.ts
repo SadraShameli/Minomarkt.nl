@@ -135,7 +135,10 @@ describe('changeAmounts', () => {
     });
 
     it('path 14: a cheaper order that is refunded ends at zero', () => {
-        const { amounts, rows } = change(ordered(PATH_ORDER), cart([PATH_DISH]));
+        const { amounts, rows } = change(
+            ordered(PATH_ORDER),
+            cart([PATH_DISH]),
+        );
         expect(netAndVat(rows)).toEqual([[-550, -45]]);
 
         const refund = refundAmounts(
@@ -286,7 +289,7 @@ describe('a change after a refund', () => {
             ),
             old.packages,
         );
-        expect(amounts.packages).toEqual([{ key: 'p1', savingCents: 264 }]);
+        expect(amounts.packages).toEqual([{ key: 'p1', savingCents: 263 }]);
     });
 
     it('gives a fixed amount and points only once', () => {
@@ -303,6 +306,37 @@ describe('a change after a refund', () => {
         expect(amounts.total.couponCents).toBe(300);
         expect(amounts.total.pointsCents).toBe(250);
         expect(amounts.pointsSpent).toBe(50);
+    });
+
+    it.each([
+        ['fixed', { kind: 'fixed', amountCents: 500 } as const, 500],
+        ['percent', { kind: 'percent', percentHundredths: 2000 } as const, 440],
+    ])('gives the %s maximum of points only once', (_name, maximum, cents) => {
+        const input = cart([order('soup', 4)], {
+            discountsAsAdded: [pointsOff(200, true)],
+            points: { ...RULES, maximum },
+        });
+        const { lines } = refundPieces(
+            ordered(calculateAmounts(input)),
+            'soup',
+        );
+        const { amounts, differenceCents } = change(lines, input);
+        expect(amounts.total.pointsCents).toBe(cents);
+        expect(differenceCents).toBe(0);
+    });
+
+    it('keeps money of a refund that failed on a dish without pieces', () => {
+        const input = cart([order('soup', 1), order('wine')]);
+        const lines = ordered(calculateAmounts(input)).map((line) =>
+            line.lineId === 'soup' ? { ...line, refundedPieces: 1 } : line,
+        );
+        expect(change(lines, input).rows).toEqual([]);
+        const removed = lines.map((line) =>
+            line.lineId === 'soup'
+                ? { ...line, pieces: 0, refundedPieces: 0 }
+                : line,
+        );
+        expect(change(removed, cart([order('wine')])).rows).toEqual([]);
     });
 
     it('refuses a refunded coupon without its code', () => {

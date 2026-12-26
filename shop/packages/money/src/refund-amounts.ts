@@ -58,7 +58,11 @@ type Discounts = Pick<
     'couponCents' | 'packageCents' | 'pointsCents'
 >;
 
-export function between(value: number, lowest: number, highest: number): number {
+export function between(
+    value: number,
+    lowest: number,
+    highest: number,
+): number {
     return Math.max(lowest, Math.min(highest, value));
 }
 

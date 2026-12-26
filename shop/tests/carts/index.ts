@@ -390,6 +390,9 @@ function orderedLines(
                         .reduce((sum, { cents }) => sum + cents, 0),
                 }))
                 .filter(({ cents }) => cents > 0),
+            dishId:
+                lines.find(({ lineId: id }) => id === line.lineId)?.dishId ??
+                line.lineId,
             packageKey:
                 lines.find(({ lineId: id }) => id === line.lineId)
                     ?.packageKey ?? null,

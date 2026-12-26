@@ -13,6 +13,7 @@ import {
 import {
     addTotals,
     type AmountsInput,
+    type AmountsLine,
     calculateGoods,
     depositLine,
     grossOfLine,
@@ -28,15 +29,18 @@ import {
 } from './columns.ts';
 import { type Discount, DiscountKind } from './discounts.ts';
 import { at, divideAmount, sum } from './divide.ts';
-import type { BookedSaving } from './packages.ts';
-import { pointsDiscount, worthOfPoints } from './points.ts';
+import { basicPricesInCopy, type BookedSaving } from './packages.ts';
+import { pointsDiscount } from './points.ts';
 import {
     addCoupons,
     type OrderedLine,
     shareOfNet,
 } from './refund-amounts.ts';
 
-export type ChangedLine = OrderedLine & { packageKey: string | null };
+export type ChangedLine = OrderedLine & {
+    dishId: string;
+    packageKey: string | null;
+};
 
 export type ChangeInput = {
     lines: readonly ChangedLine[];
@@ -61,6 +65,25 @@ function findLine<Line extends LineAmounts>(
     part: AmountPart,
 ): Line | undefined {
     return lines.find((line) => line.lineId === lineId && line.part === part);
+}
+
+function freezeMoneyWithoutPieces(
+    lines: readonly ChangedLine[],
+    { lines: newLines }: AmountsInput,
+): ChangedLine[] {
+    return lines.map((line) => {
+        const wanted = newLines.find(({ lineId }) => lineId === line.lineId);
+        const isWithoutPieces =
+            line.pieces === line.refundedPieces &&
+            (wanted?.pieces ?? 0) === line.refundedPieces;
+        return isWithoutPieces
+            ? {
+                  ...line,
+                  refunded: sumColumns([line]),
+                  refundedCoupons: line.coupons,
+              }
+            : line;
+    });
 }
 
 function goodsLeft(
@@ -103,33 +126,23 @@ function discountsLeft(
     { discountsAsAdded, points }: AmountsInput,
     goodsCents: number,
 ): Discount[] {
-    const refundedPoints = sumColumns(
-        lines.map(({ refunded }) => refunded),
-    ).pointsCents;
+    const refunded = sumColumns(lines.map((line) => line.refunded));
     const refundedCoupons = addCoupons(
         lines.flatMap((line) => line.refundedCoupons),
         [],
     );
     return discountsAsAdded.map((discount) => {
         if (discount.kind === POINTS_DISCOUNT) {
-            const left =
-                worthOfPoints(discount.points, points.valueHundredths) -
-                refundedPoints;
+            const wholeCents = pointsDiscount(
+                discount.points,
+                goodsCents,
+                points,
+                true,
+            );
             return {
                 code: POINTS_DISCOUNT,
                 kind: DiscountKind.Fixed,
-                amountCents: Math.max(
-                    0,
-                    Math.min(
-                        left,
-                        pointsDiscount(
-                            discount.points,
-                            goodsCents,
-                            points,
-                            true,
-                        ),
-                    ),
-                ),
+                amountCents: Math.max(0, wholeCents - refunded.pointsCents),
             };
         }
         if (discount.kind !== DiscountKind.Fixed) {
@@ -205,11 +218,14 @@ function refundedSavings({
     lines,
     packages,
 }: ChangeInput): Amounts['packages'] {
-    const ofCopy = packages.map(({ key }) =>
-        sum(
-            lines
-                .filter(({ packageKey }) => packageKey === key)
-                .map(({ refunded }) => refunded.packageCents),
+    const ofCopy = packages.map(({ key, savingCents }) =>
+        Math.min(
+            savingCents,
+            sum(
+                lines
+                    .filter(({ packageKey }) => packageKey === key)
+                    .map(({ refunded }) => refunded.packageCents),
+            ),
         ),
     );
     const refundedCents = sumColumns(
@@ -217,12 +233,62 @@ function refundedSavings({
     ).packageCents;
     const outside = divideAmount(
         refundedCents - sum(ofCopy),
-        packages.map(({ savingCents }) => savingCents),
+        packages.map(
+            ({ savingCents }, index) => savingCents - at(ofCopy, index),
+        ),
     );
     return packages.map(({ key }, index) => ({
         key,
         savingCents: at(ofCopy, index) + at(outside, index),
     }));
+}
+
+function piecesPerDish(
+    lines: readonly { dishId: string; pieces: number }[],
+): Map<string, number> {
+    const pieces = new Map<string, number>();
+    for (const line of lines) {
+        pieces.set(line.dishId, (pieces.get(line.dishId) ?? 0) + line.pieces);
+    }
+    return pieces;
+}
+
+function bookedPerLine(
+    oldLines: readonly ChangedLine[],
+    newLines: readonly AmountsLine[],
+): Map<string, number> {
+    const booked = new Map<string, number>();
+    for (const dishId of new Set(oldLines.map((line) => line.dishId))) {
+        const old = oldLines.filter((line) => line.dishId === dishId);
+        const now = newLines.filter((line) => line.dishId === dishId);
+        const left = old.map(
+            (line) => line.packageCents - line.refunded.packageCents,
+        );
+        const isSame = old.every(
+            ({ lineId, pieces }) =>
+                pieces === 0 ||
+                now.some(
+                    (line) => line.lineId === lineId && line.pieces >= pieces,
+                ),
+        );
+        if (isSame) {
+            old.forEach(({ lineId }, index) => {
+                booked.set(lineId, at(left, index));
+            });
+            continue;
+        }
+        const divided = divideAmount(
+            sum(left),
+            now.map((line) => {
+                const before = old.find(({ lineId }) => lineId === line.lineId);
+                return line.pieces - (before?.refundedPieces ?? 0);
+            }),
+        );
+        now.forEach(({ lineId }, index) => {
+            booked.set(lineId, at(divided, index));
+        });
+    }
+    return booked;
 }
 
 function savingsThatStay(
@@ -241,21 +307,20 @@ function savingsThatStay(
                 (line) =>
                     line.refundedPieces > 0 || !isWithoutAmounts(line.refunded),
             );
-        const isWhole = ofCopy.every(
-            ({ lineId, pieces }) =>
-                (newOrder.lines.find((line) => line.lineId === lineId)
-                    ?.pieces ?? 0) >= pieces,
+        const newLines = newOrder.lines.filter(
+            ({ packageKey }) => packageKey === key,
         );
-        const leftCents = savingCents - refundedCents;
-        if (isRefunded && isWhole && leftCents > 0) {
+        const newPieces = piecesPerDish(newLines);
+        const isWhole = [...piecesPerDish(ofCopy)].every(
+            ([dishId, pieces]) => (newPieces.get(dishId) ?? 0) >= pieces,
+        );
+        const copy = newOrder.packages.find((one) => one.key === key);
+        const isIncomplete =
+            copy !== undefined && basicPricesInCopy(newLines, copy) === null;
+        if ((isRefunded || isIncomplete) && isWhole) {
             stays.set(key, {
-                savingCents: leftCents,
-                centsByLine: new Map(
-                    ofCopy.map((line) => [
-                        line.lineId,
-                        line.packageCents - line.refunded.packageCents,
-                    ]),
-                ),
+                savingCents: savingCents - refundedCents,
+                centsByLine: bookedPerLine(ofCopy, newLines),
             });
         }
     });
@@ -295,20 +360,28 @@ function addCouponTotals(
 }
 
 export function changeAmounts(input: ChangeInput): ChangeAmounts {
-    const { lines: oldLines, newOrder } = input;
-    checkRefunded(oldLines, newOrder);
+    const { lines: linesBefore, newOrder } = input;
+    checkRefunded(linesBefore, newOrder);
 
-    const refunded = refundedSavings(input);
+    const oldLines = freezeMoneyWithoutPieces(linesBefore, newOrder);
+    const frozen = { ...input, lines: oldLines };
+    const refunded = refundedSavings(frozen);
     const restLines = goodsLeft(oldLines, newOrder);
+    const refundedGoodsCents = sumColumns(
+        oldLines
+            .filter(({ part }) => part === AmountPart.Goods)
+            .map((line) => line.refunded),
+    ).grossCents;
     const rest = calculateGoods({
         lines: restLines,
         packages: newOrder.packages,
         points: newOrder.points,
-        bookedSavings: savingsThatStay(input, refunded),
+        bookedSavings: savingsThatStay(frozen, refunded),
         discountsAsAdded: discountsLeft(
             oldLines,
             newOrder,
-            sum(restLines.map(({ grossCents }) => grossCents)),
+            sum(restLines.map(({ grossCents }) => grossCents)) +
+                refundedGoodsCents,
         ),
     });
     const lines = addRefunded(oldLines, [
