@@ -6,10 +6,17 @@ import {
 } from '../../../../src/admin/components/catalogue/offers.ts';
 
 function refusedField(field: string) {
-    return refusalOfOffer({
-        code: 'details_missing',
-        values: { fields: [{ fault: 'invalid', field }] },
-    });
+    return refusalOfOffer(
+        {
+            code: 'details_missing',
+            values: { fields: [{ fault: 'invalid', field }] },
+        },
+        'prod_1',
+    );
+}
+
+function refusedBy(by: { id: string; name: string }[]) {
+    return refusalOfOffer({ code: 'still_used', values: { by } }, 'prod_1');
 }
 
 describe('a refused offer', () => {
@@ -30,16 +37,20 @@ describe('a refused offer', () => {
 
     it('names the other offer in the same days', () => {
         expect(
-            refusalOfOffer({
-                code: 'still_used',
-                values: {
-                    by: [
-                        { id: 'prod_1', name: 'Verzonnen soep' },
-                        { id: 'plist_2', name: 'Andere actie' },
-                    ],
-                },
-            }),
+            refusedBy([
+                { id: 'prod_1', name: 'Verzonnen soep' },
+                { id: 'plist_2', name: 'Andere actie' },
+            ]),
         ).toEqual({ key: 'double', offer: 'Andere actie' });
+    });
+
+    it('names the other dishes when their days would change too', () => {
+        expect(
+            refusedBy([
+                { id: 'prod_2', name: 'Ander gerecht' },
+                { id: 'prod_3', name: 'Derde gerecht' },
+            ]),
+        ).toEqual({ key: 'shared', names: 'Ander gerecht, Derde gerecht' });
     });
 
     it('has a sentence for a price and an end that cannot be', () => {
@@ -51,6 +62,6 @@ describe('a refused offer', () => {
         });
         expect(refusedField('ends_at')).toEqual({ key: 'end' });
         expect(refusedField('rules')).toBeNull();
-        expect(refusalOfOffer(null)).toBeNull();
+        expect(refusalOfOffer(null, 'prod_1')).toBeNull();
     });
 });

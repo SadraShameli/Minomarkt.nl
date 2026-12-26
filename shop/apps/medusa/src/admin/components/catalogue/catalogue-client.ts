@@ -35,7 +35,12 @@ export const CATALOGUE_KEY = ['shop', 'catalogue'] as const;
 
 const PRODUCTS = 'products';
 
-const MEDUSA_KEYS = ['categories', 'product_variants', PRODUCTS] as const;
+const MEDUSA_KEYS = [
+    'categories',
+    'price-lists',
+    'product_variants',
+    PRODUCTS,
+] as const;
 
 const BODY_PARTS = ['change.', 'group.', 'term.'] as const;
 

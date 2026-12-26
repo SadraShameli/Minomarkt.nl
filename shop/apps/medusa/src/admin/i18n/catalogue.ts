@@ -32,12 +32,6 @@ export const catalogue = {
             fromUntil: 'Van {{start}} tot {{end}}.',
             insteadOf: 'in plaats van {{price}}',
             new: 'Nieuwe aanbieding',
-            noWas: {
-                not_cheaper:
-                    'Klanten zien geen oude prijs: dit gerecht was in de 30 dagen ervoor al zo goedkoop.',
-                too_new:
-                    'Klanten zien nog geen oude prijs: de prijs van de 30 dagen ervoor is nog niet bekend.',
-            },
             none: 'Dit gerecht heeft geen aanbieding.',
             openList: 'Open de hele aanbieding',
             priceFirst: 'Vul eerst een prijs in bij "Prijs en btw".',
@@ -46,6 +40,7 @@ export const catalogue = {
                 double: 'In deze dagen loopt al de aanbieding "{{offer}}".',
                 end: 'Het einde moet na het begin liggen.',
                 noPrice: 'Dit gerecht heeft nog geen gewone prijs. Vul die eerst in.',
+                shared: 'Deze aanbieding geldt ook voor {{names}}. Pas het begin en einde aan bij de hele aanbieding.',
                 tooHigh:
                     'De aanbieding moet lager zijn dan de gewone prijs.',
             },
@@ -62,7 +57,7 @@ export const catalogue = {
             stopped: 'De aanbieding is gestopt.',
             title: 'Aanbieding',
             until: 'Tot {{end}}.',
-            was: 'Klanten zien als oude prijs {{price}}.',
+            was: 'Van-prijs voor klanten:',
         },
         preorder: {
             explanation:
@@ -290,7 +285,6 @@ export const catalogue = {
         },
         kind: { label: 'Soort' },
         low_stock_at: {
-            hint: '$t(catalogue:fields.details.low_stock_at.hint)',
             label: '$t(catalogue:fields.details.low_stock_at.label)',
         },
         maximum: {
