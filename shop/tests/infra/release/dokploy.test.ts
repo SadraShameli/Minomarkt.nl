@@ -104,10 +104,63 @@ describe('the staff address', () => {
             enabled: true,
             host: 'staff.example.test',
             https: true,
+            middlewares: [],
             path: '/static',
             port: 9000,
         });
         await expect(make()).rejects.toThrow('/static');
+    });
+});
+
+describe('headers that are only for inside', () => {
+    const rule = 'shop-live-headers@file';
+
+    it('leave the shop on neither of its domains', async () => {
+        await make();
+        const { domains } = dokploy.find('web');
+        expect(domains.map(({ host }) => host)).toEqual([
+            'shop.example.test',
+            'second.example.test',
+        ]);
+        for (const { middlewares } of domains) {
+            expect(middlewares).toEqual([rule]);
+        }
+        expect(
+            Bun.YAML.parse(
+                dokploy.proxyFiles.get('dynamic/shop-live-headers.yml') ?? '',
+            ),
+        ).toEqual({
+            http: {
+                middlewares: {
+                    'shop-live-headers': {
+                        headers: {
+                            customResponseHeaders: {
+                                'x-middleware-rewrite': '',
+                            },
+                        },
+                    },
+                },
+            },
+        });
+    });
+
+    it('have their rule before an address uses it', async () => {
+        await make();
+        const paths = dokploy.calls.map(({ path }) => path);
+        expect(paths.indexOf('settings.updateTraefikFile')).toBeLessThan(
+            paths.indexOf('domain.create'),
+        );
+    });
+
+    it('get their rule on an address that was there already', async () => {
+        await make();
+        const [shop] = dokploy.find('web').domains;
+        Object.assign(shop ?? {}, { middlewares: null });
+        dokploy.calls.length = 0;
+        await make();
+        expect(shop?.middlewares).toEqual([rule]);
+        expect(dokploy.called('domain.update')).toHaveLength(1);
+        expect(dokploy.called('settings.updateTraefikFile')).toEqual([]);
     });
 });
 
