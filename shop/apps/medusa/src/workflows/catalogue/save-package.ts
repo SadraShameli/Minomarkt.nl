@@ -17,6 +17,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { PACKAGE_TYPE } from '../../lib/hidden-products.ts';
 import { withCatalogueLock } from '../../lib/locks.ts';
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
@@ -30,7 +31,7 @@ import {
     CatalogueWork,
     staffIdOf,
 } from './staff-work.ts';
-import { PACKAGE_TYPE, readSubjects } from './subjects.ts';
+import { readSubjects } from './subjects.ts';
 import {
     ensurePackageDetails,
     type PackagePlan,

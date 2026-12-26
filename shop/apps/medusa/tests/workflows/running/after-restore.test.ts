@@ -26,6 +26,9 @@ vi.mock('../../../src/lib/redis.ts', () => ({
             send: async (command: string) => calls.done.push(command),
         }),
 }));
+vi.mock('../../../src/modules/documents/index.ts', () => ({
+    DOCUMENTS_MODULE: 'documents',
+}));
 vi.mock('../../../src/modules/system/index.ts', () => ({
     SYSTEM_MODULE: 'system',
 }));
@@ -68,6 +71,10 @@ function run() {
             raw: async (_: string, [skipped]: number[]) =>
                 calls.done.push(`numbers +${skipped}`),
         },
+        documents: {
+            skipNumbers: async (_: unknown, skipped: number) =>
+                calls.done.push(`documents +${skipped}`),
+        },
         system: {
             changeSetting: async ({
                 change,
@@ -102,6 +109,7 @@ describe('after a restore', () => {
             'FLUSHDB',
             'jobs off',
             'numbers +100',
+            'documents +100',
             'list',
             'sync-payments',
             'alert',

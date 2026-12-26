@@ -187,6 +187,7 @@ export const moveOrder = createWorkflow(
                     person: given.input.actor,
                     result: ActionResult.Done,
                     subject: given.input.orderId,
+                    title: `#${given.booked.number}`,
                 })),
             );
             return booked;

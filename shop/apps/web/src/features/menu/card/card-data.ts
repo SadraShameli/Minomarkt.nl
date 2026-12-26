@@ -72,6 +72,7 @@ export interface CardDish {
     readonly priceCents: number | null;
     readonly sizes: readonly CardSize[];
     readonly text: string;
+    readonly wasCents: number | null;
 }
 
 export interface CardCategory {
@@ -219,6 +220,7 @@ function toDish(
         priceCents,
         sizes: sizesOf(sizeGroup, priceCents),
         text: textOf(dish, settings),
+        wasCents: dish.offer?.wasCents ?? null,
     };
 }
 

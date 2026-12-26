@@ -32,7 +32,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018; FR-020
   - Waits for: P02-T038, P02-T046, P02-T063
   - Done when: a wrong key, a wrong number and another customer give the same answer, and every situation of the state tables can be made in the test
-- [ ] **P13-T005** Let the customer act on an order.
+- [x] **P13-T005** Let the customer act on an order.
   - Files: `apps/medusa/src/api/store/shop/orders/[id]/pay/route.ts`, `apps/medusa/src/api/store/shop/orders/[id]/way/route.ts`, `apps/medusa/src/api/store/shop/orders/[id]/cancel/route.ts`, `apps/medusa/src/api/store/shop/orders/[id]/returned/route.ts`, `apps/medusa/src/api/store/shop/orders/[id]/actions.test.ts`
   - Holds: `retry-payment`, `change-way-of-paying`, `cancel-order` and `settle-payment` of P02, each after the check of T004; for a cash order that is paid online the state and the hold do not change; cancelling only in `waiting_for_payment` and `payment_expired`; the same method and token as T003
   - Lines: FR-018; FR-020; FR-021
@@ -44,7 +44,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018
   - Waits for: P13-T004, P04-T002
   - Done when: with the switch off the address does not exist for the customer, and two requests give one pair of messages
-- [ ] **P13-T007** Write the rules for the addresses of this part.
+- [x] **P13-T007** Write the rules for the addresses of this part.
   - Files: `apps/medusa/src/api/rules/checkout.ts` (made empty by P03), `checkout.test.ts`
   - Lines: FR-017; FR-018
   - Waits for: P13-T001, P13-T002, P13-T003, P13-T005, P13-T006, P13-T028, P03-T005
