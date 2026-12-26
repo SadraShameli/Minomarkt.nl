@@ -50,6 +50,12 @@ import {
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
+import {
+    type ListPlace,
+    readPlace,
+    subjectIn,
+    toList,
+} from '../list-place.ts';
 import { countText, toScreen } from '../order-list.ts';
 import { readPage } from '../pages.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
@@ -147,7 +153,12 @@ export function peopleScreen(
             toScreen(
                 ScreenCode.Customer,
                 `${Sign.Customer} ${nameOf(person)}`,
-                idOf(person),
+                subjectIn(idOf(person), {
+                    code: ScreenCode.Customer,
+                    page,
+                    subject,
+                }),
+                page,
             ),
         ),
         pages: { code: ScreenCode.Customer, page, subject, total },
@@ -243,6 +254,7 @@ export function personScreen(
     person: OpenedPerson,
     entries: readonly PointsLine[],
     role: Role,
+    place: ListPlace | null = null,
 ): Screen {
     const id = idOf(person);
     const { contact, customerId, customerSince, kind, lastOrderAt, orders } =
@@ -271,11 +283,14 @@ export function personScreen(
     ];
     return {
         back: [
-            toScreen(ScreenCode.Customer, '‹ Klantaccounts'),
+            place === null
+                ? toScreen(ScreenCode.Customer, '‹ Klantaccounts')
+                : toList(place),
             toScreen(
                 ScreenCode.Customer,
                 `${Sign.Refresh} ${ButtonText.Refresh}`,
-                id,
+                subjectIn(id, place),
+                place?.page,
             ),
             HOME_BUTTON,
         ],
@@ -362,6 +377,7 @@ export async function showNewSearch(
 export function showPerson(
     { shop }: ShopContext,
     id: string,
+    place: ListPlace | null = null,
 ): Promise<Screen> {
     return orNotFound(async () => {
         await openPersonal(shop, ScreenCode.Customer, id);
@@ -370,7 +386,7 @@ export function showPerson(
             person.kind === ActorKind.Customer && person.customerId !== null
                 ? await readPointsHistory(shop.scope, person.customerId)
                 : { entries: NO_POINTS };
-        return personScreen(person, entries, shop.person.role);
+        return personScreen(person, entries, shop.person.role, place);
     });
 }
 
@@ -400,7 +416,12 @@ export function historyScreen(
             toScreen(
                 ScreenCode.Order,
                 `${STATE_SIGNS[state]} ${number}`,
-                number,
+                subjectIn(number, {
+                    code: ScreenCode.CustomerOrders,
+                    page,
+                    subject: id,
+                }),
+                page,
             ),
         ),
         pages: { code: ScreenCode.CustomerOrders, page, subject: id, total },
@@ -482,7 +503,8 @@ async function showAsked(
         return showPeople(context, '', pressed);
     }
     if (!subject.startsWith(WORDS_MARK)) {
-        return showPerson(context, subject);
+        const { id, place } = readPlace(pressed);
+        return showPerson(context, id, place);
     }
     const words = await readArgument(context.shop.scope, subject);
     return words === null

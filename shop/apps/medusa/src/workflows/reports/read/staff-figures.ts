@@ -49,6 +49,12 @@ import {
     textBlock,
 } from './view.ts';
 
+export const FiguresBlock = {
+    Origins: 'Herkomst',
+    Outcome: 'Afhandeling',
+    Ways: 'Bestelwaarde per betaalmethode',
+} as const;
+
 const HOURS_IN_DAY = 24;
 const MOST_DAY_ROWS = 92;
 const LETTERS_OF_MONTH = 7;
@@ -327,7 +333,7 @@ export function salesBlock(figures: StaffFigures): ReportBlock {
 }
 
 export function outcomeBlock({ outcome }: StaffFigures): ReportBlock {
-    return figuresBlock('Afhandeling', [
+    return figuresBlock(FiguresBlock.Outcome, [
         figure('Nieuw', count(outcome.received)),
         figure('In voorbereiding', count(outcome.preparing)),
         figure('Klaar voor afhalen', count(outcome.ready)),
@@ -377,7 +383,7 @@ export function dishesBlock(
 
 export function waysBlock({ ways }: StaffFigures): ReportBlock {
     return tableBlock(
-        'Bestelwaarde per betaalmethode',
+        FiguresBlock.Ways,
         ['Betaalmethode', 'Bestellingen', 'Bestelwaarde'],
         ways.map(([way, { orders, valueCents }]) => [
             text(WAY_NAMES[way]),
@@ -389,7 +395,7 @@ export function waysBlock({ ways }: StaffFigures): ReportBlock {
 
 export function originsBlock({ origins }: StaffFigures): ReportBlock {
     return tableBlock(
-        'Herkomst',
+        FiguresBlock.Origins,
         ['Waar vandaan', 'Bestellingen'],
         origins.map(([origin, orders]) => [
             text(SOURCE_NAMES[origin]),
