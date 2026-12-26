@@ -13,7 +13,7 @@ The pictures are not in git, because the repository is public and they show real
 | Current shop | `shop/.local/pages-for-the-owner/today/` | `<name>-390.png` for a phone, `<name>-1280.png` for a computer |
 | New shop | `shop/.local/pages-for-the-owner/new/` | The same names, so both pictures lie next to each other |
 
-`tests/e2e/pages-of-the-site/look.spec.ts` takes the pictures of the new shop. They land in `shop/test-results/`; the lead puts them in the folder above. The lines marked with * are not in that test: the lead takes these pictures by hand. A state means: not made yet, ready to look at, asked.
+`tests/e2e/pages-of-the-site/look.spec.ts` takes the pictures of the new shop. They land in `shop/test-results/`; the lead puts them in the folder above. Pictures for the owner are taken after a rehearsal of the move, so both show the same dishes and texts. The lines marked with * are not in that test: the lead takes these pictures by hand. A state means: not made yet, ready to look at, asked.
 
 ## Pages
 
@@ -32,7 +32,7 @@ The pictures are not in git, because the repository is public and they show real
 | About us | `/over-ons/` | `over-ons` | The offer with drawings, three photos as a collage, reviews, questions | Pictures not made yet | |
 | Contact | `/contact/` | `contact` | Phone, WhatsApp, email and route as four large links, hours, map, form | Pictures not made yet | |
 | Articles | `/kennisbank/` | `kennisbank` | The loupe, topics, search field, pages of five | Pictures not made yet | |
-| Article | `/kennisbank/<article>/` | `article` | Contents that follow the reading, dish names as links, dishes or catering below | Pictures not made yet | |
+| Article | `/kennisbank/<article>/` | `artikel` | Contents that follow the reading, dish names as links, dishes or catering below | Pictures not made yet | |
 | Search | `/?s=pizza` | `zoeken` | Dishes, packages, categories and articles for one word | Pictures not made yet | |
 | Privacy | `/privacybeleid/` | `privacybeleid` | Contents, the text itself, and once on paper | Pictures not made yet | |
 | Cookies | `/cookiebeleid/` | `cookiebeleid` | The switches and the list of cookies | Pictures not made yet | |
