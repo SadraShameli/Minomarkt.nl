@@ -399,5 +399,11 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
             'Gesloten paden op het adres voor medewerkers',
             'Op de server zijn /static, /store, /internal, /hooks en /health dicht.',
         ),
+        handStep(
+            13,
+            'watching',
+            'De bewaking',
+            'Zet de site uit. Binnen 5 minuten komt er een seintje via Telegram en e-mail. Zet daarna de map van Uptime Kuma terug.',
+        ),
     ];
 }

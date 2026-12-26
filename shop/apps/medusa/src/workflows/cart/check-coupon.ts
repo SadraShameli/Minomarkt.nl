@@ -236,13 +236,26 @@ function countingLines(
     );
 }
 
+function hasEachList(
+    { rule }: Coupon,
+    lines: readonly CouponLine[],
+): boolean {
+    const { only_categories: categories, only_dishes: dishes } = rule;
+    return (
+        (dishes.length === 0 ||
+            lines.some((line) => isNamed(line, dishes, []))) &&
+        (categories.length === 0 ||
+            lines.some((line) => isNamed(line, [], categories)))
+    );
+}
+
 function checkDishes(
     coupon: Coupon,
     lines: readonly CouponLine[],
 ): ShopProblem | null {
     const values = { code: coupon.code };
     const chosen = lines.filter((line) => isChosen(line, coupon));
-    if (chosen.length === 0) {
+    if (chosen.length === 0 || !hasEachList(coupon, lines)) {
         return { code: ProblemCode.CouponNotForThese, values };
     }
     if (coupon.kind === DiscountKind.Fixed) {
@@ -254,7 +267,14 @@ function checkDishes(
             : null;
     }
     if (countingLines(coupon, lines).length > 0) {
-        return null;
+        const { only_categories: categories } = coupon.rule;
+        const ofCategories = lines.filter((line) =>
+            isNamed(line, [], categories),
+        );
+        return categories.length > 0 &&
+            ofCategories.every((line) => isRefusedOffer(line, coupon))
+            ? { code: ProblemCode.CouponNotOnOffer, values }
+            : null;
     }
     const isOnlyOffers = chosen.some(
         (line) => !isExcluded(line, coupon) && isRefusedOffer(line, coupon),

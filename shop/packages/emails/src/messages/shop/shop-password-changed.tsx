@@ -31,12 +31,12 @@ export const shopPasswordChanged = defineAlertMail({
                       text: 'Medewerkers bekijken',
                   },
         facts: [
-            { label: 'Naam', value: name },
+            ...(name === '' ? [] : [{ label: 'Naam', value: name }]),
             { label: 'E-mail', value: email },
             { label: 'Gewijzigd op', value: momentText(changedAt) },
         ],
         paragraphs: [
-            `${name} heeft via een link een nieuw wachtwoord ingesteld.`,
+            `${name || email} heeft via een link een nieuw wachtwoord ingesteld.`,
         ],
         title:
             account === ActorKind.Customer
