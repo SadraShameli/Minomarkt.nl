@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard, readLog } from '../access/own-staff.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
 import {
@@ -92,11 +93,13 @@ test.describe('the settings of the shop', () => {
         ]) {
             await expect(page.getByText(name, { exact: true })).toBeVisible();
         }
+        await expectAccessible(page, { within: 'main' });
         await openGroup(page, SettingGroup.Company);
         const { address } = WithPlace.parse(
             earlier.get(SettingGroup.Company),
         );
         await expect(page.getByLabel(PLACE)).toHaveValue(address.locality);
+        await expectAccessible(page, { within: 'main' });
     });
 
     test('bring a new phone number to the site', async ({ page: site }) => {

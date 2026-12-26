@@ -120,7 +120,7 @@ afterEach(() => {
 });
 
 describe('erasing a person', () => {
-    it('waits for an open order, and then runs', async () => {
+    it('scenario 11: waits for an open order, and then runs', async () => {
         const phone = newPhone();
         const orderId = await makeOrder(shop.scope, {
             phone,
@@ -153,7 +153,7 @@ describe('erasing a person', () => {
         expect(await nameOn(orderId)).toBe('Verwijderde klant');
     }, LONG);
 
-    it('gives the same end when it stops at each source', async () => {
+    it('scenario 12: gives the same end when it stops at each source', async () => {
         for (const { name } of PERSON_SOURCES) {
             const phone = newPhone();
             const orderId = await makeOrder(shop.scope, { phone });
@@ -172,6 +172,26 @@ describe('erasing a person', () => {
             expect(await nameOn(orderId)).toBe('Verwijderde klant');
         }
     }, 5 * LONG);
+
+    it('names the orders to erase in the copy of the old shop', async () => {
+        const phone = newPhone();
+        const oldId = '4321';
+        const orderId = await makeOrder(shop.scope, { oldId, phone });
+        await makeOrder(shop.scope, { phone });
+        const id = await ask(phone);
+        await runErasing(shop.scope, id);
+        const [record] = await shop.scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderRecords({ order_id: orderId });
+        const { requests } = await readPrivacyRequests(shop.scope);
+        expect(
+            requests.find((request) => request.id === id)?.oldOrders,
+        ).toEqual([String(record?.visible_number)]);
+        const order = await shop.scope
+            .resolve(Modules.ORDER)
+            .retrieveOrder(orderId, { select: ['id', 'metadata'] });
+        expect(order.metadata).toEqual({ old_id: oldId });
+    }, LONG);
 
     it('keeps the address until the mail is gone', async () => {
         const email = 'noor.mail@example.test';

@@ -351,6 +351,7 @@ async function makeOwnRows(): Promise<void> {
         customer_id: customerId,
         key: 'invented-points-of-noor',
         kind: PointsKind.Manual,
+        order_id: own[0],
         points: 5,
         reason: `Voor ${FIRST}`,
         state: PointsState.Final,
@@ -470,6 +471,7 @@ describe('a person', () => {
         for (const other of [OTHER_EMAIL, 'Ander', 'Blijft staan']) {
             expect(file).not.toContain(other);
         }
+        expect(file).toMatch(/"label":"Bestelling","value":"\d+"/);
     });
 
     it('is erased from every table, also from a cancelled order', async () => {

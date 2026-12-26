@@ -18,6 +18,7 @@ export interface Pressed {
 export interface Command {
     readonly name: CommandName;
     readonly open: (context: ShopContext) => Promise<Screen | null>;
+    readonly preview?: (context: ShopContext) => Promise<Screen | null>;
     readonly screen?: ScreenCode;
 }
 

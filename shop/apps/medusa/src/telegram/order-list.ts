@@ -16,6 +16,7 @@ import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OPEN_STATES } from '../workflows/staff-orders/read/board.ts';
 import { AskedKind } from './access.ts';
 import type { ShopContext } from './context.ts';
+import { type ListPlace, subjectIn } from './list-place.ts';
 import type { ScreenButton } from './screen.ts';
 
 const BETWEEN = ' · ';
@@ -89,9 +90,14 @@ export function orderListLine({
 
 export function orderButton(
     { number, state }: Pick<OrderInShort, 'number' | 'state'>,
-    code: ScreenCode = ScreenCode.Order,
+    place: ListPlace | null = null,
 ): ScreenButton {
-    return toScreen(code, `${STATE_SIGNS[state]} ${number}`, number);
+    return toScreen(
+        ScreenCode.Order,
+        `${STATE_SIGNS[state]} ${number}`,
+        subjectIn(number, place),
+        place?.page,
+    );
 }
 
 export function brokenLines(

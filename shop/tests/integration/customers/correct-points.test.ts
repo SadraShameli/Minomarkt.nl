@@ -66,7 +66,7 @@ beforeEach(async () => {
 });
 
 describe('correcting points', () => {
-    it('shows the old and new balance, and books one press once', async () => {
+    it('scenario 4: shows the old and new balance, and books one press once', async () => {
         const { code, lines } = await questionOf(ask({}));
         expect(lines).toEqual([
             'Klant: Noor Verzonnen.',
@@ -101,7 +101,7 @@ describe('correcting points', () => {
         expect(logs[0]?.details).toEqual({ balance: 50, points: 50 });
     });
 
-    it('keeps both corrections of two owners at once', async () => {
+    it('scenario 5: keeps both corrections of two owners at once', async () => {
         const second = await makeStaff(shop.scope);
         const [first, other] = await Promise.all([
             questionOf(ask({ points: 30 })),

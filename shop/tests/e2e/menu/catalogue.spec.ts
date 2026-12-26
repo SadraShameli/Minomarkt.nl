@@ -193,7 +193,7 @@ test('without any search a category can still be chosen', async ({
     expect(refused).toEqual([]);
 });
 
-test('plus puts a dish without choices into the cart', async ({ page }) => {
+test('orders a dish without choices from its card', async ({ page }) => {
     const steps = new CatalogueSteps(page);
     const order = new OrderSteps(page);
     const { name } = dishOf('burger-moestuin');
@@ -201,8 +201,13 @@ test('plus puts a dish without choices into the cart', async ({ page }) => {
     const card = steps.card(name);
     if (!steps.isStacked()) {
         await card.getByRole('button', { name: `Bestellen ${name}` }).click();
-        await order.cartHolds(1);
+        await order.isReady();
+        await order.submit.click();
         await order.isGone();
+        await order.cartHolds(1);
+        await expect(
+            card.getByRole('group', { name: `Aantal ${name}` }),
+        ).toBeHidden();
         return;
     }
     await card.getByRole('button', { name: `${name} bestellen` }).click();

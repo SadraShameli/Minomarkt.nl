@@ -96,7 +96,7 @@ describe('DishLine', () => {
     });
 
     it('opens the window filled in', () => {
-        show({ choices: [SAUCE] });
+        show({ hasChoices: true });
         const button = screen.getByRole('button', {
             name: 'Wijzigen: Kapsalon',
         });
@@ -114,6 +114,17 @@ describe('DishLine', () => {
         expect(
             screen.queryByRole('button', { name: 'Wijzigen: Kapsalon' }),
         ).toBeNull();
+    });
+
+    it('names the pickup day of a dish that is ordered ahead', () => {
+        expect(
+            show({
+                preorder: {
+                    day: '2027-01-09',
+                    orderUntil: '2027-01-08T11:00:00.000Z',
+                },
+            }).textContent,
+        ).toContain('Afhalen op zaterdag 9 januari');
     });
 
     it('asks for another choice when one is lost', () => {
@@ -149,7 +160,7 @@ describe('DishLine', () => {
 
     it('does not link to a dish that is gone', () => {
         show({
-            choices: [SAUCE],
+            hasChoices: true,
             problems: [{ code: 'dish_gone', values: { dish } }],
         });
         expect(screen.queryByRole('link')).toBeNull();

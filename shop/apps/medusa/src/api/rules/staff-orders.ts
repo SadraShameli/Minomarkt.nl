@@ -1,9 +1,9 @@
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { hide } from '../../modules/staff/access/layouts.ts';
+import { hide, inOrder } from '../../modules/staff/access/layouts.ts';
 import { Access, Method } from './types.ts';
-import type { Address, PartLayout, PartRules, StaffRule } from './types.ts';
+import type { Address, PartRules, StaffRule } from './types.ts';
 
 function read(address: Address, role: StaffRule['role']): StaffRule {
     return { address, method: Method.Get, role };
@@ -26,12 +26,6 @@ const DAYS = '/admin/shop/pickup/days';
 const { Owner, Staff } = Access;
 
 const EVERYONE = Object.values(Role);
-
-function inOrder(...ids: readonly string[]): PartLayout['widgets'] {
-    return Object.fromEntries(
-        ids.map((id, place) => [`widget:${id}`, { order: place + 1 }]),
-    );
-}
 
 export const staffOrders: PartRules = {
     layouts: [

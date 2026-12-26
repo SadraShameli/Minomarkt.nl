@@ -52,6 +52,8 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 **Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
 
+**The short name of a category.** Whoever writes `metadata.home_name` writes the name of the category in `metadata.home_name_of` as well; without it the first new name does not empty the short name. A field that is empty in the old shop is left out of the `metadata`, not written as `null`: else `category-upkeep` writes the row again, and with it `updated_at`.
+
 **The two legal texts** come from `shop/infra/legal`, not from the old shop. Each becomes the rich text of its page:
 
 | In the file | In the text of the page |
@@ -78,6 +80,18 @@ The sitemap and the menu give Google `updatedAt` of each dish, package and categ
 | `updatedAt` of the global `packages-page` in Payload | The newest old date of the packages; the sitemap uses it for `/pakketten/` |
 
 The comparison reads `GET /menu` and `/sitemap.xml` afterwards. No date may be later than the newest old one; one that is stops the move, as every other difference.
+
+### Messages the old shop already sent
+
+The job `reminders` and the job `order-alerts` look at every order that is still to come, also a moved one. They send nothing when a row with their key is in `message`. So P30 writes a row, with state `sent`, for each mark at an open order. `<id>` is the id of the order in Medusa.
+
+| Mark in the old shop | `key` | `kind`, `channel`, `place` |
+| --- | --- | --- |
+| `_mino_pickup_reminder_sent` | `order:<id>:order_reminder:first` | `order_reminder`, `email`, none |
+| `_mino_staff_prep_alerted` | `alert:order_due:<id>:dashboard` | `order_due`, `dashboard`, `dashboard` |
+| `_mino_staff_overdue_alerted` | `alert:order_overdue:<id>:<start of the pickup time, as toISOString() writes it>:dashboard` | `order_overdue`, `dashboard`, `dashboard` |
+
+`subject` is `order:<id>`; `sent_at` and `due_at` are the moment in the mark; `values`, `receiver` and `person` stay empty. When the action log moves too, and it has an `order.move` of this order with `newStart` more than 4 hours after its own time (60 minutes for `order_due`), the id of the last such row stands in the place of `first`, and between `<id>` and `dashboard` for `order_due`. No row is needed for review requests: `send-review-requests` leaves an order without a row in `review_request` alone when it has `metadata.old_id`.
 
 ### Form requests and newsletter signups
 

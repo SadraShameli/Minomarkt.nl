@@ -5,6 +5,7 @@ import { POINTS_BOOKING_NAMES } from '@minomarkt/emails/lib/names';
 import { SmallLock, underSmallLock } from '../../../lib/locks.ts';
 import { POINTS_MODULE } from '../../../modules/points/index.ts';
 import type { PointsService } from '../../../modules/points/service.ts';
+import { readNumbers } from '../read/points-history.ts';
 import {
     done,
     lines,
@@ -49,6 +50,7 @@ export const points: PersonSource = {
             ),
             Promise.all(customerIds.map((id) => service.readBalance(id))),
         ]);
+        const numbers = await readNumbers(scope, entries);
         const balance = balances.reduce((sum, one) => sum + one.balance, 0);
         return entries.length === 0
             ? []
@@ -59,6 +61,9 @@ export const points: PersonSource = {
                           Op: momentText(entry.created_at),
                           Punten: entry.points,
                           Stand: entry.state,
+                          Bestelling: entry.order_id
+                              ? numbers.get(entry.order_id)
+                              : null,
                           Reden: entry.reason,
                           'Verloopt op': momentText(entry.expires_at),
                       }),

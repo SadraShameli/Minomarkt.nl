@@ -97,7 +97,7 @@ describe('the page Btw', () => {
         ]);
         show('/btw?day=2027-02-14');
         const order = await screen.findByRole('link', { name: '#1234' });
-        expect(order.getAttribute('href')).toBe('/orders?q=1234');
+        expect(order.getAttribute('href')).toBe('/orders?words=1234');
         const titles = screen
             .getAllByRole('heading', { level: 2 })
             .map(({ textContent }) => textContent);

@@ -175,7 +175,7 @@
   - **Does**: Puts everything together, with title, number, introduction, the link "Verder winkelen" back to the order page, notice of a preorder, notice of an order that is not paid, what was removed since last time, the bar on a phone, soft shapes while the cart is read, and a text that is read out after each change: "Winkelmandje bijgewerkt: 3 producten, Totaal € 31,50".
   - **Done when**: Every state in "States of the cart page" can be seen on the local shop.
 
-- [ ] **P12-T024** [P] Block Cart
+- [x] **P12-T024** [P] Block Cart
   - **Files**: `shop/apps/web/src/blocks/cart/config.ts`, `shop/apps/web/src/blocks/cart/cart.tsx`
   - **Lines**: Cart
   - **Waits for**: P12-T023
@@ -228,14 +228,14 @@
   - **Does**: k6 script on the shared base of P01-T019 that measures reading, adding, changing and removing in a cart with 1 and with 15 lines, next to the current shop's numbers in the overall spec, with 0.32 seconds as the limit for 95 of 100 requests. Repairs in this part's code what costs a second round trip.
   - **Done when**: Each change is one call from site to Medusa, and the script is ready for the final round.
 
-- [ ] **P12-T031** [P] Browser tests: cart
+- [x] **P12-T031** [P] Browser tests: cart
   - **Files**: `shop/tests/e2e/cart/cart-lines.spec.ts`, `shop/tests/e2e/cart/cart-undo.spec.ts`, `shop/tests/e2e/cart/cart-limits.spec.ts`, `shop/tests/e2e/cart/cart-tabs.spec.ts`
   - **Lines**: FR-010, FR-011, Cart
   - **Waits for**: P12-T024, P12-T025
   - **Does**: Stories 1 to 3 on phone and computer, once with keys only and once with reduced motion.
   - **Done when**: Every scenario has a test, also the refused ones.
 
-- [ ] **P12-T032** [P] Browser tests: coupon, points and welcome offer
+- [x] **P12-T032** [P] Browser tests: coupon, points and welcome offer
   - **Files**: `shop/tests/e2e/cart/coupon.spec.ts`, `shop/tests/e2e/cart/points.spec.ts`, `shop/tests/e2e/cart/welcome-offer.spec.ts`
   - **Lines**: FR-014, Welcome offer
   - **Waits for**: P12-T024, P12-T028

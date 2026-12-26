@@ -43,6 +43,7 @@ export const customers = {
         phone: 'Telefoon',
         sameEmail: 'zelfde e-mailadres',
         search: 'Zoeken',
+        shopPage: 'Naar de klantpagina',
         title: 'Klantgegevens',
     },
     orders: {
@@ -77,6 +78,8 @@ export const customers = {
             waits: 'Het wissen begint vanzelf als de bestelling klaar is.',
         },
         field: 'Volledig e-mailadres of telefoonnummer',
+        noContact:
+            'Deze gast heeft geen e-mailadres en geen telefoonnummer. We kunnen dan geen andere gegevens opzoeken.',
         nothing: 'We bewaren niets over dit adres of nummer.',
         open: 'nog niet klaar',
         requests: {
@@ -93,7 +96,7 @@ export const customers = {
             none: 'Er zijn geen aanvragen.',
             notYet: 'nog niet gelukt',
             oldCopy:
-                'Wis deze naam ook in de bewaarde kopie van de oude winkel. Zoek daar op het bestelnummer.',
+                'Wis deze naam ook in de bewaarde kopie van de oude winkel, bij bestelling {{orders}}.',
             states: {
                 [PrivacyState.Asked]: 'Wacht op bevestiging',
                 [PrivacyState.Confirmed]: 'Begint zo',
@@ -133,7 +136,7 @@ export const customers = {
             refusals:
                 'Afmeldingen en gebruikte kortingscodes, zonder naam of adres.',
             services:
-                'Wat Mollie, Bird en Google zelf bewaren, voor zolang zij dat doen.',
+                'Wat Mollie, Bird en Google zelf bewaren, voor zolang zij dat doen. Lettermint wist onze berichten vanzelf na 28 dagen.',
             title: 'Dit blijft bewaard',
         },
         title: 'Gegevens',

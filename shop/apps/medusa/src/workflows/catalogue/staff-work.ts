@@ -21,6 +21,7 @@ export const CatalogueWork = {
     ChangeProduct: 'change-product',
     CopyDish: 'copy-dish',
     EndOffer: 'end-offer',
+    ImportDishes: 'import-dishes',
     JoinTerms: 'join-terms',
     RemoveProduct: 'remove-product',
     RemoveGroup: 'remove-choice-group',

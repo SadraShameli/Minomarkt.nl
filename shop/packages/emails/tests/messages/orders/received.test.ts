@@ -42,7 +42,7 @@ const ROWS = [
     [
         MessageKind.OrderReceivedShort,
         'Gewoon',
-        'Bestelling #1042 ontvangen',
+        'Je bestelling #1042 is ontvangen!',
         'We hebben je bestelling #1042 ontvangen en verwerken deze nu.',
     ],
     [
@@ -60,19 +60,19 @@ const ROWS = [
     [
         MessageKind.OrderFinished,
         'Gewoon',
-        'Bestelling #1042 afgerond',
+        'Je bestelling #1042 is nu afgerond',
         'We hebben je bestelling verwerkt.',
     ],
     [
         MessageKind.OrderDetails,
         'Gewoon',
-        'Gegevens van bestelling #1042',
+        'Details voor bestelling #1042',
         'Hier zijn de details van je bestelling van 9 januari 2027:',
     ],
     [
         MessageKind.OrderNote,
         'Gewoon',
-        'Notitie bij bestelling #1042',
+        'Er is een opmerking toegevoegd aan je bestelling #1042',
         'We maken je pizza zonder ui.',
     ],
 ] as const;

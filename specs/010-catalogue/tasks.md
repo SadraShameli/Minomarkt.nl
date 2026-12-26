@@ -86,7 +86,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Checks
 
-- [ ] **P10-T013** [P] Check the stock of choices, with tests against a started Medusa.
+- [x] **P10-T013** [P] Check the stock of choices, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/check-choice-stock.ts`, `M/workflows/catalogue/check-choice-stock.test.ts`, `M/jobs/check-choice-stock.ts`
   - Lines: Check of the stock of choices
   - Waits for: P10-T007
@@ -97,7 +97,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dishes, Dish
   - Waits for: P10-T004, P10-T008, P10-T010
   - Done when: each alert comes once, and again only when the dish was put right in between; a lost event still gives its alert
-- [ ] **P10-T015** Write export and import, with tests against a started Medusa.
+- [x] **P10-T015** Write export and import, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/{export-dishes,look-at-import,import-dishes,dish-columns}.ts`, `M/workflows/catalogue/import.test.ts`, `M/api/admin/shop/dishes/export/route.ts`, `M/api/admin/shop/dishes/import/route.ts`, `M/api/admin/shop/dishes/import/look/route.ts`
   - Holds: the table "Import" of the plan
   - Lines: Dish, Dishes
@@ -130,7 +130,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Choices of a dish, "Set stock numbers, or change a choice for one dish"
   - Waits for: P10-T007, P10-T016
   - Done when: scenarios 4, 18, 19 and 21 can be followed
-- [ ] **P10-T020** [P] Make the actions above the list of dishes.
+- [x] **P10-T020** [P] Make the actions above the list of dishes.
   - Files: `M/admin/widgets/dish-list-actions.tsx`, `M/admin/components/catalogue/{new-dish,dish-order,dish-import}.tsx`, `M/api/admin/shop/catalogue-order/route.ts`, `M/workflows/catalogue/save-order.ts`, `M/workflows/catalogue/save-order.test.ts`
   - Holds: new dish, copy, order of dishes and packages, import with its look, export
   - Lines: Dishes, Dish
@@ -141,12 +141,12 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Package
   - Waits for: P10-T001
   - Done when: the tests refuse a code after one hour, a changed code, and one for another dish
-- [ ] **P10-T022** [P] Make the page Beschikbaarheid.
+- [x] **P10-T022** [P] Make the page Beschikbaarheid.
   - Files: `M/admin/routes/beschikbaarheid/page.tsx`, `M/admin/components/catalogue/{off-list,availability-search}.tsx`
   - Lines: FR-035, Switch a dish or choice on or off
   - Waits for: P10-T009, P10-T016
   - Done when: staff can follow scenarios 1, 2, 3, 5 and 6 on a phone with one hand
-- [ ] **P10-T023** [P] Make the page Keuzes.
+- [x] **P10-T023** [P] Make the page Keuzes.
   - Files: `M/admin/routes/keuzes/page.tsx`, `M/admin/routes/keuzes/[id]/page.tsx`, `M/admin/components/catalogue/{choice-group-form,choice-form}.tsx`
   - Lines: Choice group, Choice groups
   - Waits for: P10-T006, P10-T016

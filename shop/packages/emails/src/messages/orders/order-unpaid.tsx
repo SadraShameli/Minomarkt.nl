@@ -27,6 +27,7 @@ export const orderUnpaid = defineMessage({
         <CustomerOrderMail
             order={order}
             shop={shop}
+            showsContact={false}
             text={`Omdat de betaling niet is gelukt, hebben we bestelling ${order.number} geannuleerd. Er is niets afgeschreven.`}
             title="Je betaling is niet gelukt"
         >

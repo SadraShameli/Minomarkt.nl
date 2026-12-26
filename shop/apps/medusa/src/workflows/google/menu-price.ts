@@ -7,7 +7,7 @@ import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { MenuFault, throwMenuFault } from './menu-fault.ts';
 
 const CURRENCY = 'EUR';
-const NANOS_PER_CENT = 10_000_000;
+export const NANOS_PER_CENT = 10_000_000;
 
 type PricedDish = Pick<
     Dish,

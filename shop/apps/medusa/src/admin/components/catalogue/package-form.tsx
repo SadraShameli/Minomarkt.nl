@@ -15,6 +15,7 @@ import {
     useDishes,
     useSiteAddress,
 } from './catalogue-client.ts';
+import type { ChangedValues } from './changed-values.ts';
 import { DishChoice } from './dish-choice.tsx';
 import {
     ChoiceField,
@@ -299,16 +300,16 @@ export function PackageForm({ onSaved, stored }: PackageFormProps) {
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
 
-    async function send({ handle, status, ...change }: PackageValues) {
+    async function send(
+        { handle, status, ...typed }: PackageValues,
+        change: ChangedValues<PackageValues>,
+    ) {
         const outcome = await save(
             stored === null
-                ? { address: PACKAGES, body: change, title: t('form.sure') }
+                ? { address: PACKAGES, body: typed, title: t('form.sure') }
                 : {
                       address: packageAddress(stored.id),
-                      body: {
-                          change: { ...change, handle, status },
-                          version: stored.version,
-                      },
+                      body: { change, version: stored.version },
                       title: t('form.sure'),
                   },
         );

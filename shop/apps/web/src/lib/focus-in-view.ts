@@ -1,11 +1,11 @@
 import {
     floorOfBars,
+    HEADER,
     keyboardHeight,
 } from '~/components/messages/place';
 import { hasReducedMotion } from '~/components/motion/reduced';
 
 const ROW = '[data-slot="field"]';
-const HEADER = '[data-messages-below]';
 const GAP = 16;
 const KEYBOARD_ARRIVES_MS = 1000;
 const SCROLLING_MS = 450;

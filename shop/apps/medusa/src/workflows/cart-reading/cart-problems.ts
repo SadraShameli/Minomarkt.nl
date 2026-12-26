@@ -10,6 +10,7 @@ import {
     type WantedLine,
 } from '../cart/check-line.ts';
 import type { PackageCopy } from '../cart/package-lines.ts';
+import { problemOfCopy } from '../cart/package-on-menu.ts';
 import type { CartRow } from '../cart/read-cart.ts';
 
 const MOST_PIECES = 99;
@@ -97,25 +98,19 @@ export function problemsOfPackage(
     { packages }: SaleFacts,
 ): ShopProblem[] {
     const ordered = first?.lines[0]?.package;
-    const offered = packages.find(({ id }) => id === ordered?.packageId);
-    if (ordered === undefined || offered === undefined) {
-        return [{ code: ProblemCode.PackageGone, values: {} }];
-    }
-    const contentsOf = (
-        items: readonly { dishId: string; pieces: number }[],
-    ): string =>
-        items
-            .map(({ dishId, pieces }) => `${dishId}:${pieces}`)
-            .toSorted()
-            .join();
-    return contentsOf(offered.items) === contentsOf(ordered.items)
-        ? []
-        : [
-              {
-                  code: ProblemCode.PackageIncomplete,
-                  values: { package: { id: offered.id, name: offered.name } },
-              },
-          ];
+    const problem =
+        ordered === undefined
+            ? null
+            : problemOfCopy(
+                  ordered,
+                  packages.map(({ id, items, name, price }) => ({
+                      id,
+                      items,
+                      name,
+                      rule: price.rule,
+                  })),
+              );
+    return problem === null ? [] : [problem];
 }
 
 export function limitProblems(

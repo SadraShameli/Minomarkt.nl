@@ -10,8 +10,6 @@ import {
     dishes,
 } from '../../../../infra/start-data/data/dishes.ts';
 import type { TermKey } from '../../../../infra/start-data/data/terms.ts';
-import { CHOICES_MODULE } from '../modules/choices';
-import type { ChoicesService } from '../modules/choices/service';
 import { AvailabilityState } from '../workflows/catalogue/availability';
 import { stateOfChoices } from '../workflows/catalogue/read/read-dish-choices';
 import { saveChoiceGroup } from '../workflows/catalogue/save-choice-group';
@@ -22,48 +20,22 @@ import type {
 } from '../workflows/catalogue/schemas';
 import { setAvailability } from '../workflows/catalogue/set-availability';
 import { readDishChoiceRows } from '../workflows/catalogue/write-dish-choices';
-import { newAct, pick, readDishIds, readTermIds } from './example-shop';
+import {
+    type KnownChoices,
+    newAct,
+    pick,
+    readChoiceIds,
+    readDishIds,
+    readTermIds,
+} from './example-shop';
 
 type Container = ExecArgs['container'];
-
-interface KnownChoices {
-    readonly choiceIds: ReadonlyMap<string, string>;
-    readonly groupIds: ReadonlyMap<string, string>;
-}
 
 const IS_ON = {
     [Availability.Off]: false,
     [Availability.OffUntilTomorrow]: false,
     [Availability.On]: true,
 } as const satisfies Record<Availability, boolean>;
-
-async function readKnown(container: Container): Promise<KnownChoices> {
-    const rows = await container
-        .resolve<ChoicesService>(CHOICES_MODULE)
-        .listChoiceGroups(
-            { staff_name: choiceGroups.map(({ staffName }) => staffName) },
-            { relations: ['choices'] },
-        );
-    const known = choiceGroups.flatMap((group) => {
-        const row = rows.find((one) => one.staff_name === group.staffName);
-        return row ? [{ group, row }] : [];
-    });
-    return {
-        choiceIds: new Map<string, string>(
-            known.flatMap(({ group, row }) =>
-                group.choices.flatMap(({ key, label }) => {
-                    const choice = row.choices.find(
-                        (one) => one.label === label,
-                    );
-                    return choice ? [[key, choice.id] as const] : [];
-                }),
-            ),
-        ),
-        groupIds: new Map<string, string>(
-            known.map(({ group, row }) => [group.key, row.id]),
-        ),
-    };
-}
 
 function describeCondition(
     { shownWhen }: ChoiceGroup,
@@ -116,7 +88,7 @@ async function switchOffUntilTomorrow(
     container: Container,
     { choices }: ChoiceGroup,
 ): Promise<void> {
-    const { choiceIds } = await readKnown(container);
+    const { choiceIds } = await readChoiceIds(container);
     const keys = choices
         .filter(
             ({ availability }) =>
@@ -138,7 +110,7 @@ async function switchOffUntilTomorrow(
 async function ensureGroups(container: Container): Promise<void> {
     const termIds = await readTermIds(container);
     for (const group of choiceGroups) {
-        const known = await readKnown(container);
+        const known = await readChoiceIds(container);
         if (!known.groupIds.has(group.key)) {
             await saveChoiceGroup(container).run({
                 input: {
@@ -179,7 +151,7 @@ function describeDishChoices(
 
 async function ensureDishChoices(container: Container): Promise<void> {
     const dishIds = await readDishIds(container);
-    const known = await readKnown(container);
+    const known = await readChoiceIds(container);
     for (const dish of dishes) {
         const productId = dishIds.get(dish.key);
         if (productId === undefined || dish.choiceGroups.length === 0) {

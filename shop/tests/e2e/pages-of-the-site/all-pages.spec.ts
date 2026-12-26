@@ -1,14 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
+import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
+import { chooseBefore, NOTHING } from '../measuring/visit.ts';
 import {
     PAGES_OF_VISITORS,
     PAGES_WITH_OTHER_ANSWER,
     PUBLIC_PAGES,
 } from './page-addresses.ts';
 
-const LEVELS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const FAILED_LOAD = 'Failed to load resource';
 
 const ALL = [
@@ -77,15 +77,19 @@ for (const { address, name, status } of ALL) {
         test(`${name} has no accessibility faults`, async ({ page }) => {
             await page.goto(address);
             await scrollDown(page);
-            const { violations } = await new AxeBuilder({ page })
-                .withTags(LEVELS)
-                .analyze();
-            expect(
-                violations.map(({ id, nodes }) => ({
-                    id,
-                    places: nodes.map(({ target }) => target.join(' ')),
-                })),
-            ).toEqual([]);
+            await expectAccessible(page);
+        });
+
+        test(`${name} can be walked with Tab`, async ({
+            browserName,
+            context,
+            page,
+        }) => {
+            test.skip(browserName === 'webkit', 'Safari skips links with Tab');
+            test.slow();
+            await chooseBefore(context, NOTHING);
+            await page.goto(address);
+            await walkWithTab(page);
         });
     });
 }

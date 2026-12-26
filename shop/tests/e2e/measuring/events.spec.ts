@@ -18,6 +18,7 @@ import {
     chooseBefore,
     DISH,
     EVERYTHING,
+    fillCheckout,
     makeAccount,
     openCheckout,
     SETTLED_MS,
@@ -26,6 +27,7 @@ import {
 
 const GOOD_COUPON = 'PROEF5';
 const OLD_COUPON = 'PROEFOUD';
+const COUPON_OF_OTHERS = 'PROEFVRIEND';
 const CONTACT_FORM = { form_id: 2, form_name: 'Stuur een bericht' };
 const HEART = 'Bewaar in verlanglijst';
 const WIDEST_MOBILE = 768;
@@ -140,15 +142,17 @@ const MOMENTS: Readonly<
         return [shopDetails()];
     },
     [BrowserEventName.CheckoutRejected]: async ({ page }) => {
-        const main = await openCheckout(page);
+        await useCoupon(page, COUPON_OF_OTHERS);
+        const main = await fillCheckout(page);
         await main.getByRole('radio', { name: 'Contant bij afhalen' }).click();
+        await main.getByRole('checkbox', { name: /^Ik begrijp/ }).click();
         await main
             .getByRole('button', { name: 'Bestellen en betalen bij afhalen' })
             .click();
         await expect(
-            page.getByText(/^Bevestig dat je begrijpt/).first(),
+            page.getByText(/geldig e-mailadres in om kortingscode/).first(),
         ).toBeVisible();
-        return [{ reason: 'pickup_ack_missing' }];
+        return [{ reason: 'other' }];
     },
     [BrowserEventName.CouponApplied]: async ({ page }) => {
         const main = await useCoupon(page, GOOD_COUPON);

@@ -1,5 +1,5 @@
 import { StatusBadge, Text } from '@medusajs/ui';
-import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
+import { PrivacyState } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,7 +57,16 @@ function Sources({
 
 function Request({ request }: { readonly request: PrivacyRequestForStaff }) {
     const { t } = useTranslation('customers');
-    const { contact, doneAt, kind, person, sources, state, waitsFor } = request;
+    const {
+        contact,
+        doneAt,
+        kind,
+        oldOrders,
+        person,
+        sources,
+        state,
+        waitsFor,
+    } = request;
     const hasFault = sources.some(({ isDone }) => !isDone);
     return (
         <li className="flex flex-col gap-y-1 px-6 py-4">
@@ -79,7 +88,7 @@ function Request({ request }: { readonly request: PrivacyRequestForStaff }) {
             {waitsFor.length > 0 && (
                 <Text size="small">
                     {t('data.requests.waitsFor', {
-                        orders: waitsFor.map((order) => `#${order}`).join(', '),
+                        orders: numbersText(waitsFor),
                     })}
                 </Text>
             )}
@@ -91,11 +100,19 @@ function Request({ request }: { readonly request: PrivacyRequestForStaff }) {
                         : t('data.requests.triesAgain')}
                 </Text>
             )}
-            {kind === PrivacyKind.Erase && state === PrivacyState.Done && (
-                <Text size="small">{t('data.requests.oldCopy')}</Text>
+            {oldOrders.length > 0 && (
+                <Text size="small">
+                    {t('data.requests.oldCopy', {
+                        orders: numbersText(oldOrders),
+                    })}
+                </Text>
             )}
         </li>
     );
+}
+
+function numbersText(orders: readonly string[]): string {
+    return orders.map((order) => `#${order}`).join(', ');
 }
 
 export function PrivacyRequests() {

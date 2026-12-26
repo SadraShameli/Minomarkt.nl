@@ -221,7 +221,7 @@ export const pages: readonly Page[] = [
         title: 'Menu',
         address: '/menu/',
         blocks: [
-            { block: 'menu-book', categories: [{ category: 'pizzas', hasChoiceColumn: true, hasExtraChoices: true, dishes: [], isTall: true }, { category: 'rollen', hasChoiceColumn: false, hasExtraChoices: true, dishes: ['rol-noorderwind', 'rol-tuinhek'], isTall: false }, { category: 'dranken', hasChoiceColumn: false, hasExtraChoices: false, dishes: [], isTall: false }], showsIngredients: true, showsAllergens: true },
+            { block: 'menu-book', categories: [{ category: 'pizzas', hasChoiceColumn: true, hasExtraChoices: true, dishes: ['pizza-kompas'], isTall: true }, { category: 'rollen', hasChoiceColumn: false, hasExtraChoices: true, dishes: ['rol-noorderwind', 'rol-tuinhek'], isTall: false }, { category: 'dranken', hasChoiceColumn: false, hasExtraChoices: false, dishes: [], isTall: false }, { category: 'aardappels', hasChoiceColumn: false, hasExtraChoices: false, dishes: ['kumpir-duinpad'], isTall: false }], showsIngredients: true, showsAllergens: true },
             { block: 'ordering-facts', title: 'Goed om te weten' },
         ],
     },

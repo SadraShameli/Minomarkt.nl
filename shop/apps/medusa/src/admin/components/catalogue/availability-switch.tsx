@@ -1,0 +1,154 @@
+import { Button, StatusBadge, Text, toast } from '@medusajs/ui';
+import type { ShopProblem } from '@minomarkt/shared/problems';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+    Availability,
+    type AvailabilityItem,
+    AvailabilityState,
+} from '../../../workflows/catalogue/availability.ts';
+import { momentText } from '../../lib/moment-text.ts';
+import {
+    CATALOGUE_KEY,
+    readFromShop,
+    useCatalogueSave,
+} from './catalogue-client.ts';
+
+const ADDRESS = '/admin/shop/availability';
+
+export const AVAILABILITY_KEY = [...CATALOGUE_KEY, 'availability'] as const;
+
+export function useAvailability(
+    question: { readonly id: string } | { readonly words: string },
+) {
+    return useQuery({
+        placeholderData: keepPreviousData,
+        queryFn: () =>
+            readFromShop(
+                `${ADDRESS}?${new URLSearchParams(question)}`,
+                Availability,
+            ),
+        queryKey: [...AVAILABILITY_KEY, question],
+    });
+}
+
+export function DeliveryReminder({ address }: { readonly address: string }) {
+    const { t } = useTranslation('catalogue');
+    return (
+        address !== '' && (
+            <Text size="small">
+                {t('dish.stock.delivery')}{' '}
+                <a
+                    className="text-ui-fg-interactive"
+                    href={address}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                >
+                    {t('dish.stock.openDelivery')}
+                </a>
+            </Text>
+        )
+    );
+}
+
+interface AvailabilitySwitchProps {
+    readonly children?: ReactNode;
+    readonly item: AvailabilityItem;
+    readonly onRefused: () => void;
+}
+
+export function AvailabilitySwitch({
+    children,
+    item,
+    onRefused,
+}: AvailabilitySwitchProps) {
+    const { t } = useTranslation('catalogue');
+    const { isSaving, save } = useCatalogueSave();
+    const { id, name, offBy, offSince, offUntil, state, stock } = item;
+    const isOn = state === AvailabilityState.On;
+    const isSoldOut = stock === 0;
+
+    function refuse(problem: ShopProblem | null): void {
+        const general = t('access:problems.general');
+        toast.warning(
+            problem === null
+                ? general
+                : t(
+                      [
+                          `dish.stock.problems.${problem.code}`,
+                          `access:problems.${problem.code}`,
+                      ],
+                      { defaultValue: general, name },
+                  ),
+        );
+        onRefused();
+    }
+
+    async function change(wanted: AvailabilityState): Promise<void> {
+        const { isSaved } = await save({
+            address: ADDRESS,
+            body: { id, seen: state, wanted },
+            onRefused: refuse,
+            title: t('form.sure'),
+        });
+        if (isSaved) {
+            toast.success(t(`dish.stock.done.${wanted}`, { name }));
+        }
+    }
+
+    return (
+        <div className="flex flex-col items-start gap-y-3">
+            <StatusBadge color={isOn && !isSoldOut ? 'green' : 'orange'}>
+                {t(
+                    isOn && isSoldOut
+                        ? 'dish.stock.soldOut'
+                        : `dish.stock.states.${state}`,
+                )}
+            </StatusBadge>
+            {offSince !== null && (
+                <Text className="text-ui-fg-subtle" size="small">
+                    {t(
+                        offBy === null
+                            ? 'dish.stock.offSince'
+                            : 'dish.stock.offSinceBy',
+                        { moment: momentText(offSince), name: offBy },
+                    )}
+                </Text>
+            )}
+            {offUntil !== null && (
+                <Text className="text-ui-fg-subtle" size="small">
+                    {t('dish.stock.onAgain', { moment: momentText(offUntil) })}
+                </Text>
+            )}
+            {isSoldOut && (
+                <Text className="text-ui-fg-subtle" size="small">
+                    {t('dish.stock.noneLeft')}
+                </Text>
+            )}
+            <div
+                aria-label={name}
+                className="flex w-full flex-wrap gap-2"
+                role="group"
+            >
+                {Object.values(AvailabilityState)
+                    .filter((other) => other !== state)
+                    .map((other) => (
+                        <Button
+                            className="max-md:h-11 max-md:flex-1"
+                            disabled={isSaving}
+                            key={other}
+                            onClick={() => void change(other)}
+                            size="small"
+                            type="button"
+                            variant="secondary"
+                        >
+                            {t(`dish.stock.actions.${other}`)}
+                        </Button>
+                    ))}
+            </div>
+            {!isOn && children}
+        </div>
+    );
+}

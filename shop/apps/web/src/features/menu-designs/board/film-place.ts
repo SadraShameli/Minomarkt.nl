@@ -148,7 +148,7 @@ export function nearestPage(film: Film, { scale, x }: FilmPlace): number {
     return Math.max(0, distances.indexOf(Math.min(...distances)));
 }
 
-export function pageAfterSwipe(
+function pageAfterSwipe(
     film: Film,
     place: FilmPlace,
     from: number,
@@ -160,6 +160,26 @@ export function pageAfterSwipe(
     }
 
     return between(from - Math.sign(moved), 0, film.pages.length - 1);
+}
+
+export function pageToRest(
+    film: Film,
+    place: FilmPlace,
+    {
+        from,
+        scale,
+        wasEnlarged,
+    }: {
+        readonly from: number;
+        readonly scale: number;
+        readonly wasEnlarged: boolean;
+    },
+): number {
+    if (scale > 1) {
+        return nearestPage(film, place);
+    }
+
+    return wasEnlarged ? from : pageAfterSwipe(film, place, from);
 }
 
 export function allowedZoom(wanted: number): number {

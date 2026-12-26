@@ -2,6 +2,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useFormContext, useFormState } from 'react-hook-form';
 
 import { GoogleConnection } from '../../google/connection.tsx';
+import { GoogleMenuPreview } from '../../google/menu-preview.tsx';
 import { SwitchField, TextField } from '../fields.tsx';
 import { KeyField } from '../key-field.tsx';
 import { Notice } from '../notice.tsx';
@@ -61,6 +62,7 @@ export function GoogleGroup() {
                     <TextField name="merchantDataSource" />
                 </Block>
             </SettingsForm>
+            <GoogleMenuPreview />
         </>
     );
 }

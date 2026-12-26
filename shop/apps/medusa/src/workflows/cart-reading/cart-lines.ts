@@ -49,6 +49,8 @@ function toLine(
         name: row.name,
         photo: dish?.photo ?? null,
         choices: row.choices,
+        hasChoices: dish?.hasChoices ?? false,
+        preorder: dish?.preorder ?? null,
         pieces,
         pieceCents: priceOfPiece(row),
         wasPieceCents:
