@@ -1,7 +1,6 @@
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { DrawingName } from '~/components/drawings';
@@ -9,10 +8,10 @@ import { Digits } from '~/components/motion/digits';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
+import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
-import { buttonVariants } from '~/components/ui/button';
 import {
     OrderAmounts,
     type OrderAround,
@@ -28,7 +27,6 @@ import {
 import { OrderButtons } from '~/features/order/order-buttons';
 import { ReceiptLinks } from '~/features/receipt';
 import { dateText } from '~/lib/dutch';
-import { cn } from '~/lib/utils';
 
 import { pickupDayText, pickupTimeText } from '../dates';
 import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
@@ -356,15 +354,13 @@ export function OrderNotFound({
                 <p className="text-pretty desktop:text-[20px]">
                     Bekijk en volg de status van je bestellingen.
                 </p>
-                <Link
-                    className={cn(
-                        buttonVariants({ variant: 'dark' }),
-                        'mt-space-24',
-                    )}
+                <ButtonLink
+                    className="mt-space-24"
                     href={BACK.url}
+                    variant="dark"
                 >
                     Bekijk alle bestellingen
-                </Link>
+                </ButtonLink>
                 <SignOutOnPhone />
             </Panel>
         </AccountFrame>

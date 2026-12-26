@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { ArrowLink, linkTarget } from '~/components/page/arrow-link';
+import { ButtonLink } from '~/components/page/button-link';
 import { Photo } from '~/components/photo/photo';
 import {
     Accordion,
@@ -148,10 +149,8 @@ function PlainItem({
     );
 }
 
-const BUTTON = cn(
-    buttonVariants({ variant: 'dark' }),
-    'h-size-52 shrink px-space-12 text-17 text-primary-200 desktop:h-14 desktop:text-[18px] [&_svg]:size-size-22',
-);
+const BUTTON =
+    'h-size-52 shrink px-space-12 text-17 text-primary-200 desktop:h-14 desktop:text-[18px] [&_svg]:size-size-22';
 
 export function PhoneMenu({
     account,
@@ -202,22 +201,24 @@ export function PhoneMenu({
                         )}
                     </Accordion>
                     <div className="mt-[23px] grid grid-flow-col auto-cols-[minmax(0,1fr)] gap-[11px] large-text:grid-flow-row desktop:mt-6 desktop:gap-2.5">
-                        <Link
+                        <ButtonLink
                             className={BUTTON}
                             href="/account/"
                             onClick={close}
+                            variant="dark"
                         >
                             <Icon name={IconName.User} />
                             {account}
-                        </Link>
-                        <Link
+                        </ButtonLink>
+                        <ButtonLink
                             className={BUTTON}
                             href={contactUrl}
                             onClick={close}
+                            variant="dark"
                         >
                             <Icon name={IconName.Pin} />
                             Contact
-                        </Link>
+                        </ButtonLink>
                     </div>
                 </nav>
             </SheetContent>

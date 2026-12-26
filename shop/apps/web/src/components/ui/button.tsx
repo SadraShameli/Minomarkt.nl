@@ -43,7 +43,8 @@ function Button({
   variant = "default",
   size = "default",
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: Omit<ButtonPrimitive.Props, "nativeButton"> &
+  VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"

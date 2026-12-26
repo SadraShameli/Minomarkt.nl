@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ComponentProps, useRef } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
-import { Button } from '~/components/ui/button';
+import { linkTarget } from '~/components/page/arrow-link';
+import { ButtonLink } from '~/components/page/button-link';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
 import { cn } from '~/lib/utils';
 
@@ -62,19 +62,16 @@ export function OrderBar({
             {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname) }}
         >
             {links.map(({ address, isDelivery, text }) => (
-                <Button
+                <ButtonLink
                     className="shrink max-[359px]:px-3.5"
                     key={text}
-                    nativeButton={false}
-                    render={
-                        isDelivery ? (
-                            <a href={address} rel="noopener" target="_blank" />
-                        ) : (
-                            <Link href={address} />
-                        )
-                    }
                     size="bar"
                     variant={isDelivery ? 'outline' : 'dark'}
+                    {...linkTarget({
+                        opensNewTab: isDelivery,
+                        title: text,
+                        url: address,
+                    })}
                 >
                     {text}
                     {isDelivery && (
@@ -83,7 +80,7 @@ export function OrderBar({
                             name={IconName.Outward}
                         />
                     )}
-                </Button>
+                </ButtonLink>
             ))}
         </Bar>
     );

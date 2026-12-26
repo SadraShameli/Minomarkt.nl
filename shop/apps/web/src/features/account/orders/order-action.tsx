@@ -1,7 +1,6 @@
 import type { OrderView } from '@minomarkt/shared/shapes/order';
-import Link from 'next/link';
 
-import { buttonVariants } from '~/components/ui/button';
+import { ButtonLink } from '~/components/page/button-link';
 import { OrderAgainButton } from '~/features/order-again';
 
 import { orderAddress } from '../frame/sections';
@@ -57,20 +56,18 @@ export function OrderAction({
     const usualVariant = isPayment ? 'default' : 'dark';
 
     return (
-        <Link
-            className={buttonVariants({
-                className,
-                size,
-                variant: isWhite ? 'outline' : usualVariant,
-            })}
+        <ButtonLink
+            className={className}
             href={
                 isPayment
                     ? `${PAY_ADDRESS}${encodeURIComponent(number)}/`
                     : orderAddress(number)
             }
             prefetch={isPayment ? false : undefined}
+            size={size}
+            variant={isWhite ? 'outline' : usualVariant}
         >
             {label}
-        </Link>
+        </ButtonLink>
     );
 }
