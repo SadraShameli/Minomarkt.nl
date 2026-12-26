@@ -50,6 +50,8 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 17 | Receipts | `document` for orders of which a receipt can still be asked |
 | 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and the way back must never meet a used number |
 
+Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
+
 ### Form requests and newsletter signups
 
 The new shop compares these fields with new forms (P22), so P30 fills them for every moved request:
@@ -61,9 +63,7 @@ The new shop compares these fields with new forms (P22), so P30 fills them for e
 | `answers` | Under the new `name` of the field. A field that only old requests have keeps its old number as name, such as `"3"`; `RequestForms` has its label |
 | `created_at`, `last_touched_at` | The moments of the old shop |
 
-Every newsletter request gets its row in `newsletter_signup` with the state of the old shop, also the ones that ended. An invitation of an account that was not confirmed yet becomes a signup without a request. The subject of every moved `newsletter` link is the id of its signup. No event is written for a moved request, because the job `newsletter-signups` takes a request with a fresh event and without a signup for a lost one, and would send a mail.
-
-Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
+Every newsletter request gets its row in `newsletter_signup` with the state of the old shop, also the ones that ended. An invitation of an account that was not confirmed yet becomes a signup without a request. The subject of every moved `newsletter` link is the id of its signup, and its `code_hash` is made with `hashLinkCode('newsletter', <whole old code>)`. No event is written for a moved request, because the job `newsletter-signups` takes a request with a fresh event and without a signup for a lost one, and would send a mail.
 
 ## What was learned with invented orders
 
