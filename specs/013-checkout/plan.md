@@ -106,6 +106,7 @@ Today the dishes stay in the cart until the order is paid (`tests/e2e/specs/payi
 
 - The two cookies of the cart go only when the order is received (rows 9 to 23): by the private page, or by `GET /cart/:id`, which then gives `cart_already_ordered`.
 - Until then `GET /cart/:id` gives the normal `CartView` with `openOrder`: the private address and until when the time is held. So the number in the header and the page `/cart/` stay as they were. Medusa cannot change a cart that became an order, so the first change goes through `reopen-cart`.
+- The same counts for an order that ended before the shop received it (cancelled, or closed by `reopen-cart` itself): its cart stays open with `openOrder`, and `reopen-cart` then skips step 1's stop and step 4. So no dish is lost when the answer of `reopen-cart` never arrives.
 - `/afrekenen/` opened with the back button goes to the private page. "Naar afrekenen" on the cart page starts `reopen-cart` and then opens the checkout.
 
 `reopen-cart`, started by `POST /orders/:id/change`. It takes the lock of the order for steps 1 and 4 and that of the new cart for steps 2, 3 and 5, never both at once:

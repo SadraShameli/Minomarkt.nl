@@ -145,7 +145,7 @@ export async function readMedusaPrices(
     );
 }
 
-function inWrittenOrder(one: PriceRow, other: PriceRow): number {
+export function inWrittenOrder(one: PriceRow, other: PriceRow): number {
     return (
         one.created_at.getTime() - other.created_at.getTime() ||
         one.valid_from.getTime() - other.valid_from.getTime() ||

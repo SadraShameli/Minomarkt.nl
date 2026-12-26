@@ -2,7 +2,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { startSession } from '~/features/account/server/start-session';
 
-const { store, writeSession } = vi.hoisted(() => ({
+const { joinCart, store, writeSession } = vi.hoisted(() => ({
+    joinCart: vi.fn(),
     store: { has: vi.fn(), set: vi.fn() },
     writeSession: vi.fn(),
 }));
@@ -11,6 +12,7 @@ vi.mock('next/headers', () => ({
     cookies: () => Promise.resolve(store),
     headers: () => Promise.resolve(new Headers()),
 }));
+vi.mock('~/features/cart/server/join-cart', () => ({ joinCart }));
 vi.mock('~/server/session', () => ({ writeSession }));
 
 afterEach(() => {
@@ -45,4 +47,14 @@ it('never counts staff', async () => {
         token: 'invented',
     });
     expect(store.set).not.toHaveBeenCalled();
+});
+
+it('joins the cart once the session is there', async () => {
+    await startSession({
+        keepUntil: null,
+        newAccount: false,
+        token: 'invented',
+    });
+    expect(joinCart).toHaveBeenCalledOnce();
+    expect(writeSession).toHaveBeenCalledBefore(joinCart);
 });

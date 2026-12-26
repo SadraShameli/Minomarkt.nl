@@ -70,14 +70,15 @@ beforeEach(() => {
 });
 
 describe('the order button', () => {
-    it('adds a dish without choices directly', async () => {
-        await press({ dish: COLA, pieces: 3 });
-        expect(addDish).toHaveBeenCalledWith({
-            choices: [],
-            dishId: 'cola',
-            pieces: 3,
+    it('opens the window for a dish without choices too', async () => {
+        const opener = await press({ dish: COLA });
+        expect(openWindow).toHaveBeenCalledWith({
+            address: 'cola',
+            kind: 'dish',
+            opener,
+            startChoiceId: undefined,
         });
-        expect(openWindow).not.toHaveBeenCalled();
+        expect(addDish).not.toHaveBeenCalled();
     });
 
     it('opens the window at the pressed size', async () => {
@@ -92,7 +93,7 @@ describe('the order button', () => {
 
     it('opens a package only when something must be chosen', async () => {
         const button = await press({ dishes: [PIZZA], offered: PACKAGE });
-        expect(button).toHaveTextContent('Stel samen');
+        expect(button.textContent).toContain('Stel samen');
         expect(openWindow).toHaveBeenCalledOnce();
     });
 

@@ -142,13 +142,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T010; P19-T007, T016
   - Done when: The message of 09:00 and 21:00 and the command use the same function; the line that names the date is always there
 
-- [ ] **P17-T023** [P] `/cijfers` with periods, own period and files; `/analyse`
+- [x] **P17-T023** [P] `/cijfers` with periods, own period and files; `/analyse`
   - Files: `shop/apps/medusa/src/telegram/commands/cijfers.ts`, `shop/apps/medusa/src/telegram/commands/analyse.ts`, `shop/apps/medusa/src/telegram/forms/period.ts`, `shop/apps/medusa/src/telegram/commands/cijfers.test.ts`
   - Lines: /cijfers; /analyse
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T008, T022; P19-T006, T011, T024
   - Done when: Staff get only today, also with a typed period; the files arrive in the own chat
 
-- [ ] **P17-T024** [P] `/puntenstats` with what expires soon
+- [x] **P17-T024** [P] `/puntenstats` with what expires soon
   - Files: `shop/apps/medusa/src/telegram/commands/puntenstats.ts`, `shop/apps/medusa/src/telegram/commands/puntenstats.test.ts`
   - Lines: /puntenstats
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T010; P19-T013
@@ -248,7 +248,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T004
   - Done when: `bun run local` shows cards, alerts and all commands without a real bot; nothing goes to Telegram
 
-- [ ] **P17-T040** [P] Tests of whole flows with the pretend Telegram: scenarios 1 to 13, every command for both roles, faults of the plan
+- [x] **P17-T040** [P] Tests of whole flows with the pretend Telegram: scenarios 1 to 13, every command for both roles, faults of the plan
   - Files: `shop/tests/telegram/cards.test.ts`, `shop/tests/telegram/commands.test.ts`, `shop/tests/telegram/alerts.test.ts`, `shop/tests/telegram/faults.test.ts`
   - Lines: FR-037; FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T012 to T039

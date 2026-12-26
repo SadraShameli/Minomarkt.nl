@@ -30,10 +30,7 @@ import { useVisitor } from './visitor';
 const REST_MS = 80;
 const ADD_ALL = 'Hele pakket in winkelmandje';
 
-type OrderedDish = Pick<
-    DishCard,
-    'address' | 'availability' | 'hasChoices' | 'id'
->;
+type OrderedDish = Pick<DishCard, 'address' | 'availability' | 'id'>;
 type OrderedPackage = Pick<Package, 'address' | 'available' | 'id' | 'items'>;
 
 type ButtonLook = Omit<
@@ -43,7 +40,6 @@ type ButtonLook = Omit<
 
 interface OrderDishProps extends ButtonLook {
     readonly dish: OrderedDish;
-    readonly pieces?: number;
     readonly startChoiceId?: Id;
 }
 
@@ -141,23 +137,16 @@ function OpeningButton({
 function OrderDish({
     children = 'Bestellen',
     dish,
-    pieces = LEAST_PIECES,
     startChoiceId,
     ...look
 }: OrderDishProps) {
-    const { addDish } = useOrderActions();
-
     return canBeOrdered(dish) ? (
         <OpeningButton
             {...look}
             address={dish.address}
             id={dish.id}
             kind={WindowKind.Dish}
-            onOrder={
-                dish.hasChoices
-                    ? null
-                    : () => addDish({ choices: [], dishId: dish.id, pieces })
-            }
+            onOrder={null}
             startChoiceId={startChoiceId}
         >
             {children}

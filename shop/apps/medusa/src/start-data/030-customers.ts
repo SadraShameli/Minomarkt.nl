@@ -6,12 +6,9 @@ import {
     type Customer,
     customers,
 } from '../../../../infra/start-data/data/customers.ts';
-import {
-    type DishKey,
-    dishes,
-} from '../../../../infra/start-data/data/dishes.ts';
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';
+import { readDishIds } from './example-shop';
 import { Account, ensureSignIn, readPassword } from './sign-in';
 
 type Container = ExecArgs['container'];
@@ -57,22 +54,6 @@ async function ensureCustomer(
         throw new Error(`No customer was made for ${email}`);
     }
     return made.id;
-}
-
-async function readDishIds(
-    container: Container,
-): Promise<ReadonlyMap<DishKey, string>> {
-    const products = await container.resolve(Modules.PRODUCT).listProducts(
-        { handle: dishes.map(({ address }) => address) },
-        { select: ['id', 'handle'], take: dishes.length },
-    );
-    const ids = new Map(products.map(({ handle, id }) => [handle, id]));
-    return new Map(
-        dishes.flatMap(({ address, key }) => {
-            const id = ids.get(address);
-            return id ? [[key, id] as const] : [];
-        }),
-    );
 }
 
 async function ensureProfile(

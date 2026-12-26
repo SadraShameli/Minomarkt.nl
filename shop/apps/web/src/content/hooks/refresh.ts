@@ -39,27 +39,31 @@ async function waitForStorage({
     await wait(TIME_BETWEEN_LOOKS_MS);
 }
 
+export async function refreshSite(names: readonly string[]): Promise<void> {
+    const answer = await fetch(
+        new URL('/internal/refresh', environment.SITE_URL),
+        {
+            body: JSON.stringify({ names }),
+            headers: {
+                'content-type': 'application/json',
+                'x-site-key': environment.SITE_KEY,
+            },
+            method: 'POST',
+            signal: AbortSignal.timeout(LONGEST_WAIT_MS),
+        },
+    );
+    if (!answer.ok) {
+        throw new Error(`The site answered ${answer.status}.`);
+    }
+}
+
 async function refresh(
     req: PayloadRequest,
     names: readonly string[],
 ): Promise<void> {
     try {
         await waitForStorage(req);
-        const answer = await fetch(
-            new URL('/internal/refresh', environment.SITE_URL),
-            {
-                body: JSON.stringify({ names }),
-                headers: {
-                    'content-type': 'application/json',
-                    'x-site-key': environment.SITE_KEY,
-                },
-                method: 'POST',
-                signal: AbortSignal.timeout(LONGEST_WAIT_MS),
-            },
-        );
-        if (!answer.ok) {
-            throw new Error(`The site answered ${answer.status}.`);
-        }
+        await refreshSite(names);
     } catch (error) {
         req.payload.logger.error({
             err: error,

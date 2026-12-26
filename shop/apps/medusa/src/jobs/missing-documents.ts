@@ -5,8 +5,7 @@ import {
     JobState,
     RefundState,
 } from '@minomarkt/shared/values/order';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { max, subDays, subMinutes } from 'date-fns';
+import { subDays, subMinutes } from 'date-fns';
 
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { DOCUMENTS_MODULE } from '../modules/documents/index.ts';
@@ -15,14 +14,15 @@ import { ORDERS_MODULE } from '../modules/orders/index.ts';
 import type { OrdersService } from '../modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../modules/payments/index.ts';
 import type { PaymentsService } from '../modules/payments/service.ts';
-import { SYSTEM_MODULE } from '../modules/system/index.ts';
-import type { SystemService } from '../modules/system/service.ts';
-import { readSettings } from '../modules/system/settings/read.ts';
 import {
     hasReceiptMail,
     mailReceipt,
     makeRefundReceipt,
 } from '../workflows/documents/receipt-mail.ts';
+import {
+    isFromThisShop,
+    readMailStart,
+} from '../workflows/messages/mail-start.ts';
 import { stopChangedJobs } from '../workflows/printing/handle-print-job.ts';
 import {
     findOrdersWithoutPrint,
@@ -32,31 +32,8 @@ import { printingOf } from '../workflows/printing/print-settings.ts';
 
 const DAYS_BACK = 7;
 const MINUTES_FOR_THE_LISTENER = 2;
-const MOVED_WITHIN_MINUTES = 1;
 
 type Work = () => Promise<unknown>;
-
-function isFromThisShop(madeAt: Date, happenedAt: Date | null): boolean {
-    return (
-        happenedAt !== null &&
-        happenedAt >= subMinutes(madeAt, MOVED_WITHIN_MINUTES)
-    );
-}
-
-async function readMailStart(
-    scope: MedusaContainer,
-    since: Date,
-    kind: MessageKind,
-): Promise<Date | null> {
-    const { kinds } = await readSettings(SettingGroup.Messages);
-    if (!Object.entries(kinds).some(([name, on]) => name === kind && on)) {
-        return null;
-    }
-    const [setting] = await scope
-        .resolve<SystemService>(SYSTEM_MODULE)
-        .listSettings({ group: SettingGroup.Messages }, { take: 1 });
-    return setting ? max([since, setting.updated_at]) : null;
-}
 
 async function findPrints(
     scope: MedusaContainer,

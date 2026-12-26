@@ -34,6 +34,7 @@ const Home = {
     Cart: { folder: 'tests/e2e/cart', part: 'P12' },
     Catalogue: { folder: 'tests/e2e/catalogue', part: 'P10' },
     Checkout: { folder: 'tests/e2e/checkout', part: 'P13' },
+    Content: { folder: 'tests/e2e/content', part: 'P06' },
     Measuring: { folder: 'tests/e2e/measuring', part: 'P26' },
     Menu: { folder: 'tests/e2e/menu', part: 'P11' },
     MenuDesigns: { folder: 'tests/e2e/menu-designs', part: 'P24' },
@@ -110,7 +111,7 @@ export const FLOWS: readonly Flow[] = [
         number: 11,
         story: "The owner's ten everyday changes.",
         tag: FlowTag.EverydayChanges,
-        writtenIn: [Home.Catalogue, Home.Settings],
+        writtenIn: [Home.Catalogue, Home.Content, Home.Settings],
     },
     {
         number: 12,

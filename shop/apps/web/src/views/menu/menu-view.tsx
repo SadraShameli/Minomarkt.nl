@@ -3,7 +3,6 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { MenuBook } from '~/blocks/menu-book/menu-book';
 import { MENU_BOOK } from '~/blocks/menu-book/menu-settings';
 import { Panels, PanelTone } from '~/components/page/panels';
-import { BreadcrumbKind } from '~/features/findability';
 import type { ContentBlock } from '~/server/content';
 import { readMenu } from '~/server/shop';
 
@@ -13,7 +12,7 @@ import { ShopItemIds } from '../parts/block-values';
 import { dishPhotos } from '../parts/dish-photos';
 import { openingOf } from '../parts/opening-of';
 import { firstBlock, otherBlocks } from '../parts/page-blocks';
-import { readTrail } from '../parts/read-trail';
+import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
 import { Rest } from '../parts/rest';
 import { BlockPlace, type ViewProps } from '../types';
 import { MenuFacts } from './menu-facts';
@@ -24,18 +23,14 @@ const PHOTOS_IN_OPENING = 3;
 const PHOTOS_AT_ORDER = 2;
 
 export async function MenuView({ page, searchParams }: ViewProps) {
-    const { address, blocks, title } = page;
+    const { blocks } = page;
     const hero = firstBlock(blocks, 'shop-hero');
     const book = firstBlock(blocks, MENU_BOOK);
     const order = firstBlock(blocks, 'split-content');
     const facts = firstBlock(blocks, 'split-icon');
-    const [menu, trail] = await Promise.all([
+    const [menu, breadcrumb] = await Promise.all([
         readMenu(),
-        readTrail({
-            above: [],
-            current: { address, name: title },
-            kind: BreadcrumbKind.Page,
-        }),
+        readPageBreadcrumb(page),
     ]);
     const anchors = anchorsOf(page);
     const photosOf = (block: ContentBlock | null, most: number) =>
@@ -50,7 +45,7 @@ export async function MenuView({ page, searchParams }: ViewProps) {
             <MenuOpening
                 opening={openingOf(hero, page)}
                 photos={photosOf(hero, PHOTOS_IN_OPENING)}
-                trail={trail}
+                trail={trailOf(breadcrumb)}
             />
             {book && (
                 <BlockBoundary name={MENU_BOOK}>

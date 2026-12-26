@@ -1,6 +1,6 @@
 'use server';
 
-import type { ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { ActionInput, isProblem } from '@minomarkt/shared/shapes/answers';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
@@ -64,7 +64,9 @@ export async function submitPayment(
         : retryPayment(order, { cardToken, key, method }));
     if (isProblem(answer)) {
         const { cart: _, ...problem } = answer;
-        return { problem };
+        return problem.code === ProblemCode.PaymentUnanswered
+            ? { next: privateAddress(order) }
+            : { problem };
     }
     const { payAddress } = answer;
     return {

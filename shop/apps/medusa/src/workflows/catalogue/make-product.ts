@@ -71,6 +71,16 @@ const describeProduct = createStep(
     },
 );
 
+const giveGoogleNumber = createStep(
+    'give-google-number',
+    async ({ productId }: { productId: string }, { container }) => {
+        await container
+            .resolve(Modules.PRODUCT)
+            .updateProducts(productId, { metadata: { google_id: productId } });
+        return new StepResponse(productId);
+    },
+);
+
 export function makeProduct(
     input: NewProduct | WorkflowData<NewProduct>,
 ): WorkflowData<string> {
@@ -81,11 +91,13 @@ export function makeProduct(
             products: [data.product],
         })),
     });
-    return transform({ made }, (data): string => {
-        const [first] = data.made;
-        if (!first) {
-            throw new Error('Medusa gave no product back.');
-        }
-        return first.id;
-    });
+    return giveGoogleNumber(
+        transform({ made }, (data) => {
+            const [first] = data.made;
+            if (!first) {
+                throw new Error('Medusa gave no product back.');
+            }
+            return { productId: first.id };
+        }),
+    );
 }
