@@ -19,14 +19,14 @@ export const orderOnHold = defineMessage({
     startsOn: true,
     values: OrderValues,
     subject: ({ order }, shop) =>
-        withShopName(`Bestelling #${order.number} wacht op je betaling`, shop),
+        withShopName(`Je bestelling #${order.number} is ontvangen!`, shop),
     body: ({ order }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}
             order={order}
             shop={shop}
             text="We hebben je bestelling ontvangen en verwerken deze zodra de betaling is bevestigd."
-            title="We wachten op je betaling"
+            title="Bedankt voor je bestelling"
         />
     ),
     isStillUseful: whileOrderIs(OrderState.WaitingForPayment),

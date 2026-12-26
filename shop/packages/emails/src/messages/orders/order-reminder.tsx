@@ -25,6 +25,7 @@ export const orderReminder = defineMessage({
         <CustomerOrderMail
             order={order}
             shop={shop}
+            showsContact={false}
             text="Een korte herinnering aan je afhaalmoment van vandaag. We laten het je weten zodra je bestelling klaarstaat."
             title="Herinnering: je afhaalmoment"
         />

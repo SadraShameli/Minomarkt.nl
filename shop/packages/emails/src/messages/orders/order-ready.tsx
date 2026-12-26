@@ -24,7 +24,6 @@ export const orderReady = defineMessage({
         <CustomerOrderMail
             order={order}
             shop={shop}
-            showsContact
             text="Goed nieuws: je bestelling staat klaar om opgehaald te worden."
             title="Je bestelling staat klaar"
         >
