@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { showMessage } from '~/components/messages';
@@ -20,6 +20,9 @@ type Submit = (press: OrderPress) => Promise<PressAnswer>;
 const { messages, submits } = vi.hoisted(() => ({
     messages: vi.fn<typeof showMessage>(),
     submits: {
+        cancelWithoutScripts: vi.fn(),
+        changeWithoutScripts: vi.fn(),
+        withdrawWithoutScripts: vi.fn(),
         submitCancel: vi.fn<Submit>(),
         submitChange: vi.fn<Submit>(),
         submitWithdrawal: vi.fn<Submit>(),
@@ -41,6 +44,11 @@ function show(action: OrderAction, label: string): void {
 
 function click(name: string): void {
     fireEvent.click(screen.getByRole('button', { name }));
+}
+
+function answer(name: string): void {
+    const question = within(screen.getByRole('alertdialog'));
+    fireEvent.click(question.getByRole('button', { name }));
 }
 
 beforeEach(() => {
@@ -71,7 +79,7 @@ describe('the buttons of an order', () => {
         show(OrderAction.Cancel, 'Annuleren');
         click('Annuleren');
         await screen.findByRole('alertdialog');
-        click('Terug');
+        answer('Terug');
         await waitFor(() => {
             expect(screen.queryByRole('alertdialog')).toBeNull();
         });
@@ -88,13 +96,20 @@ describe('the buttons of an order', () => {
         show(OrderAction.Cancel, 'Annuleren');
         click('Annuleren');
         await screen.findByRole('alertdialog');
-        click('Bestelling annuleren');
+        answer('Bestelling annuleren');
         await waitFor(() => {
             expect(reload).toHaveBeenCalledOnce();
         });
         expect(submits.submitCancel).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ order: ORDER }),
         );
+    });
+
+    it('has a question and a form that need no scripts', () => {
+        show(OrderAction.Cancel, 'Annuleren');
+        const form = document.querySelector('details form');
+        expect(form?.textContent).toContain('je afhaalmoment komt vrij');
+        expect(form?.querySelector('button')?.type).toBe('submit');
     });
 
     it('says why nothing changed and keeps the key', async () => {

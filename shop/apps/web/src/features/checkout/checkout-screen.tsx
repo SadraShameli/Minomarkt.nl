@@ -60,13 +60,15 @@ async function readFormStart(
     if (cartId === null) {
         return { code: ProblemCode.CartEmpty, values: {} };
     }
-    const [status, settings, pickup, account, privacyUrl] = await Promise.all([
-        readPassCode().then(readStatus),
-        readSettings(),
-        readPickup(cartId),
-        readAccount(),
-        addressOf(PageLink.Privacy),
-    ]);
+    const [status, settings, pickup, account, contactUrl, privacyUrl] =
+        await Promise.all([
+            readPassCode().then(readStatus),
+            readSettings(),
+            readPickup(cartId),
+            readAccount(),
+            addressOf(PageLink.Contact),
+            addressOf(PageLink.Privacy),
+        ]);
     if (isProblem(status)) {
         return status;
     }
@@ -98,6 +100,7 @@ async function readFormStart(
             },
             addresses,
         ),
+        contactUrl,
         firstPickup: pickup,
         privacyUrl,
         seller: company,

@@ -91,6 +91,8 @@ export const STAFF_PATHS = [
     '/auth/verification',
 ] as const;
 
+export const STAFF_PHOTO_PATH = '/api/media/file/';
+
 export const CERTIFICATE_SETTING = 'CERTIFICATE_RESOLVER';
 
 export const HostSetting = {
@@ -305,6 +307,12 @@ export function describeApplications(place: Place): readonly Application[] {
                           },
                       ]
                     : []),
+                {
+                    host: HostSetting.Dashboard,
+                    middlewares,
+                    paths: [STAFF_PHOTO_PATH],
+                    port: 3000,
+                },
             ],
             disks: [photos, measurements],
             memoryBytes: 1.5 * GIBIBYTE,

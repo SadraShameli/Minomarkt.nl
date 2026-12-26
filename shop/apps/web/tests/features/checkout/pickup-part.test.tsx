@@ -40,6 +40,7 @@ function show(
     render(
         <PickupPart
             chosen={chosen}
+            contactUrl="/bezoek/"
             note={{}}
             noteFault={null}
             onChoose={onChoose}
@@ -130,7 +131,7 @@ describe('PickupPart', () => {
             screen
                 .getByRole('link', { name: 'Neem contact met ons op.' })
                 .getAttribute('href'),
-        ).toBe('/contact/');
+        ).toBe('/bezoek/');
         expect(screen.getByLabelText('Opmerkingen')).toBeTruthy();
     });
 });

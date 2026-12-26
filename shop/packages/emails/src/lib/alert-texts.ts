@@ -1,7 +1,13 @@
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { type AlertValues, SentBackCause } from './alerts.ts';
+import {
+    type AlertValues,
+    KeyedService,
+    KeyFault,
+    SentBackCause,
+} from './alerts.ts';
 import { amountText, dateText, dayText, momentText } from './dutch.ts';
 import {
     BACKUP_PART_NAMES,
@@ -108,6 +114,18 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
     }
 }
 
+const OWN_SETTINGS: Readonly<Partial<Record<KeyedService, SettingGroup>>> = {
+    [KeyedService.Algolia]: SettingGroup.Search,
+    [KeyedService.Brevo]: SettingGroup.Newsletter,
+    [KeyedService.Google]: SettingGroup.Google,
+    [KeyedService.Sentry]: SettingGroup.Errors,
+    [KeyedService.Telegram]: SettingGroup.Telegram,
+};
+
+export function settingsOfService(service: KeyedService): SettingGroup {
+    return OWN_SETTINGS[service] ?? SettingGroup.Keys;
+}
+
 export function setupText(values: SetupValues): AlertText {
     switch (values.alert) {
         case AlertKind.DishNoVat:
@@ -139,7 +157,10 @@ export function setupText(values: SetupValues): AlertText {
                 title: `${SERVICE_NAMES[values.service]} werkt niet`,
                 paragraphs: [
                     KEY_FAULT_TEXTS[values.fault],
-                    'Controleer de koppeling bij de instellingen.',
+                    values.service === KeyedService.Google &&
+                    values.fault === KeyFault.PermissionGone
+                        ? 'Verbind Google opnieuw bij de instellingen.'
+                        : 'Controleer de koppeling bij de instellingen.',
                 ],
             };
     }

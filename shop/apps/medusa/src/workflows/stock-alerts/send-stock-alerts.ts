@@ -65,7 +65,6 @@ const prepareStep = createStep(
             receiver: alert.email,
             subject: { id: alertId, type: STOCK_ALERT },
             values: {
-                accountAddress: null,
                 dish,
                 dishAddress,
                 stopAddress: stopAddressOf(alertId),

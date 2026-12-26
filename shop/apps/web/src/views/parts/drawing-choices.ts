@@ -17,9 +17,20 @@ const PART_DRAWINGS = [
     DrawingName.Bag,
     DrawingName.Wheat,
     DrawingName.Cloche,
+    DrawingName.Clock,
 ] as const;
 
-const DRAWING_OF_OLD_ICON: Readonly<Record<string, DrawingName>> = {
+export const OldIconPage = {
+    Menu: 'menu',
+    Order: 'order',
+    Other: 'other',
+} as const;
+
+export type OldIconPage = (typeof OldIconPage)[keyof typeof OldIconPage];
+
+type DrawingOfIcon = Readonly<Record<string, DrawingName>>;
+
+const DRAWING_OF_OLD_ICON: DrawingOfIcon = {
     briefcase: DrawingName.Gathering,
     cart: DrawingName.Groceries,
     clock: DrawingName.Grill,
@@ -29,11 +40,19 @@ const DRAWING_OF_OLD_ICON: Readonly<Record<string, DrawingName>> = {
     user: DrawingName.Dinner,
 };
 
-const DRAWING_OF_OLD_ICON_ON_MENU: Readonly<Record<string, DrawingName>> = {
-    ...DRAWING_OF_OLD_ICON,
-    info: DrawingName.Wheat,
-    'map-pin': DrawingName.Bag,
-    user: DrawingName.Cloche,
+const DRAWINGS_ON_PAGE: Readonly<Record<OldIconPage, DrawingOfIcon>> = {
+    [OldIconPage.Menu]: {
+        ...DRAWING_OF_OLD_ICON,
+        info: DrawingName.Wheat,
+        'map-pin': DrawingName.Bag,
+        user: DrawingName.Cloche,
+    },
+    [OldIconPage.Order]: {
+        ...DRAWING_OF_OLD_ICON,
+        clock: DrawingName.Clock,
+        info: DrawingName.Cloche,
+    },
+    [OldIconPage.Other]: DRAWING_OF_OLD_ICON,
 };
 
 function optionsOf(names: readonly DrawingName[]): Option[] {
@@ -45,10 +64,7 @@ export const PART_DRAWING_OPTIONS = optionsOf(PART_DRAWINGS);
 
 export function drawingOfOldIcon(
     icon: string,
-    isOnMenuPage: boolean,
+    page: OldIconPage,
 ): DrawingName | null {
-    const drawings = isOnMenuPage
-        ? DRAWING_OF_OLD_ICON_ON_MENU
-        : DRAWING_OF_OLD_ICON;
-    return drawings[icon] ?? null;
+    return DRAWINGS_ON_PAGE[page][icon] ?? null;
 }

@@ -17,7 +17,13 @@ import {
     readTaxReport,
 } from '../../../../src/workflows/reports/read/tax.ts';
 import { CheckedAmount } from '../../../../src/workflows/reports/read/tax-check.ts';
-import { figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
+import {
+    figuresOf,
+    NAMES_WHAT_COUNTS,
+    rowsOf,
+    textOf,
+    titlesOf,
+} from './blocks.ts';
 import {
     idOf,
     type PretendOrder,
@@ -317,6 +323,9 @@ describe('the tax report', () => {
             ['Totaal', null, 0, 0, 0, 0, 0, 0, 0],
         ]);
         expect(titlesOf(empty)).not.toContain('Verschillen');
+        for (const named of NAMES_WHAT_COUNTS) {
+            expect(empty.contents).toMatch(named);
+        }
     });
 });
 

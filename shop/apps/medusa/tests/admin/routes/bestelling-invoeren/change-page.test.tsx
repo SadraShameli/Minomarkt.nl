@@ -15,9 +15,8 @@ const { prompt, staff } = vi.hoisted(() => ({
 
 vi.mock('@medusajs/dashboard/components', () => ({ Combobox: () => null }));
 
-vi.mock('@medusajs/ui', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@medusajs/ui')>()),
-    usePrompt: () => prompt,
+vi.mock('../../../../src/admin/components/access/ask-question.tsx', () => ({
+    askQuestion: prompt,
 }));
 
 vi.mock('react-i18next', () => {
@@ -106,7 +105,7 @@ describe('changing an order', () => {
             await screen.findByRole('button', { name: 'entry.save' }),
         );
         expect(
-            await screen.findByText(/Dit is intussen veranderd/),
+            await screen.findByText('problems.changed_meanwhile'),
         ).toBeTruthy();
         await waitFor(() =>
             expect(bodiesTo('/change/preview')).toHaveLength(2),

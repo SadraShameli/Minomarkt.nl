@@ -63,7 +63,7 @@ describe('a receipt', () => {
         expect(valueOf(rows, 'Betaling')).toBe('iDEAL');
         expect(valueOf(rows, 'Betaalstatus')).toBe('Betaald');
         expect(rows.find(({ label }) => label === 'Afhaal')?.value).toContain(
-            '17:00 - 17:15',
+            '17:00\u00A0-\u00A017:15',
         );
     });
 

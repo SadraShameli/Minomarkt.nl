@@ -6,6 +6,7 @@ import { CartSubject } from '@minomarkt/shared/values/order';
 import { useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
+import { ButtonLink } from '~/components/page/button-link';
 import { removedCouponText } from '~/components/problem-text/cart';
 import {
     Alert,
@@ -13,7 +14,6 @@ import {
     AlertContent,
     AlertTitle,
 } from '~/components/ui/alert';
-import { buttonVariants } from '~/components/ui/button';
 import { orderUntilText, preorderTitle } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 
@@ -78,16 +78,14 @@ export function CartNotices({
                             Je hebt deze bestelling nog niet betaald.
                         </AlertTitle>
                         <AlertAction>
-                            <a
-                                className={buttonVariants({
-                                    className:
-                                        'bg-primary-700! bg-none! hover:bg-primary-800!',
-                                    size: 'sm',
-                                })}
+                            <ButtonLink
+                                as="a"
+                                className="bg-primary-700! bg-none! hover:bg-primary-800!"
                                 href={openOrder.address}
+                                size="sm"
                             >
                                 Verder met betalen
-                            </a>
+                            </ButtonLink>
                         </AlertAction>
                     </AlertContent>
                 </Alert>

@@ -1,5 +1,7 @@
 import { DeliveryPlace } from '@minomarkt/shared/shapes/measuring';
 
+import type { PageAddresses } from './page-addresses';
+
 export interface Region {
     readonly from: number;
     readonly to: number;
@@ -20,6 +22,8 @@ export interface Retreat {
     readonly isAway: boolean;
     readonly turn: number;
 }
+
+export type BarPages = Pick<PageAddresses, 'menu' | 'order'>;
 
 export interface BarLink {
     readonly address: string;
@@ -46,14 +50,12 @@ const TOP = 1;
 const COMING_BACK = 1;
 const ROOM_AHEAD = 0.5;
 
-const ORDER_PAGE = '/producten/';
 const CATALOGUE_PAGES: readonly string[] = [
     'allergen',
     'diet',
     'ingredient',
     'product-category',
     'product-tag',
-    'producten',
 ];
 
 export function footerRegion(top: number, screenHeight: number): Region {
@@ -149,12 +151,25 @@ export function nextRetreat(
         : { isAway, turn: furthest };
 }
 
-export function placeOfBar(pathname: string): DeliveryPlace {
-    const [first = ''] = pathname.split('/').filter(Boolean);
-    if (first === '') {
+function partsOf(address: string): string[] {
+    return address.split('/').filter(Boolean);
+}
+
+export function placeOfBar(
+    pathname: string,
+    pages: BarPages,
+): DeliveryPlace {
+    const [first, ...others] = partsOf(pathname);
+    if (first === undefined) {
         return DeliveryPlace.Home;
     }
-    if (first === 'menu') {
+    const path = [first, ...others].join('/');
+    const isAt = (address: string): boolean =>
+        path === partsOf(address).join('/');
+    if (isAt(pages.order)) {
+        return DeliveryPlace.Catalogue;
+    }
+    if (isAt(pages.menu)) {
         return DeliveryPlace.Menu;
     }
     return CATALOGUE_PAGES.includes(first)
@@ -165,19 +180,21 @@ export function placeOfBar(pathname: string): DeliveryPlace {
 export function barLinks({
     deliveryUrl,
     isOrderingOn,
+    pages,
     pathname,
 }: {
     readonly deliveryUrl: string;
     readonly isOrderingOn: boolean;
+    readonly pages: BarPages;
     readonly pathname: string;
 }): BarLink[] {
     const links: BarLink[] = [];
     if (isOrderingOn) {
         links.push({
             address:
-                placeOfBar(pathname) === DeliveryPlace.Catalogue
+                placeOfBar(pathname, pages) === DeliveryPlace.Catalogue
                     ? `#${DISHES_ANCHOR}`
-                    : ORDER_PAGE,
+                    : pages.order,
             isDelivery: false,
             text: 'Bestel online',
         });

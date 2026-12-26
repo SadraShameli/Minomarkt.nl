@@ -4,6 +4,7 @@ import { type ReactNode, Suspense } from 'react';
 import { AccountQuestion } from '~/features/account/frame/account-question';
 import { GoogleAnswer } from '~/features/account/google/google-answer';
 import { AllergenQuestion } from '~/features/account/server/allergen-question';
+import { OrderAgainMessages } from '~/features/order-again';
 
 export const metadata: Metadata = {
     robots: { follow: false, index: false },
@@ -21,6 +22,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
         >
             <main>{children}</main>
             <GoogleAnswer />
+            <OrderAgainMessages />
         </AccountQuestion>
     );
 }

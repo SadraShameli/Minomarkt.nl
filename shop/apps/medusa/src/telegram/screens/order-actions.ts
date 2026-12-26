@@ -25,6 +25,9 @@ import type { TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
 import { showOrder } from './order.ts';
 
+const CALL_CUSTOMER =
+    'De klant krijgt geen sms. Bel de klant om de nieuwe tijd door te geven.';
+
 const VisibleNumber = z.string().regex(/^\d{1,9}$/);
 
 const StepSubject = z.tuple([
@@ -143,7 +146,8 @@ const part: TelegramPart = {
                             seenStart: new Date(seconds * 1000).toISOString(),
                         },
                     });
-                    return `De afhaaltijd van bestelling #${number} is verzet naar ${timeOf(new Date(result.newStart))}.`;
+                    const moved = `De afhaaltijd van bestelling #${number} is verzet naar ${timeOf(new Date(result.newStart))}.`;
+                    return result.isTold ? moved : `${moved} ${CALL_CUSTOMER}`;
                 });
             },
         },

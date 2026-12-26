@@ -18,7 +18,6 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { FinishCancelInput } from '@minomarkt/shared/shapes/refund';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountRowKind,
     CancelCause,
@@ -37,8 +36,12 @@ import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
-import { SubjectType } from '../messages/person-message.ts';
-import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
+import {
+    NEVER_RECEIVED,
+    type OrderAlert,
+    orderCancelledAlert,
+    raiseOrderAlerts,
+} from '../orders/alerts.ts';
 import {
     queueCancelled,
     queueUnpaid,
@@ -74,6 +77,7 @@ interface CancelPlan {
     readonly fulfillmentId: string | null;
     readonly isCancelled: boolean;
     readonly message: CancelMessage;
+    readonly requestId: string;
     readonly rows: readonly NewAmountRows[];
 }
 
@@ -88,6 +92,13 @@ export function messageOfCancel(
     return record.received_at === null && paidCents === 0
         ? CancelMessage.Unpaid
         : CancelMessage.Cancelled;
+}
+
+export function cancellationOf({
+    message,
+    requestId,
+}: Pick<CancelPlan, 'message' | 'requestId'>): string {
+    return message === CancelMessage.Unpaid ? NEVER_RECEIVED : requestId;
 }
 
 export function rowsToReverse(
@@ -159,6 +170,7 @@ const planFinish = createStep(
             fulfillmentId: await findOpenFulfillment(container, orderId),
             isCancelled,
             message: messageOfCancel(request.cause, record, money),
+            requestId: request.id,
             rows: [
                 {
                     orderId,
@@ -181,7 +193,8 @@ const tellCancel = createWorkflow(
     'tell-cancel',
     (
         input: WorkflowData<
-            FinishCancelInput & Pick<CancelPlan, 'attemptId' | 'message'>
+            FinishCancelInput &
+                Pick<CancelPlan, 'attemptId' | 'message' | 'requestId'>
         >,
     ) => {
         const message = readMessageOrderStep({
@@ -204,15 +217,11 @@ const tellCancel = createWorkflow(
             })),
         );
         raiseOrderAlerts(
-            transform({ message }, (given): OrderAlert[] => [
-                {
-                    kind: AlertKind.OrderCancelled,
-                    subject: {
-                        type: SubjectType.Order,
-                        id: given.message.orderId,
-                    },
-                    values: { order: given.message.shop },
-                },
+            transform({ input, message }, (given): OrderAlert[] => [
+                orderCancelledAlert(
+                    given.message,
+                    cancellationOf(given.input),
+                ),
             ]),
         );
         return new WorkflowResponse(input.orderId);
@@ -239,6 +248,7 @@ export const finishCancel = createWorkflow(
                         orderId: given.input.orderId,
                         attemptId: given.plan.attemptId,
                         message: given.plan.message,
+                        requestId: given.plan.requestId,
                     })),
                 });
             });

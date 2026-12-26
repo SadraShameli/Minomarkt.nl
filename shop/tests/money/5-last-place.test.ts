@@ -6,16 +6,21 @@ import {
     OrderState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { expireHolds } from '../../apps/medusa/src/jobs/expire-holds.ts';
 import { PICKUP_MODULE } from '../../apps/medusa/src/modules/pickup/index.ts';
 import type { PickupService } from '../../apps/medusa/src/modules/pickup/service.ts';
+import { changeOrder } from '../../apps/medusa/src/workflows/orders/change-order.ts';
+import { enterOrder } from '../../apps/medusa/src/workflows/orders/enter-order.ts';
 import type { OrderCartInput } from '../../apps/medusa/src/workflows/place/check-before-order.ts';
+import { askedBy } from '../integration/money/invented-order.ts';
+import { prepareChange } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
-import type { MoneyShop, NewCart, TestOrder } from './shop.ts';
+import type { MoneyShop, NewCart, TestDish, TestOrder } from './shop.ts';
 import { together } from './together.ts';
 import { letTimePass } from './watch.ts';
 
@@ -27,6 +32,7 @@ const HOLD_IS_OVER = 16;
 const LONG_TEST = 600_000;
 
 let shop: MoneyShop<PretendMollie>;
+let owner: Awaited<ReturnType<MoneyShop['newStaff']>>;
 
 async function fillCarts(
     count: number,
@@ -65,6 +71,16 @@ function only(done: readonly TestOrder[]): string {
     return done[0]?.orderId ?? '';
 }
 
+function soldOut({ id }: TestDish) {
+    return {
+        code: ProblemCode.NotEnoughStock,
+        values: {
+            item: { id, name: expect.stringMatching(/^gerecht-/) },
+            left: 0,
+        },
+    };
+}
+
 function setPlaces(ordersPerSlot: number): Promise<void> {
     return shop.changeSettings(SettingGroup.Pickup, { ordersPerSlot });
 }
@@ -84,6 +100,7 @@ async function lineIdsOf(orderId: string): Promise<string[]> {
 
 beforeAll(async () => {
     shop = await startPretendMoneyShop();
+    owner = await shop.newStaff(Role.Owner);
 });
 
 beforeEach(() => setPlaces(USUAL_PLACES));
@@ -131,8 +148,8 @@ describe('money check 5: the last one', () => {
             );
             const { done, refused } = await placeTogether(inputs);
             const orderId = only(done);
-            expect(refused.map(({ code }) => code)).toEqual(
-                Array(PEOPLE - 1).fill(ProblemCode.NotEnoughStock),
+            expect(refused).toEqual(
+                Array(PEOPLE - 1).fill(soldOut(dish)),
             );
             const [reservation, ...others] = await shop.scope
                 .resolve(Modules.INVENTORY)
@@ -144,6 +161,64 @@ describe('money check 5: the last one', () => {
         },
         LONG_TEST,
     );
+
+    it('the owner enters the last portion twice at once', async () => {
+        await setPlaces(PEOPLE);
+        const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 1 });
+        const enter = () =>
+            enterOrder(shop.scope, {
+                ...askedBy(owner),
+                contact: {
+                    email: null,
+                    firstName: 'Verzonnen',
+                    lastName: 'Beller',
+                    phone: '0687654321',
+                },
+                couponCode: null,
+                customerId: null,
+                dishes: [{ choices: [], dishId: dish.id, pieces: 1 }],
+                expectedTotalCents: DISH_CENTS,
+                method: null,
+                note: '',
+                overTheLimit: false,
+                packages: [],
+                pickup: shop.nextTime(),
+                points: 0,
+                way: WayToPay.Cash,
+            });
+        const { done, refused } = await together([enter, enter]);
+        expect(done).toHaveLength(1);
+        expect(refused).toEqual([soldOut(dish)]);
+    });
+
+    it('two orders take the last portion in a change', async () => {
+        await setPlaces(PEOPLE);
+        const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 3 });
+        const changes = [];
+        for (let order = 0; order < 2; order += 1) {
+            const { orderId } = await shop.order(
+                { dishes: [{ dishId: dish.id }] },
+                WayToPay.Cash,
+            );
+            const [lineId = ''] = await lineIdsOf(orderId);
+            const { input } = await prepareChange(shop, owner, orderId, {
+                lines: [{ lineId, pieces: 2 }],
+            });
+            changes.push(input);
+        }
+        const { done, refused } = await together(
+            changes.map((input) => () => changeOrder(shop.scope, input)),
+        );
+        expect(done).toHaveLength(1);
+        expect(refused).toEqual([soldOut(dish)]);
+        const pieces = await Promise.all(
+            changes.map(async ({ orderId }) => {
+                const { openCents } = await shop.checkMoney(orderId);
+                return openCents / DISH_CENTS;
+            }),
+        );
+        expect(pieces.toSorted()).toEqual([1, 2]);
+    });
 
     it('the end of a hold frees place and portion for the next', async () => {
         await setPlaces(1);

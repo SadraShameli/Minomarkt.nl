@@ -54,6 +54,7 @@ function show(changes: Partial<Dish>, packageIds: string[] = []): string[] {
     render(
         <DishPage
             menu={{ dishes: [], packages: packageIds.map(packageWith) }}
+            orderUrl="/eten/"
             page={{
                 dish: sampleDish('pizza', changes),
                 related: [DishCard.parse(sampleDish('cola'))],
@@ -76,7 +77,7 @@ describe('the rest of the dish page', () => {
             screen
                 .getByRole('link', { name: 'Bekijk alle gerechten' })
                 .getAttribute('href'),
-        ).toBe('/producten/');
+        ).toBe('/eten/');
     });
 
     it('shows usage, number and the own texts of the row', () => {

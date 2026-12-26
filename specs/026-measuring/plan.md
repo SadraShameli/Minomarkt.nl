@@ -304,6 +304,7 @@ The names are the list "Cookies and storage" of [store-api.md](../001-nextjs-sho
 | `mino_cart_count` | Same | Toont hoeveel er in je winkelmandje ligt | Same |
 | `__Host-mino_customer` | Same | Houdt je ingelogd | 14 dagen met "Ingelogd blijven", anders tot je de browser sluit, hooguit 2 dagen |
 | `__Host-mino_account_link` | Same | Bewaart de link uit je e-mail tot je op de knop klikt | Tot je de link gebruikt, hooguit 1 uur |
+| `mino_messages` | Same | Bewaart wat er na het inloggen in je winkelmandje veranderde | Tot je het hebt gezien, hooguit 10 minuten |
 | `mino_page_*` | Same | Onthoudt dat je het wachtwoord van een beveiligde pagina hebt ingevuld | 10 dagen |
 | `mino_cookies` | Same | Onthoudt je keuze voor cookies | 1 jaar |
 | `mino_consent` | Same | Onthoudt je keuze voor de vorige winkel. Goes out on day 8 (L046) | 1 jaar |
@@ -319,6 +320,7 @@ The names are the list "Cookies and storage" of [store-api.md](../001-nextjs-sho
 | `_clck`, `_clsk` | Clarity | Herkent een terugkerende bezoeker; voegt pagina's van een bezoek samen | 1 jaar; 1 dag |
 | `_ALGOLIA` | Algolia | Herkent een bezoeker die zoekt | 6 maanden |
 | `mino_algolia_attribution` | Algolia | Onthoudt welk zoekresultaat je koos | 14 dagen |
+| `AlgoliaObjectQueryCache` | Algolia | Onthoudt bij welk zoekwoord je een zoekresultaat koos. In the browser's store, not a cookie | Tot je statistieken weigert of het zelf wist |
 | `mino_map` | Google Maps | Onthoudt dat je de kaart wilt zien | 1 jaar |
 | None | Google klantbeoordelingen | | |
 | `__Host-staff`, `__Host-medusa` | Alleen voor medewerkers | Houdt een medewerker ingelogd | 10 uur |

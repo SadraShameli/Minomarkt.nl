@@ -22,7 +22,7 @@ import type { BlockProps } from '~/views/types';
 const PLACES =
     '[--receipt-room:394px] [--receipt-width:350px] min-[1001px]:grid min-[1001px]:grid-cols-[minmax(0,1fr)] min-[1001px]:grid-rows-[auto_1fr]';
 const OPENING =
-    'min-h-0 justify-center pb-7 short:pb-5 desktop:min-h-0 desktop:pb-10 min-[1001px]:min-h-size-300 desktop:[@media(min-height:1101px)]:min-h-size-300 [@media(min-width:1001px)_and_(max-height:760px)]:min-h-size-236 [@media(min-width:1001px)_and_(max-height:760px)]:pb-space-28';
+    'min-h-0 justify-center pb-7 short:pb-5 desktop:min-h-0 desktop:pb-10 min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:min-h-size-300 desktop:[@media(min-height:1101px)]:min-h-size-300 [@media(min-width:1001px)_and_(max-height:760px)]:min-h-size-236 [@media(min-width:1001px)_and_(max-height:760px)]:pb-space-28';
 const WORDS_BESIDE_DRAWING =
     '[&>[data-slot=opening-content]]:pr-[95px] desktop:[&>[data-slot=opening-content]]:pr-60 min-[1001px]:[&>[data-slot=opening-content]]:pr-[calc(var(--receipt-room)+260px)]';
 const INTRODUCTION =

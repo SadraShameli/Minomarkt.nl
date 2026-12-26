@@ -30,7 +30,11 @@ const doubles = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@sentry/bun', () => ({
+    captureException: vi.fn(),
+    getIsolationScope: () => null,
+    withIsolationScope: (work: () => unknown) => work(),
+}));
 
 vi.mock('@medusajs/framework/http', async (load) => ({
     ...(await load<object>()),

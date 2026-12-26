@@ -44,8 +44,6 @@ const DISHES = '/admin/shop/dishes';
 const PENDING = 'google-connection:*';
 const SHOP_FOLDER = fileURLToPath(new URL('../../../', import.meta.url));
 
-const WITHOUT_ONE_PRICE = ['pizza-zonnewijzer', 'kumpir-wolkenveld'] as const;
-
 const execute = promisify(execFile);
 
 export type DishKey = Parameters<typeof dishOf>[0];
@@ -352,12 +350,6 @@ export class GoogleShop {
 
     public undoLater(work: () => Promise<void>): void {
         this.undo.push(work);
-    }
-
-    public async hideDishesWithoutOnePrice(): Promise<void> {
-        for (const key of WITHOUT_ONE_PRICE) {
-            await this.changeDish(key, { details: { hidden: true } });
-        }
     }
 
     public async putBack(): Promise<void> {

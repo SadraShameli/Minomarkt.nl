@@ -23,6 +23,10 @@ class PretendRedis {
         return this.add(key, -1);
     }
 
+    public del(key: string): Promise<number> {
+        return Promise.resolve(Number(kept.delete(key)));
+    }
+
     public ttl(): Promise<number> {
         return Promise.resolve(420);
     }
@@ -70,6 +74,13 @@ it('does not count a try that is given back', async () => {
         expect(waitSeconds).toBe(0);
         await giveBack();
     }
+});
+
+it('leaves no counter without an end when the time ran out meanwhile', async () => {
+    const { giveBack } = await tryOnce();
+    kept.clear();
+    await giveBack();
+    expect(kept.size).toBe(0);
 });
 
 it('keeps no address of a visitor', async () => {

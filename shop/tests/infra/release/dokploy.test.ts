@@ -10,6 +10,7 @@ import {
     Program,
     secondDomainRedirect,
     STAFF_PATHS,
+    STAFF_PHOTO_PATH,
     StepCommand,
     swarmFields,
     wantedSettings,
@@ -47,7 +48,9 @@ function describeOne(program: Program) {
 }
 
 function passesProxy(path: string): boolean {
-    return STAFF_PATHS.some((prefix) => path.startsWith(prefix));
+    return [...STAFF_PATHS, STAFF_PHOTO_PATH].some((prefix) =>
+        path.startsWith(prefix),
+    );
 }
 
 let dokploy: PretendDokploy;
@@ -75,10 +78,21 @@ describe('the staff address', () => {
         const paths = [...(row ?? '').matchAll(/`(\/[^`]+)`/g)].map(
             ([, path]) => path,
         );
-        expect(paths.toSorted()).toEqual([...STAFF_PATHS].sort());
+        expect(paths.toSorted()).toEqual(
+            [...STAFF_PATHS, STAFF_PHOTO_PATH].sort(),
+        );
     });
 
-    it.each(['/', '/static', '/store', '/internal', '/hooks', '/health'])(
+    it.each([
+        '/',
+        '/api',
+        '/api/media',
+        '/health',
+        '/hooks',
+        '/internal',
+        '/static',
+        '/store',
+    ])(
         'closes %s and what is below it',
         (path) => {
             expect(passesProxy(path)).toBe(false);
@@ -93,6 +107,16 @@ describe('the staff address', () => {
         expect(new Set(domains.map(({ host }) => host))).toEqual(
             new Set(['staff.example.test']),
         );
+    });
+
+    it('reaches the site only for the photos', async () => {
+        await make();
+        const { domains } = dokploy.find('web');
+        expect(
+            domains.filter(({ host }) => host === 'staff.example.test'),
+        ).toEqual([
+            expect.objectContaining({ path: STAFF_PHOTO_PATH, port: 3000 }),
+        ]);
     });
 
     it('refuses an address in Dokploy that is not in the list', async () => {
@@ -115,12 +139,13 @@ describe('the staff address', () => {
 describe('headers that are only for inside', () => {
     const rule = 'shop-live-headers@file';
 
-    it('leave the shop on neither of its domains', async () => {
+    it('leave the shop on none of its domains', async () => {
         await make();
         const { domains } = dokploy.find('web');
         expect(domains.map(({ host }) => host)).toEqual([
             'shop.example.test',
             'second.example.test',
+            'staff.example.test',
         ]);
         for (const { middlewares } of domains) {
             expect(middlewares).toEqual([rule]);

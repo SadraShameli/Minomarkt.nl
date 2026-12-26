@@ -74,11 +74,7 @@ export async function readCodedLines(
         scope.resolve(ContainerRegistrationKeys.QUERY).graph(
             {
                 entity: 'order',
-                fields: [
-                    'items.id',
-                    'items.adjustments.amount',
-                    'items.adjustments.code',
-                ],
+                fields: ['items.*', 'items.adjustments.*'],
                 filters: { id: orderId },
             },
             { throwIfKeyNotFound: true },

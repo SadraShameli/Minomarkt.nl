@@ -113,6 +113,7 @@ function launch({
         acceptInsecureCerts: SHOP_CHECK_MODE === ShopMode.Local,
         args: [
             '--disable-background-networking',
+            '--disable-features=Prerender2',
             '--lang=nl-NL',
             ...(SHOP_CHECK_SERVER
                 ? [`--host-resolver-rules=MAP ${hostname} ${SHOP_CHECK_SERVER}`]

@@ -11,14 +11,19 @@ import { inventShort } from '../../../telegram/invent-short.ts';
 import { inventFacts } from '../../../workflows/staff-orders/invent-facts.ts';
 import { showInDashboard } from '../../components/orders/pretend-dashboard.tsx';
 
-const { prompt, staff } = vi.hoisted(() => ({
+const { prompt, staff, toast } = vi.hoisted(() => ({
     prompt: vi.fn(),
     staff: { isOwner: true, isPending: false },
+    toast: { info: vi.fn(), success: vi.fn(), warning: vi.fn() },
 }));
 
 vi.mock('@medusajs/ui', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@medusajs/ui')>()),
-    usePrompt: () => prompt,
+    toast,
+}));
+
+vi.mock('../../../../src/admin/components/access/ask-question.tsx', () => ({
+    askQuestion: prompt,
 }));
 
 vi.mock('react-i18next', () => {
@@ -203,6 +208,18 @@ describe('the days', () => {
         expect(await screen.findByText('days.alreadyClosed')).toBeTruthy();
         await waitFor(() =>
             expect(bodiesTo('/close')).toEqual([{ reason: '' }]),
+        );
+    });
+
+    it('says when the ordinary hours are closed as well', async () => {
+        showInDashboard(<Days onOpen={onOpen} />);
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'days.reopen' }),
+        );
+        await waitFor(() =>
+            expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+                'days.wasReopenedClosed',
+            ),
         );
     });
 });

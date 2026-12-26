@@ -1,6 +1,6 @@
 import { Icon, IconName } from '~/components/icons';
 import { linkTarget, type PageLink } from '~/components/page/arrow-link';
-import { buttonVariants } from '~/components/ui/button';
+import { ButtonLink } from '~/components/page/button-link';
 import {
     accountAddress,
     AccountSection,
@@ -63,12 +63,14 @@ export function ArrowLabel({ children }: { readonly children: string }) {
 
 export function OrderLink({ link }: { readonly link: PageLink }) {
     return (
-        <a
-            className={buttonVariants({ size: 'link', variant: 'link' })}
+        <ButtonLink
+            as="a"
+            size="link"
+            variant="link"
             {...linkTarget(link)}
         >
             <ArrowLabel>{link.title}</ArrowLabel>
-        </a>
+        </ButtonLink>
     );
 }
 
@@ -80,8 +82,8 @@ export function OrderButtonLink({
     readonly variant?: 'dark' | 'default' | 'outline';
 }) {
     return (
-        <a className={buttonVariants({ variant })} {...linkTarget(link)}>
+        <ButtonLink as="a" variant={variant} {...linkTarget(link)}>
             {link.title}
-        </a>
+        </ButtonLink>
     );
 }

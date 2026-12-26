@@ -21,6 +21,12 @@ import {
 } from '../../../src/workflows/stock/dish-stock.ts';
 import { DISH_VARIANT, LINE, ORDER, PretendStock } from './pretend-stock.ts';
 
+const PHOTO = vi.hoisted(() => ({
+    address: '/fotos/verzonnen.webp',
+    alternativeText: '',
+    id: 'photo_invented',
+}));
+
 const alerts = vi.hoisted(() => ({
     raised: [] as {
         kind: keyof typeof ALERT_VALUES;
@@ -31,6 +37,11 @@ const alerts = vi.hoisted(() => ({
 
 vi.mock('../../../src/modules/system/settings/read.ts', () => ({
     readSettings: async () => ({ lowStockAt: 2 }),
+}));
+
+vi.mock('../../../src/workflows/messages/dish-photos.ts', () => ({
+    readDishPhotos: async (_: unknown, ids: readonly string[]) =>
+        new Map(ids.map((id) => [id, PHOTO])),
 }));
 
 vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
