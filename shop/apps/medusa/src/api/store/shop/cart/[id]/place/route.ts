@@ -9,6 +9,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '../../../../../../lib/problem.ts';
 import { readCustomer } from '../../../../../../modules/people/access/require-customer.ts';
+import { originOf } from '../../../../../../workflows/account/order-origin.ts';
 import { orderAndPay } from '../../../../../../workflows/checkout/order-and-pay.ts';
 import { requireOwnCart } from '../../../../../../workflows/checkout/own-cart.ts';
 import { readInput } from '../../../../../read-input.ts';
@@ -46,7 +47,8 @@ export async function POST(
         channel: Channel.Site,
         overTheLimit: false,
     });
+    const origin = await originOf(scope, cartId, input.origin);
     response
         .set('cache-control', 'no-store')
-        .json(await orderAndPay(scope, input));
+        .json(await orderAndPay(scope, { ...input, origin }));
 }

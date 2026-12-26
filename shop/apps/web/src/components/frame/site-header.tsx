@@ -4,10 +4,11 @@ import { SLOTS } from '~/app/(site)/slots';
 import { Photo } from '~/components/photo/photo';
 
 import { HeaderBar, type HeaderBarProps } from './header-bar';
+import { PlaceBoundary } from './place-boundary';
 
 export interface SiteHeaderProps extends Pick<
     HeaderBarProps,
-    'items' | 'shopName' | 'visit'
+    'contactUrl' | 'items' | 'shopName' | 'visit'
 > {
     readonly logo: PhotoView | null;
 }
@@ -23,7 +24,7 @@ function Logo({
 }) {
     if (!logo?.width || !logo.height) {
         return (
-            <span className="text-22 font-extrabold tracking-[-0.03em]">
+            <span className="block text-[clamp(14px,4.4vw,20px)] leading-tight font-extrabold tracking-[-0.03em] wrap-anywhere max-[349px]:text-[12px] desktop:text-22">
                 {shopName}
             </span>
         );
@@ -40,6 +41,7 @@ function Logo({
 }
 
 export function SiteHeader({
+    contactUrl,
     items,
     logo,
     shopName,
@@ -49,11 +51,32 @@ export function SiteHeader({
 
     return (
         <HeaderBar
-            account={Account ? <Account /> : 'Account'}
-            cartCount={CartCount && <CartCount />}
+            account={
+                Account ? (
+                    <PlaceBoundary>
+                        <Account />
+                    </PlaceBoundary>
+                ) : (
+                    'Account'
+                )
+            }
+            cartCount={
+                CartCount && (
+                    <PlaceBoundary>
+                        <CartCount />
+                    </PlaceBoundary>
+                )
+            }
+            contactUrl={contactUrl}
             items={items}
             logo={<Logo logo={logo} shopName={shopName} />}
-            search={Search && <Search />}
+            search={
+                Search && (
+                    <PlaceBoundary>
+                        <Search />
+                    </PlaceBoundary>
+                )
+            }
             shopName={shopName}
             visit={visit}
         />

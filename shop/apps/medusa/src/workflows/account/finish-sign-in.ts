@@ -158,7 +158,7 @@ const countNewAccount = createStep(
     },
 );
 
-const keepProfile = createStep(
+export const keepProfile = createStep(
     'keep-profile-of-sign-in',
     async (
         {

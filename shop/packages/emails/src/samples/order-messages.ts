@@ -1,5 +1,6 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
+    DocumentKind,
     LatePayment,
     OrderState,
     PayState,
@@ -13,6 +14,7 @@ import {
     DISCOUNT_LINES,
     inventOrder,
     inventReceipt,
+    PART_REFUND,
     PART_REFUNDED_LINES,
     PICKUP,
     PLACED_AT,
@@ -171,7 +173,7 @@ export const orderSamples: Samples<MailOrSmsKind> = {
             name: 'Gewoon',
             values: {
                 order: pickedUp,
-                receipt: inventReceipt(pickedUp),
+                receipt: inventReceipt(pickedUp.amounts),
                 receiptAddress,
             },
         },
@@ -179,7 +181,7 @@ export const orderSamples: Samples<MailOrSmsKind> = {
             name: 'Twee btw-tarieven',
             values: {
                 order: { ...discounted, state: OrderState.PickedUp },
-                receipt: inventReceipt(discounted),
+                receipt: inventReceipt(discounted.amounts),
                 receiptAddress,
             },
         },
@@ -189,7 +191,10 @@ export const orderSamples: Samples<MailOrSmsKind> = {
             name: 'Gewoon',
             values: {
                 order: refunded,
-                receipt: inventReceipt(refunded),
+                receipt: inventReceipt(
+                    refunded.amounts,
+                    DocumentKind.RefundReceipt,
+                ),
                 receiptAddress,
             },
         },
@@ -199,7 +204,10 @@ export const orderSamples: Samples<MailOrSmsKind> = {
             name: 'Gewoon',
             values: {
                 order: partRefunded,
-                receipt: inventReceipt(partRefunded),
+                receipt: inventReceipt(
+                    PART_REFUND,
+                    DocumentKind.RefundReceipt,
+                ),
                 receiptAddress,
             },
         },

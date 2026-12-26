@@ -39,6 +39,7 @@ export function makeCategory(
         hiddenPlaces: [],
         homePosition: null,
         id: address,
+        parentId: null,
         kind,
         name,
         photo: null,

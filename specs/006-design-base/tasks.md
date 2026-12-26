@@ -210,7 +210,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Frame
 
-- [ ] **P05-T024 [P] Header**
+- [x] **P05-T024 [P] Header**
   - Files: `apps/web/src/components/frame/site-header.tsx`, `header-panel.tsx`, `panel-pictures.tsx`, `skip-link.tsx`, `navigation.ts`, `apps/web/src/app/(site)/onderdelen/examples/header.tsx`
   - Does: bar, logo from `company.logo`, account and cart that stay when ordering is off, navigation with four panel layouts, picture that follows the link, dim layer, search, account and cart as links with their place, and `navigation.ts` that turns the main menu, packages, categories and menu sections into panels
   - Lines: `SC-013`
@@ -218,7 +218,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2 works at 1081 pixels and wider, by mouse and keyboard, and without scripts
   - Tests: `navigation.test.ts`: each switch of a menu item, categories that no link names, item without lower items; `tests/e2e/design-base/header.spec.ts`: open, Escape, click beside, Tab order
 
-- [ ] **P05-T025 Menu on a phone**
+- [x] **P05-T025 Menu on a phone**
   - Files: `apps/web/src/components/frame/phone-menu.tsx`, `apps/web/src/app/(site)/onderdelen/examples/phone-menu.tsx`
   - Does: the panel with folding groups, small photos, overview links, account and contact; the browser's back button closes it
   - Lines: `SC-013`
@@ -314,7 +314,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each rule of today's file has its line, and a text without such words stays the same to the letter
   - Tests: `unbroken.test.ts`: one case per rule, and an address and a key that must not change
 
-- [ ] **P05-T037 [P] Presses before the scripts are ready**
+- [x] **P05-T037 [P] Presses before the scripts are ready**
   - Files: `apps/web/src/components/frame/early-presses.tsx`, `early-presses.test.ts`
   - Does: as `src/Core/early-clicks.js` today. A press before the scripts are ready is kept and done afterwards. A button that still slides stands still when pressed. A form is not sent twice within 30 seconds. After 20 seconds without scripts the page says that a part did not load. What React does by itself with an early press comes first; own code only for the rest. `PageBase` of T035 calls it by its path, after the place `early`, so it counts for the site and the checkout
   - Lines: `SC-013`

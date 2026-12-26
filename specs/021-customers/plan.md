@@ -150,7 +150,8 @@ The address book uses Medusa's three address workflows, with the schema of P14, 
 | algolia, measuring | `forgetMeasuring` of P26: the measuring values of the orders, and the visitor token at Algolia ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-other-parts)) |
 | coupons | The address in a condition of `coupon_rule`, replaced by its `email_key` |
 | medusa-guest | The customer record without an account |
-| carts | Open carts with the customer, email address or phone number: deleted. Medusa keeps contact and note on the cart |
+| carts | Open carts with the customer, email address or phone number: deleted with `removeCarts` of P29. Medusa keeps contact and note on the cart |
+| loose addresses | Last of all, `removeLooseAddresses(scope, new Date())` of P29: Medusa makes a new address at every change of an order or cart and leaves the old row with name and phone number ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-other-parts)) |
 | confirmations | Questions of the past 7 days whose content names the person: emptied |
 
 Order of work: find, mail `privacy_erased` and wait until it was sent or has failed for good, outside services, own tables, account last, so a second start still finds the person. A source that fails is noted on `privacy_request` and tried again by the job `privacy-requests` every 15 minutes, at most 7 days, then the alert `erase_failed`. The result on `privacy_request` holds sources and numbers, no contact, once it is finished. It leaves the old customer number, `email_key` and `phone_key` on `privacy_request`, so the way back can repeat the erasing.

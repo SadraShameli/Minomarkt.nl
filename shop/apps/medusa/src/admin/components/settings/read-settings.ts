@@ -7,10 +7,19 @@ import { KeyState } from './settings-context.ts';
 
 const Content = z.record(z.string(), z.unknown());
 
+const MessageSwitch = z.object({
+    group: z.string().nullable(),
+    kind: z.string(),
+    label: z.string(),
+});
+
 const Facts = z.object({
+    alertSwitches: z.array(MessageSwitch),
     brevoAddress: z.string().nullable(),
+    messageSwitches: z.array(MessageSwitch),
     mode: z.enum(ShopMode),
     mollieKey: z.enum(['live', 'test']).nullable(),
+    waitingMailbox: z.string().nullable(),
     welcomeCoupons: z.array(z.object({ code: z.string(), id: z.string() })),
 });
 

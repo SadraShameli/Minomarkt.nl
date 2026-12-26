@@ -320,7 +320,7 @@ P02 makes `stop-ordering` and `start-ordering`, the only way to change `ordering
 
 ## Empty the caches
 
-`refresh-site` calls `POST /internal/refresh` on every running site with **all** names of content.md, then clears Medusa's own cache of prices and layouts. It keeps sessions, limits, locks and codes: those are not a cache. The answer names what was emptied, and what did not answer. A log line goes to the Telegram topic `log`, as today.
+`refresh-site` calls `POST /internal/refresh` on every running site with **all** names of content.md, and that is all there is to empty: Medusa's own cache is off (`MEDUSA_FF_CACHING` is not set, and its default is off), and its Caching Module holds only our codes. It keeps sessions, limits, locks and codes: those are not a cache. The answer names what was emptied, and what did not answer. A log line goes to the Telegram topic `log`, as today.
 
 `restart` (for a new key of Sentry or of the customers' Google sign-in) makes the worker, the site and Medusa's server stop in the normal way, one after the other. The site and the worker have no address for that, so the workflow writes the mark `restart:wanted` in Redis, and each program looks at it every 10 seconds and waits for its turn ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#internal-addresses); the looking is P01's). The host starts them again. The page follows `restart:started:<program>` and says which are back; one that is not back after 5 minutes is named, and the next ones keep running. Owner, with confirmation and a warning at opening hours.
 

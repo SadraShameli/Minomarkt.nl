@@ -43,12 +43,19 @@ const ThrownFault = z.object({
 
 export type ThrownFault = z.infer<typeof ThrownFault>;
 
-const Answered = z.object({
-    response: z.object({
-        data: z.unknown(),
-        status: z.number(),
-    }),
-});
+const Answered = z.union([
+    z
+        .object({
+            response: z.object({ data: z.unknown(), status: z.number() }),
+        })
+        .transform(({ response: { data, status } }) => ({ data, status })),
+    z
+        .object({ httpStatusCode: z.number() })
+        .transform(({ httpStatusCode }) => ({
+            data: null,
+            status: httpStatusCode,
+        })),
+]);
 
 const TokenRefusal = z.object({ error: z.string() });
 
@@ -102,6 +109,6 @@ export function asGoogleFault(
     if (!answered.success) {
         return makeGoogleFault(action, GoogleFault.NoAnswer, null);
     }
-    const { data, status } = answered.data.response;
+    const { data, status } = answered.data;
     return makeGoogleFault(action, faultOfAnswer(data, status), status);
 }

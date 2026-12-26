@@ -49,7 +49,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each filter works alone and with each other filter, also on orders with an old number
   - Tests: `find-orders.test.ts` with one case per filter, three combinations, no result, and a term of one character
 
-- [ ] **P16-T005 [P] Pickup days**
+- [x] **P16-T005 [P] Pickup days**
   - Files: `workflows/staff-orders/read/pickup-days.ts`, `workflows/staff-orders/read/to-tell.ts`, `api/admin/shop/pickup/days/route.ts`, `api/admin/shop/pickup/days/[day]/route.ts`, `api/admin/shop/pickup/days/[day]/close/route.ts`, `api/admin/shop/pickup/days/[day]/reopen/route.ts`
   - Does: `readPickupDays`, `readPickupDay`, `readFreeTimes`, `readClosings` and `readToTell`: hours and places per time, closed days with reason and person, days with other hours; closing with the list of affected orders in the summary, reopening with the hours that count again; which customers still have to be told
   - Lines: Close a pickup day, Reopen a pickup day, FR-034
@@ -57,7 +57,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 10 and 11 can be shown from these answers, and a moved order stays in the list until the customer is told
   - Tests: `pickup-days.test.ts` (both clock changes, day with other hours, held places), `to-tell.test.ts`
 
-- [ ] **P16-T006 [P] The board**
+- [x] **P16-T006 [P] The board**
   - Files: `workflows/staff-orders/read/board.ts`, `api/admin/shop/board/route.ts`
   - Does: `readBoard`: today's orders per time with the figures on top, all open orders in the six groups with the filters of today, and which orders are ready to hand over
   - Lines: FR-032
@@ -73,7 +73,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: every row of "Two people at once" about steps, delay and move has its answer; scenarios 28 and 29 hold; a repeated confirmation does no order twice
   - Tests: `step.test.ts`, `correct-step.test.ts` (each pair of states, after a refund, twice at once), `steps.test.ts` (one skipped, a stop halfway), `hand-over.test.ts`, `delay.test.ts`, `move.test.ts`, each with two calls at the same time
 
-- [ ] **P16-T008 [P] Cancelling**
+- [x] **P16-T008 [P] Cancelling**
   - Files: `api/admin/shop/orders/[id]/cancel/route.ts`, `api/admin/shop/orders/cancel/route.ts`, `api/admin/orders/[id]/cancel/route.ts`
   - Does: the summary of the spec's "Cancelling", confirming, trying again from "cancel requested"; cancelling several orders with one confirmation that shows the number and the total that goes back per way of paying, each order through `cancel-order`, and an answer per order; and the route that replaces Medusa's, which without a code answers `needs_confirmation`, points to our button and starts nothing
   - Lines: Cancel an order, with refund, Cancel several orders at once, with refund, FR-032
@@ -81,7 +81,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 12, 13 and 30 hold, and Medusa's address never reaches Medusa's own workflow
   - Tests: `cancel.test.ts` (paid, cash, nothing to pay, refused refund, twice at once, old code), `cancel-many.test.ts` (paid and cash together, one refused, one already cancelled, the total in the question)
 
-- [ ] **P16-T009 [P] Giving money back**
+- [x] **P16-T009 [P] Giving money back**
   - Files: `api/admin/shop/orders/[id]/refund/preview/route.ts`, `api/admin/shop/orders/[id]/refund/route.ts`, `api/admin/payments/[id]/refund/route.ts`
   - Does: preview and refund of lines, an amount or all; trying again; recording money given back by hand with day and reason; the route that replaces Medusa's, which without a code answers `needs_confirmation` and starts nothing
   - Lines: FR-047, FR-048, Refund one dish or an amount
@@ -139,7 +139,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 10 and 11 can be followed, and staff see no button they may not use
   - Tests: `affected-orders.test.tsx`
 
-- [ ] **P16-T016 [P] Refund window**
+- [x] **P16-T016 [P] Refund window**
   - Files: `admin/components/orders/refund-modal/refund-modal.tsx`, `choose.tsx`, `reason-and-stock.tsx`, `check.tsx`, `by-hand.tsx` in the same folder
   - Does: the six steps of "Giving money back" in one `FocusModal`, each with its own refusals; going back keeps what was filled in, and any change asks a new preview
   - Lines: FR-047, FR-048, Refund one dish or an amount

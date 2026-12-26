@@ -2,6 +2,7 @@ import { GooglePermission } from '@minomarkt/shared/settings/google';
 import * as z from 'zod';
 
 import { GOOGLE_PERMISSIONS, GOOGLE_SCOPES } from './permissions.ts';
+import { answerFigures } from './pretend-figures.ts';
 
 const TOKEN_ADDRESS = 'https://oauth2.googleapis.com/token';
 const LEFT_OUT = '~';
@@ -48,7 +49,11 @@ export async function askPretendGoogle(
     ...[input, init]: Parameters<typeof fetch>
 ): Promise<Response> {
     const request = new Request(input, init);
-    return request.url === TOKEN_ADDRESS
-        ? answerToken(new URLSearchParams(await request.text()))
-        : answer({ error: { code: 404, status: 'NOT_FOUND' } }, 404);
+    if (request.url === TOKEN_ADDRESS) {
+        return answerToken(new URLSearchParams(await request.text()));
+    }
+    const figures = await answerFigures(request);
+    return figures === null
+        ? answer({ error: { code: 404, status: 'NOT_FOUND' } }, 404)
+        : answer(figures);
 }

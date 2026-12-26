@@ -80,12 +80,14 @@ const setAmount = vi.fn<OrderActions['setAmount']>();
 
 const actions: OrderActions = {
     addDish: vi.fn(),
+    addDishWithoutScripts: vi.fn(),
     addPackage: vi.fn(),
     amountOf: () => inCart,
     changeDish: vi.fn(),
     changePackage: vi.fn(),
     countOf: () => inCart,
     isBusy: () => false,
+    piecesPerDish: () => new Map(),
     setAmount,
 };
 

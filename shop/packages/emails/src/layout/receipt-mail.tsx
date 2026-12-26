@@ -1,4 +1,4 @@
-import { AmountPart } from '@minomarkt/shared/values/order';
+import { AmountPart, DocumentKind } from '@minomarkt/shared/values/order';
 
 import type { ShopDetails } from '../define.ts';
 import { onSite } from '../lib/addresses.ts';
@@ -46,7 +46,10 @@ export function ReceiptMail({ shop, text, title, values }: ReceiptMailProps) {
                         value: amountText(vatCents),
                     })),
                     {
-                        label: 'Totaal inclusief btw',
+                        label:
+                            receipt.kind === DocumentKind.RefundReceipt
+                                ? 'Terugbetaald inclusief btw'
+                                : 'Totaal inclusief btw',
                         value: amountText(receipt.total.netCents),
                     },
                 ]}
