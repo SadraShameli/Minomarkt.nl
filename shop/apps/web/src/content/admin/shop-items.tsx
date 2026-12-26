@@ -1,8 +1,9 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { TextFieldServerProps } from 'payload';
 
 import type { ShopItemKind } from '~/content/fields/shop-items';
 import { readNames } from '~/content/shop-item-names';
-import { isProblem, readMenu } from '~/server/shop';
+import { readMenu } from '~/server/shop';
 
 import { ShopItemSelect } from './shop-item-select';
 

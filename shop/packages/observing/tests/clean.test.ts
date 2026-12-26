@@ -1,0 +1,207 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+    cleanAddress,
+    cleanReport,
+    cleanText,
+    type ErrorReport,
+} from '../src/clean.ts';
+
+const PRIVATE = {
+    address: 'Verzonnenstraat 12',
+    cookie: 'invented-session-value',
+    email: 'noor.voorbeeld@example.test',
+    internetAddress: '192.0.2.44',
+    key: 'inventedKey0123456789abcdef',
+    name: 'Noor van Voorbeeld',
+    phone: '06 12 34 56 78',
+} as const;
+
+function makeReport(more: Partial<ErrorReport> = {}): ErrorReport {
+    return { event_id: 'invented', type: undefined, ...more };
+}
+
+describe('a text', () => {
+    it.each([
+        ['a name', `Unknown customer ${PRIVATE.name} here`, PRIVATE.name],
+        ['a name in a field', 'first_name=noor, other', 'noor'],
+        ['a name in JSON', '{"name":"noor","amount":2}', 'noor'],
+        ['a quoted name', "No customer 'Noor'", 'Noor'],
+        ['a phone number', `Call ${PRIVATE.phone} now`, '34 56'],
+        ['a foreign phone number', 'Call +31 (0)6-12345678', '12345678'],
+        ['an email address', `Mail to ${PRIVATE.email}`, 'voorbeeld'],
+        ['an address', `Send to ${PRIVATE.address}`, 'Verzonnenstraat'],
+        ['a postcode', 'In 1234 AB there is', '1234'],
+        [
+            'a private link',
+            `At https://shop.example.test/account/link/?code=${PRIVATE.key}`,
+            PRIVATE.key,
+        ],
+        [
+            'a private path',
+            `At /afrekenen/order-pay/123/?key=${PRIVATE.key}`,
+            PRIVATE.key,
+        ],
+        ['a loose key', `Token ${PRIVATE.key} is old`, PRIVATE.key],
+        ['a cookie', `Cookie: session=${PRIVATE.cookie}`, PRIVATE.cookie],
+        [
+            'an internet address',
+            `Refused by ${PRIVATE.internetAddress}`,
+            '192.0.2',
+        ],
+        ['a longer internet address', 'Refused by 2001:db8::44', 'db8'],
+        [
+            'a database question',
+            'select "secret_field" from "customer" where "id" = 1 - no rows',
+            'secret_field',
+        ],
+        [
+            'a value in an answer of the database',
+            'Key (email)=(noor) already exists',
+            'noor',
+        ],
+        [
+            'an address of a database',
+            'No postgres://invented:word@host/shop',
+            'word',
+        ],
+    ])('loses %s', (_, text, secret) => {
+        expect(text).toContain(secret);
+        expect(cleanText(text)).not.toContain(secret);
+    });
+
+    it.each([
+        "Cannot read properties of undefined (reading 'items')",
+        'The payment has no state after 12 tries',
+        'connect ECONNREFUSED',
+    ])('keeps "%s"', (text) => {
+        expect(cleanText(text)).toBe(text);
+    });
+
+    it('is never longer than 1,000 characters', () => {
+        expect(cleanText('ab '.repeat(5000))).toHaveLength(1000);
+    });
+});
+
+describe('an address', () => {
+    it.each([
+        ['/afrekenen/order-received/1234/?key=a', '/afrekenen/order-received/*/'],
+        ['https://shop.example.test/product/soep/#top', '/product/*/'],
+        ['/admin/shop/customers/noor-voorbeeld', '/admin/shop/customers/*'],
+        ['/product/[slug]', '/product/[slug]'],
+        ['/admin/orders/:id', '/admin/orders/:id'],
+        ['https://shop.example.test', '/'],
+    ])('%s becomes %s', (address, clean) => {
+        expect(cleanAddress(address)).toBe(clean);
+    });
+});
+
+describe('a report', () => {
+    const report = makeReport({
+        breadcrumbs: [{ message: PRIVATE.name }],
+        contexts: {
+            app: { app_name: PRIVATE.name },
+            runtime: { name: 'bun', version: '1.5.0' },
+        },
+        exception: {
+            values: [
+                {
+                    stacktrace: {
+                        frames: [
+                            {
+                                context_line: PRIVATE.name,
+                                filename: '/shop/apps/web/a.ts',
+                                function: 'placeOrder',
+                                lineno: 12,
+                                vars: { phone: PRIVATE.phone },
+                            },
+                        ],
+                    },
+                    type: 'TypeError',
+                    value: `No order for ${PRIVATE.email}`,
+                },
+            ],
+        },
+        extra: { body: PRIVATE.address },
+        logentry: { message: PRIVATE.phone, params: [PRIVATE.name] },
+        message: PRIVATE.name,
+        release: '0123abc',
+        request: {
+            cookies: { session: PRIVATE.cookie },
+            data: PRIVATE.name,
+            env: { REMOTE_ADDR: PRIVATE.internetAddress },
+            headers: { cookie: PRIVATE.cookie },
+            method: 'POST',
+            query_string: `key=${PRIVATE.key}`,
+            url: `https://shop.example.test/account/?key=${PRIVATE.key}`,
+        },
+        sdkProcessingMetadata: {
+            normalizedRequest: { headers: { cookie: PRIVATE.cookie } },
+        },
+        server_name: 'private-server',
+        spans: [
+            {
+                data: {
+                    'db.query.text': PRIVATE.name,
+                    'http.response.status_code': 200,
+                    'url.full': `https://example.test/?key=${PRIVATE.key}`,
+                },
+                description: `select ${PRIVATE.name}`,
+                op: 'db.query',
+                span_id: 'invented',
+                start_timestamp: 1,
+                status: 'ok',
+                trace_id: 'invented',
+            },
+        ],
+        tags: { person: PRIVATE.name, program: 'web' },
+        transaction: `GET /account/${PRIVATE.key}`,
+        user: {
+            email: PRIVATE.email,
+            id: 'cus_invented',
+            ip_address: PRIVATE.internetAddress,
+            username: PRIVATE.name,
+        },
+    });
+
+    it('holds nothing private', () => {
+        const text = JSON.stringify(cleanReport(report, false));
+        for (const secret of Object.values(PRIVATE)) {
+            expect(text).not.toContain(secret);
+        }
+        expect(text).not.toContain('private-server');
+        expect(text).not.toContain('cus_invented');
+    });
+
+    it('keeps the kind of error, its place, commit, program and address', () => {
+        expect(cleanReport(report, false)).toMatchObject({
+            exception: {
+                values: [
+                    {
+                        stacktrace: {
+                            frames: [
+                                {
+                                    filename: '/shop/apps/web/a.ts',
+                                    function: 'placeOrder',
+                                    lineno: 12,
+                                },
+                            ],
+                        },
+                        type: 'TypeError',
+                    },
+                ],
+            },
+            release: '0123abc',
+            request: { method: 'POST', url: '/account/' },
+            tags: { program: 'web' },
+            transaction: 'GET /account/*',
+        });
+    });
+
+    it('adds only number and email address when the owner allows it', () => {
+        expect(cleanReport(report, true).user).toEqual({
+            email: PRIVATE.email,
+            id: 'cus_invented',
+        });
+    });
+});

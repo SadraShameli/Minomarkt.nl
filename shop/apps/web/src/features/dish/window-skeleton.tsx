@@ -5,7 +5,7 @@ import {
     OrderWindowLayout,
     OrderWindowTitle,
     WindowSide,
-} from './order-window';
+} from './window-layout';
 
 export function WindowSkeleton() {
     return (

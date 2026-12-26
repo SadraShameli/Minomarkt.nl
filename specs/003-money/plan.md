@@ -255,7 +255,7 @@ Paths are in `@medusajs/core-flows/dist` unless another package is named. "Yes" 
 | VAT lines of an order can be made again | Yes, without `item_ids` for the whole order | `order/workflows/update-tax-lines.js` |
 | A delivered fulfilment can be cancelled | **No**, but `updateFulfillmentWorkflow` takes `delivered_at: null`, and then it can | `fulfillment/dist/services/fulfillment-module-service.js:788`, `types/dist/workflow/fulfillment/update-fulfillment.d.ts` |
 | An order line can be delivered twice | **No**: the second time stops with an error | `order/dist/utils/actions/deliver-item.js:31` |
-| A list from `setPromotionContext` works with the operator `in` | Yes; an empty list drops the coupon | `promotion/dist/utils/validations/promotion-rule.js`, `compute-actions/build-promotion-rule-query-filter-from-context.js` |
+| A list from `setPromotionContext` works with the operator `in` | Yes; without a coupon that counts the list is `none`, because an empty one gives invalid SQL (tried in a started Medusa) | `promotion/dist/utils/validations/promotion-rule.js`, `compute-actions/build-promotion-rule-query-filter-from-context.js` |
 | A second reservation on a line breaks a cancel | Yes | `order/workflows/cancel-order-fulfillment.js:87` |
 | Every dish change removes written discounts | Yes | `order/workflows/compute-adjustments-for-preview.js:139` |
 | The confirm updates or makes the payment collection | Yes, with three open cases, see above | `order/workflows/create-or-update-order-payment-collection.js:80` to `104` |

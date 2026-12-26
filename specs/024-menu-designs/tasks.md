@@ -59,7 +59,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Shared parts of the designs
 
-- [ ] **P24-T006 [P] Formats and tokens**
+- [x] **P24-T006 [P] Formats and tokens**
   - Files: `apps/web/src/features/menu-designs/format/screen-format.ts`, `print-page.ts`, `file-type.ts`, `apps/web/src/features/menu-designs/designs.css`, `apps/web/src/features/menu-designs/kit/surface.tsx`, `apps/web/src/features/menu-designs/designs/registry.ts` with a first folder per design
   - Does: the four formats of the plan, paper sizes, tokens of light and dark, smallest letters, the surface that gives a screen its own size apart from the theme's phone values, and the list of the six designs, each with one empty screen at the start; the task of a design takes over its own folder
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`, `Light and dark choice on the menu board`

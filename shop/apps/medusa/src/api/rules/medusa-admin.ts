@@ -1041,7 +1041,7 @@ export const medusaAdmin: PartRules = {
         {
             address: '/admin/stores',
             method: Method.Get,
-            role: Access.Staff,
+            role: Access.SettingUp,
         },
         {
             address: '/admin/stores/:id',

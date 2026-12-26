@@ -62,7 +62,7 @@ function inOrder(one: Placed, other: Placed): number {
     );
 }
 
-function toTerm(term: StoredCatalogue['terms'][number]): Term {
+export function toTerm(term: StoredCatalogue['terms'][number]): Term {
     return {
         id: term.id,
         kind: term.kind,
@@ -453,11 +453,11 @@ export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
 
 export async function readCatalogue(
     scope: MedusaContainer,
-    draftAddress: string | null = null,
+    draftId: string | null = null,
 ): Promise<Menu> {
     const now = new Date();
     return assembleCatalogue(
-        await readStoredCatalogue(scope, draftAddress, now),
+        await readStoredCatalogue(scope, draftId, now),
         now,
     );
 }

@@ -2,7 +2,7 @@ import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     MessageChannel,
-    MessageKind,
+    type MessageKind,
     MessageResult,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
@@ -17,15 +17,11 @@ import { raiseSmsFailed } from './message-alerts.ts';
 import type { MessageRow } from './message-row.ts';
 import { type SavedContent, sealContent } from './saved-content.ts';
 
-function isMessageKind(kind: string): kind is MessageKind {
-    return Object.values<string>(MessageKind).includes(kind);
-}
-
 async function smsFor(
     scope: MedusaContainer,
     { key, kind }: MessageRow,
 ): Promise<{ key: string; kind: MessageKind } | null> {
-    if (!isMessageKind(kind) || !hasSmsKind(kind)) {
+    if (!hasSmsKind(kind)) {
         return null;
     }
     const { smsEnabled } = await readSettings(SettingGroup.Keys);
