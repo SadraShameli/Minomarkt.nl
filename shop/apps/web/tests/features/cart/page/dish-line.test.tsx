@@ -13,7 +13,11 @@ const { openWindow, wantLine } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ busyIds: [], store: { wantLine } }),
+    useCart: () => ({
+        busyIds: [],
+        store: { wantLine },
+        wishedPieces: new Map(),
+    }),
 }));
 vi.mock('~/features/dish', () => ({
     openWindow,

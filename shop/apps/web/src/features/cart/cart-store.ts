@@ -31,6 +31,7 @@ export interface CartSnapshot {
     readonly isChanging: boolean;
     readonly isWaiting: boolean;
     readonly orderAddress: string | null;
+    readonly wishedPieces: ReadonlyMap<Id, number>;
 }
 
 interface Outcome extends CartAnswer {
@@ -74,6 +75,7 @@ const NOTHING_KNOWN: CartSnapshot = {
     isChanging: false,
     isWaiting: false,
     orderAddress: null,
+    wishedPieces: new Map(),
 };
 
 const NO_ANSWER: CartAnswer = {
@@ -438,32 +440,16 @@ export class CartStore {
         );
     }
 
-    private shownCart(): CartView | null {
-        if (this.kept === null || this.wishedPieces.size === 0) {
-            return this.kept?.cart ?? null;
-        }
-        const { cart } = this.kept;
-        return {
-            ...cart,
-            lines: cart.lines.map((line) => ({
-                ...line,
-                pieces: this.wishedPieces.get(line.id) ?? line.pieces,
-            })),
-            packages: cart.packages.map((copy) => ({
-                ...copy,
-                pieces: this.wishedPieces.get(copy.key) ?? copy.pieces,
-            })),
-        };
-    }
-
     private publish(): void {
-        const cart = this.shownCart();
-        const amounts = new Map(
-            (cart?.lines ?? []).map(({ dishId }) => [
+        const cart = this.kept?.cart ?? null;
+        const amounts = new Map<Id, number>();
+        for (const { dishId, id, pieces } of cart?.lines ?? []) {
+            amounts.set(
                 dishId,
-                amountIn(cart, dishId),
-            ]),
-        );
+                (amounts.get(dishId) ?? 0) +
+                    (this.wishedPieces.get(id) ?? pieces),
+            );
+        }
         for (const [dishId, wished] of this.wishedDishes) {
             amounts.set(dishId, this.amountOf(wished));
         }
@@ -482,6 +468,7 @@ export class CartStore {
             ),
             isWaiting: this.queue.isRunning,
             orderAddress: this.orderAddress,
+            wishedPieces: new Map(this.wishedPieces),
         };
         this.watchers.forEach((tell) => {
             tell();
