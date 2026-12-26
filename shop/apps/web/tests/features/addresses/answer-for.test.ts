@@ -10,6 +10,15 @@ vi.mock('~/environment', () => ({
     },
 }));
 
+const { later } = vi.hoisted(() => ({
+    later: [] as (() => Promise<void>)[],
+}));
+
+vi.mock('next/server', async (load) => ({
+    ...(await load<typeof import('next/server')>()),
+    after: (task: () => Promise<void>) => later.push(task),
+}));
+
 const BOOK = {
     live: ['/', '/contact/', '/producten/'],
     oldNumbers: [],
@@ -45,6 +54,7 @@ beforeEach(() => {
     vi.stubGlobal('fetch', ask);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     ask.mockReset();
+    later.length = 0;
     ask.mockImplementation(() => Promise.resolve(Response.json(BOOK)));
 });
 
@@ -78,6 +88,20 @@ describe('the answer before the page starts', () => {
         const response = await open('/weg/?a=1');
         expect(response?.headers.get('x-middleware-rewrite')).toBe(
             `${SITE}/~/`,
+        );
+    });
+
+    it('keeps an unknown address after the answer, without its question', async () => {
+        const open = await start();
+        await open('/weg/?key=example');
+        expect(ask).toHaveBeenCalledTimes(1);
+        await later[0]?.();
+        expect(ask).toHaveBeenLastCalledWith(
+            new URL('http://127.0.0.1:3000/internal/addresses'),
+            expect.objectContaining({
+                body: JSON.stringify({ address: '/weg/' }),
+                method: 'POST',
+            }),
         );
     });
 
@@ -143,7 +167,9 @@ describe('the answer before the page starts', () => {
         expect(ask).toHaveBeenCalledWith(
             new URL('http://127.0.0.1:3000/internal/addresses'),
             expect.objectContaining({
-                headers: { 'x-site-key': 'example-key' },
+                headers: expect.objectContaining({
+                    'x-site-key': 'example-key',
+                }),
             }),
         );
     });

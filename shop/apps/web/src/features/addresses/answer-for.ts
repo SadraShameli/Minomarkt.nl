@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from 'next/server';
+import { after, type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
@@ -6,29 +6,40 @@ import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 import { keepAddressBook } from './address-book';
 import { isForOthers, resolveAddress } from './resolve';
 import { AddressAnswerKind } from './types';
+import { rememberUnknown } from './unknown';
 
 const LONGEST_WAIT_MS = 3000;
 const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
 
 export const MISSING_PAGE = '/~/';
 
-async function askAddresses(): Promise<unknown> {
+async function askSite(init: RequestInit): Promise<Response> {
     const answer = await fetch(
         new URL('/internal/addresses', environment.SITE_URL),
         {
+            ...init,
             cache: 'no-store',
-            headers: { 'x-site-key': environment.SITE_KEY },
+            headers: {
+                'content-type': 'application/json',
+                'x-site-key': environment.SITE_KEY,
+            },
             redirect: 'error',
             signal: AbortSignal.timeout(LONGEST_WAIT_MS),
         },
     );
     if (!answer.ok) {
-        throw new Error('No list of addresses');
+        throw new Error('The site gave no good answer');
     }
-    return answer.json();
+    return answer;
 }
 
-const keeper = keepAddressBook(askAddresses);
+const keeper = keepAddressBook(async () =>
+    (await askSite({ method: 'GET' })).json(),
+);
+
+const remember = rememberUnknown((address) =>
+    askSite({ body: JSON.stringify({ address }), method: 'POST' }),
+);
 
 async function findAnswer(request: NextRequest): Promise<NextResponse | null> {
     const { pathname, search } = new URL(request.url);
@@ -55,6 +66,7 @@ async function findAnswer(request: NextRequest): Promise<NextResponse | null> {
         answer.kind === AddressAnswerKind.Gone &&
         !request.cookies.has(PREVIEW_COOKIE)
     ) {
+        after(() => remember(pathname));
         return NextResponse.rewrite(new URL(MISSING_PAGE, request.url));
     }
     return null;

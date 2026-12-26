@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET } from '~/app/internal/addresses/route';
+import { GET, POST } from '~/app/internal/addresses/route';
 
-const { readers } = vi.hoisted(() => ({
+const { noteUnknownAddress, readers } = vi.hoisted(() => ({
+    noteUnknownAddress: vi.fn(),
     readers: {
         readAddressesOfOldRecords: vi.fn(),
         readArticles: vi.fn(),
@@ -18,6 +19,7 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('~/server/shop', () => ({ readMenu: readers.readMenu }));
 vi.mock('~/server/content', () => ({
+    noteUnknownAddress,
     readAddressesOfOldRecords: readers.readAddressesOfOldRecords,
     readArticles: readers.readArticles,
     readPages: readers.readPages,
@@ -126,4 +128,29 @@ describe('all addresses of the site', () => {
         readers.readMenu.mockResolvedValue({ code: 'busy', values: {} });
         expect((await GET()).status).toBe(503);
     });
+});
+
+describe('an unknown address', () => {
+    function tell(body: unknown): Promise<Response> {
+        return POST(
+            new Request('http://site.example.test/internal/addresses', {
+                body: JSON.stringify(body),
+                method: 'POST',
+            }),
+        );
+    }
+
+    it('is kept', async () => {
+        expect((await tell({ address: '/weg/' })).status).toBe(204);
+        expect(noteUnknownAddress).toHaveBeenCalledExactlyOnceWith('/weg/');
+    });
+
+    it.each([{}, { address: 'weg' }, { address: `/${'a'.repeat(300)}` }])(
+        'is refused: %o',
+        async (body) => {
+            noteUnknownAddress.mockClear();
+            expect((await tell(body)).status).toBe(400);
+            expect(noteUnknownAddress).not.toHaveBeenCalled();
+        },
+    );
 });
