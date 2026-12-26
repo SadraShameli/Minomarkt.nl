@@ -107,6 +107,8 @@ const MAY_BE_EMPTY: readonly string[] = [
     'RESTORE_ID',
     'RESTORE_REPLACES_DATA',
     'RESTORE_TO',
+    'SENTRY_ORGANIZATION',
+    'SENTRY_READ_KEY',
     'TEST_RECEIVERS',
 ];
 
@@ -226,6 +228,8 @@ function medusaSettings(place: Place): Settings {
             'JWT_SECRET',
             'MFA_ENCRYPTION_KEY',
             'PERSON_KEY',
+            'SENTRY_ORGANIZATION',
+            'SENTRY_READ_KEY',
             'SETTINGS_KEY',
             'SITE_ADDRESS',
             'TEST_RECEIVERS',

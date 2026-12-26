@@ -60,6 +60,8 @@ const environmentSchema = z.object({
         })
         .optional(),
     JOB_MONITORS: JobMonitors.optional(),
+    SENTRY_ORGANIZATION: z.string().optional(),
+    SENTRY_READ_KEY: z.string().optional(),
     MEASUREMENTS_FOLDER: z.string().startsWith('/').optional(),
     MONITOR_DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }).optional(),
 });
