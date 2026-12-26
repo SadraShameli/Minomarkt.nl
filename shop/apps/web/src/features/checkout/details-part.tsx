@@ -1,7 +1,7 @@
 'use client';
 
 import { type ComponentProps, useEffect, useEffectEvent } from 'react';
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 
 import { CheckoutField } from '~/components/problem-text/checkout';
 import {
@@ -49,10 +49,11 @@ function DetailField({
     required = false,
     ...input
 }: DetailFieldProps) {
-    const { formState, register } = useFormContext<CheckoutEntry>();
+    const { control, register } = useFormContext<CheckoutEntry>();
+    const { errors } = useFormState({ control, name: field });
     const id = fieldId(field);
     const hintId = `${id}-uitleg`;
-    const fault = formState.errors[field]?.message;
+    const fault = errors[field]?.message;
     const describedBy = [hint && hintId, fault && faultId(field)]
         .filter(Boolean)
         .join(' ');
