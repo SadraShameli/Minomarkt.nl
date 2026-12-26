@@ -27,6 +27,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { pointsText } from '../../lib/count-text.ts';
 import { SmallLock, underSmallLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { POINTS_MODULE } from '../../modules/points/index.ts';
@@ -229,8 +230,8 @@ export async function planCorrection(
         },
         lines: [
             `Klant: ${name}.`,
-            `Saldo nu: ${balance} punten.`,
-            `Nieuw saldo: ${balance + points} punten.`,
+            `Saldo nu: ${pointsText(balance)}.`,
+            `Nieuw saldo: ${pointsText(balance + points)}.`,
             `Reden: ${reason}`,
             ...(order ? [`Bestelling: #${order.number}.`] : []),
             ...(await describeExpiry(correction.expiresOn)),

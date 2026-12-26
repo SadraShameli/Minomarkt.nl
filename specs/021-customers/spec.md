@@ -34,7 +34,7 @@ A result shows name, email, phone, number of orders and "gast" or "account". Ope
 
 | Block | Shows | Where |
 | --- | --- | --- |
-| Contact and orders | Name, email, phone, addresses, orders | Medusa's own page |
+| Contact and orders | Name, email, phone, addresses, orders with our own states | Widgets, the same as for a guest |
 | Punten | Balance, pending points per open order, points held by an unpaid order, next expiry; a negative balance with "wordt verrekend met nieuwe punten"; history: day, kind, points, order, reason, person. 20 per page | Widget |
 | Bewaarde gerechten | The dishes, with a link | Widget |
 | Berichten | Newsletter, review requests, reminder: on, off or refused, with the day. Whether measuring was refused | Widget |
