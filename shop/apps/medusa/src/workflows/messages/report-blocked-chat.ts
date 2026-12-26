@@ -67,7 +67,7 @@ export const reportBlockedChat = createWorkflow(
                 type: 'telegram_chat',
             }));
             const values = transform({ marked }, ({ marked }) => ({
-                chat: marked?.label,
+                chat: marked?.label ?? '',
             }));
             raiseAlert(AlertKind.BotBlocked, subject, values);
         });
