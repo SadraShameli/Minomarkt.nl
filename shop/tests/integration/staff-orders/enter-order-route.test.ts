@@ -149,13 +149,11 @@ describe('entering an order for a guest', () => {
 
     it('needs an email address for a payment link', async () => {
         const order = desk.wanted({ dishes: dishes(), way: WayToPay.Online });
-        for (const work of ['preview', 'place']) {
-            const body = {
-                ...order,
-                ...(work === 'place' && { expectedTotalCents: 1100 }),
-                work,
-            };
-            expect(await problemOf(desk.send(body))).toMatchObject({
+        for (const ask of [
+            () => desk.look(order),
+            () => desk.send({ ...order, expectedTotalCents: 1100 }),
+        ]) {
+            expect(await problemOf(ask())).toMatchObject({
                 code: ProblemCode.DetailsMissing,
                 values: { fields: [{ field: 'email' }] },
             });
@@ -185,8 +183,7 @@ describe('a coupon', () => {
             dishes: dishes(),
         });
         expect(
-            (await problemOf(desk.send({ ...unknown, work: 'preview' })))
-                ?.code,
+            (await problemOf(desk.look(unknown)))?.code,
         ).toBe(ProblemCode.CouponUnknown);
     });
 });
@@ -231,7 +228,7 @@ describe('entering an order for a customer', () => {
             dishes: [soup(nuts.productId, 1)],
         });
         expect(
-            (await problemOf(desk.send({ ...order, work: 'preview' })))?.code,
+            (await problemOf(desk.look(order)))?.code,
         ).toBe(ProblemCode.HasYourAllergen);
     });
 });
