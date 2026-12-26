@@ -55,7 +55,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each row of table A named here can be seen with `bun run mails`, also the confirmation after a late payment
   - Tests: `orders/received.test.ts`: subject, text and conditions per row
 
-- [ ] **P20-T005 [P] Mails about paying, cancelling and money back**
+- [x] **P20-T005 [P] Mails about paying, cancelling and money back**
   - Files: in `packages/emails/src/messages/orders/`: `order-cancelled.tsx`, `order-cancelled-short.tsx`, `order-unpaid.tsx`, `order-on-hold.tsx`, `payment-failed.tsx`, `payment-link.tsx`, `order-refunded.tsx`, `order-part-refunded.tsx`, `payment-returned.tsx`; `apps/medusa/src/subscribers/order-messages/refunds.ts`
   - Does: the mails, and the listener that queues one refund mail per refund action, also when it is divided over payments; the text for a difference after a change; none for a payment that was sent back by itself
   - Lines, all in table A: To customers (34): Geannuleerd; Geannuleerd, niet betaald; Geannuleerd, standaard; In de wacht; Betaling mislukt; Betaallink; Terugbetaald; Gedeeltelijk terugbetaald
@@ -69,7 +69,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each row can be seen, a hold that ends gives one mail and the final cancel none, and a refund over two payments gives one mail
   - Tests: `orders/money.test.ts`, `refunds.test.ts`
 
-- [ ] **P20-T006 [P] Receipts and withdrawal**
+- [x] **P20-T006 [P] Receipts and withdrawal**
   - Files: in `packages/emails/src/messages/orders/`: `receipt.tsx`, `receipt-refunded.tsx`, `receipt-part-refunded.tsx`, `withdrawal-received.tsx`; `packages/emails/src/messages/shop/shop-withdrawal.tsx`
   - Lines in table A: To customers (34): Kassabon; Kassabon, terugbetaald
   - Lines in table G: Kassabon, gedeeltelijk terugbetaald; Annulering aangevraagd; Beheer: annulering aangevraagd; Verzending aangemaakt; Verzending gewijzigd; Verzending verwijderd. The three about shipping end; this task checks that no kind and no text about parcels exists
@@ -176,7 +176,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: a person who asked confirms, hears once that the dish is back, and can stop; while the function is off nothing of it is visible or reachable
   - Tests: `send-stock-alerts.test.ts` (twice back, not confirmed, stopped), browser test `tests/e2e/messages/stock-alert.spec.ts`
 
-- [ ] **P20-T015 [P] Sending again and notes by staff**
+- [x] **P20-T015 [P] Sending again and notes by staff**
   - Files: `apps/medusa/src/workflows/order-messages/send-order-message.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/messages/route.ts`, `apps/medusa/src/admin/components/order-messages.tsx`, `apps/medusa/src/admin/i18n/messages.ts`
   - Does: the address of the contract, the table "Can be sent" per state, one send per press, the SMS when there is no address, the log, and the section "Berichten" that P16 places on the order page
   - Lines:

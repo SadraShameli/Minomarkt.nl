@@ -27,7 +27,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Blocks
 
-- [ ] **P23-T002 [P] Block Accordion**
+- [x] **P23-T002 [P] Block Accordion**
   - Files: `apps/web/src/blocks/accordion/config.ts`, `accordion.tsx`, `questions-of.ts`
   - Does: fields of the plan with their conditions: own questions, all questions of chosen groups, or chosen ones in order; shadcn Accordion with one answer open at a time, as today. `questions-of.ts` also gives the list to P25
   - Lines: `Accordion`
@@ -35,14 +35,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each of the three ways gives the right questions; none: the block is gone
   - Tests: `questions-of.test.ts`: three ways, a question without answer, a question that was deleted
 
-- [ ] **P23-T003 [P] Block Company details**
+- [x] **P23-T003 [P] Block Company details**
   - Files: `apps/web/src/blocks/company-details/config.ts`, `company-details.tsx`
   - Does: title, text, address, phone, email, KvK and BTW from the settings, link
   - Lines: `Company details`
   - Waits for: P23-T001
   - Done when: an empty KvK or BTW number leaves out its own line only
 
-- [ ] **P23-T004 [P] Block Counter**
+- [x] **P23-T004 [P] Block Counter**
   - Files: `apps/web/src/blocks/counter/config.ts`, `counter.tsx`, `google-rating.ts`
   - Does: the figures with words before and after, counting up; `google-rating.ts` finds the row about Google and gives the width of the five stars
   - Lines: `Counter`
@@ -50,21 +50,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: "4.8" shows as "4,8", and the home page can take the stars from it
   - Tests: `google-rating.test.ts`: 4.8, 5, 0, no row, a row with text instead of a number
 
-- [ ] **P23-T005 [P] Block Hero header compact**
+- [x] **P23-T005 [P] Block Hero header compact**
   - Files: `apps/web/src/blocks/hero-header-compact/config.ts`, `hero-header-compact.tsx`
   - Does: the title; the photo only goes to search and sharing
   - Lines: `Hero header compact`
   - Waits for: P23-T001
   - Done when: the help text says that the photo is not on the page itself
 
-- [ ] **P23-T006 [P] Blocks with photos**
+- [x] **P23-T006 [P] Blocks with photos**
   - Files: `apps/web/src/blocks/image-grid/config.ts`, `image-grid.tsx`, `apps/web/src/blocks/photo-gallery/config.ts`, `photo-gallery.tsx`
   - Does: three photos with a link each; 2 to 6 photos in order, text of the photo or else the title for screen readers
   - Lines: `Image grid`, `Photo gallery`
   - Waits for: P23-T001
   - Done when: both refuse a wrong number of photos in the content admin, in Dutch
 
-- [ ] **P23-T007 [P] Blocks with articles**
+- [x] **P23-T007 [P] Blocks with articles**
   - Files: `apps/web/src/blocks/knowledge-base/config.ts`, `knowledge-base.tsx`, `apps/web/src/blocks/latest-articles/config.ts`, `latest-articles.tsx`, `apps/web/src/views/parts/article-card.tsx`, `article-row.tsx`, `article-facts.ts`
   - Does: all or the newest 1 to 12 articles as cards, without the article one is reading; card with photo, date, reading time, title and 24 words; the sliding row for the home page
   - Lines: `Knowledge base`, `Latest articles`
@@ -72,14 +72,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a draft or planned article never shows
   - Tests: `article-facts.test.ts`: reading time, words of the short text, changed on the same and on another day
 
-- [ ] **P23-T008 [P] Block Shop hero**
+- [x] **P23-T008 [P] Block Shop hero**
   - Files: `apps/web/src/blocks/shop-hero/config.ts`, `shop-hero.tsx`
   - Does: line, title, text, photo, up to 3 dishes, 1 or 2 buttons; the plain look. The views take the same values for their opening; the fields go through `forPages` of T038
   - Lines: `Shop hero`
   - Waits for: P23-T001
   - Done when: every field is used by at least one view or the plain look, and the help texts say where
 
-- [ ] **P23-T009 [P] Block Slider quote**
+- [x] **P23-T009 [P] Block Slider quote**
   - Files: `apps/web/src/blocks/slider-quote/config.ts`, `slider-quote.tsx`, `apps/web/src/views/parts/review-slider.tsx`, `quotes-of.ts`
   - Does: chosen quotes in order, or all; Carousel with arrows, swipe and reading out; name with role unless they are the same; "Beoordeel ons op Google" when the link is in the settings; the fields go through `forPages` of T038
   - Lines: `Slider quote`
@@ -87,7 +87,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: it looks and moves as `components/review-slider.twig`, and one quote has no arrows
   - Tests: `quotes-of.test.ts`: chosen, all, without text, emoji
 
-- [ ] **P23-T010 [P] Blocks Split content and Split icon**
+- [x] **P23-T010 [P] Blocks Split content and Split icon**
   - Files: `apps/web/src/blocks/split-content/config.ts`, `split-content.tsx`, `apps/web/src/blocks/split-icon/config.ts`, `split-icon.tsx`, `apps/web/src/views/parts/facts.tsx`, `drawing-list.tsx`, `drawing-choices.ts`
   - Does: text with photo, button and up to 4 facts with a drawing and a hidden explanation; 1 to 3 parts with drawing, text, photo and link; the two lists of drawings with the table of old icon names for the move; the fields go through `forPages` of T038
   - Lines: `Split content`, `Split icon`
@@ -95,7 +95,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each drawing that can be chosen shows and moves; an icon without drawing shows the text alone
   - Tests: `drawing-choices.test.ts`: every old name of the plan has its drawing
 
-- [ ] **P23-T011 [P] Block Ordering facts**
+- [x] **P23-T011 [P] Block Ordering facts**
   - Files: `apps/web/src/blocks/ordering-facts/config.ts`, `ordering-facts.tsx`, `ordering-facts.ts`
   - Does: the seven lines from the settings with the sentences of today: hours, blocks of minutes, first and last day, ways to pay in one sentence, parking, Thuisbezorgd
   - Lines: `Ordering facts`
@@ -113,7 +113,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Routes
 
-- [ ] **P23-T012 [P] Routes of pages**
+- [x] **P23-T012 [P] Routes of pages**
   - Files: `apps/web/src/app/(site)/page.tsx`, `apps/web/src/app/(site)/[...path]/page.tsx`
   - Does: home and every other page by its address; `notFound()` before anything is sent; cache by `page:<id>`; preview through P06; pages with a password never from the public cache
   - Lines: `FR-057`, `Pages`
@@ -121,7 +121,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each of the 15 pages of the inventory is found at its own address on the local shop and gets the right view or screen block
   - Tests: `tests/e2e/pages-of-the-site/routes.spec.ts`: each page, unknown address, draft
 
-- [ ] **P23-T013 [P] Plain page**
+- [x] **P23-T013 [P] Plain page**
   - Files: `apps/web/src/views/plain/plain-view.tsx`, `apps/web/src/views/parts/contents.tsx`, `reading-line.tsx`, `headings.ts`
   - Does: opening with photo or cloche, contents from three headings on, the marker that follows the reading, the line on top, all blocks in order. As in `assets/scripts/reading`: a chosen link stays marked until the page has landed on its title, which then plays its entrance once more; the last title can always be reached by the marker; the list scrolls along when it is longer than the screen
   - Lines: `FR-057`
@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Home
 
-- [ ] **P23-T014 [P] Data of the home page**
+- [x] **P23-T014 [P] Data of the home page**
   - Files: `apps/web/src/views/home/home-data.ts`, `dish-groups.ts`
   - Does: the table "Home" of the plan: which block fills which layer, groups of dishes, one group for pizza, at most 6, photo needed, address sentence, drawing per quote
   - Lines: `FR-057`
@@ -164,7 +164,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Shop, about, contact and catering
 
-- [ ] **P23-T018 [P] Shared parts of these pages**
+- [x] **P23-T018 [P] Shared parts of these pages**
   - Files: `apps/web/src/views/parts/visit.tsx`, `questions.tsx`, `photo-strip.tsx`, `rest.tsx`
   - Does: hours, contact, status and map by the switches of the block Google map; questions with title, text, photo and link; the sliding photo row; the panel for blocks that are left
   - Lines: `FR-057`
@@ -227,7 +227,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for a word; without answer the list stays with a sentence above it
   - Tests: `find-articles.test.ts`: order of the search, no answer, nothing found
 
-- [ ] **P23-T027 [P] Article**
+- [x] **P23-T027 [P] Article**
   - Files: `apps/web/src/views/article/article-view.tsx`, `article-text.tsx`, `related-articles.ts`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: opening with photo and dates, contents and reading line, text with each allowed element and its entrance, "Meer uit de kennisbank"
   - Lines: `FR-057`
@@ -235,7 +235,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the 8 articles can be shown with every element they use; related ones follow the plan's rule
   - Tests: `related-articles.test.ts`: same topic first, last article, only two articles
 
-- [ ] **P23-T028 [P] Dish names as links**
+- [x] **P23-T028 [P] Dish names as links**
   - Files: `apps/web/src/views/article/dish-links.ts`, `article-text.tsx`
   - Does: walks through the text of Payload and makes a link of each dish name in bullet lists, by the rule of the plan. Names come from the cached menu, so a new dish works without saving the article
   - Lines: `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`
@@ -268,7 +268,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both pages look as today, also on paper
   - Tests: `tests/e2e/pages-of-the-site/legal.spec.ts`: contents, link to the switches from the privacy page, print view
 
-- [ ] **P23-T032 [P] Page behind a password**
+- [x] **P23-T032 [P] Page behind a password**
   - Files: `apps/web/src/views/password/password-view.tsx`, `open-page-action.ts`
   - Does: the notice page of P05 with lock, field and "Pagina openen"; `openPage` of P06; the sign shakes softly after a wrong word and the field keeps its focus
   - Lines: `FR-057`

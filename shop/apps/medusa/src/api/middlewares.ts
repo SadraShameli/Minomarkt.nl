@@ -22,7 +22,10 @@ import { captureException } from '@sentry/bun';
 
 import { readProblem, throwProblem } from '../lib/problem.ts';
 import { throwUnauthorized } from '../lib/session.ts';
-import { requireCustomer } from '../modules/people/access/require-customer.ts';
+import {
+    readCustomer,
+    requireCustomer,
+} from '../modules/people/access/require-customer.ts';
 import {
     actorOf,
     logView,
@@ -244,6 +247,18 @@ async function refuseUnknown(
     return throwProblem(ProblemCode.NotAllowed, {});
 }
 
+async function readGuestOrCustomer(
+    request: Call,
+    response: MedusaResponse,
+): Promise<Caller> {
+    await readWho(request, response, CUSTOMER_ACTOR);
+    const customer = await readCustomer(request.scope, request.auth_context);
+    if (customer === null) {
+        delete request.auth_context;
+    }
+    return customer ?? {};
+}
+
 async function readCaller(
     request: Call,
     response: MedusaResponse,
@@ -269,6 +284,8 @@ async function readCaller(
         case Access.Customer:
             await readWho(request, response, CUSTOMER_ACTOR);
             return requireCustomer(request.scope, request.auth_context);
+        case Access.GuestOrCustomer:
+            return readGuestOrCustomer(request, response);
         case Access.StaffSignIn:
             if (
                 !isUnder(rule.address, SIGN_IN_BY_NAME) &&
@@ -289,6 +306,7 @@ function needsSiteKey(address: string, { role }: Rule): boolean {
     return (
         role === Access.Site ||
         role === Access.Customer ||
+        role === Access.GuestOrCustomer ||
         SITE_ONLY.some((start) => isUnder(address, start))
     );
 }

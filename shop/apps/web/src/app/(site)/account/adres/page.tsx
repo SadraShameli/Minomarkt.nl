@@ -1,0 +1,73 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import type { Metadata } from 'next';
+
+import { AddressBook } from '~/features/account/addresses/address-book';
+import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { SignedIn } from '~/features/account/frame/signed-in';
+import { readCustomer } from '~/server/shop';
+
+export const metadata: Metadata = { title: 'Adressen' };
+
+const ADDRESS = accountAddress(AccountSection.Addresses);
+const KEPT_PARAMETERS = ['add', 'edit', 'delete'] as const;
+
+type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
+
+interface AddressesPageProps {
+    readonly searchParams: Promise<SearchParams>;
+}
+
+async function OwnAddresses({
+    asked,
+    showsPoints,
+}: {
+    readonly asked: SearchParams;
+    readonly showsPoints: boolean;
+}) {
+    const answer = await readCustomer();
+
+    return isProblem(answer) ? (
+        <AccountOutOfReach address={ADDRESS} />
+    ) : (
+        <AddressBook
+            asked={asked}
+            customer={answer.customer}
+            showsPoints={showsPoints}
+        />
+    );
+}
+
+function sameAddress(asked: SearchParams): string {
+    const parameters = new URLSearchParams(
+        KEPT_PARAMETERS.flatMap((name) => {
+            const value = asked[name];
+            return typeof value === 'string' ? [[name, value]] : [];
+        }),
+    ).toString();
+    return parameters === '' ? ADDRESS : `${ADDRESS}?${parameters}`;
+}
+
+export default async function AddressesPage({
+    searchParams,
+}: AddressesPageProps) {
+    const asked = await searchParams;
+
+    return (
+        <SignedIn
+            address={sameAddress(asked)}
+            returnTo={AccountPlace.Addresses}
+        >
+            {({ account }) => (
+                <OwnAddresses
+                    asked={asked}
+                    showsPoints={account.points !== null}
+                />
+            )}
+        </SignedIn>
+    );
+}

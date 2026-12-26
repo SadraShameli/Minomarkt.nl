@@ -5,6 +5,7 @@ import { ReportFileState } from '@minomarkt/shared/values/staff-actions';
 import { addHours, subDays, subHours, subYears } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { removeLooseAddresses } from '../../../apps/medusa/src/workflows/running/clean-up/addresses.ts';
 import { removeOldCarts } from '../../../apps/medusa/src/workflows/running/clean-up/carts.ts';
 import {
     removeConfirmations,
@@ -401,5 +402,28 @@ describe('the clean-up', () => {
         });
         await removeOldCarts(shop.scope);
         expect(await holds({ table: 'cart' }, cartId)).toBe(true);
+    });
+
+    it('removes the old address after a change of the order', async () => {
+        const orders = shop.scope.resolve(Modules.ORDER);
+        const order = await orders.createOrders({
+            currency_code: 'eur',
+            shipping_address: { first_name: 'Verzonnen' },
+        });
+        const old = order.shipping_address?.id ?? '';
+        await orders.updateOrders(order.id, {
+            shipping_address: { first_name: 'Gewijzigd' },
+        });
+        const { shipping_address: current } = await orders.retrieveOrder(
+            order.id,
+            { relations: ['shipping_address'] },
+        );
+        await database()('order_address').update({
+            created_at: subDays(NOW, 2),
+        });
+        await removeLooseAddresses(shop.scope);
+        const kind = { table: 'order_address' };
+        expect(await holds(kind, old)).toBe(false);
+        expect(await holds(kind, current?.id ?? '')).toBe(true);
     });
 });

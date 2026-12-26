@@ -13,6 +13,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { readProblem } from '../../lib/problem.ts';
 import { CHOICES_MODULE } from '../../modules/choices/index.ts';
 import type { ChoicesService } from '../../modules/choices/service.ts';
 import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
@@ -26,6 +27,10 @@ import type { PointsService } from '../../modules/points/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { readPosition } from '../orders/order-points.ts';
 import {
+    readOrderRecord,
+    requireWelcomeOffer,
+} from '../payments/unpaid-order.ts';
+import {
     freePiecesAt,
     readFreePieces,
     readStockItems,
@@ -36,13 +41,11 @@ type Possibility = Possibilities['pay'];
 
 export interface PossibilityFacts {
     readonly coolingOff: CoolingOff;
-    readonly now: Date;
     readonly openCents: number;
     readonly ordering: Pick<
         OrderingSettings,
         'payMethods' | 'waysToPay' | 'withdrawalEnabled'
     >;
-    readonly pickedUpAt: Date | null;
     readonly refusal: ShopProblem | null;
     readonly state: OrderState;
     readonly withdrawalAskedAt: Date | null;
@@ -73,9 +76,6 @@ interface WantedVariant {
     readonly pieces: number;
     readonly variantId: string;
 }
-
-const WITHDRAWAL_DAYS = 14;
-const DAY_IN_MS = 86_400_000;
 
 const UNPAID: readonly OrderState[] = [
     OrderState.WaitingForPayment,
@@ -149,9 +149,7 @@ function payInShop({
 
 function withdraw({
     coolingOff,
-    now,
     ordering,
-    pickedUpAt,
     state,
     withdrawalAskedAt,
 }: PossibilityFacts): Possibility {
@@ -165,12 +163,8 @@ function withdraw({
             },
         });
     }
-    const isInTime =
-        pickedUpAt === null ||
-        now.getTime() - pickedUpAt.getTime() <= WITHDRAWAL_DAYS * DAY_IN_MS;
     return when(
         ordering.withdrawalEnabled &&
-            isInTime &&
             coolingOff !== CoolingOff.None &&
             !UNPAID.includes(state) &&
             !CANCELLED.includes(state),
@@ -301,6 +295,26 @@ async function refusalOfCoupons(
     return null;
 }
 
+async function refusalOfWelcome(
+    scope: MedusaContainer,
+    { coupons, orderId }: OrderToTakeAgain,
+): Promise<ShopProblem | null> {
+    if (coupons.length === 0) {
+        return null;
+    }
+    const record = await readOrderRecord(scope, orderId);
+    try {
+        await requireWelcomeOffer(scope, record);
+        return null;
+    } catch (error) {
+        const problem = readProblem(error);
+        if (problem === null) {
+            throw error;
+        }
+        return problem;
+    }
+}
+
 async function readWantedChoices(
     scope: MedusaContainer,
     { lines }: OrderToTakeAgain,
@@ -383,8 +397,9 @@ export async function readRefusalToTakeAgain(
 ): Promise<ShopProblem | null> {
     return (
         (await refusalOfTime(scope, order, now)) ??
-        (await refusalOfPoints(scope, order)) ??
+        (await refusalOfWelcome(scope, order)) ??
         (await refusalOfCoupons(scope, order)) ??
+        (await refusalOfPoints(scope, order)) ??
         (await refusalOfStock(scope, order))
     );
 }

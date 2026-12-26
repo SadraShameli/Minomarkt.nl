@@ -1,5 +1,6 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
+    DocumentKind,
     LatePayment,
     OrderState,
     PayState,
@@ -13,6 +14,7 @@ import {
     DISCOUNT_LINES,
     inventOrder,
     inventReceipt,
+    PART_REFUND,
     PART_REFUNDED_LINES,
     PICKUP,
     PLACED_AT,
@@ -140,11 +142,7 @@ export const orderSamples: Samples<MailOrSmsKind> = {
     [MessageKind.OrderDetails]: [{ name: 'Gewoon', values: { order } }],
     [MessageKind.OrderReminder]: [{ name: 'Gewoon', values: { order } }],
     [MessageKind.OrderRefunded]: [
-        { name: 'Met bon', values: { order: refunded, receiptAddress } },
-        {
-            name: 'Zonder bon',
-            values: { order: refunded, receiptAddress: null },
-        },
+        { name: 'Gewoon', values: { order: refunded } },
     ],
     [MessageKind.OrderPartRefunded]: [
         {
@@ -153,7 +151,6 @@ export const orderSamples: Samples<MailOrSmsKind> = {
                 amountCents: 1150,
                 changed: false,
                 order: partRefunded,
-                receiptAddress,
             },
         },
         {
@@ -162,7 +159,6 @@ export const orderSamples: Samples<MailOrSmsKind> = {
                 amountCents: 350,
                 changed: true,
                 order,
-                receiptAddress: null,
             },
         },
     ],
@@ -177,7 +173,7 @@ export const orderSamples: Samples<MailOrSmsKind> = {
             name: 'Gewoon',
             values: {
                 order: pickedUp,
-                receipt: inventReceipt(pickedUp),
+                receipt: inventReceipt(pickedUp.amounts),
                 receiptAddress,
             },
         },
@@ -185,7 +181,7 @@ export const orderSamples: Samples<MailOrSmsKind> = {
             name: 'Twee btw-tarieven',
             values: {
                 order: { ...discounted, state: OrderState.PickedUp },
-                receipt: inventReceipt(discounted),
+                receipt: inventReceipt(discounted.amounts),
                 receiptAddress,
             },
         },
@@ -195,7 +191,10 @@ export const orderSamples: Samples<MailOrSmsKind> = {
             name: 'Gewoon',
             values: {
                 order: refunded,
-                receipt: inventReceipt(refunded),
+                receipt: inventReceipt(
+                    refunded.amounts,
+                    DocumentKind.RefundReceipt,
+                ),
                 receiptAddress,
             },
         },
@@ -205,7 +204,10 @@ export const orderSamples: Samples<MailOrSmsKind> = {
             name: 'Gewoon',
             values: {
                 order: partRefunded,
-                receipt: inventReceipt(partRefunded),
+                receipt: inventReceipt(
+                    PART_REFUND,
+                    DocumentKind.RefundReceipt,
+                ),
                 receiptAddress,
             },
         },

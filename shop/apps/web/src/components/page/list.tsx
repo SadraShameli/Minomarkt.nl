@@ -7,12 +7,18 @@ import {
     type ReactNode,
     useContext,
     useEffect,
+    useEffectEvent,
     useOptimistic,
     useRef,
     useState,
     useTransition,
 } from 'react';
 
+import {
+    MessageSource,
+    MessageType,
+    replaceMessages,
+} from '~/components/messages';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { cn } from '~/lib/utils';
 
@@ -25,6 +31,7 @@ export type ListStep = (typeof ListStep)[keyof typeof ListStep];
 
 const LONGEST_WAIT = 20_000;
 const NO_INTERNET = 'Er is geen internet. Probeer het zo nog eens.';
+const NOT_LOADED = 'De lijst kon niet worden geladen. Probeer het zo nog eens.';
 const TOO_LONG =
     'Dit duurt te lang. Controleer je internet en probeer het opnieuw.';
 
@@ -37,7 +44,6 @@ interface ListState {
     readonly clear: (address: string) => void;
     readonly isWaiting: boolean;
     readonly move: (address: string, step: ListStep) => void;
-    readonly problem: string | null;
     readonly setTyping: (isTyping: boolean) => void;
     readonly turnTo: (address: string) => void;
 }
@@ -62,24 +68,40 @@ export function askedValue(
               '');
 }
 
-export function List({ children, className, ...props }: ComponentProps<'div'>) {
+function complain(text: string): void {
+    replaceMessages(MessageSource.List, [{ kind: MessageType.Error, text }]);
+}
+
+export interface ListProps extends ComponentProps<'div'> {
+    readonly hasFailed?: boolean;
+}
+
+export function List({
+    children,
+    className,
+    hasFailed = false,
+    ...props
+}: ListProps) {
     const router = useRouter();
     const root = useRef<HTMLDivElement>(null);
     const owesStep = useRef(false);
     const turnsPage = useRef(false);
+    const goodAddress = useRef<string | null>(null);
     const [isMoving, startMoving] = useTransition();
     const [asked, setAsked] = useOptimistic<string | null>(null);
     const [isTyping, setTyping] = useState(false);
-    const [isOffline, setOffline] = useState(false);
     const [isLate, setLate] = useState(false);
-    const isGivenUp = isOffline || (isMoving && isLate);
+    const [good, setGood] = useState(children);
+    const isGivenUp = isMoving && isLate;
+    if (!hasFailed && good !== children) {
+        setGood(children);
+    }
 
     const move = (address: string, step: ListStep) => {
         if (!navigator.onLine) {
-            setOffline(true);
+            complain(NO_INTERNET);
             return;
         }
-        setOffline(false);
         setLate(false);
         owesStep.current ||= step === ListStep.New;
         startMoving(() => {
@@ -106,7 +128,6 @@ export function List({ children, className, ...props }: ComponentProps<'div'>) {
             turnsPage.current = false;
             move(address, step);
         },
-        problem: isOffline ? NO_INTERNET : isGivenUp ? TOO_LONG : null,
         setTyping,
         turnTo: (address) => {
             turnsPage.current = true;
@@ -114,34 +135,46 @@ export function List({ children, className, ...props }: ComponentProps<'div'>) {
         },
     };
 
-    useEffect(() => {
-        if (isMoving) {
-            const timer = window.setTimeout(
-                () => setLate(true),
-                LONGEST_WAIT,
-            );
-            return () => window.clearTimeout(timer);
-        }
+    const showStart = () => {
+        root.current?.scrollIntoView({
+            behavior: hasReducedMotion() ? 'instant' : 'smooth',
+            block: 'start',
+        });
+        root.current
+            ?.querySelector(RESULTS)
+            ?.querySelector<HTMLElement>(FIRST_RESULT)
+            ?.focus({ preventScroll: true });
+    };
+
+    const settle = useEffectEvent(() => {
+        const isTurned = turnsPage.current;
+        turnsPage.current = false;
         owesStep.current = false;
-        if (turnsPage.current) {
-            turnsPage.current = false;
-            root.current?.scrollIntoView({
-                behavior: hasReducedMotion() ? 'instant' : 'smooth',
-                block: 'start',
-            });
-            root.current
-                ?.querySelector(RESULTS)
-                ?.querySelector<HTMLElement>(FIRST_RESULT)
-                ?.focus({ preventScroll: true });
+        if (hasFailed) {
+            complain(NOT_LOADED);
+            if (goodAddress.current !== null) {
+                window.history.replaceState(null, '', goodAddress.current);
+            }
+            return;
         }
-        return undefined;
-    }, [isMoving]);
+        goodAddress.current = window.location.href;
+        replaceMessages(MessageSource.List, []);
+        if (isTurned) {
+            showStart();
+        }
+    });
 
     useEffect(() => {
-        const forget = () => setOffline(false);
-        window.addEventListener('popstate', forget);
-        return () => window.removeEventListener('popstate', forget);
-    }, []);
+        if (!isMoving) {
+            settle();
+            return undefined;
+        }
+        const timer = window.setTimeout(() => {
+            setLate(true);
+            complain(TOO_LONG);
+        }, LONGEST_WAIT);
+        return () => window.clearTimeout(timer);
+    }, [isMoving]);
 
     return (
         <ListContext value={state}>
@@ -151,7 +184,7 @@ export function List({ children, className, ...props }: ComponentProps<'div'>) {
                 ref={root}
                 {...props}
             >
-                {children}
+                {hasFailed ? good : children}
             </div>
         </ListContext>
     );

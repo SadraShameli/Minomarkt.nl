@@ -252,6 +252,23 @@ describe('the person of an order', () => {
         expect(order.amounts.total.netCents).toBe(1090);
     });
 
+    it('names who collects an old order', () => {
+        const { order } = inventFacts();
+        const collector = { name: 'Bo Verzonnen', phone: '+31612345679' };
+        expect(read().collector).toBeNull();
+        expect(
+            read({
+                order: {
+                    ...order,
+                    shipping_address: {
+                        ...order.shipping_address,
+                        metadata: { collector },
+                    },
+                },
+            }).collector,
+        ).toEqual(collector);
+    });
+
     it('counts points that were spent, earned and given back', () => {
         expect(
             read({

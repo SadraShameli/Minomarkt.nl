@@ -12,12 +12,18 @@ function NavigationMenu({
   anchor,
   className,
   children,
+  collisionAvoidance,
+  positionMethod,
   sideOffset = 12,
   ...props
 }: NavigationMenuPrimitive.Root.Props &
   Pick<
     NavigationMenuPrimitive.Positioner.Props,
-    "align" | "anchor" | "sideOffset"
+    | "align"
+    | "anchor"
+    | "collisionAvoidance"
+    | "positionMethod"
+    | "sideOffset"
   >) {
   return (
     <NavigationMenuPrimitive.Root
@@ -31,11 +37,14 @@ function NavigationMenu({
           align={align}
           anchor={anchor}
           className="isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width)"
+          collisionAvoidance={collisionAvoidance}
+          positionMethod={positionMethod}
           sideOffset={sideOffset}
         >
           <NavigationMenuPrimitive.Popup
             data-slot="navigation-menu-popup"
-            className="relative h-(--popup-height) w-(--popup-width) overflow-clip rounded-[44px] bg-primary-200 text-primary-950 outline-none transition-[clip-path,height,width] duration-550 ease-soft [clip-path:inset(0_round_44px)] data-ending-style:[clip-path:inset(0_0_100%_round_44px)] data-starting-style:[clip-path:inset(0_0_100%_round_44px)] motion-reduce:transition-none"
+            className="relative h-(--popup-height) w-(--popup-width) overflow-clip rounded-(--popup-corner) bg-primary-200 text-primary-950 outline-none transition-[clip-path,height,width] duration-550 ease-soft [--popup-corner:28px] [clip-path:inset(0_round_var(--popup-corner))] data-ending-style:[clip-path:inset(0_0_100%_round_var(--popup-corner))] data-starting-style:[clip-path:inset(0_0_100%_round_var(--popup-corner))] motion-reduce:transition-none desktop:[--popup-corner:44px]"
+            render={<div />}
           >
             <NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />
           </NavigationMenuPrimitive.Popup>
@@ -73,16 +82,17 @@ const navigationMenuTriggerStyle = cva(
 function NavigationMenuTrigger({
   className,
   children,
+  hasArrow = true,
   ...props
-}: NavigationMenuPrimitive.Trigger.Props) {
+}: NavigationMenuPrimitive.Trigger.Props & { hasArrow?: boolean }) {
   return (
     <NavigationMenuPrimitive.Trigger
       data-slot="navigation-menu-trigger"
-      className={cn(navigationMenuTriggerStyle(), className)}
+      className={cn(hasArrow && navigationMenuTriggerStyle(), className)}
       {...props}
     >
       {children}
-      <Icon name={IconName.Chevron} />
+      {hasArrow && <Icon name={IconName.Chevron} />}
     </NavigationMenuPrimitive.Trigger>
   )
 }
@@ -122,8 +132,19 @@ function NavigationMenuLink({
   )
 }
 
+function NavigationMenuAction({ ...props }: NavigationMenuPrimitive.Link.Props) {
+  return (
+    <NavigationMenuPrimitive.Link
+      closeOnClick
+      data-slot="navigation-menu-action"
+      {...props}
+    />
+  )
+}
+
 export {
   NavigationMenu,
+  NavigationMenuAction,
   NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,

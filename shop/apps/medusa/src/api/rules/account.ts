@@ -47,5 +47,105 @@ export const account: PartRules = {
             method: Method.Get,
             role: Access.Site,
         },
+        {
+            address: '/store/shop/account/link',
+            limit: [
+                LimitName.MagicLinkIp,
+                LimitName.MagicLinkIpDay,
+                LimitName.MagicLinkEmail,
+            ],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/link/look',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/link/use',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/privacy',
+            limit: [LimitName.SiteForm],
+            method: Method.Post,
+            role: Access.Customer,
+        },
+        {
+            address: '/store/shop/privacy/confirm',
+            limit: [LimitName.SiteForm],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/orders/:id/again',
+            limit: [LimitName.Reorder, LimitName.ReorderClick],
+            method: Method.Post,
+            role: Access.GuestOrCustomer,
+        },
+        {
+            address: '/store/shop/account/sign-in',
+            limit: [LimitName.LoginIp, LimitName.LoginUser],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/password',
+            limit: [
+                LimitName.LostPasswordIp,
+                LimitName.LostPasswordIdentifier,
+            ],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/password/set',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/password/change',
+            limit: [LimitName.LoginUser],
+            method: Method.Post,
+            role: Access.Customer,
+        },
+        {
+            address: '/store/shop/account/email',
+            limit: [
+                LimitName.EmailChange,
+                LimitName.MagicLinkEmail,
+                LimitName.LoginUser,
+            ],
+            method: Method.Post,
+            role: Access.Customer,
+        },
+        {
+            address: '/store/shop/account/email/confirm',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/email/undo',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/google/start',
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/google/finish',
+            limit: [LimitName.GoogleSignInIp],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/account/google/disconnect',
+            method: Method.Post,
+            role: Access.Customer,
+        },
     ],
 };

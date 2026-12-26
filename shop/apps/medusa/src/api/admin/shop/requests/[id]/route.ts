@@ -3,26 +3,38 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
-import { Channel } from '@minomarkt/shared/values/people';
+import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
+import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import {
     actorOf,
     logView,
 } from '../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import {
+    hasRole,
+    requireStaff,
+} from '../../../../../modules/staff/access/require-staff.ts';
 import {
     askToHandle,
     handleConfirmed,
     type HandledRequests,
     HandleOneBody,
 } from '../../../../../workflows/requests/handle-request.ts';
-import { readRequest } from '../../../../../workflows/requests/read-requests.ts';
+import {
+    readAssignees,
+    readRequest,
+} from '../../../../../workflows/requests/read-requests.ts';
 import { readBody } from '../../../../../workflows/settings/input.ts';
+
+interface OpenedRequest {
+    readonly assignees: readonly NamedPerson[];
+    readonly request: RequestForStaff;
+}
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<RequestForStaff>,
+    response: MedusaResponse<OpenedRequest>,
 ): Promise<void> {
     const person = await requireStaff(scope, auth);
     const request = await readRequest(scope, params.id ?? '');
@@ -32,7 +44,12 @@ export async function GET(
         screen: 'request',
         subject: request.id,
     });
-    response.json(request);
+    response.json({
+        assignees: hasRole(person, Role.Owner)
+            ? await readAssignees(scope)
+            : [],
+        request,
+    });
 }
 
 export async function POST(

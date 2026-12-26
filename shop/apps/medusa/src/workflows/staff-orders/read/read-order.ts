@@ -11,6 +11,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 
 import { chosenTimeOf } from '../../../modules/pickup/times.ts';
 import { PointsCause } from '../../../modules/points/service.ts';
+import { collectorOf } from '../../orders/read/collector.ts';
 import { attentionOf, lateOf } from './attention.ts';
 import { findRecord } from './find-record.ts';
 import { historyOf } from './history.ts';
@@ -128,7 +129,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             madeOn: made_on.toISOString(),
         })),
         customerId: facts.customerId,
-        collector: null,
+        collector: collectorOf(order.shipping_address),
         channel: record.channel,
         enteredBy:
             record.channel === Channel.Dashboard

@@ -1,10 +1,13 @@
-import { ListGroup, SearchPage } from '@minomarkt/shared/shapes/search';
+import {
+    GROUP_TITLES,
+    ListGroup,
+    SearchPage,
+} from '@minomarkt/shared/shapes/search';
 import { z } from 'zod';
 
 import { readEnvironment } from '../../environment.ts';
 import {
     contentOf,
-    GROUP_TITLES,
     type ListDocument,
     shortened,
     sortedNames,

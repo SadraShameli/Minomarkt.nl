@@ -32,7 +32,9 @@ import {
 import { offerNow } from './dish-price.ts';
 import { availabilityOf, isOrderable, preorderOf } from './dish-state.ts';
 import { dishText } from './dish-text.ts';
+import { lastOf, momentsOf, priceMoments } from './last-change.ts';
 import {
+    type PhotoFacts,
     readStoredCatalogue,
     type Stars,
     type StoredCatalogue,
@@ -74,15 +76,26 @@ export function toTerm(term: StoredCatalogue['terms'][number]): Term {
     };
 }
 
-function toPhoto(id: string, address: string): Photo {
-    return { id, address, alternativeText: '' };
+function toPhoto(
+    id: string,
+    address: string,
+    { alternativeText, focus, height, width }: Partial<PhotoFacts> = {},
+): Photo {
+    return {
+        id,
+        address,
+        alternativeText: alternativeText ?? '',
+        focus,
+        height,
+        width,
+    };
 }
 
 function photosOf({ images }: StoredProduct): Photo[] {
     return images
         .toSorted((one, other) => one.rank - other.rank)
         .map(({ id, metadata, url }) =>
-            toPhoto(metadata?.photo_id ?? id, url),
+            toPhoto(metadata?.photo_id ?? id, url, metadata ?? {}),
         );
 }
 
@@ -179,6 +192,21 @@ function groupsOf(
     return orderGroups(groups).map((group) =>
         withStartAnswer(group, ingredientIds),
     );
+}
+
+function choiceMoments(dishId: string, stored: StoredCatalogue): Date[] {
+    const links = stored.dishGroups.filter(
+        ({ product_id }) => product_id === dishId,
+    );
+    const groupIds = new Set(links.map(({ group_id }) => group_id));
+    return momentsOf([
+        ...links,
+        ...stored.groups.filter(({ id }) => groupIds.has(id)),
+        ...stored.choices.filter(({ group_id }) => groupIds.has(group_id)),
+        ...stored.dishChoices.filter(
+            ({ product_id }) => product_id === dishId,
+        ),
+    ]);
 }
 
 function toDish(
@@ -290,10 +318,16 @@ function toDish(
         salesRank: details?.sales_rank ?? null,
         searchTitle: details?.search_title ?? '',
         searchDescription: details?.search_description ?? '',
+        updatedAt: lastOf(product.updated_at, [
+            ...(stored.versionMoments.get(product.id) ?? []),
+            ...priceMoments(stored.priceRows.get(variant?.id ?? '') ?? [], now),
+            ...momentsOf(stored.terms.filter(({ id }) => termIds.has(id))),
+            ...choiceMoments(product.id, stored),
+        ]),
     };
 }
 
-function toPackagePrice(rule: PriceRule, value: number): PackagePrice {
+export function toPackagePrice(rule: PriceRule, value: number): PackagePrice {
     switch (rule) {
         case PriceRule.Sum:
             return { rule };
@@ -391,6 +425,13 @@ function toPackage(
         salesRank: details?.sales_rank ?? null,
         searchTitle: details?.search_title ?? '',
         searchDescription: details?.search_description ?? '',
+        updatedAt: lastOf(product.updated_at, [
+            ...(stored.versionMoments.get(product.id) ?? []),
+            ...momentsOf(items),
+            ...items.flatMap(
+                ({ product_id }) => dishes.get(product_id)?.updatedAt ?? [],
+            ),
+        ]),
     };
 }
 
@@ -410,13 +451,23 @@ function bestSoldIn(categoryId: string, dishes: readonly Dish[]): string[] {
 }
 
 function toCategory(
-    { description, handle, id, metadata, name, rank }: StoredCategory,
+    {
+        description,
+        handle,
+        id,
+        metadata,
+        name,
+        parent_category_id,
+        rank,
+        updated_at,
+    }: StoredCategory,
     dishes: readonly Dish[],
 ): Category {
     const photoId = metadata?.photo_id;
     const photoAddress = metadata?.photo_address;
     return {
         id,
+        parentId: parent_category_id,
         address: handle,
         name,
         shortName: metadata?.home_name || name,
@@ -430,6 +481,12 @@ function toCategory(
         bestSoldDishIds: bestSoldIn(id, dishes),
         searchTitle: metadata?.search_title ?? '',
         searchDescription: metadata?.search_description ?? '',
+        updatedAt: lastOf(
+            updated_at,
+            dishes
+                .filter(({ categoryIds }) => categoryIds.includes(id))
+                .map(({ updatedAt }) => updatedAt),
+        ),
     };
 }
 

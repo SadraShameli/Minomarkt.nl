@@ -8,6 +8,7 @@ import {
     type Application,
     CERTIFICATE_SETTING,
     describeApplications,
+    headerRules,
     HostSetting,
     imageOf,
     missingSettings,
@@ -61,14 +62,26 @@ function hostOf(given: Given, setting: HostSetting): string {
     return new URL(address).hostname;
 }
 
+async function makeHeaderRules({ dokploy, place }: Making): Promise<void> {
+    const { content, path } = headerRules(place);
+    if ((await dokploy.readProxyFile(path)) !== content) {
+        await dokploy.change('settings.updateTraefikFile', {
+            path,
+            traefikConfig: content,
+        });
+    }
+}
+
 async function makeDomains(made: Made): Promise<void> {
     const { application, applicationId, dokploy, found, given } = made;
-    const wanted = application.addresses.flatMap(({ host, paths, port }) =>
+    const wanted = application.addresses.flatMap(
+        ({ host, middlewares = [], paths, port }) =>
         paths.map((path) => ({
             certificateType: 'custom',
             customCertResolver: read(given, CERTIFICATE_SETTING),
             host: hostOf(given, host),
             https: true,
+            middlewares,
             path,
             port,
         })),
@@ -270,6 +283,7 @@ export async function makeApplications(making: Making): Promise<void> {
             applicationId,
         ]),
     );
+    await makeHeaderRules(making);
     for (const application of applications) {
         await makeOne(making, application, known, given);
         say(`${application.program} is described`);

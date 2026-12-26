@@ -109,6 +109,13 @@
     }
 }
 
+@keyframes entrance-late {
+    from {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
 @keyframes entrance-today {
     from {
         background-color: var(--color-primary-100);
@@ -165,6 +172,13 @@
     }
 }
 
+@keyframes enter-hold {
+    from,
+    to {
+        opacity: 0;
+    }
+}
+
 @keyframes enter-photo {
     from {
         clip-path: inset(100% 0 0 round var(--photo-corner, 0px));
@@ -209,7 +223,48 @@
     }
 }
 
+@keyframes sign-drop {
+    from {
+        transform: translateY(-110%);
+    }
+}
+
+@keyframes sign-sway {
+    20% {
+        transform: rotate(1.6deg);
+    }
+
+    45% {
+        transform: rotate(-1.1deg);
+    }
+
+    70% {
+        transform: rotate(0.5deg);
+    }
+}
+
+@keyframes sign-turn {
+    from {
+        transform: rotateY(-180deg);
+    }
+}
+
+@keyframes sign-tick {
+    from {
+        opacity: 0;
+        stroke-dashoffset: 1;
+    }
+
+    5% {
+        opacity: 1;
+    }
+}
+
 @theme inline {
+    --animate-sign-drop: sign-drop 1.5s var(--ease-soft) backwards;
+    --animate-sign-sway: sign-sway 2.2s ease-in-out 0.35s;
+    --animate-sign-tick: sign-tick 0.55s var(--ease-glide) 0.8s backwards;
+    --animate-sign-turn: sign-turn 1.25s var(--ease-glide);
     --animate-waiting-dot: waiting-dot 1.2s ease-in-out infinite;
     --animate-enter-move: enter-move var(--enter-time) var(--ease-soft)
         var(--enter-wait) backwards;
@@ -225,6 +280,7 @@
         calc(var(--enter-wait) + var(--word-wait)) backwards;
     --animate-enter-dot: enter-dot var(--enter-time) var(--ease-spring)
         calc(var(--enter-wait) + 60ms) backwards;
+    --animate-enter-hold: enter-hold 2.5s;
     --animate-enter-photo: enter-photo var(--photo-time) var(--photo-ease)
         calc(var(--enter-wait) + 80ms + var(--photo-order) * var(--photo-step))
         backwards;
@@ -241,6 +297,7 @@
     --animate-enter-mark: enter-dot 500ms var(--ease-spring)
         calc(var(--enter-wait) + 700ms) backwards;
     --animate-draw-line: draw-line 1200ms var(--ease-soft) backwards;
+    --animate-late: entrance-late 0.3s 3s backwards;
     --animate-reveal: var(--reveal-name) var(--reveal-time) var(--ease-soft)
         var(--reveal-wait) backwards;
 }

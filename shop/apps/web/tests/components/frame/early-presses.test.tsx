@@ -1,0 +1,150 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import {
+    keepPresses,
+    MISSING_PART_ID,
+    PRESSES_READY,
+} from '~/components/frame/keep-presses';
+
+const LONGEST_WAIT = 20_000;
+const LONGEST_SENDING = 30_000;
+
+let listeners = new AbortController();
+const done = vi.fn();
+
+function part(markup: string): HTMLElement {
+    document.body.insertAdjacentHTML('beforeend', markup);
+    const element = document.body.lastElementChild;
+    if (!(element instanceof HTMLElement)) {
+        throw new Error('No part was made');
+    }
+    element.addEventListener('click', () => done(element.id));
+
+    return element;
+}
+
+function press(element: Element, keys: MouseEventInit = {}): MouseEvent {
+    const event = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        ...keys,
+    });
+    Object.defineProperty(event, 'isTrusted', { value: true });
+    element.dispatchEvent(event);
+
+    return event;
+}
+
+function submit(form: Element): SubmitEvent {
+    const event = new SubmitEvent('submit', {
+        bubbles: true,
+        cancelable: true,
+    });
+    form.dispatchEvent(event);
+
+    return event;
+}
+
+function makeReady(): void {
+    document.dispatchEvent(new Event(PRESSES_READY));
+    vi.advanceTimersByTime(10);
+}
+
+beforeEach(() => {
+    vi.useFakeTimers();
+    listeners = new AbortController();
+    for (const target of [window, document]) {
+        const listen = target.addEventListener.bind(target);
+        vi.spyOn(target, 'addEventListener').mockImplementation(
+            (type: string, listener: unknown, options?: unknown) => {
+                if (typeof listener === 'function') {
+                    listen(type, listener as EventListener, {
+                        ...(typeof options === 'object' ? options : {}),
+                        signal: listeners.signal,
+                    });
+                }
+            },
+        );
+    }
+    document.body.innerHTML = `<div hidden id="${MISSING_PART_ID}"><button data-close type="button">Sluiten</button></div>`;
+    keepPresses({
+        missingPartId: MISSING_PART_ID,
+        readyEvent: PRESSES_READY,
+    });
+});
+
+afterEach(() => {
+    listeners.abort();
+    vi.clearAllTimers();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    done.mockReset();
+});
+
+it('does one press once, however often it was pressed', () => {
+    const button = part('<button id="dish" type="button">Bestellen</button>');
+    press(button);
+    press(button);
+    expect(done).not.toHaveBeenCalled();
+    makeReady();
+    expect(done).toHaveBeenCalledExactlyOnceWith('dish');
+});
+
+it('counts every press on a counting button', () => {
+    const group = part(
+        '<div data-slot="button-group"><button type="button">+</button></div>',
+    );
+    const more = group.querySelector('button');
+    if (!more) {
+        throw new Error('No button was made');
+    }
+    press(more);
+    press(more);
+    press(more);
+    makeReady();
+    expect(done).toHaveBeenCalledTimes(3);
+});
+
+it('leaves a press with a key held down alone', () => {
+    part('<button type="button">Bestellen</button>');
+    const link = part('<a href="#cart" id="cart">Winkelmandje</a>');
+    press(document.querySelectorAll('button')[1] ?? link);
+    done.mockReset();
+    const event = press(link, { metaKey: true });
+    expect(event.defaultPrevented).toBe(false);
+    expect(done).toHaveBeenCalledExactlyOnceWith('cart');
+});
+
+it('follows a link after the press that came before it', () => {
+    const dish = part('<button id="dish" type="button">Bestellen</button>');
+    const link = part('<a href="#cart" id="cart">Winkelmandje</a>');
+    press(dish);
+    expect(press(link).defaultPrevented).toBe(true);
+    makeReady();
+    expect(done.mock.calls.flat()).toEqual(['dish', 'cart']);
+});
+
+it('sends a form once in 30 seconds', () => {
+    const form = part('<form action="/zoeken/" method="get"></form>');
+    expect(submit(form).defaultPrevented).toBe(false);
+    expect(submit(form).defaultPrevented).toBe(true);
+    vi.advanceTimersByTime(LONGEST_SENDING);
+    expect(submit(form).defaultPrevented).toBe(false);
+});
+
+it('says after 20 seconds without scripts that a part is missing', () => {
+    const message = document.getElementById(MISSING_PART_ID);
+    press(part('<button type="button">Bestellen</button>'));
+    vi.advanceTimersByTime(LONGEST_WAIT - 1);
+    expect(message?.hidden).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(message?.hidden).toBe(false);
+});
+
+it('says it at the first press when nobody pressed before', () => {
+    const message = document.getElementById(MISSING_PART_ID);
+    vi.advanceTimersByTime(LONGEST_WAIT);
+    expect(message?.hidden).toBe(true);
+    press(part('<button type="button">Bestellen</button>'));
+    expect(message?.hidden).toBe(false);
+});

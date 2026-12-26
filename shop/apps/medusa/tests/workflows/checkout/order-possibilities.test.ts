@@ -14,6 +14,7 @@ import {
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it, vi } from 'vitest';
 
+import { throwProblem } from '../../../src/lib/problem.ts';
 import { CHOICES_MODULE } from '../../../src/modules/choices/index.ts';
 import { COUPONS_MODULE } from '../../../src/modules/coupons/index.ts';
 import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
@@ -29,6 +30,15 @@ vi.mock('../../../src/modules/system/settings/read.ts', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),
 }));
 
+const { requireWelcomeOffer } = vi.hoisted(() => ({
+    requireWelcomeOffer: vi.fn(),
+}));
+
+vi.mock('../../../src/workflows/payments/unpaid-order.ts', () => ({
+    readOrderRecord: async () => ({ order_id: 'order_1' }),
+    requireWelcomeOffer,
+}));
+
 const DAY = '2027-01-09';
 const NOW = momentOf(DAY, '17:00');
 const TIME = {
@@ -38,10 +48,8 @@ const TIME = {
 
 const FACTS: PossibilityFacts = {
     coolingOff: CoolingOff.None,
-    now: NOW,
     openCents: 2500,
     ordering: OrderingSettings.parse({}),
-    pickedUpAt: null,
     refusal: null,
     state: OrderState.WaitingForPayment,
     withdrawalAskedAt: null,
@@ -103,20 +111,18 @@ describe('withdrawing', () => {
         coolingOff: CoolingOff.Part,
         openCents: 0,
         ordering: OrderingSettings.parse({ withdrawalEnabled: true }),
-        pickedUpAt: NOW,
         state: OrderState.PickedUp,
     };
-    const later = (days: number) =>
-        new Date(NOW.getTime() + days * 86_400_000);
 
-    it('is possible within 14 days, for sealed goods', () => {
-        expect(possibleNow(on)).toContain('withdraw');
-        expect(possibleNow({ ...on, now: later(14) })).toContain('withdraw');
-    });
+    it.each([CoolingOff.Part, CoolingOff.All])(
+        'is possible for sealed goods: %s',
+        (coolingOff) => {
+            expect(possibleNow({ ...on, coolingOff })).toContain('withdraw');
+        },
+    );
 
     it.each([
         ['off', { ordering: OrderingSettings.parse({}) }],
-        ['too late', { now: later(15) }],
         ['only fresh food', { coolingOff: CoolingOff.None }],
         ['cancelled', { state: OrderState.Cancelled }],
         ['asked before', { withdrawalAskedAt: NOW }],
@@ -281,6 +287,16 @@ describe('taking an expired order again', () => {
     ])('looks at the use of a coupon: %j', async (counts, code) => {
         const refusal = await refusalOf({ coupons }, { counts });
         expect(refusal?.code ?? null).toBe(code);
+    });
+
+    it('refuses a welcome offer that another order used', async () => {
+        requireWelcomeOffer.mockImplementationOnce(async () =>
+            throwProblem(ProblemCode.CouponUsed, { code: 'TEST' }),
+        );
+        expect(await refusalOf({ coupons })).toEqual({
+            code: ProblemCode.CouponUsed,
+            values: { code: 'TEST' },
+        });
     });
 
     const line = {

@@ -221,7 +221,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `setting` | group (unique), content, encrypted keys. Schemas in `packages/shared` |
 | `setting_version` | id (names the version in the address), group, content without keys, person, reason that the owner typed (`reason`, may be empty), time |
 | `message` | unique key, kind, channel, place, receiver, subject, person, values (encrypted, emptied after sending), state (`MessageState`), result (such as `no_address`), due at, lease until, sent at, number at the service (`service_number`), attempts, last error. Written together with the change it reports, so nothing is lost in a crash |
-| `job_run` | job, turn (unique together), started, finished, complete (yes, or stopped halfway), result, error |
+| `job_run` | job, turn (unique together), started, finished, complete (yes, or stopped halfway), result, error. Also holds the numbers of Lettermint's reports, with the job `mail-events` and the number as turn. `clean-up` removes rows after 90 days |
 | `report_file` | kind, name, type of file (`file_type`), content (encrypted), person who asked, state (`working`, `ready`, `failed`), made at, ends at (24 hours later). For report files and the order export that are made in the background (P19). Only the person who asked can open one |
 | `outside_copy` | service (`algolia`, `algolia_orders`, `google_analytics`, `merchant`, `business_profile`, `brevo`), subject, fingerprint, sent at, attempts, next attempt, failing since (`failing_since`: the first failure after the last success, for the greatest age), lease until (`lease_until`: one sender at a time), asked again (`asked_again`: a second event came while it was being sent), error. Unique per service and subject |
 | `search_word` | day, words (unique together), results, times. No visitor |
@@ -279,17 +279,19 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Points entries | As long as the account. When an order goes after 7 years they lose the link to it, so the balance stays right (FR-031) | Same |
 | Receiver in `message` and in Medusa's notification | 90 days, then emptied; key, kind and times stay with the order | Same |
 | Form requests | 1 year after closing; untouched for 1 year closes by itself | Same |
-| Internet addresses, measuring ids, Mollie messages, error data, unknown addresses, search words | 90 days | Same |
+| Internet addresses, measuring ids, Mollie messages, error data, unknown addresses, search words, runs of jobs with the numbers of Lettermint's reports (`job_run`) | 90 days | Same |
 | Print receipts | Content 90 days, the event list as long as the order | Same |
 | Telegram cards with personal data | Made anonymous 90 days after the order ended, as far as Telegram allows changing them | Same |
 | Action log | 7 years, holds no personal data | Same |
 | Used or expired links, confirmations, sessions, saved Telegram messages | 7 days, except `newsletter` links, which stay as long as their signup | Same |
 | Newsletter signups that were never confirmed | 30 days | Same |
 | Stock alerts | 30 days after sending; 1 year when never sent | Same |
-| Privacy requests | 1 year after the answer; their file 7 days | Same |
+| Privacy requests | 1 year after the answer, or 1 year after asking when never confirmed; then contact and file go. Their file 7 days | Same |
 | `message_refusal`, `blocked_address` | Stay: they hold a keyed hash only, and must keep working | |
 | Reviews | Until the customer asks to remove them | Customer or staff |
 | Carts | As long as today: `ordering.cartDays` and `ordering.cartDaysAccount` | Same |
+| Guest customers without an account, an order or a cart | After `ordering.cartDays` | Same |
+| Addresses of an order or cart that no order or cart uses any more: Medusa makes a new row at a change and leaves the old one | 1 day | Same; `erase-person` at once |
 | Accounts, saved dishes, allergens | Until the customer deletes them | Customer or staff |
 | Report files made in the background | 24 hours | Same |
 | Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |

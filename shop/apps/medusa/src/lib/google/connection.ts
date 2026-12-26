@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 import { logger } from '@medusajs/framework/logger';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { KeyedService, type KeyFault } from '@minomarkt/emails/lib/alerts';
-import { dayOf } from '@minomarkt/shared/dates';
 import {
     GooglePermission,
     GoogleSettings,
@@ -201,6 +200,13 @@ export async function endConnection(refreshToken: string): Promise<void> {
     forgetSettings(SettingGroup.Google);
 }
 
+async function nameOfConnection(): Promise<string> {
+    const token = await readKey(SettingGroup.Google, 'refreshToken');
+    return createHash('sha256')
+        .update(token.ok ? token.value : '')
+        .digest('hex');
+}
+
 export async function reportConnection(fault: KeyFault): Promise<void> {
     const service = KeyedService.Google;
     try {
@@ -211,7 +217,8 @@ export async function reportConnection(fault: KeyFault): Promise<void> {
             input: {
                 kind: AlertKind.KeysUnreadable,
                 subject: {
-                    id: `${service}:${dayOf(new Date())}`,
+                    event: `${fault}:${await nameOfConnection()}`,
+                    id: service,
                     type: 'service',
                 },
                 values: { fault, service },

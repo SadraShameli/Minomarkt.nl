@@ -3,7 +3,11 @@ import { Alert, Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { ProblemCode, type ProblemValues } from '@minomarkt/shared/problems';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { useQuery } from '@tanstack/react-query';
+import {
+    type QueryKey,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
 import { type ReactNode, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -103,8 +107,8 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
         resolver: zodResolver(schema),
     });
     const place = useMemo(
-        () => ({ group, keyStates: loaded.keys }),
-        [group, loaded.keys],
+        () => ({ facts: loaded.facts, group, keyStates: loaded.keys }),
+        [group, loaded.facts, loaded.keys],
     );
 
     async function save(
@@ -223,11 +227,18 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
     );
 }
 
+interface SettingsFormProps
+    extends Pick<LoadedFormProps, 'children' | 'group'> {
+    readonly alsoReads?: QueryKey;
+}
+
 export function SettingsForm({
+    alsoReads,
     children,
     group,
-}: Pick<LoadedFormProps, 'children' | 'group'>) {
+}: SettingsFormProps) {
     const { t } = useTranslation('settings');
+    const client = useQueryClient();
     const { data, dataUpdatedAt, isError, refetch } = useQuery({
         gcTime: 0,
         queryFn: () => readSettings(group),
@@ -248,12 +259,20 @@ export function SettingsForm({
             </Container>
         );
     }
+
+    async function readAgain(): Promise<void> {
+        await refetch();
+        if (alsoReads !== undefined) {
+            await client.invalidateQueries({ queryKey: alsoReads });
+        }
+    }
+
     return (
         <LoadedForm
             group={group}
             key={dataUpdatedAt}
             loaded={data}
-            onSaved={refetch}
+            onSaved={readAgain}
         >
             {children}
         </LoadedForm>

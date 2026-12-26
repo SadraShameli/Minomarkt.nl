@@ -1,0 +1,241 @@
+import type { Account } from '@minomarkt/shared/shapes/account';
+import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+import { DrawingName } from '~/components/drawings';
+import { Icon, IconName } from '~/components/icons';
+import { CountUp } from '~/components/motion/count-up';
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { wholeEmailWord } from '~/components/page/title-measure';
+import { amountText } from '~/lib/dutch';
+import { unbroken } from '~/lib/unbroken';
+import { cn } from '~/lib/utils';
+
+import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
+import { accountAddress, AccountSection } from '../frame/sections';
+import { pointsGoal, worthCents } from '../points/goal';
+import { PointsPizza } from './points-pizza';
+
+const TILE =
+    'group/tile relative flex gap-space-16 overflow-clip rounded-[24px] desktop:items-end desktop:rounded-[32px]';
+
+const SMALL_TILE =
+    'min-h-19 items-center bg-white px-4 py-3.5 desktop:col-span-4 desktop:min-h-50 desktop:px-8 desktop:py-7';
+
+const LARGE_TILE =
+    'min-h-[228px] items-end p-5 desktop:min-h-[360px] desktop:px-10 desktop:py-9';
+
+const SMALL_TITLE =
+    'text-[20px] leading-[1.05] tracking-[-0.02em] max-[349px]:text-[18px] desktop:text-[28px] narrow:text-[24px] [@media(min-width:801px)_and_(max-width:900px)]:text-[20px]!';
+
+const LARGE_TITLE =
+    'text-[34px] leading-[0.95] tracking-[-0.03em] desktop:text-[clamp(40px,3.9vw,56px)] [&_svg]:size-[0.62em] [&_svg]:align-baseline';
+
+const SMALL_DRAWING =
+    'h-11 flex-[0_0_58px] desktop:absolute desktop:top-7 desktop:right-7 desktop:h-22 narrow:top-5 narrow:right-5 narrow:h-16 [&_svg]:mx-auto [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-full';
+
+const POINTS_DRAWING =
+    'absolute top-[78px] -right-[88px] w-[250px] max-[380px]:top-0 max-[380px]:-right-14 max-[380px]:w-[138px] desktop:top-1/2 desktop:-right-[90px] desktop:w-[430px] desktop:-translate-y-1/2 narrow:top-[28%] narrow:w-[250px] [@media(min-width:801px)_and_(max-width:900px)]:-right-19! [@media(min-width:801px)_and_(max-width:900px)]:w-[210px]!';
+
+const SAVED_DRAWING =
+    'absolute top-1.5 -right-4 w-[122px] -rotate-13 desktop:top-1 desktop:-right-[30px] desktop:w-[264px] narrow:w-[210px] [&_svg]:h-auto [&_svg]:w-full';
+
+interface TileProps {
+    readonly bodyClass?: string;
+    readonly children: ReactNode;
+    readonly className?: string;
+    readonly counts?: boolean;
+    readonly isLarge?: boolean;
+    readonly section: AccountSection;
+    readonly text: string | null;
+    readonly title: string;
+}
+
+function TileTitle({
+    counts,
+    isLarge,
+    title,
+}: {
+    readonly counts: boolean;
+    readonly isLarge: boolean;
+    readonly title: string;
+}) {
+    const words = title.split(' ');
+    const start = words.slice(0, -1).join(' ');
+
+    return (
+        <strong
+            className={cn(
+                'block font-extrabold',
+                isLarge ? LARGE_TITLE : SMALL_TITLE,
+            )}
+        >
+            {start !== '' && (
+                <>{counts ? <CountUp>{start}</CountUp> : start} </>
+            )}
+            <span className="whitespace-nowrap">
+                {words.at(-1)}
+                <Icon
+                    className="ml-[0.3em] inline size-[0.95em] align-[-0.08em] transition-[translate] duration-450 ease-soft motion-safe:group-hover/tile:translate-x-[0.25em]"
+                    name={IconName.Arrow}
+                />
+            </span>
+        </strong>
+    );
+}
+
+function Tile({
+    bodyClass,
+    children,
+    className,
+    counts = false,
+    isLarge = false,
+    section,
+    text,
+    title,
+}: TileProps) {
+    return (
+        <Enter
+            className={cn(TILE, isLarge ? LARGE_TILE : SMALL_TILE, className)}
+            data-drawing-area=""
+            effect={EntranceEffect.Card}
+            render={<Link href={accountAddress(section)} />}
+        >
+            {children}
+            <span
+                className={cn(
+                    'relative min-w-0',
+                    !isLarge &&
+                        'desktop:mt-26 desktop:self-start narrow:mt-18',
+                    bodyClass,
+                )}
+            >
+                <TileTitle counts={counts} isLarge={isLarge} title={title} />
+                {text !== null && (
+                    <span
+                        className={cn(
+                            'mt-1 block desktop:mt-2',
+                            isLarge
+                                ? 'text-18'
+                                : 'text-[16px] desktop:text-[18px]',
+                        )}
+                    >
+                        {unbroken(wholeEmailWord(text))}
+                    </span>
+                )}
+            </span>
+        </Enter>
+    );
+}
+
+export function pointsTileText(
+    balance: number,
+    settings: PointsForSite,
+): string | null {
+    const { missing, rewardCents } = pointsGoal(balance, settings);
+    if (missing > 0 && rewardCents > 0) {
+        return `Nog ${missing} ${missing === 1 ? 'punt' : 'punten'} tot ${amountText(rewardCents)} korting`;
+    }
+    const worth = worthCents(balance, settings);
+    return worth > 0 ? `${amountText(worth)} te besteden` : null;
+}
+
+function savedText(count: number | null): string | null {
+    if (count === null) {
+        return null;
+    }
+    return count === 1
+        ? '1 opgeslagen gerecht'
+        : `${count} opgeslagen gerechten`;
+}
+
+interface TilesProps {
+    readonly addresses: number | null;
+    readonly points: Account['points'];
+    readonly pointsSettings: PointsForSite;
+    readonly savedDishes: number | null;
+}
+
+export function Tiles({
+    addresses,
+    points,
+    pointsSettings,
+    savedDishes,
+}: TilesProps) {
+    return (
+        <div className="grid gap-[11px] desktop:grid-cols-12 desktop:gap-5">
+            {points && (
+                <Tile
+                    bodyClass="max-w-[154px] desktop:max-w-[330px] narrow:max-w-none"
+                    className="bg-primary-700 text-white desktop:col-span-7 narrow:col-span-6"
+                    counts
+                    isLarge
+                    section={AccountSection.Points}
+                    text={pointsTileText(points.balance, pointsSettings)}
+                    title={`${points.balance} Mino ${points.balance === 1 ? 'Punt' : 'Punten'}`}
+                >
+                    <span aria-hidden className={POINTS_DRAWING}>
+                        <PointsPizza
+                            slices={
+                                pointsGoal(points.balance, pointsSettings)
+                                    .slices
+                            }
+                        />
+                    </span>
+                </Tile>
+            )}
+            <Tile
+                className={cn(
+                    'bg-primary-300',
+                    points
+                        ? 'desktop:col-span-5 narrow:col-span-6'
+                        : 'desktop:col-span-full',
+                )}
+                isLarge
+                section={AccountSection.Saved}
+                text={savedText(savedDishes)}
+                title="Verlanglijst"
+            >
+                <AccountDrawing
+                    className={SAVED_DRAWING}
+                    name={DrawingName.HeartPizza}
+                />
+            </Tile>
+            <Tile
+                section={AccountSection.Addresses}
+                text={addresses === null ? null : `${addresses} opgeslagen`}
+                title="Adressen"
+            >
+                <AccountDrawing
+                    className={SMALL_DRAWING}
+                    name={DrawingName.House}
+                    shadow={DrawingShadow.Small}
+                />
+            </Tile>
+            <Tile
+                section={AccountSection.Preferences}
+                text="Allergieën en afhaaltijd"
+                title="Voorkeuren"
+            >
+                <AccountDrawing
+                    className={SMALL_DRAWING}
+                    name={DrawingName.Plate}
+                    shadow={DrawingShadow.Small}
+                />
+            </Tile>
+            <Tile
+                section={AccountSection.Details}
+                text="Naam, e-mailadres en wachtwoord"
+                title="Accountdetails"
+            >
+                <AccountDrawing
+                    className={SMALL_DRAWING}
+                    name={DrawingName.Card}
+                    shadow={DrawingShadow.Small}
+                />
+            </Tile>
+        </div>
+    );
+}
