@@ -6,7 +6,12 @@ import {
 } from '@minomarkt/shared/problems';
 import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+    type QueryKey,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
+import { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -28,9 +33,11 @@ import { readSettings } from '../settings/read-settings.ts';
 
 export const CATALOGUE_KEY = ['shop', 'catalogue'] as const;
 
-const MEDUSA_KEYS = ['categories', 'product_variants', 'products'] as const;
+const MEDUSA_KEYS = ['categories', 'product_variants', PRODUCTS] as const;
 
-const CHANGE = 'change.';
+const PRODUCTS = 'products';
+
+const BODY_PARTS = ['change.', 'group.', 'term.'] as const;
 
 const Named = z.object({ id: z.string(), name: z.string() });
 
@@ -157,10 +164,41 @@ export function dishAddress(id: string) {
     return `/admin/shop/dishes/${id}` as const;
 }
 
+const MedusaProduct = z.object({ product: z.object({ id: z.string() }) });
+
+function useFollowedProduct(id: string, queryKey: QueryKey): void {
+    const queryClient = useQueryClient();
+    const readAgain = useEffectEvent(() => {
+        void queryClient.invalidateQueries(
+            { queryKey },
+            { cancelRefetch: false },
+        );
+    });
+    useEffect(
+        () =>
+            queryClient.getQueryCache().subscribe((event) => {
+                if (
+                    event.type !== 'updated' ||
+                    event.action.type !== 'success' ||
+                    event.query.queryKey[0] !== PRODUCTS
+                ) {
+                    return;
+                }
+                const read = MedusaProduct.safeParse(event.query.state.data);
+                if (read.data?.product.id === id) {
+                    readAgain();
+                }
+            }),
+        [id, queryClient],
+    );
+}
+
 export function useDish(id: string) {
+    const queryKey = [...CATALOGUE_KEY, 'dish', id];
+    useFollowedProduct(id, queryKey);
     return useQuery({
         queryFn: () => readFromShop(dishAddress(id), Dish),
-        queryKey: [...CATALOGUE_KEY, 'dish', id],
+        queryKey,
     });
 }
 
@@ -181,6 +219,8 @@ export function useTerms() {
 }
 
 export function useVersions(productId: string) {
+    const queryKey = [...CATALOGUE_KEY, 'versions', productId];
+    useFollowedProduct(productId, queryKey);
     return useQuery({
         queryFn: async () =>
             (
@@ -189,7 +229,7 @@ export function useVersions(productId: string) {
                     Versions,
                 )
             ).versions,
-        queryKey: [...CATALOGUE_KEY, 'versions', productId],
+        queryKey,
     });
 }
 
@@ -209,13 +249,16 @@ export interface WrongField {
     readonly name: string;
 }
 
+function withoutBodyPart(field: string): string {
+    const part = BODY_PARTS.find((one) => field.startsWith(one)) ?? '';
+    return field.slice(part.length);
+}
+
 export function wrongFieldsOf(problem: ShopProblem | null): WrongField[] {
     return problem?.code === ProblemCode.DetailsMissing
         ? problem.values.fields.map(({ fault, field }) => ({
               isEmpty: fault === DetailFault.Required,
-              name: field.startsWith(CHANGE)
-                  ? field.slice(CHANGE.length)
-                  : field,
+              name: withoutBodyPart(field),
           }))
         : [];
 }

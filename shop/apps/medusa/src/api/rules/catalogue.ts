@@ -29,6 +29,7 @@ export const catalogue: PartRules = {
         {
             roles: Object.values(Role),
             widgets: hide(
+                'core:MetadataSection',
                 'core:ProductMediaSection',
                 'core:ProductOptionSection',
                 'core:ProductSalesChannelSection',
