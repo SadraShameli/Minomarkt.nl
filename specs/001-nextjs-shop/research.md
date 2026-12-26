@@ -172,7 +172,7 @@ Medusa's [Algolia guide](https://docs.medusajs.com/resources/integrations/guides
 | Replacing everything without a gap | Yes. `reindex` fills a new version and then changes over | The same file |
 | The browser asks Algolia directly | Yes, with care. Each version has its own name at Algolia (`<name>_v3`), which changes with a new version. The provider gets the active name at every search and returns it in `provider_metadata.index`. P15's `readSearchList` reads it, and `GET /settings` gives it to the browser ([store-api.md](contracts/store-api.md), "Search"). The version before stays until the next build, so an open page keeps working | `@medusajs/search`, `utils/versions.js`; `search/result.d.ts` |
 
-So the provider comes before an own subscriber (C2). It replaces our own sending, comparing of fingerprints and full refresh. Dishes and packages have two definitions with the same `seed`: one for Algolia and one for PostgreSQL. Left as own code: the provider, the words, and the clicks.
+So the provider comes before an own subscriber (C2). It replaces our own sending, comparing of fingerprints and full refresh. There are two lists: `site` for Algolia, with dishes, packages, pages and articles, and `dishes` for PostgreSQL, without pages and articles. Each has its own `seed`. Left as own code: the provider, the words, and the clicks.
 
 ### Places of widgets in the dashboard
 
