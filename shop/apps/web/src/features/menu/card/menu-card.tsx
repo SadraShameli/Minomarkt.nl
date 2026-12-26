@@ -1,5 +1,6 @@
 'use client';
 
+import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
@@ -7,6 +8,7 @@ import type { MotionStyle } from '~/components/motion/timing';
 import { PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
+import { MeasureResults } from '../measure-lists';
 import { type CardCategory, type CardPanel, cardPanels } from './card-data';
 import { MenuCategory } from './menu-category';
 import { MENU_WORD_ID, MenuFilter, MenuResults } from './menu-filter';
@@ -137,6 +139,12 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
             {shown.length > 0 && (
                 <MenuSide categories={shown} guide={guide} />
             )}
+            <MeasureResults
+                filters={{ [FilterName.MenuLabel]: state.labels }}
+                results={shown
+                    .flatMap(({ dishes }) => dishes.map(({ id }) => id))
+                    .join()}
+            />
             <MenuFilter
                 onSend={() => {
                     card.current?.scrollIntoView({

@@ -139,7 +139,7 @@ The address book uses Medusa's three address workflows, with the schema of P14, 
 | --- | --- |
 | brevo | `forgetContact` of P22, before the requests; the open work for Brevo in `outside_copy` |
 | requests | `eraseRequestsOfPerson` of P22, and what is left of the signups |
-| measuring | `forgetMeasuring(scope, orderIds)` of P26: the measuring values of the orders, and the visitor token at Algolia |
+| measuring | `forgetMeasuring(scope, orderIds)` of P26: the visitor token at Algolia, and then the measuring values of the orders. Not done while Algolia does not answer; the values stay for the next start, so no other source empties them |
 | telegram | `forget-card` of P17 with these orders |
 | messages | `forgetReceiver` of P04, per address and per phone number. Also for mail at Lettermint, as far as it allows ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p04)) |
 | documents | `forgetPerson` of [P18](../018-printing/plan.md) for receipts and prints |
@@ -147,7 +147,7 @@ The address book uses Medusa's three address workflows, with the schema of P14, 
 | reviews | Found by customer and by `email_key`. Name, text, answer and `email_key` emptied, state `refused`; the dish gets fresh stars |
 | coupons | The address in a condition of `coupon_rule` becomes its `email_key`, and goes out of the note; the customer goes off `coupon_use` |
 | people | Saved dishes, links, stock alerts, and contact and file of earlier copies in `privacy_request` |
-| order_extras | Notes deleted; typed reasons of refunds and cash emptied; planned review requests stopped; measuring values, `email_key` and `phone_key` of `order_record` emptied, so a new account with the same address does not get the old orders |
+| order_extras | Notes deleted; typed reasons of refunds and cash emptied; planned review requests stopped; `email_key` and `phone_key` of `order_record` emptied, so a new account with the same address does not get the old orders |
 | orders | Directly in the tables, because `updateOrderWorkflow` refuses a cancelled order (read in `update-order.d.ts`). The contact stands in more places than the order: its addresses, the address of the fulfilment, Medusa's history of changes (`order_change_action.details`), `payment_session.context`, the note of a refund, and the cart it was made from. The country stays, for VAT |
 | account | Sessions, every sign-in identity, customer with and without an account, addresses, payer at a payment service. **`deleteCustomersWorkflow` only hides the rows**, so they are deleted after it. An identity that is also of a staff member only loses the customer |
 | traces | `confirmation`, `telegram_update`, `telegram_session`, `workflow_execution` and `search_word` that name the person, and every finished `report_file` |

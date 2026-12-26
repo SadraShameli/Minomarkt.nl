@@ -43,6 +43,7 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 11. **Given** "Ingelogd blijven", **When** the browser is closed and opened after a week, **Then** the customer is still signed in. Without it they are not.
 
 12. **Given** an account whose address was never confirmed and whose password was made in the new shop, **When** a link by mail confirms the address for the first time, **Then** that password is removed, its other sessions end, and the customer reads "Je e-mailadres is bevestigd. Kies een nieuw wachtwoord." and chooses one at once. A password that came from the old shop stays.
+13. **Given** the same account with a Google account that was connected in the new shop, **When** a link confirms the address for the first time, **Then** that connection is removed and the other sessions end. It stays when it came from the old shop, or when Google confirmed this same address at the connection.
 
 ### 2. Password (P1)
 
