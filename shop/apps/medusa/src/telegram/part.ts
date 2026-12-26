@@ -35,8 +35,17 @@ export interface ConfirmedWork {
     ) => Promise<Screen>;
 }
 
+export interface SelfConfirmingWork {
+    readonly confirm: (
+        context: ShopContext,
+        secret: string,
+        subject: string | null,
+    ) => Promise<Screen>;
+}
+
 export interface ActionHandler {
-    readonly afterConfirming?: ConfirmedWork;
+    readonly action?: StaffAction;
+    readonly afterConfirming?: ConfirmedWork | SelfConfirmingWork;
     readonly code: ActionCode;
     readonly start: (
         context: ShopContext,

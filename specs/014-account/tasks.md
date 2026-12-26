@@ -38,7 +38,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T003, P14-T004, P04-T002
   - Done when: scenarios 1.1 to 1.3 have tests, and an unknown address gives no other answer or time
-- [ ] **P14-T006** Make signing in with a password.
+- [x] **P14-T006** Make signing in with a password.
   - Files: `apps/medusa/src/workflows/account/sign-in-with-password.ts`, `sign-in-with-password.test.ts`, `apps/medusa/src/api/store/shop/account/sign-in/route.ts`
   - Holds: first `emailpass`, then `old-password`; after a good old password the new hash is saved and the old identity removed, in one workflow with undo; the two limits count only wrong tries, once per try; spaces at both ends of a password are taken off here and when a password is chosen, as WordPress does, so an old habit keeps working
   - Lines: Passwords, FR-028
@@ -122,7 +122,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T005, P14-T006, P14-T017, P05-T006
   - Done when: every state of the table "Sign in" can be seen, and nothing typed is lost after a refusal
-- [ ] **P14-T019** Build the page after a link.
+- [x] **P14-T019** Build the page after a link.
   - Files: `apps/web/src/features/account/link/link-page.tsx`, `link-cookie.ts`, `actions.ts`, `link-cookie.test.ts`, `apps/web/src/app/(site)/account/link/page.tsx`, `apps/web/src/app/(site)/account/link/open/route.ts`
   - Holds: the code from the address into the cookie `__Host-mino_account_link` and on to a clean address, for the names `mino_auth`, `mino_email_link` and `mino_email_undo` of new and old mails; `no-referrer`, no cache; one page for the kinds sign in, new account, new address, undo and privacy; block `signup-01` for a new account
   - Lines: FR-028
@@ -134,7 +134,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T008, P14-T017
   - Done when: an old link from WordPress shows the form with the reason, and a password manager offers to save the new password with the right address
-- [ ] **P14-T021** Build going to Google and coming back.
+- [x] **P14-T021** Build going to Google and coming back.
   - Files: `apps/web/src/features/account/google/google-button.tsx`, `actions.ts`, `state-cookie.ts`, `state-cookie.test.ts`, `apps/web/src/app/(site)/account/google/route.ts`
   - Holds: Google's own rules for the look of the button in our style, with the logo `google-colors` of P05; the state in the cookie `__Host-mino_google_state` for 20 minutes, compared at return; no measuring on this address; back to the right page with the text
   - Lines: FR-028
@@ -172,7 +172,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T017, P11-T015
   - Done when: search, kind and page work together and stay after a reload
-- [ ] **P14-T027** Build the details page.
+- [x] **P14-T027** Build the details page.
   - Files: `apps/web/src/features/account/details/details-form.tsx`, `password-form.tsx`, `google-connection.tsx`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/bewerken/page.tsx`
   - Holds: the parts of the table "Details", also "Wachtwoord vergeten? Stuur een link per e-mail" under the three password fields; the sign of the owner of the form; keeping what was typed
   - Lines: FR-028, FR-029
@@ -184,13 +184,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Address of a customer; Address by postcode; FR-029
   - Waits for: P14-T015, P14-T017
   - Done when: scenarios 6.1 to 6.4 are tests or can be seen, and the form works when the search is down
-- [ ] **P14-T029** Build the preferences.
+- [x] **P14-T029** Build the preferences.
   - Files: `apps/web/src/features/account/preferences/preferences-page.tsx`, `messages.tsx`, `pickup-time.tsx`, `actions.ts`, `apps/web/src/app/(site)/account/voorkeuren/page.tsx`
   - Holds: allergens from `features/dish` (P11) with their consent; the three switches; the preferred time
   - Lines: Preferred pickup time in the account, chosen beforehand at the checkout; FR-029
   - Waits for: P14-T012, P14-T017, P11-T033, P22-T013
   - Done when: every answer of the newsletter can be seen, and the choices are right after a reload
-- [ ] **P14-T030** [P] Build ordering again on the site.
+- [x] **P14-T030** [P] Build ordering again on the site.
   - Files: `apps/web/src/features/order-again/order-again-button.tsx`, `index.ts`, `actions.ts`, `result-messages.ts`, `result-messages.test.ts`, `apps/web/src/app/(site)/account/opnieuw/route.ts`
   - Holds: `OrderAgainButton` for the account and the private page; the address for mails; the origin `reorder_link` for an order from a link; the messages stay until they are closed; then the cart
   - Lines: FR-029
@@ -202,7 +202,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T016, P14-T017
   - Done when: both requests show that a mail is on its way, and the details page has a place for this part
-- [ ] **P14-T032** Make the page block and the door of this feature.
+- [x] **P14-T032** Make the page block and the door of this feature.
   - Files: `apps/web/src/blocks/account-dashboard/config.ts`, `account-dashboard.tsx`, `apps/web/src/features/account/index.ts`
   - Holds: the page `account` of Payload gives the block; fields Heading, Intro tekst and Anchor; the block only places the feature; `index.ts` gives `AccountFrame`, `SignInCard`, `HeaderAccount` and `accountAddress`
   - Lines: Account dashboard

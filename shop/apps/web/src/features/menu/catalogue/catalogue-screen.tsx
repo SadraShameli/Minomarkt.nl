@@ -1,5 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import type { ReactNode } from 'react';
 
 import { type DrawingName, DRAWINGS } from '~/components/drawings';
@@ -18,6 +19,7 @@ import { unbroken } from '~/lib/unbroken';
 import { readSettings, readStatus } from '~/server/shop';
 
 import { DishPhoto } from '../dish-photo';
+import { MeasureResults } from '../measure-lists';
 import { PackageTone } from '../package-card';
 import { PackageRow } from '../package-row';
 import { PHOTO_SIZES } from '../photo-sizes';
@@ -50,6 +52,7 @@ import type { CatalogueView } from './read-catalogue';
 import {
     addressOfSelection,
     type CataloguePlace,
+    LABEL_PLACES,
     PlaceKind,
 } from './selection';
 
@@ -332,6 +335,18 @@ export async function CatalogueScreen({
                     )}
                     {children}
                 </Panels>
+                <MeasureResults
+                    filters={{
+                        [FilterName.ProductAllergens]: selection.allergens,
+                        [FilterName.ProductCategory]: selection.categories,
+                        [FilterName.ProductIngredients]:
+                            selection.ingredients,
+                        [FilterName.ProductLabels]: selection.labels.map(
+                            (label) => LABEL_PLACES[label].address,
+                        ),
+                    }}
+                    results={slice.dishes.map(({ id }) => id).join()}
+                />
                 <CartLinkBar />
                 <CatalogueBar
                     drawing={

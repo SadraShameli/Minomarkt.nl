@@ -52,6 +52,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Switch a dish or choice on or off | `availability.set` | Staff | No | `POST /availability` | `set-availability` | Yes | P10 |
 | Empty the caches | `system.refresh` | Owner | Yes | `POST /system/refresh` | `refresh-site` | Yes | P28 |
 | Restart the programs, for a key that counts only then | `system.restart` | Owner | Yes | `POST /system/restart` | `restart` | No | P28 |
+| Run one job once, also while all jobs are stopped | `job.run` | Owner | Yes | None: the command `jobs run` | None | No | P28 |
 | Refresh the Telegram command list | `telegram.commands` | Owner | No | `POST /telegram/commands` | `telegram-setup` | Yes | P17 |
 | Refresh the Telegram connection | `telegram.connect` | Owner | No | `POST /telegram/connect` | `telegram-setup` | Yes | P17 |
 | Make a coupon, change it, switch it on again | `coupon.make` | Owner | Yes | `POST /coupons`, `/coupons/:id` | `save-coupon` | Yes, making | P21 |

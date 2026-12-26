@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { LinkKind } from '@minomarkt/shared/values/people';
 import {
     afterAll,
@@ -104,6 +106,28 @@ describe('a password through a link', () => {
                 }),
             ).toMatchObject({ answer: { code: 'link_used' } });
         }
+    });
+
+    it.each([
+        ['removes', false],
+        ['keeps', true],
+    ])('%s Google when the address was proven before: %s', async (_, isProven) => {
+        const number = randomUUID();
+        await accounts.people.changeProfile(customerId, {
+            confirmed_email: isProven ? email : null,
+        });
+        await accounts.addPassword(email, customerId, OLD_PASSWORD);
+        await accounts.addGoogle(newAddress(), number, customerId);
+        const { status } = await accounts.post('account/password/set', {
+            code: await makeCode(),
+            password: NEW,
+        });
+        expect(status).toBe(200);
+        expect(await accounts.providersOf(customerId)).toEqual([
+            `emailpass:${email}`,
+            ...(isProven ? [`google:${number}`] : []),
+        ]);
+        expect((await signIn(NEW)).status).toBe(200);
     });
 
     it('is refused when too short, and the link still works', async () => {

@@ -4,13 +4,16 @@ import {
     createContext,
     type ReactNode,
     useContext,
+    useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 
 import { DISHES_ANCHOR } from '~/components/frame/bar-rules';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { ListStep, useList } from '~/components/page/list';
+import { measureTypedWord } from '~/features/measuring';
 
 import {
     type CategoryGroup,
@@ -57,10 +60,18 @@ export function CatalogueWishProvider({
 }: CatalogueWishProviderProps) {
     const { asked, move } = useList();
     const [isFilterOpen, setFilterOpen] = useState(false);
+    const measuredWord = useRef(selection.word);
     const wished = useMemo(
         () => (asked === null ? selection : selectionAt(asked, book)),
         [asked, book, selection],
     );
+
+    useEffect(() => {
+        if (measuredWord.current !== selection.word) {
+            measuredWord.current = selection.word;
+            measureTypedWord(selection.word);
+        }
+    }, [selection.word]);
 
     return (
         <WishContext

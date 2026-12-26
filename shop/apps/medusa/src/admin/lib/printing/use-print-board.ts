@@ -1,0 +1,48 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+
+import type { PrintBoard } from '../../../workflows/printing/read/board-shape.ts';
+import {
+    BoardFault,
+    forgetShownRequests,
+    PRINT_KEYS,
+    readPrintBoard,
+} from './api.ts';
+
+const ASK_EVERY_MS = 5000;
+
+export function usePrintBoard() {
+    const client = useQueryClient();
+    const [now, setNow] = useState(() => new Date());
+    const { data, dataUpdatedAt, error, isFetching, refetch } = useQuery({
+        queryFn: () =>
+            readPrintBoard(
+                client.getQueryData<PrintBoard>(PRINT_KEYS.board) !== undefined,
+            ),
+        queryKey: PRINT_KEYS.board,
+        refetchInterval: ASK_EVERY_MS,
+        retry: false,
+    });
+
+    useEffect(() => {
+        if (data) {
+            forgetShownRequests(data);
+        }
+    }, [data]);
+
+    useEffect(() => {
+        const timer = setInterval(() => setNow(new Date()), ASK_EVERY_MS);
+        return () => clearInterval(timer);
+    }, []);
+
+    const elapsed = Math.max(0, now.getTime() - dataUpdatedAt);
+    return {
+        board: data,
+        isFetching,
+        isOld: error !== null,
+        isSessionOver: error instanceof BoardFault && error.isSessionOver,
+        now: data ? new Date(new Date(data.now).getTime() + elapsed) : now,
+        readAt: new Date(dataUpdatedAt),
+        refetch,
+    };
+}

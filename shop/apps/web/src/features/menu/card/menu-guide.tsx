@@ -17,6 +17,7 @@ import {
 } from '../catalogue/gliding';
 import { showInside } from '../show-inside';
 import type { CardCategory } from './card-data';
+import { CALM_FADE } from './use-calm-change';
 import type { MenuGuideState } from './use-menu-guide';
 
 interface GuideProps {
@@ -142,6 +143,7 @@ export function MenuGuide({
                     className={cn(
                         'no-scrollbar flex min-w-0 snap-x snap-mandatory scroll-pl-1 gap-1 overflow-x-auto overscroll-x-contain py-2 pr-space-20 pl-1 desktop:scroll-pl-0 desktop:pr-gutter desktop:pl-0',
                         GLIDE_AREA,
+                        CALM_FADE,
                     )}
                     ref={row}
                 >
@@ -187,7 +189,14 @@ export function MenuSide({ categories, guide }: GuideProps) {
                     className="flex min-h-0 flex-auto flex-col rounded-corner-14"
                     render={<nav />}
                 >
-                    <ul className={cn('grid gap-[3px]', GLIDE_AREA)} ref={rows}>
+                    <ul
+                        className={cn(
+                            'grid gap-[3px]',
+                            GLIDE_AREA,
+                            CALM_FADE,
+                        )}
+                        ref={rows}
+                    >
                         {categories.map((category) => (
                             <li key={category.id}>
                                 <GuideLink

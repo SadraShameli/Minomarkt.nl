@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, type PanInfo } from 'motion/react';
+import { motion } from 'motion/react';
 import { useRef, useState } from 'react';
 
 import { EntranceEffect, play } from '~/components/motion/effects';
@@ -16,18 +16,12 @@ import { cn } from '~/lib/utils';
 
 import { PanelTitle } from './panel-title';
 import type { ShownQuote } from './quotes-of';
+import { followFinger, isSwiped } from './swipe';
 
 const NAMES = {
     next: 'Volgende beoordeling',
     previous: 'Vorige beoordeling',
 };
-
-const SWIPE = {
-    enoughOfWidth: 0.2,
-    fast: 450,
-    most: 24,
-    softness: 90,
-} as const;
 
 const PHOTO_SHAPE = 1.5;
 const PHOTO_SIZES = '(max-width: 50em) 156px, min(40vw - 54px, 518px)';
@@ -40,22 +34,6 @@ const FOLLOWS_FINGER =
 
 const PHOTO =
     'relative col-start-2 row-start-2 size-[90px] overflow-clip rounded-[19px] [--framed-photo:clamp(190px,min(31vw,100svh-440px),440px)] desktop:row-span-full desktop:h-(--framed-photo) desktop:w-[min(100%,var(--framed-photo)*1.5)] desktop:self-center desktop:justify-self-end desktop:rounded-[44px]';
-
-function followFinger(distance: number): number {
-    return (
-        Math.sign(distance) *
-        SWIPE.most *
-        (1 - Math.exp(-Math.abs(distance) / SWIPE.softness))
-    );
-}
-
-function isSwiped({ offset, velocity }: PanInfo, width: number): boolean {
-    return (
-        Math.abs(offset.x) > width * SWIPE.enoughOfWidth ||
-        (Math.abs(velocity.x) > SWIPE.fast &&
-            Math.sign(velocity.x) === Math.sign(offset.x))
-    );
-}
 
 function moveIn(item: Element | undefined): void {
     if (!item || hasReducedMotion()) {
