@@ -184,7 +184,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a row works with finger, trackpad, buttons and keyboard, and never loops
   - Tests: `tests/e2e/design-base/moving-row.spec.ts`: buttons at both ends, focus on a card out of view
 
-- [ ] **P05-T021 [P] Lists**
+- [x] **P05-T021 [P] Lists**
   - Files: `apps/web/src/components/page/list-bar.tsx`, `list-status.tsx`, `list-empty.tsx`, `pager.tsx`, `apps/web/src/app/(site)/onderdelen/examples/lists.tsx`
   - Does: the bar with search word and choices as a normal GET form that also works without scripts, the number found as a status, "Wis filters", the empty state, and pages with room for a phone, all by the table "Lists" of the plan; a choice that leads to nothing is grey and cannot be chosen
   - Lines: `SC-013`
