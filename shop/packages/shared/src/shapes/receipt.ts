@@ -39,6 +39,7 @@ export type DocumentReference = z.infer<typeof DocumentReference>;
 
 export const Seller = z.object({
     name: z.string(),
+    legalName: z.string().nullable(),
     street: z.string(),
     postcode: z.string(),
     city: z.string(),

@@ -51,6 +51,7 @@ export type AcceptedPayment =
     (typeof AcceptedPayment)[keyof typeof AcceptedPayment];
 
 export const CompanyForSite = z.object({
+    legalName: z.string(),
     logo: Photo.nullable(),
     phone: z.string(),
     email: z.string(),
