@@ -16,11 +16,33 @@ import { environment } from '~/environment';
 const LARGEST_FILE_MEGABYTES = 20;
 const LARGEST_FILE_BYTES = LARGEST_FILE_MEGABYTES * 1024 * 1024;
 
+const TO_STAFF_ADDRESS = '/content/admin/to-staff-address#ToStaffAddress';
+
 const source = path.dirname(fileURLToPath(import.meta.url));
 
 export default buildConfig({
     admin: {
         avatar: 'default',
+        components: {
+            logout: { Button: '/content/admin/leave#Leave' },
+            views: {
+                inactivity: {
+                    Component: TO_STAFF_ADDRESS,
+                    exact: true,
+                    path: '/logout-inactivity',
+                },
+                login: {
+                    Component: TO_STAFF_ADDRESS,
+                    exact: true,
+                    path: '/login',
+                },
+                logout: {
+                    Component: '/content/admin/leave#Leave',
+                    exact: true,
+                    path: '/logout',
+                },
+            },
+        },
         dateFormat: 'd MMMM yyyy HH:mm',
         importMap: { baseDir: source },
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },
