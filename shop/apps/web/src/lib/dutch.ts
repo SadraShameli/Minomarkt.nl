@@ -1,11 +1,12 @@
 import { tz } from '@date-fns/tz';
 import { momentOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
-import type { Cents, Moment } from '@minomarkt/shared/shapes/basics';
+import type { Cents, Day, Moment } from '@minomarkt/shared/shapes/basics';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { format } from 'date-fns';
 import { nl } from 'date-fns/locale';
 
 const CENTS_IN_EURO = 100;
+const NOON = '12:00';
 
 const euros = new Intl.NumberFormat('nl-NL', {
     currency: 'EUR',
@@ -33,4 +34,16 @@ export function pickupText({ day, end, start }: ChosenTime): string {
 
 export function dateText(moment: Moment): string {
     return format(moment, 'd MMMM yyyy', inShop);
+}
+
+export function preorderDayText(day: Day): string {
+    return format(momentOf(day, NOON), 'EEEE d MMMM', inShop);
+}
+
+export function startText({ day, start }: ChosenTime): string {
+    return format(momentOf(day, start), "EEEE d MMMM '·' HH:mm", inShop);
+}
+
+export function dayInYearText(day: Day): string {
+    return format(momentOf(day, NOON), 'd MMMM yyyy', inShop);
 }

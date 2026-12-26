@@ -81,7 +81,7 @@ describe('the addresses of coupons', () => {
         ['list', GET, StaffAction.CouponMake],
         ['one', GET_ONE, StaffAction.CouponMake],
         ['stop', STOP, StaffAction.CouponStop],
-        ['delete', DELETE, StaffAction.CouponStop],
+        ['delete', DELETE, StaffAction.CouponRemove],
     ])('ask who it is: %s', async (_name, handler, action) => {
         await ask(handler);
         expect(calls.requireStaff).toHaveBeenCalledWith({}, undefined, action);

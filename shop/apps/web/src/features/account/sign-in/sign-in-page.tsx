@@ -1,27 +1,45 @@
 import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import {
+    type AccountPlace,
+    GooglePurpose,
+} from '@minomarkt/shared/shapes/sign-in';
 
 import { readSettings } from '~/server/shop';
 
+import { GoogleButton } from '../google/google-button';
 import { AuthFrame } from './auth-frame';
 import { SignInColumn } from './sign-in-column';
 
 interface SignInPageProps {
     readonly address?: string;
-    readonly hasEnded: boolean;
+    readonly heading?: string;
+    readonly intro?: string;
+    readonly notice?: string;
     readonly returnTo: AccountPlace;
 }
 
 export async function SignInPage(props: SignInPageProps) {
     const settings = await readSettings();
+    const hasGoogle =
+        !isProblem(settings) && settings.google.customerClientId !== '';
 
     return (
         <AuthFrame
             showsPoints={!isProblem(settings) && settings.points.enabled}
         >
-            <SignInColumn {...props} />
+            <SignInColumn
+                {...props}
+                googleButton={
+                    hasGoogle && (
+                        <GoogleButton
+                            purpose={GooglePurpose.SignIn}
+                            returnTo={props.returnTo}
+                        />
+                    )
+                }
+            />
         </AuthFrame>
     );
 }

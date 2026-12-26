@@ -132,6 +132,7 @@ const chatAlerts = {
     [AlertKind.ChatRenumbered]: on,
     [AlertKind.DishNoVat]: on,
     [AlertKind.PreorderNoLimit]: on,
+    [AlertKind.PublishRefused]: on,
     [AlertKind.KeysUnreadable]: on,
     [AlertKind.MailboxConfirm]: off,
     [AlertKind.MailboxChanged]: off,

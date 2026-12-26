@@ -45,6 +45,7 @@ describe('alerts about dishes', () => {
             AlertKind.PreorderNoLimit,
             'Vul bij het gerecht in hoeveel je er kunt maken.',
         ],
+        [AlertKind.PublishRefused, 'Er ontbreekt nog: een prijs.'],
     ])('%s says where to fill it in, without a sound', (kind, words) => {
         const { buttons, text } = writtenAlert(kind);
         expect(text).toContain(DISH);

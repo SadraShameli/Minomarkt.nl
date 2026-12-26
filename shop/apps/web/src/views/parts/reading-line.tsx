@@ -2,7 +2,7 @@
 
 import { type RefObject, useEffect, useRef } from 'react';
 
-export const READING_TEXT_MARK = 'data-reading-text';
+import { READING_TEXT_MARK } from './reading-mark';
 
 const EYES = 0.6;
 const LAST_SCREEN = 0.3;

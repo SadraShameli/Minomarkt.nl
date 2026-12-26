@@ -1,6 +1,12 @@
 'use client';
 
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+    type ReactNode,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import { DrawingName, DRAWINGS } from '~/components/drawings';
 import { hasReducedMotion } from '~/components/motion/reduced';
@@ -81,7 +87,7 @@ export function UnderDome({
         return () => view.disconnect();
     }, []);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (cover !== Cover.Lifting || !dish.current || !dome.current) {
             return undefined;
         }

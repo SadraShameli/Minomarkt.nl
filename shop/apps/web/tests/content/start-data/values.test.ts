@@ -96,6 +96,16 @@ describe('the values of a block', () => {
         });
     });
 
+    it('tell what has no field inside a row', async () => {
+        const fields: Field[] = [
+            { fields: [TITLE], name: 'parts', type: 'array' },
+        ];
+        const parts = [{ title: 'Een', word: 'a' }, { word: 'b' }];
+        await expect(fill(fields, { parts }, finder)).resolves.toMatchObject({
+            left: ['parts.word'],
+        });
+    });
+
     it('know other names and tell what has no field', async () => {
         const fields: Field[] = [{ name: 'showMap', type: 'checkbox' }];
         await expect(

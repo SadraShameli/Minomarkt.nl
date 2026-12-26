@@ -20,18 +20,16 @@ interface AuthFrameProps {
 
 export function AuthFrame({ children, showsPoints }: AuthFrameProps) {
     return (
-        <main>
-            <Panels className={ACCOUNT_ROOM}>
-                <Panel className={OPENING} tone={PanelTone.Sand}>
-                    <TurningDrawing className={PIZZA} isBeside>
-                        <AccountPizza />
-                    </TurningDrawing>
-                    <div className="relative desktop:max-w-(--beside-column)">
-                        {children}
-                    </div>
-                </Panel>
-                <Benefits showsPoints={showsPoints} />
-            </Panels>
-        </main>
+        <Panels className={ACCOUNT_ROOM}>
+            <Panel className={OPENING} tone={PanelTone.Sand}>
+                <TurningDrawing className={PIZZA} isBeside>
+                    <AccountPizza />
+                </TurningDrawing>
+                <div className="relative desktop:max-w-(--beside-column)">
+                    {children}
+                </div>
+            </Panel>
+            <Benefits showsPoints={showsPoints} />
+        </Panels>
     );
 }

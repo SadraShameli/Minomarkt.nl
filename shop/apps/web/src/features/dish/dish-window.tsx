@@ -11,6 +11,7 @@ import {
     DishNotices,
     DishPhoto,
     DishPrice,
+    MeasureViewedDish,
     PHOTO_SIZES,
     PriceLook,
     SaveDish,
@@ -55,6 +56,7 @@ export function DishWindow({
                 </div>
             }
         >
+            <MeasureViewedDish dish={dish} />
             <OrderWindowHead
                 smallPhoto={
                     <>

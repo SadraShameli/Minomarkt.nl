@@ -60,9 +60,14 @@ function PasswordSaved() {
 interface PasswordColumnProps {
     readonly email: string | null;
     readonly reason: string | null;
+    readonly undone: string | null;
 }
 
-export function PasswordColumn({ email, reason }: PasswordColumnProps) {
+export function PasswordColumn({
+    email,
+    reason,
+    undone,
+}: PasswordColumnProps) {
     const [deadLink, setDeadLink] = useState(reason);
     const [step, setStep] = useState<PasswordStep>(
         email === null ? PasswordStep.Ask : PasswordStep.New,
@@ -81,6 +86,10 @@ export function PasswordColumn({ email, reason }: PasswordColumnProps) {
                 {step === PasswordStep.New && (
                     <NewPasswordForm
                         email={email ?? ''}
+                        introduction={
+                            undone ??
+                            'Kies een nieuw wachtwoord voor je account.'
+                        }
                         onDeadLink={(text) => {
                             setDeadLink(text);
                             setStep(PasswordStep.Ask);

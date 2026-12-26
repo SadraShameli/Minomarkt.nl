@@ -20,5 +20,9 @@ export default async function ArticlePage({
     if (article === null) {
         notFound();
     }
-    return <ArticleView article={article} searchParams={searchParams} />;
+    return (
+        <main>
+            <ArticleView article={article} searchParams={searchParams} />
+        </main>
+    );
 }

@@ -16,7 +16,7 @@ import {
 import type { FunctionTime } from '@minomarkt/observing/profile';
 import { z } from 'zod';
 
-import { readEnvironment } from '../environment.ts';
+import { readMeasuringPlace } from '../workflows/running/measuring-place.ts';
 import {
     compareAddresses,
     compareFunctions,
@@ -102,11 +102,11 @@ export function readWishes({ values }: Command): MeasuringWishes {
 }
 
 function readPlace(): MeasuringPlace {
-    const { MEASUREMENTS_FOLDER, REDIS_URL } = readEnvironment();
-    if (MEASUREMENTS_FOLDER === undefined) {
+    const place = readMeasuringPlace();
+    if (place === null) {
         throw new Error('MEASUREMENTS_FOLDER is missing');
     }
-    return { folder: MEASUREMENTS_FOLDER, redis: REDIS_URL };
+    return place;
 }
 
 async function readName(

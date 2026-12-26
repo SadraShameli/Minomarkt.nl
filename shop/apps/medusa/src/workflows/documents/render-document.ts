@@ -96,7 +96,7 @@ const OPEN: readonly OrderState[] = [
     OrderState.Ready,
 ];
 
-async function askRender(
+export async function askRender(
     path: 'image' | 'pdf',
     body: Readonly<Record<string, unknown>>,
 ): Promise<Buffer> {
@@ -111,7 +111,9 @@ async function askRender(
         signal: AbortSignal.timeout(RENDER_WAITS_MS),
     });
     if (!response.ok) {
-        throw new Error(`The render service answered ${response.status}.`);
+        throw new Error(`The render service answered ${response.status}.`, {
+            cause: response.status,
+        });
     }
     return Buffer.from(await response.arrayBuffer());
 }

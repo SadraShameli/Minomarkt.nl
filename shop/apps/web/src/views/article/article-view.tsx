@@ -6,11 +6,7 @@ import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import {
-    BreadcrumbKind,
-    breadcrumbOf,
-    type Crumb,
-} from '~/features/findability';
+import { BreadcrumbKind } from '~/features/findability';
 import { dateText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import {
@@ -25,6 +21,7 @@ import { readMenu, readSettings } from '~/server/shop';
 import { ArticleCards } from '../parts/article-card';
 import { changedOn, readingTime } from '../parts/article-facts';
 import { readCards } from '../parts/read-cards';
+import { crumbOf, readTrail } from '../parts/read-trail';
 import { ReadingLine } from '../parts/reading-line';
 import type { SearchParams } from '../types';
 import { articleDishes } from './article-dishes';
@@ -47,28 +44,15 @@ const RELATED_TITLE =
 
 const RELATED_LIST = 'desktop:max-xl:[&_article:nth-child(3)]:hidden';
 
-const ORDER_PAGE: Crumb = { address: '/producten/', name: 'Eten bestellen' };
+const ORDER_PAGE = '/producten/';
 
-function crumbFrom(
-    page: { readonly address: string | null; readonly name: string } | null,
-): Crumb | null {
-    return page?.address ? { address: page.address, name: page.name } : null;
-}
-
-async function readTrail({ address, title }: Article) {
-    const { articles, order } = await readPageLinks();
-    const { links } = breadcrumbOf(
-        {
-            articlesPage: crumbFrom(articles),
-            current: { address, name: title },
-            kind: BreadcrumbKind.Article,
-        },
-        crumbFrom(order) ?? ORDER_PAGE,
-    );
-    return links.map((link) => ({
-        title: link.name,
-        url: link.address ?? undefined,
-    }));
+async function readArticleTrail({ address, title }: Article) {
+    const { articles } = await readPageLinks();
+    return readTrail({
+        articlesPage: crumbOf(articles),
+        current: { address, name: title },
+        kind: BreadcrumbKind.Article,
+    });
 }
 
 async function readInvitation(
@@ -80,7 +64,7 @@ async function readInvitation(
     return (
         cateringInvitation(id, page?.needsPassword === false ? page : null) ??
         orderInvitation(
-            order?.address ?? ORDER_PAGE.address,
+            order?.address ?? ORDER_PAGE,
             settings.company.address,
         )
     );
@@ -145,7 +129,7 @@ export async function ArticleView({
     const { photo, title } = article;
     const [menu, trail, related] = await Promise.all([
         readMenu(),
-        readTrail(article),
+        readArticleTrail(article),
         readArticles().then((articles) =>
             readCards(relatedArticles(article, articles)),
         ),
