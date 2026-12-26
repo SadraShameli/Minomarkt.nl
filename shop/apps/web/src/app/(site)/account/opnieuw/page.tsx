@@ -8,7 +8,7 @@ import { OrderAgainFromLink } from '~/features/order-again';
 const Parameter = { Key: 'key', Order: 'order' } as const;
 
 export const metadata: Metadata = {
-    referrer: 'no-referrer',
+    referrer: 'strict-origin',
     title: 'Opnieuw bestellen',
 };
 

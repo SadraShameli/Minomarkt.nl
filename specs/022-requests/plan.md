@@ -203,7 +203,7 @@ New requests appear by themselves through `useLive` (P04). Staff who are not the
 
 The first attempt runs right after the form, within the same request and at most 5 seconds, so the visitor reads the real result. The job `newsletter-signups` takes at most 50 that are due, every 5 minutes.
 
-**The link.** `/?mino_nieuwsbrief=<code>`, as in the mails that are out now. `proxy.ts` sends it to the page `/nieuwsbrief/bevestigd/`. The code is stored as a hash in `one_time_link`, with the signup or the customer as subject. It has no end of its own and may be clicked again: the state decides what the page says. The page has `noindex`, `no-referrer`, is never cached and loads no measuring. `confirm-signup` puts the address on the list, sets `accepted`, switches the account's newsletter on with the time of consent, and removes an older refusal.
+**The link.** `/?mino_nieuwsbrief=<code>`, as in the mails that are out now. `proxy.ts` sends it to the page `/nieuwsbrief/bevestigd/`. The code is stored as a hash in `one_time_link`, with the signup or the customer as subject. It has no end of its own and may be clicked again: the state decides what the page says. The page has `noindex`, the referrer rule `strict-origin` (with `no-referrer` a form without scripts sends no origin, and Next.js refuses it), is never cached and loads no measuring. `confirm-signup` puts the address on the list, sets `accepted`, switches the account's newsletter on with the time of consent, and removes an older refusal.
 
 | Result | Page |
 | --- | --- |
