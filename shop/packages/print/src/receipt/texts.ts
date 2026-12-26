@@ -21,6 +21,7 @@ export const RECEIPT_TEXTS = {
     date: 'Datum',
     deposit: 'Statiegeld',
     discount: 'Korting',
+    erased: 'Verwijderd',
     itemHeading: 'Item',
     kvk: 'KvK',
     legalName: 'Bedrijfsnaam',

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     amountsOfRefund,
+    forgetPersonOf,
     withoutPerson,
 } from '../../src/receipt/build-receipt.ts';
 import {
@@ -145,6 +146,19 @@ describe('a receipt', () => {
         expect(receipt.customer).toBeNull();
         expect(receipt.data.note).toBe('');
         expect(valueOf(receipt.data.rows, 'Klant')).toBeUndefined();
+    });
+});
+
+describe('a receipt of which the person was erased', () => {
+    it('keeps the dishes and amounts', () => {
+        const receipt = inventReceipt(
+            inventOrder([SOUP], { note: 'Zonder ui' }),
+        );
+        const erased = forgetPersonOf(receipt);
+        expect(JSON.stringify(erased)).not.toMatch(/Sam|\+316|ui"/);
+        expect(valueOf(erased.data.rows, 'Klant')).toBe('Verwijderd');
+        expect(erased.lines).toEqual(receipt.lines);
+        expect(erased.rates).toEqual(receipt.rates);
     });
 });
 

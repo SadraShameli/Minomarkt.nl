@@ -239,3 +239,13 @@ export function buildReceipt(
 export function withoutPerson(receipt: Receipt): Receipt {
     return finishReceipt({ ...receipt, customer: null, note: '' });
 }
+
+export function forgetPersonOf(receipt: Receipt): Receipt {
+    const erased = RECEIPT_TEXTS.erased;
+    return finishReceipt({
+        ...receipt,
+        customer:
+            receipt.customer === null ? null : { name: erased, phone: erased },
+        note: '',
+    });
+}
