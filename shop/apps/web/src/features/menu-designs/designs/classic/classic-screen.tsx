@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
@@ -6,7 +8,7 @@ import { BoardFooter } from '../../kit/board-footer';
 import { Legend } from '../../kit/items';
 import type { Business } from '../../menu/business';
 import { BlockView, type ClassicValues } from './block-view';
-import { COLUMNS, continuedKey, type ScreenColumns } from './flow';
+import { COLUMNS, type ScreenColumns } from './flow';
 
 const SIDE_ROOM = 56;
 const TOP_ROOM = 56;
@@ -41,19 +43,25 @@ export function ClassicScreen({
     const style: MotionStyle = { '--kit-scale': String(scale) };
 
     return (
-        <div
-            className="relative flex size-full flex-col bg-kit-ground bg-cover bg-center bg-blend-screen in-data-[screen-theme=dark]:bg-blend-normal in-data-[screen-theme=dark]:before:absolute in-data-[screen-theme=dark]:before:inset-0 in-data-[screen-theme=dark]:before:bg-kit-ground in-data-[screen-theme=dark]:before:opacity-94"
-            style={{
-                backgroundImage: picture
-                    ? `url("${encodeURI(picture.address)}")`
-                    : undefined,
-            }}
-        >
+        <div className="relative isolate flex size-full flex-col bg-kit-ground">
+            {picture && (
+                <>
+                    <Image
+                        alt=""
+                        className="object-cover mix-blend-screen in-data-[screen-theme=dark]:mix-blend-normal"
+                        fill
+                        loading="eager"
+                        sizes={`${SCREEN_FORMATS.tv.widthPx}px`}
+                        src={picture.address}
+                    />
+                    <div
+                        aria-hidden
+                        className="absolute inset-0 hidden bg-kit-ground opacity-94 in-data-[screen-theme=dark]:block"
+                    />
+                </>
+            )}
             <div
-                className={cn(
-                    'relative flex min-h-0 flex-1',
-                    SCALED_SIDE_PRICE,
-                )}
+                className={cn('relative flex min-h-0 flex-1', SCALED_SIDE_PRICE)}
                 style={{
                     ...style,
                     gap: COLUMN_GAP,
@@ -66,15 +74,11 @@ export function ClassicScreen({
                         data-slot="classic-column"
                         key={place}
                     >
-                        {column.map(({ block, gap }) => (
+                        {column.map(({ block, gap }, index) => (
                             <BlockView
                                 block={block}
                                 gap={gap}
-                                key={
-                                    'item' in block
-                                        ? `${block.category.id}|${block.item.id}`
-                                        : `${block.kind}|${'columns' in block ? continuedKey(block) : block.category.id}`
-                                }
+                                key={index}
                                 values={values}
                             />
                         ))}

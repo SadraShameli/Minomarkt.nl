@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 import type { classicSettings } from '~/content/designs/classic';
 import { cn } from '~/lib/utils';
 
@@ -22,6 +24,8 @@ interface DishProps {
     readonly values: ClassicValues;
 }
 
+const PHOTO_SIZES = '640px';
+
 const PRICE =
     'w-[calc(66*var(--kit-unit))] text-right text-[length:calc(20*var(--kit-unit))] font-bold whitespace-nowrap text-kit-heading tabular-nums';
 
@@ -35,10 +39,13 @@ function Heading({
     return (
         <div className="flex flex-col gap-[calc(14*var(--kit-unit))]">
             {values.classic_show_images && image && (
-                <div className="aspect-4/3 w-full overflow-hidden rounded-[16px]">
-                    <img
+                <div className="relative aspect-4/3 w-full overflow-hidden rounded-[16px]">
+                    <Image
                         alt={image.alternativeText}
-                        className="size-full object-cover"
+                        className="object-cover"
+                        fill
+                        loading="eager"
+                        sizes={PHOTO_SIZES}
                         src={image.address}
                     />
                 </div>

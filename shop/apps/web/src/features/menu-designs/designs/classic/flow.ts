@@ -196,7 +196,11 @@ export function flowBlocks(
             }
             return;
         }
-        place(block, column.length === 0 ? 0 : gapBefore(block) * scale, height);
+        place(
+            block,
+            column.length === 0 ? 0 : gapBefore(block) * scale,
+            height,
+        );
     });
 
     return Array.from(
