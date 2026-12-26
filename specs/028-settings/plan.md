@@ -48,7 +48,7 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `scripts/shop.ts`, `scripts/shop-runner/` | The runner |
 | `scripts/shop/` | One file per command, found by its name. `mails.ts` in it is P20's |
 | `shop/apps/web/src/content/tools/` | `legal-texts.ts`, `photos.ts` |
-| `shop/tests/browser/settings/` | Browser tests |
+| `shop/tests/e2e/settings/` | Browser tests |
 
 **Asked from the lead**: the scripts `shop` in `shop/package.json` (`medusa exec ./src/scripts/shop.ts`), and `content:upgrade`, `content:legal` and `content:photos` in `shop/apps/web/package.json`.
 

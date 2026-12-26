@@ -44,7 +44,7 @@ api/rules/google.ts             P03 made it empty for this part
 admin/components/google/        connection.tsx, menu-preview.tsx
 admin/i18n/google.ts
 shop/apps/web/src/app/internal/menu-book/route.ts
-shop/tests/browser/google/
+shop/tests/e2e/google/
 ```
 
 **The lead's work** (L008): `google-auth-library` in the Medusa app, exact, and nothing else.

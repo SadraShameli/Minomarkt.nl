@@ -1,10 +1,13 @@
 {
     "name": "@minomarkt/medusa",
+    "version": "0.1.0",
     "private": true,
+    "description": "The shop system: Medusa, its worker and the staff dashboard.",
     "scripts": {
         "build": "bun --bun medusa build",
         "dev": "bun --bun medusa develop",
-        "start": "bun --bun medusa start"
+        "start": "bun --bun medusa start",
+        "typecheck": "bun check"
     },
     "dependencies": {
         "@date-fns/tz": "catalog:",

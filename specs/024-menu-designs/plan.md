@@ -15,7 +15,7 @@ research.md, section 3, decided it: the current designs and their React code sta
 | Packages | `qrcode` 1.5.4, `react-zoom-pan-pinch` 4.4.0, fflate 0.8.4, nuqs 2.10.3, as in [research.md](../001-nextjs-shop/research.md), section 5 |
 | Data | `GET /menu` and settings through `server/shop.ts`; designs through `server/content.ts` |
 | Files | `puppeteer-core` in `apps/render` (P01) |
-| Tests | Vitest for data, columns, names and the download; `tests/browser/menu-designs/`. Written, not run |
+| Tests | Vitest for data, columns, names and the download; `tests/e2e/menu-designs/`. Written, not run |
 
 ## Constitution check
 
@@ -34,8 +34,8 @@ research.md, section 3, decided it: the current designs and their React code sta
 apps/web/src/
 ├── content/designs/              classic.ts, creme.ts, trifold.ts, table.ts, grillmenu.ts, menucard.ts
 ├── content/start-data/050-menu-designs.ts
-├── blocks/menu-book/             config.ts, MenuBook.tsx, menu-settings.ts, sections.ts
-├── blocks/menu-board/            config.ts, MenuBoard.tsx
+├── blocks/menu-book/             config.ts, menu-book.tsx, menu-settings.ts, sections.ts
+├── blocks/menu-board/            config.ts, menu-board.tsx
 ├── features/menu-designs/
 │   ├── index.ts
 │   ├── words.ts                  the 110 words
@@ -49,7 +49,7 @@ apps/web/src/
 │   └── designs.css
 ├── app/internal/menu-designs/    layout.tsx without the frame, [design]/page.tsx: the page the render service opens
 └── app/(site)/menu-bestanden/[file]/route.ts       gives a file to the browser
-tests/browser/menu-designs/
+tests/e2e/menu-designs/
 ```
 
 `features/menu-designs` is used only through its `index.ts`.

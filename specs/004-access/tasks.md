@@ -123,15 +123,15 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group H: Browser tests
 
-- [ ] **P03-T024** [P] **Signing in and roles.** `shop/tests/browser/access/sign-in.spec.ts`: first sign-in with set-up, sign-in with code and with a recovery code, removal and change of role at the next click, refused page for staff, hidden menu items, content admin in the same and in another browser.
+- [ ] **P03-T024** [P] **Signing in and roles.** `shop/tests/e2e/access/sign-in.spec.ts`: first sign-in with set-up, sign-in with code and with a recovery code, removal and change of role at the next click, refused page for staff, hidden menu items, content admin in the same and in another browser.
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T013 to P03-T018
   - Done when: story 1 of the spec is followed step by step
-- [ ] **P03-T025** [P] **Confirm and limits.** `shop/tests/browser/access/confirm.spec.ts`, `limits.spec.ts`: confirm, press twice, cancel, expire; six wrong passwords; the sentence a customer reads.
+- [ ] **P03-T025** [P] **Confirm and limits.** `shop/tests/e2e/access/confirm.spec.ts`, `limits.spec.ts`: confirm, press twice, cancel, expire; six wrong passwords; the sentence a customer reads.
   - Lines: FR-040, FR-067
   - Waits for: P03-T010, P03-T013
   - Done when: stories 2 and 3 are followed step by step
-- [ ] **P03-T026** [P] **Closed addresses.** `shop/tests/browser/access/closed.spec.ts`: calls every address of the closed lists as nobody, customer, staff and owner; Telegram and printer proofs; `/static`, `/store`, `/internal`, `/hooks` and `/health` on the staff address; a request from outside that brings its own `x-site-key` and `x-visitor-ip` on a machine address; Medusa's own exports and imports.
+- [ ] **P03-T026** [P] **Closed addresses.** `shop/tests/e2e/access/closed.spec.ts`: calls every address of the closed lists as nobody, customer, staff and owner; Telegram and printer proofs; `/static`, `/store`, `/internal`, `/hooks` and `/health` on the staff address; a request from outside that brings its own `x-site-key` and `x-visitor-ip` on a machine address; Medusa's own exports and imports.
   - Lines: FR-069
   - Waits for: P03-T007, P03-T019, P03-T020
   - Done when: story 4 and part 12 of the final round are covered

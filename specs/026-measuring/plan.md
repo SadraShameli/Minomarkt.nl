@@ -65,7 +65,7 @@ apps/medusa/src/outside-copies/             google_analytics.ts, algolia_orders.
 apps/medusa/src/subscribers/google-analytics/   placed.ts, picked-up.ts
 apps/medusa/src/subscribers/algolia-events/     received.ts
 docs/measuring.md
-tests/browser/measuring/
+tests/e2e/measuring/
 ```
 
 ## The choice

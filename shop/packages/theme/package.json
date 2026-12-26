@@ -1,9 +1,14 @@
 {
     "name": "@minomarkt/theme",
+    "version": "0.1.0",
     "private": true,
     "type": "module",
+    "description": "The Tailwind theme and the fonts.",
     "exports": {
         ".": "./src/index.ts"
+    },
+    "scripts": {
+        "typecheck": "bun check"
     },
     "dependencies": {
         "tailwindcss": "catalog:",

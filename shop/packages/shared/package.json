@@ -1,9 +1,14 @@
 {
     "name": "@minomarkt/shared",
+    "version": "0.1.0",
     "private": true,
     "type": "module",
+    "description": "Fixed values, shapes, settings and limits of the whole shop.",
     "exports": {
         "./*": "./src/*.ts"
+    },
+    "scripts": {
+        "typecheck": "bun check"
     },
     "dependencies": {
         "@date-fns/tz": "catalog:",

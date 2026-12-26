@@ -109,7 +109,7 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `features/order-again/` | The button and its messages. Apart, because both the account and the order page (P13) use it, and the account uses the order page's parts |
 | `app/(site)/account/` | Pages of the table below |
 | `blocks/account-dashboard/` | Block with the fields Heading and Intro tekst |
-| `tests/browser/account/` in `shop/` | Browser tests |
+| `tests/e2e/account/` in `shop/` | Browser tests |
 
 | Address | Page |
 | --- | --- |
@@ -238,7 +238,7 @@ The old shop kept no consent. The list moves with an empty time and keeps warnin
 
 ## Tests
 
-Unit tests stand next to the code. Workflows are tested against a started Medusa. Browser tests are in `shop/tests/browser/account/`. Nobody runs them before the final round (C6).
+Unit tests stand next to the code. Workflows are tested against a started Medusa. Browser tests are in `shop/tests/e2e/account/`. Nobody runs them before the final round (C6).
 
 Google's addresses are fixed inside Medusa's provider, so no pretend Google can take their place. The tests give the workflow a ready answer of the auth module, and cover every rule after it. In the final round the lead signs in once with a real Google account, by hand. Mails are read from the local mail screen of P01 and P04.
 

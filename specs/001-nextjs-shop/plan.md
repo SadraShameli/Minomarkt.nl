@@ -20,7 +20,7 @@ One site for customers (Next.js, with Payload for the pages inside it) and one s
 
 **Storage**: PostgreSQL 18 with two databases, `medusa` and `payload`. Redis 8 for events, workflows, locks, sessions and limits; it saves to disk and never throws work away. Photos on a lasting disk. Only Medusa writes the first database, only Payload the second. See [data-model.md](data-model.md).
 
-**Testing**: new unit tests next to the code, tests of modules and workflows against a started Medusa, both with Vitest, browser tests with Playwright and axe, load with k6. All run once at the end ([quickstart.md](quickstart.md)).
+**Testing**: new unit tests in the `tests/` folder of the app or package, tests of modules and workflows against a started Medusa, both with Vitest, browser tests with Playwright and axe, load with k6. All run once at the end ([quickstart.md](quickstart.md)).
 
 **Runs on**: Dokploy, six containers, and a seventh, `step`, only during a release. Browsers: the last two versions of Chrome, Safari, Firefox and Edge, and Safari on iOS from version 17.
 
@@ -201,7 +201,7 @@ F3, F10 and F11 run next to F2 to F9. The second reading starts when F7 is done;
 | Migrations | Each Medusa module has its own, made by the part that owns the tables. Payload's are made once by the lead, when all fields are merged; locally Payload makes the tables itself |
 | Lists instead of shared files | Commands, dashboard pages, page blocks, jobs, mail templates and settings are each one file in a folder, so adding one changes no other file |
 | Contracts first | A change to a contract is made in the document, announced, and applied everywhere in the same merge |
-| Tests with the code | Unit tests next to it, browser tests in the part's own folder. Written, not run |
+| Tests with the code | Unit tests in `tests/` of the same app or package, browser tests in the part's own folder. Written, not run |
 | Merging | The lead reads every branch and merges it into `nextjs-shop-build` as soon as it is read; a wait is met there. From there it goes to `nextjs-shop`, for the first time after the last reading of the money part (P02-T062) |
 
 ## Requirements and their home

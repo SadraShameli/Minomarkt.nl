@@ -49,7 +49,7 @@ apps/web/src/
 │   └── newsletter-result.tsx       the page after the link
 ├── app/(site)/nieuwsbrief/bevestigd/page.tsx
 ├── app/api/requests/challenge/route.ts, start/route.ts
-└── blocks/form/                    config.ts, Form.tsx, portions.tsx
+└── blocks/form/                    config.ts, form.tsx, portions.tsx
 apps/medusa/src/
 ├── workflows/requests/             take-request.ts, handle-request.ts, judge.ts, repeat.ts,
 │                                   read-requests.ts, person-requests.ts, mails.ts
@@ -65,7 +65,7 @@ apps/medusa/src/
 ├── api/wp-json/mino/v1/newsletter/brevo/route.ts
 ├── api/rules/requests.ts           P03 made it empty for this part
 └── admin/routes/aanvragen/         page.tsx, [id]/page.tsx, parts/, and i18n/requests.ts
-tests/browser/requests/
+tests/e2e/requests/
 ```
 
 **The lead's work** (L008, L010, L011): in `proxy.ts` the way from `/?mino_nieuwsbrief=` to the page of the result; in `slots.tsx` the line for `newsletterForm`; `altcha` and `altcha-lib` in the two apps; the secret for ALTCHA in the environment.

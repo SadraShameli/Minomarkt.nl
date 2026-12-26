@@ -19,6 +19,10 @@ Every agent that writes code for the new shop reads this file first, then the fi
 7. No comments in any file. Names explain the code. No `any`, fixed values as `as const` or enums, colours only from the theme, never red, Dutch texts with "je".
 8. Simple code: no dead code, no options that nobody uses, no second way for the same thing.
 
+## Names that changed after the tasks were written
+
+The tasks sometimes say that a test stands "next to" its code, or name it there. **No test stands in `src/`.** `apps/medusa/src/lib/locks.test.ts` becomes `apps/medusa/tests/lib/locks.test.ts`, and `packages/money/src/divide.test.ts` becomes `packages/money/tests/divide.test.ts`. Every file name is kebab-case, also of a component: `photo.tsx` exports `Photo`. This is how the owner's other projects do it (C40).
+
 ## While you work
 
 - Change only the files that your tasks name. `package.json` (except where your task names it), `bun.lock`, `medusa-config.ts`, `proxy.ts`, `next.config.ts`, `turbo.json` and the other files under "Files with one owner" in [roadmap.md](roadmap.md) are changed by their owner. Put the exact lines you need in your report.

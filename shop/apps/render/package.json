@@ -1,10 +1,13 @@
 {
     "name": "@minomarkt/render",
+    "version": "0.1.0",
     "private": true,
     "type": "module",
+    "description": "Makes PDF files and images from pages of the shop.",
     "scripts": {
         "dev": "bun --watch src/server.ts",
-        "start": "bun src/server.ts"
+        "start": "bun src/server.ts",
+        "typecheck": "bun check"
     },
     "dependencies": {
         "@minomarkt/observing": "workspace:*",

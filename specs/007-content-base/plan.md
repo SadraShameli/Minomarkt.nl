@@ -50,13 +50,13 @@ shop/apps/web/src/
 │   └── start-data/      loaders for invented content
 ├── server/              shop.ts, content.ts, session.ts, cache-names.ts, photo.ts, preview.ts,
 │                        page-password.ts
-├── components/photo/    Photo.tsx
+├── components/photo/    photo.tsx
 └── app/                 (payload)/, staff/, internal/, (site)/voorbeeld/
 shop/apps/medusa/src/
 ├── api/internal/photos/, api/admin/shop/photos/, api/rules/content.ts
 ├── workflows/content/       replace-photo.ts, photo-use.ts
 └── subscribers/site/        refresh.ts
-shop/tests/browser/content/
+shop/tests/e2e/content/
 ```
 
 ## Decisions

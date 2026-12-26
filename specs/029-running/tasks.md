@@ -163,13 +163,13 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 ## Test systems and the guide
 
 - [ ] **P29-T024** [P] Prove that test systems reach nobody.
-  - Files: `tests/medusa/running/test-mode.test.ts`, `tests/browser/running/test-mode.spec.ts`
+  - Files: `tests/integration/running/test-mode.test.ts`, `tests/e2e/running/test-mode.spec.ts`
   - Holds: one case for Mollie, Lettermint, Bird, Telegram, Brevo, Google, Merchant Center, Algolia, Tag Manager and robots, each with live keys in the settings and the mode `test`; also Postcode.eu, Sentry and Clarity, which get nothing in `test` except the question whether a key works
   - Lines: FR-086
   - Waits for: P01-T004, P01-T017, P01-T018, P02-T057, P04-T013, P15-T009, P17-T004, P22-T010, P26-T016, P27-T001
   - Done when: a new provider without a case makes this test red
 - [ ] **P29-T025** [P] Write the browser and module tests of this part.
-  - Files: `tests/medusa/running/{clean-up,shop-state,after-restore}.test.ts`, `tests/browser/running/{shop-check,errors}.spec.ts`
+  - Files: `tests/integration/running/{clean-up,shop-state,after-restore}.test.ts`, `tests/e2e/running/{shop-check,errors}.spec.ts`
   - Lines: FR-071, FR-083, FR-084
   - Waits for: P29-T008, P29-T011, P29-T012, P29-T013, P29-T019, P29-T020
   - Done when: scenarios 1, 5 to 8, 13 and 14 of the spec each have a test

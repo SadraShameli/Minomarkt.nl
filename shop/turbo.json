@@ -27,6 +27,12 @@
         "start": {
             "cache": false,
             "persistent": true
+        },
+        "typecheck": {
+            "dependsOn": [
+                "make-files",
+                "^make-files"
+            ]
         }
     }
 }

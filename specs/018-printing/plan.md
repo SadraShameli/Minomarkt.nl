@@ -57,7 +57,7 @@ apps/medusa/src/
 apps/web/src/
 ├── features/receipt/            index.ts, receipt-links.tsx
 └── app/(site)/afrekenen/order-received/[number]/bon/route.ts
-tests/browser/printing/
+tests/e2e/printing/
 ```
 
 `orders/[id]/receipt` and `orders/[id]/invoice` belong to this part; the rest of `orders/[id]` belongs to P16.

@@ -105,7 +105,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: FR-065
   - Waits for: P04-T009, P03-T004, P03-T005
   - Done when: P16, P18 and P22 can use `useLive` without own connections, and only ids go over it
-  - Tests: `route.test.ts` (no session, removed person, closed page cleans up), browser test `tests/browser/messages-base/live.spec.ts` with two dashboards
+  - Tests: `route.test.ts` (no session, removed person, closed page cleans up), browser test `tests/e2e/messages-base/live.spec.ts` with two dashboards
 
 - [ ] **P04-T012 [P] Messages for "Status" and for an order**
   - Files: `apps/medusa/src/workflows/messages/message-overview.ts`
@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the local shop starts, and an invented order gives a mail in the pretend mail service
 
 - [ ] **P04-T014 Browser test of the road and own reading**
-  - Files: `tests/browser/messages-base/queue.spec.ts`
+  - Files: `tests/e2e/messages-base/queue.spec.ts`
   - Does: writes the test "guest without an address: the SMS is queued" and "the mail service is down: ordering goes on, the message waits and is shown". Then reads all files of this part against the contract and the spec, and fixes what is found
   - Lines: FR-065
   - Waits for: P04-T001 to P04-T013, P04-T015

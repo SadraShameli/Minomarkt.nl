@@ -52,7 +52,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Done when: refusing and accepting look equal and take one click, nothing is chosen beforehand, a card without a choice asks for one, and no main button is covered
   - Tests: `cards.test.tsx`, `use-place.test.ts`
 - [ ] **P26-T007 [P] Blocks of the cookie page**
-  - Files: `apps/web/src/features/consent/switches.tsx`, `apps/web/src/features/consent/cookie-table.tsx`, `apps/web/src/blocks/consent-switches/config.ts`, `apps/web/src/blocks/consent-switches/ConsentSwitches.tsx`, `apps/web/src/blocks/cookie-list/config.ts`, `apps/web/src/blocks/cookie-list/CookieList.tsx`
+  - Files: `apps/web/src/features/consent/switches.tsx`, `apps/web/src/features/consent/cookie-table.tsx`, `apps/web/src/blocks/consent-switches/config.ts`, `apps/web/src/blocks/consent-switches/consent-switches.tsx`, `apps/web/src/blocks/cookie-list/config.ts`, `apps/web/src/blocks/cookie-list/cookie-list.tsx`
   - Does: both blocks with only the field Anker, the switches with their explanation and small movement, the first choice for both kinds together, the list that folds open per service, the sentence for a browser without scripts, the anchor `toestemming`
   - Lines: `Consent switches`; `Cookie list`; `The list of cookies per service, with purpose and period`
   - Waits for: P01-T006; P02-T002; P05-T006; P06-T011; P26-T005
@@ -100,7 +100,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 ## Group D: The map
 
 - [ ] **P26-T013 [P] The map and its block**
-  - Files: `apps/web/src/components/map/shop-map.tsx`, `map-waiting.tsx`, `map-colors.ts`, `pin.tsx` in the same folder, `apps/web/src/blocks/google-map/config.ts`, `apps/web/src/blocks/google-map/GoogleMap.tsx`
+  - Files: `apps/web/src/components/map/shop-map.tsx`, `map-waiting.tsx`, `map-colors.ts`, `pin.tsx` in the same folder, `apps/web/src/blocks/google-map/config.ts`, `apps/web/src/blocks/google-map/google-map.tsx`
   - Does: waiting picture, button, loading near the screen, colours from the theme, pin, place by id or coordinates, 15 seconds at most, `showMissingPart` of P05 when its file cannot be loaded, route link; the block with Anker, its two fields and seven switches. The fields go through `forPages` of P23-T038
   - Lines: `Google map`; `Marketing: Google Maps (or with its own button), Google customer reviews`; `FR-061`
   - Waits for: P01-T006; P02-T002; P05-T009, T010; P06-T011; P26-T005
@@ -154,7 +154,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002
   - Done when: someone who never saw the container can check it line by line, and both shares of SC-011 come out of the same steps
 - [ ] **P26-T020 Browser tests**
-  - Files: `tests/browser/measuring/consent.spec.ts`, `tests/browser/measuring/events.spec.ts`, `tests/browser/measuring/map.spec.ts`, `tests/browser/measuring/cookies.spec.ts`
+  - Files: `tests/e2e/measuring/consent.spec.ts`, `tests/e2e/measuring/events.spec.ts`, `tests/e2e/measuring/map.spec.ts`, `tests/e2e/measuring/cookies.spec.ts`
   - Does: every scenario of the spec with a pretend Google, Microsoft and Algolia that write down each request: what loads per choice, every event with its details from a visit that uses the whole shop, page views with filters, private pages, the cookies and storage met against the list, and what Mollie's card fields store in Mollie's test mode
   - Lines: `FR-061`; `Functional: Shop, sign-in, page cache, Google sign-in, Mollie`; `Google map`; `Consent switches`; `Cookie list`
   - Waits for: P01-T006, T018; P02-T002; P26-T002, T003, T006, T007, T010 to T013, T016 to T018

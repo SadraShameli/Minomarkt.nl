@@ -28,7 +28,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `words.test.ts`: filling in, singular and plural; `design-fields.test.ts`: empty text, toggle never set, dish that is gone, wrong value
 
 - [ ] **P24-T002 [P] Block Menu book**
-  - Files: `apps/web/src/blocks/menu-book/config.ts`, `MenuBook.tsx`, `menu-settings.ts`, `sections.ts`
+  - Files: `apps/web/src/blocks/menu-book/config.ts`, `menu-book.tsx`, `menu-settings.ts`, `sections.ts`
   - Does: the ten fields of the plan, "Anchor" among them, with their conditions and today's help texts, turned into the settings of `MenuCard`; the list of sections for the header by the same rule of P11, which fills the place `menuSections`
   - Lines: `Menu book`
   - Waits for: P11-T026, P11-T029
@@ -200,7 +200,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 ## Joining and checking
 
 - [ ] **P24-T023 Block Menu board**
-  - Files: `apps/web/src/blocks/menu-board/config.ts`, `MenuBoard.tsx`, `apps/web/src/features/menu-designs/board/board-page.tsx`
+  - Files: `apps/web/src/blocks/menu-board/config.ts`, `menu-board.tsx`, `apps/web/src/features/menu-designs/board/board-page.tsx`
   - Does: the field "Anchor", and the whole page: opening with drawing and the sentence of today, board, receipt beside it, waiting shapes, fault with "Opnieuw proberen", no published design, other blocks below, P05's `NoOrderBar`, `noindex` as today through P25
   - Lines: `Menu board`, `Light and dark choice on the menu board`
   - Waits for: P24-T017, P24-T018, P24-T019, P24-T022
@@ -214,7 +214,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: `bun run local` shows every state of the board without the owner's data
 
 - [ ] **P24-T025 Browser tests**
-  - Files: `tests/browser/menu-designs/board.spec.ts`, `files.spec.ts`, `menu-book.spec.ts`
+  - Files: `tests/e2e/menu-designs/board.spec.ts`, `files.spec.ts`, `menu-book.spec.ts`
   - Does: stories 1 to 5 on phone and computer: groups, swipe, viewer, light and dark, receipt, one file, bundle with its content, stop, failed photo, changed price, settings; accessibility tool of P05
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`, `own settings and downloads as image PDF or bundle`, `Menu board`, `Menu book`, `Light and dark choice on the menu board`
   - Waits for: P24-T002, P24-T023, P24-T024

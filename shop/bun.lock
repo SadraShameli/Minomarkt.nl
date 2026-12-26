@@ -29,6 +29,7 @@
     },
     "apps/medusa": {
       "name": "@minomarkt/medusa",
+      "version": "0.1.0",
       "dependencies": {
         "@date-fns/tz": "catalog:",
         "@getbrevo/brevo": "6.5.0",
@@ -84,6 +85,7 @@
     },
     "apps/render": {
       "name": "@minomarkt/render",
+      "version": "0.1.0",
       "dependencies": {
         "@minomarkt/observing": "workspace:*",
         "@minomarkt/shared": "workspace:*",
@@ -98,6 +100,7 @@
     },
     "apps/web": {
       "name": "@minomarkt/web",
+      "version": "0.1.0",
       "dependencies": {
         "@base-ui/react": "1.10.0",
         "@date-fns/tz": "catalog:",
@@ -173,6 +176,7 @@
     },
     "packages/connector": {
       "name": "@minomarkt/connector",
+      "version": "0.1.0",
       "dependencies": {
         "@minomarkt/print": "workspace:*",
         "@napi-rs/keyring": "2.1.3",
@@ -187,6 +191,7 @@
     },
     "packages/emails": {
       "name": "@minomarkt/emails",
+      "version": "0.1.0",
       "dependencies": {
         "@date-fns/tz": "catalog:",
         "@minomarkt/money": "workspace:*",
@@ -207,6 +212,7 @@
     },
     "packages/money": {
       "name": "@minomarkt/money",
+      "version": "0.1.0",
       "dependencies": {
         "@minomarkt/shared": "workspace:*",
         "zod": "catalog:",
@@ -218,6 +224,7 @@
     },
     "packages/observing": {
       "name": "@minomarkt/observing",
+      "version": "0.1.0",
       "dependencies": {
         "@minomarkt/shared": "workspace:*",
         "@sentry/bun": "catalog:",
@@ -230,6 +237,7 @@
     },
     "packages/print": {
       "name": "@minomarkt/print",
+      "version": "0.1.0",
       "dependencies": {
         "@minomarkt/money": "workspace:*",
         "@minomarkt/shared": "workspace:*",
@@ -250,6 +258,7 @@
     },
     "packages/shared": {
       "name": "@minomarkt/shared",
+      "version": "0.1.0",
       "dependencies": {
         "@date-fns/tz": "catalog:",
         "date-fns": "catalog:",
@@ -263,6 +272,7 @@
     },
     "packages/theme": {
       "name": "@minomarkt/theme",
+      "version": "0.1.0",
       "dependencies": {
         "tailwindcss": "catalog:",
         "tw-animate-css": "catalog:",

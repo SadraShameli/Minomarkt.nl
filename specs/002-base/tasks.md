@@ -96,17 +96,17 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 ## Tests and the final round
 
 - [ ] **P01-T017** [P] Set up the unit and module tests.
-  - Files: `vitest.config.ts`, `tests/medusa/start.ts`
-  - Holds: unit tests next to the code; tests of modules and workflows against a started Medusa with an own empty database, as research.md chose; `happy-dom` and `@testing-library/react` for the `.test.tsx` files, whose lines in `package.json` the lead adds (L008)
+  - Files: `vitest.config.ts`, `tests/integration/start.ts`
+  - Holds: unit tests in `tests/` of each app and package (shop/CLAUDE.md, "Tests"); tests of modules and workflows against a started Medusa with an own empty database, as research.md chose; `happy-dom` and `@testing-library/react` for the `.test.tsx` files, whose lines in `package.json` the lead adds (L008)
   - Lines: FR-089
   - Waits for: P01-T003
   - Done when: a part can add a `.test.ts` file without touching this setup
 - [ ] **P01-T018** [P] Set up the browser tests.
-  - Files: `tests/browser/playwright.config.ts`, `tests/browser/fixtures/{shop,staff,mollie,messages}.ts`, `tests/browser/pages/README.md`, `tests/flows.ts`
+  - Files: `tests/e2e/playwright.config.ts`, `tests/e2e/fixtures/{shop,staff,mollie,messages}.ts`, `tests/e2e/pages/README.md`, `tests/flows.ts`
   - Holds: phone and computer, Chromium and WebKit; the 14 flows of quickstart.md as a typed list, each with the part that writes it; nothing outside this computer is called except Mollie in test mode
   - Lines: FR-089
   - Waits for: P01-T003
-  - Done when: each part has its own folder in `tests/browser/`, and shared steps stand in `pages/` and `fixtures/`
+  - Done when: each part has its own folder in `tests/e2e/`, and shared steps stand in `pages/` and `fixtures/`
 - [ ] **P01-T019** [P] Set up the load test.
   - Files: `tests/load/shop.js`, `tests/load/README.md`
   - Holds: the shared base for k6: the address and the site key of the local shop, 50 people who start at the same moment, how a run ends red, and where each part puts its script. The script that orders, with the counts of SC-006, is P02-T060

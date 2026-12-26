@@ -25,14 +25,14 @@ For everyone who writes code in this folder. Inside `shop/` this file wins over 
 
 | What | Rule | Example |
 | --- | --- | --- |
-| Files and folders | kebab-case, English. Paths in a plan or contract win, such as `<Name>.tsx` of a block | `place-order.ts` |
+| Files and folders | kebab-case, English. Paths in a plan or contract win, such as `<name>.tsx` of a block | `place-order.ts` |
 | Addresses customers or staff see | Dutch | `app/(site)/pakketten/`, `admin/routes/afhalen/` |
 | Exports | Named. A default export only where the framework asks for it | |
 | Components, types, `as const` objects | PascalCase | `OrderState` |
 | Functions, hooks, values | camelCase; `read...` only reads, `use...` is a hook unless a contract names it otherwise | `readBoard` |
 | Fixed maps and limits | Capitals | `ORDER_STEPS` |
 | Tables and columns | snake_case, exactly as in [data-model.md](../specs/001-nextjs-shop/data-model.md) | `email_key` |
-| Tests | Next to the code | `divide.test.ts` |
+| Tests | In `tests/` of the app or package, under the same path as in `src/` | `packages/money/tests/divide.test.ts` |
 
 ### Imports
 
@@ -91,7 +91,7 @@ Read "Rules for every workflow" in [workflows.md](../specs/001-nextjs-shop/contr
 | --- | --- |
 | **Page** `app/(site)/<dutch-address>/page.tsx` | Thin: reads through `server/`, places a feature or view. Server Component unless it needs the browser |
 | **Feature** `features/<name>/` | Components in the folder, `server/` for its Server Actions and calls to `server/shop.ts`, `index.ts` with only what others may use |
-| **Block** `blocks/<name>/` | `config.ts` with Payload's fields and `<Name>.tsx`, which gets `{ block, page, place }`. A block that is a screen only places its feature |
+| **Block** `blocks/<name>/` | `config.ts` with Payload's fields and `<name>.tsx`, which gets `{ block, page, place }`. A block that is a screen only places its feature |
 | **View** `views/<name>/` | The own design of a known page (P23) |
 | **Content** `content/{collections,globals,plugins,designs}/<name>.ts` | One file each. `make-lists.ts` finds it; never edit a made list |
 | **Components** | `components/ui/` holds only shadcn parts. `components/<name>/` holds what more than one feature uses |
@@ -110,7 +110,7 @@ Read "Rules for every workflow" in [workflows.md](../specs/001-nextjs-shop/contr
 - **Never red**, also not for errors, warnings or removing. Error and warning text is `primary-700`. A bin button stays `primary-950`, without another colour on hover or focus.
 - Order for a part: shadcn block, shadcn component, components together, established library, own component with a written reason. Install with `bunx shadcn@4.24.1 add <name>`; P05 has installed the usual ones. Classes are joined with `cn`.
 - Phone first, WCAG 2.2 AA, and calm with reduced motion. Which colours may stand on each other: [plan of P05](../specs/006-design-base/plan.md#colours-together).
-- Icons from `components/icons`, photos through `components/photo/Photo.tsx`, drawings from `components/drawings`. A dish photo is never called a photo from the kitchen.
+- Icons from `components/icons`, photos through `components/photo/photo.tsx`, drawings from `components/drawings`. A dish photo is never called a photo from the kitchen.
 
 ## Money, time and people
 
@@ -132,9 +132,9 @@ Read "Rules for every workflow" in [workflows.md](../specs/001-nextjs-shop/contr
 
 | Kind | Place |
 | --- | --- |
-| Unit, Vitest | Next to the code: `<name>.test.ts`, `.test.tsx` |
-| Modules and workflows against a started Medusa | Where your plan says, with the start of `tests/medusa/` |
-| Browser, Playwright | `tests/browser/<part>/`; shared steps in `pages/` and `fixtures/` |
+| Unit, Vitest | `tests/` of the app or package, with the path of the code under `src/`: `apps/medusa/src/lib/locks.ts` is tested in `apps/medusa/tests/lib/locks.test.ts`. A screen part ends in `.test.tsx` and gets happy-dom |
+| Modules and workflows against a started Medusa | Where your plan says, with the start of `tests/integration/` |
+| Browser, Playwright | `tests/e2e/<part>/`; shared steps in `pages/` and `fixtures/` |
 | Load, k6 | `tests/load/` |
 
 Test our own rules, not Medusa, Payload or a library. Report them as "written, not run".

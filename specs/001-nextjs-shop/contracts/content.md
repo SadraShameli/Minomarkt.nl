@@ -47,7 +47,7 @@ Owners edit everything. Staff have no rights in Payload, because the inventory g
 
 ## Page blocks
 
-One folder per block in `shop/apps/web/src/blocks/<name>/`, with the fields (`config.ts`) and the part that shows it (`<Name>.tsx`). The 26 names and their fields are the list in inventory.md, "Page blocks". Blocks that are a screen (cart, checkout, account, menu) only place the feature; the feature lives in `src/features/`.
+One folder per block in `shop/apps/web/src/blocks/<name>/`, with the fields (`config.ts`) and the part that shows it (`<name>.tsx`). The 26 names and their fields are the list in inventory.md, "Page blocks". Blocks that are a screen (cart, checkout, account, menu) only place the feature; the feature lives in `src/features/`.
 
 | Agreement | Detail |
 | --- | --- |

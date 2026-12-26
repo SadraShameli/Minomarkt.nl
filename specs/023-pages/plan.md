@@ -21,7 +21,7 @@ Today a page is a list of blocks, but a known page is not simply its blocks unde
 | Address of lists | nuqs on the server and in the browser |
 | Movement | `components/motion` and `components/drawings` of P05; Motion's `useScroll` for the home page |
 | Rich text | Payload's own converter for React (`@payloadcms/richtext-lexical/react`), inside the Typeset of P05 |
-| Tests | Vitest next to rules; `tests/browser/pages-of-the-site/`. Written, not run |
+| Tests | Vitest next to rules; `tests/e2e/pages-of-the-site/`. Written, not run |
 
 ## Today's look, by file
 
@@ -79,7 +79,7 @@ apps/web/src/
 │   └── home/, store/, about/, contact/, catering/, knowledge-base/, article/, menu/, legal/, plain/, password/, missing/
 ├── blocks/                                   the 13 blocks below
 └── content/globals/error-pages.ts
-tests/browser/pages-of-the-site/
+tests/e2e/pages-of-the-site/
 ```
 
 ### How a block and a page know each other

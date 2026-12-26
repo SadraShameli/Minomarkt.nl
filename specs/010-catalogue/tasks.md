@@ -182,7 +182,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Waits for: P10-T007, P10-T010, P10-T012
   - Done when: loading twice gives the same shop, and P02 can load its orders on it (P02-T056)
 - [ ] **P10-T029** Write the browser tests.
-  - Files: `tests/browser/catalogue/{availability,dish,choices,packages,offers,terms,categories,import,versions}.spec.ts`, `tests/browser/pages/catalogue.ts`
+  - Files: `tests/e2e/catalogue/{availability,dish,choices,packages,offers,terms,categories,import,versions}.spec.ts`, `tests/e2e/pages/catalogue.ts`
   - Holds: the 35 scenarios of the spec; the ones that customers notice also on the site; staff refused on the owner's pages
   - Lines: FR-035, Packages, Dishes, Choice groups, Switch a dish or choice on or off, "Set stock numbers, or change a choice for one dish", Check of the stock of choices, Start and end of offer prices, Dish, Choices of a dish, Choice group, Package, Category
   - Waits for: P10-T011, P10-T013, P10-T014, P10-T017, P10-T018, P10-T019, P10-T020, P10-T022, P10-T023, P10-T024, P10-T025, P10-T026, P10-T027, P10-T028

@@ -28,7 +28,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 ## Blocks
 
 - [ ] **P23-T002 [P] Block Accordion**
-  - Files: `apps/web/src/blocks/accordion/config.ts`, `Accordion.tsx`, `questions-of.ts`
+  - Files: `apps/web/src/blocks/accordion/config.ts`, `accordion.tsx`, `questions-of.ts`
   - Does: fields of the plan with their conditions: own questions, all questions of chosen groups, or chosen ones in order; shadcn Accordion with one answer open at a time, as today. `questions-of.ts` also gives the list to P25
   - Lines: `Accordion`
   - Waits for: P23-T001
@@ -36,14 +36,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `questions-of.test.ts`: three ways, a question without answer, a question that was deleted
 
 - [ ] **P23-T003 [P] Block Company details**
-  - Files: `apps/web/src/blocks/company-details/config.ts`, `CompanyDetails.tsx`
+  - Files: `apps/web/src/blocks/company-details/config.ts`, `company-details.tsx`
   - Does: title, text, address, phone, email, KvK and BTW from the settings, link
   - Lines: `Company details`
   - Waits for: P23-T001
   - Done when: an empty KvK or BTW number leaves out its own line only
 
 - [ ] **P23-T004 [P] Block Counter**
-  - Files: `apps/web/src/blocks/counter/config.ts`, `Counter.tsx`, `google-rating.ts`
+  - Files: `apps/web/src/blocks/counter/config.ts`, `counter.tsx`, `google-rating.ts`
   - Does: the figures with words before and after, counting up; `google-rating.ts` finds the row about Google and gives the width of the five stars
   - Lines: `Counter`
   - Waits for: P23-T001
@@ -51,21 +51,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `google-rating.test.ts`: 4.8, 5, 0, no row, a row with text instead of a number
 
 - [ ] **P23-T005 [P] Block Hero header compact**
-  - Files: `apps/web/src/blocks/hero-header-compact/config.ts`, `HeroHeaderCompact.tsx`
+  - Files: `apps/web/src/blocks/hero-header-compact/config.ts`, `hero-header-compact.tsx`
   - Does: the title; the photo only goes to search and sharing
   - Lines: `Hero header compact`
   - Waits for: P23-T001
   - Done when: the help text says that the photo is not on the page itself
 
 - [ ] **P23-T006 [P] Blocks with photos**
-  - Files: `apps/web/src/blocks/image-grid/config.ts`, `ImageGrid.tsx`, `apps/web/src/blocks/photo-gallery/config.ts`, `PhotoGallery.tsx`
+  - Files: `apps/web/src/blocks/image-grid/config.ts`, `image-grid.tsx`, `apps/web/src/blocks/photo-gallery/config.ts`, `photo-gallery.tsx`
   - Does: three photos with a link each; 2 to 6 photos in order, text of the photo or else the title for screen readers
   - Lines: `Image grid`, `Photo gallery`
   - Waits for: P23-T001
   - Done when: both refuse a wrong number of photos in the content admin, in Dutch
 
 - [ ] **P23-T007 [P] Blocks with articles**
-  - Files: `apps/web/src/blocks/knowledge-base/config.ts`, `KnowledgeBase.tsx`, `apps/web/src/blocks/latest-articles/config.ts`, `LatestArticles.tsx`, `apps/web/src/views/parts/article-card.tsx`, `article-row.tsx`, `article-facts.ts`
+  - Files: `apps/web/src/blocks/knowledge-base/config.ts`, `knowledge-base.tsx`, `apps/web/src/blocks/latest-articles/config.ts`, `latest-articles.tsx`, `apps/web/src/views/parts/article-card.tsx`, `article-row.tsx`, `article-facts.ts`
   - Does: all or the newest 1 to 12 articles as cards, without the article one is reading; card with photo, date, reading time, title and 24 words; the sliding row for the home page
   - Lines: `Knowledge base`, `Latest articles`
   - Waits for: P23-T001
@@ -73,14 +73,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `article-facts.test.ts`: reading time, words of the short text, changed on the same and on another day
 
 - [ ] **P23-T008 [P] Block Shop hero**
-  - Files: `apps/web/src/blocks/shop-hero/config.ts`, `ShopHero.tsx`
+  - Files: `apps/web/src/blocks/shop-hero/config.ts`, `shop-hero.tsx`
   - Does: line, title, text, photo, up to 3 dishes, 1 or 2 buttons; the plain look. The views take the same values for their opening; the fields go through `forPages` of T038
   - Lines: `Shop hero`
   - Waits for: P23-T001
   - Done when: every field is used by at least one view or the plain look, and the help texts say where
 
 - [ ] **P23-T009 [P] Block Slider quote**
-  - Files: `apps/web/src/blocks/slider-quote/config.ts`, `SliderQuote.tsx`, `apps/web/src/views/parts/review-slider.tsx`, `quotes-of.ts`
+  - Files: `apps/web/src/blocks/slider-quote/config.ts`, `slider-quote.tsx`, `apps/web/src/views/parts/review-slider.tsx`, `quotes-of.ts`
   - Does: chosen quotes in order, or all; Carousel with arrows, swipe and reading out; name with role unless they are the same; "Beoordeel ons op Google" when the link is in the settings; the fields go through `forPages` of T038
   - Lines: `Slider quote`
   - Waits for: P23-T001
@@ -88,7 +88,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `quotes-of.test.ts`: chosen, all, without text, emoji
 
 - [ ] **P23-T010 [P] Blocks Split content and Split icon**
-  - Files: `apps/web/src/blocks/split-content/config.ts`, `SplitContent.tsx`, `apps/web/src/blocks/split-icon/config.ts`, `SplitIcon.tsx`, `apps/web/src/views/parts/facts.tsx`, `drawing-list.tsx`, `drawing-choices.ts`
+  - Files: `apps/web/src/blocks/split-content/config.ts`, `split-content.tsx`, `apps/web/src/blocks/split-icon/config.ts`, `split-icon.tsx`, `apps/web/src/views/parts/facts.tsx`, `drawing-list.tsx`, `drawing-choices.ts`
   - Does: text with photo, button and up to 4 facts with a drawing and a hidden explanation; 1 to 3 parts with drawing, text, photo and link; the two lists of drawings with the table of old icon names for the move; the fields go through `forPages` of T038
   - Lines: `Split content`, `Split icon`
   - Waits for: P23-T001
@@ -96,7 +96,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `drawing-choices.test.ts`: every old name of the plan has its drawing
 
 - [ ] **P23-T011 [P] Block Ordering facts**
-  - Files: `apps/web/src/blocks/ordering-facts/config.ts`, `OrderingFacts.tsx`, `ordering-facts.ts`
+  - Files: `apps/web/src/blocks/ordering-facts/config.ts`, `ordering-facts.tsx`, `ordering-facts.ts`
   - Does: the seven lines from the settings with the sentences of today: hours, blocks of minutes, first and last day, ways to pay in one sentence, parking, Thuisbezorgd
   - Lines: `Ordering facts`
   - Waits for: P23-T001, P03-T022
@@ -119,7 +119,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`, `Pages`
   - Waits for: P23-T001, P05-T029
   - Done when: each of the 15 pages of the inventory is found at its own address on the local shop and gets the right view or screen block
-  - Tests: `tests/browser/pages-of-the-site/routes.spec.ts`: each page, unknown address, draft
+  - Tests: `tests/e2e/pages-of-the-site/routes.spec.ts`: each page, unknown address, draft
 
 - [ ] **P23-T013 [P] Plain page**
   - Files: `apps/web/src/views/plain/plain-view.tsx`, `apps/web/src/views/parts/contents.tsx`, `reading-line.tsx`, `headings.ts`
@@ -145,7 +145,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`
   - Waits for: P23-T014, P11-T015, P26-T001
   - Done when: story 1, scenarios 1 to 4, hold at 390, 800, 900 and 1280 pixels and on a low screen
-  - Tests: `dish-steps.test.ts`: place to dish, both ends, half step, other number of dishes; `tests/browser/pages-of-the-site/home-dishes.spec.ts`: category, arrows, keyboard, scroll place after a choice, and what today's own tests guard (`tests/e2e/specs/homepage.spec.ts`): a reload halfway shows the dish of that place, the arrows stay in place in every category, no text is cut or behind the bar, the price follows the text without a hole, the bar stays until the last dish
+  - Tests: `dish-steps.test.ts`: place to dish, both ends, half step, other number of dishes; `tests/e2e/pages-of-the-site/home-dishes.spec.ts`: category, arrows, keyboard, scroll place after a choice, and what today's own tests guard (`tests/e2e/specs/homepage.spec.ts`): a reload halfway shows the dish of that place, the arrows stay in place in every category, no text is cut or behind the bar, the price follows the text without a hole, the bar stays until the last dish
 
 - [ ] **P23-T016 Layers of the home page**
   - Files: `apps/web/src/views/home/home-view.tsx`, `layers.tsx`, `use-layers.ts`, `layer-values.ts`
@@ -153,7 +153,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`
   - Waits for: P23-T014, P23-T015, P23-T017
   - Done when: it moves as today at 390 and 1280 pixels; with reduced motion the parts stand under each other
-  - Tests: `layer-values.test.ts`: values at the start, halfway and at the end on both screens; `tests/browser/pages-of-the-site/home-layers.spec.ts`: Tab through all layers, link to `#onze-winkel`, reduced motion
+  - Tests: `layer-values.test.ts`: values at the start, halfway and at the end on both screens; `tests/e2e/pages-of-the-site/home-layers.spec.ts`: Tab through all layers, link to `#onze-winkel`, reduced motion
 
 - [ ] **P23-T017 [P] Shop, catering, reviews and steps on the home page**
   - Files: `apps/web/src/views/home/shop-layer.tsx`, `catering-layer.tsx`, `reviews-layer.tsx`, `steps-layer.tsx`, `google-stars.tsx`
@@ -177,7 +177,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Winkelpagina`
   - Waits for: P23-T008, P23-T010, P23-T012, P23-T018
   - Done when: story 2, scenario 1, holds by mouse, finger and keyboard
-  - Tests: `tests/browser/pages-of-the-site/store.spec.ts`: one department open, focus on its name
+  - Tests: `tests/e2e/pages-of-the-site/store.spec.ts`: one department open, focus on its name
 
 - [ ] **P23-T020 [P] About us**
   - Files: `apps/web/src/views/about/about-view.tsx`, `collage.tsx`
@@ -192,7 +192,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`, `WhatsApp as a way to contact, in the footer and on Contact`, `Shop, company, opening hours, services and pages: Contactpagina`
   - Waits for: P23-T003, P23-T008, P23-T012, P23-T018, P22-T004
   - Done when: story 2, scenarios 3 to 5, hold; the WhatsApp link is the one of the settings, the same as in the footer
-  - Tests: `contact-options.test.ts`: each channel missing, own text on the phone button; `tests/browser/pages-of-the-site/contact.spec.ts`: WhatsApp and route open in a new tab
+  - Tests: `contact-options.test.ts`: each channel missing, own text on the phone button; `tests/e2e/pages-of-the-site/contact.spec.ts`: WhatsApp and route open in a new tab
 
 - [ ] **P23-T022 [P] Catering: page**
   - Files: `apps/web/src/views/catering/catering-view.tsx`, `request-steps.ts`, `catering-bar.tsx`
@@ -200,7 +200,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cateringpagina`
   - Waits for: P23-T008, P23-T009, P23-T010, P23-T012, P23-T018, P23-T023, P22-T004 to P22-T006
   - Done when: story 3, scenarios 1, 2 and 4, hold; without scripts the start form leads to the request
-  - Tests: `request-steps.test.ts`: two, three and four sentences, sentence with a number and a dot; `tests/browser/pages-of-the-site/catering.spec.ts`: values arrive in the form, the bar goes away at the form
+  - Tests: `request-steps.test.ts`: two, three and four sentences, sentence with a number and a dot; `tests/e2e/pages-of-the-site/catering.spec.ts`: values arrive in the form, the bar goes away at the form
 
 - [ ] **P23-T023 [P] Catering: amounts**
   - Files: `apps/web/src/views/catering/amounts.tsx`, `dome.tsx`
@@ -217,7 +217,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Kennisbank pagina`, `Knowledge base`
   - Waits for: P23-T007, P23-T008, P23-T012
   - Done when: story 4, scenario 1, holds for topics and pages; the loupe rests within 5 seconds
-  - Tests: `list-address.test.ts`: `_kb_category`, `_paged`, unknown topic, page too high; `tests/browser/pages-of-the-site/articles.spec.ts`: topic, back button, without scripts
+  - Tests: `list-address.test.ts`: `_kb_category`, `_paged`, unknown topic, page too high; `tests/e2e/pages-of-the-site/articles.spec.ts`: topic, back button, without scripts
 
 - [ ] **P23-T025 Finding an article by a word**
   - Files: `apps/web/src/views/knowledge-base/find-articles.ts`, `article-list.tsx`
@@ -266,7 +266,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cookiebeleid`
   - Waits for: P23-T013, P26-T007
   - Done when: both pages look as today, also on paper
-  - Tests: `tests/browser/pages-of-the-site/legal.spec.ts`: contents, link to the switches from the privacy page, print view
+  - Tests: `tests/e2e/pages-of-the-site/legal.spec.ts`: contents, link to the switches from the privacy page, print view
 
 - [ ] **P23-T032 [P] Page behind a password**
   - Files: `apps/web/src/views/password/password-view.tsx`, `open-page-action.ts`
@@ -274,7 +274,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`
   - Waits for: P23-T001, P06-T021
   - Done when: story 6, scenario 3, holds, also after too many attempts
-  - Tests: `tests/browser/pages-of-the-site/password.spec.ts`: wrong, right, too many, nothing of the page in the answer
+  - Tests: `tests/e2e/pages-of-the-site/password.spec.ts`: wrong, right, too many, nothing of the page in the answer
 
 - [ ] **P23-T033 [P] Page not found and page with a fault**
   - Files: `apps/web/src/app/(site)/not-found.tsx`, `apps/web/src/app/(site)/error.tsx`, `apps/web/src/views/missing/missing-view.tsx`, `sliced-dish.tsx`, `slices.ts`, `crumbs.tsx`, `missing-categories.tsx`, `apps/web/src/content/globals/error-pages.ts`
@@ -282,7 +282,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: 404 Error Title`, `Shop, company, opening hours, services and pages: 404 Error Description`
   - Waits for: P23-T001, P11-T003, P15-T015
   - Done when: story 6, scenarios 1, 2 and 4, hold; the answer of an unknown address is 404, never 200
-  - Tests: `slices.test.ts`: nearest slice from a point, text for 1 and more; `tests/browser/pages-of-the-site/missing.spec.ts`: eat a dish with the keyboard, status text, search, reduced motion
+  - Tests: `slices.test.ts`: nearest slice from a point, text for 1 and more; `tests/e2e/pages-of-the-site/missing.spec.ts`: eat a dish with the keyboard, status text, search, reduced motion
 
 ## Joining and checking
 
@@ -301,7 +301,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: reading the code, the home page sends no script for parts below the first screen before they are near; SC-005 is measured in the final round
 
 - [ ] **P23-T036 [P] Browser test of all pages**
-  - Files: `tests/browser/pages-of-the-site/all-pages.spec.ts`, `look.spec.ts`
+  - Files: `tests/e2e/pages-of-the-site/all-pages.spec.ts`, `look.spec.ts`
   - Does: each page type on phone and computer: opens, no error, one `h1`, every link inside the shop works, accessibility tool of P05; pictures at 390 and 1280 pixels, ready to lie next to the current shop
   - Lines: `FR-057`, `SC-007`, `Pages`
   - Waits for: P23-T035, P23-T015, P23-T016, P23-T019, P23-T020, P23-T021, P23-T022, P23-T023, P23-T025, P23-T028, P23-T029, P23-T030, P23-T031, P23-T032, P23-T033, P23-T038

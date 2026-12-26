@@ -69,7 +69,7 @@ shop/apps/medusa/src/
     ├── components/coupons/     form.tsx
     ├── lib/customers/api.ts
     └── i18n/customers.ts
-shop/tests/browser/customers/
+shop/tests/e2e/customers/
 ```
 
 ## Finding

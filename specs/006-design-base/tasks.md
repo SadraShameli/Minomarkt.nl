@@ -102,7 +102,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T009, P05-T011
   - Done when: all five scenarios of story 4 can be seen on `/onderdelen`; no message covers the order bar at 390 pixels
-  - Tests: `messages.test.ts`: id of a message, which one leaves as fifth, time per kind and screen, a missing part twice on one page; `tests/browser/design-base/messages.spec.ts`: undo, error stays, swipe, F6, count button, in its place from the first frame, never on the bar, a window that opens and closes under a confirmation and under an error
+  - Tests: `messages.test.ts`: id of a message, which one leaves as fifth, time per kind and screen, a missing part twice on one page; `tests/e2e/design-base/messages.spec.ts`: undo, error stays, swipe, F6, count button, in its place from the first frame, never on the bar, a window that opens and closes under a confirmation and under an error
 
 ## Icons, drawings and movement
 
@@ -135,7 +135,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `SC-013`
   - Waits for: P05-T003, P05-T013, P05-T031
   - Done when: each effect on `/onderdelen` looks as on the current site; without scripts and with reduced motion everything stands there
-  - Tests: `effects.test.ts`: every effect has its time and step; `tests/browser/design-base/movement.spec.ts`: without scripts, with reduced motion, and with focus on a waiting part
+  - Tests: `effects.test.ts`: every effect has its time and step; `tests/e2e/design-base/movement.spec.ts`: without scripts, with reduced motion, and with focus on a waiting part
 
 - [ ] **P05-T015 [P] Details inside an entrance**
   - Files: `apps/web/src/components/motion/details.ts`, `count-up.tsx`, `digits.tsx`, `bars.tsx`, `photo-opens.tsx`, `reveal.tsx`, `apps/web/src/app/(site)/onderdelen/examples/details.tsx`
@@ -182,7 +182,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T008, P05-T009, P05-T014
   - Done when: a row works with finger, trackpad, buttons and keyboard, and never loops
-  - Tests: `tests/browser/design-base/moving-row.spec.ts`: buttons at both ends, focus on a card out of view
+  - Tests: `tests/e2e/design-base/moving-row.spec.ts`: buttons at both ends, focus on a card out of view
 
 - [ ] **P05-T021 [P] Lists**
   - Files: `apps/web/src/components/page/list-bar.tsx`, `list-status.tsx`, `list-empty.tsx`, `pager.tsx`, `apps/web/src/app/(site)/onderdelen/examples/lists.tsx`
@@ -190,7 +190,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T006, P05-T008, P05-T009
   - Done when: a list of today (articles) can be made with the same look; choices that give nothing are off
-  - Tests: `pager.test.ts`: which numbers and gaps show for 1, 7 and 30 pages on both screens; `tests/browser/design-base/lists.spec.ts`: every row of the table "Lists"
+  - Tests: `pager.test.ts`: which numbers and gaps show for 1, 7 and 30 pages on both screens; `tests/e2e/design-base/lists.spec.ts`: every row of the table "Lists"
 
 - [ ] **P05-T022 [P] Hours and contact**
   - Files: `apps/web/src/components/page/opening-hours.tsx`, `opening-status.tsx`, `opening-text.ts`, `contact-details.tsx`, `apps/web/src/app/(site)/onderdelen/examples/hours.tsx`
@@ -206,7 +206,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `SC-013`
   - Waits for: P05-T019, P05-T022
   - Done when: the three notices of today (password, newsletter, stop link) can be made with it; the title gets the focus after an answer
-  - Tests: `tests/browser/design-base/notice.spec.ts`: the answer is read out, the hidden side cannot be reached
+  - Tests: `tests/e2e/design-base/notice.spec.ts`: the answer is read out, the hidden side cannot be reached
 
 ## Frame
 
@@ -216,7 +216,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `SC-013`
   - Waits for: P05-T004, P05-T008, P05-T011, P05-T020
   - Done when: story 2 works at 1081 pixels and wider, by mouse and keyboard, and without scripts
-  - Tests: `navigation.test.ts`: each switch of a menu item, categories that no link names, item without lower items; `tests/browser/design-base/header.spec.ts`: open, Escape, click beside, Tab order
+  - Tests: `navigation.test.ts`: each switch of a menu item, categories that no link names, item without lower items; `tests/e2e/design-base/header.spec.ts`: open, Escape, click beside, Tab order
 
 - [ ] **P05-T025 Menu on a phone**
   - Files: `apps/web/src/components/frame/phone-menu.tsx`, `apps/web/src/app/(site)/onderdelen/examples/phone-menu.tsx`
@@ -224,7 +224,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `SC-013`
   - Waits for: P05-T007, P05-T024
   - Done when: story 2 works at 320, 390 and 1080 pixels and with letters at 200%
-  - Tests: `tests/browser/design-base/phone-menu.spec.ts`: one group open, back button, link to the current page
+  - Tests: `tests/e2e/design-base/phone-menu.spec.ts`: one group open, back button, link to the current page
 
 - [ ] **P05-T026 [P] Order bar**
   - Files: `apps/web/src/components/frame/order-bar.tsx`, `use-bar-room.ts`, `bar-rules.ts`, `page-bar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/order-bar.tsx`
@@ -232,7 +232,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T011, P05-T013
   - Done when: story 3 holds on home, article, contact and catering length of page; the bar never covers a field or button
-  - Tests: `bar-rules.test.ts`: form in view, footer, short stay, reading down, scrolling up, low screen, ordering off with and without a Thuisbezorgd link; `tests/browser/design-base/order-bar.spec.ts`: no focus in a hidden bar, never a change without scrolling, right at every place along a dish, a package, the cart and five reading pages, away at the footer after an order by keyboard, away on a lying phone, and there after 3 seconds when the scripts do not come
+  - Tests: `bar-rules.test.ts`: form in view, footer, short stay, reading down, scrolling up, low screen, ordering off with and without a Thuisbezorgd link; `tests/e2e/design-base/order-bar.spec.ts`: no focus in a hidden bar, never a change without scrolling, right at every place along a dish, a package, the cart and five reading pages, away at the footer after an order by keyboard, away on a lying phone, and there after 3 seconds when the scripts do not come
 
 - [ ] **P05-T027 [P] Footer**
   - Files: `apps/web/src/components/frame/site-footer.tsx`, `footer-parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/footer.tsx`
@@ -240,7 +240,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `Footer: Footer`, `Footer: Logos`, `Footer: Nieuwsbrief`, `Footer: Nieuwsbrief titel`, `Footer: Nieuwsbrief beschrijving`, `Footer: Nieuwsbriefformulier tonen`, `Footer: Show Logo`, `Footer: Show Logos`, `Footer: Show Socials`
   - Waits for: P05-T005, P05-T011, P05-T015, P05-T022
   - Done when: the footer looks as today at 390, 801, 1080 and 1600 pixels, and each switch takes away exactly its own part
-  - Tests: `tests/browser/design-base/footer.spec.ts`: each switch, logo without link, WhatsApp opens in a new tab
+  - Tests: `tests/e2e/design-base/footer.spec.ts`: each switch, logo without link, WhatsApp opens in a new tab
 
 - [ ] **P05-T028 Footer fields in the content admin**
   - Files: `apps/web/src/content/globals/footer.ts`
@@ -272,10 +272,10 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Lines: `SC-013`
   - Waits for: nothing more
   - Done when: a filled example shows by itself; the live shop answers 404
-  - Tests: `tests/browser/design-base/parts-page.spec.ts`: 404 in the mode `live`
+  - Tests: `tests/e2e/design-base/parts-page.spec.ts`: 404 in the mode `live`
 
 - [ ] **P05-T032 Tool for the accessibility check**
-  - Files: `tests/browser/fixtures/accessibility.ts`
+  - Files: `tests/e2e/fixtures/accessibility.ts`
   - Does: one function that checks an open page with axe for WCAG 2.2 A and AA, and one that walks a flow with Tab and tells which element had no visible focus, no name or was covered. Every part uses it in its own flows
   - Lines: `SC-013`
   - Waits for: P05-T029, L008
@@ -283,7 +283,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: itself
 
 - [ ] **P05-T033 Check of the frame**
-  - Files: `tests/browser/design-base/accessibility.spec.ts`
+  - Files: `tests/e2e/design-base/accessibility.spec.ts`
   - Does: the tool on `/onderdelen` and on the frame, on phone and computer, with panel, phone menu, message and window open, at 200% letters, 320 pixels wide and with reduced motion
   - Lines: `SC-013`
   - Waits for: P05-T023, P05-T030, P05-T031, P05-T032, P05-T036, P05-T037

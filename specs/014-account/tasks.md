@@ -141,7 +141,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Waits for: P14-T007, P14-T018
   - Done when: a return without the cookie signs nobody in, and stopping at Google gives the text
 - [ ] **P14-T022** Write the browser tests for signing in.
-  - Files: `tests/browser/account/sign-in.spec.ts`, `password.spec.ts`, `email-change.spec.ts`, `account-page.ts`
+  - Files: `tests/e2e/account/sign-in.spec.ts`, `password.spec.ts`, `email-change.spec.ts`, `account-page.ts`
   - Holds: stories 1, 2 and 3 except the parts at Google itself; keyboard only once; two browsers for "signed out everywhere"
   - Lines: FR-028, Passwords
   - Waits for: P14-T018, P14-T019, P14-T020, P14-T027
@@ -203,13 +203,13 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Waits for: P14-T016, P14-T017
   - Done when: both requests show that a mail is on its way, and the details page has a place for this part
 - [ ] **P14-T032** Make the page block and the door of this feature.
-  - Files: `apps/web/src/blocks/account-dashboard/config.ts`, `AccountDashboard.tsx`, `apps/web/src/features/account/index.ts`
+  - Files: `apps/web/src/blocks/account-dashboard/config.ts`, `account-dashboard.tsx`, `apps/web/src/features/account/index.ts`
   - Holds: the page `account` of Payload gives the block; fields Heading, Intro tekst and Anchor; the block only places the feature; `index.ts` gives `AccountFrame`, `SignInCard`, `HeaderAccount` and `accountAddress`
   - Lines: Account dashboard
   - Waits for: P14-T018, P14-T023, P14-T030, P06-T011
   - Done when: the block shows both fields when filled in and today's title when empty, and no other part imports a file behind `index.ts`
 - [ ] **P14-T033** Write the browser tests for the account.
-  - Files: `tests/browser/account/orders.spec.ts`, `claim.spec.ts`, `details.spec.ts`, `addresses.spec.ts`, `preferences.spec.ts`, `points-and-saved.spec.ts`, `own-data.spec.ts`
+  - Files: `tests/e2e/account/orders.spec.ts`, `claim.spec.ts`, `details.spec.ts`, `addresses.spec.ts`, `preferences.spec.ts`, `points-and-saved.spec.ts`, `own-data.spec.ts`
   - Holds: stories 4 to 8, on phone and computer; the question about moved allergens with yes, no and no answer; each old account address; a list with the keyboard only; text twice as large
   - Lines: FR-029; Address of a customer; Address by postcode; Account dashboard; Preferred pickup time in the account, chosen beforehand at the checkout
   - Waits for: P14-T022, P14-T024, P14-T025, P14-T026, P14-T027, P14-T028, P14-T029, P14-T031, P14-T032, P14-T034, P14-T035, P14-T036

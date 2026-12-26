@@ -17,7 +17,7 @@ The private start in the project's `trials/tailwind-page` folder (theme table, t
 | Versions | Tailwind 4.3.5, shadcn 4.24.1 (style `base-nova`), `@base-ui/react` 1.10.0, `embla-carousel-react` 8.6.0, `lucide-react` 1.96.0, `simple-icons` 16.41.0, `motion` 15.0.3, Next.js 16.5.3, React 19.3.1, as in [research.md](../001-nextjs-shop/research.md), section 5 |
 | Command | `bunx shadcn@4.24.1 add <name>`, never `npx` (C26) |
 | Data | None of its own. The layout reads through `server/content.ts` and `server/shop.ts` (P06) |
-| Tests | Vitest next to own logic; browser tests in `tests/browser/design-base/`. Written, not run |
+| Tests | Vitest next to own logic; browser tests in `tests/e2e/design-base/`. Written, not run |
 | Browsers | Chrome, Safari, Firefox, Edge (last two versions), Safari on iOS from 17. Newer CSS is used only where the page also works without it |
 
 ## Constitution check
@@ -64,7 +64,7 @@ apps/web/
         ├── messages/           messages.ts, message-place.tsx
         ├── page/               parts used by more than one screen
         └── frame/              site-frame, header, menu, order bar, footer
-tests/browser/
+tests/e2e/
 ├── design-base/
 └── fixtures/accessibility.ts
 ```
@@ -215,7 +215,7 @@ The keyframes of `assets/styles/_entrance-tools.scss` that pages use on their ow
 
 ## Page parts
 
-In `components/page/`. A part stands here when more than one part of the roadmap uses it. Photos come from `components/photo/Photo.tsx` (P06); a part here that shows a picture gets it as a ready element, so it does not wait for P06.
+In `components/page/`. A part stands here when more than one part of the roadmap uses it. Photos come from `components/photo/photo.tsx` (P06); a part here that shows a picture gets it as a ready element, so it does not wait for P06.
 
 | Part | From today | Used by |
 | --- | --- | --- |
@@ -436,7 +436,7 @@ Today's names for what has no text of its own. `<...>` is filled in. A part that
 | Taking away | "Verwijder `<gerecht>`", "Verwijder pakket `<naam>`", "Verwijder adres: `<naam>`" |
 | Other | "Kruimelpad", "Inhoud", "Meldingen", "Bewaar in verlanglijst", "Bewerk adres: `<naam>`", "Maak `<naam>` het standaardadres", "Accountnavigatie" |
 
-SC-013 covers all main flows. This part finishes it in two ways: its parts are right by themselves, and `tests/browser/fixtures/accessibility.ts` gives every other part one function that checks an open page, with a keyboard walk. The final round runs it on every flow.
+SC-013 covers all main flows. This part finishes it in two ways: its parts are right by themselves, and `tests/e2e/fixtures/accessibility.ts` gives every other part one function that checks an open page, with a keyboard walk. The final round runs it on every flow.
 
 ## Limits and faults
 

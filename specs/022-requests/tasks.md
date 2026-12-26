@@ -45,7 +45,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Done when: the footer shows the form through the place, and the start box fills both fields and scrolls to the form, without movement for who asked for less
   - Tests: `newsletter-form.test.tsx`, `request-start.test.tsx`
 - [ ] **P22-T006 [P] Page block "Formulier"**
-  - Files: `apps/web/src/blocks/form/config.ts`, `apps/web/src/blocks/form/Form.tsx`, `apps/web/src/blocks/form/portions.tsx`
+  - Files: `apps/web/src/blocks/form/config.ts`, `apps/web/src/blocks/form/form.tsx`, `apps/web/src/blocks/form/portions.tsx`
   - Does: gets `{ block, page, place }`; the fields Anker, Titel, Tekst, Formulier, and under "Hoeveel eten": Titel, at most three "Gerechten met advies" with Naam, Advies and Foto van gerecht, and Artikel uit de kennisbank. The fields go through `forPages` of P23-T038
   - Lines: `Form`
   - Waits for: P02-T001 to T011; P03-T005, T010; P06-T011; P22-T004
@@ -131,7 +131,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Done when: a catering request without an email address is found by phone, and a Brevo that refuses is reported to the caller instead of hidden
   - Tests: `person-requests.test.ts`, `forget-contact.test.ts`
 - [ ] **P22-T017 Browser tests**
-  - Files: `tests/browser/requests/forms.spec.ts`, `tests/browser/requests/newsletter.spec.ts`, `tests/browser/requests/staff.spec.ts`
+  - Files: `tests/e2e/requests/forms.spec.ts`, `tests/e2e/requests/newsletter.spec.ts`, `tests/e2e/requests/staff.spec.ts`
   - Does: every scenario of the spec that a person can see, on phone and computer, with and without scripts, with the pretend Brevo
   - Lines: `FR-056`; `Change a form request`; `Form`
   - Waits for: P01-T018; P02-T001 to T011; P03-T005, T010; P22-T005, T006, T009, T013

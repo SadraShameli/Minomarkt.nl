@@ -1,11 +1,14 @@
 {
     "name": "@minomarkt/web",
+    "version": "0.1.0",
     "private": true,
     "type": "module",
+    "description": "The site for customers, with Payload for its pages.",
     "scripts": {
         "build": "bun --bun next build",
         "dev": "bun --bun next dev",
-        "start": "bun --bun next start"
+        "start": "bun --bun next start",
+        "typecheck": "bun --bun next typegen && bun check"
     },
     "dependencies": {
         "@base-ui/react": "1.10.0",

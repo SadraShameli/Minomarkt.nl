@@ -152,14 +152,14 @@
   - **Done when**: Typing "pizza" gives one event and not five.
 
 - [ ] **P15-T020** [P] Browser tests: searching
-  - **Files**: `shop/tests/browser/search/suggestions.spec.ts`, `shop/tests/browser/search/search-page.spec.ts`, `shop/tests/browser/search/everyday-words.spec.ts`
+  - **Files**: `shop/tests/e2e/search/suggestions.spec.ts`, `shop/tests/e2e/search/search-page.spec.ts`, `shop/tests/e2e/search/everyday-words.spec.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T015, P15-T018
   - **Does**: Stories 1 to 3 on phone and computer, with keys only once, with an invented Algolia that answers from the records of the local shop.
   - **Done when**: Every scenario and every row of story 2 has a test.
 
 - [ ] **P15-T021** [P] Browser tests: down, up to date and private
-  - **Files**: `shop/tests/browser/search/algolia-down.spec.ts`, `shop/tests/browser/search/up-to-date.spec.ts`, `shop/tests/browser/search/search-consent.spec.ts`
+  - **Files**: `shop/tests/e2e/search/algolia-down.spec.ts`, `shop/tests/e2e/search/up-to-date.spec.ts`, `shop/tests/e2e/search/search-consent.spec.ts`
   - **Lines**: Search that keeps working when Algolia is down, Search refresh, Best-seller order in search, over 90 days
   - **Waits for**: P15-T009, P15-T011, P15-T018
   - **Does**: Stories 4 to 6, with Algolia off, slow and back, a changed dish and page, a change that Algolia did not take, the two nightly jobs, a rebuild with too few documents, new keys, and what leaves the browser before and after a yes.

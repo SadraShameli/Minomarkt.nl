@@ -176,7 +176,7 @@
   - **Done when**: Every state in "States of the cart page" can be seen on the local shop.
 
 - [ ] **P12-T024** [P] Block Cart
-  - **Files**: `shop/apps/web/src/blocks/cart/config.ts`, `shop/apps/web/src/blocks/cart/Cart.tsx`
+  - **Files**: `shop/apps/web/src/blocks/cart/config.ts`, `shop/apps/web/src/blocks/cart/cart.tsx`
   - **Lines**: Cart
   - **Waits for**: P12-T023
   - **Does**: Payload block with Heading ("Winkelmandje"), Intro tekst, Toon cross-sells and Anchor. It is a screen block: it gets the whole page and shows the page's other blocks itself. Places the cart page; the packages row of the page stands below it.
@@ -206,7 +206,7 @@
   - **Done when**: The three states and an offer that is switched off, expired or without a coupon are covered; then the ticket is not shown at all.
 
 - [ ] **P12-T028** [P] Block Welcome offer
-  - **Files**: `shop/apps/web/src/blocks/welcome-offer/config.ts`, `shop/apps/web/src/blocks/welcome-offer/WelcomeOffer.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-screen.tsx`
+  - **Files**: `shop/apps/web/src/blocks/welcome-offer/config.ts`, `shop/apps/web/src/blocks/welcome-offer/welcome-offer.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-screen.tsx`
   - **Lines**: Welcome offer
   - **Waits for**: P12-T026, P12-T027, P11-T009
   - **Does**: Payload block with Titel ("Welkom bij Mino"), Tekst, Voordelen van direct bestellen with Voordeel per row, and Anchor. The screen keeps today's order: opening with the amount of the discount, ticket, favourite dishes, steps, benefits, facts. The fields go through `forPages` of P23-T038.
@@ -229,14 +229,14 @@
   - **Done when**: Each change is one call from site to Medusa, and the script is ready for the final round.
 
 - [ ] **P12-T031** [P] Browser tests: cart
-  - **Files**: `shop/tests/browser/cart/cart-lines.spec.ts`, `shop/tests/browser/cart/cart-undo.spec.ts`, `shop/tests/browser/cart/cart-limits.spec.ts`, `shop/tests/browser/cart/cart-tabs.spec.ts`
+  - **Files**: `shop/tests/e2e/cart/cart-lines.spec.ts`, `shop/tests/e2e/cart/cart-undo.spec.ts`, `shop/tests/e2e/cart/cart-limits.spec.ts`, `shop/tests/e2e/cart/cart-tabs.spec.ts`
   - **Lines**: FR-010, FR-011, Cart
   - **Waits for**: P12-T024, P12-T025
   - **Does**: Stories 1 to 3 on phone and computer, once with keys only and once with reduced motion.
   - **Done when**: Every scenario has a test, also the refused ones.
 
 - [ ] **P12-T032** [P] Browser tests: coupon, points and welcome offer
-  - **Files**: `shop/tests/browser/cart/coupon.spec.ts`, `shop/tests/browser/cart/points.spec.ts`, `shop/tests/browser/cart/welcome-offer.spec.ts`
+  - **Files**: `shop/tests/e2e/cart/coupon.spec.ts`, `shop/tests/e2e/cart/points.spec.ts`, `shop/tests/e2e/cart/welcome-offer.spec.ts`
   - **Lines**: FR-014, Welcome offer
   - **Waits for**: P12-T024, P12-T028
   - **Does**: Stories 4 and 5, with the total compared in window, cart and checkout.

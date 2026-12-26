@@ -54,7 +54,7 @@ admin/components/orders/                        order-card, order-actions, state
                                                 refund-modal/, order-form/, change-compare
 admin/lib/orders/                               api.ts, query-keys.ts, actions-per-state.ts
 admin/i18n/orders.ts
-shop/tests/browser/staff-orders/
+shop/tests/e2e/staff-orders/
 ```
 
 ## Which contract gives what

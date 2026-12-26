@@ -70,7 +70,7 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `app/(site)/bestelling-ontvangen/` | Old address of the private page: goes there |
 | `app/(site)/afrekenen/testbestelling/`, `features/pickup-status/order-pass.ts` | The owner's own test order: page, cookie `__Host-mino_order_pass`, and `readOrderingForVisitor` |
 | `blocks/checkout/` | Block with the fields Heading and Intro tekst |
-| `shop/tests/browser/checkout/` | Browser tests |
+| `shop/tests/e2e/checkout/` | Browser tests |
 
 Doors for other parts: `features/order/index.ts` gives `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps` and `PayPart` to P14, and `OrderSlot` for the sections of P18 (receipt), P11 (review) and P26 (map, Google's question for a review). `features/pickup-status/index.ts` gives `PickupStatus` with the hint to P11, for the order page, and `readOrderingForVisitor` for its order buttons. Header, footer, home and contact pages use P05's `OpeningStatus` with the same answer of `GET /status`. `features/checkout/index.ts` gives nothing.
 
@@ -185,7 +185,7 @@ Google customer reviews asks its question on the private page, only after a yes 
 
 ## Tests
 
-Unit tests stand next to the code, tests of routes run against a started Medusa, browser tests are in `shop/tests/browser/checkout/`. Nobody runs them before the final round (C6). While building, the pretend Mollie of P01 gives paid, failed, expired, late, double or no answer, for looking at the screens only. Card fields exist only at Mollie: in the final round they are tested in Mollie's test mode.
+Unit tests stand next to the code, tests of routes run against a started Medusa, browser tests are in `shop/tests/e2e/checkout/`. Nobody runs them before the final round (C6). While building, the pretend Mollie of P01 gives paid, failed, expired, late, double or no answer, for looking at the screens only. Card fields exist only at Mollie: in the final round they are tested in Mollie's test mode.
 
 ## Own code, and why
 

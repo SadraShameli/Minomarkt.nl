@@ -44,7 +44,7 @@ shop/apps/medusa/src/
 │   ├── components/catalogue/ photo choice, order list, version list, choice rules
 │   └── i18n/catalogue.ts
 └── start-data/              110-terms, 120-choices, 130-packages, 140-dish-details, 145-coupons
-shop/tests/browser/catalogue/
+shop/tests/e2e/catalogue/
 ```
 
 ## Where each field lives

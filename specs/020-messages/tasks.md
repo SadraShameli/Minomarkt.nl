@@ -165,7 +165,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
     - From WordPress, WooCommerce or plugins: Beoordeling vragen, van WooCommerce (table G)
   - Waits for: P01-T018; P02-T051; P04-T001, T007; P20-T003
   - Done when: scenario 3 of the spec holds, and opening a link by itself changes nothing
-  - Tests: `send-review-requests.test.ts` with one case per result, `refuse-messages.test.ts`, browser test `tests/browser/messages/stop-link.spec.ts`
+  - Tests: `send-review-requests.test.ts` with one case per result, `refuse-messages.test.ts`, browser test `tests/e2e/messages/stop-link.spec.ts`
 
 - [ ] **P20-T014 [P] Stock alerts**
   - Files: `apps/medusa/src/workflows/stock-alerts/confirm-stock-alert.ts`, `stop-stock-alert.ts`, `send-stock-alerts.ts`; `apps/medusa/src/subscribers/stock-alerts/dish-changed.ts`; `apps/medusa/src/api/store/shop/stock-alerts/confirm/route.ts`, `apps/medusa/src/api/store/shop/stock-alerts/stop/route.ts`; `apps/web/src/app/(site)/voorraadmelding/page.tsx`
@@ -174,7 +174,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
     - Other: stock alert and its confirmation
   - Waits for: P01-T018; P02-T036; P04-T001; P10-T008; P20-T010
   - Done when: a person who asked confirms, hears once that the dish is back, and can stop; while the function is off nothing of it is visible or reachable
-  - Tests: `send-stock-alerts.test.ts` (twice back, not confirmed, stopped), browser test `tests/browser/messages/stock-alert.spec.ts`
+  - Tests: `send-stock-alerts.test.ts` (twice back, not confirmed, stopped), browser test `tests/e2e/messages/stock-alert.spec.ts`
 
 - [ ] **P20-T015 [P] Sending again and notes by staff**
   - Files: `apps/medusa/src/workflows/order-messages/send-order-message.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/messages/route.ts`, `apps/medusa/src/admin/components/order-messages.tsx`, `apps/medusa/src/admin/i18n/messages.ts`
@@ -183,7 +183,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
     - Send an order mail again, or a note to the customer
   - Waits for: P01-T018; P03-T013; P04-T001; P16-T002; P20-T004 to T006, T011
   - Done when: scenario 4 of the spec holds, for staff and owner, and the section shows what was sent, when and with which result
-  - Tests: `send-order-message.test.ts` (every state, double click, no address, switched off), browser test `tests/browser/messages/send-again.spec.ts`
+  - Tests: `send-order-message.test.ts` (every state, double click, no address, switched off), browser test `tests/e2e/messages/send-again.spec.ts`
 
 - [ ] **P20-T016 [P] Senders, reply address and the mailbox**
   - Files: `packages/emails/src/lib/sender.ts`, `packages/emails/src/lib/MAIL-RECORDS.md`
@@ -214,7 +214,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Tests: `mails.test.ts`: only staff addresses, "Test" in the subject, nothing written to `message`
 
 - [ ] **P20-T019 Browser tests of the messages**
-  - Files: `tests/browser/messages/order-messages.spec.ts`, `account-messages.spec.ts`
+  - Files: `tests/e2e/messages/order-messages.spec.ts`, `account-messages.spec.ts`
   - Does: follows an order from received to picked up, not paid, cancelled and partly refunded, with and without an address, and the account links, and reads the messages in the pretend mail and SMS service
   - Lines: FR-062, FR-064
   - Waits for: P01-T018; P04-T001; P20-T012 to T018

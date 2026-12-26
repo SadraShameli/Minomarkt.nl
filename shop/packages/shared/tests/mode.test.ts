@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { mayLeave, OutsideService, readMode, ShopMode } from './mode.ts';
+import { mayLeave, OutsideService, readMode, ShopMode } from '../src/mode.ts';
 
 const RECEIVERS = 'staff@example.test, +31600000000,-1000000000001';
 

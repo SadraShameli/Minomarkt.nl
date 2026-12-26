@@ -181,7 +181,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: every button of the spec's table opens its screen on the local shop, and no file of this part is unused
 
 - [ ] **P16-T021 Browser tests of a full day**
-  - Files: `shop/tests/browser/staff-orders/day.spec.ts`, `two-people.spec.ts`, `refund.spec.ts`, `enter-and-change.spec.ts`, `days.spec.ts`, `roles.spec.ts`, `search.spec.ts` in the same folder
+  - Files: `shop/tests/e2e/staff-orders/day.spec.ts`, `two-people.spec.ts`, `refund.spec.ts`, `enter-and-change.spec.ts`, `days.spec.ts`, `roles.spec.ts`, `search.spec.ts` in the same folder
   - Does: writes one day of test orders from received to picked up, delayed, moved, not picked up, put back a step and cancelled; several orders at once; two browsers on one order; refunds; entering and changing; closing a day; every owner action sent by staff; search. Written, not run
   - Lines: SC-009, FR-032, FR-033, FR-034, FR-046, FR-047, FR-048
   - Waits for: P16-T018, P16-T020, P01-T018, P17-T013

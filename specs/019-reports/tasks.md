@@ -204,7 +204,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Done when: Scenario 13; only the owner can read and change; `tax.rate` asks to confirm and is in the action log; a day that is not after today is refused
 
 - [ ] **P19-T028** [P] Browser tests: staff today, owner period, tax report with refund, Mollie difference, all three files, refused period
-  - Files: `shop/tests/browser/reports/figures.spec.ts`, `shop/tests/browser/reports/tax.spec.ts`
+  - Files: `shop/tests/e2e/reports/figures.spec.ts`, `shop/tests/e2e/reports/tax.spec.ts`
   - Lines: FR-044; FR-051; FR-052
   - Waits for: P01-T018; P02-T001 to T011; P03-T005; P19-T026, T027, T030
   - Done when: Written, not run. Scenarios 1 to 3, 9, 11, 12 and 14 to 16 are named tests

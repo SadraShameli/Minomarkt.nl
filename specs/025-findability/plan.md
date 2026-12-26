@@ -30,12 +30,12 @@ next-seo and next-sitemap were refused in research.md: Next.js does it. Next.js 
 ```text
 shop/apps/web/src/
 ├── features/addresses/      index.ts, resolve.ts, address-book.ts, fixed-addresses.ts, old-photo.ts, unknown.ts
-├── features/findability/    index.ts, titles.ts, descriptions.ts, metadata.ts, StructuredData.tsx, structured-data/
+├── features/findability/    index.ts, titles.ts, descriptions.ts, metadata.ts, structured-data.tsx, structured-data/
 ├── content/plugins/moved-addresses.ts
 ├── app/internal/addresses/, app/internal/moved/
 └── app/                     sitemap.ts, robots.ts, llms.txt/, feed/, .well-known/change-password/, wp-content/uploads/
 shop/apps/medusa/src/subscribers/addresses/moved.ts, jobs/moved-addresses.ts
-shop/tests/browser/findability/
+shop/tests/e2e/findability/
 ```
 
 `proxy.ts` belongs to the lead. This part gives it one function, `answerFor(request)`, and the lead calls it.
@@ -182,7 +182,7 @@ One sitemap: far below the 50,000 addresses for which a second is needed. `lastM
 
 ### The list for SC-008
 
-`tests/browser/findability/addresses.json` has per old address what must happen: the page itself or the one new address. Sources: the public sitemap; the redirects of today; the addresses in the mail templates; the QR codes; and what Search Console knows. The first three can be read from the repository and the public site. The redirects of today stand above. The lead hands over the export of Search Console, without anything after a question mark that could be a key. A small script joins them, removes doubles and refuses an entry with `key=`, `token` or `@`, because the repository is public.
+`tests/e2e/findability/addresses.json` has per old address what must happen: the page itself or the one new address. Sources: the public sitemap; the redirects of today; the addresses in the mail templates; the QR codes; and what Search Console knows. The first three can be read from the repository and the public site. The redirects of today stand above. The lead hands over the export of Search Console, without anything after a question mark that could be a key. A small script joins them, removes doubles and refuses an entry with `key=`, `token` or `@`, because the repository is public.
 
 ## Limits and faults
 

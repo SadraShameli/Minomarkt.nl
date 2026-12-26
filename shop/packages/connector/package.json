@@ -1,9 +1,14 @@
 {
     "name": "@minomarkt/connector",
+    "version": "0.1.0",
     "private": true,
     "type": "module",
+    "description": "The print connector that runs in the shop.",
     "exports": {
         ".": "./src/index.ts"
+    },
+    "scripts": {
+        "typecheck": "bun check"
     },
     "dependencies": {
         "@minomarkt/print": "workspace:*",

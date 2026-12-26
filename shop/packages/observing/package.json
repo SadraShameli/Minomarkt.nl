@@ -1,9 +1,14 @@
 {
     "name": "@minomarkt/observing",
+    "version": "0.1.0",
     "private": true,
     "type": "module",
+    "description": "Error reports without personal data, and measuring slow pages.",
     "exports": {
         ".": "./src/index.ts"
+    },
+    "scripts": {
+        "typecheck": "bun check"
     },
     "dependencies": {
         "@minomarkt/shared": "workspace:*",

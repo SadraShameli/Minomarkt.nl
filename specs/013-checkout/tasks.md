@@ -128,7 +128,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Waits for: P13-T003, P13-T011, P13-T016, P13-T017, P13-T018, P12-T012, P26-T001
   - Done when: every row of "Refusals when ordering" and "States" can be seen with invented answers, and nothing typed is lost in any of them
 - [ ] **P13-T020** Make the page and its block.
-  - Files: `apps/web/src/app/(checkout)/afrekenen/page.tsx`, `apps/web/src/blocks/checkout/config.ts`, `Checkout.tsx`, `apps/web/src/features/checkout/checkout-screen.tsx`, `empty-checkout.tsx`, `measure-checkout.ts`, `measure-checkout.test.ts`
+  - Files: `apps/web/src/app/(checkout)/afrekenen/page.tsx`, `apps/web/src/blocks/checkout/config.ts`, `checkout.tsx`, `apps/web/src/features/checkout/checkout-screen.tsx`, `empty-checkout.tsx`, `measure-checkout.ts`, `measure-checkout.test.ts`
   - Holds: the page `afrekenen` of Payload gives the block; fields Heading and Intro tekst; above the title the link "Winkelmandje" with an arrow back to the cart; the states empty, ordering off, already ordered; no cache, `noindex`, the allowed scripts; the events of the plan through `features/measuring` (P26); "Anchor" as at every block
   - Lines: Checkout; FR-017
   - Waits for: P13-T019, P06-T011
@@ -158,19 +158,19 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 ## Browser tests
 
 - [ ] **P13-T024** Write the tests for ordering.
-  - Files: `tests/browser/checkout/ordering.spec.ts`, `pickup.spec.ts`, `under-two-minutes.spec.ts`, `checkout-page.ts`
+  - Files: `tests/e2e/checkout/ordering.spec.ts`, `pickup.spec.ts`, `under-two-minutes.spec.ts`, `checkout-page.ts`
   - Holds: stories 1 and 2; what today's own tests guard (`tests/e2e/specs/paying.spec.ts`): after a refusal every choice, the note and the box are still there, after opening the page again only the box is empty, also with another cart; the marked step follows the page; the chosen way to pay stays in place when the card fields close; window, cart, checkout and the saved order agree on one total; two browsers for the last place; the order at the pace of a person, 80 milliseconds per letter and one second per choice, on a phone, from the menu to the private page; the whole checkout with the keyboard
   - Lines: SC-001; FR-017; FR-019; FR-022; Pickup; Checkout
   - Waits for: P13-T020, P13-T021, P01-T018, P02-T057
   - Done when: the test measures the time and passes only under 2 minutes, and each scenario of the two stories is a named test or a unit test named in the file
 - [ ] **P13-T025** Write the tests for paying and the private page.
-  - Files: `tests/browser/checkout/paying.spec.ts`, `card.spec.ts`, `order-page.spec.ts`, `order-page.ts`
+  - Files: `tests/e2e/checkout/paying.spec.ts`, `card.spec.ts`, `order-page.spec.ts`, `order-page.ts`
   - Holds: story 3 in Mollie's test mode, card included; a failed payment that leaves the cart full, a change of an amount in that cart, "Bestelling wijzigen" after a payment that came in meanwhile; paying a cash order online and stopping halfway, after which the order is still received; an expired order that is changed to paying in the shop; story 4; every request of a private page looked at for measuring and for the key; both pages at 320 pixels with large text and with a screen reader's names
   - Lines: FR-018; FR-020; FR-021
   - Waits for: P13-T022, P13-T023
   - Done when: each scenario of the two stories is a named test or a unit test named in the file
 - [ ] **P13-T026** Write the tests for open or closed, and for the texts of FR-022 on other pages.
-  - Files: `tests/browser/checkout/status.spec.ts`, `honest-prices.spec.ts`
+  - Files: `tests/e2e/checkout/status.spec.ts`, `honest-prices.spec.ts`
   - Holds: story 5 with a set clock, on the order page, home page, contact and footer; the text about reviews and the "was" price on P11's pages: shown only with 30 days of history, and then the lowest
   - Lines: FR-007; FR-022; Shop and parcels; The hint "order before ... for today" near closing time
   - Waits for: P13-T009
@@ -190,7 +190,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Done when: the test has a failed payment, one that is paid meanwhile, one that the bank still checks, two presses at once, a dish that went off, a coupon that may be used once, points, a package, a browser with another cart, and an error in each step; no mail or alert goes out, and no place, coupon use or point is lost
 
 - [ ] **P13-T029** Let the owner place one test order while ordering is off.
-  - Files: `apps/web/src/app/(site)/afrekenen/testbestelling/page.tsx`, `apps/web/src/features/pickup-status/order-pass.ts`, `order-pass.test.ts`, `tests/browser/checkout/test-order.spec.ts`
+  - Files: `apps/web/src/app/(site)/afrekenen/testbestelling/page.tsx`, `apps/web/src/features/pickup-status/order-pass.ts`, `order-pass.test.ts`, `tests/e2e/checkout/test-order.spec.ts`
   - Holds: the page of the spec with one button; the press asks `POST /internal/order-pass` of P28 through the site's server and puts the code in `__Host-mino_order_pass`, `HttpOnly`, for the time that is left; `readOrderingForVisitor`, a Server Action that answers no at once without the cookie; the lead gives it to `VisitorProvider` of P11 as `readOrdering` in `slots.tsx`; the code goes along with `place` and with the state of the checkout; the cookie goes when the order exists; `noindex`, no referrer, no cache, no measuring
   - Lines: FR-017; FR-018
   - Waits for: P13-T001, P13-T003, P13-T009, P13-T020, P28-T043

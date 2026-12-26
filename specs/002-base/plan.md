@@ -17,7 +17,7 @@ shop/
 ├── packages/*/       package.json, tsconfig.json for shared, money, print, connector, emails, theme;
 │                     src/index.ts in each, except shared: it opens each file by its own path
 ├── packages/shared/src/mode.ts
-├── tests/            browser/ (config, fixtures, pages), load/, flows.ts
+├── tests/            e2e/ (config, fixtures, pages), load/, flows.ts
 └── infra/            local/, start-data/, final-round/, docker/, redis/
 .github/workflows/shop-images.yml
 ```

@@ -155,7 +155,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Done when**: Story 3 can be followed on the local shop on a phone and a computer, and nothing jumps when the list changes.
 
 - [ ] **P11-T021** [P] Block Product overview
-  - **Files**: `shop/apps/web/src/blocks/product-overview/config.ts`, `shop/apps/web/src/blocks/product-overview/ProductOverview.tsx`
+  - **Files**: `shop/apps/web/src/blocks/product-overview/config.ts`, `shop/apps/web/src/blocks/product-overview/product-overview.tsx`
   - **Lines**: Product overview
   - **Waits for**: P11-T020, P06-T011
   - **Does**: Payload block, with P06's field `shopItems`, with Titel, Tekst, "Titel en tekst tonen", "Volgorde van de categorieën" (category ids) and "Anchor". Places the order page.
@@ -169,7 +169,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Done when**: Existing allergen addresses show the dishes that contain it, and pages for allergen, ingredient and diet are marked to stay out of Google.
 
 - [ ] **P11-T023** [P] Blocks Product selection and Bundle
-  - **Files**: `shop/apps/web/src/blocks/product-selection/config.ts`, `shop/apps/web/src/blocks/product-selection/ProductSelection.tsx`, `shop/apps/web/src/blocks/bundle/config.ts`, `shop/apps/web/src/blocks/bundle/Bundle.tsx`
+  - **Files**: `shop/apps/web/src/blocks/product-selection/config.ts`, `shop/apps/web/src/blocks/product-selection/product-selection.tsx`, `shop/apps/web/src/blocks/bundle/config.ts`, `shop/apps/web/src/blocks/bundle/bundle.tsx`
   - **Lines**: Product selection, Bundle
   - **Waits for**: P11-T015
   - **Does**: Product selection: Titel (required), Tekst, Gerechten (1 to 12, in order) and a link; only visible dishes that can be ordered are shown. Bundle: Titel and Selecteer pakketten; empty means all published packages, in their order. Both have "Anchor" and store Medusa ids only, chosen with P06's field `shopItems`. The fields go through `forPages` of P23-T038.
@@ -287,28 +287,28 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Done when**: Names, moments and details equal the current shop's, and no event holds an allergen or a private link.
 
 - [ ] **P11-T039** [P] Speed of home page and menu
-  - **Files**: `shop/tests/browser/menu/speed.spec.ts`
+  - **Files**: `shop/tests/e2e/menu/speed.spec.ts`
   - **Lines**: SC-005
   - **Waits for**: P11-T020, P11-T027, P11-T031
   - **Does**: Goes once through the pages of this part and the dish rows of the home page and repairs in this part's code what slows them: one photo with high priority per page and the rest later; windows, review form and filters loaded when needed; categories far below the screen with `content-visibility`; nothing that moves the layout. The test holds these points and the three page measures for home page, order page, menu card and dish page on a phone.
   - **Done when**: Each point is true in the code and has a test; the measuring itself is in the final round.
 
 - [ ] **P11-T040** [P] Browser tests: ordering a dish and a package
-  - **Files**: `shop/tests/browser/menu/dish-window.spec.ts`, `shop/tests/browser/menu/package-window.spec.ts`, `shop/tests/browser/menu/choices.spec.ts`
+  - **Files**: `shop/tests/e2e/menu/dish-window.spec.ts`, `shop/tests/e2e/menu/package-window.spec.ts`, `shop/tests/e2e/menu/choices.spec.ts`
   - **Lines**: FR-002, FR-003, FR-004
   - **Waits for**: P11-T031, P11-T032, P01-T018, P05-T029, P12-T012
   - **Does**: Stories 1, 2 and 5 on phone and computer, with keys only once, with reduced motion once, and closing in every way. Also what today's own tests guard (`tests/e2e/specs/window.spec.ts`, `ordering.spec.ts`): no sideways scrollbar in any step; the back button closes a window, the categories, the filters, the menu and the search on the same page and place; closing with the cross leaves no extra step in the history; a card that is still sliding in opens at the first tap; the same dish twice from one page counts twice.
   - **Done when**: Every scenario of the three stories has a test.
 
 - [ ] **P11-T041** [P] Browser tests: finding and reading
-  - **Files**: `shop/tests/browser/menu/catalogue.spec.ts`, `shop/tests/browser/menu/menu-card.spec.ts`, `shop/tests/browser/menu/packages.spec.ts`, `shop/tests/browser/menu/old-filter-addresses.spec.ts`
+  - **Files**: `shop/tests/e2e/menu/catalogue.spec.ts`, `shop/tests/e2e/menu/menu-card.spec.ts`, `shop/tests/e2e/menu/packages.spec.ts`, `shop/tests/e2e/menu/old-filter-addresses.spec.ts`
   - **Lines**: FR-001, Pages per diet, next to the ones per allergen and ingredient, Product overview, Bundle
   - **Waits for**: P11-T022, P11-T025, P11-T029
   - **Does**: Stories 3 and 4, the packages list, a page per allergen, ingredient and diet, and a fixed list of old filter addresses.
   - **Done when**: Every scenario has a test, also the state in which search gives no answer.
 
 - [ ] **P11-T042** [P] Browser tests: reviews, hearts and blocks
-  - **Files**: `shop/tests/browser/menu/reviews.spec.ts`, `shop/tests/browser/menu/saved-dishes.spec.ts`, `shop/tests/browser/menu/blocks.spec.ts`
+  - **Files**: `shop/tests/e2e/menu/reviews.spec.ts`, `shop/tests/e2e/menu/saved-dishes.spec.ts`, `shop/tests/e2e/menu/blocks.spec.ts`
   - **Lines**: FR-006, Product selection, Bundle, Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P11-T023, P11-T031, P11-T034
   - **Does**: Story 6, and the owner's fields that must show on the page.
