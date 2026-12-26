@@ -4,7 +4,6 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import {
     createContext,
-    type CSSProperties,
     useContext,
     useEffect,
     useEffectEvent,
@@ -21,6 +20,7 @@ import {
     waitForOpening,
 } from './in-view';
 import { hasReducedMotion } from './reduced';
+import type { MotionStyle } from './timing';
 
 const Entered = {
     Entering: 'entering',
@@ -75,8 +75,6 @@ function timeUntilStart(animation: CSSAnimation | undefined): number {
 
     return Math.max(0, delay - passed);
 }
-
-type EntranceStyle = CSSProperties & Record<`--${string}`, string>;
 
 export interface EnterProps extends useRender.ComponentProps<'div'> {
     readonly beat?: number | undefined;
@@ -211,7 +209,7 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
         });
     }, [hasReachedStart, isImmediate, step]);
 
-    const style: EntranceStyle = {
+    const style: MotionStyle = {
         '--enter-time': `${time}ms`,
         '--enter-wait': `${waitOfBeat(beat ?? 0)}ms`,
     };

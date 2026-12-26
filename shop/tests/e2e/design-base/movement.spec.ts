@@ -4,7 +4,7 @@ const PARTS_PAGE = '/onderdelen/';
 
 function entrancesOf(page: Page): Locator {
     return page
-        .getByRole('region', { name: 'Binnenkomen' })
+        .getByRole('region', { exact: true, name: 'Binnenkomen' })
         .locator('[data-enter]');
 }
 
