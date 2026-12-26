@@ -56,8 +56,16 @@ export function RatingStars({ label, stars }: RatingStarsProps) {
     );
 }
 
+export function scoreText(average: number): string {
+    return averageFormat.format(average);
+}
+
+export function countText(count: number): string {
+    return `${count} ${count === 1 ? 'beoordeling' : 'beoordelingen'}`;
+}
+
 function Summary({ average, count }: NonNullable<Dish['rating']>) {
-    const score = averageFormat.format(average);
+    const score = scoreText(average);
 
     return (
         <p className="mb-space-24 flex flex-wrap items-center gap-x-space-14 gap-y-1.5 font-bold">
@@ -71,9 +79,7 @@ function Summary({ average, count }: NonNullable<Dish['rating']>) {
                 label={`Gemiddeld ${score} van 5 sterren`}
                 stars={average}
             />
-            <span>
-                {count} {count === 1 ? 'beoordeling' : 'beoordelingen'}
-            </span>
+            <span>{countText(count)}</span>
         </p>
     );
 }
