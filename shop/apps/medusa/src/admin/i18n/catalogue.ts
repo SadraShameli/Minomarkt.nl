@@ -569,6 +569,13 @@ export const catalogue = {
     },
 };
 
+export const dishPageTexts = {
+    products: {
+        attributes: 'Maten en gewicht',
+        editAttributes: 'Maten en gewicht aanpassen',
+    },
+};
+
 export const offerTexts = {
     priceLists: {
         create: {
