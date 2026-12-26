@@ -83,7 +83,7 @@ export function useDishesPrice(items: PackageItems) {
     return useQuery({
         enabled: items.length > 0,
         queryFn: () => calculateDishes(items),
-        queryKey: [...CATALOGUE_KEY, 'package-price', items],
+        queryKey: ['shop', 'package-price', items],
         retry: false,
         staleTime: SAME_PRICE_MS,
     });
