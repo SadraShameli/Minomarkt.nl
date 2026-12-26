@@ -299,4 +299,4 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |
 | Backups | 35 days | Backup tool |
 
-Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo, Algolia and Lettermint as far as they hold them. Amounts, VAT and dishes stay.
+Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo and Algolia as far as they hold them. Lettermint has no call to delete a message; what it holds goes by itself after 28 days. Amounts, VAT and dishes stay.
