@@ -76,7 +76,9 @@ const services: Readonly<Record<string, object>> = {
         get: ({ key }: { key: string }) =>
             Promise.resolve(kept.get(key) ?? null),
         set: ({ data, key }: { data: object; key: string }) =>
-            Promise.resolve(void kept.set(key, data)),
+            Promise.resolve(
+                void kept.set(key, JSON.parse(JSON.stringify(data))),
+            ),
     },
     [Modules.CUSTOMER]: {
         retrieveCustomer: () =>
@@ -545,6 +547,15 @@ describe('order again', () => {
         expect(response.statusCode).toBe(200);
         expect(response.body).toEqual({ cart: 'cart_1' });
         expect(countOf(LimitName.Reorder, VISITOR)).toBe(1);
+    });
+
+    it('gives the second click an answer that has no text', async () => {
+        const first = await ask(rule, { address });
+        const second = ask(rule, { address });
+        first.response.status(204).json(undefined);
+        const { goesOn, response } = await second;
+        expect(goesOn).toBe(false);
+        expect(response.statusCode).toBe(204);
     });
 
     it('does not mix two orders', async () => {

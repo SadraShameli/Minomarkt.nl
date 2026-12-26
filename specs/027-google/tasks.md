@@ -44,7 +44,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T022; P11-T002
   - Done when: a pizza with three sizes and three crusts gives one dish with two options
   - Tests: `menu-price.test.ts`, `menu-labels.test.ts`: no groups, equal prices, a switched off answer, condition, several answers, no answer left, a very long choice
-- [ ] **P27-T006 Build and send the menu**
+- [x] **P27-T006 Build and send the menu**
   - Files: `apps/medusa/src/workflows/google/build-menu.ts`, `apps/medusa/src/workflows/google/sync-google-menu.ts`, `apps/medusa/src/jobs/google-menu.ts`
   - Does: the table "From the menu page to Google", also the text of a category, the texts of "What staff read", the six steps with their checks, preview without sending, `google_failed` once per fault
   - Lines: `Google menu`; `FR-060`
@@ -68,7 +68,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T022; P11-T002; L004
   - Done when: the same dish gives the same entry each time, and a dish without `google_id` gives an error with its name
   - Tests: `build-product.test.ts`: offer now and planned, no long text, 12 photos, categories with parents, switched off, sold out, required choice without an answer
-- [ ] **P27-T009 Sending and removing**
+- [x] **P27-T009 Sending and removing**
   - Files: `apps/medusa/src/workflows/google/send-product.ts`, `apps/medusa/src/workflows/google/remove-product.ts`, `apps/medusa/src/workflows/google/compare-products.ts`, `apps/medusa/src/subscribers/merchant/dish-changed.ts`, `apps/medusa/src/outside-copies/merchant.ts`
   - Does: `send-product` and `remove-product`, started by the subscriber, by the sender for the job `outside-copies` and by the hourly comparison in `google-menu`: insert with a version, delete, the data source, fingerprint and time in `outside_copy`, sending again after 25 days, comparing the whole list every hour, also when the menu is switched off, which is the safety net for a lost `shop.dish.changed`, reading Google's verdict in the first hourly run of each day
   - Lines: `Dishes to Merchant Center`; `FR-060`

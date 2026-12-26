@@ -34,12 +34,13 @@ import {
     type OrderMoney,
     readOrderMoney,
 } from '../place/read-order-money.ts';
-import { type LineRow, orderedLineOf } from '../place/save-line-amounts.ts';
+import type { LineRow } from '../place/save-line-amounts.ts';
 import {
     choiceReservationId,
     readHoldsOfOrder,
 } from '../stock/choice-stock.ts';
 import { readGivenBack, readUsedPieces } from '../stock/dish-stock.ts';
+import { readCodedLines } from './coded-lines.ts';
 import { divideRefund } from './save-refund-records.ts';
 import { equalRefundWaitsUntil } from './send-refund.ts';
 
@@ -230,17 +231,17 @@ export async function previewRefund(
 ): Promise<RefundPreview> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
-    const [record, rows, money, online, refunds] = await Promise.all([
+    const [record, rows, lines, money, online, refunds] = await Promise.all([
         readRecord(orders, orderId),
         orders.listOrderLineAmounts(
             { order_id: orderId },
             { order: { created_at: 'ASC', id: 'ASC' } },
         ),
+        readCodedLines(scope, orderId),
         readOrderMoney(scope, orderId),
         payments.listMolliePayments({ order_id: orderId }),
         payments.listRefundRecords({ order_id: orderId }),
     ]);
-    const lines = rows.map(orderedLineOf);
     const refund = divideRefund(target, money, lines);
     if (refund.amountCents === 0) {
         return throwProblem(ProblemCode.RefundTooMuch, {

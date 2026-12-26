@@ -129,30 +129,33 @@ async function linkAccounts(
 }
 
 async function saveBot(shop: StartedShop, owner: Actor): Promise<string> {
-    await startSaving(shop.scope, toPerson(owner), SettingGroup.Telegram, {
-        content: {
-            bots: [
-                {
-                    enabled: true,
-                    id: BOT,
-                    localWebhookUrl: 'https://shop.example.test',
-                    type: ChatService.Telegram,
-                },
-            ],
+    const { isFollowedUp } = await startSaving(
+        shop.scope,
+        toPerson(owner),
+        SettingGroup.Telegram,
+        {
+            content: {
+                bots: [
+                    {
+                        enabled: true,
+                        id: BOT,
+                        localWebhookUrl: 'https://shop.example.test',
+                        type: ChatService.Telegram,
+                    },
+                ],
+            },
+            keys: { [botKeyName(BOT, BotKey.Token)]: TOKEN },
+            version: null,
         },
-        keys: { [botKeyName(BOT, BotKey.Token)]: TOKEN },
-        version: null,
-    });
-    return soon(async () => {
-        const secret = await readKey(
-            SettingGroup.Telegram,
-            botKeyName(BOT, BotKey.WebhookSecret),
-        );
-        if (!secret.ok) {
-            throw new Error('The bot has no webhook secret yet');
-        }
-        return secret.value;
-    });
+    );
+    const secret = await readKey(
+        SettingGroup.Telegram,
+        botKeyName(BOT, BotKey.WebhookSecret),
+    );
+    if (!isFollowedUp || !secret.ok) {
+        throw new Error('The pretend bot was not set up');
+    }
+    return secret.value;
 }
 
 async function readNumber(

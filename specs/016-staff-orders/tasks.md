@@ -89,7 +89,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 16 to 20 hold, and an answer never shows an amount that the server did not calculate
   - Tests: `refund.test.ts` (one dish, amount over two rates, all before pickup, all after pickup, cash, two payments, too much, old preview, two owners at once)
 
-- [ ] **P16-T010 [P] Entering and changing**
+- [x] **P16-T010 [P] Entering and changing**
   - Files: `api/admin/shop/orders/route.ts`, `api/admin/shop/orders/menu/route.ts`, `api/admin/shop/orders/[id]/change/preview/route.ts`, `api/admin/shop/orders/[id]/change/route.ts`
   - Does: preview and confirming of a new order through P02's `enter-order`, also while online ordering is stopped; the dishes, choices and packages to choose from; preview and saving of a change through `change-order`, and of name, phone and email through `change-contact`
   - Lines: Enter or change an order by hand

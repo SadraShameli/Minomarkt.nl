@@ -5,6 +5,7 @@ import type { Session, SignedIn } from '@minomarkt/shared/shapes/sign-in';
 import { cookies, headers } from 'next/headers';
 
 import { STAFF_SESSION } from '~/content/sign-in/cookies';
+import { joinCart } from '~/features/cart/server/join-cart';
 import { flashCookie } from '~/features/measuring';
 import { writeSession } from '~/server/session';
 
@@ -17,6 +18,7 @@ export function keepSession({ keepUntil, token }: Session): Promise<void> {
 
 export async function startSession(signedIn: SignedIn): Promise<void> {
     await keepSession(signedIn);
+    await joinCart();
     const [incoming, store] = await Promise.all([headers(), cookies()]);
     const flash = flashCookie({
         cookies: incoming.get('cookie') ?? '',
