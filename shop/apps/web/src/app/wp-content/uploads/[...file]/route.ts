@@ -2,12 +2,12 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
 import { findOldPhoto } from '~/features/addresses/old-photo';
-import { readOldPhoto } from '~/server/content';
+import { readPhotosByOldAddress } from '~/server/content';
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-    const photo = await findOldPhoto(
+    const photo = findOldPhoto(
         decodeURIComponent(request.nextUrl.pathname),
-        readOldPhoto,
+        await readPhotosByOldAddress(),
     );
     return photo === null
         ? new NextResponse(null, { status: 404 })
