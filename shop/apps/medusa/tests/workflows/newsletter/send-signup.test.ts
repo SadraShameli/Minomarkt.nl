@@ -201,7 +201,7 @@ describe('sending a signup', () => {
     });
 
     it('tries again after a fault, without using up the mails of the day', async () => {
-        brevo.invite.mockResolvedValue(answer(BrevoResult.TryAgain, null));
+        brevo.invite.mockResolvedValue(answer(BrevoResult.TryAgain, 500));
         const id = add(1);
         for (const minutes of [1, 2, 4, 8, 16]) {
             expect(await attemptSignup(scope, id)).toBe(SignupState.Pending);
@@ -211,6 +211,18 @@ describe('sending a signup', () => {
         expect(counts.get(TOTAL)).toBe(0);
         expect(captureException).toHaveBeenCalledOnce();
         expect(String(captureException.mock.calls[0]?.[0])).not.toContain('@');
+    });
+
+    it('counts a mail that may have gone out, and stops after three', async () => {
+        brevo.invite.mockResolvedValue(answer(BrevoResult.TryAgain, null));
+        const id = add(1);
+        for (const minutes of [1, 2, 4]) {
+            expect(await attemptSignup(scope, id)).toBe(SignupState.Pending);
+            vi.setSystemTime(Date.now() + minutes * 60_000);
+        }
+        expect(counts.get(TOTAL)).toBe(3);
+        expect(await attemptSignup(scope, id)).toBe(SignupState.Confirming);
+        expect(brevo.invite).toHaveBeenCalledTimes(3);
     });
 
     it('takes a signup again after a crash in processing', async () => {

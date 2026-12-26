@@ -234,7 +234,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 3 holds on home, article, contact and catering length of page; the bar never covers a field or button
   - Tests: `bar-rules.test.ts`: form in view, footer, short stay, reading down, scrolling up, low screen, ordering off with and without a Thuisbezorgd link; `tests/e2e/design-base/order-bar.spec.ts`: no focus in a hidden bar, never a change without scrolling, right at every place along a dish, a package, the cart and five reading pages, away at the footer after an order by keyboard, away on a lying phone, and there after 3 seconds when the scripts do not come
 
-- [ ] **P05-T027 [P] Footer**
+- [x] **P05-T027 [P] Footer**
   - Files: `apps/web/src/components/frame/site-footer.tsx`, `footer-parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/footer.tsx`
   - Does: all parts of the plan's table: links in two columns, address with hours and route, phone, WhatsApp and email, social links, partner logos (DHL on its yellow ground), line that draws itself, newsletter with its place, legal links, year and name, large logo from `company.logo`; each group comes in on scroll
   - Lines: `Footer: Footer`, `Footer: Logos`, `Footer: Nieuwsbrief`, `Footer: Nieuwsbrief titel`, `Footer: Nieuwsbrief beschrijving`, `Footer: Nieuwsbriefformulier tonen`, `Footer: Show Logo`, `Footer: Show Logos`, `Footer: Show Socials`
@@ -257,7 +257,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a page shows the frame with the invented local data; each fault of the plan's table gives the frame without that part
   - Tests: `frame-data.test.ts`: menus missing, no settings and so no logo, no hours, no Thuisbezorgd link
 
-- [ ] **P05-T030 [P] Waiting**
+- [x] **P05-T030 [P] Waiting**
   - Files: `apps/web/src/components/page/waiting.tsx`, `apps/web/src/app/(site)/onderdelen/examples/waiting.tsx`
   - Does: one look for waiting, by the table "Waiting" of the plan: the old content fades and stays in its place, or soft grey-brown shapes of the same size; at least 0.4 seconds once shown, one beat for all, a number that glides to its new width, never a jump; "Even geduld" for a screen reader
   - Lines: `SC-013`

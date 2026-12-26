@@ -44,6 +44,19 @@ export const VIEW_CONTENT = {
     },
 } as const;
 
+export const ACTION_LABELS: Readonly<Record<RequestAction, string>> = {
+    [RequestAction.Read]: 'Markeer als gelezen',
+    [RequestAction.Unread]: 'Markeer als ongelezen',
+    [RequestAction.Spam]: 'Markeer als spam',
+    [RequestAction.Trash]: 'Naar prullenbak',
+    [RequestAction.Restore]: 'Terug naar inbox',
+    [RequestAction.Delete]: 'Definitief verwijderen',
+    [RequestAction.Assign]: 'Toewijzen',
+    [RequestAction.Unassign]: 'Toewijzing wissen',
+    [RequestAction.Close]: 'Markeer als afgehandeld',
+    [RequestAction.Reopen]: 'Heropenen',
+};
+
 const IN_INBOX = [
     RequestAction.Read,
     RequestAction.Unread,

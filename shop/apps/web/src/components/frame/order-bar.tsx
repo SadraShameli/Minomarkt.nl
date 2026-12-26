@@ -33,7 +33,7 @@ export function Bar({ className, edge, holds = false, ...props }: BarProps) {
                     'invisible opacity-0 motion-safe:translate-y-3.5',
                 className,
             )}
-            data-messages-above
+            data-messages-above="bar"
             inert={isShown === false}
             ref={bar}
             role="group"

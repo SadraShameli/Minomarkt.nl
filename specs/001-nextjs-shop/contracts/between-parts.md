@@ -35,6 +35,8 @@ The worker loads no routes. Its state is the note that the job `worker-state` wr
 | `restart:started:<program>` | Every program at its start (P01) | The id it found at its start, empty without a mark. Written when the program answers its health address; removed just before it stops |
 | `state:worker` | Job `worker-state` (P01), every minute, ends after 3 minutes | `{ commit, mode }` of the worker, because it has no routes |
 
+**Settings of the error reports.** The key `settings:errors` holds the whole group `errors` as JSON. Medusa writes it at `shop.settings.changed`, and the job `backup-check` writes it again every 5 minutes (P29). Every program looks at it every 10 seconds, through `packages/observing`.
+
 Every program looks every 10 seconds, in one file of P01, `shop/infra/docker/restart-watch.ts`, which the start command of the image loads first. A program stops in the normal way when the mark is new to it **and** the program before it in the order has started with that id. The server in front starts it again. So never two stop at the same time, and commands such as `medusa exec` do not watch. When a program does not come back within 5 minutes, the next ones stay up and "Status" says so.
 
 The other addresses: the site's calls to Medusa in [store-api.md](store-api.md), the dashboard in [admin-api.md](admin-api.md), and what the internet can reach in [machine-addresses.md](machine-addresses.md).
@@ -120,6 +122,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key) => Promise<{ id, name, paper }>`, or the same 401 for every reason; `(scope, stationId, jobId) => Promise<void>`, or `not_possible_now` |
 | `isSameSecret` | `lib/same-secret.ts` | `(given, expected) => boolean`, in constant time. An empty secret is never the same |
 | `requireCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId }>`. Compares the token with `sessions_valid_after` |
+| `readCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId } or null>`, for an address that a guest may use too: a session that ended elsewhere counts as a guest |
 | `encryptText`, `decryptText` | `modules/system/settings/cipher.ts` | `(value) => string`; `(stored) => string`, throws when it cannot be read. Text only: a file goes in as base64 |
 | `askConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines, { subject, orders? })`. Always ends with `needs_confirmation` |
 | `useConfirmation`, `cancelConfirmation` | Same file | `(scope, person, code, { action, channel }) => Promise<unknown>`: the stored content, to be checked with a schema; `(scope, person, code, channel) => Promise<void>`. Both refuse with `confirmation_used`, `confirmation_expired` or `not_allowed`, and write it in the log |

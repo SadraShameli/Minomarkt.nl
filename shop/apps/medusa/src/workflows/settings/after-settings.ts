@@ -32,7 +32,9 @@ import {
     keyOf,
     type SettingRow,
 } from '../../modules/system/settings/row.ts';
+import { SetupFault } from '../../telegram/setup.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
+import { telegramSetup } from '../telegram/telegram-setup.ts';
 import { readSettingRow } from './read/owner-settings.ts';
 import { saveSettings } from './save-settings.ts';
 
@@ -167,14 +169,18 @@ const setUpBotsStep = createStep(
     'set-up-changed-bots',
     async (input: SetUpInput, { container }) => {
         const bots = botsToSetUp(input);
-        if (bots.length > 0) {
-            const { telegramSetup } = await import(
-                '../telegram/telegram-setup.ts'
+        for (const bot of bots) {
+            const { result } = await telegramSetup(container).run({
+                input: { bot, person: input.saved.person },
+            });
+            const failed = result.bots.find(
+                ({ fault }) =>
+                    fault !== null && fault !== SetupFault.HeldBack,
             );
-            for (const bot of bots) {
-                await telegramSetup(container).run({
-                    input: { bot, person: input.saved.person },
-                });
+            if (failed) {
+                throw new Error(
+                    `Telegram was not set up for ${bot}: ${failed.fault}`,
+                );
             }
         }
         return new StepResponse(bots);

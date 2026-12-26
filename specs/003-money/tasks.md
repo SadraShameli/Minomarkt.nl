@@ -265,7 +265,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T005, T022, T023, T024
   - **Done when**: every refusal has its code and changes nothing in the cart
 
-- [ ] **P02-T029** (A) Packages in the cart
+- [x] **P02-T029** (A) Packages in the cart
   - **Files**: `medusa/workflows/cart/add-package.ts`, `change-package.ts`, `remove-package.ts`, `medusa/workflows/cart/package-lines.ts`, `package-lines.test.ts`
   - **Lines**: FR-013, Order limits
   - **Rules**: M9, M10
@@ -273,7 +273,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T028
   - **Done when**: no path leaves half a package behind
 
-- [ ] **P02-T030** (A) Coupon, points and welcome offer
+- [x] **P02-T030** (A) Coupon, points and welcome offer
   - **Files**: `medusa/workflows/cart/add-coupon.ts`, `remove-coupon.ts`, `set-points.ts`, `remember-welcome.ts`, `apply-remembered.ts`, `apply-remembered.test.ts`
   - **Lines**: FR-012
   - **Rules**: M9, M15
@@ -355,7 +355,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T027, T028, T036, T037, T038
   - **Done when**: scenarios 10, 27, 43 and 45 and paths 1, 36, 37 and 38 can be followed in the code
 
-- [ ] **P02-T040** (B) Starting a payment
+- [x] **P02-T040** (B) Starting a payment
   - **Files**: `medusa/workflows/payments/start-payment.ts`, `payments/close-attempt.ts`, `payments/cash-payment.ts`, `payments/start-payment.test.ts`, `payments/cash-payment.test.ts`
   - **Lines**: FR-025, Mollie
   - **Rules**: M1, M3, M4
