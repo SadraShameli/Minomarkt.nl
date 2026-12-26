@@ -4,7 +4,7 @@ import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { PaymentState } from '@minomarkt/shared/values/order';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { phoneInGroups } from '~/components/page/contact-details';
@@ -45,6 +45,12 @@ export interface ShownOrder {
 
 const MILLISECONDS = 1000;
 
+const NOT_SETTLED: readonly PaymentState[] = [
+    PaymentState.Creating,
+    PaymentState.Open,
+    PaymentState.Pending,
+];
+
 const BELOW_THE_STEPS: readonly OrderAction[] = [
     OrderAction.Again,
     OrderAction.Contact,
@@ -57,7 +63,11 @@ const ALWAYS_BELOW: readonly OrderAction[] = [
 
 export async function readReturned(order: AskedOrder) {
     const view = await readOrder(order);
-    if (isProblem(view) || view.state !== OrderState.WaitingForPayment) {
+    if (
+        isProblem(view) ||
+        view.lastAttempt === null ||
+        !NOT_SETTLED.includes(view.lastAttempt.state)
+    ) {
         return view;
     }
     const settled = await settlePayment(order);

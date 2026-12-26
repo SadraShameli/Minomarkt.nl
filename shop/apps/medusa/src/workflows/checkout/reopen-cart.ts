@@ -370,6 +370,19 @@ function requireNoCheckByBank({ lastAttempt, state }: OrderView): void {
     }
 }
 
+async function requireOrdering(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    const [{ enabled, reopensAt }, { state }] = await Promise.all([
+        readSettings(SettingGroup.Ordering, { fresh: true }),
+        readOrderRecord(scope, orderId),
+    ]);
+    if (!enabled && isUnpaid(state)) {
+        throwProblem(ProblemCode.OrderingOff, { reopensAt });
+    }
+}
+
 async function readKept(
     scope: MedusaContainer,
     key: string,
@@ -417,6 +430,7 @@ export async function reopenCart(
         return view;
     }
     requireNoCheckByBank(view);
+    await requireOrdering(scope, orderId);
     const reopening: Reopening = {
         actor,
         cartId: await findTarget(scope, request),
