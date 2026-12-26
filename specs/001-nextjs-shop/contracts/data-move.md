@@ -33,9 +33,9 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | --- | --- | --- |
 | 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
 | 2 | Photos with folders, logos, drawings | Payload `media` |
-| 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show |
+| 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show. See "Old dates stay" |
 | 4 | Choice groups and their use per dish | `choices` module, products "Keuzes" |
-| 5 | Packages | Products of the type "pakket" with the old number in `metadata.google_id`, `packages` module |
+| 5 | Packages | Products of the type "pakket" with the old number in `metadata.google_id`, `packages` module. Their old dates stay, too |
 | 6 | Pages, articles, questions, quotes, menus, designs, redirects, old addresses, search titles | Payload |
 | 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords: the old hash with a small sign-in provider that checks it once and saves a new one. Google's account number per customer. Open undo links with their old hash. The billing address becomes the default address when the address book has none. Allergens move with an empty time of consent; they keep warning, and P14 asks at the next account visit |
 | 8 | Coupons with use per person | Promotions, `coupon_rule`, `coupon_use` |
@@ -53,6 +53,21 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 **Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
 
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
+
+### Old dates stay
+
+The sitemap and the menu give Google `updatedAt` of each dish, package and category (P25-T014). It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
+
+| Date in the new shop | Filled with |
+| --- | --- |
+| `product.updated_at` of dishes and packages | `post_modified_gmt` of the old product or package |
+| `product_category.updated_at` | WordPress keeps no date of a category: the newest old date of its dishes, or the oldest date of all dishes when it has none |
+| `updated_at` of terms, choice groups, choices, their use per dish, and the dishes in a package | The old date of the group or package they came from. When the old shop has none: the oldest date of the dishes that use them |
+| `valid_from` and `valid_to` of a price | The real days of the change, as in row 3. When the start is not known: the old date of the dish, never the day of the move |
+| `catalogue_version.saved_at` | The move leaves no version with the day of the move: a version it makes gets the old date of its dish or package |
+| `updatedAt` of pages and articles in Payload | `post_modified_gmt`, for the same reason |
+
+The comparison reads `GET /menu` and `/sitemap.xml` afterwards. No date may be later than the newest old one; one that is stops the move, as every other difference.
 
 ### Form requests and newsletter signups
 
