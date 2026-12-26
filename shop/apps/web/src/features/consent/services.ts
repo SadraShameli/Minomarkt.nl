@@ -282,6 +282,22 @@ export const SERVICES: readonly ConsentService[] = [
                 'Onthoudt taal en kleuren van het beheer',
                 '1 jaar',
             ),
+            inBrowser('lng', 'Onthoudt de taal van het beheer', UNTIL_CLEARED),
+            inBrowser(
+                'medusa_admin_theme',
+                'Onthoudt licht of donker in het beheer',
+                UNTIL_CLEARED,
+            ),
+            inBrowser(
+                'notificationsLastReadAt',
+                'Onthoudt welke meldingen in het beheer gelezen zijn',
+                UNTIL_CLEARED,
+            ),
+            inTab(
+                'medusa_preload_error_reloaded_at',
+                'Voorkomt dat het beheer steeds opnieuw laadt',
+                'Tot je het tabblad sluit',
+            ),
         ],
     },
 ];

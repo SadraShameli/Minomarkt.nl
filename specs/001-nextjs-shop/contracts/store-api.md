@@ -259,6 +259,8 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `__prerender_bypass` | Next.js' own preview mode | Session | P06 |
 | `payload-*` | Language and theme of Payload's admin | 1 year | P06 |
 | `__Host-medusa` | Session on the staff address | 10 hours | P03 |
+| `lng`, `medusa_admin_theme`, `notificationsLastReadAt` | Medusa's own dashboard, in the browser's store: language, light or dark, which notices were read. `lng` may also be a cookie until the browser closes | Until cleared | P03 |
+| `medusa_preload_error_reloaded_at` | Medusa's own dashboard, in the tab: stops it from loading again and again | Until the tab closes | P03 |
 
 ### Storage in the browser
 
