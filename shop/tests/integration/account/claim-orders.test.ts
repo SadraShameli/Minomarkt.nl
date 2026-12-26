@@ -106,7 +106,9 @@ async function makeGuestOrder(
     cents = 1200,
     address = email,
 ): Promise<string> {
-    const { id } = await customers().createCustomers({ email: address });
+    const guest = { email: address, has_account: false };
+    const [known] = await customers().listCustomers(guest);
+    const { id } = known ?? (await customers().createCustomers(guest));
     return makeOrder(id, address, state, cents);
 }
 
