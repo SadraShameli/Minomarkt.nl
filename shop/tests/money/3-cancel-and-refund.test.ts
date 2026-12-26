@@ -4,7 +4,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { dayOf } from '@minomarkt/shared/dates';
+import { addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
@@ -20,7 +20,6 @@ import {
     RefundState,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import { subMinutes } from 'date-fns';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { withOrderLock } from '../../apps/medusa/src/lib/locks.ts';
@@ -474,6 +473,46 @@ describe('money check 3: money that moves outside the shop', () => {
         await expectNothingLeft(orderId);
     });
 
+    it('scenario 40: two payments paid at once count as one', async () => {
+        const { orderId } = await shop.order(dishes());
+        checked.push(orderId);
+        const oldId = await shop.answerPayment(orderId, PaymentChoice.Late);
+        const { pay_address: oldAddress } = await shop.newestPayment(orderId);
+        await retryPayment(shop.scope, {
+            actor: { kind: ActorKind.Guest },
+            cardToken: null,
+            channel: Channel.Site,
+            key: crypto.randomUUID(),
+            method: PayMethod.CreditCard,
+            orderId,
+        });
+        await shop.mollie.answer(oldAddress ?? '', PaymentChoice.Paid);
+        const newId = await shop.answerPayment(orderId, PaymentChoice.Paid);
+        await Promise.all([shop.sendMessage(oldId), shop.sendMessage(newId)]);
+        await waitFor(
+            'The message to the customer',
+            () => readMessages(shop, orderId, MessageKind.PaymentReturned),
+            (found) => found.length === 1,
+        );
+        const payments = await readPayments(shop, orderId);
+        expect(payments.map(({ outcome }) => outcome).toSorted()).toEqual([
+            PaymentOutcome.Booked,
+            PaymentOutcome.PaidBack,
+        ]);
+        expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        await waitFor(
+            'The alert to staff',
+            () => readAlerts(shop, orderId, AlertKind.PaymentSentBack),
+            (found) => found.length === 1,
+        );
+        expect(await shop.checkMoney(orderId)).toMatchObject({
+            backCents: 0,
+            leftToRefundCents: TOTAL_CENTS,
+            openCents: 0,
+            paidCents: TOTAL_CENTS,
+        });
+    });
+
     it('scenario 41: a refund at Mollie just before one of ours', async () => {
         const orderId = await paidOrder();
         const mollieId = await mollieIdOf(orderId);
@@ -518,7 +557,7 @@ describe('money check 3: money that moves outside the shop', () => {
 describe('money check 3: after a change of the order', () => {
     async function dearerOrder(): Promise<string> {
         const orderId = await paidOrder({ dishes: [{ dishId: dish.id }] });
-        await changeDishes(shop, orderId, {
+        await changeDishes(shop, owner, orderId, {
             newDishes: [{ choices: [], dishId: soup.id, pieces: 1 }],
         });
         expect((await shop.checkMoney(orderId)).openCents).toBe(SOUP_CENTS);
@@ -546,9 +585,9 @@ describe('money check 3: after a change of the order', () => {
 
     it('scenario 39: a cheaper order goes down once, then to zero', async () => {
         const orderId = await paidOrder();
-        const [first] = await readLines(shop.scope, orderId);
-        await changeDishes(shop, orderId, {
-            lines: [{ lineId: first?.lineId ?? '', pieces: 1 }],
+        const [, second] = await readLines(shop.scope, orderId);
+        await changeDishes(shop, owner, orderId, {
+            lines: [{ lineId: second?.lineId ?? '', pieces: 0 }],
         });
         expect(await countOf(orderId, AmountRowKind.Change)).toBe(-SOUP_CENTS);
         expect(await countOf(orderId, AmountRowKind.Refund)).toBe(0);
@@ -571,9 +610,9 @@ describe('money check 3: after a change of the order', () => {
             order_id: orderId,
         });
         await pickup.updatePickupBookings({
-            ends_at: subMinutes(new Date(), 1),
+            ends_at: addMinutes(new Date(), -1),
             id: booking?.id ?? '',
-            starts_at: subMinutes(new Date(), 16),
+            starts_at: addMinutes(new Date(), -16),
         });
         await notPickedUp(shop.scope, { ...askedBy(owner), orderId });
         expect(await countOf(orderId, AmountRowKind.Reversed)).toBe(
