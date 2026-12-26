@@ -70,17 +70,17 @@ Read in the code on 26 December 2026. "Open" names what is not there yet and who
 | ... **questions** | Payload, with drafts and versions | P06 | Built. A draft question shows in its own preview and in that of a page |
 | ... **menus** | Payload, with drafts, versions and a preview around the home page | P06 | Built |
 | ... **photos** | Payload shows the photo itself; "Vorige foto terugzetten" for 90 days | P06 | Built |
-| ... **dishes** | Medusa's page of a dish; addresses for saving, versions and preview are there | P10 | Open: the widgets, P10-T017 to T019 |
-| ... **packages** | Page "Pakketten" | P10 | Open: the page, P10-T024 |
+| ... **dishes** | Medusa's page of a dish; addresses for saving, versions and preview are there | P10 | Built |
+| ... **packages** | Page "Pakketten" | P10 | Built |
 | ... **opening hours** | Dashboard, Instellingen, Winkel | P28 | Built |
 | Change every setting in the inventory | Dashboard, Instellingen, Winkel | P28 | Built |
 | Approve and answer reviews | Dashboard, Beoordelingen | P21 | Built |
 | Manage redirects | Payload, Doorverwijzingen | P06; by themselves P25 | Built |
 | See addresses that were not found | Payload, Onbekende adressen, with a button for a redirect | P06; filled by P25 | Built |
 | Copy items | Payload's "Dupliceren": pages, articles, questions, quotes, logos, topics, groups, designs, and rows of a menu | P06 | Built |
-| Copy dishes and packages | List of dishes | P10 | Open: P10-T020, T024 |
+| Copy dishes and packages | List of dishes | P10 | Built |
 | Reorder items | Dragging: pages, topics, questions, groups, quotes, logos, designs, menu items. Articles go by date | P06 | Built |
-| Reorder dishes and packages | List of dishes | P10 | Open: P10-T020 |
+| Reorder dishes and packages | List of dishes | P10 | Built |
 | Replace a photo everywhere | A new file under the same photo; `replace-photo` at Medusa | P06 | Built |
 | Keep photos in folders | Payload, Mappen | P06 | Built |
-| Import and export dishes | List of dishes | P10 | Open: P10-T015, T020 |
+| Import and export dishes | List of dishes | P10 | Built |
