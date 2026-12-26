@@ -177,6 +177,48 @@ const planFinish = createStep(
     },
 );
 
+const tellCancel = createWorkflow(
+    'tell-cancel',
+    (
+        input: WorkflowData<
+            FinishCancelInput & Pick<CancelPlan, 'attemptId' | 'message'>
+        >,
+    ) => {
+        const message = readMessageOrderStep({
+            orderId: input.orderId,
+            state: OrderState.Cancelled,
+        });
+        queueCancelled(
+            message,
+            transform(
+                { input },
+                (given) => given.input.message === CancelMessage.Cancelled,
+            ),
+        );
+        queueUnpaid(
+            message,
+            transform({ input }, (given) => ({
+                attemptId: given.input.attemptId,
+                isWanted: given.input.message === CancelMessage.Unpaid,
+                mayPay: false,
+            })),
+        );
+        raiseOrderAlerts(
+            transform({ message }, (given): OrderAlert[] => [
+                {
+                    kind: AlertKind.OrderCancelled,
+                    subject: {
+                        type: SubjectType.Order,
+                        id: given.message.orderId,
+                    },
+                    values: { order: given.message.shop },
+                },
+            ]),
+        );
+        return new WorkflowResponse(input.orderId);
+    },
+);
+
 export const finishCancel = createWorkflow(
     'finish-cancel',
     (input: WorkflowData<FinishCancelInput>) => {
@@ -192,38 +234,13 @@ export const finishCancel = createWorkflow(
                     !given.plan.isCancelled &&
                     given.plan.message !== CancelMessage.None,
             ).then(() => {
-                const message = readMessageOrderStep({
-                    orderId: input.orderId,
-                    state: OrderState.Cancelled,
-                });
-                queueCancelled(
-                    message,
-                    transform(
-                        { plan },
-                        (given) =>
-                            given.plan.message === CancelMessage.Cancelled,
-                    ),
-                );
-                queueUnpaid(
-                    message,
-                    transform({ plan }, (given) => ({
+                tellCancel.runAsStep({
+                    input: transform({ input, plan }, (given) => ({
+                        orderId: given.input.orderId,
                         attemptId: given.plan.attemptId,
-                        isWanted: given.plan.message === CancelMessage.Unpaid,
-                        mayPay: false,
+                        message: given.plan.message,
                     })),
-                );
-                raiseOrderAlerts(
-                    transform({ message }, (given): OrderAlert[] => [
-                        {
-                            kind: AlertKind.OrderCancelled,
-                            subject: {
-                                type: SubjectType.Order,
-                                id: given.message.orderId,
-                            },
-                            values: { order: given.message.shop },
-                        },
-                    ]),
-                );
+                });
             });
             emitEventStep({ eventName: ShopEvent.OrderEnded, data: order });
             when(

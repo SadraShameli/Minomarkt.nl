@@ -163,6 +163,19 @@ function answerGroup(
     };
 }
 
+export function withoutChoices<Offered extends DishWithChoices>(
+    dish: Offered,
+    offIds: readonly Id[],
+): Offered {
+    return {
+        ...dish,
+        choiceGroups: dish.choiceGroups.map((group) => ({
+            ...group,
+            choices: group.choices.filter(({ id }) => !offIds.includes(id)),
+        })),
+    };
+}
+
 export function startChoices(
     dish: DishWithChoices,
     avoidedIds: AvoidedIds,

@@ -46,6 +46,8 @@ import { TELEGRAM_MODULE } from '../../../modules/telegram/index.ts';
 import type { TelegramService } from '../../../modules/telegram/service.ts';
 import { SubjectType, subjectText } from '../../messages/person-message.ts';
 import { forEachRow, ROWS_AT_ONCE } from './batches.ts';
+import { removeCarts } from './carts.ts';
+import { linksOf, SideOf } from './module-links.ts';
 import { firstDayOfBooks, startOfBooks } from './periods.ts';
 
 const WAITING_REFUNDS: readonly RefundState[] = [
@@ -79,30 +81,6 @@ const Addresses = z.array(
 type NotificationsWithDelete = INotificationModuleService & {
     deleteNotifications(selector: object): Promise<void>;
 };
-
-type LinkSide = readonly [module: string, key: string];
-
-const SideOf = {
-    Cart: [Modules.CART, 'cart_id'],
-    Fulfillment: [Modules.FULFILLMENT, 'fulfillment_id'],
-    Order: [Modules.ORDER, 'order_id'],
-    PaymentCollection: [Modules.PAYMENT, 'payment_collection_id'],
-    Promotion: [Modules.PROMOTION, 'promotion_id'],
-} as const satisfies Readonly<Record<string, LinkSide>>;
-
-function linksOf(
-    scope: MedusaContainer,
-    [first, firstKey]: LinkSide,
-    [second, secondKey]: LinkSide,
-) {
-    const links = scope
-        .resolve(ContainerRegistrationKeys.LINK)
-        .getLinkModule(first, firstKey, second, secondKey);
-    if (links === undefined) {
-        throw new Error(`No links between ${first} and ${second}`);
-    }
-    return links;
-}
 
 function idsOf(rows: readonly { readonly id: string }[]): string[] {
     return rows.map(({ id }) => id);
@@ -278,50 +256,6 @@ async function removeMessages(
         service: COPIES_OF_ORDERS,
         subject: { $like: `${orderId}%` },
     });
-}
-
-export async function removeCarts(
-    scope: MedusaContainer,
-    cartIds: readonly string[],
-): Promise<void> {
-    if (cartIds.length === 0) {
-        return;
-    }
-    const ofCarts = { cart_id: [...cartIds] };
-    const carts = scope.resolve(Modules.CART);
-    const collections = linksOf(scope, SideOf.Cart, SideOf.PaymentCollection);
-    const [rows, collectionLinks] = await Promise.all([
-        carts.listCarts(
-            { id: [...cartIds] },
-            {
-                select: ['id', 'billing_address_id', 'shipping_address_id'],
-                withDeleted: true,
-            },
-        ),
-        collections.list(ofCarts, { withDeleted: true }),
-    ]);
-    const addressIds = rows.flatMap((cart) =>
-        [cart.billing_address_id, cart.shipping_address_id].filter(
-            (id) => typeof id === 'string',
-        ),
-    );
-    await scope
-        .resolve(Modules.PAYMENT)
-        .deletePaymentCollections(
-            Collections.parse(collectionLinks).map(
-                (link) => link.payment_collection_id,
-            ),
-        );
-    await scope
-        .resolve<PickupService>(PICKUP_MODULE)
-        .deletePickupBookings({ ...ofCarts, order_id: null });
-    await scope
-        .resolve<CouponsService>(COUPONS_MODULE)
-        .deleteCouponUses({ ...ofCarts, order_id: null });
-    await carts.deleteAddresses(addressIds);
-    await carts.deleteCarts([...cartIds]);
-    await collections.delete(ofCarts);
-    await linksOf(scope, SideOf.Cart, SideOf.Promotion).delete(ofCarts);
 }
 
 async function removeFulfillments(

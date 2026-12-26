@@ -25,8 +25,9 @@ import { LoggedAction } from '../modules/staff/access/log-details.ts';
 import { hasRole } from '../modules/staff/access/require-staff.ts';
 import { readTelegramPerson } from '../modules/staff/access/telegram-person.ts';
 import { TelegramRefusal } from '../modules/staff/access/telegram-refusal.ts';
-import { isOwnChat, sendPrivately } from './answer.ts';
+import { isOwnChat } from './answer.ts';
 import type { ShopContext } from './context.ts';
+import { deliver } from './deliver.ts';
 import type { Screen } from './screen.ts';
 
 const COMMAND = /^\/(\w{1,32})(?:@(\w+))?(?:\s+([\s\S]*))?$/;
@@ -114,7 +115,7 @@ async function requireRoom(
 }
 
 async function refuse(
-    context: Context,
+    context: ShopContext,
     asked: Asked,
     {
         bot,
@@ -150,7 +151,7 @@ async function refuse(
         asked.kind === AskedKind.Command &&
         refusal === TelegramRefusal.NotLinked
     ) {
-        await sendPrivately(context, strangerScreen(userId));
+        await deliver(context, strangerScreen(userId));
     }
 }
 

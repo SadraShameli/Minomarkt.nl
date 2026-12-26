@@ -1,0 +1,102 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
+import {
+    readStaff,
+    type StaffReader,
+} from '../../../src/modules/staff/overview.ts';
+import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+
+const calls = vi.hoisted(() => ({
+    listAuthIdentities: vi.fn(),
+    listAuthMfa: vi.fn(),
+    listInvites: vi.fn(),
+    listMessages: vi.fn(),
+    listStaffMembers: vi.fn(),
+    logView: vi.fn(),
+}));
+
+vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+    logView: calls.logView,
+}));
+
+const services: Readonly<Record<string, unknown>> = {
+    [Modules.AUTH]: calls,
+    [Modules.USER]: calls,
+    [STAFF_MODULE]: calls,
+    [SYSTEM_MODULE]: calls,
+};
+const scope = {
+    resolve: (name: string) => services[name],
+} as unknown as MedusaContainer;
+
+const reader: StaffReader = {
+    channel: Channel.Dashboard,
+    person: {
+        kind: ActorKind.Staff,
+        name: 'Invented Owner',
+        role: Role.Owner,
+        staffId: 'staff_owner',
+    },
+};
+const COOK = {
+    accounts: [{ telegram_user_id: '1001' }],
+    email: 'cook@example.test',
+    id: 'staff_cook',
+    name: 'Invented Cook',
+    on: true,
+    role: Role.Staff,
+    user_id: 'user_cook',
+};
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    calls.listAuthIdentities.mockResolvedValue([{ id: 'authid_1' }]);
+    calls.listAuthMfa.mockResolvedValue([{ id: 'mfa_1' }]);
+    calls.listInvites.mockResolvedValue([]);
+    calls.listMessages.mockResolvedValue([]);
+});
+
+describe('reading staff', () => {
+    it('gives owners first, and writes who looked', async () => {
+        calls.listStaffMembers.mockResolvedValue([
+            COOK,
+            { ...COOK, id: 'staff_owner', role: Role.Owner },
+        ]);
+        const staff = await readStaff(scope, reader);
+        expect(staff.map(({ id }) => id)).toEqual([
+            'staff_owner',
+            'staff_cook',
+        ]);
+        expect(staff[1]).toMatchObject({
+            invitation: null,
+            secondStepDone: true,
+            telegramNumbers: ['1001'],
+        });
+        expect(calls.logView).toHaveBeenCalledExactlyOnceWith(scope, {
+            ...reader,
+            screen: 'staff',
+            subject: 'staff',
+        });
+    });
+
+    it('shows an open invitation that ended, with its mail', async () => {
+        calls.listStaffMembers.mockResolvedValue([{ ...COOK, user_id: null }]);
+        calls.listInvites.mockResolvedValue([
+            { expires_at: '2020-01-09T12:00:00.000Z' },
+        ]);
+        calls.listMessages.mockResolvedValue([{ state: 'failed' }]);
+        const [person] = await readStaff(scope, reader);
+        expect(person).toMatchObject({
+            invitation: {
+                expiresAt: '2020-01-09T12:00:00.000Z',
+                isExpired: true,
+                mail: 'failed',
+            },
+            secondStepDone: false,
+        });
+    });
+});

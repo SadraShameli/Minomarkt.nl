@@ -5,12 +5,12 @@ import type {
 import { Modules } from '@medusajs/framework/utils';
 import {
     FoundKind,
+    ListGroup,
     type SearchFound,
     type SearchQuestion,
 } from '@minomarkt/shared/shapes/search';
 import { z } from 'zod';
 
-import { ListGroup } from './dish-document.ts';
 import { SearchList } from './fill-list.ts';
 import { EXACT_WORDS } from './index-settings.ts';
 

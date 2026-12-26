@@ -49,6 +49,7 @@ ENV NODE_ENV=production \
 COPY --from=packages /shop ./
 COPY --from=build /shop/tsconfig.json ./
 COPY --from=build /shop/infra/docker ./infra/docker
+COPY --from=build /shop/infra/release ./infra/release
 COPY --from=build --exclude=**/node_modules /shop/packages ./packages
 COPY --from=build /shop/apps/medusa/.medusa/server ./apps/medusa/.medusa/server
 COPY --from=build --exclude=**/node_modules --exclude=**/.next /shop/apps/web ./apps/web
@@ -62,6 +63,7 @@ LABEL org.opencontainers.image.title="Minomarkt shop" \
     org.opencontainers.image.url=https://github.com/SadraShameli/Minomarkt.nl \
     org.opencontainers.image.version=$SHOP_COMMIT \
     org.opencontainers.image.revision=$SHOP_COMMIT
+RUN install --directory --owner=bun --group=bun /measurements /photos
 USER bun
 EXPOSE 3000 9000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=3m --start-interval=2s --retries=3 \
