@@ -24,12 +24,13 @@ import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;
 let system: SystemService;
+let staff: StaffService;
 let owner: StaffPerson;
 
 beforeAll(async () => {
     shop = await startShop();
     system = shop.scope.resolve(SYSTEM_MODULE);
-    const staff: StaffService = shop.scope.resolve(STAFF_MODULE);
+    staff = shop.scope.resolve(STAFF_MODULE);
     const member = await staff.createStaffMembers({
         email: 'owner@example.test',
         name: 'Invented Owner',
@@ -176,6 +177,26 @@ describe('saving a group', () => {
         expect(await readSettings(SettingGroup.Company)).toMatchObject({
             address: { latitude: null, street: address.street },
             socials: [],
+        });
+    });
+
+    it('writes the key of a bot in the log, without its value', async () => {
+        const { version } = await save(
+            SettingGroup.Telegram,
+            { bots: [{ id: 'kitchen-1' }] },
+            null,
+            { 'kitchen-1:token': 'invented-token' },
+        );
+        const [line] = await staff.listActionLogs({ subject: 'telegram' });
+        expect(line).toMatchObject({
+            action: 'settings.change',
+            details: {
+                fields: ['bots', 'token'],
+                group: 'telegram',
+                versionId: version,
+            },
+            person: owner.id,
+            result: 'done',
         });
     });
 

@@ -18,7 +18,11 @@ import {
     askConfirmation,
     useConfirmation,
 } from '../../modules/staff/access/confirm.ts';
-import { writeLog } from '../../modules/staff/access/log.ts';
+import {
+    actorOf,
+    writeLog,
+    writeRefused,
+} from '../../modules/staff/access/log.ts';
 import { SettingOutcome } from '../../modules/system/service.ts';
 import {
     checkContent,
@@ -108,23 +112,28 @@ async function runChange(
     return result;
 }
 
-async function writeRefusal(
+async function writeFault(
     scope: MedusaContainer,
     person: StaffPerson,
     group: SettingGroup,
     error: unknown,
 ): Promise<void> {
-    await writeLog(scope, {
+    const problem = readProblem(error)?.code;
+    const entry = {
         action: StaffAction.SettingsChange,
         channel: Channel.Dashboard,
-        details: { fields: [] },
-        key: `${StaffAction.SettingsChange}:${randomUUID()}`,
-        person,
-        result:
-            readProblem(error) === null
-                ? ActionResult.Failed
-                : ActionResult.Refused,
+        details: { problem },
         subject: group,
+    } as const;
+    if (problem !== undefined) {
+        await writeRefused(scope, actorOf(person), entry);
+        return;
+    }
+    await writeLog(scope, {
+        ...entry,
+        key: randomUUID(),
+        person: actorOf(person),
+        result: ActionResult.Failed,
     });
 }
 
@@ -158,7 +167,7 @@ async function carryOut(
     try {
         result = await runChange(scope, person, change);
     } catch (error) {
-        await writeRefusal(scope, person, group, error);
+        await writeFault(scope, person, group, error);
         throw error;
     }
     const works: (() => Promise<unknown>)[] = [];
@@ -199,6 +208,7 @@ async function checkAndCarryOut(
               StaffAction.SettingsChange,
               change,
               warnings,
+              { subject: group },
           )
         : carryOut(scope, person, change);
 }
@@ -210,7 +220,10 @@ async function carryOutConfirmed(
     { earlierVersion, group }: Pick<PreparedChange, 'earlierVersion' | 'group'>,
 ): Promise<SettingsAnswer> {
     const change = PreparedChange.parse(
-        await useConfirmation(scope, person, code),
+        await useConfirmation(scope, person, code, {
+            action: StaffAction.SettingsChange,
+            channel: Channel.Dashboard,
+        }),
     );
     return change.group === group && change.earlierVersion === earlierVersion
         ? carryOut(scope, person, change)

@@ -48,7 +48,7 @@ export async function readKey<Group extends KeyGroup>(
     group: Group,
     name: SettingKey<Group>,
 ): Promise<KeyAnswer> {
-    const answer = keyOf<Group>(await readNow(group), name);
+    const answer = keyOf(await readNow(group), name);
     if (!answer.ok && answer.reason === KeyFault.Unreadable) {
         await reportUnreadable(serviceOf(group, name));
     }

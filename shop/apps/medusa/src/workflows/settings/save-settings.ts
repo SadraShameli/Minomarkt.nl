@@ -19,6 +19,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '../../lib/problem.ts';
+import { actorOf } from '../../modules/staff/access/log.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import {
     type SavedSetting,
@@ -34,6 +35,8 @@ import {
 import { forgetSettings } from '../../modules/system/settings/read.ts';
 import { logAction } from '../access/log-action.ts';
 import { readPeople } from './read/owner-settings.ts';
+
+const BOT_BORDER = ':';
 
 export interface SettingsAct {
     readonly channel: Channel;
@@ -58,6 +61,14 @@ export type SaveSettingsResult =
 type Undo = Pick<SavedSetting, 'previous' | 'version'> & {
     readonly group: SettingGroup;
 };
+
+function namesForLog(fields: readonly string[]): string[] {
+    return [
+        ...new Set(
+            fields.map((field) => field.slice(field.indexOf(BOT_BORDER) + 1)),
+        ),
+    ];
+}
 
 async function refuseStale(
     scope: MedusaContainer,
@@ -140,9 +151,13 @@ export const saveSettings = createWorkflow(
                         line: {
                             action: StaffAction.SettingsChange,
                             channel,
-                            details: { fields },
+                            details: {
+                                fields: namesForLog(fields),
+                                group,
+                                versionId: saved.version ?? undefined,
+                            },
                             key: `${StaffAction.SettingsChange}:${saved.version}`,
-                            person,
+                            person: actorOf(person),
                             result: ActionResult.Done,
                             subject: group,
                         },
