@@ -125,6 +125,39 @@ export class PeopleService extends MedusaService({
     }
 
     @InjectTransactionManager()
+    async endLinks(
+        {
+            kinds,
+            since,
+            subject,
+        }: {
+            readonly kinds: readonly LinkKind[];
+            readonly since: Date | null;
+            readonly subject: string;
+        },
+        @MedusaContext() context: Context<EntityManager> = {},
+    ): Promise<string[]> {
+        const now = new Date();
+        const open = await this.listOneTimeLinks(
+            {
+                expires_at: { $gt: now },
+                kind: [...kinds],
+                subject,
+                used_at: null,
+                ...(since && { created_at: { $gt: since } }),
+            },
+            {},
+            context,
+        );
+        const ids = open.map(({ id }) => id);
+        await this.updateOneTimeLinks(
+            ids.map((id) => ({ id, used_at: now })),
+            context,
+        );
+        return ids;
+    }
+
+    @InjectTransactionManager()
     async changeProfile(
         customerId: string,
         changes: ProfileChanges,
