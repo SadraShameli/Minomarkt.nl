@@ -12,6 +12,7 @@ const ownStep =
 const isPixels = (value: string) => /^\d+$/.test(value);
 
 export const cn = createCn({
+    override: { conflictingClassGroups: { 'font-size': [] } },
     extend: {
         theme: {
             ease: ['soft', 'spring', 'glide', 'shutter'],

@@ -227,7 +227,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                     </Button>
                 </div>
                 <FieldError
-                    className="mt-space-10 text-17 font-semibold text-white"
+                    className="mt-space-10 text-17 leading-[1.35] font-semibold text-white"
                     id={`${id}-fault`}
                 >
                     {fault}

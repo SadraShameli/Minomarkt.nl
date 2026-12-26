@@ -52,7 +52,7 @@ const Width = {
 } as const;
 
 const NUMBER =
-    'text-[20px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[26px]';
+    'text-[20px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[26px] desktop:leading-[1.2]';
 
 function signedPoints(points: number): string {
     if (points === 0) {
