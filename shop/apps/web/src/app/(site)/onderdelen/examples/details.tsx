@@ -1,6 +1,10 @@
 import { Bars } from '~/components/motion/bars';
 import { CountUp } from '~/components/motion/count-up';
-import { LINE_DRAWS, MARK_POPS } from '~/components/motion/details';
+import {
+    LINE_DRAWS,
+    MARK_POPS,
+    RevealMovement,
+} from '~/components/motion/details';
 import { Digits } from '~/components/motion/digits';
 import { Enter } from '~/components/motion/enter';
 import { PhotoMark, PhotoOpens } from '~/components/motion/photo-opens';
@@ -14,20 +18,20 @@ const PHOTO = 'block size-size-160 bg-primary-400 [--photo-corner:24px]';
 const PHOTOS = [0, 1, 2] as const;
 
 const REVEALS = [
-    { movement: 'rise', time: 800 },
-    { movement: 'deal', time: 600 },
-    { movement: 'word', time: 900 },
-    { movement: 'pop', time: 700 },
-    { movement: 'dock', time: 900 },
-    { movement: 'title', time: 1000 },
-    { movement: 'lift', time: 1300 },
-    { movement: 'iris', time: 1200 },
-    { movement: 'unroll', time: 1000 },
-    { movement: 'stretch', time: 1000 },
-    { movement: 'aperture', time: 1000 },
-    { movement: 'climb', time: 900 },
-    { movement: 'twirl', time: 800 },
-    { movement: 'today', time: 900 },
+    { movement: RevealMovement.Rise, time: 800 },
+    { movement: RevealMovement.Deal, time: 600 },
+    { movement: RevealMovement.Word, time: 900 },
+    { movement: RevealMovement.Pop, time: 700 },
+    { movement: RevealMovement.Dock, time: 900 },
+    { movement: RevealMovement.Title, time: 1000 },
+    { movement: RevealMovement.Lift, time: 1300 },
+    { movement: RevealMovement.Iris, time: 1200 },
+    { movement: RevealMovement.Unroll, time: 1000 },
+    { movement: RevealMovement.Stretch, time: 1000 },
+    { movement: RevealMovement.Aperture, time: 1000 },
+    { movement: RevealMovement.Climb, time: 900 },
+    { movement: RevealMovement.Twirl, time: 800 },
+    { movement: RevealMovement.Today, time: 900 },
 ] as const;
 
 export function DetailsExample() {
@@ -66,7 +70,7 @@ export function DetailsExample() {
                 />
             </Enter>
             <Reveal className="flex flex-col gap-space-24">
-                <RevealPart movement="rise" time={800}>
+                <RevealPart movement={RevealMovement.Rise} time={800}>
                     Een lijn die zichzelf tekent
                 </RevealPart>
                 <span

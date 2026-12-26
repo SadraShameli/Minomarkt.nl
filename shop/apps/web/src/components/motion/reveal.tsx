@@ -5,32 +5,14 @@ import { useRender } from '@base-ui/react/use-render';
 import { useInView } from 'motion/react';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
+import type { RevealMovement } from './details';
 import { isBelowScreen } from './in-view';
 import type { MotionStyle } from './timing';
-
-export const RevealMovement = {
-    Aperture: 'aperture',
-    Climb: 'climb',
-    Deal: 'deal',
-    Dock: 'dock',
-    Iris: 'iris',
-    Lift: 'lift',
-    Pop: 'pop',
-    Rise: 'rise',
-    Stretch: 'stretch',
-    Title: 'title',
-    Today: 'today',
-    Twirl: 'twirl',
-    Unroll: 'unroll',
-    Word: 'word',
-} as const;
-
-export type RevealMovement =
-    (typeof RevealMovement)[keyof typeof RevealMovement];
 
 const Revealed = { Shown: 'shown', Waiting: 'waiting' } as const;
 
 const DEEP_ENOUGH = '0px 0px -24px 0px';
+const HALF = 0.5;
 
 interface Moving {
     readonly movement: RevealMovement;
@@ -97,13 +79,15 @@ export function Reveal({
     const part = useRef<HTMLElement>(null);
     const isOnScreen = useInView(part);
     const isDeepEnough = useInView(part, { margin: DEEP_ENOUGH });
+    const isHalfInView = useInView(part, { amount: HALF });
+    const hasReachedStart = isDeepEnough || isHalfInView;
 
     const follow = (): void => {
         const element = part.current;
         if (!element || startsAtOnce || isMoving(element)) {
             return;
         }
-        if (isRevealed ?? isDeepEnough) {
+        if (isRevealed ?? hasReachedStart) {
             if (element.dataset.reveal === Revealed.Waiting) {
                 element.dataset.reveal = Revealed.Shown;
             }
@@ -130,7 +114,7 @@ export function Reveal({
 
     useEffect(() => {
         onViewChange();
-    }, [isDeepEnough, isOnScreen, isRevealed]);
+    }, [hasReachedStart, isOnScreen, isRevealed]);
 
     return useRender({
         defaultTagName: 'div',
