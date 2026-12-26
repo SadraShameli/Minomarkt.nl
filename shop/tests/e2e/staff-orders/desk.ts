@@ -78,7 +78,7 @@ export async function agree(page: Page, button: RegExp | string) {
 export function section(page: Page, title: string): Locator {
     return page
         .getByRole('heading', { exact: true, level: 2, name: title })
-        .locator('xpath=..');
+        .locator('xpath=parent::div[contains(@class, "gap-y-4")]');
 }
 
 export function linkTo(page: Page, { number }: Pick<DeskOrder, 'number'>) {
