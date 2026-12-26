@@ -12,7 +12,7 @@ The lead does this once, with small scripts. They are kept outside git, next to 
 4. The comparison: counts, and per order total, VAT per rate, discount and refunds to the cent. One difference stops everything.
 5. A mistake means: fix the script, empty, start again. Nothing is repaired by hand in the new database.
 
-Two rehearsals and the real evening use the same scripts. Working on a copy of the live data waits for the owner's word; until then invented data is used (trials 9 and 10).
+Two rehearsals and the real evening use the same scripts. Working on a copy of the live data waits for the owner's word; until then invented data is used.
 
 ## What goes where
 
@@ -38,6 +38,19 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 18 | Counter of order numbers | Past the highest old number |
 
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
+
+## What was learned with invented orders
+
+60 old orders in, 10 new ones back, both run twice from empty: every total, VAT amount and refund equal to the cent, no mail sent.
+
+- **Number:** Medusa's order module gets the option `generateCustomDisplayId` that returns the given `custom_display_id`. Without it the number reads back empty; the comparison checks this for every order.
+- **VAT:** Medusa calculates VAT again when it reads an order. With the plain rate of 9% or 21%, 10 of 41 ordinary orders differed by a cent, and all 19 with a package discount differed. So the tax line gets the exact rate (old VAT divided by the amount without VAT), and the real rate and the old cents in its `data`. Our reports use `amount_row`.
+- **Refunded orders:** Medusa lowers an order's total after a refund. The comparison therefore counts the refund back.
+- **Payments:** written straight as payment, capture and refund records, so no provider is called.
+- **Passwords:** the old password works once and is then replaced by a new hash.
+- **Back to WooCommerce:** all order hooks are switched off during the script, also the one that counts sales per dish (`ProductSales`), or dishes get wrong sales numbers.
+
+The scripts of this try-out are with the private copies, as a start.
 
 ## Open orders on the evening
 

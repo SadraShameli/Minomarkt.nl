@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Constraints**: C2, C3, C4 in [owner-constraints.md](owner-constraints.md)
 
-Read in source and official guides on 26 December 2026. Only the two Bun trials in section 4 were run, so every other design below still needs its trial, or for money its check in the final round (C29). Downloads are per month from npm.
+Read in source and official guides on 26 December 2026. What was run is in section 4. Everything else is checked in the final round (C29, C37). Downloads are per month from npm.
 
 ## 1. Ordering
 
@@ -102,8 +102,8 @@ Most of the 38,756 script lines and 34,025 style lines are replaced or disappear
 | Is the shop up | Uptime Kuma (95,942 stars), with its push monitors for the jobs, and a small browser check, on another machine of the owner | Checkly ($24 to $64 a month); Healthchecks.io: Uptime Kuma does the same | One check address |
 | Limits on attempts | rate-limiter-flexible (22.8 million downloads) | Medusa has none, except on the second sign-in step | The table of limits |
 | Leaked secrets | GitHub's push protection (on, checked) and gitleaks (32,154 stars) | TruffleHog | Rules for server addresses |
-| Errors and slow pages | Errors through `@sentry/bun` with preload, and Payload's and Next.js' own parts. Speed tracing only after the trial: it may stay empty on Bun | Pyroscope: needs its own server | Removing personal data |
-| Tests | Vitest, Playwright, k6 for many orders at once, and Jest for Medusa's own test kit | Vitest for Medusa's kit: not documented by Medusa | The tests |
+| Errors and slow pages | Errors through `@sentry/bun` with preload, and Payload's and Next.js' own parts. Speed tracing works on Bun with Sentry 11; the share of traces can change while running, a new key needs a restart | Pyroscope: needs its own server | Removing personal data |
+| Tests | Vitest, Playwright, k6 for many orders at once. Modules and workflows are tested with Vitest against a started Medusa | Medusa's own test kit: only for Jest, and it did not start on Bun after several tries | The tests |
 
 ### Trial: Medusa with Bun, 26 December 2026
 
@@ -137,7 +137,22 @@ What it needs:
 - Payload's own commands need `--disable-transpile`, because Bun reads TypeScript itself.
 - `baseUrl` leaves `tsconfig.json` with TypeScript 6.
 
-Not tried: Linux and Dokploy, puppeteer, Sentry, uploads with sharp, a long run, and our own modules. Those run on Bun in the later trials.
+Not tried: Linux and Dokploy, a long run and our own modules. They are checked in the final round (C37).
+
+### Short try-outs, 26 December 2026, stopped by the owner
+
+With invented data, Bun 1.5.0, on a Mac. The owner stopped them (C37); this is what was finished.
+
+| Subject | Result |
+| --- | --- |
+| Vitest, Playwright with a site it starts itself, trace and video, k6 | Work on Bun without Node.js. WebKit in Playwright was not confirmed |
+| Medusa's Jest kit | Did not start on Bun: refused |
+| Print connector, unchanged, through a rewrite to Medusa | Printed exactly once, also with two connectors; stopped halfway became `uncertain` and stayed so; wrong key 401; late answer after the 120 seconds 409. Changed order and slash handling not finished |
+| Staff sign-in for Medusa and Payload | Works, see [content.md](contracts/content.md). The list of open addresses also held for double slashes, capitals and encoded letters |
+| Photos | Payload keeps the location data of an upload unless it is told to rewrite the file; then it is gone and the photo stays upright |
+| Folders | Folders in folders and moving work, but a folder can be put inside itself, and deleting one leaves its photos without a folder: both need a small check of ours |
+| Moving orders in and back | Equal to the cent, see [data-move.md](contracts/data-move.md) |
+| Tailwind theme | Made from the current values and measured from the live page; the comparison of a page was not finished |
 
 
 ## Settled between the reports
@@ -147,13 +162,13 @@ Not tried: Linux and Dokploy, puppeteer, Sentry, uploads with sharp, a long run,
 - **"Preparing" and "ready":** the names and live updates come from Medusa's restaurant example; the flow is ours.
 - **Receipts:** one HTML layout, because the connector needs HTML. The invoice example is used for numbering and storing.
 - **Watching the shop:** free tools on another machine instead of a paid service.
-- **Trials before building** are allowed; they are not part of the final test round (C6).
+- **Trials before building:** none any more (C37).
 
 ## Open
 
 - **Photo folders** must work at launch: Payload's own folders, which can hold folders. Payload calls them beta, so its version is pinned and every update checks them first. Old folders move one to one.
-- **Payload's admin** accepts Medusa's staff sign-in through Payload's own custom sign-in, so there is one staff account with one second step. `payload-totp` (170 stars) is refused (C3). To prove in a trial.
-- **Error reporting settings** are stored in Medusa and read while running: sampling and removing personal data follow at once, a new key after a restart from the dashboard. To prove in a trial: Sentry can read a stored rate for each trace.
+- **Payload's admin** accepts Medusa's staff sign-in through Payload's own custom sign-in, so there is one staff account with one second step. `payload-totp` (170 stars) is refused (C3).
+- **Error reporting settings** are stored in Medusa and read while running: sampling and removing personal data follow at once, a new key after a restart from the dashboard.
 - **Way back after the switch:** a one-time script (C36), described in [switch-plan.md](switch-plan.md).
 
 ## 5. Numbers and sources
@@ -193,7 +208,6 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [fflate](https://www.npmjs.com/package/fflate) | 0.8.4, 2026-12-07 | 2020 | MIT | 3,153 | 773,925,882 |
 | [google-auth-library](https://www.npmjs.com/package/google-auth-library) | 11.4.1, 2026-12-14 | 2015 | Apache-2.0 | 3,221 | 659,065,284 |
 | [grammy](https://www.npmjs.com/package/grammy) | 1.48.1, 2026-12-25 | 2021 | MIT | 3,832 | 13,595,243 |
-| [jest](https://www.npmjs.com/package/jest) | 30.5.2, 2026-09-18 | 2012 | MIT | 45,475 | 265,406,376 |
 | [knip](https://www.npmjs.com/package/knip) | 6.58.0, 2026-12-23 | 2022 | ISC | 12,909 | 157,129,588 |
 | [lettermint](https://www.npmjs.com/package/lettermint) | 3.4.0, 2026-12-02 | 2025 | MIT | 12 | 197,906 |
 | [libphonenumber-js](https://www.npmjs.com/package/libphonenumber-js) | 1.13.19, 2026-12-17 | 2016 | MIT | 3,010 | 203,404,423 |

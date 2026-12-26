@@ -34,10 +34,10 @@ The new shop has every part of the current one, also the smallest. A late part m
 ### VIII. Write First, Test at the Very End (NON-NEGOTIABLE)
 Agents write the code and its new unit and browser tests side by side, and run neither. No test, lint, format, type check or test build runs per task, agent, branch, merge or story, and no automatic check on GitHub or in a commit hook starts one. One round starts only when every line of code of the whole project is written, refactored and merged, and before going live. It runs everything in parallel; after fixes only the failed parts run again, and then the whole round once more. Only the new tests count, not those of the old shop. Going live without a green round is not allowed.
 
-Starting the app to build or show a page, the small trials of risky choices before the plan (for the new shop: none with money, C29), rehearsals of the data move and the quick search for secrets before a push are not part of this round. The images those trials and rehearsals need are built by GitHub Actions, never on the live server, and their result does not count as a test. The final round starts by building the release image once; that same image goes live.
+Starting the app to build or show a page, rehearsals of the data move and the quick search for secrets before a push are not part of this round. The images those rehearsals need are built by GitHub Actions, never on the live server, and their result does not count as a test. The final round starts by building the release image once; that same image goes live.
 
 ### IX. Bun Only (NON-NEGOTIABLE)
-Installing packages, running scripts and running the live server use Bun. No Node.js runtime, pnpm, npm or yarn. A vendor that does not document Bun is a reason for a trial, not for another tool.
+Installing packages, running scripts and running the live server use Bun. No Node.js runtime, pnpm, npm or yarn. A vendor that does not document Bun is no reason for another tool.
 
 ## Quality Gates
 
@@ -50,4 +50,4 @@ Installing packages, running scripts and running the live server use Bun. No Nod
 
 Amend this file in its own commit, with the reason. Every plan fills its Constitution Check from the principles above. A plan that breaks a principle changes; the principle is not explained away. Versioning is semantic: MAJOR for a removed or redefined principle, MINOR for an added one, PATCH for wording.
 
-**Version**: 1.5.1 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-26
+**Version**: 1.5.2 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-26

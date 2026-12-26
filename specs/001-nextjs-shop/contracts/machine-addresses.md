@@ -25,7 +25,7 @@ The site passes these on to Medusa with a **rewrite in the site's proxy, never a
 
 One address for old and new Mollie payments is on purpose: after going back to the old shop, payments of the new one still arrive there ([switch-plan.md](../switch-plan.md)).
 
-The print connector's rules stay: a lease of 120 seconds, stored as a hash; the fingerprint of the receipt; the states of `JobState`; an unanswered print is `uncertain` and never prints again by itself. Checked against the unchanged connector in trial 15.
+The print connector's rules stay: a lease of 120 seconds, stored as a hash; the fingerprint of the receipt; the states of `JobState`; an unanswered print is `uncertain` and never prints again by itself.
 
 ## Addresses for visitors
 
@@ -52,4 +52,4 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `mino_auth`, `mino_email_link`, `mino_email_undo`, `mino_nieuwsbrief`, the stop link of review requests | Links in old messages: work until they expire, then explain what to do |
 | The 22 redirects of now, and all old addresses of renamed pages | Collection `redirects`, permanent, in one step |
 
-Every page keeps its slash at the end; an address without it goes there permanently. That is done in `proxy.ts`, for pages only, with Next.js' `skipTrailingSlashRedirect` on. The usual `trailingSlash: true` would also redirect the machine addresses, and the print connector would stop. Being checked in trial 15. The full list for the check of SC-008 is made from the sitemap, the redirects, Search Console and the links in the mail templates.
+Every page keeps its slash at the end; an address without it goes there permanently. That is done in `proxy.ts`, for pages only, with Next.js' `skipTrailingSlashRedirect` on. The usual `trailingSlash: true` would also redirect the machine addresses, and the print connector would stop. The full list for the check of SC-008 is made from the sitemap, the redirects, Search Console and the links in the mail templates.

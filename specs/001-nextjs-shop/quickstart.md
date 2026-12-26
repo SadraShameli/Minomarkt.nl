@@ -30,7 +30,7 @@ Only after every line of the whole project is written, refactored and merged, an
 | 2 | Money checks 1 to 8 of [technical-direction.md](technical-direction.md), in Mollie's test mode | All as described there |
 | 3 | The 100 example carts (SC-002) | Every amount equals the current shop to the cent |
 | 4 | Types, ESLint, Stylelint, Prettier, Knip | No finding |
-| 5 | Unit tests, and Medusa's kit for modules and workflows | All green |
+| 5 | Unit tests, and tests of modules and workflows against a started Medusa with an empty database, all with Vitest | All green |
 | 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit | All green |
 | 7 | 50 people ordering at once (SC-006) | No lost or double order, no overbooked time, no server error |
 | 8 | Speed (SC-004, SC-005) | Cart and checkout twice as fast; page measures good |
@@ -38,7 +38,8 @@ Only after every line of the whole project is written, refactored and merged, an
 | 10 | Every old address (SC-008) | Right page, at most one redirect |
 | 11 | Structured data per page type | No errors at Google's check |
 | 12 | Everything closed that must be closed: addresses of Medusa, other people's orders, roles, limits | Refused, and written down |
-| 13 | Restore, and going back to an earlier version | Within the limits of FR-083 and FR-085 |
+| 13 | On the server: a bad version, a restore, a day under load within the memory limits | Within the limits of FR-083 and FR-085, no restart, steady memory |
+| 14 | The unchanged print connector with a pretend printer: once, uncertain, changed order, two connectors, wrong key | As in [machine-addresses.md](contracts/machine-addresses.md) |
 
 ### Flows the browser tests follow
 
@@ -71,4 +72,4 @@ Each is one story of [spec.md](spec.md), with its scenarios:
 
 ## Only on the owner's word
 
-A copy of the live data, trials on the server or with DNS, every deploy, the date of the switch, one real payment on the evening, messages to real customers, and deleting old data.
+A copy of the live data, everything on the server or with DNS, every deploy, the date of the switch, one real payment on the evening, messages to real customers, and deleting old data.

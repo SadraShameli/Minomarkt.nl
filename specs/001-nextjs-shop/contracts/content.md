@@ -29,10 +29,10 @@ A cached part never holds anything of one visitor. Cart, account and order parts
 Payload has no passwords of its own. Its admin accepts a staff member of Medusa through Payload's custom sign-in:
 
 1. Someone without a session is sent to the staff address, signs in there with the second step, and comes back with a code that works once and for 60 seconds.
-2. The site's server exchanges the code at Medusa for the person and the role, and sets its own cookie.
+2. The site's server exchanges the code at Medusa for the person and the role, and sets its own cookie (`__Host-`, `HttpOnly`, `Secure`), tied to that person's Medusa session. Another person who signs in in the same browser never gets the first one's Payload session.
 3. At every request Payload asks Medusa whether the person is still on and which role they have (`requireStaff`).
 
-Owners edit everything. Staff have no rights in Payload, because the inventory gives them no action there. Pending trial 17, which compares this with a shared cookie. If neither can be made safe, the fallback is Payload's own password for owners only, with the second step at Medusa still in front of it, and the owner is told first, because it would be a second account.
+Owners edit everything. Staff have no rights in Payload, because the inventory gives them no action there. This way worked on 26 December: the code worked once, also when sent ten times at once, not in another browser, and not without the second step; a removed person was refused at the next click. A cookie shared by both addresses is refused, because that cookie alone opened Medusa's staff addresses.
 
 ## Preview, planning and versions
 

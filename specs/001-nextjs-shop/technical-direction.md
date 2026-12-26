@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
-Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was recommended in the conversation without an objection, and the plan must test it before relying on it, except everything with money (C29). Versions were read from the package registry on this date.
+Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was recommended in the conversation without an objection, and is checked in the final round (C37). Versions were read from the package registry on this date.
 
 ## Decided
 
@@ -26,7 +26,7 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 
 | Part | Choice | Reason |
 | --- | --- | --- |
-| App | Next.js 16.5, React 19.3, TypeScript, Bun workspaces and Turborepo, laid out like Medusa's own starter | Bun is the owner's choice (C26), as in the other projects. A trial on 26 December installed Medusa 2.25.5, Payload 3.97 and Next.js 16.5.3 together with Bun 1.5.0 |
+| App | Next.js 16.5, React 19.3, TypeScript, Bun workspaces and Turborepo, laid out like Medusa's own starter | Bun is the owner's choice (C26), as in the other projects. On 26 December Bun installed Medusa 2.25.5, Payload 3.97 and Next.js 16.5.3 together with Bun 1.5.0 |
 | Database | One PostgreSQL 18 with a database for Medusa and one for Payload | Each system owns and migrates its own data. Version 18 is documented by the backup tool |
 | Backup | pgBackRest and a copy of the photos, sent encrypted to the owner's second server, with the database log at least every 60 seconds. Redis saves to disk and never throws running work away | Loses at most minutes and costs nothing extra; Dokploy's own backup is a timed copy |
 | Limits, spam, secrets | rate-limiter-flexible, ALTCHA, GitHub push protection with gitleaks | Medusa limits only wrong second-step codes |
@@ -52,7 +52,7 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 | Dates | `date-fns` with `@date-fns/tz` | Keeps the shop's own time zone |
 | Money and VAT sums | Medusa's own totals and tax lines, with discounts per line and VAT per rate saved in whole cents | Medusa does not round discounts to whole cents (issue 17630). Rules M8 to M10 in [money-rules.md](money-rules.md) |
 | Settings to start | `@t3-oss/env-nextjs` | 4,029 stars, 16 million downloads a month |
-| Checks, run once at the end | Vitest, Playwright, k6, Jest only for Medusa's own test kit, ESLint, Prettier, Stylelint, Knip | As in the other projects; Medusa's kit documents only Jest |
+| Checks, run once at the end | Vitest, Playwright, k6, ESLint, Prettier, Stylelint, Knip | As in the other projects; Medusa's own test kit needs Jest, which did not start on Bun |
 | Stays | Algolia, Brevo, Mollie, Bird, Postcode.eu, Sentry, Tag Manager and GA4, Microsoft Clarity (through Tag Manager), Google customer reviews (own small script, only after a yes to marketing), Google APIs, print connector | Work today |
 
 Left out: Payload's ecommerce plugin (beta, only Stripe listed, no refund code found), `@openprim/commerce-orders` (days old, 3 stars; refused by the owner), an own order system, Better Auth, Vendure (8,668 stars), EverShop (10,604 stars, 11,438 downloads a month), Sanity, Redux, Zustand, Three.js, Lenis and next-intl.
@@ -130,25 +130,18 @@ Hard rule from the owner. "Guide" is an official Medusa tutorial with code that 
 
 Medusa's roles, action log and single sign-on need its paid Enterprise licence. We add our own small roles (owner and staff) and action log. The evidence for every line is in [research.md](research.md).
 
-## To prove before the plan is trusted
+## No trials before building
 
-These are small trials in a scratch folder before any building. They are not part of the final test round (C6). The full list of known Medusa faults to try is in [research.md](research.md).
+The owner wants none (C37). What earlier short trials already showed is in [research.md](research.md), section 4. The rest is checked here:
 
-The owner wants no money trials before building (C29). These are the remaining trials.
-
-| # | Trial | Passes when |
-| --- | --- | --- |
-| 9 | Moving old orders, refunds, points and passwords with a throwaway script | Counts and sums equal, no message sent |
-| 10 | Way back: new orders to a copy of the old shop | Orders, payments and points equal |
-| 11 | Bun on Linux with memory limits: 24 hours, load, puppeteer, sharp, Sentry, grammY and all other packages | Steady memory, no restart, cart within SC-004 |
-| 12 | Dokploy: image from GitHub, a bad version, a restore to one moment | Goes back by itself; at most 5 minutes lost, open within 2 hours, Medusa and Payload at the same moment |
-| 13 | Test tools on Bun: Vitest, Playwright, Medusa's Jest kit, k6 | One sample test of each runs |
-| 14 | Certificate through DNS, and mail to the large providers | Both proven before the switch |
-| 15 | The print connector, unchanged | Prints once; stations stay paired |
-| 16 | One complex page in Tailwind | The owner sees no difference |
-| 17 | Payload accepts Medusa's staff sign-in; error reporting settings from the dashboard; photo folders | All three work |
-
-Running on Bun is proven on a Mac for Medusa, Payload and Next.js, see [research.md](research.md). Trials 11, 12 and 14 touch the server or the DNS, so they wait for the owner's word.
+| Subject | Checked in |
+| --- | --- |
+| Bun on Linux with memory limits, for a day and under load, with all packages | Final round, on the release image |
+| Dokploy: a bad version goes back by itself; a restore loses at most 5 minutes and is open within 2 hours | Final round, before the first rehearsal of the switch |
+| Certificates through DNS, and mail arriving at the large providers | Days before the switch ([switch-plan.md](switch-plan.md)), on the owner's word |
+| Moving the data and going back | The two rehearsals |
+| The print connector, unchanged | Final round, with a pretend printer, then a real receipt in the shop |
+| Every page next to the current shop | While building: the owner sees pages as they finish |
 
 ## Money checks in the final round
 
@@ -179,7 +172,7 @@ This shop is too large for one task list, so it follows Spec Kit's own guides fo
 1. Fix every finding of the independent review, and let a new reviewer check it until none is left.
 2. The owner approves the spec (the clarify gate). It changed a lot after the first questions.
 3. Complete the inventory from the live shop, read-only, and let the owner approve it (FR-087).
-4. Run the remaining trials above. The money checks wait for the final round (C29).
+4. No trials (C37). Everything not proven yet is checked in the final round.
 5. One plan for the whole: data model, contracts between the parts, shared types, and the foundation.
 6. `roadmap.md`: every part with its scope, its requirements and inventory lines, what it waits for and its folder. Each requirement and each inventory line belongs to exactly one part.
 7. Per part, in its own folder under `specs/`: a short spec that points to the roadmap, plan, checklists for its subjects, tasks, then analyze and converge until clean. Parts that do not wait for each other are written side by side.

@@ -6,7 +6,7 @@
 
 This is the one plan for the whole shop: how it is built up, what each part may count on, and the foundation. Each part gets its own short spec, plan and tasks through `roadmap.md` afterwards.
 
-**Status**: written. It is final once the trials under "Not proven yet" are in.
+**Status**: final for the start of the parts. There are no trials before building (C37); "Not proven yet" says where each open point is checked.
 
 ## Summary
 
@@ -20,7 +20,7 @@ One site for customers (Next.js, with Payload for the pages inside it) and one s
 
 **Storage**: PostgreSQL 18 with two databases, `medusa` and `payload`. Redis 8 for events, workflows, locks, sessions and limits; it saves to disk and never throws work away. Photos on a lasting disk. Only Medusa writes the first database, only Payload the second. See [data-model.md](data-model.md).
 
-**Testing**: new unit tests next to the code, Medusa's own test kit for modules and workflows, browser tests with Playwright, load with k6. All run once at the end ([quickstart.md](quickstart.md)).
+**Testing**: new unit tests next to the code, tests of modules and workflows against a started Medusa, both with Vitest, browser tests with Playwright, load with k6. All run once at the end ([quickstart.md](quickstart.md)).
 
 **Runs on**: Dokploy, six containers. Browsers: the last two versions of Chrome, Safari, Firefox and Edge, and Safari on iOS from version 17.
 
@@ -48,7 +48,7 @@ Medusa worker: jobs, messages, Telegram, Google, Algolia ──> render containe
 | `postgres` | PostgreSQL 18 with pgBackRest | 2 GB |
 | `redis` | Redis 8 | 0.5 GB |
 
-Trial 11 sets the final limits. Images are built by GitHub Actions from `oven/bun:1.5.0-slim`, also in the build step, so there is no Node.js anywhere (C26).
+The final round sets the final limits. Images are built by GitHub Actions from `oven/bun:1.5.0-slim`, also in the build step, so there is no Node.js anywhere (C26).
 
 ### The contracts
 
@@ -76,7 +76,7 @@ Checked before writing and again after the contracts.
 - [x] **The live shop keeps working**: its folder is not touched, its deploy ignores `shop/`; way back in [switch-plan.md](switch-plan.md).
 - [x] **Customer data**: "How long data stays" in [data-model.md](data-model.md); old data never in git.
 - [x] **One source of truth**: "Who owns what" in [content.md](contracts/content.md); schemas in [shared-types.md](contracts/shared-types.md).
-- [x] **Look and words**: `shop/CLAUDE.md` and one Tailwind theme; trial 16.
+- [x] **Look and words**: `shop/CLAUDE.md` and one Tailwind theme.
 - [x] **Checks and authority**: [quickstart.md](quickstart.md).
 
 | Constraint | Where this plan keeps it |
@@ -103,10 +103,10 @@ Checked before writing and again after the contracts.
 | C22 | Findings are listed per review and closed before the next step |
 | C23, C24 | Open questions for the owner are only the four under "What only the owner can give" |
 | C25 | admin-api.md; pages and widgets inside Medusa's dashboard |
-| C26 | Bun images, `bunfig.toml`; "Own code" has no tool that needs Node.js. Pending trial 13 for the browser tests |
+| C26 | Bun images, `bunfig.toml`; no tool needs Node.js; Vitest, Playwright and k6 ran on Bun on 26 December |
 | C27 | `shop/CLAUDE.md`; gitleaks before every push |
 | C28 | Four consent signals to Tag Manager; no link between Analytics and Ads |
-| C29 | No trial with money; the money checks open the final round |
+| C29, C37 | No trials; the money checks open the final round, and "Not proven yet" names the rest |
 | C30 | `review`, with the order line for a real buyer |
 | C31 | Only Google Analytics counts visitors |
 | C32 | The branch is added to the existing history |
@@ -168,14 +168,14 @@ One small group builds this first, because everything else stands on it. A secon
 | --- | --- | --- |
 | F1 | Folder, Bun workspaces, configuration, `shop/CLAUDE.md`, local start with one command | |
 | F2 | `packages/shared` and `packages/money`, with the 100 example carts written from the current code | F1 |
-| F3 | `packages/theme`, all shadcn components, header, footer, basic page | F1, trial 16 |
+| F3 | `packages/theme`, all shadcn components, header, footer, basic page | F1 |
 | F4 | Modules `dish`, `choices`, `packages`, `pickup`, `coupons`, `points`, `orders`, `payments`, `ledger`, `system`, `staff`, with their tables and links | F2 |
 | F5 | Hooks and cart workflows | F4 |
 | F6 | Mollie provider, `place-order` and the payment workflows | F5 |
 | F7 | Cancel, refund, change, order steps, stock of choices | F6 |
 | F8 | Routes with their lists, roles, action log, confirmations, limits | F4 |
 | F9 | `queueMessage`, notification providers, `job_run`, live connection | F4 |
-| F10 | Payload with collections, sign-in, `server/shop.ts` and `server/content.ts` | F1, trial 17 |
+| F10 | Payload with collections, sign-in, `server/shop.ts` and `server/content.ts` | F1 |
 | F11 | Images, release and restore scripts, invented start data for building | F1 |
 
 F3, F10 and F11 run next to F2 to F9. The second reading starts when F7 is done; parts that need no money (pages, menu designs, emails, search, redirects) start as soon as F3, F4 and F10 are there.
@@ -252,25 +252,26 @@ What was searched and refused, with numbers, is in [research.md](research.md).
 
 ## Not proven yet
 
-| Trial | What depends on it | If it fails |
-| --- | --- | --- |
-| 9, 10 | data-move.md | Another way of writing the same records; the comparison stays |
-| 13 | Browser tests on Bun | Playwright's browser library, driven by a test tool that does run on Bun |
-| 15 | Print addresses | The part that differs moves into our own route |
-| 16 | `packages/theme` | The theme is adjusted until it matches |
-| 17 | Staff sign-in for Payload | See content.md |
-| 11, 12, 14 | Memory limits, releases, certificates and mail | They touch the server or the DNS, so they wait for the owner's word. They must be done before the first rehearsal |
+| Point | Known already | Checked in | If it fails |
+| --- | --- | --- | --- |
+| Everything with money | Read from source | Final round, first | The fix stays in `packages/money` or module `payments` |
+| Moving the data and back | Worked with invented orders, to the cent | The rehearsals | The script is fixed, and the move starts again from empty |
+| Staff sign-in for Payload | Worked, with the way in content.md | Final round | |
+| Print connector | Printed once, `uncertain` after a stop, wrong key refused | Final round | Our route changes, never the connector |
+| Page addresses with a slash next to machine addresses without | Not finished | Final round, and visible at once when the site is started | `proxy.ts` handles the machine addresses itself |
+| Design in Tailwind | Theme made from the current values; no page compared yet | The owner looks at pages as they finish | The theme is adjusted |
+| Server: memory, load, bad version, restore | Nothing on Linux yet | Final round | Limits are changed; a larger server is the owner's choice |
 
 ## What only the owner can give
 
 1. The bookkeeper's three answers (date for VAT, VAT on deposits, receipt or invoice), before F2 is finished if possible; until then today's rules count.
 2. The shop's VAT number, before the receipts are shown to customers.
 3. The Bird account and key, and the Postcode.eu key, before the final round.
-4. The word for trials 11, 12 and 14, for a copy of the live data, for the date of the switch and for every deploy.
+4. The word for working on the server and with DNS, for a copy of the live data, for the date of the switch and for every deploy.
 
 ## Verification and Acceptance
 
-[quickstart.md](quickstart.md) has every check, in two groups: what may be started while building, and the one round at the end. Nothing in this plan has been run as code; it was read from the source of Medusa 2.25.5, except the two Bun trials in research.md.
+[quickstart.md](quickstart.md) has every check, in two groups: what may be started while building, and the one round at the end. Nothing in this plan has been run as code; it was read from the source of Medusa 2.25.5, except what research.md, section 4, says was run.
 
 ## Complexity Tracking
 

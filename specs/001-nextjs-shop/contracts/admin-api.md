@@ -4,8 +4,9 @@
 
 - Staff sign in at Medusa's dashboard on its own address, with a password and a second step. What is open from the internet on that address is in [machine-addresses.md](machine-addresses.md).
 - **One check for every channel.** `requireStaff(action)` in `modules/staff` reads the person, the role and "on" from the database at every request, never from the token. So a removed person or a changed role counts at the next click. Telegram and Payload use the same function.
-- Without a second step a staff member reaches only the page that sets it up.
-- Payload's admin accepts this sign-in ([content.md](content.md)). Pending trial 17.
+- Without a second step a staff member reaches only the page that sets it up. Switching it off is refused; when a phone is lost, the owner resets it, and the person sets up a new one at the next sign-in.
+- Medusa keeps an old session alive after a role change or removal, so our check stores the moment of that change and refuses every older session and token.
+- Payload's admin accepts this sign-in ([content.md](content.md)).
 
 ## Closed unless on the list
 
@@ -28,7 +29,7 @@ A middleware on `/admin/*` refuses every address that is not in the table `ADMIN
 | Notifications, workflow runs, search indexes | Refused | Read |
 | Everything else: roles, audit logs, translations, gift cards, store credit, plugins, and what comes later | Refused | Refused |
 
-"Replaced" means that our own route on the same address starts our workflow, so Medusa's own button still works and follows the money rules (M11). Buttons and menu items that a role may not use are hidden in the dashboard; hiding is never the protection.
+"Replaced" means that our own route on the same address starts our workflow, so Medusa's own button still works and follows the money rules (M11). Buttons and menu items that a role may not use are hidden in the dashboard; hiding is never the protection. Hiding uses Medusa's own dashboard layouts, with one default per role, so its pages do not break on a refused part.
 
 ## Staff actions
 

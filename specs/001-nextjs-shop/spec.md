@@ -34,6 +34,7 @@ The current shop is replaced by a new one that does everything customers and sta
 - Q: Who may write a review? → A: Everyone; reviews from real buyers are marked.
 - Q: Is anything tried with money before building? → A: No. Paying, refunds and VAT are checked in the one test round at the end.
 - Q: How do the old orders move? → A: Once, by the AI lead, with throwaway scripts; no import program in the shop.
+- Q: Is anything else tried before building? → A: No trials at all. What is not proven yet is checked in the final round or in the rehearsals.
 - Q: How much do we build ourselves? → A: As little as possible, and only what is absolutely needed. Medusa's features come first. The same goes for all custom code of the current shop and every library: research first, established solutions first. Hard constraint.
 - Q: How are screens made? → A: Staff use Medusa's own dashboard on a separate address; it is extended, never rebuilt. The site's own screens use shadcn's blocks and components as much as possible, also its logins. An own component only if there is absolutely no other way. Hard constraint.
 - Q: When do tests and lints run? → A: Only at the absolute end, after every single line of code is written and refactored, and before going live. New unit and browser tests are written with the code. Hard constraint.

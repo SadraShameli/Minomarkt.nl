@@ -20,8 +20,8 @@ This file divides the shop into parts. It is not a list of phases: **all parts a
 | P02 Money | `003-money` | `packages/shared`, `packages/money`, 100 example carts, all modules with their tables, hooks, cart workflows, Mollie, place, pay, cancel, refund, change, order steps, VAT by date | P01 |
 | P03 Access | `004-access` | Lists of open routes, roles, confirmations, action log, limits, store of settings with versions and encryption | P01, tables of P02 |
 | P04 Messages base | `005-messages-base` | `queueMessage`, providers for mail, SMS and Telegram, jobs, events, live connection | P01, tables of P02 |
-| P05 Design base | `006-design-base` | Tailwind theme, fonts, all shadcn parts, header, footer, toasts, drawings and motion | P01, trial 16 |
-| P06 Content base | `007-content-base` | Payload with collections, folders, sign-in, `server/shop.ts`, `server/content.ts`, cache and refresh | P01, P03, trial 17 |
+| P05 Design base | `006-design-base` | Tailwind theme, fonts, all shadcn parts, header, footer, toasts, drawings and motion | P01 |
+| P06 Content base | `007-content-base` | Payload with collections, folders, sign-in, `server/shop.ts`, `server/content.ts`, cache and refresh | P01, P03 |
 
 ## Parts side by side
 
@@ -35,7 +35,7 @@ This file divides the shop into parts. It is not a list of phases: **all parts a
 | P15 Search | `015-search` | Algolia with synonyms and best-seller order, search window and page, fallback | P02, P05 |
 | P16 Orders for staff | `016-staff-orders` | Pickup board, order page, steps, delay, move, days, refund, enter and change | P02, P03, P04 |
 | P17 Telegram | `017-telegram` | All commands, cards, topics, alerts in chat, menus | P02, P03, P04 |
-| P18 Printing and receipts | `018-printing` | Queue, stations, connector's addresses, receipt, invoice, print page | P02, P03, trial 15 |
+| P18 Printing and receipts | `018-printing` | Queue, stations, connector's addresses, receipt, invoice, print page | P02, P03 |
 | P19 Reports and VAT | `019-reports` | All figures, morning and evening report, tax report, comparison with Mollie, files, Google's figures | P02, P03, P04 |
 | P20 Mail and SMS texts | `020-messages` | Every mail, SMS and its moment and conditions, reminders, test sending | P04, P05 |
 | P21 Customers for staff | `021-customers` | Finding customers, points, coupons, reviews, review requests, privacy requests, erasing | P02, P03, P04 |
@@ -46,8 +46,8 @@ This file divides the shop into parts. It is not a list of phases: **all parts a
 | P26 Cookies and measuring | `026-measuring` | Cookie notice, Tag Manager, browser and server events, order origin, map permission | P05, P06 |
 | P27 Google services | `027-google` | Google menu, Merchant Center, connection with Google | P03, P04 |
 | P28 Settings and status | `028-settings` | Settings pages, staff, log, status of jobs and connections, tools | P03, P04 |
-| P29 Running | `029-running` | Backup and restore, watching, error reports, release and way back, search for secrets, clean-up of old data | P01, P04; trials 11, 12 and 14 on the owner's word |
-| P30 Moving the data | `030-data-move` | The lead's throwaway scripts, rehearsals, comparison, way back | Tables of P02 to P06, trials 9 and 10 |
+| P29 Running | `029-running` | Backup and restore, watching, error reports, release and way back, search for secrets, clean-up of old data | P01, P04 |
+| P30 Moving the data | `030-data-move` | The lead's throwaway scripts, rehearsals, comparison, way back | Tables of P02 to P06 |
 
 The final round and the evening of the switch are in the overall `tasks.md` of this folder.
 

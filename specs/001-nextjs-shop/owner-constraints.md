@@ -11,7 +11,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C3 | Libraries are the most used, most popular and most starred ones. No young or little-used package | Yes |
 | C4 | Never stop at the first search. Every choice shows what was searched, the numbers and the source | Yes |
 | C5 | What we make ourselves for the site uses shadcn as much as possible, also its ready blocks such as login. An own component only if there is absolutely no other way. This is a general rule for our own screens: ready third-party screens, such as the Medusa and Payload admins, are used as they are and never rebuilt in shadcn | Yes |
-| C6 | No test, lint, format, type check or build runs before every line of the whole project is written and refactored. One round at the very end, before going live. Outside this: starting the app to build or show a page, images for trials and rehearsals built by GitHub Actions, small trials of risky choices before building (none with money, C29), rehearsals of the data move, and the search for leaked secrets | Yes |
+| C6 | No test, lint, format, type check or build runs before every line of the whole project is written and refactored. One round at the very end, before going live. Outside this: starting the app to build or show a page, images for rehearsals built by GitHub Actions, rehearsals of the data move, and the search for leaked secrets | Yes |
 | C7 | New unit and browser tests are written, as in the owner's other projects. Only the new tests run | Yes |
 | C8 | Agents must not work slowly. About 20 Opus 5.6 agents at medium effort, with the work divided and planned ahead | Yes |
 | C9 | Target: finished on 9 January 2027 | No, C1 wins |
@@ -42,6 +42,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C34 | The live values in inventory.md are right; the new shop starts with them | Yes |
 | C35 | SMS goes through Bird. The owner makes the account and gives the key before the final test round | Yes |
 | C36 | The old orders, and with them all other old data, move once, by the AI lead with throwaway scripts. No import program, import screen or tests for it in the new shop. Every run starts from an empty database and is compared to the cent | Yes |
+| C37 | No trials before building. Everything that is not proven yet is checked in the one test round at the end, or in the rehearsals of the switch | Yes |
 
 ## Independent reviews
 
