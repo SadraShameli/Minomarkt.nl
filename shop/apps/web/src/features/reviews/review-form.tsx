@@ -94,7 +94,7 @@ function StarChoice({
                 {STARS.map((star) => (
                     <Label
                         className={cn(
-                            'relative grid h-size-48 w-size-52 cursor-pointer place-items-center gap-0 rounded-corner-14 transition-colors group-hover/stars:text-primary-300 hover:text-primary-700 has-focus-visible:outline-3 has-focus-visible:outline-primary-700 has-[~label:hover]:text-primary-700',
+                            'relative mb-0 grid h-size-48 w-size-52 cursor-pointer place-items-center gap-0 rounded-corner-14 transition-colors group-hover/stars:text-primary-300 hover:text-primary-700 has-focus-visible:outline-3 has-focus-visible:outline-primary-700 has-[~label:hover]:text-primary-700',
                             star <= (chosen ?? 0)
                                 ? 'text-primary-700'
                                 : 'text-primary-300',
