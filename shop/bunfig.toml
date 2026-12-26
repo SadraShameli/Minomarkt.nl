@@ -69,6 +69,7 @@ typeAware = true
 "no-nonoctal-decimal-escape" = "error"
 "no-octal" = "error"
 "no-prototype-builtins" = "error"
+"no-redeclare" = "off"
 "no-regex-spaces" = "error"
 "no-restricted-syntax" = [
     "error",
@@ -80,6 +81,7 @@ typeAware = true
 "no-shadow-restricted-names" = "error"
 "no-sparse-arrays" = "error"
 "no-unassigned-vars" = "error"
+"no-undef" = "off"
 "no-unsafe-finally" = "error"
 "no-unsafe-optional-chaining" = "error"
 "no-unused-labels" = "error"
@@ -583,6 +585,7 @@ files = [
     "tests/integration/prepare.ts",
     "tests/load/**",
     "apps/medusa/medusa-config.ts",
+    "apps/medusa/src/api/middlewares.ts",
     "apps/medusa/src/{jobs,links,loaders,migration-scripts,scripts,search,start-data,subscribers}/**",
     "apps/medusa/src/modules/**/{index,service}.ts",
     "apps/medusa/src/modules/**/{loaders,models}/**",
@@ -640,3 +643,10 @@ files = ["tests/e2e/**"]
 [lint.overrides.rules]
 "react/exhaustive-deps" = "off"
 "react/rules-of-hooks" = "off"
+
+[[lint.overrides]]
+files = ["tests/load/**/*.js"]
+globals = { __ENV = "readonly" }
+
+[lint.overrides.rules]
+"no-undef" = "error"
