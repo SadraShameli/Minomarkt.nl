@@ -14,11 +14,11 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: base for FR-042 (P28)
   - Waits for: P02-T010
   - Done when: also Medusa's own soft delete of such a row is refused
-- [ ] **P03-T003** **Writing the log.** `modules/staff/access/log.ts`, `workflows/access/log-action.ts` with the step `logAction`, `log.test.ts`. Schema of details per action, key per action so a repeat writes one row, `failed` when the workflow fails, a view once per person, subject and 10 minutes. The step also queues the line in the topic "Log" (`staff_log`, one per chat) for the actions that the plan names, through `queueMessage` of P04, called by its path.
+- [x] **P03-T003** **Writing the log.** `modules/staff/access/log.ts`, `workflows/access/log-action.ts` with the step `logAction`, `log.test.ts`. Schema of details per action, key per action so a repeat writes one row, `failed` when the workflow fails, a view once per person, subject and 10 minutes. The step also queues the line in the topic "Log" (`staff_log`, one per chat) for the actions that the plan names, through `queueMessage` of P04, called by its path.
   - Lines: base for FR-042 (P28)
   - Waits for: P03-T001, P03-T002, P02-T010
   - Done when: a detail outside the schema, such as an email address, is refused in the test, the five results can all be written, and each action that the plan names queues one line per chat, also when the workflow is repeated
-- [ ] **P03-T004** **One check for a person.** `modules/staff/access/require-staff.ts` with `requireStaff` and `requireRole`, `require-staff.test.ts`, `api/admin/shop/me/route.ts`. The seven steps of the plan, in that order, read from the database every time.
+- [x] **P03-T004** **One check for a person.** `modules/staff/access/require-staff.ts` with `requireStaff` and `requireRole`, `require-staff.test.ts`, `api/admin/shop/me/route.ts`. The seven steps of the plan, in that order, read from the database every time.
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T001, P03-T003, P02-T010
   - Done when: the tests cover API key, customer, removed user, no `staff_member` row, switched off, old session, no second step, second step not done, wrong role, and the good case
@@ -116,7 +116,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: same
   - Waits for: P03-T021, P02-T004, P02-T010
   - Done when: an unknown or missing field gives the start value, and the test proves that no field outside that table and no closed key leaves through the site's address; a key that cannot be read raises `keys_unreadable` once a day per service
-- [ ] **P03-T023** **Saving and versions.** `workflows/settings/save-settings.ts`, `restore-settings.ts`, `save-settings.test.ts`, `api/admin/shop/settings/[group]/route.ts`, `api/admin/shop/settings/[group]/versions/route.ts`, `api/admin/shop/settings/[group]/versions/[id]/restore/route.ts`.
+- [x] **P03-T023** **Saving and versions.** `workflows/settings/save-settings.ts`, `restore-settings.ts`, `save-settings.test.ts`, `api/admin/shop/settings/[group]/route.ts`, `api/admin/shop/settings/[group]/versions/route.ts`, `api/admin/shop/settings/[group]/versions/[id]/restore/route.ts`.
   - Lines: same
   - Waits for: P03-T003, P03-T005, P03-T022
   - Done when: two owners at once give one save and one `changed_meanwhile`; an empty key field keeps the key; `shop.settings.changed` names the group and the changed fields; after the save P28's `after-settings` starts; a restore keeps the keys and is a new version

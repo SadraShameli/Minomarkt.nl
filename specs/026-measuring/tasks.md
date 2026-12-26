@@ -89,7 +89,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T005
   - Done when: P15 needs no knowledge of the choice, and without a yes there is no token, no cookie and no script of Algolia's measuring
   - Tests: `algolia-insights.test.ts`
-- [ ] **P26-T012 [P] Google customer reviews**
+- [x] **P26-T012 [P] Google customer reviews**
   - Files: `apps/web/src/features/measuring/customer-reviews.tsx`
   - Does: the question of Google on the order page with its five fields and conditions, once per order
   - Lines: `Marketing: Google Maps (or with its own button), Google customer reviews`

@@ -48,7 +48,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-070, Photos, All content
   - Waits for: P06-T005
   - Done when: the tests upload a photo with a place in it, a turned photo, a see-through PNG, a moving GIF, a text file called `.jpg`, a file above the limit, and SVG files with a script, an event, foreign content and `javascript:`
-- [ ] **P06-T007** [P] Guard the folders, with unit tests.
+- [x] **P06-T007** [P] Guard the folders, with unit tests.
   - Files: `apps/web/src/content/folders/{not-below-itself,only-empty}.ts`, `apps/web/src/content/folders/folders.test.ts`, `apps/web/src/content/folders/settings.ts`
   - Holds: the two refusals with a Dutch reason; the rights of T005 on Payload's folder collection
   - Lines: FR-055, Photos
