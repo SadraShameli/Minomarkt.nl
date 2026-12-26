@@ -119,11 +119,17 @@ test('signs alone find nothing, and code stays text', async ({ page }) => {
 });
 
 test('the back button brings the word back', async ({ page }) => {
-    await page.goto('/?s=pizza');
-    await page.goto('/?s=burger');
-    await page.goBack();
-    await expect(page.locator('main input[name=s]')).toHaveValue('pizza');
+    const input = page.locator('main input[name=s]');
+    const words = page.getByRole('list', { name: 'Probeer een zoekwoord' });
+    await page.goto('/?s=');
+    await words.getByRole('link', { name: 'pizza' }).click();
     await expect(foundCard(page, 'Pizza Kompas')).toBeVisible();
+    await expect(input).toHaveValue('pizza');
+    await page.goBack();
+    await expect(words).toBeVisible();
+    await expect(input).toHaveValue('');
+    await page.goForward();
+    await expect(input).toHaveValue('pizza');
 });
 
 test('the page stays out of Google, and the home page stays itself', async ({

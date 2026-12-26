@@ -295,6 +295,7 @@ export async function SearchScreen({ asked }: { asked: AskedSearch }) {
                 <SearchOpening
                     drawing={drawingFor(findings, total)}
                     drawings={drawings}
+                    key={word}
                     list={list}
                     prices={prices}
                     status={status()}
