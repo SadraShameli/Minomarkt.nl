@@ -11,6 +11,7 @@ import {
     LimitName,
     LIMITS,
     LimitSubject,
+    LimitText,
     WithoutCounter,
 } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -38,6 +39,10 @@ const OWN_REFRESH = '1';
 const UNAUTHORIZED = 401;
 const BUSY = 409;
 const TOO_MANY = 429;
+
+const SIGN_IN_TEXT =
+    'Te veel inlogpogingen. Probeer het over een paar minuten opnieuw.';
+const GENERAL_TEXT = 'Te veel aanvragen. Probeer het later opnieuw.';
 
 const FIRST_ANSWER_TAG = 'reorder-click';
 const PAUSE_IN_MS = 200;
@@ -212,14 +217,26 @@ async function countCall(
 function send(
     { response }: LimitedCall,
     status: number,
-    problem: ShopProblem,
+    problem: ShopProblem & { readonly message?: string },
 ): void {
     response.status(status).json(problem);
+}
+
+function messageOnSignInPage(
+    { rule }: LimitedCall,
+    limit: LimitName,
+): { readonly message?: string } {
+    if (rule.role !== Access.StaffSignIn) {
+        return {};
+    }
+    const isSignIn = LIMITS[limit].text === LimitText.SignIn;
+    return { message: isSignIn ? SIGN_IN_TEXT : GENERAL_TEXT };
 }
 
 function refuse(call: LimitedCall, limit: LimitName, waitSeconds: number): void {
     call.response.set('Retry-After', String(waitSeconds));
     send(call, TOO_MANY, {
+        ...messageOnSignInPage(call, limit),
         code: ProblemCode.TooManyAttempts,
         values: { limit, waitSeconds },
     });

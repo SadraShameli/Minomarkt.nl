@@ -10,6 +10,7 @@ import type {
     OutsideCopyService,
     SettingGroup,
 } from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
 
 import { JobRun } from './models/job-run';
 import { Message } from './models/message';
@@ -103,6 +104,52 @@ export interface NewMessage {
 
 export interface AddedMessage extends NewMessage {
     readonly id: string;
+}
+
+const LAST_JOB_RUNS = `
+    select distinct on ("job", "complete")
+        "job", "turn", "started_at", "finished_at", "complete", "result",
+        "error"
+    from "job_run"
+    where "deleted_at" is null
+    order by "job", "complete", "started_at" desc
+`;
+
+const COUNT_MESSAGES = `
+    select "channel", "state", count(*)::int as "number"
+    from "message"
+    where "deleted_at" is null
+        and "created_at" >= ? and "created_at" < ?
+    group by "channel", "state"
+`;
+
+const LastJobRuns = z.array(
+    z.object({
+        complete: z.boolean(),
+        error: z.string().nullable(),
+        finished_at: z.coerce.date().nullable(),
+        job: z.string(),
+        result: z.record(z.string(), z.unknown()).nullable(),
+        started_at: z.coerce.date(),
+        turn: z.string(),
+    }),
+);
+
+export type LastJobRun = z.infer<typeof LastJobRuns>[number];
+
+const MessageCounts = z.array(
+    z.object({
+        channel: z.enum(MessageChannel),
+        number: z.int(),
+        state: z.enum(MessageState),
+    }),
+);
+
+export type MessageCount = z.infer<typeof MessageCounts>[number];
+
+export interface Period {
+    readonly from: Date;
+    readonly until: Date;
 }
 
 export interface JobTurn {
@@ -210,6 +257,22 @@ export class SystemService extends MedusaService({
                     ]);
                 }
             },
+        );
+    }
+
+    async lastJobRuns(): Promise<LastJobRun[]> {
+        return LastJobRuns.parse(
+            await this.baseRepository_.transaction<SqlEntityManager>(
+                (manager) => manager.execute(LAST_JOB_RUNS),
+            ),
+        );
+    }
+
+    async countMessages({ from, until }: Period): Promise<MessageCount[]> {
+        return MessageCounts.parse(
+            await this.baseRepository_.transaction<SqlEntityManager>(
+                (manager) => manager.execute(COUNT_MESSAGES, [from, until]),
+            ),
         );
     }
 

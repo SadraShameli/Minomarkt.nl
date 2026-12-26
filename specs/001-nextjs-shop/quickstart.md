@@ -28,7 +28,7 @@ Only after every line of the whole project is written, refactored and merged, an
 | --- | --- | --- |
 | 1 | Release image, built once | It starts and becomes healthy. This image goes live |
 | 2 | Money checks 1 to 8 of [technical-direction.md](technical-direction.md), in Mollie's test mode | All as described there |
-| 3 | The 112 example carts (SC-002) | Every amount equals the current shop to the cent, except the two that the owner approved in writing: carts 84 and 85 |
+| 3 | The 112 example carts (SC-002) | Every amount equals the current shop to the cent, except the VAT of carts 84 and 85. The owner approves the three cases of [differences.md](differences.md) in writing; the other two cases are in none of the 112 carts |
 | 4 | Bun's own type check, lint and format, Stylelint, Knip | No finding |
 | 5 | Unit tests, and tests of modules and workflows against a started Medusa with an empty database, all with Vitest | All green |
 | 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit. If WebKit does not start on Bun: the same flows by hand in Safari on an iPhone and a Mac | All green, or every flow walked through and written down |

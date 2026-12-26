@@ -11,7 +11,6 @@ import { defineMessage, MessageGroup } from '../../define.ts';
 import { TextLink } from '../../layout/blocks.tsx';
 import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
 import { onSite, PRIVACY_PAGE } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { always, untilExpired } from '../../lib/useful.ts';
 import { LinkValues } from '../../lib/values.ts';
 
@@ -24,7 +23,7 @@ export const signInLink = defineMessage({
     label: 'Inloglink',
     startsOn: true,
     values: LinkValues,
-    subject: (_, shop) => withShopName('Je inloglink', shop),
+    subject: () => 'Je inloglink',
     body: ({ address }, shop) => (
         <LinkMail
             button="Inloggen"
@@ -45,7 +44,7 @@ export const signInLinkCheckout = defineMessage({
     label: 'Inloglink na afrekenen',
     startsOn: true,
     values: LinkValues,
-    subject: (_, shop) => withShopName('Je inloglink', shop),
+    subject: () => 'Je inloglink',
     body: ({ address }, shop) => (
         <LinkMail
             button="Inloggen"
@@ -66,7 +65,7 @@ export const signInLinkNew = defineMessage({
     label: 'Maak je account aan',
     startsOn: true,
     values: LinkValues,
-    subject: (_, shop) => withShopName('Maak je account aan', shop),
+    subject: () => 'Maak je account aan',
     body: ({ address }, shop) => (
         <LinkMail
             button="Account aanmaken"
@@ -96,7 +95,7 @@ export const signInLinkStaff = defineMessage({
     label: 'Inloggen op je account',
     startsOn: true,
     values: z.object({}),
-    subject: (_, shop) => withShopName('Inloggen op je account', shop),
+    subject: () => 'Inloggen op je account',
     body: (_, shop) => (
         <LinkMail
             button="Naar inloggen"

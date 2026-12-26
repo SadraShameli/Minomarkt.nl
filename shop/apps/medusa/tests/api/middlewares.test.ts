@@ -1,0 +1,455 @@
+import type {
+    AuthContext,
+    MedusaRequest,
+    MedusaResponse,
+} from '@medusajs/framework/http';
+import { MedusaError } from '@medusajs/framework/utils';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { Role } from '@minomarkt/shared/values/people';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+    answerError,
+    bodyRoutes,
+    guard,
+    readVisit,
+} from '../../src/api/middlewares.ts';
+import { Access, Method } from '../../src/api/rules/types.ts';
+import type { Address, Rule } from '../../src/api/rules/types.ts';
+import { throwProblem } from '../../src/lib/problem.ts';
+import { throwUnauthorized } from '../../src/lib/session.ts';
+
+const SITE_KEY = 'invented-site-key-with-enough-characters';
+const STAFF: AuthContext = {
+    actor_id: 'user_invented',
+    actor_type: 'user',
+    app_metadata: {},
+    auth_identity_id: 'authid_invented',
+    user_metadata: {},
+};
+const CUSTOMER: AuthContext = {
+    ...STAFF,
+    actor_id: 'cus_invented',
+    actor_type: 'customer',
+};
+const PERSON = {
+    email: 'invented@example.test',
+    id: 'staff_invented',
+    name: 'Invented Person',
+    role: Role.Staff as Role,
+    secondStepDone: true,
+    telegramNumbers: [],
+    userId: 'user_invented',
+};
+
+const doubles = vi.hoisted(() => ({
+    applyLimits: vi.fn(),
+    authenticate: vi.fn(),
+    captureException: vi.fn(),
+    logView: vi.fn(),
+    readToken: vi.fn(),
+    requireCustomer: vi.fn(),
+    requireStaff: vi.fn(),
+    requireStaffSettingUp: vi.fn(),
+    writeRefused: vi.fn(),
+}));
+
+vi.mock('@sentry/bun', () => ({
+    captureException: doubles.captureException,
+}));
+
+vi.mock('@medusajs/framework/http', async (load) => ({
+    ...(await load<object>()),
+    authenticate: () => doubles.authenticate,
+    getAuthContextFromJwtToken: doubles.readToken,
+}));
+
+vi.mock('../../src/environment.ts', () => ({
+    readEnvironment: () => ({ SITE_KEY }),
+}));
+
+vi.mock('../../src/api/limits/apply.ts', () => ({
+    applyLimits: doubles.applyLimits,
+}));
+
+vi.mock('../../src/modules/people/access/require-customer.ts', () => ({
+    requireCustomer: doubles.requireCustomer,
+}));
+
+vi.mock('../../src/modules/staff/access/log.ts', async (load) => ({
+    ...(await load<object>()),
+    logView: doubles.logView,
+    writeRefused: doubles.writeRefused,
+}));
+
+vi.mock('../../src/modules/staff/access/require-staff.ts', async (load) => ({
+    ...(await load<object>()),
+    requireStaff: doubles.requireStaff,
+    requireStaffSettingUp: doubles.requireStaffSettingUp,
+}));
+
+interface Asked {
+    readonly auth?: AuthContext;
+    readonly key?: string;
+    readonly session?: { auth_context?: AuthContext };
+}
+
+function responseDouble() {
+    const response = {
+        json: vi.fn(),
+        sendStatus: vi.fn(),
+        status: vi.fn(),
+    };
+    response.status.mockReturnValue(response);
+    return response;
+}
+
+async function ask(method: string, url: string, asked: Asked = {}) {
+    const [path = ''] = url.split('?');
+    const request = {
+        auth_context: asked.auth,
+        get: (name: string) => (name === 'x-site-key' ? asked.key : undefined),
+        headers: {},
+        method,
+        path,
+        scope: {
+            resolve: () => ({ projectConfig: { http: { jwtSecret: 'x' } } }),
+        },
+        session: asked.session,
+    } as unknown as MedusaRequest;
+    const response = responseDouble();
+    const next = vi.fn();
+    const error: unknown = await guard(
+        request,
+        response as unknown as MedusaResponse,
+        next,
+    ).then(
+        () => null,
+        (thrown: unknown) => thrown,
+    );
+    return { error, passed: next.mock.calls.length === 1, response };
+}
+
+function answerTo(error: unknown) {
+    const response = responseDouble();
+    const log = { error: vi.fn(), info: vi.fn() };
+    void answerError(
+        error,
+        { scope: { resolve: () => log } } as unknown as MedusaRequest,
+        response as unknown as MedusaResponse,
+        vi.fn(),
+    );
+    return { log, response };
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    doubles.applyLimits.mockResolvedValue(true);
+    doubles.authenticate.mockImplementation(
+        (_request: unknown, _response: unknown, next: () => void) => next(),
+    );
+    doubles.readToken.mockReturnValue(null);
+    doubles.requireCustomer.mockResolvedValue({ customerId: 'cus_invented' });
+    doubles.requireStaff.mockResolvedValue(PERSON);
+    doubles.requireStaffSettingUp.mockResolvedValue(PERSON);
+});
+
+describe('the address', () => {
+    it.each([
+        ['GET', '/ADMIN/Orders'],
+        ['HEAD', '/admin/orders'],
+        ['GET', '//admin//orders'],
+        ['GET', '/admin/orders/'],
+    ])('reads %s %s as the list of orders', (method, path) => {
+        expect(readVisit({ method, path }).rule?.address).toBe(
+            '/admin/orders',
+        );
+    });
+
+    it.each([
+        '/admin/users/%6de',
+        '/admin/%61pi-keys',
+        '/admin/orders/one%2Fchanges',
+        '/admin/orders/%zz',
+    ])('finds no rule for %s, which two readers can read apart', (path) => {
+        expect(readVisit({ method: 'GET', path }).rule).toBeNull();
+    });
+
+    it('does not look at the question part', async () => {
+        const { passed } = await ask('GET', '/admin/orders?x=/admin/uploads', {
+            auth: STAFF,
+        });
+        expect(passed).toBe(true);
+    });
+});
+
+describe('an address without a rule', () => {
+    it.each([
+        ['GET', '/nothing'],
+        ['GET', '/cloud/auth'],
+        ['POST', '/hooks/payment/mollie'],
+        ['GET', '/static/file.csv'],
+        ['POST', '/auth/customer/emailpass'],
+        ['POST', '/auth/customer/emailpass/register'],
+        ['DELETE', '/auth/mfa/factors/one'],
+        ['POST', '/store/carts'],
+    ])('is not there for %s %s, also with the site key', async (...call) => {
+        const { passed, response } = await ask(...call, { key: SITE_KEY });
+        expect(passed).toBe(false);
+        expect(response.sendStatus).toHaveBeenCalledWith(404);
+    });
+
+    it('is refused and logged under /admin', async () => {
+        const { error, passed } = await ask('POST', '/admin/uploads', {
+            auth: STAFF,
+        });
+        expect(passed).toBe(false);
+        expect(answerTo(error).response.status).toHaveBeenCalledWith(403);
+        expect(doubles.writeRefused).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ staffId: PERSON.id }),
+            expect.objectContaining({
+                action: 'address.open',
+                details: {
+                    address: '/admin/uploads',
+                    method: 'POST',
+                    problem: ProblemCode.NotAllowed,
+                },
+            }),
+        );
+    });
+
+    it("writes no line when Medusa's own page reads it", async () => {
+        const { error } = await ask('GET', '/admin/uploads', { auth: STAFF });
+        expect(error).not.toBeNull();
+        expect(doubles.writeRefused).not.toHaveBeenCalled();
+    });
+
+    it('lets the dashboard itself be served', async () => {
+        expect((await ask('GET', '/app/orders')).passed).toBe(true);
+        expect((await ask('GET', '/application')).passed).toBe(false);
+    });
+});
+
+describe('the site key', () => {
+    it.each(['/store/products', '/internal/state', '/store/customers/me'])(
+        'opens %s only when it is right',
+        async (address) => {
+            for (const key of [undefined, '', 'wrong']) {
+                const { passed, response } = await ask('GET', address, { key });
+                expect(passed).toBe(false);
+                expect(response.sendStatus).toHaveBeenCalledWith(404);
+            }
+            const { passed } = await ask('GET', address, { key: SITE_KEY });
+            expect(passed).toBe(true);
+        },
+    );
+});
+
+describe('staff', () => {
+    it('gives the checked person to the limits', async () => {
+        await ask('GET', '/admin/orders', { auth: STAFF });
+        expect(doubles.applyLimits).toHaveBeenCalledWith(
+            expect.objectContaining({ staffId: PERSON.id }),
+        );
+    });
+
+    it('refuses an address of the owner', async () => {
+        const { error, passed } = await ask('GET', '/admin/api-keys', {
+            auth: STAFF,
+        });
+        expect(passed).toBe(false);
+        expect(answerTo(error).response.json).toHaveBeenCalledWith({
+            code: ProblemCode.NotAllowed,
+            values: {},
+        });
+        expect(doubles.writeRefused).not.toHaveBeenCalled();
+    });
+
+    it('logs a refused own address, also when it only reads', async () => {
+        await ask('GET', '/admin/shop/settings/points', { auth: STAFF });
+        expect(doubles.writeRefused).toHaveBeenCalledOnce();
+    });
+
+    it('lets the owner in', async () => {
+        doubles.requireStaff.mockResolvedValue({ ...PERSON, role: Role.Owner });
+        const { passed } = await ask('GET', '/admin/api-keys', { auth: STAFF });
+        expect(passed).toBe(true);
+    });
+
+    it('asks no second step only where it is set up', async () => {
+        await ask('GET', '/admin/users/me', { auth: STAFF });
+        expect(doubles.requireStaff).not.toHaveBeenCalled();
+        expect(doubles.requireStaffSettingUp).toHaveBeenCalledOnce();
+    });
+
+    it('logs a view of personal data after the limits', async () => {
+        await ask('GET', '/admin/orders/order_1', { auth: STAFF });
+        expect(doubles.logView).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ subject: 'order_1' }),
+        );
+        doubles.logView.mockClear();
+        doubles.applyLimits.mockResolvedValue(false);
+        const { passed } = await ask('GET', '/admin/orders/order_1', {
+            auth: STAFF,
+        });
+        expect(passed).toBe(false);
+        expect(doubles.logView).not.toHaveBeenCalled();
+    });
+
+    it('refuses with 503 when the check cannot be done', async () => {
+        doubles.requireStaff.mockRejectedValue(new Error('no database'));
+        const { passed, response } = await ask('GET', '/admin/orders', {
+            auth: STAFF,
+        });
+        expect(passed).toBe(false);
+        expect(response.status).toHaveBeenCalledWith(503);
+        expect(doubles.captureException).toHaveBeenCalledOnce();
+    });
+});
+
+describe('a customer', () => {
+    it.each([
+        '/store/customers/me',
+        '/store/customers/me/addresses',
+        '/store/customers/me/addresses/one',
+    ])('with an old token reaches nothing on %s', async (address) => {
+        doubles.requireCustomer.mockImplementation(async () =>
+            throwUnauthorized(),
+        );
+        const { error, passed } = await ask('GET', address, { key: SITE_KEY });
+        expect(passed).toBe(false);
+        expect(answerTo(error).response.status).toHaveBeenCalledWith(401);
+    });
+
+    it("is read by Medusa's own check first", async () => {
+        await ask('GET', '/store/customers/me', { key: SITE_KEY });
+        const [first] = doubles.authenticate.mock.invocationCallOrder;
+        const [second] = doubles.requireCustomer.mock.invocationCallOrder;
+        expect(first).toBeLessThan(second ?? 0);
+    });
+});
+
+describe('a new token for an old one', () => {
+    const REFRESH = '/auth/token/refresh';
+
+    it('is given to a person whose sign-in still counts', async () => {
+        doubles.readToken.mockReturnValue(STAFF);
+        expect((await ask('POST', REFRESH)).passed).toBe(true);
+    });
+
+    it('is refused after "sign out everywhere"', async () => {
+        doubles.readToken.mockReturnValue(STAFF);
+        doubles.requireStaffSettingUp.mockImplementation(async () =>
+            throwUnauthorized(),
+        );
+        const { error, passed } = await ask('POST', REFRESH);
+        expect(passed).toBe(false);
+        expect(answerTo(error).response.status).toHaveBeenCalledWith(401);
+    });
+
+    it('is refused to every customer', async () => {
+        doubles.readToken.mockReturnValue(CUSTOMER);
+        const { passed } = await ask('POST', REFRESH, { key: SITE_KEY });
+        expect(passed).toBe(false);
+    });
+
+    it('is not given for an old session', async () => {
+        doubles.requireStaffSettingUp.mockImplementation(async () =>
+            throwUnauthorized(),
+        );
+        const session = { auth_context: STAFF };
+        await ask('POST', REFRESH, { session });
+        expect(session).not.toHaveProperty('auth_context');
+    });
+
+    it('lets the second step be done before there is a person', async () => {
+        doubles.readToken.mockReturnValue({ ...STAFF, actor_id: '' });
+        const { passed } = await ask('POST', '/auth/mfa/challenges/one/verify');
+        expect(passed).toBe(true);
+        expect(doubles.requireStaffSettingUp).not.toHaveBeenCalled();
+    });
+
+    it('never stops signing out', async () => {
+        doubles.requireStaffSettingUp.mockImplementation(async () =>
+            throwUnauthorized(),
+        );
+        const { passed } = await ask('DELETE', '/auth/session', {
+            session: { auth_context: STAFF },
+        });
+        expect(passed).toBe(true);
+    });
+});
+
+describe('an error', () => {
+    it('keeps the code of a problem and logs nothing of it', () => {
+        const caught = (() => {
+            try {
+                return throwProblem(ProblemCode.InvalidEmail, {});
+            } catch (error) {
+                return error;
+            }
+        })();
+        const { log, response } = answerTo(caught);
+        expect(response.status).toHaveBeenCalledWith(400);
+        expect(response.json).toHaveBeenCalledWith({
+            code: ProblemCode.InvalidEmail,
+            values: {},
+        });
+        expect(log.info).not.toHaveBeenCalled();
+    });
+
+    it('calls a lock that was not free busy', () => {
+        const { response } = answerTo(
+            new MedusaError(
+                MedusaError.Types.CONFLICT,
+                'Failed to acquire lock for key "cart"',
+            ),
+        );
+        expect(response.status).toHaveBeenCalledWith(409);
+        expect(response.json).toHaveBeenCalledWith({
+            code: ProblemCode.Busy,
+            values: {},
+        });
+    });
+
+    it("leaves every other error to Medusa's own answer", () => {
+        const { response } = answerTo(
+            new MedusaError(MedusaError.Types.NOT_FOUND, 'Not there'),
+        );
+        expect(response.status).toHaveBeenCalledWith(404);
+    });
+
+    it('answers a wrong encoding with 400', () => {
+        const { response } = answerTo(new URIError('invented'));
+        expect(response.sendStatus).toHaveBeenCalledWith(400);
+    });
+});
+
+describe('the size and the raw text of a body', () => {
+    function rule(address: Address, body?: Rule['body']): Rule {
+        return { address, body, method: Method.Post, role: Access.Open };
+    }
+
+    it('is told to Medusa only for a rule that names it', () => {
+        expect(
+            bodyRoutes([
+                rule('/one'),
+                rule('/two', { sizeLimit: '3mb' }),
+                rule('/three', { preserveRawBody: true }),
+            ]),
+        ).toEqual([
+            {
+                bodyParser: { sizeLimit: '3mb' },
+                matcher: '/two',
+                methods: ['POST'],
+            },
+            {
+                bodyParser: { preserveRawBody: true },
+                matcher: '/three',
+                methods: ['POST'],
+            },
+        ]);
+    });
+});

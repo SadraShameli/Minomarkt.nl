@@ -8,7 +8,6 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
 import { onSite } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { untilExpired } from '../../lib/useful.ts';
 import { LinkValues } from '../../lib/values.ts';
 
@@ -19,7 +18,7 @@ export const emailChangeConfirm = defineMessage({
     label: 'Nieuw e-mailadres bevestigen',
     startsOn: true,
     values: LinkValues,
-    subject: (_, shop) => withShopName('Bevestig je nieuwe e-mailadres', shop),
+    subject: () => 'Bevestig je nieuwe e-mailadres',
     body: ({ address }, shop) => (
         <LinkMail
             button="E-mailadres bevestigen"

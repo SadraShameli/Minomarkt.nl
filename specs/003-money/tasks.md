@@ -217,7 +217,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T011, T013, T016
   - **Done when**: Medusa's total of the cart, rounded to cents, is always ours
 
-- [ ] **P02-T023** (A) When a coupon counts
+- [x] **P02-T023** (A) When a coupon counts
   - **Files**: `medusa/workflows/hooks/promotion-context.ts`, `medusa/workflows/cart/check-coupon.ts`, `medusa/modules/orders/paid-before.ts`, `medusa/workflows/cart/check-coupon.test.ts`
   - **Lines**: FR-012
   - **Rules**: M9, M15
@@ -249,7 +249,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T006, T013
   - **Done when**: a price that changes in any way of the dashboard leaves one row
 
-- [ ] **P02-T027** (A) Making a cart, and its details
+- [x] **P02-T027** (A) Making a cart, and its details
   - **Files**: `medusa/workflows/cart/make-cart.ts`, `medusa/workflows/cart/set-details.ts`, `medusa/workflows/cart/write-notes.ts`, `medusa/workflows/cart/set-details.test.ts`
   - **Lines**: FR-016, Paying
   - **Rules**: M5, M17
@@ -339,7 +339,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 4: Orders and money
 
-- [ ] **P02-T038** (B) State, record and amount rows of an order
+- [x] **P02-T038** (B) State, record and amount rows of an order
   - **Files**: `medusa/workflows/place/change-state.ts`, `place/save-order-record.ts`, `place/save-line-amounts.ts`, `place/write-amount-rows.ts`, `place/order-received.ts`, `place/read-order-money.ts`, `medusa/modules/orders/history.ts`, `medusa/workflows/place/write-amount-rows.test.ts`, `place/change-state.test.ts`
   - **Lines**: FR-024, FR-050
   - **Rules**: M8, M12, M16

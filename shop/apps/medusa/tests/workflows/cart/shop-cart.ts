@@ -50,6 +50,7 @@ export function cartWith(
     changes: Partial<ShopCart> = {},
 ): ShopCart {
     return {
+        addressId: 'address_1',
         adjustments: [],
         currencyCode: 'eur',
         customer: null,
