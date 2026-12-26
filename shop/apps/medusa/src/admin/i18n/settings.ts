@@ -121,6 +121,18 @@ const keyStates = {
     unreadable: 'Kan niet worden gelezen',
 };
 
+const ordering = {
+    off: 'Online bestellen staat uit',
+    on: 'Online bestellen staat aan',
+    reason: 'Reden, voor jezelf en het logboek',
+    reopens: 'Bezoekers lezen: weer open op {{time}}.',
+    reopensAt: 'Weer open op',
+    since: 'Sinds {{time}}, door {{person}}.',
+    start: 'Bestellen weer aanzetten',
+    stop: 'Bestellen stoppen',
+    title: 'Online bestellen',
+};
+
 const photos = {
     choose: 'Foto kiezen',
     failed: 'De foto’s kunnen nu niet worden gelezen. Probeer het zo nog eens.',
@@ -157,6 +169,7 @@ export const settings = {
     form,
     groups,
     keyStates,
+    ordering,
     photos,
     results: RESULT_NAMES,
     versions,
