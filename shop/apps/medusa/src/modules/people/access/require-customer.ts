@@ -12,12 +12,12 @@ export interface SignedInCustomer {
     readonly customerId: string;
 }
 
-export async function requireCustomer(
+export async function readCustomer(
     scope: MedusaContainer,
     auth: AuthContext | undefined,
-): Promise<SignedInCustomer> {
+): Promise<SignedInCustomer | null> {
     if (auth?.actor_type !== CUSTOMER || !auth.actor_id) {
-        throwUnauthorized();
+        return null;
     }
     const customerId = auth.actor_id;
     const [[customer], [profile]] = await Promise.all([
@@ -31,11 +31,15 @@ export async function requireCustomer(
                 { select: ['id', 'sessions_valid_after'], take: 1 },
             ),
     ]);
-    if (
-        !customer ||
-        !isIssuedAfter(auth, profile?.sessions_valid_after ?? null)
-    ) {
-        throwUnauthorized();
-    }
-    return { customerId };
+    return customer &&
+        isIssuedAfter(auth, profile?.sessions_valid_after ?? null)
+        ? { customerId }
+        : null;
+}
+
+export async function requireCustomer(
+    scope: MedusaContainer,
+    auth: AuthContext | undefined,
+): Promise<SignedInCustomer> {
+    return (await readCustomer(scope, auth)) ?? throwUnauthorized();
 }

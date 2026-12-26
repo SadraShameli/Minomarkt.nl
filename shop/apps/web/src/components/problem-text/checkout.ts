@@ -71,7 +71,7 @@ function onPage(text: string): CheckoutProblemText {
     return { place: ProblemPlace.Page, text };
 }
 
-function orderingOffText(reopensAt: Moment | null): string {
+export function orderingOffText(reopensAt: Moment | null): string {
     const off = 'Online bestellen staat op dit moment uit.';
     return reopensAt === null
         ? off

@@ -3,7 +3,10 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { MedusaError, Modules } from '@medusajs/framework/utils';
 import { describe, expect, it, vi } from 'vitest';
 
-import { requireCustomer } from '../../../../src/modules/people/access/require-customer.ts';
+import {
+    readCustomer,
+    requireCustomer,
+} from '../../../../src/modules/people/access/require-customer.ts';
 import { PEOPLE_MODULE } from '../../../../src/modules/people/index.ts';
 
 const CUSTOMER = 'cus_invented';
@@ -90,5 +93,21 @@ describe('requireCustomer', () => {
         await requireCustomer(scope, AUTH);
         await requireCustomer(scope, AUTH);
         expect(listCustomerProfiles).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('readCustomer', () => {
+    it('gives the customer of a good token', async () => {
+        const { scope } = makeScope();
+        expect(await readCustomer(scope, AUTH)).toEqual({
+            customerId: CUSTOMER,
+        });
+    });
+
+    it('sees a guest in a visitor whose session ended elsewhere', async () => {
+        const { scope } = makeScope();
+        const old = { ...AUTH, iat: SECOND_OF_SIGN_OUT - 60 };
+        expect(await readCustomer(scope, old)).toBeNull();
+        expect(await readCustomer(scope, undefined)).toBeNull();
     });
 });

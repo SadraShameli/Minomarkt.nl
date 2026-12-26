@@ -2,22 +2,28 @@ import type { Amounts, RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import { describe, expect, it } from 'vitest';
 
 import {
+    type AmountsInput,
     type AmountsLine,
     calculateAmounts,
 } from '../src/calculate-amounts.ts';
-import { changeAmounts, openRows } from '../src/change-amounts.ts';
-import { oppositeRows, subtractRows, sumColumns } from '../src/columns.ts';
-import { type OrderedLine, refundAmounts } from '../src/refund-amounts.ts';
+import {
+    changeAmounts,
+    type ChangedLine,
+    openRows,
+} from '../src/change-amounts.ts';
+import { oppositeRows, subtractRows } from '../src/columns.ts';
+import { refundAmounts } from '../src/refund-amounts.ts';
 import {
     amountOff,
     cart,
     firstPackage,
     order,
     percentOff,
+    pointsOff,
     randomCart,
-    RULES,
 } from './examples.ts';
 import {
+    afterChange,
     afterRefund,
     ledger,
     ordered,
@@ -27,33 +33,48 @@ import {
     refundOf,
 } from './orders.ts';
 import { makeRandom, times } from './random.ts';
+import { checkRandomOrder } from './random-orders.ts';
 
-function change(lines: readonly OrderedLine[], newAmounts: Amounts) {
-    return changeAmounts({ lines, newAmounts, points: RULES });
+function change(
+    lines: readonly ChangedLine[],
+    newOrder: AmountsInput,
+    packages: Amounts['packages'] = [],
+) {
+    return changeAmounts({ lines, newOrder, packages });
 }
 
 function netAndVat(rows: readonly RateAmounts[]) {
     return rows.map(({ netCents, vatCents }) => [netCents, vatCents]);
 }
 
-const withTenPercent = (lines: AmountsLine[]) =>
-    calculateAmounts(
-        cart(lines, { discountsAsAdded: [percentOff(1000, lines)] }),
+function refundPieces(
+    lines: readonly ChangedLine[],
+    lineId: string,
+    pieces = 1,
+) {
+    const refund = refundAmounts(
+        refundOf(lines, {
+            target: { what: 'lines', lines: [{ lineId, pieces }] },
+        }),
     );
+    return { refund, lines: afterRefund(lines, refund) };
+}
+
+const withTenPercent = (lines: AmountsLine[]) =>
+    cart(lines, { discountsAsAdded: [percentOff(1000, lines)] });
 
 describe('changeAmounts', () => {
     it('takes the saving off a package that is broken', () => {
         const { lines, copy } = firstPackage();
-        const calculate = (left: AmountsLine[]) =>
-            calculateAmounts(
-                cart(left, {
-                    packages: [copy],
-                    discountsAsAdded: [percentOff(1000, left)],
-                }),
-            );
+        const made = (left: AmountsLine[]) => ({
+            ...withTenPercent(left),
+            packages: [copy],
+        });
+        const old = calculateAmounts(made(lines));
         const { rows, differenceCents, amounts } = change(
-            ordered(calculate(lines)),
-            calculate(lines.filter(({ dishId }) => dishId !== 'toast')),
+            ordered(old, lines),
+            made(lines.filter(({ dishId }) => dishId !== 'toast')),
+            old.packages,
         );
         expect(rows).toEqual([
             {
@@ -75,7 +96,7 @@ describe('changeAmounts', () => {
     it('writes no row for a rate that stays equal', () => {
         const lines = [order('soup', 2), order('fries'), order('mint')];
         const { rows, amounts } = change(
-            ordered(withTenPercent(lines)),
+            ordered(calculateAmounts(withTenPercent(lines))),
             withTenPercent([...lines, order('wine')]),
         );
         expect(rows).toEqual([
@@ -94,10 +115,29 @@ describe('changeAmounts', () => {
         expect(amounts.total.netCents).toBe(3264);
     });
 
+    it('equals a new cart when nothing was refunded', () => {
+        const random = makeRandom(20);
+        for (const _ of times(500, () => null)) {
+            const input = randomCart(random);
+            const before = calculateAmounts(input);
+            const discountsAsAdded = input.discountsAsAdded.map((discount) =>
+                discount.kind === 'points'
+                    ? { ...discount, isOnOrder: true }
+                    : discount,
+            );
+            expect(
+                change(ordered(before, input.lines), {
+                    ...input,
+                    discountsAsAdded,
+                }).amounts,
+            ).toEqual(before);
+        }
+    });
+
     it('path 14: a cheaper order that is refunded ends at zero', () => {
         const { amounts, rows } = change(
             ordered(PATH_ORDER),
-            pathAmounts(PATH_DISH),
+            cart([PATH_DISH]),
         );
         expect(netAndVat(rows)).toEqual([[-550, -45]]);
 
@@ -125,33 +165,17 @@ describe('changeAmounts', () => {
     });
 
     it('path 46: a refunded piece stays, and a new one is added', () => {
-        const lines = ordered(PATH_ORDER);
-        const refunded = afterRefund(
-            lines,
-            refundAmounts(
-                refundOf(lines, {
-                    target: {
-                        what: 'lines',
-                        lines: [{ lineId: 'soup', pieces: 1 }],
-                    },
-                }),
-            ),
-        );
-        expect(() => change(refunded, pathAmounts(PATH_DISH))).toThrow(
-            RangeError,
-        );
-        const { rows } = change(
-            refunded,
-            pathAmounts(PATH_DISH, order('soup', 2)),
-        );
-        expect(netAndVat(rows)).toEqual([[550, 46]]);
+        const { lines } = refundPieces(ordered(PATH_ORDER), 'soup');
+        expect(() => change(lines, cart([PATH_DISH]))).toThrow(RangeError);
+        const { rows } = change(lines, cart([PATH_DISH, order('soup', 2)]));
+        expect(netAndVat(rows)).toEqual([[550, 45]]);
     });
 
     it('removes a dish of which only the deposit was refunded', () => {
         const separate = (...lines: AmountsLine[]) =>
-            calculateAmounts(cart(lines, { depositMode: 'separate' }));
+            cart(lines, { depositMode: 'separate' });
         const beer = order('beer', 1, { depositCents: 15 });
-        const old = ordered(separate(beer, order('soup')));
+        const old = ordered(calculateAmounts(separate(beer, order('soup'))));
         const refund = refundAmounts(
             refundOf(old, { target: { what: 'amount', amountCents: 930 } }),
         );
@@ -179,25 +203,154 @@ describe('changeAmounts', () => {
         expect(netAndVat(refund.rates)).toEqual([[300, 24]]);
 
         const refunded = afterRefund(lines, refund);
-        const { rows, amounts } = change(refunded, pathAmounts(order('soup')));
+        const { rows, amounts } = change(refunded, cart([order('soup')]));
         expect(netAndVat(rows)).toEqual([[-1716, -142]]);
         expect(amounts.total.netCents).toBe(784);
 
-        const last = refundAmounts(
-            refundOf(
-                amounts.lines.map((line) => {
-                    const old = refunded.find(
-                        ({ lineId }) => lineId === line.lineId,
-                    );
-                    return {
-                        ...line,
-                        refundedPieces: old?.refundedPieces ?? 0,
-                        refunded: old?.refunded ?? sumColumns([]),
-                    };
-                }),
-            ),
-        );
+        const last = refundAmounts(refundOf(afterChange(refunded, amounts)));
         expect(netAndVat(last.rates)).toEqual([[484, 40]]);
+    });
+});
+
+describe('a change after a refund', () => {
+    it('leaves the refunded piece as it was booked', () => {
+        const { lines, copy } = firstPackage();
+        const packages = [copy];
+        const old = calculateAmounts(cart(lines, { packages }));
+        const { refund, lines: refunded } = refundPieces(
+            ordered(old, lines),
+            'p1-mint',
+        );
+        expect(refund.amountCents).toBe(265);
+
+        const { amounts, differenceCents } = change(
+            refunded,
+            cart(
+                lines.filter(({ dishId }) => dishId !== 'toast'),
+                { packages },
+            ),
+            old.packages,
+        );
+        expect(
+            amounts.lines.map(({ netCents, packageCents }) => [
+                netCents,
+                packageCents,
+            ]),
+        ).toEqual([
+            [1245, 0],
+            [560, 30],
+        ]);
+        expect(amounts.packages).toEqual([{ key: 'p1', savingCents: 30 }]);
+        expect(differenceCents).toBe(-562);
+
+        const last = refundAmounts(refundOf(afterChange(refunded, amounts)));
+        expect(last.amountCents).toBe(1540);
+        expect(last.rates[0]?.packageCents).toBe(0);
+    });
+
+    it('keeps the booked saving when only a dish is added', () => {
+        const { lines, copy } = firstPackage();
+        const packages = [copy];
+        const old = calculateAmounts(cart(lines, { packages }));
+        for (const lineId of ['p1-mint', 'p1-toast']) {
+            const refunded = refundPieces(ordered(old, lines), lineId).lines;
+            const { amounts, rows } = change(
+                refunded,
+                cart([...lines, order('wine')], { packages }),
+                old.packages,
+            );
+            expect(netAndVat(rows)).toEqual([[1899, 330]]);
+            expect(amounts.packages).toEqual(old.packages);
+            expect(amounts.lines.slice(0, 3)).toEqual(old.lines);
+        }
+    });
+
+    it('keeps the saving when a dish of the package is replaced', () => {
+        const { lines, copy } = firstPackage();
+        const packages = [copy];
+        const old = calculateAmounts(cart(lines, { packages }));
+        const { lines: refunded } = refundPieces(
+            ordered(old, lines),
+            'p1-mint',
+        );
+        const { amounts } = change(
+            refunded,
+            cart(
+                lines.map((line) =>
+                    line.dishId === 'toast'
+                        ? {
+                              ...line,
+                              lineId: 'brown',
+                              choices: [{ priceCents: 35 }],
+                          }
+                        : line,
+                ),
+                { packages },
+            ),
+            old.packages,
+        );
+        expect(amounts.packages).toEqual([{ key: 'p1', savingCents: 263 }]);
+    });
+
+    it('gives a fixed amount and points only once', () => {
+        const soups = [order('soup', 2)];
+        const discountsAsAdded = [amountOff(300), pointsOff(50, true)];
+        const { lines } = refundPieces(
+            ordered(calculateAmounts(cart(soups, { discountsAsAdded }))),
+            'soup',
+        );
+        const { amounts } = change(
+            lines,
+            cart([...soups, order('wine')], { discountsAsAdded }),
+        );
+        expect(amounts.total.couponCents).toBe(300);
+        expect(amounts.total.pointsCents).toBe(250);
+        expect(amounts.pointsSpent).toBe(50);
+    });
+
+    it.each([
+        ['fixed', { kind: 'fixed', amountCents: 500 } as const, 500],
+        ['percent', { kind: 'percent', percentHundredths: 2000 } as const, 440],
+    ])('gives the %s maximum of points only once', (_name, maximum, cents) => {
+        const input = cart([order('soup', 4)], {
+            discountsAsAdded: [pointsOff(200, true)],
+            points: { ...RULES, maximum },
+        });
+        const { lines } = refundPieces(
+            ordered(calculateAmounts(input)),
+            'soup',
+        );
+        const { amounts, differenceCents } = change(lines, input);
+        expect(amounts.total.pointsCents).toBe(cents);
+        expect(differenceCents).toBe(0);
+    });
+
+    it('keeps money of a refund that failed on a dish without pieces', () => {
+        const input = cart([order('soup', 1), order('wine')]);
+        const lines = ordered(calculateAmounts(input)).map((line) =>
+            line.lineId === 'soup' ? { ...line, refundedPieces: 1 } : line,
+        );
+        expect(change(lines, input).rows).toEqual([]);
+        const removed = lines.map((line) =>
+            line.lineId === 'soup'
+                ? { ...line, pieces: 0, refundedPieces: 0 }
+                : line,
+        );
+        expect(change(removed, cart([order('wine')])).rows).toEqual([]);
+    });
+
+    it('refuses a refunded coupon without its code', () => {
+        const input = withTenPercent([order('soup', 2)]);
+        const { lines } = refundPieces(
+            ordered(calculateAmounts(input)),
+            'soup',
+        );
+        expect(() =>
+            change(
+                lines.map((line) => ({ ...line, refundedCoupons: [] })),
+                input,
+            ),
+        ).toThrow(RangeError);
     });
 });
 
@@ -208,7 +361,7 @@ describe('openRows', () => {
         'more',
         change(
             ordered(PATH_ORDER),
-            pathAmounts(PATH_DISH, order('soup', 2)),
+            cart([PATH_DISH, order('soup', 2)]),
         ).rows,
     );
 
@@ -232,7 +385,7 @@ describe('openRows', () => {
         const cheaper = ledger(
             'change',
             'less',
-            change(ordered(PATH_ORDER), pathAmounts(PATH_DISH)).rows,
+            change(ordered(PATH_ORDER), cart([PATH_DISH])).rows,
         );
         expect(netAndVat(openRows([...sale, ...cheaper], 1_950))).toEqual([
             [-1950, -161],
@@ -264,61 +417,11 @@ describe('openRows', () => {
     });
 });
 
-describe('any change after a refund', () => {
-    it('ends at zero when the rest is refunded', () => {
+describe('any row of refunds and changes', () => {
+    it('keeps every sum and never goes below zero', () => {
         const random = makeRandom(18);
         for (const _ of times(1_000, () => null)) {
-            const input = randomCart(random);
-            const old = calculateAmounts(input);
-            if (old.total.netCents === 0) {
-                continue;
-            }
-            const lines = ordered(old);
-            const first = refundAmounts(
-                refundOf(lines, {
-                    target: {
-                        what: 'amount',
-                        amountCents: random(1, old.total.netCents),
-                    },
-                }),
-            );
-            const refunded = afterRefund(lines, first);
-            const { amounts, rows } = change(
-                refunded,
-                calculateAmounts({
-                    ...input,
-                    lines: [
-                        ...input.lines.map((line) => ({
-                            ...line,
-                            pieces: line.pieces + random(0, 2),
-                        })),
-                        order('soup', 1, { lineId: 'new' }),
-                    ],
-                }),
-            );
-            const changed = amounts.lines.map((line) => {
-                const before = refunded.find(
-                    ({ lineId, part }) =>
-                        lineId === line.lineId && part === line.part,
-                );
-                return {
-                    ...line,
-                    refundedPieces: before?.refundedPieces ?? 0,
-                    refunded: before?.refunded ?? sumColumns([]),
-                };
-            });
-            const last = refundAmounts(refundOf(changed));
-
-            const booked = subtractRows(
-                [...old.rates, ...rows],
-                [...first.rates, ...last.rates],
-            );
-            for (const { netCents, vatCents } of booked) {
-                expect([netCents, vatCents]).toEqual([0, 0]);
-            }
-            if (last.amountCents > 0) {
-                expect(booked).toEqual([]);
-            }
+            checkRandomOrder(random);
         }
     });
 });

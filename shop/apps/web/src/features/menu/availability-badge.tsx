@@ -82,6 +82,11 @@ export function PreorderBadge({ className, dish }: BadgeProps) {
 
 export function SoldOutBadge({ className, dish }: BadgeProps) {
     return dish.availability === DishAvailability.SoldOut ? (
-        <span className={cn('text-16 font-bold', className)}>Uitverkocht</span>
+        <span
+            className={cn('text-16 font-bold', className)}
+            data-slot="sold-out"
+        >
+            Uitverkocht
+        </span>
     ) : null;
 }

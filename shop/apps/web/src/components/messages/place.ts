@@ -18,6 +18,7 @@ interface Measured {
 }
 
 const GAP = 12;
+const USUAL_HEIGHT = 100;
 const LIFT = { most: 120, step: 12 } as const;
 const PROBE_STEP = 18;
 
@@ -30,7 +31,8 @@ const WINDOW_FEET = [
     '[data-messages-above]',
 ].join(', ');
 const PAGE_OBSTACLES =
-    '[data-messages-above], main :is(input, select, textarea):focus';
+    '[data-messages-above], [data-consent-notice], main :is(input, select, textarea):focus';
+const BARS = '[data-messages-above="bar"]';
 const HEADER = '[data-messages-below]';
 const CONTROL =
     'a, button, input, select, textarea, summary, label, [role="button"]';
@@ -85,7 +87,9 @@ function standingBoxes(
 ): Box[] {
     return [...root.querySelectorAll<HTMLElement>(selector)]
         .filter((element) =>
-            element.checkVisibility({ visibilityProperty: true }),
+            element.checkVisibility({
+                visibilityProperty: !element.matches(BARS),
+            }),
         )
         .map(restingBox)
         .filter(
@@ -94,7 +98,7 @@ function standingBoxes(
         );
 }
 
-function keyboardHeight(): number {
+export function keyboardHeight(): number {
     const view = window.visualViewport;
 
     return view && view.scale <= 1.01
@@ -104,6 +108,19 @@ function keyboardHeight(): number {
 
 function restOf(own: HTMLElement): number {
     return parseFloat(getComputedStyle(own).scrollPaddingBottom) || 0;
+}
+
+export function floorOfBars(own: HTMLElement): number {
+    const keyboard = keyboardHeight();
+    const rest = restOf(own);
+    const floor = floorClearOf(
+        standingBoxes(document, BARS, own.getBoundingClientRect()),
+        Math.max(rest, keyboard > 0 ? keyboard + GAP : 0),
+        USUAL_HEIGHT,
+        window.innerHeight,
+    );
+
+    return floor > rest ? Math.round(floor) : 0;
 }
 
 export function measureRoom({

@@ -26,7 +26,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-017; FR-021
   - Waits for: P02-T039, P02-T040
   - Done when: each code of the table "Refusals when ordering" has a test, two presses give one order, and the test finds the token in no table and no log
-- [ ] **P13-T004** [P] Give an order to the one who may see it.
+- [x] **P13-T004** [P] Give an order to the one who may see it.
   - Files: `apps/medusa/src/workflows/checkout/read-order-view.ts`, `order-possibilities.ts`, `read-order-view.test.ts`, `order-possibilities.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/route.ts`
   - Holds: `readOrderView`; key in constant time, or the signed-in owner; `OrderView` with state, payment, last attempt, hold, time, what was late, open difference, refunds with their state, chargeback, points, receipts that exist, the answer of `coolingOff`, the allergens per line through `lineAllergens` of P11; what is possible now with the reason when not; names and prices of the moment of ordering
   - Lines: FR-018; FR-020
@@ -64,13 +64,13 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: The hint "order before ... for today" near closing time; FR-007
   - Waits for: P13-T001, P05-T022, P06-T016
   - Done when: the test has 18:59, 19:00, 20:14, 20:15 and 21:00 with the live values, a day with other hours, a closed tomorrow, and both changes of the clock
-- [ ] **P13-T010** [P] Build Mollie's card fields.
+- [x] **P13-T010** [P] Build Mollie's card fields.
   - Files: `apps/web/src/features/order/pay/card-fields.tsx`, `mollie-script.ts`, `mollie-script.test.ts`
   - Holds: loading `js.mollie.com/v1/mollie.js` only when card is chosen, with the profile number and test mode of `GET /settings`; four frames with today's labels, sizes and letters; mistakes under the field and read out; asking a token; closing without moving the chosen way on the screen
   - Lines: FR-021
   - Waits for: P05-T006, P06-T016
   - Done when: without the script the card says it is not possible and the other ways work, and nothing typed there can be read by our page
-- [ ] **P13-T011** Build choosing a way to pay, and the last button.
+- [x] **P13-T011** Build choosing a way to pay, and the last button.
   - Files: `apps/web/src/features/order/pay/pay-part.tsx`, `pay-choice.tsx`, `last-button.tsx`, `last-button.test.ts`, `order-conditions.tsx`, `cooling-off-text.ts`, `cooling-off-text.test.ts`, `seller-details.tsx`
   - Holds: Radio Group with the logos of today; the ways that are on, from the settings; button texts per situation; total above it; time, way and the text on the cooling-off period below it, by the table of the spec for `none`, `part` and `all`; the seller's details from the settings
   - Lines: FR-021; FR-022

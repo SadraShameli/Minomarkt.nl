@@ -231,6 +231,17 @@ describe('queueMessage', () => {
         expect(shop.rows[0]?.receiver).toBe('old@example.test');
     });
 
+    it('never falls back to the subject for an empty receiver', async () => {
+        const answer = await run({
+            key: 'request:request_1:form_receipt',
+            kind: MessageKind.FormReceipt,
+            receiver: null,
+            subject: { id: 'request_1', type: 'request' },
+            values: valuesOf('form_receipt'),
+        });
+        expect(answer).toBe('no_address');
+    });
+
     it('sends a mail for the shop to its mailbox', async () => {
         await run({
             key: 'request:request_1:shop_form_new',

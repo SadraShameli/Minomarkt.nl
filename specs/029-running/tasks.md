@@ -57,7 +57,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-083
   - Waits for: P29-T005, P02-T045, P04-T002
   - Done when: a payment with an order is left to `sync-payments`, one without is shown once with amount, time and description
-- [ ] **P29-T009** [P] Write the job that watches the copies.
+- [x] **P29-T009** [P] Write the job that watches the copies.
   - Files: `apps/medusa/src/jobs/backup-check.ts`, `apps/medusa/src/workflows/running/read-backup-state.ts`, `apps/medusa/src/workflows/running/read-backup-state.test.ts`
   - Holds: every 5 minutes the last change sent; at 06:00 also the last copy, last photo copy and last restore test; writes the settings of the group `errors` in Redis again; the alert `backup_late` once per fault, with what to do
   - Lines: FR-083, FR-084
@@ -120,7 +120,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Old data and texts
 
-- [ ] **P29-T018** [P] Write the clean-up of orders and of what belongs to them.
+- [x] **P29-T018** [P] Write the clean-up of orders and of what belongs to them.
   - Files: `apps/medusa/src/workflows/running/clean-up/{orders,periods}.ts`, `apps/medusa/src/workflows/running/clean-up/orders.test.ts`
   - Holds: 7 years after the end of the year in which the order was finished; what waits; `amount_row` goes only with its order; the points entries stay and lose the link to the order
   - Lines: FR-071

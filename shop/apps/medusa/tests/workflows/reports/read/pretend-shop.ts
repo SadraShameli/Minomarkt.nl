@@ -1,0 +1,350 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { momentOf } from '@minomarkt/shared/dates';
+import {
+    AmountPart,
+    AmountRowKind,
+    BookingState,
+    OrderSource,
+    OrderState,
+    PaymentOutcome,
+    PayMethod,
+    PaymentPurpose,
+    PaymentState,
+    RefundPurpose,
+    RefundState,
+    RefundWay,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+
+type Row = Readonly<Record<string, unknown>>;
+
+export type Tables = Readonly<Record<string, readonly Row[]>>;
+
+type Graph = (question: {
+    readonly entity: string;
+    readonly filters?: Row;
+}) => readonly unknown[];
+
+type Test = (value: unknown, wanted: unknown) => boolean;
+
+function numberOf(value: unknown): string | number {
+    if (value instanceof Date) {
+        return value.getTime();
+    }
+    return typeof value === 'number' ? value : String(value);
+}
+
+const TESTS: Readonly<Record<string, Test>> = {
+    $gt: (value, wanted) => numberOf(value) > numberOf(wanted),
+    $gte: (value, wanted) => numberOf(value) >= numberOf(wanted),
+    $lt: (value, wanted) => numberOf(value) < numberOf(wanted),
+    $lte: (value, wanted) => numberOf(value) <= numberOf(wanted),
+    $ne: (value, wanted) => value !== wanted,
+};
+
+function isRow(value: unknown): value is Row {
+    return typeof value === 'object' && value !== null;
+}
+
+function fits(value: unknown, wanted: unknown): boolean {
+    if (Array.isArray(wanted)) {
+        return wanted.includes(value);
+    }
+    if (!isRow(wanted)) {
+        return value === wanted;
+    }
+    return Object.entries(wanted).every(([name, limit]) => {
+        const test = TESTS[name];
+        if (test === undefined) {
+            throw new Error(`The pretend shop does not know ${name}.`);
+        }
+        return (name === '$ne' || value !== null) && test(value, limit);
+    });
+}
+
+function select(
+    rows: readonly Row[],
+    filter: Row = {},
+    { order = {}, take }: { order?: Row; take?: number | null } = {},
+): Row[] {
+    const found = rows.filter((row) =>
+        Object.entries(filter).every(([name, wanted]) =>
+            fits(row[name], wanted),
+        ),
+    );
+    const sorted = found.toSorted((one, other) => {
+        for (const [name, direction] of Object.entries(order)) {
+            const first = numberOf(one[name]);
+            const second = numberOf(other[name]);
+            if (first !== second) {
+                const isBefore = first < second === (direction === 'ASC');
+                return isBefore ? -1 : 1;
+            }
+        }
+        return 0;
+    });
+    return sorted.slice(0, take ?? sorted.length);
+}
+
+export function pretendShop(
+    tables: Tables,
+    graph: Graph = () => [],
+): MedusaContainer {
+    const lists = new Proxy(
+        {},
+        {
+            get: (_target, name) =>
+                String(name).startsWith('list')
+                    ? async (filter?: Row, config?: object) =>
+                          select(
+                              tables[String(name).slice('list'.length)] ?? [],
+                              filter,
+                              config,
+                          )
+                    : undefined,
+        },
+    );
+    return {
+        resolve: (name: string) =>
+            name === ContainerRegistrationKeys.QUERY
+                ? {
+                      graph: async (question: Parameters<Graph>[0]) => ({
+                          data: graph(question),
+                      }),
+                  }
+                : lists,
+    } as unknown as MedusaContainer;
+}
+
+export function joinTables(...parts: readonly Tables[]): Tables {
+    const names = new Set(parts.flatMap((part) => Object.keys(part)));
+    return Object.fromEntries(
+        [...names].map((name) => [
+            name,
+            parts.flatMap((part) => part[name] ?? []),
+        ]),
+    );
+}
+
+export interface PretendRow {
+    readonly kind: AmountRowKind;
+    readonly cents: number;
+    readonly bookedOn?: string;
+    readonly couponCents?: number;
+    readonly packageCents?: number;
+    readonly part?: AmountPart;
+    readonly pointsCents?: number;
+    readonly source?: string;
+    readonly taxDay?: string;
+    readonly vatCents?: number;
+    readonly vatRate?: number;
+}
+
+export interface PretendOrder {
+    readonly bookings?: readonly {
+        readonly day: string;
+        readonly ends?: string;
+        readonly starts?: string;
+        readonly state?: BookingState;
+    }[];
+    readonly cash?: readonly {
+        readonly cents: number;
+        readonly at?: string;
+        readonly takenBack?: boolean;
+    }[];
+    readonly dishes?: readonly {
+        readonly name: string;
+        readonly pieces: number;
+        readonly choices?: readonly unknown[];
+        readonly lineId?: string;
+        readonly part?: AmountPart;
+        readonly refunded?: number;
+    }[];
+    readonly notes?: readonly {
+        readonly fromCustomer?: boolean;
+        readonly person?: string;
+    }[];
+    readonly number: number;
+    readonly online?: readonly {
+        readonly cents: number;
+        readonly method?: PayMethod | null;
+        readonly outcome?: PaymentOutcome;
+        readonly paidAt?: string;
+    }[];
+    readonly origin?: OrderSource | null;
+    readonly placedAt?: string;
+    readonly received?: boolean;
+    readonly refunds?: readonly {
+        readonly cents: number;
+        readonly ofCash?: boolean;
+        readonly purpose?: RefundPurpose;
+        readonly state?: RefundState;
+    }[];
+    readonly record?: Row;
+    readonly rows?: readonly PretendRow[];
+    readonly state?: OrderState;
+    readonly way?: WayToPay;
+}
+
+export const DAY = '2027-01-09';
+const PLACED_AT = '2027-01-09T09:00:00.000Z';
+const PAID_AT = '2027-01-09T09:05:00.000Z';
+
+export function idOf(number: number): string {
+    return `order_${number}`;
+}
+
+export function saleOf(cents: number): PretendRow {
+    return { kind: AmountRowKind.Sale, cents };
+}
+
+function rowOf(
+    number: number,
+    place: number,
+    { bookedOn = DAY, cents, vatCents = 0, ...row }: PretendRow,
+): Row {
+    const packageCents = row.packageCents ?? 0;
+    const couponCents = row.couponCents ?? 0;
+    const pointsCents = row.pointsCents ?? 0;
+    return {
+        id: `amrow_${number}_${place}`,
+        order_id: idOf(number),
+        kind: row.kind,
+        source_id: row.source ?? `source_${number}_${place}`,
+        vat_rate: row.vatRate ?? 900,
+        part: row.part ?? AmountPart.Goods,
+        gross_cents: cents + packageCents + couponCents + pointsCents,
+        package_cents: packageCents,
+        coupon_cents: couponCents,
+        points_cents: pointsCents,
+        net_cents: cents,
+        base_cents: cents - vatCents,
+        vat_cents: vatCents,
+        booked_on: bookedOn,
+        tax_day: row.taxDay ?? bookedOn,
+        created_at: new Date(Date.UTC(2027, 0, 1, 0, 0, place)),
+    };
+}
+
+function lineOf(
+    number: number,
+    place: number,
+    dish: NonNullable<PretendOrder['dishes']>[number],
+): Row {
+    const nothing = {
+        gross_cents: 0,
+        package_cents: 0,
+        coupon_cents: 0,
+        points_cents: 0,
+        net_cents: 0,
+        vat_cents: 0,
+        refunded_gross_cents: 0,
+        refunded_package_cents: 0,
+        refunded_coupon_cents: 0,
+        refunded_points_cents: 0,
+        refunded_net_cents: 0,
+        refunded_vat_cents: 0,
+    };
+    return {
+        ...nothing,
+        id: `ordline_${number}_${place}`,
+        order_id: idOf(number),
+        line_item_id: dish.lineId ?? `line_${number}_${place}`,
+        amount: dish.pieces,
+        name: dish.name,
+        choices: dish.choices ?? [],
+        vat_rate: 900,
+        part: dish.part ?? AmountPart.Goods,
+        refunded_amount: dish.refunded ?? 0,
+        created_at: new Date(Date.UTC(2027, 0, 1, 0, 0, place)),
+    };
+}
+
+export function tablesOf(orders: readonly PretendOrder[]): Tables {
+    return {
+        OrderRecords: orders.map((order) => {
+            const placedAt = new Date(order.placedAt ?? PLACED_AT);
+            return {
+                id: `ordrec_${order.number}`,
+                order_id: idOf(order.number),
+                state: order.state ?? OrderState.Received,
+                visible_number: order.number,
+                way_to_pay: order.way ?? WayToPay.Online,
+                origin:
+                    order.origin === undefined
+                        ? OrderSource.Direct
+                        : order.origin,
+                email_key: null,
+                phone_key: null,
+                placed_at: placedAt,
+                received_at: order.received === false ? null : placedAt,
+                picked_up_at: null,
+                ended_at: null,
+                ...order.record,
+            };
+        }),
+        PickupBookings: orders.flatMap(({ bookings, number }) =>
+            (bookings ?? [{ day: DAY }]).map((booking, place) => ({
+                id: `pickbook_${number}_${place}`,
+                order_id: idOf(number),
+                day: booking.day,
+                starts_at: momentOf(booking.day, booking.starts ?? '17:00'),
+                ends_at: momentOf(booking.day, booking.ends ?? '17:15'),
+                state: booking.state ?? BookingState.Active,
+                created_at: new Date(Date.UTC(2027, 0, 1, 0, 0, place)),
+            })),
+        ),
+        OrderNotes: orders.flatMap(({ notes, number }) =>
+            (notes ?? []).map((note, place) => ({
+                id: `ordnote_${number}_${place}`,
+                order_id: idOf(number),
+                person: note.person ?? null,
+                from_customer: note.fromCustomer ?? false,
+            })),
+        ),
+        AmountRows: orders.flatMap(({ number, rows }) =>
+            (rows ?? []).map((row, place) => rowOf(number, place, row)),
+        ),
+        OrderLineAmounts: orders.flatMap(({ dishes, number }) =>
+            (dishes ?? []).map((dish, place) => lineOf(number, place, dish)),
+        ),
+        MolliePayments: orders.flatMap(({ number, online }) =>
+            (online ?? []).map((payment, place) => ({
+                id: `molpay_${number}_${place}`,
+                order_id: idOf(number),
+                amount_cents: payment.cents,
+                method:
+                    payment.method === undefined
+                        ? PayMethod.Ideal
+                        : payment.method,
+                outcome: payment.outcome ?? PaymentOutcome.Booked,
+                purpose: PaymentPurpose.Order,
+                state: PaymentState.Paid,
+                made_at: new Date(payment.paidAt ?? PAID_AT),
+                paid_at: new Date(payment.paidAt ?? PAID_AT),
+            })),
+        ),
+        CashPayments: orders.flatMap(({ cash, number }) =>
+            (cash ?? []).map((payment, place) => ({
+                id: `cashpay_${number}_${place}`,
+                order_id: idOf(number),
+                amount_cents: payment.cents,
+                received_at: new Date(payment.at ?? PAID_AT),
+                taken_back_at: payment.takenBack ? new Date(PAID_AT) : null,
+            })),
+        ),
+        RefundRecords: orders.flatMap(({ number, refunds }) =>
+            (refunds ?? []).map((refund, place) => ({
+                id: `refrec_${number}_${place}`,
+                order_id: idOf(number),
+                amount_cents: refund.cents,
+                mollie_payment_id: refund.ofCash ? null : `molpay_${number}_0`,
+                cash_payment_id: refund.ofCash ? `cashpay_${number}_0` : null,
+                purpose: refund.purpose ?? RefundPurpose.Order,
+                state: refund.state ?? RefundState.Done,
+                way: refund.ofCash ? RefundWay.ByHand : RefundWay.Online,
+            })),
+        ),
+    };
+}

@@ -39,7 +39,13 @@ import {
     Steps,
     Words,
 } from './card-parts';
-import { BEHIND, followFinger, isSwiped, leanTo } from './pile';
+import {
+    BEHIND,
+    followFinger,
+    isSwiped,
+    leanTo,
+    startsSwipe,
+} from './pile';
 import {
     chosenText,
     KIND_EXPLANATIONS,
@@ -52,7 +58,8 @@ import { isWindowOpen, usePlace } from './use-place';
 const MOUSE = 'mouse';
 const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 const FADE = { duration: 0.25, ease: 'easeInOut' } as const;
-const LEANING = { bounce: 0, duration: 0.26 } as const;
+const LEANING = { damping: 40, stiffness: 400 } as const;
+const CLICK_MS = 60;
 const CHOICE_BUTTON =
     'h-touch px-4 text-[16px] desktop:h-13.5 desktop:text-[18px]';
 
@@ -153,20 +160,27 @@ export function ConsentNotice({
     };
 
     const followPan = (event: PointerEvent, { offset }: PanInfo): void => {
-        if (event.pointerType !== MOUSE) {
-            isPanned.current = true;
+        if (event.pointerType === MOUSE) {
+            return;
+        }
+        isPanned.current ||= startsSwipe(offset);
+        if (isPanned.current) {
             hold.set(followFinger(offset.x));
         }
     };
 
     const endPan = (event: PointerEvent, info: PanInfo): void => {
-        if (event.pointerType !== MOUSE) {
-            const isStopped = event.type === 'pointercancel';
-            release(
-                isStopped ? 0 : info.offset.x,
-                isStopped ? 0 : info.velocity.x,
-            );
+        if (!isPanned.current) {
+            return;
         }
+        window.setTimeout(() => {
+            isPanned.current = false;
+        }, CLICK_MS);
+        const isStopped = event.type === 'pointercancel';
+        release(
+            isStopped ? 0 : info.offset.x,
+            isStopped ? 0 : info.velocity.x,
+        );
     };
 
     const leave = useEffectEvent((event: KeyboardEvent): void => {
@@ -251,6 +265,7 @@ export function ConsentNotice({
                             leanX={leanX}
                             leanY={leanY}
                             order={BEHIND.length - 1 - index}
+                            sheet={sheet}
                         />
                     ))}
                     <motion.div

@@ -30,7 +30,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group B: Forms on the site
 
-- [ ] **P22-T004 [P] The form**
+- [x] **P22-T004 [P] The form**
   - Files: `apps/web/src/features/requests/request-form.tsx`, `request-field.tsx`, `request-thanks.tsx`, `spam-check.tsx`, `send-request.ts`, `texts.ts`, `index.ts` in the same folder
   - Does: the three forms from the shared list, with shadcn Field, Input, Textarea, Calendar and Button; mistakes per field and focus on the first; thanks with drawing; works without scripts; the wait of 3.6 seconds; a second press on the same spot does nothing (`press-guard.ts` of P05-T004); the calls for `generate_lead` and `form_error` with `form_id` and `form_name`
   - Lines: `FR-056`
@@ -54,7 +54,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group C: Handling by staff
 
-- [ ] **P22-T007 [P] Reading**
+- [x] **P22-T007 [P] Reading**
   - Files: `apps/medusa/src/workflows/requests/read-requests.ts`, `apps/medusa/src/api/admin/shop/requests/route.ts`
   - Does: the six views with their numbers, unread count, filters on form and period, words, pages of 20, one request with its history
   - Lines: `Read and unread with a count`; `inbox`; `doubtful`; `spam and trash`; `search`; `filter by form and period`
@@ -85,7 +85,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010
   - Done when: no other file imports Brevo's package, and nothing leaves the computer outside live
   - Tests: `answers.test.ts`: no answer, 201, 400, 404, 408, 429 with a waiting time, 500
-- [ ] **P22-T011 Signing up**
+- [x] **P22-T011 Signing up**
   - Files: `apps/medusa/src/workflows/newsletter/states.ts`, `apps/medusa/src/workflows/newsletter/signup.ts`, `apps/medusa/src/workflows/newsletter/send-signup.ts`, `apps/medusa/src/jobs/newsletter-signups.ts`
   - Does: the table of states, the five steps, the waiting times, the job of 50 at a time, and finding a request that never got its signup
   - Lines: `Newsletter signups that still have to be sent on`; `FR-056`

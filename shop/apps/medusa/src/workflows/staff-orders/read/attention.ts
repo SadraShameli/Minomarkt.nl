@@ -1,0 +1,134 @@
+import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    AttentionKind,
+    LatePayment,
+    PaymentOutcome,
+    PaymentPurpose,
+    RefundState,
+} from '@minomarkt/shared/values/order';
+
+import type { AlertRow, OrderFacts } from './order-facts.ts';
+
+type Attention = OrderForStaff['attention'][number];
+
+const WAITING: readonly RefundState[] = [
+    RefundState.Requested,
+    RefundState.Waiting,
+];
+
+function pointOf(
+    kind: AttentionKind,
+    {
+        amountCents = null,
+        points = null,
+    }: Partial<Pick<Attention, 'amountCents' | 'points'>> = {},
+): Attention {
+    return { kind, amountCents, points };
+}
+
+export function lateOf({
+    booking,
+    money: { online },
+}: Pick<OrderFacts, 'booking' | 'money'>): LatePayment | null {
+    if (booking === null) {
+        return null;
+    }
+    const paidAt = online
+        .filter(
+            ({ outcome, purpose }) =>
+                outcome === PaymentOutcome.Booked &&
+                purpose === PaymentPurpose.Order,
+        )
+        .flatMap((payment) => payment.paid_at?.getTime() ?? []);
+    if (
+        paidAt.length > 0 &&
+        Math.min(...paidAt) >= booking.starts_at.getTime()
+    ) {
+        return LatePayment.Over;
+    }
+    return booking.over_limit && booking.person === null
+        ? LatePayment.Full
+        : null;
+}
+
+function shortageOf({ subject }: AlertRow): number | null {
+    const shortage = Number(subject.split(':').at(-1));
+    return Number.isInteger(shortage) ? shortage : null;
+}
+
+export function attentionOf(facts: OrderFacts): Attention[] {
+    const { alerts, booking, money, notes, record } = facts;
+    const { chargebacks, online, refunds } = money;
+    const isFinished = record.ended_at !== null;
+    const late = isFinished ? null : lateOf(facts);
+    const alertOf = (kind: AlertKind): AlertRow | undefined =>
+        alerts.findLast((alert) => alert.kind === kind);
+    const triedAgain = new Set(refunds.map((refund) => refund.retry_of));
+    const pointsShort = alertOf(AlertKind.PointsShort);
+    const notReached = alertOf(AlertKind.SmsFailed);
+    const isTold = notes.some(
+        (note) =>
+            notReached !== undefined &&
+            note.person !== null &&
+            note.created_at > notReached.created_at,
+    );
+    return [
+        ...online
+            .filter(({ outcome }) => outcome === PaymentOutcome.Shown)
+            .map((payment) =>
+                pointOf(AttentionKind.PaymentNotBooked, {
+                    amountCents: payment.amount_cents,
+                }),
+            ),
+        ...(late === null ? [] : [pointOf(AttentionKind.LatePayment)]),
+        ...(!isFinished && alertOf(AlertKind.PaidOnlineAfterAll)
+            ? [pointOf(AttentionKind.PaidOnlineAfterAll)]
+            : []),
+        ...chargebacks
+            .filter((chargeback) => chargeback.reversed_on === null)
+            .map((chargeback) =>
+                pointOf(AttentionKind.Chargeback, {
+                    amountCents: chargeback.amount_cents,
+                }),
+            ),
+        ...(!isFinished &&
+        booking?.over_limit === true &&
+        late !== LatePayment.Full
+            ? [pointOf(AttentionKind.OverTheLimit)]
+            : []),
+        ...refunds
+            .filter(({ state }) => WAITING.includes(state))
+            .map((refund) =>
+                pointOf(AttentionKind.RefundWaiting, {
+                    amountCents: refund.amount_cents,
+                }),
+            ),
+        ...refunds
+            .filter(
+                ({ id, state }) =>
+                    state === RefundState.Failed && !triedAgain.has(id),
+            )
+            .map((refund) =>
+                pointOf(AttentionKind.RefundFailed, {
+                    amountCents: refund.amount_cents,
+                }),
+            ),
+        ...(pointsShort
+            ? [
+                  pointOf(AttentionKind.PointsShort, {
+                      points: shortageOf(pointsShort),
+                  }),
+              ]
+            : []),
+        ...(alertOf(AlertKind.StockBelow)
+            ? [pointOf(AttentionKind.StockShort)]
+            : []),
+        ...(!isFinished && alertOf(AlertKind.WelcomeTwice)
+            ? [pointOf(AttentionKind.WelcomeTwice)]
+            : []),
+        ...(notReached && !isTold
+            ? [pointOf(AttentionKind.CallCustomer)]
+            : []),
+    ];
+}

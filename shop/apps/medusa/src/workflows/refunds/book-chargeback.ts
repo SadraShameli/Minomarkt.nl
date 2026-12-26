@@ -29,6 +29,7 @@ import type { OrdersService } from '../../modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { Chargeback } from '../../modules/payments/models/chargeback.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
+import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readLines } from '../place/save-line-amounts.ts';
 import {
@@ -125,7 +126,11 @@ async function planBooking(scope: MedusaContainer, chargebackId: string) {
     const rows = rowsOfChargeback(chargeback, orderId, lines, stored);
     const alert: OrderAlert = {
         kind: AlertKind.Chargeback,
-        subject: { type: 'order', id: `${orderId}:${chargeback.id}` },
+        subject: {
+            type: SubjectType.Order,
+            id: orderId,
+            event: chargeback.id,
+        },
         values: {
             alert: AlertKind.Chargeback,
             orderId,
@@ -159,7 +164,7 @@ export const bookChargeback = createWorkflow(
             eventName: ShopEvent.OrderChanged,
             data: { orderId: planned.orderId },
         });
-        writeAmountRows(planned.rows);
+        writeAmountRows([planned.rows]);
         return new WorkflowResponse(planned.orderId);
     },
 );
