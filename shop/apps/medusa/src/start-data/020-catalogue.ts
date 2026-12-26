@@ -126,11 +126,16 @@ async function readSalesChannel(container: Container): Promise<string> {
     return id;
 }
 
+const FIRST_OLD_NUMBER = 1001;
+
 function describeProduct(dish: Dish, places: Places) {
     return {
         category_ids: pick(places.categoryIds, dish.categories),
         description: dish.text,
         handle: dish.address,
+        metadata: {
+            google_id: String(FIRST_OLD_NUMBER + dishes.indexOf(dish)),
+        },
         options: [{ title: ONLY_OPTION, values: [ONLY_VALUE] }],
         sales_channels: [{ id: places.salesChannelId }],
         status: PRODUCT_STATES[dish.state],
