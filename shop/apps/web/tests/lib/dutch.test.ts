@@ -9,7 +9,6 @@ import {
     startText,
 } from '~/lib/dutch';
 
-
 describe('Dutch amounts and moments', () => {
     it.each([
         [0, '0,00'],
