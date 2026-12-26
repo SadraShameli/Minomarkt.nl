@@ -19,6 +19,7 @@ const REFUSED = 'Toegang geweigerd';
 const PROFILE = /\/app\/settings\/profile$/;
 const ORDERS = /\/app\/orders$/;
 const MENU = 'aside nav a';
+const NO_MENU_ON_PHONE = 'A phone keeps the menu behind a button.';
 
 test.describe.configure({ timeout: 180_000 });
 
@@ -88,9 +89,11 @@ test('a second step that is on stays on', async ({ newVisitor, request }) => {
 });
 
 test('somebody who is removed is out at the next click', async ({
+    isMobile,
     newVisitor,
     request,
 }) => {
+    test.skip(isMobile, NO_MENU_ON_PHONE);
     const [owner, staff] = await Promise.all([newVisitor(), newVisitor()]);
     const person = await makePerson(request, Role.Staff);
     await signInByCall(owner, await makePerson(request, Role.Owner));
@@ -119,9 +122,11 @@ test('another role counts at the next click', async ({
 });
 
 test('staff see no menu item of the owner, and no page by hand', async ({
+    isMobile,
     newVisitor,
     request,
 }) => {
+    test.skip(isMobile, NO_MENU_ON_PHONE);
     const [owner, staff] = await Promise.all([newVisitor(), newVisitor()]);
     const person = await makePerson(request, Role.Staff);
     await signInByCall(owner, await makePerson(request, Role.Owner));
