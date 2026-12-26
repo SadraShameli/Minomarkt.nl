@@ -3,6 +3,7 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import type { OrderedLine } from '@minomarkt/money';
 import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
+import { AmountPart } from '@minomarkt/shared/values/order';
 
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrderLineAmount } from '../../modules/orders/models/order-line-amount.ts';
@@ -16,6 +17,7 @@ export interface NewLineAmounts {
         readonly name: string;
         readonly choices: OrderedChoices;
         readonly amounts: LineAmounts;
+        readonly depositInPriceCents: number;
     }[];
 }
 
@@ -51,17 +53,39 @@ export function orderedLineOf(row: LineRow): OrderedLine {
     };
 }
 
-export async function readLines(
+export function depositOf(
+    rows: readonly Pick<
+        LineRow,
+        'amount' | 'deposit_in_price_cents' | 'net_cents' | 'part'
+    >[],
+): number {
+    return rows.reduce(
+        (sum, row) =>
+            sum +
+            (row.part === AmountPart.Deposit
+                ? row.net_cents
+                : row.deposit_in_price_cents * row.amount),
+        0,
+    );
+}
+
+export function readLineRows(
     scope: MedusaContainer,
     orderId: string,
-): Promise<OrderedLine[]> {
-    const rows = await scope
+): Promise<LineRow[]> {
+    return scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderLineAmounts(
             { order_id: orderId },
             { order: { created_at: 'ASC', id: 'ASC' } },
         );
-    return rows.map(orderedLineOf);
+}
+
+export async function readLines(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<OrderedLine[]> {
+    return (await readLineRows(scope, orderId)).map(orderedLineOf);
 }
 
 export const saveLineAmounts = createStep(
@@ -78,7 +102,7 @@ export const saveLineAmounts = createStep(
                     ({ amounts }) =>
                         !known.has(keyOf(amounts.lineId, amounts.part)),
                 )
-                .map(({ amounts, choices, name }) => ({
+                .map(({ amounts, choices, depositInPriceCents, name }) => ({
                     order_id: orderId,
                     line_item_id: amounts.lineId,
                     amount: amounts.pieces,
@@ -92,6 +116,7 @@ export const saveLineAmounts = createStep(
                     points_cents: amounts.pointsCents,
                     net_cents: amounts.netCents,
                     vat_cents: amounts.vatCents,
+                    deposit_in_price_cents: depositInPriceCents,
                 })),
         );
         const ids = saved.map(({ id }) => id);
