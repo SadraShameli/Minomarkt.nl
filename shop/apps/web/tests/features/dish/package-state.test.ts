@@ -159,20 +159,24 @@ describe('the price and the most packages', () => {
 
     it('stays within the limits per dish and per order', () => {
         const room = {
-            inCart: 0,
             maxItems: 100,
             maxPerDish: 20,
-            ofDish: () => 0,
+            piecesPerDish: new Map<string, number>(),
         };
         expect(mostPackages(PARTS, room)).toBe(10);
         expect(mostPackages(PARTS, { ...room, maxItems: 12 })).toBe(2);
         expect(
             mostPackages(PARTS, {
                 ...room,
-                ofDish: (id) => (id === 'cola' ? 14 : 0),
+                piecesPerDish: new Map([['cola', 14]]),
             }),
         ).toBe(3);
-        expect(mostPackages(PARTS, { ...room, inCart: 100 })).toBe(1);
+        expect(
+            mostPackages(PARTS, {
+                ...room,
+                piecesPerDish: new Map([['salade', 100]]),
+            }),
+        ).toBe(1);
     });
 });
 
