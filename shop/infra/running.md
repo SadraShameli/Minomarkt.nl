@@ -82,6 +82,8 @@ bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/<name>.j
 | `after-restore` | The steps after a restore, below | `restored=2027-01-09T21:30:00+01:00 confirm` |
 | `measure` | Measuring slow pages. Without words it lists its commands | `start minutes=15` |
 
+**Data that did not come through the programs.** The site keeps pages, menus and dishes in its own container. Every deploy of `web` makes a new container, so it starts with nothing kept. That is why each restore, and the evening of the switch, stops `web` before the data changes and deploys it afterwards. Were databases filled or changed directly while `web` ran, then run `shop` with `refresh person=<email address of the owner> confirm`. Otherwise a page can still be missing at the first visit, however long ago the change was.
+
 Every deploy, restore and change of a key on the live shop needs the owner's word.
 
 ## Release
