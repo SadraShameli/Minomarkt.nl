@@ -99,7 +99,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T004, T011
   - Done when: a second click gives the same result, a code from an old mail works, and the page is not cached, not indexed and not measured
   - Tests: `confirm-signup.test.ts`, `newsletter-result.test.tsx`
-- [ ] **P22-T013 Account and unsubscribing**
+- [x] **P22-T013 Account and unsubscribing**
   - Files: `apps/medusa/src/workflows/newsletter/set-newsletter.ts`, `apps/medusa/src/workflows/newsletter/opt-out.ts`, `apps/medusa/src/api/wp-json/mino/v1/newsletter/brevo/route.ts`
   - Does: on and off from the account with the four answers, a row in `outside_copy` when Brevo does not take an opt-out, and Brevo's messages with secret, size and number of events
   - Lines: `FR-056`
