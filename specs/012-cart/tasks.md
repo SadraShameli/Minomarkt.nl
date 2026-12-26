@@ -31,21 +31,21 @@
   - **Does**: Open addresses of this part with their input schema, who may use a cart, and the limits "Ajax nonce" (making a cart), "Ajax cart" (lines and points), "Ajax bundle" and "Ajax coupon".
   - **Done when**: A cart of someone else and an unknown cart give the same answer.
 
-- [ ] **P12-T004** [P] Addresses: make, read, lines
+- [x] **P12-T004** [P] Addresses: make, read, lines
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/dishes/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/remove/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/lines/[line]/restore/route.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T001, P12-T003
   - **Does**: Start `make-cart`, `add-dish`, `change-line`, `remove-line` and `restore-line`, and answer with the whole `CartView`; a refusal carries the current cart too. The address for restoring a line also takes the key of a removed package. A cart whose order is received gives `cart_already_ordered` with the private address; a cart whose order is not paid can still be read, and a change to it is refused with the same code, because the site opens it again first.
   - **Done when**: Each file does the four things of workflows.md and holds no rule of its own.
 
-- [ ] **P12-T005** [P] Addresses: packages
+- [x] **P12-T005** [P] Addresses: packages
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/[id]/packages/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/packages/[key]/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/packages/[key]/remove/route.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T001, P12-T003
   - **Does**: Start `add-package`, `change-package` and `remove-package`.
   - **Done when**: A refusal names the dish that is not available.
 
-- [ ] **P12-T006** [P] Addresses: coupon, welcome, points, joining
+- [x] **P12-T006** [P] Addresses: coupon, welcome, points, joining
   - **Files**: `shop/apps/medusa/src/api/store/shop/cart/[id]/coupon/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/coupon/remove/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/welcome/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/points/route.ts`, `shop/apps/medusa/src/api/store/shop/cart/[id]/join/route.ts`
   - **Lines**: FR-010, FR-014
   - **Waits for**: P12-T001, P12-T003
