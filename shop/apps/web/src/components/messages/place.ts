@@ -84,9 +84,7 @@ function standingBoxes(
     column: Pick<Box, 'left' | 'right'>,
 ): Box[] {
     return [...root.querySelectorAll<HTMLElement>(selector)]
-        .filter((element) =>
-            element.checkVisibility({ visibilityProperty: true }),
-        )
+        .filter((element) => element.checkVisibility())
         .map(restingBox)
         .filter(
             ({ bottom, left, right, top }) =>

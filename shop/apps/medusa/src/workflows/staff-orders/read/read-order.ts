@@ -6,7 +6,6 @@ import {
     PaymentOutcome,
     PointsKind,
     PointsState,
-    WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 
@@ -20,7 +19,7 @@ import {
     readOrderFacts,
 } from './order-facts.ts';
 import { orderAmounts, orderLines } from './order-lines.ts';
-import { moneyForStaff, type OnlinePayment } from './order-money.ts';
+import { methodOf, moneyForStaff } from './order-money.ts';
 import { refundChangedAt, refundTriedAgainAt } from './refund-moments.ts';
 
 type PointsOfOrder = NonNullable<OrderForStaff['points']>;
@@ -54,19 +53,6 @@ export function pointsOfOrder(entries: readonly PointsRow[]): PointsOfOrder {
     };
 }
 
-function chosenPayment({
-    money: { online },
-    record,
-}: OrderFacts): OnlinePayment | undefined {
-    const booked = online.findLast(
-        ({ outcome }) => outcome === PaymentOutcome.Booked,
-    );
-    return (
-        booked ??
-        (record.way_to_pay === WayToPay.Online ? online.at(-1) : undefined)
-    );
-}
-
 export function assembleOrder(facts: OrderFacts): OrderForStaff {
     const { booking, changes, money: rows, order, people, record } = facts;
     const nameOf = (person: string | null): NamedPerson | null =>
@@ -89,7 +75,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
         state: record.state,
         payState: money.payState,
         way: record.way_to_pay,
-        method: chosenPayment(facts)?.method ?? null,
+        method: methodOf(record, rows),
         lines,
         amounts: orderAmounts(lines, {
             spent: points?.spent ?? 0,

@@ -26,6 +26,7 @@ import {
     PointsCause,
     type PointsService,
 } from '../../modules/points/service.ts';
+import { SubjectType } from '../messages/person-message.ts';
 import {
     type OrderAlert,
     sendAlerts,
@@ -361,8 +362,9 @@ async function alertsOfBalance(
               {
                   kind: AlertKind.PointsNegative,
                   subject: {
-                      type: 'customer',
-                      id: `${customerId}:${changed.id}`,
+                      type: SubjectType.Customer,
+                      id: customerId,
+                      event: changed.id,
                   },
                   values: {
                       balance,
@@ -384,8 +386,9 @@ function alertsOfShortage(
               {
                   kind: AlertKind.PointsShort,
                   subject: {
-                      type: 'order',
-                      id: `${orderId}:${shortage.needed - shortage.available}`,
+                      type: SubjectType.Order,
+                      id: orderId,
+                      event: String(shortage.needed - shortage.available),
                   },
                   values: { orderId, number: orderNumber, ...shortage },
               },
@@ -409,7 +412,7 @@ function alertOfFailure(
     }
     return {
         kind: isLockTaken ? AlertKind.PointsSkipped : AlertKind.PointsFailed,
-        subject: { type: 'order', id: `${orderId}:${cause}` },
+        subject: { type: SubjectType.Order, id: orderId, event: cause },
         values: { booking, orderId, number: orderNumber },
     };
 }
