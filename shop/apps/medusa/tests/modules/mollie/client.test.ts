@@ -1,0 +1,533 @@
+import { PayMethod } from '@minomarkt/shared/values/order';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { PageAction } from '../../../../../infra/local/mollie/page.ts';
+import { startMollie } from '../../../../../infra/local/mollie/server.ts';
+import {
+    PaymentChoice,
+    RefundAnswer,
+} from '../../../../../infra/local/mollie/store.ts';
+import {
+    closePayment,
+    createPayment,
+    findPayment,
+    MollieResult,
+    readChargeback,
+    readChargebacksSince,
+    readPayment,
+    readRefund,
+    readRefundsSince,
+    refundPayment,
+} from '../../../src/modules/mollie/client.ts';
+import {
+    payKey,
+    refundKey,
+    returnKey,
+} from '../../../src/modules/mollie/schemas.ts';
+
+const HOUR = 3_600_000;
+const LONG_AGO = new Date(0);
+const SHOP = 'http://127.0.0.1:1';
+
+const { place, readKey } = vi.hoisted(() => ({
+    place: {} as { MOLLIE_API_ENDPOINT?: string },
+    readKey: vi.fn(),
+}));
+
+vi.mock('../../../src/environment.ts', () => ({
+    readEnvironment: () => ({ SITE_ADDRESS: SHOP, ...place }),
+}));
+
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({ readKey }));
+
+let folder: string;
+let passed: number;
+let mollie: ReturnType<typeof startMollie>;
+
+beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), 'mollie-client-'));
+    passed = 0;
+    mollie = startMollie({
+        port: 0,
+        file: join(folder, 'state.json'),
+        now: () => new Date(Date.now() + passed),
+    });
+    place.MOLLIE_API_ENDPOINT = mollie.address;
+    readKey.mockResolvedValue({ ok: true, value: 'test_invented' });
+    vi.stubEnv('SHOP_MODE', 'local');
+});
+
+afterEach(async () => {
+    vi.unstubAllEnvs();
+    await mollie.stop();
+    rmSync(folder, { recursive: true });
+});
+
+function valueOf<Value>(
+    answer: { result: 'done'; value: Value } | { result: string },
+): Value {
+    if (!('value' in answer)) {
+        throw new Error(`Mollie answered ${answer.result}`);
+    }
+    return answer.value;
+}
+
+function pay(attemptId = 'molpay_1') {
+    return createPayment({
+        attemptId,
+        orderId: 'order_1',
+        orderNumber: '1001',
+        amountCents: 2500,
+        returnAddress: `${SHOP}/bestelling`,
+        method: PayMethod.Ideal,
+        cardToken: null,
+    });
+}
+
+function press(path: string, fields: Record<string, string>) {
+    return fetch(`${mollie.address}${path}`, {
+        method: 'POST',
+        body: new URLSearchParams(fields),
+        redirect: 'manual',
+    });
+}
+
+function act(id: string, fields: Record<string, string>) {
+    return press(`/pay/${id}/actions`, fields);
+}
+
+async function paid(attemptId?: string): Promise<string> {
+    const { id } = valueOf(await pay(attemptId));
+    await press(`/pay/${id}`, { choice: PaymentChoice.Paid });
+    return id;
+}
+
+function answerWith(make: (request: Request) => Response) {
+    const requests: Request[] = [];
+    const server = Bun.serve({
+        hostname: '127.0.0.1',
+        port: 0,
+        fetch: (request) => {
+            requests.push(request);
+            return make(request);
+        },
+    });
+    place.MOLLIE_API_ENDPOINT = `http://127.0.0.1:${server.port}`;
+    return { requests, stop: () => server.stop(true) };
+}
+
+describe('keys', () => {
+    it('marks every key as ours', () => {
+        expect(payKey('molpay_1')).toBe('mino-pay:molpay_1');
+        expect(refundKey('refrec_1')).toBe('mino-refund:refrec_1');
+        expect(returnKey('molpay_1', 2)).toBe('mino-return:molpay_1:2');
+    });
+});
+
+describe('a payment', () => {
+    it('is made with our ids and an address to pay', async () => {
+        const payment = valueOf(await pay());
+
+        expect(payment).toMatchObject({
+            amountCents: 2500,
+            canBeClosed: true,
+            currency: 'EUR',
+            metadata: {
+                key: 'mino-pay:molpay_1',
+                orderId: 'order_1',
+                attemptId: 'molpay_1',
+            },
+            method: PayMethod.Ideal,
+            status: 'open',
+        });
+        expect(payment.payAddress).toContain(payment.id);
+    });
+
+    it('is made once for one attempt', async () => {
+        const first = valueOf(await pay());
+
+        expect(valueOf(await pay()).id).toBe(first.id);
+        expect(valueOf(await pay('molpay_2')).id).not.toBe(first.id);
+    });
+
+    it('is found by its attempt', async () => {
+        const { id } = valueOf(await pay());
+
+        expect(valueOf(await findPayment('molpay_1', new Date())).id).toBe(id);
+        expect(await findPayment('molpay_9', new Date())).toMatchObject({
+            result: MollieResult.NotFound,
+        });
+    });
+
+    it('can be closed until it is paid', async () => {
+        const open = valueOf(await pay('molpay_1'));
+        const done = await paid('molpay_2');
+
+        expect(valueOf(await closePayment(open.id)).status).toBe('canceled');
+        expect(await closePayment(done)).toMatchObject({
+            result: MollieResult.Refused,
+        });
+    });
+
+    it('is unknown for a number that does not exist or is no number', async () => {
+        for (const id of ['tr_nothing', '../refunds', '']) {
+            expect(await readPayment(id)).toMatchObject({
+                result: MollieResult.NotFound,
+            });
+        }
+    });
+
+    it('without our ids has no metadata', async () => {
+        const server = answerWith(() =>
+            Response.json({
+                id: 'tr_old',
+                status: 'paid',
+                amount: { currency: 'EUR', value: '12.45' },
+                method: 'banktransfer',
+                metadata: { order_id: 7 },
+                createdAt: '2027-01-09T13:00:00+01:00',
+                paidAt: '2027-01-09T12:01:00+00:00',
+                _links: {},
+            }),
+        );
+
+        expect(valueOf(await readPayment('tr_old'))).toEqual({
+            id: 'tr_old',
+            status: 'paid',
+            amountCents: 1245,
+            currency: 'EUR',
+            method: null,
+            metadata: null,
+            canBeClosed: false,
+            payAddress: null,
+            createdAt: '2027-01-09T12:00:00.000Z',
+            paidAt: '2027-01-09T12:01:00.000Z',
+            endedAt: null,
+        });
+        await server.stop();
+    });
+});
+
+describe('what is sent', () => {
+    it('holds no more than the plan allows', async () => {
+        const bodies: Promise<unknown>[] = [];
+        const server = answerWith((request) => {
+            bodies.push(request.json());
+            return new Response(null, { status: 422 });
+        });
+        await createPayment({
+            attemptId: 'molpay_1',
+            orderId: 'order_1',
+            orderNumber: '1001',
+            amountCents: 1245,
+            returnAddress: `${SHOP}/bestelling`,
+            method: PayMethod.CreditCard,
+            cardToken: 'tkn_invented',
+        });
+
+        expect(server.requests[0]?.headers.get('idempotency-key')).toBe(
+            'mino-pay:molpay_1',
+        );
+        expect(await bodies[0]).toEqual({
+            amount: { currency: 'EUR', value: '12.45' },
+            cardToken: 'tkn_invented',
+            description: 'Bestelling 1001',
+            metadata: {
+                key: 'mino-pay:molpay_1',
+                orderId: 'order_1',
+                attemptId: 'molpay_1',
+            },
+            method: 'creditcard',
+            redirectUrl: `${SHOP}/bestelling`,
+            webhookUrl: `${SHOP}/wp-json/mollie/v1/webhook`,
+        });
+        await server.stop();
+    });
+});
+
+describe('a refund', () => {
+    it('is sent once for one key', async () => {
+        const paymentId = await paid();
+        const refund = { paymentId, key: refundKey('1'), amountCents: 500 };
+        const first = valueOf(await refundPayment(refund));
+        passed = 2 * HOUR;
+
+        expect(first).toMatchObject({ amountCents: 500, key: refund.key });
+        expect(valueOf(await refundPayment(refund)).id).toBe(first.id);
+        expect(valueOf(await readRefundsSince(LONG_AGO))).toHaveLength(1);
+        expect(valueOf(await readRefund(paymentId, first.id)).id).toBe(
+            first.id,
+        );
+    });
+
+    it('waits when the same amount went back within the hour', async () => {
+        const paymentId = await paid();
+        const second = { paymentId, key: refundKey('2'), amountCents: 500 };
+        await refundPayment({ ...second, key: refundKey('1') });
+
+        expect(await refundPayment(second)).toMatchObject({
+            result: MollieResult.Waiting,
+        });
+
+        passed = HOUR + 60_000;
+        expect(await refundPayment(second)).toMatchObject({
+            result: MollieResult.Done,
+        });
+    });
+
+    it('is refused when Mollie refuses it', async () => {
+        const paymentId = await paid();
+        await act(paymentId, {
+            action: PageAction.RefundAnswer,
+            answer: RefundAnswer.Refuse,
+        });
+
+        expect(
+            await refundPayment({
+                paymentId,
+                key: refundKey('1'),
+                amountCents: 500,
+            }),
+        ).toMatchObject({ result: MollieResult.Refused });
+    });
+
+    it('is accepted when Mollie queues it', async () => {
+        const paymentId = await paid();
+        await act(paymentId, {
+            action: PageAction.RefundAnswer,
+            answer: RefundAnswer.Queue,
+        });
+        const answer = await refundPayment({
+            paymentId,
+            key: refundKey('1'),
+            amountCents: 500,
+        });
+
+        expect(valueOf(answer).status).toBe('queued');
+    });
+
+    it('is not sent again after it failed', async () => {
+        const paymentId = await paid();
+        const refund = { paymentId, key: refundKey('1'), amountCents: 500 };
+        const { id } = valueOf(await refundPayment(refund));
+        await act(paymentId, { action: PageAction.FailRefund, id });
+
+        expect(await refundPayment(refund)).toMatchObject({
+            result: MollieResult.Refused,
+        });
+        expect(valueOf(await readRefundsSince(LONG_AGO))).toHaveLength(1);
+    });
+
+    it('without an answer is found the next time', async () => {
+        const paymentId = await paid();
+        const refund = { paymentId, key: refundKey('1'), amountCents: 500 };
+        await act(paymentId, {
+            action: PageAction.RefundAnswer,
+            answer: RefundAnswer.NoAnswer,
+        });
+
+        expect(await refundPayment(refund)).toMatchObject({
+            result: MollieResult.NoAnswer,
+        });
+        expect(valueOf(await refundPayment(refund)).key).toBe(refund.key);
+        expect(valueOf(await readRefundsSince(LONG_AGO))).toHaveLength(1);
+    }, 30_000);
+
+    it('with a key of Medusa itself never reaches Mollie', async () => {
+        const server = answerWith(() => new Response(null, { status: 500 }));
+
+        expect(
+            await refundPayment({
+                paymentId: 'tr_1',
+                key: 'ref_01',
+                amountCents: 500,
+            }),
+        ).toMatchObject({ result: MollieResult.Refused });
+        expect(server.requests).toHaveLength(0);
+        await server.stop();
+    });
+
+    it('is not sent when the earlier refunds cannot be read', async () => {
+        const server = answerWith(
+            () =>
+                new Response('{}', {
+                    status: 503,
+                    headers: { 'retry-after': '0' },
+                }),
+        );
+
+        expect(
+            await refundPayment({
+                paymentId: 'tr_1',
+                key: refundKey('1'),
+                amountCents: 500,
+            }),
+        ).toMatchObject({ result: MollieResult.NoAnswer });
+        expect(server.requests.every(({ method }) => method === 'GET')).toBe(
+            true,
+        );
+        await server.stop();
+    });
+});
+
+describe('lists', () => {
+    it('read back to a moment', async () => {
+        const paymentId = await paid();
+        await refundPayment({
+            paymentId,
+            key: refundKey('1'),
+            amountCents: 500,
+        });
+        passed = 3 * HOUR;
+        await refundPayment({
+            paymentId,
+            key: refundKey('2'),
+            amountCents: 600,
+        });
+        const since = new Date(Date.now() + HOUR);
+
+        expect(
+            valueOf(await readRefundsSince(since)).map(({ key }) => key),
+        ).toEqual([refundKey('2')]);
+        expect(valueOf(await readRefundsSince(LONG_AGO))).toHaveLength(2);
+    });
+
+    it('show a chargeback and its reversal', async () => {
+        const paymentId = await paid();
+        await act(paymentId, { action: PageAction.ChargeBack, amount: '10,00' });
+        const [chargeback] = valueOf(await readChargebacksSince(LONG_AGO));
+        const id = chargeback?.id ?? '';
+
+        expect(chargeback).toMatchObject({
+            amountCents: 1000,
+            paymentId,
+            reversedAt: null,
+        });
+
+        await act(paymentId, { action: PageAction.ReverseChargeback, id });
+        expect(
+            valueOf(await readChargeback(paymentId, id)).reversedAt,
+        ).not.toBeNull();
+    });
+
+    it('follow every page', async () => {
+        const row = (id: string) => ({
+            id,
+            paymentId: 'tr_1',
+            status: 'refunded',
+            amount: { currency: 'EUR', value: '1.00' },
+            metadata: null,
+            createdAt: '2027-01-09T12:00:00+00:00',
+        });
+        const server = answerWith((request) => {
+            const isSecond = new URL(request.url).searchParams.has('from');
+            return Response.json({
+                _embedded: { refunds: [row(isSecond ? 're_1' : 're_2')] },
+                _links: {
+                    next: isSecond
+                        ? null
+                        : { href: `${request.url}&from=re_1` },
+                },
+            });
+        });
+
+        expect(
+            valueOf(await readRefundsSince(LONG_AGO)).map(({ id }) => id),
+        ).toEqual(['re_2', 're_1']);
+        await server.stop();
+    });
+});
+
+describe('no certain answer', () => {
+    it.each([400, 408, 409, 429, 500, 503])(
+        'after status %i is never a refusal',
+        async (status) => {
+            const server = answerWith(() =>
+                Response.json(
+                    { status, title: 'Invented', detail: 'Invented' },
+                    { status, headers: { 'retry-after': '0' } },
+                ),
+            );
+
+            expect(await pay()).toMatchObject({
+                result: MollieResult.NoAnswer,
+            });
+            await server.stop();
+        },
+    );
+
+    it('after an answer that cannot be read is never a refusal', async () => {
+        const bodies = ['<html>', '{}', '{"id":"tr_1","status":"unheard"}'];
+        for (const body of bodies) {
+            const server = answerWith(
+                () => new Response(body, { status: 201 }),
+            );
+
+            expect(await pay()).toMatchObject({
+                result: MollieResult.NoAnswer,
+            });
+            await server.stop();
+        }
+    });
+
+    it('when nobody listens is never a refusal', async () => {
+        place.MOLLIE_API_ENDPOINT = SHOP;
+
+        expect(await pay()).toMatchObject({ result: MollieResult.NoAnswer });
+    });
+
+    it.each([401, 403])(
+        'after status %i leaves the state of a payment unknown',
+        async (status) => {
+            const server = answerWith(() =>
+                Response.json({ status, detail: 'Invented' }, { status }),
+            );
+
+            expect(await readPayment('tr_1')).toMatchObject({
+                result: MollieResult.NoAnswer,
+            });
+            expect(await pay()).toMatchObject({
+                result: MollieResult.Refused,
+            });
+            await server.stop();
+        },
+    );
+});
+
+describe('where a request may go', () => {
+    it.each(['local', 'test', ''])(
+        'refuses a live key in the mode "%s"',
+        async (mode) => {
+            vi.stubEnv('SHOP_MODE', mode);
+            const server = answerWith(() => new Response(null));
+            if (mode !== 'local') {
+                delete place.MOLLIE_API_ENDPOINT;
+            }
+            readKey.mockResolvedValue({ ok: true, value: 'live_invented' });
+
+            expect(await pay()).toMatchObject({
+                result: MollieResult.Refused,
+            });
+            expect(server.requests).toHaveLength(0);
+            await server.stop();
+        },
+    );
+
+    it('sends nothing in local without the pretend Mollie', async () => {
+        delete place.MOLLIE_API_ENDPOINT;
+
+        expect(await pay()).toMatchObject({ result: MollieResult.Refused });
+    });
+
+    it('sends nothing without a key', async () => {
+        readKey.mockResolvedValue({ ok: false, reason: 'missing' });
+
+        expect(await pay()).toMatchObject({ result: MollieResult.Refused });
+        expect(await readPayment('tr_1')).toMatchObject({
+            result: MollieResult.NoAnswer,
+        });
+    });
+});
