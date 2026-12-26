@@ -184,6 +184,8 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-083, FR-084, FR-085, FR-071
   - Waits for: P29-T004, P29-T007, P29-T014, P29-T017, P29-T019, P29-T021, P29-T023
   - Done when: someone who did not build it can restore from this text alone, and the steps add up to less than 2 hours
+  - Written: everything except the watching server
+  - Still to write, after P29-T014: updating Uptime Kuma, what to do with each of its monitors, and putting its data folder back. The minutes of the restore are estimates until part 13 measured them
 
 ## Order
 

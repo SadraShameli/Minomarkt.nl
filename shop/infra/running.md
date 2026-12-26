@@ -50,3 +50,220 @@ The limits are those of [GitHub's documentation](https://docs.github.com/en/acti
 4. `git rev-list --count origin/release..HEAD` stays under 1,000.
 
 When one of these is not so, the merge is a deploy of the current shop and needs the owner's word. The merge of the whole new shop comes only after the start by a push was taken out of `deploy-theme.yml`, on the evening of the switch.
+
+## The new shop: what runs where
+
+One Dokploy application per program. Their whole description, with disks, memory, addresses and commands, stands in `release/applications.ts`. Never change those in the panel: `make-applications.ts` puts them there.
+
+| Application | Holds | Order at a new version |
+| --- | --- | --- |
+| `web`, `medusa`, `render` | The site, the shop system with the dashboard, and PDF and pictures | The new one starts first, then the old one stops |
+| `worker` | Jobs and messages | **Stop first.** An old worker that meets a job it does not know takes its schedule away for good |
+| `postgres` | Both databases, the copies and the disk with photos | **Stop first.** Two programs may never open the same files |
+| `redis` | Sessions, limits, locks and the schedule of the jobs. Not copied | **Stop first** |
+| `step` | Changes tables and asks the programs. Runs only during a release | Stop first |
+
+Settings and passwords stand in Dokploy, in the environment of the shop, and with the owner. A changed setting counts only after the program is deployed again. **Without the two passphrases `PGBACKREST_REPO1_CIPHER_PASS` and `RESTIC_PASSWORD` no copy can be read**, so the owner keeps them outside the server.
+
+Commands of the shop run in the terminal of the application `medusa`, in its start folder `/shop/apps/medusa/.medusa/server`:
+
+```bash
+bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/<name>.js <words>
+```
+
+Every deploy, restore and change of a key on the live shop needs the owner's word.
+
+## Release
+
+1. The pull request is green and the owner says yes to the merge. While the repository variable `SHOP_LIVE` is `true`, a merge to `release` that touches `shop/` starts "Release the shop" by itself. A tag `shop-release-<name>` on a commit starts one by hand.
+2. Follow it in GitHub. Each step names itself:
+
+| Step | When it fails |
+| --- | --- |
+| 1 Look whether the release may start | Nothing changed. Read the reason: another release runs, the image is missing, or a newer commit exists |
+| 2 Save the data | Nothing changed. See "backup_late" below, then start again |
+| 3 Change the tables | The old version runs on. Tables only get something new, so it keeps working |
+| 4 Start the programs, 5 ask them, 6 look at the shop | All four programs go back to the previous version by themselves |
+| 7 Write the good commit down | The programs went back too. Start again |
+
+3. "Going back is not finished, look at once" means that a program did not come back. Open it in Dokploy, read its log, and give it by hand the image of the commit that the message names.
+4. "This page failed" stops nothing. Open that page and repair it in the next release.
+
+A change that takes a table or field away is only allowed in a release after the one that stopped using it.
+
+### The way back
+
+GitHub, "Release the shop", "Run workflow", `go-back`. All four programs get the good version before this one. Orders and tables stay. It works once: after it there is no earlier version written down until the next release.
+
+### The first release
+
+Only on the evening of the switch and in part 13, by a tag `shop-release-first-<name>`. It looks at the new server's own address, expects ordering to be off, and **stops all programs** when something fails, because there is nothing to go back to. It is refused once the shop was live.
+
+## Restore
+
+First ask: is a restore needed? A wrong price, a deleted dish or a bad release is not a reason. A restore loses what came after the chosen moment.
+
+**The times are estimates until part 13 of the final round measured them.** Then the measured ones stand here.
+
+### On the same server
+
+| # | Do | Minutes |
+| --- | --- | --- |
+| 1 | Set the repository variable `SHOP_LIVE` to `false`. Write down the moment to go back to, in UTC and Dutch time. Stop `worker`, `web`, `medusa` and `render` in Dokploy, in that order | 5 |
+| 2 | In the environment: `RESTORE_ID` gets a name that was never used, such as `2027-01-09-a`. `RESTORE_TO` gets the moment, such as `2027-01-09 21:30:00+01`; empty means the newest. `RESTORE_REPLACES_DATA` gets `yes` | 3 |
+| 3 | Deploy `postgres` and follow its log until it is healthy. The old files are moved to `restores/replaced-<moment>` on its disk, not deleted | 30 |
+| 4 | Only when photos are gone too: `photos.sh put-back` in the terminal of `postgres` | 10 |
+| 5 | Only when the moment lies before the last release: deploy `step`, start its command `change-tables` in Dokploy, wait until it is done, and stop `step` | 5 |
+| 6 | Deploy `medusa`. In its terminal: `after-restore` with `restored=<the moment, such as 2027-01-09T21:30:00+01:00> confirm`. For the newest copy: the last moment at which the shop still worked | 10 |
+| 7 | Deploy `worker`, `render` and `web` | 10 |
+| 8 | Look at home page, menu, cart, checkout and the board "Afhalen". Read the page "Status" | 10 |
+| 9 | Go through the payments that step 6 named, see below. Start the command `save-before-release` of `postgres`, empty `RESTORE_REPLACES_DATA`, and set `SHOP_LIVE` back | 10 |
+
+Together 93 minutes, of which the shop is closed for about 75.
+
+What `after-restore` does: Redis is emptied, the jobs stop, 100 order numbers are skipped, payments that have an order are booked, payments without one are listed, the jobs go on and the programs restart. When it stops halfway the jobs stay off: repair the cause and start it again. It never makes an order or a refund.
+
+**A payment without an order.** The customer paid, but the order was lost. Find the payment at Mollie by its number, look for the order in the mailbox of the shop, which got every new order, and call the customer. Then enter the order in the dashboard, or give the money back at Mollie. Tell the owner about each one.
+
+### On a new, empty server
+
+Have ready: the owner's store with all settings, the address of the second server, and this repository.
+
+| # | Do | Minutes |
+| --- | --- | --- |
+| 1 | Set `SHOP_LIVE` to `false`. Install Dokploy, make the project and environment, and connect it with the certificates by DNS | 25 |
+| 2 | Paste the settings of the owner's store into the environment. Add `RESTORE_ID`, and `RESTORE_TO` only for an older moment | 5 |
+| 3 | From `shop/`, with `DOKPLOY_URL`, `DOKPLOY_API_KEY` and `DOKPLOY_ENVIRONMENT_ID`: `bun infra/release/make-applications.ts --place=live --commit=<the last good commit>`. It names every setting that is missing | 5 |
+| 4 | Deploy `redis`, then `postgres`, and follow the log until it is healthy | 30 |
+| 5 | At the same time in the terminal of `postgres`, as soon as it is healthy: `photos.sh put-back` | 5 |
+| 6 | Give `medusa`, `worker`, `web`, `render` and `step` in Dokploy the image of that commit. The names are in `imageOf` of `release/applications.ts` | 5 |
+| 7 | Deploy `medusa` and run `after-restore` as above. Then deploy `worker`, `render` and `web` | 15 |
+| 8 | Look at the shop at the new server, with the shop's host name pointed there on your own computer only | 5 |
+| 9 | On the owner's word: the address records point to the new server | 10 |
+| 10 | Write the good commit in the description of `step`, or the next release is refused: `{"live":{"before":null,"now":"<commit>"}}`. Give GitHub the new values of `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_ENVIRONMENT_ID` and `SHOP_SERVER`. Start `save-before-release`, and set `SHOP_LIVE` back | 10 |
+
+Together 115 minutes. The payments without an order come after the opening.
+
+### The quarterly test
+
+On the first day of January, April, July and October at 04:30 UTC, `restore-test` puts the newest copy back next to the live database, compares both, and removes it. Nobody has to do anything when it is good. By hand: start the command `restore-test` of `postgres`. The result:
+
+```bash
+gosu postgres psql --dbname=monitor --command='TABLE monitor.restore_test'
+```
+
+`differences` names each table that is not equal. "The disk has no room" means: make room first, because the test needs twice the size of the databases and 4 GB more.
+
+## Alarms
+
+"Status" in the dashboard shows the same facts. An alert comes once a day per subject, so look whether it is still there before you repair.
+
+| Alert | First look | Do |
+| --- | --- | --- |
+| `backup_late`, changes | Does the second server answer? The log of `postgres` names pgBackRest's fault | Repair the way there. Nothing is lost: PostgreSQL keeps the changes and sends them afterwards. Watch the disk until then |
+| `backup_late`, copy or photos | The last run of `save-database` or `save-photos` in Dokploy | Start that command by hand and read its output |
+| `backup_late`, restore test | The table of "The quarterly test" | Start `restore-test`. Differences are urgent: no copy may be trusted until it is explained |
+| `restore_check` | The list that `after-restore` printed | "A payment without an order" above |
+| `job_failed` | The log of `worker`, and the job on "Status" | Repair the cause. `jobs run name=<job> confirm` runs it once more. A part in the text, such as `clean-up (site)`, names what failed; the other parts are done |
+| `keys_unreadable` | Which service, and why: missing, unreadable, refused, or no credit | Fill the key in again in the settings, or add credit. "Unreadable" for all at once means that `SETTINGS_KEY` changed: put the old one back |
+| `figures_differ` | The period in the alert | Do not send the tax report. Compare the period with Mollie, and find the order |
+| `erase_failed` | The request on "Klantgegevens" | It names the source that failed. Repair it and start again; the law gives one month |
+| `search_refresh_refused` | Are the dishes there on the site? | When they are, start the refresh again. When they are not, find out why first |
+| `google_failed` | The text of the alert | Most often the permission: connect Google again in the settings |
+| `choice_stock_wrong` | The dish and the choice | Count the stock and fill it in |
+
+The check of the shop, `/api/shop-check`, names a part that is "not good":
+
+| Part | Means | Do |
+| --- | --- | --- |
+| `database`, `redis` | No answer within 5 seconds | Look at the application in Dokploy: log, memory, disk |
+| `menu`, `price` | No dish with a price, or the sum is wrong | Read the log of `medusa`. After a release: the way back |
+| `mollie` | Mollie gave no list of ways to pay | Look at Mollie's status page. When it is Mollie, let staff offer paying in the shop |
+| `orders` | An order was not told to staff within 2 minutes | **Call the kitchen first.** Then look at messages and Telegram |
+| `worker` | No sign of the worker for 3 minutes | Restart `worker` |
+| `messages` | A message waits 10 minutes or failed three times | "Status" shows which, and the service |
+| `prints` | A receipt waits 10 minutes, or it is not sure that it was printed | Look at the printer and its computer. Print again only after a look at the paper |
+| `jobs`, `copies` | As the alerts above | |
+| `disk` | 80% is used | Old files in `restores/` after a restore are the first to go, on the owner's word |
+
+## Changing a key
+
+Always: save first with `save-before-release`, change the value in Dokploy **and** in the owner's store, deploy the programs named here, and look at "Status".
+
+Keys of outside services, such as Mollie, Lettermint and Bird, are changed in the dashboard and count at once. Only a new address of Sentry and the customers' sign-in with Google need the restart button.
+
+| Key | Deploy | What people notice |
+| --- | --- | --- |
+| `SITE_KEY` | `render`, `worker`, `medusa`, `web`, close after each other | Some minutes of faults, because the programs refuse each other. Do it at night |
+| `SHOP_CHECK_KEY` | `web` | Nothing. Change it at the watching server too |
+| `JWT_SECRET` | `medusa`, `worker` | Every customer and staff member signs in again |
+| `COOKIE_SECRET` | `medusa`, `worker` | Staff sign in again |
+| `PAYLOAD_SECRET` | `web` | Pages behind a password ask for it again |
+| `ALTCHA_SECRET` | `medusa`, `worker`, `web` | A form that is open at that moment has to be sent again |
+| Password of a database | First `ALTER ROLE <name> PASSWORD` in `postgres`, then the programs that use it | Faults until the programs are deployed |
+| `COPIES_KEY` | The new public key goes on the second server first. Then `postgres`. Take the old key away after a good copy | The shop is closed for about a minute |
+| `RESTIC_PASSWORD` | `restic key passwd` in `postgres`, then the setting, then `postgres` | The same |
+| `PGBACKREST_REPO1_CIPHER_PASS` | Cannot change on copies that exist. Give a new `PGBACKREST_REPO1_PATH` too, deploy `postgres`, start `save-database`, and keep the old folder and passphrase for 35 days | The same |
+| `SETTINGS_KEY` | `medusa`, `worker`. **All keys in the dashboard become unreadable** and are filled in again | No payments or messages until then |
+| `MFA_ENCRYPTION_KEY` | `medusa`, `worker` | The second step of all staff stops working and is set up again. Only after a leak |
+| `PERSON_KEY` | **Never.** Refusals, blocked addresses and limits per person hang on it. A leak is a decision of the owner | |
+| `DOKPLOY_API_KEY`, `TAILSCALE_CLIENT_SECRET` | The secrets of the repository at GitHub | Nothing |
+
+## Updating
+
+One thing at a time, never on Friday to Sunday, and never together with own changes. Everything runs in the mode `test` first.
+
+**PostgreSQL, a small version** (18.7 to 18.8): the number stands in `docker/postgres.Dockerfile` and `local/compose.yaml`. When the package of pgBackRest changes, its number stands in the same Dockerfile. Merge, run `make-applications.ts` with the new commit, start `save-before-release`, deploy `postgres` (closed for about a minute), then start `save-database` and read that it is good.
+
+**PostgreSQL, a big version** (18 to 19): the files on the disk change, so it is a small project of its own, with a rehearsal on a restored copy: `pg_upgrade`, the folder in `pg1-path` of `postgres/pgbackrest.conf`, `pgbackrest stanza-upgrade`, and a new whole copy.
+
+**Redis**: the number stands in `release/applications.ts` and `local/compose.yaml`. Run `make-applications.ts` and deploy `redis`. Its disk stays, so sessions and the schedule of the jobs stay. **When Redis ever starts empty, use the restart button**: only a start of `worker` writes the schedule again.
+
+**Medusa**: read [hooks.md](../../specs/001-nextjs-shop/contracts/hooks.md) first. For each hook and each workflow named there, compare the source of the old and the new version. Then:
+
+1. All `@medusajs` packages go to the same version, and `bun install` renews `bun.lock`.
+2. Read the list of changes of every version in between, and the new addresses: the test on `api/rules` names each one that is not in our lists.
+3. Restore a copy on the test system, and run the release there. Look how long `db:migrate` takes.
+4. The whole final round. Then a normal release.
+
+`db:migrate` can be silent for a minute while its last part runs. Never stop it with a short time limit.
+
+## What stays how long at other services
+
+The shop cleans its own data every night at 04:00. Elsewhere:
+
+| Service | Period | Where |
+| --- | --- | --- |
+| Google Analytics | 14 months | In its administration, "Data retention": both choices on 14 months. **Has to be set by hand** |
+| Sentry | At most 90 days | Belongs to the plan. Look again when the plan changes |
+| Lettermint, Bird, Clarity, Algolia, Postcode.eu, Mollie | As in `legal/services.ts` | Fixed by the service |
+| Brevo | Until somebody unsubscribes | The shop takes the address off the list |
+| Telegram | Until 90 days after the order | The shop makes its cards anonymous |
+| The shop's mailbox | Until it is deleted | By hand, by the owner |
+| The second server | At most 35 days | `postgres/pgbackrest.conf` and `postgres/photos.sh` |
+
+Before the switch P30 compares this table with what each service shows. A period that changes is changed in `legal/services.ts` and the privacy text too.
+
+## Part 13 of the final round
+
+On the server, in the place `test`, with **invented data and the keys of test accounts only**. No copy of live data. It runs alone, after everything else. Write down what you saw and how long it took, then: `bun run final-round --done <step> "what you saw"`.
+
+| # | Do | Good when |
+| --- | --- | --- |
+| 1 | Make the applications with `--place=test`. In the panel, compare order, failure action and restart of each with `applications.ts` | Equal, with "stop first" for `worker`, `postgres`, `redis` and `step` |
+| 2 | Fill in keys of test accounts: Mollie's key that starts with `test_`, and `TEST_RECEIVERS` with addresses of the lead only | "Status" shows each as filled in |
+| 3 | The first release in the mode `test`: from `shop/`, `release.ts --place=test --commit=<commit> --first` with the settings of the workflow | All programs answer with the commit and the mode `test`; pages say `noindex` |
+| 4 | **From `test` to `live`.** Read once more that no key and no receiver is real. Set `SHOP_MODE` to `live`, and run the first release again | Every program says `live`, also the worker. Pages lose `noindex`. A new job runs at its first turn |
+| 5 | Once more with `--first` | Refused, because the shop was live |
+| 6 | A normal release. During it look at the programs that run | `worker` stops before the new one starts; the others start first. An open page keeps working, and a filled-in checkout stays |
+| 7 | A commit that does not start, and one that fails the check | All four programs go back together, and orders made meanwhile are still there |
+| 8 | `go-back` by hand | The version before runs |
+| 9 | The restart button in the settings | `worker`, `web` and `medusa` come back one after the other, never two at once |
+| 10 | Make three orders and pay two. Restore to a moment between them, with the tables above and a clock | Open within 2 hours; the lost payment is named once, and the next order number skips 100. The measured minutes go in the tables above |
+| 11 | A restore on an empty second place | The same |
+| 12 | `restore-test` by hand | `good`, without differences, and its files are gone |
+| 13 | Stop the second server's answer for 10 minutes | `backup_late` within 10 minutes; afterwards everything is sent |
+| 14 | At the staff address ask for `/static/x`, `/store/products`, `/internal/state`, `/hooks/x` and `/health` | 404 each, from the server in front. `/app` opens |
+| 15 | A photo of 19 MB through the site | It is stored and shown |
+| 16 | A day under load, within the memory limits | No restart that nobody asked for, and steady memory |
+| 17 | Set `SHOP_MODE` to `test`, stop the programs, and remove the invented data | Nothing of it is left |
