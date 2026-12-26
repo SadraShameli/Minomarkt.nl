@@ -141,10 +141,10 @@ describe('readFrame', () => {
         });
         shop.readSettings.mockResolvedValue({
             ...settingsWith(DELIVERY),
-            company: { ...COMPANY, phone: '0201234567' },
+            company: { ...COMPANY, phone: '0200001234' },
         });
         expect((await readFrame()).pages).toEqual({
-            contact: 'tel:0201234567',
+            contact: 'tel:0200001234',
             menu: '/eten/',
             order: '/eten/',
             shop: null,

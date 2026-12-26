@@ -116,7 +116,7 @@ describe('one person', () => {
     it('is not every guest without an address', async () => {
         const promotionId = await newCoupon({ times_per_person: 1 });
         await take(promotionId, personWith({ phone: '0612345678' }));
-        const other = personWith({ phone: '0687654321' });
+        const other = personWith({ phone: '0600000021' });
         expect(await coupons.countUse(promotionId, other)).toEqual({
             byPerson: 0,
             inTotal: 1,

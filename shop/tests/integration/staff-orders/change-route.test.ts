@@ -230,7 +230,7 @@ describe('a change that does not fit any more', () => {
 });
 
 describe('changing contact details', () => {
-    const contact = { ...PIET, firstName: 'Bep', phone: '0687654321' };
+    const contact = { ...PIET, firstName: 'Bep', phone: '0600000021' };
     const seen = { seenState: OrderState.Received, work: 'contact' };
 
     it('changes only this order', async () => {
@@ -242,7 +242,7 @@ describe('changing contact details', () => {
         const after = await change(one, codeOf(question));
         expect(after.contact).toMatchObject({
             firstName: 'Bep',
-            phone: '0687654321',
+            phone: '0600000021',
         });
         const { contact: untouched } = await readOrder(shop.scope, other);
         expect(untouched.firstName).toBe('Piet');

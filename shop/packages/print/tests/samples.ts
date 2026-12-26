@@ -183,7 +183,7 @@ export const PAPER: ReceiptPaper = {
         street: 'Voorbeeldstraat 1',
         postcode: '1234 AB',
         city: 'Voorbeeldstad',
-        phone: '+31100000000',
+        phone: '+31200000000',
         email: 'zaak@example.test',
         kvk: '00000000',
         vat: 'NL000000000B00',
