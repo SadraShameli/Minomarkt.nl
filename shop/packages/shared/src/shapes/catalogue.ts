@@ -90,6 +90,7 @@ export const Dish = DishCard.extend({
     salesRank: z.int().nullable(),
     searchTitle: z.string(),
     searchDescription: z.string(),
+    updatedAt: Moment,
 });
 export type Dish = z.infer<typeof Dish>;
 
@@ -135,6 +136,7 @@ export const Package = z.object({
     salesRank: z.int().nullable(),
     searchTitle: z.string(),
     searchDescription: z.string(),
+    updatedAt: Moment,
 });
 export type Package = z.infer<typeof Package>;
 
@@ -163,6 +165,7 @@ export type OrderedPackage = z.infer<typeof OrderedPackage>;
 
 export const Category = z.object({
     id: Id,
+    parentId: Id.nullable(),
     address: z.string(),
     name: z.string(),
     shortName: z.string(),
@@ -175,6 +178,7 @@ export const Category = z.object({
     bestSoldDishIds: z.array(Id).max(4),
     searchTitle: z.string(),
     searchDescription: z.string(),
+    updatedAt: Moment,
 });
 export type Category = z.infer<typeof Category>;
 

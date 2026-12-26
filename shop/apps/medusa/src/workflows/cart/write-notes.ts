@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CartNotes } from '@minomarkt/shared/shapes/cart';
 import { z } from 'zod';
@@ -47,3 +48,14 @@ export async function changeNotes(
         ),
     };
 }
+
+export const writeNotes = createStep(
+    'write-notes',
+    async (change: NotesChange, { container }) =>
+        new StepResponse(undefined, await changeNotes(container, change)),
+    async (before, { container }) => {
+        if (before) {
+            await changeNotes(container, before);
+        }
+    },
+);

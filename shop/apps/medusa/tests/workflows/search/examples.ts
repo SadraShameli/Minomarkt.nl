@@ -11,6 +11,7 @@ export function makeCategory(
 ): Category {
     return {
         id,
+        parentId: null,
         address: id,
         name: id,
         shortName: id,
@@ -23,6 +24,7 @@ export function makeCategory(
         bestSoldDishIds: [],
         searchTitle: '',
         searchDescription: '',
+        updatedAt: '2027-01-04T09:00:00.000Z',
         ...values,
     };
 }
@@ -51,6 +53,7 @@ export function makePackage(
         salesRank: null,
         searchTitle: '',
         searchDescription: '',
+        updatedAt: '2027-01-04T09:00:00.000Z',
         ...values,
     };
 }

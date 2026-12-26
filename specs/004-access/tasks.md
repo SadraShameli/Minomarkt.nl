@@ -90,7 +90,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T004, P03-T007
   - Done when: a code works once, for 60 seconds, with its own state only; the handle is tied to that person and that session; another person who signs in in the same browser makes the old handle useless
-- [ ] **P03-T018** **The first owner.** `scripts/make-owner.ts`: makes an owner with an invitation when there is none, and resets the second step of the only owner. Prints a link, never a password.
+- [x] **P03-T018** **The first owner.** `scripts/make-owner.ts`: makes an owner with an invitation when there is none, and resets the second step of the only owner. Prints a link, never a password.
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T003, P03-T014
   - Done when: with another owner that is on, the script refuses and points to the dashboard

@@ -1,39 +1,41 @@
 import type { PhotoView } from '~/server/photo';
 
-type OldPhotos = ReadonlyMap<string, PhotoView>;
+export type OldPhotoQuestion =
+    | { readonly oldAddress: string }
+    | { readonly oldId: number };
 
-const AVIF_COPY = /^\/wp-content\/uploads\/mino-avif\/[^/]+\/([^/]+)\.avif$/;
+export type FindOldPhoto = (
+    question: OldPhotoQuestion,
+) => Promise<PhotoView | null>;
+
+const AVIF_COPY = /^\/wp-content\/uploads\/mino-avif\/(\d{1,9})-[^/]+\/[^/]+$/;
 const SMALL_COPY = /-\d+x\d+(?=\.[^./]+$)/;
 const EXTENSION = /(?=\.[^./]+$)/;
 const LARGE_ORIGINAL_MARKS = ['-scaled', '-rotated'] as const;
 
-function possibleNames(name: string): readonly string[] {
-    const whole = name.replace(SMALL_COPY, '');
+function possibleAddresses(address: string): readonly string[] {
+    const whole = address.replace(SMALL_COPY, '');
     return [
-        name,
-        whole,
-        ...LARGE_ORIGINAL_MARKS.map((mark) => whole.replace(EXTENSION, mark)),
+        ...new Set([
+            address,
+            whole,
+            ...LARGE_ORIGINAL_MARKS.map((mark) =>
+                whole.replace(EXTENSION, mark),
+            ),
+        ]),
     ];
 }
 
-function findByFileName(name: string, photos: OldPhotos): PhotoView | null {
-    const found = [...photos].filter(([address]) =>
-        address.endsWith(`/${name}`),
-    );
-    return found.length === 1 ? (found[0]?.[1] ?? null) : null;
-}
-
-export function findOldPhoto(
+export async function findOldPhoto(
     address: string,
-    photos: OldPhotos,
-): PhotoView | null {
-    const copied = AVIF_COPY.exec(address)?.[1];
-    const find = (name: string) =>
-        copied === undefined
-            ? (photos.get(name) ?? null)
-            : findByFileName(name, photos);
-    for (const name of possibleNames(copied ?? address)) {
-        const photo = find(name);
+    find: FindOldPhoto,
+): Promise<PhotoView | null> {
+    const oldId = AVIF_COPY.exec(address)?.[1];
+    if (oldId !== undefined) {
+        return find({ oldId: Number(oldId) });
+    }
+    for (const oldAddress of possibleAddresses(address)) {
+        const photo = await find({ oldAddress });
         if (photo !== null) {
             return photo;
         }

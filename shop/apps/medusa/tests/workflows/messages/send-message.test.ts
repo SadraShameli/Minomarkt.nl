@@ -14,7 +14,10 @@ import {
     openContent,
     sealContent,
 } from '../../../src/workflows/messages/saved-content.ts';
-import { sendOneMessage } from '../../../src/workflows/messages/send-message.ts';
+import {
+    sendMessageAgain,
+    sendOneMessage,
+} from '../../../src/workflows/messages/send-message.ts';
 import { makeRoad, makeRow, type Road } from './pretend-road.ts';
 import {
     KEY,
@@ -144,8 +147,13 @@ function minutesLater(minutes: number): Date {
     return new Date(Date.now() + minutes * 60_000);
 }
 
-const send = (again?: boolean) =>
-    sendOneMessage(road.scope, { again, messageId: 'msg_1' });
+async function send() {
+    return (await sendOneMessage(road.scope, { messageId: 'msg_1' }))?.state;
+}
+
+async function sendAgain() {
+    return (await sendMessageAgain(road.scope, 'msg_1')).state;
+}
 
 async function sendUntilClosed(row: MessageRow): Promise<void> {
     for (let turn = 1; turn <= 8 && row.state === 'open'; turn += 1) {
@@ -488,7 +496,7 @@ describe('trying again by hand', () => {
         const row = addMail();
         await send();
         road.provider.mockResolvedValue('service-2');
-        expect(await send(true)).toBe('sent');
+        expect(await sendAgain()).toBe('sent');
         expect(row.service_number).toBe('service-2');
     });
 
@@ -498,14 +506,46 @@ describe('trying again by hand', () => {
         await sendUntilClosed(row);
         expect(openContent(row.values ?? '').mayBeSent).toBe(true);
         road.provider.mockResolvedValue('service-2');
-        expect(await send(true)).toBe('sent');
+        expect(await sendAgain()).toBe('sent');
     });
 
-    it('refuses a message that did not fail', async () => {
+    it('says that a message was sent already', async () => {
         addMail();
-        await expect(send(true)).rejects.toMatchObject({
+        await send();
+        await expect(sendAgain()).rejects.toMatchObject({
+            code: 'shop:already_done',
+        });
+        expect(road.provider).toHaveBeenCalledOnce();
+    });
+
+    it('refuses a message that is still waiting', async () => {
+        addMail();
+        await expect(sendAgain()).rejects.toMatchObject({
             code: 'shop:not_possible_now',
         });
         expect(road.provider).not.toHaveBeenCalled();
+    });
+
+    it('does not send what is no longer useful', async () => {
+        refuseWith(SendFaultName.Rejected);
+        addMail();
+        await send();
+        road.order.state = 'picked_up';
+        expect(await sendAgain()).toBe('not_needed');
+        expect(road.provider).toHaveBeenCalledOnce();
+    });
+
+    it('sends once for two presses', async () => {
+        refuseWith(SendFaultName.Rejected);
+        addMail();
+        await send();
+        road.provider.mockClear();
+        road.provider.mockResolvedValue('service-2');
+        const presses = await Promise.allSettled([sendAgain(), sendAgain()]);
+        expect(presses.map(({ status }) => status).toSorted()).toEqual([
+            'fulfilled',
+            'rejected',
+        ]);
+        expect(road.provider).toHaveBeenCalledOnce();
     });
 });

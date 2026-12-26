@@ -50,7 +50,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/afrekenen/` | Checkout | P13 |
 | `/afrekenen/order-received/<number>/?key=`, `/afrekenen/order-pay/<number>/?key=` | Private order page and pay link, as in old messages | P13 |
 | `/afrekenen/testbestelling/?code=` | The owner's own test order while ordering is off: one button, then the menu. Another code or an old one shows the ordinary text that ordering is off. Never in Google | P13 |
-| `/afrekenen/order-received/<number>/bon/?key=` | The receipt as PDF | P18 |
+| `/afrekenen/order-received/<number>/bon/?key=`, with `&document=<id>` for one document | The receipt as PDF | P18 |
 | `/account/`, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/`, `/account/voorkeuren/`, `/account/loyaliteit/`, `/account/verlanglijst/`, `/account/adres/` | Account | P14 |
 | `/account/wachtwoord-vergeten/` (as now; `/account/lost-password/` goes there with its parameters), `/account/link/open`, `/account/link/`, `/account/google/`, `/account/opnieuw/` | Password, where a link in a mail arrives (it moves the code into a cookie), the page after it, return from Google, order again from a link | P14 |
 | `/?s=` | Search. `proxy.ts` shows the page `/zoeken/` there with a rewrite, so the home page can come from the cache | P15 |
@@ -62,7 +62,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/menu-bestanden/<file>` | PNG or PDF of a menu design, without a slash at the end | P24 |
 | `/admin` | Payload, for the owner | P06 |
 | `/staff/start`, `/staff/callback`, `/staff/leave` | Hand-over between dashboard and Payload | P06 |
-| `/voorbeeld/<collection>/<id>/`, `/voorbeeld/?code=` | Preview of a page or article; of a dish or package, only with the owner's session or a preview code; never cached | P06 |
+| `/voorbeeld/<collection>/<id>/`, `/voorbeeld/?code=&kind=&address=` | Preview of a page or article; of a dish or package, only with the owner's session or a preview code; never cached | P06 |
 | `/api/<collection>/...` of Payload | One published photo by its name is open to everyone. Everything else only for the owner. `/api/media` stands outside the `matcher` of `proxy.ts`: where a proxy runs, Next.js keeps only the first 10 MB of a body and cuts off the rest without an error (read in `body-streams.js`), and a photo may be 20 MB | P06 |
 | `/api/requests/challenge`, `/api/requests/start` | Spam check of the forms | P22 |
 | `/api/measuring/refusal` | Refusing statistics | P26 |

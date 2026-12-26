@@ -33,8 +33,21 @@ BEGIN
     RETURN data;
 END $$;
 
+CREATE FUNCTION monitor.memory_share() RETURNS numeric
+LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+    SELECT (used - coalesce(can_go_away, 0)) / nullif(most, 'max')::numeric
+    FROM (
+        SELECT
+            trim(E'\n' FROM pg_read_file('/sys/fs/cgroup/memory.current'))::numeric AS used,
+            trim(E'\n' FROM pg_read_file('/sys/fs/cgroup/memory.max')) AS most,
+            substring(pg_read_file('/sys/fs/cgroup/memory.stat') FROM 'inactive_file ([0-9]+)')::numeric AS can_go_away
+    ) AS memory;
+$$;
+
+REVOKE ALL ON FUNCTION monitor.memory_share() FROM PUBLIC;
 REVOKE ALL ON FUNCTION monitor.pgbackrest_info() FROM PUBLIC;
 REVOKE ALL ON FUNCTION monitor.restic_snapshots() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION monitor.memory_share() TO monitor;
 GRANT EXECUTE ON FUNCTION monitor.pgbackrest_info() TO monitor;
 GRANT EXECUTE ON FUNCTION monitor.restic_snapshots() TO monitor;
 

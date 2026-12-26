@@ -1,0 +1,50 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { POST } from '~/app/internal/clean-up/route';
+
+const { getPayload } = vi.hoisted(() => ({ getPayload: vi.fn() }));
+
+vi.mock('next/cache', () => ({ unstable_cache: vi.fn() }));
+vi.mock('payload', async (load) => ({
+    ...(await load<typeof import('payload')>()),
+    getPayload,
+}));
+vi.mock('~/content/lists/made', () => ({ blocks: [], designs: [] }));
+vi.mock('~/content/sign-in/is-owner', () => ({ isOwner: vi.fn() }));
+vi.mock('~/environment', () => ({ environment: {} }));
+vi.mock('~/payload.config', () => ({ default: {} }));
+vi.mock('~/server/shop', () => ({ readMenu: vi.fn() }));
+
+const remove = vi.fn();
+
+beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2027-04-10T02:00:00Z') });
+    remove.mockReset();
+    getPayload.mockResolvedValue({ delete: remove });
+    return () => {
+        vi.useRealTimers();
+    };
+});
+
+it('removes old jobs and unknown addresses and gives the numbers', async () => {
+    remove
+        .mockResolvedValueOnce({ docs: [{}, {}], errors: [] })
+        .mockResolvedValueOnce({ docs: [{}], errors: [] });
+    const answer = await POST();
+    await expect(answer.json()).resolves.toEqual({
+        finishedJobs: 2,
+        unknownAddresses: 1,
+    });
+    expect(remove.mock.calls[0]?.[0].where.and[1]).toEqual({
+        updatedAt: { less_than: '2027-04-03T02:00:00.000Z' },
+    });
+    expect(remove.mock.calls[1]?.[0]).toMatchObject({
+        collection: 'unknown-addresses',
+        where: { lastSeen: { less_than: '2027-01-10T02:00:00.000Z' } },
+    });
+});
+
+it('fails loud when something stays', async () => {
+    remove.mockResolvedValue({ docs: [], errors: [{ id: 1 }] });
+    await expect(POST()).rejects.toThrow('still there');
+});

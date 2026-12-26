@@ -23,7 +23,7 @@ export function ListStatus({
     isClearShown,
     url,
 }: ListStatusProps) {
-    const { clear, isWaiting, problem } = useList();
+    const { clear, isWaiting } = useList();
 
     return (
         <div
@@ -34,10 +34,10 @@ export function ListStatus({
         >
             <p
                 aria-busy={isWaiting}
-                className={cn(WAITING_FADE, problem !== null && 'text-primary-800')}
+                className={WAITING_FADE}
                 role="status"
             >
-                {problem ?? unbroken(count)}
+                {unbroken(count)}
             </p>
             {isClearShown && (
                 <Link

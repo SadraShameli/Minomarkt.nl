@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { readMode } from '@minomarkt/shared/mode';
+import { captureException } from '@sentry/bun';
 
 import { PageBrowser } from './browser.ts';
 import { readEnvironment } from './environment.ts';
@@ -123,6 +124,7 @@ function toProblem(error: unknown, signal: AbortSignal): RenderProblem {
     if (error instanceof RenderProblem) {
         return error;
     }
+    captureException(error);
     console.error('The file could not be made', error);
     return new RenderProblem(RenderError.Failed, 'The file could not be made');
 }

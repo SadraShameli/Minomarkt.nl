@@ -22,6 +22,7 @@ interface TextFieldProps extends FieldProps {
 }
 
 interface NumberFieldProps extends FieldProps {
+    readonly scale?: number;
     readonly step?: number;
 }
 
@@ -29,6 +30,11 @@ interface ChoiceFieldProps extends FieldProps {
     readonly choices: readonly string[];
     readonly closed?: readonly string[];
     readonly isNullable?: boolean;
+    readonly labels?: Readonly<Record<string, string>>;
+}
+
+function scaled(value: number, scale: number): number {
+    return scale === 1 ? value : Math.round(value * scale);
 }
 
 export function useSetting(name: string) {
@@ -81,7 +87,7 @@ export function TextField({
     );
 }
 
-export function NumberField({ name, step = 1 }: NumberFieldProps) {
+export function NumberField({ name, scale = 1, step = 1 }: NumberFieldProps) {
     const { frame, onBlur, onChange, ref, value } = useSetting(name);
     return (
         <FieldFrame {...frame}>
@@ -93,23 +99,28 @@ export function NumberField({ name, step = 1 }: NumberFieldProps) {
                     onBlur={onBlur}
                     onChange={({ target }) => {
                         onChange(
-                            target.value === '' ? null : Number(target.value),
+                            target.value === ''
+                                ? null
+                                : scaled(Number(target.value), scale),
                         );
                     }}
                     ref={ref}
                     step={step}
                     type="number"
-                    value={typeof value === 'number' ? value : ''}
+                    value={typeof value === 'number' ? value / scale : ''}
                 />
             )}
         </FieldFrame>
     );
 }
 
-export function SwitchField({ name }: FieldProps) {
+export function SwitchField({
+    label,
+    name,
+}: FieldProps & { readonly label?: string }) {
     const { frame, onBlur, onChange, ref, value } = useSetting(name);
     return (
-        <FieldFrame {...frame} isBeside>
+        <FieldFrame {...frame} isBeside label={label}>
             {(control) => (
                 <Switch
                     {...control}
@@ -127,6 +138,7 @@ export function ChoiceField({
     choices,
     closed = [],
     isNullable = false,
+    labels = {},
     name,
 }: ChoiceFieldProps) {
     const { frame, onBlur, onChange, ref, value } = useSetting(name);
@@ -155,7 +167,8 @@ export function ChoiceField({
                                 key={choice}
                                 value={choice}
                             >
-                                {t(`${frame.textKey}.choices.${choice}`)}
+                                {labels[choice] ??
+                                    t(`${frame.textKey}.choices.${choice}`)}
                             </Select.Item>
                         ))}
                     </Select.Content>
@@ -165,7 +178,11 @@ export function ChoiceField({
     );
 }
 
-export function ChoicesField({ choices, name }: ChoiceFieldProps) {
+export function ChoicesField({
+    choices,
+    labels = {},
+    name,
+}: Pick<ChoiceFieldProps, 'choices' | 'labels' | 'name'>) {
     const id = useId();
     const { frame, onChange, value } = useSetting(name);
     const { t } = useTranslation('settings');
@@ -195,7 +212,8 @@ export function ChoicesField({ choices, name }: ChoiceFieldProps) {
                                 }}
                             />
                             <Label htmlFor={`${id}-${choice}`} size="small">
-                                {t(`${frame.textKey}.choices.${choice}`)}
+                                {labels[choice] ??
+                                    t(`${frame.textKey}.choices.${choice}`)}
                             </Label>
                         </div>
                     ))}

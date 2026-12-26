@@ -11,6 +11,7 @@ import { makeDish } from './examples.ts';
 function makeCategory(kind: CategoryKind | null, id: string): Category {
     return {
         id,
+        parentId: null,
         address: id,
         name: id,
         shortName: id,
@@ -23,6 +24,7 @@ function makeCategory(kind: CategoryKind | null, id: string): Category {
         bestSoldDishIds: [],
         searchTitle: '',
         searchDescription: '',
+        updatedAt: '2027-01-04T09:00:00.000Z',
     };
 }
 
