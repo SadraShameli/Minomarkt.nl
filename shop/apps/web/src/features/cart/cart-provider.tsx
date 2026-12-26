@@ -1,5 +1,6 @@
 'use client';
 
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import { usePathname } from 'next/navigation';
 import {
     createContext,
@@ -25,9 +26,26 @@ export interface Cart extends CartSnapshot {
 
 const CartContext = createContext<Cart | null>(null);
 
+function piecesPerDish(
+    amounts: Cart['amounts'],
+    cart: Cart['cart'],
+): ReadonlyMap<Id, number> {
+    const pieces = new Map(amounts);
+    for (const { lines } of cart?.packages ?? []) {
+        for (const line of lines) {
+            pieces.set(
+                line.dishId,
+                (pieces.get(line.dishId) ?? 0) + line.pieces,
+            );
+        }
+    }
+    return pieces;
+}
+
 function orderActionsOf({
     amounts,
     busyIds,
+    cart,
     count,
     store,
 }: Cart): OrderActions {
@@ -50,6 +68,7 @@ function orderActionsOf({
             ]),
         countOf: () => count,
         isBusy: (id) => busyIds.includes(id),
+        piecesPerDish: () => piecesPerDish(amounts, cart),
         setAmount: (dishId, amount) => store.wantDish(dishId, amount),
     };
 }
