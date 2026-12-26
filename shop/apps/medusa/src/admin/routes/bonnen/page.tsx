@@ -23,6 +23,7 @@ import {
 import { usePrintBoard } from '../../lib/printing/use-print-board.ts';
 import { JobList } from './job-list.tsx';
 import { ReceiptPreview } from './receipt-preview.tsx';
+import { SoundSwitch } from './sound-switch.tsx';
 import { Stations } from './stations.tsx';
 
 const FINISHED_SHOWN = 100;
@@ -55,7 +56,8 @@ export default function PrintingPage() {
                         })}
                     </Text>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-4">
+                    <SoundSwitch jobs={board?.jobs} />
                     <Button
                         disabled={isFetching && board === undefined}
                         onClick={() => void refetch()}
