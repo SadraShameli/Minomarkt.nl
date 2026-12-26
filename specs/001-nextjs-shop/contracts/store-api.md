@@ -198,7 +198,7 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 | Group | Fields for the site |
 | --- | --- |
 | `company`, `hours`, `restaurant`, `pickup`, `points` | All |
-| `ordering` | On or off, when it opens again (`reopensAt`), limits, ways and methods of paying, deposit mode, pickup note, saved addresses, withdrawal |
+| `ordering` | On or off, when it opens again (`reopensAt`), limits, ways and methods of paying, deposit mode, pickup note, saved addresses, withdrawal, how many days a cart is kept (`cartDays`) and with an account (`cartDaysAccount`) |
 | `welcome` | On or off, minimum, percentage or amount, end date, and the code as it is typed. The code is public on the welcome page. It is absent when the offer is off, expired or without a coupon |
 | `reviews` | Google's review link |
 | `newsletter`, `messages` | Whether the newsletter is on; whether `stock_alert_confirm` is on |
