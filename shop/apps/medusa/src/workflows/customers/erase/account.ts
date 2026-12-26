@@ -20,6 +20,8 @@ const RELATIONS = { relations: ['provider_identities'] };
 
 const Actors = z.record(z.string(), z.unknown()).nullish();
 
+const Removed = z.number();
+
 const Holders = z.array(z.object({ account_holder_id: z.string() }));
 
 function belongsToOthers(metadata: unknown): boolean {
@@ -86,11 +88,11 @@ async function eraseIdentities(
     return identities.length;
 }
 
-async function erasePayers(
+async function eraseHiddenRows(
     scope: MedusaContainer,
     { customerIds }: PersonData,
-): Promise<void> {
-    await scope
+): Promise<number> {
+    return scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)
         .transaction(async (database) => {
             const links = Holders.parse(
@@ -104,6 +106,14 @@ async function erasePayers(
                     links.map((link) => link.account_holder_id),
                 )
                 .delete();
+            for (const table of ['customer_address', 'customer_group_customer']) {
+                await database(table)
+                    .whereIn('customer_id', customerIds)
+                    .delete();
+            }
+            return Removed.parse(
+                await database('customer').whereIn('id', customerIds).delete(),
+            );
         });
 }
 
@@ -120,14 +130,14 @@ export const account: PersonSource = {
             }
         }
         const identities = await eraseIdentities(scope, person);
-        await erasePayers(scope, person);
         if (customers.length > 0) {
             await deleteCustomersWorkflow(scope).run({
                 input: { ids: customers.map(({ id }) => id) },
             });
         }
+        const removed = await eraseHiddenRows(scope, person);
         await people.deleteCustomerProfiles({ customer_id: [...customerIds] });
-        return done(customers.length + identities);
+        return done(removed + identities);
     },
     export: async (scope, person) => {
         const [customers, identities] = await Promise.all([
