@@ -1,6 +1,10 @@
 import { company } from './company.ts';
+import { hours } from './hours.ts';
 
-const parts = { company };
+const parts = {
+    company,
+    hours,
+};
 
 type Parts = typeof parts;
 
