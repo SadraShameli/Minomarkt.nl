@@ -1,0 +1,38 @@
+name: ${SHOP_PROJECT:?}
+
+services:
+  postgres:
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      MEDUSA_DATABASE_PASSWORD: ${MEDUSA_DATABASE_PASSWORD:?}
+      PAYLOAD_DATABASE_PASSWORD: ${PAYLOAD_DATABASE_PASSWORD:?}
+    ports:
+      - 127.0.0.1:${POSTGRES_PORT:?}:5432
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./databases.sql:/docker-entrypoint-initdb.d/databases.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, --host=127.0.0.1, --username=postgres]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    image: redis:8.12.2-trixie
+    command: [redis-server, /usr/local/etc/redis/redis.conf]
+    ports:
+      - 127.0.0.1:${REDIS_PORT:?}:6379
+    volumes:
+      - redis:/data
+      - ../redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  postgres:
+  redis:
