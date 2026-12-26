@@ -257,3 +257,110 @@ export const JobState = {
 } as const;
 
 export type JobState = (typeof JobState)[keyof typeof JobState];
+
+export const Weekday = {
+    Monday: 'monday',
+    Tuesday: 'tuesday',
+    Wednesday: 'wednesday',
+    Thursday: 'thursday',
+    Friday: 'friday',
+    Saturday: 'saturday',
+    Sunday: 'sunday',
+} as const;
+
+export type Weekday = (typeof Weekday)[keyof typeof Weekday];
+
+export const PickupTimeState = {
+    Free: 'free',
+    Full: 'full',
+    NotOffered: 'not_offered',
+} as const;
+
+export type PickupTimeState =
+    (typeof PickupTimeState)[keyof typeof PickupTimeState];
+
+export const LatePayment = {
+    Over: 'over',
+    Full: 'full',
+} as const;
+
+export type LatePayment = (typeof LatePayment)[keyof typeof LatePayment];
+
+export const TotalChangeSubject = {
+    Line: 'line',
+    Discount: 'discount',
+} as const;
+
+export type TotalChangeSubject =
+    (typeof TotalChangeSubject)[keyof typeof TotalChangeSubject];
+
+export const TotalChangeKind = {
+    Price: 'price',
+    Choice: 'choice',
+    Discount: 'discount',
+    Gone: 'gone',
+} as const;
+
+export type TotalChangeKind =
+    (typeof TotalChangeKind)[keyof typeof TotalChangeKind];
+
+export const LineChange = {
+    Added: 'added',
+    Removed: 'removed',
+    Changed: 'changed',
+    Same: 'same',
+} as const;
+
+export type LineChange = (typeof LineChange)[keyof typeof LineChange];
+
+export const CancelCause = {
+    Customer: 'customer',
+    Staff: 'staff',
+    Unpaid: 'unpaid',
+    Refunded: 'refunded',
+    Changed: 'changed',
+} as const;
+
+export type CancelCause = (typeof CancelCause)[keyof typeof CancelCause];
+
+export const HistoryKind = {
+    State: 'state',
+    Move: 'move',
+    Note: 'note',
+    Change: 'change',
+    Payment: 'payment',
+    Refund: 'refund',
+    Chargeback: 'chargeback',
+    Points: 'points',
+    Coupon: 'coupon',
+    Message: 'message',
+    Print: 'print',
+    Action: 'action',
+} as const;
+
+export type HistoryKind = (typeof HistoryKind)[keyof typeof HistoryKind];
+
+export const AttentionKind = {
+    PaymentNotBooked: 'payment_not_booked',
+    LatePayment: 'late_payment',
+    PaidOnlineAfterAll: 'paid_online_after_all',
+    Chargeback: 'chargeback',
+    OverTheLimit: 'over_the_limit',
+    RefundWaiting: 'refund_waiting',
+    RefundFailed: 'refund_failed',
+    PointsShort: 'points_short',
+    StockShort: 'stock_short',
+    WelcomeTwice: 'welcome_twice',
+    CallCustomer: 'call_customer',
+} as const;
+
+export type AttentionKind = (typeof AttentionKind)[keyof typeof AttentionKind];
+
+export const CartSubject = {
+    Dish: 'dish',
+    Choice: 'choice',
+    Package: 'package',
+    Coupon: 'coupon',
+} as const;
+
+export type CartSubject = (typeof CartSubject)[keyof typeof CartSubject];

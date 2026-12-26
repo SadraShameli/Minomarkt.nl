@@ -60,3 +60,22 @@ export const VersionSubject = {
 
 export type VersionSubject =
     (typeof VersionSubject)[keyof typeof VersionSubject];
+
+export const DishAvailability = {
+    Available: 'available',
+    SoldOut: 'sold_out',
+    PreorderOpen: 'preorder_open',
+    PreorderFull: 'preorder_full',
+    PreorderClosed: 'preorder_closed',
+    NoPrice: 'no_price',
+} as const;
+
+export type DishAvailability =
+    (typeof DishAvailability)[keyof typeof DishAvailability];
+
+export const DishLabel = {
+    Vegetarian: 'vegetarian',
+    Spicy: 'spicy',
+} as const;
+
+export type DishLabel = (typeof DishLabel)[keyof typeof DishLabel];

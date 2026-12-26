@@ -97,3 +97,20 @@ export const ReviewRequestState = {
 
 export type ReviewRequestState =
     (typeof ReviewRequestState)[keyof typeof ReviewRequestState];
+
+export const ActorKind = {
+    Customer: 'customer',
+    Guest: 'guest',
+    Staff: 'staff',
+    System: 'system',
+} as const;
+
+export type ActorKind = (typeof ActorKind)[keyof typeof ActorKind];
+
+export const SignInWay = {
+    Password: 'password',
+    Link: 'link',
+    Google: 'google',
+} as const;
+
+export type SignInWay = (typeof SignInWay)[keyof typeof SignInWay];
