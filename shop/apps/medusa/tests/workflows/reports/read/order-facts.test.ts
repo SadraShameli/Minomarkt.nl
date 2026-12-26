@@ -103,6 +103,15 @@ describe('the orders of a report', () => {
         await expect(numbers(orders)).resolves.toEqual([3]);
     });
 
+    it('hold an old order without the moment it was received', async () => {
+        const orders = [
+            { number: 1, received: false, state: OrderState.PickedUp },
+            { number: 2, received: false, state: OrderState.NotPickedUp },
+            { number: 3, received: false, state: OrderState.Cancelled },
+        ];
+        await expect(numbers(orders)).resolves.toEqual([1, 2]);
+    });
+
     it('without a time are only in the total', async () => {
         const orders = [{ number: 1, bookings: [] }, { number: 2 }];
         await expect(numbers(orders)).resolves.toEqual([2]);
