@@ -56,43 +56,47 @@ async function scrollDown(page: Page): Promise<void> {
 }
 
 const PRESSABLE =
-    ':any-link, button, input, label, select, summary, textarea';
+    'main :is(:any-link, button, input, label, select, summary, textarea):not(:is(h1, h2) *)';
+const WATCHED_MS = 2000;
+const MOST_MOVEMENT = 3;
 
 for (const { address, name } of PUBLIC_PAGES) {
     test(`${name} lets nothing that can be pressed slide in at the start`, async ({
         page,
     }) => {
+        await page.addInitScript(
+            ({ pressable, watched }) => {
+                const tops = new Map<Element, number[]>();
+                const start = performance.now();
+                const look = (): void => {
+                    for (const part of document.querySelectorAll(pressable)) {
+                        const { height, top } = part.getBoundingClientRect();
+                        if (height > 0 && top < innerHeight) {
+                            tops.set(part, [...(tops.get(part) ?? []), top]);
+                        }
+                    }
+                    if (performance.now() - start < watched) {
+                        requestAnimationFrame(look);
+                    }
+                };
+                requestAnimationFrame(look);
+                Object.assign(window, { topsOfPressables: tops });
+            },
+            { pressable: PRESSABLE, watched: WATCHED_MS },
+        );
         await page.goto(address, { waitUntil: 'commit' });
-        await page.locator('main').first().waitFor();
-        const sliding = await page.evaluate((pressable) => {
-            const parts = [
-                ...document.querySelectorAll<HTMLElement>(
-                    'main [data-enter][data-entered]',
-                ),
-            ].filter(
-                (part) =>
-                    part.getBoundingClientRect().top < innerHeight &&
-                    (part.matches(pressable) ||
-                        part.querySelector(pressable) !== null),
-            );
-            return parts.flatMap((part) => {
-                part.dataset.entered = 'opening';
-                return part
-                    .getAnimations()
-                    .filter(
-                        ({ effect }) =>
-                            effect instanceof KeyframeEffect &&
-                            effect
-                                .getKeyframes()
-                                .some(
-                                    (frame) =>
-                                        'transform' in frame ||
-                                        'translate' in frame,
-                                ),
-                    )
-                    .map(() => part.outerHTML.slice(0, 200));
-            });
-        }, PRESSABLE);
+        await page.waitForTimeout(WATCHED_MS);
+        const sliding = await page.evaluate((most) => {
+            const tops: unknown = Reflect.get(window, 'topsOfPressables');
+            return tops instanceof Map
+                ? [...tops].flatMap(([part, places]) =>
+                      part.isConnected &&
+                      Math.max(...places) - Math.min(...places) > most
+                          ? [part.outerHTML.slice(0, 200)]
+                          : [],
+                  )
+                : ['nothing was watched'];
+        }, MOST_MOVEMENT);
         expect(sliding).toEqual([]);
     });
 }

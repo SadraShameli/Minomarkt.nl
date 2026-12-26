@@ -180,7 +180,7 @@ export function MenuSide({ categories, guide }: GuideProps) {
         <aside className="pointer-events-none absolute top-[calc(var(--radius-panel)+48px)] bottom-22 left-(--side-edge) z-21 hidden w-(--side-width) navigation:block">
             <div
                 className={cn(
-                    'pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col overflow-clip rounded-corner-30 bg-primary-950 p-space-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-[background-color,opacity,translate] duration-[300ms,800ms,800ms] ease-soft focus-on-dark motion-reduce:transition-none starting:translate-y-15 starting:opacity-0',
+                    'pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col overflow-clip rounded-corner-30 bg-primary-950 p-space-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-[background-color,opacity] duration-[300ms,800ms] ease-soft focus-on-dark motion-reduce:transition-none starting:opacity-0',
                     isDark && 'bg-primary-900',
                 )}
             >

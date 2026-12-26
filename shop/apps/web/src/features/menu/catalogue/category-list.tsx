@@ -167,7 +167,7 @@ export function CategoryList({
     const { isWaiting, problem } = useList();
 
     return (
-        <div className="pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col gap-space-10 rounded-corner-30 bg-primary-950 p-space-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-[opacity,translate] duration-800 ease-soft [--side-row:clamp(37px,calc((100svh-316px)/12),48px)] focus-on-dark motion-reduce:transition-none starting:translate-y-15 starting:opacity-0 [@media(scripting:none)]:static [@media(scripting:none)]:max-h-none">
+        <div className="pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col gap-space-10 rounded-corner-30 bg-primary-950 p-space-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-opacity duration-800 ease-soft [--side-row:clamp(37px,calc((100svh-316px)/12),48px)] focus-on-dark motion-reduce:transition-none starting:opacity-0 [@media(scripting:none)]:static [@media(scripting:none)]:max-h-none">
             <CatalogueSearch className="block flex-none text-primary-950 [&_[data-slot=input-group]]:h-size-52" />
             <div className="flex flex-none items-center justify-between gap-space-12 pl-space-10 text-16 font-semibold">
                 <p
