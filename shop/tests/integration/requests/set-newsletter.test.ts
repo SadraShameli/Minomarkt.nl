@@ -1,4 +1,5 @@
 import { Modules } from '@medusajs/framework/utils';
+import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import {
     OutsideCopyService,
@@ -19,6 +20,7 @@ import { encryptKeys } from '../../../apps/medusa/src/modules/system/settings/ch
 import brevo, {
     optOutSubject,
 } from '../../../apps/medusa/src/outside-copies/brevo.ts';
+import { confirmSignup } from '../../../apps/medusa/src/workflows/newsletter/confirm-signup.ts';
 import { setNewsletter } from '../../../apps/medusa/src/workflows/newsletter/set-newsletter.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -69,6 +71,17 @@ async function waitingOptOut(customerId: string, email: string) {
         service: OutsideCopyService.Brevo,
         subject: optOutSubject({ customerId, signupId: signup?.id ?? '' }),
     });
+}
+
+function acceptForm(email: string) {
+    return people.createNewsletterSignups([
+        {
+            contact: email,
+            email_key: personKeys({ email }).emailKey ?? '',
+            request_id: `formreq_${email}`,
+            state: SignupState.Accepted,
+        },
+    ]);
 }
 
 async function changeEmail(id: string, email: string): Promise<void> {
@@ -175,6 +188,44 @@ describe('the switch in the account', () => {
         expect((await waitingOptOut(id, email))?.sent_at).toBeInstanceOf(Date);
     });
 
+    it('leaves an old address alone that somebody signed up again', async () => {
+        const old = 'silent+opnieuw@example.test';
+        const id = await addCustomer(old, { on: true });
+        await set(id, false);
+        await changeEmail(id, 'verhuisd@example.test');
+        const [waiting] = await signupsOf(old);
+        await people.createNewsletterSignups({
+            contact: old,
+            email_key: waiting?.email_key ?? '',
+            request_id: 'formreq_invented',
+            state: SignupState.Accepted,
+        });
+        const subject = optOutSubject({
+            customerId: id,
+            signupId: waiting?.id ?? '',
+        });
+        expect(
+            await sendOutsideCopy(shop.scope, brevo, subject),
+        ).toBe('done');
+    });
+
+    it('ends a signup of a form that was accepted before', async () => {
+        const email = 'eerder@example.test';
+        const id = await addCustomer(email, { on: true });
+        const [accepted] = await acceptForm(email);
+        const { code } = await people.makeLink({
+            kind: LinkKind.Newsletter,
+            subject: accepted?.id ?? null,
+            target: null,
+        });
+        await set(id, false);
+        const { result } = await confirmSignup(shop.scope).run({
+            input: { code },
+        });
+        expect(result.state).toBe(SignupState.Cancelled);
+        expect((await profileOf(id))?.newsletter_consent).toBe(false);
+    });
+
     it('leaves an address alone that is on again', async () => {
         const email = 'silent+terug@example.test';
         const id = await addCustomer(email, { on: true });
@@ -208,11 +259,15 @@ describe('a message of Brevo', () => {
     it('switches the account off, once', async () => {
         const email = 'weg@example.test';
         const id = await addCustomer(email, { on: true });
+        await acceptForm(email);
         const event = { email: 'Weg@Example.test', event: 'unsubscribe' };
         expect((await tell(event)).status).toBe(200);
         expect((await tell([event, event])).status).toBe(200);
         expect((await profileOf(id))?.newsletter_consent).toBe(false);
         expect(await refusalsOf(email)).toHaveLength(1);
+        expect((await signupsOf(email))[0]?.state).toBe(
+            SignupState.Cancelled,
+        );
     });
 
     it('is refused with a wrong secret', async () => {

@@ -1,4 +1,5 @@
 import { play } from '~/components/motion/effects';
+import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { hasReducedMotion } from '~/components/motion/reduced';
 
 const FIRST_PART = 60;
@@ -9,8 +10,6 @@ const TABLE_WAIT = 100;
 const ROW_STEP = 75;
 const LAST_ROW = 12;
 const ROW_TIME = 600;
-
-export const FOLD_PART_MARK = 'data-fold-part';
 
 export function enterFoldContent(fold: Element): void {
     if (hasReducedMotion()) {

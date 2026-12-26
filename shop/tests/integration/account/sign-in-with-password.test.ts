@@ -15,8 +15,8 @@ import {
 } from 'vitest';
 
 import {
+    findPassword,
     moveOldPassword,
-    requirePassword,
     type RightPassword,
 } from '../../../apps/medusa/src/workflows/account/password-identity.ts';
 import { type StartedShop, startShop } from '../start.ts';
@@ -82,7 +82,7 @@ beforeEach(async () => {
 });
 
 describe('signing in with a password', () => {
-    it('moves an old password at the first time', async () => {
+    it('1.4 moves an old password at the first time', async () => {
         await accounts.addOldPassword(email, customerId);
         const first = await signIn(` ${OLD_PASSWORD} `, email.toUpperCase());
         expect(first).toMatchObject({
@@ -118,7 +118,10 @@ describe('signing in with a password', () => {
 
     it('puts the old password back when a later step fails', async () => {
         await accounts.addOldPassword(email, customerId);
-        const right = await requirePassword(shop.scope, email, OLD_PASSWORD);
+        const right = await findPassword(shop.scope, email, OLD_PASSWORD);
+        if (!right) {
+            throw new Error('The old password was not found.');
+        }
         await expect(
             moveAndFail(shop.scope).run({
                 input: { email, password: OLD_PASSWORD, right },
@@ -134,7 +137,7 @@ describe('signing in with a password', () => {
         await accounts.addPassword(email, customerId, 'ander-woord');
         const wrong = await signIn(OLD_PASSWORD);
         expect(wrong).toEqual({
-            answer: { code: 'wrong_password', values: {} },
+            answer: { code: 'sign_in_failed', values: {} },
             status: 401,
         });
         expect(await signIn(OLD_PASSWORD, newAddress())).toEqual(wrong);

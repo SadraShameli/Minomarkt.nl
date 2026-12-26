@@ -127,20 +127,6 @@ async function alertAboutCustomer(
     customerId: string,
     at: Moment,
 ): Promise<void> {
-    const [entry] = await scope
-        .resolve<PointsService>(POINTS_MODULE)
-        .listPointsEntries(
-            { customer_id: customerId, order_id: { $ne: null } },
-            { order: { created_at: 'DESC', id: 'DESC' }, take: 1 },
-        );
-    const [record] = entry?.order_id
-        ? await scope
-              .resolve<OrdersService>(ORDERS_MODULE)
-              .listOrderRecords({ order_id: entry.order_id }, { take: 1 })
-        : [];
-    if (!record) {
-        return;
-    }
     await raiseAlertAlone(scope).run({
         input: {
             kind: AlertKind.PointsFailed,
@@ -149,11 +135,7 @@ async function alertAboutCustomer(
                 id: customerId,
                 type: 'customer',
             },
-            values: {
-                booking: PointsKind.Expired,
-                number: String(record.visible_number),
-                orderId: record.order_id,
-            },
+            values: { booking: PointsKind.Expired, customerId },
         },
     });
 }

@@ -159,6 +159,7 @@ export const redirects = redirectsPlugin({
     redirectTypeFieldOverride: {
         admin: { hidden: true },
         defaultValue: PERMANENT,
+        label: 'Soort',
     },
     redirectTypes: [PERMANENT],
 });

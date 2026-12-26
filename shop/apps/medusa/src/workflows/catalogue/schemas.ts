@@ -1,13 +1,14 @@
 import { ProductStatus } from '@medusajs/framework/utils';
-import { Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
+import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { PackagePrice, Photo } from '@minomarkt/shared/shapes/catalogue';
-import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import { ChoiceKind, DishUnit } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 const LONGEST_LINE = 255;
 const LONGEST_TEXT = 20_000;
 const MOST_LINKS = 200;
+const MOST_STOCK = 100_000;
 const DEPOSITS_IN_CENTS = [0, 15, 25] as const;
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -33,7 +34,9 @@ const Ids = z
     .max(MOST_LINKS)
     .transform((ids) => [...new Set(ids)]);
 
-const Position = z.int().nonnegative();
+const Count = z.int().nonnegative();
+
+const Position = Count;
 
 export const Handle = z.string().max(LONGEST_LINE).regex(HANDLE);
 
@@ -60,7 +63,7 @@ const DishDetailsInput = z.strictObject({
     deposit_cents: z.literal(DEPOSITS_IN_CENTS),
     extras: Ids,
     hidden: z.boolean(),
-    low_stock_at: z.int().nonnegative().nullable(),
+    low_stock_at: Count.nullable(),
     mail_note: OptionalText,
     one_per_order: z.boolean(),
     order_until: ExactMoment.nullable(),
@@ -85,7 +88,7 @@ export const DishInput = z.strictObject({
     tag_ids: Ids,
     term_ids: Ids,
     vat_class: z.enum(VatClass),
-    weight: z.int().nonnegative().nullable(),
+    weight: Count.nullable(),
 });
 export type DishInput = z.infer<typeof DishInput>;
 
@@ -112,6 +115,37 @@ export type PackageInput = z.infer<typeof PackageInput>;
 
 export const PackageChange = PackageInput.partial();
 export type PackageChange = z.infer<typeof PackageChange>;
+
+export const Stock = Count.max(MOST_STOCK).nullable();
+
+const ChoiceInput = z.strictObject({
+    allergen_ids: Ids,
+    available: z.boolean(),
+    id: Id.nullable(),
+    ingredient_id: Id.nullable(),
+    label: Line,
+    preselected: z.boolean(),
+    price_cents: Cents,
+    short_text: OptionalLine,
+    stock: Stock.optional(),
+});
+export type ChoiceInput = z.infer<typeof ChoiceInput>;
+
+export const ChoiceGroupInput = z.strictObject({
+    choices: z.array(ChoiceInput).min(1).max(MOST_LINKS),
+    help_text: OptionalLine,
+    kind: z.enum(ChoiceKind),
+    maximum: Count,
+    minimum: Count,
+    position: Position.optional(),
+    required: z.boolean(),
+    shown_when: z
+        .strictObject({ choice_ids: Ids.pipe(z.array(Id).min(1)), group_id: Id })
+        .nullable(),
+    staff_name: Line,
+    title: Line,
+});
+export type ChoiceGroupInput = z.infer<typeof ChoiceGroupInput>;
 
 export const Confirmed = z.strictObject({ confirmation: z.string().min(1) });
 

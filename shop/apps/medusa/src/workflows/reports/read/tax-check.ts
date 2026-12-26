@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
-    AmountRowKind,
+    type AmountRowKind,
     OrderState,
     PaymentOutcome,
     RefundPurpose,
@@ -16,6 +16,7 @@ import {
     moneyForStaff,
     type MoneyRows,
 } from '../../staff-orders/read/order-money.ts';
+import { CHARGEBACK_KINDS, REFUND_KINDS } from './money-facts.ts';
 import type { Period } from './period.ts';
 
 const ENDED_WITHOUT_PICKUP: readonly OrderState[] = [
@@ -31,16 +32,6 @@ const ACCEPTED: readonly RefundState[] = [
 const NOT_ACCEPTED_YET: readonly RefundState[] = [
     RefundState.Requested,
     RefundState.Waiting,
-];
-
-const CHARGEBACKS: readonly AmountRowKind[] = [
-    AmountRowKind.Chargeback,
-    AmountRowKind.ChargebackReversed,
-];
-
-const REFUNDS: readonly AmountRowKind[] = [
-    AmountRowKind.Refund,
-    AmountRowKind.RefundFailed,
 ];
 
 const SUMS_PER_ORDER = `
@@ -106,6 +97,16 @@ function costOf(
     return left + waiting;
 }
 
+function promisedDifference({ refunds }: MoneyRows): number {
+    return refunds
+        .filter(
+            ({ purpose, state }) =>
+                purpose === RefundPurpose.Difference &&
+                NOT_ACCEPTED_YET.includes(state),
+        )
+        .reduce((total, { amount_cents }) => total + amount_cents, 0);
+}
+
 function acceptedRefunds({ online, refunds }: MoneyRows): number {
     const booked = new Set(
         online
@@ -131,7 +132,7 @@ export function checkSources(
     const ofKinds = (kinds: readonly AmountRowKind[]): StoredRow[] =>
         ledger.filter(({ kind }) => kinds.includes(kind));
     const withoutBank = ledger.filter(
-        ({ kind }) => !CHARGEBACKS.includes(kind),
+        ({ kind }) => !CHARGEBACK_KINDS.includes(kind),
     );
     const compare = (
         what: CheckedAmount,
@@ -141,14 +142,14 @@ export function checkSources(
     const refunded = compare(
         CheckedAmount.Refunded,
         0 - acceptedRefunds(money),
-        sumOf(ofKinds(REFUNDS), 'net_cents'),
+        sumOf(ofKinds(REFUND_KINDS), 'net_cents'),
     );
     if (ENDED_WITHOUT_PICKUP.includes(state)) {
         const { backCents, paidCents } = moneyForStaff(state, money);
         return [
             compare(
                 CheckedAmount.Kept,
-                paidCents - backCents,
+                paidCents - backCents - promisedDifference(money),
                 sumOf(ledger, 'net_cents'),
             ),
             refunded,
@@ -173,7 +174,7 @@ export function checkSources(
         compare(
             CheckedAmount.ChargedBack,
             0 - Math.min(byBank, Math.max(0, costCents)),
-            sumOf(ofKinds(CHARGEBACKS), 'net_cents'),
+            sumOf(ofKinds(CHARGEBACK_KINDS), 'net_cents'),
         ),
     ];
 }

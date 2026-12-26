@@ -30,7 +30,7 @@ export async function DELETE({
     params,
     scope,
 }: AuthenticatedMedusaRequest): Promise<void> {
-    const person = await requireStaff(scope, auth, StaffAction.CouponStop);
+    const person = await requireStaff(scope, auth, StaffAction.CouponRemove);
     await askMedusaCouponRemoval(
         scope,
         { channel: Channel.Dashboard, person },

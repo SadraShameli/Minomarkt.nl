@@ -21,6 +21,7 @@ import { actorOf } from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
 import { readIdentity, writeStaffEmail } from './change-email.ts';
 import { saveNumbersStep } from './save-numbers.ts';
+import type { StaffChanges } from './staff-input.ts';
 import { withStaffLock } from './staff-lock.ts';
 import {
     refuseLosingLastOwner,
@@ -28,7 +29,6 @@ import {
     refuseUsedEmail,
     requireMember,
     type StaffAct,
-    type StaffChanges,
     staffOf,
 } from './staff-rules.ts';
 
