@@ -130,6 +130,30 @@ export const catalogue = {
             '{{length}} tekens. Google toont er meestal {{longest}}, de rest valt weg.',
         wait: 'Even geduld.',
     },
+    offerList: {
+        columns: {
+            dish: 'Gerecht',
+            offer: 'Aanbieding',
+            price: 'Gewone prijs',
+            saving: 'Voordeel',
+            was: 'Van-prijs voor klanten',
+        },
+        empty: 'Er staan nog geen gerechten in deze aanbieding.',
+        explanation:
+            'De van-prijs is de laagste prijs in de 30 dagen voor het begin van de aanbieding.',
+        noPrice: 'Nog geen prijs',
+        noSaving: 'Geen',
+        noWas: {
+            not_cheaper:
+                'Geen. In de 30 dagen ervoor was het gerecht al even duur of goedkoper.',
+            too_new:
+                'Nog geen. Bij het begin is de prijs nog geen 30 dagen bekend.',
+        },
+        over: 'Deze aanbieding is voorbij.',
+        refused:
+            'Een aanbieding heeft één prijs voor iedereen. Klantgroepen, aantallen, prijzen per regio en het type "Overschrijving" worden daarom geweigerd. Wat je typte blijft dan staan.',
+        title: 'Van-prijs en controle',
+    },
     order: {
         down: '{{name}} omlaag',
         moved: '{{name}} staat nu op plek {{place}}.',
@@ -141,6 +165,15 @@ export const catalogue = {
         first: 'Hoofdfoto',
         noText: 'Foto zonder omschrijving',
         order: "Volgorde van de foto's",
+    },
+    priceHistory: {
+        all: 'Alle {{count}} prijzen tonen',
+        explanation: 'Elke prijs van deze gerechten, de nieuwste eerst.',
+        from: 'Vanaf {{from}}',
+        fromTo: 'Van {{from}} tot {{to}}',
+        offer: 'Aanbieding {{offer}}, gewone prijs {{price}}',
+        price: 'Gewone prijs {{price}}',
+        title: 'Prijsgeschiedenis',
     },
     problems: {
         aField: 'een veld',
