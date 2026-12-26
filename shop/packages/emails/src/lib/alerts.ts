@@ -82,6 +82,7 @@ const dueOrder = {
     state: z.enum(OrderState),
     pickup: ChosenTime,
     minutes: z.int().nonnegative(),
+    toCollectCents: Cents,
 };
 const outside = { ...aboutOrder, amountCents: Cents, day: Day };
 const stock = { dish: MailDish, left: z.int().nonnegative() };

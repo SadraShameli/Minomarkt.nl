@@ -8,7 +8,7 @@ import { SplitTitle } from '~/components/motion/split-title';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import type { OrderAround } from '~/features/order';
+import { differenceText, type OrderAround } from '~/features/order';
 import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
@@ -48,6 +48,7 @@ function RecentOrder({
     readonly around: OrderAround;
     readonly order: OrderView;
 }) {
+    const difference = differenceText(order);
     const photos = photosOf(order).slice(0, MOST_PHOTOS);
 
     return (
@@ -85,6 +86,9 @@ function RecentOrder({
                         stateLabel(order, around),
                     ]}
                 />
+                {difference !== null && (
+                    <strong className="block">{difference}</strong>
+                )}
             </p>
             <div className="col-start-2 flex items-center justify-between self-end min-[1181px]:mt-auto min-[1181px]:self-auto">
                 <strong className="text-[20px] font-extrabold tracking-[-0.02em] max-[350px]:text-[17px] desktop:text-[28px]">

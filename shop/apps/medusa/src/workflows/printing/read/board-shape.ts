@@ -1,5 +1,10 @@
 import { PrintingSettings } from '@minomarkt/shared/settings/printing';
-import { Cents, Id, Moment } from '@minomarkt/shared/shapes/basics';
+import {
+    Cents,
+    Id,
+    Moment,
+    SignedCents,
+} from '@minomarkt/shared/shapes/basics';
 import { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import {
     JobState,
@@ -25,6 +30,8 @@ export const PrintedOrder = z.object({
     number: z.string(),
     customerName: z.string(),
     totalCents: Cents,
+    openCents: SignedCents,
+    toCollectCents: Cents,
     state: z.enum(OrderState),
     payState: z.enum(PayState),
     way: z.enum(WayToPay),

@@ -223,7 +223,11 @@ function useColumns(selection: Selection) {
         ),
         show('name', ({ name }) => name || t('order.erased')),
         show('state', ({ state }) => <StateBadge state={state} />),
-        show('payState', ({ payState }) => t(`payStates.${payState}`)),
+        show('payState', ({ payState, toCollectCents }) =>
+            toCollectCents > 0 && payState !== PayState.ToPay
+                ? t('board.toCollect', { amount: amountText(toCollectCents) })
+                : t(`payStates.${payState}`),
+        ),
         show('total', ({ totalCents }) => amountText(totalCents)),
         show('note', ({ customerNote, hasStaffNote }) =>
             hasStaffNote || customerNote !== '' ? (

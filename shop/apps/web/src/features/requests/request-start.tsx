@@ -102,6 +102,7 @@ export function RequestStart({ anchor, beat, title }: RequestStartProps) {
             <Button
                 className="max-desktop:w-full narrow:col-span-full"
                 type="submit"
+                variant="dark"
             >
                 {title}
             </Button>
