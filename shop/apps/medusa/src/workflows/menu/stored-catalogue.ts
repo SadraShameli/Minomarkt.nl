@@ -11,7 +11,7 @@ import type { VatClass } from '@minomarkt/shared/values/order';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { HiddenProduct } from '../../lib/hidden-products.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '../../lib/hidden-products.ts';
 import { CHOICES_MODULE } from '../../modules/choices/index.ts';
 import type { ChoiceGroup } from '../../modules/choices/models/choice-group.ts';
 import type { Choice } from '../../modules/choices/models/choice.ts';
@@ -29,7 +29,6 @@ import type { PackagesService } from '../../modules/packages/service.ts';
 import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
 import type { ReviewsService } from '../../modules/reviews/service.ts';
 import { readVatClasses } from '../catalogue/require-vat-rate.ts';
-import { PACKAGE_TYPE } from '../catalogue/subjects.ts';
 import {
     type PriceOfVariant,
     type PriceRow,
