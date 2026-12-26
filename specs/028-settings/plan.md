@@ -390,7 +390,7 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 | legal texts | `content:legal`, in the site's container | Puts the texts of the privacy and cookie page in place when they are not there; the old text stays as a version |
 | points correction | `points correct customer= points= reason= [reference=]` | P21, `correct-points` |
 | expiry and figures | `points expire`, `points figures [days=]` | P21, `expire-points`; P19, `readPointsFigures` |
-| all mails as a test | `mails list`, `mails send to= [only=] [order=]`, `mails export` | P20's file `scripts/shop/mails.ts`. Only to an address of a staff member |
+| all mails as a test | `mails list`, `mails send to= [only=] [order=]`, `mails sms to= [only=]`: one SMS, owner only, `mails export` | P20's file `scripts/shop/mails.ts`. A mail only to an address of a staff member |
 | newsletter signups and template | `newsletter signups [id=] [retry]`, `newsletter template [export]` | P22, `send-signup`, `prepare-template` |
 | stock of choices | `choices stock [order=]` | P10, `check-choice-stock` |
 | orders | `orders today [state=]`, `orders open` | P16, `readBoard` |
