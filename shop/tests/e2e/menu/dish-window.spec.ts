@@ -240,7 +240,11 @@ test.describe('panels on a phone', () => {
     }
 });
 
-test('the back button closes the search', async ({ page }) => {
+test('the back button closes the search on a phone', async ({
+    page,
+    viewport,
+}) => {
+    test.skip((viewport?.width ?? 0) >= PHONE_WIDTH, 'Only on a phone.');
     await page.goto('/');
     await page.goto(dishPage('pizza-kompas'));
     const field = page.getByRole('banner').getByRole('combobox');
