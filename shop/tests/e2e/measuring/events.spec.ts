@@ -144,7 +144,6 @@ const MOMENTS: Readonly<
     [BrowserEventName.CheckoutRejected]: async ({ page }) => {
         await useCoupon(page, COUPON_OF_OTHERS);
         const main = await fillCheckout(page);
-        await main.getByLabel('E-mailadres').fill('gast@example.test');
         await main.getByRole('radio', { name: 'Contant bij afhalen' }).click();
         await main.getByRole('checkbox', { name: /^Ik begrijp/ }).click();
         await main
