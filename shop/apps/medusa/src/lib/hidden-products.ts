@@ -1,3 +1,5 @@
+export const PACKAGE_TYPE = 'pakket';
+
 export const HiddenProduct = {
     Choices: 'keuzes',
     Deposit: 'statiegeld',

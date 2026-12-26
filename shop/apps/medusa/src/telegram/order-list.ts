@@ -1,0 +1,104 @@
+import {
+    ButtonKind,
+    ScreenCode,
+    writeButton,
+} from '@minomarkt/emails/chat/buttons';
+import {
+    shortDayText,
+    shortMomentText,
+    Sign,
+    STATE_SIGNS,
+} from '@minomarkt/emails/chat/texts';
+import { amountText } from '@minomarkt/emails/lib/dutch';
+import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
+import type { OrderInShort } from '@minomarkt/shared/shapes/order';
+
+import { OPEN_STATES } from '../workflows/staff-orders/read/board.ts';
+import { AskedKind } from './access.ts';
+import type { ShopContext } from './context.ts';
+import type { ScreenButton } from './screen.ts';
+
+const BETWEEN = ' · ';
+const NUMBERED = /^#?(\d{1,9})(?:\s+([\s\S]+))?$/;
+
+export interface NumberedWords {
+    readonly number: string;
+    readonly rest: string;
+}
+
+export function toScreen(
+    code: ScreenCode,
+    text: string,
+    subject = '',
+    page = 1,
+): ScreenButton {
+    return {
+        data: writeButton({ code, kind: ButtonKind.Screen, page, subject }),
+        text,
+    };
+}
+
+export function wordsOf({ shop: { asked } }: ShopContext): string {
+    return asked.kind === AskedKind.Command ? asked.words : '';
+}
+
+export function readNumbered(words: string): NumberedWords | null {
+    const found = NUMBERED.exec(words.trim());
+    return found?.[1]
+        ? { number: found[1], rest: found[2]?.trim() ?? '' }
+        : null;
+}
+
+export function countText(count: number): string {
+    return count === 1 ? '1 bestelling' : `${count} bestellingen`;
+}
+
+function shortName(name: string): string {
+    const [first = '', ...others] = name.split(' ');
+    const last = others.at(-1);
+    return last ? `${first} ${[...last][0]}.` : first;
+}
+
+export function orderListLine({
+    customerNote,
+    hasStaffNote,
+    name,
+    number,
+    pickup,
+    placedAt,
+    state,
+    totalCents,
+}: OrderInShort): string {
+    const isOpen = OPEN_STATES.includes(state);
+    const line = [
+        `${STATE_SIGNS[state]} #${number}`,
+        ...(pickup === null
+            ? [
+                  `Besteld op ${shortMomentText(placedAt)}`,
+                  'Geen afhaaltijd bekend',
+              ]
+            : [`Afhalen ${shortDayText(pickup.day)} ${pickup.start}`]),
+        ORDER_STATE_NAMES[state],
+        isOpen ? shortName(name) : '',
+        amountText(totalCents),
+    ]
+        .filter(Boolean)
+        .join(BETWEEN);
+    return customerNote !== '' || hasStaffNote ? `${line} ${Sign.Note}` : line;
+}
+
+export function orderButton(
+    { number, state }: Pick<OrderInShort, 'number' | 'state'>,
+    code: ScreenCode = ScreenCode.Order,
+): ScreenButton {
+    return toScreen(code, `${STATE_SIGNS[state]} ${number}`, number);
+}
+
+export function brokenLines(
+    broken: readonly { readonly number: string }[],
+): string[] {
+    return broken.map(
+        ({ number }) =>
+            `${Sign.Warning} Bestelling #${number} kan niet worden getoond.`,
+    );
+}

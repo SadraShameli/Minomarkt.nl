@@ -158,7 +158,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055
   - Waits for: P06-T017
   - Done when: `bun run local` shows a filled Payload, and loading twice gives the same
-- [ ] **P06-T024** [P] Write the browser tests for sign-in and rights.
+- [x] **P06-T024** [P] Write the browser tests for sign-in and rights.
   - Files: `tests/e2e/content/{sign-in,rights}.spec.ts`
   - Holds: scenarios 1 to 6; every address of Payload asked without a session, as staff and as owner; a request from another origin
   - Lines: FR-055, FR-070

@@ -201,6 +201,65 @@ const photos = {
     search: 'Zoek op naam',
 };
 
+const staff = {
+    add: 'Medewerker uitnodigen',
+    change: 'Aanpassen',
+    columns: {
+        lastSignIn: 'Laatst ingelogd',
+        name: 'Naam',
+        role: 'Rol',
+        secondStep: 'Tweede stap',
+        state: 'Status',
+        telegram: 'Telegram',
+    },
+    confirmEmail: {
+        button: 'E-mailadres bevestigen',
+        done: 'Je nieuwe e-mailadres telt vanaf nu. Gebruik het de volgende keer dat je inlogt.',
+        explanation: 'Bevestig dat je dit e-mailadres wilt gebruiken om in te loggen.',
+        missing: 'Deze link klopt niet. Vraag de eigenaar om je adres opnieuw in te vullen.',
+        title: 'Nieuw e-mailadres',
+    },
+    failed: 'De medewerkers kunnen nu niet worden gelezen. Probeer het zo nog eens.',
+    fields: {
+        email: {
+            fault: 'Dit e-mailadres klopt niet of is al in gebruik.',
+            label: 'E-mailadres',
+        },
+        name: { label: 'Naam' },
+        on: { hint: 'Uit betekent: niet meer inloggen.', label: 'Kan inloggen' },
+        role: { label: 'Rol' },
+        telegramNumbers: {
+            fault: 'Een nummer bestaat alleen uit cijfers en hoort bij één persoon.',
+            hint: 'Stuur de bot een privébericht. Hij antwoordt met je nummer. Meer nummers? Zet er een komma tussen.',
+            label: 'Telegram-nummers',
+        },
+    },
+    invitation: {
+        ended: 'Uitnodiging verlopen',
+        link: 'Komt de mail niet aan? Kopieer deze link. Je ziet hem maar één keer.',
+        mailFailed: 'De mail is niet aangekomen',
+        mailWaits: 'De mail wacht nog',
+        open: 'Uitgenodigd tot {{time}}',
+    },
+    lastOwner: 'De laatste eigenaar blijft altijd eigenaar. Jezelf kun je niet uitzetten of verwijderen.',
+    never: 'Nog nooit',
+    no: 'Nee',
+    off: 'Uit',
+    on: 'Aan',
+    openPage: 'Medewerkers openen',
+    roles: { owner: 'Eigenaar', staff: 'Medewerker' },
+    save: 'Opslaan',
+    title: 'Medewerkers',
+    waitsForEmail: 'Er is een mail gestuurd naar het nieuwe adres. Het telt na bevestiging.',
+    work: {
+        invite: 'Nieuwe uitnodiging sturen',
+        passwordLink: 'Link voor nieuw wachtwoord sturen',
+        remove: 'Verwijderen',
+        secondStep: 'Tweede stap opnieuw instellen',
+    },
+    yes: 'Ja',
+};
+
 const versions = {
     empty: 'leeg',
     explanation:
@@ -231,6 +290,7 @@ export const settings = {
     page,
     photos,
     results: RESULT_NAMES,
+    staff,
     system,
     versions,
 };

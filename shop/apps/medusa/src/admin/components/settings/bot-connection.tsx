@@ -6,7 +6,9 @@ import { z } from 'zod';
 import { askShop } from '../access/ask-shop.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 
-const STATUS_KEY = ['shop', 'bots'] as const;
+export const BOTS_KEY = ['shop', 'bots'] as const;
+
+const STATUS_KEY = [...BOTS_KEY, 'status'] as const;
 
 const Bots = z.object({
     status: z.object({

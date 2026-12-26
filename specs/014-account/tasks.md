@@ -44,7 +44,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Passwords, FR-028
   - Waits for: P14-T001, P14-T003
   - Done when: scenarios 1.4 and 1.5 have tests, and a crash after saving the new hash leaves an account that opens with the same password
-- [ ] **P14-T007** Make signing in with Google, connecting and disconnecting.
+- [x] **P14-T007** Make signing in with Google, connecting and disconnecting.
   - Files: `apps/medusa/src/workflows/account/google.ts`, `google.test.ts`, `apps/medusa/src/api/store/shop/account/google/start/route.ts`, `google/finish/route.ts`, `google/disconnect/route.ts`
   - Holds: `sign-in-with-google`, `connect-google` and `disconnect-google`; Medusa's provider and `validateAuthCallbackWorkflow`; the purpose (sign in or connect) stays with the state; our own fixed return address; the rules for a confirmed and an unconfirmed address; a Google account of somebody else is refused; the limit; every fault as one of our codes; before going to Google it asks `mayLeave("google-sign-in")`, which the mode `test` allows
   - Lines: FR-028
@@ -62,7 +62,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028
   - Waits for: P14-T003, P14-T004, P14-T008
   - Done when: the six scenarios of story 3 have tests
-- [ ] **P14-T010** Write the rules for the addresses of this part.
+- [x] **P14-T010** Write the rules for the addresses of this part.
   - Files: `apps/medusa/src/api/rules/account.ts` (made empty by P03), `account.test.ts`
   - Holds: per address: method, whether it needs `requireCustomer`, and its limit by name from `packages/shared`
   - Lines: FR-028, FR-029
@@ -229,7 +229,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T017, P14-T029
   - Done when: yes, no, leaving without an answer and a refusal can be seen; after "no" the hearts, orders and other choices are unchanged and no dish warns
-- [ ] **P14-T036** [P] Keep the old account addresses working.
+- [x] **P14-T036** [P] Keep the old account addresses working.
   - Files: `apps/web/src/app/(site)/account/orders/route.ts`, `apps/web/src/app/(site)/account/lost-password/route.ts`, `apps/web/src/app/(site)/account/view-order/[number]/route.ts`, `apps/web/src/app/(site)/account/edit-account/route.ts`, `apps/web/src/app/(site)/account/edit-address/[[...kind]]/route.ts`, `apps/web/src/app/(site)/account/customer-logout/page.tsx`, `apps/web/src/app/wp-admin/admin-post.php/route.ts`, `apps/web/src/features/account/frame/old-addresses.ts`, `old-addresses.test.ts`
   - Holds: one permanent step to `/account/wachtwoord-vergeten/` with its parameters, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/` and `/account/adres/`; signing out only after a press; `admin-post.php` answers only `action=mino_reorder` with number and key, which goes to `/account/opnieuw/`, and gives 404 for everything else
   - Lines: FR-029

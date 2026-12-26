@@ -11,6 +11,7 @@ export const StaffMember = model
         name: model.text(),
         on: model.boolean().default(true),
         sessions_valid_after: model.dateTime().nullable(),
+        last_sign_in_at: model.dateTime().nullable(),
         removed_at: model.dateTime().nullable(),
         accounts: model.hasMany(() => StaffAccount, {
             mappedBy: 'staff_member',

@@ -245,6 +245,11 @@ export const ALERT_VALUES = {
         alert: z.literal(AlertKind.PreorderNoLimit),
         ...dishCheck,
     }),
+    [AlertKind.PublishRefused]: z.object({
+        alert: z.literal(AlertKind.PublishRefused),
+        ...dishCheck,
+        reason: z.string(),
+    }),
     [AlertKind.KeysUnreadable]: z.object({
         alert: z.literal(AlertKind.KeysUnreadable),
         service: z.enum(KeyedService),
@@ -339,6 +344,7 @@ export const ALERT_MAILS = {
     [AlertKind.ChatRenumbered]: MessageKind.ShopTelegram,
     [AlertKind.DishNoVat]: MessageKind.ShopSetupProblem,
     [AlertKind.PreorderNoLimit]: MessageKind.ShopSetupProblem,
+    [AlertKind.PublishRefused]: MessageKind.ShopSetupProblem,
     [AlertKind.KeysUnreadable]: MessageKind.ShopSetupProblem,
     [AlertKind.MailboxConfirm]: MessageKind.ShopMailboxConfirm,
     [AlertKind.MailboxChanged]: MessageKind.ShopMailboxChanged,

@@ -27,6 +27,7 @@ export const CatalogueWork = {
     RestoreVersion: 'restore-version',
     SaveDish: 'save-dish',
     SaveGroup: 'save-choice-group',
+    SavePackage: 'save-package',
     SaveTerm: 'save-term',
 } as const;
 

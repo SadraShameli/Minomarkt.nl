@@ -16,11 +16,9 @@ const CASES = Object.values(DESIGNS).flatMap((design) =>
 describe('Surface', () => {
     it.each(CASES)(
         'gives $name its own size on $theme ground',
-        ({ design: { format, screens }, theme }) => {
+        ({ design: { format }, theme }) => {
             const { container } = render(
-                <Surface format={format} theme={theme}>
-                    {screens()[0]?.content}
-                </Surface>,
+                <Surface format={format} theme={theme} />,
             );
             const surface = container.firstElementChild as HTMLElement;
             expect(surface.style.width).toBe(`${format.widthPx}px`);

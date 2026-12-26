@@ -85,6 +85,7 @@ export async function requireSameVersion(
     throwProblem(ProblemCode.ChangedMeanwhile, {
         at: last ? new Date(last.saved_at).toISOString() : null,
         person: people.get(last?.person ?? '')?.name ?? null,
+        start: null,
         state: null,
     });
 }
