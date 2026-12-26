@@ -119,7 +119,7 @@ describe('choosing terms', () => {
 
 describe('choosing photos', () => {
     function show(photos: Parameters<typeof PhotoChoice>[0]['photos']) {
-        showWithShop(
+        return showWithShop(
             <PhotoChoice onChange={onChange} photos={photos} />,
             (address: string) =>
                 address.startsWith('/admin/shop/photos')
