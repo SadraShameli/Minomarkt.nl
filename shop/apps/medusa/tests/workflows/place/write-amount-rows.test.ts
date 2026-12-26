@@ -1,4 +1,5 @@
 import {
+    type AmountsInput,
     changeAmounts,
     type LedgerRow,
     moveAmounts,
@@ -8,7 +9,6 @@ import {
     sumPerRate,
 } from '@minomarkt/money';
 import type {
-    Amounts,
     LineAmounts,
     RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
@@ -24,17 +24,17 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+    cart,
     order,
-    RULES,
 } from '../../../../../packages/money/tests/examples.ts';
 import { subtractColumns } from '../../../../../packages/money/src/columns.ts';
 import {
+    afterChange,
     afterRefund,
     ledger,
     ordered,
     PATH_DISH,
     PATH_ORDER,
-    pathAmounts,
 } from '../../../../../packages/money/tests/orders.ts';
 import {
     addUpMoney,
@@ -57,10 +57,10 @@ type Money = readonly [
     openCents: number,
 ];
 
-const ONE_MORE_SOUP = pathAmounts(PATH_DISH, order('soup', 2));
-const WITHOUT_SOUP = pathAmounts(PATH_DISH);
-const WITHOUT_DISH = pathAmounts(order('soup'));
-const NOTHING_LEFT = pathAmounts();
+const ONE_MORE_SOUP = cart([PATH_DISH, order('soup', 2)]);
+const WITHOUT_SOUP = cart([PATH_DISH]);
+const WITHOUT_DISH = cart([order('soup')]);
+const NOTHING_LEFT = cart([]);
 const SOUP: RefundTarget = {
     what: 'lines',
     lines: [{ lineId: 'soup', pieces: 1 }],
@@ -162,23 +162,13 @@ class PathOrder {
         this.#book(AmountRowKind.Sale, oppositeRows(reversed));
     }
 
-    change(newAmounts: Amounts): void {
+    change(newOrder: AmountsInput): void {
         const { amounts, rows } = changeAmounts({
             lines: this.lines,
-            newAmounts,
-            points: RULES,
+            packages: [],
+            newOrder,
         });
-        const before = this.lines;
-        this.lines = ordered(amounts).map((line) => {
-            const old = before.find(({ lineId }) => lineId === line.lineId);
-            return old === undefined
-                ? line
-                : {
-                      ...line,
-                      refunded: old.refunded,
-                      refundedPieces: old.refundedPieces,
-                  };
-        });
+        this.lines = afterChange(this.lines, amounts, newOrder.lines);
         if (this.rows.length > 0) {
             this.#book(AmountRowKind.Change, rows);
         }
