@@ -30,6 +30,7 @@ export const access = {
         not_allowed: 'Dit mag je niet doen.',
         not_found: 'Dit bestaat niet meer.',
         not_possible_now: 'Dit kan nu niet meer. Ververs de pagina.',
+        points_too_few: 'Zo komt het saldo onder nul.',
         second_step_needed: 'Stel eerst tweestapsverificatie in op je profiel.',
         still_used: 'Dit is al in gebruik bij {{names}}.',
         too_many_attempts:

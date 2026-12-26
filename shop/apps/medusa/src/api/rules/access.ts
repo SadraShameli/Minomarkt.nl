@@ -12,6 +12,7 @@ export const access: PartRules = {
         {
             roles: EVERYONE,
             widgets: hide(
+                'nav-child:/customers:/customer-groups',
                 'nav-child:/orders:/draft-orders',
                 'nav-child:/products:/collections',
                 'nav-child:/promotions:/campaigns',
@@ -24,7 +25,6 @@ export const access: PartRules = {
                 'core:nav:/inhoud',
                 'core:nav:/price-lists',
                 'core:nav:/promotions',
-                'nav-child:/customers:/customer-groups',
             ),
             zone: 'sidebar',
         },
@@ -55,11 +55,6 @@ export const access: PartRules = {
                 'core:settings-nav:/settings/workflows',
             ),
             zone: 'settings.sidebar',
-        },
-        {
-            roles: [Role.Staff],
-            widgets: hide('core:CustomerGroupSection'),
-            zone: 'customer.details',
         },
         {
             roles: EVERYONE,

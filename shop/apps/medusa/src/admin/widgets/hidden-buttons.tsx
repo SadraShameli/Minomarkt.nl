@@ -2,6 +2,7 @@ import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { useTranslation } from 'react-i18next';
 
 const CLOSED_PAGES = [
+    '/customers/create',
     '/customers/export',
     '/inventory/create',
     '/inventory/export',

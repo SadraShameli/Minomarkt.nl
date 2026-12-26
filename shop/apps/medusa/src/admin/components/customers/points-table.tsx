@@ -36,7 +36,9 @@ export function PointsTable({
                 <Table.Body>
                     {entries.map((entry) => (
                         <Table.Row key={entry.id}>
-                            <Table.Cell>{momentText(entry.at)}</Table.Cell>
+                            <Table.Cell className="whitespace-nowrap">
+                                {momentText(entry.at)}
+                            </Table.Cell>
                             <Table.Cell>
                                 {t(`points.kinds.${entry.kind}`)}
                                 {entry.state !== 'final' &&

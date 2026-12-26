@@ -13,6 +13,7 @@ import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Fault, Line } from '../../../components/customers/block.tsx';
+import { CALM_WHEN_WRONG } from '../../../components/settings/field-frame.tsx';
 import { CUSTOMERS_KEY } from '../../../lib/customers/api.ts';
 import {
     type DataPreview,
@@ -281,6 +282,7 @@ export function PersonDataTab() {
                         <Input
                             aria-invalid={data?.isWrong}
                             autoComplete="off"
+                            className={CALM_WHEN_WRONG}
                             id={field}
                             onChange={({ target }) => setTyped(target.value)}
                             value={typed}

@@ -6,6 +6,7 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { pointsText } from '../../lib/count-text.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import {
     askConfirmation,
@@ -40,11 +41,11 @@ export interface ClaimedOrder {
     readonly customerId: string;
 }
 
-function pointsText({ pendingPoints, points }: PointsOfClaim): string {
+function claimText({ pendingPoints, points }: PointsOfClaim): string {
     if (points === 0 && pendingPoints === 0) {
         return 'Er komen geen punten bij.';
     }
-    return `Er komen ${points} punten bij, en ${pendingPoints} punten in wacht.`;
+    return `Erbij: ${pointsText(points)}, en ${pointsText(pendingPoints)} in wacht.`;
 }
 
 async function ask(
@@ -80,7 +81,7 @@ async function ask(
         { customerId, orderId },
         [
             `Bestelling #${record.visible_number} komt op het account van ${account.name || account.email} (${account.email}).`,
-            pointsText(points),
+            claimText(points),
             'Controleer eerst of deze bestelling echt van deze klant is.',
         ],
         { subject: customerId },

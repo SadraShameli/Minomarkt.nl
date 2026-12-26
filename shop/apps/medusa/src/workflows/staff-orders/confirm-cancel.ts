@@ -32,6 +32,7 @@ import {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
+import { pointsText } from '../../lib/count-text.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { readLastChange } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -257,7 +258,7 @@ async function linesOfOne(
         backText(facts),
         ...(pointsGivenBack === 0
             ? []
-            : [`De klant krijgt ${pointsGivenBack} punten terug.`]),
+            : [`De klant krijgt ${pointsText(pointsGivenBack)} terug.`]),
         ...(isWaiting || amounts.coupons.length === 0
             ? []
             : ['De kortingscode kan opnieuw worden gebruikt.']),
