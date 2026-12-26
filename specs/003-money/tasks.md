@@ -53,7 +53,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T001
   - **Done when**: the tests have both clock changes and the hour that comes twice
 
-- [ ] **P02-T004** [P] (A) Settings with their start values
+- [x] **P02-T004** [P] (A) Settings with their start values
   - **Files**: `packages/shared/src/settings/company.ts`, `hours.ts`, `restaurant.ts`, `ordering.ts`, `pickup.ts`, `points.ts`, `welcome.ts`, `reviews.ts`, `newsletter.ts`, `messages.ts`, `telegram.ts`, `printing.ts`, `google.ts`, `search.ts`, `errors.ts`, `keys.ts`, `running.ts`, `groups.ts`, `settings.test.ts`, all in `settings/`
   - **Lines**: Paying, Mollie, Order limits, VAT, Deposit
   - **Rules**: M10
@@ -69,7 +69,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T002
   - **Done when**: every branch of today's `OptionValidator` has a test
 
-- [ ] **P02-T006** [P] (B) Tables for dishes, choices and packages
+- [x] **P02-T006** [P] (B) Tables for dishes, choices and packages
   - **Files**: `medusa/modules/dish/`, `medusa/modules/choices/`, `medusa/modules/packages/`, each with `models/`, `migrations/`, `service.ts`, `index.ts`
   - **Lines**: FR-013, FR-053
   - **Rules**: M10, M19
@@ -77,7 +77,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T001, P01-T005
   - **Done when**: every field of data-model.md is there, with an index for each way it is looked up
 
-- [ ] **P02-T007** [P] (B) Tables for pickup, coupons and points
+- [x] **P02-T007** [P] (B) Tables for pickup, coupons and points
   - **Files**: `medusa/modules/pickup/models/`, `pickup/migrations/`, `pickup/index.ts`, `medusa/modules/pickup/service.ts`, `medusa/modules/coupons/models/`, `coupons/migrations/`, `coupons/index.ts`, `medusa/modules/coupons/service.ts`, `medusa/modules/points/models/`, `points/migrations/`, `points/index.ts`, `medusa/modules/points/service.ts`
   - **Lines**: FR-012
   - **Rules**: M14, M15
@@ -85,7 +85,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T001, P01-T005
   - **Done when**: the database itself refuses a second active booking for one cart
 
-- [ ] **P02-T008** [P] (B) Tables for orders, payments and the ledger
+- [x] **P02-T008** [P] (B) Tables for orders, payments and the ledger
   - **Files**: `medusa/modules/orders/`, `medusa/modules/payments/models/`, `payments/migrations/`, `payments/service.ts`, `payments/index.ts`, `medusa/modules/ledger/models/`, `ledger/migrations/`, `ledger/index.ts`, `medusa/modules/ledger/service.ts`
   - **Lines**: FR-024, FR-027, FR-050, FR-053
   - **Rules**: M1, M8

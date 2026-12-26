@@ -6,7 +6,7 @@ The lead does this part. Scripts, copies and reports stand in the private folder
 
 ## Ground
 
-- [ ] **P30-T001** [P] Prepare the private folder and the invented old shop.
+- [x] **P30-T001** [P] Prepare the private folder and the invented old shop.
   - Files: private `copy/`, `write/run`, `export/run`
   - Holds: the examples of the try-out read again; the invented shop made larger with every kind of the plan's table: folders, all blocks, package orders, both VAT rates, open orders, refusals, prints, staff log
   - Lines: FR-075
