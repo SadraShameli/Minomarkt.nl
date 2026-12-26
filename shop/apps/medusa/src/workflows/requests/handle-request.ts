@@ -419,11 +419,10 @@ async function carryOut(
 async function handleAndLog(
     scope: MedusaContainer,
     input: HandleRequestInput,
-): Promise<ProblemCode | null> {
+): Promise<void> {
     const { action, channel, person, requestId: subject } = input;
     try {
         await carryOut(scope, input);
-        return null;
     } catch (error) {
         const problem = readProblem(error)?.code;
         const entry = {
@@ -432,16 +431,14 @@ async function handleAndLog(
             details: { action, problem },
             subject,
         } as const;
-        if (problem !== undefined) {
-            await writeRefused(scope, actorOf(person), entry);
-            return problem;
-        }
-        await writeLog(scope, {
-            ...entry,
-            key: randomUUID(),
-            person: actorOf(person),
-            result: ActionResult.Failed,
-        });
+        await (problem === undefined
+            ? writeLog(scope, {
+                  ...entry,
+                  key: randomUUID(),
+                  person: actorOf(person),
+                  result: ActionResult.Failed,
+              })
+            : writeRefused(scope, actorOf(person), entry));
         throw error;
     }
 }
@@ -516,17 +513,21 @@ export async function handleConfirmed(
     const changed: string[] = [];
     const skipped: { id: string; problem: ProblemCode }[] = [];
     for (const { id, revision } of requests) {
-        const problem = await handleAndLog(scope, {
-            action,
-            assignTo,
-            channel,
-            person,
-            requestId: id,
-            revision,
-        });
-        if (problem === null) {
+        try {
+            await handleAndLog(scope, {
+                action,
+                assignTo,
+                channel,
+                person,
+                requestId: id,
+                revision,
+            });
             changed.push(id);
-        } else {
+        } catch (error) {
+            const problem = readProblem(error)?.code;
+            if (!isMany || problem === undefined) {
+                throw error;
+            }
             skipped.push({ id, problem });
         }
     }

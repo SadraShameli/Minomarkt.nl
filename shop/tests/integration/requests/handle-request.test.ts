@@ -30,6 +30,7 @@ let requests: RequestsService;
 let people: PeopleService;
 let staff: StaffService;
 let owner: StaffPerson;
+let otherOwner: StaffPerson;
 let helperId: string;
 let removedId: string;
 
@@ -57,10 +58,14 @@ async function problemOf(work: Promise<unknown>) {
 async function ask(
     action: RequestAction,
     ids: readonly string[],
-    { assignTo = null as string | null, revision = 1 } = {},
+    {
+        assignTo = null as string | null,
+        person = owner,
+        revision = 1,
+    } = {},
 ): Promise<string> {
     const problem = await problemOf(
-        askToHandle(shop.scope, owner, {
+        askToHandle(shop.scope, person, {
             action,
             assignTo,
             isMany: ids.length > 1,
@@ -73,8 +78,8 @@ async function ask(
     return problem.values.code;
 }
 
-function confirm(code: string, id: string | null) {
-    return handleConfirmed(shop.scope, owner, Channel.Dashboard, code, id);
+function confirm(code: string, id: string | null, person = owner) {
+    return handleConfirmed(shop.scope, person, Channel.Dashboard, code, id);
 }
 
 async function handle(
@@ -82,8 +87,8 @@ async function handle(
     id: string,
     options?: Parameters<typeof ask>[2],
 ) {
-    const { skipped } = await confirm(await ask(action, [id], options), id);
-    return skipped[0]?.problem ?? null;
+    const code = await ask(action, [id], options);
+    return (await problemOf(confirm(code, id)))?.code ?? null;
 }
 
 beforeAll(async () => {
@@ -91,12 +96,15 @@ beforeAll(async () => {
     requests = shop.scope.resolve(REQUESTS_MODULE);
     people = shop.scope.resolve(PEOPLE_MODULE);
     staff = shop.scope.resolve(STAFF_MODULE);
-    const [member, helper, removed] = await staff.createStaffMembers(
-        ['owner', 'helper', 'removed'].map((name) => ({
+    const [member, helper, removed, other] = await staff.createStaffMembers(
+        ['owner', 'helper', 'removed', 'other'].map((name) => ({
             email: `${name}@example.test`,
             name,
             removed_at: name === 'removed' ? new Date() : null,
-            role: name === 'owner' ? Role.Owner : Role.Staff,
+            role:
+                name === 'owner' || name === 'other'
+                    ? Role.Owner
+                    : Role.Staff,
         })),
     );
     owner = {
@@ -108,6 +116,7 @@ beforeAll(async () => {
         telegramNumbers: [],
         userId: null,
     };
+    otherOwner = { ...owner, id: other?.id ?? '', name: 'other' };
     helperId = helper?.id ?? '';
     removedId = removed?.id ?? '';
 });
@@ -148,22 +157,32 @@ describe('handling a request', () => {
         expect(row?.closed_at).toBeInstanceOf(Date);
     });
 
-    it('refuses an old revision, and one of two people at once', async () => {
+    it('tells the second of two owners what the first one did', async () => {
         const id = await add();
-        const codes = [
-            await ask(RequestAction.Close, [id]),
-            await ask(RequestAction.Trash, [id]),
-        ];
-        const answers = await Promise.allSettled(
-            codes.map((code) => confirm(code, id)),
-        );
-        const problems = answers.flatMap((answer) =>
-            answer.status === 'fulfilled'
-                ? answer.value.skipped.map(({ problem }) => problem)
-                : [readProblem(answer.reason)?.code],
-        );
-        expect(problems).toHaveLength(1);
+        const first = await ask(RequestAction.Close, [id]);
+        const second = await ask(RequestAction.Trash, [id], {
+            person: otherOwner,
+        });
+        const answers = await Promise.all([
+            problemOf(confirm(first, id)),
+            problemOf(confirm(second, id, otherOwner)),
+        ]);
+        const refused = answers.filter((answer) => answer !== null);
+        expect(refused).toHaveLength(1);
+        expect(refused[0]).toMatchObject({
+            code: ProblemCode.ChangedMeanwhile,
+            values: { at: expect.any(String), person: expect.any(String) },
+        });
         expect((await read(id))?.revision).toBe(2);
+    });
+
+    it('refuses an old revision', async () => {
+        const id = await add();
+        await handle(RequestAction.Close, id);
+        expect(await handle(RequestAction.Trash, id)).toBe(
+            ProblemCode.ChangedMeanwhile,
+        );
+        expect((await read(id))?.box).toBe(RequestBox.Active);
     });
 
     it('assigns nothing to somebody without access', async () => {
