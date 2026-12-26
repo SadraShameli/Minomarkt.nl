@@ -126,6 +126,17 @@ test('the script turns the link into a button, without a jump', async ({
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 
+    test('the magnifier goes to the search page', async ({ page }) => {
+        await page.goto('/contact/');
+        const link = page
+            .getByRole('banner')
+            .getByRole('link', { exact: true, name: 'Zoeken' });
+        await expect(link).not.toHaveAttribute('aria-expanded');
+        await link.click();
+        await expect(page).toHaveURL(/\/\?s=$/);
+        await expect(page.locator('main input[name=s]')).toBeVisible();
+    });
+
     test('a main item goes to its page', async ({ page }) => {
         const { header, item } = partsOf(page);
         const link = header

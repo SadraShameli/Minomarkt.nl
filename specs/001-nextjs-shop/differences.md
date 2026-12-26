@@ -66,6 +66,7 @@ These sentences are not in the shop today.
 | --- | --- |
 | Everyone may have to sign in once more after the switch. Passwords stay the same | The new shop cannot take over open sessions |
 | A cart that is open on the evening of the switch may be lost | Accounts, orders and saved dishes do move; open carts cannot |
+| In a browser without scripts, buttons that need a script are left out, such as "Menu" on a phone and "Bestellen" on a card. The magnifier and the main menu lead to their page | Today those buttons stand there and do nothing. The page of a dish, the order bar and the links at the bottom still work |
 | Signing in and a new password go by email address only, no longer by user name | New accounts have no user name |
 | Staff who ask for a new password on the site get no mail there, unless they are also a customer | The dashboard has its own link for a new password |
 | The mail that welcomes a new customer always goes out | Today it is left out once the 30 account mails of the day are used |
