@@ -1,0 +1,359 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import {
+    describeApplications,
+    missingSettings,
+    Place,
+    Program,
+    secondDomainRedirect,
+    STAFF_PATHS,
+    StepCommand,
+    swarmFields,
+    wantedSettings,
+} from '../../../infra/release/applications.ts';
+import { makeApplications } from '../../../infra/release/make-applications.ts';
+import { PretendDokploy } from './pretend-dokploy.ts';
+
+const COMMIT = 'a'.repeat(40);
+const CONTRACT = resolve(
+    import.meta.dirname,
+    '../../../../specs/001-nextjs-shop/contracts/machine-addresses.md',
+);
+
+const ADDRESSES: Readonly<Record<string, string>> = {
+    DASHBOARD_ADDRESS: 'https://staff.example.test',
+    SECOND_ADDRESS: 'https://second.example.test',
+    SHOP_MODE: 'test',
+    SITE_ADDRESS: 'https://shop.example.test',
+};
+
+function fillIn(place: Place): string {
+    return wantedSettings(describeApplications(place))
+        .map((name) => `${name}=${ADDRESSES[name] ?? 'invented'}`)
+        .join('\n');
+}
+
+function describeOne(program: Program) {
+    const found = describeApplications(Place.Live).find(
+        (application) => application.program === program,
+    );
+    if (found === undefined) {
+        throw new Error(`${program} is not in the list`);
+    }
+    return { found, swarm: swarmFields(Place.Live, found) };
+}
+
+function passesProxy(path: string): boolean {
+    return STAFF_PATHS.some((prefix) => path.startsWith(prefix));
+}
+
+let dokploy: PretendDokploy;
+
+beforeEach(() => {
+    dokploy = new PretendDokploy();
+    dokploy.environment = fillIn(Place.Live);
+});
+
+function make(place: Place = Place.Live): Promise<void> {
+    return makeApplications({
+        commit: COMMIT,
+        dokploy: dokploy.client,
+        environmentId: 'invented',
+        place,
+        say: () => undefined,
+    });
+}
+
+describe('the staff address', () => {
+    it('opens exactly the paths of the contract', () => {
+        const row = readFileSync(CONTRACT, 'utf8')
+            .split('\n')
+            .find((line) => line.startsWith('| The staff address |'));
+        const paths = [...(row ?? '').matchAll(/`(\/[^`]+)`/g)].map(
+            ([, path]) => path,
+        );
+        expect(paths.toSorted()).toEqual([...STAFF_PATHS].sort());
+    });
+
+    it.each(['/', '/static', '/store', '/internal', '/hooks', '/health'])(
+        'closes %s and what is below it',
+        (path) => {
+            expect(passesProxy(path)).toBe(false);
+            expect(passesProxy(`${path}/invented`)).toBe(false);
+        },
+    );
+
+    it('reaches Medusa only through the listed paths', async () => {
+        await make();
+        const { domains } = dokploy.find('medusa');
+        expect(domains.map(({ path }) => path)).toEqual([...STAFF_PATHS]);
+        expect(new Set(domains.map(({ host }) => host))).toEqual(
+            new Set(['staff.example.test']),
+        );
+    });
+
+    it('refuses an address in Dokploy that is not in the list', async () => {
+        await make();
+        dokploy.find('medusa').domains.push({
+            certificateType: 'custom',
+            customCertResolver: 'invented',
+            domainId: 'extra',
+            enabled: true,
+            host: 'staff.example.test',
+            https: true,
+            path: '/static',
+            port: 9000,
+        });
+        await expect(make()).rejects.toThrow('/static');
+    });
+});
+
+describe('how a program is replaced', () => {
+    it.each([Program.Web, Program.Medusa, Program.Render])(
+        'starts the new %s first and goes back by itself',
+        (program) => {
+            expect(describeOne(program).swarm.updateConfigSwarm).toMatchObject({
+                FailureAction: 'rollback',
+                Order: 'start-first',
+            });
+        },
+    );
+
+    it.each([Program.Worker, Program.Postgres, Program.Redis, Program.Step])(
+        'never runs two of %s, also not while going back',
+        (program) => {
+            const { swarm } = describeOne(program);
+            expect(swarm.updateConfigSwarm.Order).toBe('stop-first');
+            expect(swarm.rollbackConfigSwarm.Order).toBe('stop-first');
+        },
+    );
+
+    it('goes back by itself with the worker, not with stored data', () => {
+        const failureOf = (program: Program) =>
+            describeOne(program).swarm.updateConfigSwarm.FailureAction;
+        expect(failureOf(Program.Worker)).toBe('rollback');
+        expect(failureOf(Program.Postgres)).toBe('pause');
+        expect(failureOf(Program.Redis)).toBe('pause');
+    });
+
+    it.each(describeApplications(Place.Live).map(({ program }) => program))(
+        'gives %s the whole update config, limits and a new start',
+        (program) => {
+            const { swarm } = describeOne(program);
+            for (const config of [
+                swarm.updateConfigSwarm,
+                swarm.rollbackConfigSwarm,
+            ]) {
+                expect(Object.keys(config).toSorted()).toEqual([
+                    'Delay',
+                    'FailureAction',
+                    'MaxFailureRatio',
+                    'Monitor',
+                    'Order',
+                    'Parallelism',
+                ]);
+            }
+            expect(swarm.restartPolicySwarm).toMatchObject({
+                Condition: 'any',
+                MaxAttempts: 0,
+            });
+            expect(Number(swarm.memoryLimit)).toBeGreaterThanOrEqual(
+                512 * 1024 ** 2,
+            );
+            expect(swarm.ulimitsSwarm).toHaveLength(1);
+        },
+    );
+
+    it('gives Medusa two minutes to stop', () => {
+        expect(describeOne(Program.Medusa).swarm.stopGracePeriodSwarm).toBe(
+            120_000_000_000,
+        );
+    });
+});
+
+describe('the list for a new server', () => {
+    it('makes every application with disks, schedules and settings', async () => {
+        await make();
+        expect(dokploy.applications.map(({ name }) => name)).toEqual(
+            Object.values(Program).map((program) => `shop-live-${program}`),
+        );
+        expect(
+            dokploy.find('postgres').mounts.map(({ mountPath }) => mountPath),
+        ).toEqual(['/var/lib/postgresql', '/photos']);
+        expect(dokploy.find('web').mounts).toContainEqual(
+            expect.objectContaining({ volumeName: 'shop-live-photos' }),
+        );
+        expect(dokploy.schedules.map(({ name }) => name)).toEqual([
+            'save-database',
+            'save-photos',
+            'restore-test',
+            'save-before-release',
+            ...Object.values(StepCommand),
+        ]);
+    });
+
+    it('starts nothing', async () => {
+        await make();
+        expect(dokploy.called('application.deploy')).toEqual([]);
+        expect(dokploy.called('schedule.runManually')).toEqual([]);
+    });
+
+    it('makes nothing twice', async () => {
+        await make();
+        const before = dokploy.calls.length;
+        await make();
+        expect(
+            dokploy.calls
+                .slice(before)
+                .filter(({ path }) => path.endsWith('.create')),
+        ).toEqual([]);
+    });
+
+    it('leaves the image of a released program to the release', async () => {
+        await make();
+        expect(dokploy.find('web').dockerImage).toBeNull();
+        expect(dokploy.find('postgres').dockerImage).toContain(COMMIT);
+    });
+
+    it('names a missing setting and never a value', async () => {
+        dokploy.environment = dokploy.environment
+            .replace(/^SITE_KEY=.*$/m, 'SITE_KEY=')
+            .replaceAll('invented', 'very-private');
+        const problem = await make().then(
+            () => '',
+            (error: unknown) => String(error),
+        );
+        expect(problem).toContain('SITE_KEY');
+        expect(problem).not.toContain('very-private');
+        expect(dokploy.applications).toEqual([]);
+    });
+
+    it('holds no value, only names of settings', () => {
+        const applications = describeApplications(Place.Live);
+        const secrets = applications.flatMap(({ settings }) =>
+            Object.entries(settings).filter(([name]) =>
+                /KEY|SECRET|PASS|TOKEN/.test(name),
+            ),
+        );
+        expect(secrets.length).toBeGreaterThan(0);
+        for (const [name, value] of secrets) {
+            expect(value).toBe(`\${{environment.${name}}}`);
+        }
+    });
+
+    it('keeps live and test apart', () => {
+        const [live, test] = [Place.Live, Place.Test].map((place) =>
+            describeApplications(place).flatMap((application) => [
+                ...application.disks.map(({ name }) => name),
+                ...swarmFields(place, application).networkSwarm.flatMap(
+                    ({ Aliases }) => Aliases,
+                ),
+            ]),
+        );
+        expect(live?.filter((name) => test?.includes(name))).toEqual([]);
+    });
+
+    it('wants the second domain only for the live shop', () => {
+        const { SECOND_ADDRESS: _, ...given } = ADDRESSES;
+        const isMissing = (place: Place) =>
+            missingSettings(describeApplications(place), given).includes(
+                'SECOND_ADDRESS',
+            );
+        expect(isMissing(Place.Live)).toBe(true);
+        expect(isMissing(Place.Test)).toBe(false);
+    });
+});
+
+describe('the second domain', () => {
+    const { permanent, regex, replacement } = secondDomainRedirect(
+        'https://second.example.test',
+        'https://shop.example.test',
+    );
+
+    it('goes to the shop for now', () => {
+        expect(permanent).toBe(false);
+        expect(
+            'https://second.example.test/a/b?c=d'.replace(
+                new RegExp(regex),
+                replacement,
+            ),
+        ).toBe('https://shop.example.test/');
+    });
+
+    it.each([
+        'https://shop.example.test/',
+        'https://shop.example.test/?from=https://second.example.test/',
+        'https://secondxexample.test/',
+    ])('leaves %s alone', (address) => {
+        expect(new RegExp(regex).test(address)).toBe(false);
+    });
+});
+
+describe('talking to Dokploy', () => {
+    const away = () => new Response(null, { status: 502 });
+
+    beforeEach(async () => {
+        await make();
+        dokploy.calls.length = 0;
+    });
+
+    it('asks a question again', async () => {
+        let misses = 3;
+        dokploy.interrupt = () => (misses-- > 0 ? away() : null);
+        await dokploy.client.readApplication(
+            dokploy.find('web').applicationId,
+        );
+        expect(dokploy.called('application.one')).toHaveLength(4);
+    });
+
+    it('stops asking when it is refused', async () => {
+        dokploy.interrupt = () => new Response(null, { status: 401 });
+        await expect(
+            dokploy.client.readEnvironment('invented'),
+        ).rejects.toThrow('refuses');
+        expect(dokploy.calls).toHaveLength(1);
+    });
+
+    it('sends a start once and finds it without an answer', async () => {
+        dokploy.afterwards = (path) =>
+            path === 'application.deploy' ? away() : null;
+        await dokploy.client.deploy(
+            dokploy.find('web').applicationId,
+            'one title',
+        );
+        expect(dokploy.called('application.deploy')).toHaveLength(1);
+    });
+
+    it('never sends a start again that did not arrive', async () => {
+        dokploy.interrupt = (path) =>
+            path === 'application.deploy' ? away() : null;
+        await expect(
+            dokploy.client.deploy(
+                dokploy.find('web').applicationId,
+                'one title',
+            ),
+        ).rejects.toThrow('never started');
+        expect(dokploy.called('application.deploy')).toHaveLength(1);
+    });
+
+    it('starts a command once, also without an answer', async () => {
+        dokploy.running.set(dokploy.find('postgres').appName, 'invented');
+        dokploy.afterwards = (path) =>
+            path === 'schedule.runManually' ? away() : null;
+        const [schedule] = dokploy.schedules;
+        await dokploy.client.runSchedule(schedule?.scheduleId ?? '', 1);
+        expect(dokploy.called('schedule.runManually')).toHaveLength(1);
+    });
+
+    it('sees a command that failed behind a good answer', async () => {
+        dokploy.running.set(dokploy.find('postgres').appName, 'invented');
+        dokploy.runsCommand = () => false;
+        const [schedule] = dokploy.schedules;
+        await expect(
+            dokploy.client.runSchedule(schedule?.scheduleId ?? '', 1),
+        ).rejects.toThrow('failed');
+    });
+});

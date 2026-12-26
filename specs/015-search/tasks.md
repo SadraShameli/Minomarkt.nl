@@ -24,7 +24,7 @@
   - **Does**: Counts pieces per dish in the last 90 days, in orders that are received, preparing, ready or picked up, dishes in packages included, and per package how often it was sold; equal numbers share a rank; no sales means no rank. It only counts; `count-sales-rank` (T011) writes.
   - **Done when**: The test covers equal numbers, a cancelled order, an unpaid order, a package and the edge of 90 days in Dutch time.
 
-- [ ] **P15-T003** [P] Documents of dishes and packages
+- [x] **P15-T003** [P] Documents of dishes and packages
   - **Files**: `shop/apps/medusa/src/workflows/search/dish-document.ts`, `shop/apps/medusa/src/workflows/search/dish-document.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T001, P11-T002
@@ -75,7 +75,7 @@
   - **Does**: The file of the service `algolia` for P04's job `outside-copies`, with `defineOutsideCopy`: every 5 minutes, without end, a partial `reindex` of `site` with `since` set to the moment at which the last good turn began, kept in the row `site` of `outside_copy`. When there is no list in use yet, or the row `site:full` holds an error, it starts `refresh-search` instead. It does not read Medusa's own state of the list, which is "error" after a failed partial turn too. The subscriber starts `refresh-search` at `shop.settings.changed` when search goes on or the application or a key changes. A key that Algolia refuses, or a used up credit, gives the alert `keys_unreadable`, once a day.
   - **Done when**: A dish that Algolia did not take is there after the next turn; a turn that failed is taken along by the one after it; an outage of an hour starts no full rebuild; other settings start nothing; one key fault gives one alert a day.
 
-- [ ] **P15-T010** [P] Pages in the list
+- [x] **P15-T010** [P] Pages in the list
   - **Files**: `shop/apps/medusa/src/workflows/search/page-documents.ts`, `shop/apps/medusa/src/workflows/search/page-documents.test.ts`
   - **Lines**: FR-005, Search refresh
   - **Waits for**: P15-T005, P15-T006

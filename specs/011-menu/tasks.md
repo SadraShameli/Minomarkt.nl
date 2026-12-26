@@ -26,7 +26,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Steps that read with `query.graph` and return the shared shapes: price, offer and its "was" price from `price_change`, "from", photo, terms, labels, unit, deposit, preorder, availability, "allergens checked", choices with their own allergens, categories with kind, text, photo, order, hidden places and the ids of the 4 best sold dishes that are on sale (by `sales_rank`), packages with their dishes. Related dishes follow the rule in plan.md. Groups come in the order of plan.md, each with its start answer, also the one that follows from an ingredient of the dish. `dish-text.ts` gives the text of a card by the rule "Text of a card"; P27 uses the same function. Dishes hidden from the list are marked, drafts are left out.
   - **Done when**: Every state of a dish in spec.md can be told from the answer, and the allergens of dish, choice and package are in it.
 
-- [ ] **P11-T003** [P] Addresses for menu, dish and package
+- [x] **P11-T003** [P] Addresses for menu, dish and package
   - **Files**: `shop/apps/medusa/src/api/store/shop/menu/route.ts`, `shop/apps/medusa/src/api/store/shop/dishes/[address]/route.ts`, `shop/apps/medusa/src/api/store/shop/packages/[address]/route.ts`, `shop/apps/medusa/src/api/rules/menu.ts`
   - **Lines**: FR-001, FR-003
   - **Waits for**: P11-T002, P03-T005, P03-T007
@@ -40,14 +40,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: `VisitorProvider` loads saved dishes and allergens to avoid from this part's own two addresses after the page is shown, only when signed in, and again when the tab comes back or sign-in changes. `conflictsOf(dish)` gives the names of matching allergens. `mayOrder` is the setting of the page, and when that is off the answer of the property `readOrdering`, by the plan; without that property it is no. `OrderButton` (T015) follows it.
   - **Done when**: A guest causes no request, and no cached page holds anything of a visitor.
 
-- [ ] **P11-T005** [P] Price, unit and deposit
+- [x] **P11-T005** [P] Price, unit and deposit
   - **Files**: `shop/apps/web/src/features/menu/dish-price.tsx`, `shop/apps/web/src/features/menu/dish-price.test.tsx`, `shop/apps/web/src/features/menu/amount-field.tsx`
   - **Lines**: FR-001, FR-004
   - **Waits for**: P02-T015, P02-T021, P05-T004 to P05-T009
   - **Does**: Shows cents as `€ 9,50`, "vanaf" when needed, the offer with the "was" price struck through and "Oorspronkelijke prijs" for screen readers, "per stuk" or "per kilo", and the deposit line. `AmountField` is the one amount of the shop, with minus, number and plus from 1 to 99, for the dish and package window, the dish page and the cart (P12).
   - **Done when**: Every price in the shop's pages can use this one component.
 
-- [ ] **P11-T006** [P] Labels, availability and notices
+- [x] **P11-T006** [P] Labels, availability and notices
   - **Files**: `shop/apps/web/src/features/menu/dish-labels.tsx`, `shop/apps/web/src/features/menu/availability-badge.tsx`, `shop/apps/web/src/features/menu/dish-notices.tsx`
   - **Lines**: FR-001, FR-002, FR-003
   - **Waits for**: P11-T004, P05-T004 to P05-T009
@@ -263,7 +263,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Checks the input, finds the order line of a picked up order through the account, the private key of the order or the review link, and writes the review as `waiting` with `shop.review.received`. A wrong key never tells whether the order exists. A filled hidden field: the visitor gets the normal answer and nothing is shown to staff.
   - **Done when**: One order line gives one marked review at most, and no review is ever shown before approval.
 
-- [ ] **P11-T036** [P] Stock alert
+- [x] **P11-T036** [P] Stock alert
   - **Files**: `shop/apps/web/src/features/dish/stock-alert.tsx`, `shop/apps/medusa/src/api/store/shop/stock-alerts/route.ts`, `shop/apps/medusa/src/workflows/menu/ask-stock-alert.ts`
   - **Lines**: FR-006
   - **Waits for**: P11-T015, P04-T002

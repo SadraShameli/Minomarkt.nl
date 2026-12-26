@@ -1,0 +1,101 @@
+import type { MailRequest } from '@minomarkt/emails/lib/values';
+import { LimitName } from '@minomarkt/shared/limits';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
+import { countAttempt, giveBackAttempt } from '../../api/limits/count.ts';
+import { readSettings } from '../../modules/system/settings/read.ts';
+import type { RequestMailKind } from './request-notes.ts';
+
+type MailedRequest = Pick<MailRequest, 'box' | 'email' | 'form'>;
+
+export interface CountedLimit {
+    readonly name: LimitName;
+    readonly subject: string;
+}
+
+interface WantedMail {
+    readonly kind: RequestMailKind;
+    readonly limits: readonly CountedLimit[];
+}
+
+export interface MailPlan {
+    readonly counted: readonly CountedLimit[];
+    readonly queued: readonly RequestMailKind[];
+    readonly skipped: readonly RequestMailKind[];
+}
+
+const EVERYBODY = 'everybody';
+
+const total: CountedLimit = {
+    name: LimitName.FormMailTotal,
+    subject: EVERYBODY,
+};
+
+function wantedMails({ box, email, form }: MailedRequest): WantedMail[] {
+    if (box !== RequestBox.Active && box !== RequestBox.Doubtful) {
+        return [];
+    }
+    if (form === FormKind.Newsletter) {
+        return [{ kind: MessageKind.ShopFormNewsletter, limits: [total] }];
+    }
+    if (box === RequestBox.Doubtful) {
+        return [
+            {
+                kind: MessageKind.ShopFormDoubtful,
+                limits: [
+                    { name: LimitName.DoubtfulFormMail, subject: EVERYBODY },
+                    total,
+                ],
+            },
+        ];
+    }
+    return [
+        { kind: MessageKind.ShopFormNew, limits: [total] },
+        ...(email === null
+            ? []
+            : [
+                  {
+                      kind: MessageKind.FormReceipt,
+                      limits: [
+                          { name: LimitName.FormReceipt, subject: email },
+                          total,
+                      ],
+                  },
+              ]),
+    ];
+}
+
+export async function planMails(request: MailedRequest): Promise<MailPlan> {
+    const { kinds } = await readSettings(SettingGroup.Messages);
+    const counted: CountedLimit[] = [];
+    const queued: RequestMailKind[] = [];
+    const skipped: RequestMailKind[] = [];
+
+    async function isWithin(limits: readonly CountedLimit[]) {
+        for (const limit of limits) {
+            const { allowed } = await countAttempt(limit.name, limit.subject);
+            if (!allowed) {
+                return false;
+            }
+            counted.push(limit);
+        }
+        return true;
+    }
+
+    for (const { kind, limits } of wantedMails(request)) {
+        if (kinds[kind]) {
+            ((await isWithin(limits)) ? queued : skipped).push(kind);
+        }
+    }
+    return { counted, queued, skipped };
+}
+
+export async function giveBackMails(
+    counted: readonly CountedLimit[],
+): Promise<void> {
+    for (const { name, subject } of counted) {
+        await giveBackAttempt(name, subject);
+    }
+}
