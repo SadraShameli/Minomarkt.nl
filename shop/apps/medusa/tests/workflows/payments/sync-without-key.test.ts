@@ -34,7 +34,8 @@ vi.mock('../../../src/workflows/payments/sync-refunds.ts', () => ({
     wasRefused: () => false,
 }));
 vi.mock('../../../src/workflows/refunds/cancel-order.ts', () => ({
-    continueCancel: vi.fn(),
+    freeAndAskMollie: vi.fn(),
+    refundAndFinish: vi.fn(),
 }));
 
 let payments: object[];

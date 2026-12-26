@@ -26,7 +26,10 @@ import type { PaymentsService } from '../../modules/payments/service.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
-import { continueCancel } from '../refunds/cancel-order.ts';
+import {
+    freeAndAskMollie,
+    refundAndFinish,
+} from '../refunds/cancel-order.ts';
 import {
     isOpenAttempt,
     lookUpAttempt,
@@ -202,6 +205,9 @@ async function goOnWithCancel(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
+    if (!(await freeAndAskMollie(scope, orderId))) {
+        return;
+    }
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const [[request], refunds, money] = await Promise.all([
         orders.listOrderStateChanges(
@@ -217,7 +223,7 @@ async function goOnWithCancel(
         money.leftToRefundCents > 0 &&
         wasRefused(refunds, request ? new Date(request.changed_at) : null);
     if (!needsOwner && money.onTheWayCents === 0) {
-        await continueCancel(scope, orderId);
+        await refundAndFinish(scope, orderId);
     }
 }
 
