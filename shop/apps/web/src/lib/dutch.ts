@@ -27,9 +27,16 @@ export function dayText(moment: Moment): string {
     return format(moment, 'd MMMM', inShop);
 }
 
-export function pickupText({ day, end, start }: ChosenTime): string {
-    const name = format(momentOf(day, start), 'EEEE d MMMM', inShop);
-    return `${name}, ${start} - ${end}`;
+export function pickupDateText({ day, start }: ChosenTime): string {
+    return format(momentOf(day, start), 'EEEE d MMMM', inShop);
+}
+
+export function pickupClockText({ end, start }: ChosenTime): string {
+    return `${start} - ${end}`;
+}
+
+export function pickupText(time: ChosenTime): string {
+    return `${pickupDateText(time)}, ${pickupClockText(time)}`;
 }
 
 export function dateText(moment: Moment): string {

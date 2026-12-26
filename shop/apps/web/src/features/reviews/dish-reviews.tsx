@@ -7,7 +7,7 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { Card } from '~/components/ui/card';
 import { cn } from '~/lib/utils';
 
-import { ReviewForm } from './review-form';
+import { ReviewPlace } from './review-place';
 import { STARS } from './review-schema';
 
 const UNKNOWN_NAME = 'Klant';
@@ -192,7 +192,7 @@ export function DishReviews({
                 )}
             </div>
             <Enter effect="form">
-                <ReviewForm dishId={dish.id} privacyUrl={privacyUrl} />
+                <ReviewPlace dishId={dish.id} privacyUrl={privacyUrl} />
             </Enter>
         </section>
     );

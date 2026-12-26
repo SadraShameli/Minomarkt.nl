@@ -5,7 +5,7 @@ import { LinkKind } from '~/content/fields/link';
 import { articleMetadata, missingMetadata } from '~/features/findability';
 import { readArticle } from '~/server/content';
 import { addressOf } from '~/server/content-address';
-import { ArticleView } from '~/views';
+import { ArticleView } from '~/views/article/article-view';
 import { BlockBoundary } from '~/views/block-boundary';
 import { ArticleRecords } from '~/views/page-records';
 import { readMetadataFacts } from '~/views/parts/metadata-facts';

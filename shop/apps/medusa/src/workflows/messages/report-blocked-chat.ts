@@ -13,6 +13,11 @@ import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
 import type { TelegramService } from '../../modules/telegram/service.ts';
 import { raiseAlert } from './raise-alert.ts';
 
+const KNOWN_FAULTS: ReadonlySet<string | null> = new Set([
+    AlertKind.BotBlocked,
+    AlertKind.BotRemoved,
+]);
+
 export interface BlockedChat {
     readonly bot: string;
     readonly chat: string;
@@ -37,7 +42,7 @@ const markBlockedChat = createStep(
             bot: input.bot,
             chat_id: input.chat,
         });
-        if (!chat || chat.last_fault === AlertKind.BotBlocked) {
+        if (!chat || KNOWN_FAULTS.has(chat.last_fault)) {
             return new StepResponse<MarkedChat | null, EarlierFault | null>(
                 null,
                 null,

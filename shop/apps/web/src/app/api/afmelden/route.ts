@@ -2,7 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { NextRequest } from 'next/server';
 
 import { StopLink } from '~/app/(site)/afmelden/stop-link';
-import { isWrongLink } from '~/app/(site)/afmelden/stop-state';
+import { isWrongLink } from '~/features/link-notice/link-answer';
 import { sendRefusal } from '~/server/shop';
 
 import { NEVER_KEPT, refuse } from '../requests/refuse';

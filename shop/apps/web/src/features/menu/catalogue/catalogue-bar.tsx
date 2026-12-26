@@ -11,7 +11,7 @@ import { CategoryDrawer } from './category-drawer';
 import type { ShownCategoryRow } from './category-list';
 import { chosenGroup } from './category-rows';
 import { chosenCategories } from './filter-dishes';
-import { FilterButton } from './filter-sheet';
+import { FilterButton } from './filter-parts';
 import { BarSearch, SEARCH_LABEL } from './search-field';
 import { nameOf, PlaceKind } from './selection';
 

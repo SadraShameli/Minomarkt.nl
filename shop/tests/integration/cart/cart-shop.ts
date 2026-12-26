@@ -5,6 +5,7 @@ import {
     Modules,
     PriceListStatus,
     PriceListType,
+    ProductStatus,
 } from '@medusajs/framework/utils';
 import { createPriceListsWorkflow } from '@medusajs/medusa/core-flows';
 import { DiscountKind } from '@minomarkt/money';
@@ -77,6 +78,8 @@ export const THREE_EUROS: CouponDiscount = {
     kind: DiscountKind.Fixed,
 };
 
+const OK = 200;
+
 let visitors = 0;
 
 export async function makeDish(
@@ -93,7 +96,9 @@ export async function makeDish(
         weight?: number;
     } = {},
 ): Promise<MadeProduct> {
-    const made = await makeProduct(scope, euros);
+    const made = await makeProduct(scope, euros, {
+        status: ProductStatus.PUBLISHED,
+    });
     await scope.resolve(Modules.PRODUCT).updateProducts(made.productId, {
         category_ids: [...categoryIds],
         title,
@@ -150,7 +155,7 @@ export async function makePackage(
         known ?? (await products.createProductTypes({ value: PACKAGE_TYPE }));
     const { id: packageId } = await products.createProducts({
         handle: `pakket-${randomUUID()}`,
-        status: 'published',
+        status: ProductStatus.PUBLISHED,
         title: 'Verzonnen pakket',
         type_id: type.id,
     });
@@ -276,6 +281,12 @@ export class Visitor {
             key,
             ...body,
         });
+        if (answer.status !== OK) {
+            const refusal = ShopProblem.safeParse(answer.body).data;
+            throw new Error(
+                `${path} was refused: ${answer.status} ${JSON.stringify(refusal)}`,
+            );
+        }
         return CartView.parse(answer.body);
     }
 
@@ -357,5 +368,5 @@ export async function unpublish(
 ): Promise<void> {
     await scope
         .resolve(Modules.PRODUCT)
-        .updateProducts(productId, { status: 'draft' });
+        .updateProducts(productId, { status: ProductStatus.DRAFT });
 }

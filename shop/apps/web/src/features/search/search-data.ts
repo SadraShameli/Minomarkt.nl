@@ -6,6 +6,7 @@ import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { cache } from 'react';
 import * as z from 'zod';
 
+import type { DrawingName } from '~/components/drawings';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import {
     addressOfSelection,
@@ -24,6 +25,7 @@ import { readPage, readPageLinks } from '~/server/content';
 import { addressOf } from '~/server/content-address';
 import { readMenu } from '~/server/shop';
 
+import { drawingOfDish } from './page/dish-drawing';
 import {
     type ListAtAlgolia,
     readListAtAlgolia,
@@ -46,6 +48,7 @@ const NO_MENU: Menu = {
 const ChosenDishes = z.object({ dishes: z.array(z.string()) });
 
 export interface SearchData {
+    readonly drawings: Readonly<Record<string, DrawingName>>;
     readonly favourites: readonly Suggestion[];
     readonly list: ListAtAlgolia | null;
     readonly prices: SuggestionPrices;
@@ -123,6 +126,12 @@ export const readSearchData = cache(async (): Promise<SearchData> => {
         readListAtAlgolia(),
     ]);
     return {
+        drawings: Object.fromEntries(
+            menu.dishes.map((dish) => [
+                dish.id,
+                drawingOfDish(dish, menu.categories),
+            ]),
+        ),
         favourites: favourites.map(suggestionOf),
         list,
         prices: pricesOf(menu),

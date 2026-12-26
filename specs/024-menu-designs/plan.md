@@ -609,3 +609,4 @@ All in `words.ts`, typed, with the same names as today. `%s` and `%1$s` are fill
 | `halal_rim` | 100% HALAL |
 | `halal_promise` | 100% halal |
 | `allergens` | Allergenen |
+| `allergens_unchecked` | nog niet gecontroleerd (new: with "Allergenen tonen", a dish that is not checked never looks as if it has none) |

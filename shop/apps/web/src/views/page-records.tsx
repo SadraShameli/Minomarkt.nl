@@ -45,7 +45,7 @@ import { readMenu, readSettings, readStatus } from '~/server/shop';
 import { blocksOnPage } from './anchors';
 import { ShopItemIds } from './parts/block-values';
 import { firstBlock } from './parts/page-blocks';
-import { pageWords } from './parts/page-words';
+import { wordsOf } from './parts/page-words';
 import { readArticleBreadcrumb, readPageBreadcrumb } from './parts/read-trail';
 import { shopFactsOf } from './parts/shop-facts';
 import { pickView, ViewName } from './pick-view';
@@ -139,7 +139,7 @@ async function informationOf(page: OpenPage) {
         description: textDescription({
             searchDescription,
             summary: '',
-            text: pageWords(page),
+            text: wordsOf(page),
         }),
         headline: pageTitle({ name: title, searchTitle: page.searchTitle }),
         madeAt: madeAt ?? null,

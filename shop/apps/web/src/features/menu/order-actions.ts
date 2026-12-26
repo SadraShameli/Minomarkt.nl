@@ -23,11 +23,6 @@ export type PackageChange = Pick<
 
 export type OrderAnswer = CartView | ShopProblem;
 
-export const DirectOrderField = {
-    DishId: 'dishId',
-    Pieces: 'pieces',
-} as const;
-
 export interface OrderActions {
     readonly addDish: (order: DishOrder) => Promise<OrderAnswer>;
     readonly addDishWithoutScripts: (form: FormData) => Promise<void>;

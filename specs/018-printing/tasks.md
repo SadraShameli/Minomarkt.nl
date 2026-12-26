@@ -179,7 +179,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenario 23 holds, and the answer is never cached, indexed or measured
   - Tests: `customer-receipt.test.ts` (right key, wrong key, unknown order, another account, order that waits for payment)
 
-- [ ] **P18-T019 Guide and browser tests**
+- [x] **P18-T019 Guide and browser tests**
   - Files: `packages/connector/README.md`, `tests/e2e/printing/queue.spec.ts`, `connector.spec.ts`, `stations.spec.ts`, `receipts.spec.ts` in the same folder
   - Does: the guide with the new start command, pairing, starting after signing in on Windows and macOS, the oldest Chrome or Edge that draws the stylesheet of Tailwind, moving a paired computer to the new folder, and what to do when a job is uncertain; browser tests of the page; the unchanged connector with the pretend printer of `bun run printer`. Written, not run
   - Lines: FR-043, FR-054, The connector's code and the pairing of the computers in the shop

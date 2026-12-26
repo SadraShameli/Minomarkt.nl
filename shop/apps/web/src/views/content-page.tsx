@@ -18,10 +18,11 @@ import {
 import { readOpenedPage } from '~/server/page-password';
 
 import { BlockBoundary } from './block-boundary';
-import { PasswordView, pickView, VIEWS } from './index';
+import { pickView, VIEWS } from './index';
 import { PageRecords } from './page-records';
 import { readMetadataFacts } from './parts/metadata-facts';
-import { pageWords } from './parts/page-words';
+import { wordsOf } from './parts/page-words';
+import { PasswordView } from './password/password-view';
 import type { SearchParams } from './types';
 
 const MENU_BOARD = 'menu-board';
@@ -48,7 +49,7 @@ export async function describeContentPage(
         return closedMetadata(page.title);
     }
     const facts = await readMetadataFacts();
-    const words = pageWords(page);
+    const words = wordsOf(page);
     const slugs = page.blocks.map(({ blockType }) => blockType);
     if (slugs.includes(MENU_BOARD)) {
         return menuBoardMetadata(page, words, facts);

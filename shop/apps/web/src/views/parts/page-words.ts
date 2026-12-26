@@ -5,7 +5,7 @@ function isText(value: unknown): value is TextView {
     return typeof value === 'object' && value !== null && 'root' in value;
 }
 
-export function pageWords({
+export function wordsOf({
     blocks,
     text,
 }: Pick<OpenPage, 'blocks' | 'text'>): string {

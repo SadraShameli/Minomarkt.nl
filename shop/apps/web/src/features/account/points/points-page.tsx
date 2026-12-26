@@ -219,7 +219,7 @@ function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
                     render={<li />}
                 >
                     <AccountDrawing
-                        className="row-span-2 h-14 justify-self-center desktop:-mt-12 desktop:mb-6 desktop:h-32 [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-[62px]"
+                        className="row-span-2 h-14 justify-self-center desktop:-mt-12 desktop:mb-6 desktop:h-32 desktop:justify-self-auto [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-[62px]"
                         name={drawing}
                         shadow={DrawingShadow.Small}
                     />

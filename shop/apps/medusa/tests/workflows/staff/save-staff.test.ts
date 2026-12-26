@@ -87,7 +87,10 @@ describe('changing staff', () => {
         await save('staff_cook', { telegramNumbers: ['1001'] });
         await expect(
             save(OWNER.id, { name: 'New Name', telegramNumbers: ['1001'] }),
-        ).rejects.toMatchObject({ code: 'shop:details_missing' });
+        ).rejects.toMatchObject({
+            code: 'shop:still_used',
+            message: expect.stringContaining('staff_cook'),
+        });
         expect(memberOf(OWNER.id)?.name).toBe('Invented Person');
         await save('staff_cook', { telegramNumbers: ['1002'] });
         expect(

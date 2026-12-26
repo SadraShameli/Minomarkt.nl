@@ -77,6 +77,7 @@ export async function changeCart<Input>(
     schema: z.ZodType<Input>,
     ids: Readonly<Record<string, string | undefined>>,
     start: (input: Input) => Promise<unknown>,
+    { mayLoseCoupons = true }: { readonly mayLoseCoupons?: boolean } = {},
 ): Promise<void> {
     const { body, scope } = request;
     const cartId = await requireCartOfVisitor(request);
@@ -89,6 +90,10 @@ export async function changeCart<Input>(
         });
         const { discountOrder } = await readNotes(scope, cartId);
         await start(input);
-        return readCartView(scope, cartId, discountOrder);
+        return readCartView(
+            scope,
+            cartId,
+            mayLoseCoupons ? discountOrder : [],
+        );
     });
 }
