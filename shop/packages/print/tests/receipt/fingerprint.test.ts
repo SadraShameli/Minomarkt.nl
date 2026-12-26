@@ -16,7 +16,7 @@ import { inventReceipt, PAPER } from '../samples.ts';
 
 const PRESENT: Partial<Receipt>[] = [
     { customer: { name: 'Robin Voorbeeld', phone: '+31600000000' } },
-    { customer: { name: 'Sam Voorbeeld', phone: '+31611111111' } },
+    { customer: { name: 'Sam Voorbeeld', phone: '+31600000011' } },
     { pickup: { day: '2027-01-09', start: '17:15', end: '17:30' } },
     { way: WayToPay.Cash },
     { method: PayMethod.PayPal },

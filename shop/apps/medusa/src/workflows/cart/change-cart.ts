@@ -42,6 +42,7 @@ const StoredLines = z.array(
         id: z.string(),
         cart_id: z.string(),
         quantity: z.number(),
+        unit_price: z.coerce.number(),
         metadata: LineNotes.pick({ choices: true, position: true }),
     }),
 );
@@ -62,6 +63,7 @@ export interface RewrittenLine {
         readonly cart_id?: string;
         readonly metadata?: Partial<Pick<LineNotes, 'choices' | 'position'>>;
         readonly quantity?: number;
+        readonly unit_price?: number | string;
     };
     readonly lineId: string;
 }
@@ -198,7 +200,15 @@ const rewriteLines = createStep(
         const before = StoredLines.parse(
             await container.resolve(Modules.CART).listLineItems(
                 { id: lines.map(({ lineId }) => lineId) },
-                { select: ['id', 'cart_id', 'quantity', 'metadata'] },
+                {
+                    select: [
+                        'id',
+                        'cart_id',
+                        'quantity',
+                        'unit_price',
+                        'metadata',
+                    ],
+                },
             ),
         );
         await updateLines(container, lines);

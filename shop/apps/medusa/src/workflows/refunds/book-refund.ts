@@ -26,6 +26,7 @@ import type { OrdersService } from '../../modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { PointsCause } from '../../modules/points/service.ts';
+import { settleCouponUse } from '../customers/settle-coupon-use.ts';
 import {
     type OrderPointsInput,
     settleOrderPoints,
@@ -203,6 +204,10 @@ export const bookRefund = createWorkflow(
         saveRefundedSharesStep({
             orderId: planned.orderId,
             correctedVat: planned.correctedVat,
+        });
+        settleCouponUse({
+            orderId: planned.orderId,
+            refundId: input.refundId,
         });
         when(
             'refund-changes-points',

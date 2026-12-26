@@ -10,7 +10,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChangeLineInput } from '@minomarkt/shared/shapes/cart';
 
 import { throwProblem } from '../../lib/problem.ts';
-import { changeCartOnce, changeOf } from './change-cart.ts';
+import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
 import { answersFrom, isSameDish, requireLines } from './check-line.ts';
 import { type CartRow, readOpenCart, type ShopCart } from './read-cart.ts';
 
@@ -39,7 +39,9 @@ const planChangedLine = createStep(
         if (choices === undefined && pieces <= line.pieces) {
             return new StepResponse(
                 changeOf(cartId, {
-                    changed: { lineId, update: { quantity: pieces } },
+                    answer: lineId,
+                    refresh: REFRESH,
+                    rewritten: [{ data: { quantity: pieces }, lineId }],
                 }),
             );
         }
@@ -62,22 +64,24 @@ const planChangedLine = createStep(
         const equal = cart.lines.filter(
             (other) => other.id !== line.id && isSameDish(other, accepted),
         );
+        const update = {
+            quantity: equal.reduce(
+                (sum, other) => sum + other.pieces,
+                accepted.pieces,
+            ),
+            unit_price: toEuros(accepted.pieceCents),
+        };
+        const metadata = { choices: accepted.choices };
+        const isMore = accepted.pieces > line.pieces;
         return new StepResponse(
             changeOf(cartId, {
-                changed: {
-                    lineId,
-                    update: {
-                        quantity: equal.reduce(
-                            (sum, other) => sum + other.pieces,
-                            accepted.pieces,
-                        ),
-                        unit_price: toEuros(accepted.pieceCents),
-                    },
-                },
+                answer: lineId,
+                changed: isMore ? { lineId, update } : null,
+                refresh: isMore ? null : REFRESH,
                 removedIds: equal.map(({ id }) => id),
                 rewritten: [
                     {
-                        data: { metadata: { choices: accepted.choices } },
+                        data: isMore ? { metadata } : { ...update, metadata },
                         lineId,
                     },
                 ],

@@ -22,7 +22,7 @@ export const EXAMPLE_CART: CartView = {
         },
     }),
     changes: [],
-    contact: { firstName: 'Noor', phone: '0201234567' },
+    contact: { firstName: 'Noor', phone: '0200001234' },
     coolingOff: { answer: CoolingOff.None, dishes: [] },
     count: 1,
     coupons: [],

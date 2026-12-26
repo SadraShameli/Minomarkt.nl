@@ -27,9 +27,9 @@ describe('the company', () => {
 
     it('saves another phone number alone', async () => {
         await showGroup(SettingGroup.Company, { content: FILLED });
-        fill('fields.company.phone.label', '020 123 4567');
+        fill('fields.company.phone.label', '020 000 1234');
         expect(await savedBody()).toMatchObject({
-            content: { phone: '020 123 4567' },
+            content: { phone: '020 000 1234' },
             keys: {},
         });
     });

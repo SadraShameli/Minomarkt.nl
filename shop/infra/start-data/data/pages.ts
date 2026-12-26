@@ -270,7 +270,7 @@ export const pages: readonly Page[] = [
         title: 'Contact',
         address: '/contact/',
         blocks: [
-            { block: 'shop-hero', line: '', title: 'Stel je vraag', text: 'Bel, app of mail. We antwoorden zo snel als het kan.', dishes: [], buttons: [{ text: 'Even bellen', look: 'button', to: { kind: 'address', address: 'tel:0201234567' } }, { text: 'Stuur een bericht', look: 'arrow', to: { kind: 'address', address: '#bericht' } }], photo: 'zaak' },
+            { block: 'shop-hero', line: '', title: 'Stel je vraag', text: 'Bel, app of mail. We antwoorden zo snel als het kan.', dishes: [], buttons: [{ text: 'Even bellen', look: 'button', to: { kind: 'address', address: 'tel:0200001234' } }, { text: 'Stuur een bericht', look: 'arrow', to: { kind: 'address', address: '#bericht' } }], photo: 'zaak' },
             { block: 'company-details', title: 'Zo bereik je ons', text: '', button: { text: 'Lees meer over ons', look: 'arrow', to: { kind: 'page', page: 'over-ons' } } },
             { block: 'google-map', anchor: 'bezoek', title: 'Kom langs', text: 'We staan op een plein dat niet bestaat.', showsTitle: true, showsContact: true, showsHours: true, showsMap: true, showsAddress: true, showsPhone: true, showsEmail: true },
             { block: 'form', anchor: 'bericht', title: 'Stuur een bericht', text: 'We lezen alles.', form: 'contact', amounts: null },

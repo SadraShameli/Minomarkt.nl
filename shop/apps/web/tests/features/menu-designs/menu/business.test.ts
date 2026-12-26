@@ -50,9 +50,9 @@ describe('the opening hours', () => {
 
 describe('the phone number', () => {
     it.each([
-        ['0721234567', '072 123 4567'],
+        ['0200001234', '020 000 1234'],
         ['06-12345678', '06 1234 5678'],
-        ['+31 72 123 45 67', '+31 72 123 45 67'],
+        ['+31 20 000 12 34', '+31 20 000 12 34'],
     ])('%s is shown as %s', (typed, shown) => {
         expect(phoneText(typed)).toBe(shown);
     });

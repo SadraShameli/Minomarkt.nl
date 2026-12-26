@@ -50,7 +50,7 @@ All made by P02. All lock the cart and end with `applyAmounts` (see [hooks.md](h
 | `add-package`, `change-package`, `remove-package` | Site | All dishes of a package as one. Refused with the name of the dish that is not available | P02 |
 | `add-coupon`, `remove-coupon` | Site | Our own checks (M15), then Medusa's `refreshCartItemsWorkflow` with the new list of `promo_codes`. Not `updateCartPromotionsWorkflow` by itself: that one never reaches our amounts step | P02 |
 | `set-points` | Site | How many points to spend; nothing is held yet | P02 |
-| `remember-welcome` | Site, after the welcome page | Puts the offer on the cart when it qualifies and no other coupon is there | P02 |
+| `remember-welcome` | Site, after the welcome page | Puts the offer on the cart when it qualifies and no other coupon and no points are there | P02 |
 | `join-carts` | Site, at sign-in | Guest cart into the account's cart; nothing is lost | P02 |
 | `set-details` | Site | Name, phone, email, note, chosen time, way and method of paying. Survives a reload. When the tax day changes with the chosen day, it refreshes the cart with `force_refresh`, because Medusa keeps the old VAT lines otherwise | P02 |
 
@@ -69,7 +69,7 @@ The cart keeps the order in which coupons and points were added (`discountOrder`
 
 **Once per key.** Every change of a cart carries the key of its action. The last 50 keys stand with their answer in `CartNotes.handledActions`, so the same key gives the same answer and changes nothing, also when it is pressed twice at once. `make-cart` has no cart to keep a key in: pressed twice it makes a second, empty cart.
 
-**What stays in the cart.** `join-carts` checks no limit, stock or availability: what is off or above a limit is kept, and `CartView` names it. A coupon that waits for an email address stays without a discount. The remembered welcome offer is judged at every calculation: it gives way to a code of the customer and comes back when that one goes.
+**What stays in the cart.** `join-carts` checks no limit, stock or availability: what is off or above a limit is kept, and `CartView` names it. A coupon that waits for an email address stays without a discount. The remembered welcome offer is judged at every calculation: it comes by itself only while no code of the customer and no points are there. Once it is on the cart it counts as any other coupon.
 
 **Points.** `set-points` refuses with `points_minimum`, `points_too_few` (more than what is free to spend, or points are off) and `points_maximum` (more than this cart can use, with the highest number as `maximum`). 0 takes the points off.
 
