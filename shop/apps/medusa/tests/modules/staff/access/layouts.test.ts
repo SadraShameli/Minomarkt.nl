@@ -37,7 +37,11 @@ describe('the menu', () => {
     it.each([
         'core:nav:/price-lists',
         'core:nav:/promotions',
+        'core:nav:/btw',
         'core:nav:/inhoud',
+        'core:nav:/kenmerken',
+        'core:nav:/keuzes',
+        'core:nav:/pakketten',
         'nav-child:/customers:/customer-groups',
     ])('hides %s for staff only', (id) => {
         expect(hiddenFor('sidebar', Role.Staff)).toContain(id);

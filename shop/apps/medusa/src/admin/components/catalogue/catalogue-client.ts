@@ -118,7 +118,6 @@ const Terms: z.ZodType<{ terms: ListedTerm[] }> = z.object({
             choiceCount: count,
             description: z.string().nullable(),
             dishCount: count,
-            drawing: z.string().nullable(),
             id: z.string(),
             kind: z.enum(TermKind),
             name: z.string(),

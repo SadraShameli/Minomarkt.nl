@@ -63,7 +63,7 @@ await load(async (payload) => {
         const settings = {
             collection: 'menus',
             context: NO_REFRESH,
-            data: { items: rows, place },
+            data: { _status: 'published', items: rows, place },
             depth: 0,
         };
         if (known === undefined) {

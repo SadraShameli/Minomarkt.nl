@@ -37,7 +37,6 @@ import {
     requireLines,
     type WantedLine,
 } from '../cart/check-line.ts';
-import { makeCart } from '../cart/make-cart.ts';
 import {
     linesOfCopy,
     newCopyKey,
@@ -45,6 +44,7 @@ import {
 } from '../cart/package-lines.ts';
 import { readOpenCart, type ShopCart } from '../cart/read-cart.ts';
 import { readCartView } from '../cart-reading/read-cart-view.ts';
+import { startCart } from '../cart-reading/start-cart.ts';
 import { requireOwnCart } from '../checkout/own-cart.ts';
 import {
     type AskedOrder,
@@ -313,10 +313,7 @@ async function findCart(
             return cartId;
         }
     }
-    const { result } = await makeCart(scope).run({
-        input: { actor, channel: Channel.Site, key },
-    });
-    return result.cartId;
+    return startCart(scope, { actor, channel: Channel.Site, key });
 }
 
 async function readKept(

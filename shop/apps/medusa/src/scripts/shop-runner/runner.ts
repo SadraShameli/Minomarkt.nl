@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { problemText } from '@minomarkt/emails/chat/problems';
+import { problemText } from '@minomarkt/emails/lib/problem-texts';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel } from '@minomarkt/shared/values/people';
 import { z } from 'zod';

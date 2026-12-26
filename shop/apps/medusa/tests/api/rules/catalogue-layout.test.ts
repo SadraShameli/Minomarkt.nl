@@ -7,6 +7,9 @@ import { layoutFor } from '../../../src/modules/staff/access/layouts.ts';
 const ORDERS = [
     [
         'widget:dish-photos',
+        'widget:dish-price-vat',
+        'widget:dish-offer',
+        'widget:dish-stock-availability',
         'widget:dish-choices',
         'widget:dish-terms',
         'widget:dish-extras',
@@ -15,9 +18,6 @@ const ORDERS = [
         'widget:dish-versions',
     ],
     [
-        'widget:dish-price-vat',
-        'widget:dish-offer',
-        'widget:dish-stock-availability',
         'widget:dish-visibility',
         'widget:dish-preorder',
         'core:ProductOrganizationSection',

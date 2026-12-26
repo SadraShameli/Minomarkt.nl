@@ -32,7 +32,6 @@ const TERMS_ADDRESS = '/admin/shop/terms';
 const NEW_TERM = {
     address: null,
     description: null,
-    drawing: null,
     name: null,
 };
 
@@ -41,7 +40,6 @@ const Term: z.ZodType<TermForOwner> = z.object({
     choices: z.array(NamedPerson.extend({ groupId: z.string() })),
     description: z.string().nullable(),
     dishes: z.array(NamedPerson),
-    drawing: z.string().nullable(),
     id: z.string(),
     kind: z.enum(TermKind),
     name: z.string(),
@@ -49,21 +47,20 @@ const Term: z.ZodType<TermForOwner> = z.object({
     state: z.string(),
 });
 
-export function termAddress(id: string) {
+function termAddress(id: string) {
     return `${TERMS_ADDRESS}/${id}` as const;
 }
 
-export function readTerm(id: string): Promise<TermForOwner> {
+function readTerm(id: string): Promise<TermForOwner> {
     return readFromShop(termAddress(id), Term);
 }
 
-export function wantedOf({
+function wantedOf({
     address,
     description,
-    drawing,
     name,
 }: TermForOwner) {
-    return { address, description, drawing, name };
+    return { address, description, name };
 }
 
 function TermFields() {
@@ -72,7 +69,6 @@ function TermFields() {
             <TextField name="name" />
             <TextField name="address" />
             <LongTextField name="description" />
-            <TextField name="drawing" />
         </>
     );
 }

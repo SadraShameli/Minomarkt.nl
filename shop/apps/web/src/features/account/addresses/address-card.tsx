@@ -21,6 +21,7 @@ import {
     submitDefault,
     submitRemoval,
 } from './actions';
+import { ADDRESS_REMOVED, DEFAULT_CHANGED } from './answers';
 import { expectFocus, OpeningLink } from './opened-title';
 import { shownPostcode } from './schema';
 import { useAddressChange } from './use-address-change';
@@ -94,7 +95,7 @@ export function AddressCard({
             onDone: () => {
                 showMessage({
                     kind: MessageType.Info,
-                    text: 'Adres verwijderd.',
+                    text: ADDRESS_REMOVED,
                 });
                 document.getElementById(titleId)?.focus();
                 if (isOnly) {
@@ -112,7 +113,7 @@ export function AddressCard({
             onDone: () => {
                 showMessage({
                     kind: MessageType.Success,
-                    text: 'Standaardadres bijgewerkt.',
+                    text: DEFAULT_CHANGED,
                 });
                 ask.current?.focus({ preventScroll: true });
                 router.refresh();

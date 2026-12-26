@@ -234,7 +234,6 @@ describe('a line', () => {
     it('is short of stock and holds an allergen at the same time', () => {
         const milk = {
             address: 'melk',
-            drawing: null,
             id: 'milk',
             kind: TermKind.Allergen,
             name: 'Melk',

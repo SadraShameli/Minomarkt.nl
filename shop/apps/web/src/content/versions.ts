@@ -5,6 +5,4 @@ export const VERSIONS_WITH_DRAFTS = {
     maxPerDoc: MOST_VERSIONS,
 } as const;
 
-export const VERSIONS_THAT_GO_LIVE = { maxPerDoc: MOST_VERSIONS } as const;
-
 export const GLOBAL_VERSIONS = { max: MOST_VERSIONS } as const;

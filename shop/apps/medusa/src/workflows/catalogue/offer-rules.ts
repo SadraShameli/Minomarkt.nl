@@ -5,7 +5,7 @@ import {
     PriceListStatus,
     PriceListType,
 } from '@medusajs/framework/utils';
-import { problemText } from '@minomarkt/emails/chat/problems';
+import { problemText } from '@minomarkt/emails/lib/problem-texts';
 import {
     DetailFault,
     ProblemCode,

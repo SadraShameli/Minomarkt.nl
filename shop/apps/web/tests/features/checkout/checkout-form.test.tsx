@@ -159,6 +159,21 @@ describe('CheckoutForm', () => {
         ]);
     });
 
+    it('goes where the shop says after a placed order', async () => {
+        const assign = vi
+            .spyOn(window.location, 'assign')
+            .mockImplementation(() => undefined);
+        const next = 'https://www.mollie.com/checkout/example';
+        submitOrder.mockResolvedValue({ next });
+        openCheckout();
+        fireEvent.click(box());
+        await press();
+        await waitFor(() =>
+            expect(assign).toHaveBeenCalledExactlyOnceWith(next),
+        );
+        assign.mockRestore();
+    });
+
     it('puts a full time at the list', async () => {
         refuse({
             code: ProblemCode.TimeFull,

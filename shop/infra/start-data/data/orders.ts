@@ -66,6 +66,7 @@ export type OrderRefund = {
 
 export type Order = {
     key: string;
+    oldNumber: number | null;
     buyer: { customer: CustomerKey } | { guest: Contact };
     channel: typeof Channel.Site | typeof Channel.Dashboard;
     source: OrderSource;
@@ -85,6 +86,7 @@ export type Order = {
 };
 
 const plain = {
+    oldNumber: null,
     channel: Channel.Site,
     source: OrderSource.Direct,
     packages: [],
@@ -426,6 +428,18 @@ export const orders: readonly Order[] = [
         state: OrderState.PickedUp,
         payState: PayState.ChargedBack,
         isChargedBack: true,
+    },
+    {
+        ...plain,
+        key: 'uit-de-oude-winkel',
+        oldNumber: 90_417,
+        buyer: { guest: { firstName: 'Otto', lastName: 'Oudewinkel', email: 'otto@example.test', phone: '+31200000013' } },
+        placedAt: { daysFromNow: -45, time: '15:00' },
+        pickupAt: { daysFromNow: -45, time: '18:00' },
+        lines: [{ dish: 'pizza-zonnewijzer', amount: 1, choices: ['bodem-dik', 'beleg-ui'] }],
+        payment: cash,
+        state: OrderState.PickedUp,
+        payState: PayState.Paid,
     },
     {
         ...plain,

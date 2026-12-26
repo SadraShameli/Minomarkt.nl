@@ -8,6 +8,7 @@ import { ButtonLook } from '~/content/fields/button';
 import { FieldView, LinkKind } from '~/content/fields/link';
 
 import { addressOf } from './content-address';
+import { showsDrafts } from './drafts';
 import { type PhotoView, photoFromMedia } from './photo';
 import { readMenu } from './shop';
 
@@ -120,7 +121,11 @@ export function recordFrom(
         return null;
     }
     const { _status, address, id, name, question, title } = found.data;
-    if (_status !== undefined && _status !== PUBLISHED) {
+    if (
+        _status !== undefined &&
+        _status !== PUBLISHED &&
+        !showsDrafts(collection)
+    ) {
         return null;
     }
     const kind = KIND_OF_COLLECTION[collection];

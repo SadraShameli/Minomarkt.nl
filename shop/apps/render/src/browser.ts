@@ -18,6 +18,7 @@ import {
 } from './schemas.ts';
 
 const PIXELS_PER_MILLIMETRE = 96 / 25.4;
+const PRINT_SCALE = 300 / 96;
 const PROTOCOL_MILLISECONDS = RENDER_LIMITS.milliseconds + 5_000;
 const READY = '[data-ready]:not([data-ready="false"])';
 const FAILED = '[data-failed]:not([data-failed="false"])';
@@ -51,7 +52,7 @@ export class PageBrowser {
         const look: PageLook = {
             height: toPixels(heightMm ?? 0),
             print: true,
-            scale: 1,
+            scale: PRINT_SCALE,
             width: toPixels(widthMm),
         };
         return this.#withPage(request.source, look, signal, async (page) => {

@@ -9,7 +9,12 @@ import { removedCouponText } from '~/components/problem-text/cart';
 import { joinCarts, makeCart } from '~/server/shop';
 
 import { refusalText } from '../refusal-text';
-import { forgetCart, keepCart, readCartId } from './cart-cookie';
+import {
+    forgetCart,
+    keepCart,
+    keepToldCoupons,
+    readCartId,
+} from './cart-cookie';
 
 type Ask = typeof makeCart;
 type Asked = Awaited<ReturnType<Ask>>;
@@ -42,13 +47,8 @@ async function askForCart(): Promise<Asked> {
     return askTwice(makeCart);
 }
 
-function textsOf({ changes, problems }: CartView): string[] {
-    return [
-        ...changes
-            .filter(({ subject }) => subject === CartSubject.Coupon)
-            .map(({ name, problem }) => removedCouponText(name, problem)),
-        ...problems.map(refusalText),
-    ];
+function lostCoupons({ changes }: CartView): CartView['changes'] {
+    return changes.filter(({ subject }) => subject === CartSubject.Coupon);
 }
 
 export async function joinCart(): Promise<readonly string[]> {
@@ -60,5 +60,12 @@ export async function joinCart(): Promise<readonly string[]> {
     if (cart.count > 0 || cart.welcome.remembered) {
         await keepCart(cartId, cart);
     }
-    return textsOf(cart);
+    const lost = lostCoupons(cart);
+    if (lost.length > 0) {
+        await keepToldCoupons(lost.map(({ name }) => name));
+    }
+    return [
+        ...lost.map(({ name, problem }) => removedCouponText(name, problem)),
+        ...cart.problems.map(refusalText),
+    ];
 }

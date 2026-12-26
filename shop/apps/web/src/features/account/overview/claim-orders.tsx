@@ -8,6 +8,7 @@ import { useRef, useState, useTransition } from 'react';
 import { showMessage } from '~/components/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { NativeForm } from '~/components/page/native-form';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
     AccountMoment,
@@ -23,14 +24,13 @@ import {
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitClaim } from './actions';
-import { claimedText } from './claim-text';
+import { claimedText, LINK_SENT } from './claim-text';
+import { claimWithoutScripts } from './without-scripts';
 
 const FOUND =
     'We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.';
 const NOT_CONFIRMED =
     'Bevestig je e-mailadres om eerdere bestellingen toe te voegen.';
-const LINK_SENT =
-    'Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.';
 
 interface ClaimOrdersProps {
     readonly focusAfter: string;
@@ -87,20 +87,25 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
             </ItemContent>
             {!isLinkSent && (
                 <ItemActions>
-                    <Button
-                        aria-disabled={isBusy}
-                        className="max-desktop:w-full"
-                        onClick={() => {
+                    <NativeForm
+                        action={claimWithoutScripts}
+                        onSend={() => {
                             if (!isBusy) {
                                 startClaim(claim);
                             }
                         }}
-                        variant="dark"
                     >
-                        {isConfirmed
-                            ? 'Voeg toe aan mijn account'
-                            : 'Stuur de link'}
-                    </Button>
+                        <Button
+                            aria-disabled={isBusy}
+                            className="max-desktop:w-full"
+                            type="submit"
+                            variant="dark"
+                        >
+                            {isConfirmed
+                                ? 'Voeg toe aan mijn account'
+                                : 'Stuur de link'}
+                        </Button>
+                    </NativeForm>
                 </ItemActions>
             )}
         </Enter>
