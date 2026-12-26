@@ -30,6 +30,7 @@ function RedirectButton({ address, onMade }: RedirectButtonProps) {
                     closeDrawer();
                     onMade();
                 }}
+                redirectAfterCreate={false}
             />
         </>
     );
