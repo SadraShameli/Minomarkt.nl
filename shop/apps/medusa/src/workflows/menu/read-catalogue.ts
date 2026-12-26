@@ -49,18 +49,20 @@ type StoredGroup = StoredCatalogue['groups'][number];
 type StoredItem = StoredCatalogue['packageItems'][number];
 
 interface Placed {
-    readonly name: string;
+    readonly googleId: string;
     readonly position: number;
 }
 
 function inOrder(one: Placed, other: Placed): number {
     return (
         one.position - other.position ||
-        one.name.localeCompare(other.name, 'nl')
+        one.googleId.localeCompare(other.googleId, 'en', {
+            numeric: true,
+        })
     );
 }
 
-function toTerm(term: StoredCatalogue['terms'][number]): Term {
+export function toTerm(term: StoredCatalogue['terms'][number]): Term {
     return {
         id: term.id,
         kind: term.kind,
@@ -451,11 +453,11 @@ export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
 
 export async function readCatalogue(
     scope: MedusaContainer,
-    draftAddress: string | null = null,
+    draftId: string | null = null,
 ): Promise<Menu> {
     const now = new Date();
     return assembleCatalogue(
-        await readStoredCatalogue(scope, draftAddress, now),
+        await readStoredCatalogue(scope, draftId, now),
         now,
     );
 }

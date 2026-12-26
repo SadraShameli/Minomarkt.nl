@@ -257,11 +257,11 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T012, T022
   - **Done when**: the cart passes every check that Medusa does at completing
 
-- [ ] **P02-T028** (A) Dishes in the cart
+- [x] **P02-T028** (A) Dishes in the cart
   - **Files**: `medusa/workflows/cart/add-dish.ts`, `change-line.ts`, `remove-line.ts`, `restore-line.ts`, `check-line.ts`, `check-limits.ts`, `check-line.test.ts`, `check-limits.test.ts`, all in `workflows/cart/`
   - **Lines**: FR-008, FR-016, Order limits
   - **Rules**: M5, M9, M19
-  - **Builds**: `add-dish`, `change-line`, `remove-line`, `restore-line`. Each locks the cart, then: ordering on, dish published and not off, choices (T005), allergens to avoid, stock of dish and choices with what is in the cart already (not for a dish that may go below zero), limits with dishes in packages, a dish of which only one may be in an order (`too_many_of_dish` with 1), preorder deadline and one preorder day. One line per dish with the same choices; the same choices again raise the amount. `change-line` with other choices keeps the place in the cart. A removed line can be put back with its choices and the coupons of that moment, and is checked again. All limits are checked together at `place-order` as well.
+  - **Builds**: `add-dish`, `change-line`, `remove-line`, `restore-line`. Each locks the cart, then (also while ordering is off, as store-api.md says): dish published and not off, choices (T005), allergens to avoid, stock of dish and choices with what is in the cart already (not for a dish that may go below zero), limits with dishes in packages, a dish of which only one may be in an order (`too_many_of_dish` with 1), preorder deadline and one preorder day. One line per dish with the same choices; the same choices again raise the amount. `change-line` with other choices keeps the place in the cart. A removed line can be put back with its choices and the coupons of that moment, and is checked again. All limits are checked together at `place-order` as well.
   - **Waits for**: T005, T022, T023, T024
   - **Done when**: every refusal has its code and changes nothing in the cart
 
@@ -329,7 +329,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T011, T013
   - **Done when**: every step can run twice with the same result, and its undo gives back exactly what it took
 
-- [ ] **P02-T037** (B) Taking place, coupon and points at the checkout
+- [x] **P02-T037** (B) Taking place, coupon and points at the checkout
   - **Files**: `medusa/workflows/hooks/complete-cart.ts`, `medusa/workflows/payments/take-again.ts`, `medusa/workflows/hooks/complete-cart.test.ts`, `medusa/workflows/payments/take-again.test.ts`
   - **Lines**: FR-016, SC-006
   - **Rules**: M14, M15, M18, M19
@@ -403,7 +403,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T042, T046, T049
   - **Done when**: every lost message is found by the next turn, every row stands on the day it happened, and paths 15, 21 to 23, 25, 26 and 28 can be followed
 
-- [ ] **P02-T046** (A) Booking refunds and chargebacks
+- [x] **P02-T046** (A) Booking refunds and chargebacks
   - **Files**: `medusa/workflows/hooks/payment-refunded.ts`, `medusa/workflows/refunds/book-refund.ts`, `refunds/book-chargeback.ts`, `refunds/book-refund.test.ts`
   - **Lines**: FR-009, FR-027, FR-050
   - **Rules**: M7, M8

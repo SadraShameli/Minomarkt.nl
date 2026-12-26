@@ -54,6 +54,11 @@ const environmentSchema = z.object({
             error: 'The pretend Mollie works only with SHOP_MODE=local',
         })
         .optional(),
+    TELEGRAM_API_ROOT: webAddress
+        .refine(() => readMode() === ShopMode.Local, {
+            error: 'The pretend Telegram works only with SHOP_MODE=local',
+        })
+        .optional(),
     JOB_MONITORS: JobMonitors.optional(),
 });
 

@@ -1,0 +1,366 @@
+'use client';
+
+import { answersOf } from '@minomarkt/shared/choices/visible-groups';
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import type {
+    Choice,
+    ChoiceGroup as Group,
+} from '@minomarkt/shared/shapes/choices';
+import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
+import { type ComponentProps, type ReactNode, useId, useState } from 'react';
+
+import { Icon, IconName } from '~/components/icons';
+import { hasReducedMotion } from '~/components/motion/reduced';
+import { cartProblemText } from '~/components/problem-text/cart';
+import { Checkbox } from '~/components/ui/checkbox';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '~/components/ui/collapsible';
+import { FieldError, FieldLegend, FieldSet } from '~/components/ui/field';
+import { Label } from '~/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
+import { amountText } from '~/features/menu/dish-price';
+import { cn } from '~/lib/utils';
+
+import { type ChoiceState, conflictsOfChoice } from './choice-state';
+
+const GROUP_MARK = 'data-choice-group';
+const POSSIBLE_CHOICE =
+    ':is([role="radio"], [role="checkbox"]):not([data-disabled])';
+const SHOWN_AT_FIRST = 8;
+const THREE = 3;
+
+const COVERS_TILE =
+    'absolute inset-0 my-0 size-full cursor-pointer rounded-[inherit] opacity-0 after:hidden data-disabled:cursor-not-allowed data-disabled:opacity-0';
+const TILE =
+    'group/choice relative mb-0 flex cursor-pointer bg-primary-100 text-18 leading-[1.2] font-bold transition-colors hover:bg-primary-300 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary-700 has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 has-data-disabled:cursor-not-allowed has-data-disabled:bg-transparent has-data-disabled:inset-ring-2 has-data-disabled:inset-ring-primary-300';
+const PILL =
+    'min-h-size-48 items-center gap-2 rounded-corner-24 py-1.5 pr-space-18 pl-space-12';
+const BLOCK =
+    'min-h-[52px] flex-col justify-center gap-0.5 rounded-[17px] px-3 py-[9px] desktop:min-h-size-68 desktop:rounded-corner-22 desktop:px-space-18 desktop:py-space-12';
+const BLOCK_IN_ROW =
+    'max-navigation:flex-row max-navigation:items-center max-navigation:justify-between';
+const SIGN =
+    'col-start-1 row-start-1 size-size-20 transition-[opacity,scale] duration-250 ease-soft [stroke-width:2.8] motion-reduce:transition-none';
+
+const allergenList = new Intl.ListFormat('nl');
+
+interface ChoiceGroupProps {
+    readonly avoidedIds: readonly Id[];
+    readonly group: Group;
+    readonly onPress: (choiceId: Id) => void;
+    readonly state: ChoiceState;
+}
+
+interface ChoiceTileProps {
+    readonly avoidedIds: readonly Id[];
+    readonly children: ReactNode;
+    readonly choice: Choice;
+    readonly isDescribed: boolean;
+    readonly isPill: boolean;
+}
+
+interface ChoicesProps {
+    readonly choices: readonly Choice[];
+    readonly chosenIds: readonly Id[];
+    readonly className: string;
+    readonly renderChoice: (choice: Choice) => ReactNode;
+}
+
+export function goToGroup(within: Element | null, groupId: Id): void {
+    const group = within?.querySelector(
+        `[${GROUP_MARK}="${CSS.escape(groupId)}"]`,
+    );
+    group?.scrollIntoView({
+        behavior: hasReducedMotion() ? 'instant' : 'smooth',
+        block: 'center',
+    });
+    group
+        ?.querySelector<HTMLElement>(POSSIBLE_CHOICE)
+        ?.focus({ preventScroll: true });
+}
+
+function namesOf(allergens: Choice['allergens']): string {
+    return allergenList.format(
+        allergens.map(({ name }) => name.toLocaleLowerCase('nl')),
+    );
+}
+
+function allergenNote(
+    choice: Choice,
+    avoidedIds: readonly Id[],
+): string | null {
+    const conflicts = conflictsOfChoice(choice, avoidedIds);
+    if (conflicts.length > 0) {
+        return `Bevat ${namesOf(conflicts)}`;
+    }
+    return choice.allergens.length > 0
+        ? `Allergenen: ${namesOf(choice.allergens)}`
+        : null;
+}
+
+function hasNote({ allergens, text }: Choice): boolean {
+    return text !== '' || allergens.length > 0;
+}
+
+function textOfGroup(
+    { id, required, title }: Group,
+    { lostGroupIds, problems }: ChoiceState,
+): string | null {
+    if (lostGroupIds.includes(id)) {
+        return `Je keuze bij ${title} is niet meer beschikbaar. Kies iets anders${required ? '' : ' of bestel zonder'}.`;
+    }
+    const wrong = problems.find(({ groupId }) => groupId === id);
+    return wrong ? cartProblemText(wrong.problem) : null;
+}
+
+function ruleOf(
+    { kind, maximum, required }: Group,
+    choices: readonly Choice[],
+): string {
+    const hasLimit =
+        kind === ChoiceKind.Multiple &&
+        maximum > 0 &&
+        maximum < choices.length;
+    return `${required ? 'Verplicht' : 'Optioneel'}${hasLimit ? `, maximaal ${maximum}` : ''}`;
+}
+
+function ChoiceTile({
+    avoidedIds,
+    children,
+    choice,
+    isDescribed,
+    isPill,
+}: ChoiceTileProps) {
+    const allergens = allergenNote(choice, avoidedIds);
+
+    return (
+        <Label
+            className={cn(
+                TILE,
+                isPill ? PILL : BLOCK,
+                !isPill && isDescribed && BLOCK_IN_ROW,
+                !isPill && hasNote(choice) && 'navigation:justify-start',
+            )}
+        >
+            {isPill && (
+                <span aria-hidden className="grid flex-none">
+                    <Icon
+                        className={cn(
+                            SIGN,
+                            'group-has-data-checked/choice:scale-40 group-has-data-checked/choice:opacity-0',
+                        )}
+                        name={IconName.Plus}
+                    />
+                    <Icon
+                        className={cn(
+                            SIGN,
+                            'scale-40 opacity-0 group-has-data-checked/choice:scale-100 group-has-data-checked/choice:opacity-100',
+                        )}
+                        name={IconName.Check}
+                    />
+                </span>
+            )}
+            <span className="min-w-0 wrap-break-word">
+                {choice.label}
+                {[choice.text, allergens].map(
+                    (note) =>
+                        note && (
+                            <span
+                                className="mt-[3px] block text-15 leading-[1.25] font-medium"
+                                key={note}
+                            >
+                                {note}
+                            </span>
+                        ),
+                )}
+            </span>
+            {choice.priceCents > 0 && (
+                <span className="flex-none text-16 font-semibold tabular-nums">
+                    +{amountText(choice.priceCents)}
+                </span>
+            )}
+            {children}
+        </Label>
+    );
+}
+
+function Choices({
+    choices,
+    chosenIds,
+    className,
+    renderChoice,
+}: ChoicesProps) {
+    const firstIds = choices.slice(0, SHOWN_AT_FIRST).map(({ id }) => id);
+    const [openIds, setOpenIds] = useState<readonly Id[]>(firstIds);
+    const [isOpen, setIsOpen] = useState(() =>
+        chosenIds.some((id) => !firstIds.includes(id)),
+    );
+
+    function fold(opens: boolean): void {
+        setIsOpen(opens);
+        setOpenIds(opens ? openIds : [...firstIds, ...chosenIds]);
+    }
+
+    if (choices.length <= SHOWN_AT_FIRST) {
+        return <div className={className}>{choices.map(renderChoice)}</div>;
+    }
+
+    return (
+        <Collapsible onOpenChange={fold} open={isOpen}>
+            <div className={className}>
+                {choices
+                    .filter(({ id }) => openIds.includes(id))
+                    .map(renderChoice)}
+            </div>
+            <CollapsibleContent>
+                <div className={cn(className, 'pt-2 desktop:pt-space-10')}>
+                    {choices
+                        .filter(({ id }) => !openIds.includes(id))
+                        .map(renderChoice)}
+                </div>
+            </CollapsibleContent>
+            <CollapsibleTrigger className="group/more mt-2 inline-flex min-h-size-48 items-center gap-2 font-bold">
+                <span className="link-line-always">
+                    {isOpen
+                        ? 'Toon minder opties'
+                        : `Toon alle ${choices.length} opties`}
+                </span>
+                <Icon
+                    className="size-size-18 transition-[rotate] duration-300 ease-soft [stroke-width:2.8] group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
+                    name={IconName.Chevron}
+                />
+            </CollapsibleTrigger>
+        </Collapsible>
+    );
+}
+
+function layoutOf(
+    choices: readonly Choice[],
+    isPill: boolean,
+    isDescribed: boolean,
+): string {
+    if (isPill) {
+        return 'flex flex-wrap gap-2 desktop:gap-space-10';
+    }
+    return cn(
+        'grid grid-cols-2 gap-2 desktop:gap-space-10 large-text:grid-cols-1',
+        choices.length === THREE && 'min-[350px]:grid-cols-3',
+        isDescribed && 'max-navigation:grid-cols-1',
+    );
+}
+
+export function ChoiceGroup({
+    avoidedIds,
+    group,
+    onPress,
+    state,
+}: ChoiceGroupProps) {
+    const id = useId();
+    const choices = group.choices.filter(({ available }) => available);
+    const chosenIds = answersOf(state.answers, group.id);
+    const isSingle = group.kind === ChoiceKind.Single;
+    const isPill = !isSingle || (choices.length === 1 && !group.required);
+    const isDescribed = isSingle && choices.some(hasNote);
+    const text = textOfGroup(group, state);
+    const layout = layoutOf(choices, isPill, isDescribed);
+
+    const tileOf = (choice: Choice, control: ReactNode): ReactNode => (
+        <ChoiceTile
+            avoidedIds={avoidedIds}
+            choice={choice}
+            isDescribed={isDescribed}
+            isPill={isPill}
+            key={choice.id}
+        >
+            {control}
+        </ChoiceTile>
+    );
+    const isOff = (choice: Choice): boolean =>
+        conflictsOfChoice(choice, avoidedIds).length > 0;
+
+    function releaseOn(
+        choiceId: Id,
+    ): ComponentProps<typeof RadioGroupItem>['onClick'] {
+        return (event) => {
+            if (!group.required && chosenIds.includes(choiceId)) {
+                event.preventDefault();
+                event.preventBaseUIHandler();
+                onPress(choiceId);
+            }
+        };
+    }
+
+    const renderCheckbox = (choice: Choice): ReactNode =>
+        tileOf(
+            choice,
+            <Checkbox
+                checked={chosenIds.includes(choice.id)}
+                className={COVERS_TILE}
+                disabled={isOff(choice)}
+                onCheckedChange={() => {
+                    onPress(choice.id);
+                }}
+            />,
+        );
+
+    return (
+        <FieldSet
+            aria-describedby={text === null ? undefined : `${id}-error`}
+            {...{ [GROUP_MARK]: group.id }}
+        >
+            <FieldLegend
+                className="data-[variant=legend]:mb-[11px] data-[variant=legend]:w-full data-[variant=legend]:text-[21px] data-[variant=legend]:leading-[1.1] data-[variant=legend]:tracking-[-0.02em] desktop:data-[variant=legend]:mb-space-14 desktop:data-[variant=legend]:text-26"
+                id={`${id}-title`}
+            >
+                <span className="flex items-baseline justify-between gap-space-12 large-text:flex-wrap large-text:gap-y-0">
+                    <span className="min-w-0 wrap-break-word">
+                        {group.title}
+                    </span>{' '}
+                    <span className="flex-none text-16 font-semibold tracking-normal">
+                        {ruleOf(group, choices)}
+                    </span>
+                </span>
+            </FieldLegend>
+            {group.helpText !== '' && (
+                <p className="mb-space-14">{group.helpText}</p>
+            )}
+            {isSingle ? (
+                <RadioGroup
+                    aria-labelledby={`${id}-title`}
+                    aria-required={group.required}
+                    className={layout}
+                    onValueChange={onPress}
+                    value={chosenIds[0] ?? null}
+                >
+                    {choices.map((choice) =>
+                        tileOf(
+                            choice,
+                            <RadioGroupItem
+                                className={COVERS_TILE}
+                                disabled={isOff(choice)}
+                                onClick={releaseOn(choice.id)}
+                                value={choice.id}
+                            />,
+                        ),
+                    )}
+                </RadioGroup>
+            ) : (
+                <Choices
+                    choices={choices}
+                    chosenIds={chosenIds}
+                    className={layout}
+                    renderChoice={renderCheckbox}
+                />
+            )}
+            <FieldError
+                className="mt-space-12 w-fit items-center gap-space-10 rounded-corner-22 bg-primary-700 py-space-10 pr-space-18 pl-space-12 leading-[1.25] text-white [&>span]:first:border-2 [&>span]:first:border-current"
+                id={`${id}-error`}
+            >
+                {text}
+            </FieldError>
+        </FieldSet>
+    );
+}

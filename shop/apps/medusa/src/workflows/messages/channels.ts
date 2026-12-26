@@ -33,7 +33,7 @@ export interface Route<Message extends MailMessage | SmsMessage> {
     readonly receiver: string | null;
 }
 
-export function hasSmsKind(kind: MessageKind): kind is KindWithSms {
+export function hasSmsKind(kind: string): kind is KindWithSms {
     return Object.hasOwn(SMS_WITHOUT_ADDRESS, kind);
 }
 
@@ -58,4 +58,11 @@ export function chooseChannel(
     return email === null && smsWithoutAddress !== null
         ? { message: smsWithoutAddress, receiver: phone }
         : { message, receiver: email };
+}
+
+export function keyForKind(key: string, from: string, to: string): string {
+    return key
+        .split(':')
+        .map((part) => (part === from ? to : part))
+        .join(':');
 }

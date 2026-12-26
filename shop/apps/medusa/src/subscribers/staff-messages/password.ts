@@ -51,7 +51,7 @@ const listener = listen(
                 key: `account:${MessageKind.StaffPasswordReset}:${jti}`,
                 kind: MessageKind.StaffPasswordReset,
                 subject: { id: staff.id, type: 'staff_member' },
-                to: { email: staff.email },
+                receiver: staff.email,
                 values: {
                     address: `/reset-password?${new URLSearchParams({ token: asked.token })}`,
                     expiresAt: new Date(exp * 1000).toISOString(),

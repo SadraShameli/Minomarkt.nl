@@ -30,6 +30,7 @@ import {
     chooseChannel,
     type Contact,
     hasSmsKind,
+    keyForKind,
     SMS_WITHOUT_ADDRESS,
 } from './channels.ts';
 import { readOpenChats } from './open-chats.ts';
@@ -61,7 +62,7 @@ interface ForPerson extends AnyMessage {
     readonly byHand?: boolean;
     readonly kind: MailOrSmsKind;
     readonly place?: never;
-    readonly receiver?: string;
+    readonly receiver?: string | null;
     readonly smsValues?: object;
 }
 
@@ -129,13 +130,6 @@ async function contactFor(
     return mailbox === null
         ? readContact(scope, subject)
         : { email: mailbox };
-}
-
-function keyForKind(key: string, from: string, to: string): string {
-    return key
-        .split(':')
-        .map((part) => (part === from ? to : part))
-        .join(':');
 }
 
 interface Prepared {
