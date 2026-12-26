@@ -175,7 +175,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Product selection: Titel (required), Tekst, Gerechten (1 to 12, in order) and a link; only visible dishes that can be ordered are shown. Bundle: Titel and Selecteer pakketten; empty means all published packages, in their order. Both have "Anchor" and store Medusa ids only, chosen with P06's field `shopItems`. The fields go through `forPages` of P23-T038.
   - **Done when**: An id that is gone shows nothing on the page and a note to staff in Payload.
 
-- [ ] **P11-T024** [P] Packages page settings
+- [x] **P11-T024** [P] Packages page settings
   - **Files**: `shop/apps/web/src/content/globals/packages-page.ts`
   - **Lines**: Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P06-T018
@@ -270,7 +270,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Form with an email address on a dish that is off, shown only when `stock_alert_confirm` is on in `messages` (off today). Limit "Site form". Writes `stock_alert` as not confirmed and queues `stock_alert_confirm` with a `one_time_link`; the mails and the confirming page are P20's.
   - **Done when**: The same address for the same dish is kept once, and the answer is the same whether it was known or not.
 
-- [ ] **P11-T037** [P] Allergens at pickup
+- [x] **P11-T037** [P] Allergens at pickup
   - **Files**: `shop/apps/medusa/src/workflows/menu/line-allergens.ts`, `shop/apps/medusa/src/workflows/menu/line-allergens.test.ts`
   - **Lines**: FR-003
   - **Waits for**: P11-T002
