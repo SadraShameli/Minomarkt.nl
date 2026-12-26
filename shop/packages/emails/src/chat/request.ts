@@ -32,7 +32,7 @@ function whyDoubtful({ box, form }: MailRequest): string[] {
     ];
 }
 
-function answerLines({ label, value }: Answer): Line[] {
+export function answerLines({ label, value }: Answer): Line[] {
     const name = bold(`${label}: `);
     if (value.length <= LONGEST_ANSWER) {
         return [[name, value]];

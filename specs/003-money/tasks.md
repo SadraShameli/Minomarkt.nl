@@ -509,7 +509,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T042, P01-T013, P01-T017
   - **Done when**: a test of T058 or T059 needs no set-up of its own
 
-- [ ] **P02-T058** (A) Money checks 1 to 4
+- [x] **P02-T058** (A) Money checks 1 to 4
   - **Files**: `tests/money/1-order-and-pay.test.ts`, `tests/money/2-messages.test.ts`, `tests/money/3-cancel-and-refund.test.ts`, `tests/money/4-rounding.test.ts`
   - **Lines**: SC-002, FR-025, FR-026, FR-027
   - **Rules**: M1, M2, M3, M4, M6, M7, M8, M9, M10, M12

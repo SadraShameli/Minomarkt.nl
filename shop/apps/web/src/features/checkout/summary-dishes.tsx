@@ -1,9 +1,6 @@
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
-import type {
-    CartLine,
-    CartPackage,
-    CartView,
-} from '@minomarkt/shared/shapes/cart';
+import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
+import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 
 import { DrawingName, DRAWINGS } from '~/components/drawings';
 import { Photo } from '~/components/photo/photo';
@@ -18,13 +15,27 @@ const TOTAL = 'text-right text-18 font-bold tabular-nums';
 
 const { Picture: EmptyPlate } = DRAWINGS[DrawingName.EmptyPlate];
 
-function Choices({ choices }: Pick<CartLine, 'choices'>) {
+export interface SummaryDish extends Pick<
+    CartLine,
+    'id' | 'name' | 'photo' | 'pieceCents' | 'pieces' | 'totalCents'
+> {
+    readonly choices: OrderedChoices;
+}
+
+export interface SummaryPackage extends Pick<
+    CartPackage,
+    'key' | 'name' | 'pieces' | 'savingCents' | 'totalCents'
+> {
+    readonly lines: readonly SummaryDish[];
+}
+
+function Choices({ choices }: Pick<SummaryDish, 'choices'>) {
     return choices.length === 0 ? null : (
         <ul className="col-span-2 col-start-2 mt-2 w-fit max-w-full rounded-[14px] bg-primary-900 px-2.75 py-2 text-[14px] leading-[1.4] wrap-break-word desktop:mt-2.5 desktop:rounded-[18px] desktop:px-4 desktop:py-2.5 desktop:text-[17px]">
             {choices.map((choice, place) => (
                 <li
                     className="mr-1 inline-block max-w-full last:mr-0"
-                    key={`${choice.groupId} ${choice.choiceId}`}
+                    key={`${choice.groupTitle} ${choice.label}`}
                 >
                     {choiceText(choice)}
                     {choice.priceCents > 0 && (
@@ -44,7 +55,7 @@ function Dish({
 }: {
     readonly className?: string;
     readonly isInPackage?: boolean;
-    readonly line: CartLine;
+    readonly line: SummaryDish;
 }) {
     return (
         <li
@@ -81,7 +92,7 @@ function Dish({
 function Package({
     ordered: { lines, name, pieces, savingCents, totalCents },
 }: {
-    readonly ordered: CartPackage;
+    readonly ordered: SummaryPackage;
 }) {
     return (
         <li
@@ -111,7 +122,10 @@ function Package({
 export function SummaryDishes({
     cart: { lines, packages },
 }: {
-    readonly cart: Pick<CartView, 'lines' | 'packages'>;
+    readonly cart: {
+        readonly lines: readonly SummaryDish[];
+        readonly packages: readonly SummaryPackage[];
+    };
 }) {
     return (
         <ul className="grid gap-space-16 pt-space-10 pb-2 min-[1001px]:max-h-[clamp(280px,calc(100svh-560px),560px)] min-[1001px]:overflow-x-hidden min-[1001px]:overflow-y-auto min-[1001px]:[scrollbar-color:currentcolor_transparent] min-[1001px]:[scrollbar-width:thin]">

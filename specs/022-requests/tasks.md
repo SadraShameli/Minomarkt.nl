@@ -130,7 +130,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T010
   - Done when: a catering request without an email address is found by phone, and a Brevo that refuses is reported to the caller instead of hidden
   - Tests: `person-requests.test.ts`, `forget-contact.test.ts`
-- [ ] **P22-T017 Browser tests**
+- [x] **P22-T017 Browser tests**
   - Files: `tests/e2e/requests/forms.spec.ts`, `tests/e2e/requests/newsletter.spec.ts`, `tests/e2e/requests/staff.spec.ts`
   - Does: every scenario of the spec that a person can see, on phone and computer, with and without scripts, with the pretend Brevo
   - Lines: `FR-056`; `Change a form request`; `Form`

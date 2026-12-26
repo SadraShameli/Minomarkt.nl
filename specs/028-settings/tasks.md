@@ -109,7 +109,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-041; "Add, change or remove staff"
   - Waits for: P28-T022
   - Done when: Medusa's own buttons for inviting and removing run our workflows, "wachtwoord vergeten" on the login page sends a link only to a staff member who is on, and the limit "Staff password mail" holds at five a day per person
-- [ ] **P28-T024** **Page and widget.** `admin/routes/settings/medewerkers/page.tsx`, `admin/components/staff/staff-form.tsx`, `staff-table.tsx`, `admin/widgets/staff-member.tsx`.
+- [x] **P28-T024** **Page and widget.** `admin/routes/settings/medewerkers/page.tsx`, `admin/components/staff/staff-form.tsx`, `staff-table.tsx`, `admin/widgets/staff-member.tsx`.
   - Lines: FR-041; "Add, change or remove staff"; table "Telegram and staff": Beheerders, Naam, Rol, Chataccounts, Platform, Gebruikers-ID
   - Waits for: P28-T002, P28-T023
   - Done when: the page shows role, on or off, Telegram, second step, last sign-in and open invitation, and explains how to find a Telegram number
@@ -124,7 +124,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-042; "Commands for: action log"
   - Waits for: P28-T001
   - Done when: result, person, channel, action, order and period can be combined, only an owner gets in, and there is no address that writes, changes or deletes. A filter on an order also finds actions on several orders at once
-- [ ] **P28-T027** **The log page.** `admin/routes/settings/logboek/page.tsx`.
+- [x] **P28-T027** **The log page.** `admin/routes/settings/logboek/page.tsx`.
   - Lines: FR-042
   - Waits for: P28-T026
   - Done when: refused, cancelled, expired, failed and views of personal data can each be filtered, and an order number opens that order
@@ -132,7 +132,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-039; "Newsletter, search, Google menu, error reports" (live value: that they are on and work)
   - Waits for: P28-T001
   - Done when: the tests cover a job that never ran, a late job, a service that does not answer within 3 seconds, an unreadable key, a switched-on function without a key, four permissions of Google of which one is missing, and a staff member who gets only the messages that keep failing
-- [ ] **P28-T029** **The status page.** `admin/routes/settings/status/page.tsx`, `admin/components/status/attention.tsx`, `jobs.tsx`, `messages.tsx`, `telegram.tsx`, `printers.tsx`, `connections.tsx`. The block "Snelheidsmeting" is T044.
+- [x] **P28-T029** **The status page.** `admin/routes/settings/status/page.tsx`, `admin/components/status/attention.tsx`, `jobs.tsx`, `messages.tsx`, `telegram.tsx`, `printers.tsx`, `connections.tsx`. The block "Snelheidsmeting" is T044.
   - Lines: FR-039; "Newsletter, search, Google menu, error reports"
   - Waits for: P28-T028, P28-T021, P04-T012
   - Done when: urgent things stand on top in words with what to do, the owner can try a failed message again, stopped jobs stand on top, and nothing is red
@@ -149,7 +149,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T020
   - Done when: the tests cover ordering that is on (no pass is made), a staff member who is refused, a second link that ends the first, 61 minutes, two orders at once with one code of which one wins, a checkout that was refused and keeps the code, and a log row that never holds the code
-- [ ] **P28-T044** [P] **Snelheidsmeting.** `admin/components/status/speed.tsx`, `speed.test.tsx`, `api/admin/shop/speed/route.ts`, `api/admin/shop/speed/start/route.ts`, `stop/route.ts`, `[id]/route.ts`, `[id]/file/route.ts` in the same folder. The block of the plan's status table, on the functions of P29.
+- [x] **P28-T044** [P] **Snelheidsmeting.** `admin/components/status/speed.tsx`, `speed.test.tsx`, `api/admin/shop/speed/route.ts`, `api/admin/shop/speed/start/route.ts`, `stop/route.ts`, `[id]/route.ts`, `[id]/file/route.ts` in the same folder. The block of the plan's status table, on the functions of P29.
   - Lines: FR-039; Page to start, stop and remove measurements of slow pages
   - Waits for: P28-T001, P28-T029, P29-T022
   - Done when: the owner can do everything that today's page "Snelheidsmeting" can, also "alleen langzamer dan", removing asks first, staff are refused, and the block shows the measurement of a command too
@@ -162,7 +162,7 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands that send can also run without sending"
   - Waits for: P28-T001
   - Done when: the tests cover `test`, `confirm`, `person`, a role that is too low, an unknown word, and a command file that sends without a `test`, which stops the runner
-- [ ] **P28-T031** [P] **Own commands.** `log.ts`, `staff.ts`, `refresh.ts`, `jobs.ts`, with tests. `jobs list` reads `readJobs` of P04, `jobs run name=<job>` starts `runJobOnce`: the evening of the switch needs it for `sync-payments` while the jobs are stopped.
+- [x] **P28-T031** [P] **Own commands.** `log.ts`, `staff.ts`, `refresh.ts`, `jobs.ts`, with tests. `jobs list` reads `readJobs` of P04, `jobs run name=<job>` starts `runJobOnce`: the evening of the switch needs it for `sync-payments` while the jobs are stopped.
   - Lines: "Commands for": action log, roles, caches, jobs
   - Waits for: P28-T021, P28-T025, P28-T026, P28-T030, P04-T007, P04-T012
   - Done when: the lists equal the pages, and one job runs once while `running.jobsStopped` is on
@@ -184,7 +184,7 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Done when: `mails list`, `mails send` and `mails export` run through the runner, `mails send` accepts only the address of a staff member, and `google-menu test` prints the menu without calling Google
 - [ ] **P28-T036** [P] **Telegram and its screens.** `telegram.ts`, `screen.ts`, with tests.
   - Lines: "Commands for": Telegram commands and webhook, screens as text
-  - Waits for: P28-T030, P17-T011, P17-T031
+  - Waits for: P28-T030, P17-T011, P17-T014, P17-T020 to P17-T025, P17-T029 to P17-T031
   - Done when: all 33 screens can be written as text, with the role of the named person
 - [ ] **P28-T037** [P] **Content.** `shop/apps/web/src/content/tools/legal-texts.ts`, `photos.ts`, `legal-texts.test.ts`, `photos.test.ts`, and the three script names for the lead.
   - Lines: "Commands for": content upgrade, legal texts, photos

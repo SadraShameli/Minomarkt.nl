@@ -123,7 +123,12 @@ export function pretendStaff(members: Row[]): PretendStaff {
                 .filter((row) => fits(row, filter))
                 .map((row) => ({
                     ...row,
-                    staff_member: { id: row.staff_member_id },
+                    staff_member: {
+                        id: row.staff_member_id,
+                        name: members.find(
+                            ({ id }) => id === row.staff_member_id,
+                        )?.name,
+                    },
                 })),
         listStaffMembers: async (filter: Filter) =>
             members.filter((row) => fits(row, filter)).map(withAccounts),

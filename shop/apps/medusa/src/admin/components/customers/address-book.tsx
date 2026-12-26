@@ -1,0 +1,172 @@
+import { Badge, Button, Heading, Text } from '@medusajs/ui';
+import { useTranslation } from 'react-i18next';
+
+import {
+    type BookedAddress,
+    CUSTOMER_ADDRESSES,
+} from '../../lib/customers/api.ts';
+import { OwnerOnly } from '../access/owner-only.tsx';
+import { Line } from './block.tsx';
+import { CorrectionDrawer } from './correction-drawer.tsx';
+import { useCorrection } from './use-correction.ts';
+
+const EMPTY = {
+    address_name: '',
+    first_name: '',
+    last_name: '',
+    company: '',
+    postal_code: '',
+    address_1: '',
+    address_2: '',
+    city: '',
+    phone: '',
+};
+
+function textsOf(address: BookedAddress): typeof EMPTY {
+    return {
+        address_name: address.address_name,
+        first_name: address.first_name,
+        last_name: address.last_name,
+        company: address.company,
+        postal_code: address.postal_code,
+        address_1: address.address_1,
+        address_2: address.address_2,
+        city: address.city,
+        phone: address.phone,
+    };
+}
+
+function AddressActions({
+    address,
+    customerId,
+}: {
+    readonly address: BookedAddress;
+    readonly customerId: string;
+}) {
+    const { t } = useTranslation('customers');
+    const { correct, isRunning } = useCorrection();
+    const place = CUSTOMER_ADDRESSES.address(customerId, address.id);
+    return (
+        <div className="flex flex-wrap gap-2">
+            <CorrectionDrawer
+                initial={textsOf(address)}
+                key={JSON.stringify(address)}
+                send={(values) => ({
+                    address: place,
+                    body: { ...values, is_default_shipping: address.isDefault },
+                })}
+                title={t('account.address.change')}
+            >
+                <Button size="small" variant="secondary">
+                    {t('account.address.change')}
+                </Button>
+            </CorrectionDrawer>
+            {!address.isDefault && (
+                <Button
+                    isLoading={isRunning}
+                    onClick={() =>
+                        void correct({
+                            address: place,
+                            body: {
+                                ...textsOf(address),
+                                is_default_shipping: true,
+                            },
+                            title: t('account.address.makeDefault'),
+                        })
+                    }
+                    size="small"
+                    variant="secondary"
+                >
+                    {t('account.address.makeDefault')}
+                </Button>
+            )}
+            <Button
+                isLoading={isRunning}
+                onClick={() =>
+                    void correct({
+                        address: place,
+                        method: 'DELETE',
+                        title: t('account.address.remove'),
+                    })
+                }
+                size="small"
+                variant="secondary"
+            >
+                {t('account.address.remove')}
+            </Button>
+        </div>
+    );
+}
+
+export function AddressBook({
+    addresses,
+    customerId,
+}: {
+    readonly addresses: readonly BookedAddress[];
+    readonly customerId: string;
+}) {
+    const { t } = useTranslation('customers');
+    return (
+        <section>
+            <div className="flex items-center justify-between gap-x-4 px-6 py-4">
+                <Heading level="h3">{t('account.address.title')}</Heading>
+                <OwnerOnly>
+                    <CorrectionDrawer
+                        initial={EMPTY}
+                        key={addresses.length}
+                        send={(values) => ({
+                            address: CUSTOMER_ADDRESSES.addresses(customerId),
+                            body: { ...values, is_default_shipping: false },
+                        })}
+                        title={t('account.address.add')}
+                    >
+                        <Button size="small" variant="secondary">
+                            {t('account.address.add')}
+                        </Button>
+                    </CorrectionDrawer>
+                </OwnerOnly>
+            </div>
+            {addresses.length === 0 ? (
+                <Line>{t('account.address.empty')}</Line>
+            ) : (
+                <ul className="divide-y">
+                    {addresses.map((address) => (
+                        <li
+                            className="flex flex-col gap-y-2 px-6 py-4"
+                            key={address.id}
+                        >
+                            <div className="flex items-center gap-x-2">
+                                <Text size="small" weight="plus">
+                                    {address.address_name ||
+                                        t('account.address.noName')}
+                                </Text>
+                                {address.isDefault && (
+                                    <Badge size="2xsmall">
+                                        {t('account.address.default')}
+                                    </Badge>
+                                )}
+                            </div>
+                            <Text size="small">
+                                {[
+                                    `${address.first_name} ${address.last_name}`.trim(),
+                                    address.company,
+                                    `${address.address_1} ${address.address_2}`.trim(),
+                                    `${address.postal_code} ${address.city}`.trim(),
+                                    address.phone,
+                                ]
+                                    .filter(Boolean)
+                                    .join(', ')}
+                            </Text>
+                            <OwnerOnly>
+                                <AddressActions
+                                    address={address}
+                                    customerId={customerId}
+                                />
+                            </OwnerOnly>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}

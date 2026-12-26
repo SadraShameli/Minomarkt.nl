@@ -1,12 +1,17 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ComponentType, ReactNode } from 'react';
 
+import { readMenuSections } from '~/blocks/menu-book/sections';
+import { HeaderAccount } from '~/features/account';
 import { CartProvider } from '~/features/cart';
+import { CartCount } from '~/features/cart/cart-count';
+import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
 import { ConsentPlace } from '~/features/consent/consent-place';
 import { OrderWindowPlace } from '~/features/dish';
 import { EarlyScript } from '~/features/measuring/early-script';
 import { VisitorPlace } from '~/features/menu/visitor-place';
 import { NewsletterForm } from '~/features/requests';
+import { HeaderSearch } from '~/features/search/header-search';
 
 type Piece = ComponentType | null;
 type Provider = ComponentType<{ children: ReactNode }>;
@@ -32,14 +37,14 @@ interface Slots {
 }
 
 export const SLOTS: Slots = {
-    account: null,
-    cartCount: null,
+    account: HeaderAccount,
+    cartCount: CartCount,
     consent: ConsentPlace,
     early: EarlyScript,
-    menuSections: null,
-    messagesFromCart: null,
+    menuSections: readMenuSections,
+    messagesFromCart: CartMessagesPlace,
     newsletterForm: NewsletterForm,
     orderWindow: OrderWindowPlace,
     providers: [NuqsAdapter, VisitorPlace, CartProvider],
-    search: null,
+    search: HeaderSearch,
 };

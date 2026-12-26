@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { LinkKind } from '~/content/fields/link';
 import { readArticle } from '~/server/content';
 import { addressOf } from '~/server/content-address';
-import { ArticleView } from '~/views';
+import { ArticleView } from '~/views/article/article-view';
 import type { SearchParams } from '~/views/types';
 
 interface ArticlePageProps {
@@ -20,5 +20,9 @@ export default async function ArticlePage({
     if (article === null) {
         notFound();
     }
-    return <ArticleView article={article} searchParams={searchParams} />;
+    return (
+        <main>
+            <ArticleView article={article} searchParams={searchParams} />
+        </main>
+    );
 }

@@ -154,7 +154,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: scenario 2 of the spec holds, also on the days that the clock changes
   - Tests: `send-reminders.test.ts`: exactly 4 and 6 hours, moved, delayed, cancelled in between, refusal, already sent by the old shop, a lost refund event, a lost dish event, two turns
 
-- [ ] **P20-T013 [P] Review requests and the stop link**
+- [x] **P20-T013 [P] Review requests and the stop link**
   - Files: `packages/emails/src/messages/customers/review-request.tsx`; `apps/medusa/src/workflows/review-requests/plan-review-request.ts`, `send-review-requests.ts`, `refuse-messages.ts`; `apps/medusa/src/subscribers/review-requests/picked-up.ts`; `apps/medusa/src/jobs/review-requests.ts`; `apps/medusa/src/api/store/shop/refusals/route.ts`; `apps/web/src/app/(site)/afmelden/page.tsx`, `apps/web/src/app/api/afmelden/route.ts`
   - Does: planning, also for a picked up order whose event was lost, all checks in the plan's order, with the field "handed over together with others" of `order_record`, the mail with its headers and the `broadcast` route, stopping with one click and through the page, and old stop links. `POST /refusals` starts `refuse-messages`, or `refuse-measuring` of P26 for a refusal of measuring, by its path. The rewrite of the old link in `proxy.ts` is the lead's (L010)
   - Lines:
@@ -167,7 +167,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: scenario 3 of the spec holds, and opening a link by itself changes nothing
   - Tests: `send-review-requests.test.ts` with one case per result, `refuse-messages.test.ts`, browser test `tests/e2e/messages/stop-link.spec.ts`
 
-- [ ] **P20-T014 [P] Stock alerts**
+- [x] **P20-T014 [P] Stock alerts**
   - Files: `apps/medusa/src/workflows/stock-alerts/confirm-stock-alert.ts`, `stop-stock-alert.ts`, `send-stock-alerts.ts`; `apps/medusa/src/subscribers/stock-alerts/dish-changed.ts`; `apps/medusa/src/api/store/shop/stock-alerts/confirm/route.ts`, `apps/medusa/src/api/store/shop/stock-alerts/stop/route.ts`; `apps/web/src/app/(site)/voorraadmelding/page.tsx`
   - Does: confirming the address, one mail when the dish is back, stopping. The form and saving the wish are P11's
   - Lines:

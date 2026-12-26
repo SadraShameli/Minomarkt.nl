@@ -38,13 +38,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Correcting an account
 
-- [ ] **P21-T006** Correcting name, phone, email address and address book (add, change, delete, default), making an account for a guest, password link, signing out everywhere, disconnecting Google
+- [x] **P21-T006** Correcting name, phone, email address and address book (add, change, delete, default), making an account for a guest, password link, signing out everywhere, disconnecting Google
   - Files: `shop/apps/medusa/src/workflows/customers/correct-customer.ts`, `shop/apps/medusa/src/workflows/customers/send-password-link.ts`, `shop/apps/medusa/src/workflows/customers/sign-out-everywhere.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/password-link/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/sign-out/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/addresses/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/addresses/[address]/route.ts`, `shop/apps/medusa/src/workflows/customers/correct-customer.test.ts`
   - Lines: Correct an account or send a password link; FR-036
   - Waits for: P02-T001 to T011; P03-T003, T005; P04-T002; P14-T003, T008, T009
   - Done when: Scenarios 13 and 16; an email address in use is refused; the address book has the checks of the account and always one default; the sixth password link of a day is refused; an account for a guest goes through `POST /customers/:id` with the id of the guest's customer record; a new account without a password queues `account_created_set_password`, a changed address `email_changed`; every action has its confirmation
 
-- [ ] **P21-T007** [P] Widget "Account" with the owner's actions and the address book
+- [x] **P21-T007** [P] Widget "Account" with the owner's actions and the address book
   - Files: `shop/apps/medusa/src/admin/widgets/customer-account.tsx`
   - Lines: Correct an account or send a password link
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T004, T006
@@ -118,13 +118,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Data of a person
 
-- [ ] **P21-T017** The list of sources with personal data: finding, exporting and erasing, one file per source
+- [x] **P21-T017** The list of sources with personal data: finding, exporting and erasing, one file per source
   - Files: `shop/apps/medusa/src/workflows/customers/read/person-data.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.ts`, `shop/apps/medusa/src/workflows/customers/erase/account.ts`, `shop/apps/medusa/src/workflows/customers/erase/people.ts`, `shop/apps/medusa/src/workflows/customers/erase/orders.ts`, `shop/apps/medusa/src/workflows/customers/erase/order-extras.ts`, `shop/apps/medusa/src/workflows/customers/erase/documents.ts`, `shop/apps/medusa/src/workflows/customers/erase/points.ts`, `shop/apps/medusa/src/workflows/customers/erase/reviews.ts`, `shop/apps/medusa/src/workflows/customers/erase/requests.ts`, `shop/apps/medusa/src/workflows/customers/erase/messages.ts`, `shop/apps/medusa/src/workflows/customers/erase/telegram.ts`, `shop/apps/medusa/src/workflows/customers/erase/outside.ts`, `shop/apps/medusa/src/workflows/customers/erase/carts.ts`, `shop/apps/medusa/src/workflows/customers/erase/coupons.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.test.ts`
   - Lines: FR-030
   - Waits for: P02-T001 to T011; P03-T003, T005; P14-T016; P21-T001; P22-T016
   - Done when: Every row of the spec's two tables has its source; a test fails when a table with a name, address or phone number has none; a cancelled order can be erased; a customer with a password and Google has no sign-in identity left; Brevo goes through `forgetContact`, requests through `eraseRequestsOfPerson`, mail at Lettermint through `forgetReceiver`, measuring values and the visitor token at Algolia through `forgetMeasuring` of P26
 
-- [ ] **P21-T018** [P] Making the data file as HTML and JSON, for staff and for a customer's link
+- [x] **P21-T018** [P] Making the data file as HTML and JSON, for staff and for a customer's link
   - Files: `shop/apps/medusa/src/workflows/customers/export-person.ts`, `shop/apps/medusa/src/api/admin/shop/people/export/route.ts`, `shop/apps/medusa/src/workflows/customers/export-person.test.ts`, `shop/apps/medusa/src/api/store/shop/privacy/file/route.ts`, `shop/apps/web/src/app/(site)/mijn-gegevens/page.tsx`, `shop/apps/web/src/app/(site)/mijn-gegevens/actions.ts`
   - Lines: FR-030; Find or download the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003, T017

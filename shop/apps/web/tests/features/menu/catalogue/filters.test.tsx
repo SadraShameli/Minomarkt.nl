@@ -20,9 +20,9 @@ import {
 } from '~/features/menu/catalogue/filter-dishes';
 import {
     FilterButton,
-    FilterSheet,
     pressOption,
-} from '~/features/menu/catalogue/filter-sheet';
+} from '~/features/menu/catalogue/filter-parts';
+import { FilterSheet } from '~/features/menu/catalogue/filter-sheet';
 import {
     CatalogueParameter,
     EVERYTHING,
@@ -72,6 +72,7 @@ vi.mock('~/components/page/list', () => ({
 vi.mock('~/components/page/waiting', () => ({
     GlidingNumber: ({ children }: { readonly children: string }) => children,
 }));
+vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
 vi.mock('~/lib/use-back-closes', () => ({ useBackCloses: () => undefined }));
 
 function OpenFilters() {

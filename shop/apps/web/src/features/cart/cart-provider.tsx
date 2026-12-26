@@ -1,10 +1,12 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import {
     createContext,
     type ReactNode,
     useContext,
     useEffect,
+    useLayoutEffect,
     useState,
     useSyncExternalStore,
 } from 'react';
@@ -13,6 +15,8 @@ import { type OrderActions, OrderActionsContext } from '~/features/menu';
 
 import { type CartSnapshot, CartStore } from './cart-store';
 import { WishKind } from './cart-wishes';
+import { measureCartEvent } from './measure-cart';
+import { useWaitingLinks } from './waiting-link';
 
 export interface Cart extends CartSnapshot {
     readonly store: CartStore;
@@ -56,8 +60,14 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
         store.read,
     );
     const cart: Cart = { ...snapshot, store };
+    const page = usePathname();
 
-    useEffect(() => store.start(), [store]);
+    useWaitingLinks(store);
+    useLayoutEffect(() => store.start(), [store]);
+    useEffect(() => store.listen(measureCartEvent), [store]);
+    useEffect(() => {
+        store.followCookie();
+    }, [page, store]);
 
     return (
         <CartContext value={cart}>

@@ -1,0 +1,50 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    isProblem,
+    type Received,
+    type Refusal,
+} from '@minomarkt/shared/shapes/answers';
+
+export const LinkState = {
+    Asking: 'asking',
+    Done: 'done',
+    Failed: 'failed',
+} as const;
+
+export type LinkState = (typeof LinkState)[keyof typeof LinkState];
+
+export interface LinkAnswer {
+    readonly problem: Refusal | null;
+    readonly refusals: number;
+    readonly state: LinkState;
+}
+
+export const NOTHING_ASKED: LinkAnswer = {
+    problem: null,
+    refusals: 0,
+    state: LinkState.Asking,
+};
+
+const LINK_PROBLEMS: readonly ProblemCode[] = [
+    ProblemCode.DetailsMissing,
+    ProblemCode.LinkExpired,
+    ProblemCode.LinkUnknown,
+    ProblemCode.LinkUsed,
+    ProblemCode.NotFound,
+];
+
+export function isWrongLink({ code }: Refusal): boolean {
+    return LINK_PROBLEMS.includes(code);
+}
+
+export function answerAfter(
+    { refusals }: LinkAnswer,
+    answer: Received | Refusal,
+): LinkAnswer {
+    if (!isProblem(answer)) {
+        return { problem: null, refusals: 0, state: LinkState.Done };
+    }
+    return isWrongLink(answer)
+        ? { problem: null, refusals: 0, state: LinkState.Failed }
+        : { problem: answer, refusals: refusals + 1, state: LinkState.Asking };
+}

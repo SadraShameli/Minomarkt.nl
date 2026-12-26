@@ -14,6 +14,8 @@ import { rememberShown } from './session-store.ts';
 const LONGEST_ALERT = 200;
 const NOT_CHANGED = /message is not modified/i;
 
+const answeredFirst = new WeakSet<ShopContext>();
+
 export interface FileToSend {
     readonly bytes: Uint8Array;
     readonly isProtected: boolean;
@@ -232,11 +234,32 @@ export async function deliver(
     await removeSource(context, source);
 }
 
+export async function answerFirst(
+    context: ShopContext,
+    text: string,
+): Promise<void> {
+    if (!context.callbackQuery) {
+        return;
+    }
+    answeredFirst.add(context);
+    try {
+        await context.answerCallbackQuery({ text });
+    } catch (error) {
+        if (!isRefused(error)) {
+            throw error;
+        }
+    }
+}
+
 export async function answerShort(
     context: ShopContext,
     text: string,
 ): Promise<void> {
-    if (context.callbackQuery && text.length <= LONGEST_ALERT) {
+    if (
+        context.callbackQuery &&
+        !answeredFirst.has(context) &&
+        text.length <= LONGEST_ALERT
+    ) {
         await context.answerCallbackQuery({ show_alert: true, text });
     } else {
         await deliver(context, textScreen(text));
@@ -268,10 +291,11 @@ export async function deliverFile(
         await answerShort(context, Notice.OpenOwnChat);
         return;
     }
-    await answerShort(
-        context,
-        isOwnChat(context) ? Notice.FileSent : Notice.FileInOwnChat,
-    );
+    if (!isOwnChat(context)) {
+        await answerShort(context, Notice.FileInOwnChat);
+    } else if (!answeredFirst.has(context)) {
+        await answerShort(context, Notice.FileSent);
+    }
 }
 
 export async function closeMessage(context: ShopContext): Promise<void> {

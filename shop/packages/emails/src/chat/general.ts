@@ -1,20 +1,13 @@
 import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, PrivacyKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ChatAudience, type ChatMessage } from '../define.ts';
 import { DashboardPage } from '../lib/addresses.ts';
-import {
-    dueText,
-    messageFailedText,
-    setupText,
-    technicalText,
-    telegramText,
-} from '../lib/alert-texts.ts';
+import { technicalText } from '../lib/alert-texts.ts';
 import { momentText } from '../lib/dutch.ts';
 import { PAY_METHOD_NAMES } from '../lib/names.ts';
-import { IN_THE_KITCHEN, untilExpired, whileOrderIs } from '../lib/useful.ts';
+import { untilExpired } from '../lib/useful.ts';
 import {
     defineAlert,
     toCustomer,
@@ -22,7 +15,6 @@ import {
     toPage,
     toSettings,
 } from './alert.ts';
-import { ButtonText } from './texts.ts';
 
 export const generalAlerts: readonly ChatMessage[] = [
     defineAlert(AlertKind.OrderNew, {
@@ -42,26 +34,6 @@ export const generalAlerts: readonly ChatMessage[] = [
             title: `Bestelling #${order.number} geannuleerd`,
         }),
         topic: ChatTopic.Orders,
-    }),
-    defineAlert(AlertKind.OrderDue, {
-        isStillUseful: whileOrderIs(
-            OrderState.Received,
-            OrderState.Preparing,
-        ),
-        label: 'Bestelling binnen een uur klaarmaken',
-        tell: (values) => ({
-            ...dueText(values),
-            links: [toOrder(values.number)],
-        }),
-        topic: ChatTopic.Orders,
-    }),
-    defineAlert(AlertKind.OrderOverdue, {
-        isStillUseful: whileOrderIs(...IN_THE_KITCHEN),
-        label: 'Bestelling over de afhaaltijd',
-        tell: (values) => ({
-            ...dueText(values),
-            links: [toOrder(values.number)],
-        }),
     }),
     defineAlert(AlertKind.WelcomeTwice, {
         label: 'Welkomstkorting een tweede keer gebruikt',
@@ -117,50 +89,6 @@ export const generalAlerts: readonly ChatMessage[] = [
                 'Bekijk het verzoek en antwoord de klant.',
             ],
             title: `Herroeping van bestelling #${number} aangevraagd`,
-        }),
-    }),
-    defineAlert(AlertKind.MessageFailed, {
-        label: 'Bericht blijft mislukken',
-        tell: (values) => ({
-            ...messageFailedText(values),
-            links: [toPage(DashboardPage.Status)],
-        }),
-    }),
-    defineAlert(AlertKind.BotRemoved, {
-        label: 'Bot verwijderd uit een chat',
-        tell: (values) => ({
-            ...telegramText(values),
-            links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.BotBlocked, {
-        label: 'Bot geblokkeerd',
-        tell: (values) => ({
-            ...telegramText(values),
-            links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.BotPromoted, {
-        label: 'Bot is beheerder van een chat',
-        tell: (values) => ({
-            ...telegramText(values),
-            links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.ChatRenumbered, {
-        label: 'Groep heeft een nieuw nummer',
-        tell: (values) => ({
-            ...telegramText(values),
-            links: [toSettings(SettingGroup.Telegram)],
-        }),
-    }),
-    defineAlert(AlertKind.KeysUnreadable, {
-        label: 'Koppeling werkt niet',
-        tell: (values) => ({
-            ...setupText(values),
-            links: [
-                toSettings(SettingGroup.Keys, ButtonText.OpenDashboard),
-            ],
         }),
     }),
     defineAlert(AlertKind.MailboxConfirm, {

@@ -24,12 +24,12 @@ import { resetSecondStep } from '../workflows/access/reset-second-step.ts';
 const SIGN_IN = '/app/login';
 const INVITATION = '/app/invite';
 
-const NewOwner = z.object({
+export const NewOwner = z.strictObject({
     email: z.string().trim().toLowerCase().max(LONGEST_EMAIL).pipe(z.email()),
     name: z.string().trim().min(1).max(100),
 });
 
-type NewOwner = z.infer<typeof NewOwner>;
+export type NewOwner = z.infer<typeof NewOwner>;
 
 export const OwnerWork = {
     Invited: 'invited',
@@ -128,10 +128,10 @@ async function saveOwner(
     });
 }
 
-export async function makeOwner(
+export async function planOwner(
     scope: MedusaContainer,
     wanted: NewOwner,
-): Promise<OwnerLink> {
+) {
     const owners = await listOwners(scope);
     const [owner] = owners;
     if (owners.length > 1 || (owner && owner.email !== wanted.email)) {
@@ -140,24 +140,39 @@ export async function makeOwner(
         );
     }
     if (owner?.user_id) {
+        return { owner, work: OwnerWork.Reset };
+    }
+    const [user] = await scope
+        .resolve(Modules.USER)
+        .listUsers({ email: wanted.email }, { select: ['id'], take: 1 });
+    return user
+        ? { user, work: OwnerWork.Made }
+        : { isNew: !owner, work: OwnerWork.Invited };
+}
+
+export async function makeOwner(
+    scope: MedusaContainer,
+    wanted: NewOwner,
+): Promise<OwnerLink> {
+    const plan = await planOwner(scope, wanted);
+    if (plan.work === OwnerWork.Reset) {
         await resetSecondStep(scope).run({
             input: {
                 channel: Channel.System,
                 key: randomUUID(),
                 person: { kind: ActorKind.System },
-                staffId: owner.id,
+                staffId: plan.owner.id,
             },
         });
-        return { link: linkTo(SIGN_IN), work: OwnerWork.Reset };
+        return { link: linkTo(SIGN_IN), work: plan.work };
     }
-    const [user] = await scope
-        .resolve(Modules.USER)
-        .listUsers({ email: wanted.email }, { select: ['id'], take: 1 });
-    const made = user
-        ? { link: linkTo(SIGN_IN), work: OwnerWork.Made }
-        : await invite(scope, wanted.email);
-    if (!owner || user) {
-        await saveOwner(scope, wanted, user?.id ?? null);
+    if (plan.work === OwnerWork.Made) {
+        await saveOwner(scope, wanted, plan.user.id);
+        return { link: linkTo(SIGN_IN), work: plan.work };
+    }
+    const made = await invite(scope, wanted.email);
+    if (plan.isNew) {
+        await saveOwner(scope, wanted, null);
     }
     return made;
 }

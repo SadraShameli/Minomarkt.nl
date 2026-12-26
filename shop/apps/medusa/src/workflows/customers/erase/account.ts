@@ -1,0 +1,203 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { deleteCustomersWorkflow } from '@medusajs/medusa/core-flows';
+import { z } from 'zod';
+
+import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
+import type { PeopleService } from '../../../modules/people/service.ts';
+import {
+    done,
+    lines,
+    momentText,
+    part,
+    type PersonData,
+    type PersonSource,
+    PersonSourceName,
+} from './source.ts';
+
+const CUSTOMER_KEY = 'customer_id';
+const RELATIONS = { relations: ['provider_identities'] };
+
+const Actors = z.record(z.string(), z.unknown()).nullish();
+
+const Removed = z.number();
+
+const Holders = z.array(z.object({ account_holder_id: z.string() }));
+
+function belongsToOthers(metadata: unknown): boolean {
+    return Object.entries(Actors.parse(metadata) ?? {}).some(
+        ([key, value]) =>
+            key !== CUSTOMER_KEY && value !== null && value !== undefined,
+    );
+}
+
+function customersOf(
+    scope: MedusaContainer,
+    { customerIds }: PersonData,
+    relations: string[] = [],
+) {
+    return scope
+        .resolve(Modules.CUSTOMER)
+        .listCustomers({ id: [...customerIds] }, { relations, take: null });
+}
+
+async function findIdentities(
+    scope: MedusaContainer,
+    { customerIds, emails }: PersonData,
+) {
+    const auth = scope.resolve(Modules.AUTH);
+    const [linked, sameAddress] = await Promise.all([
+        Promise.all(
+            customerIds.map((id) =>
+                auth.listAuthIdentities(
+                    { app_metadata: { [CUSTOMER_KEY]: id } },
+                    RELATIONS,
+                ),
+            ),
+        ),
+        emails.length === 0
+            ? []
+            : auth.listAuthIdentities(
+                  { provider_identities: { entity_id: [...emails] } },
+                  RELATIONS,
+              ),
+    ]);
+    const loose = sameAddress.filter(
+        ({ app_metadata: metadata }) =>
+            !belongsToOthers(metadata) &&
+            !Actors.parse(metadata)?.[CUSTOMER_KEY],
+    );
+    const all = [...linked.flat(), ...loose];
+    return [...new Map(all.map((one) => [one.id, one])).values()];
+}
+
+async function eraseIdentities(
+    scope: MedusaContainer,
+    person: PersonData,
+): Promise<number> {
+    const auth = scope.resolve(Modules.AUTH);
+    const identities = await findIdentities(scope, person);
+    for (const { app_metadata: metadata, id } of identities) {
+        await (belongsToOthers(metadata)
+            ? auth.updateAuthIdentities({
+                  app_metadata: { [CUSTOMER_KEY]: null },
+                  id,
+              })
+            : auth.deleteAuthIdentities([id]));
+    }
+    return identities.length;
+}
+
+async function eraseHiddenRows(
+    scope: MedusaContainer,
+    { customerIds }: PersonData,
+): Promise<number> {
+    return scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        .transaction(async (database) => {
+            const links = Holders.parse(
+                await database('customer_account_holder')
+                    .whereIn('customer_id', customerIds)
+                    .delete('account_holder_id'),
+            );
+            await database('account_holder')
+                .whereIn(
+                    'id',
+                    links.map((link) => link.account_holder_id),
+                )
+                .delete();
+            for (const table of ['customer_address', 'customer_group_customer']) {
+                await database(table)
+                    .whereIn('customer_id', customerIds)
+                    .delete();
+            }
+            return Removed.parse(
+                await database('customer').whereIn('id', customerIds).delete(),
+            );
+        });
+}
+
+export const account: PersonSource = {
+    erase: async (scope, person) => {
+        const { customerIds } = person;
+        const people = scope.resolve<PeopleService>(PEOPLE_MODULE);
+        const customers = await customersOf(scope, person);
+        for (const { has_account: hasAccount, id } of customers) {
+            if (hasAccount) {
+                await people.changeProfile(id, {
+                    sessions_valid_after: new Date(),
+                });
+            }
+        }
+        const identities = await eraseIdentities(scope, person);
+        if (customers.length > 0) {
+            await deleteCustomersWorkflow(scope).run({
+                input: { ids: customers.map(({ id }) => id) },
+            });
+        }
+        const removed = await eraseHiddenRows(scope, person);
+        await people.deleteCustomerProfiles({ customer_id: [...customerIds] });
+        return done(removed + identities);
+    },
+    export: async (scope, person) => {
+        const [customers, identities] = await Promise.all([
+            customersOf(scope, person, ['addresses']),
+            findIdentities(scope, person),
+        ]);
+        const ways = identities.flatMap(
+            ({ provider_identities: own }) =>
+                own?.map(({ provider }) => provider) ?? [],
+        );
+        return [
+            ...part(
+                'Account en contact',
+                customers.map((customer) => ({
+                    lines: lines({
+                        Voornaam: customer.first_name,
+                        Achternaam: customer.last_name,
+                        Bedrijf: customer.company_name,
+                        'E-mailadres': customer.email,
+                        Telefoonnummer: customer.phone,
+                        'Klant sinds': momentText(customer.created_at),
+                        'Manieren van inloggen': customer.has_account
+                            ? [...new Set(ways)].join(', ')
+                            : null,
+                    }),
+                    title: customer.has_account ? 'Account' : 'Zonder account',
+                })),
+            ),
+            ...part(
+                'Adressen',
+                customers.flatMap(({ addresses }) =>
+                    (addresses ?? []).map((address) => ({
+                        lines: lines({
+                            Naam: [address.first_name, address.last_name]
+                                .filter(Boolean)
+                                .join(' '),
+                            Bedrijf: address.company,
+                            Adres: [address.address_1, address.address_2]
+                                .filter(Boolean)
+                                .join(' '),
+                            Postcode: address.postal_code,
+                            Plaats: address.city,
+                            Telefoonnummer: address.phone,
+                        }),
+                        title: address.address_name || 'Adres',
+                    })),
+                ),
+            ),
+        ];
+    },
+    name: PersonSourceName.Account,
+    tables: [
+        'account_holder',
+        'auth_identity',
+        'auth_mfa_factor',
+        'auth_password_reset_token',
+        'auth_verification',
+        'customer',
+        'customer_address',
+        'customer_profile',
+        'provider_identity',
+    ],
+};

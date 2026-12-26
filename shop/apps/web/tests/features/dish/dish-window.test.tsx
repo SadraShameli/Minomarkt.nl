@@ -26,7 +26,10 @@ vi.mock('~/components/problem-text/cart', () => ({
     cartProblemText: ({ code }: { readonly code: string }) => code,
 }));
 vi.mock('~/features/dish/stock-alert', () => ({ StockAlert: () => null }));
-vi.mock('~/features/measuring', () => ({}));
+vi.mock('~/features/measuring', () => ({
+    dishItem: vi.fn(),
+    measureViewItem: vi.fn(),
+}));
 vi.mock('~/features/menu/save-dish', () => ({ SaveDish: () => null }));
 vi.mock('~/features/menu/visitor', () => ({
     useVisitor: () => ({

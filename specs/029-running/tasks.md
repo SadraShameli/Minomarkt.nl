@@ -138,8 +138,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days
   - Waits for: P29-T018, P29-T019, P04-T010, P06-T022, P17-T015, P18-T006
   - Done when: every table with personal data in data-model.md is in one step, or is named with the reason why it stays
-  - Joined: orders, carts, guests, loose addresses, `forgetReceiver`, `clearOldContent`, the site's `POST /internal/clean-up`, requests, signups, stock alerts, privacy requests, links, confirmations, Telegram's sessions and messages, measuring, Mollie's messages, errors of copies, search words, report files, turns of jobs and the action log
-  - Still to join in `elsewhere.ts` and in the list of `index.ts`: `forget-card` in `workflows/telegram/forget-card.ts` for orders that ended 90 days ago (P17-T015)
+  - Joined: `forget-card` and `forget-messages` of P17, orders, carts, guests, loose addresses, `forgetReceiver`, `clearOldContent`, the site's `POST /internal/clean-up`, requests, signups, stock alerts, privacy requests, links, confirmations, Telegram's sessions and messages, measuring, Mollie's messages, errors of copies, search words, report files, turns of jobs and the action log
   - Stays, with the reason: `message_refusal` and `blocked_address` hold a keyed hash and must keep working; `review` until the customer asks; `points_entry`, `customer_profile` and `saved_dish` as long as the account; `coupon_rule` as long as the coupon; `staff_member` and `staff_account`, so the log keeps the name; `telegram_chat` as long as the chat is used
 - [x] **P29-T021** [P] Write the list of services and the two legal texts.
   - Files: `infra/legal/{services.ts,privacybeleid.html,cookiebeleid.html}`
@@ -165,7 +164,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Test systems and the guide
 
-- [ ] **P29-T024** [P] Prove that test systems reach nobody.
+- [x] **P29-T024** [P] Prove that test systems reach nobody.
   - Files: `tests/integration/running/test-mode.test.ts`, `tests/e2e/running/test-mode.spec.ts`
   - Holds: one case for Mollie, Lettermint, Bird, Telegram, Brevo, Google, Merchant Center, Algolia, Tag Manager and robots, each with live keys in the settings and the mode `test`; also Postcode.eu, Sentry and Clarity, which get nothing in `test` except the question whether a key works
   - Lines: FR-086
@@ -184,6 +183,8 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-083, FR-084, FR-085, FR-071
   - Waits for: P29-T004, P29-T007, P29-T014, P29-T017, P29-T019, P29-T021, P29-T023
   - Done when: someone who did not build it can restore from this text alone, and the steps add up to less than 2 hours
+  - Written: everything except the watching server
+  - Still to write, after P29-T014: updating Uptime Kuma, what to do with each of its monitors, and putting its data folder back. The minutes of the restore are estimates until part 13 measured them
 
 ## Order
 

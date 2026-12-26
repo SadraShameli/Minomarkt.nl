@@ -1,4 +1,9 @@
 export {
+    AllergenSettings,
+    CONSENT_NOTE,
+    CONSENT_QUESTION,
+} from './allergen-settings';
+export {
     type DishRequest,
     openWindow,
     type PackageRequest,
