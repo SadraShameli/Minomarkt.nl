@@ -81,7 +81,6 @@ const ADD_OUTSIDE_COPY = `
     returning "id"
 `;
 
-<<<<<<< HEAD
 const TAKE_MESSAGE = `
     update "message" set
         "state" = ?,
@@ -112,7 +111,7 @@ const EMPTY_SENT_MESSAGES = `
     update "message" set "values" = null, "updated_at" = now()
     where "state" = ? and "values" is not null and "sent_at" < ?
 `;
-=======
+
 const COUNT_SEARCH_WORD = `
     insert into "search_word" ("id", "day", "words", "results")
     values (?, ?, ?, ?)
@@ -128,7 +127,6 @@ export interface SearchedWords {
     readonly results: number;
     readonly words: string;
 }
->>>>>>> nextjs-shop-p15-words
 
 export interface WaitingCopies {
     readonly nextAttemptAt: Date;
