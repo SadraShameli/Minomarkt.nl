@@ -10,6 +10,7 @@ import { answerShort, sendPrivately, textScreen } from './answer.ts';
 import { type Connection, connectBot } from './connection.ts';
 import type { ShopContext } from './context.ts';
 import { reportFault } from './faults.ts';
+import { refuseLate } from './late.ts';
 import { formStorage } from './session-store.ts';
 
 const REFUSED = 400;
@@ -75,6 +76,7 @@ export async function makeBot(
         answerEveryTap,
         admit(scope, id),
         showFaults,
+        refuseLate,
         limitWork,
         conversations({ storage: formStorage<ShopContext>(scope, id) }),
         ...work,
