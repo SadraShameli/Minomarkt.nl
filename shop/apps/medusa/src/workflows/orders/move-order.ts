@@ -35,7 +35,7 @@ import {
 import { followTaxDay, readTaxDay } from './move-tax-day.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
 
-const NOT_PICKED_UP_YET: readonly OrderState[] = [
+export const NOT_PICKED_UP_YET: readonly OrderState[] = [
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
