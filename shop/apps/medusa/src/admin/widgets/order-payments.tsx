@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import {
     hasFailedRefund,
+    hasMoneyBack,
     type WindowAction,
 } from '../components/orders/order-actions.tsx';
 import { OrderSection } from '../components/orders/order-section.tsx';
@@ -210,6 +211,7 @@ function MoneyButtons({ order }: { readonly order: OrderForStaff }) {
         order.state,
         Role.Owner,
         hasFailedRefund(order),
+        hasMoneyBack(order),
     );
     return (
         <div className="flex flex-wrap items-center gap-2">

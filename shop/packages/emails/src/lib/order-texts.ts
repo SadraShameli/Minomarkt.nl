@@ -86,6 +86,8 @@ export function attentionText(
             return late === LatePayment.Over
                 ? 'Te laat betaald: de afhaaltijd kan niet meer. Bel de klant voor een nieuwe tijd.'
                 : 'Te laat betaald: de afhaaltijd is vol. Maak de bestelling toch, of bel de klant.';
+        case AttentionKind.MoneyBack:
+            return `${amount} kwam terug van de bank, maar de bestelling is geannuleerd. Betaal het terug aan de klant.`;
         case AttentionKind.OverTheLimit:
             return 'Deze bestelling staat op een volle afhaaltijd.';
         case AttentionKind.PaidOnlineAfterAll:

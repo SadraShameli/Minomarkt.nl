@@ -13,6 +13,7 @@ import {
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountRowKind,
+    AttentionKind,
     BookingState,
     CancelCause,
     OrderState,
@@ -64,6 +65,7 @@ import {
     RefundAnswer as SentAnswer,
     sendRefund,
 } from '../../apps/medusa/src/workflows/refunds/send-refund.ts';
+import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
 import { PaymentChoice, RefundAnswer } from '../../infra/local/mollie/store.ts';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import { changeDishes } from './change.ts';
@@ -304,6 +306,57 @@ describe('money check 3: cancelling', () => {
         await expectNothingLeft(orderId);
     });
 
+    it('goes on with a cancel that stopped after its state', async () => {
+        const orderId = await paidOrder();
+        await onlyRequestCancel(shop.scope).run({ input: { orderId } });
+        const readPlace = async () => {
+            const [booking] = await shop.scope
+                .resolve<PickupService>(PICKUP_MODULE)
+                .listPickupBookings({ order_id: orderId });
+            return booking?.state;
+        };
+        expect(await readPlace()).toBe(BookingState.Active);
+        expect((await problemOf(cancel(orderId)))?.code).toBe(
+            ProblemCode.AlreadyDone,
+        );
+        for (const step of [startPreparing, makeReady]) {
+            expect(
+                (
+                    await problemOf(
+                        step(shop.scope).run({
+                            input: { ...askedBy(owner), orderId },
+                        }),
+                    )
+                )?.code,
+            ).toBe(ProblemCode.NotPossibleNow);
+        }
+        for (let turn = 0; turn < 2; turn += 1) {
+            await letTimePass(shop, orderId, 2);
+            await syncPayments(shop.scope);
+            expect(await readPlace()).toBe(BookingState.Freed);
+            expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+            expect(await readRefunds(shop, orderId)).toHaveLength(1);
+            expect(
+                await readMessages(shop, orderId, MessageKind.OrderCancelled),
+            ).toHaveLength(1);
+        }
+        await expectNothingLeft(orderId);
+    });
+
+    it('frees a place while an older refund still waits', async () => {
+        const orderId = await paidOrder();
+        await refundPart(orderId);
+        await refundPart(orderId);
+        await onlyRequestCancel(shop.scope).run({ input: { orderId } });
+        await letTimePass(shop, orderId, 2);
+        await syncPayments(shop.scope);
+        const [booking] = await shop.scope
+            .resolve<PickupService>(PICKUP_MODULE)
+            .listPickupBookings({ order_id: orderId });
+        expect(booking?.state).toBe(BookingState.Freed);
+        expect(await shop.readState(orderId)).toBe(OrderState.CancelRequested);
+    });
+
     it('a payment just before the cancel is paid back too', async () => {
         const { orderId } = await shop.order(dishes());
         checked.push(orderId);
@@ -453,6 +506,40 @@ describe('money check 3: refunds that do not go well', () => {
         ).toEqual([]);
     });
 
+    it('gives the shares back of a refusal that stopped halfway', async () => {
+        const orderId = await paidOrder();
+        await shop.mollie.answerRefunds(
+            await mollieIdOf(orderId),
+            RefundAnswer.NoAnswer,
+        );
+        await refundPart(orderId);
+        const [refund] = await readRefunds(shop, orderId);
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .updateRefundRecords({
+                failed_at: new Date(),
+                id: refund?.id ?? '',
+                state: RefundState.Failed,
+            });
+        const readShares = async () =>
+            (await readLines(shop.scope, orderId)).reduce(
+                (sum, { refunded }) => sum + refunded.netCents,
+                0,
+            );
+        expect(await readShares()).toBe(PART_CENTS);
+        for (let turn = 0; turn < 2; turn += 1) {
+            await syncPayments(shop.scope);
+            expect(await readShares()).toBe(0);
+            expect(
+                await readAlerts(shop, orderId, AlertKind.RefundFailed),
+            ).toHaveLength(1);
+        }
+        expect(await shop.checkMoney(orderId)).toMatchObject({
+            backCents: 0,
+            leftToRefundCents: TOTAL_CENTS,
+        });
+    });
+
     it('scenario 32: a refund that fails days later', async () => {
         const orderId = await paidOrder();
         await cancel(orderId);
@@ -515,6 +602,38 @@ describe('money check 3: money that moves outside the shop', () => {
             code: ProblemCode.RefundTooMuch,
             values: { maximumCents: left },
         });
+    });
+
+    it('asks to pay back what a bank returns after a cancel', async () => {
+        const orderId = await paidOrder();
+        const mollieId = await mollieIdOf(orderId);
+        await shop.mollie.chargeBack(mollieId, TOTAL_CENTS);
+        await syncPayments(shop.scope);
+        await cancel(orderId);
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+        const [chargeback] = await listChargebacks(
+            (await shop.newestPayment(orderId)).id,
+        );
+        await shop.mollie.reverseChargeback(
+            mollieId,
+            chargeback?.mollie_id ?? '',
+        );
+        await syncPayments(shop.scope);
+        await syncPayments(shop.scope);
+        expect(
+            await readAlerts(shop, orderId, AlertKind.Chargeback),
+        ).toHaveLength(2);
+        expect((await readOrder(shop.scope, orderId)).attention).toEqual([
+            {
+                amountCents: TOTAL_CENTS,
+                kind: AttentionKind.MoneyBack,
+                points: null,
+            },
+        ]);
+        expect(await readRefunds(shop, orderId)).toEqual([]);
+        await refundPart(orderId, TOTAL_CENTS);
+        expect((await readOrder(shop.scope, orderId)).attention).toEqual([]);
+        await expectNothingLeft(orderId);
     });
 
     it('scenarios 13 and 40: the older payment goes back by itself', async () => {

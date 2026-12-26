@@ -31,6 +31,7 @@ const TEXTS = {
     [AttentionKind.CallCustomer]: /Bel de klant/,
     [AttentionKind.Chargeback]: /teruggehaald door de bank/,
     [AttentionKind.LatePayment]: /Te laat betaald/,
+    [AttentionKind.MoneyBack]: /kwam terug van de bank/,
     [AttentionKind.OverTheLimit]: /volle afhaaltijd/,
     [AttentionKind.PaidOnlineAfterAll]: /Online betaald/,
     [AttentionKind.PaymentNotBooked]: /past niet vanzelf/,
