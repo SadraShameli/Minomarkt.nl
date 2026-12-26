@@ -63,5 +63,17 @@ export const customers: PartRules = {
             method: Method.Get,
             role: Access.Owner,
         },
+        {
+            address: '/admin/shop/reviews',
+            method: Method.Get,
+            role: Access.Staff,
+            view: true,
+        },
+        {
+            action: StaffAction.ReviewHandle,
+            address: '/admin/shop/reviews/:id',
+            method: Method.Post,
+            role: Access.Owner,
+        },
     ],
 };
