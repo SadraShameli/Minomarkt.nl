@@ -112,7 +112,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Category, Package
   - Waits for: P10-T001
   - Done when: every form of this part can be made from these and Medusa's components, by keyboard and on a phone
-- [ ] **P10-T017** [P] Make the widgets at a dish: price, offer, stock, showing and preorder.
+- [x] **P10-T017** [P] Make the widgets at a dish: price, offer, stock, showing and preorder.
   - Files: `M/admin/widgets/{dish-price-vat,dish-offer,dish-stock-availability,dish-visibility,dish-preorder}.tsx`
   - Holds: price and product number; offer price with start and end, its "was" price, stopping it, and the link to its list when more dishes are in it; low limit, one per order and below zero; the warning of today at a preorder without a number; publishing with the question about allergens; the planned time; the preview link; deposit of today's three kinds; per piece or per kilo
   - Lines: Dish, Dishes, "Set stock numbers, or change a choice for one dish"
