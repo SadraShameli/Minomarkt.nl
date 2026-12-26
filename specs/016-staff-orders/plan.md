@@ -160,7 +160,7 @@ No package is added.
 | One bad order in the list | That card says "Deze bestelling kan niet worden getoond" with its number; the others stay |
 | Server error | One general sentence, details in Sentry without personal data |
 
-**The log stays free of personal data.** `log-action` gets the subject (order number), the states, the amount and the number of orders. The reason of a refund or of a step back, and the text of a note, stand in `refund_record`, `order_state_change` and `order_note`, never in the log; a person could type a name there.
+**The log stays free of personal data.** `log-action` gets the subject (order number), the states, the amount and the number of orders. The reason of a refund stands in `refund_record`; the text of a note and the typed reason of a step back stand in `order_note`, never in the log: a person could type a name there, and a note can be erased. `correct-step` writes its row in `order_state_change` with an empty reason. The fixed reason `undone` is only for a workflow that was taken back after a fault: the history leaves out that row and the step before it. `writeNote` writes the reason of a step back after `correct-step` has finished, because it takes the order's lock itself.
 
 Seeing names and phone numbers is personal data: `GET /board`, `/orders/search` and `/orders/:id` go through P03's log of views.
 

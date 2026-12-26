@@ -3,6 +3,7 @@ set -euo pipefail
 
 shop=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 export SHOP_PROGRAM=${1:-}
+preloads=(--preload "$shop/infra/docker/restart-watch.ts")
 
 case $SHOP_PROGRAM in
     web)
@@ -14,11 +15,13 @@ case $SHOP_PROGRAM in
         export PORT=9000 WORKER_MODE=server
         folder=apps/medusa/.medusa/server
         command=apps/medusa/node_modules/.bin/medusa
+        preloads+=(--preload "$shop/$folder/instrument.mjs")
         ;;
     worker)
         export PORT=9000 WORKER_MODE=worker
         folder=apps/medusa/.medusa/server
         command=apps/medusa/node_modules/.bin/medusa
+        preloads+=(--preload "$shop/$folder/instrument.mjs")
         ;;
     *)
         printf 'Start web, medusa or worker\n' >&2
@@ -27,4 +30,4 @@ case $SHOP_PROGRAM in
 esac
 
 cd "$shop/$folder"
-exec bun --bun --preload "$shop/infra/docker/restart-watch.ts" "$shop/$command" start
+exec bun --bun "${preloads[@]}" "$shop/$command" start

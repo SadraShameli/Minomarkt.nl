@@ -16,7 +16,7 @@ const OrderPass = z.object({
     until: Moment,
 });
 
-type OrderPass = z.infer<typeof OrderPass>;
+export type OrderPass = z.infer<typeof OrderPass>;
 
 export function hashOrderPass(code: string): string {
     return createHash('sha256').update(code).digest('hex');
@@ -29,6 +29,24 @@ async function readPass(scope: MedusaContainer): Promise<OrderPass | null> {
     return pass.success && new Date(pass.data.until) > new Date()
         ? pass.data
         : null;
+}
+
+async function keepPass(
+    scope: MedusaContainer,
+    pass: OrderPass,
+): Promise<void> {
+    const secondsLeft = Math.ceil(
+        (new Date(pass.until).getTime() - Date.now()) / 1000,
+    );
+    if (secondsLeft <= 0) {
+        return;
+    }
+    await scope.resolve(Modules.CACHING).set({
+        data: pass,
+        key: PASS,
+        tags: [],
+        ttl: secondsLeft,
+    });
 }
 
 function underPassLock<Result>(
@@ -60,13 +78,25 @@ export async function orderPassWorks(
 export function useOrderPass(
     scope: MedusaContainer,
     code: string,
-): Promise<boolean> {
+): Promise<OrderPass | null> {
     return underPassLock(scope, async () => {
-        if (!(await orderPassWorks(scope, code))) {
-            return false;
+        const pass = await readPass(scope);
+        if (pass?.codeHash !== hashOrderPass(code)) {
+            return null;
         }
         await scope.resolve(Modules.CACHING).clear({ key: PASS });
-        return true;
+        return pass;
+    });
+}
+
+export function putOrderPassBack(
+    scope: MedusaContainer,
+    pass: OrderPass,
+): Promise<void> {
+    return underPassLock(scope, async () => {
+        if ((await readPass(scope)) === null) {
+            await keepPass(scope, pass);
+        }
     });
 }
 
@@ -78,12 +108,7 @@ export function saveOrderPass(
         const until = new Date(
             Date.now() + WORKS_FOR_SECONDS * 1000,
         ).toISOString();
-        await scope.resolve(Modules.CACHING).set({
-            data: { codeHash, staffId, until },
-            key: PASS,
-            tags: [],
-            ttl: WORKS_FOR_SECONDS,
-        });
+        await keepPass(scope, { codeHash, staffId, until });
         if ((await readPass(scope))?.codeHash !== codeHash) {
             throw new Error('The pass for a test order was not saved');
         }

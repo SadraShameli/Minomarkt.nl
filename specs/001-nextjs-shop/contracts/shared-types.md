@@ -95,7 +95,7 @@ Lines and packages, each with photo, choices, amount, prices, **its own problems
 
 ### `OrderView`
 
-Number, state, pay state, lines, amounts, VAT per rate; pickup day and time; contact details; last payment attempt with method and state; `hold until`; late (`over` or `full`) for a payment that came after its time; open difference; refunds with their state; chargeback; points; receipts that exist; the cooling-off period; what is possible now (pay, other way, change the order, cancel, order again, withdraw), each with the reason when it is not. It holds no internal note, no staff member and no key.
+Number, state, pay state, lines, amounts, VAT per rate; pickup day and time; contact details; name and phone of another collector, only on old orders; last payment attempt with method and state; `hold until`; late (`over` or `full`) for a payment that came after its time; open difference; refunds with their state; chargeback; points; receipts that exist; the cooling-off period; what is possible now (pay, other way, change the order, cancel, order again, withdraw), each with the reason when it is not. It holds no internal note, no staff member and no key.
 
 ## `ShopProblem`
 
@@ -123,7 +123,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | `needs_confirmation` | Code, end time, lines to show; for several orders also their number and the total that goes back |
 | `confirmation_expired` | Nothing more. The question is older than 5 minutes, or a newer one replaced it |
 | `ordering_off` | When ordering opens again, when that is known |
-| `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time |
+| `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time of the change. `changed_meanwhile` also has `start`: the new pickup time when an order was moved meanwhile, otherwise empty |
 | `still_used` | Id and name of everything that still uses it, such as the packages with a dish, or the dishes with a choice group |
 | `condition_circle` | Id and name of the choice groups that wait for each other |
 | `coupon_expired` | `before` the start or `after` the end |

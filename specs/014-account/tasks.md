@@ -101,7 +101,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Address by postcode
   - Waits for: P03-T022
   - Done when: each answer has a test with an invented reply, and without a key the form still works
-- [ ] **P14-T016** [P] Take a request for a copy or for removing.
+- [x] **P14-T016** [P] Take a request for a copy or for removing.
   - Files: `apps/medusa/src/workflows/account/privacy-request.ts`, `privacy-request.test.ts`, `apps/medusa/src/api/store/shop/privacy/route.ts`, `privacy/confirm/route.ts`
   - Holds: `ask-privacy` and `confirm-privacy`; row in `privacy_request`; the mails `privacy_confirm_copy` and `privacy_confirm_erase`; confirming by a link; then the state `confirmed`, the alert `privacy_request` and the event `shop.privacy.confirmed`, at which P21 does the work; waiting for open orders is shown
   - Lines: FR-029

@@ -243,7 +243,10 @@ export const ShopProblem = z.discriminatedUnion('code', [
     problem(ProblemCode.ConfirmationExpired, {}),
     problem(ProblemCode.AlreadyDone, { ...stateOfNow }),
     problem(ProblemCode.NotPossibleNow, { ...stateOfNow }),
-    problem(ProblemCode.ChangedMeanwhile, { ...stateOfNow }),
+    problem(ProblemCode.ChangedMeanwhile, {
+        ...stateOfNow,
+        start: Moment.nullable(),
+    }),
     problem(ProblemCode.StillUsed, { by: z.array(Named).min(1) }),
     problem(ProblemCode.ConditionCircle, { groups: z.array(Named).min(1) }),
     problem(ProblemCode.LinkUsed, {}),

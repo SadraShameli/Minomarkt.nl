@@ -1,6 +1,8 @@
 'use client';
 
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { useEffect, useRef } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
@@ -26,6 +28,9 @@ const ONLY_STEP =
 const NAME =
     'line-clamp-2 text-[14px] leading-[1.2] font-bold wrap-break-word large-text:line-clamp-none desktop:line-clamp-none desktop:text-19';
 
+const REST_ALLERGENS =
+    "before:content-['('] after:content-[')'] desktop:mt-[3px] desktop:block desktop:text-15 desktop:leading-[1.25] desktop:before:content-none desktop:after:content-none desktop:first-letter:uppercase";
+
 interface PackageStepsProps {
     readonly onStep: (index: number) => void;
     readonly state: PackageState;
@@ -33,6 +38,18 @@ interface PackageStepsProps {
 
 export function nameWithPieces({ dish, item }: PackagePart): string {
     return `${item.pieces}×\u00a0${dish.name}`;
+}
+
+function allergensOf({ allergensChecked, terms }: Dish): string {
+    const names = terms
+        .filter(({ kind }) => kind === TermKind.Allergen)
+        .map(({ name }) => name);
+    if (!allergensChecked) {
+        return 'allergenen nog niet gecontroleerd, vraag het ons voor je bestelt';
+    }
+    return names.length > 0
+        ? `allergenen: ${names.join(', ')}`
+        : 'geen van de 14 wettelijke allergenen';
 }
 
 function answersIn({ dish, state }: PackageStep, isReached: boolean): string {
@@ -167,8 +184,13 @@ export function PackageRest({
                             photo={part.dish.photo}
                             sizes={PHOTO_SIZES.packageWindowRest}
                         />
-                        <span className="font-bold desktop:text-19 desktop:leading-[1.2]">
-                            {nameWithPieces(part)}
+                        <span>
+                            <span className="font-bold desktop:text-19 desktop:leading-[1.2]">
+                                {nameWithPieces(part)}
+                            </span>{' '}
+                            <span className={REST_ALLERGENS}>
+                                {allergensOf(part.dish)}
+                            </span>
                         </span>
                     </li>
                 ))}

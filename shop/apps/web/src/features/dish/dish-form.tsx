@@ -184,42 +184,48 @@ export function DishForm(props: DishFormProps) {
         ? LEAST_PIECES
         : (change?.maximumPieces ?? MOST_PIECES);
 
-    return (
+    const contents = (
+        <OrderWindowLayout
+            foot={
+                isOpen && pieceCents !== null ? (
+                    <WindowFoot
+                        amountLabel={`Aantal ${dish.name}`}
+                        isSending={isSending}
+                        most={most}
+                        onPieces={setPieces}
+                        pieceCents={pieceCents}
+                        pieces={pieces}
+                        submitText={change ? 'Opslaan' : 'Bestellen'}
+                    />
+                ) : (
+                    <ClosedFoot
+                        reason={
+                            dish.availability === DishAvailability.SoldOut
+                                ? 'Niet op voorraad'
+                                : null
+                        }
+                        totalCents={pieceCents}
+                    />
+                )
+            }
+            side={side}
+            sideKind={WindowSide.Photo}
+        >
+            {children}
+            <ChoiceGroups
+                avoidedIds={avoidedIds}
+                dish={dish}
+                onChange={setKept}
+                state={state}
+            />
+        </OrderWindowLayout>
+    );
+
+    return canBeOrdered(dish) ? (
         <form method="post" noValidate onSubmit={submit} ref={form}>
-            <OrderWindowLayout
-                foot={
-                    isOpen && pieceCents !== null ? (
-                        <WindowFoot
-                            amountLabel={`Aantal ${dish.name}`}
-                            isSending={isSending}
-                            most={most}
-                            onPieces={setPieces}
-                            pieceCents={pieceCents}
-                            pieces={pieces}
-                            submitText={change ? 'Opslaan' : 'Bestellen'}
-                        />
-                    ) : (
-                        <ClosedFoot
-                            reason={
-                                dish.availability === DishAvailability.SoldOut
-                                    ? 'Niet op voorraad'
-                                    : null
-                            }
-                            totalCents={pieceCents}
-                        />
-                    )
-                }
-                side={side}
-                sideKind={WindowSide.Photo}
-            >
-                {children}
-                <ChoiceGroups
-                    avoidedIds={avoidedIds}
-                    dish={dish}
-                    onChange={setKept}
-                    state={state}
-                />
-            </OrderWindowLayout>
+            {contents}
         </form>
+    ) : (
+        <div className="flex min-h-0 flex-auto flex-col">{contents}</div>
     );
 }

@@ -6,6 +6,7 @@ import * as z from 'zod';
 export const DishForWindow = z.object({
     depositMode: z.enum(DepositMode),
     dish: Dish,
+    hasStockAlert: z.boolean(),
 });
 export type DishForWindow = z.infer<typeof DishForWindow>;
 

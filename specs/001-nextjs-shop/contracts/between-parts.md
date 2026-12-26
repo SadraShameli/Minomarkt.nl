@@ -10,9 +10,9 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | --- | --- | --- | --- | --- |
 | `GET /internal/alive` | Site, render | The program runs. Asks no database | P01 | Health check of the containers |
 | `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer: `{ commit, mode, database, redis }`. Render gives only commit and mode. It can take 5 seconds | P01 | P29 (release, watching) |
-| `POST /internal/refresh` | Site | Clears cache names, or all of them | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
+| `POST /internal/refresh` | Site | `{ all: true }`, `{ names }`, or `{ event, content }` of `shop.dish.changed` and `shop.settings.changed`, so only the site knows the cache names. Answers 204 | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
-| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload | P06 | P29 |
+| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload. Answers `{ finishedJobs, unknownAddresses }` | P06 | P29 |
 | `GET /internal/addresses` | Site | All addresses of pages, dishes, packages, categories, tags, terms and redirects | P25 | `proxy.ts`, through `answerFor` |
 | `POST /internal/moved` | Site | Old and new address of a dish, package, category, tag or term | P25 | P25's subscriber in Medusa |
 | `GET /internal/search-pages` | Site | Page and article records for the search | P15 | P15 in Medusa |
@@ -65,7 +65,7 @@ Dashboard, Telegram, reports and commands read only through these. Each gets `sc
 | `readRequests` | P22 | `workflows/requests/read-requests.ts` | View, form, period, words, page | `RequestForStaff` | Aanvragen, Telegram, P28 |
 | `readStaff`, `readLog` | P28 | `modules/staff/overview.ts`, `log-overview.ts` | Filters, page | Staff with accounts; rows of the log | Medewerkers, Logboek, Telegram |
 | `readStatus` | P28 | `modules/system/status/collect.ts` | None | Jobs, chats, printers, connections | Status, Telegram |
-| `readMessages`, `readMessagesOfOrder`, `readJobs` | P04 | `workflows/messages/message-overview.ts` | State, period; order id | Messages with kind, channel, time and result, never the text of a link; last run per job | P16, P20, P21, P28 |
+| `readMessages`, `readMessagesOfOrder`, `readJobs` | P04 | `workflows/messages/message-overview.ts` | `(scope, state, { from, until }, { place? })`; `(scope, orderId)`; `(scope)` | `{ messages, counts }`: at most 200 messages with kind, Dutch label, channel, place, time, result and `canTryAgain`, and the numbers per channel and state in the period. Place `dashboard` with state `sent` gives the alerts. Per order only what went to the customer. Never a receiver or the text of a link. Per job its times, last run and last good run, also one that never ran | P16, P20, P21, P28 |
 | `connectionState` | P27 | `lib/google/connection.ts` | None | State per permission of Google | P28 |
 | `readSearchList` | P15 | `workflows/search/read-search-list.ts` | None | Name of the Algolia list in use, kept for 60 seconds | P03 (`GET /settings`), P26 |
 
@@ -122,7 +122,8 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key) => Promise<{ id, name, paper }>`, or the same 401 for every reason; `(scope, stationId, jobId) => Promise<void>`, or `not_possible_now` |
 | `isSameSecret` | `lib/same-secret.ts` | `(given, expected) => boolean`, in constant time. An empty secret is never the same |
 | `requireCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId }>`. Compares the token with `sessions_valid_after` |
-| `readCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId } or null>`, for an address that a guest may use too: a session that ended elsewhere counts as a guest |
+| `readCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId } or null>`, a session that ended elsewhere gives nobody. Only the middleware uses it, for the role below |
+| `Access.GuestOrCustomer` | `api/rules/types.ts` | The role in the rule of every address under `/store/shop` that a guest and a customer both use. The route then finds the customer in `auth_context`, already checked, and nothing there for a guest or for a session that ended elsewhere. It calls neither `requireCustomer` nor `readCustomer` |
 | `encryptText`, `decryptText` | `modules/system/settings/cipher.ts` | `(value) => string`; `(stored) => string`, throws when it cannot be read. Text only: a file goes in as base64 |
 | `askConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines, { subject, orders? })`. Always ends with `needs_confirmation` |
 | `useConfirmation`, `cancelConfirmation` | Same file | `(scope, person, code, { action, channel }) => Promise<unknown>`: the stored content, to be checked with a schema; `(scope, person, code, channel) => Promise<void>`. Both refuse with `confirmation_used`, `confirmation_expired` or `not_allowed`, and write it in the log |
@@ -139,27 +140,31 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | Function | Path | Signature |
 | --- | --- | --- |
 | `defineMessage`, `defineChatMessage`, `renderMail`, `MESSAGES`, `CHAT_MESSAGES` | `@minomarkt/emails` | A text function gets `(values, shop: ShopDetails)`, and `isStillUseful` gets `(values, present: PresentState)`; both types stand in `packages/emails/src/define.ts`. `ShopDetails` is saved with the message when it is queued. The registry is chosen by the channel, never by the kind alone |
-| `queueMessage` | `workflows/messages/queue-message.ts` | Step: `{ kind, subject: { type, id }, values, key, dueAt?, receiver? } => { id }`, `off` or `no_address`. `receiver` only when the message goes to another address than the one of the subject, such as a new email address |
-| `raiseAlert` | `workflows/messages/raise-alert.ts` | Step: `(kind, subject, values)`; one row per place |
+| `queueMessage` | `workflows/messages/queue-message.ts` | Step: `{ kind, subject: { type, id }, values, key, dueAt?, receiver?, smsValues?, byHand? } => { id }`, `off` or `no_address`. Without `receiver` it goes to the address of the order or customer in `subject`, and a mail for the shop to its mailbox. `receiver` names another address, such as a new email address or that of a staff member; `null` means that there is none, and gives `no_address`. `smsValues` is needed for `order_confirmed`, `order_cancelled`, `order_unpaid` and `order_note`: the values of the SMS that goes out instead when there is no usable address, so nobody queues that SMS apart. `byHand: true` also sends a kind that is switched off, but never an SMS while `keys.smsEnabled` is off. For a chat (`staff_log`, reports) `place` holds the id of our row in `telegram_chat`; a chat or bot that is off gives `off`. Twice in one workflow: give each its own name with `.config({ name })` |
+| `raiseAlert`, `raiseAlertAlone` | `workflows/messages/raise-alert.ts` | Step: `(kind, subject: { type, id, event? }, values, { mailbox? })`; one row per place. `id` is the bare id of the order, dish or service. `event` tells two events of one subject apart, such as the id of the refund: without it the second alert is taken for the first. `values` must fit `ALERT_VALUES`, `alert` is added by itself. `mailbox` sends the mail to another address than `messages.shopMailbox`, for `mailbox_confirm`. `raiseAlertAlone` is the same as an own workflow, for use outside one |
 | `defineJob` | `lib/jobs/run-job.ts` | `({ name, times, work })` |
 | `listen` | `lib/listen.ts` | `(event, name, handler, { foundBy })` around every subscriber. `foundBy` is the job that finds the work when the listener failed for good, or `none` with the reason |
 | `runJobOnce` | `lib/jobs/run-job.ts` | `(scope, name) => result`: one job once, also while all jobs are stopped. For the command `jobs run` of P28 |
-| Fingerprints | `lib/outside-copy.ts` | Compare, note as sent, note as failed |
+| Fingerprints | `lib/outside-copy.ts` | Compare, note as sent, note as failed. `sendOutsideCopy` lets one sender at a time work on a subject; an event that comes meanwhile gives one more round, so newer content is never lost |
 | Sender of an outside service | `outside-copies/<service>.ts`, one file per part | `defineOutsideCopy({ service, send, waits, maximumAge, findMissing?, whenClosed? })`; P04 gives the function, the part the file. `send` gives `{ fingerprint, sentAt?, againAt? }`; everybody sends through `sendOutsideCopy(scope, sender, subject)`. `whenClosed(scope, subject)` runs when it is given up. `findMissing(since, scope)` names the subjects that should have a row and have none |
-| `forgetReceiver` | `workflows/messages/forget-receiver.ts` | `({ email?, phone?, before? })`. Also erases at Lettermint, as far as it allows |
-| `useLive` | `admin/lib/live.ts` | `(kinds, keys)`: reads the changed parts again |
+| `forgetReceiver` | `workflows/messages/forget-receiver.ts` | Workflow: `({ email?, phone?, before? }) => { messages, notifications }`. Also closes messages that still wait, so `privacy_erased` is queued after it. It finds a person by address and number, not by name alone. Lettermint cannot delete one message: it removes everything after 28 days |
+| `releaseAddress` | `workflows/messages/release-address.ts` | Workflow, owner only: `({ actor, channel, customerId, email, key }) => 'released'`, `in_review` or `held_back`. With `in_review` Lettermint still looks at it, and the address stays blocked here too. Writes `customer.correct` in the log |
+| `retryMessage` | `workflows/messages/retry-message.ts` | Workflow: `({ actor, channel, key, messageId }) => { state }`. Only for a message that failed; one that was sent gives `already_done`. Writes `message.retry` in the log |
+| `useLive` | `admin/lib/live.ts` | `(kinds, keys) => { isConnected }`: reads the queries `keys` again at a change of one of `kinds`, and every 10 seconds by itself. The kinds are `LiveKind` in `lib/live-change.ts`: `order`, `refund`, `settings`, `request`, `review`. All pages share one connection. A page puts `x-own-refresh: 1` on its own questions itself |
+| `defineCommand`, `defineWork` | `scripts/shop-runner/define-command.ts` (P28-T030) | The default export of a file in `scripts/shop/`. Each work has `summary`, `input` (a strict zod object of the `name=value` words; loose words come as `words`), `changes`, `run`, and with `changes: true` also `test`. Role, personal data and confirmation follow from `action`; `needsConfirm` asks it without one |
 
 ### From other parts
 
 | Function | Part | Path | Used by |
 | --- | --- | --- | --- |
 | `measure` | P05 | `shop/apps/web/src/lib/measure.ts`: `(event: BrowserEvent) => void`. Keeps events until P26 connects it, and does nothing without consent. `connectMeasure(send)` in the same file connects it; `connectMeasure(null)` after a refusal drops the kept events and ignores new ones | P26 only |
-| `orderPassWorks`, `useOrderPass` | P28 | `modules/system/order-pass.ts`: `(scope, code) => Promise<boolean>`; `useOrderPass` lets it work once | P02 (`place-order`), P13 |
+| `orderPassWorks`, `useOrderPass` | P28 | `modules/system/order-pass.ts`: `(scope, code) => Promise<boolean>`; `useOrderPass` lets it work once and gives the used pass with its `staffId`, or `null`; `putOrderPassBack(scope, pass)` when the order failed after it, until the same moment as before | P02 (`place-order`), P13 |
 | `startMeasuring`, `stopMeasuring`, `readMeasurements`, `removeMeasurement`, `measurementFile` | P29 | `shop/packages/observing/src/measuring.ts`; `SpeedMeasurement` of shared-types.md | P28, P29's commands |
 | `showMissingPart` | P05 | `shop/apps/web/src/components/messages/messages.ts`: "Dit onderdeel kon niet worden geladen." with "Pagina vernieuwen", once per page | P11, P15, P26 |
 | `PageBase` | P05 | `shop/apps/web/src/components/frame/page-base.tsx` (P05-T035): everything both outer layouts share, see below | P05, P13 |
 | `forgetMeasuring` | P26 | `shop/apps/medusa/src/workflows/measuring/forget.ts`: `(orderIds)` removes the measuring values of these orders and the visitor token at Algolia | P21 |
 | All functions per event, `openPrivatePage`, `algoliaMeasuring`, half a card in view | P26 | `shop/apps/web/src/features/measuring/index.ts` (P26-T001, merged early) | P11 to P15, P22, P23 |
+| `isPrivateAddress` | P26 | `shop/apps/web/src/features/measuring/private-address.ts`: `(address) => boolean`. By its own path, so `proxy.ts` loads nothing else of that feature | `proxy.ts` |
 | `checkPreviewCode` | P10 | `workflows/catalogue/preview-code.ts` | P11 |
 | `makeLink`, `lookAtLink`, `useLink` | P14 | `modules/people/service.ts` | P11, P20, P22 |
 | `useConsent`, `whenAllowed`, `allowMap` | P26 | `shop/apps/web/src/features/consent/index.ts` | P13, P23 |
