@@ -56,7 +56,8 @@ shop/packages/emails/src/chat/       markup.ts (bold, links, parts that fold out
                                      and one file per alert:
                                      topic, sound, text, buttons, still useful; general.ts for the
                                      alerts without an own file; staff-log.ts for the topic "Log"; report.ts. Shown by "bun run mails"
-shop/tests/telegram/                 tests with a pretend Telegram
+shop/tests/telegram/                 tests with a pretend Telegram; pretend/ also runs in the local start
+shop/apps/medusa/src/start-data/050-telegram.ts   the bot, chats and people of the local shop
 ```
 
 Unit tests stand in `tests/` of the app or package, under the same path.
