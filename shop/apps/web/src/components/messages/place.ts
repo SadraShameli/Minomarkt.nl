@@ -98,7 +98,7 @@ function standingBoxes(
         );
 }
 
-function keyboardHeight(): number {
+export function keyboardHeight(): number {
     const view = window.visualViewport;
 
     return view && view.scale <= 1.01
