@@ -6,6 +6,7 @@ import type { CartLine } from '@minomarkt/shared/shapes/cart';
 import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { DishChoices } from '~/features/order';
+import { preorderDayText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -31,14 +32,14 @@ export function warningText(problem: ShopProblem): string {
 }
 
 export function mayChange({
-    choices,
+    hasChoices,
     problems,
-}: Pick<CartLine, 'choices' | 'problems'>): boolean {
+}: Pick<CartLine, 'hasChoices' | 'problems'>): boolean {
     const codes = problems.map(({ code }) => code);
     return (
         !codes.includes(ProblemCode.DishGone) &&
         !codes.includes(ProblemCode.DishOff) &&
-        (choices.length > 0 || codes.some((code) => LOST_CHOICE.includes(code)))
+        (hasChoices || codes.some((code) => LOST_CHOICE.includes(code)))
     );
 }
 
@@ -101,6 +102,11 @@ export function LineChoices({
 }) {
     return (
         <>
+            {line.preorder && (
+                <p className="mt-2 text-[15px] leading-[1.3] font-bold desktop:text-[17px]">
+                    Afhalen op {preorderDayText(line.preorder.day)}
+                </p>
+            )}
             <DishChoices choices={line.choices} />
             {onOpen && mayChange(line) && (
                 <ChangeButton name={line.name} onOpen={onOpen} />
