@@ -114,7 +114,7 @@ export function withChange(
     };
 }
 
-async function requireLinks(
+export async function requireLinks(
     scope: MedusaContainer,
     productId: string,
     { details, term_ids }: DishChange,
@@ -304,15 +304,22 @@ async function offerLines(
     );
 }
 
+export async function linesBeforeSaving(
+    scope: MedusaContainer,
+    question: SaveQuestion,
+): Promise<string[]> {
+    return [
+        ...(await allergenLines(scope, question)),
+        ...(await offerLines(scope, question)),
+    ];
+}
+
 async function askFirst(
     scope: MedusaContainer,
     person: StaffPerson,
     question: SaveQuestion,
 ): Promise<void> {
-    const lines = [
-        ...(await allergenLines(scope, question)),
-        ...(await offerLines(scope, question)),
-    ];
+    const lines = await linesBeforeSaving(scope, question);
     if (lines.length > 0) {
         await askConfirmation(
             scope,
