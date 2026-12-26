@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { FirstView } from '~/features/account/link/first-view';
 import {
     askedMoment,
     MOMENT_PARAMETER,
@@ -19,5 +20,9 @@ export default async function AccountLinkPage({
 }: AccountLinkPageProps) {
     const moment = askedMoment((await searchParams)[MOMENT_PARAMETER]);
 
-    return <LinkPage moment={moment} />;
+    return (
+        <FirstView>
+            <LinkPage moment={moment} />
+        </FirstView>
+    );
 }
