@@ -379,7 +379,11 @@ export function startMollie(settings: Settings): PretendMollie {
             answer = refuse(error);
         }
         turn();
-        if (store.answersNothing(answer.paymentId)) {
+        const isHeld =
+            store.answersNothing(answer.paymentId) ||
+            (request.method === 'POST' &&
+                store.holdsRefundAnswer(answer.paymentId));
+        if (isHeld) {
             await new Promise((resolve) => {
                 request.signal.addEventListener('abort', resolve);
             });

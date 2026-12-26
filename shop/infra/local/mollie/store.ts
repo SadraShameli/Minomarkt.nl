@@ -59,6 +59,7 @@ export const RefundAnswer = {
     Accept: 'accept',
     Refuse: 'refuse',
     Queue: 'queue',
+    NoAnswer: 'no_answer',
 } as const;
 export type RefundAnswer = (typeof RefundAnswer)[keyof typeof RefundAnswer];
 
@@ -268,6 +269,14 @@ export class MollieStore {
             this.state.payments.some(
                 (entry) => entry.id === paymentId && entry.silent,
             )
+        );
+    }
+
+    holdsRefundAnswer(paymentId: string | null): boolean {
+        return this.state.payments.some(
+            (entry) =>
+                entry.id === paymentId &&
+                entry.refundAnswer === RefundAnswer.NoAnswer,
         );
     }
 

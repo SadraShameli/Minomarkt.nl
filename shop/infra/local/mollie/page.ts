@@ -63,6 +63,7 @@ const REFUND_ANSWERS = {
     [RefundAnswer.Accept]: 'Terugbetalen lukt',
     [RefundAnswer.Refuse]: 'Terugbetalen weigeren',
     [RefundAnswer.Queue]: 'Terugbetalen in de wachtrij',
+    [RefundAnswer.NoAnswer]: 'Terugbetalen lukt, maar zonder antwoord',
 } as const satisfies Record<RefundAnswer, string>;
 
 const euros = new Intl.NumberFormat('nl-NL', {
@@ -330,7 +331,11 @@ export function showProblem(refusal: Refusal): Response {
     return showPage(
         'Dit kan niet',
         WARNING,
-        html`<p>${refusal.message}</p>
+        html`<p>
+                ${refusal.status === 404
+                    ? 'Deze betaling, terugbetaling of terughaling is er niet.'
+                    : 'Kijk of de betaling nog in de juiste stand is, en of het bedrag klopt, zoals 5,50, en niet te hoog is.'}
+            </p>
             <p><a href="/">Alle betalingen</a></p>`,
         refusal.status,
     );

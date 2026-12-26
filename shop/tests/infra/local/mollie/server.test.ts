@@ -316,13 +316,15 @@ describe('closing and time', () => {
         answers = [503];
         const payment = await makePayment();
         await choose(payment.id, PaymentChoice.Paid);
-        await expect.poll(() => received).toHaveLength(1);
-        await mollie.takeTurn();
+        await expect
+            .poll(async () =>
+                (await fetch(`${mollie.address}/pay/${payment.id}`)).text(),
+            )
+            .toContain(': 503');
         expect(received).toHaveLength(1);
 
         passed = MINUTE;
-        await mollie.takeTurn();
-        expect(received).toHaveLength(2);
+        await expect.poll(() => received).toHaveLength(2);
     });
 });
 
@@ -401,11 +403,13 @@ describe('refunds', () => {
 
     it('keeps a refund that got no answer', async () => {
         const { id } = await makePaidPayment();
-        await act(id, { action: PageAction.Silence });
+        await act(id, {
+            action: PageAction.RefundAnswer,
+            answer: RefundAnswer.NoAnswer,
+        });
         const answer = await Promise.race([refund(id, '5.50'), Bun.sleep(500)]);
         expect(answer).toBeUndefined();
 
-        await act(id, { action: PageAction.Speak });
         const refunds = await client().paymentRefunds.page({ paymentId: id });
         expect(refunds.map((entry) => entry.metadata)).toEqual([
             { key: 'mino-refund:1' },
