@@ -93,7 +93,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T001, P01-T005
   - **Done when**: a wrong sum or a second equal row is refused by the database
 
-- [ ] **P02-T009** [P] (B) Tables for documents, printing, people, reviews and requests
+- [x] **P02-T009** [P] (B) Tables for documents, printing, people, reviews and requests
   - **Files**: `medusa/modules/documents/`, `medusa/modules/printing/`, `medusa/modules/people/`, `medusa/modules/reviews/`, `medusa/modules/requests/`, each with `models/`, `migrations/`, `service.ts`, `index.ts`
   - **Lines**: FR-050
   - **Rules**: M8
@@ -101,7 +101,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T001, P01-T005
   - **Done when**: the parts that own these subjects can add their functions without a new table
 
-- [ ] **P02-T010** [P] (B) Tables for staff, Telegram and the system
+- [x] **P02-T010** [P] (B) Tables for staff, Telegram and the system
   - **Files**: `medusa/modules/staff/models/`, `staff/migrations/Migration<timestamp>.ts`, `staff/service.ts`, `staff/index.ts`, `medusa/modules/telegram/`, `medusa/modules/system/models/`, `system/migrations/Migration<timestamp>.ts`, `system/service.ts`, `system/index.ts`
   - **Lines**: FR-050
   - **Rules**: M11, M12
