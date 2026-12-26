@@ -29,7 +29,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Programs
 
-- [ ] **P01-T005** [P] Make the Medusa app start as server and as worker.
+- [x] **P01-T005** [P] Make the Medusa app start as server and as worker.
   - Files: `apps/medusa/package.json`, `apps/medusa/tsconfig.json`, `apps/medusa/medusa-config.ts`, `apps/medusa/src/environment.ts`, `apps/medusa/src/environment.test.ts`
   - Holds: Redis modules for events, workflows, locks and cache; two-step sign-in; the dashboard on `/app`, off in the worker; Medusa's paid cloud plugin off; settings checked by zod; the pretend Mollie refused outside `local`
   - Waits for: P01-T004
