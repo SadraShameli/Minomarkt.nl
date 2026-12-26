@@ -89,6 +89,10 @@ export class Store {
         return { cartId, pickup, totalCents: amounts.total.netCents, way };
     }
 
+    public tryCoupon(cartId: string, code: string): Promise<APIResponse> {
+        return this.post(`/${cartId}/coupon`, { code });
+    }
+
     public tryToPlace(
         { cartId, pickup, totalCents, way }: ReadyCart,
         orderPass: string | null = null,

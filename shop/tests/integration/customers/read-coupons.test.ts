@@ -67,7 +67,7 @@ beforeAll(async () => {
 afterAll(() => shop?.stop());
 
 describe('reading coupons', () => {
-    it('shows who used it, and what was given back', async () => {
+    it('scenario 7: shows who used it, and what was given back', async () => {
         const orderId = await makeOrder(shop.scope, { phone: PHONE });
         const { phoneKey } = personKeys({ phone: PHONE });
         await coupons.createCouponUses([

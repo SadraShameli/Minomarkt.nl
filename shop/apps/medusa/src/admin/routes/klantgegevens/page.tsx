@@ -33,7 +33,13 @@ export default function PeoplePage() {
     }
 
     if (guest !== null) {
-        return <GuestPage onBack={() => setQuestion({})} person={guest} />;
+        return (
+            <GuestPage
+                onBack={() => setQuestion({})}
+                onErased={() => setQuestion({ [TAB]: DATA })}
+                person={guest}
+            />
+        );
     }
     const tab = question.get(TAB) === DATA ? DATA : SEARCH;
     return (

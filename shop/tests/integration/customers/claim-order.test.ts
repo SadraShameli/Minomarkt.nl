@@ -75,7 +75,7 @@ beforeEach(async () => {
 });
 
 describe("putting a guest's order on an account", () => {
-    it('shows the points first, and adds them once', async () => {
+    it('scenario 18: shows the points first, and adds them once', async () => {
         const points = shop.scope.resolve<PointsService>(POINTS_MODULE);
         const { code, lines } = await questionOf(start({ order: orderId }));
         expect(lines[1]).toContain('23 punten');
@@ -97,7 +97,7 @@ describe("putting a guest's order on an account", () => {
         expect(logs).toHaveLength(1);
     });
 
-    it('refuses staff, another account and an unknown number', async () => {
+    it('scenario 18: refuses staff, another account and an unknown number', async () => {
         const { code } = await questionOf(start({ order: orderId }));
         const member = await makeStaff(shop.scope, Role.Staff);
         expect(
