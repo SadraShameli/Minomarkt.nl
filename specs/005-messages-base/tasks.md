@@ -1,0 +1,129 @@
+# Tasks P04: Messages Base
+
+**Plan**: [plan.md](plan.md) | **Spec**: [spec.md](spec.md) | All paths are under `shop/`
+
+Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with other `[P]` tasks whose "waits for" is done. "P01", "P02 tables" and "P03 settings store" mean those merges.
+
+## Order
+
+| Group | Tasks |
+| --- | --- |
+| First, side by side | T001, T007, T009 |
+| Side by side after T001 | T002, T003, T004, T006 |
+| After T009 | T011 |
+| After T002 and T003 | T008 |
+| After T002, T003, T004, T006, T007 | T005 |
+| After T005, side by side | T010, T012 |
+| Last, in this order | T013, T014 |
+
+## Tasks
+
+- [ ] **P04-T001 [P] Kinds, registry and rendering**
+  - Files: `packages/emails/src/define.ts`, `registry.ts`, `render.tsx`, `messages/index.ts`, `chat/index.ts`, `package.json`
+  - Does: `defineMessage` with kind, channels, schema of the values, subject, body for mail, text for SMS, `isStillUseful`, on or off at the start, group and Dutch label. The registry refuses two entries for one kind. `render.tsx` gives subject, HTML and plain text with react-email's own `render`. Both lists start empty and are handed to P20 and P17
+  - Lines: FR-065
+  - Waits for: P01
+  - Done when: another package can add a kind with one file and one line in its own list, with full types and no `any`
+  - Tests: `packages/emails/src/registry.test.ts`
+
+- [ ] **P04-T002 [P] `queueMessage`**
+  - Files: `apps/medusa/src/workflows/messages/queue-message.ts`, `channels.ts`, `raise-alert.ts`
+  - Does: the step with its undo, the channel table, the keys of the contract, the switch per kind, the event that wakes the worker, and `raiseAlert`
+  - Lines: FR-065
+  - Waits for: P04-T001, P02 tables, P03 settings store
+  - Done when: a workflow can queue a message with one step; the same key twice gives one row; an undone workflow leaves no unsent row
+  - Tests: `queue-message.test.ts`, `channels.test.ts` with every row of the channel table
+
+- [ ] **P04-T003 [P] Provider for Lettermint**
+  - Files: `apps/medusa/src/modules/lettermint/index.ts`, `service.ts`, `errors.ts`
+  - Does: sends with key, tags, both routes, reply address and own headers; the three modes of P01; every answer of the plan's table; the search by tag after a 409; removing an address from Lettermint's list
+  - Lines: FR-065
+  - Waits for: P04-T001, P03 settings store
+  - Done when: each answer in the plan has one named result, and nothing personal reaches the log
+  - Tests: `service.test.ts` against a pretend Lettermint, one case per answer
+
+- [ ] **P04-T004 [P] Provider for Bird**
+  - Files: `apps/medusa/src/modules/bird/index.ts`, `service.ts`, `client.ts`, `schemas.ts`
+  - Does: sends one SMS with key and reference, picks the host from the key, reads the state of an SMS, the three modes of P01, and every answer of the plan's table
+  - Lines: FR-065
+  - Waits for: P04-T001, P03 settings store
+  - Done when: the same number and text rules count as today (`src/ThirdParty/Notifications/Sms/`), and every answer has one named result
+  - Tests: `client.test.ts`, one case per answer, and a key of both regions and of none
+
+- [ ] **P04-T005 Sending, trying again and closing**
+  - Files: `apps/medusa/src/workflows/messages/send-message.ts`, `backoff.ts`, `useful.ts`, `apps/medusa/src/subscribers/messages/message-queued.ts`, `apps/medusa/src/jobs/messages.ts`
+  - Does: takes a row for one worker, checks use and address, renders, sends, repairs a Medusa notification left on `pending`, writes the result, empties the values, follows each accepted SMS for at most 30 minutes, and raises one alert after the last try or a failed SMS
+  - Lines: FR-065
+  - Waits for: P04-T002, P04-T003, P04-T004, P04-T006, P04-T007
+  - Done when: scenarios 1 and 2 of the spec hold for a stop at each step, and a failed alert never raises another
+  - Tests: `send-message.test.ts` (stop before sending, stop after sending, two workers, late and useless, blocked in between), `backoff.test.ts`
+
+- [ ] **P04-T006 [P] Provider for Telegram alerts**
+  - Files: `apps/medusa/src/modules/telegram-chat/index.ts`, `service.ts`
+  - Does: one message to one chat and topic with grammY and auto-retry, silent or with sound, with buttons; reports a chat that blocked or removed the bot
+  - Lines: FR-065
+  - Waits for: P04-T001, P02 tables, P03 settings store
+  - Done when: P17 can send an alert with text and buttons without its own transport
+  - Tests: `service.test.ts` with a pretend Telegram
+
+- [ ] **P04-T007 [P] Jobs on Dutch time**
+  - Files: `apps/medusa/src/lib/jobs/run-job.ts`, `dutch-clock.ts`, `heartbeat.ts`, `apps/medusa/src/scripts/run-daily-jobs.ts`
+  - Does: `defineJob`, one run per turn, catching up within one hour, the setting that stops all jobs, the report to Uptime Kuma, and the command that runs the daily jobs once in the order of switch-plan.md, also when they are hours late
+  - Lines: FR-065
+  - Waits for: P02 tables, P03 settings store
+  - Done when: every job of the contract's table can be written with it, and the command prints which jobs ran, which failed and which are not there yet
+  - Tests: `dutch-clock.test.ts` with both clock changes, a missed turn, and a turn that is too late; `run-job.test.ts` with two workers
+
+- [ ] **P04-T008 [P] Reports from Lettermint and blocked addresses**
+  - Files: `apps/medusa/src/api/mail-events/route.ts`, `apps/medusa/src/api/rules/mail-events.ts`, `apps/medusa/src/workflows/messages/block-address.ts`, `release-address.ts`
+  - Does: the signed address with the raw body, a report counted once, the plan's table of reports, and releasing an address here and at Lettermint. The rewrite of `/api/mail-events` in `proxy.ts` is asked from the lead
+  - Lines: FR-065
+  - Waits for: P04-T002, P04-T003, P03 lists of open routes
+  - Done when: an address that does not exist or complains gets no more mail, and P21 can show it on the customer and release it
+  - Tests: `route.test.ts` (wrong signature, old report, twice, unknown kind, sandbox), `block-address.test.ts`
+
+- [ ] **P04-T009 [P] Events and listeners**
+  - Files: `apps/medusa/src/lib/listen.ts`, `apps/medusa/src/lib/outside-copy.ts`
+  - Does: the wrapper for every subscriber and the fingerprint for outside services, for all events of the contract
+  - Lines: FR-065
+  - Waits for: P02 tables
+  - Done when: a listener that starts twice does its work once, shown for a unique key and for a fingerprint
+  - Tests: `listen.test.ts`, `outside-copy.test.ts`
+
+- [ ] **P04-T010 [P] Forgetting a receiver**
+  - Files: `apps/medusa/src/workflows/messages/forget-receiver.ts`
+  - Does: removes address, phone number and values from `message` and Medusa's notification, for one person or for everything older than the period. `clean-up` (P29) and `erase-person` (P21) call it
+  - Lines: FR-065
+  - Waits for: P04-T005
+  - Done when: after the call no address, number, name or link is left in either table, and keys and times are
+  - Tests: `forget-receiver.test.ts`
+
+- [ ] **P04-T011 [P] Live connection**
+  - Files: `apps/medusa/src/workflows/live/announce.ts`, `apps/medusa/src/subscribers/live/announce.ts`, `apps/medusa/src/api/admin/shop/live/route.ts`, `apps/medusa/src/api/rules/live.ts`, `apps/medusa/src/admin/lib/live.ts`
+  - Does: passes order, refund, request, review and alert events from the worker to every open dashboard, checks the person again every 25 seconds, and gives pages one hook with the question every 10 seconds
+  - Lines: FR-065
+  - Waits for: P04-T009, P03 `requireStaff`
+  - Done when: P16, P18 and P22 can use `useLive` without own connections, and only ids go over it
+  - Tests: `route.test.ts` (no session, removed person, closed page cleans up), browser test `tests/browser/messages-base/live.spec.ts` with two dashboards
+
+- [ ] **P04-T012 [P] Messages for "Status" and for an order**
+  - Files: `apps/medusa/src/workflows/messages/message-overview.ts`
+  - Does: reading functions for P28, P16 and P21: open, failed and not needed messages, numbers sent and failed in the past 7 days per channel, the messages of one order, the last run of each job, and "try again now" for one message
+  - Lines: FR-065
+  - Waits for: P04-T005, P04-T007
+  - Done when: the pages need no own query on `message` or `job_run`
+  - Tests: `message-overview.test.ts`
+
+- [ ] **P04-T013 Wiring**
+  - Files: list for the lead: `medusa-config.ts` (Notification Module with `email`, `sms`, `telegram` and Medusa's own `feed`; workflow engine and events on Redis), `proxy.ts` (`/api/mail-events`)
+  - Does: hands the lead the exact lines and checks them after the lead's merge
+  - Lines: FR-065
+  - Waits for: P04-T003, P04-T004, P04-T006, P04-T008
+  - Done when: the local shop starts, and an invented order gives a mail in the pretend mail service
+
+- [ ] **P04-T014 Browser test of the road and own reading**
+  - Files: `tests/browser/messages-base/queue.spec.ts`
+  - Does: writes the test "guest without an address: the SMS is queued" and "the mail service is down: ordering goes on, the message waits and is shown". Then reads all files of this part against the contract and the spec, and fixes what is found
+  - Lines: FR-065
+  - Waits for: P04-T001 to P04-T013
+  - Done when: every row of the plan's tables has its code and its test

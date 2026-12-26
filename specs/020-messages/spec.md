@@ -1,0 +1,85 @@
+# Part P20: Mail and SMS Texts
+
+**Part**: P20 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Date**: 2026-12-26 | **Status**: Ready for review
+
+**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Contract**: [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) | **Every message**: [plan.md](plan.md#the-messages)
+
+This part makes every mail and SMS of the shop: text, look, moment and conditions. It also makes the reminder, the review requests with their stop link, the stock alerts, sending again by staff, the switch per message, and the test sending. How a message is sent once and tried again is in [P04](../005-messages-base/spec.md). It adds and changes no rule of the overall spec.
+
+## What it does
+
+| For | What they get |
+| --- | --- |
+| Customers | The same messages as today, in the same look, readable on a phone, in dark mode and as plain text. Guests without an address get the important ones by SMS |
+| Staff | The same mails in the shop's mailbox. A button to send an order mail again, or to write a note to the customer |
+| Owner | A switch for each message, and one command that shows or sends every message as a test |
+
+## Lines from coverage.md
+
+All 121 lines of P20. Each stands by its name in [tasks.md](tasks.md) or in a table of [plan.md](plan.md) that the task names.
+
+| Chapter in coverage.md | Lines | Where |
+| --- | --- | --- |
+| Requirements FR-062, FR-063, FR-064, FR-066 | 4 | Tasks |
+| "SMS" under what does not work today; "Send an order mail again, or a note to the customer" | 2 | Tasks |
+| Background work: "Pickup reminder to the customer, 4 hours before, for orders placed at least 6 hours ahead" and "Review requests" | 2 | Tasks |
+| Messages to customers | 31 | Tasks |
+| Every email: To customers (34) | 34 | Plan, tables A to D |
+| Every email: To the shop's mailbox (16) | 16 | Plan, table E |
+| Every email: Per form | 3 | Plan, table F |
+| Every email: From WordPress, WooCommerce or plugins | 29 | Plan, table G |
+
+## Scenarios
+
+### 1. Order messages (P1)
+
+1. **Given** a paid order with an email address, **When** it is received, **Then** one confirmation arrives with pickup moment, address, dishes with choices and photos, amounts and points.
+2. **Given** a guest without an address, **When** the order is received, **Then** one SMS arrives with the number, the pickup moment and the link to the private page.
+3. **Given** an order that is marked ready, **When** that is saved, **Then** the customer gets the mail and the SMS, also with an address, as now.
+4. **Given** a delay of 15 minutes, **When** it is saved, **Then** an SMS names the new time. A second delay gives a second SMS.
+5. **Given** a paid order that is cancelled, **When** the refund is accepted, **Then** the customer gets one mail that it is cancelled and one that the money goes back.
+6. **Given** an order that is not paid in time, **When** its hold ends, **Then** the mail says that nothing was charged and has a link to order again. The final cancel later sends nothing more.
+7. **Given** a payment after the pickup moment, **When** the order is kept, **Then** the confirmation says so and asks to call the shop, as now.
+8. **Given** a double payment that is paid back by itself, **When** Mollie accepted it, **Then** the customer is told (FR-026).
+
+### 2. Reminder (P1)
+
+1. **Given** an order placed at least 6 hours before pickup, **When** it is 4 hours before pickup, **Then** one reminder goes out.
+2. **Given** an order placed 5 hours before pickup, **When** it is 4 hours before, **Then** none goes out.
+3. **Given** an order that got its reminder and is moved to a moment more than 4 hours away, **When** it is 4 hours before the new moment, **Then** a new reminder goes out. A delay by the kitchen gives none.
+
+### 3. Review request (P2)
+
+1. **Given** a customer who saw the notice and did not object, **When** 12 hours have passed since the end of the pickup time, **Then** the next run at 11:00 sends one request.
+2. **Given** a customer who was asked 20 days ago, **When** a new order qualifies, **Then** nothing goes out; the pause is 30 days.
+3. **Given** the stop link, **When** the customer opens it, **Then** one button stops the requests and order mail goes on. The stop button of the mail program works without opening a page.
+4. **Given** an old stop link from before the switch, **When** it is opened, **Then** it still works.
+
+### 4. Staff (P2)
+
+1. **Given** an order, **When** staff press "send again", **Then** they choose a message that fits the present state, and it goes out once per press.
+2. **Given** a note for the customer, **When** staff send it, **Then** the customer gets it, by SMS too when there is no address, and it is on the order.
+3. **Given** a message that the owner switched off, **When** its moment comes, **Then** nothing goes out and nothing waits.
+4. **Given** the test command, **When** it is started with one address, **Then** every mail arrives there with invented data and "Test" in front of the subject, and no order, customer or link changes.
+
+### 5. Mailbox (P1)
+
+1. **Given** a customer who answers a shop mail, **When** they send it, **Then** it arrives in the shop's normal mailbox.
+2. **Given** a form request with an address, **When** staff answer the mail in the mailbox, **Then** the answer goes to the sender.
+
+## Edge cases
+
+- A customer without a first name reads "Hallo,".
+- A dish, choice or photo that no longer exists: the mail shows the name and price of the order, without a photo.
+- A package shows its name, what it saves and its dishes below it.
+- A refunded dish shows the old amount crossed out and the new one next to it.
+- An order without an email address and with an SMS that cannot be sent: staff get the alert "call the customer".
+- A name with special letters makes an SMS longer. The text is written to fit one part with an ordinary name and may be two parts, never more than three.
+- A refund that is divided over two payments gives one mail.
+- A link in an old mail works until it expires, and then says what to do.
+- A customer objects to review requests after the request was planned: nothing goes out.
+- The closed-day reason, notes for staff and prices of other orders are never in a customer's mail.
+
+## Not in this part
+
+Texts in Telegram (P17), reports (P19), the newsletter itself (Brevo), the page "Instellingen" that shows the switches (P28), and the forms (P22).
