@@ -17,7 +17,10 @@ interface Door {
 
 function forwarded(request: http.IncomingMessage): Record<string, string> {
     return {
-        'x-forwarded-for': request.socket.remoteAddress ?? '127.0.0.1',
+        'x-forwarded-for':
+            [request.headers['x-forwarded-for']].flat()[0] ??
+            request.socket.remoteAddress ??
+            '127.0.0.1',
         'x-forwarded-host': request.headers.host ?? HOST,
         'x-forwarded-proto': 'https',
     };

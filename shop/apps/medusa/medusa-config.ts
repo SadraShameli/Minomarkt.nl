@@ -18,7 +18,9 @@ module.exports = utils.defineConfig({
         },
     },
     admin: {
-        disable: environment.WORKER_MODE === settings.WorkerMode.Worker,
+        disable:
+            environment.WORKER_MODE === settings.WorkerMode.Worker ||
+            environment.DASHBOARD === settings.Dashboard.Off,
     },
     plugins: [
         {

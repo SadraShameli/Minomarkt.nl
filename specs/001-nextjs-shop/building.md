@@ -21,7 +21,7 @@ Every agent that writes code for the new shop reads this file first, then the fi
 
 ## Names that changed after the tasks were written
 
-The tasks sometimes say that a test stands "next to" its code, or name it there. **No test stands in `src/`.** `apps/medusa/src/lib/locks.test.ts` becomes `apps/medusa/tests/lib/locks.test.ts`, and `packages/money/src/divide.test.ts` becomes `packages/money/tests/divide.test.ts`. Every file name is kebab-case, also of a component: `photo.tsx` exports `Photo`. This is how the owner's other projects do it (C40).
+The tasks sometimes say that a test stands "next to" its code, or name it there. **No test stands in `src/`.** `apps/medusa/src/lib/locks.test.ts` becomes `apps/medusa/tests/lib/locks.test.ts`, and `packages/money/src/divide.test.ts` becomes `packages/money/tests/divide.test.ts`. A test that needs a started Medusa stands in `tests/integration/<part>/`. Every file name is kebab-case, also of a component: `photo.tsx` exports `Photo`. This is how the owner's other projects do it (C40).
 
 ## While you work
 

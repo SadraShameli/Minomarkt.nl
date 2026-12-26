@@ -133,7 +133,7 @@ Read "Rules for every workflow" in [workflows.md](../specs/001-nextjs-shop/contr
 | Kind | Place |
 | --- | --- |
 | Unit, Vitest | `tests/` of the app or package, with the path of the code under `src/`: `apps/medusa/src/lib/locks.ts` is tested in `apps/medusa/tests/lib/locks.test.ts`. A screen part ends in `.test.tsx` and gets happy-dom |
-| Modules and workflows against a started Medusa | Where your plan says, with the start of `tests/integration/` |
+| Modules and workflows against a started Medusa | `tests/integration/<part>/`, or `tests/money/` and `tests/telegram/`, with `startShop()` of `tests/integration/start.ts`. Never in the `tests/` of an app: those run without Medusa |
 | Browser, Playwright | `tests/e2e/<part>/`; shared steps in `pages/` and `fixtures/` |
 | Load, k6 | `tests/load/` |
 
