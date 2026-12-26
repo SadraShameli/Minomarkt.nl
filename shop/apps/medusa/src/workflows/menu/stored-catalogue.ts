@@ -29,7 +29,7 @@ import type { PackageItem } from '../../modules/packages/models/package-item.ts'
 import type { PackagesService } from '../../modules/packages/service.ts';
 import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
 import type { ReviewsService } from '../../modules/reviews/service.ts';
-import { readVatClasses } from '../catalogue/require-vat-rate.ts';
+import { readVatClasses } from '../catalogue/read-vat-classes.ts';
 import {
     type PriceOfVariant,
     type PriceRow,
