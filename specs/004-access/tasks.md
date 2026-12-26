@@ -56,7 +56,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: FR-067, and the 30 limits with "By address" in the plan's table
   - Waits for: P03-T005, P03-T009
   - Done when: every address in that column is matched in a test, and a made-up `x-visitor-ip` without the site key changes nothing
-- [ ] **P03-T011** [P] **Counting in the work.** `api/limits/README.md` with one line per limit that says "In the work": which part calls it, with which subject, before which step.
+- [x] **P03-T011** [P] **Counting in the work.** `api/limits/README.md` with one line per limit that says "In the work": which part calls it, with which subject, before which step.
   - Lines: Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Account mail total, Staff password mail, Newsletter invite, Newsletter invite total, Menu files, Page password; and the second place of Register ip, Admin interaction and Admin personal data
   - Waits for: P03-T009
   - Done when: P06, P14, P17, P22, P24 and P28 need no other text to place the call

@@ -10,19 +10,19 @@ import { DELIVERY_PLACE_MARK } from '~/features/measuring';
 import { cn } from '~/lib/utils';
 
 import { barLinks, placeOfBar } from './bar-rules';
-import { type BarEdge, useBarRoom } from './use-bar-room';
+import { useFooterEdge } from './footer-edge';
+import { useBarRoom } from './use-bar-room';
 
 interface BarProps extends Omit<ComponentProps<'div'>, 'ref'> {
-    readonly edge?: BarEdge;
     readonly holds?: boolean;
 }
 
 const WAITING =
     '[@media(scripting:enabled)]:delay-3000 starting:invisible starting:opacity-0';
 
-export function Bar({ className, edge, holds = false, ...props }: BarProps) {
+export function Bar({ className, holds = false, ...props }: BarProps) {
     const bar = useRef<HTMLDivElement>(null);
-    const isShown = useBarRoom(bar, { edge, holds });
+    const isShown = useBarRoom(bar, { edge: useFooterEdge(), holds });
 
     return (
         <div
@@ -44,11 +44,9 @@ export function Bar({ className, edge, holds = false, ...props }: BarProps) {
 
 export function OrderBar({
     deliveryUrl,
-    edge,
     isOrderingOn,
 }: {
     readonly deliveryUrl: string;
-    readonly edge?: BarEdge;
     readonly isOrderingOn: boolean;
 }) {
     const pathname = usePathname();
@@ -61,7 +59,6 @@ export function OrderBar({
         <Bar
             aria-label="Bestellen"
             className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
-            edge={edge}
             role="navigation"
             {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname) }}
         >

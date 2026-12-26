@@ -26,7 +26,7 @@ import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { writeNotes } from '../cart/write-notes.ts';
 import { findOrderOfCart, type StartOfOrder } from '../hooks/complete-cart.ts';
-import { orderAddresses } from '../orders/order-messages.ts';
+import { orderAddresses } from '../orders/order-addresses.ts';
 import {
     checkBeforeOrder,
     checkTotal,

@@ -1,0 +1,52 @@
+import 'server-only';
+
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Account } from '@minomarkt/shared/shapes/account';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import type { ReactNode } from 'react';
+
+import { SignInPage } from '~/features/account/sign-in/sign-in-page';
+import { readSession } from '~/server/session';
+import { readSettings } from '~/server/shop';
+
+import { readOwnAccount } from '../server/own-account';
+import { AccountOutOfReach } from './out-of-reach';
+
+export interface KnownCustomer {
+    readonly account: Account;
+    readonly settings: SiteSettings;
+}
+
+interface SignedInProps {
+    readonly address: string;
+    readonly children: (known: KnownCustomer) => ReactNode;
+    readonly returnTo?: AccountPlace;
+}
+
+export async function SignedIn({
+    address,
+    children,
+    returnTo = AccountPlace.Dashboard,
+}: SignedInProps) {
+    const [account, settings, session] = await Promise.all([
+        readOwnAccount(),
+        readSettings(),
+        readSession(),
+    ]);
+    if (isProblem(account) && account.code === ProblemCode.NotAllowed) {
+        return (
+            <SignInPage
+                address={address}
+                hasEnded={session !== null}
+                returnTo={returnTo}
+            />
+        );
+    }
+    return isProblem(account) || isProblem(settings) ? (
+        <AccountOutOfReach address={address} />
+    ) : (
+        children({ account, settings })
+    );
+}

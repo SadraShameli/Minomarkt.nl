@@ -6,7 +6,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Ground
 
-- [ ] **P10-T001** Write the rules, texts and shared schemas of the part.
+- [x] **P10-T001** Write the rules, texts and shared schemas of the part.
   - Files: `M/api/rules/catalogue.ts`, `M/api/rules/catalogue.test.ts`, `M/admin/i18n/catalogue.ts`, `M/workflows/catalogue/schemas.ts`, `M/admin/components/catalogue/hidden-sections.ts`
   - Holds: role and action per address; `mayPublish` on Medusa's own product addresses; refusing to delete a dish that is in a package; the list of Medusa's sections to hide; Medusa's price list addresses for the owner; a body of 3 MB for the two addresses of the import; "Prijslijsten" named "Aanbiedingen" with Medusa's texts in "je"; the schema of a whole dish and a whole package
   - Lines: Dish, Package, Dishes

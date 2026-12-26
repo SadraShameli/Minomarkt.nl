@@ -87,6 +87,41 @@ export const settings: PartRules = {
             role: Access.Owner,
         },
         {
+            address: '/admin/shop/staff/email/confirm',
+            method: Method.Post,
+            role: Access.Staff,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/invites',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/invites/:id',
+            method: Method.Delete,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/invites/:id/resend',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/users/:id',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/users/:id',
+            method: Method.Delete,
+            role: Access.Owner,
+        },
+        {
             action: StaffAction.LogView,
             address: '/admin/shop/log',
             method: Method.Get,
