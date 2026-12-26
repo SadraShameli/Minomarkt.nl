@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     hashOrderPass,
     orderPassWorks,
+    putOrderPassBack,
     readOrderPass,
     removeOrderPass,
     saveOrderPass,
@@ -89,14 +90,40 @@ describe('the pass for one test order', () => {
             useOrderPass(scope, 'first'),
             useOrderPass(scope, 'first'),
         ]);
-        expect(answers.toSorted()).toEqual([false, true]);
+        expect(answers).toEqual([
+            expect.objectContaining({ staffId: 'staff_1' }),
+            null,
+        ]);
         expect(await orderPassWorks(scope, 'first')).toBe(false);
     });
 
     it('is not used up by another code', async () => {
         await save('first');
-        expect(await useOrderPass(scope, 'other')).toBe(false);
+        expect(await useOrderPass(scope, 'other')).toBeNull();
         expect(await orderPassWorks(scope, 'first')).toBe(true);
+    });
+
+    it('works again until the same moment when it is put back', async () => {
+        await save('first');
+        const pass = await useOrderPass(scope, 'first');
+        vi.setSystemTime(NOW.getTime() + 10 * MINUTE_MS);
+        if (pass) {
+            await putOrderPassBack(scope, pass);
+        }
+        expect(await readOrderPass(scope, 'first')).toEqual({
+            until: '2030-01-09T13:00:00.000Z',
+            works: true,
+        });
+    });
+
+    it('is not put back over a newer one', async () => {
+        await save('first');
+        const pass = await useOrderPass(scope, 'first');
+        await save('second');
+        if (pass) {
+            await putOrderPassBack(scope, pass);
+        }
+        expect(await orderPassWorks(scope, 'second')).toBe(true);
     });
 
     it('leaves a newer one alone when the older is taken back', async () => {

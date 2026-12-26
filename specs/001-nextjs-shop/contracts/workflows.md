@@ -93,6 +93,17 @@ Input: cart, expected total, chosen time, way of paying, agreed changes, key fro
 
 After the workflow, `start-payment` runs when something must be paid online. Steps 6 to 8 do **not** use Medusa's hooks `beforePaymentAuthorization` and `orderCreated`: Medusa marks them internal and does not list them as usable. A crash between 5 and 6 is found by the job `repair-orders`, every minute. It looks only at orders older than 3 minutes without an own record, takes the cart's lock, looks again, and then does steps 6 to 8 through Medusa's link between order and cart. When the place, coupon or points were freed meanwhile it takes them again with `take-again`, over the limit if needed, with the alert `late_payment`. `expire-holds` never frees a row whose cart has such a link. Steps 6 to 8 accept rows that already exist, so the job and a slow `place-order` never undo each other.
 
+`place-order` runs in parts, because Medusa's active engine cannot put one condition inside another. All four are only started by the workflow named here; no route starts them.
+
+| Workflow | Started by | Does | Made by |
+| --- | --- | --- | --- |
+| `order-cart` | `place-order`, for a cart without an order | Steps 2 to 8. Before step 5 it keeps amounts, origin and measuring in the cart's `metadata.placing`, so a repair calculates nothing again | P02 |
+| `finish-order` | `order-cart`, `repair-order` | Steps 6 to 8, and empties the notes of cart and order | P02 |
+| `receive-order` | `finish-order` | Step 7 and 8 for an order that is received at once | P02 |
+| `repair-order` | Job `repair-orders` | The cart's lock, then `finish-order`, over the limit when needed | P02 |
+
+`place-order` gets everything except the card token, which goes only to `start-payment`. It answers `PlacedOrder` with `mustStartPayment`: only then `start-payment` follows. A late payment skips a coupon whose rule was deleted.
+
 ### Payment workflows
 
 | Workflow | Started by | Locks | Does | Made by |
