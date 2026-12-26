@@ -153,7 +153,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 ## Data and tests
 
 - [x] **P06-T023** [P] Load invented content.
-  - Files: `apps/web/src/content/start-data/{010-photos,020-content,030-pages,040-menus}.ts`
+  - Files: `apps/web/src/content/start-data/{010-photos,020-content,160-pages,170-menus}.ts`
   - Holds: P01's lists of invented pages and photos; folders in folders; a draft, a planned page, a page with a password, a redirect, an unknown address and a block with a dish that is gone
   - Lines: FR-055
   - Waits for: P06-T017

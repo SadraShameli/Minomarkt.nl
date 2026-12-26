@@ -62,17 +62,19 @@ function addParameters(target: URL, parameters: URLSearchParams): URL {
     return whole;
 }
 
+export function isForOthers(address: string): boolean {
+    const { pathname, searchParams } = new URL(`${ANY_SITE}${address}`);
+    const path = decodePath(pathname);
+    return path === null || isOwnPath(path) || hasLinkOfMessage(searchParams);
+}
+
 export function resolveAddress(
     address: string,
     { live, oldNumbers, redirects }: AddressBook,
 ): AddressAnswer {
     const asked = new URL(`${ANY_SITE}${address}`);
     const askedPath = decodePath(asked.pathname);
-    if (
-        askedPath === null ||
-        isOwnPath(askedPath) ||
-        hasLinkOfMessage(asked.searchParams)
-    ) {
+    if (askedPath === null || isForOthers(address)) {
         return UNTOUCHED;
     }
     const start = cleanOldAddress(askedPath);

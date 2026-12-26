@@ -379,7 +379,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T041, P03-T005
   - **Done when**: the answer for a known, unknown and made-up number is the same
 
-- [ ] **P02-T043** [P] (B) Paying again, and another way of paying
+- [x] **P02-T043** [P] (B) Paying again, and another way of paying
   - **Files**: `medusa/workflows/payments/retry-payment.ts`, `payments/change-way-of-paying.ts`, `payments/retry-payment.test.ts`, `payments/change-way-of-paying.test.ts`
   - **Lines**: FR-025, FR-026, Paying
   - **Rules**: M4, M18
@@ -395,7 +395,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T041, T049
   - **Done when**: a payment that comes in at the last second is booked, not lost, and paths 6, 9 and 37 can be followed
 
-- [ ] **P02-T045** (B) Comparing with Mollie
+- [x] **P02-T045** (B) Comparing with Mollie
   - **Files**: `medusa/workflows/payments/sync-payments.ts`, `medusa/jobs/sync-payments.ts`, `medusa/workflows/payments/sync-payments.test.ts`
   - **Lines**: FR-026, FR-027, Mollie
   - **Rules**: M1, M2, M6, M7, M8
@@ -483,7 +483,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T036, T051
   - **Done when**: scenario 37 and paths 42 and 43 can be followed, and after every step back every normal step is possible again
 
-- [ ] **P02-T054** [P] (A) Entering an order, and contact details
+- [x] **P02-T054** [P] (A) Entering an order, and contact details
   - **Files**: `medusa/workflows/orders/enter-order.ts`, `orders/change-contact.ts`, `orders/enter-order.test.ts`
   - **Lines**: FR-049, FR-050
   - **Rules**: M5, M17
@@ -501,7 +501,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 5: Proof
 
-- [ ] **P02-T057** (B) Setting for the workflow tests
+- [x] **P02-T057** (B) Setting for the workflow tests
   - **Files**: `tests/money/setup.ts`, `tests/money/shop.ts`, `tests/money/mollie.ts`, `tests/money/together.ts`
   - **Lines**: SC-006
   - **Rules**: M2
@@ -525,7 +525,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T044, T045, T052, T053, T054, T057, T065
   - **Done when**: each scenario number stands in the name of a test
 
-- [ ] **P02-T060** [P] (B) Fifty people at once
+- [x] **P02-T060** [P] (B) Fifty people at once
   - **Files**: `tests/load/ordering.js`, `tests/load/check-after.ts`, on the shared base of P01-T019
   - **Lines**: SC-006
   - **Rules**: M5, M14, M19

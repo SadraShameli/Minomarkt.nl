@@ -121,7 +121,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each of the 15 pages of the inventory is found at its own address on the local shop and gets the right view or screen block
   - Tests: `tests/e2e/pages-of-the-site/routes.spec.ts`: each page, unknown address, draft
 
-- [ ] **P23-T013 [P] Plain page**
+- [x] **P23-T013 [P] Plain page**
   - Files: `apps/web/src/views/plain/plain-view.tsx`, `apps/web/src/views/parts/contents.tsx`, `reading-line.tsx`, `headings.ts`
   - Does: opening with photo or cloche, contents from three headings on, the marker that follows the reading, the line on top, all blocks in order. As in `assets/scripts/reading`: a chosen link stays marked until the page has landed on its title, which then plays its entrance once more; the last title can always be reached by the marker; the list scrolls along when it is longer than the screen
   - Lines: `FR-057`
@@ -268,7 +268,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both pages look as today, also on paper
   - Tests: `tests/e2e/pages-of-the-site/legal.spec.ts`: contents, link to the switches from the privacy page, print view
 
-- [ ] **P23-T032 [P] Page behind a password**
+- [x] **P23-T032 [P] Page behind a password**
   - Files: `apps/web/src/views/password/password-view.tsx`, `open-page-action.ts`
   - Does: the notice page of P05 with lock, field and "Pagina openen"; `openPage` of P06; the sign shakes softly after a wrong word and the field keeps its focus
   - Lines: `FR-057`

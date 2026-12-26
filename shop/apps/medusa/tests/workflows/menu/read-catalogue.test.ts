@@ -405,6 +405,34 @@ describe('a package', () => {
     });
 });
 
+describe('a category', () => {
+    it('knows the category it stands in', () => {
+        const oven = {
+            description: null,
+            handle: 'oven',
+            id: 'oven',
+            metadata: null,
+            name: 'Oven',
+            parent_category_id: null,
+            rank: 0,
+            updated_at: LONG_AGO,
+        };
+        const pizza = {
+            ...oven,
+            id: 'pizza',
+            parent_category_id: 'oven',
+        };
+        const { categories } = assembleCatalogue(
+            { ...ONE_DISH, categories: [oven, pizza] },
+            NOW,
+        );
+        expect(categories.map(({ parentId }) => parentId)).toEqual([
+            null,
+            'oven',
+        ]);
+    });
+});
+
 describe('the last change', () => {
     const YESTERDAY = new Date('2027-02-28T12:00:00.000Z');
     const TOMORROW = new Date('2027-03-02T12:00:00.000Z');
@@ -506,6 +534,7 @@ describe('the last change', () => {
             id: 'pizzas',
             metadata: null,
             name: 'Pizza’s',
+            parent_category_id: null,
             rank: 0,
             updated_at: LONG_AGO,
         };

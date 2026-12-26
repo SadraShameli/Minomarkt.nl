@@ -152,6 +152,17 @@ export const settings: PartRules = {
             role: Access.Owner,
         },
         {
+            address: '/admin/shop/telegram/chats',
+            method: Method.Get,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.SettingsChange,
+            address: '/admin/shop/telegram/chats',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
             address: '/admin/shop/status',
             method: Method.Get,
             role: Access.Staff,

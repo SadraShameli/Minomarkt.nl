@@ -1,6 +1,10 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type {
+    PhotoList,
+    PhotoQuestion,
+} from '@minomarkt/shared/shapes/photos';
 import { subDays } from 'date-fns';
 import type { SearchPage } from '@minomarkt/shared/shapes/search';
 import { unstable_cache } from 'next/cache';
@@ -343,28 +347,6 @@ export interface RedirectView {
     readonly from: string;
     readonly goal: RedirectGoal;
     readonly madeBy: MadeBy;
-}
-
-export interface PhotoQuestion {
-    readonly folder?: number;
-    readonly page: number;
-    readonly photo?: number;
-    readonly word?: string;
-}
-
-export interface PhotoListView {
-    readonly folders: readonly {
-        readonly id: Id;
-        readonly name: string;
-        readonly parentId: Id | null;
-    }[];
-    readonly pages: number;
-    readonly photos: readonly (PhotoView & { readonly name: string })[];
-}
-
-export interface FoundContent {
-    readonly collection: SearchedCollection;
-    readonly id: Id;
 }
 
 interface ListQuestion {
@@ -1040,7 +1022,7 @@ function wherePhotos({ folder, photo, word }: PhotoQuestion): Where {
 
 export async function readPhotoList(
     question: PhotoQuestion,
-): Promise<PhotoListView> {
+): Promise<PhotoList> {
     const payload = await getPayload({ config, cron: true });
     const [media, folders] = await Promise.all([
         payload.find({
@@ -1074,6 +1056,8 @@ export async function readPhotoList(
             return photo ? [{ ...photo, name: filename }] : [];
         }),
     };
+}
+
 export async function readSearchPages(): Promise<SearchPage[]> {
     const lists = await keep('search pages', [], (payload) =>
         Promise.all(

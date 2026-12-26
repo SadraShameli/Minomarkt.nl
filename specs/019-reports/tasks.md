@@ -59,19 +59,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Owner figures
 
-- [ ] **P19-T009** [P] Google Analytics: visitors, visits and channels
+- [x] **P19-T009** [P] Google Analytics: visitors, visits and channels
   - Files: `shop/apps/medusa/src/workflows/reports/read/google/analytics.ts`, `shop/apps/medusa/src/workflows/reports/read/google/analytics.test.ts`
   - Lines: Owner: visitors
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004; P27-T001
   - Done when: Channels are tested in the order of the spec; an answer with another shape gives "Niet beschikbaar"
 
-- [ ] **P19-T010** [P] Search Console and business profile
+- [x] **P19-T010** [P] Search Console and business profile
   - Files: `shop/apps/medusa/src/workflows/reports/read/google/search.ts`, `shop/apps/medusa/src/workflows/reports/read/google/profile.ts`, `shop/apps/medusa/src/workflows/reports/read/google/search.test.ts`, `shop/apps/medusa/src/workflows/reports/read/google/profile.test.ts`
   - Lines: Owner: Google search and Google business profile together
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004; P27-T001
   - Done when: The last complete day is found; a week with a missing day is "Nog niet volledig"
 
-- [ ] **P19-T011** Owner figures for day, week and month with comparisons, a day in Redis, each source by itself
+- [x] **P19-T011** Owner figures for day, week and month with comparisons, a day in Redis, each source by itself
   - Files: `shop/apps/medusa/src/workflows/reports/read/owner-figures.ts`, `shop/apps/medusa/src/workflows/reports/read/owner-figures.test.ts`
   - Lines: Owner: day; Owner: week and month with orders; Owner: visitors; Owner: Google search and Google business profile together
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T009, T010
@@ -118,19 +118,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Standard reports
 
-- [ ] **P19-T017** Standard reports: sales and orders
+- [x] **P19-T017** Standard reports: sales and orders
   - Files: `shop/apps/medusa/src/workflows/reports/read/standard/sales.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/orders.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/orders.test.ts`
   - Lines: Standard shop reports: orders
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004
   - Done when: The columns of the spec; the total row equals the tax report's total for the same days when the setting is the booking day
 
-- [ ] **P19-T018** [P] Standard reports: dishes and categories
+- [x] **P19-T018** [P] Standard reports: dishes and categories
   - Files: `shop/apps/medusa/src/workflows/reports/read/standard/dishes.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/categories.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/dishes.test.ts`
   - Lines: Standard shop reports: dishes; Standard shop reports: categories
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004
   - Done when: Choices are shown under their dish; a dish in two categories is counted once in the total; a removed dish keeps its name
 
-- [ ] **P19-T019** [P] Standard reports: coupons and customers
+- [x] **P19-T019** [P] Standard reports: coupons and customers
   - Files: `shop/apps/medusa/src/workflows/reports/read/standard/coupons.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/customers.ts`, `shop/apps/medusa/src/workflows/reports/read/standard/customers.test.ts`
   - Lines: Standard shop reports: coupons; Standard shop reports: customers
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004

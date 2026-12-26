@@ -34,6 +34,7 @@ import { availabilityOf, isOrderable, preorderOf } from './dish-state.ts';
 import { dishText } from './dish-text.ts';
 import { lastOf, momentsOf, priceMoments } from './last-change.ts';
 import {
+    type PhotoFacts,
     readStoredCatalogue,
     type Stars,
     type StoredCatalogue,
@@ -75,15 +76,26 @@ export function toTerm(term: StoredCatalogue['terms'][number]): Term {
     };
 }
 
-function toPhoto(id: string, address: string): Photo {
-    return { id, address, alternativeText: '' };
+function toPhoto(
+    id: string,
+    address: string,
+    { alternativeText, focus, height, width }: Partial<PhotoFacts> = {},
+): Photo {
+    return {
+        id,
+        address,
+        alternativeText: alternativeText ?? '',
+        focus,
+        height,
+        width,
+    };
 }
 
 function photosOf({ images }: StoredProduct): Photo[] {
     return images
         .toSorted((one, other) => one.rank - other.rank)
         .map(({ id, metadata, url }) =>
-            toPhoto(metadata?.photo_id ?? id, url),
+            toPhoto(metadata?.photo_id ?? id, url, metadata ?? {}),
         );
 }
 
@@ -445,6 +457,7 @@ function toCategory(
         id,
         metadata,
         name,
+        parent_category_id,
         rank,
         updated_at,
     }: StoredCategory,
@@ -454,6 +467,7 @@ function toCategory(
     const photoAddress = metadata?.photo_address;
     return {
         id,
+        parentId: parent_category_id,
         address: handle,
         name,
         shortName: metadata?.home_name || name,

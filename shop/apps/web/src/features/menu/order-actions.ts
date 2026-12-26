@@ -23,14 +23,21 @@ export type PackageChange = Pick<
 
 export type OrderAnswer = CartView | ShopProblem;
 
+export const DirectOrderField = {
+    DishId: 'dishId',
+    Pieces: 'pieces',
+} as const;
+
 export interface OrderActions {
     readonly addDish: (order: DishOrder) => Promise<OrderAnswer>;
+    readonly addDishWithoutScripts: (form: FormData) => Promise<void>;
     readonly changeDish: (change: DishChange) => Promise<OrderAnswer>;
     readonly addPackage: (order: PackageOrder) => Promise<OrderAnswer>;
     readonly changePackage: (change: PackageChange) => Promise<OrderAnswer>;
     readonly setAmount: (dishId: Id, amount: number) => Promise<OrderAnswer>;
     readonly amountOf: (dishId: Id) => number;
     readonly countOf: () => number;
+    readonly piecesPerDish: () => ReadonlyMap<Id, number>;
     readonly isBusy: (dishOrPackageId: Id) => boolean;
 }
 

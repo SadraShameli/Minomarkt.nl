@@ -3,6 +3,10 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
+import {
+    type AccountDetails,
+    readAccountDetails,
+} from './account-details.ts';
 import { findPeople, type FoundPerson } from './find-people.ts';
 import { type OpenedPerson, readPerson } from './person.ts';
 import { type PersonOrders, readPersonOrders } from './person-orders.ts';
@@ -32,6 +36,7 @@ export interface FoundPeople {
 }
 
 export interface PersonPage {
+    readonly account: AccountDetails | null;
     readonly orders: PersonOrders;
     readonly person: OpenedPerson;
     readonly points: PointsHistory | null;
@@ -49,12 +54,16 @@ export async function openPerson(
     { ordersPage, person: personId, pointsPage }: OpenPerson,
 ): Promise<PersonPage> {
     const person = await readPerson(scope, personId);
-    const { customerId, kind } = person;
-    const [orders, points] = await Promise.all([
+    const { contact, customerId, kind } = person;
+    const accountId = kind === ActorKind.Customer ? customerId : null;
+    const [account, orders, points] = await Promise.all([
+        accountId === null
+            ? null
+            : readAccountDetails(scope, accountId, contact),
         readPersonOrders(scope, personId, ordersPage),
-        kind === ActorKind.Customer && customerId !== null
-            ? readPointsHistory(scope, customerId, pointsPage)
-            : null,
+        accountId === null
+            ? null
+            : readPointsHistory(scope, accountId, pointsPage),
     ]);
-    return { orders, person, points };
+    return { account, orders, person, points };
 }

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     ContainerRegistrationKeys,
     Modules,
@@ -11,7 +9,6 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { completeCartWorkflow } from '@medusajs/medusa/core-flows';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
@@ -31,29 +28,22 @@ import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts'
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
 import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
 import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { TimeRule } from '../../../apps/medusa/src/modules/pickup/times.ts';
 import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
 import {
     hashOrderPass,
     saveOrderPass,
 } from '../../../apps/medusa/src/modules/system/order-pass.ts';
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { readSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
 import loadCatalogue from '../../../apps/medusa/src/start-data/020-catalogue.ts';
-import { addDish } from '../../../apps/medusa/src/workflows/cart/add-dish.ts';
-import { calculateCart } from '../../../apps/medusa/src/workflows/cart/apply-amounts.ts';
-import { makeCart } from '../../../apps/medusa/src/workflows/cart/make-cart.ts';
-import { readCart } from '../../../apps/medusa/src/workflows/cart/read-cart.ts';
-import { setDetails } from '../../../apps/medusa/src/workflows/cart/set-details.ts';
 import {
     checkBeforeOrder,
     checkTotal,
     type OrderCartInput,
 } from '../../../apps/medusa/src/workflows/place/check-before-order.ts';
 import { openPaymentSession } from '../../../apps/medusa/src/workflows/place/payment-session.ts';
-import { placeOrder } from '../../../apps/medusa/src/workflows/place/place-order.ts';
 import { savePlacing } from '../../../apps/medusa/src/workflows/place/placing.ts';
 import { type StartedShop, startShop } from '../start.ts';
+import { fillTime, inputFor, newCart, nextTime, place } from './ordering.ts';
 
 const PASS = 'verzonnen-code';
 const PEOPLE_AT_ONCE = 10;
@@ -83,77 +73,10 @@ let shop: StartedShop;
 let orders: OrdersService;
 let pickup: PickupService;
 let dishId: string;
-let times = 0;
-
-function nextTime() {
-    times += 1;
-    return {
-        day: addDays(dayOf(new Date()), (times % 5) + 1),
-        start: `${13 + (times % 7)}:00`,
-        end: `${13 + (times % 7)}:15`,
-    };
-}
-
-function guest() {
-    return {
-        actor: { kind: ActorKind.Guest },
-        channel: Channel.Site,
-        key: randomUUID(),
-    };
-}
-
-async function newCart(pickupTime = nextTime()): Promise<string> {
-    const { result } = await makeCart(shop.scope).run({ input: guest() });
-    const { cartId } = result;
-    await addDish(shop.scope).run({
-        input: { ...guest(), cartId, dishId, pieces: 2, choices: [] },
-    });
-    await setDetails(shop.scope).run({
-        input: {
-            ...guest(),
-            cartId,
-            details: {
-                firstName: 'Anna',
-                phone: '0612345678',
-                email: 'anna@example.test',
-                note: 'Graag warm',
-                pickup: pickupTime,
-            },
-        },
-    });
-    return cartId;
-}
-
-async function inputFor(
-    cartId: string,
-    changes: Partial<OrderCartInput> = {},
-): Promise<OrderCartInput> {
-    const cart = await readCart(shop.scope, cartId);
-    const { amounts } = await calculateCart(shop.scope, cart);
-    return {
-        ...guest(),
-        cartId,
-        expectedTotalCents: amounts.total.netCents,
-        agreedChanges: [],
-        pickup: cart.notes.pickup ?? nextTime(),
-        pickupConfirmed: true,
-        way: WayToPay.Cash,
-        method: null,
-        orderPass: null,
-        overTheLimit: false,
-        origin: { source: 'direct', detail: '' },
-        measuring: null,
-        ...changes,
-    };
-}
-
-async function place(input: OrderCartInput) {
-    return (await placeOrder(shop.scope).run({ input })).result;
-}
 
 async function answerOf(input: OrderCartInput): Promise<string | undefined> {
     try {
-        await place(input);
+        await place(shop.scope, input);
     } catch (error) {
         return readProblem(error)?.code;
     }
@@ -163,22 +86,6 @@ async function answerOf(input: OrderCartInput): Promise<string | undefined> {
 async function recordOf(orderId: string) {
     const [record] = await orders.listOrderRecords({ order_id: orderId });
     return record;
-}
-
-async function fill(chosen: ReturnType<typeof nextTime>, left = 0) {
-    const rules = {
-        pickup: await readSettings(SettingGroup.Pickup),
-        hours: await readSettings(SettingGroup.Hours),
-    };
-    for (let at = left; at < rules.pickup.ordersPerSlot; at += 1) {
-        await pickup.take(shop.scope, {
-            ...rules,
-            owner: { cartId: `cart_${randomUUID()}` },
-            wanted: { rule: TimeRule.Offered, chosen, onlyDay: null },
-            holdUntil: null,
-            mayGoOver: null,
-        });
-    }
 }
 
 beforeAll(async () => {
@@ -203,11 +110,14 @@ afterAll(() => shop.stop());
 
 describe('placing an order', () => {
     it('gives one order when the button is pressed twice', async () => {
-        const input = await inputFor(await newCart(), {
+        const input = await inputFor(shop.scope, await newCart(shop.scope, dishId), {
             way: WayToPay.Online,
             method: PayMethod.Ideal,
         });
-        const [first, second] = await Promise.all([place(input), place(input)]);
+        const [first, second] = await Promise.all([
+            place(shop.scope, input),
+            place(shop.scope, input),
+        ]);
         expect(second).toEqual(first);
         expect(first.mustStartPayment).toBe(true);
         const record = await recordOf(first.orderId);
@@ -216,7 +126,7 @@ describe('placing an order', () => {
     });
 
     it('receives an order for the shop at once, for good', async () => {
-        const answer = await place(await inputFor(await newCart()));
+        const answer = await place(shop.scope, await inputFor(shop.scope, await newCart(shop.scope, dishId)));
         expect(answer).toMatchObject({
             mustStartPayment: false,
             payAddress: null,
@@ -237,7 +147,7 @@ describe('placing an order', () => {
     });
 
     it('refuses another total and leaves the cart open', async () => {
-        const input = await inputFor(await newCart());
+        const input = await inputFor(shop.scope, await newCart(shop.scope, dishId));
         const lower = input.expectedTotalCents - 1;
         expect(await answerOf({ ...input, expectedTotalCents: lower })).toBe(
             ProblemCode.TotalChanged,
@@ -247,10 +157,10 @@ describe('placing an order', () => {
 
     it('gives the last place to one of many', async () => {
         const chosen = nextTime();
-        await fill(chosen, 1);
+        await fillTime(shop.scope, chosen, 1);
         const inputs = await Promise.all(
             Array.from({ length: PEOPLE_AT_ONCE }, async () =>
-                inputFor(await newCart(chosen)),
+                inputFor(shop.scope, await newCart(shop.scope, dishId, chosen)),
             ),
         );
         const answers = await Promise.all(inputs.map(answerOf));
@@ -273,12 +183,12 @@ describe('an order after a crash', () => {
 
     it('is finished once, over the limit when its place is gone', async () => {
         const chosen = nextTime();
-        const kept = await inputFor(await newCart());
-        const lost = await inputFor(await newCart(chosen));
+        const kept = await inputFor(shop.scope, await newCart(shop.scope, dishId));
+        const lost = await inputFor(shop.scope, await newCart(shop.scope, dishId, chosen));
         const keptId = await crashed(kept);
         const lostId = await crashed(lost);
         await pickup.free(shop.scope, { cartId: lost.cartId });
-        await fill(chosen);
+        await fillTime(shop.scope, chosen);
         expect(await answerOf(kept)).toBe(ProblemCode.Busy);
         expect(await repairOrders(shop.scope)).toEqual({ repaired: 2 });
         expect(await repairOrders(shop.scope)).toEqual({ repaired: 0 });
@@ -295,7 +205,7 @@ describe('an order after a crash', () => {
                 isOver,
             ]);
         }
-        expect((await place(kept)).orderId).toBe(keptId);
+        expect((await place(shop.scope, kept)).orderId).toBe(keptId);
     });
 });
 
@@ -309,10 +219,10 @@ describe('while ordering is off', () => {
         try {
             const inputs = await Promise.all(
                 [1, 2].map(async () =>
-                    inputFor(await newCart(), { orderPass: PASS }),
+                    inputFor(shop.scope, await newCart(shop.scope, dishId), { orderPass: PASS }),
                 ),
             );
-            const owner = await inputFor(await newCart(), {
+            const owner = await inputFor(shop.scope, await newCart(shop.scope, dishId), {
                 actor: {
                     kind: ActorKind.Staff,
                     staffId: 'staff_invented',
@@ -321,7 +231,7 @@ describe('while ordering is off', () => {
                 },
                 channel: Channel.Dashboard,
             });
-            const without = await inputFor(await newCart());
+            const without = await inputFor(shop.scope, await newCart(shop.scope, dishId));
             await saveOrderPass(shop.scope, {
                 codeHash: hashOrderPass(PASS),
                 staffId: 'staff_invented',

@@ -18,7 +18,9 @@ export {
     PriceLook,
     priceNow,
 } from './dish-price';
+export { DishRow } from './dish-row';
 export {
+    DirectOrderField,
     type DishChange,
     type OrderActions,
     OrderActionsContext,
@@ -27,6 +29,15 @@ export {
     useOrderActions,
 } from './order-actions';
 export { OrderButton } from './order-button';
+export {
+    looksInList,
+    PackageCard,
+    type PackageLook,
+    PackageTone,
+    type PackedDish,
+} from './package-card';
+export { PackagePrice, PackageSaving } from './package-price';
+export { PackageRow } from './package-row';
 export { PHOTO_SIZES, type PhotoPlace } from './photo-sizes';
 export { SaveDish } from './save-dish';
 export { useVisitor, type Visitor, VisitorProvider } from './visitor';

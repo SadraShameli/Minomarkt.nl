@@ -48,10 +48,9 @@ export interface ChoiceOff {
 }
 
 export interface RoomInOrder {
-    readonly inCart: number;
     readonly maxItems: number;
     readonly maxPerDish: number;
-    readonly ofDish: (dishId: Id) => number;
+    readonly piecesPerDish: ReadonlyMap<Id, number>;
 }
 
 type AvoidedIds = readonly Id[];
@@ -68,20 +67,10 @@ export function partsOf(
         });
 }
 
-export function choicesPerItem(
-    parts: readonly PackagePart[],
+function choicesPerItem(
     { lines }: Pick<CartPackage, 'lines'>,
 ): Map<Id, LineChoices> {
-    const left = [...lines];
-    return new Map(
-        parts.map(({ item }) => {
-            const place = left.findIndex(
-                ({ dishId }) => dishId === item.dishId,
-            );
-            const [line] = place === -1 ? [] : left.splice(place, 1);
-            return [item.id, line?.choices ?? []];
-        }),
-    );
+    return new Map(lines.map(({ choices, itemId }) => [itemId, choices]));
 }
 
 function seeStep(state: PackageState, index: number): PackageState {
@@ -117,7 +106,7 @@ export function fillPackage(
     ordered: Pick<CartPackage, 'lines'>,
     avoidedIds: AvoidedIds,
 ): { readonly lostGroupId: Id | null; readonly state: PackageState } {
-    const choices = choicesPerItem(parts, ordered);
+    const choices = choicesPerItem(ordered);
     const steps = parts
         .filter(({ dish }) => mustChoose(dish))
         .map((part) => ({
@@ -263,7 +252,7 @@ export function pricePerPackage(
 
 export function mostPackages(
     parts: readonly PackagePart[],
-    { inCart, maxItems, maxPerDish, ofDish }: RoomInOrder,
+    { maxItems, maxPerDish, piecesPerDish }: RoomInOrder,
 ): number {
     const needed = new Map<Id, number>();
     for (const { item } of parts) {
@@ -273,14 +262,20 @@ export function mostPackages(
         (sum, pieces) => sum + pieces,
         0,
     );
+    const inOrder = [...piecesPerDish.values()].reduce(
+        (sum, pieces) => sum + pieces,
+        0,
+    );
     const rooms = [...needed].map(([dishId, pieces]) =>
-        Math.floor((maxPerDish - ofDish(dishId)) / pieces),
+        Math.floor(
+            (maxPerDish - (piecesPerDish.get(dishId) ?? 0)) / pieces,
+        ),
     );
     return perPackage === 0
         ? 1
         : Math.max(
               1,
-              Math.min(...rooms, Math.floor((maxItems - inCart) / perPackage)),
+              Math.min(...rooms, Math.floor((maxItems - inOrder) / perPackage)),
           );
 }
 
