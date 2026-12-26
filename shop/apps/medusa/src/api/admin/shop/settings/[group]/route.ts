@@ -11,6 +11,10 @@ import {
     startSaving,
 } from '../../../../../workflows/settings/change-settings.ts';
 import {
+    type OwnerFacts,
+    readOwnerFacts,
+} from '../../../../../workflows/settings/read/owner-facts.ts';
+import {
     type OwnerSettings,
     readOwnerSettings,
 } from '../../../../../workflows/settings/read/owner-settings.ts';
@@ -18,10 +22,15 @@ import { readBody, readGroup } from '../../../../../workflows/settings/input.ts'
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<OwnerSettings>,
+    response: MedusaResponse<OwnerSettings & { readonly facts: OwnerFacts }>,
 ): Promise<void> {
     await requireStaff(scope, auth, StaffAction.SettingsChange);
-    response.json(await readOwnerSettings(scope, readGroup(params.group)));
+    const group = readGroup(params.group);
+    const [settings, facts] = await Promise.all([
+        readOwnerSettings(scope, group),
+        readOwnerFacts(group),
+    ]);
+    response.set('cache-control', 'no-store').json({ ...settings, facts });
 }
 
 export async function POST(

@@ -11,12 +11,13 @@ export const ask = vi.fn();
 
 interface Stored {
     readonly content?: object;
+    readonly facts?: object;
     readonly keys?: object;
 }
 
 export async function showGroup(
     group: SettingGroup,
-    { content = {}, keys = {} }: Stored = {},
+    { content = {}, facts = {}, keys = {} }: Stored = {},
 ): Promise<void> {
     const Page = GROUP_PAGES[group];
     if (!Page) {
@@ -29,6 +30,12 @@ export async function showGroup(
                 ? { isFollowedUp: true, version: 'setver_2' }
                 : {
                       content: Settings[group].parse(content),
+                      facts: {
+                          brevoAddress: null,
+                          mode: 'live',
+                          mollieKey: null,
+                          ...facts,
+                      },
                       keys,
                       version: 'setver_1',
                       versions: [],
