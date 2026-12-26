@@ -24,6 +24,7 @@ export const DashboardPage = {
     Settings: '/settings/winkel',
     Staff: '/settings/medewerkers',
     Status: '/settings/status',
+    Log: '/settings/logboek',
 } as const;
 
 export type DashboardPage = (typeof DashboardPage)[keyof typeof DashboardPage];
