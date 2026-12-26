@@ -56,6 +56,13 @@ beforeEach(() => {
 });
 
 describe('telegram-setup', () => {
+    it('is logged for the shop itself without a person', async () => {
+        await run({ bot: 'kitchen', person: null });
+        expect(calls.logAction).toHaveBeenCalledWith(
+            expect.objectContaining({ person: { kind: 'system' } }),
+        );
+    });
+
     it('sets up one bot after its key was saved', async () => {
         const { result } = await run({ bot: 'kitchen' });
         expect(result.bots.map(({ bot }) => bot)).toEqual(['kitchen']);
