@@ -92,7 +92,9 @@ async function readPreorders(
 ): Promise<PreorderedDish[]> {
     const names = new Map(
         (items ?? []).flatMap(({ product_id, product_title, title }) =>
-            product_id ? [[product_id, product_title ?? title]] : [],
+            product_id
+                ? [[product_id, product_title ?? title] as const]
+                : [],
         ),
     );
     if (names.size === 0) {
