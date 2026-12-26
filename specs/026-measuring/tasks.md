@@ -75,7 +75,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T008
   - Done when: nothing loads outside live, on a private address or when both kinds are refused, and no request leaves after a refusal
   - Tests: `connect.test.ts`: the exact pushes per event, events that waited; `tag-manager.test.tsx`, `clarity.test.ts`: every row of "What runs when", a refusal with hits waiting, yes after a refusal
-- [ ] **P26-T010 [P] Page views**
+- [x] **P26-T010 [P] Page views**
   - Files: `apps/web/src/features/measuring/page-views.ts`
   - Does: the rule for another page, the gate of the plan around `pushState` and `replaceState`, going back within a page, starting the counts again at each real page
   - Lines: `In the browser: view_item_list`; `In the browser: begin_checkout`; `In the browser: web_vital`

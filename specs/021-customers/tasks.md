@@ -76,7 +76,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T055; P03-T003, T005; P04-T009
   - Done when: Each row of the spec's table "Points" has a test, with the live values and with a maximum, rounding up and "not taken back"; scenario 3; started twice gives the same
 
-- [ ] **P21-T011** [P] Page "Punten": list with filters, history of one customer, correcting
+- [x] **P21-T011** [P] Page "Punten": list with filters, history of one customer, correcting
   - Files: `shop/apps/medusa/src/workflows/customers/read/points-list.ts`, `shop/apps/medusa/src/api/admin/shop/points/route.ts`, `shop/apps/medusa/src/admin/routes/punten/page.tsx`, `shop/apps/medusa/src/admin/routes/punten/parts/correct.tsx`, `shop/apps/medusa/src/workflows/customers/read/points-list.test.ts`
   - Lines: FR-031; Correct points; Points
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T002, T003, T008
