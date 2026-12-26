@@ -10,11 +10,14 @@ const { SITE, SITE_KEY } = vi.hoisted(() => ({
 
 vi.mock('~/environment', () => ({
     environment: {
+        MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
         MEDUSA_URL: 'http://medusa.example.test:9000',
         SITE_ADDRESS: `${SITE}/`,
         SITE_KEY,
     },
 }));
+
+vi.mock('next/headers', () => ({ cookies: vi.fn(), headers: vi.fn() }));
 
 const HANDLE = 'h'.repeat(43);
 const STATE = 's'.repeat(43);
@@ -68,10 +71,20 @@ describe('readStaff', () => {
         await expect(readStaff(headersOf())).resolves.toEqual(PERSON);
     });
 
-    it('takes a refusal as not signed in', async () => {
-        ask.mockResolvedValue(new Response(null, { status: 401 }));
-        await expect(readStaff(headersOf())).resolves.toBeNull();
-        expect(console.error).not.toHaveBeenCalled();
+    it.each([401, 403])(
+        'takes the refusal %i as not signed in',
+        async (status) => {
+            ask.mockResolvedValue(new Response(null, { status }));
+            await expect(readStaff(headersOf())).resolves.toBeNull();
+            expect(console.error).not.toHaveBeenCalled();
+        },
+    );
+
+    it('sends nothing of a customer or visitor', async () => {
+        await readStaff(headersOf());
+        const headers = new Headers(ask.mock.calls[0]?.[1]?.headers);
+        expect(headers.has('authorization')).toBe(false);
+        expect(headers.has('x-visitor-ip')).toBe(false);
     });
 
     it.each([

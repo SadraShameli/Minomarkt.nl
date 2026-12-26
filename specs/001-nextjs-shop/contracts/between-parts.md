@@ -18,8 +18,8 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `GET /internal/search-pages` | Site | Page and article records for the search | P15 | P15 in Medusa |
 | `GET /internal/menu-book` | Site | Title, address, category ids and hand-picked dish ids of the one block "Menu book" on the menu page | P27 | P27 in Medusa |
 | `GET /internal/menu-designs/:design` | Site | A menu design without the frame, for a picture or PDF | P24 | Render service |
-| `POST /internal/staff/exchange` | Medusa | A code of the hand-over for person and role | P03 | P06 |
-| `POST /internal/staff/check` | Medusa | Is this person still on, with which role | P03 | P06, at every request of Payload |
+| `POST /internal/staff/exchange` | Medusa | A code of the hand-over for the handle of the session. `ContentCodeInput`, answers `ContentHandle`, both in `shapes/content-staff.ts` | P03 | P06 |
+| `POST /internal/staff/check` | Medusa | Is this person still on, with which role. `ContentHandle`, answers `ContentPerson` | P03 | P06, at every request of Payload |
 | `GET` and `POST /internal/photos` | Medusa | Where a photo is used; starts `replace-photo` | P06 | P06 in Payload |
 | `POST /internal/order-pass` | Medusa | A code of the owner's test order: does it still work, and until when | P28 | P13 |
 | `GET /internal/check` | Medusa | "Good" or "not good" per part of the shop | P29 | `GET /api/shop-check` on the site |

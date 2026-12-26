@@ -1,6 +1,33 @@
 import 'server-only';
 
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import {
+    Account,
+    ClaimedOrders,
+    type DetailsInput,
+    type MessageChoices,
+    OwnOrders,
+    type OwnOrdersQuestion,
+    OwnPoints,
+    type PointsQuestion,
+    PreferredTime,
+    SavedMessages,
+} from '@minomarkt/shared/shapes/account';
+import {
+    AddressesAnswer,
+    type AddressInput,
+    CustomerAnswer,
+    type CustomerInput,
+    FoundAddress,
+    type PostcodeQuestion,
+    RemovedAddress,
+} from '@minomarkt/shared/shapes/addresses';
+import {
+    type ActionInput,
+    type CodeInput,
+    Received,
+    type Refusal,
+} from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import {
     type AddCouponInput,
@@ -20,19 +47,69 @@ import {
     PackagePage,
 } from '@minomarkt/shared/shapes/catalogue';
 import {
+    ChangedOrder,
+    type OrderAgainInput,
+    OrderedAgain,
+    OrderPassState,
+    PickupForCart,
+    type ReopenCartInput,
+    ReviewQuestion,
+} from '@minomarkt/shared/shapes/checkout';
+import {
+    type ContentCodeInput,
+    ContentHandle,
+    ContentPerson,
+} from '@minomarkt/shared/shapes/content-staff';
+import { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
+import {
     type ChangeWayOfPayingInput,
     OrderView,
     PlacedOrder,
     type PlaceOrderInput,
     type RetryPaymentInput,
 } from '@minomarkt/shared/shapes/order';
+import {
+    OwnAllergens,
+    type SaveAllergensInput,
+    SavedDishes,
+    type SaveDishInput,
+    type StockAlertInput,
+} from '@minomarkt/shared/shapes/own-dishes';
 import type {
     CustomerReview,
     GuestReview,
 } from '@minomarkt/shared/shapes/people';
 import { ShopStatus } from '@minomarkt/shared/shapes/pickup';
+import {
+    PrivacyAsked,
+    type PrivacyInput,
+} from '@minomarkt/shared/shapes/privacy';
+import type { RefusalInput } from '@minomarkt/shared/shapes/refusals';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
+import {
+    SearchFound,
+    type SearchQuestion,
+    type SearchWordInput,
+} from '@minomarkt/shared/shapes/search';
+import {
+    type ChangePasswordInput,
+    type EmailChangeInput,
+    EmailUndone,
+    GoogleFinished,
+    type GoogleFinishInput,
+    GoogleStart,
+    type GoogleStartInput,
+    LinkView,
+    type PasswordLinkInput,
+    type PasswordSignInInput,
+    Session,
+    type SetPasswordInput,
+    SignedIn,
+    SignedInByLink,
+    type SignInLinkInput,
+} from '@minomarkt/shared/shapes/sign-in';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { headers } from 'next/headers';
 import { cache } from 'react';
@@ -42,64 +119,10 @@ import { environment } from '~/environment';
 
 import { CacheName } from './cache-names';
 import { readSession } from './session';
-import {
-    Account,
-    type ActionInput,
-    AddressesAnswer,
-    type AddressInput,
-    ChangedOrder,
-    type ChangePasswordInput,
-    ClaimedOrders,
-    type CodeInput,
-    CustomerAnswer,
-    type CustomerInput,
-    type DetailsInput,
-    type EmailChangeInput,
-    EmailUndone,
-    FoundAddress,
-    GoogleFinished,
-    type GoogleFinishInput,
-    GoogleStart,
-    type GoogleStartInput,
-    LinkView,
-    type MessageChoices,
-    NewsletterAnswer,
-    type OrderAgainInput,
-    OrderedAgain,
-    OrderPassState,
-    OwnAllergens,
-    OwnOrders,
-    type OwnOrdersQuestion,
-    OwnPoints,
-    type PasswordLinkInput,
-    type PasswordSignInInput,
-    PickupForCart,
-    type PointsQuestion,
-    type PostcodeQuestion,
-    PreferredTime,
-    PrivacyAsked,
-    type PrivacyInput,
-    Received,
-    type Refusal,
-    type RefusalInput,
-    RemovedAddress,
-    type SaveAllergensInput,
-    type SaveDishInput,
-    SavedDishes,
-    SavedMessages,
-    SearchFound,
-    type SearchQuestion,
-    type SearchWordInput,
-    Session,
-    type SetPasswordInput,
-    SignedIn,
-    SignedInByLink,
-    type SignInLinkInput,
-    SpamChallenge,
-    type StockAlertInput,
-} from './shop-shapes';
 
 const LONGEST_WAIT_MS = 10_000;
+const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
+const LONGEST_WAIT_FOR_STAFF_MS = 3000;
 const LONGEST_KEPT_SECONDS = 60;
 const MOST_REPORTED_ISSUES = 5;
 
@@ -107,6 +130,8 @@ const OWN = '/store/shop';
 const CUSTOMER = '/store/customers/me';
 
 const NO_ADDRESS_PART = /^\.{0,2}$/;
+
+const NOT_ALLOWED_STATUS: readonly number[] = [401, 403];
 
 const PDF = ['application/pdf'] as const;
 const OWN_DATA = ['text/html', 'application/json'] as const;
@@ -121,6 +146,7 @@ interface Question {
     readonly method?: Method;
     readonly parts?: Readonly<Record<string, string>>;
     readonly query?: Readonly<Record<string, number | string | null>>;
+    readonly waitMs?: number;
 }
 
 interface Keeping extends Pick<RequestInit, 'cache' | 'next'> {
@@ -196,7 +222,7 @@ async function readRefusal(
     if (response.status === 404) {
         return NOT_FOUND;
     }
-    if (response.status === 401) {
+    if (NOT_ALLOWED_STATUS.includes(response.status)) {
         return NOT_ALLOWED;
     }
     report(question, `status ${response.status}`);
@@ -208,7 +234,12 @@ async function askMedusa<Result>(
     { headers: ofVisitor, ...keeping }: Keeping,
     read: (response: Response) => Promise<Result>,
 ): ShopAnswer<Result> {
-    const { body, headers: own, method = Method.Get } = question;
+    const {
+        body,
+        headers: own,
+        method = Method.Get,
+        waitMs = LONGEST_WAIT_MS,
+    } = question;
     try {
         const place = placeOf(question);
         if (place === null) {
@@ -228,7 +259,7 @@ async function askMedusa<Result>(
             },
             method,
             redirect: 'error',
-            signal: AbortSignal.timeout(LONGEST_WAIT_MS),
+            signal: AbortSignal.timeout(waitMs),
         });
         return response.ok
             ? await read(response)
@@ -305,6 +336,31 @@ function tell<Shape extends z.ZodType>(
         { address, body, method: Method.Post, parts },
         shape,
     );
+}
+
+function askAboutStaff<Shape extends z.ZodType>(
+    address: string,
+    body: object,
+    shape: Shape,
+): ShopAnswer<z.output<Shape>> {
+    return askMedusa(
+        {
+            address,
+            body,
+            method: Method.Post,
+            waitMs: LONGEST_WAIT_FOR_STAFF_MS,
+        },
+        { cache: 'no-store' },
+        readAs(shape),
+    );
+}
+
+export function exchangeContentCode(input: ContentCodeInput) {
+    return askAboutStaff('/internal/staff/exchange', input, ContentHandle);
+}
+
+export function checkContentPerson(input: ContentHandle) {
+    return askAboutStaff('/internal/staff/check', input, ContentPerson);
 }
 
 export const readMenu = cache(() =>
@@ -478,7 +534,16 @@ export function placeOrder(
     id: Id,
     input: Sent<PlaceOrderInput, 'cartId' | 'overTheLimit'>,
 ) {
-    return tell(`${OWN}/cart/:id/place`, input, PlacedOrder, { id });
+    return askForVisitor(
+        {
+            address: `${OWN}/cart/:id/place`,
+            body: input,
+            method: Method.Post,
+            parts: { id },
+            waitMs: LONGEST_WAIT_FOR_ORDER_MS,
+        },
+        PlacedOrder,
+    );
 }
 
 export function checkOrderPass(input: CodeInput) {
@@ -497,6 +562,7 @@ function tellOrder<Shape extends z.ZodType>(
     { key, number }: OrderAccess,
     body: object,
     shape: Shape,
+    waitMs = LONGEST_WAIT_MS,
 ): ShopAnswer<z.output<Shape>> {
     return askForVisitor(
         {
@@ -505,6 +571,7 @@ function tellOrder<Shape extends z.ZodType>(
             method: Method.Post,
             parts: { id: number },
             query: { key },
+            waitMs,
         },
         shape,
     );
@@ -525,33 +592,67 @@ export function retryPayment(
     order: OrderAccess,
     input: Sent<RetryPaymentInput, 'orderId'>,
 ) {
-    return tellOrder('/pay', order, input, PlacedOrder);
+    return tellOrder(
+        '/pay',
+        order,
+        input,
+        PlacedOrder,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function changeWayOfPaying(
     order: OrderAccess,
     input: Sent<ChangeWayOfPayingInput, 'orderId'>,
 ) {
-    return tellOrder('/way', order, input, PlacedOrder);
+    return tellOrder(
+        '/way',
+        order,
+        input,
+        PlacedOrder,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function cancelOrder(order: OrderAccess, input: ActionInput) {
-    return tellOrder('/cancel', order, input, OrderView);
+    return tellOrder(
+        '/cancel',
+        order,
+        input,
+        OrderView,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function reopenCart(
     order: OrderAccess,
-    input: ActionInput & { readonly cartId: Id | null },
+    input: ReopenCartInput,
 ) {
-    return tellOrder('/change', order, input, ChangedOrder);
+    return tellOrder(
+        '/change',
+        order,
+        input,
+        ChangedOrder,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function settlePayment(order: OrderAccess) {
-    return tellOrder('/returned', order, {}, OrderView);
+    return tellOrder(
+        '/returned',
+        order,
+        {},
+        OrderView,
+        LONGEST_WAIT_FOR_ORDER_MS,
+    );
 }
 
 export function askWithdrawal(order: OrderAccess, input: ActionInput) {
     return tellOrder('/withdraw', order, input, OrderView);
+}
+
+export function askReviewQuestion(order: OrderAccess) {
+    return tellOrder('/review-question', order, {}, ReviewQuestion);
 }
 
 export function orderAgain(order: OrderAccess, input: OrderAgainInput) {
