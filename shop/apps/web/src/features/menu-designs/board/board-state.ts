@@ -190,6 +190,27 @@ export function lastDownloaded(
     return listOf(inMemory ?? '').filter((id) => known.has(id));
 }
 
+export function progressOf(
+    screens: readonly BoardScreen[],
+    { phase, progress }: Pick<DownloadState, 'phase' | 'progress'>,
+): null | ScreenProgress {
+    const steps = screens.map(({ id }) => progress.get(id));
+    if (steps.includes(ScreenProgress.Failed)) {
+        return ScreenProgress.Failed;
+    }
+    if (steps.every((step) => step === undefined)) {
+        return null;
+    }
+    if (steps.every((step) => step === ScreenProgress.Done)) {
+        return ScreenProgress.Done;
+    }
+
+    return phase === DownloadPhase.Busy &&
+        steps.some((step) => step !== ScreenProgress.Waiting)
+        ? ScreenProgress.Busy
+        : ScreenProgress.Waiting;
+}
+
 const remembered = new Map<MemoryName, null | string>();
 const listeners = new Set<() => void>();
 
