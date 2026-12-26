@@ -9,6 +9,7 @@ import {
 } from '../components/catalogue/dish-widget.tsx';
 import {
     LongTextField,
+    SwitchField,
     TextField,
 } from '../components/catalogue/form-fields.tsx';
 
@@ -25,7 +26,9 @@ function TextsForm({ dish }: { readonly dish: DishForStaff }) {
             values={{
                 details: {
                     mail_note: details?.mail_note ?? null,
+                    related_address: details?.related_address ?? null,
                     related_button: details?.related_button ?? null,
+                    related_new_tab: details?.related_new_tab ?? false,
                     related_text: details?.related_text ?? null,
                     related_title: details?.related_title ?? null,
                     usage_text: details?.usage_text ?? null,
@@ -37,6 +40,8 @@ function TextsForm({ dish }: { readonly dish: DishForStaff }) {
             <TextField longest={LONGEST_LINE} name="details.related_title" />
             <LongTextField name="details.related_text" />
             <TextField longest={LONGEST_LINE} name="details.related_button" />
+            <TextField name="details.related_address" />
+            <SwitchField name="details.related_new_tab" />
         </DishForm>
     );
 }
