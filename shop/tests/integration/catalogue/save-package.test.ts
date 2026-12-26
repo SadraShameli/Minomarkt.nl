@@ -15,7 +15,7 @@ import {
     type SavedPackage,
 } from '../../../apps/medusa/src/workflows/catalogue/save-package.ts';
 import type { PackageChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/workflows/catalogue/subjects.ts';
+import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import { readPackageContent } from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
 import { readCatalogue } from '../../../apps/medusa/src/workflows/menu/read-catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';
@@ -28,7 +28,7 @@ import {
     signIn,
 } from './catalogue.ts';
 
-const PUBLISHED = { status: ProductStatus.PUBLISHED };
+const PUBLISHED = { status: ProductStatus.PUBLISHED } as const;
 
 let shop: StartedShop;
 let owner: StaffPerson;
@@ -115,7 +115,7 @@ describe('saving a package', () => {
             photos: [{ ...photo, alternativeText: 'Pakket' }],
             position: 5,
             price: { priceCents: 3000, rule: PriceRule.FixedPrice },
-            publish_at: '2027-01-02T10:00:00.000Z',
+            publish_at: '2099-01-02T10:00:00.000Z',
             search_description: 'Voor Google',
             search_title: 'Titel voor Google',
             square_photo: photo,

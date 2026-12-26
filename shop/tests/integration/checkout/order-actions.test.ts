@@ -152,6 +152,7 @@ beforeAll(async () => {
     shop = await startShop({
         settings: { MOLLIE_API_ENDPOINT: mollieAddress },
     });
+    await shop.worker.stop();
     await shop.scope.resolve<SystemService>(SYSTEM_MODULE).createSettings({
         content: {},
         encrypted_keys: { mollieKey: encryptText(INVENTED_KEY) },

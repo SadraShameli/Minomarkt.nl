@@ -4,10 +4,17 @@ import type { OrderStepInput } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
+import { handOver } from '../orders/hand-over.ts';
 import { makeReady } from '../orders/make-ready.ts';
+import { notPickedUp } from '../orders/not-picked-up.ts';
 import { startPreparing } from '../orders/start-preparing.ts';
 
-export const StaffStep = z.enum([OrderState.Preparing, OrderState.Ready]);
+export const StaffStep = z.enum([
+    OrderState.Preparing,
+    OrderState.Ready,
+    OrderState.PickedUp,
+    OrderState.NotPickedUp,
+]);
 export type StaffStep = z.infer<typeof StaffStep>;
 
 export const SeenOrder = z.strictObject({
@@ -28,15 +35,20 @@ export const DelayBody = z.strictObject({
     seenState: z.enum(OrderState),
 });
 
-const STEP_WORKFLOWS = {
-    [OrderState.Preparing]: startPreparing,
-    [OrderState.Ready]: makeReady,
-} as const satisfies Readonly<Record<StaffStep, unknown>>;
+type Step = (scope: MedusaContainer, input: OrderStepInput) => Promise<unknown>;
+
+const STEPS: Readonly<Record<StaffStep, Step>> = {
+    [OrderState.Preparing]: (scope, input) =>
+        startPreparing(scope).run({ input }),
+    [OrderState.Ready]: (scope, input) => makeReady(scope).run({ input }),
+    [OrderState.PickedUp]: handOver,
+    [OrderState.NotPickedUp]: notPickedUp,
+};
 
 export async function takeStep(
     scope: MedusaContainer,
     to: StaffStep,
     input: OrderStepInput,
 ): Promise<void> {
-    await STEP_WORKFLOWS[to](scope).run({ input });
+    await STEPS[to](scope, input);
 }

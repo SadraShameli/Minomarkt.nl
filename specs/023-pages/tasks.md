@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Home
 
-- [ ] **P23-T014 [P] Data of the home page**
+- [x] **P23-T014 [P] Data of the home page**
   - Files: `apps/web/src/views/home/home-data.ts`, `dish-groups.ts`
   - Does: the table "Home" of the plan: which block fills which layer, groups of dishes, one group for pizza, at most 6, photo needed, address sentence, drawing per quote
   - Lines: `FR-057`
@@ -202,7 +202,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 3, scenarios 1, 2 and 4, hold; without scripts the start form leads to the request
   - Tests: `request-steps.test.ts`: two, three and four sentences, sentence with a number and a dot; `tests/e2e/pages-of-the-site/catering.spec.ts`: values arrive in the form, the bar goes away at the form
 
-- [ ] **P23-T023 [P] Catering: amounts**
+- [x] **P23-T023 [P] Catering: amounts**
   - Files: `apps/web/src/views/catering/amounts.tsx`, `dome.tsx`
   - Does: dishes with advice from the form block, each photo under a dome that is lifted once it is in view, link to the chosen article
   - Lines: `FR-057`
@@ -235,7 +235,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the 8 articles can be shown with every element they use; related ones follow the plan's rule
   - Tests: `related-articles.test.ts`: same topic first, last article, only two articles
 
-- [ ] **P23-T028 [P] Dish names as links**
+- [x] **P23-T028 [P] Dish names as links**
   - Files: `apps/web/src/views/article/dish-links.ts`, `article-text.tsx`
   - Does: walks through the text of Payload and makes a link of each dish name in bullet lists, by the rule of the plan. Names come from the cached menu, so a new dish works without saving the article
   - Lines: `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`
@@ -260,7 +260,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P23-T008, P23-T010, P23-T012, P24-T002
   - Done when: the page looks as today at 390, 800 and 1280 pixels, with the card of P11 between
 
-- [ ] **P23-T031 [P] Legal texts**
+- [x] **P23-T031 [P] Legal texts**
   - Files: `apps/web/src/views/legal/legal-view.tsx`, `legal-text.tsx`, `legal-print.css`
   - Does: shows the texts that P29 writes: opening with lock or cookie, first slanted sentence as introduction, "Beheer toestemming", contents, entrances per kind of line, the places for the blocks Consent switches and Cookie list, printing as a plain document with all folds open
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cookiebeleid`

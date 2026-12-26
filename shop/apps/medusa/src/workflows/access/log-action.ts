@@ -29,7 +29,9 @@ const TOLD_IN_CHAT: ReadonlySet<LoggedAction> = new Set([
     LoggedAction.SystemRefresh,
 ]);
 
-type NamedInChat = typeof LoggedAction.AvailabilitySet;
+type NamedInChat =
+    | typeof LoggedAction.AvailabilitySet
+    | typeof LoggedAction.OrderMove;
 
 export type LogActionInput = LogEntry &
     (

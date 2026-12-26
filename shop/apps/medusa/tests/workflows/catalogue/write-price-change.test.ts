@@ -16,6 +16,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DISH_MODULE } from '../../../src/modules/dish/index.ts';
+import { PACKAGES_MODULE } from '../../../src/modules/packages/index.ts';
 import {
     findNewRows,
     findUndoRows,
@@ -231,6 +232,9 @@ describe('writing prices', () => {
                 emit,
                 releaseGroupedEvents: async () => {},
             }),
+            [PACKAGES_MODULE]: asValue({
+                listPackageItems: async () => [{ package_id: 'prod_2' }],
+            }),
             [DISH_MODULE]: asValue({
                 listPriceChanges: async () => rows,
                 createPriceChanges: async (
@@ -265,7 +269,11 @@ describe('writing prices', () => {
         expect(emit).toHaveBeenCalledTimes(1);
         expect(emit).toHaveBeenCalledWith({
             name: ShopEvent.DishChanged,
-            data: { dishIds: ['prod_1'], packageIds: [], categoryIds: [] },
+            data: {
+                dishIds: ['prod_1'],
+                packageIds: ['prod_2'],
+                categoryIds: [],
+            },
             metadata: { eventGroupId: 'group_1' },
         });
     });

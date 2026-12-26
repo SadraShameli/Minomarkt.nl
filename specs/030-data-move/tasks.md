@@ -82,7 +82,7 @@ Each task makes one export and one writer.
   - Done when: someone who used the welcome offer is refused by account, by email and by phone, and each difference with the old counter is explained
 - [ ] **P30-T013** Orders (row 9).
   - Files: private `export/09`, `write/09`
-  - Holds: the table "Order states" of the plan; lines with choices, package and deposit; notes for staff and customer; history; origin; other collector; access key; the mark "wants an account"; line amounts from the old order; `email_key` and `phone_key`; an old order without a package mark is recognised as `PackageRecognition` does today, by the title of the discount and its dishes
+  - Holds: the table "Order states" of the plan; lines with choices, package and deposit; notes for staff and customer; history; origin; other collector; access key; "wants an account" always off, whatever the old order says; line amounts from the old order; `email_key` and `phone_key`; an old order without a package mark is recognised as `PackageRecognition` does today, by the title of the discount and its dishes
   - Lines: Orders with their numbers, notes, history, refunds and payment references; Name and phone of another collector on old orders, and form fields that new forms no longer ask; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T011, P30-T012
   - Done when: each order that adds up in the old shop is equal to the cent, and each that does not has a written decision

@@ -295,9 +295,9 @@ async function refusalOfCoupons(
     return null;
 }
 
-async function refusalOfWelcome(
+export async function refusalOfWelcome(
     scope: MedusaContainer,
-    { coupons, orderId }: OrderToTakeAgain,
+    { coupons, orderId }: Pick<OrderToTakeAgain, 'coupons' | 'orderId'>,
 ): Promise<ShopProblem | null> {
     if (coupons.length === 0) {
         return null;
