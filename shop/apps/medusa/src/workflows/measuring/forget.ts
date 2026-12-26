@@ -23,6 +23,7 @@ export interface ForgottenMeasuring {
 }
 
 const FORGOTTEN: ForgottenMeasuring = { isForgotten: true, status: null };
+const NOT_FORGOTTEN: ForgottenMeasuring = { isForgotten: false, status: null };
 
 function tokensOf(records: readonly OrderRecordRow[]): string[] {
     const tokens = records.flatMap((record) => {
@@ -37,9 +38,6 @@ function tokensOf(records: readonly OrderRecordRow[]): string[] {
 }
 
 async function openInsights(): Promise<Insights | null> {
-    if (!mayLeave(OutsideService.Statistics)) {
-        return null;
-    }
     const { appId } = await readSettings(SettingGroup.Search);
     const key = await readKey(SettingGroup.Search, 'writeKey');
     return appId === '' || !key.ok
@@ -92,10 +90,13 @@ export async function forgetMeasuring(
         await removeValues();
         return FORGOTTEN;
     }
+    if (!mayLeave(OutsideService.Statistics)) {
+        await removeValues();
+        return NOT_FORGOTTEN;
+    }
     const insights = await openInsights();
     if (insights === null) {
-        await removeValues();
-        return { isForgotten: false, status: null };
+        return NOT_FORGOTTEN;
     }
     const answer = await forgetTokens(insights, tokens);
     if (answer.isForgotten) {

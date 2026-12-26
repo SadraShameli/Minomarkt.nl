@@ -1,0 +1,28 @@
+import { ArrowLink } from '~/components/page/arrow-link';
+import { Panel, Panels, PanelTone } from '~/components/page/panels';
+import { USUAL_NOT_FOUND } from '~/content/error-page-texts';
+import { HOME_ADDRESS } from '~/content/fields/address';
+
+export default function NotFound() {
+    return (
+        <main>
+            <Panels>
+                <Panel isTall tone={PanelTone.Sand}>
+                    <h1 className="text-48 leading-none font-extrabold tracking-[-0.03em]">
+                        {USUAL_NOT_FOUND.title}
+                    </h1>
+                    <p className="mt-space-16 max-w-[34em]">
+                        {USUAL_NOT_FOUND.text}
+                    </p>
+                    <ArrowLink
+                        className="mt-space-16"
+                        link={{
+                            title: 'Terug naar de homepagina',
+                            url: HOME_ADDRESS,
+                        }}
+                    />
+                </Panel>
+            </Panels>
+        </main>
+    );
+}

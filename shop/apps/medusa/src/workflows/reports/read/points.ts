@@ -3,6 +3,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { worthOfPoints } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import type { PointsSettings } from '@minomarkt/shared/settings/points';
+import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import {
     PointsExpiry,
@@ -36,13 +37,13 @@ import {
     textBlock,
 } from './view.ts';
 
-const EXPIRY_DAYS = 30;
+export const EXPIRY_DAYS = 30;
 const LONGEST_DAYS = 365;
 const START_DAYS = 30;
 const TOP_CUSTOMERS = 5;
 const EXPIRY_TITLE = `Vervalt binnen ${EXPIRY_DAYS} dagen`;
 
-const KIND_NAMES = {
+export const KIND_NAMES = {
     [PointsKind.Earned]: 'Gespaard',
     [PointsKind.Redeemed]: 'Ingewisseld',
     [PointsKind.Reversed]: 'Teruggedraaid',
@@ -61,18 +62,43 @@ export type PointsQuestion = z.infer<typeof PointsQuestion>;
 type Entry = InferTypeOf<typeof PointsEntry>;
 type Names = ReadonlyMap<string, string>;
 
-interface CustomerPoints {
+export interface CustomerPoints {
     readonly customerId: string;
     readonly points: number;
 }
 
-interface CustomerExpiry extends NextExpiry {
+export interface CustomerExpiry extends NextExpiry {
     readonly customerId: string;
 }
 
 interface Expiries {
     readonly coming: readonly CustomerExpiry[];
     readonly unknown: number;
+}
+
+interface KindTotal {
+    readonly bookings: number;
+    readonly kind: PointsKind;
+    readonly points: number;
+}
+
+interface OpenPoints {
+    readonly customers: number;
+    readonly customersBelow: number;
+    readonly points: number;
+    readonly pointsBelow: number;
+    readonly worthCents: Cents;
+}
+
+export interface PointsFacts {
+    readonly below: readonly CustomerPoints[];
+    readonly expiries: Expiries;
+    readonly kinds: readonly KindTotal[];
+    readonly names: Names;
+    readonly open: OpenPoints;
+    readonly period: Period;
+    readonly settings: PointsSettings;
+    readonly top: readonly CustomerPoints[];
 }
 
 const Customers = z.array(
@@ -106,7 +132,7 @@ async function readNames(
     );
 }
 
-function nameOf(names: Names, customerId: string): string {
+export function nameOf(names: Names, customerId: string): string {
     return names.get(customerId) ?? 'Verwijderde klant';
 }
 
@@ -148,7 +174,10 @@ function expiriesOf(
     };
 }
 
-function kindsBlock(entries: readonly Entry[], period: Period): ReportBlock {
+function totalsPerKind(
+    entries: readonly Entry[],
+    period: Period,
+): KindTotal[] {
     const { from, until } = momentsOf(period);
     const booked = entries.filter(
         ({ created_at, state }) =>
@@ -156,7 +185,23 @@ function kindsBlock(entries: readonly Entry[], period: Period): ReportBlock {
             created_at >= from &&
             created_at < until,
     );
-    if (booked.length === 0) {
+    return Object.values(PointsKind).flatMap((kind) => {
+        const own = booked.filter((entry) => entry.kind === kind);
+        return own.length === 0
+            ? []
+            : [{ bookings: own.length, kind, points: balanceOf(own) }];
+    });
+}
+
+export function pointsNeverExpire({
+    enabled,
+    expiry,
+}: Pick<PointsSettings, 'enabled' | 'expiry'>): boolean {
+    return !enabled || expiry === PointsExpiry.Never;
+}
+
+function kindsBlock(kinds: readonly KindTotal[]): ReportBlock {
+    if (kinds.length === 0) {
         return textBlock(
             'Per soort',
             'Er zijn in deze periode geen punten bijgeboekt of afgeschreven.',
@@ -165,38 +210,38 @@ function kindsBlock(entries: readonly Entry[], period: Period): ReportBlock {
     return tableBlock(
         'Per soort',
         ['Soort', 'Punten', 'Boekingen'],
-        Object.values(PointsKind).flatMap((kind) => {
-            const own = booked.filter((entry) => entry.kind === kind);
-            return own.length === 0
-                ? []
-                : [
-                      [
-                          text(KIND_NAMES[kind]),
-                          count(balanceOf(own)),
-                          count(own.length),
-                      ],
-                  ];
-        }),
+        kinds.map(({ bookings, kind, points }) => [
+            text(KIND_NAMES[kind]),
+            count(points),
+            count(bookings),
+        ]),
     );
 }
 
-function openBlocks(
+function openPoints(
     balances: readonly CustomerPoints[],
-    settings: PointsSettings,
-): ReportBlock[] {
+    { pointValueHundredths }: PointsSettings,
+): OpenPoints {
     const above = balances.filter(({ points }) => points > 0);
     const below = balances.filter(({ points }) => points < 0);
-    const open = balanceOf(above);
+    const points = balanceOf(above);
+    return {
+        customers: above.length,
+        customersBelow: below.length,
+        points,
+        pointsBelow: balanceOf(below),
+        worthCents: worthOfPoints(points, pointValueHundredths),
+    };
+}
+
+function openBlocks(open: OpenPoints, settings: PointsSettings): ReportBlock[] {
     return [
         figuresBlock('Punten op klantaccounts', [
-            figure('Openstaande punten', count(open)),
-            figure(
-                'Waarde van die punten nu',
-                cents(worthOfPoints(open, settings.pointValueHundredths)),
-            ),
-            figure('Klanten met punten', count(above.length)),
-            figure('Klanten onder nul', count(below.length)),
-            figure('Punten onder nul', count(balanceOf(below))),
+            figure('Openstaande punten', count(open.points)),
+            figure('Waarde van die punten nu', cents(open.worthCents)),
+            figure('Klanten met punten', count(open.customers)),
+            figure('Klanten onder nul', count(open.customersBelow)),
+            figure('Punten onder nul', count(open.pointsBelow)),
         ]),
         ...(settings.enabled
             ? []
@@ -225,13 +270,12 @@ function customersBlock(
 
 function expiryBlocks(
     { coming, unknown }: Expiries,
-    { enabled, expiry }: PointsSettings,
+    settings: PointsSettings,
     names: Names,
 ): ReportBlock[] {
-    const nothing =
-        !enabled || expiry === PointsExpiry.Never
-            ? 'Mino Punten vervallen nu niet.'
-            : `Er vervallen geen punten binnen ${EXPIRY_DAYS} dagen.`;
+    const nothing = pointsNeverExpire(settings)
+        ? 'Mino Punten vervallen nu niet.'
+        : `Er vervallen geen punten binnen ${EXPIRY_DAYS} dagen.`;
     return [
         coming.length === 0
             ? textBlock(EXPIRY_TITLE, nothing)
@@ -254,11 +298,11 @@ function expiryBlocks(
     ];
 }
 
-export async function readPointsFigures(
+export async function readPointsFacts(
     scope: MedusaContainer,
     { days }: PointsQuestion,
     now: Date = new Date(),
-): Promise<ReportView> {
+): Promise<PointsFacts> {
     const today = dayOf(now);
     const period = { from: addDays(today, 1 - days), to: today };
     const [settings, entries] = await Promise.all([
@@ -284,10 +328,29 @@ export async function readPointsFigures(
             ({ customerId }) => customerId,
         ),
     );
+    return {
+        below,
+        expiries,
+        kinds: totalsPerKind(entries, period),
+        names,
+        open: openPoints(balances, settings),
+        period,
+        settings,
+        top,
+    };
+}
+
+export async function readPointsFigures(
+    scope: MedusaContainer,
+    question: PointsQuestion,
+    now: Date = new Date(),
+): Promise<ReportView> {
+    const { below, expiries, kinds, names, open, period, settings, top } =
+        await readPointsFacts(scope, question, now);
     return buildReport({
         blocks: [
-            kindsBlock(entries, period),
-            ...openBlocks(balances, settings),
+            kindsBlock(kinds),
+            ...openBlocks(open, settings),
             ...customersBlock('Klanten met de meeste punten', top, names),
             ...customersBlock('Klanten onder nul', below, names),
             ...expiryBlocks(expiries, settings, names),

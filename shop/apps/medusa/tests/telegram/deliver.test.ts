@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SYSTEM_MODULE } from '../../src/modules/system/index.ts';
 import type { ShopContext } from '../../src/telegram/context.ts';
 import {
+    answerFirst,
     closeMessage,
     deliver,
     deliverFile,
@@ -234,6 +235,29 @@ describe('a file', () => {
             scope,
             expect.objectContaining({ isFile: true }),
         );
+    });
+
+    it('answers a tap only once when that came first', async () => {
+        const inOwnChat = tap(OWN);
+        await answerFirst(inOwnChat, 'Bezig');
+        await deliverFile(inOwnChat, file);
+        expect(methods()).toEqual(['answerCallbackQuery', 'sendDocument']);
+    });
+
+    it('goes on when the first answer comes too late', async () => {
+        refuse = (method) =>
+            method === 'answerCallbackQuery' ? REFUSAL : null;
+        const inGroup = tap(GROUP);
+        await answerFirst(inGroup, 'Bezig');
+        await deliverFile(inGroup, file);
+        expect(
+            methods().filter((method) => method === 'answerCallbackQuery'),
+        ).toHaveLength(1);
+        expect(
+            calls.some(({ payload }) =>
+                String(payload.text).includes(Notice.FileInOwnChat),
+            ),
+        ).toBe(true);
     });
 
     it('says how to open a chat that was never opened', async () => {

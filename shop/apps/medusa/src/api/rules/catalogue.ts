@@ -78,6 +78,10 @@ export const catalogue: PartRules = {
         },
         ...edits(
             Method.Post,
+            '/admin/price-lists',
+            '/admin/price-lists/:id',
+            '/admin/price-lists/:id/prices/batch',
+            '/admin/price-lists/:id/products',
             '/admin/product-categories',
             '/admin/product-categories/:id',
             '/admin/product-categories/:id/products',
@@ -104,6 +108,7 @@ export const catalogue: PartRules = {
         ),
         ...edits(
             Method.Delete,
+            '/admin/price-lists/:id',
             '/admin/product-categories/:id',
             '/admin/product-tags/:id',
             '/admin/products/:id',

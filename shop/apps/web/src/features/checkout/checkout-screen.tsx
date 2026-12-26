@@ -1,0 +1,207 @@
+import 'server-only';
+
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
+
+import { Icon, IconName } from '~/components/icons';
+import { ArrowLink } from '~/components/page/arrow-link';
+import { PageTitle } from '~/components/page/page-title';
+import { Panel, Panels, PanelTone } from '~/components/page/panels';
+import { Alert, AlertContent } from '~/components/ui/alert';
+import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { readCartId } from '~/features/cart/server/cart-cookie';
+import { loadCart } from '~/features/cart/server/load-cart';
+import { cardSettingsOf } from '~/features/order/pay/card-settings';
+import { unbroken } from '~/lib/unbroken';
+import { readPageLinks } from '~/server/content';
+import { readSession } from '~/server/session';
+import {
+    readCustomer,
+    readPickup,
+    readSettings,
+    readStatus,
+} from '~/server/shop';
+
+import { CheckoutForm, type CheckoutFormProps } from './checkout-form';
+import { EmptyCheckout } from './empty-checkout';
+import { shownRefusal } from './place-order';
+import { savedAddressesOf, startCollector } from './start-contact';
+
+const CART_LINK = { title: 'Winkelmandje', url: '/cart/' };
+
+type FormStart = Omit<CheckoutFormProps, 'firstCart' | 'loaded'>;
+
+async function readAccount(): Promise<MedusaCustomer | null> {
+    if ((await readSession()) === null) {
+        return null;
+    }
+    const answer = await readCustomer();
+    return isProblem(answer) ? null : answer.customer;
+}
+
+async function addressOf(link: PageLink): Promise<string> {
+    const links = await readPageLinks();
+    return links[link]?.address ?? `/${PAGE_LINKS[link].usualAddress}/`;
+}
+
+async function readFormStart(
+    cart: CartView,
+): Promise<FormStart | ShopProblem> {
+    const cartId = await readCartId();
+    if (cartId === null) {
+        return { code: ProblemCode.CartEmpty, values: {} };
+    }
+    const [status, settings, pickup, account, privacyUrl] = await Promise.all([
+        readStatus(),
+        readSettings(),
+        readPickup(cartId),
+        readAccount(),
+        addressOf(PageLink.Privacy),
+    ]);
+    if (isProblem(status)) {
+        return status;
+    }
+    if (!status.orderingOn) {
+        return {
+            code: ProblemCode.OrderingOff,
+            values: { reopensAt: status.reopensAt },
+        };
+    }
+    if (isProblem(settings)) {
+        return settings;
+    }
+    if (isProblem(pickup)) {
+        return pickup;
+    }
+    const { company, keys, ordering } = settings;
+    const addresses = savedAddressesOf(account?.addresses ?? []);
+    const { firstName = '', lastName = '', phone = '' } = cart.contact;
+    return {
+        accountEmail: account?.email ?? null,
+        addresses: ordering.showSavedAddresses ? addresses : [],
+        card: cardSettingsOf(keys),
+        collector: startCollector(
+            { firstName, lastName, phone },
+            account && {
+                firstName: account.first_name ?? '',
+                lastName: account.last_name ?? '',
+                phone: account.phone ?? '',
+            },
+            addresses,
+        ),
+        firstPickup: pickup,
+        privacyUrl,
+        seller: company,
+        ways: ordering,
+    };
+}
+
+function Closed({ problem }: { readonly problem: ShopProblem }) {
+    const { faults, messages } = shownRefusal(problem);
+    const isOff = problem.code === ProblemCode.OrderingOff;
+
+    return (
+        <>
+            <Alert variant="destructive">
+                <Icon name={IconName.Alert} />
+                <AlertContent>
+                    {[...faults.map(({ text }) => text), ...messages].map(
+                        (text) => (
+                            <p key={text}>{unbroken(text)}</p>
+                        ),
+                    )}
+                </AlertContent>
+            </Alert>
+            {isOff && (
+                <ArrowLink
+                    className="mt-space-20"
+                    link={{
+                        title: 'Naar je bestellingen',
+                        url: accountAddress(AccountSection.Orders),
+                    }}
+                />
+            )}
+        </>
+    );
+}
+
+function Heading({
+    introduction,
+    title,
+}: {
+    readonly introduction: string;
+    readonly title: string;
+}) {
+    return (
+        <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-space-32 gap-y-1 max-desktop:flex-col desktop:mb-8">
+            <ArrowLink className="desktop:order-1" isBack link={CART_LINK} />
+            <PageTitle title={title} />
+            {introduction !== '' && (
+                <p className="max-w-[34em] desktop:order-2 desktop:basis-full">
+                    {unbroken(introduction)}
+                </p>
+            )}
+        </header>
+    );
+}
+
+function CheckoutPanel({ children }: { readonly children: ReactNode }) {
+    return (
+        <Panels>
+            <Panel className="min-h-svh" tone={PanelTone.Light}>
+                {children}
+            </Panel>
+        </Panels>
+    );
+}
+
+export async function CheckoutScreen({
+    introduction,
+    title,
+}: {
+    readonly introduction: string;
+    readonly title: string;
+}) {
+    const loaded = await loadCart();
+    const { kept, problem } = loaded;
+    if (problem?.code === ProblemCode.CartAlreadyOrdered) {
+        redirect(problem.values.address);
+    }
+    if (kept?.cart.openOrder) {
+        redirect(kept.cart.openOrder.address);
+    }
+    if (kept === null || kept?.cart.count === 0) {
+        return (
+            <CheckoutPanel>
+                <EmptyCheckout orderUrl={await addressOf(PageLink.Order)} />
+            </CheckoutPanel>
+        );
+    }
+    const start =
+        kept === undefined
+            ? (problem ?? { code: ProblemCode.Busy, values: {} })
+            : await readFormStart(kept.cart);
+
+    return (
+        <CheckoutPanel>
+            <Heading introduction={introduction} title={title} />
+            {kept === undefined || 'code' in start ? (
+                'code' in start && <Closed problem={start} />
+            ) : (
+                <CheckoutForm
+                    {...start}
+                    firstCart={kept.cart}
+                    loaded={loaded}
+                />
+            )}
+        </CheckoutPanel>
+    );
+}

@@ -281,7 +281,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T023, T028, T034
   - **Done when**: scenarios 5 and 6 can be followed in the code
 
-- [ ] **P02-T031** [P] (A) Joining carts at sign-in
+- [x] **P02-T031** [P] (A) Joining carts at sign-in
   - **Files**: `medusa/workflows/cart/join-carts.ts`, `medusa/workflows/cart/join-carts.test.ts`
   - **Lines**: FR-012
   - **Rules**: M5, M9
@@ -467,7 +467,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T025, T032, T038
   - **Done when**: a delay asked twice at once moves the order once, and after a stop `place-order` refuses the site with `ordering_off` and lets the owner's entry through; scenario 42 and path 40
 
-- [ ] **P02-T053** (A) Changing an order
+- [x] **P02-T053** (A) Changing an order
   - **Files**: `medusa/workflows/orders/preview-change.ts`, `orders/change-order.ts`, `orders/settle-difference.ts`, `orders/change-order.test.ts`
   - **Lines**: FR-049, FR-050
   - **Rules**: M13, M19
@@ -509,7 +509,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T042, P01-T013, P01-T017
   - **Done when**: a test of T058 or T059 needs no set-up of its own
 
-- [ ] **P02-T058** (A) Money checks 1 to 4
+- [x] **P02-T058** (A) Money checks 1 to 4
   - **Files**: `tests/money/1-order-and-pay.test.ts`, `tests/money/2-messages.test.ts`, `tests/money/3-cancel-and-refund.test.ts`, `tests/money/4-rounding.test.ts`
   - **Lines**: SC-002, FR-025, FR-026, FR-027
   - **Rules**: M1, M2, M3, M4, M6, M7, M8, M9, M10, M12

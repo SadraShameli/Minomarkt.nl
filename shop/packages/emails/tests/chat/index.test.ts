@@ -3,6 +3,7 @@ import {
     AlertKind,
     ChatTopic,
     MessageKind,
+    ReportKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
@@ -32,9 +33,13 @@ function write(kind: (typeof chatMessages)[number]['kind']): string {
 }
 
 describe('the list of messages for a chat', () => {
-    it('holds every alert and the log, each once', () => {
+    it('holds every alert, every report and the log, each once', () => {
         expect(chatMessages.map(({ kind }) => kind).toSorted()).toEqual(
-            [...alerts, MessageKind.StaffLog].toSorted(),
+            [
+                ...alerts,
+                ...Object.values(ReportKind),
+                MessageKind.StaffLog,
+            ].toSorted(),
         );
     });
 
@@ -43,13 +48,16 @@ describe('the list of messages for a chat', () => {
         expect(chatSamples[kind]?.length).toBeGreaterThan(0);
     });
 
-    it('sends only two alerts to owners alone', () => {
+    it('sends two alerts and the figures to owners alone', () => {
         const owners = chatMessages.filter(
             ({ audience }) => audience === 'owners',
         );
         expect(owners.map(({ kind }) => kind).toSorted()).toEqual([
             AlertKind.EraseFailed,
             AlertKind.FiguresDiffer,
+            ReportKind.GoogleDay,
+            ReportKind.GoogleMonth,
+            ReportKind.GoogleWeek,
         ]);
     });
 

@@ -33,7 +33,7 @@ function cardOf(page: Page, key: (typeof WANTED)[number]): Locator {
 function savedAddresses(page: Page): Promise<(string | null)[]> {
     return page
         .getByRole('main')
-        .locator('[data-saved-tile] h3 a, [data-saved-tile] h2 a')
+        .locator('[data-saved-tile]:not([data-leaving]) :is(h2, h3) a')
         .evaluateAll((links) =>
             links.map((link) => link.getAttribute('href')),
         );
@@ -70,7 +70,10 @@ test('a heart saves everywhere, and undo gives the old place back', async ({
         .getByRole('button', { name: HEART })
         .click();
     await expect(page.getByText(REMOVED).first()).toBeVisible();
-    await expect(cardOf(page, 'rol-noorderwind')).toHaveCount(0);
+    await expect(cardOf(page, 'rol-noorderwind')).toBeHidden();
+    await expect
+        .poll(() => savedAddresses(page))
+        .toHaveLength(WANTED.length - 1);
     await page
         .getByRole('button', { name: /ongedaan maken/i })
         .first()

@@ -1,10 +1,11 @@
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';
 import { CartDetails, type CartView } from '@minomarkt/shared/shapes/cart';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
+
+import type { CartAnswer, KeptCart } from '~/features/cart/cart-answer';
 
 const DRAFT = 'mino-checkout-draft';
 const REST_AFTER_CHOICE_MS = 500;
@@ -37,11 +38,14 @@ interface Attempt extends SentDetails {
 }
 
 interface SaverOptions {
-    readonly onSaved: (cart: CartView) => void;
-    readonly save: (sent: SentDetails) => Promise<CartView | Refusal>;
+    readonly onSaved: (kept: KeptCart) => void;
+    readonly save: (sent: SentDetails) => Promise<CartAnswer>;
 }
 
-const NO_ANSWER: Refusal = { code: ProblemCode.Busy, values: {} };
+const NO_ANSWER: CartAnswer = {
+    kept: undefined,
+    problem: { code: ProblemCode.Busy, values: {} },
+};
 
 export function readDraft(): Draft {
     try {
@@ -125,7 +129,7 @@ export class DetailsSaver {
 
     private unanswered: Attempt | null = null;
 
-    private running: Promise<Refusal | null> | null = null;
+    private running: Promise<ShopProblem | null> | null = null;
 
     private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -144,7 +148,7 @@ export class DetailsSaver {
         }, REST_AFTER_CHOICE_MS);
     }
 
-    public saveNow(): Promise<Refusal | null> {
+    public saveNow(): Promise<ShopProblem | null> {
         clearTimeout(this.timer);
         this.running ??= this.saveAll().finally(() => {
             this.running = null;
@@ -152,24 +156,26 @@ export class DetailsSaver {
         return this.running;
     }
 
-    private async saveAll(): Promise<Refusal | null> {
+    private async saveAll(): Promise<ShopProblem | null> {
         for (
             let attempt = this.nextAttempt();
             attempt !== null;
             attempt = this.nextAttempt()
         ) {
             this.unanswered = attempt;
-            const answer = await this.send(attempt);
-            if (isProblem(answer)) {
-                if (answer.code !== ProblemCode.Busy) {
+            const { kept, problem } = await this.send(attempt);
+            if (problem !== null) {
+                if (problem.code !== ProblemCode.Busy) {
                     this.unanswered = null;
                 }
-                return answer;
+                return problem;
             }
             this.unanswered = null;
             this.waiting = withoutSaved(this.waiting, attempt.typed);
             writeDraft(this.waiting);
-            this.options.onSaved(answer);
+            if (kept) {
+                this.options.onSaved(kept);
+            }
         }
         return null;
     }
@@ -188,16 +194,12 @@ export class DetailsSaver {
               };
     }
 
-    private async send({
-        details,
-        key,
-    }: Attempt): Promise<CartView | Refusal> {
+    private async send({ details, key }: Attempt): Promise<CartAnswer> {
         for (let tries = 1; ; tries += 1) {
             const answer = await this.options
                 .save({ details, key })
                 .catch(() => NO_ANSWER);
-            const isUnknown =
-                isProblem(answer) && answer.code === ProblemCode.Busy;
+            const isUnknown = answer.problem?.code === ProblemCode.Busy;
             if (!isUnknown || tries === MOST_TRIES) {
                 return answer;
             }

@@ -80,7 +80,7 @@ export function readExtras(
     );
     const inTurn = drinksAndDesserts({
         categories,
-        dishes: [...shown.values()],
+        dishes: dishes.filter(({ photo }) => photo !== null),
     });
     return [...new Set([...linked, ...inTurn.map(({ id }) => id)])]
         .flatMap((id) => shown.get(id) ?? [])

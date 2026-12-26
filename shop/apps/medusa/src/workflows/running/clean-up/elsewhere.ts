@@ -5,7 +5,10 @@ import { subDays } from 'date-fns';
 import { readEnvironment } from '../../../environment.ts';
 import { PRINTING_MODULE } from '../../../modules/printing/index.ts';
 import type { PrintingService } from '../../../modules/printing/service.ts';
+import type { Forgotten } from '../../../telegram/forget.ts';
 import { forgetReceiver } from '../../messages/forget-receiver.ts';
+import { forgetCard } from '../../telegram/forget-card.ts';
+import { forgetMessages } from '../../telegram/forget-messages.ts';
 import { ROWS_AT_ONCE } from './batches.ts';
 import { KEEP_DAYS } from './periods.ts';
 
@@ -13,6 +16,25 @@ const LONGEST_ANSWER_MS = 60_000;
 
 function oldestTechnical(): Date {
     return subDays(new Date(), KEEP_DAYS.technical);
+}
+
+function countOrFail({ done, failed }: Forgotten): number {
+    if (failed > 0) {
+        throw new Error(`${failed} messages in Telegram still hold a person.`);
+    }
+    return done;
+}
+
+export async function forgetCards(scope: MedusaContainer): Promise<number> {
+    const { result } = await forgetCard(scope).run({ input: {} });
+    return countOrFail(result);
+}
+
+export async function forgetTelegramMessages(
+    scope: MedusaContainer,
+): Promise<number> {
+    const { result } = await forgetMessages(scope).run();
+    return countOrFail(result);
 }
 
 export async function forgetReceivers(

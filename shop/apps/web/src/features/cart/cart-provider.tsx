@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import {
     createContext,
     type ReactNode,
@@ -59,10 +60,14 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
         store.read,
     );
     const cart: Cart = { ...snapshot, store };
+    const page = usePathname();
 
     useWaitingLinks(store);
     useLayoutEffect(() => store.start(), [store]);
     useEffect(() => store.listen(measureCartEvent), [store]);
+    useEffect(() => {
+        store.followCookie();
+    }, [page, store]);
 
     return (
         <CartContext value={cart}>

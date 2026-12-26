@@ -31,6 +31,13 @@
     }
 }
 
+@utility shutter-slats {
+    background: repeating-linear-gradient(
+        var(--color-primary-800) 0 30px,
+        var(--color-primary-900) 30px 34px
+    );
+}
+
 @utility tap-target {
     @media (width < 801px) {
         position: relative;

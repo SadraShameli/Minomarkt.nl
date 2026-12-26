@@ -185,13 +185,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Holds: also `GET /figures/file?id=` and `GET /figures/requests/search-words`
   - Done when: Scenario 9 for every address, also search words and the order export; each download is in the log
 
-- [ ] **P19-T026** [P] Page "Cijfers": tabs Vandaag, Periode, Bezoekers en Google, Punten, Statiegeld, Voorbestellingen, Beoordelingen, Zoekwoorden, Winkelrapporten; charts, comparison, downloads, "Bestellingen downloaden"
+- [x] **P19-T026** [P] Page "Cijfers": tabs Vandaag, Periode, Bezoekers en Google, Punten, Statiegeld, Voorbestellingen, Beoordelingen, Zoekwoorden, Winkelrapporten; charts, comparison, downloads, "Bestellingen downloaden"
   - Files: `shop/apps/medusa/src/admin/routes/cijfers/page.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/today.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/period.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/owner.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/requests.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/standard.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/search-words.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/order-export.tsx`, `shop/apps/medusa/src/admin/routes/cijfers/parts/chart.tsx`, `shop/apps/medusa/src/admin/i18n/reports.ts`
   - Lines: FR-044; FR-045; See sales over a chosen period; Download sales figures
   - Waits for: P02-T001 to T011; P03-T005, T013, T016; P19-T025
   - Done when: Staff see only their tabs; each chart also has its table for a screen reader; loading, empty and fault are shown, and for a file of the background: busy, ready, failed and gone
 
-- [ ] **P19-T027** [P] Page "Btw": report, check, comparison with Mollie, downloads
+- [x] **P19-T027** [P] Page "Btw": report, check, comparison with Mollie, downloads
   - Files: `shop/apps/medusa/src/admin/routes/btw/page.tsx`, `shop/apps/medusa/src/admin/routes/btw/parts/report.tsx`, `shop/apps/medusa/src/admin/routes/btw/parts/check.tsx`, `shop/apps/medusa/src/admin/routes/btw/parts/mollie.tsx`
   - Lines: FR-051; FR-052; Download the tax report
   - Waits for: P02-T001 to T011; P03-T005; P19-T025, P03-T013, P03-T016

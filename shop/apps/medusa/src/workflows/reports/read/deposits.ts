@@ -249,7 +249,10 @@ function findCategory(
     asked: string,
 ): Category {
     const found = categories.find(
-        ({ handle, id }) => handle === asked || id === asked,
+        ({ handle, id, name }) =>
+            handle === asked ||
+            id === asked ||
+            name.toLowerCase() === asked.toLowerCase(),
     );
     return found ?? throwProblem(ProblemCode.NotFound, {});
 }
