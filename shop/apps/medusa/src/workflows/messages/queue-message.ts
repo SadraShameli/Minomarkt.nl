@@ -1,0 +1,266 @@
+import {
+    CHAT_MESSAGES,
+    type MailOrSmsKind,
+    MessageGroup,
+    MESSAGES,
+} from '@minomarkt/emails';
+import { SmsFault } from '@minomarkt/emails/lib/alerts';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
+import type { MessagesSettings } from '@minomarkt/shared/settings/messages';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
+import {
+    AlertKind,
+    MessageChannel,
+    MessageKind,
+    MessageResult,
+    type ReportKind,
+} from '@minomarkt/shared/values/message-kinds';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
+
+import { SYSTEM_MODULE } from '../../modules/system/index.ts';
+import type {
+    NewMessage,
+    SystemService,
+} from '../../modules/system/service.ts';
+import { readSettings } from '../../modules/system/settings/read.ts';
+import {
+    chooseChannel,
+    type Contact,
+    hasSmsKind,
+    SMS_WITHOUT_ADDRESS,
+} from './channels.ts';
+import { personMessage, readUsable, type Subject } from './person-message.ts';
+import { chatMessage, prepareAlert } from './raise-alert.ts';
+import { saveMessages, undoMessages } from './save-messages.ts';
+import { readShopDetails } from './shop-details.ts';
+
+export const MESSAGE_OFF = 'off';
+
+export type QueueAnswer =
+    | { readonly id: string }
+    | typeof MESSAGE_OFF
+    | typeof MessageResult.NoAddress;
+
+export const SubjectType = {
+    Customer: 'customer',
+    Order: 'order',
+} as const;
+
+export type SubjectType = (typeof SubjectType)[keyof typeof SubjectType];
+
+interface AnyMessage {
+    readonly dueAt?: Moment;
+    readonly key: string;
+    readonly subject: Subject;
+    readonly values: object;
+}
+
+interface ForPerson extends AnyMessage {
+    readonly byHand?: boolean;
+    readonly kind: MailOrSmsKind;
+    readonly place?: never;
+    readonly smsValues?: object;
+    readonly to?: Contact;
+}
+
+interface ForChat extends AnyMessage {
+    readonly kind: ReportKind | typeof MessageKind.StaffLog;
+    readonly place: string;
+}
+
+export type QueueMessageInput = ForChat | ForPerson;
+
+const FoundContact = z.object({
+    email: z.string().nullish(),
+    phone: z.string().nullish(),
+    shipping_address: z.object({ phone: z.string().nullish() }).nullish(),
+});
+
+const NumberedOrder = z.object({ number: z.string() });
+
+const FIELDS_WITH_CONTACT = {
+    [SubjectType.Customer]: ['email', 'phone'],
+    [SubjectType.Order]: ['email', 'shipping_address.phone'],
+} as const satisfies Readonly<Record<SubjectType, readonly string[]>>;
+
+function hasContact(type: string): type is SubjectType {
+    return Object.hasOwn(FIELDS_WITH_CONTACT, type);
+}
+
+async function readContact(
+    scope: MedusaContainer,
+    { id, type }: Subject,
+): Promise<Contact> {
+    if (!hasContact(type)) {
+        throw new Error(`Say in "to" who gets a message about a ${type}`);
+    }
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph(
+            {
+                entity: type,
+                fields: [...FIELDS_WITH_CONTACT[type]],
+                filters: { id },
+            },
+            { throwIfKeyNotFound: true },
+        );
+    const found = FoundContact.parse(data[0]);
+    return {
+        email: found.email,
+        phone: found.shipping_address?.phone ?? found.phone,
+    };
+}
+
+function keyForKind(key: string, from: string, to: string): string {
+    return key
+        .split(':')
+        .map((part) => (part === from ? to : part))
+        .join(':');
+}
+
+interface Prepared {
+    readonly keys: readonly string[];
+    readonly messages: readonly NewMessage[];
+}
+
+async function prepareForPerson(
+    scope: MedusaContainer,
+    { byHand, dueAt, key, kind, smsValues, subject, to, values }: ForPerson,
+    { kinds, shopMailbox }: MessagesSettings,
+): Promise<Prepared | null> {
+    if (!byHand && !kinds[kind]) {
+        return null;
+    }
+    const message = MESSAGES.find(kind);
+    const checked = message.values.parse(values);
+    const smsKind = hasSmsKind(kind) ? SMS_WITHOUT_ADDRESS[kind] : null;
+    const smsMessage = smsKind ? MESSAGES.find(smsKind) : null;
+    const checkedSms = smsMessage?.values.parse(smsValues);
+    const contact =
+        to ??
+        (message.group === MessageGroup.Shop
+            ? { email: shopMailbox }
+            : await readContact(scope, subject));
+    const usable = await readUsable(scope, contact);
+    const sms =
+        smsMessage?.channel === MessageChannel.Sms &&
+        (byHand || kinds[smsMessage.kind])
+            ? smsMessage
+            : null;
+    const route = chooseChannel(message, sms, usable);
+    const isSmsInstead = route.message !== message;
+    const chosenKey = keyForKind(key, kind, route.message.kind);
+    const chosenValues = isSmsInstead ? checkedSms : checked;
+    const messages = [
+        personMessage({
+            dueAt: dueAt ? new Date(dueAt) : new Date(),
+            key: chosenKey,
+            message: route.message,
+            place: null,
+            receiver: route.receiver,
+            shop: await readShopDetails(),
+            sms:
+                sms && !isSmsInstead
+                    ? { phone: usable.phone, values: checkedSms }
+                    : null,
+            subject,
+            values: chosenValues,
+        }),
+    ];
+    if (
+        route.message.channel === MessageChannel.Sms &&
+        route.receiver === null
+    ) {
+        messages.push(
+            ...(await prepareAlert(scope, {
+                kind: AlertKind.SmsFailed,
+                subject: { ...subject, event: chosenKey },
+                values: {
+                    fault: SmsFault.NoNumber,
+                    message: route.message.label,
+                    number: NumberedOrder.parse(chosenValues).number,
+                    orderId: subject.id,
+                    phone: contact.phone ?? '',
+                },
+            })),
+        );
+    }
+    return {
+        keys: smsKind ? [key, keyForKind(key, kind, smsKind)] : [key],
+        messages,
+    };
+}
+
+async function prepareForChat(
+    { dueAt, key, kind, place, subject, values }: ForChat,
+    settings: MessagesSettings,
+): Promise<Prepared | null> {
+    if (kind === MessageKind.StaffLog && !settings.kinds[kind]) {
+        return null;
+    }
+    const message = chatMessage({
+        dueAt: dueAt ? new Date(dueAt) : new Date(),
+        key,
+        kind,
+        place,
+        shop: await readShopDetails(),
+        subject,
+        values: CHAT_MESSAGES.find(kind).values.parse(values),
+    });
+    return { keys: [key], messages: [message] };
+}
+
+function isForChat(input: QueueMessageInput): input is ForChat {
+    return input.place !== undefined;
+}
+
+async function readQueued(
+    scope: MedusaContainer,
+    keys: readonly string[],
+): Promise<QueueAnswer | null> {
+    const [queued] = await scope
+        .resolve<SystemService>(SYSTEM_MODULE)
+        .listMessages(
+            { key: [...keys] },
+            { select: ['id', 'result'], take: 1 },
+        );
+    if (!queued) {
+        return null;
+    }
+    return queued.result === MessageResult.NoAddress
+        ? MessageResult.NoAddress
+        : { id: queued.id };
+}
+
+export const queueMessage = createStep(
+    'queue-message',
+    async (input: QueueMessageInput, step) => {
+        const { container } = step;
+        const settings = await readSettings(SettingGroup.Messages);
+        const prepared = isForChat(input)
+            ? await prepareForChat(input, settings)
+            : await prepareForPerson(container, input, settings);
+        if (prepared === null) {
+            return new StepResponse<QueueAnswer, string[]>(MESSAGE_OFF, []);
+        }
+        const queuedBefore = await readQueued(container, prepared.keys);
+        if (queuedBefore !== null) {
+            return new StepResponse<QueueAnswer, string[]>(queuedBefore, []);
+        }
+        const added = await saveMessages(step, prepared.messages);
+        const answer = await readQueued(container, prepared.keys);
+        if (answer === null) {
+            throw new Error(`The message ${input.key} was not saved`);
+        }
+        return new StepResponse<QueueAnswer, string[]>(
+            answer,
+            added.map(({ id }) => id),
+        );
+    },
+    async (ids, step) => {
+        await undoMessages(step, ids);
+    },
+);

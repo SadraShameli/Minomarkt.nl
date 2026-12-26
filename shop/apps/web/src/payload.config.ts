@@ -11,6 +11,8 @@ import sharp from 'sharp';
 import { ADMIN_TEXTS } from '~/content/admin/texts';
 import { media } from '~/content/collections/media';
 import { users } from '~/content/collections/users';
+import { FOLDER_SETTINGS } from '~/content/folders/settings';
+import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
 import { globals, plugins } from '~/content/lists/made';
 import { environment } from '~/environment';
 
@@ -58,9 +60,10 @@ export default buildConfig({
         push: readMode() === ShopMode.Local,
     }),
     editor: lexicalEditor(),
-    folders: { browseByFolder: true, collectionSpecific: false },
+    folders: FOLDER_SETTINGS,
     globals,
     graphQL: { disable: true },
+    hooks: { afterError: [unknownErrorInDutch] },
     i18n: {
         fallbackLanguage: 'nl',
         supportedLanguages: { nl },

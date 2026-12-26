@@ -4,7 +4,10 @@ import {
     changeAmounts,
     type Discount,
     DiscountKind as MoneyDiscount,
+    type OrderedLine,
+    type PointsRules,
     readPointsRules,
+    type RefundAmounts,
     refundAmounts,
     type SpentPoints,
 } from '@minomarkt/money';
@@ -133,6 +136,16 @@ function toMoneyDiscount(
     }
 }
 
+function pointsRulesOf({ points }: Basket): PointsRules {
+    return readPointsRules({
+        ...points,
+        enabled: true,
+        expiry: PointsExpiry.Never,
+        expiryDays: 365,
+        reverseOnCancel: true,
+    });
+}
+
 function toMoneyInput(basket: Basket, lowRate: number): AmountsInput {
     const copies = copiesOf(basket.items);
     const changes = new Map(
@@ -186,13 +199,7 @@ function toMoneyInput(basket: Basket, lowRate: number): AmountsInput {
                     lines.map((line) => line.lineId),
                 ),
             ),
-        points: readPointsRules({
-            ...basket.points,
-            enabled: true,
-            expiry: PointsExpiry.Never,
-            expiryDays: 365,
-            reverseOnCancel: true,
-        }),
+        points: pointsRulesOf(basket),
         depositMode: basket.depositMode,
     };
 }
@@ -225,8 +232,7 @@ export function inOneOrder(amounts: ExpectedAmounts): ExpectedAmounts {
     };
 }
 
-export function newAmounts(basket: Basket, lowRate?: number): ExpectedAmounts {
-    const amounts = amountsOf(basket, lowRate);
+function readAmounts(basket: Basket, amounts: Amounts): ExpectedAmounts {
     const lines = copiesOf(basket.items).flatMap((copy) => copy.lines);
     return inOneOrder({
         lines: lines.map((_, index) => {
@@ -257,6 +263,10 @@ export function newAmounts(basket: Basket, lowRate?: number): ExpectedAmounts {
         totalCents: amounts.total.netCents,
         pointsEarned: amounts.pointsEarned,
     });
+}
+
+export function newAmounts(basket: Basket, lowRate?: number): ExpectedAmounts {
+    return readAmounts(basket, amountsOf(basket, lowRate));
 }
 
 function inRowOrder(rows: ExpectedRow[]): ExpectedRow[] {
@@ -337,12 +347,41 @@ export function cartOf(number: number): ExampleCart {
     return cart;
 }
 
-type RefundAnswer = {
-    lines: LineAmounts[];
-    rates: RateAmounts[];
-    pointsTakenOff: number;
-    pointsGivenBack: number;
+const NOTHING_REFUNDED: AmountColumns = {
+    grossCents: 0,
+    packageCents: 0,
+    couponCents: 0,
+    pointsCents: 0,
+    netCents: 0,
+    baseCents: 0,
+    vatCents: 0,
 };
+
+function plus(first: AmountColumns, second: AmountColumns): AmountColumns {
+    return {
+        grossCents: first.grossCents + second.grossCents,
+        packageCents: first.packageCents + second.packageCents,
+        couponCents: first.couponCents + second.couponCents,
+        pointsCents: first.pointsCents + second.pointsCents,
+        netCents: first.netCents + second.netCents,
+        baseCents: first.baseCents + second.baseCents,
+        vatCents: first.vatCents + second.vatCents,
+    };
+}
+
+function orderedLines(
+    amounts: Amounts,
+    refunded: LineAmounts[] = [],
+): OrderedLine[] {
+    return amounts.lines.map((line) => {
+        const before = refunded.filter((part) => part.lineId === line.lineId);
+        return {
+            ...line,
+            refundedPieces: before.reduce((sum, part) => sum + part.pieces, 0),
+            refunded: before.reduce(plus, NOTHING_REFUNDED),
+        };
+    });
+}
 
 function targetOf({ target }: ExampleRefund): RefundTarget {
     if (target.what !== RefundWhat.Lines) {
@@ -357,18 +396,28 @@ function targetOf({ target }: ExampleRefund): RefundTarget {
     };
 }
 
-function answerOf(refund: ExampleRefund): RefundAnswer {
-    const earlier = refund.after.map((number) => {
+function answerOf(refund: ExampleRefund): RefundAmounts {
+    const amounts = amountsOf(cartOf(refund.order));
+    const refunded = refund.after.flatMap((number) => {
         const before = EXAMPLE_ORDERS.find((order) => order.number === number);
         if (before?.kind !== ExampleKind.Refund) {
             throw new Error(`No example refund ${number}`);
         }
-        return answerOf(before);
+        return answerOf(before).lines;
     });
     return refundAmounts({
-        amounts: amountsOf(cartOf(refund.order)),
-        earlier,
+        lines: orderedLines(amounts, refunded),
         target: targetOf(refund),
+        owedCents: 0,
+        paymentsNewestFirst: [
+            {
+                paymentId: 'payment-1',
+                leftCents:
+                    amounts.total.netCents -
+                    refunded.reduce((sum, { netCents }) => sum + netCents, 0),
+            },
+        ],
+        points: { earned: amounts.pointsEarned, spent: amounts.pointsSpent },
     });
 }
 
@@ -391,11 +440,14 @@ export function newRefund(refund: ExampleRefund): ExampleRefund['expected'] {
 export function newChange(change: ExampleChange): ExampleChange['expected'] {
     const cart = cartOf(change.order);
     const changed = { ...cart, items: change.items };
-    const before = amountsOf(cart);
-    const after = amountsOf(changed);
+    const { amounts, rows, differenceCents } = changeAmounts({
+        lines: orderedLines(amountsOf(cart)),
+        newAmounts: amountsOf(changed),
+        points: pointsRulesOf(changed),
+    });
     return {
-        amounts: newAmounts(changed),
-        rows: rowsOf(AmountRowKind.Change, changeAmounts(before, after)),
-        differenceCents: after.total.netCents - before.total.netCents,
+        amounts: readAmounts(changed, amounts),
+        rows: rowsOf(AmountRowKind.Change, rows),
+        differenceCents,
     };
 }

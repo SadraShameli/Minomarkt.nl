@@ -33,7 +33,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: The three `GET` addresses of store-api.md, with input schema and the limit "Product options" on the last two. `/menu` answers with the shape `Menu`. `/dishes/:address` and `/packages/:address` also take a preview code of the dashboard: a valid one gives that one dish or package as a draft, never cached. The rules file also holds the rules of the other addresses of this part: reviews ("Product review"), saved dishes, allergens and stock alerts. An unknown address gives 404.
   - **Done when**: Each address does the four things of workflows.md and nothing more, and a draft without a valid code gives 404.
 
-- [ ] **P11-T004** [P] What belongs to one visitor
+- [x] **P11-T004** [P] What belongs to one visitor
   - **Files**: `shop/apps/web/src/features/menu/visitor.tsx`, `shop/apps/web/src/features/menu/visitor-actions.ts`
   - **Lines**: FR-002, FR-006
   - **Waits for**: P11-T001, P06-T016
@@ -249,7 +249,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Section for the preferences page of P14, with `GET` and `POST`: consent as an own unticked Checkbox with its text, then the 14 allergens as Checkboxes, saving, and withdrawing, which deletes the list. Saves time and text of the consent. `GET` also says that consent must still be asked, for a list that moved with an empty time; `POST` takes the answer to that question of P14 (P14-T035): yes keeps the list with time and text, no deletes it.
   - **Done when**: Without consent the server refuses to save, withdrawing and "no" leave no allergen behind, and a moved list keeps warning until the answer.
 
-- [ ] **P11-T034** [P] Reviews
+- [x] **P11-T034** [P] Reviews
   - **Files**: `shop/apps/web/src/features/reviews/index.ts`, `shop/apps/web/src/features/reviews/dish-reviews.tsx`, `shop/apps/web/src/features/reviews/review-form.tsx`, `shop/apps/web/src/features/reviews/review-action.ts`, `shop/apps/web/src/features/reviews/review-schema.ts`, `shop/apps/web/src/features/reviews/review-schema.test.ts`
   - **Lines**: FR-006
   - **Waits for**: P11-T035

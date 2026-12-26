@@ -17,6 +17,14 @@ export const Photo = z.object({
     id: Id,
     address: z.string(),
     alternativeText: z.string(),
+    width: z.int().positive().optional(),
+    height: z.int().positive().optional(),
+    focus: z
+        .object({
+            x: z.number().min(0).max(100),
+            y: z.number().min(0).max(100),
+        })
+        .optional(),
 });
 export type Photo = z.infer<typeof Photo>;
 
@@ -130,6 +138,10 @@ export const Package = z.object({
 });
 export type Package = z.infer<typeof Package>;
 
+const PackageContents = z
+    .array(z.object({ dishId: Id, pieces: Pieces }))
+    .min(1);
+
 export const PackageLine = z.object({
     key: Id,
     packageId: Id,
@@ -137,6 +149,7 @@ export const PackageLine = z.object({
     pieces: Pieces,
     name: z.string(),
     price: PackagePrice,
+    items: PackageContents,
 });
 export type PackageLine = z.infer<typeof PackageLine>;
 
@@ -144,6 +157,7 @@ export const OrderedPackage = PackageLine.extend({
     packageId: Id.nullable(),
     itemId: Id.nullable(),
     price: PackagePrice.nullable(),
+    items: PackageContents.nullable(),
 });
 export type OrderedPackage = z.infer<typeof OrderedPackage>;
 

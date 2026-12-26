@@ -102,11 +102,25 @@ function takeOverOldChoice(): void {
     }
 }
 
+function isBlockedStorage(error: unknown): boolean {
+    return error instanceof DOMException && error.name === 'SecurityError';
+}
+
+function clearTabValues(kind: AskedKind): void {
+    try {
+        for (const name of tabValuesToClear(kind)) {
+            window.sessionStorage.removeItem(name);
+        }
+    } catch (error) {
+        if (!isBlockedStorage(error)) {
+            throw error;
+        }
+    }
+}
+
 function clearKind(kind: AskedKind): void {
     eraseCookies(cookiesToClear(kind));
-    for (const name of tabValuesToClear(kind)) {
-        window.sessionStorage.removeItem(name);
-    }
+    clearTabValues(kind);
 }
 
 function clearRefused(consent: Consent): void {
@@ -188,9 +202,9 @@ export function saveChoice(choice: Choice): void {
         SECONDS_KEPT,
     );
     const consent = consentOf(choice, false);
-    clearRefused(consent);
     eraseCookies([MAP_COOKIE, COOKIES_OF_TOOL_BEFORE]);
     keep(consent);
+    clearRefused(consent);
     tellChange();
 }
 

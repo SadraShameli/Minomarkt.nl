@@ -3,6 +3,7 @@ export {
     algoliaMeasuring,
     followAlgoliaMeasuring,
 } from './algolia-insights';
+export { CustomerReviews } from './customer-reviews';
 export {
     measureAddPaymentInfo,
     measureAddToCart,
@@ -32,6 +33,8 @@ export {
     packageItem,
 } from './items';
 export { measureOpenedCard, startListsAgain, watchCard } from './list-views';
+export { readOrderMeasuring } from './order-measuring';
+export { followOrigin, readOrderOrigin } from './order-origin';
 export { DELIVERY_PLACE_MARK, PAGE_TYPE_MARK } from './page-types';
 export { isPrivateAddress, openPrivatePage } from './private-address';
 export { measureTypedWord } from './search-words';

@@ -20,7 +20,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T001
   - Done when: new results start a new count, a page change starts a new count, and staff give no `login`, `sign_up` or `review_submit`
   - Tests: `list-views.test.ts`, `search-words.test.ts`, `flash.test.ts`, `link-clicks.test.tsx`
-- [ ] **P26-T003 [P] Page speed**
+- [x] **P26-T003 [P] Page speed**
   - Files: `apps/web/src/features/measuring/page-speed.tsx`
   - Does: `web_vital` from Next.js' own report for TTFB, LCP, CLS and INP, with the difference since the last report; waits while refused
   - Lines: `In the browser: web_vital`
@@ -82,14 +82,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T009
   - Done when: a filter, a word and a page number follow the rule of the plan, and Next.js still sees every change
   - Tests: `page-views.test.ts`: the tag wraps once, twice and late, a call from inside the tag, Next.js and nuqs still get every change
-- [ ] **P26-T011 [P] Algolia measuring in the browser**
+- [x] **P26-T011 [P] Algolia measuring in the browser**
   - Files: `apps/web/src/features/measuring/algolia-insights.ts`
   - Does: the one place that says if Algolia may measure, gives the visitor token, keeps the last 20 clicks in the cookie, reads them for the order, and stops and clears at a refusal. P15 sends "Result Viewed" and "Result Clicked" through react-instantsearch with it
   - Lines: `Algolia: dish viewed`; `Algolia: result clicked`
   - Waits for: P01-T006; P02-T002; P26-T005
   - Done when: P15 needs no knowledge of the choice, and without a yes there is no token, no cookie and no script of Algolia's measuring
   - Tests: `algolia-insights.test.ts`
-- [ ] **P26-T012 [P] Google customer reviews**
+- [x] **P26-T012 [P] Google customer reviews**
   - Files: `apps/web/src/features/measuring/customer-reviews.tsx`
   - Does: the question of Google on the order page with its five fields and conditions, once per order
   - Lines: `Marketing: Google Maps (or with its own button), Google customer reviews`
@@ -109,14 +109,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group E: Orders
 
-- [ ] **P26-T014 [P] Origin and what an order keeps**
+- [x] **P26-T014 [P] Origin and what an order keeps**
   - Files: `apps/web/src/features/measuring/order-origin.ts`, `apps/web/src/features/measuring/order-measuring.ts`
   - Does: the cookie `mino_origin`, the table "Where an order came from", and reading choice, numbers of Google and Algolia's clicks on the site's server for `place-order`
   - Lines: `Statistics: Google Analytics, order origin`; `FR-061`
   - Waits for: P01-T006; P02-T002; P26-T005
   - Done when: every row gives its origin and detail, a refusal gives nothing at all, and no whole address is kept
   - Tests: `order-origin.test.ts`, `order-measuring.test.ts`: each row, printed QR addresses, both forms of Google's session cookie, broken cookies
-- [ ] **P26-T015 [P] Provider for Google Analytics**
+- [x] **P26-T015 [P] Provider for Google Analytics**
   - Files: `apps/medusa/src/modules/google-analytics/index.ts`, `service.ts`, `schemas.ts` in the same folder
   - Does: Medusa's analytics provider that checks and sends one event, reads its settings at each send, and answers sent, try again or wrong; outside live it only writes to the log
   - Lines: `From the server: order_placed`; `From the server: purchase`

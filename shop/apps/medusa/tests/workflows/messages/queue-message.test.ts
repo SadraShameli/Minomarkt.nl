@@ -1,0 +1,252 @@
+import { samples } from '@minomarkt/emails/samples/index';
+import {
+    createStep,
+    createWorkflow,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { personKeys } from '../../../src/lib/person-key.ts';
+import {
+    queueMessage,
+    type QueueMessageInput,
+} from '../../../src/workflows/messages/queue-message.ts';
+import { openContent } from '../../../src/workflows/messages/saved-content.ts';
+import { makePretend, type Pretend } from './pretend-scope.ts';
+import {
+    KEY,
+    pretendEnvironment,
+    pretendSettings,
+} from './pretend-settings.ts';
+
+const { state } = vi.hoisted(() => ({
+    state: { settings: {} as Record<string, unknown> },
+}));
+
+vi.mock('../../../src/environment.ts', () => ({
+    readEnvironment: () => pretendEnvironment,
+}));
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    readSettings: async (group: string) => state.settings[group],
+}));
+
+const failWhen = createStep('queue-test-fail', async (fails: boolean) => {
+    if (fails) {
+        throw new Error('Invented fault');
+    }
+});
+
+const queue = createWorkflow(
+    'queue-test',
+    (input: WorkflowData<{ fails: boolean; message: QueueMessageInput }>) => {
+        const answer = queueMessage(input.message);
+        failWhen(input.fails);
+        return new WorkflowResponse(answer);
+    },
+);
+
+function valuesOf(kind: keyof typeof samples): object {
+    const values = samples[kind]?.[0]?.values;
+    if (typeof values !== 'object' || values === null) {
+        throw new Error(`No sample for ${kind}`);
+    }
+    return values;
+}
+
+const subject = { id: 'order_1', type: 'order' };
+
+const CONFIRMED: QueueMessageInput = {
+    key: 'order:order_1:order_confirmed',
+    kind: MessageKind.OrderConfirmed,
+    smsValues: valuesOf('order_confirmed_sms'),
+    subject,
+    values: valuesOf('order_confirmed'),
+};
+
+const READY_SMS: QueueMessageInput = {
+    key: 'order:order_1:order_ready_sms',
+    kind: MessageKind.OrderReadySms,
+    subject,
+    values: valuesOf('order_ready_sms'),
+};
+
+let shop: Pretend;
+
+async function run(message: QueueMessageInput, fails = false) {
+    const { result } = await queue(shop.scope).run({
+        input: { fails, message },
+    });
+    return result;
+}
+
+beforeEach(() => {
+    state.settings = pretendSettings();
+    shop = makePretend();
+});
+
+describe('queueMessage', () => {
+    it('saves one row and wakes the worker', async () => {
+        expect(await run(CONFIRMED)).toEqual({ id: 'msg_1' });
+        expect(shop.rows).toHaveLength(1);
+        expect(shop.rows[0]).toMatchObject({
+            channel: 'email',
+            kind: 'order_confirmed',
+            person: personKeys({ email: 'anna@example.test' }, KEY).emailKey,
+            receiver: 'anna@example.test',
+            result: null,
+            state: 'open',
+            subject: 'order:order_1',
+        });
+        expect(shop.emit).toHaveBeenCalledExactlyOnceWith([
+            expect.objectContaining({
+                data: { messageId: 'msg_1' },
+                name: 'shop.message.queued',
+            }),
+        ]);
+    });
+
+    it('keeps values, shop and the SMS for later, all encrypted', async () => {
+        await run(CONFIRMED);
+        const stored = shop.rows[0]?.values ?? '';
+        expect(stored).not.toContain('Voorbeeld');
+        expect(openContent(stored)).toMatchObject({
+            shop: { dashboardUrl: 'https://dashboard.example.test/app' },
+            sms: { phone: '+31612345678' },
+            values: { order: expect.any(Object) },
+        });
+    });
+
+    it('gives the same row for the same key', async () => {
+        const first = await run(CONFIRMED);
+        expect(await run(CONFIRMED)).toEqual(first);
+        expect(shop.rows).toHaveLength(1);
+        expect(shop.emit).toHaveBeenCalledOnce();
+    });
+
+    it('sends no SMS after the mail when the address is blocked', async () => {
+        const first = await run(CONFIRMED);
+        const { emailKey = '' } = personKeys(
+            { email: 'anna@example.test' },
+            KEY,
+        );
+        shop.blocked.add(emailKey);
+        expect(await run(CONFIRMED)).toEqual(first);
+        expect(shop.rows).toHaveLength(1);
+    });
+
+    it('goes by SMS with its own key without an address', async () => {
+        shop.contact.email = null;
+        await run(CONFIRMED);
+        expect(shop.rows).toHaveLength(1);
+        expect(shop.rows[0]).toMatchObject({
+            channel: 'sms',
+            key: 'order:order_1:order_confirmed_sms',
+            kind: 'order_confirmed_sms',
+            person: personKeys({ phone: '+31612345678' }, KEY).phoneKey,
+            receiver: '+31612345678',
+        });
+    });
+
+    it('says that nothing went out without an address', async () => {
+        shop.contact.email = null;
+        const answer = await run({
+            key: 'order:order_1:order_ready',
+            kind: MessageKind.OrderReady,
+            subject,
+            values: valuesOf('order_ready'),
+        });
+        expect(answer).toBe('no_address');
+        expect(shop.rows[0]).toMatchObject({
+            receiver: null,
+            result: 'no_address',
+            state: 'not_needed',
+            values: null,
+        });
+        expect(shop.emit).not.toHaveBeenCalled();
+    });
+
+    it('asks staff to call without a usable number', async () => {
+        shop.contact.shipping_address = { phone: '12' };
+        expect(await run(READY_SMS)).toBe('no_address');
+        expect(shop.rows.map(({ kind, place }) => [kind, place])).toEqual([
+            ['order_ready_sms', null],
+            ['sms_failed', 'dashboard'],
+        ]);
+    });
+
+    it('writes no row for a kind that is off, except by hand', async () => {
+        state.settings = pretendSettings({
+            kinds: { order_ready_sms: false },
+        });
+        expect(await run(READY_SMS)).toBe('off');
+        expect(shop.rows).toHaveLength(0);
+        expect(await run({ ...READY_SMS, byHand: true })).toEqual({
+            id: 'msg_1',
+        });
+    });
+
+    it('waits for its moment without waking the worker', async () => {
+        await run({ ...READY_SMS, dueAt: '2099-01-09T12:00:00.000Z' });
+        expect(shop.rows[0]?.dueAt).toEqual(
+            new Date('2099-01-09T12:00:00.000Z'),
+        );
+        expect(shop.emit).not.toHaveBeenCalled();
+    });
+
+    it('sends to the person that is named', async () => {
+        await run({
+            key: 'account:email_changed:change_1',
+            kind: MessageKind.EmailChanged,
+            subject: { id: 'cus_1', type: 'customer' },
+            to: { email: 'old@example.test' },
+            values: valuesOf('email_changed'),
+        });
+        expect(shop.rows[0]?.receiver).toBe('old@example.test');
+    });
+
+    it('sends a mail for the shop to its mailbox', async () => {
+        await run({
+            key: 'request:request_1:shop_form_new',
+            kind: MessageKind.ShopFormNew,
+            subject: { id: 'request_1', type: 'request' },
+            values: valuesOf('shop_form_new'),
+        });
+        expect(shop.rows[0]?.receiver).toBe('mailbox@example.test');
+    });
+
+    it.each([
+        ['wrong values', { ...CONFIRMED, values: {} }],
+        ['no values for the SMS', { ...CONFIRMED, smsValues: undefined }],
+        [
+            'nobody to send to',
+            { ...READY_SMS, subject: { id: 'link_1', type: 'link' } },
+        ],
+    ])('stops the workflow with %s', async (_name, message) => {
+        await expect(run(message as QueueMessageInput)).rejects.toBeDefined();
+        expect(shop.rows).toHaveLength(0);
+    });
+
+    it('leaves no row behind when the workflow is undone', async () => {
+        await expect(run(CONFIRMED, true)).rejects.toMatchObject({
+            message: 'Invented fault',
+        });
+        expect(shop.rows).toHaveLength(0);
+    });
+
+    it('keeps the row of an earlier workflow', async () => {
+        await run(CONFIRMED);
+        await expect(run(CONFIRMED, true)).rejects.toBeDefined();
+        expect(shop.rows).toHaveLength(1);
+    });
+
+    it('goes on when the worker cannot be woken', async () => {
+        shop.emit.mockRejectedValue(new Error('anna@example.test'));
+        expect(await run(CONFIRMED)).toEqual({ id: 'msg_1' });
+        expect(shop.logger.error).toHaveBeenCalledOnce();
+        expect(JSON.stringify(shop.logger.error.mock.calls)).not.toContain(
+            'anna',
+        );
+    });
+});

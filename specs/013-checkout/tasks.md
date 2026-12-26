@@ -8,13 +8,13 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 
 ## Medusa
 
-- [ ] **P13-T001** [P] Give the status of pickup, store and ordering.
+- [x] **P13-T001** [P] Give the status of pickup, store and ordering.
   - Files: `apps/medusa/src/workflows/checkout/read-status.ts`, `read-status.test.ts`, `apps/medusa/src/api/store/shop/status/route.ts`
   - Holds: hours of pickup and of "Winkel en pakketpunt" apart; days with other hours and closed days from today on; days ahead, minutes of a time and of preparing; ordering on or off, when it opens again; with the owner's pass whether it is on for this visitor (`orderPassWorks` of P28, by its path), and then never from a cache; the server's moment
   - Lines: FR-007; Shop and parcels; Pickup
   - Waits for: P03-T022
   - Done when: the test starts from the live values of the inventory, and a closed day changes pickup and not the store
-- [ ] **P13-T002** [P] Give the days and times for a cart.
+- [x] **P13-T002** [P] Give the days and times for a cart.
   - Files: `apps/medusa/src/workflows/checkout/read-pickup-for-cart.ts`, `read-pickup-for-cart.test.ts`, `apps/medusa/src/api/store/shop/pickup/route.ts`
   - Holds: `modules/pickup/times.ts` of P02, nothing calculated twice; full times stay in the list; only the day of a preorder; none with two preorder days, with the reason; the time already held by this cart; the time to choose beforehand: the one on the cart, else the customer's preferred time on the first day that has it free, else the first free one
   - Lines: FR-019; Pickup

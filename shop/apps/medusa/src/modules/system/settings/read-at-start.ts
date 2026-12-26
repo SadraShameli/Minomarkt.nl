@@ -38,5 +38,5 @@ export async function readKeyAtStart<Group extends KeyGroup>(
     group: Group,
     name: SettingKey<Group>,
 ): Promise<KeyAnswer> {
-    return keyOf<Group>(await readOnce(group), name);
+    return keyOf(await readOnce(group), name);
 }

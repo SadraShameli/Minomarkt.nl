@@ -59,21 +59,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each part of the list stands in `components/ui` as the command made it, and the theme colours are on it
   - Tests: `apps/web/src/lib/utils.test.ts`: two sizes, two corners and two text sizes of our own names never stay together; `press-guard.test.ts`: same button, same spot, another button, after half a second; `unbroken.test.ts`: number with word, two times, price; `short-text.test.ts`: ends after an ingredient, at a word, a loose "met", a text that fits; `use-back-closes.test.ts`: back, closing with the cross leaves no step, an address that changes in between, one window over another
 
-- [ ] **P05-T005 [P] Look of buttons and marks**
+- [x] **P05-T005 [P] Look of buttons and marks**
   - Files: `apps/web/src/components/ui/button.tsx`, `button-group.tsx`, `badge.tsx`, `toggle.tsx`, `toggle-group.tsx`, `kbd.tsx`, `spinner.tsx`, `avatar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/buttons.tsx`
   - Does: the look of `assets/styles/layout/_action.scss`, `_choice-chips.scss`, `shared/_step-buttons.scss` and `components/_product-labels.scss` as variants; removing is neutral, without change on hover
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: every current button has one variant with the same height, corner, letters and hover
 
-- [ ] **P05-T006 [P] Look of fields**
+- [x] **P05-T006 [P] Look of fields**
   - Files: `apps/web/src/components/ui/field.tsx`, `input.tsx`, `input-group.tsx`, `input-otp.tsx`, `textarea.tsx`, `label.tsx`, `select.tsx`, `native-select.tsx`, `combobox.tsx`, `checkbox.tsx`, `radio-group.tsx`, `switch.tsx`, `slider.tsx`, `calendar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/fields.tsx`
   - Does: the look of `layout/_field.scss`, `_field-grid.scss`, `_checkbox.scss`, `_choice-list.scss`, `_calendar.scss`; letters of at least 16 pixels in a field, error in 700 with a mark and tied to the field, calendar in Dutch from Monday
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: a form with each field looks as today in rest, focus, filled, wrong and off
 
-- [ ] **P05-T007 [P] Look of windows**
+- [x] **P05-T007 [P] Look of windows**
   - Files: `apps/web/src/components/ui/dialog.tsx`, `alert-dialog.tsx`, `drawer.tsx`, `sheet.tsx`, `popover.tsx`, `tooltip.tsx`, `hover-card.tsx`, `dropdown-menu.tsx`, `context-menu.tsx`, `menubar.tsx`, `command.tsx`, `apps/web/src/app/(site)/onderdelen/examples/windows.tsx`
   - Does: the look of `layout/_window.scss`: window in the middle on a computer, from below on a phone, dimmed page, round close button "Sluiten", foot that stays in view; the closing words in Dutch
   - Lines: `SC-013`
@@ -87,7 +87,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T004
   - Done when: each part looks as its current one and can be used with the keyboard
 
-- [ ] **P05-T009 [P] Look of cards, tables and signs**
+- [x] **P05-T009 [P] Look of cards, tables and signs**
   - Files: `apps/web/src/components/ui/card.tsx`, `item.tsx`, `table.tsx`, `separator.tsx`, `aspect-ratio.tsx`, `alert.tsx`, `empty.tsx`, `progress.tsx`, `skeleton.tsx`, `chart.tsx`, `apps/web/src/app/(site)/onderdelen/examples/cards.tsx`
   - Does: the look of cards, `shared/_opening-hours.scss`, `vendor/woocommerce/_notices.scss` and the warnings; alert without red
   - Lines: `SC-013`
@@ -113,7 +113,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T031
   - Done when: every file of `assets/icons/line` and every brand icon of `assets/icons` has its name here, looked at side by side
 
-- [ ] **P05-T012 [P] All drawings**
+- [x] **P05-T012 [P] All drawings**
   - Files: `apps/web/src/components/drawings/*.tsx`, `index.ts`, `drawing.tsx`, `motions/index.ts`, `apps/web/src/app/(site)/onderdelen/examples/drawings.tsx`
   - Does: the 69 drawings of the plan (41, 10, 15 and 3) with theme colours and a name on each moving part; `index.ts` gives the list with Dutch names for the choice in the content admin; `motions/index.ts` names the 38 movements, each with a file that does nothing at the start
   - Lines: `SC-013`
@@ -129,7 +129,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: no other file asks the browser about motion or sets an easing by hand
   - Tests: `timing.test.ts`: order and waiting time of parts
 
-- [ ] **P05-T014 Entrances**
+- [x] **P05-T014 Entrances**
   - Files: `apps/web/src/components/motion/enter.tsx`, `effects.ts`, `split-title.tsx`, `apps/web/src/app/(site)/onderdelen/examples/entrances.tsx`
   - Does: the 19 effects of the plan, the first screen from the server with CSS alone, focus shows a waiting part at once, a part that left below the screen waits again
   - Lines: `SC-013`
@@ -137,7 +137,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each effect on `/onderdelen` looks as on the current site; without scripts and with reduced motion everything stands there
   - Tests: `effects.test.ts`: every effect has its time and step; `tests/e2e/design-base/movement.spec.ts`: without scripts, with reduced motion, and with focus on a waiting part
 
-- [ ] **P05-T015 [P] Details inside an entrance**
+- [x] **P05-T015 [P] Details inside an entrance**
   - Files: `apps/web/src/components/motion/details.ts`, `count-up.tsx`, `digits.tsx`, `bars.tsx`, `photo-opens.tsx`, `reveal.tsx`, `apps/web/src/app/(site)/onderdelen/examples/details.tsx`
   - Does: photos that open, numbers that count (a screen reader hears the end number once), digits that roll, bars that fill, marks that pop, lines that draw themselves, and `Reveal` for the 14 shared keyframes
   - Lines: `SC-013`

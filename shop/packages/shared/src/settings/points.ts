@@ -17,7 +17,7 @@ export const PointsSettings = z
         pointValueHundredths: shape.pointValueHundredths.multipleOf(100).default(500),
         minimumPoints: shape.minimumPoints.default(50),
         maximumKind: shape.maximumKind.default(PointsMaximum.None),
-        maximumValue: shape.maximumValue.default(0),
+        maximumValue: shape.maximumValue.multipleOf(0.01).default(0),
         expiry: shape.expiry.default(PointsExpiry.Never),
         expiryDays: shape.expiryDays.default(365),
         reverseOnCancel: shape.reverseOnCancel.default(true),

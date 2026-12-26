@@ -9,7 +9,7 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | Address | On | Does | Part | Used by |
 | --- | --- | --- | --- | --- |
 | `GET /internal/alive` | Site, render | The program runs. Asks no database | P01 | Health check of the containers |
-| `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer. Render gives only commit and mode | P01 | P29 (release, watching) |
+| `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer: `{ commit, mode, database, redis }`. Render gives only commit and mode. It can take 5 seconds | P01 | P29 (release, watching) |
 | `POST /internal/refresh` | Site | Clears cache names, or all of them | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
 | `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload | P06 | P29 |
@@ -18,8 +18,8 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `GET /internal/search-pages` | Site | Page and article records for the search | P15 | P15 in Medusa |
 | `GET /internal/menu-book` | Site | Title, address, category ids and hand-picked dish ids of the one block "Menu book" on the menu page | P27 | P27 in Medusa |
 | `GET /internal/menu-designs/:design` | Site | A menu design without the frame, for a picture or PDF | P24 | Render service |
-| `POST /internal/staff/exchange` | Medusa | A code of the hand-over for person and role | P03 | P06 |
-| `POST /internal/staff/check` | Medusa | Is this person still on, with which role | P03 | P06, at every request of Payload |
+| `POST /internal/staff/exchange` | Medusa | A code of the hand-over for the handle of the session. `ContentCodeInput`, answers `ContentHandle`, both in `shapes/content-staff.ts` | P03 | P06 |
+| `POST /internal/staff/check` | Medusa | Is this person still on, with which role. `ContentHandle`, answers `ContentPerson` | P03 | P06, at every request of Payload |
 | `GET` and `POST /internal/photos` | Medusa | Where a photo is used; starts `replace-photo` | P06 | P06 in Payload |
 | `POST /internal/order-pass` | Medusa | A code of the owner's test order: does it still work, and until when | P28 | P13 |
 | `GET /internal/check` | Medusa | "Good" or "not good" per part of the shop | P29 | `GET /api/shop-check` on the site |
@@ -33,6 +33,7 @@ The worker loads no routes. Its state is the note that the job `worker-state` wr
 | --- | --- | --- |
 | `restart:wanted` | Workflow `restart` (P28) | JSON: `{ id, order: ["worker", "web", "medusa"] }`. Ends by itself after 10 minutes |
 | `restart:started:<program>` | Every program at its start (P01) | The id it found at its start, empty without a mark. Written when the program answers its health address; removed just before it stops |
+| `state:worker` | Job `worker-state` (P01), every minute, ends after 3 minutes | `{ commit, mode }` of the worker, because it has no routes |
 
 Every program looks every 10 seconds, in one file of P01, `shop/infra/docker/restart-watch.ts`, which the start command of the image loads first. A program stops in the normal way when the mark is new to it **and** the program before it in the order has started with that id. The server in front starts it again. So never two stop at the same time, and commands such as `medusa exec` do not watch. When a program does not come back within 5 minutes, the next ones stay up and "Status" says so.
 
@@ -91,14 +92,20 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | Function | Path | Signature |
 | --- | --- | --- |
 | `withOrderLock`, `withCartLock`, `underSmallLock` | `lib/locks.ts` | `withOrderLock(id, steps)` and `withCartLock(id, steps)` around the steps of a workflow; `underSmallLock(scope, SmallLock.<name>(...), work)` in a step. `SmallLock` makes every other name of [workflows.md](workflows.md#rules-for-every-workflow) |
+| `lockedTransaction` | `lib/locked-transaction.ts` | `(scope, lock, repository, work)`: the small lock, and inside it the same lock in PostgreSQL for the one transaction that counts and writes. For everything that may be taken only once |
 | `ShopProblem`, `readProblem` | `shop/packages/shared/src/problems.ts`, `lib/problem.ts` | `throwProblem(code, values)`; `readProblem(error) => ShopProblem or null` |
 | `personKeys` | `lib/person-key.ts` | `({ email?, phone? }) => { emailKey?, phoneKey? }`. Not in `packages/shared`, because its key is secret and the browser loads that package |
 | `requireVatRate`, `writePriceChange`, `writeVersion` | `workflows/catalogue/require-vat-rate.ts`, `write-price-change.ts`, `write-version.ts` | Steps for P10 |
-| Points service | `modules/points/service.ts` | `hold`, `finish`, `giveBack`, `earn`, `reverse`, `add`, `expiringBy`, `nextExpiry`, each with a unique key |
-| Pickup service | `modules/pickup/service.ts`, `times.ts` | `take`, `keep`, `free`, `move`, `giveOrder`, `extend`; one function for days and times, for the list and for the check. `keep` takes the end of the hold away when the order is received |
-| Coupon service | `modules/coupons/service.ts` | `take`, `giveOrder`, `use`, `giveBack`, `takeAgain`. `use` goes from `held` to `used` when the order is received |
+| Points service | `modules/points/service.ts` | `hold`, `finish`, `giveOrder`, `giveBack`, `earn`, `reverse`, `add`, `expire`, `readBalance`, `expiringBy`, `nextExpiry`. `scope` comes first in all that write, and each has a key: a moment that can come again needs a new key, such as one with the id of the state change. Held points change with `hold`, pending ones with `earn`. `giveOrder` and `finish` give `false` when nothing was there. Never call one inside its own small lock |
+| Pickup service | `modules/pickup/service.ts`, `times.ts` | `take`, `keep`, `free`, `move`, `giveOrder`, `extend`; one function for days and times, for the list and for the check. `keep` takes the end of the hold away when the order is received. **Callers never wrap these functions in the day lock**: each takes `pickup:<day>` itself, in Redis and in PostgreSQL, and would wait for its own caller |
+| `readDays` | `modules/pickup/service.ts` | `({ pickup, hours, onlyDay, leaveOut }) => Promise<OfferedDay[]>`: days with their free and full times. `leaveOut` is `{ cartId }`, `{ orderId }` or `null`: whose own booking does not count. Reads without a lock |
+| `readState` | `modules/pickup/service.ts` | `({ pickup, hours, wanted, leaveOut }) => Promise<PickupTimeState>`: one time by its `TimeRule`: `Offered`, `Later`, `Payable` or `Any`. Reads without a lock; only `take` and `move` decide |
+| `freeEnded` | `modules/pickup/service.ts` | `(scope, { cartId } or { orderId }) => Promise<Booking or null>`: frees the place only when its hold has ended, for the job; otherwise `null` |
+| `openHoursOf` | `modules/pickup/times.ts` | `(day, { hours, otherDays }) => { opens, closes } or null`: the hours of one day, also of a day with other hours; `null` is closed |
+| Coupon service | `modules/coupons/service.ts` | `take`, `giveOrder`, `use`, `giveBack`, `takeAgain`, `countUse(promotionId, person, cartId?) => { byPerson, inTotal }`. `use` goes from `held` to `used` when the order is received |
 | `sendRefund` | `workflows/refunds/send-refund.ts` | The only function that sends money back. Its own run, never a step inside a cancel. Started only when no lock on the order is held |
 | `takeAgain` | `workflows/payments/take-again.ts` | Place, stock, coupon and points once more, for paying again, another way of paying and a late payment |
+| `readCustomerOrder` | `workflows/orders/read/customer-order.ts` (P13-T004) | `(scope, orderId) => Promise<CustomerOrder>`: `OrderView` with who collects, when it was paid, the private address and the address for ordering again. The one reading of an order for its page, mails and receipts (P13, P18, P20) |
 | `calculateAmounts`, `divideAmount`, `refundAmounts`, `changeAmounts`, `moveAmounts` | `shop/packages/money/src/` | Pure, whole cents |
 | `coolingOff` | `shop/packages/shared/src/cooling-off.ts` | `(lines) => { answer: CoolingOff, dishes }` |
 
@@ -106,13 +113,18 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 
 | Function | Path | Signature |
 | --- | --- | --- |
-| `requireStaff`, `requireRole` | `modules/staff/access/require-staff.ts` | `(scope, auth, action?) => Promise<StaffPerson>`, or a `ShopProblem` |
-| `requireTelegramPerson` | `modules/staff/access/telegram-person.ts` | `(scope, chatId, userId) => Promise<StaffPerson>` |
-| `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key)` |
+| `requireStaff` | `modules/staff/access/require-staff.ts` | `(scope, auth, action?) => Promise<StaffPerson>`. Not signed in, removed or an old session: Medusa's own 401. `second_step_needed` without a second step, `not_allowed` for a wrong role, which it also writes in the log |
+| `requireStaffSettingUp` | Same file | `(scope, auth) => Promise<StaffPerson>`. The same without the need for a second step, for the addresses under "Setting up" |
+| `requireRole`, `hasRole` | Same file | `(scope, person, action, channel) => Promise<StaffPerson>`, writes a refusal in the log; `(person, role) => boolean` |
+| `requireTelegramPerson`, `readTelegramPerson` | `modules/staff/access/telegram-person.ts` | `(scope, chatId, userId, bot) => Promise<StaffPerson>`, or `not_allowed`; the second, with the same input, gives `{ person, refusal }`, with `not_linked` or `chat_off` as refusal |
+| `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key) => Promise<{ id, name, paper }>`, or the same 401 for every reason; `(scope, stationId, jobId) => Promise<void>`, or `not_possible_now` |
+| `isSameSecret` | `lib/same-secret.ts` | `(given, expected) => boolean`, in constant time. An empty secret is never the same |
 | `requireCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId }>`. Compares the token with `sessions_valid_after` |
 | `encryptText`, `decryptText` | `modules/system/settings/cipher.ts` | `(value) => string`; `(stored) => string`, throws when it cannot be read. Text only: a file goes in as base64 |
-| `askConfirmation`, `useConfirmation`, `cancelConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines)`; `(scope, person, code) => content` |
-| `logAction` | `workflows/access/log-action.ts` | Step: `{ person, action, subject, result, details, key }`. Also queues the line in the topic "Log" (`staff_log`) |
+| `askConfirmation` | `modules/staff/access/confirm.ts` | `(scope, person, action, content, lines, { subject, orders? })`. Always ends with `needs_confirmation` |
+| `useConfirmation`, `cancelConfirmation` | Same file | `(scope, person, code, { action, channel }) => Promise<unknown>`: the stored content, to be checked with a schema; `(scope, person, code, channel) => Promise<void>`. Both refuse with `confirmation_used`, `confirmation_expired` or `not_allowed`, and write it in the log |
+| `logAction` | `workflows/access/log-action.ts` | Step: `{ person, channel, action, subject, result, details, key, title }`. `person` is the `Actor` of the workflow; the channel `site` writes nothing. `subject` is an id, order number or day, or null. `title` is the name of the dish or choice, only for `availability.set`, and only for the chat. `details` has only the fields of `LOG_DETAILS` in `modules/staff/access/log-details.ts`; another field stops the workflow. `changed: false` in it keeps the chat silent. Also queues the line in the topic "Log" (`staff_log`). When the workflow is undone it adds a row `failed` |
+| `writeLog`, `writeRefused`, `logView`, `actorOf` | `modules/staff/access/log.ts` | Outside a workflow: `(scope, entry)`, with the fields of `logAction` without `title`; `(scope, person, { action, channel, details, subject })`; `(scope, { person, channel, screen, subject })`, one row in 10 minutes; `(staffPerson) => Actor` |
 | `readSettings`, `readKey` | `modules/system/settings/read.ts` | `(group, { fresh? })`; `(group, name) => { ok, value }` or `{ ok: false, reason }` |
 | `countAttempt`, `isReached` | `api/limits/count.ts` | `(limit, subject) => Promise<{ allowed, waitSeconds }>` |
 | `useConfirmedAction`, `useStaff`, `OwnerOnly` | `admin/components/access/` | For dashboard screens |
@@ -124,7 +136,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | Function | Path | Signature |
 | --- | --- | --- |
 | `defineMessage`, `defineChatMessage`, `renderMail`, `MESSAGES`, `CHAT_MESSAGES` | `@minomarkt/emails` | A text function gets `(values, shop: ShopDetails)`, and `isStillUseful` gets `(values, present: PresentState)`; both types stand in `packages/emails/src/define.ts`. `ShopDetails` is saved with the message when it is queued. The registry is chosen by the channel, never by the kind alone |
-| `queueMessage` | `workflows/messages/queue-message.ts` | Step: `{ kind, subject: { type, id }, values, key, dueAt? } => { id }`, `off` or `no_address` |
+| `queueMessage` | `workflows/messages/queue-message.ts` | Step: `{ kind, subject: { type, id }, values, key, dueAt?, receiver? } => { id }`, `off` or `no_address`. `receiver` only when the message goes to another address than the one of the subject, such as a new email address |
 | `raiseAlert` | `workflows/messages/raise-alert.ts` | Step: `(kind, subject, values)`; one row per place |
 | `defineJob` | `lib/jobs/run-job.ts` | `({ name, times, work })` |
 | `listen` | `lib/listen.ts` | `(event, name, handler, { foundBy })` around every subscriber. `foundBy` is the job that finds the work when the listener failed for good, or `none` with the reason |
