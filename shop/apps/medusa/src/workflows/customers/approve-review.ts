@@ -62,6 +62,7 @@ async function stateOfNow(
     return {
         at: decided_at?.toISOString() ?? null,
         person: person === null ? null : (names.get(person)?.name ?? null),
+        start: null,
         state,
     };
 }
