@@ -16,7 +16,7 @@ export interface FormBlock extends PortionsBlock {
 
 const UNNAMED = 'form';
 
-async function readPrivacyUrl(): Promise<string> {
+export async function readPrivacyUrl(): Promise<string> {
     const { privacy } = await readPageLinks();
     return (
         privacy?.address ?? `/${PAGE_LINKS[PageLink.Privacy].usualAddress}/`

@@ -68,7 +68,7 @@ describe('signing in with Google', () => {
         ).toBe(email);
     });
 
-    it('goes by the number, also with another address at Google', async () => {
+    it('1.6 goes by the number, also with another address at Google', async () => {
         const id = await accounts.makeAccount(email);
         const identity = await answerOfGoogle(newAddress(), id);
         expect((await signIn(identity)).newAccount).toBe(false);
@@ -78,13 +78,13 @@ describe('signing in with Google', () => {
         expect((await accounts.profileOf(id))?.confirmed_email).toBe(email);
     });
 
-    it('connects by itself to a confirmed address', async () => {
+    it('1.7 connects by itself to a confirmed address', async () => {
         const id = await accounts.makeAccount(email);
         await signIn(await answerOfGoogle());
         expect(await accounts.providersOf(id)).toHaveLength(1);
     });
 
-    it('leaves nothing behind for an address never confirmed', async () => {
+    it('1.8 leaves nothing behind for an address never confirmed', async () => {
         const id = await accounts.makeAccount(email, false);
         const identity = await answerOfGoogle();
         expect(await problemOf(signIn(identity))).toBe('address_in_use');

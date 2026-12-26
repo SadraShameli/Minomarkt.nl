@@ -56,6 +56,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Refresh the Telegram connection | `telegram.connect` | Owner | No | `POST /telegram/connect` | `telegram-setup` | Yes | P17 |
 | Make a coupon, change it, switch it on again | `coupon.make` | Owner | Yes | `POST /coupons`, `/coupons/:id` | `save-coupon` | Yes, making | P21 |
 | Switch off a coupon | `coupon.stop` | Owner | Yes | `POST /coupons/:id/stop` | `save-coupon` | Yes | P21 |
+| Delete a coupon that was never used | `coupon.remove` | Owner | Yes | `DELETE /coupons/:id` | `save-coupon` | No | P21 |
 | Change a form request | `request.handle` | Owner | Yes | `POST /requests/:id`, `/requests/many` | `handle-request` | Yes | P22 |
 | Correct points | `points.correct` | Owner | Yes | `POST /customers/:id/points` | `correct-points` | Yes | P21 |
 | Cancel an order, with refund | `order.cancel` | Staff | Yes | `POST /orders/:id/cancel` | `cancel-order` | Yes | P16 |
@@ -131,7 +132,6 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /tax`, `/tax/mollie`, `/tax/rates` | Tax report, comparison with Mollie, percentages with their start | Owner | P19 |
 | `GET /people/requests`, `/points`, `/reviews` | Privacy requests, points per customer, reviews. View | Staff | P21 |
 | `GET /coupons`, `/coupons/:id` | Coupons | Owner | P21 |
-| `DELETE /coupons/:id` | Deletes a coupon that was never used | Owner | P21 |
 | `GET /requests`, `/requests/:id`, `POST /requests/:id/read` | Requests; opening one marks it as read, for staff and owner, without a question. View | Staff | P22 |
 | `GET /google/connect` | State of the connection with Google: each permission by itself, and the return address | Owner | P27 |
 | `GET /google/callback`, `/google/menu` | Return from Google; preview of the Google menu | Owner | P27 |

@@ -6,7 +6,7 @@ import { cn } from '~/lib/utils';
 import { Contents } from '../parts/contents';
 import { markSections } from '../parts/headings';
 import { isFilled } from '../parts/is-filled';
-import { READING_TEXT_MARK } from '../parts/reading-line';
+import { READING_TEXT_MARK } from '../parts/reading-mark';
 import { CONTENTS_LAYOUT } from '../plain/plain-view';
 import { PageText } from '../render-blocks';
 import type { PageContent, SearchParams } from '../types';

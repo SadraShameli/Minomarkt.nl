@@ -8,7 +8,7 @@ import { amountText } from '~/lib/dutch';
 
 const NO_POINTS = 'Je Mino Punten kunnen op dit moment niet worden ingewisseld.';
 const ONLY_FIRST_ORDER =
-    'De welkomstkorting geldt alleen voor je eerste online bestelling.';
+    'De welkomstkorting geldt alleen voor je eerste online bestelling. We hebben de code verwijderd; controleer het nieuwe totaal en bestel opnieuw.';
 
 function codeText(code: string): string {
     return `Kortingscode "${code}"`;
@@ -50,7 +50,7 @@ export function cartProblemText(problem: ShopProblem): string | null {
         case ProblemCode.LineGone:
             return 'Dit gerecht zit niet meer in je winkelmandje.';
         case ProblemCode.PackageGone:
-            return 'Dit pakket zit niet meer in je winkelmandje.';
+            return 'Dit pakket is niet meer beschikbaar.';
         case ProblemCode.TooManyItems:
             return `Maximaal ${problem.values.maximum} producten per bestelling. Elk gerecht in een pakket telt mee.`;
         case ProblemCode.TooManyOfDish:

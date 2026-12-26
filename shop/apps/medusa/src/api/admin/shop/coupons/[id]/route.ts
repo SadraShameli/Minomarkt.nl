@@ -52,7 +52,7 @@ export async function DELETE(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,
     response: MedusaResponse<SavedCoupon>,
 ): Promise<void> {
-    const person = await requireStaff(scope, auth, StaffAction.CouponStop);
+    const person = await requireStaff(scope, auth, StaffAction.CouponRemove);
     response.json(
         await startDeletingCoupon(
             scope,

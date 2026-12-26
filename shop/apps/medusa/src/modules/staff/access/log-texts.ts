@@ -13,6 +13,7 @@ export const ACTION_NAMES = {
     [StaffAction.TelegramConnect]: 'Telegram-verbinding vernieuwd',
     [StaffAction.CouponMake]: 'Kortingscode gemaakt of gewijzigd',
     [StaffAction.CouponStop]: 'Kortingscode gestopt',
+    [StaffAction.CouponRemove]: 'Kortingscode verwijderd',
     [StaffAction.RequestHandle]: 'Aanvraag behandeld',
     [StaffAction.PointsCorrect]: 'Punten gecorrigeerd',
     [StaffAction.OrderCancel]: 'Bestelling geannuleerd',

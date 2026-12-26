@@ -136,6 +136,8 @@ describe('an order that asked for an account', () => {
     it.each([
         ['has no mark', { wantsAccount: false }],
         ['is not received', { state: OrderState.WaitingForPayment }],
+        ['ended by a cancel', { state: OrderState.Cancelled }],
+        ['is being cancelled', { state: OrderState.CancelRequested }],
     ])('starts nothing when it %s', async (_situation, asked) => {
         const orderId = await makeOrder(asked);
         expect(await give(orderId)).toBe(false);

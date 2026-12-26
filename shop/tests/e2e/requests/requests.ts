@@ -13,18 +13,70 @@ const SHARED_LIMITS = [
     'admin_personal_data',
 ] as const;
 
-export async function forgetSharedLimits(): Promise<void> {
+const INVITATIONS = 'limit:newsletter_invite_total:';
+const INVITATIONS_PER_DAY = 100;
+const TURN = 'browser-tests:newsletter';
+const TURN_SECONDS = 120;
+const LOOK_AGAIN_MS = 500;
+
+async function withLocalRedis<Result>(
+    work: (redis: Bun.RedisClient) => Promise<Result>,
+): Promise<Result> {
     const redis = new Bun.RedisClient(
         `redis://127.0.0.1:${readSetting('REDIS_PORT')}`,
     );
     try {
+        return await work(redis);
+    } finally {
+        redis.close();
+    }
+}
+
+export function forgetSharedLimits(): Promise<void> {
+    return withLocalRedis(async (redis) => {
         for (const limit of SHARED_LIMITS) {
             const keys = await redis.keys(`limit:${limit}:*`);
             await Promise.all(keys.map((key) => redis.del(key)));
         }
-    } finally {
-        redis.close();
-    }
+    });
+}
+
+export function inNewsletterTurn(work: () => Promise<void>): Promise<void> {
+    return withLocalRedis(async (redis) => {
+        const mine = randomUUID();
+        await expect
+            .poll(
+                () => redis.set(TURN, mine, 'NX', 'EX', TURN_SECONDS),
+                {
+                    intervals: [LOOK_AGAIN_MS],
+                    timeout: TURN_SECONDS * 1000,
+                },
+            )
+            .toBe('OK');
+        try {
+            await work();
+        } finally {
+            if ((await redis.get(TURN)) === mine) {
+                await redis.del(TURN);
+            }
+        }
+    });
+}
+
+export function withFullDay(work: () => Promise<void>): Promise<void> {
+    return withLocalRedis(async (redis) => {
+        const [key] = await redis.keys(`${INVITATIONS}*`);
+        if (key === undefined) {
+            throw new Error('Send one invitation before the day is full');
+        }
+        const sent = (await redis.get(key)) ?? '0';
+        await redis.set(key, String(INVITATIONS_PER_DAY), 'KEEPTTL');
+        try {
+            await work();
+        } finally {
+            await redis.set(key, sent, 'KEEPTTL');
+        }
+    });
 }
 
 export async function openList(

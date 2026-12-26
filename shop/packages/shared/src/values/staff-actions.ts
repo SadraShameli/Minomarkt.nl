@@ -6,6 +6,7 @@ export const StaffAction = {
     TelegramConnect: 'telegram.connect',
     CouponMake: 'coupon.make',
     CouponStop: 'coupon.stop',
+    CouponRemove: 'coupon.remove',
     RequestHandle: 'request.handle',
     PointsCorrect: 'points.correct',
     OrderCancel: 'order.cancel',

@@ -163,18 +163,42 @@ export const shopPointsFailed = defineAlertMail({
     label: 'Mino Punten-boeking mislukt',
     startsOn: true,
     values: ALERT_VALUES[AlertKind.PointsFailed],
-    content: ({ booking, number, orderId }, shop) => ({
-        button: {
-            href: inDashboard(DashboardPage.Orders, shop, orderId),
-            text: 'Bestelling en puntensaldo controleren',
-        },
+    content: (values, shop) => ({
         facts: [
-            { label: 'Boeking', value: POINTS_BOOKING_NAMES[booking] },
+            {
+                label: 'Boeking',
+                value: POINTS_BOOKING_NAMES[values.booking],
+            },
         ],
-        paragraphs: [
-            `De punten van bestelling #${number} konden niet worden geboekt. Controleer de bestelling en het puntensaldo.`,
-        ],
-        title: `Mino Punten-boeking mislukt: bestelling #${number}`,
+        ...('number' in values
+            ? {
+                  button: {
+                      href: inDashboard(
+                          DashboardPage.Orders,
+                          shop,
+                          values.orderId,
+                      ),
+                      text: 'Bestelling en puntensaldo controleren',
+                  },
+                  paragraphs: [
+                      `De punten van bestelling #${values.number} konden niet worden geboekt. Controleer de bestelling en het puntensaldo.`,
+                  ],
+                  title: `Mino Punten-boeking mislukt: bestelling #${values.number}`,
+              }
+            : {
+                  button: {
+                      href: inDashboard(
+                          DashboardPage.Customers,
+                          shop,
+                          values.customerId,
+                      ),
+                      text: 'Puntensaldo van de klant controleren',
+                  },
+                  paragraphs: [
+                      'De punten van een klant konden niet worden geboekt. Controleer het puntensaldo.',
+                  ],
+                  title: 'Mino Punten-boeking mislukt bij een klant',
+              }),
     }),
     isStillUseful: always,
 });
@@ -384,6 +408,7 @@ export const shopSetupProblem = defineAlertMail({
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.DishNoVat],
         ALERT_VALUES[AlertKind.PreorderNoLimit],
+        ALERT_VALUES[AlertKind.PublishRefused],
         ALERT_VALUES[AlertKind.KeysUnreadable],
     ]),
     content: (values, shop) => ({

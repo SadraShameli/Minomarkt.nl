@@ -153,7 +153,7 @@ describe('the tax report', () => {
             'Btw-nummer': 'NL000000000B00',
         });
         expect(textOf(january, 'Controle')).toBe(
-            'Klopt: 1 bestellingen en 0 terugbetalingen.',
+            'Klopt: 1 bestelling en 0 terugbetalingen.',
         );
     });
 
@@ -179,7 +179,7 @@ describe('the tax report', () => {
             [1, '2027-02-03', 'Terugbetaling', 9, -1090, -90],
         ]);
         expect(textOf(february, 'Controle')).toContain(
-            '0 bestellingen en 1 terugbetalingen',
+            '0 bestellingen en 1 terugbetaling.',
         );
     });
 
@@ -210,7 +210,7 @@ describe('the tax report', () => {
             ...[50, 50, 0, 0, 0, 0, 0],
         ]);
         expect(textOf(cancelled, 'Controle')).toContain(
-            '1 bestellingen en 1 terugbetalingen',
+            '1 bestelling en 1 terugbetaling.',
         );
     });
 
@@ -270,11 +270,45 @@ describe('the tax report', () => {
         ]);
         expect(rowsOf(cheaper, 'Omzet per tarief').at(-1)?.[6]).toBe(1090);
         expect(textOf(cheaper, 'Controle')).toBe(
-            'Klopt: 1 bestellingen en 1 terugbetalingen.',
+            'Klopt: 1 bestelling en 1 terugbetaling.',
         );
         expect(figuresOf(cheaper, 'Bestellingen')).toMatchObject({
             'Waarvan na een goedkopere bestelling': 1,
         });
+    });
+
+    it('counts a difference whose order was sold in another month', async () => {
+        const february = await report(
+            [
+                {
+                    number: 1,
+                    dishes: [
+                        { name: 'Pizza', pieces: 1, cents: 1090, vatCents: 90 },
+                    ],
+                    online: [{ cents: 2300 }],
+                    refunds: [
+                        {
+                            cents: 1210,
+                            acceptedAt: '2027-02-01T10:00:00.000Z',
+                            purpose: RefundPurpose.Difference,
+                        },
+                    ],
+                    rows: [
+                        ...(PAID.rows ?? []),
+                        {
+                            kind: Change,
+                            cents: -1210,
+                            vatCents: -210,
+                            vatRate: 2100,
+                        },
+                    ],
+                },
+            ],
+            FEBRUARY,
+        );
+        expect(textOf(february, 'Controle')).toBe(
+            'Klopt: 0 bestellingen en 1 terugbetaling.',
+        );
     });
 
     it('is all zeros without orders', async () => {
@@ -412,6 +446,29 @@ describe('the check of the tax report', () => {
         [
             'a paid order that nobody picked up',
             { ...PAID, state: OrderState.NotPickedUp },
+        ],
+        [
+            'an order nobody picked up, with a difference on its way',
+            {
+                ...PAID,
+                state: OrderState.NotPickedUp,
+                refunds: [
+                    {
+                        cents: 1210,
+                        purpose: RefundPurpose.Difference,
+                        state: RefundState.Requested,
+                    },
+                ],
+                rows: [
+                    ...(PAID.rows ?? []),
+                    {
+                        kind: Change,
+                        cents: -1210,
+                        vatCents: -210,
+                        vatRate: 2100,
+                    },
+                ],
+            },
         ],
         [
             'an amount that the bank took back',
