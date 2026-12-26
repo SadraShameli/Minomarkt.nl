@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
+import type { ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey } from '@minomarkt/shared/shapes/basics';
 import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
 import {
@@ -23,26 +24,31 @@ const VIEW_COUNTS_FOR_IN_MS = 10 * 60_000;
 
 export type StaffActor = Extract<Actor, { kind: typeof ActorKind.Staff }>;
 
-interface EntryOf<Action extends LoggedAction> {
+interface EntryOf<Action extends LoggedAction, Details> {
     readonly action: Action;
     readonly channel: Channel;
-    readonly details: LogDetails<Action>;
+    readonly details: Details;
     readonly key: string;
     readonly person: Actor;
     readonly result: ActionResult;
     readonly subject: string | null;
 }
 
-export type LogEntry = {
-    [Action in LoggedAction]: EntryOf<Action>;
-}[LoggedAction];
+interface OnlyProblem {
+    readonly problem?: ProblemCode;
+}
 
-export type RefusedEntry = {
-    [Action in LoggedAction]: Pick<
-        EntryOf<Action>,
-        'action' | 'channel' | 'details' | 'subject'
-    >;
-}[LoggedAction];
+export type LogEntry =
+    | EntryOf<LoggedAction, OnlyProblem>
+    | {
+          [Action in LoggedAction]: EntryOf<Action, LogDetails<Action>>;
+      }[LoggedAction];
+
+type WithoutOutcome<Entry> = Entry extends LogEntry
+    ? Omit<Entry, 'key' | 'person' | 'result'>
+    : never;
+
+export type RefusedEntry = WithoutOutcome<LogEntry>;
 
 export function actorOf({
     id,
