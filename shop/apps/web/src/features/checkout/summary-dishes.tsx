@@ -10,6 +10,7 @@ import { Photo } from '~/components/photo/photo';
 import { Badge } from '~/components/ui/badge';
 import { unitOf } from '~/features/order';
 import { amountText } from '~/lib/dutch';
+import { cn } from '~/lib/utils';
 
 const PHOTO_SIZES = '(max-width: 50em) 48px, 56px';
 const NAME = 'text-18 font-bold wrap-break-word max-[349px]:text-[14px]';
@@ -37,14 +38,21 @@ function Choices({ choices }: Pick<CartLine, 'choices'>) {
 }
 
 function Dish({
+    className,
     isInPackage = false,
     line: { choices, name, photo, pieceCents, pieces, totalCents },
 }: {
+    readonly className?: string;
     readonly isInPackage?: boolean;
     readonly line: CartLine;
 }) {
     return (
-        <li className="grid grid-cols-[var(--spacing-size-56)_minmax(0,1fr)_auto] grid-rows-[repeat(3,auto)_1fr] gap-x-space-14 text-16 leading-[1.35]">
+        <li
+            className={cn(
+                'grid grid-cols-[var(--spacing-size-56)_minmax(0,1fr)_auto] grid-rows-[repeat(3,auto)_1fr] gap-x-space-14 text-16 leading-[1.35]',
+                className,
+            )}
+        >
             <div className="relative row-span-full grid size-size-56 place-items-center overflow-clip rounded-corner-14 bg-primary-100">
                 {photo === null ? (
                     <EmptyPlate className="h-auto w-3/4" />
@@ -76,7 +84,10 @@ function Package({
     readonly ordered: CartPackage;
 }) {
     return (
-        <li className="grid gap-space-16 border-t-2 border-current/22 pt-space-16 first:border-t-0 first:pt-0">
+        <li
+            className="grid gap-space-16 border-t-2 border-current/22 pt-space-16 first:border-t-0 first:pt-0"
+            data-slot="package"
+        >
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-space-14 gap-y-1.5">
                 <strong className={NAME}>
                     {pieces}× {name}
@@ -104,12 +115,19 @@ export function SummaryDishes({
 }) {
     return (
         <ul className="grid gap-space-16 pt-space-10 pb-2 min-[1001px]:max-h-[clamp(280px,calc(100svh-560px),560px)] min-[1001px]:overflow-x-hidden min-[1001px]:overflow-y-auto min-[1001px]:[scrollbar-color:currentcolor_transparent] min-[1001px]:[scrollbar-width:thin]">
-            {lines.map((line) => (
-                <Dish key={line.id} line={line} />
-            ))}
-            {packages.map((ordered) => (
-                <Package key={ordered.key} ordered={ordered} />
-            ))}
+            {[...lines, ...packages]
+                .toSorted((one, other) => one.position - other.position)
+                .map((entry) =>
+                    'lines' in entry ? (
+                        <Package key={entry.key} ordered={entry} />
+                    ) : (
+                        <Dish
+                            className="[[data-slot=package]+&]:border-t-2 [[data-slot=package]+&]:border-current/22 [[data-slot=package]+&]:pt-space-16"
+                            key={entry.id}
+                            line={entry}
+                        />
+                    ),
+                )}
         </ul>
     );
 }
