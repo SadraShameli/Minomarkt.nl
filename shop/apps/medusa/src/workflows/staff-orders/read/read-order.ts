@@ -20,7 +20,11 @@ import {
     type PointsRow,
     readOrderFacts,
 } from './order-facts.ts';
-import { orderAmounts, orderLines } from './order-lines.ts';
+import {
+    amountsOfRemovedLines,
+    orderAmounts,
+    orderLines,
+} from './order-lines.ts';
 import { methodOf, moneyForStaff } from './order-money.ts';
 import { refundChangedAt, refundTriedAgainAt } from './refund-moments.ts';
 
@@ -96,7 +100,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
         way: record.way_to_pay,
         method: methodOf(record, rows),
         lines,
-        amounts: orderAmounts(lines, {
+        amounts: orderAmounts(lines, amountsOfRemovedLines(facts), {
             spent: points?.spent ?? 0,
             earned: points?.earned || points?.expected || 0,
         }),

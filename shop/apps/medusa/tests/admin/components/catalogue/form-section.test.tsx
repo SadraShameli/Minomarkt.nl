@@ -112,6 +112,28 @@ describe('a form of the catalogue', () => {
     });
 });
 
+describe('a field that stands in a form more than once', () => {
+    it('takes its words from one name and its own hint', () => {
+        showWithShop(
+            <FormSection
+                isSaving={false}
+                onSave={() => Promise.resolve({ isSaved: false, wrong: [] })}
+                title="Keuzes"
+                values={{ own: { one: { stock: 3 } } }}
+            >
+                <NumberField
+                    hint="Twee vastgehouden"
+                    name="own.one.stock"
+                    textName="dish_choice.stock"
+                />
+            </FormSection>,
+            () => ({}),
+        );
+        expect(field('dish_choice.stock').value).toBe('3');
+        expect(screen.getByText('Twee vastgehouden')).toBeTruthy();
+    });
+});
+
 describe('wrongFieldsOf', () => {
     it('names the fields as the form does', () => {
         expect(
@@ -121,12 +143,16 @@ describe('wrongFieldsOf', () => {
                     fields: [
                         { fault: 'required', field: 'vat_class' },
                         { fault: 'invalid', field: 'change.details.unit' },
+                        { fault: 'invalid', field: 'term.address' },
+                        { fault: 'required', field: 'group.title' },
                     ],
                 },
             }),
         ).toEqual([
             { isEmpty: true, name: 'vat_class' },
             { isEmpty: false, name: 'details.unit' },
+            { isEmpty: false, name: 'address' },
+            { isEmpty: true, name: 'title' },
         ]);
         expect(wrongFieldsOf({ code: 'busy', values: {} })).toEqual([]);
         expect(wrongFieldsOf(null)).toEqual([]);

@@ -2,9 +2,11 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { PriceListStatus } from '@medusajs/framework/utils';
 import { subDays } from 'date-fns';
 
+import { doTogether } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { SystemService } from '../modules/system/service.ts';
+import { checkDishes } from '../workflows/catalogue/check-dish.ts';
 import {
     readOfferLists,
     readOffersInLists,
@@ -55,10 +57,17 @@ export async function tellTurnedOffers(
     return { dishes: dishIds.size, lists: turned.length };
 }
 
+export function watchDishes(scope: MedusaContainer): Promise<JobResult> {
+    return doTogether({
+        alerts: () => checkDishes(scope),
+        offers: () => tellTurnedOffers(scope),
+    });
+}
+
 const offers = defineJob({
     name: JOB,
     times: '*/15 * * * *',
-    work: (scope) => tellTurnedOffers(scope),
+    work: watchDishes,
 });
 
 export default offers;

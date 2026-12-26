@@ -3,6 +3,7 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 import type { HttpTypes } from '@medusajs/framework/types';
+import { ProductStatus } from '@medusajs/framework/utils';
 import {
     DELETE as deleteProduct,
     POST as updateProduct,
@@ -17,6 +18,7 @@ import {
 import { writeLog } from '../../../../modules/staff/access/log.ts';
 import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
 import {
+    forgetPlannedMoment,
     requireChangeableProduct,
     requireRemovableProduct,
     withSentence,
@@ -69,6 +71,9 @@ export async function POST(
         async (productId) => {
             await requireChangeableProduct(request.scope, productId, change);
             await updateProduct(request, response);
+            if (change.status === ProductStatus.PUBLISHED) {
+                await forgetPlannedMoment(request.scope, productId);
+            }
         },
     );
 }

@@ -23,11 +23,12 @@ import {
 } from '../../modules/staff/access/confirm.ts';
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
+import { findGoneOfDish, withoutGone } from './gone-parts.ts';
 import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish.ts';
 import { readEarlierVersion } from './read-version.ts';
 import { restoreDish } from './restore-dish.ts';
 import { restorePackage } from './restore-package.ts';
-import { Confirmed, ReadVersion } from './schemas.ts';
+import { type Confirmed, ReadVersion } from './schemas.ts';
 import {
     asStaff,
     type CatalogueAct,
@@ -46,11 +47,10 @@ export interface RestoredVersion extends RestoredParts {
     readonly productId: string;
 }
 
-export const RestoreVersionBody = z.union([
-    Confirmed,
-    z.strictObject({ version: ReadVersion }),
-]);
-export type RestoreVersionBody = z.infer<typeof RestoreVersionBody>;
+export const RestoreVersionBody = z.strictObject({ version: ReadVersion });
+export type RestoreVersionBody =
+    | Confirmed
+    | z.infer<typeof RestoreVersionBody>;
 
 const RestoreQuestion = z.object({
     earlierVersion: z.string(),
@@ -144,10 +144,13 @@ export async function startRestoring(
             await requireSubject(scope, productId, subject);
             if (
                 !('confirmation' in body) &&
-                subject === VersionSubject.Dish &&
+                content.subject === VersionSubject.Dish &&
                 asksAboutAllergens(
                     await readDishContent(scope, productId),
-                    content,
+                    withoutGone(
+                        content,
+                        await findGoneOfDish(scope, content),
+                    ),
                 )
             ) {
                 await askConfirmation(
