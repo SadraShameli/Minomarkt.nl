@@ -6,11 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AddressForm } from '~/features/account/addresses/address-form';
 
 const mocks = vi.hoisted(() => ({
+    keepDraft: vi.fn(),
     push: vi.fn(),
     refresh: vi.fn(),
     searchAddress: vi.fn(),
     showMessage: vi.fn(),
     submitAddress: vi.fn(),
+    takeDraft: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -29,7 +31,13 @@ vi.mock('~/features/account/addresses/actions', () => ({
     submitAddressWithoutScripts: vi.fn(),
 }));
 
+vi.mock('~/features/account/form-draft', () => ({
+    keepDraft: mocks.keepDraft,
+    takeDraft: mocks.takeDraft,
+}));
+
 const SEARCH_PAUSE = 350;
+const DRAFT_OWNER = { address: '/account/adres/?add=1', customerId: 'cus_1' };
 
 const input = (label: RegExp) => screen.getByLabelText<HTMLInputElement>(label);
 
@@ -51,13 +59,15 @@ beforeEach(() => {
         street: 'Voorbeeldstraat',
     });
     mocks.submitAddress.mockResolvedValue({ result: 'done' });
+    mocks.takeDraft.mockReturnValue(null);
+    vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
     render(<AddressForm address={null} owner="cus_1" />);
 });
 
 afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     vi.resetAllMocks();
-    window.sessionStorage.clear();
 });
 
 describe('AddressForm', () => {
@@ -138,5 +148,22 @@ describe('AddressForm', () => {
         });
         expect(input(/^Plaats/).value).toBe('Voorbeeldstad');
         expect(mocks.push).not.toHaveBeenCalled();
+    });
+
+    it('keeps what was typed for after signing in again', async () => {
+        mocks.submitAddress.mockResolvedValue({ result: 'signed-out' });
+        type(/^Postcode/, '1234AB');
+        type(/^Nummer/, '1');
+        type(/^Straat/, 'Voorbeeldstraat');
+        type(/^Plaats/, 'Voorbeeldstad');
+        fireEvent.click(screen.getByRole('button', { name: 'Adres opslaan' }));
+        await wait(0);
+
+        expect(mocks.takeDraft).toHaveBeenCalledWith(DRAFT_OWNER);
+        expect(mocks.keepDraft).toHaveBeenCalledWith(
+            DRAFT_OWNER,
+            expect.objectContaining({ city: 'Voorbeeldstad' }),
+        );
+        expect(window.location.reload).toHaveBeenCalledTimes(1);
     });
 });

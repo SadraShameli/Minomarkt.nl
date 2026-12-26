@@ -81,7 +81,10 @@ export function AddressForm({ address, owner }: AddressFormProps) {
         resolver: zodResolver(CheckedAddress),
     });
     const id = address?.id ?? null;
-    const draftName = `address:${id ?? 'new'}`;
+    const draftOwner = {
+        address: `${ADDRESSES}?${id === null ? 'add=1' : `edit=${id}`}`,
+        customerId: owner,
+    };
     const earlierFaults =
         earlier.answer?.result === AddressResult.Faults &&
         !form.formState.isSubmitted
@@ -89,9 +92,9 @@ export function AddressForm({ address, owner }: AddressFormProps) {
             : {};
 
     const takeEarlier = useEffectEvent(() => {
-        const draft = takeDraft(draftName, owner, AddressEntry);
-        if (draft !== null) {
-            form.reset(draft, { keepDefaultValues: true });
+        const draft = AddressEntry.safeParse(takeDraft(draftOwner));
+        if (draft.success) {
+            form.reset(draft.data, { keepDefaultValues: true });
         }
     });
 
@@ -112,7 +115,7 @@ export function AddressForm({ address, owner }: AddressFormProps) {
                 router.refresh();
             },
             onSignedOut: () => {
-                keepDraft(draftName, owner, form.getValues());
+                keepDraft(draftOwner, form.getValues());
             },
         });
         if (answer?.result === AddressResult.Faults) {
