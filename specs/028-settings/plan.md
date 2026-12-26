@@ -170,7 +170,7 @@ A change counts for new orders. An order keeps the value of a point of its own m
 
 ### Telegram and staff
 
-Chats are rows of `telegram_chat`, people are rows of `staff_member` and `staff_account`. The page saves them with the group `telegram` in one go.
+Chats are rows of `telegram_chat`, people are rows of `staff_member` and `staff_account`. People are saved on the page "Medewerkers". Chats have their own button next to the settings of the bots (`POST /admin/shop/telegram/chats`), so a wrong chat never holds back a new bot key.
 
 | Line | Label | Field | Kind and check | Start value |
 | --- | --- | --- | --- | --- |
