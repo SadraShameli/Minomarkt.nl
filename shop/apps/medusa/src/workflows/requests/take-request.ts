@@ -200,30 +200,33 @@ async function writeRequest(
     return showRequest(request);
 }
 
-export function saveRequest(
+export async function saveRequest(
     scope: MedusaContainer,
     { input, verdict: { box } }: SaveRequestInput,
 ): Promise<Taken> {
     const lock = SmallLock.requestSender(input.form, senderKeyOf(input));
-    return requestsOf(scope).underLock(lock, async (context) => {
+    const saved = await requestsOf(scope).underLock(lock, async (context) => {
         const sent: SentRequest = { box, input, sentAt: new Date() };
         const repeat = await findRepeat(scope, sent, context);
         if (repeat !== null) {
-            const { earlier, movesToInbox } = repeat;
-            return {
-                as: TakenAs.Repeat,
-                movedToInbox:
-                    movesToInbox && (await moveToInbox(scope, earlier.id)),
-                requestId: earlier.id,
-            };
+            return { as: TakenAs.Repeat, ...repeat } as const;
         }
         return (await isDropped(sent))
-            ? { as: TakenAs.Dropped }
-            : {
+            ? ({ as: TakenAs.Dropped } as const)
+            : ({
                   as: TakenAs.New,
                   request: await writeRequest(scope, sent, context),
-              };
+              } as const);
     });
+    if (saved.as !== TakenAs.Repeat) {
+        return saved;
+    }
+    const { earlier, movesToInbox } = saved;
+    return {
+        as: TakenAs.Repeat,
+        movedToInbox: movesToInbox && (await moveToInbox(scope, earlier.id)),
+        requestId: earlier.id,
+    };
 }
 
 const judgeRequestStep = createStep(
