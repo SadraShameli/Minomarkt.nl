@@ -72,6 +72,7 @@ import {
 } from './medusa-payments.ts';
 import { returnPayment } from './return-payment.ts';
 import { takeAgain } from './take-again.ts';
+import { isUnpaid } from './unpaid-order.ts';
 
 const BY_THE_SYSTEM = {
     actor: { kind: ActorKind.System },
@@ -180,6 +181,7 @@ const planSettle = createStep(
             attemptCents: attempt.amount_cents,
             payment,
             orderState: record.state,
+            hasSale: ledger.length > 0,
             openCents: money.openCents,
             reversedCents: rowsToSellAgain(ledger).reduce(
                 (sum, { netCents }) => sum + netCents,
@@ -254,6 +256,9 @@ const saveOutcome = createStep(
         );
         if (!attempt) {
             return throwProblem(ProblemCode.NotFound, {});
+        }
+        if (attempt.outcome === outcome) {
+            return new StepResponse<null, AttemptBefore | null>(null, null);
         }
         const session = (await readCollections(container, orderId))
             .flatMap(({ payment_sessions: sessions }) => sessions)
@@ -565,13 +570,31 @@ export async function settlePayment(
     return decision;
 }
 
+async function isUnfinished(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<boolean> {
+    const { state } = await readRecord(
+        scope.resolve<OrdersService>(ORDERS_MODULE),
+        orderId,
+    );
+    return (
+        isUnpaid(state) ||
+        (state === OrderState.CancelRequested &&
+            (await readLedger(scope, orderId)).length === 0)
+    );
+}
+
 export async function askMollie(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
+    const isWaiting = await isUnfinished(scope, orderId);
     const attempts = (await readAttempts(scope, orderId)).filter(
         (attempt) =>
-            attempt.mollie_id !== null && mayStillBePaid(attempt),
+            attempt.mollie_id !== null &&
+            (mayStillBePaid(attempt) ||
+                (isWaiting && attempt.outcome === PaymentOutcome.Booked)),
     );
     for (const { id } of attempts) {
         await settlePayment(scope, { orderId, paymentId: id });
