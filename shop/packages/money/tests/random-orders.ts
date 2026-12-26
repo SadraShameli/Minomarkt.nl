@@ -1,0 +1,227 @@
+import {
+    type AmountColumns,
+    Amounts,
+    type RateAmounts,
+} from '@minomarkt/shared/shapes/amounts';
+
+import {
+    type AmountsInput,
+    calculateAmounts,
+} from '../src/calculate-amounts.ts';
+import { changeAmounts, type ChangedLine } from '../src/change-amounts.ts';
+import {
+    subtractColumns,
+    subtractRows,
+    sumColumns,
+    sumPerRate,
+} from '../src/columns.ts';
+import { sum } from '../src/divide.ts';
+import { refundAmounts } from '../src/refund-amounts.ts';
+import { order, randomCart } from './examples.ts';
+import { afterChange, afterRefund, ordered, paid, refundOf } from './orders.ts';
+import type { Random } from './random.ts';
+
+type RandomOrder = {
+    input: AmountsInput;
+    amounts: Amounts;
+    lines: ChangedLine[];
+    ledger: RateAmounts[];
+};
+
+function check(isRight: boolean, rule: string, seen: unknown): void {
+    if (!isRight) {
+        throw new Error(`${rule}: ${JSON.stringify(seen)}`);
+    }
+}
+
+function checkNotBelowZero(columns: AmountColumns, rule: string): void {
+    check(
+        Object.values(subtractColumns(columns, sumColumns([]))).every(
+            (cents) => cents >= 0,
+        ),
+        rule,
+        columns,
+    );
+}
+
+function checkOrder({ amounts, lines, ledger }: RandomOrder): void {
+    const { rates, total, coupons, packages } = amounts;
+    check(Amounts.safeParse(amounts).success, 'shape', amounts);
+    check(
+        subtractRows(sumPerRate(amounts.lines), rates).length === 0,
+        'lines are the rates',
+        amounts,
+    );
+    check(
+        sum(coupons.map(({ cents }) => cents)) === total.couponCents,
+        'coupons add up',
+        amounts,
+    );
+    check(
+        sum(packages.map(({ savingCents }) => savingCents)) ===
+            total.packageCents,
+        'packages add up',
+        amounts,
+    );
+    for (const line of lines) {
+        const left = subtractColumns(line, line.refunded);
+        checkNotBelowZero(line, 'a line is not below zero');
+        checkNotBelowZero(line.refunded, 'a refund is not below zero');
+        checkNotBelowZero(left, 'what is left is not below zero');
+        check(left.vatCents <= left.netCents, 'VAT is inside net', line);
+        check(line.pieces >= line.refundedPieces, 'pieces', line);
+        check(
+            sum(line.coupons.map(({ cents }) => cents)) === line.couponCents,
+            'coupons of a line',
+            line,
+        );
+    }
+    const left = lines.map((line) => ({
+        part: line.part,
+        vatRate: line.vatRate,
+        ...subtractColumns(line, line.refunded),
+    }));
+    check(
+        subtractRows(ledger, left).every(
+            ({ netCents, vatCents }) => netCents === 0 && vatCents === 0,
+        ),
+        'the ledger is what is left',
+        { ledger, left },
+    );
+}
+
+function refundSome(before: RandomOrder, random: Random): RandomOrder {
+    const { lines } = before;
+    const left = sum(
+        lines.map((line) => line.netCents - line.refunded.netCents),
+    );
+    if (left === 0) {
+        return before;
+    }
+    const open = lines.filter((line) => line.pieces > line.refundedPieces);
+    const chosen = open[random(0, open.length - 1)];
+    const target =
+        random(0, 1) === 0 || chosen === undefined
+            ? ({ what: 'amount', amountCents: random(1, left) } as const)
+            : {
+                  what: 'lines' as const,
+                  lines: [{ lineId: chosen.lineId, pieces: 1 }],
+              };
+    const refund = refundAmounts(
+        refundOf(lines, {
+            target,
+            paymentsNewestFirst: [
+                paid(random(0, 900), 'second'),
+                paid(1_000_000, 'first'),
+            ],
+        }),
+    );
+    return {
+        ...before,
+        lines: afterRefund(lines, refund),
+        ledger: subtractRows(
+            [...before.ledger, ...refund.parts.flatMap(({ rows }) => rows)],
+            [],
+        ),
+    };
+}
+
+function changeSome(
+    before: RandomOrder,
+    random: Random,
+    newLineId: string,
+): RandomOrder {
+    const refundedPieces = (lineId: string): number =>
+        before.lines.find(
+            (line) => line.lineId === lineId && line.part === 'goods',
+        )?.refundedPieces ?? 0;
+    const onlyAdds = random(0, 2) === 0;
+    const kept = before.input.lines
+        .map((line) => ({
+            ...line,
+            pieces: Math.max(
+                refundedPieces(line.lineId),
+                line.pieces + (onlyAdds ? 0 : random(-2, 2)),
+            ),
+        }))
+        .filter(({ pieces }) => pieces > 0);
+    const added =
+        onlyAdds || kept.length === 0 || random(0, 1) === 0
+            ? [
+                  order('wine', random(1, 2), {
+                      lineId: newLineId,
+                      depositCents: 15,
+                  }),
+              ]
+            : [];
+    const input = { ...before.input, lines: [...kept, ...added] };
+    const { amounts, rows, differenceCents } = changeAmounts({
+        lines: before.lines,
+        packages: before.amounts.packages,
+        newOrder: input,
+    });
+    check(
+        differenceCents === sumColumns(rows).netCents,
+        'the rows are the difference',
+        rows,
+    );
+    const lines = afterChange(before.lines, amounts, [
+        ...before.input.lines,
+        ...input.lines,
+    ]);
+    const isNothingLeft = lines.every(
+        ({ part, netCents, refunded }) =>
+            part === 'deposit' || netCents === refunded.netCents,
+    );
+    check(
+        !onlyAdds ||
+            isNothingLeft ||
+            before.amounts.packages.every(
+                ({ key, savingCents }) =>
+                    (amounts.packages.find((saving) => saving.key === key)
+                        ?.savingCents ?? 0) >= savingCents,
+            ),
+        'a saving stays when only a dish is added',
+        { before: before.amounts, after: amounts },
+    );
+    return {
+        input,
+        amounts,
+        lines,
+        ledger: subtractRows([...before.ledger, ...rows], []),
+    };
+}
+
+export function checkRandomOrder(random: Random): void {
+    const input = randomCart(random);
+    const amounts = calculateAmounts(input);
+    let current: RandomOrder = {
+        input,
+        amounts,
+        lines: ordered(amounts, input.lines),
+        ledger: amounts.rates,
+    };
+    checkOrder(current);
+    for (const round of [1, 2, 3]) {
+        current = refundSome(current, random);
+        checkOrder(current);
+        current = changeSome(current, random, `new-${round}`);
+        checkOrder(current);
+    }
+    current = refundSome(current, random);
+    checkOrder(current);
+
+    const last = refundAmounts(refundOf(current.lines));
+    const ledger = subtractRows(
+        [...current.ledger, ...last.parts.flatMap(({ rows }) => rows)],
+        [],
+    );
+    check(
+        ledger.every(
+            ({ netCents, vatCents }) => netCents === 0 && vatCents === 0,
+        ) &&
+            (last.amountCents === 0 || ledger.length === 0),
+        'the ledger ends at zero',
+        ledger,
+    );
+}

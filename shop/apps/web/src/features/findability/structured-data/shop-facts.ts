@@ -4,13 +4,13 @@ import {
     SocialIcon,
     type SiteSettings,
 } from '@minomarkt/shared/shapes/site-settings';
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { GeoCoordinates, ImageObject, PostalAddress } from 'schema-dts';
 
 import type { PhotoView } from '~/server/photo';
 
 import { withoutEmpty } from './without-empty';
 
-export const SHOP_NAME = 'Mino Grill & Toast';
 export const STORE_NAME = 'Mino Markt';
 export const CURRENCY = 'EUR';
 export const COUNTRY = 'NL';
