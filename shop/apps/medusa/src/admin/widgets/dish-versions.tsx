@@ -1,0 +1,22 @@
+import { defineWidgetConfig } from '@medusajs/admin-sdk';
+import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
+import { useTranslation } from 'react-i18next';
+
+import { DishWidget } from '../components/catalogue/dish-widget.tsx';
+import { VersionList } from '../components/catalogue/version-list.tsx';
+
+export default function DishVersions({
+    data,
+}: DetailWidgetProps<AdminProduct>) {
+    const { t } = useTranslation('catalogue');
+    return (
+        <DishWidget product={data} title={t('versions.title')}>
+            {({ id }) => <VersionList productId={id} />}
+        </DishWidget>
+    );
+}
+
+export const config = defineWidgetConfig({
+    id: 'dish-versions',
+    zone: 'product.details',
+});

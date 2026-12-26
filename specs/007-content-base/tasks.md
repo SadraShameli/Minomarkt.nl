@@ -170,7 +170,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055, FR-070, Photos, Smaller copies of new photos, Menu item, "Quote, partner logo, question, article", All content
   - Waits for: P06-T019, P06-T020, P06-T021, P06-T023
   - Done when: each scenario has a test, also on a phone for the pages that visitors see
-- [ ] **P06-T026** Compare this part with its lines.
+- [x] **P06-T026** Compare this part with its lines.
   - Files: `specs/007-content-base/checklists/content.md`
   - Holds: every field in the inventory's "Fields per kind of content" that belongs here, next to the field in Payload; every word of FR-055 next to the screen and the part that has it
   - Lines: FR-055, FR-070, Photos, Smaller copies of new photos, Menu item, "Quote, partner logo, question, article", All content

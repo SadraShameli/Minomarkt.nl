@@ -66,7 +66,9 @@ function makeDetails(
         hidden: false,
         related_title: null,
         related_text: null,
+        related_address: null,
         related_button: null,
+        related_new_tab: false,
         extras: [],
         allergens_checked_by: null,
         allergens_checked_at: null,
@@ -146,6 +148,24 @@ describe('a dish', () => {
             makeDetails('pizza', { allergens_checked_at: LONG_AGO }),
         ];
         expect(readOne({ details })?.allergensChecked).toBe(true);
+    });
+
+    it('has a button of its own only with a text and a link', () => {
+        const button = {
+            related_address: '/menu/',
+            related_button: 'Bekijk het menu',
+            related_new_tab: true,
+        };
+        const read = (values: Parameters<typeof makeDetails>[1]) =>
+            readOne({ details: [makeDetails('pizza', values)] })
+                ?.relatedButton;
+        expect(read(button)).toEqual({
+            address: '/menu/',
+            opensNewTab: true,
+            text: 'Bekijk het menu',
+        });
+        expect(read({ ...button, related_address: null })).toBeNull();
+        expect(read({ ...button, related_button: null })).toBeNull();
     });
 
     it('keeps the normal price next to the offer', () => {

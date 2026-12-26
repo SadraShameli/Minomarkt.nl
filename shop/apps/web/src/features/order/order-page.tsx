@@ -2,6 +2,7 @@ import { FollowOrder } from './follow-order';
 import { type AskedOrder, privateAddress } from './order-address';
 import { OrderHidden, Unseen } from './order-hidden';
 import { isShown, readShownOrder } from './order-shown';
+import { readShopPages } from './shop-pages';
 
 export async function OrderPage({
     order,
@@ -24,6 +25,7 @@ export async function OrderPage({
                 <FollowOrder first={null} key={order?.number} order={order}>
                     <OrderHidden
                         address={order === null ? '' : privateAddress(order)}
+                        pages={await readShopPages()}
                         reason={answer}
                     />
                 </FollowOrder>

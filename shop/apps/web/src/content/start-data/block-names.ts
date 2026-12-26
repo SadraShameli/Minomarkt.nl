@@ -1,8 +1,14 @@
+import { SelectionMode } from '~/blocks/menu-book/menu-settings';
+
 import { dishes as inventedDishes } from '../../../../../infra/start-data/data/dishes';
+import type { ChoiceGroupKey } from '../../../../../infra/start-data/data/choices';
 import type {
     PageBlock,
     siteTexts,
 } from '../../../../../infra/start-data/data/pages';
+
+const COLUMN_GROUP: ChoiceGroupKey = 'bodem';
+const EXTRA_GROUP: ChoiceGroupKey = 'extra-beleg';
 
 type Values = Record<string, unknown>;
 
@@ -58,10 +64,28 @@ function menuBook({ categories, ...rest }: Block<'menu-book'>): Values {
     };
 }
 
+function menuBook({ categories, ...rest }: Block<'menu-book'>): Values {
+    return {
+        ...rest,
+        categories: categories.map(
+            ({ hasChoiceColumn, hasExtraChoices, ...shown }) => ({
+                ...shown,
+                columnGroup: hasChoiceColumn ? COLUMN_GROUP : null,
+                extraGroups: hasExtraChoices ? [EXTRA_GROUP] : [],
+            }),
+        ),
+        selectionMode: SelectionMode.Manual,
+    };
+}
+
 function named(block: PageBlock): Values {
     switch (block.block) {
         case 'accordion':
             return accordion(block);
+        case 'account-dashboard': {
+            const { text, title, ...rest } = block;
+            return { ...rest, heading: title, intro: text };
+        }
         case 'counter': {
             const { figures, ...rest } = block;
             return {
@@ -94,6 +118,8 @@ function named(block: PageBlock): Values {
             const { amount, ...rest } = block;
             return { ...rest, count: amount };
         }
+        case 'menu-book':
+            return menuBook(block);
         case 'menu-book':
             return menuBook(block);
         case 'product-overview': {

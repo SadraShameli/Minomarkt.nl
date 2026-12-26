@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 
 import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { payScreen } from '~/features/order/pay-screen';
+import { readShopPages } from '~/features/order/shop-pages';
 import { readSettings } from '~/server/shop';
 
 export const metadata: Metadata = {
@@ -14,9 +15,10 @@ export const metadata: Metadata = {
 export default async function PayExamplePage({
     params,
 }: PageProps<'/onderdelen/betalen/[place]'>) {
-    const [{ place }, settings] = await Promise.all([
+    const [{ place }, settings, pages] = await Promise.all([
         params,
         readSettings(),
+        readShopPages(),
     ]);
     const example = ORDER_EXAMPLES[Number(place)];
     if (
@@ -30,7 +32,7 @@ export default async function PayExamplePage({
     return (
         payScreen({
             order: { key: null, number: view.number },
-            privacyUrl: '/privacybeleid/',
+            pages,
             settings,
             view,
         }) ?? <p className="px-gutter py-panel">Hier is niets te betalen.</p>

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 
 import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { showOrder } from '~/features/order/order-shown';
+import { readShopPages } from '~/features/order/shop-pages';
 import { readSettings } from '~/server/shop';
 
 export const metadata: Metadata = {
@@ -15,9 +16,10 @@ export const metadata: Metadata = {
 export default async function OrderExamplePage({
     params,
 }: PageProps<'/onderdelen/bestelling/[place]'>) {
-    const [{ place }, settings] = await Promise.all([
+    const [{ place }, settings, pages] = await Promise.all([
         params,
         readSettings(),
+        readShopPages(),
     ]);
     const example = ORDER_EXAMPLES[Number(place)];
     if (
@@ -30,6 +32,7 @@ export default async function OrderExamplePage({
     const { content } = showOrder({
         isSignedIn: example.view.account,
         order: { key: null, number: example.view.number },
+        pages,
         settings,
         view: example.view,
     });

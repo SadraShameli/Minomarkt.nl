@@ -1,7 +1,9 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    CATALOGUE_KEY,
     fieldKeyOf,
     useCatalogueSave,
     wrongFieldsOf,
@@ -34,7 +36,7 @@ function DishForm() {
     return (
         <FormSection
             isSaving={isSaving}
-            onSave={(change) =>
+            onSave={(_, change) =>
                 save({
                     address: '/admin/shop/dishes/prod_1',
                     body: { change },
@@ -149,6 +151,113 @@ describe('fieldKeyOf', () => {
     });
 });
 
+describe('a form while the shop goes on', () => {
+    const answer = { number: 5, title: 'Soep' };
+
+    function StockForm() {
+        const queryClient = useQueryClient();
+        const { data } = useQuery({
+            queryFn: async () => ({ ...answer }),
+            queryKey: [...CATALOGUE_KEY, 'stock'],
+        });
+        const { isSaving, save } = useCatalogueSave();
+        return data ? (
+            <>
+                <FormSection
+                    isSaving={isSaving}
+                    onSave={(_, change) =>
+                        save({
+                            address: '/admin/shop/dishes/prod_1/stock',
+                            body: { change },
+                            title: 'Opslaan',
+                        })
+                    }
+                    title="Voorraad"
+                    values={data}
+                >
+                    <TextField name="title" />
+                    <NumberField name="number" />
+                </FormSection>
+                <button
+                    onClick={() =>
+                        void queryClient.invalidateQueries({
+                            queryKey: CATALOGUE_KEY,
+                        })
+                    }
+                    type="button"
+                >
+                    again
+                </button>
+            </>
+        ) : null;
+    }
+
+    const changesOf = (asked: ReturnType<typeof showWithShop>) =>
+        asked.map(({ body }) => body);
+
+    beforeEach(() => {
+        Object.assign(answer, { number: 5, title: 'Soep' });
+    });
+
+    it('starts from the answer of the server after a save', async () => {
+        const asked = showWithShop(<StockForm />, (_, { body }) => {
+            const { change } = JSON.parse(String(body));
+            Object.assign(answer, { number: 3 }, change);
+            return {};
+        });
+        await screen.findByText('Voorraad');
+        type('title', 'Pizza');
+        press('form.save');
+        await waitFor(() => expect(field('number').value).toBe('3'));
+        expect(field('title').value).toBe('Pizza');
+        expect(screen.queryByRole('button', { name: 'form.save' })).toBeNull();
+        type('title', 'Taart');
+        press('form.save');
+        await waitFor(() => expect(asked).toHaveLength(2));
+        expect(changesOf(asked)).toEqual([
+            { change: { title: 'Pizza' } },
+            { change: { title: 'Taart' } },
+        ]);
+    });
+
+    it('keeps typed text and its save bar when fresh values come', async () => {
+        const asked = showWithShop(<StockForm />, () => ({}));
+        await screen.findByText('Voorraad');
+        type('title', 'Halverwege');
+        Object.assign(answer, { number: 2 });
+        press('again');
+        await waitFor(() => expect(field('number').value).toBe('2'));
+        expect(field('title').value).toBe('Halverwege');
+        press('form.save');
+        await waitFor(() => expect(asked).toHaveLength(1));
+        expect(changesOf(asked)).toEqual([
+            { change: { title: 'Halverwege' } },
+        ]);
+    });
+});
+
+describe('a field that stands in a form more than once', () => {
+    it('takes its words from one name and its own hint', () => {
+        showWithShop(
+            <FormSection
+                isSaving={false}
+                onSave={() => Promise.resolve({ isSaved: false, wrong: [] })}
+                title="Keuzes"
+                values={{ own: { one: { stock: 3 } } }}
+            >
+                <NumberField
+                    hint="Twee vastgehouden"
+                    name="own.one.stock"
+                    textName="dish_choice.stock"
+                />
+            </FormSection>,
+            () => ({}),
+        );
+        expect(field('dish_choice.stock').value).toBe('3');
+        expect(screen.getByText('Twee vastgehouden')).toBeTruthy();
+    });
+});
+
 describe('wrongFieldsOf', () => {
     it('names the fields as the form does', () => {
         expect(
@@ -159,6 +268,8 @@ describe('wrongFieldsOf', () => {
                         { fault: 'required', field: 'vat_class' },
                         { fault: 'invalid', field: 'change.details.unit' },
                         { fault: 'required', field: 'group.choices.0.label' },
+                        { fault: 'invalid', field: 'term.address' },
+                        { fault: 'required', field: 'group.title' },
                     ],
                 },
             }),
@@ -166,6 +277,8 @@ describe('wrongFieldsOf', () => {
             { isEmpty: true, name: 'vat_class' },
             { isEmpty: false, name: 'details.unit' },
             { isEmpty: true, name: 'choices.0.label' },
+            { isEmpty: false, name: 'address' },
+            { isEmpty: true, name: 'title' },
         ]);
         expect(wrongFieldsOf({ code: 'busy', values: {} })).toEqual([]);
         expect(wrongFieldsOf(null)).toEqual([]);

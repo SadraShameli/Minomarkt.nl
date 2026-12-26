@@ -286,21 +286,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Joining and checking
 
-- [ ] **P23-T034 Titles and data for Google on these pages**
+- [x] **P23-T034 Titles and data for Google on these pages**
   - Files: `apps/web/src/app/(site)/page.tsx`, `apps/web/src/app/(site)/[...path]/page.tsx`, `apps/web/src/app/(site)/kennisbank/[article]/page.tsx`
   - Does: calls the functions of P25 in each route: title, description, social picture, breadcrumb, structured data for page, article and questions
   - Lines: `FR-057`
   - Waits for: P23-T012, P23-T027, P25-T009, P25-T010, P25-T013
   - Done when: each route gives its content to P25 and has no title or data of its own
 
-- [ ] **P23-T035 Speed of these pages**
+- [x] **P23-T035 Speed of these pages**
   - Files: `apps/web/src/views/home/home-view.tsx`, `apps/web/src/views/article/article-view.tsx`, `apps/web/src/views/index.ts`
   - Does: one scroll value for all that follows the scroll, first photo first, movement scripts only on the pages that use them, no shift when fonts, status or prices arrive
   - Lines: `FR-057`
   - Waits for: P23-T016, P23-T028, P23-T029, P23-T034
   - Done when: reading the code, the home page sends no script for parts below the first screen before they are near; SC-005 is measured in the final round
 
-- [ ] **P23-T036 [P] Browser test of all pages**
+- [x] **P23-T036 [P] Browser test of all pages**
   - Files: `tests/e2e/pages-of-the-site/all-pages.spec.ts`, `look.spec.ts`
   - Does: each page type on phone and computer: opens, no error, one `h1`, every link inside the shop works, accessibility tool of P05; pictures at 390 and 1280 pixels, ready to lie next to the current shop
   - Lines: `FR-057`, `SC-007`, `Pages`

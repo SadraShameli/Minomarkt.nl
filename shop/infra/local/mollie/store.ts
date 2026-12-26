@@ -116,7 +116,7 @@ const keptAnswerSchema = z.object({
     key: z.string(),
     request: z.string(),
     status: z.int(),
-    body: z.unknown(),
+    body: z.unknown().optional(),
     at: moment,
 });
 export type KeptAnswer = Readonly<z.infer<typeof keptAnswerSchema>>;

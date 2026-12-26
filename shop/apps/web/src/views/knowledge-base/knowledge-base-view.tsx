@@ -4,13 +4,12 @@ import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { BreadcrumbKind } from '~/features/findability';
 
 import { Words } from '../parts/block-values';
 import { openingOf } from '../parts/opening-of';
 import { firstBlock, otherBlocks } from '../parts/page-blocks';
 import { PanelTitle } from '../parts/panel-title';
-import { readTrail } from '../parts/read-trail';
+import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
 import { Rest } from '../parts/rest';
 import type { ViewProps } from '../types';
 import { ArticleList } from './article-list';
@@ -26,15 +25,11 @@ const LINK =
     'mt-4 desktop:relative desktop:mt-10 desktop:flex desktop:w-fit desktop:[:has([data-slot=pagination])+&]:-mt-[46px]';
 
 export async function KnowledgeBaseView({ page, searchParams }: ViewProps) {
-    const { address, blocks, title } = page;
+    const { address, blocks } = page;
     const hero = firstBlock(blocks, 'shop-hero');
     const articles = firstBlock(blocks, 'knowledge-base');
     const opening = openingOf(hero, page);
-    const trail = await readTrail({
-        above: [],
-        current: { address, name: title },
-        kind: BreadcrumbKind.Page,
-    });
+    const trail = trailOf(await readPageBreadcrumb(page));
 
     return (
         <Panels>
