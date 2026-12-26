@@ -9,7 +9,11 @@ import { Enter } from '~/components/motion/enter';
 import { PhotoOpens } from '~/components/motion/photo-opens';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { type OrderAround, orderState } from '~/features/order';
+import {
+    differenceText,
+    type OrderAround,
+    orderState,
+} from '~/features/order';
 import { amountText, dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
@@ -183,6 +187,7 @@ function Progress({ around, order }: OrderCardProps) {
 
 export function OrderCard({ around, order }: OrderCardProps) {
     const { amounts, number, placedAt } = order;
+    const difference = differenceText(order);
     const isOpen = isInHand(order);
 
     return (
@@ -223,6 +228,9 @@ export function OrderCard({ around, order }: OrderCardProps) {
                     />
                 </p>
                 <StateLine around={around} order={order} />
+                {difference !== null && (
+                    <p className={cn(DETAILS, 'font-bold')}>{difference}</p>
+                )}
             </div>
             <p
                 className={cn(
