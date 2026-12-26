@@ -134,7 +134,7 @@ test.describe('without scripts', () => {
         await expect(link).not.toHaveAttribute('aria-expanded');
         await link.click();
         await expect(page).toHaveURL(/\/\?s=$/);
-        await expect(page.locator('main input[name=s]')).toBeVisible();
+        await expect(page.locator('main input[name=s][type=search]')).toBeVisible();
     });
 
     test('a main item goes to its page', async ({ page }) => {
