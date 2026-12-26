@@ -36,7 +36,7 @@ const listener = listen(
                 key: `account:${MessageKind.StaffEmailConfirm}:${request}`,
                 kind: MessageKind.StaffEmailConfirm,
                 subject: { id: staff.id, type: 'staff_member' },
-                to: { email: asked.entity_id },
+                receiver: asked.entity_id,
                 values: {
                     address: `/verify?${new URLSearchParams({ code: asked.code })}`,
                     expiresAt: asked.expires_at.toISOString(),

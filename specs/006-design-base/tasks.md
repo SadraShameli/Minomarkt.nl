@@ -176,7 +176,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the openings of Winkel (framed), Contact (plain), Catering (split) and Menu (collage) can be made from these parts with the same look
   - Tests: `page-title.test.ts`: longest word, size step, amount at the end, words with a hyphen
 
-- [ ] **P05-T020 [P] Rows and steps**
+- [x] **P05-T020 [P] Rows and steps**
   - Files: `apps/web/src/components/page/moving-row.tsx`, `step-buttons.tsx`, `step-list.tsx`, `category-cards.tsx`, `apps/web/src/app/(site)/onderdelen/examples/rows.tsx`
   - Does: a row on Embla that starts and stops at a card, hides its buttons when all fits and brings a focused card into view; the list of steps; the category cards, with the photo given as a ready element
   - Lines: `SC-013`
@@ -192,7 +192,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a list of today (articles) can be made with the same look; choices that give nothing are off
   - Tests: `pager.test.ts`: which numbers and gaps show for 1, 7 and 30 pages on both screens; `tests/e2e/design-base/lists.spec.ts`: every row of the table "Lists"
 
-- [ ] **P05-T022 [P] Hours and contact**
+- [x] **P05-T022 [P] Hours and contact**
   - Files: `apps/web/src/components/page/opening-hours.tsx`, `opening-status.tsx`, `opening-text.ts`, `contact-details.tsx`, `apps/web/src/app/(site)/onderdelen/examples/hours.tsx`
   - Does: the table with equal days joined and today marked, the status that follows the clock each minute with days that differ, its text through `unbroken`, and the list of contact details with the phone number in groups of 3, 3 and 4 numbers; all from typed values
   - Lines: `SC-013`

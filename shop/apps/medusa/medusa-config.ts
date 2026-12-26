@@ -136,6 +136,17 @@ module.exports = utils.defineConfig({
                 ],
             },
         },
+        {
+            resolve: '@medusajs/medusa/analytics',
+            options: {
+                providers: [
+                    {
+                        resolve: './src/modules/google-analytics',
+                        id: 'google-analytics',
+                    },
+                ],
+            },
+        },
         ...own.shopModules,
     ],
 });
