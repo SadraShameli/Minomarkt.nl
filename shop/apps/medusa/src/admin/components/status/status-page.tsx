@@ -10,6 +10,7 @@ import { Jobs } from './jobs.tsx';
 import { Alerts, FailedMessages, MessageCounts } from './messages.tsx';
 import { Printers } from './printers.tsx';
 import { type ShopStatus, useShopStatus } from './read-status.ts';
+import { Speed } from './speed.tsx';
 import { Telegram } from './telegram.tsx';
 
 function Failed({
@@ -73,6 +74,7 @@ export function StatusPage() {
             <Block name="backup" part={status.backup}>
                 {(backup) => <Copies backup={backup} />}
             </Block>
+            <Speed />
             <SystemActions />
         </div>
     );

@@ -166,6 +166,28 @@ Who shows designs calls `screens` while rendering, and renders `MeasuredScreens`
 | `data-fit-column`, `data-fit-own` | A column that shares its size with the others, and a box with its own size |
 | `data-kit-panel` | On a dark panel: the colours of dark ground |
 
+In a class, `--kit-unit` is one pixel times the scale and `--kit-fit-unit` is that times the fit, so today's `fit(14px)` is `gap-[calc(14*var(--kit-fit-unit))]` and `scaled(3px)` is `calc(3*var(--kit-unit))`. Letters never go below `--kit-letter-min`, names below `--kit-name-min`, headings below `--kit-heading-min`: `text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))]`. In `cn`, a line height stands behind the letter size, else it is dropped.
+
+### Parts of `kit/items/`
+
+All come from `kit/items/index.ts`. `items` are `MenuItem`s of the `MenuIndex`; a prop with `?` may stay away.
+
+| Part | Props | Shows |
+| --- | --- | --- |
+| `ItemList` | `items`, `columns?`, `isLarge?`, `fillsColumn?` | Dishes with dots, price and text. `columns` are names of sizes: a price below each. `fillsColumn` spreads them over the height |
+| `GroupedItems` | `items` | The same, in groups per set of sizes, each with its heading |
+| `CategoryGroups` | `menu`, `categoryIds`, `excluded`, `hiddenName?`, `isLarge?`, `afterFirst?` | Categories below each other, each with its name, sizes and dishes. `hiddenName`: the category whose name already is the title. `afterFirst`: comes below the first one |
+| `SizeHeader` | `columns`, `children?`, `hasLine?` | Names of the sizes on the right, with a title or legend on the left |
+| `SectionTitle` | `title`, `aside?`, `intro?`, `hasLine?`, `staysOnLine?` | Title of a part. `staysOnLine` makes the letters smaller in place of breaking the line |
+| `Subtitle` | `text` | Line below the title of a sheet; nothing without a text |
+| `Facts` | `facts`, `isInline?` | "Stijl", "Bodemsaus" with their answers, from `menu.facts()` |
+| `FactValues` | `values` | Only the answers, with a dot between them |
+| `ChipList` | `title`, `names`, `isInline?` | Names in small frames, such as the glazes |
+| `Legend` | `isFoot?` | Leaf and pepper with their words |
+| `ItemName`, `SidePrice`, `PriceText` | `item`, `item`, `price` | Name with its marks; "met rijst + €1"; price with an old price and the deposit |
+
+A design that gives a part inside the kit a rule of its own, as the tri-fold does, aims at its `data-slot`: `category-groups`, `category-group`, `category-name`, `sizes`, `sizes-start`, `size`, `item-group`, `item`, `item-text`, `side-price`, `facts`. For example `[&_[data-slot=sizes]]:items-baseline`.
+
 `kit/items/` has the leaf and the pepper; `kit/icons.tsx` has the other icons.
 
 ### What the live page shows

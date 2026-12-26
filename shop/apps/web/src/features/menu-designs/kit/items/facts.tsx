@@ -77,6 +77,7 @@ export function Facts({
                     ? 'flex gap-[calc(14*var(--kit-fit-unit))]'
                     : 'mt-auto grid grid-cols-[auto_1fr] gap-x-[calc(20*var(--kit-fit-unit))] gap-y-[calc(14*var(--kit-fit-unit))] rounded-[calc(24*var(--kit-fit-unit))] bg-kit-tint px-[calc(32*var(--kit-fit-unit))] py-[calc(26*var(--kit-fit-unit))]',
             )}
+            data-slot="facts"
         >
             {shown.map(({ label, values }) => (
                 <Fragment key={label}>
@@ -85,10 +86,9 @@ export function Facts({
                     </span>
                     <span
                         className={cn(
-                            'leading-[1.3]',
                             isInline
-                                ? 'text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-semibold text-kit-quiet'
-                                : 'text-[length:max(var(--kit-letter-min),calc(26*var(--kit-fit-unit)))] font-medium text-kit-ink',
+                                ? 'text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] leading-[1.3] font-semibold text-kit-quiet'
+                                : 'text-[length:max(var(--kit-letter-min),calc(26*var(--kit-fit-unit)))] leading-[1.3] font-medium text-kit-ink',
                         )}
                     >
                         <FactValues values={inOneLine(values)} />

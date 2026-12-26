@@ -205,14 +205,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Panels with categories and dishes; "Lees meer over Pizza"; "Tijdelijk niet beschikbaar"; a button per price that opens the window with that size, "Bestel Kapsalon" for screen readers. Guide on top, list beside it on a computer, "Hele kaart" as a Sheet with counts. Links land on the category under the header, set the address and move the focus to the title. A dish name opened in a new tab goes to its page.
   - **Done when**: Story 4, scenarios 1, 2 and 4, can be followed on the local shop.
 
-- [ ] **P11-T028** [P] Search and labels on the menu card
+- [x] **P11-T028** [P] Search and labels on the menu card
   - **Files**: `shop/apps/web/src/features/menu/card/menu-filter.tsx`, `shop/apps/web/src/features/menu/card/menu-filter-state.ts`, `shop/apps/web/src/features/menu/card/menu-filter-state.test.ts`
   - **Lines**: FR-001
   - **Waits for**: P11-T026, P15-T008
   - **Does**: Word and the two label buttons, `_menu_search` and `_menu_labels` in the address. Dishes, empty categories and guide links go with a soft fade: out in 0.16 and in within 0.34 seconds, with the scroll place kept. "1 gerecht", "12 gerechten", "Wis zoekwoord", "Wis filters", "Geen gerechten gevonden". When search fails: "Zoeken lukt nu even niet. Probeer het zo opnieuw." and the whole card stays.
   - **Done when**: Back button and a shared address give the same view, and a click on a hidden category clears the filter first.
 
-- [ ] **P11-T029** Door of the menu card
+- [x] **P11-T029** Door of the menu card
   - **Files**: `shop/apps/web/src/features/menu/card/index.ts`
   - **Lines**: FR-001
   - **Waits for**: P11-T027, P11-T028

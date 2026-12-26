@@ -38,7 +38,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Correcting an account
 
-- [ ] **P21-T006** Correcting name, phone, email address and address book (add, change, delete, default), making an account for a guest, password link, signing out everywhere, disconnecting Google
+- [x] **P21-T006** Correcting name, phone, email address and address book (add, change, delete, default), making an account for a guest, password link, signing out everywhere, disconnecting Google
   - Files: `shop/apps/medusa/src/workflows/customers/correct-customer.ts`, `shop/apps/medusa/src/workflows/customers/send-password-link.ts`, `shop/apps/medusa/src/workflows/customers/sign-out-everywhere.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/password-link/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/sign-out/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/addresses/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/addresses/[address]/route.ts`, `shop/apps/medusa/src/workflows/customers/correct-customer.test.ts`
   - Lines: Correct an account or send a password link; FR-036
   - Waits for: P02-T001 to T011; P03-T003, T005; P04-T002; P14-T003, T008, T009
