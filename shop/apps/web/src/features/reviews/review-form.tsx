@@ -16,6 +16,7 @@ import type * as z from 'zod';
 import { ReviewDone } from '~/components/drawings/review-done';
 import { Icon, IconName } from '~/components/icons';
 import { showMessage } from '~/components/messages/messages';
+import { Enter } from '~/components/motion/enter';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import {
@@ -145,7 +146,7 @@ function StarChoice({
                         key={star}
                     >
                         <RadioGroupItem
-                            className="absolute inset-0 aspect-auto size-full cursor-pointer opacity-0"
+                            className="absolute inset-0 aspect-auto size-full cursor-pointer opacity-0 after:hidden"
                             value={star}
                         />
                         <Icon
@@ -196,11 +197,15 @@ function Thanks() {
                 role="status"
                 tabIndex={-1}
             >
-                <ReviewDone className="mb-space-24 h-[94px] w-auto desktop:h-[140px]" />
-                <p className="mt-space-12 text-[16px] leading-[1.4] desktop:text-[20px]">
-                    Bedankt voor je beoordeling! We controleren elke beoordeling
-                    voordat deze online komt.
-                </p>
+                <Enter effect="drawing">
+                    <ReviewDone className="mb-space-24 h-[94px] w-auto desktop:h-[140px]" />
+                </Enter>
+                <Enter effect="rise">
+                    <p className="mt-space-12 text-[16px] leading-[1.4] desktop:text-[20px]">
+                        Bedankt voor je beoordeling! We controleren elke
+                        beoordeling voordat deze online komt.
+                    </p>
+                </Enter>
             </div>
         </Card>
     );
