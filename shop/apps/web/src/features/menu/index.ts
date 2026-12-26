@@ -24,7 +24,6 @@ export { DishLabels, LabelPlace, PhotoLabels } from './dish-labels';
 export { conflictTitle, DishAllergens, DishNotices } from './dish-notices';
 export { DishPhoto } from './dish-photo';
 export {
-    amountText,
     depositText,
     DishPrice,
     type PricedDish,

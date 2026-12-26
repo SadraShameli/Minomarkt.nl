@@ -45,7 +45,7 @@ it('shows each entry with its value and the balance below', () => {
     const redeemed = screen.getByRole('row', { name: /Ingewisseld/ });
     expect(within(redeemed).getByText('9 januari 2027')).toBeDefined();
     expect(within(redeemed).getByText('–50')).toBeDefined();
-    expect(within(redeemed).getByText('–€\u00A02,50')).toBeDefined();
+    expect(within(redeemed).getByText('–€2,50')).toBeDefined();
     const total = screen.getByRole('row', { name: /Saldo/ });
     expect(within(total).getByText('24')).toBeDefined();
 });

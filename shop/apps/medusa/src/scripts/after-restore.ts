@@ -1,4 +1,5 @@
 import type { ExecArgs } from '@medusajs/framework/types';
+import { amountText } from '@minomarkt/shared/amounts';
 import { z } from 'zod';
 
 import {
@@ -9,11 +10,6 @@ import {
 const WORD = 'restored=';
 const USE = `Use: restored=<the moment that was put back, such as 2027-01-09T21:30:00+01:00> confirm
 For the newest copy: the last moment at which the shop still worked. Earlier does no harm.`;
-
-const euros = new Intl.NumberFormat('nl-NL', {
-    currency: 'EUR',
-    style: 'currency',
-});
 
 export function readRestoredAt(args: readonly string[], now: Date): string {
     const [word = '', confirmed, ...more] = args;
@@ -50,7 +46,7 @@ export default async function runAfterRestore({
     console.table(
         missing.map(({ amountCents, createdAt, description, id, status }) => ({
             payment: id,
-            amount: euros.format(amountCents / 100),
+            amount: amountText(amountCents),
             made: createdAt,
             description,
             state: status,

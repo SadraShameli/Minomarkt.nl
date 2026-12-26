@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -5,7 +6,6 @@ import {
     offerAmount,
     welcomeState,
 } from '~/features/cart/welcome/welcome-state';
-import { amountText } from '~/lib/dutch';
 
 const FIRST = 'Geldt voor je eerste online bestelling bij Mino.';
 const LAST =

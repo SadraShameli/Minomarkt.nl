@@ -4,8 +4,9 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { InlineTip, Text } from '@medusajs/ui';
-import { amountText, pickupText } from '@minomarkt/emails/lib/dutch';
+import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { attentionText } from '@minomarkt/emails/lib/order-texts';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { useState } from 'react';

@@ -1,8 +1,8 @@
 import { Badge, Button, Text } from '@medusajs/ui';
+import { amountText } from '@minomarkt/shared/amounts';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { useTranslation } from 'react-i18next';
 
-import { euroText } from '../customers/texts.ts';
 import { type ChoiceValues, LONGEST_LINE } from './choice-group-values.ts';
 import {
     CustomField,
@@ -40,7 +40,7 @@ export function ChoiceLine({ choice, isOpen, onToggle }: ChoiceLineProps) {
                 </Badge>
             )}
             {choice.price_cents !== null && choice.price_cents > 0 && (
-                <Text size="small">{euroText(choice.price_cents)}</Text>
+                <Text size="small">{amountText(choice.price_cents)}</Text>
             )}
             <Button
                 aria-expanded={isOpen}

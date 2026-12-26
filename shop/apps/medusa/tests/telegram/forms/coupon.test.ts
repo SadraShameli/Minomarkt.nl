@@ -32,7 +32,7 @@ const ANSWERS = {
     times: null,
 };
 const found: CouponForStaff = {
-    conditions: ['Minimaal bestelbedrag: € 15,00.', 'Niet met aanbiedingen.'],
+    conditions: ['Minimaal bestelbedrag: €15,00.', 'Niet met aanbiedingen.'],
     coupon: couponOf(ANSWERS),
     discount: '12,5%',
     id: 'promo_1',

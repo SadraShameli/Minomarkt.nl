@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -8,7 +9,7 @@ import {
     KeyFault,
     SentBackCause,
 } from './alerts.ts';
-import { amountText, dateText, dayText, momentText } from './dutch.ts';
+import { dateText, dayText, momentText } from './dutch.ts';
 import {
     BACKUP_PART_NAMES,
     KEY_FAULT_TEXTS,
@@ -120,7 +121,7 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
                 title: `Controleer de betaling van bestelling #${values.number}`,
                 paragraphs: [
                     values.received
-                        ? `Er kwam een betaling binnen voor bestelling #${values.number} die niet vanzelf past. Verwacht: ${amountText(values.expectedCents)}. Ontvangen: ${amountText(values.received.amountCents, values.received.currency)}.`
+                        ? `Er kwam een betaling binnen voor bestelling #${values.number} die niet vanzelf past. Verwacht: ${amountText(values.expectedCents)}. Ontvangen: ${amountText(values.received.amountCents, values.received)}.`
                         : `Mollie geeft geen antwoord over de betaling van ${amountText(values.expectedCents)} voor bestelling #${values.number}.`,
                     values.received
                         ? 'Er is niets geboekt. Controleer de betaling bij Mollie en bel de klant.'

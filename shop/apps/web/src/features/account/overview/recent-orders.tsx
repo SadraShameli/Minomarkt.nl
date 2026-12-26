@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import Link from 'next/link';
 
@@ -9,7 +10,6 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
 import { differenceText, type OrderAround } from '~/features/order';
-import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { shortDateText } from '../dates';

@@ -1,12 +1,12 @@
 import { Button, Text } from '@medusajs/ui';
 import { packageSaving } from '@minomarkt/money';
+import { amountText } from '@minomarkt/shared/amounts';
 import { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { euroText } from '../customers/texts.ts';
 import { ChoiceField, NumberField } from './form-fields.tsx';
 import { PackageItems, useDishesPrice } from './package-client.ts';
 
@@ -61,7 +61,7 @@ function Amounts({ dishesCents, price }: AmountsProps) {
                         <dt>{t(`packages.price.${name}`)}</dt>
                     </Text>
                     <Text asChild size="small" weight="plus">
-                        <dd>{euroText(cents)}</dd>
+                        <dd>{amountText(cents)}</dd>
                     </Text>
                 </div>
             ))}

@@ -1,11 +1,10 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import {
     CouponMoment,
     ProblemCode,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
-
-import { amountText } from '~/lib/dutch';
 
 export const NO_POINTS =
     'Je Mino Punten kunnen op dit moment niet worden ingewisseld.';

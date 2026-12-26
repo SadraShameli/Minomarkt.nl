@@ -1,4 +1,4 @@
-import { toEuros } from '@minomarkt/money';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
@@ -34,11 +34,6 @@ const UNIT_TEXTS: Readonly<Record<DishUnit, string>> = {
     [DishUnit.Kilo]: 'per kilo',
     [DishUnit.Piece]: 'per stuk',
 };
-
-const euroFormat = new Intl.NumberFormat('nl-NL', {
-    currency: 'EUR',
-    style: 'currency',
-});
 
 const priceVariants = cva('tabular-nums', {
     variants: {
@@ -78,10 +73,6 @@ const noteVariants = cva('', {
         },
     },
 });
-
-export function amountText(cents: Cents): string {
-    return euroFormat.format(Number(toEuros(cents)));
-}
 
 export function priceNow({
     offer,

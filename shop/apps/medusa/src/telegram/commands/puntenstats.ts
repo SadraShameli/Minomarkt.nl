@@ -5,8 +5,8 @@ import {
     shortDayText,
     Sign,
 } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import { valueText } from '@minomarkt/emails/lib/report-value';
+import { amountText } from '@minomarkt/shared/amounts';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { Role } from '@minomarkt/shared/values/people';
 

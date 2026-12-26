@@ -1,8 +1,8 @@
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import {
     isSaleProblem,
     saleProblemText,
 } from '@minomarkt/emails/lib/sale-problems';
+import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { useTranslation } from 'react-i18next';
 

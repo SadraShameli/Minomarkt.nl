@@ -1,4 +1,4 @@
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
 import { useTranslation } from 'react-i18next';
 

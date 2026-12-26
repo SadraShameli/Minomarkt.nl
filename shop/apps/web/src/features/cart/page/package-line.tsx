@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import Link from 'next/link';
@@ -9,7 +10,6 @@ import { Badge } from '~/components/ui/badge';
 import { openWindow, WindowKind } from '~/features/dish';
 import { cartPackageItem } from '~/features/measuring';
 import { DishPhoto } from '~/features/menu';
-import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 
 import { useCart } from '../cart-provider';
