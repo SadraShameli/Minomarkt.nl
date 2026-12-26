@@ -328,7 +328,11 @@ export function describeApplications(place: Place): readonly Application[] {
             disks: [measurements],
             memoryBytes: 1.5 * GIBIBYTE,
             program: Program.Medusa,
-            settings: { ...medusaSettings(place), ...measuring },
+            settings: {
+                ...medusaSettings(place),
+                ...measuring,
+                WORKER_MODE: 'server',
+            },
             start: ['infra/docker/start.sh', 'medusa'],
             stopSeconds: 120,
         },
