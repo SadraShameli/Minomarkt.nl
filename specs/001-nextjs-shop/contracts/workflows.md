@@ -226,7 +226,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | --- | --- | --- | --- |
 | `take-request`, `handle-request` | Site, owner | Form requests | P22 |
 | `signup`, `send-signup`, `confirm-signup` | Site, job, link in the mail | A newsletter signup until it is on the list | P22 |
-| `set-newsletter` | Account (P14) | On or off for a customer. Answers `on`, `invited`, `busy` or `failed` | P22 |
+| `set-newsletter` | Account (P14) | On or off for a customer. On answers `on`, `invited`, `busy` or `failed`, and leaves no signup waiting after the last two; off answers `null` | P22 |
 | `opt-out` | Brevo's message | Cancels signups, switches the account off, writes `message_refusal` | P22 |
 | `update-contact`, `forget-contact` | `shop.order.picked_up` with consent; `erase-person` | The contact at Brevo | P22 |
 | `prepare-template` | Command | The confirmation mail in Brevo | P22 |
