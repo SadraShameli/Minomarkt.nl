@@ -1,0 +1,53 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { Photo } from '~/components/photo/photo';
+
+const OF_DISH = {
+    address: '/api/media/file/pizza.webp',
+    alternativeText: 'Pizza met champignons',
+    id: '7',
+};
+const OF_PAGE = {
+    ...OF_DISH,
+    focus: { x: 10, y: 80 },
+    height: 800,
+    width: 1200,
+};
+
+describe('Photo', () => {
+    it('loads when it comes near, unless it is the first', () => {
+        const { rerender } = render(<Photo photo={OF_PAGE} sizes="50vw" />);
+        const image = screen.getByRole('img', {
+            name: 'Pizza met champignons',
+        });
+        expect(image.getAttribute('loading')).toBe('lazy');
+        expect(image.getAttribute('sizes')).toBe('auto, 50vw');
+        rerender(<Photo isFirst photo={OF_PAGE} sizes="50vw" />);
+        expect(image.getAttribute('loading')).toBe('eager');
+        expect(image.getAttribute('fetchpriority')).toBe('high');
+        expect(image.getAttribute('sizes')).toBe('50vw');
+    });
+
+    it('keeps its own shape without a box', () => {
+        render(<Photo photo={OF_PAGE} sizes="50vw" />);
+        const image = screen.getByRole('img');
+        expect(image.getAttribute('width')).toBe('1200');
+        expect(image.getAttribute('height')).toBe('800');
+    });
+
+    it('fills a box around its focus point', () => {
+        render(<Photo boxShape={1} photo={OF_PAGE} sizes="50vw" />);
+        const image = screen.getByRole('img');
+        expect(image.style.objectFit).toBe('cover');
+        expect(image.style.objectPosition).toBe('10% 80%');
+        expect(image.getAttribute('sizes')).toBe('calc(1.5 * (50vw))');
+    });
+
+    it('shows the photo of a dish through the same part', () => {
+        render(<Photo boxShape={1} photo={OF_DISH} sizes="34px" />);
+        const image = screen.getByRole('img');
+        expect(image.getAttribute('width')).toBeNull();
+        expect(image.getAttribute('sizes')).toBe('auto, 34px');
+    });
+});
