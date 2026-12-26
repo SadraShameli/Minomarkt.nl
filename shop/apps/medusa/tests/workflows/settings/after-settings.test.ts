@@ -1,4 +1,5 @@
-import { createMedusaContainer } from '@medusajs/framework/utils';
+import { asValue } from '@medusajs/framework/awilix';
+import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { Settings } from '@minomarkt/shared/settings/groups';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
@@ -12,10 +13,16 @@ import {
 import { afterSettings } from '../../../src/workflows/settings/after-settings.ts';
 
 const calls = vi.hoisted(() => ({
+    listStores: vi.fn(),
     raiseAlert: vi.fn(),
     readSettingRow: vi.fn(),
     saveSettings: vi.fn(),
     telegramSetup: vi.fn(),
+    updateStockLocations: vi.fn(),
+}));
+
+vi.mock('@medusajs/medusa/core-flows', () => ({
+    updateStockLocationsWorkflow: () => ({ run: calls.updateStockLocations }),
 }));
 
 vi.mock('../../../src/environment.ts', () => ({
@@ -61,7 +68,9 @@ function follow(
     after: object,
     fields: readonly string[],
 ) {
-    return afterSettings(createMedusaContainer()).run({
+    const scope = createMedusaContainer();
+    scope.register(Modules.STORE, asValue(calls));
+    return afterSettings(scope).run({
         input: {
             after: { ...Settings[group].parse(after) },
             before: { ...Settings[group].parse(before) },
@@ -181,12 +190,51 @@ describe('a way of paying', () => {
     });
 });
 
+describe('the address of the shop', () => {
+    const address = {
+        city: 'Voorbeeldstad',
+        postcode: '1234 AB',
+        street: 'Voorbeeldstraat 1',
+    };
+
+    it('is written to the stock location', async () => {
+        calls.listStores.mockResolvedValue([{ default_location_id: 'sloc_1' }]);
+        await follow(SettingGroup.Company, {}, { address }, ['address']);
+        expect(calls.updateStockLocations).toHaveBeenCalledExactlyOnceWith({
+            input: {
+                selector: { id: 'sloc_1' },
+                update: {
+                    address: {
+                        address_1: 'Voorbeeldstraat 1',
+                        city: 'Voorbeeldstad',
+                        country_code: 'nl',
+                        postal_code: '1234 AB',
+                    },
+                },
+            },
+        });
+    });
+
+    it('stays there when something else changed', async () => {
+        await follow(SettingGroup.Company, {}, { phone: '' }, ['phone']);
+        expect(calls.updateStockLocations).not.toHaveBeenCalled();
+    });
+
+    it('fails without a stock location', async () => {
+        calls.listStores.mockResolvedValue([{ default_location_id: null }]);
+        await expect(
+            follow(SettingGroup.Company, {}, { address }, ['address']),
+        ).rejects.toThrow('no stock location');
+    });
+});
+
 it('starts nothing for a group without work after it', async () => {
     await follow(SettingGroup.Pickup, {}, { daysAhead: 5 }, ['daysAhead']);
     for (const call of [
         calls.raiseAlert,
         calls.saveSettings,
         calls.telegramSetup,
+        calls.updateStockLocations,
     ]) {
         expect(call).not.toHaveBeenCalled();
     }

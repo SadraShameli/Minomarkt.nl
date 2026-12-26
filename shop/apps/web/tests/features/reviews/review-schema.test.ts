@@ -4,10 +4,10 @@ import {
 } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
+import { GENERAL_FAULT } from '~/components/problem-text/general';
 import {
     CustomerEntry,
     fieldTextsOf,
-    GENERAL_FAULT,
     GuestEntry,
     missingDetailOf,
     SignedInReview,

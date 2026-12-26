@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+
+import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+
+import type { MailOrSmsKind, ShopDetails } from '../../../src/define.ts';
+import { countParts, MOST_PARTS } from '../../../src/lib/sms-text.ts';
+import { MESSAGES } from '../../../src/registry.ts';
+import { samples } from '../../../src/samples/index.ts';
+import { shop as example } from '../../shop.ts';
+
+const shop: ShopDetails = { ...example, name: 'Mino Grill & Toast' };
+
+const LONG_LINK =
+    '/afrekenen/order-received/104200/?key=order_voorbeeldvoorbeeldvoorbeeld';
+
+function write(kind: MailOrSmsKind, change: object = {}, index = 0): string {
+    const message = MESSAGES.find(kind);
+    if (message.channel !== MessageChannel.Sms) {
+        throw new Error(`${kind} is not an SMS`);
+    }
+    return message.write(
+        { ...(samples[kind]?.[index]?.values as object), ...change },
+        shop,
+    );
+}
+
+const NAMED = [
+    MessageKind.OrderReadySms,
+    MessageKind.OrderDelayedSms,
+    MessageKind.OrderCancelledSms,
+] as const;
+
+describe('counting parts', () => {
+    it.each([
+        ['a'.repeat(160), 1],
+        ['a'.repeat(161), 2],
+        ['a'.repeat(306), 2],
+        ['a'.repeat(307), 3],
+        ['€'.repeat(80), 1],
+        ['€'.repeat(81), 2],
+        ['ш'.repeat(70), 1],
+        ['ш'.repeat(71), 2],
+    ])('%s', (text, parts) => {
+        expect(countParts(text)).toBe(parts);
+    });
+});
+
+describe('the SMS texts', () => {
+    it.each(NAMED)('%s fits one part with an ordinary name', (kind) => {
+        expect(countParts(write(kind))).toBe(1);
+    });
+
+    it('fits the text of an unpaid order and a late payment in one', () => {
+        expect(countParts(write(MessageKind.OrderCancelledSms, {}, 1))).toBe(1);
+        expect(countParts(write(MessageKind.OrderConfirmedSms, {}, 1))).toBe(1);
+    });
+
+    it.each([...NAMED, MessageKind.OrderConfirmedSms])(
+        '%s never needs more than three parts',
+        (kind) => {
+            for (const name of ['n'.repeat(40), 'ë'.repeat(200), 'Шш'.repeat(20)]) {
+                const change = { address: LONG_LINK, name };
+                expect(countParts(write(kind, change))).toBeLessThanOrEqual(
+                    MOST_PARTS,
+                );
+            }
+        },
+    );
+
+    it('writes letters outside the simple set without their marks', () => {
+        const text = write(MessageKind.OrderReadySms, { name: 'Zoë' });
+        expect(text).toMatch(/^Hallo Zoe!/);
+        expect(countParts(text)).toBe(1);
+    });
+
+    it('greets without a name that has only other letters', () => {
+        expect(write(MessageKind.OrderReadySms, { name: 'Шура' })).toMatch(
+            /^Hallo! /,
+        );
+    });
+
+    it('has the link to the order in the confirmation', () => {
+        const text = write(MessageKind.OrderConfirmedSms);
+        expect(text).toContain('Afhalen: zaterdag 9 januari om 18:00.');
+        expect(text).toContain(
+            'https://example.test/afrekenen/order-received/1042/?key=voorbeeld',
+        );
+    });
+
+    it.each(['a', 'ш', '😀'])(
+        'shortens a note of the longest size made of %s and says so',
+        (letter) => {
+            const note = letter
+                .repeat(LONGEST_NOTE)
+                .slice(0, LONGEST_NOTE);
+            const text = write(MessageKind.OrderNoteSms, { note });
+            expect(countParts(text)).toBeLessThanOrEqual(MOST_PARTS);
+            expect(text).toMatch(/\.\.\. Bel ons voor de rest: \+31200000000$/);
+        },
+    );
+
+    it('sends a short note as it is', () => {
+        expect(write(MessageKind.OrderNoteSms)).toBe(
+            'Bericht van Mino Grill & Toast over bestelling 1042: We maken je pizza zonder ui.',
+        );
+    });
+});

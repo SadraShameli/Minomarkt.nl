@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
+import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -8,6 +9,8 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { updateStockLocationsWorkflow } from '@medusajs/medusa/core-flows';
+import { CompanySettings } from '@minomarkt/shared/settings/company';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import {
     BotKey,
@@ -33,6 +36,7 @@ import { raiseAlert } from '../messages/raise-alert.ts';
 import { readSettingRow } from './read/owner-settings.ts';
 import { saveSettings } from './save-settings.ts';
 
+const COUNTRY = 'nl';
 const SECRET_BYTES = 32;
 
 export interface AfterSettingsInput {
@@ -204,12 +208,48 @@ const reportWaysStep = createStep(
     },
 );
 
+const writeAddressStep = createStep(
+    'write-address-to-location',
+    async (
+        { after, fields, group }: AfterSettingsInput,
+        { container },
+    ) => {
+        if (group !== SettingGroup.Company || !fields.includes('address')) {
+            return new StepResponse(null);
+        }
+        const [store] = await container
+            .resolve(Modules.STORE)
+            .listStores({}, { select: ['default_location_id'], take: 1 });
+        const locationId = store?.default_location_id;
+        if (!locationId) {
+            throw new Error('The shop has no stock location');
+        }
+        const { city, postcode, street } =
+            CompanySettings.parse(after).address;
+        await updateStockLocationsWorkflow(container).run({
+            input: {
+                selector: { id: locationId },
+                update: {
+                    address: {
+                        address_1: street,
+                        city,
+                        country_code: COUNTRY,
+                        postal_code: postcode,
+                    },
+                },
+            },
+        });
+        return new StepResponse(locationId);
+    },
+);
+
 export const afterSettings = createWorkflow(
     'after-settings',
     (input: WorkflowData<AfterSettingsInput>) => {
         const secrets = makeSecretsStep(input);
         const bots = setUpBotsStep({ saved: input, secrets });
         const ways = reportWaysStep(input);
-        return new WorkflowResponse({ bots, secrets, ways });
+        const location = writeAddressStep(input);
+        return new WorkflowResponse({ bots, location, secrets, ways });
     },
 );

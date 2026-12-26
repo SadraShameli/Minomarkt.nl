@@ -27,7 +27,6 @@ export const medusaAuth: PartRules = {
         },
         { address: '/auth/:actor_type/providers', methods: [Method.Get] },
         { address: '/auth/:auth_provider/user', methods: [Method.Post] },
-        { address: '/auth/mfa/factors/:id', methods: [Method.Delete] },
         { address: '/cloud/auth', methods: [Method.Get] },
         { address: '/cloud/auth/users', methods: [Method.Post] },
         { address: '/hooks/payment/:provider', methods: [Method.Post] },
@@ -90,6 +89,11 @@ export const medusaAuth: PartRules = {
         {
             address: '/auth/mfa/factors',
             method: Method.Post,
+            role: Access.StaffSignIn,
+        },
+        {
+            address: '/auth/mfa/factors/:id',
+            method: Method.Delete,
             role: Access.StaffSignIn,
         },
         {

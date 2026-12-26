@@ -1,9 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import type {
-    OrderedChoices,
-    Term,
-} from '@minomarkt/shared/shapes/choices';
+import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
@@ -11,142 +8,81 @@ import { DISH_MODULE } from '../../modules/dish/index.ts';
 import type { DishService } from '../../modules/dish/service.ts';
 import { toTerm } from './read-catalogue.ts';
 
-export interface LineToCheck {
-    readonly choices: OrderedChoices;
-    readonly dishId: string | null;
-    readonly id: string;
-}
+const WithTerms = z.array(
+    z.object({
+        id: z.string(),
+        dish_terms: z
+            .array(z.object({ id: z.string() }).nullable())
+            .nullish()
+            .transform((terms) =>
+                (terms ?? []).flatMap((term) => (term ? [term.id] : [])),
+            ),
+    }),
+);
 
-export interface LineAllergens {
-    readonly allergens: Term[];
-    readonly checked: boolean;
-}
+type LineWithChoices = Pick<OrderLine, 'choices' | 'dishId'>;
+type AllergensOfLine = Pick<OrderLine, 'allergens' | 'allergensChecked'>;
 
-export interface KnownAllergens {
-    readonly allergens: readonly Term[];
-    readonly choices: ReadonlyMap<string, readonly string[]>;
-    readonly dishes: ReadonlyMap<
-        string,
-        { readonly checked: boolean; readonly termIds: readonly string[] }
-    >;
-}
-
-const LinkedTerms = z
-    .array(z.object({ id: z.string() }).nullable())
-    .nullish()
-    .transform((terms) => (terms ?? []).flatMap((term) => term?.id ?? []));
-
-const DishWithTerms = z.object({
-    id: z.string(),
-    dish_details: z
-        .object({ allergens_checked_at: z.unknown() })
-        .nullish(),
-    dish_terms: LinkedTerms,
-});
-
-const ChoiceWithTerms = z.object({ id: z.string(), dish_terms: LinkedTerms });
-
-export function allergensOfLine(
-    { choices, dishId }: LineToCheck,
-    known: KnownAllergens,
-): LineAllergens {
-    const dish = dishId === null ? undefined : known.dishes.get(dishId);
-    const chosen = choices.map(({ choiceId }) =>
-        choiceId === null ? undefined : known.choices.get(choiceId),
-    );
-    const termIds = new Set([
-        ...(dish?.termIds ?? []),
-        ...chosen.flatMap((ids) => ids ?? []),
-    ]);
-    return {
-        allergens: known.allergens.filter(({ id }) => termIds.has(id)),
-        checked:
-            dish?.checked === true &&
-            chosen.every((ids) => ids !== undefined),
-    };
-}
-
-async function readDishes(
+async function readTermIds(
     scope: MedusaContainer,
+    entity: 'choice' | 'product',
     ids: readonly string[],
-): Promise<KnownAllergens['dishes']> {
+): Promise<ReadonlyMap<string, readonly string[]>> {
     if (ids.length === 0) {
         return new Map();
     }
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
-            entity: 'product',
-            fields: [
-                'id',
-                'dish_details.allergens_checked_at',
-                'dish_terms.id',
-            ],
-            filters: { id: [...ids] },
-        });
-    return new Map(
-        z
-            .array(DishWithTerms)
-            .parse(data)
-            .map(({ dish_details, dish_terms, id }) => [
-                id,
-                {
-                    checked: Boolean(dish_details?.allergens_checked_at),
-                    termIds: dish_terms,
-                },
-            ]),
-    );
-}
-
-async function readChoices(
-    scope: MedusaContainer,
-    ids: readonly string[],
-): Promise<KnownAllergens['choices']> {
-    if (ids.length === 0) {
-        return new Map();
-    }
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'choice',
+            entity,
             fields: ['id', 'dish_terms.id'],
-            filters: { id: [...ids] },
+            filters: { id: [...new Set(ids)] },
         });
     return new Map(
-        z
-            .array(ChoiceWithTerms)
-            .parse(data)
-            .map(({ dish_terms, id }) => [id, dish_terms]),
+        WithTerms.parse(data).map(({ dish_terms, id }) => [id, dish_terms]),
     );
-}
-
-export async function readAllergens(scope: MedusaContainer): Promise<Term[]> {
-    const terms = await scope
-        .resolve<DishService>(DISH_MODULE)
-        .listDishTerms(
-            { kind: TermKind.Allergen },
-            { order: { position: 'ASC', name: 'ASC' } },
-        );
-    return terms.map(toTerm);
 }
 
 export async function lineAllergens(
     scope: MedusaContainer,
-    lines: readonly LineToCheck[],
-): Promise<ReadonlyMap<string, LineAllergens>> {
-    const dishIds = new Set(lines.flatMap(({ dishId }) => dishId ?? []));
-    const choiceIds = new Set(
-        lines.flatMap(({ choices }) =>
-            choices.flatMap(({ choiceId }) => choiceId ?? []),
-        ),
+    lines: readonly LineWithChoices[],
+): Promise<AllergensOfLine[]> {
+    const dishIds = lines.flatMap(({ dishId }) => dishId ?? []);
+    const choiceIds = lines.flatMap(({ choices }) =>
+        choices.flatMap(({ choiceId }) => choiceId ?? []),
     );
-    const [allergens, choices, dishes] = await Promise.all([
-        readAllergens(scope),
-        readChoices(scope, [...choiceIds]),
-        readDishes(scope, [...dishIds]),
-    ]);
-    const known: KnownAllergens = { allergens, choices, dishes };
-    return new Map(
-        lines.map((line) => [line.id, allergensOfLine(line, known)]),
+    const dishes = scope.resolve<DishService>(DISH_MODULE);
+    const [allergens, details, termsOfDishes, termsOfChoices] =
+        await Promise.all([
+            dishes.listDishTerms(
+                { kind: TermKind.Allergen },
+                { order: { position: 'ASC', name: 'ASC' } },
+            ),
+            dishes.listDishDetails({ product_id: [...new Set(dishIds)] }),
+            readTermIds(scope, 'product', dishIds),
+            readTermIds(scope, 'choice', choiceIds),
+        ]);
+    const checkedIds = new Set(
+        details
+            .filter(({ allergens_checked_at: at }) => at !== null)
+            .map(({ product_id }) => product_id),
     );
+    return lines.map(({ choices, dishId }) => {
+        const known = [
+            termsOfDishes.get(dishId ?? ''),
+            ...choices.map(({ choiceId }) =>
+                termsOfChoices.get(choiceId ?? ''),
+            ),
+        ];
+        const termIds = new Set(known.flatMap((ids) => ids ?? []));
+        return {
+            allergens: allergens
+                .filter(({ id }) => termIds.has(id))
+                .map(toTerm),
+            allergensChecked:
+                dishId !== null &&
+                checkedIds.has(dishId) &&
+                known.every((ids) => ids !== undefined),
+        };
+    });
 }

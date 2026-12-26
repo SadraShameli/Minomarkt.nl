@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+
+import { MailRoute, senderOf } from '../../src/lib/sender.ts';
+import { messages } from '../../src/messages/index.ts';
+import { samples } from '../../src/samples/index.ts';
+import { shop } from '../shop.ts';
+
+const mails = messages
+    .filter(({ channel }) => channel === MessageChannel.Email)
+    .flatMap(({ kind }) =>
+        (samples[kind] ?? []).map(({ name, values }) => ({
+            kind,
+            name,
+            values,
+        })),
+    );
+
+const ANSWERED_TO_THE_CUSTOMER: Readonly<Record<string, string>> = {
+    [MessageKind.ShopAccountNew]: 'noor@example.test',
+    [MessageKind.ShopEmailByHand]: 'oud@example.test',
+    [MessageKind.ShopFormDoubtful]: 'noor@example.test',
+    [MessageKind.ShopFormNewsletter]: 'noor@example.test',
+    [MessageKind.ShopOptOutFailed]: 'noor@example.test',
+    [MessageKind.ShopOrderCancelled]: 'noor@example.test',
+    [MessageKind.ShopOrderFailed]: 'noor@example.test',
+    [MessageKind.ShopOrderNew]: 'noor@example.test',
+};
+
+const DIFFERS_PER_SAMPLE: readonly string[] = [
+    MessageKind.ShopFormNew,
+    MessageKind.ShopPasswordChanged,
+    MessageKind.ShopWithdrawal,
+];
+
+function replyTo(kind: string, sample: string): string | undefined {
+    const mail = mails.find(
+        (one) => one.kind === kind && one.name === sample,
+    );
+    return mail && senderOf(mail, mail.values, shop).replyTo;
+}
+
+describe('the sender of a mail', () => {
+    it.each(mails)('$kind, $name', ({ kind, values }) => {
+        const sender = senderOf({ kind }, values, shop);
+        expect(sender.from).toBe('"Voorbeeldwinkel" <winkel@example.test>');
+        expect(sender.route).toBe(
+            kind === MessageKind.ReviewRequest
+                ? MailRoute.Broadcast
+                : MailRoute.Transactional,
+        );
+        if (!DIFFERS_PER_SAMPLE.includes(kind)) {
+            expect(sender.replyTo).toBe(
+                ANSWERED_TO_THE_CUSTOMER[kind] ?? shop.email,
+            );
+        }
+    });
+
+    it.each([
+        [MessageKind.ShopFormNew, 'Contact', 'noor@example.test'],
+        [MessageKind.ShopFormNew, 'Catering', shop.email],
+        [MessageKind.ShopPasswordChanged, 'Klant', 'noor@example.test'],
+        [MessageKind.ShopPasswordChanged, 'Medewerker', shop.email],
+        [MessageKind.ShopWithdrawal, 'Binnen de bedenktijd', 'noor@example.test'],
+        [MessageKind.ShopWithdrawal, 'Bedenktijd voorbij', shop.email],
+    ])('%s, %s: answers go to %s', (kind, sample, address) => {
+        expect(replyTo(kind, sample)).toBe(address);
+    });
+
+    it('sends nothing while the shop has no address', () => {
+        const [mail] = mails;
+        expect(() =>
+            senderOf(
+                { kind: MessageKind.SignInLink },
+                mail?.values,
+                { ...shop, email: '' },
+            ),
+        ).toThrow('email address of the shop');
+    });
+
+    it('keeps the sender whole when the name has quotes', () => {
+        const { from } = senderOf({ kind: MessageKind.SignInLink }, {}, {
+            ...shop,
+            name: 'De "Pan"',
+        });
+        expect(from).toBe('"De Pan" <winkel@example.test>');
+    });
+});

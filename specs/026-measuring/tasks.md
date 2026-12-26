@@ -44,14 +44,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T001, T004
   - Done when: "not chosen" and "yes" are never the same answer, and every form of the old cookie gives the right choice
   - Tests: `consent.test.ts`: `1`, `1.statistics`, `1.marketing`, `1.statistics.marketing`, another version, broken text, cookies that cannot be saved, two tabs, a refusal that leaves the cart, the sign-in and the staff cookies alone
-- [ ] **P26-T006 The notice**
+- [x] **P26-T006 The notice**
   - Files: `apps/web/src/features/consent/notice/root.tsx`, `cards.tsx`, `opener.tsx`, `use-place.ts` in the same folder
   - Does: the four cards with shadcn Card, Button, Toggle Group and Progress, the button to change, place and waiting, keyboard, focus and what a screen reader hears; fills P05's place `consent`
   - Lines: `FR-061`
   - Waits for: P01-T006; P02-T002; P05-T004 to T009; P26-T005
   - Done when: refusing and accepting look equal and take one click, nothing is chosen beforehand, a card without a choice asks for one, and no main button is covered
   - Tests: `cards.test.tsx`, `use-place.test.ts`
-- [ ] **P26-T007 [P] Blocks of the cookie page**
+- [x] **P26-T007 [P] Blocks of the cookie page**
   - Files: `apps/web/src/features/consent/switches.tsx`, `apps/web/src/features/consent/cookie-table.tsx`, `apps/web/src/blocks/consent-switches/config.ts`, `apps/web/src/blocks/consent-switches/consent-switches.tsx`, `apps/web/src/blocks/cookie-list/config.ts`, `apps/web/src/blocks/cookie-list/cookie-list.tsx`
   - Does: both blocks with only the field Anker, the switches with their explanation and small movement, the first choice for both kinds together, the list that folds open per service, the sentence for a browser without scripts, the anchor `toestemming`
   - Lines: `Consent switches`; `Cookie list`; `The list of cookies per service, with purpose and period`

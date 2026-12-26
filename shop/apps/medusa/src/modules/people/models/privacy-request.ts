@@ -12,6 +12,7 @@ export const PrivacyRequest = model
         source_states: model.json().nullable(),
         attempts: model.number().default(0),
         next_attempt_at: model.dateTime().nullable(),
+        done_at: model.dateTime().nullable(),
         file: model.text().nullable(),
         file_ends_at: model.dateTime().nullable(),
         result: model.json().nullable(),
@@ -24,4 +25,5 @@ export const PrivacyRequest = model
         { on: ['email_key'] },
         { on: ['phone_key'] },
         { on: ['file_ends_at'] },
+        { on: ['done_at'] },
     ]);

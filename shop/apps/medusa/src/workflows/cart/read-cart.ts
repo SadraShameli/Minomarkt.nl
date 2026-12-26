@@ -18,8 +18,11 @@ import { z } from 'zod';
 import { throwProblem } from '../../lib/problem.ts';
 import { CHOICES_MODULE } from '../../modules/choices/index.ts';
 import type { ChoicesService } from '../../modules/choices/service.ts';
+import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+import type { OrdersService } from '../../modules/orders/service.ts';
 
 const HUNDREDTHS = 100;
+const ORDER_PAGE = '/afrekenen/order-received/';
 
 export const LineKind = { Deposit: 'deposit' } as const;
 
@@ -80,12 +83,16 @@ const StoredCart = z.object({
             has_account: z.boolean(),
         })
         .nullish(),
-    shipping_address: z.object({ phone: z.string().nullable() }).nullish(),
+    shipping_address: z
+        .object({ id: z.string(), phone: z.string().nullable() })
+        .nullish(),
     promotions: z
         .array(z.object({ id: z.string(), code: z.string() }).nullish())
         .nullish(),
     items: z.array(Item).nullish(),
 });
+
+const OrderOfCart = z.array(z.object({ order_id: z.string() }));
 
 const PricedVariants = z.array(
     z.object({
@@ -146,6 +153,7 @@ export interface CartRow {
 }
 
 export interface ShopCart extends PriceRegion {
+    readonly addressId: string | null;
     readonly adjustments: readonly {
         readonly code: string | null;
         readonly id: string;
@@ -320,6 +328,7 @@ export async function readCart(
                 'customer.id',
                 'customer.email',
                 'customer.has_account',
+                'shipping_address.id',
                 'shipping_address.phone',
                 'promotions.id',
                 'promotions.code',
@@ -406,6 +415,7 @@ export async function readCart(
 
     return {
         ...region,
+        addressId: cart.shipping_address?.id ?? null,
         adjustments: items.flatMap(({ adjustments }) => adjustments ?? []),
         customer: cart.customer?.has_account
             ? { email: cart.customer.email, id: cart.customer.id }
@@ -426,4 +436,29 @@ export async function readCart(
             (promotion) => promotion != null,
         ),
     };
+}
+
+export async function readOpenCart(
+    scope: MedusaContainer,
+    cartId: string,
+): Promise<ShopCart> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order_cart',
+            fields: ['order_id'],
+            filters: { cart_id: cartId },
+        });
+    const [link] = OrderOfCart.parse(data);
+    if (link === undefined) {
+        return readCart(scope, cartId);
+    }
+    const [record] = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords({ order_id: link.order_id }, { take: 1 });
+    return record === undefined
+        ? throwProblem(ProblemCode.Busy, {})
+        : throwProblem(ProblemCode.CartAlreadyOrdered, {
+              address: `${ORDER_PAGE}${record.visible_number}/?key=${record.access_key}`,
+          });
 }

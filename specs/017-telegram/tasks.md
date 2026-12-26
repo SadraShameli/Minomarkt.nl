@@ -6,19 +6,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Base
 
-- [ ] **P17-T001** Shape of a screen: title, sections, buttons, pages, private, protected, cut at 4,096 characters without breaking a tag, parts that fold out, previews of links off; the same screen as plain text for the command line of P28
+- [x] **P17-T001** Shape of a screen: title, sections, buttons, pages, private, protected, cut at 4,096 characters without breaking a tag, parts that fold out, previews of links off; the same screen as plain text for the command line of P28
   - Files: `shop/apps/medusa/src/telegram/screen.ts`, `shop/apps/medusa/src/telegram/screen-text.ts`, `shop/apps/medusa/src/telegram/screen.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019
   - Done when: A screen with every kind of button becomes a valid Telegram message; a text of 5,000 characters ends with "…ingekort" and has no open tag
 
-- [ ] **P17-T002** [P] Button content with its list of codes, recognising buttons of the old shop
+- [x] **P17-T002** [P] Button content with its list of codes, recognising buttons of the old shop
   - Files: `shop/packages/emails/src/chat/buttons.ts`, `shop/packages/emails/src/chat/codes.ts`, `shop/packages/emails/src/chat/buttons.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019
   - Done when: Every code exists once; no button is longer than 64 bytes; a button that nobody knows is refused; both old forms give only a number
 
-- [ ] **P17-T003** [P] Storage for conversations and long arguments
+- [x] **P17-T003** [P] Storage for conversations and long arguments
   - Files: `shop/apps/medusa/src/telegram/session-store.ts`, `shop/apps/medusa/src/telegram/session-store.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019
@@ -54,7 +54,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T003, T004
   - Done when: All ways of typing of the spec's edge cases are accepted; a wrong answer repeats the question with an example
 
-- [ ] **P17-T009** [P] Texts: codes of `ShopProblem`, notices, signs per state, dates and amounts in Dutch
+- [x] **P17-T009** [P] Texts: codes of `ShopProblem`, notices, signs per state, dates and amounts in Dutch
   - Files: `shop/packages/emails/src/chat/texts.ts`, `shop/packages/emails/src/chat/problems.ts`, `shop/packages/emails/src/chat/texts.test.ts`
   - Lines: FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019

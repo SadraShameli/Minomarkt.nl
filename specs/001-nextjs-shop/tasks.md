@@ -13,7 +13,7 @@ Only the lead's own work. The parts have their own `tasks.md`; the data move is 
   - Waits for: Nothing
   - Result: 26 December 2026. What is found while building is fixed there
 - [ ] **L005** Ask the owner everything in one go
-  - Does: The two lists of [plan.md](plan.md#what-only-the-owner-can-give), word for word. **At the go**, in writing: the VAT cents of example orders 84 and 85, with the rare carts in which the total differs by some cents; the lines with "Your choice" in differences.md; one yes for the list of young or little used packages; Uptime Kuma on Node.js. **Later**, each with its date: the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and the word for the server, DNS, live data, deploys and the date
+  - Does: The two lists of [plan.md](plan.md#what-only-the-owner-can-give), word for word. **At the go**, in writing: the three cases in which an amount is not the same as today (a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders such as 84 and 85, and the rare orders in which the amount to pay differs); the lines with "Your choice" in differences.md; one yes for the list of young or little used packages; Uptime Kuma on Node.js. **Later**, each with its date: the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and the word for the server, DNS, live data, deploys and the date
   - Waits for: Nothing
   - Done when: Every point of the first list has an answer, and every point of the second an answer or a date. Until the bookkeeper answers, today's rules count
   - Result so far: 26 December 2026, the first list is answered with yes (C39). The second list is still open

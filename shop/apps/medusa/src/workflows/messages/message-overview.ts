@@ -1,5 +1,4 @@
-import { CHAT_MESSAGES, MESSAGES } from '@minomarkt/emails';
-import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     MessageChannel,
     MessageState,
@@ -7,18 +6,16 @@ import {
 
 import { loadJobs } from '../../lib/jobs/run-job.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { Message } from '../../modules/system/models/message.ts';
 import type {
     LastJobRun,
     MessageCount,
     Period,
     SystemService,
 } from '../../modules/system/service.ts';
-import { SubjectType, subjectOf, subjectText } from './person-message.ts';
+import { findMessage, type MessageRow } from './message-row.ts';
+import { subjectOf, subjectText, SubjectType } from './person-message.ts';
 
 const MESSAGES_AT_ONCE = 200;
-
-type MessageRow = InferTypeOf<typeof Message>;
 
 export interface MessageForStaff {
     readonly attempts: number;
@@ -55,14 +52,6 @@ function systemOf(scope: MedusaContainer): SystemService {
     return scope.resolve<SystemService>(SYSTEM_MODULE);
 }
 
-function labelOf({ channel, kind }: MessageRow): string {
-    const { entries }: { entries: readonly { kind: string; label: string }[] } =
-        channel === MessageChannel.Email || channel === MessageChannel.Sms
-            ? MESSAGES
-            : CHAT_MESSAGES;
-    return entries.find((entry) => entry.kind === kind)?.label ?? kind;
-}
-
 function forStaff(row: MessageRow): MessageForStaff {
     return {
         attempts: row.attempts,
@@ -72,7 +61,7 @@ function forStaff(row: MessageRow): MessageForStaff {
         error: row.last_error,
         id: row.id,
         kind: row.kind,
-        label: labelOf(row),
+        label: findMessage(row)?.label ?? row.kind,
         place: row.place,
         queuedAt: row.created_at,
         result: row.result,
