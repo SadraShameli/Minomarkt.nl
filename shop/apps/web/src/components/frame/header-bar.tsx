@@ -1,10 +1,12 @@
 'use client';
 
+import { useRender } from '@base-ui/react/use-render';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
     type ComponentProps,
     type MouseEvent,
+    type ReactElement,
     type ReactNode,
     useEffect,
     useRef,
@@ -32,9 +34,11 @@ import { PhoneMenu } from './phone-menu';
 export interface HeaderBarProps {
     readonly account: ReactNode;
     readonly cartCount: ReactNode;
+    readonly className?: string;
     readonly contactUrl: string;
     readonly items: readonly NavigationItem[];
     readonly logo: ReactNode;
+    readonly render?: ReactElement;
     readonly search: ReactNode;
     readonly shopName: string;
     readonly visit: ShopVisit | null;
@@ -119,6 +123,27 @@ function MainItem({
     );
 }
 
+function BarPlace({
+    children,
+    className,
+    render,
+}: Pick<HeaderBarProps, 'className' | 'render'> & {
+    readonly children: ReactNode;
+}) {
+    return useRender({
+        defaultTagName: 'header',
+        props: {
+            children,
+            className: cn(
+                'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden',
+                SIDES,
+                className,
+            ),
+        },
+        render,
+    });
+}
+
 function SearchPlace({ children }: { readonly children: ReactNode }) {
     const place = useRef<HTMLDivElement>(null);
 
@@ -168,9 +193,11 @@ function SearchButton({ search }: { readonly search: ReactNode }) {
 export function HeaderBar({
     account,
     cartCount,
+    className,
     contactUrl,
     items,
     logo,
+    render,
     search,
     shopName,
     visit,
@@ -229,12 +256,7 @@ export function HeaderBar({
                 data-slot="header-dim"
                 onMouseDown={(event) => event.preventDefault()}
             />
-            <header
-                className={cn(
-                    'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden',
-                    SIDES,
-                )}
-            >
+            <BarPlace className={className} render={render}>
                 <NavigationMenu
                     anchor={bar}
                     className="max-w-none"
@@ -248,7 +270,10 @@ export function HeaderBar({
                     value={panel}
                 >
                     <div
-                        className="flex min-h-14 w-full items-center rounded-pill bg-white pr-1.5 pl-4 shadow-float desktop:min-h-19 [anchor-name:--header-bar] large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5 desktop:gap-1.5 desktop:pr-3 desktop:pl-[26px]"
+                        className={cn(
+                            'flex min-h-14 w-full items-center rounded-pill bg-white pr-1.5 pl-4 shadow-float desktop:min-h-19 large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5 desktop:gap-1.5 desktop:pr-3 desktop:pl-[26px]',
+                            isMenuOpen && '[anchor-name:--header-bar]',
+                        )}
                         ref={bar}
                     >
                         <Link
@@ -299,7 +324,7 @@ export function HeaderBar({
                         </div>
                     </div>
                 </NavigationMenu>
-            </header>
+            </BarPlace>
         </>
     );
 }
