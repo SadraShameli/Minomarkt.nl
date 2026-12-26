@@ -24,8 +24,8 @@ const PLACED = {
     payAddress: null,
 };
 
-const { cookie, doors, readShownOrder, redirect } = vi.hoisted(() => ({
-    redirect: vi.fn(),
+const { cookie, doors, readShownOrder, goWithMessages } = vi.hoisted(() => ({
+    goWithMessages: vi.fn(),
     cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
     doors: {
         askReviewQuestion: vi.fn(),
@@ -39,7 +39,7 @@ const { cookie, doors, readShownOrder, redirect } = vi.hoisted(() => ({
     readShownOrder: vi.fn(),
 }));
 
-vi.mock('next/navigation', () => ({ redirect }));
+vi.mock('~/components/messages/pass-messages', () => ({ goWithMessages }));
 vi.mock('~/server/shop', () => doors);
 vi.mock('~/features/cart/server/cart-cookie', () => cookie);
 vi.mock('~/environment', () => ({
@@ -197,7 +197,10 @@ describe('changing an order', () => {
             lines: [],
         });
         await changeWithoutScripts(ORDER, null);
-        expect(redirect).toHaveBeenCalledExactlyOnceWith('/cart/');
+        expect(goWithMessages).toHaveBeenCalledExactlyOnceWith(
+            '/cart/',
+            [],
+        );
     });
 
     it('stays on the page without scripts when the shop refuses', async () => {
@@ -209,7 +212,7 @@ describe('changing an order', () => {
         await expect(changeWithoutScripts(ORDER, null)).resolves.toMatchObject(
             { after: AfterPress.Stay },
         );
-        expect(redirect).not.toHaveBeenCalled();
+        expect(goWithMessages).not.toHaveBeenCalled();
     });
 
     it('cancels without scripts', async () => {

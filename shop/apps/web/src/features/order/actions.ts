@@ -3,9 +3,9 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { ActionInput, isProblem } from '@minomarkt/shared/shapes/answers';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
-import { redirect } from 'next/navigation';
 import * as z from 'zod';
 
+import { goWithMessages } from '~/components/messages/pass-messages';
 import {
     keepCart,
     readCartOfVisitor,
@@ -148,7 +148,9 @@ export async function changeWithoutScripts(
     _before: PressAnswer | null,
 ): Promise<PressAnswer> {
     const answer = await submitChange(newPress(order));
-    return answer.after === AfterPress.ToCart ? redirect('/cart/') : answer;
+    return answer.after === AfterPress.ToCart
+        ? goWithMessages('/cart/', answer.messages)
+        : answer;
 }
 
 export async function cancelWithoutScripts(
