@@ -1,0 +1,17 @@
+{
+  "name": "@minomarkt/observing",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@minomarkt/shared": "workspace:*",
+    "@sentry/bun": "11.29.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "typescript": "6.0.3"
+  }
+}

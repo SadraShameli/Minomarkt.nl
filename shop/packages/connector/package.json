@@ -1,0 +1,19 @@
+{
+  "name": "@minomarkt/connector",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@minomarkt/print": "workspace:*",
+    "@napi-rs/keyring": "2.1.3",
+    "iconv-lite": "0.7.3",
+    "puppeteer-core": "26.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "typescript": "6.0.3"
+  }
+}
