@@ -27,6 +27,9 @@ export default buildConfig({
     admin: {
         avatar: 'default',
         components: {
+            beforeDashboard: [
+                '/content/admin/missing-shop-items#MissingShopItems',
+            ],
             logout: { Button: '/content/admin/leave#Leave' },
             views: {
                 inactivity: {
