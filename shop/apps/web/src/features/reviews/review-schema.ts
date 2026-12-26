@@ -10,6 +10,8 @@ import {
 } from '@minomarkt/shared/shapes/people';
 import type * as z from 'zod';
 
+import { GENERAL_FAULT } from '~/components/problem-text/general';
+
 export const ReviewField = {
     Stars: 'stars',
     Text: 'text',
@@ -47,9 +49,6 @@ export type ReviewEntry = z.infer<typeof CustomerEntry> &
 export const SignedInReview = GuestReview.partial({ name: true, email: true });
 export type SentReview = z.infer<typeof SignedInReview>;
 
-export const GENERAL_FAULT = 'Er ging iets mis. Probeer het opnieuw.';
-export const TOO_SLOW =
-    'Dit duurt te lang. Controleer je internet en probeer het opnieuw.';
 const TOO_MANY_REVIEWS =
     'Je hebt het afgelopen uur al een paar beoordelingen geplaatst. ' +
     'Probeer het later opnieuw.';
