@@ -13,6 +13,7 @@ import { RestaurantGroup } from './restaurant.tsx';
 import { ReviewsGroup } from './reviews.tsx';
 import { RunningGroup } from './running.tsx';
 import { SearchGroup } from './search.tsx';
+import { TelegramGroup } from './telegram.tsx';
 import { WelcomeGroup } from './welcome.tsx';
 
 export const GROUP_PAGES: Readonly<
@@ -30,5 +31,6 @@ export const GROUP_PAGES: Readonly<
     [SettingGroup.Reviews]: ReviewsGroup,
     [SettingGroup.Running]: RunningGroup,
     [SettingGroup.Search]: SearchGroup,
+    [SettingGroup.Telegram]: TelegramGroup,
     [SettingGroup.Welcome]: WelcomeGroup,
 };

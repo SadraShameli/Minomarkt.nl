@@ -10,6 +10,7 @@ import { restaurant } from './restaurant.ts';
 import { reviews } from './reviews.ts';
 import { running } from './running.ts';
 import { search } from './search.ts';
+import { telegram } from './telegram.ts';
 import { welcome } from './welcome.ts';
 
 const parts = {
@@ -25,6 +26,7 @@ const parts = {
     reviews,
     running,
     search,
+    telegram,
     welcome,
 };
 
