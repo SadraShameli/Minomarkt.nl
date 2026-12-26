@@ -14,6 +14,7 @@ import type { TelegramService } from '../../modules/telegram/service.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 
 export const Membership = {
+    Changed: 'changed',
     Promoted: 'promoted',
     Removed: 'removed',
     Returned: 'returned',

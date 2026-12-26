@@ -126,11 +126,16 @@ async function readSalesChannel(container: Container): Promise<string> {
     return id;
 }
 
+const FIRST_OLD_NUMBER = 1001;
+
 function describeProduct(dish: Dish, places: Places) {
     return {
         category_ids: pick(places.categoryIds, dish.categories),
         description: dish.text,
         handle: dish.address,
+        metadata: {
+            google_id: String(FIRST_OLD_NUMBER + dishes.indexOf(dish)),
+        },
         options: [{ title: ONLY_OPTION, values: [ONLY_VALUE] }],
         sales_channels: [{ id: places.salesChannelId }],
         status: PRODUCT_STATES[dish.state],
@@ -202,7 +207,9 @@ function describeDetails(
             ? addDays(today, dish.preorder.pickupInDays)
             : null,
         publish_at: dish.publishAt ? dateOf(dish.publishAt) : null,
-        related_button: dish.related?.button ?? null,
+        related_address: dish.related?.button.address ?? null,
+        related_button: dish.related?.button.text ?? null,
+        related_new_tab: dish.related?.button.opensNewTab ?? false,
         related_text: dish.related?.text ?? null,
         related_title: dish.related?.title ?? null,
         search_description: dish.searchDescription || null,

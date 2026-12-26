@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
+import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import {
     AlertKind,
@@ -24,6 +24,7 @@ type DishAlert =
 
 interface CheckedDish {
     readonly id: string;
+    readonly isOnlineOrPlanned: boolean;
     readonly title: string;
 }
 
@@ -79,19 +80,33 @@ async function readDishes(
     const products = await scope
         .resolve(Modules.PRODUCT)
         .listProducts(productIds === null ? {} : { id: [...productIds] }, {
-            select: ['id', 'title'],
+            select: ['id', 'status', 'title'],
             take: null,
         });
-    const subjects = await readSubjects(
-        scope,
-        products.map(({ id }) => id),
-    );
+    const ids = products.map(({ id }) => id);
+    const [subjects, planned] = await Promise.all([
+        readSubjects(scope, ids),
+        scope
+            .resolve<DishService>(DISH_MODULE)
+            .listDishDetails(
+                { product_id: ids, publish_at: { $ne: null } },
+                { select: ['product_id'] },
+            ),
+    ]);
     const dishIds = new Set(
         subjects
             .filter(({ subject }) => subject === VersionSubject.Dish)
             .map(({ productId }) => productId),
     );
-    return products.filter(({ id }) => dishIds.has(id));
+    const plannedIds = new Set(planned.map((row) => row.product_id));
+    return products
+        .filter(({ id }) => dishIds.has(id))
+        .map(({ id, status, title }) => ({
+            id,
+            isOnlineOrPlanned:
+                status === ProductStatus.PUBLISHED || plannedIds.has(id),
+            title,
+        }));
 }
 
 async function checkKind(
@@ -132,8 +147,10 @@ async function checkKind(
         );
     }
     const untold = dishes.filter(
-        ({ id }) =>
-            faulty.has(id) && last.get(id)?.state !== MessageState.Sent,
+        ({ id, isOnlineOrPlanned }) =>
+            isOnlineOrPlanned &&
+            faulty.has(id) &&
+            last.get(id)?.state !== MessageState.Sent,
     );
     return doEach(untold, ({ id, title }) => {
         const previous = last.get(id);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isOwnAddress } from '~/content/fields/link';
+import { isOwnAddress } from '../src/own-address.ts';
 
 describe('an own address', () => {
     it.each([

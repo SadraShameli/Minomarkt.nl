@@ -1,3 +1,4 @@
+import { isOwnAddress } from '@minomarkt/shared/own-address';
 import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { PackagePrice, Photo } from '@minomarkt/shared/shapes/catalogue';
 import {
@@ -16,7 +17,7 @@ const LONGEST_TEXT = 20_000;
 const MOST_LINKS = 200;
 const MOST_CHOICES = 2000;
 const MOST_STOCK = 100_000;
-const DEPOSITS_IN_CENTS = [0, 15, 25] as const;
+export const DEPOSITS_IN_CENTS = [0, 15, 25] as const;
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const Line = z.string().trim().min(1).max(LONGEST_LINE);
@@ -79,7 +80,11 @@ const DishDetailsInput = z.strictObject({
     order_until: ExactMoment.nullable(),
     packaged: z.boolean().nullable(),
     preorder_day: Day.nullable(),
+    related_address: OptionalText.refine(
+        (address) => address === null || isOwnAddress(address),
+    ),
     related_button: OptionalLine,
+    related_new_tab: z.boolean(),
     related_text: OptionalText,
     related_title: OptionalLine,
     unit: z.enum(DishUnit),
