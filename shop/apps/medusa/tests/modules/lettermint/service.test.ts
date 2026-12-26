@@ -131,6 +131,39 @@ describe('sending', () => {
         expect(sentKeys()).toEqual([KEY]);
     });
 
+    it('takes pictures along in the mail itself', async () => {
+        const attachments = [
+            {
+                content: 'aW52ZW50ZWQ=',
+                content_id: 'foto-1@test-mail',
+                content_type: 'image/png',
+                filename: 'foto-1',
+            },
+        ];
+        const html = '<img src="cid:foto-1@test-mail">';
+        const mail = {
+            ...MAIL,
+            content: { ...MAIL.content, attachments, html },
+        };
+        answer.mockResolvedValue(
+            json(202, { message_id: 'mail_1', status: 'pending' }),
+        );
+        await service.send(mail);
+        const sent: unknown = JSON.parse(
+            String(answer.mock.calls[0]?.[1].body),
+        );
+        expect(sent).toMatchObject({ attachments, html });
+
+        vi.stubEnv('SHOP_MODE', 'local');
+        await service.send(mail);
+        expect(keepMessage).toHaveBeenCalledWith(
+            'msg_1',
+            expect.objectContaining({
+                html: '<img src="data:image/png;base64,aW52ZW50ZWQ=">',
+            }),
+        );
+    });
+
     it('takes the broadcast route when the kind asks for it', async () => {
         answer.mockResolvedValue(
             json(202, { message_id: 'mail_1', status: 'pending' }),

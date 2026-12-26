@@ -9,10 +9,11 @@ import { tellTurnedOffers } from '../../../apps/medusa/src/jobs/offers.ts';
 import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import { calculateCart } from '../../../apps/medusa/src/workflows/cart/apply-amounts.ts';
 import { readCart } from '../../../apps/medusa/src/workflows/cart/read-cart.ts';
+import { readOffers } from '../../../apps/medusa/src/workflows/catalogue/offer-overview.ts';
 import {
-    type OfferForOwner,
-    readOffers,
-} from '../../../apps/medusa/src/workflows/catalogue/offer-overview.ts';
+    DishPriceHistory,
+    OfferForOwner,
+} from '../../../apps/medusa/src/workflows/catalogue/offer-shapes.ts';
 import { readLastVersionId } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
 import {
     saveDish,
@@ -34,10 +35,13 @@ import {
 
 const LISTS = '/admin/price-lists';
 const OFFERS = '/admin/shop/offers';
+const HISTORY = '/admin/shop/price-history';
 const Listed = z.object({
     price_list: z.object({ id: z.string(), title: z.string() }),
 });
 const Refused = z.object({ message: z.string() });
+const Offers = z.object({ offers: z.array(OfferForOwner) });
+const Histories = z.object({ dishes: z.array(DishPriceHistory) });
 const HOUR = 60 * 60 * 1000;
 
 let shop: StartedShop;
@@ -106,7 +110,7 @@ async function makeList(
 }
 
 async function offerOf(dish: Dish): Promise<OfferForOwner | undefined> {
-    return (await readOffers(shop.scope, dish.id))[0];
+    return (await readOffers(shop.scope, { dish: dish.id }))[0];
 }
 
 async function historyOf({ variantId }: Dish) {
@@ -304,6 +308,48 @@ describe("Medusa's own form for a price list", () => {
     });
 });
 
+describe('the page of one price list', () => {
+    it('reads the offers and earlier prices of its own dishes', async () => {
+        const one = await makeDish('Bladzij B');
+        const two = await makeDish('Bladzij A');
+        const other = await makeDish('Andere lijst');
+        const listId = await makeList([one, two]);
+        await makeList([other]);
+
+        const { answer } = await asOwner('GET', `${OFFERS}?list=${listId}`);
+        expect(
+            Offers.parse(answer).offers.map(({ dish }) => dish.name).toSorted(),
+        ).toEqual(['Bladzij A', 'Bladzij B']);
+
+        const history = await asOwner('GET', `${HISTORY}?list=${listId}`);
+        const { dishes } = Histories.parse(history.answer);
+        expect(dishes.map(({ dish }) => dish.name)).toEqual([
+            'Bladzij A',
+            'Bladzij B',
+        ]);
+        for (const { prices } of dishes) {
+            expect(prices[0]).toMatchObject({
+                offerCents: 800,
+                priceCents: 1000,
+                to: null,
+            });
+            expect(prices.at(-1)).toMatchObject({
+                offerCents: null,
+                priceCents: 1000,
+            });
+        }
+    });
+
+    it('is empty for a list that does not exist', async () => {
+        const [offers, history] = await Promise.all([
+            asOwner('GET', `${OFFERS}?list=plist_gone`),
+            asOwner('GET', `${HISTORY}?list=plist_gone`),
+        ]);
+        expect(offers.answer).toEqual({ offers: [] });
+        expect(history.answer).toEqual({ dishes: [] });
+    });
+});
+
 describe('the offer of one dish', () => {
     it('is made, changed and ended from the dish', async () => {
         const dish = await makeDish('Los');
@@ -454,6 +500,9 @@ describe('the addresses of offers', () => {
             status: ProductStatus.PUBLISHED,
         });
         expect((await asStaff('GET', OFFERS)).status).toBe(403);
+        expect(
+            (await asStaff('GET', `${HISTORY}?list=plist_1`)).status,
+        ).toBe(403);
         expect(
             (await asStaff('POST', LISTS, bodyOfForm([priceFor({ variantId })])))
                 .status,

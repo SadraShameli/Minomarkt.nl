@@ -1,18 +1,20 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 import { ShoppingBag } from '@medusajs/icons';
-import { Heading, Tabs } from '@medusajs/ui';
+import { Button, Heading, Tabs } from '@medusajs/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
+import { OwnerOnly } from '../../components/access/owner-only.tsx';
 import {
     type OpenWindow,
     OrderWindows,
 } from '../../components/orders/order-windows.tsx';
 import { Open } from './board/open.tsx';
 import { Today } from './board/today.tsx';
+import { Days } from './days/days.tsx';
 
-const TABS = ['today', 'open'] as const;
+const TABS = ['today', 'open', 'days'] as const;
 
 export default function PickupPage() {
     const [search, setSearch] = useSearchParams();
@@ -21,7 +23,16 @@ export default function PickupPage() {
     const tab = TABS.find((name) => name === search.get('tab')) ?? 'today';
     return (
         <div className="flex flex-col gap-y-4">
-            <Heading>{t('board.title')}</Heading>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <Heading>{t('board.title')}</Heading>
+                <OwnerOnly>
+                    <Button asChild size="small">
+                        <Link to="/bestelling-invoeren">
+                            {t('actions.enter')}
+                        </Link>
+                    </Button>
+                </OwnerOnly>
+            </div>
             <Tabs
                 onValueChange={(wanted) =>
                     setSearch({ tab: wanted }, { replace: true })
@@ -40,6 +51,9 @@ export default function PickupPage() {
                 </Tabs.Content>
                 <Tabs.Content className="pt-4" value="open">
                     <Open onOpen={setOpened} />
+                </Tabs.Content>
+                <Tabs.Content className="pt-4" value="days">
+                    <Days onOpen={setOpened} />
                 </Tabs.Content>
             </Tabs>
             <OrderWindows onClose={() => setOpened(null)} window={opened} />

@@ -138,21 +138,23 @@ export function Overview({
                 Overzicht
             </h2>
             <AmountLines cart={cart} />
-            <CheckoutButton
-                cart={cart}
-                className={BUTTON}
-                reopensAt={reopensAt}
-            />
-            <ul className="mt-space-20 grid gap-1.5">
-                <PickupFact cart={cart} contactAddress={contactAddress} />
-                {showsPickupNote && (
-                    <Fact icon={IconName.Check}>
-                        Geen servicekosten bij afhalen
-                    </Fact>
-                )}
-            </ul>
-            <PointsSummary cart={cart} />
-            <CouponForm cart={cart} />
+            <div data-bar-rival>
+                <CheckoutButton
+                    cart={cart}
+                    className={BUTTON}
+                    reopensAt={reopensAt}
+                />
+                <ul className="mt-space-20 grid gap-1.5">
+                    <PickupFact cart={cart} contactAddress={contactAddress} />
+                    {showsPickupNote && (
+                        <Fact icon={IconName.Check}>
+                            Geen servicekosten bij afhalen
+                        </Fact>
+                    )}
+                </ul>
+                <PointsSummary cart={cart} />
+                <CouponForm cart={cart} />
+            </div>
         </Enter>
     );
 }

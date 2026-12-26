@@ -60,6 +60,7 @@ export function cartWith(
         id: 'cart_1',
         lastName: null,
         lines,
+        lostPackageKeys: [],
         notes: NEW_NOTES,
         phone: null,
         promotions: [],

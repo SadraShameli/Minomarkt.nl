@@ -77,7 +77,7 @@ Texts of the consent, all new:
 1. **Given** the order page, **When** the visitor picks a category, a filter or types a word, **Then** list, count, title, drawings and address change without a new page. The back button returns to the state before.
 2. **Given** several filters, **When** the address is copied, **Then** another visitor sees the same list.
 3. **Given** an old address such as `?_product_category=pizza&_paged=2`, **When** it is opened, **Then** it shows the same dishes as today. A page number that is too high goes to the last page.
-4. **Given** a dish without choices on a computer, **When** the visitor presses plus on its card, **Then** it goes into the cart and the card shows a counter. At 1 the minus is a bin.
+4. **Given** a dish without choices on a screen up to 1000 pixels wide, **When** the visitor presses plus on its card on the order page, **Then** it goes into the cart and the card shows a counter. At 1 the minus is a bin. On a wider screen, and on every card outside the order page, there is no counter, as today: "Bestellen" opens the window, also for a dish without choices.
 5. **Given** no result, **When** the list is empty, **Then** the visitor reads why and can clear the word or the filters.
 6. **Given** a search that gives no answer, **When** Algolia and the own search both fail, **Then** the visitor reads "Zoeken lukt nu even niet" and can still choose a category.
 

@@ -38,7 +38,6 @@ export const orderConfirmed = defineMessage({
         <CustomerOrderMail
             order={order}
             shop={shop}
-            showsContact
             text={textOf(order, shop)}
             title="Bedankt voor je bestelling"
         />

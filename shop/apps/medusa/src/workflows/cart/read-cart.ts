@@ -20,6 +20,7 @@ import { CHOICES_MODULE } from '../../modules/choices/index.ts';
 import type { ChoicesService } from '../../modules/choices/service.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
+import { readLostPackageKeys } from './package-on-menu.ts';
 
 const HUNDREDTHS = 100;
 const ORDER_PAGE = '/afrekenen/order-received/';
@@ -177,6 +178,7 @@ export interface ShopCart extends PriceRegion {
     readonly id: string;
     readonly lastName: string | null;
     readonly lines: readonly CartRow[];
+    readonly lostPackageKeys: readonly string[];
     readonly notes: CartNotes;
     readonly phone: string | null;
     readonly promotions: readonly {
@@ -365,7 +367,7 @@ export async function readCart(
         .filter((item) => item !== deposit)
         .map((item) => ({ item, notes: LineNotes.parse(item.metadata) }));
 
-    const [dishes, prices, choicePrices] = await Promise.all([
+    const [dishes, prices, choicePrices, lostPackageKeys] = await Promise.all([
         readDishRows(
             scope,
             dishItems.map(({ item }) => item.product_id),
@@ -384,6 +386,10 @@ export async function readCart(
                     dishId: item.product_id,
                 })),
             ),
+        ),
+        readLostPackageKeys(
+            scope,
+            dishItems.flatMap(({ notes }) => notes.package ?? []),
         ),
     ]);
 
@@ -442,6 +448,7 @@ export async function readCart(
                 first.position - second.position ||
                 first.id.localeCompare(second.id),
         ),
+        lostPackageKeys,
         notes: cart.metadata?.shop ?? NEW_NOTES,
         phone: cart.shipping_address?.phone ?? null,
         promotions: (cart.promotions ?? []).filter(

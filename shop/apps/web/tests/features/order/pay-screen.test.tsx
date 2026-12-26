@@ -1,6 +1,12 @@
 import type { OrderingForSite } from '@minomarkt/shared/shapes/site-settings';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +15,7 @@ import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { OrderRow } from '~/features/order/order-state';
 import { payScreen } from '~/features/order/pay-screen';
 
-import { EXAMPLE_SETTINGS } from './example-settings';
+import { EXAMPLE_PAGES, EXAMPLE_SETTINGS } from './example-settings';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
 const PRIVATE_PAGE = '/afrekenen/order-received/1001/?key=invented-key-1';
@@ -18,7 +24,14 @@ const { submitPayment } = vi.hoisted(() => ({
     submitPayment: vi.fn<(sent: SentPayment) => Promise<PaymentAnswer>>(),
 }));
 
-vi.mock('~/features/order/actions', () => ({ submitPayment }));
+vi.mock('~/features/order/actions', () => ({
+    submitCancel: vi.fn(),
+    submitChange: vi.fn(),
+    submitPayment,
+    submitWithdrawal: vi.fn(),
+}));
+vi.mock('~/features/order-again', () => ({ OrderAgainButton: () => null }));
+vi.mock('~/server/shop', () => ({ readSettings: vi.fn() }));
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
 }));
@@ -46,7 +59,7 @@ function show(row: OrderRow) {
     }
     const shown = payScreen({
         order: ORDER,
-        privacyUrl: '/privacybeleid/',
+        pages: EXAMPLE_PAGES,
         settings: {
             ...EXAMPLE_SETTINGS,
             ordering: { ...EXAMPLE_SETTINGS.ordering, ...ORDERING },
@@ -97,6 +110,9 @@ describe('the pay page', () => {
         expect(screen.queryByRole('radio')).toBeNull();
         expect(screen.getByRole('status').textContent).not.toBe('');
         expect(screen.getByRole('link', { name: 'Contact' })).toBeDefined();
+        expect(
+            screen.getByRole('button', { name: 'Opnieuw bestellen' }),
+        ).toBeDefined();
     });
 
     it('is not there when nothing is to be paid', () => {

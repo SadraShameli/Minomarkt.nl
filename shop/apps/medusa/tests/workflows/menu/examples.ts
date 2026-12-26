@@ -45,7 +45,7 @@ export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
         vatClass: null,
         relatedTitle: '',
         relatedText: '',
-        relatedButton: '',
+        relatedButton: null,
         extraDishIds: [],
         salesRank: null,
         searchTitle: '',

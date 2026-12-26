@@ -33,7 +33,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | --- | --- | --- |
 | 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
 | 2 | Photos with folders, logos, drawings | Payload `media` |
-| 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show. See "Old dates stay" |
+| 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show. See "Old dates stay". The link above related dishes (`fallbacks_fallback_related_link`) keeps all three values: title in `related_button`, url in `related_address`, as an address of the new site when it points to the shop itself, and target `_blank` in `related_new_tab` |
 | 4 | Choice groups and their use per dish | `choices` module, products "Keuzes" |
 | 5 | Packages | Products of the type "pakket" with the old number in `metadata.google_id`, `packages` module. Their old dates stay, too |
 | 6 | Pages, articles, questions, quotes, menus, designs, redirects, old addresses, search titles | Payload |
@@ -51,6 +51,8 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and the way back must never meet a used number |
 
 **Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
+
+**The short name of a category.** Whoever writes `metadata.home_name` writes the name of the category in `metadata.home_name_of` as well; without it the first new name does not empty the short name. A field that is empty in the old shop is left out of the `metadata`, not written as `null`: else `category-upkeep` writes the row again, and with it `updated_at`.
 
 **The two legal texts** come from `shop/infra/legal`, not from the old shop. Each becomes the rich text of its page:
 
@@ -79,6 +81,18 @@ The sitemap and the menu give Google `updatedAt` of each dish, package and categ
 
 The comparison reads `GET /menu` and `/sitemap.xml` afterwards. No date may be later than the newest old one; one that is stops the move, as every other difference.
 
+### Messages the old shop already sent
+
+The job `reminders` and the job `order-alerts` look at every order that is still to come, also a moved one. They send nothing when a row with their key is in `message`. So P30 writes a row, with state `sent`, for each mark at an open order. `<id>` is the id of the order in Medusa.
+
+| Mark in the old shop | `key` | `kind`, `channel`, `place` |
+| --- | --- | --- |
+| `_mino_pickup_reminder_sent` | `order:<id>:order_reminder:first` | `order_reminder`, `email`, none |
+| `_mino_staff_prep_alerted` | `alert:order_due:<id>:dashboard` | `order_due`, `dashboard`, `dashboard` |
+| `_mino_staff_overdue_alerted` | `alert:order_overdue:<id>:<start of the pickup time, as toISOString() writes it>:dashboard` | `order_overdue`, `dashboard`, `dashboard` |
+
+`subject` is `order:<id>`; `sent_at` and `due_at` are the moment in the mark; `values`, `receiver` and `person` stay empty. When the action log moves too, and it has an `order.move` of this order with `newStart` more than 4 hours after its own time (60 minutes for `order_due`), the id of the last such row stands in the place of `first`, and between `<id>` and `dashboard` for `order_due`. No row is needed for review requests: `send-review-requests` leaves an order without a row in `review_request` alone when it has `metadata.old_id`.
+
 ### Form requests and newsletter signups
 
 The new shop compares these fields with new forms (P22), so P30 fills them for every moved request:
@@ -104,6 +118,7 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 - **Received:** `order_record.received_at` is filled for every old order that the old shop received, also when it was cancelled later: the moment it was paid, or placed when it was to be paid in the shop. Without it a cancelled order is missing in "Totaal" of the reports, because it then looks like one that was never received. It stays empty for an order that was never paid and never received.
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
 - **Passwords:** the old password works once and is then replaced by a new hash.
+- **Number of a customer in the old shop:** goes to `metadata.old_customer_number` of the customer in Medusa. `erase-person` (P21) copies it to `privacy_request.old_customer_number` before the customer goes, because the way back finds the person in the old shop with it. A customer without this number is found there by `email_key` or `phone_key` only.
 - **Google accounts of customers:** one sign-in identity per connection, with the provider `google`, Google's account number as `entity_id`, `customer_id` in `app_metadata`, and the mark `from_old_shop: true` in `user_metadata`. Without the mark the connection is removed when a link confirms the customer's address for the first time (P14).
 - **Back to WooCommerce:** all order hooks are switched off during the script, also the one that counts sales per dish (`ProductSales`), or dishes get wrong sales numbers.
 

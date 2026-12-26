@@ -19,6 +19,7 @@ vi.mock('../../../src/modules/staff/access/log.ts', () => ({
     writeRefused,
 }));
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+    raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
 }));
 vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({

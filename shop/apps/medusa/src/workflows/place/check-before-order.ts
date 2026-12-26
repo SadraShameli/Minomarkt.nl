@@ -27,7 +27,7 @@ import { throwProblem } from '../../lib/problem.ts';
 import { orderPassWorks } from '../../modules/system/order-pass.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { calculateCart } from '../cart/apply-amounts.ts';
-import { answersFrom, requireLines } from '../cart/check-line.ts';
+import { requireLinesToOrder } from '../cart/check-line.ts';
 import { readCart } from '../cart/read-cart.ts';
 import { requireWayThatIsOn } from '../cart/set-details.ts';
 import { readPreorderDay } from '../hooks/complete-cart.ts';
@@ -320,16 +320,7 @@ export async function checkCartToOrder(
         throwProblem(ProblemCode.PickupNotConfirmed, {});
     }
     requireWayThatIsOn({ method, way }, ordering);
-    await requireLines(
-        scope,
-        { ...cart, lines: [] },
-        cart.lines.map((line) => ({
-            choices: answersFrom(line.choices),
-            dishId: line.dishId,
-            package: line.package,
-            pieces: line.pieces,
-        })),
-    );
+    await requireLinesToOrder(scope, cart);
     const { coupons } = await calculateCart(scope, cart);
     const waiting = coupons.find(
         ({ problem }) => problem?.code === ProblemCode.CouponEmail,

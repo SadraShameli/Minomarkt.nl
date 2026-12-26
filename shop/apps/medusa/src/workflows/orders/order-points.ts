@@ -225,7 +225,7 @@ async function bookEarned(
             state,
             expiry: settings,
         });
-    const reverse = (amount: number): Promise<void> =>
+    const reverse = (amount: number | 'all'): Promise<void> =>
         points.reverse(scope, {
             ...booking,
             key: nextKey(input, entries, PointsKind.Reversed),
@@ -248,7 +248,9 @@ async function bookEarned(
         target.earned < position.earned ||
         (target.pending === 0 && !isPendingRight)
     ) {
-        await reverse(position.earned - target.earned);
+        await reverse(
+            target.earned === 0 ? 'all' : position.earned - target.earned,
+        );
     }
     if (target.pending > 0 && !isPendingRight) {
         await earn(target.pending, PointsState.Pending);

@@ -27,7 +27,7 @@ const PHOTO_SHAPE = 1.5;
 const PHOTO_SIZES = '(max-width: 50em) 156px, min(40vw - 54px, 518px)';
 
 const ITEM =
-    'grid grid-cols-[minmax(0,1fr)_var(--spacing-size-104)] items-center gap-x-[11px] gap-y-[9px] border-b-2 border-primary-300 py-4 last:border-0 desktop:col-start-1 desktop:row-start-1 desktop:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desktop:grid-rows-[1fr_auto_auto_1fr] desktop:gap-x-16 desktop:gap-y-0 desktop:border-0 desktop:py-0 desktop:transition-[opacity,visibility] desktop:duration-350 noscript:visible! noscript:row-auto! noscript:opacity-100! noscript:not-first:mt-space-48';
+    'grid grid-cols-[minmax(0,1fr)_var(--spacing-size-104)] items-center gap-x-[11px] gap-y-[9px] border-b-2 border-primary-300 py-4 last:border-0 desktop:col-start-1 desktop:row-start-1 desktop:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desktop:grid-rows-[1fr_auto_auto_1fr] desktop:gap-x-16 desktop:gap-y-0 desktop:border-0 desktop:py-0 motion-safe:desktop:transition-[opacity,visibility] motion-safe:desktop:duration-350 noscript:visible! noscript:row-auto! noscript:opacity-100! noscript:not-first:mt-space-48';
 
 const FOLLOWS_FINGER =
     'translate-x-(--review-drag,0px) transition-[translate] duration-300 ease-soft in-data-dragged:transition-none';

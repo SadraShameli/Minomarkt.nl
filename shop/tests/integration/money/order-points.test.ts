@@ -167,6 +167,15 @@ describe('settleOrderPoints', () => {
         expect(balances).toEqual([40, 80, 60, 100]);
     });
 
+    it('scenario 3 of the customers: counts without deposit, and half after a refund', async () => {
+        const paid = { depositCents: 30, isPaidOnline: true, totalCents: 2380 };
+        await run({ ...paid, pointsDiscountCents: 0 });
+        await run(PICKED_UP);
+        expect((await points.readBalance(customerId)).balance).toBe(123);
+        await run({ cause: PointsCause.Refunded, refundedCents: 1190 });
+        expect((await points.readBalance(customerId)).balance).toBe(112);
+    });
+
     it('can be put back a step twice', async () => {
         await run(RECEIVED);
         for (let round = 0; round < 2; round += 1) {

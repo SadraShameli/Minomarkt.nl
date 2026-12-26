@@ -1,0 +1,99 @@
+import { ListName } from '@minomarkt/shared/shapes/measuring';
+
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { Panel, Panels, PanelTone } from '~/components/page/panels';
+import { StepList } from '~/components/page/step-list';
+import { DishRow } from '~/features/menu';
+import { PanelTitle } from '~/views/parts/panel-title';
+import { Rest } from '~/views/parts/rest';
+import type { BlockProps } from '~/views/types';
+
+import { readWelcome } from './read-welcome';
+import { RememberOffer } from './remember-offer';
+import { WelcomeBenefits } from './welcome-benefits';
+import { WelcomeFacts } from './welcome-facts';
+import { WelcomeOpening } from './welcome-opening';
+import { offerAmount } from './welcome-state';
+import { WelcomeTicket } from './welcome-ticket';
+
+const STEPS =
+    'mb-0 desktop:mt-[calc(48px+var(--step-drawing)*0.36)] desktop:mb-0 low:mt-[calc(48px+var(--step-drawing)*0.36)] low:mb-0 lowest:mt-[calc(48px+var(--step-drawing)*0.36)] lowest:mb-0 [&>li]:bg-primary-100 [&_h3]:text-balance';
+
+export async function WelcomeScreen({
+    block,
+    page,
+    searchParams,
+}: Pick<BlockProps, 'block' | 'page' | 'searchParams'>) {
+    const welcome = await readWelcome(block, page);
+    if (welcome === null) {
+        return null;
+    }
+    const { benefits, facts, favourites, offer, opening, order, steps } =
+        welcome;
+    const amount = offer && offerAmount(offer);
+
+    return (
+        <Panels>
+            <WelcomeOpening
+                amount={amount}
+                opening={opening}
+                order={order}
+                trail={welcome.trail}
+            />
+            {offer && (
+                <Panel aria-label={`${amount} korting`} tone={PanelTone.Light}>
+                    <WelcomeTicket offer={offer} order={order} />
+                    {welcome.remembers && <RememberOffer />}
+                </Panel>
+            )}
+            {favourites && favourites.dishes.length > 0 && (
+                <Panel tone={PanelTone.Sand}>
+                    <DishRow
+                        depositMode={welcome.depositMode}
+                        dishes={favourites.dishes}
+                        link={favourites.link}
+                        listName={ListName.ProductSelection}
+                        text={favourites.text}
+                        title={favourites.title}
+                    />
+                </Panel>
+            )}
+            {steps.items.length > 0 && (
+                <Panel>
+                    <PanelTitle>{steps.title}</PanelTitle>
+                    <StepList
+                        className={STEPS}
+                        item={
+                            <Enter
+                                effect={EntranceEffect.Pop}
+                                render={<li />}
+                            />
+                        }
+                        steps={steps.items}
+                    />
+                </Panel>
+            )}
+            <WelcomeBenefits
+                benefits={benefits.items}
+                order={order}
+                text={benefits.text}
+                title={benefits.title}
+            />
+            {facts && (
+                <WelcomeFacts
+                    deliveryUrl={welcome.deliveryUrl}
+                    facts={facts.items}
+                    order={order}
+                    photo={opening.photo}
+                    title={facts.title}
+                />
+            )}
+            <Rest
+                blocks={welcome.rest}
+                page={page}
+                searchParams={searchParams}
+            />
+        </Panels>
+    );
+}

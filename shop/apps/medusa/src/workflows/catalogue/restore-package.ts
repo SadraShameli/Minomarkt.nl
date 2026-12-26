@@ -11,6 +11,7 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { throwProblem } from '../../lib/problem.ts';
 import { findGoneDishes } from './gone-parts.ts';
 import { photosOfNow, squarePhotoOfNow } from './photos-of-now.ts';
+import { onlyLater } from './product-fields.ts';
 import { readEarlierVersion, requireSameVersion } from './read-version.ts';
 import type { RestoredParts, RestorePart } from './staff-work.ts';
 import {
@@ -53,7 +54,11 @@ const planPackageRestore = createStep(
             before,
             {
                 ...earlier,
-                details: details && { ...details, square_photo: square.photo },
+                details: details && {
+                    ...details,
+                    publish_at: onlyLater(details.publish_at),
+                    square_photo: square.photo,
+                },
                 items: earlier.items.filter(
                     ({ product_id }) => !goneIds.has(product_id),
                 ),

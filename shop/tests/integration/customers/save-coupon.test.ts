@@ -210,7 +210,7 @@ describe('making a coupon', () => {
 });
 
 describe('changing a coupon', () => {
-    it('locks the code and the discount after the first use', async () => {
+    it('scenario 8: locks the code and the discount after the first use', async () => {
         const coupon = couponOf();
         const id = await make(coupon);
         await coupons.createCouponUses({

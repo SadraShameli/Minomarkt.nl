@@ -25,3 +25,62 @@
 - [x] CHK012 Are the cache names the same as in content.md, with one place in the code? [plan, "Reading"]
 - [x] CHK013 Is there one owner for each value, with Medusa's ids and never a copy of a name or price? [plan, "Choosing dishes in Payload"]
 - [x] CHK014 Has every point that another part or the lead must give its place in a contract? [plan, last section]
+
+## The built part next to its lines (P06-T026)
+
+Read in the code on 26 December 2026. "Open" names what is not there yet and who has it.
+
+### Fields per kind of content
+
+| Line of the inventory | Field there | Field in Payload | State |
+| --- | --- | --- | --- |
+| Menu item | Tekst overzichtslink | `menus.items.overviewText` | Built |
+| Menu item | Link onderaan submenu | `menus.items.children.atBottom` | Built |
+| Menu item | Pakketten in submenu | `menus.items.showPackages` | Built |
+| Menu item | Menusecties in submenu | `menus.items.showMenuSections` | Built |
+| Menu item | A picture | `menus.items.photo`, also below an item | Built |
+| Menu item | Three menus | `menus.place`: main, footer, legal, one of each | Built |
+| Quote | Name, role, text, photo | `quotes.name`, `role`, `text`, `photo` | Built |
+| Partner logo | Picture, link | `logos.picture`, `link`; also `name` | Built |
+| Question | Question, answer, group | `questions.question`, `answer`, `group` | Built |
+| Article | Title, text, photo, topic | `articles.title`, `text`, `photo`, `topic`; also `address`, `summary`, `date` | Built |
+| All content | Drafts | `VERSIONS_WITH_DRAFTS`: pages, articles, questions, quotes, logos, menu designs | Built |
+| All content | Planned publishing | `schedulePublish` there; the clock starts at the health check | Built |
+| All content | Earlier versions | The last 50, also of menus and globals | Built |
+| All content | A page behind a password | `pages.password`, `openPage`, `readOpenedPage` | Built |
+| All content | Logos and drawings as SVG, cleaned on upload | `hooks/clean-svg.ts`, then Payload's own check | Built |
+| Not named there | Search title and description | `meta.title`, `meta.description` of pages and articles | Built |
+
+### Photos
+
+| Line | Where | State |
+| --- | --- | --- |
+| Photos (367 files) | `media` with folders in folders; `oldAddress` and `oldId` for the move | Built; the files move with P30 |
+| Smaller copies of new photos | `next/image` at the first visit; `content:photos make` asks them beforehand | Built |
+| FR-070: type and size | `PHOTO_KINDS`, 20 MB, both refused in Dutch | Built |
+| FR-070: checked on content | `hooks/check-photo.ts` reads the file itself | Built |
+| FR-070: no location data | Every photo is written again as WebP | Built |
+| FR-070: another person's order | Not of this part: the key of the private page | P13 |
+
+### FR-055, word for word
+
+| Words | Screen | Part | State |
+| --- | --- | --- | --- |
+| Edit, preview, publish and restore **pages, articles** | Payload, with the preview next to the form | P06 | Built |
+| ... **questions** | Payload, with drafts and versions | P06 | Built, but the preview is the form itself: a draft question does not show in the preview of a page |
+| ... **menus** | Payload, with versions; a change goes live at once | P06 | Built without a preview |
+| ... **photos** | Payload shows the photo itself | P06 | **Open: no earlier version.** A replaced file is gone, except in the backup |
+| ... **dishes** | Medusa's page of a dish; addresses for saving, versions and preview are there | P10 | Open: the widgets, P10-T017 to T019 |
+| ... **packages** | Page "Pakketten" | P10 | Open: the page, P10-T024 |
+| ... **opening hours** | Dashboard, Instellingen, Winkel | P28 | Built |
+| Change every setting in the inventory | Dashboard, Instellingen, Winkel | P28 | Built |
+| Approve and answer reviews | Dashboard, Beoordelingen | P21 | Built |
+| Manage redirects | Payload, Doorverwijzingen | P06; by themselves P25 | Built |
+| See addresses that were not found | Payload, Onbekende adressen, with a button for a redirect | P06; filled by P25 | Built |
+| Copy items | Payload's "Dupliceren": pages, articles, questions, quotes, logos, topics, groups, designs, and rows of a menu | P06 | Built |
+| Copy dishes and packages | List of dishes | P10 | Open: P10-T020, T024 |
+| Reorder items | Dragging: pages, topics, questions, groups, quotes, logos, designs, menu items. Articles go by date | P06 | Built |
+| Reorder dishes and packages | List of dishes | P10 | Open: P10-T020 |
+| Replace a photo everywhere | A new file under the same photo; `replace-photo` at Medusa | P06 | Built |
+| Keep photos in folders | Payload, Mappen | P06 | Built |
+| Import and export dishes | List of dishes | P10 | Open: P10-T015, T020 |

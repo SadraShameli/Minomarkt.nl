@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from './order-steps.ts';
 import { dishOf, dishPage } from './shop-data.ts';
@@ -52,6 +53,7 @@ test('a card opens the window with everything about the dish', async ({
     await expect(steps.window).toContainText('Allergenen: Gluten, Melk');
     await expect(steps.group('Bodem')).toBeVisible();
     await expect(page).toHaveURL(CATEGORY);
+    await expectAccessible(page);
 });
 
 for (const [way, close] of Object.entries(WAYS_TO_CLOSE)) {

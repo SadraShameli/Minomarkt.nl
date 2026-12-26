@@ -82,7 +82,7 @@ beforeEach(async () => {
 });
 
 describe('the night of points', () => {
-    it('takes only the rest of the oldest points, once a night', async () => {
+    it('scenario 6: takes only the rest of the oldest points, once a night', async () => {
         await useExpiry(PointsExpiry.Rolling);
         const now = new Date();
         await add(100, subDays(now, 400), { expires_at: subDays(now, 35) });

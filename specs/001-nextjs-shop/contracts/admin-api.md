@@ -86,7 +86,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Erase the data of a customer or guest | `person.erase` | Staff | Yes | `POST /people/erase` | `erase-person` | No | P21 |
 | Stop or restart online ordering | `ordering.switch` | Owner | Yes | `POST /ordering` | `stop-ordering`, `start-ordering` | No | P28 |
 | Open ordering for one own test order, while it is off for everyone else | `ordering.pass` | Owner | Yes | `POST /ordering/pass` | `make-order-pass` | No | P28 |
-| Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id` | The functions of P29 in [between-parts.md](between-parts.md#from-other-parts) | No | P28 |
+| Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id`, `DELETE /speed/all` for all of them | The functions of P29 in [between-parts.md](between-parts.md#from-other-parts) | No | P28 |
 | Send an order mail again, or a note to the customer | `order.mail` | Staff | No | `POST /orders/:id/messages` | `send-order-message` | No | P20 |
 | Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `retry-message` | No | P28 |
 | Approve or answer a review | `review.handle` | Owner | No | `POST /reviews/:id` | `approve-review`, `answer-review` | No | P21 |
@@ -150,12 +150,13 @@ All P10 and all for the owner, except the first two rows. Writing is `catalogue.
 | --- | --- |
 | `GET /availability` | What is off, and search. Staff |
 | `GET /dishes`, `/dishes/:id`, `/packages`, `/packages/:id` | Reading. Staff |
-| `POST /dishes`, `/dishes/:id`, `/dishes/:id/copy`, `/dishes/:id/preview` | Make, change, copy, preview code |
+| `POST /dishes`, `/dishes/:id`, `/dishes/:id/copy`, `/dishes/:id/preview` | Make, change, copy; the address of the preview on the site, for a dish and a package |
 | `GET /dishes/export`, `POST /dishes/import/look`, `/dishes/import` | File out; look; do |
 | `GET` and `POST /terms`, `/terms/:id`, `POST /terms/:id/join` | Allergens, ingredients, diets |
 | `GET` and `POST /choice-groups`, `/choice-groups/:id` | Choice groups |
 | `POST /packages`, `/packages/:id`, `/packages/price` | Packages; the price while editing |
-| `GET` and `POST /offers`, `/offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses |
+| `GET` and `POST /offers`, `/offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses. `?dish=` or `?list=` gives those of one dish or one price list |
+| `GET /price-history?list=` | Every earlier price and offer of the dishes in one price list, newest first |
 | `POST /categories/:id`, `/catalogue-order` | Extra fields of a category; order of a list |
 | `GET /versions`, `POST /versions/:id/restore` | Earlier versions |
 

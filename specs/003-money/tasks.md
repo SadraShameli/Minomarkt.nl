@@ -281,7 +281,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T023, T028, T034
   - **Done when**: scenarios 5 and 6 can be followed in the code
 
-- [ ] **P02-T031** [P] (A) Joining carts at sign-in
+- [x] **P02-T031** [P] (A) Joining carts at sign-in
   - **Files**: `medusa/workflows/cart/join-carts.ts`, `medusa/workflows/cart/join-carts.test.ts`
   - **Lines**: FR-012
   - **Rules**: M5, M9
@@ -467,7 +467,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T025, T032, T038
   - **Done when**: a delay asked twice at once moves the order once, and after a stop `place-order` refuses the site with `ordering_off` and lets the owner's entry through; scenario 42 and path 40
 
-- [ ] **P02-T053** (A) Changing an order
+- [x] **P02-T053** (A) Changing an order
   - **Files**: `medusa/workflows/orders/preview-change.ts`, `orders/change-order.ts`, `orders/settle-difference.ts`, `orders/change-order.test.ts`
   - **Lines**: FR-049, FR-050
   - **Rules**: M13, M19
@@ -509,7 +509,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T042, P01-T013, P01-T017
   - **Done when**: a test of T058 or T059 needs no set-up of its own
 
-- [ ] **P02-T058** (A) Money checks 1 to 4
+- [x] **P02-T058** (A) Money checks 1 to 4
   - **Files**: `tests/money/1-order-and-pay.test.ts`, `tests/money/2-messages.test.ts`, `tests/money/3-cancel-and-refund.test.ts`, `tests/money/4-rounding.test.ts`
   - **Lines**: SC-002, FR-025, FR-026, FR-027
   - **Rules**: M1, M2, M3, M4, M6, M7, M8, M9, M10, M12
@@ -517,7 +517,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T020, T045, T048, T057
   - **Done when**: each scenario number stands in the name of a test
 
-- [ ] **P02-T059** [P] (B) Money checks 5 to 8
+- [x] **P02-T059** [P] (B) Money checks 5 to 8
   - **Files**: `tests/money/5-last-place.test.ts`, `tests/money/6-order-change.test.ts`, `tests/money/7-choices.test.ts`, `tests/money/8-pay-in-the-shop.test.ts`, `tests/money/9-expiry-and-vat.test.ts`
   - **Lines**: SC-006, FR-049, FR-053
   - **Rules**: M5, M11, M13, M14, M15, M16, M17, M18, M19
@@ -555,7 +555,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 T056 is merged after P10-T028, and so after T062. T061 does not wait for it.
 
-- [ ] **P02-T056** [P] (B) Start data for looking at the shop
+- [x] **P02-T056** [P] (B) Start data for looking at the shop
   - **Files**: `medusa/start-data/150-orders.ts`
   - **Lines**: SC-002
   - **Rules**: M1

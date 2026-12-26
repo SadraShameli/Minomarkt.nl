@@ -251,6 +251,25 @@ describe('sending a signup', () => {
         expect(brevo.readStanding).not.toHaveBeenCalled();
     });
 
+    it('starts a failed one again only when staff ask for it', async () => {
+        const id = add(1, {
+            attempts: 6,
+            list: '6',
+            next_attempt_at: null,
+            state: SignupState.Failed,
+        });
+        expect(await attemptSignup(scope, id)).toBe(SignupState.Failed);
+        expect(brevo.invite).not.toHaveBeenCalled();
+        expect(await attemptSignup(scope, id, true)).toBe(
+            SignupState.Confirming,
+        );
+        expect(rows[0]).toMatchObject({ attempts: 1, list: '7' });
+        expect(await attemptSignup(scope, id, true)).toBe(
+            SignupState.Confirming,
+        );
+        expect(brevo.invite).toHaveBeenCalledOnce();
+    });
+
     it('stops when the request left the inbox', async () => {
         isInInbox = false;
         expect(await attemptSignup(scope, add(1))).toBe(

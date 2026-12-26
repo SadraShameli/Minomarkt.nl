@@ -24,7 +24,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | --- | --- | --- |
 | Dish | Product with one variant | The variant holds price, stock and product number. Short text in `subtitle`, long text in `description`. Each image has Payload's number in `metadata.photo_id`. The product id that Google knows is in `metadata.google_id`: the old number, for a new dish Medusa's id. `metadata.reported_address`: the last address told to the site |
 | Offer price with dates | Price list | The "was" price comes from `price_change` |
-| Category, tag such as "Pittig" | Product category, product tag | In the category's `metadata`: `kind` (kind of dish, 11 values), `home_name`, `home_position`, `hidden_places`, `photo_id` with address, search title and description, `reported_address`. A tag has only `reported_address` |
+| Category, tag such as "Pittig" | Product category, product tag | In the category's `metadata`: `kind` (kind of dish, 11 values), `home_name`, `home_name_of` (the name of the category for which that short name was typed), `home_position`, `hidden_places`, `photo_id` with address, search title and description, `reported_address`. A tag has only `reported_address` |
 | Price and stock of a choice | Variant of one hidden product, "Keuzes" | Never shown, searched or sold by itself |
 | Package | Product of the type "pakket", with status, photo and address | Never a line in a cart; its dishes are. `metadata.google_id` as for a dish |
 | Stock | Inventory item and reservation | No number means unlimited: `manage_inventory` is off. "May go below zero" is Medusa's own `allow_backorder` on the variant. Reservations of choices have an `external_id`, never an order line id ([why](contracts/workflows.md#stock-of-choices)) |
@@ -51,7 +51,7 @@ Each module is a folder in `shop/apps/medusa/src/modules/`.
 
 | Table | Fields |
 | --- | --- |
-| `dish_details`, one per product | available (the switch "off" without an end), position, packaged (yes, no, or empty: by the kind of its category), usage text, `deposit_cents`, preorder day, order until, unit (piece or kilo), own low limit for the stock (empty: `ordering.lowStockAt`), at most one per order, note under the dish in the mails of a paid order, hidden from the list, texts above related dishes (title, text, button), linked extras (dishes), allergens checked with person and time, `off_until`, `off_by`, `publish_at`, search title, search description, `sales_rank` |
+| `dish_details`, one per product | available (the switch "off" without an end), position, packaged (yes, no, or empty: by the kind of its category), usage text, `deposit_cents`, preorder day, order until, unit (piece or kilo), own low limit for the stock (empty: `ordering.lowStockAt`), at most one per order, note under the dish in the mails of a paid order, hidden from the list, texts above related dishes (title, text) with their button (`related_button`, `related_address`, `related_new_tab`), linked extras (dishes), allergens checked with person and time, `off_until`, `off_by`, `publish_at`, search title, search description, `sales_rank` |
 | `dish_term` | kind (`allergen`, `ingredient`, `diet`), name, address, description, drawing, position, `reported_address`, `old_id`. Linked to dishes; allergens and one ingredient also to choices |
 | `price_change` | subject (variant), `price_cents`, `offer_cents`, valid from, valid to. Written at every price change; never changed |
 | `catalogue_version` | subject (dish or package), number, full content, person, time. For looking back and restoring; the last 50 stay |
@@ -182,7 +182,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `blocked_address` | `email_key`, reason (does not exist, complaint), time, released by |
 | `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time, `old_id` (unique) |
 | `stock_alert` | dish, email address, confirmed, sent, stopped |
-| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted) and its end, result without contact. It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
+| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted; for a copy the data, for erasing who it is about until it is done) and its end, result without contact (for erasing the number of orders, and the numbers of those that came from the old shop, for its kept copy). It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
 
 ### `reviews`
 
@@ -299,4 +299,4 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |
 | Backups | 35 days | Backup tool |
 
-Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo, Algolia and Lettermint as far as they hold them. Amounts, VAT and dishes stay.
+Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo and Algolia as far as they hold them. Lettermint has no call to delete a message; what it holds goes by itself after 28 days. Amounts, VAT and dishes stay.

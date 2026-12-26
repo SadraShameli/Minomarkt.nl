@@ -66,7 +66,7 @@ const KIND_OF_COLLECTION: Readonly<
 
 const Values = z.record(z.string(), z.unknown());
 
-const Row = z.looseObject({ id: z.unknown() });
+const Row = z.looseObject({ id: z.unknown().optional() });
 
 const PublicRecord = z.object({
     _status: z.string().nullish(),
@@ -90,7 +90,10 @@ const LinkValues = z.object({
     url: z.string().nullish(),
 });
 
-const Relation = z.object({ relationTo: z.string(), value: z.unknown() });
+const Relation = z.object({
+    relationTo: z.string(),
+    value: z.unknown().optional(),
+});
 
 const TextLink = z.object({
     doc: Relation.nullish(),

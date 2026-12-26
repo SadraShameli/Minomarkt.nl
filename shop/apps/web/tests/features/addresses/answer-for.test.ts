@@ -88,6 +88,7 @@ describe('the answer before the page starts', () => {
     it('shows the error page for an unknown address', async () => {
         const open = await start();
         const response = await open('/weg/?a=1');
+        expect(response?.status).toBe(404);
         expect(response?.headers.get('x-middleware-rewrite')).toBe(
             `${SITE}/~/`,
         );

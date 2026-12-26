@@ -30,7 +30,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group B: The menu
 
-- [ ] **P27-T004 [P] The menu page for Medusa**
+- [x] **P27-T004 [P] The menu page for Medusa**
   - Files: `apps/web/src/app/internal/menu-book/route.ts`
   - Does: title, address, categories and chosen dishes of the one block "Menu book" on the page of the page link "Menupagina", behind `x-site-key`
   - Lines: `Google menu`
@@ -44,14 +44,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T022; P11-T002
   - Done when: a pizza with three sizes and three crusts gives one dish with two options
   - Tests: `menu-price.test.ts`, `menu-labels.test.ts`: no groups, equal prices, a switched off answer, condition, several answers, no answer left, a very long choice
-- [ ] **P27-T006 Build and send the menu**
+- [x] **P27-T006 Build and send the menu**
   - Files: `apps/medusa/src/workflows/google/build-menu.ts`, `apps/medusa/src/workflows/google/sync-google-menu.ts`, `apps/medusa/src/jobs/google-menu.ts`
   - Does: the table "From the menu page to Google", also the text of a category, the texts of "What staff read", the six steps with their checks, preview without sending, `google_failed` once per fault
   - Lines: `Google menu`; `FR-060`
   - Waits for: P02-T001 to T011; P03-T022; P04-T007, T009; P27-T001, T004, T005
   - Done when: nothing is replaced unless every check fits, and a failed run leaves the menu at Google as it was
   - Tests: `build-menu.test.ts`, `sync-google-menu.test.ts`: order and names of sections, hidden, preorder, diets, spicy, two menus, other address, wrong location, switched off, not live
-- [ ] **P27-T007 [P] The preview**
+- [x] **P27-T007 [P] The preview**
   - Files: `apps/medusa/src/api/admin/shop/google/menu/route.ts`, `apps/medusa/src/admin/components/google/menu-preview.tsx`
   - Does: shows sections, dishes, choices and prices as they would be sent, the number of each, and the reason when it cannot be built
   - Lines: `Google menu`
@@ -68,7 +68,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T022; P11-T002; L004
   - Done when: the same dish gives the same entry each time, and a dish without `google_id` gives an error with its name
   - Tests: `build-product.test.ts`: offer now and planned, no long text, 12 photos, categories with parents, switched off, sold out, required choice without an answer
-- [ ] **P27-T009 Sending and removing**
+- [x] **P27-T009 Sending and removing**
   - Files: `apps/medusa/src/workflows/google/send-product.ts`, `apps/medusa/src/workflows/google/remove-product.ts`, `apps/medusa/src/workflows/google/compare-products.ts`, `apps/medusa/src/subscribers/merchant/dish-changed.ts`, `apps/medusa/src/outside-copies/merchant.ts`
   - Does: `send-product` and `remove-product`, started by the subscriber, by the sender for the job `outside-copies` and by the hourly comparison in `google-menu`: insert with a version, delete, the data source, fingerprint and time in `outside_copy`, sending again after 25 days, comparing the whole list every hour, also when the menu is switched off, which is the safety net for a lost `shop.dish.changed`, reading Google's verdict in the first hourly run of each day
   - Lines: `Dishes to Merchant Center`; `FR-060`
@@ -78,7 +78,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group D: The flows
 
-- [ ] **P27-T010 Browser tests**
+- [x] **P27-T010 Browser tests**
   - Files: `tests/e2e/google/connection.spec.ts`, `tests/e2e/google/menu.spec.ts`, `tests/e2e/google/merchant.spec.ts`
   - Does: every scenario of the spec with a pretend Google: connect as owner and as staff, change a dish and see it arrive, switch it off, hide it, the preview, and the ids before and after
   - Lines: `FR-060`; `Google menu`; `Dishes to Merchant Center`

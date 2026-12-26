@@ -27,7 +27,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a design is described by one list, from which both its fields and its type follow; no word stands in a component
   - Tests: `words.test.ts`: filling in, singular and plural; `design-fields.test.ts`: empty text, toggle never set, dish that is gone, wrong value
 
-- [ ] **P24-T002 [P] Block Menu book**
+- [x] **P24-T002 [P] Block Menu book**
   - Files: `apps/web/src/blocks/menu-book/config.ts`, `menu-book.tsx`, `menu-settings.ts`, `sections.ts`
   - Does: the ten fields of the plan, "Anchor" among them, with their conditions and today's help texts, turned into the settings of `MenuCard`; the list of sections for the header by the same rule of P11, which fills the place `menuSections`
   - Lines: `Menu book`
@@ -92,7 +92,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## The six designs
 
-- [ ] **P24-T010 [P] Classic for the TV**
+- [x] **P24-T010 [P] Classic for the TV**
   - Files: `apps/web/src/features/menu-designs/designs/classic/`
   - Does: three columns that fill as many screens as needed: headings, sizes, dishes, photo per category, allergens, capitals, background picture; the largest letters that keep the number of screens
   - Lines: `two designs for the shop TV`
@@ -100,7 +100,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: with the invented menu and the four settings each screen looks as today, light and dark
   - Tests: `flow.test.ts`: heading never alone, two dishes together, "vervolg", exact fit, scale
 
-- [ ] **P24-T011 [P] Crème for the TV**
+- [x] **P24-T011 [P] Crème for the TV**
   - Files: `apps/web/src/features/menu-designs/designs/creme/`
   - Does: the seven screens, special pizzas with dark panel, pizzas in two columns, three screens of three columns, grill, snacks, and extra screens with a photo and the drinks in a free column
   - Lines: `two designs for the shop TV`
@@ -108,7 +108,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each screen looks as today; a screen without dishes is left out
   - Tests: `screens.test.ts`: which screens show, title from categories, drinks in a free column and on their own
 
-- [ ] **P24-T012 [P] Tri-fold**
+- [x] **P24-T012 [P] Tri-fold**
   - Files: `apps/web/src/features/menu-designs/designs/trifold/`
   - Does: outside with flap, how to order with QR card and front; inside with three columns, dark panel and box; dishes that do not fit move by the rule of today's `InsideLayout`
   - Lines: `a tri-fold`
@@ -116,14 +116,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both sides look as today, and folding lines fall between the panels
   - Tests: `inside-layout.test.ts`: all fits, one column too long, empty column
 
-- [ ] **P24-T013 [P] Table menu**
+- [x] **P24-T013 [P] Table menu**
   - Files: `apps/web/src/features/menu-designs/designs/table/`
   - Does: the grill card and the kapsalon card, with photo, box, second list and drinks; says which kinds of dishes are on it
   - Lines: `a table menu`
   - Waits for: P24-T003, P24-T007, P24-T008, P24-T009
   - Done when: both cards look as today on A5
 
-- [ ] **P24-T014 [P] Grill menu**
+- [x] **P24-T014 [P] Grill menu**
   - Files: `apps/web/src/features/menu-designs/designs/grillmenu/`
   - Does: front with dark frame, photo beside the last category; back with three columns in balance, photo and last line
   - Lines: `a grill menu`
@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both sides look as today on A4
   - Tests: `balance.test.ts`: one section, two equal ones, a very long one
 
-- [ ] **P24-T015 [P] Menu card**
+- [x] **P24-T015 [P] Menu card**
   - Files: `apps/web/src/features/menu-designs/designs/menucard/`
   - Does: front with photo and price, pizza page over two columns, grill page with halal line, back with split drinks, how to order, address, hours and catering
   - Lines: `a menu card for print`
@@ -141,7 +141,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## The page Menu TV
 
-- [ ] **P24-T016 State of the board**
+- [x] **P24-T016 State of the board**
   - Files: `apps/web/src/features/menu-designs/board/board-state.ts`, `board-context.tsx`, `screens.ts`
   - Does: designs in groups with their screens, what is on the receipt, theme, kinds of print files and last download; in the address with nuqs, else from the browser's memory, else the start value
   - Lines: `Menu board`, `Light and dark choice on the menu board`, `own settings and downloads as image PDF or bundle`
@@ -149,7 +149,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: an address of today with `view`, `theme`, `print` and `selection` gives the same page; a screen that is gone falls off the receipt
   - Tests: `board-state.test.ts`: address before memory, unknown values, at least one kind of print file, screen that is gone
 
-- [ ] **P24-T017 [P] Groups and cards**
+- [x] **P24-T017 [P] Groups and cards**
   - Files: `apps/web/src/features/menu-designs/board/design-groups.tsx`, `design-card.tsx`, `screen-preview.tsx`, `fly-to-receipt.ts`
   - Does: rows that fill evenly, cards with small real screens, arrows, dashes, swipe and arrow keys, what is on it, "Zet op de bon", the flight to the receipt
   - Lines: `Menu board`, `Light and dark choice on the menu board`
@@ -157,7 +157,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 1, scenarios 1, 3 and 5, hold at 390, 800 and 1280 pixels; screens far away are not drawn
   - Tests: `design-groups.test.ts`: rows for 1 to 7 designs per width
 
-- [ ] **P24-T018 [P] Receipt**
+- [x] **P24-T018 [P] Receipt**
   - Files: `apps/web/src/features/menu-designs/board/menu-receipt.tsx`, `receipt-line.tsx`, `receipt-action.tsx`, `board-words.ts`, `theme-choice.tsx`
   - Does: paper receipt with lines, small screens, light or dark, kinds of files, and the button in its states: download, busy with number and stop, failed with reasons and again. Bar at the bottom on a phone
   - Lines: `own settings and downloads as image PDF or bundle`, `Light and dark choice on the menu board`
@@ -165,7 +165,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: every state of today can be seen with invented results
   - Tests: `board-words.test.ts`: screens and pages together, number of files per kind, each reason of a fault
 
-- [ ] **P24-T019 [P] Viewer**
+- [x] **P24-T019 [P] Viewer**
   - Files: `apps/web/src/features/menu-designs/board/screen-viewer.tsx`
   - Does: Dialog with film, zoom to 4 times in steps of a half, the click, wheel, drag and keys of the plan's row "Viewer", fit, place, light or dark, on the receipt, and download of this one screen
   - Lines: `Menu board`, `Light and dark choice on the menu board`, `own settings and downloads as image PDF or bundle`
@@ -174,14 +174,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Files
 
-- [ ] **P24-T020 The page that becomes a file**
+- [x] **P24-T020 The page that becomes a file**
   - Files: `apps/web/src/app/internal/menu-designs/layout.tsx`, `apps/web/src/app/internal/menu-designs/[design]/page.tsx`, `print-sheets.tsx`, `ready-mark.tsx`
   - Does: an own root layout with the theme, its fonts and `designs.css` and without the frame; only the asked screens, each on its own sheet with its paper size, in the asked theme; `data-ready` and `data-failed`. For Classic it measures first and then keeps the asked screens
   - Lines: `own settings and downloads as image PDF or bundle`, `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`
   - Waits for: P24-T010, P24-T011, P24-T012, P24-T013, P24-T014, P24-T015
   - Done when: opened with the internal key, the page of each design prints from a browser to the right number of sheets; without the key it answers 404
 
-- [ ] **P24-T021 Address of a file**
+- [x] **P24-T021 Address of a file**
   - Files: `apps/web/src/app/(site)/menu-bestanden/[file]/route.ts`, `apps/web/src/features/menu-designs/files/make-file.ts`, `file-names.ts`, `file-store.ts`
   - Does: the five steps of the plan: name to design, check, render service, answer with the right kind and name; the same file made once; the limit "Menu files" per visitor
   - Lines: `own settings and downloads as image PDF or bundle`
@@ -189,7 +189,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each kind of file can be saved from the address bar on the local shop, with the names of today; a made-up name gives 404 and starts nothing
   - Tests: `file-names.test.ts`: every design and screen, dark, made-up names; `make-file.test.ts` with a pretend render service: ready, busy, photo missing, gone, two asking at once
 
-- [ ] **P24-T022 Download job in the browser**
+- [x] **P24-T022 Download job in the browser**
   - Files: `apps/web/src/features/menu-designs/files/download-job.ts`, `bundle.ts`, `save-file.ts`, `files-to-make.ts`
   - Does: makes the files one after another with progress per screen, stop, only the failed again, one file or a bundle with fflate, and the messages at the end
   - Lines: `own settings and downloads as image PDF or bundle`
@@ -199,7 +199,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Joining and checking
 
-- [ ] **P24-T023 Block Menu board**
+- [x] **P24-T023 Block Menu board**
   - Files: `apps/web/src/blocks/menu-board/config.ts`, `menu-board.tsx`, `apps/web/src/features/menu-designs/board/board-page.tsx`
   - Does: the field "Anchor", and the whole page: opening with drawing and the sentence of today, board, receipt beside it, waiting shapes, fault with "Opnieuw proberen", no published design, other blocks below, P05's `NoOrderBar`, `noindex` as today through P25
   - Lines: `Menu board`, `Light and dark choice on the menu board`

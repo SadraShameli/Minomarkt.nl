@@ -207,7 +207,10 @@ const RedirectRow = z.object({
     madeBy: z.enum(MadeBy),
     to: z.looseObject({
         reference: z
-            .object({ relationTo: z.string(), value: z.unknown() })
+            .object({
+                relationTo: z.string(),
+                value: z.unknown().optional(),
+            })
             .nullish(),
         shopKind: z.enum(ShopItemKind).nullish(),
         type: z.enum(RedirectTarget),

@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 const CLOSED_PAGES = [
     '/customers/export',
+    '/inventory/create',
     '/inventory/export',
     '/orders/export',
+    '/products/create',
     '/products/export',
     '/products/import',
 ];

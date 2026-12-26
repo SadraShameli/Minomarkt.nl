@@ -220,7 +220,7 @@ Not in it: notes of staff about others, keys, and anything of another person. No
 | Form requests | Gone |
 | Newsletter, waiting signups, stock alerts | Gone, also the contact at Brevo |
 | The address in the condition of a coupon | Replaced by its hash |
-| Messages and their receivers | Address and content gone, also at Lettermint as far as it lets us |
+| Messages and their receivers | Address and content gone in our shop. Lettermint cannot delete a message; what it holds goes by itself after 28 days, and the page says so |
 | Cards in Telegram | Made anonymous as far as Telegram allows |
 | Algolia | Holds no names; the measuring number of the customer is removed |
 | Action log | Holds no personal data; the erasing itself is one line |
@@ -228,7 +228,7 @@ Not in it: notes of staff about others, keys, and anything of another person. No
 | Mollie, Bird and Google | What they hold stays for the period of that service: Mollie must keep payments, Bird a list of sent texts, Google Analytics numbers without a name. The page names them, the same as the privacy page |
 | Sentry | Holds no personal data: P29 takes it out before sending |
 | Backups | Go by themselves after 35 days; the page says so |
-| The kept copy of the old shop (FR-080) | The page reminds the owner to erase the names there too, with the order numbers |
+| The kept copy of the old shop (FR-080) | The page reminds the owner to erase the names there too, with the numbers of the orders that came from the old shop |
 
 A person with an account and guest orders: both are found by the address and the phone number of the account, and both are shown before confirming, so staff can leave out an order of someone else with the same phone number.
 
@@ -275,4 +275,8 @@ A person with an account and guest orders: both are found by the address and the
 | An order that is on another account already | Staff can move it in wp-admin | Refused. An order of a guest can still be put on an account, by the owner | FR-029: points would move to somebody else by a mistake |
 | Text of a review | Can be changed in wp-admin | Never | FR-022 |
 | Reviews | WordPress' comments | Own page with an answer of the shop | FR-055 |
+| Erasing with an open order | Refused; staff must come back later and start again | The request waits and runs by itself | FR-030 |
+| Who decides about reviews and coupons | Every manager in wp-admin | The owner only; staff read reviews | The list of staff actions |
+| Refusing a review | "Spam" and "prullenbak" next to each other | One state, "Geweigerd", with a way back | FR-022 |
+| Coupon with free shipping | Can be ticked in wp-admin | Not there | Everything is collected |
 | Expiry | Written at the end of the night's row | One row per customer and night with its own key | A second start books nothing |

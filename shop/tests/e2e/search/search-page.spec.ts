@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import {
     expect,
     foundCard,
@@ -23,6 +24,7 @@ test('a word shows its results per kind', async ({ page }) => {
     await expect(
         page.getByRole('region', { name: 'Kennisbank' }),
     ).toContainText('Een aardappel vullen');
+    await expectAccessible(page);
 });
 
 test('a chosen kind stands alone, and in the address', async ({ page }) => {
@@ -33,6 +35,12 @@ test('a chosen kind stands alone, and in the address', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Gerechten' })).toHaveCount(
         0,
     );
+    await expect(
+        page
+            .getByRole('region', { name: 'Kennisbank' })
+            .getByRole('link', { name: 'Een aardappel vullen' })
+            .and(page.locator(':focus')),
+    ).toHaveCount(1);
     await page.reload();
     await expect(
         page.getByRole('region', { name: 'Kennisbank' }),
@@ -119,11 +127,17 @@ test('signs alone find nothing, and code stays text', async ({ page }) => {
 });
 
 test('the back button brings the word back', async ({ page }) => {
-    await page.goto('/?s=pizza');
-    await page.goto('/?s=burger');
-    await page.goBack();
-    await expect(page.locator('main input[name=s]')).toHaveValue('pizza');
+    const input = page.locator('main input[name=s]');
+    const words = page.getByRole('list', { name: 'Probeer een zoekwoord' });
+    await page.goto('/?s=');
+    await words.getByRole('link', { name: 'pizza' }).click();
     await expect(foundCard(page, 'Pizza Kompas')).toBeVisible();
+    await expect(input).toHaveValue('pizza');
+    await page.goBack();
+    await expect(words).toBeVisible();
+    await expect(input).toHaveValue('');
+    await page.goForward();
+    await expect(input).toHaveValue('pizza');
 });
 
 test('the page stays out of Google, and the home page stays itself', async ({
@@ -183,6 +197,9 @@ test('many dishes come in pages, and page 9 is the last one', async ({
     await expect(
         page
             .getByRole('region', { name: 'Gerechten' })
+            .getByRole('listitem')
+            .filter({ visible: true })
+            .first()
             .locator(':focus'),
     ).toHaveCount(1);
     await page.goto(`/?s=${word}&_site_type=product&_paged=9`);

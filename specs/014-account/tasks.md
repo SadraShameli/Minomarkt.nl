@@ -154,7 +154,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T011, P14-T013, P14-T017
   - Done when: the five first cards, the block for guest orders and the state "not confirmed" can be seen
-- [ ] **P14-T024** [P] Build the list of orders and one order.
+- [x] **P14-T024** [P] Build the list of orders and one order.
   - Files: `apps/web/src/features/account/orders/order-list.tsx`, `order-card.tsx`, `order-page.tsx`, `apps/web/src/app/(site)/account/bestellingen/page.tsx`, `apps/web/src/app/(site)/account/bestelgegevens/[number]/page.tsx`
   - Holds: state, text, buttons, lines and amounts from `features/order` (P13); slots for the receipt (P18) and a review (P11)
   - Lines: FR-029
@@ -208,7 +208,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Account dashboard
   - Waits for: P14-T018, P14-T023, P14-T030, P06-T011
   - Done when: the block shows both fields when filled in and today's title when empty, and no other part imports a file behind `index.ts`
-- [ ] **P14-T033** Write the browser tests for the account.
+- [x] **P14-T033** Write the browser tests for the account.
   - Files: `tests/e2e/account/orders.spec.ts`, `claim.spec.ts`, `details.spec.ts`, `addresses.spec.ts`, `preferences.spec.ts`, `points-and-saved.spec.ts`, `own-data.spec.ts`
   - Holds: stories 4 to 8, on phone and computer; the question about moved allergens with yes, no and no answer; each old account address; a list with the keyboard only; text twice as large
   - Lines: FR-029; Address of a customer; Address by postcode; Account dashboard; Preferred pickup time in the account, chosen beforehand at the checkout
@@ -223,7 +223,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028, FR-029
   - Waits for: P14-T003, P14-T004, P14-T005, P04-T007, P04-T009
   - Done when: the tests have an order with and without the mark, an address with an account, an address that is too long, the same event twice, and two orders of one address at the same moment; an order without the mark starts nothing
-- [ ] **P14-T035** [P] Ask consent for allergens that moved.
+- [x] **P14-T035** [P] Ask consent for allergens that moved.
   - Files: `apps/web/src/features/account/preferences/allergen-consent.tsx`, `allergen-consent-action.ts`, `allergen-consent.test.tsx`
   - Holds: the card with the texts of the spec above every account page, as long as `GET /me/allergens` says that consent must still be asked; Card with two equal Buttons; the answer through `POST /me/allergens` (P11-T033) with the text that was shown; focus and a message after the answer
   - Lines: FR-029

@@ -81,6 +81,8 @@
             <button id="topics" type="button">
                 Verwijder de onderwerpen van de groep
             </button>
+            <button id="remove" type="button">Haal de bot uit de groep</button>
+            <button id="add" type="button">Zet de bot terug als beheerder</button>
         </form>
         <p id="notice" role="status"></p>
         <main id="chats"></main>
@@ -273,6 +275,16 @@
                 .querySelector('#topics')
                 .addEventListener('click', () =>
                     act({ action: 'removeTopics', chatId: '-1000000000001' }),
+                );
+            document
+                .querySelector('#remove')
+                .addEventListener('click', () =>
+                    act({ action: 'removeBot', chatId: '-1000000000001' }),
+                );
+            document
+                .querySelector('#add')
+                .addEventListener('click', () =>
+                    act({ action: 'addBot', chatId: '-1000000000001' }),
                 );
             await look();
             setInterval(look, TIME_BETWEEN_LOOKS);

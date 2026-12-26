@@ -1,5 +1,11 @@
 import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
-import { BlockReason, ReviewState, SignInWay } from '@minomarkt/shared/values/people';
+import {
+    BlockReason,
+    PrivacyKind,
+    PrivacyState,
+    ReviewState,
+    SignInWay,
+} from '@minomarkt/shared/values/people';
 
 import { PointsFilter } from '../../workflows/customers/points-filter.ts';
 
@@ -24,6 +30,7 @@ export const customers = {
         explanation:
             'Vind een klant met of zonder account. Zoek op naam, e-mailadres of telefoonnummer.',
         field: 'Naam, e-mailadres of telefoonnummer',
+        find: 'Klant zoeken',
         guest: 'gast',
         lastOrder: 'laatste op {{day}}',
         menu: 'Klantgegevens',
@@ -36,6 +43,7 @@ export const customers = {
         phone: 'Telefoon',
         sameEmail: 'zelfde e-mailadres',
         search: 'Zoeken',
+        shopPage: 'Naar de klantpagina',
         title: 'Klantgegevens',
     },
     orders: {
@@ -47,6 +55,92 @@ export const customers = {
         },
         empty: 'Er zijn geen bestellingen.',
         title: 'Bestellingen',
+    },
+    data: {
+        callFirst:
+            'Vraagt een klant zonder account om zijn gegevens? Bel het nummer eerst zelf terug, zodat je weet dat het van deze klant is.',
+        checked:
+            'Ik heb gecontroleerd dat dit nummer van deze klant is.',
+        chooseOrders:
+            'Bestellingen van deze persoon. Haal het vinkje weg bij een bestelling van iemand anders.',
+        compareFirst:
+            'Vergelijk eerst de naam en een bestelnummer met de klant. Vraag nooit om een identiteitsbewijs.',
+        download: {
+            html: 'Download leesbaar bestand',
+            json: 'Download bestand voor computers',
+        },
+        downloadFailed: 'Downloaden lukt nu niet. Probeer het opnieuw.',
+        erase: {
+            button: 'Alle gegevens wissen…',
+            confirm: 'Ja, wis alles',
+            question: 'Alle gegevens van deze persoon wissen?',
+            started: 'Het wissen is begonnen. Je ziet het hieronder.',
+            waits: 'Het wissen begint vanzelf als de bestelling klaar is.',
+        },
+        field: 'Volledig e-mailadres of telefoonnummer',
+        noContact:
+            'Deze gast heeft geen e-mailadres en geen telefoonnummer. We kunnen dan geen andere gegevens opzoeken.',
+        nothing: 'We bewaren niets over dit adres of nummer.',
+        open: 'nog niet klaar',
+        requests: {
+            byHand: 'Dit is na 7 dagen niet gelukt. Wis dit deel zelf bij de dienst.',
+            bySite: 'aangevraagd op de site',
+            doneAt: 'klaar op {{day}}',
+            erased: 'gewist',
+            kept: 'Bedragen, btw en gerechten: bewaard voor de Belastingdienst',
+            kinds: {
+                [PrivacyKind.Copy]: 'Kopie van gegevens',
+                [PrivacyKind.Erase]: 'Gegevens wissen',
+            },
+            noContact: 'Gewiste persoon',
+            none: 'Er zijn geen aanvragen.',
+            notYet: 'nog niet gelukt',
+            oldCopy:
+                'Wis deze naam ook in de bewaarde kopie van de oude winkel, bij bestelling {{orders}}.',
+            states: {
+                [PrivacyState.Asked]: 'Wacht op bevestiging',
+                [PrivacyState.Confirmed]: 'Begint zo',
+                [PrivacyState.Done]: 'Klaar',
+                [PrivacyState.Failed]: 'Niet gelukt',
+                [PrivacyState.Waiting]: 'Wacht op een bestelling',
+                [PrivacyState.Working]: 'Bezig',
+            },
+            title: 'Aanvragen',
+            triesAgain: 'De winkel probeert dit elk kwartier opnieuw.',
+            waitsFor: 'Wacht op bestelling {{orders}}.',
+        },
+        samePhone:
+            'Deze bestellingen hebben hetzelfde nummer maar een ander adres, en blijven staan: {{orders}}.',
+        search: 'Zoeken',
+        sources: {
+            account: 'Account en adressen',
+            brevo: 'Nieuwsbrief bij Brevo',
+            carts: 'Open winkelwagens',
+            coupons: 'Adres bij een kortingscode',
+            documents: 'Naam op bonnen',
+            loose_addresses: 'Losse adressen',
+            measuring: 'Meetnummers',
+            messages: 'Berichten',
+            order_extras: 'Notities bij bestellingen',
+            orders: 'Naam en contact bij bestellingen',
+            people: 'Bewaarde gerechten en links',
+            points: 'Punten',
+            requests: 'Aanvragen',
+            reviews: 'Beoordelingen',
+            telegram: 'Kaarten in Telegram',
+            traces: 'Sporen in de techniek',
+        },
+        stays: {
+            backups: 'Back-ups verdwijnen vanzelf na 35 dagen.',
+            orders: 'Nummer, gerechten, bedragen en btw van bestellingen, voor de Belastingdienst.',
+            refusals:
+                'Afmeldingen en gebruikte kortingscodes, zonder naam of adres.',
+            services:
+                'Wat Mollie, Bird en Google zelf bewaren, voor zolang zij dat doen. Lettermint wist onze berichten vanzelf na 28 dagen.',
+            title: 'Dit blijft bewaard',
+        },
+        title: 'Gegevens',
+        wrong: 'Vul een volledig e-mailadres of telefoonnummer in.',
     },
     account: {
         address: {

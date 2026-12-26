@@ -145,7 +145,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each text fits one part with an ordinary name, except the ones with a link or a note, which are at most three
   - Tests: `sms/sms.test.ts`: number of parts, letters outside the simple set, a name of 40 letters
 
-- [ ] **P20-T012 [P] Reminder**
+- [x] **P20-T012 [P] Reminder**
   - Files: `apps/medusa/src/workflows/order-messages/send-reminders.ts`, `apps/medusa/src/jobs/reminders.ts`
   - Does: the workflow `send-reminders` and its job, which also finds refund mails and stock alerts whose event was lost, over the last 7 days
   - Lines:
@@ -167,7 +167,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: scenario 3 of the spec holds, and opening a link by itself changes nothing
   - Tests: `send-review-requests.test.ts` with one case per result, `refuse-messages.test.ts`, browser test `tests/e2e/messages/stop-link.spec.ts`
 
-- [ ] **P20-T014 [P] Stock alerts**
+- [x] **P20-T014 [P] Stock alerts**
   - Files: `apps/medusa/src/workflows/stock-alerts/confirm-stock-alert.ts`, `stop-stock-alert.ts`, `send-stock-alerts.ts`; `apps/medusa/src/subscribers/stock-alerts/dish-changed.ts`; `apps/medusa/src/api/store/shop/stock-alerts/confirm/route.ts`, `apps/medusa/src/api/store/shop/stock-alerts/stop/route.ts`; `apps/web/src/app/(site)/voorraadmelding/page.tsx`
   - Does: confirming the address, one mail when the dish is back, stopping. The form and saving the wish are P11's
   - Lines:
@@ -205,7 +205,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each name of table G is either a kind or in `ended.ts`, and never both
   - Tests: `ended.test.ts`: the names of the inventory's chapter "Every email" are all accounted for
 
-- [ ] **P20-T018 Seeing and sending all messages as a test**
+- [x] **P20-T018 Seeing and sending all messages as a test**
   - Files: `apps/medusa/src/scripts/shop/mails.ts`, `mails.test.ts`, `packages/emails/src/samples/`
   - Does: the commands `mails list`, `mails send` and `mails export` as in the plan, with today's names, and invented data for each variant, so that P01's page `bun run mails` shows them all
   - Lines: FR-062
@@ -213,14 +213,14 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: every kind is in both, light, dark and as text, and sending a test changes no order, customer, link or switch; from the local shop the pictures go along in the mail
   - Tests: `mails.test.ts`: only staff addresses, "Test" in the subject, nothing written to `message`
 
-- [ ] **P20-T019 Browser tests of the messages**
+- [x] **P20-T019 Browser tests of the messages**
   - Files: `tests/e2e/messages/order-messages.spec.ts`, `account-messages.spec.ts`
   - Does: follows an order from received to picked up, not paid, cancelled and partly refunded, with and without an address, and the account links, and reads the messages in the pretend mail and SMS service
   - Lines: FR-062, FR-064
   - Waits for: P01-T018; P04-T001; P20-T012 to T018
   - Done when: each scenario of the spec has a test
 
-- [ ] **P20-T020 Comparing with today, name by name**
+- [x] **P20-T020 Comparing with today, name by name**
   - Files: all files of this part
   - Does: lays every mail next to today's Twig file and test list, checks subject, title, text, moment, condition and start value against the plan, and fixes what differs. Gives the lead the list of things to see on a real phone
   - Lines: FR-062

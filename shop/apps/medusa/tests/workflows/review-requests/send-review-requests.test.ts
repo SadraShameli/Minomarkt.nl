@@ -16,11 +16,13 @@ import { REVIEWS_MODULE } from '../../../src/modules/reviews/index.ts';
 import {
     judgeReviewRequests,
     ReviewSkip,
+    sendReviewRequest,
     sendReviewRequests,
 } from '../../../src/workflows/review-requests/send-review-requests.ts';
 
 const calls = vi.hoisted(() => ({
     order: vi.fn(),
+    plan: vi.fn(),
     queue: vi.fn(),
     settings: vi.fn(),
     usable: vi.fn(),
@@ -36,6 +38,10 @@ vi.mock('../../../src/workflows/messages/person-message.ts', () => ({
     readUsable: calls.usable,
     SubjectType: { Customer: 'customer', Order: 'order' },
 }));
+vi.mock(
+    '../../../src/workflows/review-requests/plan-review-request.ts',
+    () => ({ planReviewRequest: () => ({ run: calls.plan }) }),
+);
 vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
@@ -377,5 +383,55 @@ describe('a customer who is not asked', () => {
         });
         await sendReviewRequests(scope, NOW);
         expect(calls.queue).toHaveBeenCalledOnce();
+    });
+});
+
+describe('asking for the review of one order', () => {
+    it('plans an order that had no request', async () => {
+        requests = [];
+        calls.plan.mockImplementation(async () => {
+            requests = [request({ due_at: subDays(NOW, 20) })];
+        });
+        expect(await sendReviewRequest(scope, ORDER_ID, NOW)).toMatchObject({
+            skip: null,
+            state: ReviewRequestState.Sent,
+        });
+        expect(calls.queue).toHaveBeenCalledOnce();
+    });
+
+    it('asks again after an earlier refusal that is gone', async () => {
+        requests = [request({ state: ReviewRequestState.NoConsent })];
+        await sendReviewRequest(scope, ORDER_ID, NOW);
+        expect(requests[0]?.state).toBe(ReviewRequestState.Sent);
+    });
+
+    it('never asks twice within the pause', async () => {
+        requests = [
+            request({
+                sent_at: subDays(NOW, 2),
+                state: ReviewRequestState.Sent,
+            }),
+        ];
+        expect(await sendReviewRequest(scope, ORDER_ID, NOW)).toMatchObject({
+            skip: ReviewSkip.AskedRecently,
+        });
+        expect(calls.queue).not.toHaveBeenCalled();
+    });
+
+    it('sends a new mail after the pause', async () => {
+        const sentAt = subDays(NOW, 31);
+        requests = [
+            request({ sent_at: sentAt, state: ReviewRequestState.Sent }),
+        ];
+        await sendReviewRequest(scope, ORDER_ID, NOW);
+        expect(calls.queue).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                key: `order:${ORDER_ID}:review_request:${sentAt.getTime()}`,
+            }),
+        );
+        expect(requests[0]).toMatchObject({
+            sent_at: NOW,
+            state: ReviewRequestState.Sent,
+        });
     });
 });

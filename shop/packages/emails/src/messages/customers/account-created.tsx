@@ -7,7 +7,6 @@ import { defineMessage, MessageGroup } from '../../define.ts';
 import { Greeting, Paragraph, TextLink } from '../../layout/blocks.tsx';
 import { Mail } from '../../layout/layout.tsx';
 import { ACCOUNT_PAGE, onSite } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { always } from '../../lib/useful.ts';
 import { PersonValues } from '../../lib/values.ts';
 
@@ -18,12 +17,12 @@ export const accountCreated = defineMessage({
     label: 'Nieuw account, eigen wachtwoord',
     startsOn: true,
     values: PersonValues,
-    subject: (_, shop) => withShopName('Welkom bij je account', shop),
+    subject: (_, shop) => `Je account bij ${shop.name} is aangemaakt!`,
     body: ({ firstName }, shop) => (
         <Mail
             preview={`Bedankt voor het aanmaken van een account op ${shop.name}.`}
             shop={shop}
-            title="Welkom bij je account"
+            title={`Welkom bij ${shop.name}`}
         >
             <Greeting name={firstName} />
             <Paragraph>
