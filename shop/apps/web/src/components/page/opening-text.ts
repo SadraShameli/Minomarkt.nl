@@ -67,8 +67,12 @@ function timesOn({ days, otherDays = [] }: OpeningDays, day: Day) {
     );
 }
 
-function todayText({ closes, opens }: OpenTimes): string {
-    return `Vandaag open van ${opens} tot ${closes}`;
+function rangeText({ closes, opens }: OpenTimes): string {
+    return `van ${opens} tot ${closes}`;
+}
+
+function todayText(times: OpenTimes): string {
+    return `Vandaag open ${rangeText(times)}`;
 }
 
 function textNow(
@@ -86,7 +90,7 @@ function textNow(
         return `Nu open tot ${today.closes}`;
     }
     return tomorrow
-        ? `Morgen open van ${tomorrow.opens} tot ${tomorrow.closes}`
+        ? `Morgen open ${rangeText(tomorrow)}`
         : 'Nu gesloten';
 }
 
@@ -116,6 +120,26 @@ function rangeOf(hours: DayHours | undefined): string {
     const times = openTimes(hours);
 
     return times ? `${times.opens}–${times.closes}` : CLOSED;
+}
+
+export function pickupSummary(days: readonly DayHours[]): string {
+    const open = WEEKDAYS.flatMap((weekday) => {
+        const times = openTimes(days.find((day) => day.weekday === weekday));
+        return times
+            ? [{ name: DAY_NAMES[weekday], range: rangeText(times) }]
+            : [];
+    });
+    const [first] = open;
+    if (!first) {
+        return '';
+    }
+    const isDaily =
+        open.length === WEEKDAYS.length &&
+        open.every(({ range }) => range === first.range);
+
+    return isDaily
+        ? `Elke dag eten afhalen ${first.range}`
+        : `Eten afhalen: ${open.map(({ name, range }) => `${name} ${range}`).join(', ')}`;
 }
 
 function labelOf(weekdays: readonly Weekday[]): string {
