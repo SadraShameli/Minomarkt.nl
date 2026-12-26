@@ -32,6 +32,7 @@ import {
     runsUntilRefused,
 } from './choice';
 import { cookiesToClear, tabValuesToClear } from './services';
+import { writeCookie } from './write-cookie';
 
 const DAYS_KEPT = 365;
 const SECONDS_KEPT = DAYS_KEPT * 24 * 60 * 60;
@@ -62,11 +63,6 @@ function isSame(one: Consent, other: Consent): boolean {
 
 function allowedKinds(choice: Choice): AskedKind[] {
     return ASKED_KINDS.filter((kind) => choice[kind]);
-}
-
-function writeCookie(name: string, value: string): void {
-    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `${name}=${value}; Max-Age=${SECONDS_KEPT}; Path=/; SameSite=Lax${secure}`;
 }
 
 function runLibrary(): void {
@@ -128,10 +124,18 @@ function stopStatistics(): void {
     }
 }
 
+function withoutYes(answer: MeasuringChoice): MeasuringChoice {
+    return answer === MeasuringChoice.Yes ? MeasuringChoice.NotChosen : answer;
+}
+
 function keep(consent: Consent): void {
     holdConsent(null);
     if (!isSame(currentConsent(), consent)) {
-        holdConsent(consent);
+        holdConsent({
+            statistics: withoutYes(consent.statistics),
+            marketing: withoutYes(consent.marketing),
+            map: consent.map,
+        });
     }
 }
 
@@ -181,6 +185,7 @@ export function saveChoice(choice: Choice): void {
     writeCookie(
         OLD_CHOICE_COOKIE,
         [OLD_CHOICE_VERSION, ...kinds].join(OLD_CHOICE_SEPARATOR),
+        SECONDS_KEPT,
     );
     const consent = consentOf(choice, false);
     clearRefused(consent);
@@ -194,7 +199,7 @@ export function allowMap(): void {
     if (isMapAllowed(consent)) {
         return;
     }
-    writeCookie(MAP_COOKIE, MAP_ALLOWED);
+    writeCookie(MAP_COOKIE, MAP_ALLOWED, SECONDS_KEPT);
     keep({ ...consent, map: true });
     tellChange();
 }

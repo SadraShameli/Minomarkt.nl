@@ -10,6 +10,7 @@ import {
     readCookie,
     runsUntilRefused,
 } from '~/features/consent/choice';
+import { writeCookie } from '~/features/consent/write-cookie';
 
 import {
     measureAddToCart,
@@ -109,7 +110,7 @@ function takeParts(isWanted: (part: string) => boolean): string[] {
         const left = parts.filter((part) => !isWanted(part));
         const seconds = left.length > 0 ? SECONDS_KEPT : 0;
         const kept = encodeURIComponent(left.join(SEPARATOR));
-        document.cookie = `${FLASH_COOKIE}=${kept}; Max-Age=${seconds}; Path=/; SameSite=Lax; Secure`;
+        writeCookie(FLASH_COOKIE, kept, seconds);
     }
     return taken;
 }

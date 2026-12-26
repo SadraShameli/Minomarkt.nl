@@ -141,6 +141,16 @@ describe('saving a choice', () => {
         expect(isMapAllowed()).toBe(true);
         expect(runsUntilRefused(Statistics)).toBe(false);
     });
+
+    it('starts nothing on a yes that cannot be saved', async () => {
+        vi.spyOn(document, 'cookie', 'set').mockImplementation(() => undefined);
+        const { currentConsent, saveChoice, whenAllowed } = await loadConsent();
+        const start = vi.fn();
+        whenAllowed(Marketing, start);
+        saveChoice({ statistics: true, marketing: true });
+        expect(currentConsent().statistics).toBe(NotChosen);
+        expect(start).not.toHaveBeenCalled();
+    });
 });
 
 describe('the map', () => {
