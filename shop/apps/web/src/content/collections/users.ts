@@ -1,17 +1,15 @@
 import type { CollectionConfig } from 'payload';
 
+import { nobody } from '~/content/access/nobody';
+import { ownerOnly } from '~/content/access/owner';
 import { medusaStaff } from '~/content/sign-in/strategy';
-
-const signedIn: NonNullable<CollectionConfig['access']>['admin'] = ({ req }) =>
-    req.user !== null;
-const nobody = () => false;
 
 export const users: CollectionConfig = {
     access: {
-        admin: signedIn,
+        admin: ownerOnly,
         create: nobody,
         delete: nobody,
-        read: signedIn,
+        read: ownerOnly,
         unlock: nobody,
         update: nobody,
     },
