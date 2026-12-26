@@ -33,7 +33,7 @@ import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { MollieResult, refundPayment } from '../../modules/mollie/client.ts';
 import { SessionData } from '../../modules/mollie/schemas.ts';
-import { readRecord } from '../../modules/orders/history.ts';
+import { type OrderRow, readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
@@ -334,6 +334,25 @@ const sendOne = createWorkflow(
     },
 );
 
+export function refundFailedAlert(
+    record: OrderRow,
+    refund: RefundRow,
+    reason: string,
+    event = refund.id,
+): OrderAlert {
+    return {
+        kind: AlertKind.RefundFailed,
+        subject: { type: SubjectType.Order, id: refund.order_id, event },
+        values: {
+            orderId: refund.order_id,
+            number: String(record.visible_number),
+            amountCents: refund.amount_cents,
+            reason,
+            cancelRequested: record.state === OrderState.CancelRequested,
+        },
+    };
+}
+
 const saveAnswer = createStep(
     'save-refund-answer',
     async (
@@ -403,25 +422,7 @@ const saveAnswer = createStep(
                 );
                 await save({ state: RefundState.Failed, failed_at: now });
                 return new StepResponse<OrderAlert[], RefundRow | null>(
-                    [
-                        {
-                            kind: AlertKind.RefundFailed,
-                            subject: {
-                                type: SubjectType.Order,
-                                id: refund.order_id,
-                                event: refundId,
-                            },
-                            values: {
-                                orderId: refund.order_id,
-                                number: String(record.visible_number),
-                                amountCents: refund.amount_cents,
-                                reason: REFUSED,
-                                cancelRequested:
-                                    record.state ===
-                                    OrderState.CancelRequested,
-                            },
-                        },
-                    ],
+                    [refundFailedAlert(record, refund, REFUSED)],
                     refund,
                 );
             }
