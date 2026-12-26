@@ -12,6 +12,7 @@ import {
     forgetPersonOf,
     linesOfChange,
     withoutPerson,
+    withPresent,
 } from '../../src/receipt/build-receipt.ts';
 import {
     addColumns,
@@ -160,6 +161,29 @@ describe('a receipt of which the person was erased', () => {
         expect(valueOf(erased.data.rows, 'Klant')).toBe('Verwijderd');
         expect(erased.lines).toEqual(receipt.lines);
         expect(erased.rates).toEqual(receipt.rates);
+    });
+});
+
+describe('a saved receipt', () => {
+    const moved = inventOrder([SOUP], {
+        payState: PayState.PartRefunded,
+        pickup: { day: '2027-01-09', start: '18:00', end: '18:15' },
+    });
+
+    it('shows the pickup time and payment of now', () => {
+        const saved = inventReceipt(inventOrder([SOUP]));
+        const shown = withPresent(saved, moved);
+        expect(shown).toMatchObject({
+            payState: PayState.PartRefunded,
+            pickup: { start: '18:00' },
+        });
+        expect(shown.lines).toEqual(saved.lines);
+        expect(shown.number).toBe(saved.number);
+    });
+
+    it('does not bring back a person who was erased', () => {
+        const erased = forgetPersonOf(inventReceipt(inventOrder([SOUP])));
+        expect(withPresent(erased, moved).customer?.name).toBe('Verwijderd');
     });
 });
 

@@ -1,0 +1,230 @@
+import { randomUUID } from 'node:crypto';
+
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    receiptFileName,
+    receiptPage,
+    testFileName,
+    testPage,
+    withPrintWindow,
+    withStylesheet,
+} from '@minomarkt/print/layout/render';
+import {
+    withoutPerson,
+    withPresent,
+} from '@minomarkt/print/receipt/build-receipt';
+import { readStylesheet } from '@minomarkt/print/styles/stylesheets';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { Id } from '@minomarkt/shared/shapes/basics';
+import {
+    DocumentKind,
+    OrderState,
+    PaperLayout,
+} from '@minomarkt/shared/values/order';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { captureException } from '@sentry/bun';
+import { z } from 'zod';
+
+import { readEnvironment } from '../../environment.ts';
+import { throwProblem } from '../../lib/problem.ts';
+import { DOCUMENTS_MODULE } from '../../modules/documents/index.ts';
+import type { DocumentsService } from '../../modules/documents/service.ts';
+import { PrintRefusal } from '../../modules/printing/refusals.ts';
+import { writeLog } from '../../modules/staff/access/log.ts';
+import { readCustomerOrder } from '../orders/read/customer-order.ts';
+import { type AskedAction, orRefuse } from '../orders/staff-step.ts';
+import { findRecord } from '../staff-orders/read/find-record.ts';
+import { documentFor } from './make-document.ts';
+import { readSeller, refusePrint } from './receipt-source.ts';
+
+export const FileKind = {
+    Html: 'html',
+    Pdf: 'pdf',
+    Png: 'png',
+} as const;
+
+export type FileKind = (typeof FileKind)[keyof typeof FileKind];
+
+export const FileQuestion = z.object({
+    kind: z.enum(FileKind).default(FileKind.Html),
+    paper: z.enum(PaperLayout),
+    print: z
+        .literal('1')
+        .optional()
+        .transform((asked) => asked === '1'),
+});
+export type FileQuestion = z.infer<typeof FileQuestion>;
+
+export const ReceiptQuestion = FileQuestion.extend({
+    document: Id.optional(),
+});
+export type ReceiptQuestion = z.infer<typeof ReceiptQuestion>;
+
+export interface PrintedFile {
+    readonly content: Buffer | string;
+    readonly kind: FileKind;
+    readonly name: string;
+    readonly type: string;
+}
+
+const RENDER_WAITS_MS = 25_000;
+const IMAGE_SCALE = 2;
+
+const SIZES = {
+    [PaperLayout.A4]: {
+        paper: { heightMm: 297, widthMm: 210 },
+        size: { widthPx: 794 },
+    },
+    [PaperLayout.Thermal]: {
+        paper: { widthMm: 80 },
+        size: { widthPx: 303 },
+    },
+} as const;
+
+const TYPES = {
+    [FileKind.Html]: 'text/html; charset=utf-8',
+    [FileKind.Pdf]: 'application/pdf',
+    [FileKind.Png]: 'image/png',
+} as const satisfies Readonly<Record<FileKind, string>>;
+
+const OPEN: readonly OrderState[] = [
+    OrderState.Received,
+    OrderState.Preparing,
+    OrderState.Ready,
+];
+
+async function askRender(
+    path: 'image' | 'pdf',
+    body: Readonly<Record<string, unknown>>,
+): Promise<Buffer> {
+    const { RENDER_URL, SITE_KEY } = readEnvironment();
+    const response = await fetch(new URL(path, RENDER_URL), {
+        body: JSON.stringify(body),
+        headers: {
+            'content-type': 'application/json',
+            'x-site-key': SITE_KEY,
+        },
+        method: 'POST',
+        signal: AbortSignal.timeout(RENDER_WAITS_MS),
+    });
+    if (!response.ok) {
+        throw new Error(`The render service answered ${response.status}.`);
+    }
+    return Buffer.from(await response.arrayBuffer());
+}
+
+async function toFile(
+    page: string,
+    name: string,
+    { kind, paper, print }: FileQuestion,
+): Promise<PrintedFile> {
+    const html = withStylesheet(page, await readStylesheet(paper));
+    const type = TYPES[kind];
+    if (kind === FileKind.Html) {
+        return {
+            content: print ? withPrintWindow(html) : html,
+            kind,
+            name,
+            type,
+        };
+    }
+    const sizes = SIZES[paper];
+    try {
+        const content =
+            kind === FileKind.Pdf
+                ? await askRender('pdf', { html, paper: sizes.paper })
+                : await askRender('image', {
+                      html,
+                      scale: IMAGE_SCALE,
+                      size: sizes.size,
+                  });
+        return { content, kind, name: `${name}.${kind}`, type };
+    } catch (error) {
+        captureException(error);
+        return refusePrint(PrintRefusal.RenderFailed);
+    }
+}
+
+async function findDocument(
+    scope: MedusaContainer,
+    orderId: string,
+    documentId: string | undefined,
+) {
+    const document =
+        documentId === undefined
+            ? await documentFor(scope, { kind: DocumentKind.Receipt, orderId })
+            : await scope
+                  .resolve<DocumentsService>(DOCUMENTS_MODULE)
+                  .findOfOrder(orderId, documentId);
+    return document ?? throwProblem(ProblemCode.NotFound, {});
+}
+
+export async function renderReceipt(
+    scope: MedusaContainer,
+    orderId: string,
+    {
+        document: documentId,
+        showsPerson,
+        ...question
+    }: ReceiptQuestion & { readonly showsPerson: boolean },
+) {
+    const document = await findDocument(scope, orderId, documentId);
+    const order = await readCustomerOrder(scope, orderId);
+    const present = withPresent(document.content, order);
+    const receipt =
+        showsPerson && OPEN.includes(order.state)
+            ? present
+            : withoutPerson(present);
+    const file = await toFile(
+        receiptPage(receipt, question.paper),
+        receiptFileName(receipt, question.paper),
+        question,
+    );
+    return { document, file };
+}
+
+export async function downloadReceipt(
+    scope: MedusaContainer,
+    asked: Omit<AskedAction, 'action' | 'subject'>,
+    idOrNumber: string,
+    question: ReceiptQuestion,
+): Promise<PrintedFile> {
+    const { order_id: orderId } = await findRecord(scope, idOrNumber);
+    const action = StaffAction.ReceiptDownload;
+    const { document, file } = await orRefuse(
+        scope,
+        { ...asked, action, subject: orderId },
+        () => renderReceipt(scope, orderId, { ...question, showsPerson: true }),
+    );
+    if (question.kind !== FileKind.Html || question.print) {
+        await writeLog(scope, {
+            action,
+            channel: asked.channel,
+            details: {
+                documentId: document.id,
+                kind: document.kind,
+                paper: question.paper,
+            },
+            key: randomUUID(),
+            person: asked.actor,
+            result: ActionResult.Done,
+            subject: orderId,
+        });
+    }
+    return file;
+}
+
+export async function renderTest(
+    question: FileQuestion,
+): Promise<PrintedFile> {
+    const { name: brand } = await readSeller();
+    const test = { brand, madeOn: new Date() };
+    return toFile(
+        testPage(test, question.paper),
+        testFileName(test, question.paper),
+        question,
+    );
+}
