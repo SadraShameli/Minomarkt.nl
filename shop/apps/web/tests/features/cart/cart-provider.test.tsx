@@ -3,7 +3,11 @@ import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
-import { type Cart, CartProvider, useCart } from '~/features/cart';
+import {
+    type Cart,
+    CartProvider,
+    useCart,
+} from '~/features/cart/cart-provider';
 import { JOIN_MS } from '~/features/cart/change-queue';
 import type { OrderActions } from '~/features/menu/order-actions';
 import { useOrderActions } from '~/features/menu/order-actions';
@@ -11,18 +15,22 @@ import { useOrderActions } from '~/features/menu/order-actions';
 import { EXAMPLE_CART } from '../checkout/example-cart';
 import { sampleLine } from './sample-cart';
 
-const { actions, openPrivatePage } = vi.hoisted(() => ({
+const { actions, address, openPrivatePage } = vi.hoisted(() => ({
     actions: {
         askCart: vi.fn(),
         submitChangedLine: vi.fn(),
         submitDish: vi.fn(),
         submitRemovedLine: vi.fn(),
     },
+    address: { path: '/menu/' },
     openPrivatePage: vi.fn(),
 }));
 
 vi.mock('~/features/cart/server/cart-actions', () => actions);
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+    usePathname: () => address.path,
+    useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock('~/features/cart/measure-cart', () => ({ measureCartEvent: vi.fn() }));
 vi.mock('~/features/measuring', () => ({ openPrivatePage }));
 vi.mock('~/features/menu', async () => {
@@ -248,6 +256,29 @@ describe('CartProvider', () => {
         expect(actions.askCart).toHaveBeenCalledTimes(2);
     });
 
+    it('reads a cart that changed before the next page', async () => {
+        const shop = (
+            <CartProvider>
+                <Page />
+            </CartProvider>
+        );
+        const { rerender } = render(shop);
+        await pass(0);
+        expect(actions.askCart).not.toHaveBeenCalled();
+
+        setCookie('4.4');
+        actions.askCart.mockResolvedValue(kept(4));
+        address.path = '/cart/';
+        rerender(
+            <CartProvider>
+                <Page />
+            </CartProvider>,
+        );
+        await pass(0);
+        expect(cart.count).toBe(4);
+        address.path = '/menu/';
+    });
+
     it('is empty when the cart was ordered in another tab', async () => {
         await open(1);
         setCookie('', 0);
@@ -261,10 +292,13 @@ describe('CartProvider', () => {
 
     it('goes to the order that was paid meanwhile', async () => {
         await open(1);
-        const address = '/afrekenen/order-received/1042/?key=test';
+        const orderAddress = '/afrekenen/order-received/1042/?key=test';
         actions.submitDish.mockResolvedValue({
             kept: null,
-            problem: { code: 'cart_already_ordered', values: { address } },
+            problem: {
+                code: 'cart_already_ordered',
+                values: { address: orderAddress },
+            },
         });
         act(() => {
             void order.addDish({
@@ -274,8 +308,8 @@ describe('CartProvider', () => {
             });
         });
         await pass(0);
-        expect(openPrivatePage).toHaveBeenCalledWith(address);
-        expect(cart.orderAddress).toBe(address);
+        expect(openPrivatePage).toHaveBeenCalledWith(orderAddress);
+        expect(cart.orderAddress).toBe(orderAddress);
         expect(cart.count).toBe(0);
     });
 });

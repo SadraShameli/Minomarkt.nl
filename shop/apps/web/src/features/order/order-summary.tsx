@@ -1,0 +1,58 @@
+import type { OrderView } from '@minomarkt/shared/shapes/order';
+
+import {
+    type SummaryDish,
+    SummaryDishes,
+    type SummaryPackage,
+} from '~/features/checkout/summary-dishes';
+
+import { OrderAmounts } from './order-amounts';
+import {
+    isPackage,
+    type OrderedDish,
+    orderEntries,
+} from './order-contents';
+
+const TITLE_ID = 'jouw-bestelling';
+
+function dishOf({ line, pieces, totalCents }: OrderedDish): SummaryDish {
+    return { ...line, pieces, totalCents };
+}
+
+function contentsOf(view: OrderView) {
+    const entries = orderEntries(view);
+    return {
+        lines: entries.flatMap((entry) =>
+            isPackage(entry) ? [] : [dishOf(entry)],
+        ),
+        packages: entries
+            .filter(isPackage)
+            .map(
+                ({ copies, dishes, ...ordered }): SummaryPackage => ({
+                    ...ordered,
+                    lines: dishes.map(dishOf),
+                    pieces: copies,
+                }),
+            ),
+    };
+}
+
+export function OrderSummary({ view }: { readonly view: OrderView }) {
+    return (
+        <aside
+            aria-labelledby={TITLE_ID}
+            className="min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 narrow:px-7 narrow:pt-7 narrow:pb-7.5 min-[1001px]:sticky min-[1001px]:top-29"
+        >
+            <h2
+                className="text-[24px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px] min-[1001px]:text-[clamp(27px,2.4vw,34px)] min-[1001px]:whitespace-nowrap"
+                id={TITLE_ID}
+            >
+                Jouw bestelling
+            </h2>
+            <div className="my-space-14 border-b-2 border-current/22 pb-space-12">
+                <SummaryDishes cart={contentsOf(view)} />
+            </div>
+            <OrderAmounts view={view} />
+        </aside>
+    );
+}

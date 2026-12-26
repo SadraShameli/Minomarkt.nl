@@ -45,7 +45,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Choice group, Choice groups
   - Waits for: P10-T001
   - Done when: the tests cover groups with one and several answers, minimum 0 and 1, maximum 1, 2, 3, 32 and none, a condition, and deleting a group in use
-- [ ] **P10-T007** Write the choices of one dish, with tests against a started Medusa.
+- [x] **P10-T007** Write the choices of one dish, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/save-dish-choices.ts`, `M/workflows/catalogue/save-dish-choices.test.ts`, `M/api/admin/shop/dishes/[id]/choices/route.ts`
   - Holds: every row of the table "Choices of a dish"; empty means as in the group; own variant only when there is own stock
   - Lines: Choices of a dish, "Set stock numbers, or change a choice for one dish", FR-035

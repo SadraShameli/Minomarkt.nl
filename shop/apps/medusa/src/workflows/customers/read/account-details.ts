@@ -12,6 +12,8 @@ import type { DishService } from '../../../modules/dish/service.ts';
 import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
 import type { PeopleService } from '../../../modules/people/service.ts';
 import { readMessages } from '../../account/save-messages.ts';
+import { readAddresses } from '../correct-address.ts';
+import type { CustomerAddressInput } from '../correction-input.ts';
 
 export interface MessageChoice {
     readonly isOn: boolean;
@@ -19,7 +21,14 @@ export interface MessageChoice {
     readonly since: Moment | null;
 }
 
+export interface BookedAddress
+    extends Omit<CustomerAddressInput, 'is_default_shipping'> {
+    readonly id: string;
+    readonly isDefault: boolean;
+}
+
 export interface AccountDetails {
+    readonly addresses: readonly BookedAddress[];
     readonly allergens: {
         readonly agreedAt: Moment | null;
         readonly names: readonly string[];
@@ -30,6 +39,30 @@ export interface AccountDetails {
         readonly id: string;
         readonly name: string;
     }[];
+}
+
+async function readAddressBook(
+    scope: MedusaContainer,
+    customerId: string,
+): Promise<BookedAddress[]> {
+    const addresses = await readAddresses(scope, customerId);
+    return addresses
+        .map((address) => ({
+            address_1: address.address_1 ?? '',
+            address_2: address.address_2 ?? '',
+            address_name: address.address_name ?? '',
+            city: address.city ?? '',
+            company: address.company ?? '',
+            first_name: address.first_name ?? '',
+            id: address.id,
+            isDefault: address.is_default_shipping,
+            last_name: address.last_name ?? '',
+            phone: address.phone ?? '',
+            postal_code: address.postal_code ?? '',
+        }))
+        .toSorted(
+            (one, other) => Number(other.isDefault) - Number(one.isDefault),
+        );
 }
 
 async function readSavedDishes(
@@ -97,8 +130,10 @@ export async function readAccountDetails(
     contact: Contact,
 ): Promise<AccountDetails> {
     const people = scope.resolve<PeopleService>(PEOPLE_MODULE);
-    const [[profile], choices, refusedAt, savedDishes] = await Promise.all([
+    const [[profile], addresses, choices, refusedAt, savedDishes] =
+        await Promise.all([
         people.listCustomerProfiles({ customer_id: customerId }, { take: 1 }),
+        readAddressBook(scope, customerId),
         readMessages(scope, customerId),
         readRefusedAt(people, contact),
         readSavedDishes(scope, people, customerId),
@@ -113,6 +148,7 @@ export async function readAccountDetails(
         since: isOn ? since : null,
     });
     return {
+        addresses,
         allergens: {
             agreedAt: profile?.allergens_consent_at?.toISOString() ?? null,
             names: await readAllergenNames(scope, profile?.allergens ?? []),

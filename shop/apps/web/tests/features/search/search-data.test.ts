@@ -100,6 +100,7 @@ describe('what the fields need', () => {
     it('is nothing but an empty list when the shop is away', async () => {
         readMenu.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
         await expect(readSearchData()).resolves.toEqual({
+            drawings: {},
             favourites: [],
             list: null,
             prices: {},

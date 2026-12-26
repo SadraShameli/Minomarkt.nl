@@ -288,8 +288,8 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 | `shop_withdrawal` | Shop's mailbox | Same | | `alert:withdrawal:<order>:<request>:mailbox` | T, W, a warning when the period is over, B |
 | `receipt_part_refunded` | Customer | A receipt for a refund of a part is made; by hand always possible | A `document` exists | `order:<id>:receipt_part_refunded:<document>` | As `receipt` |
 | `stock_alert_confirm` | The person who asks | `POST /stock-alerts` | The dish is out of stock and visible | `account:stock_alert_confirm:<link>` | T, D, B "Bevestigen", S |
-| `stock_alert_confirmed` | Same | The address is confirmed | | `account:stock_alert_confirmed:<alert>` | T, D, S with the stop link |
-| `stock_alert_back` | Same | The dish can be ordered again | Confirmed, not stopped, not sent yet | `account:stock_alert_back:<alert>` | T, D, B "Gerecht bekijken", S with the stop link |
+| `stock_alert_confirmed` | Same | The address is confirmed | | `account:stock_alert_confirmed:<link>` | T, D, S with the stop link |
+| `stock_alert_back` | Same | The dish can be ordered again | Confirmed, not stopped, not sent yet | `account:stock_alert_back:<alert>:<moment of confirming>`, so a later wish for the same dish gives a new mail | T, D, B "Gerecht bekijken", S with the stop link |
 | `payment_returned` | Customer | A double payment, or one for a cancelled order, is paid back by itself (M3, FR-026) | | `order:<id>:payment_returned:<refund>` | G, T "We kregen een betaling te veel van je. <bedrag> gaat terug naar je rekening.", W |
 | `shop_email_by_hand` | Shop's mailbox | An old address could not be put back after "Dit was ik niet" | E-mailadres handmatig terugzetten: the third of "Also sent today, missing in the test list (3)" (`EmailUndo::askStaff`) | `alert:email_by_hand:<customer>:<link>:mailbox` | T, W, B |
 

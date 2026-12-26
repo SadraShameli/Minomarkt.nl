@@ -178,7 +178,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P01-T007; P02-T001 to T011; P03-T005, T021; P19-T004, T021, T032
   - Done when: Scenarios 12 and 15; another person and a person who lost the role get nothing; after 24 hours the file is refused also when the clean-up has not run; a cell that looks like a formula is safe; the file is only for the person who asked; no name in a tax file; a difference of FR-052 raises `figures_differ` once
 
-- [ ] **P19-T025** Addresses with their roles
+- [x] **P19-T025** Addresses with their roles
   - Files: `shop/apps/medusa/src/api/admin/shop/figures/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/file/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/owner/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/requests/[name]/route.ts`, `shop/apps/medusa/src/api/admin/shop/figures/standard/[name]/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/file/route.ts`, `shop/apps/medusa/src/api/admin/shop/tax/mollie/route.ts`, `shop/apps/medusa/src/api/rules/reports.ts` (also with the rows of `/tax/rates`), `shop/apps/medusa/src/api/admin/shop/figures/route.test.ts`
   - Lines: See sales over a chosen period; Download sales figures; Download the tax report
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T011, T013 to T024, T031, T032

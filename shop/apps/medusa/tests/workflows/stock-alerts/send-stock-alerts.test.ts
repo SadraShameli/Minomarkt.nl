@@ -1,0 +1,135 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { sendStockAlerts } from '../../../src/workflows/stock-alerts/send-stock-alerts.ts';
+import { makeDish } from '../menu/examples.ts';
+import { alertRow, InventedPeople, scopeWith } from './people.ts';
+
+const calls = vi.hoisted(() => ({
+    queue: vi.fn(),
+    readMenu: vi.fn(),
+    readSettings: vi.fn(),
+}));
+
+vi.mock('../../../src/lib/person-key.ts', () => ({
+    personKeys: () => ({ emailKey: 'invented-key' }),
+}));
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    readSettings: calls.readSettings,
+}));
+vi.mock('../../../src/workflows/menu/read-menu.ts', () => ({
+    readMenu: calls.readMenu,
+}));
+vi.mock('../../../src/workflows/stock-alerts/stop-code.ts', () => ({
+    stopAddressOf: (id: string) => `/voorraadmelding/?stop=${id}`,
+}));
+vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+    const sdk = await import('@medusajs/framework/workflows-sdk');
+    return {
+        MESSAGE_OFF: 'off',
+        queueMessage: sdk.createStep(
+            'queue-message',
+            async (input: unknown) =>
+                new sdk.StepResponse(await calls.queue(input)),
+        ),
+    };
+});
+
+let people: InventedPeople;
+let scope: MedusaContainer;
+
+function dishIs(availability: DishAvailability): void {
+    calls.readMenu.mockResolvedValue({
+        dishes: [makeDish('dish', { availability })],
+    });
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    calls.readSettings.mockResolvedValue({
+        kinds: { stock_alert_confirm: true },
+    });
+    calls.queue.mockResolvedValue({ id: 'msg_1' });
+    dishIs(DishAvailability.Available);
+    people = new InventedPeople();
+    people.rows = [alertRow()];
+    scope = scopeWith(people);
+});
+
+describe('a dish that is back', () => {
+    it('is told once, also when it comes back twice', async () => {
+        expect(await sendStockAlerts(scope, ['dish'])).toBe(1);
+        expect(await sendStockAlerts(scope, ['dish'])).toBe(0);
+        expect(calls.queue).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                kind: 'stock_alert_back',
+                receiver: 'gast@example.test',
+                values: expect.objectContaining({
+                    dishAddress: '/product/dish/',
+                    stopAddress: '/voorraadmelding/?stop=stockal_1',
+                }),
+            }),
+        );
+        expect(people.rows[0]?.sent_at).toBeInstanceOf(Date);
+    });
+
+    it('is told again for a later wish, with another key', async () => {
+        await sendStockAlerts(scope, ['dish']);
+        people.rows = [
+            alertRow({ confirmed_at: new Date('2027-02-05T12:00:00.000Z') }),
+        ];
+        await sendStockAlerts(scope, ['dish']);
+        const keys = calls.queue.mock.calls.map(([{ key }]) => key);
+        expect(new Set(keys).size).toBe(2);
+    });
+
+    it('is told by the job when its event was lost', async () => {
+        expect(await sendStockAlerts(scope)).toBe(1);
+    });
+
+    it.each([
+        ['not confirmed', { confirmed_at: null }],
+        ['stopped', { stopped_at: new Date() }],
+        ['about another dish', { dish_id: 'other' }],
+    ])('is not told for a wish that is %s', async (_name, changes) => {
+        people.rows = [alertRow(changes)];
+        expect(await sendStockAlerts(scope, ['dish'])).toBe(0);
+        expect(calls.queue).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        DishAvailability.SoldOut,
+        DishAvailability.PreorderFull,
+        DishAvailability.NoPrice,
+    ])('is not told while it is %s', async (availability) => {
+        dishIs(availability);
+        expect(await sendStockAlerts(scope, ['dish'])).toBe(0);
+        expect(people.rows[0]?.sent_at).toBeNull();
+    });
+});
+
+describe('a stock alert that cannot go out', () => {
+    it('waits while its mail is off', async () => {
+        calls.queue.mockResolvedValue('off');
+        expect(await sendStockAlerts(scope, ['dish'])).toBe(0);
+        expect(people.rows[0]).toMatchObject({
+            sent_at: null,
+            stopped_at: null,
+        });
+    });
+
+    it('ends for an address that cannot be used', async () => {
+        calls.queue.mockResolvedValue('no_address');
+        expect(await sendStockAlerts(scope, ['dish'])).toBe(0);
+        expect(people.rows[0]?.stopped_at).toBeInstanceOf(Date);
+    });
+
+    it('is not looked at while the function is off', async () => {
+        calls.readSettings.mockResolvedValue({
+            kinds: { stock_alert_confirm: false },
+        });
+        expect(await sendStockAlerts(scope)).toBe(0);
+        expect(calls.readMenu).not.toHaveBeenCalled();
+    });
+});

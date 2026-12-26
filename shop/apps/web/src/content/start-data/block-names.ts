@@ -1,3 +1,4 @@
+import { dishes as inventedDishes } from '../../../../../infra/start-data/data/dishes';
 import type {
     PageBlock,
     siteTexts,
@@ -13,7 +14,7 @@ type Block<Name extends PageBlock['block']> = Extract<
 function accordion({ from, own, ...rest }: Block<'accordion'>): Values {
     return {
         ...rest,
-        chooseQuestions: from === 'groups' || from === 'questions',
+        chooseQuestions: from === 'questions',
         items: own,
         useQuestions: from !== 'own',
     };
@@ -29,6 +30,31 @@ function form({ amounts, ...rest }: Block<'form'>): Values {
             dish: photo,
             name,
         })),
+    };
+}
+
+function menuBook({ categories, ...rest }: Block<'menu-book'>): Values {
+    return {
+        ...rest,
+        categories: categories.map(
+            ({ category, dishes, hasChoiceColumn, hasExtraChoices, isTall }) => {
+                const [first, ...others] =
+                    inventedDishes.find((dish) =>
+                        dish.categories.includes(category),
+                    )?.choiceGroups ?? [];
+                const extras = hasChoiceColumn ? others : [first, ...others];
+                return {
+                    category,
+                    columnGroup: hasChoiceColumn ? first : undefined,
+                    dishes,
+                    extraGroups: hasExtraChoices
+                        ? extras.filter((key) => key !== undefined).slice(0, 1)
+                        : [],
+                    isTall,
+                };
+            },
+        ),
+        selectionMode: categories.length === 0 ? 'automatic' : 'manual',
     };
 }
 
@@ -68,6 +94,8 @@ function named(block: PageBlock): Values {
             const { amount, ...rest } = block;
             return { ...rest, count: amount };
         }
+        case 'menu-book':
+            return menuBook(block);
         case 'product-overview': {
             const { categories, showsTitle, ...rest } = block;
             return {

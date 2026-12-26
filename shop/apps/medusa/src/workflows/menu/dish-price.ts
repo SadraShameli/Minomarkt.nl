@@ -9,6 +9,10 @@ import {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KNOWN_DAYS = 30;
 
+export function knownSince(start: Date): Date {
+    return new Date(start.getTime() - KNOWN_DAYS * DAY_MS);
+}
+
 function changesOf(rows: readonly PriceRow[]): Date[] {
     return rows
         .flatMap(({ valid_from, valid_to }) =>
@@ -38,7 +42,7 @@ export function wasPriceCents(
     if (start === null) {
         return null;
     }
-    const firstMoment = new Date(start.getTime() - KNOWN_DAYS * DAY_MS);
+    const firstMoment = knownSince(start);
     if (priceAt(rows, firstMoment) === null) {
         return null;
     }

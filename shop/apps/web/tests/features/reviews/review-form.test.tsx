@@ -9,6 +9,7 @@ import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ReviewForm } from '~/features/reviews/review-form';
+import { ReviewPlace } from '~/features/reviews/review-place';
 
 const { hasCustomerSession, measureReviewSubmit, showMessage, submitReview } =
     vi.hoisted(() => ({
@@ -25,7 +26,11 @@ vi.mock('~/components/drawings/review-done', () => ({
 vi.mock('~/components/motion/enter', () => ({
     Enter: ({ children }: PropsWithChildren) => children,
 }));
-vi.mock('~/components/messages/messages', () => ({ showMessage }));
+vi.mock('~/components/messages/messages', () => ({
+    showMessage,
+    showMissingPart: vi.fn(),
+}));
+vi.mock('~/components/messages', () => ({ showMissingPart: vi.fn() }));
 vi.mock('~/features/measuring', () => ({ measureReviewSubmit }));
 vi.mock('~/features/reviews/review-action', () => ({
     hasCustomerSession,
@@ -35,7 +40,13 @@ vi.mock('~/features/reviews/review-action', () => ({
 const TEXT = 'Lekker en warm.';
 
 function showForm(): void {
-    render(<ReviewForm dishId="dish" privacyUrl="/privacybeleid/" />);
+    render(
+        <ReviewForm
+            dishId="dish"
+            orderKey={undefined}
+            privacyUrl="/privacybeleid/"
+        />,
+    );
 }
 
 function fill(label: RegExp, value: string): void {
@@ -83,7 +94,8 @@ describe('ReviewForm', () => {
             '',
             '/product/kapsalon/?utm_medium=email&key=invented-key#reviews',
         );
-        showForm();
+        render(<ReviewPlace dishId="dish" privacyUrl="/privacybeleid/" />);
+        await screen.findByRole('radio', { name: '4 sterren' });
         await waitFor(() => {
             expect(window.location.search).toBe('?utm_medium=email');
         });

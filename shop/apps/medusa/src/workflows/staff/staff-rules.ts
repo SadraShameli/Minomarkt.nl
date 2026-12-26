@@ -1,6 +1,6 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { type Channel, Role } from '@minomarkt/shared/values/people';
 
@@ -73,10 +73,13 @@ export async function refuseUsedNumbers(
         { telegram_user_id: [...numbers] },
         { relations: ['staff_member'] },
     );
-    if (accounts.some(({ staff_member }) => staff_member.id !== ownId)) {
-        throwProblem(ProblemCode.DetailsMissing, {
-            fields: [{ fault: DetailFault.Invalid, field: 'telegramNumbers' }],
-        });
+    const others = new Map(
+        accounts
+            .filter(({ staff_member }) => staff_member.id !== ownId)
+            .map(({ staff_member: { id, name } }) => [id, { id, name }]),
+    );
+    if (others.size > 0) {
+        throwProblem(ProblemCode.StillUsed, { by: [...others.values()] });
     }
 }
 
