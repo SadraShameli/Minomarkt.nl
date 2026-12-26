@@ -1,3 +1,4 @@
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { WebSiteLeaf } from 'schema-dts';
 
 import { nodeId, NodeName } from './ids';
@@ -5,7 +6,6 @@ import {
     fullAddress,
     otherNames,
     pictureNode,
-    SHOP_NAME,
     type ShopFacts,
 } from './shop-facts';
 import { withoutEmpty } from './without-empty';

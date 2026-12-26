@@ -1,5 +1,7 @@
 import type { Transition } from 'motion/react';
 
+import { STACK_POSES } from '~/components/messages/stack';
+
 export interface Pose {
     readonly rotate: number;
     readonly x: number;
@@ -13,11 +15,13 @@ interface Spring {
 
 export const FLAT: Pose = { rotate: 0, x: 0, y: 0 };
 
-export const BEHIND = [
-    { depth: 20, look: 'opacity-55', rotate: -1.7, x: -12, y: -16 },
-    { depth: 40, look: 'opacity-80', rotate: -3.4, x: -22, y: -31 },
-    { depth: 60, look: 'opacity-100', rotate: -5.1, x: -31, y: -45 },
-] as const;
+const LOOKS = ['opacity-55', 'opacity-80', 'opacity-100'] as const;
+const DEPTH_STEP = 20;
+
+export const BEHIND = LOOKS.map((look, order) => {
+    const { turn, x, y } = STACK_POSES[order + 1] ?? { turn: 0, x: 0, y: 0 };
+    return { depth: DEPTH_STEP * (order + 1), look, rotate: turn, x, y };
+});
 
 const SMALL_SCREEN = 0.5;
 const OPENING: Spring = { damping: 0.52, strength: 9.5 };
