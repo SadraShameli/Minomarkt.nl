@@ -101,6 +101,14 @@ function mailOf({
     };
 }
 
+function openProject(sendingToken: string): Lettermint {
+    try {
+        return new Lettermint({ sendingToken, timeout: LONGEST_ANSWER_MS });
+    } catch (error) {
+        return throwSendFault(mailFault(error));
+    }
+}
+
 async function openTeam(): Promise<Lettermint> {
     const teamToken = await requireKey(SettingGroup.Keys, 'lettermintTeamKey');
     return new Lettermint({ teamToken, timeout: LONGEST_ANSWER_MS });
@@ -181,10 +189,7 @@ export class LettermintService extends AbstractNotificationProviderService {
             SettingGroup.Keys,
             'lettermintKey',
         );
-        const client = new Lettermint({
-            sendingToken,
-            timeout: LONGEST_ANSWER_MS,
-        });
+        const client = openProject(sendingToken);
         return { id: await sendMail(client, mailOf(parsed), details) };
     }
 }
@@ -232,10 +237,9 @@ export async function releaseAtLettermint(
     if (!mayLeave(OutsideService.Mail, address)) {
         return ReleaseResult.HeldBack;
     }
-    const team = await openTeam();
     try {
-        return await removeBlocks(team, address);
+        return await removeBlocks(await openTeam(), address);
     } catch (error) {
-        return throwSendFault(mailFault(error));
+        return throwSendFault(readSendFault(error) ?? mailFault(error));
     }
 }

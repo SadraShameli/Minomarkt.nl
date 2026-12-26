@@ -309,6 +309,30 @@ describe('the modes', () => {
     });
 });
 
+describe('a key that Lettermint can never accept', () => {
+    it('is refused without a call when sending', async () => {
+        keys.set('lettermintKey', 'two words');
+        expect(await faultOf(service.send(MAIL))).toMatchObject({
+            name: 'key_refused',
+        });
+        expect(answer).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['two words', 'key_refused'],
+        [null, 'key_missing'],
+    ])('is named when releasing: %s', async (key, name) => {
+        keys.delete('lettermintTeamKey');
+        if (key !== null) {
+            keys.set('lettermintTeamKey', key);
+        }
+        expect(await faultOf(releaseAtLettermint(RECEIVER))).toMatchObject({
+            name,
+        });
+        expect(answer).not.toHaveBeenCalled();
+    });
+});
+
 describe('releasing an address', () => {
     function blocks(...found: [string, string, string][]): Response {
         return json(200, {
