@@ -1,20 +1,30 @@
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { randomUUID } from 'node:crypto';
+
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { JobState } from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
+import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
 import {
     begin,
     claim,
     expire,
     type Job,
 } from '../../../apps/medusa/src/modules/printing/job-machine.ts';
+import { actorOf } from '../../../apps/medusa/src/modules/staff/access/log.ts';
 import {
     cancelJobsOfOrder,
     handleJob,
     JobWork,
+    stopChangedJobs,
 } from '../../../apps/medusa/src/workflows/printing/handle-print-job.ts';
-import { printFirst } from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
+import {
+    printAgain,
+    printFirst,
+} from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
 import {
     inventDish,
     type InventedDish,
@@ -127,6 +137,33 @@ describe('a print job', () => {
         ).toMatchObject({ code: ProblemCode.NotPossibleNow });
         const [last] = await jobsOf(shop, orderId);
         expect(last?.state).toBe(JobState.Uncertain);
+    });
+
+    it('is never stuck when it is uncertain and its order changed', async () => {
+        const { jobId, orderId } = await heldJob();
+        await handle(sam, jobId, JobWork.Release);
+        await makeUncertain(jobId);
+        await shop.scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .createOrderNotes({
+                from_customer: true,
+                order_id: orderId,
+                text: 'Zonder ui',
+            });
+        const code = await questionOf(handle(sam, jobId, JobWork.Retry));
+        await handle(sam, jobId, JobWork.Retry, code);
+        await stopChangedJobs(shop.scope, orderId);
+        const [stopped] = await jobsOf(shop, orderId);
+        expect(stopped?.state).toBe(JobState.Failed);
+        await handle(sam, jobId, JobWork.Cancel);
+        const again = await printAgain(shop.scope, {
+            actor: actorOf(sam),
+            channel: Channel.Dashboard,
+            key: randomUUID(),
+            orderId,
+            requestId: randomUUID(),
+        });
+        expect(again.id).not.toBe(jobId);
     });
 
     it('ends with its order', async () => {

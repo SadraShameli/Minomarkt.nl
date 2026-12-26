@@ -91,7 +91,10 @@ describe('with a station that releases by itself', () => {
         expect(await askAgain(orderId)).toEqual({ id: first?.id });
         const [job] = await jobsOf(shop, orderId);
         expect(job?.state).toBe(JobState.Queued);
-        expect(job?.events.at(-1)?.person).toBe(person.id);
+        const released = job?.events.find(
+            ({ state }) => state === JobState.Queued,
+        );
+        expect(released?.person).toBe(person.id);
         expect(await problemOf(askAgain(orderId))).toMatchObject({
             values: { state: PrintRefusal.JobActive },
         });
