@@ -151,7 +151,10 @@ export const ALERT_VALUES = {
         dish: MailDish,
         short: Pieces,
     }),
-    [AlertKind.PointsFailed]: z.object(booking),
+    [AlertKind.PointsFailed]: z.union([
+        z.object(booking),
+        z.object({ booking: z.enum(PointsKind), customerId: Id }),
+    ]),
     [AlertKind.PointsSkipped]: z.object(booking),
     [AlertKind.PointsShort]: z.object({
         ...aboutOrder,
