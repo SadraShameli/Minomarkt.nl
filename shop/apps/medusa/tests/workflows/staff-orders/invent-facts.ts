@@ -52,7 +52,6 @@ const stored = {
 export function inventTerm(id: string): Term {
     return {
         address: id,
-        drawing: null,
         id,
         kind: TermKind.Allergen,
         name: id,

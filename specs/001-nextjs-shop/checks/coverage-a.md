@@ -13,7 +13,7 @@ Paths start in `shop/`. `web` is `apps/web/src`, `medusa` is `apps/medusa/src`.
 | FR-005 | `medusa/workflows/search/search-shop.ts`; pages: `page-documents.ts`; synonyms: `synonyms.ts` | built |
 | FR-006 | `medusa/workflows/menu/related-dishes.ts`, `send-review.ts`, `save-dish-for-customer.ts`; `web/features/reviews/dish-reviews.tsx` | built |
 | FR-007 | `medusa/workflows/checkout/read-status.ts`, `web/components/page/opening-text.ts` | built |
-| FR-008 | `packages/money/src/calculate-amounts.ts`; no dish without a rate: `medusa/workflows/catalogue/require-vat-rate.ts` | built |
+| FR-008 | `packages/money/src/calculate-amounts.ts`; no dish without a rate: `medusa/workflows/catalogue/may-publish.ts` | built |
 | FR-009 | `packages/money/src/calculate-amounts.ts`, `medusa/workflows/place/save-line-amounts.ts` | built |
 | FR-010 | `medusa/workflows/cart/join-carts.ts`, `change-line.ts`, `change-package.ts`, `restore-line.ts`; extras: `medusa/workflows/cart-reading/read-extras.ts`; how long: `web/features/cart/server/cart-cookie.ts` | built |
 | FR-011 | `medusa/workflows/cart/check-limits.ts`; the explanation: `web/components/problem-text/cart.ts` | built |

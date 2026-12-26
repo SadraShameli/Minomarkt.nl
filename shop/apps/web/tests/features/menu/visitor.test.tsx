@@ -17,7 +17,6 @@ vi.mock('~/features/menu/visitor-actions', () => ({ readVisitorLists }));
 function term(id: string, kind: Term['kind'] = TermKind.Allergen): Term {
     return {
         address: id,
-        drawing: null,
         id,
         kind,
         name: id,

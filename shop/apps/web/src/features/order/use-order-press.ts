@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
-import { keepMessages } from '~/features/order-again/kept-messages';
 import { answerInTime } from '~/lib/answer-in-time';
 
 import type { AskedOrder } from './order-address';
@@ -50,7 +49,6 @@ export function useOrderPress(
                 stay(answer.text);
                 return;
             case AfterPress.ToCart:
-                keepMessages(answer.messages);
                 window.location.assign(CART);
         }
     }

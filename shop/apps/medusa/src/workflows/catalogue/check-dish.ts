@@ -14,7 +14,7 @@ import type { SystemService } from '../../modules/system/service.ts';
 import { subjectOf, subjectText } from '../messages/person-message.ts';
 import { AlertPlace, raiseAlertAlone } from '../messages/raise-alert.ts';
 import { readDishVariantId } from './dish-variant.ts';
-import { readVatClasses } from './require-vat-rate.ts';
+import { readVatClasses } from './read-vat-classes.ts';
 import { readSubjects } from './subjects.ts';
 import { countedStock, readVariantStock } from './variant-stock.ts';
 

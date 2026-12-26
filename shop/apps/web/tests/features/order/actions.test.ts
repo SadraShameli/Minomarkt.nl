@@ -32,7 +32,6 @@ const { cookie, doors, readShownOrder, redirect } = vi.hoisted(() => ({
         askWithdrawal: vi.fn(),
         cancelOrder: vi.fn(),
         changeWayOfPaying: vi.fn(),
-        readOrder: vi.fn(),
         reopenCart: vi.fn(),
         retryPayment: vi.fn(),
     },
@@ -56,6 +55,13 @@ const online = {
     method: PayMethod.Ideal,
     order: ORDER,
 };
+
+function form(): FormData {
+    const sent = new FormData();
+    sent.set('key', ORDER.key);
+    sent.set('number', ORDER.number);
+    return sent;
+}
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -140,12 +146,11 @@ describe('the question of Google', () => {
 
 describe('changing an order', () => {
     const press = { key: PRESS, order: ORDER };
-    const CART = { changes: [], points: null };
+    const CART = { count: 1 };
     const lookAgain = { after: AfterPress.LookAgain };
 
     beforeEach(() => {
         cookie.readCartOfVisitor.mockResolvedValue(null);
-        doors.readOrder.mockResolvedValue({ amounts: { pointsSpent: 0 } });
     });
 
     it('goes to the cart with everything of the order', async () => {
@@ -160,7 +165,6 @@ describe('changing an order', () => {
         });
         await expect(submitChange(press)).resolves.toEqual({
             after: AfterPress.ToCart,
-            messages: [],
         });
         expect(doors.reopenCart).toHaveBeenCalledExactlyOnceWith(ORDER, {
             cartId: 'cart_other',
@@ -196,7 +200,7 @@ describe('changing an order', () => {
             cartId: 'cart_new',
             lines: [],
         });
-        await changeWithoutScripts(ORDER, null);
+        await changeWithoutScripts(null, form());
         expect(redirect).toHaveBeenCalledExactlyOnceWith('/cart/');
     });
 
@@ -206,7 +210,7 @@ describe('changing an order', () => {
             values: {},
         };
         doors.reopenCart.mockResolvedValue(problem);
-        await expect(changeWithoutScripts(ORDER, null)).resolves.toMatchObject(
+        await expect(changeWithoutScripts(null, form())).resolves.toMatchObject(
             { after: AfterPress.Stay },
         );
         expect(redirect).not.toHaveBeenCalled();
@@ -214,7 +218,7 @@ describe('changing an order', () => {
 
     it('cancels without scripts', async () => {
         doors.cancelOrder.mockResolvedValue({ number: '1001' });
-        await expect(cancelWithoutScripts(ORDER, null)).resolves.toEqual(
+        await expect(cancelWithoutScripts(null, form())).resolves.toEqual(
             lookAgain,
         );
         expect(doors.cancelOrder).toHaveBeenCalledExactlyOnceWith(ORDER, {

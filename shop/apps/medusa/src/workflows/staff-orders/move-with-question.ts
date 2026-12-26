@@ -57,7 +57,7 @@ function ask(
     );
 }
 
-async function placesText(
+async function placesLines(
     scope: MedusaContainer,
     orderId: string,
     { day, start }: ChosenTime,
@@ -72,6 +72,19 @@ async function placesText(
         taken < maximum
             ? `Er zijn ${maximum - taken} van de ${maximum} plaatsen vrij op dit tijdstip.`
             : 'Op dit tijdstip is geen plaats meer vrij.',
+    ];
+}
+
+export async function movingLines(
+    scope: MedusaContainer,
+    orderId: string,
+    now: ChosenTime,
+    wanted: ChosenTime,
+): Promise<string[]> {
+    return [
+        `Van ${pickupText(now)} naar ${pickupText(wanted)}.`,
+        ...(await placesLines(scope, orderId, wanted)),
+        'De klant krijgt geen automatisch bericht.',
     ];
 }
 
@@ -97,11 +110,12 @@ export async function askToMove(
         otherPreorderDay: false,
         overTheLimit: false,
     };
-    return ask(scope, asker, move, [
-        `Van ${pickupText(now)} naar ${pickupText(asked.pickup)}.`,
-        ...(await placesText(scope, orderId, asked.pickup)),
-        'De klant krijgt geen automatisch bericht.',
-    ]);
+    return ask(
+        scope,
+        asker,
+        move,
+        await movingLines(scope, orderId, now, asked.pickup),
+    );
 }
 
 async function askAgain(

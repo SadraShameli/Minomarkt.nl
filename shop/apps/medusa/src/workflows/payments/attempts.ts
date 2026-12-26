@@ -50,6 +50,11 @@ const AT_MOLLIE: readonly PaymentState[] = [
     PaymentState.Pending,
 ];
 
+const STAYS_REPLACED: readonly PaymentState[] = [
+    ...AT_MOLLIE,
+    PaymentState.Paid,
+];
+
 function dateOf(moment: string | null): Date | null {
     return moment === null ? null : new Date(moment);
 }
@@ -81,16 +86,19 @@ export function saveAnswerOfMollie(
     attempt: AttemptRow,
     payment: PaymentAtMollie,
 ): Promise<AttemptRow> {
+    const isReplaced =
+        attempt.state === PaymentState.Replaced &&
+        STAYS_REPLACED.includes(payment.status);
     return serviceOf(scope).updateMolliePayments({
         id: attempt.id,
         mollie_id: payment.id,
-        state: payment.status,
+        state: isReplaced ? PaymentState.Replaced : payment.status,
         method: payment.method ?? attempt.method,
-        pay_address: payment.payAddress,
+        pay_address: isReplaced ? null : payment.payAddress,
         can_be_closed: payment.canBeClosed,
         made_at: dateOf(payment.createdAt),
         paid_at: dateOf(payment.paidAt),
-        ended_at: dateOf(payment.endedAt),
+        ended_at: isReplaced ? attempt.ended_at : dateOf(payment.endedAt),
     });
 }
 
@@ -145,16 +153,6 @@ export async function lookUpAttempt(
         isOlderThan(attempt, MAY_STILL_APPEAR_MINUTES)
         ? endAttempt(scope, attempt, PaymentState.Failed)
         : attempt;
-}
-
-export async function findReplacedAttempt(
-    scope: MedusaContainer,
-    attempt: AttemptRow,
-): Promise<AttemptRow> {
-    const found = await lookUpAttempt(scope, attempt);
-    return AT_MOLLIE.includes(found.state)
-        ? endAttempt(scope, found, PaymentState.Replaced)
-        : found;
 }
 
 async function askForPayment(
