@@ -1,0 +1,235 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { render, screen, within } from '@testing-library/react';
+import type { PropsWithChildren } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ORDER_EXAMPLES } from '~/features/order/order-examples';
+import { OrderHidden, Unseen } from '~/features/order/order-hidden';
+import {
+    isShown,
+    readShownOrder,
+    showOrder,
+} from '~/features/order/order-shown';
+import { OrderRow } from '~/features/order/order-state';
+
+import { EXAMPLE_SETTINGS } from './example-settings';
+
+const ORDER = { key: 'invented-key-1', number: '1001' };
+const PRIVATE_PAGE = '/afrekenen/order-received/1001/?key=invented-key-1';
+const PAY_PAGE = '/afrekenen/order-pay/1001/?key=invented-key-1';
+
+const { readers } = vi.hoisted(() => ({
+    readers: {
+        readOrder: vi.fn(),
+        readSession: vi.fn(),
+        readSettings: vi.fn(),
+        settlePayment: vi.fn(),
+    },
+}));
+
+vi.mock('~/server/shop', () => readers);
+vi.mock('~/server/session', () => ({ readSession: readers.readSession }));
+vi.mock('~/environment', () => ({
+    environment: { SITE_ADDRESS: 'https://shop.example.test' },
+}));
+vi.mock('~/components/map/shop-map', () => ({ ShopMap: () => null }));
+vi.mock('~/components/drawings/moving-drawing', () => ({
+    MovingDrawing: ({ children }: PropsWithChildren) => children,
+}));
+
+function exampleOf(row: OrderRow): OrderView {
+    const example = ORDER_EXAMPLES.find((one) => one.row === row);
+    if (example === undefined) {
+        throw new Error(`No example of row ${row}`);
+    }
+    return example.view;
+}
+
+function show(view: OrderView, isSignedIn = false) {
+    const shown = showOrder({
+        isSignedIn,
+        order: ORDER,
+        settings: EXAMPLE_SETTINGS,
+        view,
+    });
+    render(shown.content);
+    return shown;
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    readers.readSettings.mockResolvedValue(EXAMPLE_SETTINGS);
+    readers.readSession.mockResolvedValue(null);
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
+describe('the order on its page', () => {
+    it.each(ORDER_EXAMPLES)('shows: $name', ({ row, view }) => {
+        const { isReceived } = show(view);
+        expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+        expect(screen.getByText('Jouw bestelling')).toBeDefined();
+        expect(screen.getAllByRole('link', { name: 'Contact' })).toHaveLength(
+            1,
+        );
+        expect(isReceived).toBe(row >= OrderRow.ReceivedPaid);
+    });
+
+    it('goes to the pay page with the key', () => {
+        show(exampleOf(OrderRow.PaymentFailed));
+        expect(
+            screen
+                .getByRole('link', { name: 'Opnieuw betalen' })
+                .getAttribute('href'),
+        ).toBe(PAY_PAGE);
+    });
+
+    it('looks again with a full load', () => {
+        show(exampleOf(OrderRow.PaymentOpen));
+        expect(
+            screen
+                .getByRole('link', { name: 'Pagina vernieuwen' })
+                .getAttribute('href'),
+        ).toBe(PRIVATE_PAGE);
+    });
+
+    it('gives no way to a payment at an unknown place', () => {
+        show(exampleOf(OrderRow.PaymentOpen));
+        expect(
+            screen.queryByRole('link', { name: 'Verder met betalen' }),
+        ).toBeNull();
+    });
+
+    it('shows the address, parking, note and collector', () => {
+        show({
+            ...exampleOf(OrderRow.ReceivedPaid),
+            collector: { name: 'Robin Voorbeeld', phone: '0612345678' },
+            note: 'Zonder ui',
+        });
+        for (const text of [
+            /Voorbeeldstraat/,
+            'Parkeren is gratis bij Voorbeeldplein.',
+            'Zonder ui',
+            'Robin Voorbeeld',
+        ]) {
+            expect(screen.getByText(text)).toBeDefined();
+        }
+    });
+
+    it('links the orders only for a signed-in customer', () => {
+        const view = exampleOf(OrderRow.ReceivedPaid);
+        show(view, true);
+        const links = within(screen.getByRole('navigation'));
+        expect(
+            links.getByRole('link', { name: 'Bekijk mijn bestellingen' }),
+        ).toBeDefined();
+        expect(
+            links
+                .getByRole('link', { name: 'Beoordeel ons op Google' })
+                .getAttribute('target'),
+        ).toBe('_blank');
+    });
+
+    it('asks a guest to make an account', () => {
+        show(exampleOf(OrderRow.ReceivedPaid));
+        expect(
+            screen
+                .getByRole('link', { name: 'Inloggen of account aanmaken' })
+                .getAttribute('href'),
+        ).toBe('/account/');
+    });
+
+    it('says that the payment did not start after 20 seconds', () => {
+        const view = exampleOf(OrderRow.PaymentBeingMade);
+        const start = Date.parse(view.placedAt);
+        const failure = /niet gelukt om de betaling te starten/;
+        vi.setSystemTime(start + 19_000);
+        show(view);
+        expect(screen.queryByText(failure)).toBeNull();
+        vi.setSystemTime(start + 20_000);
+        show(view);
+        expect(screen.getByText(failure)).toBeDefined();
+    });
+
+    it('asks a review question only for an order that goes on', () => {
+        const failedAt = (row: OrderRow) =>
+            show(exampleOf(row)).review?.order.hasFailed;
+        expect(failedAt(OrderRow.PaymentFailed)).toBe(true);
+        expect(failedAt(OrderRow.ReceivedPaid)).toBe(false);
+        expect(failedAt(OrderRow.CancelledUnpaid)).toBe(true);
+    });
+});
+
+describe('reading an order', () => {
+    const waiting = exampleOf(OrderRow.PaymentOpen);
+    const received = exampleOf(OrderRow.ReceivedPaid);
+
+    it('looks at the payment once when the customer comes back', async () => {
+        readers.readOrder.mockResolvedValue(waiting);
+        readers.settlePayment.mockResolvedValue(received);
+        const answer = await readShownOrder(ORDER, { isReturning: true });
+        expect(readers.settlePayment).toHaveBeenCalledExactlyOnceWith(ORDER);
+        expect(isShown(answer) && answer.isReceived).toBe(true);
+    });
+
+    it('does not look at the payment of a received order', async () => {
+        expect(received.state).toBe(OrderState.Received);
+        readers.readOrder.mockResolvedValue(received);
+        await readShownOrder(ORDER, { isReturning: true });
+        expect(readers.settlePayment).not.toHaveBeenCalled();
+    });
+
+    it('does not look at the payment while the page follows', async () => {
+        readers.readOrder.mockResolvedValue(waiting);
+        await readShownOrder(ORDER, { isReturning: false });
+        expect(readers.settlePayment).not.toHaveBeenCalled();
+    });
+
+    it('shows the order when Mollie gives no answer', async () => {
+        readers.readOrder.mockResolvedValue(waiting);
+        readers.settlePayment.mockResolvedValue({
+            code: ProblemCode.Busy,
+            values: {},
+        });
+        const answer = await readShownOrder(ORDER, { isReturning: true });
+        expect(isShown(answer) && answer.isReceived).toBe(false);
+        expect(isShown(answer)).toBe(true);
+    });
+
+    it.each([
+        { code: ProblemCode.NotFound, reason: Unseen.Hidden },
+        { code: ProblemCode.NotAllowed, reason: Unseen.Hidden },
+        { code: ProblemCode.Busy, reason: Unseen.OutOfReach },
+    ])('answers $reason after $code', async ({ code, reason }) => {
+        readers.readOrder.mockResolvedValue({ code, values: {} });
+        await expect(
+            readShownOrder(ORDER, { isReturning: true }),
+        ).resolves.toBe(reason);
+    });
+});
+
+describe('an order that cannot be shown', () => {
+    it('names no reason and gives two ways on', () => {
+        render(<OrderHidden address="" reason={Unseen.Hidden} />);
+        expect(
+            screen
+                .getAllByRole('link')
+                .map((link) => link.getAttribute('href')),
+        ).toEqual(['/contact/', '/producten/']);
+    });
+
+    it('lets the visitor try again when the shop does not answer', () => {
+        render(
+            <OrderHidden address={PRIVATE_PAGE} reason={Unseen.OutOfReach} />,
+        );
+        expect(
+            screen
+                .getByRole('link', { name: 'Probeer opnieuw' })
+                .getAttribute('href'),
+        ).toBe(PRIVATE_PAGE);
+    });
+});

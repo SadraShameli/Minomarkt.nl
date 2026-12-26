@@ -5,7 +5,6 @@ import type { SystemService } from '../../../modules/system/service.ts';
 import { forgetMeasuring } from '../../measuring/forget.ts';
 import { forgetContact } from '../../newsletter/forget-contact.ts';
 import {
-    done,
     nothingToExport,
     type PersonSource,
     PersonSourceName,
@@ -40,10 +39,8 @@ export const brevo: PersonSource = {
 
 export const measuring: PersonSource = {
     erase: async (scope, { orderIds }) => {
-        if (orderIds.length > 0) {
-            await forgetMeasuring(scope, orderIds);
-        }
-        return done(orderIds.length);
+        const { isForgotten } = await forgetMeasuring(scope, orderIds);
+        return { erased: orderIds.length, isDone: isForgotten };
     },
     export: nothingToExport,
     name: PersonSourceName.Measuring,

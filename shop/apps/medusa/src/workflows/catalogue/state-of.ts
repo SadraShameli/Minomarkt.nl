@@ -8,8 +8,8 @@ export function stateOf(content: unknown): string {
     return createHash('sha256').update(JSON.stringify(content)).digest('hex');
 }
 
-export function requireSameState(content: unknown, seen: string | null): void {
-    if (stateOf(content) !== seen) {
+export function refuseOtherState(now: string, seen: string | null): void {
+    if (now !== seen) {
         throwProblem(ProblemCode.ChangedMeanwhile, {
             at: null,
             person: null,
@@ -17,4 +17,8 @@ export function requireSameState(content: unknown, seen: string | null): void {
             state: null,
         });
     }
+}
+
+export function requireSameState(content: unknown, seen: string | null): void {
+    refuseOtherState(stateOf(content), seen);
 }

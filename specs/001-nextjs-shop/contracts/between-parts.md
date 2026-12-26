@@ -58,7 +58,7 @@ Dashboard, Telegram, reports and commands read only through these. Each gets `sc
 | `readStaffFigures` | P19 | `workflows/reports/read/staff-figures.ts` | Period, comparison | `ReportView` | Cijfers, Telegram, files |
 | `readOwnerFigures` | P19 | `workflows/reports/read/owner-figures.ts` | Day, week or month | `ReportView` | Cijfers, Telegram, job |
 | `readMorningReport`, `readEveningReport` | P19 | `workflows/reports/read/morning.ts`, `evening.ts` | Moment | `ReportView` | Jobs, Telegram, Cijfers |
-| `readPointsFigures`, `readDeposits`, `readPreorders`, `readReviewFigures` | P19 | `workflows/reports/read/points.ts`, `deposits.ts`, `preorders.ts`, `reviews.ts` | Period, category | `ReportView` | Cijfers, Telegram, P28 |
+| `readPointsFigures`, `readDeposits`, `readPreorders`, `readReviewFigures` | P19 | `workflows/reports/read/points.ts`, `deposits.ts`, `preorders.ts`, `reviews.ts` | Period, category | `ReportView`. For points the same file also has `readPointsFacts`: the same figures with the id of each customer, for the buttons in Telegram | Cijfers, Telegram, P28 |
 | `readStandardReport`, `readTaxReport`, `compareWithMollie` | P19 | `workflows/reports/read/standard/`, `tax.ts`, `mollie.ts` | Name, period, sorting | `ReportView` | Cijfers, Btw, files |
 | `findPeople`, `readPerson`, `readPersonOrders`, `readPointsHistory` | P21 | `workflows/customers/read/find-people.ts`, `person.ts`, `person-orders.ts`, `points-history.ts` | Words; customer id or guest key; page | `PersonForStaff`, orders, entries | Klantgegevens, widgets, Telegram, P28 |
 | `readCoupons` | P21 | `workflows/customers/read/coupons.ts` | State, page | Coupons with state and use | Kortingscodes, Telegram, P28 |

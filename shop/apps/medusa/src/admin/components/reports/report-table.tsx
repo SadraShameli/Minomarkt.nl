@@ -1,17 +1,16 @@
 import { Table, Text } from '@medusajs/ui';
 import {
+    isNumber,
+    type ReportCell,
+    valueText,
+} from '@minomarkt/emails/lib/report-value';
+import {
     type ReportBlock,
     ReportBlockKind,
 } from '@minomarkt/shared/shapes/report';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-
-import {
-    isNumber,
-    type ReportCell,
-    valueText,
-} from '../../../workflows/reports/value-text.ts';
 
 const PER_PAGE = 50;
 const ORDER_COLUMN = 'Bestelling';

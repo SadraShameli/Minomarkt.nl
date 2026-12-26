@@ -214,6 +214,57 @@ describe('the link', () => {
         expect(await signInWith(OLD_PASSWORD)).toBe(401);
     });
 
+    it('removes a Google account that was connected before', async () => {
+        const id = await accounts.makeAccount(email, false);
+        await accounts.addOldPassword(email, id);
+        await accounts.addGoogle(newAddress(), randomUUID(), id);
+        const earlier = await accounts.tokenOf(id);
+        const used = await post('link/use', {
+            code: await makeCode(LinkKind.SignIn, id),
+        });
+        const { passwordCode, token } = await used.json();
+        expect(passwordCode).toBeNull();
+        expect(await accounts.isSignedIn(token)).toBe(true);
+        expect(await accounts.isSignedIn(earlier)).toBe(false);
+        expect(await accounts.providersOf(id)).toEqual([
+            `old-password:${email}`,
+            `${SIGN_IN_LINK_PROVIDER}:${email}`,
+        ]);
+    });
+
+    it.each([
+        ['came from the old shop', () => newAddress(), true],
+        ['proved this address', () => email.toUpperCase(), false],
+    ])(
+        'keeps a Google account that %s',
+        async (_, addressAtGoogle, isFromOldShop) => {
+            const id = await accounts.makeAccount(email, false);
+            const number = randomUUID();
+            await accounts.addGoogle(
+                addressAtGoogle(),
+                number,
+                id,
+                isFromOldShop,
+            );
+            const earlier = await accounts.tokenOf(id);
+            await post('link/use', {
+                code: await makeCode(LinkKind.SignIn, id),
+            });
+            expect(await accounts.providersOf(id)).toContain(
+                `google:${number}`,
+            );
+            expect(await accounts.isSignedIn(earlier)).toBe(true);
+        },
+    );
+
+    it('leaves Google alone once the address was confirmed', async () => {
+        const id = await accounts.makeAccount(email);
+        const number = randomUUID();
+        await accounts.addGoogle(newAddress(), number, id);
+        await post('link/use', { code: await makeCode(LinkKind.SignIn, id) });
+        expect(await accounts.providersOf(id)).toContain(`google:${number}`);
+    });
+
     it('makes the account of a new address after the press', async () => {
         const code = await makeCode(LinkKind.SignIn, null);
         const view = await post('link/look', { code });

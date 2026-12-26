@@ -1,0 +1,99 @@
+import { type RefObject, useLayoutEffect } from 'react';
+
+import { fitEach, type FitTarget } from './fit-search';
+
+const CONTENT_FIT = '--kit-fit';
+const TITLE_FIT = '--kit-title-fit';
+const ROUNDING = 1;
+
+function findAll(root: HTMLElement, mark: string): HTMLElement[] {
+    return [...root.querySelectorAll<HTMLElement>(`[${mark}]`)];
+}
+
+function isTooWide({ clientWidth, scrollWidth }: HTMLElement): boolean {
+    return scrollWidth > clientWidth + ROUNDING;
+}
+
+function isTooFull(column: HTMLElement): boolean {
+    return (
+        column.scrollHeight > column.clientHeight + ROUNDING ||
+        findAll(column, 'data-fit-name').some(isTooWide)
+    );
+}
+
+function targetOf(
+    element: HTMLElement,
+    property: string,
+    overflows: () => boolean,
+): FitTarget {
+    return {
+        overflows,
+        setScale: (scale) => {
+            element.style.setProperty(property, String(scale));
+        },
+    };
+}
+
+function fitSheet(root: HTMLElement): void {
+    const titles = findAll(root, 'data-fit-title');
+    fitEach([targetOf(root, TITLE_FIT, () => titles.some(isTooWide))]);
+
+    const columns = findAll(root, 'data-fit-column');
+    fitEach([targetOf(root, CONTENT_FIT, () => columns.some(isTooFull))]);
+
+    fitEach(
+        findAll(root, 'data-fit-own').map((box) =>
+            targetOf(box, CONTENT_FIT, () => isTooFull(box)),
+        ),
+    );
+}
+
+function isComplete(root: HTMLElement): boolean {
+    return (
+        document.fonts.status === 'loaded' &&
+        [...root.querySelectorAll('img')].every(({ complete }) => complete)
+    );
+}
+
+export function useFitScale(rootRef: RefObject<HTMLElement | null>): void {
+    useLayoutEffect(() => {
+        const root = rootRef.current;
+        if (root === null) {
+            return;
+        }
+        let fittedSize = '';
+        const sizeOf = () => `${root.clientWidth}x${root.clientHeight}`;
+        const refit = () => {
+            if (root.getClientRects().length > 0) {
+                fitSheet(root);
+                fittedSize = sizeOf();
+                root.toggleAttribute('data-fit-ready', isComplete(root));
+            }
+        };
+        const changes = new MutationObserver(refit);
+        const resizes = new ResizeObserver(() => {
+            if (sizeOf() !== fittedSize) {
+                refit();
+            }
+        });
+        const listening = new AbortController();
+        const { signal } = listening;
+
+        refit();
+        document.fonts.addEventListener('loadingdone', refit, { signal });
+        root.addEventListener('load', refit, { capture: true, signal });
+        root.addEventListener('error', refit, { capture: true, signal });
+        changes.observe(root, {
+            characterData: true,
+            childList: true,
+            subtree: true,
+        });
+        resizes.observe(root);
+
+        return () => {
+            changes.disconnect();
+            resizes.disconnect();
+            listening.abort();
+        };
+    }, [rootRef]);
+}

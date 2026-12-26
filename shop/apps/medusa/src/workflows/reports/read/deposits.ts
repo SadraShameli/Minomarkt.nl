@@ -55,7 +55,7 @@ const Category = z.object({
     handle: z.string(),
     name: z.string(),
 });
-type Category = z.infer<typeof Category>;
+export type Category = z.infer<typeof Category>;
 
 const Product = z.object({
     id: z.string(),
@@ -84,7 +84,7 @@ function queryOf(scope: MedusaContainer) {
     return scope.resolve(ContainerRegistrationKeys.QUERY);
 }
 
-async function readCategories(scope: MedusaContainer): Promise<Category[]> {
+export async function readCategories(scope: MedusaContainer): Promise<Category[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product_category',
         fields: ['id', 'handle', 'name'],

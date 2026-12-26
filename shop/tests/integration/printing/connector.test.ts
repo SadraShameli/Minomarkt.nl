@@ -167,7 +167,7 @@ describe('the connector', () => {
         await report(job, JobState.Submitted);
     });
 
-    it('does not print an order that is being cancelled', async () => {
+    it('does not print a cancelled order (scenario 5)', async () => {
         const waiting = await queuedOrder();
         await changeOrder(waiting.orderId, OrderState.CancelRequested);
         expect(await claim()).toBeNull();

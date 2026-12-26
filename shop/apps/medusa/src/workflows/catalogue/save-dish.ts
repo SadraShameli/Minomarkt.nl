@@ -8,6 +8,7 @@ import {
     when,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { amountText } from '@minomarkt/emails/lib/dutch';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
@@ -28,6 +29,11 @@ import {
 } from '../../modules/staff/access/confirm.ts';
 import { logAction } from '../access/log-action.ts';
 import { readDishVariantId, requireSubject } from './dish-variant.ts';
+import {
+    findEndingOffers,
+    planEndingOffers,
+    removeOffers,
+} from './end-offer.ts';
 import { makeProduct } from './make-product.ts';
 import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish.ts';
 import { refuseField } from './product-fields.ts';
@@ -196,6 +202,14 @@ export const saveDish = createWorkflow(
                 input,
                 productId,
             });
+            removeOffers(
+                planEndingOffers(
+                    transform({ input, productId }, (data) => ({
+                        priceCents: data.input.change.price_cents,
+                        productId: data.productId,
+                    })),
+                ),
+            );
             writeDish(plan);
             const madeIds = writeVersion(
                 transform({ input, productId }, (data) => ({
@@ -259,32 +273,54 @@ async function readQuestion(
         : throwProblem(ProblemCode.NotFound, {});
 }
 
+async function allergenLines(
+    scope: MedusaContainer,
+    { change, productId }: SaveQuestion,
+): Promise<string[]> {
+    const dish = await readDishContent(scope, productId);
+    const isChecked =
+        change.allergens_checked ??
+        (dish.details?.allergens_checked_at ?? null) !== null;
+    const status = change.details?.publish_at
+        ? ProductStatus.PUBLISHED
+        : (change.status ?? dish.status);
+    return !isChecked && asksAboutAllergens(dish, { ...dish, status })
+        ? [UNCHECKED_ALLERGENS]
+        : [];
+}
+
+async function offerLines(
+    scope: MedusaContainer,
+    { change, productId }: SaveQuestion,
+): Promise<string[]> {
+    const ending = await findEndingOffers(
+        scope,
+        productId,
+        change.price_cents,
+    );
+    return ending.map(
+        ({ cents, list }) =>
+            `De aanbieding “${list.title}” van ${amountText(cents)} stopt, want de nieuwe prijs is niet hoger.`,
+    );
+}
+
 async function askFirst(
     scope: MedusaContainer,
     person: StaffPerson,
     question: SaveQuestion,
 ): Promise<void> {
-    const { change, productId } = question;
-    const dish = await readDishContent(scope, productId);
-    const isChecked =
-        change.allergens_checked ??
-        (dish.details?.allergens_checked_at ?? null) !== null;
-    if (
-        !isChecked &&
-        asksAboutAllergens(dish, {
-            ...dish,
-            status: change.details?.publish_at
-                ? ProductStatus.PUBLISHED
-                : (change.status ?? dish.status),
-        })
-    ) {
+    const lines = [
+        ...(await allergenLines(scope, question)),
+        ...(await offerLines(scope, question)),
+    ];
+    if (lines.length > 0) {
         await askConfirmation(
             scope,
             person,
             StaffAction.CatalogueEdit,
             question,
-            [UNCHECKED_ALLERGENS],
-            { subject: productId },
+            lines,
+            { subject: question.productId },
         );
     }
 }

@@ -52,6 +52,7 @@ const load = createLoader(PARSERS, { urlKeys: KEYS });
 const serialize = createSerializer(PARSERS, { urlKeys: KEYS });
 
 export interface PackagesView {
+    readonly active: readonly string[];
     readonly addresses: readonly string[];
     readonly advice: string;
     readonly choices: ListChoices;
@@ -210,6 +211,7 @@ export function packagesView(
         serialize(PACKAGES_PATH, { categories, page: toPage, word });
 
     return {
+        active,
         addresses: Array.from({ length: pages }, (_, index) =>
             addressFor(active, index + 1),
         ),

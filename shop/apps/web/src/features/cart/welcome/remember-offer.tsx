@@ -25,7 +25,8 @@ export function RememberOffer() {
         }
         isAsked.current = true;
         await store.settled();
-        if (!store.read().cart?.welcome.remembered) {
+        const { cart } = store.read();
+        if (!cart?.openOrder && !cart?.welcome.remembered) {
             await store.change({ kind: WishKind.RememberWelcome });
         }
     });

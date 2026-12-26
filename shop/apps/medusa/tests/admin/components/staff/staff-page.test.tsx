@@ -147,6 +147,34 @@ describe('the page of staff', () => {
             expect(email.getAttribute('aria-invalid')).toBe('true'),
         );
     });
+
+    it('marks a Telegram number of somebody else', async () => {
+        await show();
+        fireEvent.click(screen.getByRole('button', { name: 'staff.add' }));
+        const numbers = await screen.findByLabelText(
+            'staff.fields.telegramNumbers.label',
+        );
+        fireEvent.change(numbers, { target: { value: '1001' } });
+        fireEvent.change(screen.getByLabelText('staff.fields.name.label'), {
+            target: { value: 'Invented Person' },
+        });
+        fireEvent.change(screen.getByLabelText('staff.fields.email.label'), {
+            target: { value: 'person@example.test' },
+        });
+        answers = [
+            Response.json(
+                {
+                    code: ProblemCode.StillUsed,
+                    values: { by: [{ id: COOK.id, name: COOK.name }] },
+                },
+                { status: 400 },
+            ),
+        ];
+        fireEvent.submit(numbers);
+        await waitFor(() =>
+            expect(numbers.getAttribute('aria-invalid')).toBe('true'),
+        );
+    });
 });
 
 describe('what an owner can do with a person', () => {

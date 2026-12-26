@@ -154,7 +154,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T011, P14-T013, P14-T017
   - Done when: the five first cards, the block for guest orders and the state "not confirmed" can be seen
-- [ ] **P14-T024** [P] Build the list of orders and one order.
+- [x] **P14-T024** [P] Build the list of orders and one order.
   - Files: `apps/web/src/features/account/orders/order-list.tsx`, `order-card.tsx`, `order-page.tsx`, `apps/web/src/app/(site)/account/bestellingen/page.tsx`, `apps/web/src/app/(site)/account/bestelgegevens/[number]/page.tsx`
   - Holds: state, text, buttons, lines and amounts from `features/order` (P13); slots for the receipt (P18) and a review (P11)
   - Lines: FR-029
@@ -184,7 +184,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: Address of a customer; Address by postcode; FR-029
   - Waits for: P14-T015, P14-T017
   - Done when: scenarios 6.1 to 6.4 are tests or can be seen, and the form works when the search is down
-- [ ] **P14-T029** Build the preferences.
+- [x] **P14-T029** Build the preferences.
   - Files: `apps/web/src/features/account/preferences/preferences-page.tsx`, `messages.tsx`, `pickup-time.tsx`, `actions.ts`, `apps/web/src/app/(site)/account/voorkeuren/page.tsx`
   - Holds: allergens from `features/dish` (P11) with their consent; the three switches; the preferred time
   - Lines: Preferred pickup time in the account, chosen beforehand at the checkout; FR-029
@@ -202,7 +202,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T016, P14-T017
   - Done when: both requests show that a mail is on its way, and the details page has a place for this part
-- [ ] **P14-T032** Make the page block and the door of this feature.
+- [x] **P14-T032** Make the page block and the door of this feature.
   - Files: `apps/web/src/blocks/account-dashboard/config.ts`, `account-dashboard.tsx`, `apps/web/src/features/account/index.ts`
   - Holds: the page `account` of Payload gives the block; fields Heading, Intro tekst and Anchor; the block only places the feature; `index.ts` gives `AccountFrame`, `SignInCard`, `HeaderAccount` and `accountAddress`
   - Lines: Account dashboard
@@ -223,7 +223,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-028, FR-029
   - Waits for: P14-T003, P14-T004, P14-T005, P04-T007, P04-T009
   - Done when: the tests have an order with and without the mark, an address with an account, an address that is too long, the same event twice, and two orders of one address at the same moment; an order without the mark starts nothing
-- [ ] **P14-T035** [P] Ask consent for allergens that moved.
+- [x] **P14-T035** [P] Ask consent for allergens that moved.
   - Files: `apps/web/src/features/account/preferences/allergen-consent.tsx`, `allergen-consent-action.ts`, `allergen-consent.test.tsx`
   - Holds: the card with the texts of the spec above every account page, as long as `GET /me/allergens` says that consent must still be asked; Card with two equal Buttons; the answer through `POST /me/allergens` (P11-T033) with the text that was shown; focus and a message after the answer
   - Lines: FR-029

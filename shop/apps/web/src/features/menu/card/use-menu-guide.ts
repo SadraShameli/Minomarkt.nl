@@ -2,7 +2,6 @@
 
 import {
     type RefObject,
-    useCallback,
     useEffect,
     useEffectEvent,
     useRef,
@@ -13,7 +12,7 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 import { PanelTone } from '~/components/page/panels';
 import { useIsMobile } from '~/lib/use-mobile';
 
-import { CATEGORY_MARK } from './menu-category';
+import { CATEGORY_MARK, WHOLE_MARK } from './menu-category';
 
 export const PANEL_MARK = 'data-menu-panel';
 export const END_MARK = 'data-menu-end';
@@ -46,11 +45,17 @@ const COMPUTER: Lines = {
     leaving: 232,
 };
 
+interface MenuAnchors {
+    readonly all: readonly string[];
+    readonly reveal: () => void;
+    readonly shown: readonly string[];
+}
+
 export interface MenuGuideState {
     readonly active: string | null;
     readonly isLeaving: boolean;
     readonly isStuck: boolean;
-    readonly jumpTo: (anchor: string) => void;
+    readonly jumpTo: (anchor: string, revealsFirst?: boolean) => void;
     readonly sideTone: PanelTone;
     readonly tone: PanelTone;
 }
@@ -111,10 +116,10 @@ function anchorIn(hash: string, anchors: readonly string[]): string | null {
 
 export function useMenuGuide(
     root: RefObject<HTMLElement | null>,
-    anchors: readonly string[],
+    { all, reveal, shown }: MenuAnchors,
 ): MenuGuideState {
     const lines = useIsMobile() ? PHONE : COMPUTER;
-    const contents = anchors.join();
+    const contents = shown.join();
     const above = useSeen(
         root,
         CATEGORY_MARK,
@@ -143,83 +148,94 @@ export function useMenuGuide(
     const [landed, setLanded] = useState<string | null>(null);
     const landing = useRef<AbortController | null>(null);
 
-    const holdLanded = useCallback(
-        (anchor: string): void => {
-            landing.current?.abort();
-            const watching = new AbortController();
-            landing.current = watching;
-            window.addEventListener(
-                'scroll',
-                () => {
-                    const top = document
-                        .getElementById(anchor)
-                        ?.getBoundingClientRect().top;
-                    if (
-                        top === undefined ||
-                        Math.abs(top - lines.landing) > READING_DISTANCE
-                    ) {
-                        watching.abort();
-                        setLanded(null);
-                    }
-                },
-                { passive: true, signal: watching.signal },
-            );
-        },
-        [lines.landing],
-    );
-
-    const jumpTo = useCallback(
-        (anchor: string): void => {
-            const category = document.getElementById(anchor);
-            if (!category) {
-                return;
-            }
-            landing.current?.abort();
-            const arriving = new AbortController();
-            landing.current = arriving;
-            const origin = document.activeElement;
-            let timer = 0;
-            const arrive = (): void => {
-                window.clearTimeout(timer);
-                arriving.abort();
-                const { activeElement } = document;
+    function holdLanded(anchor: string): void {
+        landing.current?.abort();
+        const watching = new AbortController();
+        landing.current = watching;
+        window.addEventListener(
+            'scroll',
+            () => {
+                const top = document
+                    .getElementById(anchor)
+                    ?.getBoundingClientRect().top;
                 if (
-                    activeElement === origin ||
-                    activeElement === document.body
+                    top === undefined ||
+                    Math.abs(top - lines.landing) > READING_DISTANCE
                 ) {
-                    document
-                        .getElementById(`${anchor}-title`)
-                        ?.focus({ preventScroll: true });
+                    watching.abort();
+                    setLanded(null);
                 }
-                holdLanded(anchor);
-            };
-            arriving.signal.addEventListener('abort', () => {
-                window.clearTimeout(timer);
-            });
-            setLanded(anchor);
-            window.addEventListener('scrollend', arrive, {
-                signal: arriving.signal,
-            });
-            timer = window.setTimeout(arrive, LONGEST_LANDING_MS);
-            category.scrollIntoView({
-                behavior: hasReducedMotion() ? 'instant' : 'smooth',
-                block: 'start',
-            });
-            window.history.replaceState(
-                window.history.state,
-                '',
-                `#${encodeURIComponent(anchor)}`,
-            );
-        },
-        [holdLanded],
-    );
+            },
+            { passive: true, signal: watching.signal },
+        );
+    }
+
+    function drawWhole(): void {
+        root.current?.setAttribute(WHOLE_MARK, '');
+    }
+
+    function goTo(anchor: string): void {
+        const category = document.getElementById(anchor);
+        if (!category) {
+            return;
+        }
+        landing.current?.abort();
+        const arriving = new AbortController();
+        landing.current = arriving;
+        const origin = document.activeElement;
+        let timer = 0;
+        const arrive = (): void => {
+            window.clearTimeout(timer);
+            arriving.abort();
+            const { activeElement } = document;
+            if (
+                activeElement === origin ||
+                activeElement === document.body
+            ) {
+                document
+                    .getElementById(`${anchor}-title`)
+                    ?.focus({ preventScroll: true });
+            }
+            holdLanded(anchor);
+        };
+        arriving.signal.addEventListener('abort', () => {
+            window.clearTimeout(timer);
+        });
+        drawWhole();
+        setLanded(anchor);
+        window.addEventListener('scrollend', arrive, {
+            signal: arriving.signal,
+        });
+        timer = window.setTimeout(arrive, LONGEST_LANDING_MS);
+        category.scrollIntoView({
+            behavior: hasReducedMotion() ? 'instant' : 'smooth',
+            block: 'start',
+        });
+        window.history.replaceState(
+            window.history.state,
+            '',
+            `#${encodeURIComponent(anchor)}`,
+        );
+    }
+
+    function jumpTo(anchor: string, revealsFirst = false): void {
+        if (!revealsFirst && document.getElementById(anchor) !== null) {
+            goTo(anchor);
+            return;
+        }
+        reveal();
+        window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => goTo(anchor));
+        });
+    }
 
     const followHash = useEffectEvent((isFirst: boolean): void => {
-        const anchor = anchorIn(window.location.hash, anchors);
+        const anchor = anchorIn(window.location.hash, all);
         if (anchor === null) {
             return;
         }
         if (isFirst) {
+            drawWhole();
             document
                 .getElementById(anchor)
                 ?.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -258,7 +274,7 @@ export function useMenuGuide(
     }, []);
 
     return {
-        active: landed ?? above.at(-1)?.id ?? anchors[0] ?? null,
+        active: landed ?? above.at(-1)?.id ?? shown[0] ?? null,
         isLeaving: above.length > 0 && end.length === 0,
         isStuck: above.length > 0 && start.length === 0,
         jumpTo,

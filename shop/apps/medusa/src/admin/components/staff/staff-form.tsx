@@ -109,6 +109,9 @@ export function StaffForm({ member, onSaved }: StaffFormProps) {
         if (saved.problem?.code === ProblemCode.AddressInUse) {
             setError('email', { type: 'inUse' });
         }
+        if (saved.problem?.code === ProblemCode.StillUsed) {
+            setError('telegramNumbers', { type: 'inUse' });
+        }
         if (saved.problem?.code === ProblemCode.DetailsMissing) {
             for (const { fault, field } of saved.problem.values.fields) {
                 const place = StaffEntry.keyof().safeParse(field.split('.')[0]);

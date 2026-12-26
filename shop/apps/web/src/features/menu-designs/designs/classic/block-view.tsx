@@ -1,0 +1,154 @@
+import Image from 'next/image';
+
+import type { classicSettings } from '~/content/designs/classic';
+import { cn } from '~/lib/utils';
+
+import type { DesignValues } from '../../design-fields';
+import { ItemName, PriceText, SidePrice } from '../../kit/items';
+import type { MenuCategory } from '../../menu/menu-data';
+import { type MenuItem, priceForSize } from '../../menu/menu-item';
+import { word } from '../../words';
+import { BlockKind, type FlowBlock } from './flow';
+
+export type ClassicValues = DesignValues<typeof classicSettings>;
+
+interface BlockViewProps {
+    readonly block: FlowBlock;
+    readonly gap?: number;
+    readonly values: ClassicValues;
+}
+
+interface DishProps {
+    readonly columns: readonly string[];
+    readonly item: MenuItem;
+    readonly values: ClassicValues;
+}
+
+const PHOTO_SIZES = '640px';
+
+const PRICE =
+    'w-[calc(66*var(--kit-unit))] text-right text-[length:calc(20*var(--kit-unit))] font-bold whitespace-nowrap text-kit-heading tabular-nums';
+
+function Heading({
+    category: { image, name },
+    values,
+}: {
+    readonly category: MenuCategory;
+    readonly values: ClassicValues;
+}) {
+    return (
+        <div className="flex flex-col gap-[calc(14*var(--kit-unit))]">
+            {values.classic_show_images && image && (
+                <div className="relative aspect-4/3 w-full overflow-hidden rounded-[16px]">
+                    <Image
+                        alt={image.alternativeText}
+                        className="object-cover"
+                        fill
+                        loading="eager"
+                        sizes={PHOTO_SIZES}
+                        src={image.address}
+                    />
+                </div>
+            )}
+            <h3 className="text-[length:calc(26*var(--kit-unit))] leading-[1.2] font-bold text-balance text-kit-ink">
+                {name}
+            </h3>
+        </div>
+    );
+}
+
+function Sizes({ columns }: { readonly columns: readonly string[] }) {
+    return (
+        columns.length > 0 && (
+            <div className="flex flex-none justify-end gap-[calc(18*var(--kit-unit))]">
+                {columns.map((size) => (
+                    <span
+                        className="w-[calc(66*var(--kit-unit))] text-right text-[length:calc(15*var(--kit-unit))] font-semibold text-kit-quiet"
+                        key={size}
+                    >
+                        {size}
+                    </span>
+                ))}
+            </div>
+        )
+    );
+}
+
+function Dish({ columns, item, values }: DishProps) {
+    const allergens = item.allergensChecked
+        ? item.allergens
+        : word('allergens_unchecked');
+
+    return (
+        <div className="flex flex-col gap-[calc(3*var(--kit-unit))]">
+            <div className="flex items-baseline justify-between gap-[calc(16*var(--kit-unit))]">
+                <h4
+                    className={cn(
+                        'min-w-0 flex-1 text-[length:calc(20*var(--kit-unit))] leading-[1.2] font-semibold text-kit-ink [&_[data-slot=side-price]]:normal-case',
+                        values.classic_uppercase_names && 'uppercase',
+                    )}
+                >
+                    <ItemName item={item} /> <SidePrice item={item} />
+                </h4>
+                {columns.length > 0 ? (
+                    <span className="flex flex-none gap-[calc(18*var(--kit-unit))]">
+                        {columns.map((size) => (
+                            <span className={PRICE} key={size}>
+                                {priceForSize(item, size)}
+                            </span>
+                        ))}
+                    </span>
+                ) : (
+                    <span className={PRICE}>
+                        <PriceText price={item.price} />
+                    </span>
+                )}
+            </div>
+            {item.description !== '' && (
+                <p className="text-[length:calc(15*var(--kit-unit))] text-pretty text-kit-quiet">
+                    {item.description}
+                </p>
+            )}
+            {values.classic_show_allergens && allergens !== '' && (
+                <p className="text-[length:calc(12*var(--kit-unit))] text-pretty text-kit-quiet">
+                    <span className="font-bold">{word('allergens')}:</span>{' '}
+                    {allergens}
+                </p>
+            )}
+        </div>
+    );
+}
+
+function BlockContent({ block, values }: Omit<BlockViewProps, 'gap'>) {
+    switch (block.kind) {
+        case BlockKind.Heading:
+            return <Heading category={block.category} values={values} />;
+        case BlockKind.Sizes:
+            return <Sizes columns={block.columns} />;
+        case BlockKind.Continued:
+            return (
+                <div className="flex flex-col gap-[calc(12*var(--kit-unit))]">
+                    <span className="text-[length:calc(20*var(--kit-unit))] leading-[calc(31.2*var(--kit-unit))] font-bold text-kit-quiet">
+                        {block.category.name} · {word('continued')}
+                    </span>
+                    <Sizes columns={block.columns} />
+                </div>
+            );
+        case BlockKind.Dish:
+            return (
+                <Dish
+                    columns={block.columns}
+                    item={block.item}
+                    values={values}
+                />
+            );
+    }
+}
+
+export function BlockView({ block, gap = 0, values }: BlockViewProps) {
+    return (
+        <div data-slot={`classic-${block.kind}`} style={{ marginTop: gap }}>
+            <BlockContent block={block} values={values} />
+        </div>
+    );
+}

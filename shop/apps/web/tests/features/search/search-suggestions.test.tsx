@@ -14,14 +14,19 @@ import {
     type SearchSuggestionsProps,
 } from '~/features/search/search-suggestions';
 
-const { followSearchClicks, noteClicked, noteShown, search } = vi.hoisted(
-    () => ({
-        followSearchClicks: vi.fn(),
-        noteClicked: vi.fn(),
-        noteShown: vi.fn(),
-        search: vi.fn(),
-    }),
-);
+const {
+    followSearchClicks,
+    measureSearch,
+    noteClicked,
+    noteShown,
+    search,
+} = vi.hoisted(() => ({
+    followSearchClicks: vi.fn(),
+    measureSearch: vi.fn(),
+    noteClicked: vi.fn(),
+    noteShown: vi.fn(),
+    search: vi.fn(),
+}));
 
 vi.mock('~/features/search/search-client', () => ({
     HITS_IN_FIELD: 8,
@@ -30,6 +35,10 @@ vi.mock('~/features/search/search-client', () => ({
     MARK_START: '__ais-highlight__',
 }));
 vi.mock('~/features/search/search-clicks', () => ({ followSearchClicks }));
+vi.mock('~/features/measuring/events', async (load) => ({
+    ...(await load<object>()),
+    measureSearch,
+}));
 
 const HITS = [
     {
@@ -137,6 +146,17 @@ describe('the field with suggestions', () => {
         fireEvent.change(field, { target: { value: 'ki' } });
         await type(field, 'kip');
         expect(askedWords()).toEqual(['kip']);
+    });
+
+    it('counts a typed word once, after a longer pause', async () => {
+        const field = show();
+        for (const word of ['p', 'pi', 'piz', 'pizz', 'Pizza ']) {
+            fireEvent.change(field, { target: { value: word } });
+            await act(() => vi.advanceTimersByTimeAsync(300));
+        }
+        expect(measureSearch).not.toHaveBeenCalled();
+        await act(() => vi.advanceTimersByTimeAsync(5000));
+        expect(measureSearch.mock.calls).toEqual([['pizza']]);
     });
 
     it('says that nothing was found', async () => {

@@ -1,0 +1,157 @@
+import type { Id } from '@minomarkt/shared/shapes/basics';
+
+import type { grillmenuSettings } from '~/content/designs/grillmenu';
+import { cn } from '~/lib/utils';
+
+import { ScreenTheme } from '../../format/screen-format';
+import { HalalSeal } from '../../kit/halal-seal';
+import { GroupedItems, Legend, SectionTitle } from '../../kit/items';
+import { OpeningHours } from '../../kit/opening-hours';
+import { DishPhoto, FillingPhoto, ShopLogo } from '../../kit/photos';
+import { PriceBadge } from '../../kit/price-badge';
+import { Sheet } from '../../kit/sheet';
+import type { MenuIndex } from '../../menu/menu-index';
+import type { MenuItem } from '../../menu/menu-item';
+import { word } from '../../words';
+import type { DesignSource } from '../design';
+import { sectionsOf } from './balance';
+import { LABEL, LINE, SHEET, STRONG } from './looks';
+
+const COLUMNS =
+    'grid grid-cols-[minmax(0,1fr)_minmax(0,1.07fr)_minmax(0,1fr)] gap-x-[18px]';
+const DETAIL = 'text-[12px] leading-[1.35] font-medium text-kit-quiet';
+
+interface BackColumnProps {
+    readonly categoryIds: readonly Id[];
+    readonly featured?: MenuItem | null;
+    readonly filling: MenuItem | null;
+    readonly menu: MenuIndex;
+}
+
+function FeaturedDish({ item }: { readonly item: MenuItem }) {
+    return (
+        <figure className="relative flex min-h-[120px] flex-[1_1_0%] flex-col gap-[10px] pt-[6px]">
+            <DishPhoto className="min-h-0 w-full flex-[1_1_0%]" item={item} />
+            <figcaption className="pr-[80px] text-[13px] font-bold text-kit-ink">
+                {item.title}
+            </figcaption>
+            <PriceBadge
+                className="absolute right-[4px] bottom-[4px] z-2 [--kit-scale:0.33]"
+                item={item}
+            />
+        </figure>
+    );
+}
+
+function BackColumn({
+    categoryIds,
+    featured = null,
+    filling,
+    menu,
+}: BackColumnProps) {
+    return (
+        <div
+            className="flex min-h-0 min-w-0 flex-col gap-[calc(26px*var(--kit-fit,1))] overflow-hidden"
+            data-fit-column
+        >
+            {sectionsOf(menu, categoryIds).map(({ id, items, name }) => (
+                <section
+                    className="flex flex-col [--kit-title-size:16px] [--kit-title-space:4px]"
+                    key={id}
+                >
+                    <SectionTitle hasLine title={name} />
+                    <GroupedItems items={items} />
+                </section>
+            ))}
+            <FillingPhoto item={filling} />
+            {featured && <FeaturedDish item={featured} />}
+        </div>
+    );
+}
+
+function idsOf(...items: readonly (MenuItem | null)[]): ReadonlySet<Id> {
+    return new Set(items.flatMap((item) => item?.id ?? []));
+}
+
+export function GrillMenuBack({
+    menu,
+    values,
+}: DesignSource<typeof grillmenuSettings>) {
+    const { business } = menu;
+    const {
+        grillmenu_back_left_categories: left,
+        grillmenu_back_middle_categories: middle,
+        grillmenu_back_right_categories: right,
+    } = values;
+    const [featured = null] = menu.itemsById(values.grillmenu_back_photo);
+    const leftPhoto = menu.photoBelow(left, idsOf(featured));
+    const middlePhoto = menu.photoBelow(middle, idsOf(featured, leftPhoto));
+    const rightPhoto = featured
+        ? null
+        : menu.photoBelow(right, idsOf(leftPhoto, middlePhoto));
+
+    return (
+        <Sheet className={SHEET}>
+            <div
+                className={cn(
+                    COLUMNS,
+                    'min-h-0 flex-[1_1_0%] px-[34px] pt-[32px] pb-[18px]',
+                )}
+            >
+                <BackColumn
+                    categoryIds={left}
+                    filling={leftPhoto}
+                    menu={menu}
+                />
+                <BackColumn
+                    categoryIds={middle}
+                    filling={middlePhoto}
+                    menu={menu}
+                />
+                <BackColumn
+                    categoryIds={right}
+                    featured={featured}
+                    filling={rightPhoto}
+                    menu={menu}
+                />
+            </div>
+            <footer
+                className={cn(
+                    COLUMNS,
+                    'gap-y-[12px] bg-kit-tint px-[34px] pt-[18px] pb-[24px]',
+                )}
+                data-screen-theme={ScreenTheme.Light}
+            >
+                <div className="flex min-w-0 flex-col gap-[3px]">
+                    <span className="mb-[8px] flex items-center gap-[14px]">
+                        <ShopLogo
+                            business={business}
+                            className="block h-[54px] w-auto"
+                        />
+                        <HalalSeal className="size-[54px]" />
+                    </span>
+                    <span className={STRONG}>{business.name}</span>
+                    <span className={DETAIL}>{business.addressLine}</span>
+                    <span className={DETAIL}>{business.locality}</span>
+                </div>
+                <div className="flex min-w-0 flex-col gap-[6px]">
+                    <span className={LABEL}>{word('order_and_pickup')}</span>
+                    <span className="text-[26px] leading-none font-bold tracking-[-0.01em] text-kit-ink tabular-nums">
+                        {business.phone}
+                    </span>
+                    <span className={STRONG}>{business.siteHost}</span>
+                    <span className={DETAIL}>
+                        {word('order_via_delivery')} {business.deliveryService}
+                    </span>
+                </div>
+                <OpeningHours groups={business.openingGroups} isStacked />
+                <div className={cn(LINE, 'col-span-full')}>
+                    <span className="inline-flex items-center gap-[14px]">
+                        {values.grillmenu_tagline}
+                        <Legend />
+                    </span>
+                </div>
+            </footer>
+        </Sheet>
+    );
+}

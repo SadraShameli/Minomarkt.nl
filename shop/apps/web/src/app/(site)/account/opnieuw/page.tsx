@@ -28,21 +28,19 @@ export default async function OrderAgainPage({
     }
 
     return (
-        <main>
-            <Panels>
-                <Panel isTall tone={PanelTone.Sand}>
-                    <PageTitle title="Opnieuw bestellen" />
-                    <p className="mt-3 mb-space-24 max-w-[34em] desktop:mt-6 desktop:text-[20px]">
-                        We zetten je gerechten in je winkelmandje.
-                    </p>
-                    <OrderAgainFromLink
-                        order={{
-                            key: typeof key === 'string' && key ? key : null,
-                            number,
-                        }}
-                    />
-                </Panel>
-            </Panels>
-        </main>
+        <Panels>
+            <Panel isTall tone={PanelTone.Sand}>
+                <PageTitle title="Opnieuw bestellen" />
+                <p className="mt-3 mb-space-24 max-w-[34em] desktop:mt-6 desktop:text-[20px]">
+                    We zetten je gerechten in je winkelmandje.
+                </p>
+                <OrderAgainFromLink
+                    order={{
+                        key: typeof key === 'string' && key ? key : null,
+                        number,
+                    }}
+                />
+            </Panel>
+        </Panels>
     );
 }

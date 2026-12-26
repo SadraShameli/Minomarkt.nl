@@ -1,3 +1,4 @@
+import { valueText } from '@minomarkt/emails/lib/report-value';
 import {
     type ReportBlock,
     type ReportBlockKind,
@@ -12,8 +13,6 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
-
-import { valueText } from '../../../workflows/reports/value-text.ts';
 
 const HEIGHT = 260;
 

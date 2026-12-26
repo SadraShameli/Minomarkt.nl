@@ -4,6 +4,7 @@ import type { Payload } from 'payload';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
 
+import { choiceGroups } from '../../../../../infra/start-data/data/choices';
 import { categories, dishes } from '../../../../../infra/start-data/data/dishes';
 import { packages } from '../../../../../infra/start-data/data/packages';
 import {
@@ -108,6 +109,17 @@ export async function makeFinder(payload: Payload): Promise<Finder> {
         );
     const items: Partial<Record<ShopItemKind, ReadonlyMap<string, string>>> = {
         [ShopItemKind.Category]: idsOf(categories, menu.categories),
+        [ShopItemKind.ChoiceGroup]: new Map(
+            choiceGroups.flatMap(({ key, title }) => {
+                const user = dishes.find((dish) =>
+                    dish.choiceGroups.includes(key),
+                );
+                const group = menu.dishes
+                    .find(({ address }) => address === user?.address)
+                    ?.choiceGroups.find((one) => one.title === title);
+                return group === undefined ? [] : [[key, group.id] as const];
+            }),
+        ),
         [ShopItemKind.Dish]: new Map([
             ...idsOf(dishes, menu.dishes),
             [GONE_DISH, GONE_DISH],

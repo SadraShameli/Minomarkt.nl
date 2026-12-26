@@ -9,7 +9,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Channel } from '@minomarkt/shared/values/people';
+import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
@@ -27,7 +27,7 @@ import { logAction, type LogActionInput } from '../access/log-action.ts';
 export interface TelegramSetupInput {
     readonly bot?: string;
     readonly channel?: Channel;
-    readonly person: StaffPerson;
+    readonly person: StaffPerson | null;
     readonly work?: SetupWork;
 }
 
@@ -65,7 +65,8 @@ function logLineOf(
         channel,
         details: { bot },
         key: `telegram-setup:${randomUUID()}`,
-        person: actorOf(person),
+        person:
+            person === null ? { kind: ActorKind.System } : actorOf(person),
         result: isDone ? ActionResult.Done : ActionResult.Failed,
         subject: null,
     };

@@ -62,6 +62,9 @@ function show(role: Role) {
         if (address.endsWith('/restart')) {
             return Response.json({ restart: null });
         }
+        if (address.endsWith('/speed')) {
+            return Response.json({ all: [], isPossible: true, running: null });
+        }
         return Response.json(
             address.endsWith('/retry')
                 ? { state: 'open' }
