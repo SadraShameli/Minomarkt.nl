@@ -14,7 +14,7 @@ export const checkout: PartRules = {
             address: '/store/shop/pickup',
             limit: [LimitName.PickupSlots],
             method: Method.Get,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/cart/:id/details',
@@ -31,7 +31,7 @@ export const checkout: PartRules = {
         {
             address: '/store/shop/orders/:id',
             method: Method.Get,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/orders/:id/withdraw',
