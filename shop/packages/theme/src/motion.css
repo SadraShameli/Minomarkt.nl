@@ -193,7 +193,24 @@
     }
 }
 
+@keyframes waiting-dot {
+    0%,
+    45%,
+    100% {
+        translate: 0 0;
+    }
+
+    15% {
+        translate: 0 -0.16em;
+    }
+
+    30% {
+        translate: 0 0.16em;
+    }
+}
+
 @theme inline {
+    --animate-waiting-dot: waiting-dot 1.2s ease-in-out infinite;
     --animate-enter-move: enter-move var(--enter-time) var(--ease-soft)
         var(--enter-wait) backwards;
     --animate-enter-card:

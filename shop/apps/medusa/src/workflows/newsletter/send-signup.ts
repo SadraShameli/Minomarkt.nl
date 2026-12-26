@@ -159,7 +159,7 @@ async function invite(
         return null;
     }
     const answer = await sendInvitation(scope, brevo, id, email);
-    if (answer.result !== BrevoResult.Invited) {
+    if (answer.result !== BrevoResult.Invited && answer.status !== null) {
         await giveBackAttempt(LimitName.NewsletterInvite, email);
         await giveBackAttempt(LimitName.NewsletterInviteTotal, EVERYBODY);
     }

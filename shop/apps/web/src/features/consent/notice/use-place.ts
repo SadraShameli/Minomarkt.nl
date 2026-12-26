@@ -11,7 +11,7 @@ const GAP = 12;
 const CART_COOKIE = 'mino_cart_count';
 const FILLED_CART = /^[1-9]/;
 const FILLED_BUTTON =
-    '[class~="h-size-60"]:is([class~="bg-primary-700"], [class~="bg-primary-950"])';
+    '[data-slot="button"][data-size="default"]:is([data-variant="default"], [data-variant="dark"])';
 const MAIN_ACTIONS = `main ${FILLED_BUTTON}`;
 const FIELDS = 'main form :is(input, select, textarea)';
 const TITLES = `main :is(h1, h2), ${MAIN_ACTIONS}`;

@@ -206,6 +206,7 @@ function siteSettings(place: Place): Settings {
             'DASHBOARD_ADDRESS',
             'MEDUSA_PUBLISHABLE_KEY',
             'PAYLOAD_SECRET',
+            'SHOP_CHECK_KEY',
             'SITE_ADDRESS',
             'TEST_RECEIVERS',
         ),

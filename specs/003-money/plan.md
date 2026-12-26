@@ -150,7 +150,7 @@ So all refunds together always equal the order, per rate, in every order of piec
 
 ## Cart notes
 
-Medusa has no fields for these. They are one zod schema, `CartNotes`, in the cart's `metadata.shop`: chosen time (day, start, end), way and method of paying, points wanted, `discountOrder` (codes and the word `points`, in the order they were added), remembered welcome offer, removed lines for the undo with the coupons of that moment, confirmed that they collect it, notice of review requests, measuring choice, note.
+Medusa has no fields for these. They are one zod schema, `CartNotes`, in the cart's `metadata.shop`: chosen time (day, start, end), way and method of paying, points wanted, `discountOrder` (codes and the word `points`, in the order they were added), remembered welcome offer, removed lines for the undo with their places and the coupons of that moment, `handledActions` (the last 50 keys with their answer, so the same key changes nothing the second time), confirmed that they collect it, notice of review requests, measuring choice, note.
 
 - Medusa copies cart metadata to the order. `place-order` moves the note to `order_note` and the rest to `order_record`, and leaves the order's metadata empty, so erasing a person has one place less.
 - Name and phone stand on the cart's address, email on the cart, as [data-model.md](../001-nextjs-shop/data-model.md) says.
