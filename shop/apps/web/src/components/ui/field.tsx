@@ -1,9 +1,11 @@
 "use client"
 
-import { useMemo } from "react"
+import * as React from "react"
+import { Field as FieldPrimitive } from "@base-ui/react/field"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "~/lib/utils"
 
+import { Icon, IconName } from "~/components/icons"
 import { Label } from "~/components/ui/label"
 import { Separator } from "~/components/ui/separator"
 
@@ -11,10 +13,7 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
     <fieldset
       data-slot="field-set"
-      className={cn(
-        "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
-        className
-      )}
+      className={cn("min-w-0", className)}
       {...props}
     />
   )
@@ -30,7 +29,7 @@ function FieldLegend({
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
+        "data-[variant=label]:mb-1.5 data-[variant=label]:text-17 data-[variant=label]:leading-[1.3] data-[variant=label]:font-bold data-[variant=legend]:mb-space-14 data-[variant=legend]:text-22 data-[variant=legend]:leading-[1.2] data-[variant=legend]:font-extrabold",
         className
       )}
       {...props}
@@ -43,7 +42,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-group"
       className={cn(
-        "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
+        "grid w-full grid-cols-1 gap-space-20 desktop:grid-cols-2 max-desktop:min-[350px]:has-data-[width=paired]:grid-cols-2 max-desktop:min-[350px]:has-data-[width=paired]:[&>:not([data-width=paired])]:col-span-full",
         className
       )}
       {...props}
@@ -51,35 +50,51 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
-  {
-    variants: {
-      orientation: {
-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
-        horizontal:
-          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-        responsive:
-          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-      },
+function FieldActions({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="field-actions"
+      className={cn(
+        "col-span-full mt-2 flex flex-col-reverse gap-space-12 desktop:flex-row desktop:justify-end desktop:gap-7",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+const fieldVariants = cva("group/field flex min-w-0 text-primary-950", {
+  variants: {
+    orientation: {
+      vertical: "flex-col",
+      horizontal: "flex-row items-start gap-space-14",
     },
-    defaultVariants: {
-      orientation: "vertical",
+    width: {
+      half: "",
+      paired:
+        "max-desktop:**:data-[slot=input]:px-3.5 max-desktop:**:data-[slot=input-group-control]:pl-3.5",
+      wide: "desktop:col-span-full",
     },
-  }
-)
+  },
+  defaultVariants: {
+    orientation: "vertical",
+    width: "half",
+  },
+})
 
 function Field({
   className,
   orientation = "vertical",
+  width = "half",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
+}: Omit<FieldPrimitive.Root.Props, "className"> &
+  VariantProps<typeof fieldVariants> & { className?: string }) {
   return (
-    <div
-      role="group"
+    <FieldPrimitive.Root
       data-slot="field"
       data-orientation={orientation}
-      className={cn(fieldVariants({ orientation }), className)}
+      data-width={width}
+      className={cn(fieldVariants({ orientation, width }), className)}
       {...props}
     />
   )
@@ -89,10 +104,7 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-content"
-      className={cn(
-        "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
-        className
-      )}
+      className={cn("flex min-w-0 flex-1 flex-col", className)}
       {...props}
     />
   )
@@ -103,11 +115,27 @@ function FieldLabel({
   ...props
 }: React.ComponentProps<typeof Label>) {
   return (
-    <Label
-      data-slot="field-label"
+    <FieldPrimitive.Label
+      render={
+        <Label
+          data-slot="field-label"
+          className={cn(
+            "group-data-[orientation=horizontal]/field:mb-0 group-data-[orientation=horizontal]/field:leading-[1.45] group-data-[orientation=horizontal]/field:font-medium",
+            className
+          )}
+          {...props}
+        />
+      }
+    />
+  )
+}
+
+function FieldChoice({ className, ...props }: React.ComponentProps<"label">) {
+  return (
+    <label
+      data-slot="field-choice"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10",
-        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
+        "group/field-choice grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-space-14 rounded-corner-22 border-2 border-transparent bg-primary-100 px-space-18 py-space-14 leading-[1.35] transition-[background-color,border-color] hover:bg-primary-200 has-data-checked:border-primary-700 has-data-checked:bg-primary-100 has-data-checked:hover:bg-primary-100 has-focus-visible:field-focus",
         className
       )}
       {...props}
@@ -115,12 +143,12 @@ function FieldLabel({
   )
 }
 
-function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
+function FieldTitle({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <div
-      data-slot="field-label"
+    <span
+      data-slot="field-title"
       className={cn(
-        "flex w-fit items-center gap-2 text-sm font-medium group-data-[disabled=true]/field:opacity-50",
+        "flex min-h-9 items-center text-[17px] font-bold wrap-anywhere desktop:text-[20px]",
         className
       )}
       {...props}
@@ -130,15 +158,14 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
 
 function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
-    <p
-      data-slot="field-description"
-      className={cn(
-        "text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
-        "last:mt-0 nth-last-2:-mt-1",
-        "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
-        className
-      )}
-      {...props}
+    <FieldPrimitive.Description
+      render={
+        <p
+          data-slot="field-description"
+          className={cn("mt-1.5 text-16 leading-[1.35]", className)}
+          {...props}
+        />
+      }
     />
   )
 }
@@ -147,28 +174,19 @@ function FieldSeparator({
   children,
   className,
   ...props
-}: React.ComponentProps<"div"> & {
-  children?: React.ReactNode
-}) {
+}: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-separator"
-      data-content={!!children}
       className={cn(
-        "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
+        "col-span-full flex items-center gap-space-14 text-16 font-bold",
         className
       )}
       {...props}
     >
-      <Separator className="absolute inset-0 top-1/2" />
-      {children && (
-        <span
-          className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
-          data-slot="field-separator-content"
-        >
-          {children}
-        </span>
-      )}
+      <Separator className="flex-1" />
+      {children}
+      <Separator className="flex-1" />
     </div>
   )
 }
@@ -181,58 +199,54 @@ function FieldError({
 }: React.ComponentProps<"div"> & {
   errors?: Array<{ message?: string } | undefined>
 }) {
-  const content = useMemo(() => {
-    if (children) {
-      return children
-    }
+  const messages = [
+    ...new Set(errors?.flatMap((error) => error?.message ?? [])),
+  ]
 
-    if (!errors?.length) {
-      return null
-    }
-
-    const uniqueErrors = [
-      ...new Map(errors.map((error) => [error?.message, error])).values(),
-    ]
-
-    if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message
-    }
-
-    return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map(
-          (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>
-        )}
-      </ul>
-    )
-  }, [children, errors])
-
-  if (!content) {
+  if (!children && messages.length === 0) {
     return null
   }
 
   return (
-    <div
-      role="alert"
-      data-slot="field-error"
-      className={cn("text-sm font-normal text-destructive", className)}
-      {...props}
+    <FieldPrimitive.Error
+      match
+      render={
+        <div
+          role="alert"
+          data-slot="field-error"
+          className={cn(
+            "mt-1.5 flex gap-2 text-16 leading-[1.3] font-bold text-balance text-primary-700",
+            className
+          )}
+          {...props}
+        />
+      }
     >
-      {content}
-    </div>
+      <span className="grid size-[1.3em] shrink-0 place-items-center rounded-pill bg-primary-700 text-white [&>svg]:size-[0.9em] [&>svg]:[stroke-width:3.2]">
+        <Icon name={IconName.Alert} />
+      </span>
+      {children ?? (
+        <span className="grid gap-1">
+          {messages.map((message) => (
+            <span key={message}>{message}</span>
+          ))}
+        </span>
+      )}
+    </FieldPrimitive.Error>
   )
 }
 
 export {
   Field,
-  FieldLabel,
+  FieldActions,
+  FieldChoice,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldLabel,
   FieldLegend,
   FieldSeparator,
   FieldSet,
-  FieldContent,
   FieldTitle,
 }

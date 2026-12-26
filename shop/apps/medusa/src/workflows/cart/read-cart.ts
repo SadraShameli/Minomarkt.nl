@@ -1,0 +1,429 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    ContainerRegistrationKeys,
+    PriceListType,
+    QueryContext,
+} from '@medusajs/framework/utils';
+import { priceOfPiece, roundToCents } from '@minomarkt/money';
+import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { CartNotes } from '@minomarkt/shared/shapes/cart';
+import { PackageLine } from '@minomarkt/shared/shapes/catalogue';
+import {
+    type LineChoice,
+    LineChoices,
+} from '@minomarkt/shared/shapes/choices';
+import { z } from 'zod';
+
+import { throwProblem } from '../../lib/problem.ts';
+import { CHOICES_MODULE } from '../../modules/choices/index.ts';
+import type { ChoicesService } from '../../modules/choices/service.ts';
+
+const HUNDREDTHS = 100;
+
+export const LineKind = { Deposit: 'deposit' } as const;
+
+export type LineKind = (typeof LineKind)[keyof typeof LineKind];
+
+export const NEW_NOTES: CartNotes = {
+    pickup: null,
+    way: null,
+    method: null,
+    pointsWanted: 0,
+    discountOrder: [],
+    rememberedWelcome: false,
+    removedLines: [],
+    pickupConfirmed: false,
+    reviewNoticeShown: false,
+    reviewRefused: false,
+    measuring: null,
+    note: '',
+};
+
+export const LineNotes = z.object({
+    choices: LineChoices,
+    package: PackageLine.nullable(),
+    position: z.int().nonnegative(),
+});
+export type LineNotes = z.infer<typeof LineNotes>;
+
+const DepositNotes = z.object({ kind: z.literal(LineKind.Deposit) });
+
+const Item = z.object({
+    id: z.string(),
+    title: z.string(),
+    product_id: z.string(),
+    variant_id: z.string(),
+    quantity: z.number(),
+    unit_price: z.number(),
+    is_tax_inclusive: z.boolean(),
+    is_custom_price: z.boolean(),
+    requires_shipping: z.boolean(),
+    metadata: z.unknown(),
+    adjustments: z
+        .array(z.object({ id: z.string(), code: z.string().nullable() }))
+        .nullish(),
+    tax_lines: z.array(z.object({ rate: z.number() })).nullish(),
+});
+type Item = z.infer<typeof Item>;
+
+const StoredCart = z.object({
+    id: z.string(),
+    email: z.string().nullable(),
+    region_id: z.string(),
+    currency_code: z.string(),
+    metadata: z.object({ shop: CartNotes.optional() }).nullable(),
+    customer: z
+        .object({
+            id: z.string(),
+            email: z.string().nullable(),
+            has_account: z.boolean(),
+        })
+        .nullish(),
+    shipping_address: z.object({ phone: z.string().nullable() }).nullish(),
+    promotions: z
+        .array(z.object({ id: z.string(), code: z.string() }).nullish())
+        .nullish(),
+    items: z.array(Item).nullish(),
+});
+
+const PricedVariants = z.array(
+    z.object({
+        id: z.string(),
+        calculated_price: z
+            .object({
+                calculated_amount: z.number().nullable(),
+                original_amount: z.number().nullable(),
+                calculated_price: z.object({
+                    price_list_type: z.string().nullable(),
+                }),
+            })
+            .nullish(),
+    }),
+);
+
+const DishRows = z.array(
+    z.object({
+        id: z.string(),
+        categories: z.array(z.object({ mpath: z.string() })).nullish(),
+        dish_details: z.object({ deposit_cents: z.number() }).nullish(),
+    }),
+);
+
+export interface PriceRegion {
+    readonly currencyCode: string;
+    readonly regionId: string;
+}
+
+export interface TodayPrice {
+    readonly cents: number;
+    readonly isOffer: boolean;
+}
+
+export interface SavedPrice {
+    readonly choices: LineChoices;
+    readonly isCustomPrice: boolean;
+    readonly isTaxInclusive: boolean;
+    readonly unitPrice: number;
+}
+
+export interface CartRow {
+    readonly categoryIds: readonly string[];
+    readonly choices: LineChoices;
+    readonly depositCents: number;
+    readonly dishCents: number;
+    readonly dishId: string;
+    readonly id: string;
+    readonly isOffer: boolean;
+    readonly name: string;
+    readonly package: PackageLine | null;
+    readonly pieces: number;
+    readonly position: number;
+    readonly requiresShipping: boolean;
+    readonly saved: SavedPrice;
+    readonly variantId: string;
+    readonly vatRate: number | null;
+}
+
+export interface ShopCart extends PriceRegion {
+    readonly adjustments: readonly {
+        readonly code: string | null;
+        readonly id: string;
+    }[];
+    readonly customer: {
+        readonly email: string | null;
+        readonly id: string;
+    } | null;
+    readonly depositLine: {
+        readonly id: string;
+        readonly unitPrice: number;
+    } | null;
+    readonly email: string | null;
+    readonly id: string;
+    readonly lines: readonly CartRow[];
+    readonly notes: CartNotes;
+    readonly phone: string | null;
+    readonly promotions: readonly {
+        readonly code: string;
+        readonly id: string;
+    }[];
+}
+
+interface ChoiceOfDish {
+    readonly choiceId: string;
+    readonly dishId: string;
+}
+
+function keyOf({ choiceId, dishId }: ChoiceOfDish): string {
+    return `${dishId}:${choiceId}`;
+}
+
+export async function readTodayPrices(
+    scope: MedusaContainer,
+    { currencyCode, regionId }: PriceRegion,
+    variantIds: readonly string[],
+): Promise<Map<string, TodayPrice>> {
+    if (variantIds.length === 0) {
+        return new Map();
+    }
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'product_variant',
+            fields: ['id', 'calculated_price.*'],
+            filters: { id: [...new Set(variantIds)] },
+            context: {
+                calculated_price: QueryContext({
+                    currency_code: currencyCode,
+                    region_id: regionId,
+                }),
+            },
+        });
+    return new Map(
+        PricedVariants.parse(data).flatMap(({ id, calculated_price: price }) =>
+            price?.calculated_amount == null
+                ? []
+                : [
+                      [
+                          id,
+                          {
+                              cents: roundToCents(price.calculated_amount),
+                              isOffer:
+                                  price.calculated_price.price_list_type ===
+                                      PriceListType.SALE &&
+                                  price.calculated_amount !==
+                                      price.original_amount,
+                          },
+                      ] as const,
+                  ],
+        ),
+    );
+}
+
+async function readChoicePrices(
+    scope: MedusaContainer,
+    region: PriceRegion,
+    chosen: readonly ChoiceOfDish[],
+): Promise<Map<string, number>> {
+    if (chosen.length === 0) {
+        return new Map();
+    }
+    const service = scope.resolve<ChoicesService>(CHOICES_MODULE);
+    const choiceIds = [...new Set(chosen.map(({ choiceId }) => choiceId))];
+    const dishIds = [...new Set(chosen.map(({ dishId }) => dishId))];
+    const [choices, ownRows] = await Promise.all([
+        service.listChoices({ id: choiceIds }),
+        service.listDishChoices({
+            choice_id: choiceIds,
+            product_id: dishIds,
+        }),
+    ]);
+    const variants = new Map(
+        choices.map(({ id, variant_id }) => [id, variant_id]),
+    );
+    const own = new Map(
+        ownRows.map((row) => [
+            keyOf({ choiceId: row.choice_id, dishId: row.product_id }),
+            row.price_cents,
+        ]),
+    );
+    const prices = await readTodayPrices(scope, region, [
+        ...variants.values(),
+    ]);
+    return new Map(
+        chosen.flatMap((choice) => {
+            const key = keyOf(choice);
+            const price = prices.get(variants.get(choice.choiceId) ?? '');
+            return price === undefined
+                ? []
+                : [
+                      [
+                          key,
+                          choicePriceCents(price.cents, own.get(key) ?? null),
+                      ] as const,
+                  ];
+        }),
+    );
+}
+
+async function readDishRows(
+    scope: MedusaContainer,
+    dishIds: readonly string[],
+): Promise<Map<string, z.infer<typeof DishRows>[number]>> {
+    if (dishIds.length === 0) {
+        return new Map();
+    }
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'product',
+            fields: ['id', 'categories.mpath', 'dish_details.deposit_cents'],
+            filters: { id: [...new Set(dishIds)] },
+        });
+    return new Map(DishRows.parse(data).map((dish) => [dish.id, dish]));
+}
+
+function categoryIdsOf(paths: readonly { mpath: string }[]): string[] {
+    return [
+        ...new Set(
+            paths.flatMap(({ mpath }) => mpath.split('.').filter(Boolean)),
+        ),
+    ];
+}
+
+function savedDishCents(item: Item, choices: LineChoices): number {
+    return Math.max(
+        0,
+        roundToCents(item.unit_price) - priceOfPiece({ choices, dishCents: 0 }),
+    );
+}
+
+function vatRateOf({ tax_lines }: Item): number | null {
+    const [taxLine] = tax_lines ?? [];
+    return taxLine ? Math.round(taxLine.rate * HUNDREDTHS) : null;
+}
+
+export async function readCart(
+    scope: MedusaContainer,
+    cartId: string,
+): Promise<ShopCart> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'cart',
+            fields: [
+                'id',
+                'email',
+                'region_id',
+                'currency_code',
+                'metadata',
+                'customer.id',
+                'customer.email',
+                'customer.has_account',
+                'shipping_address.phone',
+                'promotions.id',
+                'promotions.code',
+                'items.*',
+                'items.adjustments.id',
+                'items.adjustments.code',
+                'items.tax_lines.rate',
+            ],
+            filters: { id: cartId },
+        });
+    if (data[0] === undefined) {
+        throwProblem(ProblemCode.NotFound, {});
+    }
+    const cart = StoredCart.parse(data[0]);
+    const region = {
+        currencyCode: cart.currency_code,
+        regionId: cart.region_id,
+    };
+    const items = cart.items ?? [];
+    const deposit = items.find(
+        ({ metadata }) => DepositNotes.safeParse(metadata).success,
+    );
+    const dishItems = items
+        .filter((item) => item !== deposit)
+        .map((item) => ({ item, notes: LineNotes.parse(item.metadata) }));
+
+    const [dishes, prices, choicePrices] = await Promise.all([
+        readDishRows(
+            scope,
+            dishItems.map(({ item }) => item.product_id),
+        ),
+        readTodayPrices(
+            scope,
+            region,
+            dishItems.map(({ item }) => item.variant_id),
+        ),
+        readChoicePrices(
+            scope,
+            region,
+            dishItems.flatMap(({ item, notes }) =>
+                notes.choices.map(({ choiceId }) => ({
+                    choiceId,
+                    dishId: item.product_id,
+                })),
+            ),
+        ),
+    ]);
+
+    const lines = dishItems.map(({ item, notes }): CartRow => {
+        const dish = dishes.get(item.product_id);
+        const price = prices.get(item.variant_id);
+        return {
+            categoryIds: categoryIdsOf(dish?.categories ?? []),
+            choices: notes.choices.map((choice): LineChoice => ({
+                ...choice,
+                priceCents:
+                    choicePrices.get(
+                        keyOf({
+                            choiceId: choice.choiceId,
+                            dishId: item.product_id,
+                        }),
+                    ) ?? choice.priceCents,
+            })),
+            depositCents: dish?.dish_details?.deposit_cents ?? 0,
+            dishCents: price?.cents ?? savedDishCents(item, notes.choices),
+            dishId: item.product_id,
+            id: item.id,
+            isOffer: price?.isOffer ?? false,
+            name: item.title,
+            package: notes.package,
+            pieces: item.quantity,
+            position: notes.position,
+            requiresShipping: item.requires_shipping,
+            saved: {
+                choices: notes.choices,
+                isCustomPrice: item.is_custom_price,
+                isTaxInclusive: item.is_tax_inclusive,
+                unitPrice: item.unit_price,
+            },
+            variantId: item.variant_id,
+            vatRate: vatRateOf(item),
+        };
+    });
+
+    return {
+        ...region,
+        adjustments: items.flatMap(({ adjustments }) => adjustments ?? []),
+        customer: cart.customer?.has_account
+            ? { email: cart.customer.email, id: cart.customer.id }
+            : null,
+        depositLine: deposit
+            ? { id: deposit.id, unitPrice: deposit.unit_price }
+            : null,
+        email: cart.email,
+        id: cart.id,
+        lines: lines.toSorted(
+            (first, second) =>
+                first.position - second.position ||
+                first.id.localeCompare(second.id),
+        ),
+        notes: cart.metadata?.shop ?? NEW_NOTES,
+        phone: cart.shipping_address?.phone ?? null,
+        promotions: (cart.promotions ?? []).filter(
+            (promotion) => promotion != null,
+        ),
+    };
+}

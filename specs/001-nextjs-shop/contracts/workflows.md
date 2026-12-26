@@ -67,7 +67,7 @@ Medusa calls a payment provider as soon as a cart gets a payment session. A Moll
 | Provider function | Does |
 | --- | --- |
 | `initiatePayment` | Nothing at Mollie; stores the session id |
-| `authorizePayment` | No Mollie number: `pending_authorization`. With a number: reads the payment at Mollie; paid gives `captured`, everything else `pending_authorization` |
+| `authorizePayment` | No Mollie number: `pending_authorization`. With a number: reads the payment at Mollie; paid gives `captured`, everything else `pending_authorization`. No answer from Mollie stops with `payment_unanswered`, because Medusa would otherwise finish without booking anything |
 | `capturePayment` | Nothing at Mollie: iDEAL and card are taken at once |
 | `cancelPayment`, `deletePayment` | A second safety: closes the payment at Mollie if Mollie allows it. Medusa throws the answer away, so nothing counts on it. **The workflow closes the payment first, through our own step `close-attempt`**, and marks the attempt `canceled` or `replaced` |
 | `refundPayment` | First looks for a refund with the same key in Mollie's `metadata`. Then makes the refund with the key Medusa passes on, and keeps Mollie's number per key in the payment's data. **Refuses a key that does not start with `mino-`.** See "Cancel" below |
@@ -285,7 +285,7 @@ They are no workflows of their own. Their paths and signatures are in [between-p
 | --- | --- |
 | `queue-message`, `raise-alert` | P04 |
 | `log-action` | P03 |
-| `apply-amounts`, `close-attempt`, `close-cash-payment`, `take-again`, `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`, `require-vat-rate`, `write-price-change`, `write-version` | P02 |
+| `apply-amounts`, `close-attempt`, `close-cash-payment`, `take-again`, `hold-choice-stock`, `use-choice-stock`, `free-choice-stock`, `give-back-choice-stock`, `give-back-dish-stock`, `raise-stock-low`, `raise-stock-out`, `raise-stock-below`, `settle-order-points`, `require-vat-rate`, `write-price-change`, `write-version` | P02 |
 
 ## VAT by date
 

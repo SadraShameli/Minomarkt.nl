@@ -1,3 +1,20 @@
+import { LimitName } from '@minomarkt/shared/limits';
+
+import { Access, Method } from './types.ts';
 import type { PartRules } from './types.ts';
 
-export const checkout: PartRules = { rules: [] };
+export const checkout: PartRules = {
+    rules: [
+        {
+            address: '/store/shop/status',
+            method: Method.Get,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/pickup',
+            limit: [LimitName.PickupSlots],
+            method: Method.Get,
+            role: Access.Site,
+        },
+    ],
+};

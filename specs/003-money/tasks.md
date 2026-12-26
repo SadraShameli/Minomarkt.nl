@@ -117,7 +117,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T006, T007, T008, T009, T010
   - **Done when**: `query.graph` can go from an order to its record, amounts, payments and booking
 
-- [ ] **P02-T012** (B) First set-up of a shop
+- [x] **P02-T012** (B) First set-up of a shop
   - **Files**: `medusa/migration-scripts/shop-base.ts`, `medusa/migration-scripts/shop-base.test.ts`, `medusa/modules/index.ts`
   - **Lines**: Paying, VAT, Deposit
   - **Rules**: M14, M15, M17
@@ -199,7 +199,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T018, T019
   - **Done when**: the list of differences can go to the owner as it is
 
-- [ ] **P02-T021** (R) Second reading of the amounts
+- [x] **P02-T021** (R) Second reading of the amounts
   - **Files**: none; findings go to A and B
   - **Lines**: SC-002, FR-008
   - **Rules**: M9, M10
@@ -209,7 +209,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 3: Cart, places, stock and Mollie
 
-- [ ] **P02-T022** (A) Our amounts in Medusa's cart
+- [x] **P02-T022** (A) Our amounts in Medusa's cart
   - **Files**: `medusa/workflows/cart/read-cart.ts`, `medusa/workflows/cart/apply-amounts.ts`, `medusa/workflows/hooks/refresh-cart.ts`, `medusa/workflows/cart/apply-amounts.test.ts`
   - **Lines**: FR-008, FR-012
   - **Rules**: M9, M10
@@ -217,7 +217,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T011, T013, T016
   - **Done when**: Medusa's total of the cart, rounded to cents, is always ours
 
-- [ ] **P02-T023** (A) When a coupon counts
+- [x] **P02-T023** (A) When a coupon counts
   - **Files**: `medusa/workflows/hooks/promotion-context.ts`, `medusa/workflows/cart/check-coupon.ts`, `medusa/modules/orders/paid-before.ts`, `medusa/workflows/cart/check-coupon.test.ts`
   - **Lines**: FR-012
   - **Rules**: M9, M15

@@ -147,6 +147,29 @@ describe('changeAmounts', () => {
         expect(netAndVat(rows)).toEqual([[550, 46]]);
     });
 
+    it('removes a dish of which only the deposit was refunded', () => {
+        const separate = (...lines: AmountsLine[]) =>
+            calculateAmounts(cart(lines, { depositMode: 'separate' }));
+        const beer = order('beer', 1, { depositCents: 15 });
+        const old = ordered(separate(beer, order('soup')));
+        const refund = refundAmounts(
+            refundOf(old, { target: { what: 'amount', amountCents: 930 } }),
+        );
+        const { amounts, differenceCents } = change(
+            afterRefund(old, refund),
+            separate(order('soup')),
+        );
+        expect(differenceCents).toBe(-2);
+        expect(
+            amounts.lines
+                .filter(({ lineId }) => lineId === 'beer')
+                .map(({ part, pieces, netCents }) => [part, pieces, netCents]),
+        ).toEqual([
+            ['goods', 0, 368],
+            ['deposit', 1, 15],
+        ]);
+    });
+
     it('path 47: a removed dish gives back only what was left', () => {
         const lines = ordered(PATH_ORDER);
         const refund = refundAmounts(

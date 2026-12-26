@@ -28,9 +28,9 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Price and stock of a choice | Variant of one hidden product, "Keuzes" | Never shown, searched or sold by itself |
 | Package | Product of the type "pakket", with status, photo and address | Never a line in a cart; its dishes are. `metadata.google_id` as for a dish |
 | Stock | Inventory item and reservation | No number means unlimited: `manage_inventory` is off. "May go below zero" is Medusa's own `allow_backorder` on the variant. Reservations of choices have an `external_id`, never an order line id ([why](contracts/workflows.md#stock-of-choices)) |
-| Cart | Cart and line items | Our own notes in `metadata.shop` (schema `CartNotes`); `place-order` moves them to our tables and leaves the order's `metadata` empty. One line per dish with the same choices. The choices are in the line's `metadata.choices` (schema `LineChoices`), the package in `metadata.package` |
+| Cart | Cart and line items | Our own notes in `metadata.shop` (schema `CartNotes`); `place-order` moves them to our tables and leaves the order's `metadata` empty. One line per dish with the same choices. The choices are in the line's `metadata.choices` (schema `LineChoices`), the package in `metadata.package` (schema `PackageLine`), with the price rule and full contents of that copy from when it was added. `metadata.position` is the place of the line in the cart: a removed line leaves its number free, so it can come back there |
 | Discounts in a cart or order | Line adjustments, including VAT, in amounts of whole cents | `code` is filled only for a coupon. Points and package discounts have none, so Medusa does not count them as coupon use |
-| Deposit | Its own line, next to the dish: a variant of a hidden product, "Statiegeld" | `metadata.kind` is `deposit`. Medusa refuses an order with a line without a product, and VAT rules hang on a product |
+| Deposit | Its own line, next to the dish: a variant of a hidden product, "Statiegeld" | `metadata.kind` is `deposit`. One line per cart with amount 1 and all deposits together as its price; our own amounts keep the deposit per dish, with the `lineId` of that dish. Medusa refuses an order with a line without a product, and VAT rules hang on a product |
 | Order | Order, with contact details on its address | Name and phone are the address of the customer who collects; country NL (M17). Medusa's visible number goes on after the highest old one |
 | Payment, refund | Payment collection, session, payment, capture, refund | Next to our own payment table (M1) |
 | Ready and picked up | Fulfilment, pickup type | |
@@ -223,7 +223,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `message` | unique key, kind, channel, place, receiver, subject, person, values (encrypted, emptied after sending), state (`MessageState`), result (such as `no_address`), due at, lease until, sent at, number at the service (`service_number`), attempts, last error. Written together with the change it reports, so nothing is lost in a crash |
 | `job_run` | job, turn (unique together), started, finished, complete (yes, or stopped halfway), result, error |
 | `report_file` | kind, name, type of file (`file_type`), content (encrypted), person who asked, state (`working`, `ready`, `failed`), made at, ends at (24 hours later). For report files and the order export that are made in the background (P19). Only the person who asked can open one |
-| `outside_copy` | service (`algolia`, `algolia_orders`, `google_analytics`, `merchant`, `business_profile`, `brevo`), subject, fingerprint, sent at, attempts, next attempt, error. Unique per service and subject |
+| `outside_copy` | service (`algolia`, `algolia_orders`, `google_analytics`, `merchant`, `business_profile`, `brevo`), subject, fingerprint, sent at, attempts, next attempt, failing since (`failing_since`: the first failure after the last success, for the greatest age), error. Unique per service and subject |
 | `search_word` | day, words (unique together), results, times. No visitor |
 
 ## States of an order

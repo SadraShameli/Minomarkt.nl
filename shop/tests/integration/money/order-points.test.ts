@@ -30,20 +30,43 @@ import {
 } from '../../../apps/medusa/src/workflows/orders/order-points.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
+interface SettleInput {
+    readonly fails: boolean;
+    readonly order: OrderPointsInput;
+}
+
 const SETTINGS = PointsSettings.parse({});
 
-const maybeFail = createStep('invented-fault', async (fails: boolean) => {
-    if (fails) {
-        throw new Error('Invented fault');
-    }
-    return new StepResponse(null);
-});
+const CORRECTION = 5;
+
+const maybeFail = createStep(
+    'invented-fault',
+    async (
+        { fails, order: { customerId: owner, orderId } }: SettleInput,
+        { container },
+    ) => {
+        if (fails && owner !== null) {
+            const service = container.resolve<PointsService>(POINTS_MODULE);
+            await service.add(container, {
+                customerId: owner,
+                key: randomUUID(),
+                points: CORRECTION,
+                reason: 'Verzonnen',
+                person: 'user_invented',
+                orderId,
+                expiresAt: null,
+            });
+            throw new Error('Invented fault');
+        }
+        return new StepResponse(null);
+    },
+);
 
 const settle = createWorkflow(
     'settle-invented-order-points',
-    (input: WorkflowData<{ order: OrderPointsInput; fails: boolean }>) => {
+    (input: WorkflowData<SettleInput>) => {
         const alerts = settleOrderPoints(input.order);
-        maybeFail(input.fails);
+        maybeFail(input);
         return new WorkflowResponse(alerts);
     },
 );
@@ -195,14 +218,20 @@ describe('settleOrderPoints', () => {
         });
     });
 
-    it('leaves no trace of an undone run, and can run again', async () => {
+    it('undoes only its own rows, and can run again', async () => {
         await run(RECEIVED);
         const before = await points.readBalance(customerId);
         const amount = (await rows()).length;
         await expect(run(PICKED_UP, true)).rejects.toThrow('Invented fault');
-        expect(await points.readBalance(customerId)).toEqual(before);
-        expect(await rows()).toHaveLength(amount);
+        expect(await points.readBalance(customerId)).toEqual({
+            balance: before.balance + CORRECTION,
+            free: before.free + CORRECTION,
+            pending: before.pending,
+        });
+        expect(await rows()).toHaveLength(amount + 1);
         await run(PICKED_UP);
-        expect((await points.readBalance(customerId)).balance).toBe(20);
+        expect((await points.readBalance(customerId)).balance).toBe(
+            20 + CORRECTION,
+        );
     });
 });

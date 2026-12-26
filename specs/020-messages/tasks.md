@@ -26,7 +26,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: every address of this part has its rule; the registry holds every kind of the plan, each start value equals the plan, and each kind has invented data
   - Tests: `messages/index.test.ts`: the list of kinds, their switches and the invented data are complete and equal
 
-- [ ] **P20-T002 Layout and blocks**
+- [x] **P20-T002 Layout and blocks**
   - Files: `packages/emails/src/layout/tailwind.tsx`, `layout.tsx`, `blocks.tsx`, `packages/emails/src/lib/dutch.ts`
   - Does: react-email's `Tailwind` with `pixelBasedPreset` and the theme of `packages/theme` as the one wrapper; no colour is written in a mail itself; today's look (`views/emails/layout.twig` and `parts/`) with react-email: head, foot, all blocks of the plan except the order, light and dark, Outlook, small screens of at most 480 pixels, plain text, preview line
   - Lines: FR-062
@@ -34,7 +34,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: one example with every block stands next to today's mail and looks the same on a phone and a computer, and its plain text reads well
   - Tests: `layout.test.ts`: no class or CSS variable is left in the finished mail, no red, contrast, an alternative text for each photo, plain text has every link
 
-- [ ] **P20-T003 [P] The order in a mail**
+- [x] **P20-T003 [P] The order in a mail**
   - Files: `packages/emails/src/lib/order-content.ts`, `packages/emails/src/layout/order.tsx`
   - Does: block O from `OrderForStaff` or `OrderView`: card, facts, dishes with choices, packages with savings, refunded amounts, deposit, discounts, points, totals with "Te betalen bij afhalen", customer's note, the confirmation text of a dish; the extra facts, product numbers and the link to the dashboard for the shop
   - Lines: FR-062

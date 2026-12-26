@@ -92,6 +92,19 @@ export function stockAlerts(
     return alerts;
 }
 
+export function mergeChanges(changes: readonly StockChange[]): StockChange[] {
+    const merged = new Map<string, StockChange>();
+    for (const change of changes) {
+        const other = merged.get(change.variantId) ?? change;
+        merged.set(change.variantId, {
+            ...change,
+            after: Math.min(change.after, other.after),
+            before: Math.max(change.before, other.before),
+        });
+    }
+    return [...merged.values()];
+}
+
 async function readOrderNumber(
     scope: MedusaContainer,
     orderId: string,
@@ -120,12 +133,15 @@ async function takeAlertsBack(
 
 export const reportStock = createStep(
     'report-stock',
-    async ({ changes, orderId }: StockReport, { container }) => {
+    async (
+        { changes, orderId }: StockReport,
+        { container, context, idempotencyKey },
+    ) => {
         if (changes.length === 0) {
             return new StepResponse<StockAlert[], SentAlert[]>([], []);
         }
         const { lowStockAt } = await readSettings(SettingGroup.Ordering);
-        const alerts = changes.flatMap((change) =>
+        const alerts = mergeChanges(changes).flatMap((change) =>
             stockAlerts(change, lowStockAt).map((kind) => ({ change, kind })),
         );
         if (alerts.length === 0) {
@@ -137,7 +153,19 @@ export const reportStock = createStep(
             for (const { change, kind } of alerts) {
                 const { transaction } = await ALERT_WORKFLOWS[kind](
                     container,
-                ).run({ input: { change, orderId, orderNumber } });
+                ).run({
+                    context: {
+                        ...context,
+                        parentStepIdempotencyKey: idempotencyKey,
+                        preventReleaseEvents: true,
+                        transactionId: [
+                            idempotencyKey,
+                            kind,
+                            change.variantId,
+                        ].join(':'),
+                    },
+                    input: { change, orderId, orderNumber },
+                });
                 sent.push({ kind, transaction });
             }
         } catch (error) {

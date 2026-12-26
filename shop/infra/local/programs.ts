@@ -16,7 +16,7 @@ const FOLDER = resolve(import.meta.dirname, '../..');
 const TIME_BETWEEN_QUESTIONS = 500;
 const TIME_BETWEEN_LOOKS = 5_000;
 const LONGEST_ANSWER = 30_000;
-const LONGEST_START = 45_000;
+const LONGEST_START = 90_000;
 const LONGEST_SILENCE = 30_000;
 
 const ProgramState = {

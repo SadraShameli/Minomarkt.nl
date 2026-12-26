@@ -18,7 +18,10 @@ import {
     type OrderStock,
     useChoiceStock,
 } from '../../../src/workflows/stock/choice-stock.ts';
-import { stockAlerts } from '../../../src/workflows/stock/report-stock.ts';
+import {
+    mergeChanges,
+    stockAlerts,
+} from '../../../src/workflows/stock/report-stock.ts';
 import {
     CHOICE,
     CHOICE_VARIANT,
@@ -174,7 +177,7 @@ describe('stock of choices', () => {
         expect(shop.reservations).toEqual([]);
     });
 
-    it('is given back once per refund and never more than was used', async () => {
+    it('is given back once per refund, at most what was used', async () => {
         await hold(shop.scope).run({ input: HOLD });
         await use(shop.scope).run({ input: ORDER_INPUT });
         await giveBack(shop.scope).run({ input: REFUND });
@@ -212,6 +215,9 @@ describe('stock of choices', () => {
         await hold(shop.scope).run({
             input: { ...HOLD, lines: [{ ...line, pieces: 0 }] },
         });
+        expect(numbers()).toEqual({ free: 10, stocked: 10 });
+        await hold(shop.scope).run({ input: HOLD });
+        await hold(shop.scope).run({ input: { ...HOLD, lines: [] } });
         expect(numbers()).toEqual({ free: 10, stocked: 10 });
         await hold(shop.scope).run({ input: HOLD });
         await hold(shop.scope).run({
@@ -323,5 +329,22 @@ describe('stockAlerts', () => {
         [1, 3, null, []],
     ])('from %i to %i with own limit %s', (before, after, lowAt, kinds) => {
         expect(stockAlerts({ after, before, lowAt }, 2)).toEqual(kinds);
+    });
+});
+
+describe('mergeChanges', () => {
+    it('makes one change of two lines with the same dish', () => {
+        const change = {
+            dishId: DISH,
+            lowAt: null,
+            name: 'Testgerecht',
+            variantId: CHOICE_VARIANT,
+        };
+        expect(
+            mergeChanges([
+                { ...change, after: -1, before: 1 },
+                { ...change, after: -3, before: -1 },
+            ]),
+        ).toEqual([{ ...change, after: -3, before: 1 }]);
     });
 });
