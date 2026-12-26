@@ -1,14 +1,4 @@
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
-import {
-    createWorkflow,
-    transform,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
-import { completeCartWorkflow } from '@medusajs/medusa/core-flows';
+import { Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
@@ -18,11 +8,9 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { repairOrders } from '../../../apps/medusa/src/jobs/repair-orders.ts';
-import { withCartLock } from '../../../apps/medusa/src/lib/locks.ts';
 import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
 import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
@@ -35,40 +23,14 @@ import {
 } from '../../../apps/medusa/src/modules/system/order-pass.ts';
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import loadCatalogue from '../../../apps/medusa/src/start-data/020-catalogue.ts';
-import {
-    checkBeforeOrder,
-    checkTotal,
-    type OrderCartInput,
-} from '../../../apps/medusa/src/workflows/place/check-before-order.ts';
-import { openPaymentSession } from '../../../apps/medusa/src/workflows/place/payment-session.ts';
-import { savePlacing } from '../../../apps/medusa/src/workflows/place/placing.ts';
+import type { OrderCartInput } from '../../../apps/medusa/src/workflows/place/check-before-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
+import { crashOrder } from './crashed-order.ts';
 import { fillTime, inputFor, newCart, nextTime, place } from './ordering.ts';
 
 const DISH = 'Salade Boomgaard';
 const PASS = 'verzonnen-code';
 const PEOPLE_AT_ONCE = 10;
-
-const stopBeforeOurRecord = createWorkflow(
-    'stop-before-our-record',
-    (input: WorkflowData<OrderCartInput>) => {
-        const orderId = withCartLock(input.cartId, () => {
-            const checked = checkBeforeOrder(input);
-            const placing = checkTotal({ checked, input });
-            savePlacing({ cartId: input.cartId, placing });
-            openPaymentSession(
-                transform({ input, placing }, (data) => ({
-                    cartId: data.input.cartId,
-                    paysOnline: data.placing.paysOnline,
-                })),
-            );
-            return completeCartWorkflow.runAsStep({
-                input: { id: input.cartId },
-            }).id;
-        });
-        return new WorkflowResponse(orderId);
-    },
-);
 
 let shop: StartedShop;
 let orders: OrdersService;
@@ -176,21 +138,12 @@ describe('placing an order', () => {
 });
 
 describe('an order after a crash', () => {
-    async function crashed(input: OrderCartInput): Promise<string> {
-        const { result } = await stopBeforeOurRecord(shop.scope).run({ input });
-        await shop.scope
-            .resolve(ContainerRegistrationKeys.PG_CONNECTION)('order')
-            .where({ id: result })
-            .update({ created_at: subMinutes(new Date(), 6) });
-        return result;
-    }
-
     it('is finished once, over the limit when its place is gone', async () => {
         const chosen = nextTime();
         const kept = await inputFor(shop.scope, await newCart(shop.scope, dishId));
         const lost = await inputFor(shop.scope, await newCart(shop.scope, dishId, chosen));
-        const keptId = await crashed(kept);
-        const lostId = await crashed(lost);
+        const keptId = await crashOrder(shop.scope, kept);
+        const lostId = await crashOrder(shop.scope, lost);
         await pickup.free(shop.scope, { cartId: lost.cartId });
         await fillTime(shop.scope, chosen);
         expect(await answerOf(kept)).toBe(ProblemCode.Busy);
