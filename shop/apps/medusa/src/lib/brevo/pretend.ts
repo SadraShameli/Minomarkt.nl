@@ -6,7 +6,7 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { keepMessage } from '../kept-message.ts';
+import { type KeptMessage, keepMessage } from '../kept-message.ts';
 import {
     answerOf,
     type BrevoAnswer,
@@ -53,22 +53,18 @@ function readStanding(email: string): BrevoReading<ContactStanding> {
         : { answer, ok: false };
 }
 
-async function keepInvitation(
-    email: string,
-    confirmAddress: string,
+async function keepLocally(
+    message: Pick<KeptMessage, 'buttons' | 'kind' | 'receiver' | 'text'>,
+    subject: string,
 ): Promise<void> {
-    if (readMode() !== ShopMode.Local) {
-        return;
+    if (readMode() === ShopMode.Local) {
+        await keepMessage(`brevo-${randomUUID()}`, {
+            ...message,
+            channel: MessageChannel.Email,
+            html: null,
+            subject,
+        });
     }
-    await keepMessage(`brevo-${randomUUID()}`, {
-        buttons: [{ address: confirmAddress, text: 'Aanmelding bevestigen' }],
-        channel: MessageChannel.Email,
-        html: null,
-        kind: MessageKind.NewsletterConfirm,
-        receiver: email,
-        subject: 'Bevestig je aanmelding voor onze nieuwsbrief',
-        text: `Bevestig je aanmelding: ${confirmAddress}`,
-    });
 }
 
 export const pretendBrevo: Brevo = {
@@ -85,12 +81,39 @@ export const pretendBrevo: Brevo = {
         if (answer.result !== BrevoResult.Accepted) {
             return answer;
         }
-        await keepInvitation(email, confirmAddress);
+        await keepLocally(
+            {
+                buttons: [
+                    {
+                        address: confirmAddress,
+                        text: 'Aanmelding bevestigen',
+                    },
+                ],
+                kind: MessageKind.NewsletterConfirm,
+                receiver: email,
+                text: `Bevestig je aanmelding: ${confirmAddress}`,
+            },
+            'Bevestig je aanmelding voor onze nieuwsbrief',
+        );
         return { ...answer, result: BrevoResult.Invited };
     },
     isInviteTemplate: async () => ({ ok: true, value: true }),
     readStanding: async (email) => readStanding(email),
     removeFromList: async (email) => answerFor(email),
     saveTemplate: async (id) => ({ ok: true, value: id ?? PRETEND_TEMPLATE }),
-    updateContact: async ({ email }) => answerFor(email),
+    updateContact: async ({ email, ...values }) => {
+        const answer = answerFor(email);
+        if (answer.result === BrevoResult.Accepted) {
+            await keepLocally(
+                {
+                    buttons: [],
+                    kind: 'brevo_contact',
+                    receiver: email,
+                    text: JSON.stringify(values),
+                },
+                'Gegevens bij Brevo bijgewerkt',
+            );
+        }
+        return answer;
+    },
 };
