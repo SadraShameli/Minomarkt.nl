@@ -109,7 +109,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-041; "Add, change or remove staff"
   - Waits for: P28-T022
   - Done when: Medusa's own buttons for inviting and removing run our workflows, "wachtwoord vergeten" on the login page sends a link only to a staff member who is on, and the limit "Staff password mail" holds at five a day per person
-- [ ] **P28-T024** **Page and widget.** `admin/routes/settings/medewerkers/page.tsx`, `admin/components/staff/staff-form.tsx`, `staff-table.tsx`, `admin/widgets/staff-member.tsx`.
+- [x] **P28-T024** **Page and widget.** `admin/routes/settings/medewerkers/page.tsx`, `admin/components/staff/staff-form.tsx`, `staff-table.tsx`, `admin/widgets/staff-member.tsx`.
   - Lines: FR-041; "Add, change or remove staff"; table "Telegram and staff": Beheerders, Naam, Rol, Chataccounts, Platform, Gebruikers-ID
   - Waits for: P28-T002, P28-T023
   - Done when: the page shows role, on or off, Telegram, second step, last sign-in and open invitation, and explains how to find a Telegram number
@@ -162,7 +162,7 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands that send can also run without sending"
   - Waits for: P28-T001
   - Done when: the tests cover `test`, `confirm`, `person`, a role that is too low, an unknown word, and a command file that sends without a `test`, which stops the runner
-- [ ] **P28-T031** [P] **Own commands.** `log.ts`, `staff.ts`, `refresh.ts`, `jobs.ts`, with tests. `jobs list` reads `readJobs` of P04, `jobs run name=<job>` starts `runJobOnce`: the evening of the switch needs it for `sync-payments` while the jobs are stopped.
+- [x] **P28-T031** [P] **Own commands.** `log.ts`, `staff.ts`, `refresh.ts`, `jobs.ts`, with tests. `jobs list` reads `readJobs` of P04, `jobs run name=<job>` starts `runJobOnce`: the evening of the switch needs it for `sync-payments` while the jobs are stopped.
   - Lines: "Commands for": action log, roles, caches, jobs
   - Waits for: P28-T021, P28-T025, P28-T026, P28-T030, P04-T007, P04-T012
   - Done when: the lists equal the pages, and one job runs once while `running.jobsStopped` is on

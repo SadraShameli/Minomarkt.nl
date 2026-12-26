@@ -194,7 +194,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2, scenarios 3 to 5, hold; the WhatsApp link is the one of the settings, the same as in the footer
   - Tests: `contact-options.test.ts`: each channel missing, own text on the phone button; `tests/e2e/pages-of-the-site/contact.spec.ts`: WhatsApp and route open in a new tab
 
-- [ ] **P23-T022 [P] Catering: page**
+- [x] **P23-T022 [P] Catering: page**
   - Files: `apps/web/src/views/catering/catering-view.tsx`, `request-steps.ts`, `catering-bar.tsx`
   - Does: opening with `RequestStart` of P22, whose date and number fill the request form, occasions, request with `RequestForm` of P22, "Zo werkt het" by story 3, scenario 2, with the address from the settings in step 3, phone link, questions, reviews, and the own bar with "Bel ons" in P05's `PageBar`
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cateringpagina`

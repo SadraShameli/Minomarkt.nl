@@ -242,7 +242,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Opening with drawings of what is in it with their number, title, first sentence, price and saving; "In dit pakket" with the rest of the text after the first sentence and each dish, its price, labels and allergens, "Uitverkocht" when off; the fact "100% halal" with "Al ons vlees is halal en wordt elke dag vers bereid."; "Prijsoverzicht" with "Los besteld", "Pakketvoordeel" and "Pakketprijs"; "Zo werkt afhalen", with as first step "Stel dit pakket samen" when there are choices and otherwise "Bestel dit pakket"; "Meer pakketten"; the bar on a phone.
   - **Done when**: The allergens of every dish in the package can be read before ordering, and every amount comes from `packages/money`.
 
-- [ ] **P11-T033** [P] Allergen settings
+- [x] **P11-T033** [P] Allergen settings
   - **Files**: `shop/apps/web/src/features/dish/allergen-settings.tsx`, `shop/apps/medusa/src/api/store/shop/me/allergens/route.ts`, `shop/apps/medusa/src/workflows/menu/save-allergens.ts`
   - **Lines**: FR-002, FR-003
   - **Waits for**: P11-T015
@@ -279,7 +279,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group E: Measuring and flows
 
-- [ ] **P11-T038** [P] Events of this part
+- [x] **P11-T038** [P] Events of this part
   - **Files**: `shop/apps/web/src/features/menu/measure-lists.tsx`, `shop/apps/web/src/features/menu/measure-lists.test.tsx`
   - **Lines**: FR-001, FR-006
   - **Waits for**: P11-T015, P26-T001, P26-T002

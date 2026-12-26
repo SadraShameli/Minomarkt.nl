@@ -112,7 +112,7 @@
   - **Does**: Combobox with `useSearchBox` and `useHits`: 0.2 seconds pause, at most 8 results in groups, the exact name first, marked letters as safe text, photo, short text with `ShortText` and names with `unbroken` of P05-T004, price from the shop, "Alle resultaten bekijken", empty text, waiting rows after 0.15 seconds that fade. Empty text in the header: "Geen gerechten gevonden. Probeer een ander woord, zoals döner of pizza."; on the search page and the page of a missing address: "Geen resultaten gevonden. Probeer een ander woord, zoals döner of pizza." Arrow keys, Enter, Escape, "Zoekterm wissen". Works in two ways: under the field, and inside the header's panel.
   - **Done when**: Story 1 can be followed on the local shop with keys and with a screen reader, on a phone above the keyboard.
 
-- [ ] **P15-T015** [P] Header panel and field for other pages
+- [x] **P15-T015** [P] Header panel and field for other pages
   - **Files**: `shop/apps/web/src/features/search/header-search.tsx`, `shop/apps/web/src/features/search/site-search-field.tsx`, `shop/apps/web/src/features/search/search-data.ts`, `shop/apps/web/src/features/search/index.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T014, P05-T010, P05-T024
