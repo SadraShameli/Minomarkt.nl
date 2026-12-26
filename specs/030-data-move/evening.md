@@ -21,6 +21,7 @@ Real values stand only in `evening/evening-private.md` of the private folder. It
 | `GITHUB_REPO` | The repository at GitHub, as `owner/name` |
 | `SITE`, `STAFF` | Host names of the shop and of the staff address |
 | `OLD`, `OLD_SITE`, `OLD_MOVE` | SSH name of the old server, the folder of the old site, and a folder outside that site for the five files |
+| `OLD_IP`, `OLD_USER` | Address of the old server, and the name with which the lead signs in at the old dashboard |
 | `NEW`, `NEW_IP`, `NEW_IP6` | SSH name of the new server, and its addresses. `NEW_IP6` is empty when it has none |
 | `RESOLVERS` | Three public name servers of different companies |
 | `OWNER` | The address with which the owner signs in |
@@ -54,7 +55,8 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | --- | --- | --- |
 | **The keys of the move are those of the new server.** In `write/.env-evening`: `SETTINGS_KEY`, `MFA_ENCRYPTION_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `ALTCHA_SECRET` and `PAYLOAD_SECRET` as in Dokploy. Made keys of the script itself make every taken-over key and second step unreadable | The query at the end of step 9 is good in the rehearsal | Lead |
 | **`PERSON_KEY` in Dokploy is the key of the old shop**, as export 01 gives it (`data.environment`). Without it no refusal counts any more | The hash of a known refusal is equal in both shops (`compare 12`) | Lead |
-| The templates are made from `COMMIT`, with migrations and not by push | `WAITS` L015, see the end | Lead |
+| `write/.env-evening` names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The templates are made from `COMMIT`: `MOVE_SIDE=evening bun write/databases.ts up`, then `templates` | With migrations and not by push: `WAITS` L015, see the end | Lead |
+| The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted | Read days before, with P30-T029. No rehearsal changes them | Lead |
 | All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos` | A run copies only new ones | Lead |
 | Copies of the old database of the last 30 days stand in one folder, each with its day in the name | The oldest is more than 30 days old | Lead |
 | Images of `COMMIT` exist | The release looks at it itself, in step 13 | Lead |
@@ -70,6 +72,7 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 Planned 20:30 | at most 15 min | ready by 20:45 | measured: – | decides: **OWNER**
 
 ```bash
+mkdir -p "$MOVE/evening/out" "$MOVE/copy/real"
 git -C "$REPO" fetch origin
 git -C "$REPO" log --oneline 156c3785..origin/release
 gh variable list --repo "$GITHUB_REPO"
@@ -86,6 +89,8 @@ Then the five files, only when `OLD_MOVE` is empty:
 cd "$MOVE/evening"
 rsync -a close-old.sh open-old.sh closed-page.php pause.php fingerprint.php "$OLD:$OLD_MOVE/"
 ```
+
+Read how the server's list of jobs starts WP-CLI (`ssh -n "$OLD" 'crontab -l'`, or the hosting's panel). Closing waits only for jobs with `/usr/local/bin/wp` in their command. When another program stands there, step 4 gets `JOB_PROGRAM=<that program>` in front of `bash`.
 
 - **Good:** every merge in that list stands in `emergency-changes.md` with where it was taken over, or changed only the paths of the new shop. No deploy runs. Both disks have room for twice the databases. The newest copy on the second server is younger than a day. No monitor of Uptime Kuma is red. The page "Status" of the prepared shop asks for nothing. Everybody who is needed answers.
 - **OWNER says "go"**, in writing, and whether step 11 and 15 may go on without waking them when everything is green.
@@ -175,7 +180,7 @@ The question needs the list of unpaid orders, and that comes from the copy. So *
 
 ```bash
 cd "$MOVE"
-export MOVE_SIDE=evening MOVE_SHOP_FOLDER="$SHOP" MOVE_ASK_MOLLIE=1
+export MOVE_SIDE=evening MOVE_ASK_MOLLIE=1
 export MOVE_NOW="$(TZ=Europe/Amsterdam date +%Y-%m-%dT%H:%M:%S%z | sed 's/..$/:&/')"
 export MOVE_REOPENS_AT="$OPENS_UTC" MOVE_OLDER_FOLDER="$MOVE/copy/older-real"
 rm -rf export/out
@@ -183,7 +188,7 @@ bun export/run.ts 01 09 10
 bun export/run.ts unpaid
 ```
 
-**These settings may not be missing in this window, up to and including step 10.** Without `MOVE_NOW` the move thinks that it is another day; without `MOVE_ASK_MOLLIE=1` nobody asks Mollie and a paid order can move as not paid; without `MOVE_REOPENS_AT` the new shop has no hour of opening and step 13 stops.
+**Steps 6 to 10 stay in this one window, because these settings count for all of them.** When it closes, set them again with the same `MOVE_NOW`: it stands as `now` in `export/out/01.json`. Without `MOVE_NOW` the move thinks that it is another day; without `MOVE_ASK_MOLLIE=1` nobody asks Mollie and a paid order can move as not paid; without `MOVE_REOPENS_AT` the new shop has no hour of opening and step 13 stops.
 
 ```bash
 printf '%s\n' "$MOVE_SIDE" "$MOVE_ASK_MOLLIE" "$MOVE_NOW" "$MOVE_REOPENS_AT" "$MOVE_OLDER_FOLDER"
@@ -202,8 +207,8 @@ Planned 21:55 | at most 30 min | ready by 22:25 | measured: – | decides: lead
 The database, at once after step 5:
 
 ```bash
-cd "$MOVE" && mkdir -p copy/real
-ssh -n "$OLD" "MINO_MOVE=1 wp --path='$OLD_SITE' db export - --single-transaction --quick --add-drop-table | gzip" > copy/real/old-shop.sql.gz
+cd "$MOVE"
+ssh -n "$OLD" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path='$OLD_SITE' db export - --single-transaction --quick --add-drop-table | gzip" > copy/real/old-shop.sql.gz
 gzip -dc copy/real/old-shop.sql.gz | tail -n 5 | grep 'Dump completed'
 ```
 
@@ -234,7 +239,7 @@ Planned 22:25 | at most 15 min | ready by 05:15 | measured: – | decides: lead
 2. Take the prepared databases from the server. **Never `write/databases.ts keep`**: that keeps the last run on this computer, without what staff and owner did.
 
 ```bash
-cd "$MOVE" && mkdir -p evening/out
+cd "$MOVE"
 for name in medusa payload; do
     inside postgres "gosu postgres pg_dump --format=custom $name" > "evening/out/prepared-$name.dump"
 done
@@ -265,6 +270,8 @@ bun export/run.ts unpaid
 bun write/run.ts
 bun compare/run.ts 01 14
 ```
+
+`WAITS` P30-T026: the last writer, `links`, is not there yet. Without it `write/run.ts` refuses to start.
 
 The exports run again as a whole, because all files must be of one copy and one moment. Keep the same `MOVE_NOW`. `17` has no export, so it is not in the list.
 
@@ -307,10 +314,16 @@ for name in medusa payload; do
     docker exec "$postgres" pg_dump --username=postgres --format=custom "move_$name" > "evening/out/$name.dump"
     inside postgres "gosu postgres pg_restore --dbname=$name --exit-on-error" < "evening/out/$name.dump"
 done
-COPYFILE_DISABLE=1 tar --exclude copied.json -C write/photos -cf - . | inside postgres 'tar -xf - -C /photos --no-same-owner'
+inside postgres "bash -c 'cd /photos && find . -type f -exec stat -c \"%n %s\" {} +'" | LC_ALL=C sort > evening/out/photos-there.txt
+(cd write/photos && find . -type f ! -name copied.json -exec stat -f '%N %z' {} +) | LC_ALL=C sort > evening/out/photos-here.txt
+LC_ALL=C comm -13 evening/out/photos-there.txt evening/out/photos-here.txt | sed 's/ [0-9]*$//' > evening/out/photos-new.txt
+wc -l evening/out/photos-new.txt
+COPYFILE_DISABLE=1 tar -C write/photos -cf - -T evening/out/photos-new.txt | inside postgres 'tar -xf - -C /photos --no-same-owner'
 inside postgres 'chown -R 1000:1000 /photos'
 inside redis 'redis-cli flushall'
 ```
+
+Only photos that are new or have another size are sent. When there is none, leave the line with `tar` out.
 
 The comparison saw the databases on this computer, so the server's must be the same ones:
 
@@ -320,10 +333,10 @@ for name in medusa payload; do
     docker exec "$postgres" pg_dump --username=postgres --data-only "move_$name" | rows
     inside postgres "gosu postgres pg_dump --data-only $name" | rows
 done
-inside postgres "bash -c 'find /photos -type f | wc -l'"; find write/photos -type f ! -name copied.json | wc -l
+inside postgres "bash -c 'cd /photos && find . -type f -exec stat -c \"%n %s\" {} +'" | LC_ALL=C sort | LC_ALL=C comm -13 - evening/out/photos-here.txt | wc -l
 ```
 
-- **Good:** the two lines of each database are equal. The server has at least as many photos as this computer.
+- **Good:** the two lines of each database are equal. The last number is `0`: no photo is missing there.
 - **When it fails:** drop the two new databases on the server and load them again.
 
 ### 11. The owner reads the result
@@ -341,7 +354,7 @@ The lead sends the owner: green or red, the number of orders, customers and dish
 
 Planned 00:50 | at most 5 min | ready by 07:30 | measured: – | decides: lead
 
-1. Read the key with which the site asks Medusa. It belongs to the database, so the one of the prepared shop does not count any more:
+1. Write the present `MEDUSA_PUBLISHABLE_KEY` of Dokploy down in `evening/out/prepared-key`, because way back 1 needs it. Then read the key with which the site asks Medusa. It belongs to the database, so the one of the prepared shop does not count any more:
 
 ```bash
 ask medusa <<<"SELECT token FROM api_key WHERE type = 'publishable' AND revoked_at IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT 1"
@@ -359,7 +372,7 @@ Planned 00:55 | at most 40 min | ready by 08:10 | measured: – | decides: lead,
 
 ```bash
 cd "$REPO" && test "$(git rev-parse HEAD)" = "$COMMIT"
-tag="shop-release-first-$(date +%Y-%m-%d)"
+tag="shop-release-first-$(date +%Y-%m-%d-%H%M)"
 git tag "$tag" "$COMMIT" && git push origin "$tag"
 gh run list --repo "$GITHUB_REPO" --workflow shop-release.yml --limit 1
 gh run watch --repo "$GITHUB_REPO" <number of that run>
@@ -375,6 +388,12 @@ It saves the data, changes the tables, starts the four programs, asks each for c
 
 Planned 01:35 | at most 25 min | ready by 08:35 | measured: – | decides: lead; **OWNER** signs in
 
+For the looks in a browser, start one that knows the new server. The address records still lead to the old one:
+
+```bash
+open -na 'Google Chrome' --args --user-data-dir="$MOVE/evening/out/browser" --host-resolver-rules="MAP $SITE $NEW_IP" "https://$SITE/"
+```
+
 What was made in `test` goes first:
 
 ```bash
@@ -388,7 +407,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | No `noindex` | `for page in / /producten/ /contact/; do unseen --include "https://$SITE$page" \| grep -ic noindex; done` | `0`, three times |
 | Closed to machines | `unseen --output /dev/null --write-out '%{http_code}' "https://$SITE/internal/state"` | `404` |
 | Parts of the shop, also Mollie's live key | `unseen --header "x-check-key: $(cat "$MOVE/evening/check-key")" "https://$SITE/api/shop-check"`. The key stands in that file only, never in a command | `200`. The part `mollie` is good only when its live key gives a list of ways to pay |
-| Search | `/zoeken/` in a browser that knows the new server, see step 18; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
+| Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
 | Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
 | SMS | `WAITS` P20: there is no command or button that sends one test SMS | **OWNER** has it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
@@ -592,12 +611,27 @@ From step 5 up to step 15 | at most 15 min | measured: –
 
 | # | Do | Good when |
 | --- | --- | --- |
-| 1 | From step 13 on: "Stop" in Dokploy at `web`, `medusa`, `worker` and `render`. Then `SHOP_MODE` back to `test`, and `live` out of the description of `step`, or the next evening is refused | `docker ps` on the new server shows only `postgres` and `redis` |
+| 1 | From step 12 on: "Stop" in Dokploy at `web`, `medusa`, `worker` and `render`. Then `SHOP_MODE` back to `test`, and `live` out of the description of `step`, or the next evening is refused | `docker ps` on the new server shows only `postgres` and `redis` |
 | 2 | `ssh "$OLD" "bash '$OLD_MOVE/open-old.sh' '$OLD_SITE'"`: closed page away, and mail, jobs, Telegram, Google and Brevo go on | "The old shop is open, and its jobs run again." |
 | 3 | Empty the caches: `old cache flush` and `old litespeed-purge all` | Both say that they succeeded |
 | 4 | Open home page, menu, cart and checkout, and put a dish in the cart | A free time can be chosen |
 | 5 | Payments that Mollie reported meanwhile come by themselves, because Mollie repeats its message. For each payment that step 6 or Mollie's screens show as paid and the old shop as open, once: `old "eval 'App\\ThirdParty\\Mollie\\MollieWebhook::deliver(\"<number of the payment>\");'"` | No paid order is open |
 | 6 | Turn the merge of step 2 back: `git revert -m 1 <merge commit>` on a branch, pull request, **OWNER says yes to the merge**. It changes only `.github/`, so it starts no deploy | `push:` stands in `deploy-theme.yml` on `release` again |
+| 7 | When step 10 already loaded the new server: the prepared shop comes back, see below. Without this the next evening takes the failed move for the prepared shop | Staff sign in at the staff address again |
+
+Part 7 has no hurry: the old shop is open already. Look first with `\l` that `prepared_medusa` and `prepared_payload` are there. The databases of this evening go away, so **after way back 2 only when its part 8 is done**, and after way back 3 not before the owner says so:
+
+```bash
+inside postgres 'gosu postgres psql --set=ON_ERROR_STOP=1' <<'SQL'
+DROP DATABASE medusa;
+DROP DATABASE payload;
+ALTER DATABASE prepared_medusa RENAME TO medusa;
+ALTER DATABASE prepared_payload RENAME TO payload;
+SQL
+inside redis 'redis-cli flushall'
+```
+
+`MEDUSA_PUBLISHABLE_KEY` gets the value of `evening/out/prepared-key` again. Then deploy `medusa`, `worker`, `render` and `web`, in the mode `test`.
 
 **The old shop does not open.** `open-old.sh` says that it did not close this shop when its folder `state` is gone. Then by hand, in this order: put `.wordpress/maintenance.php` of the repository at `wp-content/maintenance.php`; remove `.maintenance` in the folder of the site; remove `wp-content/mu-plugins/0-pause.php`. Look first that `0-pause.php` is the one of the move: it says "closed for the move". Then go on at 3.
 
@@ -609,8 +643,8 @@ From step 16 up to step 21 | at most 30 min | measured: –
 | --- | --- | --- |
 | 1 | The address records go back: for each record of `zone-before.json` that step 16 changed or removed, the same `PUT` with its old value and `ttl` 300. **OWNER says yes to the DNS change** | The three servers of step 16 give the old address, also `AAAA` |
 | 2 | Refund the test order when that was not done, and write its number, payment and refund in `reports/evening.md`. The old shop does not know it | Mollie accepted the refund |
-| 3 | Way back 1, all six steps. Leave `web` and `medusa` on until 10 minutes after 1, for who still comes there. The databases stay | As there |
-| 4 | Telegram: `old mino chat webhook sync`, then `old mino chat commands sync` | `old mino chat webhook status` is good, and **OWNER** gets an answer to a command |
+| 3 | Way back 1, parts 1 to 6. Leave `web` and `medusa` on until 10 minutes after 1, for who still comes there. The databases stay | As there |
+| 4 | Telegram: `old mino chat webhook sync --user="$OLD_USER" --confirm`, then `old mino chat commands sync --user="$OLD_USER" --confirm` | `old mino chat webhook status` is good, and **OWNER** gets an answer to a command |
 | 5 | Merchant Center: connect the old plugin again, in the dashboard of the old shop. **OWNER** signs in at Google when it asks | The dishes stand there once |
 | 6 | `old mino algolia reindex` and `old mino google menu sync` | Search finds a dish |
 | 7 | Uptime Kuma: pause the monitors of the new shop | Nothing sounds |
@@ -626,7 +660,7 @@ At most 2 hours with ordering closed | measured: – | numbers and times as in s
 | --- | --- | --- | --- |
 | 1 | 10 min | `WAITS` P30-T023: the command that lists what does not come along (texts, photos, packages, choice groups, settings). **OWNER** reads it and says "go back". Then **OWNER** or the lead: "Bestellen stoppen", with the hour of opening | A new phone cannot order |
 | 2 | 15 min | `sync-payments` as in step 19. Then "Alle taken stoppen" on. Start the command `save-before-release` of `postgres` in Dokploy | No payment is open, or it stands in the list. The copy is new |
-| 3 | 40 min | Look that the old shop is still closed: `bun evening/look.ts` with the hour it shows. `WAITS` P30-T023: reading the new databases (from a copy on this computer, as in step 8), and writing to the old shop with `MINO_MOVE=1`. **First every finished erasing**, then orders, payments, refunds, points, coupon use, refusals, requests, customers, prices, offers, availability, days and hours, signups and reviews | The report: read, written, skipped with the reason. No mail left |
+| 3 | 40 min | Look that the old shop is still closed: `curl --silent --output /dev/null --write-out '%{http_code}' --resolve "$SITE:443:$OLD_IP" "https://$SITE/"` gives `503`. **Never `look.ts` here**: the address leads to the new shop. `WAITS` P30-T023: reading the new databases (from a copy on this computer, as in step 8), and writing to the old shop with `MINO_MOVE=1`. **First every finished erasing**, then orders, payments, refunds, points, coupon use, refusals, requests, customers, prices, offers, availability, days and hours, signups and reviews | The report: read, written, skipped with the reason. No mail left |
 | 4 | 15 min | `WAITS` P30-T023: the comparison, the other way | Green |
 | 5 | 20 min | Way back 2, parts 1, 4 and 5. `gh variable set SHOP_LIVE --repo "$GITHUB_REPO" --body false`. Stop the four programs, `SHOP_MODE` to `test`, `live` out of the description of `step`. The printers follow the address | The list "Only one shop acts" |
 | 6 | 20 min | Way back 1, parts 2 to 6. Customers with a new password get a link to set it again (`WAITS` P30-T023) | A real order goes the whole way: board, Telegram, paper |
@@ -664,7 +698,9 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 | 6 | Repair 11 | An order without an answer moves as "waiting for payment" |
 | 6 to 9 | Repairs 4 and 12 | Until then the settings are read back by hand, and `out/` is emptied first |
 | 7 | P30-T026 | Loading a real copy, with the salts of the old shop |
+| 9 | P30-T026 | The last writer, `links`, that gives rows their old dates |
 | 9, 10 | P30-T022 and repairs 1, 5 to 10 | The whole comparison |
 | 14 | P20 | A way to send one test SMS |
+| 16 | P30-T029 | The exact commands for the address records, after reading them |
 | Way back 2, part 8, and way back 3 | P30-T023 | The commands, their times and their report |
 | All | P30-T027 and T028 | "Measured", and the exact words of every "good" |
