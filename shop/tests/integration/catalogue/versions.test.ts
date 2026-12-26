@@ -332,6 +332,48 @@ describe('restoring a dish', () => {
         });
     });
 
+    it('forgets a planned moment that has passed', async () => {
+        const { productId } = await makeProduct(shop.scope, 6);
+        const details = await dishesOf(shop.scope).createDishDetails({
+            product_id: productId,
+            publish_at: new Date('2026-01-09T10:00:00Z'),
+        });
+        const earlier = await keep(productId);
+        await dishesOf(shop.scope).updateDishDetails({
+            id: details.id,
+            publish_at: null,
+            usage_text: 'Later',
+        });
+        await keep(productId);
+        await restore(productId, earlier, VersionSubject.Dish);
+        const after = await readDishContent(shop.scope, productId);
+        expect(after.details).toMatchObject({
+            publish_at: null,
+            usage_text: null,
+        });
+    });
+
+    it('asks a new check when an allergen is left out', async () => {
+        const { scope } = shop;
+        const { productId } = await makeProduct(scope, 6);
+        const termId = await makeTerm(scope);
+        await scope
+            .resolve(ContainerRegistrationKeys.LINK)
+            .create(linkTo(productId, termId));
+        await dishesOf(scope).createDishDetails({
+            allergens_checked_at: new Date(),
+            allergens_checked_by: owner.id,
+            product_id: productId,
+        });
+        const earlier = await keep(productId);
+        await changeProduct(productId, 'Andere naam', '8');
+        await dishesOf(scope).softDeleteDishTerms([termId]);
+        await restore(productId, earlier, VersionSubject.Dish);
+        const { details } = await readDishContent(scope, productId);
+        expect(details?.allergens_checked_at).toBeNull();
+        expect(details?.allergens_checked_by).toBeNull();
+    });
+
     it('names a photo that is gone, and keeps the others', async () => {
         const { productId } = await makeProduct(shop.scope, 6);
         await changeProduct(productId, 'Met foto', GONE_PHOTO);

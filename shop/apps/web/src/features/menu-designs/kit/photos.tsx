@@ -93,8 +93,8 @@ export function PhotoFrame({
             {caption !== '' && (
                 <figcaption
                     className={cn(
-                        'absolute z-2 rounded-pill border-[length:calc(2*var(--kit-unit))] border-kit-line-strong leading-[1.2] font-bold',
                         CAPTION_LOOKS[captionPlace],
+                        'absolute z-2 ml-[20px] rounded-pill border-[length:calc(2*var(--kit-unit))] border-kit-line-strong leading-[1.2] font-bold',
                     )}
                 >
                     {caption}

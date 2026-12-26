@@ -309,7 +309,11 @@ export function HeaderBar({
                                 <Icon name={IconName.User} />
                                 <span className="sr-only">{account}</span>
                             </Link>
-                            <Link className={ROUND_BUTTON} href="/cart/">
+                            <Link
+                                className={ROUND_BUTTON}
+                                href="/cart/"
+                                prefetch={false}
+                            >
                                 <Icon name={IconName.Cart} />
                                 <span className="sr-only">Winkelmandje</span>
                                 {cartCount}

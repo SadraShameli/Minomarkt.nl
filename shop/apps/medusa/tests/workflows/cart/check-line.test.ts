@@ -113,7 +113,7 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
         vatClass: 'low',
         relatedTitle: '',
         relatedText: '',
-        relatedButton: '',
+        relatedButton: null,
         extraDishIds: [],
         salesRank: null,
         searchTitle: '',

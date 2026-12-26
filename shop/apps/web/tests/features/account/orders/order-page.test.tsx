@@ -5,12 +5,10 @@ import {
     OrderNotFound,
     OrderPage,
 } from '~/features/account/orders/order-page';
-import type * as OrderFeature from '~/features/order';
 import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { type OrderButton, orderState } from '~/features/order/order-state';
 
-vi.mock('~/features/order', async (load) => ({
-    ...(await load<typeof OrderFeature>()),
+vi.mock('~/features/order/order-buttons', () => ({
     OrderButtons: ({ buttons }: { buttons: readonly OrderButton[] }) =>
         buttons.map(({ label }) => (
             <button key={label} type="button">

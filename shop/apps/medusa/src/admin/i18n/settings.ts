@@ -4,7 +4,7 @@ import {
     ACTION_NAMES,
     RESULT_NAMES,
 } from '../../modules/staff/access/log-texts.ts';
-import { blocks, fields, notices } from './fields/index.ts';
+import { blocks, fields, notices } from './fields/all.ts';
 
 interface GroupText {
     readonly explanation: string;

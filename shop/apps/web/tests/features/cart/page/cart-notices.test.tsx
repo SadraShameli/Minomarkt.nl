@@ -1,0 +1,82 @@
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { CartNotices } from '~/features/cart/page/cart-notices';
+
+import { EXAMPLE_CART } from '../../checkout/example-cart';
+
+vi.mock('~/features/menu', () =>
+    vi.importActual('~/features/menu/availability-badge'),
+);
+
+const LOST_COUPON: CartView['changes'][number] = {
+    name: 'zomer10',
+    problem: {
+        code: 'coupon_expired',
+        values: { code: 'ZOMER10', moment: 'after' },
+    },
+    subject: 'coupon',
+};
+const GONE: CartView['changes'][number] = {
+    name: 'Kapsalon',
+    problem: {
+        code: 'dish_gone',
+        values: { dish: { id: 'kapsalon', name: 'Kapsalon' } },
+    },
+    subject: 'dish',
+};
+
+function text(changes: Partial<CartView>): string {
+    const { container } = render(
+        <CartNotices cart={{ ...EXAMPLE_CART, ...changes }} />,
+    );
+    return (container.textContent ?? '').replaceAll('\u00A0', ' ');
+}
+
+describe('CartNotices', () => {
+    it('says nothing without news', () => {
+        expect(text({})).toBe('');
+    });
+
+    it('names the day and the end of a preorder', () => {
+        const shown = text({
+            preorder: {
+                day: '2027-01-09',
+                orderUntil: '2027-01-08T11:00:00.000Z',
+            },
+        });
+        expect(shown).toContain('Voorbestelling voor zaterdag 9 januari');
+        expect(shown).toContain('Bestel tot vrijdag 8 januari 12:00');
+    });
+
+    it('leads to an order that is not paid', () => {
+        const address = '/afrekenen/order-received/1042/?key=test';
+        expect(text({ openOrder: { address, heldUntil: null } })).toContain(
+            'Je hebt deze bestelling nog niet betaald.',
+        );
+        expect(
+            screen
+                .getByRole('link', { name: 'Verder met betalen' })
+                .getAttribute('href'),
+        ).toBe(address);
+    });
+
+    it('says what went away since last time', () => {
+        const shown = text({ changes: [GONE, LOST_COUPON] });
+        expect(shown).toContain('Kapsalon is niet meer beschikbaar.');
+        expect(shown).toContain(
+            'Kortingscode "ZOMER10" is uit je winkelmandje gehaald',
+        );
+    });
+
+    it('leaves a coupon that falls away now to the messages', () => {
+        const { container, rerender } = render(
+            <CartNotices cart={EXAMPLE_CART} />,
+        );
+        rerender(
+            <CartNotices cart={{ ...EXAMPLE_CART, changes: [LOST_COUPON] }} />,
+        );
+        expect(container.textContent).toBe('');
+    });
+});

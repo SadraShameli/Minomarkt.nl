@@ -39,6 +39,16 @@ test('an unknown address answers 404 with a way on', async ({ page }) => {
     await expect(categories.last()).toHaveAttribute('href', '/pakketten/');
 });
 
+test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('the page stands there whole', async ({ page }) => {
+        await open(page);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page.locator('main').getByRole('search')).toBeVisible();
+    });
+});
+
 test.describe('with reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
 

@@ -1,3 +1,4 @@
+import { isOwnAddress } from '@minomarkt/shared/own-address';
 import type { Condition, Field, GroupField, SelectField } from 'payload';
 
 import { adminOf, type FieldSettings } from './settings';
@@ -25,14 +26,8 @@ const KINDS = [
     { label: 'Eigen adres', value: LinkKind.OwnAddress },
 ];
 
-const OWN_ADDRESS = /^(?:\/(?!\/)|#|https?:\/\/|mailto:|tel:)\S*$/i;
-
 const WRONG_ADDRESS =
     'Begin het adres met /, #, https://, mailto: of tel:, zonder spaties. Bijvoorbeeld /contact/ of https://www.example.com/.';
-
-export function isOwnAddress(text: string): boolean {
-    return OWN_ADDRESS.test(text);
-}
 
 export function ownAddress(condition?: Condition): Field {
     return {

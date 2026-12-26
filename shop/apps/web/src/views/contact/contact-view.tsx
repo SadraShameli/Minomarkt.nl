@@ -13,7 +13,7 @@ import {
 import { type PageAction, PageActions } from '~/components/page/page-actions';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { contactPageNode } from '~/features/findability';
+import type { TrailLink } from '~/components/page/trail';
 import { PickupStatus } from '~/features/pickup-status';
 import { unbroken } from '~/lib/unbroken';
 import type { ContentBlock } from '~/server/content';
@@ -22,7 +22,6 @@ import { readSettings, readStatus } from '~/server/shop';
 import { anchorsOf } from '../anchors';
 import { actionOf } from '../parts/actions';
 import { LinkValue, Words } from '../parts/block-values';
-import { InformationPage } from '../parts/information-page';
 import { openingOf, type OpeningWords } from '../parts/opening-of';
 import { firstBlock, otherBlocks } from '../parts/page-blocks';
 import { PanelText } from '../parts/panel-text';
@@ -32,6 +31,7 @@ import {
     QuestionsPanel,
     readPageQuestions,
 } from '../parts/questions';
+import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
 import { Rest } from '../parts/rest';
 import { answerOrNull } from '../parts/shop-answer';
 import {
@@ -76,9 +76,11 @@ const LINKS =
 async function ContactOpening({
     optionsTitle,
     opening: { actions, text, title },
+    trail,
 }: {
     readonly opening: OpeningWords;
     readonly optionsTitle: string;
+    readonly trail: readonly TrailLink[];
 }) {
     const [settings, status] = await Promise.all([
         readSettings().then(answerOrNull),
@@ -133,6 +135,7 @@ async function ContactOpening({
             text={text}
             title={title}
             tone={PanelTone.Warm}
+            trail={trail}
         />
     );
 }
@@ -249,52 +252,51 @@ export async function ContactView({ page, searchParams }: ViewProps) {
     const form = firstBlock(blocks, 'form');
     const accordion = firstBlock(blocks, 'accordion');
     const anchors = anchorsOf(page);
-    const [questions, visit] = await Promise.all([
+    const [questions, visit, trail] = await Promise.all([
         readPageQuestions(accordion),
         readVisit(map),
+        readPageBreadcrumb(page).then(trailOf),
     ]);
     const idOf = (block: ContentBlock | null) =>
         block === null ? undefined : anchors.get(block.id);
 
     return (
-        <>
-            <InformationPage makeNode={contactPageNode} page={page} />
-            <Panels>
-                <ContactOpening
-                    opening={openingOf(hero, page)}
-                    optionsTitle={
-                        company ? CompanyValues.parse(company).title : ''
-                    }
+        <Panels>
+            <ContactOpening
+                opening={openingOf(hero, page)}
+                optionsTitle={
+                    company ? CompanyValues.parse(company).title : ''
+                }
+                trail={trail}
+            />
+            {(visit || company) && (
+                <VisitPanel
+                    company={company}
+                    id={idOf(map)}
+                    visit={visit}
                 />
-                {(visit || company) && (
-                    <VisitPanel
-                        company={company}
-                        id={idOf(map)}
-                        visit={visit}
-                    />
-                )}
-                {form && <MessagePanel block={form} id={idOf(form)} />}
-                <Rest
-                    blocks={otherBlocks(blocks, [
-                        hero,
-                        company,
-                        map,
-                        form,
-                        accordion,
-                    ])}
-                    page={page}
-                    searchParams={searchParams}
-                    tone={PanelTone.Sand}
+            )}
+            {form && <MessagePanel block={form} id={idOf(form)} />}
+            <Rest
+                blocks={otherBlocks(blocks, [
+                    hero,
+                    company,
+                    map,
+                    form,
+                    accordion,
+                ])}
+                page={page}
+                searchParams={searchParams}
+                tone={PanelTone.Sand}
+            />
+            {questions && (
+                <QuestionsPanel
+                    id={idOf(accordion)}
+                    look={QuestionsLook.Contact}
+                    part={questions}
+                    tone={PanelTone.Light}
                 />
-                {questions && (
-                    <QuestionsPanel
-                        id={idOf(accordion)}
-                        look={QuestionsLook.Contact}
-                        part={questions}
-                        tone={PanelTone.Light}
-                    />
-                )}
-            </Panels>
-        </>
+            )}
+        </Panels>
     );
 }

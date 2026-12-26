@@ -12,6 +12,7 @@ const calls = vi.hoisted(() => ({
 vi.mock('../../../src/workflows/telegram/follow-membership.ts', () => ({
     followMembership: () => ({ run: calls.follow }),
     Membership: {
+        Changed: 'changed',
         Promoted: 'promoted',
         Removed: 'removed',
         Returned: 'returned',
@@ -57,6 +58,7 @@ function change(before: object, now: object, type = 'supergroup') {
 
 beforeEach(() => {
     vi.resetAllMocks();
+    calls.follow.mockResolvedValue({ result: { isKnown: true } });
     calls.move.mockResolvedValue({ result: { id: 'tgchat_1' } });
 });
 
@@ -96,6 +98,17 @@ describe('what Telegram says about the bot itself', () => {
         expect(calls.setUp).toHaveBeenCalledExactlyOnceWith(SETUP);
     });
 
+    it('sets up nothing for a group that the shop does not use', async () => {
+        calls.follow.mockResolvedValue({ result: { isKnown: false } });
+        await hear(
+            change(
+                { status: 'left' },
+                { can_manage_topics: true, status: 'administrator' },
+            ),
+        );
+        expect(calls.setUp).not.toHaveBeenCalled();
+    });
+
     it('makes the topics without an alert when only that right is new', async () => {
         await hear(
             change(
@@ -103,7 +116,9 @@ describe('what Telegram says about the bot itself', () => {
                 { can_manage_topics: true, status: 'administrator' },
             ),
         );
-        expect(calls.follow).not.toHaveBeenCalled();
+        expect(calls.follow.mock.calls[0]?.[0]).toMatchObject({
+            input: { membership: 'changed' },
+        });
         expect(calls.setUp).toHaveBeenCalledOnce();
     });
 

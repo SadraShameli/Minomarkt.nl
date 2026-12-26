@@ -1,0 +1,92 @@
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { ReactNode } from 'react';
+
+import { ItemList, SectionTitle, SizeHeader } from '../../kit/items';
+import { sizeGroups } from '../../menu/menu-item';
+import { word } from '../../words';
+import { CardDivider } from './card-page';
+import { withDots } from './looks';
+import type { CardSection } from './sections';
+
+function SectionHead({ children }: { readonly children: ReactNode }) {
+    return (
+        <div className="mb-[3px] border-b-2 border-kit-accent pb-[4px]">
+            {children}
+        </div>
+    );
+}
+
+interface CardSectionsProps {
+    readonly describedCategories: readonly Id[];
+    readonly sections: readonly CardSection[];
+}
+
+export function CardSections({
+    describedCategories,
+    sections,
+}: CardSectionsProps) {
+    return sections.map(({ category, isContinued, items }) => {
+        const { description, id, name } = category;
+        const [first, ...others] = sizeGroups(items);
+        const hasIntro =
+            !isContinued &&
+            description !== '' &&
+            describedCategories.includes(id);
+
+        return (
+            <section className="flex flex-col" key={id}>
+                <SectionHead>
+                    <SizeHeader columns={first?.columns ?? []}>
+                        {isContinued ? (
+                            <span className="text-[12px] font-bold whitespace-nowrap text-kit-quiet">
+                                {withDots([name, word('continued')])}
+                            </span>
+                        ) : (
+                            <SectionTitle staysOnLine title={name} />
+                        )}
+                    </SizeHeader>
+                </SectionHead>
+                {hasIntro && (
+                    <p className="mt-[3px] mb-[4px] text-[length:calc(12px*var(--kit-fit,1))] leading-[1.35] font-medium text-kit-quiet">
+                        {description}
+                    </p>
+                )}
+                {first && (
+                    <ItemList columns={first.columns} items={first.items} />
+                )}
+                {others.map(({ columns, items: grouped }) => (
+                    <div
+                        className="mt-[calc(6px*var(--kit-fit,1))]"
+                        key={columns.join('|')}
+                    >
+                        {columns.length > 0 && (
+                            <SizeHeader columns={columns} hasLine />
+                        )}
+                        <ItemList columns={columns} items={grouped} />
+                    </div>
+                ))}
+            </section>
+        );
+    });
+}
+
+export function SplitSections({
+    sections,
+}: Pick<CardSectionsProps, 'sections'>) {
+    return sections.map(({ category: { id, name }, items }) => {
+        const half = Math.ceil(items.length / 2);
+
+        return (
+            <section className="flex flex-col" key={id}>
+                <SectionHead>
+                    <SectionTitle staysOnLine title={name} />
+                </SectionHead>
+                <div className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-[7px]">
+                    <ItemList items={items.slice(0, half)} />
+                    <CardDivider />
+                    <ItemList items={items.slice(half)} />
+                </div>
+            </section>
+        );
+    });
+}

@@ -1,0 +1,233 @@
+import { randomInt, randomUUID } from 'node:crypto';
+
+import { momentOf } from '@minomarkt/shared/dates';
+import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { RefundPreview, RefundWhat } from '@minomarkt/shared/shapes/refund';
+import {
+    MessageChannel,
+    type MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import { OrderState } from '@minomarkt/shared/values/order';
+import type { Page } from '@playwright/test';
+import { z } from 'zod';
+
+import type { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+import { dashboard } from '../access/own-staff.ts';
+import type { KeptMessage, KeptMessages } from '../fixtures/messages.ts';
+import type { MolliePage } from '../fixtures/mollie.ts';
+import { expect } from '../fixtures/shop.ts';
+import { dishPage } from '../menu/shop-data.ts';
+import { forgetSharedLimits } from '../requests/requests.ts';
+import { sendConfirmed } from '../settings/settings-page.ts';
+
+export const DISH = {
+    key: 'salade-boomgaard',
+    name: 'Salade Boomgaard',
+} as const;
+
+const ORDER_PAGE = /\/afrekenen\/order-received\/(\d+)\//;
+const PLACE_TIME = 30_000;
+const MESSAGE_TIME = 90_000;
+
+const Order = z.object({
+    pickup: ChosenTime,
+    state: z.enum(OrderState),
+});
+
+type Order = z.infer<typeof Order>;
+
+export interface Customer {
+    readonly email: string | null;
+    readonly firstName: string;
+    readonly phone: string;
+}
+
+export function inventCustomer(hasEmail: boolean): Customer {
+    const id = randomUUID().slice(0, 8);
+    return {
+        email: hasEmail ? `bestelling-${id}@example.test` : null,
+        firstName: 'Femke',
+        phone: `+3120000${randomInt(1000, 10_000)}`,
+    };
+}
+
+async function chooseTime(page: Page): Promise<void> {
+    const days = page.getByRole('radiogroup', { name: /Datum/ });
+    await days.getByRole('radio').nth(1).check({ force: true });
+    const times = page.getByRole('combobox', { name: /Tijdstip/ });
+    const free = times.locator('option:enabled');
+    await expect(free).not.toHaveCount(0);
+    const value = await free
+        .nth(randomInt(await free.count()))
+        .getAttribute('value');
+    await times.selectOption(value);
+}
+
+async function placeOrder(
+    page: Page,
+    { email, firstName, phone }: Customer,
+    way: RegExp,
+): Promise<void> {
+    await page.goto(dishPage(DISH.key));
+    await page
+        .getByRole('main')
+        .getByRole('button', { name: /^Bestellen/ })
+        .first()
+        .click();
+    await expect(
+        page.getByText(`${DISH.name} toegevoegd aan winkelmandje`).first(),
+    ).toBeVisible();
+    await page.goto('/afrekenen/');
+    await page.getByLabel('Voornaam').fill(firstName);
+    await page.getByLabel('Telefoon').fill(phone);
+    if (email !== null) {
+        await page
+            .getByRole('main')
+            .getByLabel('E-mailadres')
+            .first()
+            .fill(email);
+    }
+    await chooseTime(page);
+    await page
+        .getByRole('radiogroup', { name: 'Betaalmethode' })
+        .getByRole('radio', { name: way })
+        .check({ force: true });
+    await page.getByRole('checkbox', { name: /zelf moet ophalen/ }).check();
+    await page
+        .getByRole('button', { name: /^Bestellen en betalen/ })
+        .click();
+}
+
+async function numberOnPage(page: Page): Promise<string> {
+    await page.waitForURL(ORDER_PAGE, { timeout: PLACE_TIME });
+    const number = ORDER_PAGE.exec(page.url())?.[1];
+    if (number === undefined) {
+        throw new Error('The order page has no number.');
+    }
+    return number;
+}
+
+export async function orderInCash(
+    page: Page,
+    customer: Customer,
+): Promise<string> {
+    await placeOrder(page, customer, /Contant/);
+    return numberOnPage(page);
+}
+
+export async function orderOnline(
+    page: Page,
+    mollie: MolliePage,
+    customer: Customer,
+    choice: PaymentChoice,
+): Promise<void> {
+    await placeOrder(page, customer, /iDEAL/);
+    await mollie.answer(choice);
+}
+
+export class StaffOrder {
+    private readonly address: string;
+
+    public constructor(
+        private readonly page: Page,
+        number: string,
+    ) {
+        this.address = `/admin/shop/orders/${number}`;
+    }
+
+    public async read(): Promise<Order> {
+        const answer = await this.page.request.get(dashboard(this.address));
+        return Order.parse(await answer.json());
+    }
+
+    public async step(to: OrderState): Promise<void> {
+        const { state } = await this.read();
+        await this.post('step', { key: randomUUID(), seenState: state, to });
+    }
+
+    public async delay(): Promise<string> {
+        const { pickup, state } = await this.read();
+        await this.post('delay', {
+            key: randomUUID(),
+            seenStart: momentOf(pickup.day, pickup.start).toISOString(),
+            seenState: state,
+        });
+        return (await this.read()).pickup.start;
+    }
+
+    public async cancel(): Promise<void> {
+        const { state } = await this.read();
+        await this.post('cancel', { seenState: state });
+    }
+
+    public async refundAmount(amountCents: number): Promise<void> {
+        const target = { amountCents, what: RefundWhat.Amount };
+        const answer = await this.page.request.post(
+            dashboard(`${this.address}/refund/preview`),
+            { data: { target } },
+        );
+        const { key } = RefundPreview.parse(await answer.json());
+        await this.post('refund', {
+            previewKey: key,
+            reason: 'Verzonnen reden',
+            stock: [],
+            target,
+            work: 'refund',
+        });
+    }
+
+    private async post(work: string, data: object): Promise<void> {
+        await forgetSharedLimits();
+        await sendConfirmed(this.page, `${this.address}/${work}`, data);
+    }
+}
+
+export class Inbox {
+    public constructor(
+        private readonly messages: KeptMessages,
+        private readonly customer: Customer,
+    ) {}
+
+    public mails(kind: MessageKind): Promise<readonly KeptMessage[]> {
+        return this.customer.email === null
+            ? Promise.resolve([])
+            : this.messages.find({
+                  channel: MessageChannel.Email,
+                  kind,
+                  receiver: this.customer.email,
+              });
+    }
+
+    public sms(kind: MessageKind): Promise<readonly KeptMessage[]> {
+        return this.messages.find({
+            channel: MessageChannel.Sms,
+            kind,
+            receiver: this.customer.phone,
+        });
+    }
+
+    public async oneMail(kind: MessageKind): Promise<KeptMessage> {
+        return this.one(kind, () => this.mails(kind));
+    }
+
+    public async oneSms(kind: MessageKind): Promise<KeptMessage> {
+        return this.one(kind, () => this.sms(kind));
+    }
+
+    private async one(
+        kind: MessageKind,
+        read: () => Promise<readonly KeptMessage[]>,
+    ): Promise<KeptMessage> {
+        await expect
+            .poll(async () => (await read()).length, {
+                message: kind,
+                timeout: MESSAGE_TIME,
+            })
+            .toBe(1);
+        const [message] = await read();
+        if (message === undefined) {
+            throw new Error(`${kind} was removed again.`);
+        }
+        return message;
+    }
+}
