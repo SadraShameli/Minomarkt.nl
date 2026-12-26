@@ -184,7 +184,7 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
                                     key={name}
                                     width={width}
                                 >
-                                    <FieldLabel htmlFor={`${id}-${name}`}>
+                                    <FieldLabel>
                                         {NAME_LABELS[name]}
                                         <span aria-hidden> *</span>
                                     </FieldLabel>
@@ -208,7 +208,7 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
                             data-invalid={errors.email !== undefined}
                             width="wide"
                         >
-                            <FieldLabel htmlFor={`${id}-email`}>
+                            <FieldLabel>
                                 {wholeEmailWord('E-mailadres')}
                                 <span aria-hidden> *</span>
                             </FieldLabel>

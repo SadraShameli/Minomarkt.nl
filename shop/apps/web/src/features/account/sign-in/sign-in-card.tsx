@@ -197,7 +197,7 @@ export function SignInCard({
                                             id={`${id}-stay`}
                                             onCheckedChange={onChange}
                                         />
-                                        <FieldLabel htmlFor={`${id}-stay`}>
+                                        <FieldLabel>
                                             Ingelogd blijven
                                         </FieldLabel>
                                     </Field>
