@@ -1,0 +1,38 @@
+import type { ContentBlock, OpenPage } from '~/server/content';
+
+export function openPage(changes: Partial<OpenPage> = {}): OpenPage {
+    return {
+        address: '/voorbeeld/',
+        blocks: [],
+        id: '1',
+        needsPassword: false,
+        photo: null,
+        searchDescription: '',
+        searchTitle: '',
+        text: null,
+        title: 'Voorbeeld',
+        updatedAt: '2027-01-09T12:00:00.000Z',
+        ...changes,
+    };
+}
+
+export function blockOf(
+    blockType: string,
+    values: Readonly<Record<string, unknown>> = {},
+): ContentBlock {
+    return { blockType, id: blockType, ...values };
+}
+
+export function textOf(...paragraphs: string[]) {
+    return {
+        root: {
+            children: paragraphs.map((text) => ({
+                children: [{ text, type: 'text' }],
+                type: 'paragraph',
+            })),
+            type: 'root',
+        },
+    };
+}
+
+export const NO_SEARCH = Promise.resolve({});
