@@ -14,6 +14,7 @@ import { media } from '~/content/collections/media';
 import { menuDesigns } from '~/content/collections/menu-designs';
 import { pages } from '~/content/collections/pages';
 import { topics } from '~/content/collections/topics';
+import { unknownAddresses } from '~/content/collections/unknown-addresses';
 import { users } from '~/content/collections/users';
 import { FOLDER_SETTINGS } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
@@ -64,6 +65,7 @@ export default buildConfig({
         topics,
         menuDesigns,
         media,
+        unknownAddresses,
         users,
     ],
     cors: [],
