@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
     amountsOfRefund,
     forgetPersonOf,
+    linesOfChange,
     withoutPerson,
 } from '../../src/receipt/build-receipt.ts';
 import {
@@ -168,6 +169,7 @@ describe('a refund receipt', () => {
     it('shows what went back, how, and the first receipt', () => {
         const order = inventOrder([SOUP, DRINK], { way: WayToPay.Cash });
         const amounts = amountsOfRefund({
+            changedLines: [],
             rates: [share],
             shares: [
                 {
@@ -209,13 +211,41 @@ describe('a refund receipt', () => {
         expect(i18n.totalLabel).toBe('Totaal terugbetaald');
     });
 
-    it('still adds up when only the amounts of a change are known', () => {
-        const amounts = amountsOfRefund({
-            rates: [{ ...share, part: AmountPart.Goods }],
-            shares: [],
-            total: addColumns([share]),
-        });
-        expect(amounts.lines[0]?.grossCents).toBe(545);
-        expect(amounts.total.netCents).toBe(545);
+    it('shows the dishes of a change when they add up', () => {
+        const before = inventReceipt(inventOrder([SOUP, DRINK]));
+        const after = inventReceipt(
+            inventOrder([
+                inventLine('Linzensoep', [inventAmounts('soup', 545, 45)]),
+                DRINK,
+            ]),
+        );
+        const changedLines = linesOfChange(before, after);
+        expect(changedLines).toEqual([
+            {
+                name: 'Linzensoep',
+                pieces: 1,
+                choices: [],
+                packageName: null,
+                grossCents: 545,
+            },
+        ]);
+        const total = addColumns([share]);
+        const refund = { rates: [share], shares: [], total };
+        expect(amountsOfRefund({ ...refund, changedLines }).lines).toEqual(
+            changedLines,
+        );
+        for (const lines of [[], [...changedLines, ...changedLines]]) {
+            expect(
+                amountsOfRefund({ ...refund, changedLines: lines }).lines,
+            ).toEqual([
+                {
+                    name: 'Verlaging van de bestelling',
+                    pieces: null,
+                    choices: [],
+                    packageName: null,
+                    grossCents: 545,
+                },
+            ]);
+        }
     });
 });
