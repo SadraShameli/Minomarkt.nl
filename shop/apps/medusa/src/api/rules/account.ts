@@ -23,5 +23,15 @@ export const account: PartRules = {
             method: Method.Get,
             role: Access.Customer,
         },
+        {
+            address: '/store/shop/me/messages',
+            method: Method.Post,
+            role: Access.Customer,
+        },
+        {
+            address: '/store/shop/me/pickup-time',
+            method: Method.Post,
+            role: Access.Customer,
+        },
     ],
 };
