@@ -417,7 +417,7 @@ const checkSearch: Check<typeof SettingGroup.Search> = ({
 const checkErrors: Check<typeof SettingGroup.Errors> = ({ after, before }) =>
     after.sendPersonalData && !before.sendPersonalData
         ? [
-              'Bij een fout gaan dan het accountnummer en e-mailadres van de klant mee naar Sentry. Controleer of dit in je privacytekst staat.',
+              'Bij een fout gaan dan het accountnummer en e-mailadres van de ingelogde klant of medewerker mee naar Sentry. Controleer of dit in je privacytekst staat.',
           ]
         : [];
 
