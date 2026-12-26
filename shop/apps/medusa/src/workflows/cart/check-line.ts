@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { Modules } from '@medusajs/framework/utils';
 import { priceOfPiece } from '@minomarkt/money';
 import { checkChoices } from '@minomarkt/shared/choices/check-choices';
 import {
@@ -396,7 +396,7 @@ export async function readAllergensToAvoid(
     return profile?.allergens ?? [];
 }
 
-async function nameMissingDish(
+export async function nameMissingDish(
     scope: MedusaContainer,
     problem: ShopProblem,
 ): Promise<ShopProblem> {
@@ -404,16 +404,20 @@ async function nameMissingDish(
         return problem;
     }
     const { id } = problem.values.dish;
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({ entity: 'product', fields: ['title'], filters: { id } });
-    const [product] = data;
-    return product
-        ? {
-              code: ProblemCode.DishOff,
+    const [product] = await scope
+        .resolve(Modules.PRODUCT)
+        .listProducts(
+            { id },
+            { select: ['deleted_at', 'id', 'title'], withDeleted: true },
+        );
+    return product === undefined
+        ? problem
+        : {
+              code: product.deleted_at
+                  ? ProblemCode.DishGone
+                  : ProblemCode.DishOff,
               values: { dish: { id, name: product.title } },
-          }
-        : problem;
+          };
 }
 
 async function acceptLines(

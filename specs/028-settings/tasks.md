@@ -51,7 +51,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Pickup and order limits": Afhaal-instellingen, Slot-duur (minuten), Max bestellingen per slot, Minimum voorbereidingstijd (minuten), Onbetaalde bestelling houdt slot vast (minuten), Hoeveel dagen vooruit tonen
   - Waits for: P28-T003, P28-T004
   - Done when: every number has the limits of today
-- [ ] **P28-T011** **Days with other hours.** `admin/components/settings/groups/pickup-days.tsx`, `workflows/settings/set-day-hours.ts`, `api/admin/shop/pickup/days/[day]/hours/route.ts`, `set-day-hours.test.ts`.
+- [x] **P28-T011** **Days with other hours.** `admin/components/settings/groups/pickup-days.tsx`, `workflows/settings/set-day-hours.ts`, `api/admin/shop/pickup/days/[day]/hours/route.ts`, `set-day-hours.test.ts`.
   - Lines: same table: Uitzonderingsdagen (feestdagen, vakanties), Datum, Gesloten, Open (indien afwijkend), Sluit (indien afwijkend)
   - Waits for: P28-T010, P02-T052, P16-T005
   - Done when: a closed day keeps reason and person (FR-034), the orders of the day are shown first, and reopening brings the other hours back
@@ -186,7 +186,7 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands for": Telegram commands and webhook, screens as text
   - Waits for: P28-T030, P17-T011, P17-T014, P17-T020 to P17-T025, P17-T029 to P17-T031
   - Done when: all 33 screens can be written as text, with the role of the named person
-- [ ] **P28-T037** [P] **Content.** `shop/apps/web/src/content/tools/legal-texts.ts`, `photos.ts`, `legal-texts.test.ts`, `photos.test.ts`, and the three script names for the lead.
+- [x] **P28-T037** [P] **Content.** `shop/apps/web/src/content/tools/legal-texts.ts`, `photos.ts`, `legal-texts.test.ts`, `photos.test.ts`, and the three script names for the lead.
   - Lines: "Commands for": content upgrade, legal texts, photos
   - Waits for: P06-T006, P06-T017, P23-T031
   - Done when: `content:upgrade test` shows which changes wait, a text that the owner edited is never replaced, and `content:photos` can be stopped and goes on where it was

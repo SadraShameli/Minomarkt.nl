@@ -78,7 +78,7 @@ export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
         priceFrom: false,
         productNumber: null,
         rating: null,
-        relatedButton: '',
+        relatedButton: null,
         relatedText: '',
         relatedTitle: '',
         salesRank: null,

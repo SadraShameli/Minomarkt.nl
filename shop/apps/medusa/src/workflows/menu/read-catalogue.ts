@@ -209,6 +209,18 @@ function choiceMoments(dishId: string, stored: StoredCatalogue): Date[] {
     ]);
 }
 
+function relatedButtonOf(
+    details: StoredCatalogue['details'][number] | undefined,
+): Dish['relatedButton'] {
+    return details?.related_button && details.related_address
+        ? {
+              text: details.related_button,
+              address: details.related_address,
+              opensNewTab: details.related_new_tab,
+          }
+        : null;
+}
+
 function toDish(
     product: StoredProduct,
     stored: StoredCatalogue,
@@ -313,7 +325,7 @@ function toDish(
         vatClass: stored.vatClasses.get(product.id) ?? null,
         relatedTitle: details?.related_title ?? '',
         relatedText: details?.related_text ?? '',
-        relatedButton: details?.related_button ?? '',
+        relatedButton: relatedButtonOf(details),
         extraDishIds: details?.extras ?? [],
         salesRank: details?.sales_rank ?? null,
         searchTitle: details?.search_title ?? '',

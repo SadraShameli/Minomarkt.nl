@@ -47,6 +47,14 @@ export const BoardAnswer = z.object({
 });
 export type BoardAnswer = z.infer<typeof BoardAnswer>;
 
+export const FoundAnswer = z.object({
+    orders: z.array(OrderInShort),
+    page: z.int().positive(),
+    perPage: z.int().positive(),
+    total: count,
+});
+export type FoundAnswer = z.infer<typeof FoundAnswer>;
+
 const PlannedDay = z.object({
     closed: z.boolean(),
     closes: ClockTime.nullable(),

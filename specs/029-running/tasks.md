@@ -132,7 +132,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days
   - Waits for: P29-T018
   - Done when: each kind has a test for the day before and the day after its period
-- [ ] **P29-T020** [P] Join all kinds in the one job.
+- [x] **P29-T020** [P] Join all kinds in the one job.
   - Files: `apps/medusa/src/jobs/clean-up.ts`, `apps/medusa/src/workflows/running/clean-up/{index,elsewhere}.ts`, `apps/medusa/src/workflows/running/clean-up/elsewhere.test.ts`
   - Holds: the order of the steps; the site's own clean-up through `POST /internal/clean-up`; `forgetReceiver`, `clearOldContent` and `forget-card`; a count per kind in `job_run`; one failed kind does not stop the others and gives the alert `job_failed`
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days

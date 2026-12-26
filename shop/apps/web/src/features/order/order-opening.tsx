@@ -10,12 +10,9 @@ import { dateText, pickupClockText, pickupDateText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
+import type { AskedOrder } from './order-address';
+import { OrderButtonItems, type UsableButton } from './order-buttons';
 import { OrderDrawing } from './order-drawing';
-import {
-    OrderButtonLink,
-    OrderLink,
-    type OrderPageLink,
-} from './order-links';
 import {
     OrderExtra,
     type OrderStateView,
@@ -53,7 +50,8 @@ const [TITLE_BEAT, TEXT_BEAT, ACTIONS_BEAT, FACTS_BEAT, DRAWING_BEAT] =
     ]);
 
 interface OrderOpeningProps {
-    readonly links: readonly OrderPageLink[];
+    readonly buttons: readonly UsableButton[];
+    readonly order: AskedOrder;
     readonly state: OrderStateView;
     readonly view: OrderView;
 }
@@ -122,10 +120,13 @@ function Facts({
     );
 }
 
-export function OrderOpening({ links, state, view }: OrderOpeningProps) {
+export function OrderOpening({
+    buttons,
+    order,
+    state,
+    view,
+}: OrderOpeningProps) {
     const { drawing, text, title, tone } = state;
-    const [first, ...others] = links;
-    const usualVariant = tone === OrderTone.Dark ? 'outline' : 'dark';
 
     return (
         <Panel className={PANEL} tone={tone}>
@@ -139,21 +140,17 @@ export function OrderOpening({ links, state, view }: OrderOpeningProps) {
                 >
                     {unbroken(text)}
                 </Enter>
-                {first && (
+                {buttons.length > 0 && (
                     <Enter
                         beat={ACTIONS_BEAT}
                         className={OPENING_ACTIONS}
                         effect={EntranceEffect.Rise}
                     >
-                        <OrderButtonLink
-                            link={first}
-                            variant={
-                                first.isPayment ? 'default' : usualVariant
-                            }
+                        <OrderButtonItems
+                            buttons={buttons}
+                            isOnDark={tone === OrderTone.Dark}
+                            order={order}
                         />
-                        {others.map((link) => (
-                            <OrderLink key={link.title} link={link} />
-                        ))}
                     </Enter>
                 )}
                 <Facts state={state} view={view} />

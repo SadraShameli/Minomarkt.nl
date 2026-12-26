@@ -281,7 +281,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T023, T028, T034
   - **Done when**: scenarios 5 and 6 can be followed in the code
 
-- [ ] **P02-T031** [P] (A) Joining carts at sign-in
+- [x] **P02-T031** [P] (A) Joining carts at sign-in
   - **Files**: `medusa/workflows/cart/join-carts.ts`, `medusa/workflows/cart/join-carts.test.ts`
   - **Lines**: FR-012
   - **Rules**: M5, M9
