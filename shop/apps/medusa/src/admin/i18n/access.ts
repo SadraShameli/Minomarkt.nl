@@ -41,7 +41,7 @@ export const access = {
     },
 };
 
-export const secondStep = {
+export const signInTexts = {
     login: {
         mfa: {
             description: 'Vul de code van 6 cijfers uit je authenticator-app in.',
@@ -49,8 +49,16 @@ export const secondStep = {
             useAuthenticatorPrompt: 'Heb je je authenticator-app bij de hand?',
             useRecoveryCodePrompt: 'Kun je niet meer bij je authenticator-app?',
         },
+        title: 'Welkom bij Minomarkt',
     },
     profile: {
+        edit: {
+            languageHint:
+                'De taal van dit dashboard. De taal van de winkel verandert niet.',
+            usageInsightsHint:
+                'Deel hoe je dit dashboard gebruikt met de makers van Medusa. Lees meer in hun <0>documentatie</0>.',
+        },
+        manageYourProfileDetails: 'Beheer je profielgegevens.',
         mfa: {
             disableChallengeDescription:
                 'Vul de code van 6 cijfers uit je authenticator-app in om tweestapsverificatie uit te schakelen.',

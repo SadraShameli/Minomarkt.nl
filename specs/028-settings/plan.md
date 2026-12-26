@@ -374,10 +374,10 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 | action log | `log [result=] [by=<email>] [order=] [limit=]`: `by` is whose actions, because `person` says who reads | `readLog` |
 | roles | `staff list`, `staff owner email= name=`: this one asks no `person`, because it also makes the first owner | `readStaff`; P03's `make-owner` |
 | jobs | `jobs list`: every job with its times, last run and next turn, as `wp mino schedule list` today. `jobs run name=<job>`: one job once, also while all are stopped; action `job.run`, owner only, needs `confirm`; the log says who, which job and whether it worked | `readJobs` and `runJobOnce` of P04 |
-| search settings | `search settings` | P15, `readSearchList` |
-| ranking | `search ranking` | P15, `count-sales-rank` |
+| search settings | `search settings`: puts settings and synonyms in place at Algolia again, without touching a dish, as `wp mino algolia configure` today | P15, `putSearchSettings`, which shares `putSettings` with `upsertIndex` |
+| ranking | `search ranking`: counts, and sends what changed to the lists | P15, `count-sales-rank` |
 | rebuild and sync | `search rebuild`, `search sync [dish=]` | P15, `refresh-search` |
-| availability | `availability list`, `off`, `on` | P10, `set-availability` |
+| availability | `availability list [<words>]`, `off` and `on`, each with `<words>` or `id=` | P10, `set-availability` |
 | caches | `refresh` | `refresh-site` |
 | Telegram commands and webhook | `telegram status`, `telegram commands`, `telegram connect` | P17, `telegram-setup` |
 | content upgrade | `content:upgrade`, `content:upgrade test`, in the site's container | Payload's migrations and their status |
@@ -390,15 +390,15 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 | legal texts | `content:legal`, in the site's container | Puts the texts of the privacy and cookie page in place when they are not there; the old text stays as a version |
 | points correction | `points correct customer= points= reason= [reference=]` | P21, `correct-points` |
 | expiry and figures | `points expire`, `points figures [days=]` | P21, `expire-points`; P19, `readPointsFigures` |
-| all mails as a test | `mails list`, `mails send to= [only=] [order=]`, `mails export` | P20's file `scripts/shop/mails.ts`. Only to an address of a staff member |
+| all mails as a test | `mails list`, `mails send to= [only=] [order=]`, `mails sms to= [only=]`: one SMS, owner only, `mails export` | P20's file `scripts/shop/mails.ts`. A mail only to an address of a staff member |
 | newsletter signups and template | `newsletter signups [id=] [retry]`, `newsletter template [export]` | P22, `send-signup`, `prepare-template` |
 | stock of choices | `choices stock [order=]` | P10, `check-choice-stock` |
-| orders | `orders today [state=]`, `orders open` | P16, `readBoard`, `findOrders` |
+| orders | `orders today [state=]`, `orders open` | P16, `readBoard` |
 | photos | `content:photos count`, `content:photos make [seconds=]`, in the site's container | Counts photos without a file or alternative text, and asks the site for each size once, so the first visitor does not wait. May be stopped and started again |
-| closing and moving pickup | `pickup close day= [reason=]`, `pickup reopen day=`, `pickup move order= to= [full]` | P02, `close-day`, `reopen-day`, `move-order` |
+| closing and moving pickup | `pickup close day= [reason=]`, `pickup reopen day=`, `pickup move order= to="morgen 17:30" [full]`. A day may be typed as in Telegram | P02, `close-day`, `reopen-day`, `move-order` |
 | preorders | `preorders` | P19, `readPreorders` |
 | print | `print status [order=]`, `print again order=` | P18, `readPrinting`, `print-receipt` |
-| reminders | `reminders customers [order=]`, `reminders staff` | P20, `send-reminders`; P17, job `order-alerts` |
+| reminders | `reminders customers [order=]`, `reminders staff`. With a number also before the last 4 hours and once more, as today, but never for an order that is not open, was placed less than 6 hours before, or for who refused | P20, `send-reminders`; P17, job `order-alerts` |
 | review requests | `reviews request [order=]` | P20, `send-review-requests` |
 | screens as text | `screen <command> [words]` | Any of P17's 33 screens, written as text |
 | Commands that send can also run without sending | The word `test`, for every command that sends or changes | The runner refuses a command file that sends and has no `test` |

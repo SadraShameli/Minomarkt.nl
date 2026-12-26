@@ -3,6 +3,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { PaymentOutcome } from '@minomarkt/shared/values/order';
 
 import { PAYMENTS_MODULE } from '../payments/index.ts';
+import { readRefundedInFull } from '../payments/refunded-in-full.ts';
 import type { PaymentsService } from '../payments/service.ts';
 import { ORDERS_MODULE } from './index.ts';
 import type { OrdersService } from './service.ts';
@@ -60,7 +61,7 @@ export async function findPaidBefore(
     }
     const orderIds = earlier.map((record) => record.order_id);
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
-    const [online, cash] = await Promise.all([
+    const [online, cash, refunded] = await Promise.all([
         payments.listMolliePayments({
             order_id: orderIds,
             outcome: PaymentOutcome.Booked,
@@ -69,10 +70,14 @@ export async function findPaidBefore(
             order_id: orderIds,
             taken_back_at: null,
         }),
+        readRefundedInFull(payments, orderIds),
     ]);
     const paid = new Set([...online, ...cash].map((row) => row.order_id));
     return earlier
-        .filter((record) => paid.has(record.order_id))
+        .filter(
+            ({ order_id: orderId }) =>
+                paid.has(orderId) && !refunded.has(orderId),
+        )
         .map((record) => ({
             orderId: record.order_id,
             number: String(record.visible_number),

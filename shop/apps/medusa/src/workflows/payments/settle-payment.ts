@@ -55,7 +55,6 @@ import {
     closeOneAttempt,
     isOpenAttempt,
     mayStillBePaid,
-    OPEN_ATTEMPTS,
     readAttempts,
     saveAnswerOfMollie,
 } from './attempts.ts';
@@ -73,6 +72,7 @@ import {
 } from './medusa-payments.ts';
 import { returnPayment } from './return-payment.ts';
 import { takeAgain } from './take-again.ts';
+import { isUnpaid } from './unpaid-order.ts';
 
 const BY_THE_SYSTEM = {
     actor: { kind: ActorKind.System },
@@ -92,6 +92,11 @@ interface SettlePlan {
     readonly rows: readonly NewAmountRows[];
     readonly tellsCustomer: boolean;
 }
+
+type AttemptBefore = Pick<
+    AttemptRow,
+    'id' | 'outcome' | 'payment_id' | 'state'
+>;
 
 const OUTCOMES: Partial<Record<PaymentDecision, PaymentOutcome>> = {
     [PaymentDecision.PayBack]: PaymentOutcome.PaidBack,
@@ -176,16 +181,14 @@ const planSettle = createStep(
             attemptCents: attempt.amount_cents,
             payment,
             orderState: record.state,
+            hasSale: ledger.length > 0,
             openCents: money.openCents,
             reversedCents: rowsToSellAgain(ledger).reduce(
                 (sum, { netCents }) => sum + netCents,
                 0,
             ),
         });
-        const isStillOpen = OPEN_ATTEMPTS.includes(payment.status);
-        if (!isStillOpen || attempt.state !== PaymentState.Replaced) {
-            await saveAnswerOfMollie(container, attempt, payment);
-        }
+        await saveAnswerOfMollie(container, attempt, payment);
         const holdEnded =
             record.hold_until === null || record.hold_until <= new Date();
         const plan: SettlePlan = {
@@ -244,29 +247,41 @@ const saveOutcome = createStep(
     ) => {
         const outcome = OUTCOMES[decision];
         if (outcome === undefined) {
-            return new StepResponse<null, string | null>(null, null);
+            return new StepResponse<null, AttemptBefore | null>(null, null);
+        }
+        const payments = container.resolve<PaymentsService>(PAYMENTS_MODULE);
+        const [attempt] = await payments.listMolliePayments(
+            { id: paymentId },
+            { take: 1 },
+        );
+        if (!attempt) {
+            return throwProblem(ProblemCode.NotFound, {});
+        }
+        if (attempt.outcome === outcome) {
+            return new StepResponse<null, AttemptBefore | null>(null, null);
         }
         const session = (await readCollections(container, orderId))
             .flatMap(({ payment_sessions: sessions }) => sessions)
             .find(({ id }) => id === sessionId);
-        await container
-            .resolve<PaymentsService>(PAYMENTS_MODULE)
-            .updateMolliePayments({
-                id: paymentId,
-                outcome,
-                payment_id: session?.payment?.id ?? null,
-            });
-        return new StepResponse<null, string | null>(null, paymentId);
+        await payments.updateMolliePayments({
+            id: paymentId,
+            outcome,
+            payment_id: session?.payment?.id ?? null,
+            state: PaymentState.Paid,
+        });
+        const { id, outcome: before, payment_id, state } = attempt;
+        return new StepResponse<null, AttemptBefore | null>(null, {
+            id,
+            outcome: before,
+            payment_id,
+            state,
+        });
     },
-    async (paymentId, { container }) => {
-        if (paymentId) {
+    async (before, { container }) => {
+        if (before) {
             await container
                 .resolve<PaymentsService>(PAYMENTS_MODULE)
-                .updateMolliePayments({
-                    id: paymentId,
-                    outcome: PaymentOutcome.None,
-                    payment_id: null,
-                });
+                .updateMolliePayments(before);
         }
     },
 );
@@ -555,13 +570,31 @@ export async function settlePayment(
     return decision;
 }
 
+async function isUnfinished(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<boolean> {
+    const { state } = await readRecord(
+        scope.resolve<OrdersService>(ORDERS_MODULE),
+        orderId,
+    );
+    return (
+        isUnpaid(state) ||
+        (state === OrderState.CancelRequested &&
+            (await readLedger(scope, orderId)).length === 0)
+    );
+}
+
 export async function askMollie(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
+    const isWaiting = await isUnfinished(scope, orderId);
     const attempts = (await readAttempts(scope, orderId)).filter(
         (attempt) =>
-            attempt.mollie_id !== null && mayStillBePaid(attempt),
+            attempt.mollie_id !== null &&
+            (mayStillBePaid(attempt) ||
+                (isWaiting && attempt.outcome === PaymentOutcome.Booked)),
     );
     for (const { id } of attempts) {
         await settlePayment(scope, { orderId, paymentId: id });

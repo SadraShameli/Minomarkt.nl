@@ -42,14 +42,10 @@ const PAYMENTS: readonly OrderAction[] = [
     OrderAction.Pay,
 ];
 
-function AgainWithScripts(button: DoneHereProps) {
-    return <OrderAgainButton className="noscript:hidden" {...button} />;
-}
-
 const DONE_HERE: Readonly<
     Partial<Record<OrderAction, ComponentType<DoneHereProps>>>
 > = {
-    [OrderAction.Again]: AgainWithScripts,
+    [OrderAction.Again]: OrderAgainButton,
     [OrderAction.Cancel]: CancelOrder,
     [OrderAction.Change]: ChangeOrder,
     [OrderAction.Withdraw]: WithdrawOrder,

@@ -48,6 +48,7 @@ export function Chart({ block: { bars, title } }: { readonly block: Bars }) {
                             tickLine={false}
                         />
                         <YAxis
+                            allowDecimals={false}
                             stroke="var(--fg-muted)"
                             tickFormatter={written}
                             tickLine={false}

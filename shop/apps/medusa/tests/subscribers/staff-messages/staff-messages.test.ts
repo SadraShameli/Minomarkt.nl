@@ -2,14 +2,17 @@ import type { SubscriberArgs } from '@medusajs/framework';
 import { Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import passwordChanged from '../../../src/subscribers/staff-messages/password-changed.ts';
 import password from '../../../src/subscribers/staff-messages/password.ts';
 import verification from '../../../src/subscribers/staff-messages/verification.ts';
 
 const calls = vi.hoisted(() => ({
     findMember: vi.fn(),
     listAuthIdentities: vi.fn(),
+    listProviderIdentities: vi.fn(),
     maySendPasswordLink: vi.fn(),
     queue: vi.fn(),
+    raise: vi.fn(),
 }));
 
 vi.mock('../../../src/modules/staff/access/staff-person.ts', () => ({
@@ -22,6 +25,9 @@ vi.mock(
     '../../../src/workflows/staff-messages/queue-staff-message.ts',
     () => ({ queueStaffMessage: () => ({ run: calls.queue }) }),
 );
+vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+    raiseAlertAlone: () => ({ run: calls.raise }),
+}));
 
 const services: Readonly<Record<string, unknown>> = {
     [Modules.AUTH]: calls,
@@ -69,6 +75,7 @@ beforeEach(() => {
         email: 'person@example.test',
         id: 'staff_1',
         name: 'Invented Person',
+        role: 'staff',
     });
     calls.maySendPasswordLink.mockResolvedValue(true);
 });
@@ -103,6 +110,62 @@ describe('a forgotten password', () => {
         calls.findMember.mockResolvedValue(null);
         await askPassword('user');
         expect(calls.queue).not.toHaveBeenCalled();
+    });
+});
+
+describe('a new password of a staff member', () => {
+    const CHANGED_AT = '2030-01-09T12:00:00.000Z';
+    const change = () =>
+        send(passwordChanged, 'auth.credentials_updated', {
+            auth_identity_id: 'authid_1',
+            provider: 'emailpass',
+        });
+
+    beforeEach(() => {
+        calls.listProviderIdentities.mockResolvedValue([
+            { id: 'provid_1', updated_at: new Date(CHANGED_AT) },
+        ]);
+    });
+
+    it('is told to the shop, with the same key when it starts twice', async () => {
+        await change();
+        await change();
+        const [first, second] = calls.raise.mock.calls;
+        expect(first).toEqual([
+            {
+                input: {
+                    kind: 'password_changed',
+                    subject: {
+                        event: String(Date.parse(CHANGED_AT)),
+                        id: 'staff_1',
+                        type: 'staff_member',
+                    },
+                    values: {
+                        account: 'staff',
+                        accountId: 'staff_1',
+                        changedAt: CHANGED_AT,
+                        email: 'person@example.test',
+                        name: 'Invented Person',
+                    },
+                },
+            },
+        ]);
+        expect(second).toEqual(first);
+    });
+
+    it('is not told for the owner or a customer', async () => {
+        calls.findMember.mockResolvedValue({
+            email: 'owner@example.test',
+            id: 'staff_owner',
+            name: 'Invented Owner',
+            role: 'owner',
+        });
+        await change();
+        calls.listAuthIdentities.mockResolvedValue([
+            { app_metadata: { customer_id: 'cus_1' } },
+        ]);
+        await change();
+        expect(calls.raise).not.toHaveBeenCalled();
     });
 });
 

@@ -1,15 +1,18 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { type CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { CartSubject } from '@minomarkt/shared/values/order';
 
 import { MessageType, type ScreenMessage } from '~/components/messages';
 import {
+    NO_POINTS,
     removedCouponText,
     removedWelcomeText,
+    shownCode,
 } from '~/components/problem-text/cart';
 import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
 
-import { type CartEvent, WishKind } from './cart-wishes';
+import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
 import { refusalText } from './refusal-text';
 import { CART_ADDRESS } from './waiting-link';
 
@@ -187,22 +190,32 @@ function confirmationOf(
     }
 }
 
-function lostCoupons({ after, before, wish }: CartEvent): ScreenMessage[] {
-    const takenOff = wish.kind === WishKind.RemoveCoupon ? wish.code : null;
+export function lostCoupons(
+    { after, before }: Carts,
+    takenOff: string | null = null,
+): ScreenMessage[] {
     return (after?.changes ?? [])
         .filter(
             ({ name, subject }) =>
                 subject === CartSubject.Coupon &&
                 name !== takenOff &&
-                before?.coupons.some(({ code }) => code === name),
+                (name === POINTS_DISCOUNT ||
+                    before?.coupons.some(({ code }) => code === name)),
         )
         .map(({ name, problem }) => ({
             kind: MessageType.Info,
             stays: true,
             text: isWelcome(before, name)
                 ? removedWelcomeText(problem)
-                : removedCouponText(name.toUpperCase(), problem),
+                : removedCouponText(shownCode(name), problem),
         }));
+}
+
+function refusedWishText(wish: CartWish, problem: ShopProblem): string {
+    return wish.kind === WishKind.SetPoints &&
+        problem.code === ProblemCode.CouponStandsAlone
+        ? NO_POINTS
+        : refusalText(problem);
 }
 
 export function messagesOf(
@@ -216,7 +229,10 @@ export function messagesOf(
                 ...confirmationOf(event, facts),
                 ...welcomeArrived(event, facts),
             ],
-            standing: lostCoupons(event),
+            standing: lostCoupons(
+                event,
+                wish.kind === WishKind.RemoveCoupon ? wish.code : null,
+            ),
         };
     }
     const isShownAtField =
@@ -226,6 +242,6 @@ export function messagesOf(
         confirmations: [],
         standing: isShownAtField
             ? []
-            : [{ kind: MessageType.Error, text: refusalText(problem) }],
+            : [{ kind: MessageType.Error, text: refusedWishText(wish, problem) }],
     };
 }

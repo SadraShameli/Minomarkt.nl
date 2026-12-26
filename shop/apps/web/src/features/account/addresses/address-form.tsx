@@ -24,6 +24,7 @@ import {
 
 import { AccountPart, PartTitle } from '../account-part';
 import { keepDraft, takeDraft } from '../form-draft';
+import { NativeCheckbox } from '../frame/native-checkbox';
 import { accountAddress, AccountSection } from '../frame/sections';
 import {
     type AddressFormState,
@@ -31,7 +32,7 @@ import {
     submitAddressWithoutScripts,
 } from './actions';
 import { AddressFields } from './address-fields';
-import { AddressResult } from './answers';
+import { ADDRESS_SAVED, AddressResult } from './answers';
 import { expectFocus, FocusOpenedTitle } from './opened-title';
 import {
     AddressEntry,
@@ -108,7 +109,7 @@ export function AddressForm({ address, owner }: AddressFormProps) {
             onDone: () => {
                 showMessage({
                     kind: MessageType.Success,
-                    text: 'Adres opgeslagen.',
+                    text: ADDRESS_SAVED,
                 });
                 expectFocus();
                 router.push(ADDRESSES, { scroll: false });
@@ -175,14 +176,26 @@ export function AddressForm({ address, owner }: AddressFormProps) {
                             names={NAMES}
                             requiredNames={REQUIRED}
                         />
+                        <NativeCheckbox
+                            isChecked={
+                                form.formState.defaultValues
+                                    ?.is_default_shipping ?? false
+                            }
+                            name="is_default_shipping"
+                        >
+                            Gebruik als standaardadres
+                        </NativeCheckbox>
                         <Controller
                             control={form.control}
                             name="is_default_shipping"
-                            render={({ field: { name, onChange, value } }) => (
-                                <Field orientation="horizontal" width="wide">
+                            render={({ field: { onChange, value } }) => (
+                                <Field
+                                    className="noscript:hidden"
+                                    orientation="horizontal"
+                                    width="wide"
+                                >
                                     <Checkbox
                                         checked={value}
-                                        name={name}
                                         onCheckedChange={onChange}
                                     />
                                     <FieldLabel>

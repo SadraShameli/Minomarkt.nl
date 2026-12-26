@@ -197,7 +197,7 @@ async function writeRequest(
         },
         context,
     );
-    return showRequest(request);
+    return showRequest({ ...request, created_at: sentAt });
 }
 
 export async function saveRequest(

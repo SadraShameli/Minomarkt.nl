@@ -39,6 +39,46 @@ test('a preview is for the owner only and stays out of Google', async ({
     }
 });
 
+test('the owner sees a draft question as visitors will see it', async ({
+    content,
+    newVisitor,
+}) => {
+    const question = ownName('Nog een vraag');
+    const { id } = await content.make('questions', {
+        _status: 'draft',
+        question,
+    });
+    await content.open(`/collections/questions/${id}`);
+    const { page } = content;
+    await page.locator('#field-question').waitFor();
+    const address = siteAddress(`/voorbeeld/questions/${id}/`);
+    expect((await page.goto(address))?.status()).toBe(200);
+    const visitor = await newVisitor();
+    expect((await visitor.goto(address))?.status()).toBe(404);
+});
+
+test('a changed menu shows in its preview only, until it is published', async ({
+    content,
+    newVisitor,
+}) => {
+    const menu = await content.find('menus', 'place', 'footer');
+    const text = ownName('Nieuwe link');
+    const saved = await content.ask('PATCH', `/menus/${menu.id}?draft=true`, {
+        _status: 'draft',
+        items: [
+            ...(menu.items as object[]),
+            { kind: 'own_address', text, url: '/contact/' },
+        ],
+    });
+    expect(saved.status(), await saved.text()).toBe(200);
+    const { page } = content;
+    await page.goto(siteAddress(`/voorbeeld/menus/${menu.id}/`));
+    await expect(page.getByRole('link', { name: text })).toHaveCount(1);
+    const visitor = await newVisitor();
+    await visitor.goto(siteAddress('/'));
+    await expect(visitor.getByRole('link', { name: text })).toHaveCount(0);
+});
+
 test('a dish preview with a wrong code opens nothing', async ({ page }) => {
     for (const question of [
         '',

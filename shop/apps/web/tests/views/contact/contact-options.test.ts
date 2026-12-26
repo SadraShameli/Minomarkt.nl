@@ -18,10 +18,10 @@ const COMPANY = {
         street: 'Voorbeeldstraat 1',
     },
     email: 'winkel@example.test',
-    phone: '0201234567',
+    phone: '0200001234',
     socials: [{ icon: 'whatsapp', name: 'WhatsApp', url: CHAT }] as const,
 };
-const CALL = { title: 'Even bellen', url: 'tel:0201234567' };
+const CALL = { title: 'Even bellen', url: 'tel:0200001234' };
 const WRITE = { title: 'Stuur een bericht', url: '#bericht' };
 
 type Company = Parameters<typeof contactOptions>[0];
@@ -48,7 +48,7 @@ describe('contactOptions', () => {
                 opensNewTab,
             ]),
         ).toEqual([
-            ['Bel ons', 'tel:0201234567', false],
+            ['Bel ons', 'tel:0200001234', false],
             ['WhatsApp', CHAT, true],
             ['E-mail', 'mailto:winkel@example.test', false],
             ['Route', ROUTE, true],

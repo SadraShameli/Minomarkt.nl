@@ -47,9 +47,11 @@ scope.register(
 async function countingCodes(
     codes: readonly string[],
     rememberedWelcome = true,
+    notes: Partial<typeof NEW_NOTES> = {},
 ): Promise<string[]> {
     const cart = cartWith([rowOf('grill')], {
-        notes: { ...NEW_NOTES, rememberedWelcome },
+        customer: { email: null, id: 'cus_1' },
+        notes: { ...NEW_NOTES, rememberedWelcome, ...notes },
     });
     const checked = await checkWithRemembered(scope, cart, codes);
     return checked.flatMap(({ code, problem }) =>
@@ -73,6 +75,22 @@ describe('the remembered welcome offer', () => {
         await expect(countingCodes(['WELKOM', 'EIGEN'])).resolves.toEqual([
             'EIGEN',
         ]);
+    });
+
+    it('counts as any other coupon once it is on the cart', async () => {
+        const discountOrder = ['WELKOM'];
+        await expect(
+            countingCodes(['EIGEN'], true, { discountOrder }),
+        ).resolves.toEqual(['EIGEN', 'WELKOM']);
+        await expect(
+            countingCodes([], true, { discountOrder, pointsWanted: 100 }),
+        ).resolves.toEqual(['WELKOM']);
+    });
+
+    it('does not come by itself next to points', async () => {
+        await expect(
+            countingCodes([], true, { pointsWanted: 100 }),
+        ).resolves.toEqual([]);
     });
 
     it('comes back when the own coupon does not count', async () => {

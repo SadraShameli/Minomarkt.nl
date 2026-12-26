@@ -133,6 +133,7 @@ async function linesOf(
         newPackages,
         orderId,
         payDifference,
+        previewKey: change.previewKey,
     });
     if (preview.key !== change.previewKey) {
         return refuseNow(scope, orderId, ProblemCode.ChangedMeanwhile);

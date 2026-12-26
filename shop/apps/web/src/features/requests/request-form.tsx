@@ -33,6 +33,7 @@ export function RequestForm({
     title,
 }: RequestFormProps) {
     const id = useId();
+    const anchor = `formulier-${form}`;
     const {
         control,
         errorOf,
@@ -45,11 +46,11 @@ export function RequestForm({
         submit,
         submitAction,
         trap,
-    } = useRequestForm({ form, start, title });
+    } = useRequestForm({ anchor, form, start, title });
 
     if (outcome?.kind === Outcome.Sent || outcome?.kind === Outcome.Waiting) {
         return (
-            <RequestCard>
+            <RequestCard anchor={anchor}>
                 <RequestThanks
                     form={form}
                     isWaiting={outcome.kind === Outcome.Waiting}
@@ -59,7 +60,7 @@ export function RequestForm({
     }
 
     return (
-        <RequestCard>
+        <RequestCard anchor={anchor}>
             <form
                 action={submitAction}
                 aria-busy={isSending}
@@ -134,9 +135,18 @@ export function RequestForm({
     );
 }
 
-function RequestCard({ children }: { readonly children: ReactNode }) {
+function RequestCard({
+    anchor,
+    children,
+}: {
+    readonly anchor: string;
+    readonly children: ReactNode;
+}) {
     return (
-        <Card className="block rounded-[28px] bg-white px-4 py-5 text-primary-950 ring-0 desktop:rounded-[36px] desktop:p-9">
+        <Card
+            className="block rounded-[28px] bg-white px-4 py-5 text-primary-950 ring-0 desktop:rounded-[36px] desktop:p-9"
+            id={anchor}
+        >
             {children}
         </Card>
     );

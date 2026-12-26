@@ -14,12 +14,13 @@ const SETTINGS: PressSettings = {
     readyEvent: PRESSES_READY,
 };
 
-export function EarlyPresses() {
+export function EarlyPresses({ nonce }: { nonce?: string }) {
     return (
         <script
             dangerouslySetInnerHTML={{
                 __html: `(${keepPresses.toString()})(${JSON.stringify(SETTINGS)})`,
             }}
+            nonce={nonce}
         />
     );
 }

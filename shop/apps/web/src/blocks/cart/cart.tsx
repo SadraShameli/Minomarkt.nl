@@ -5,10 +5,12 @@ import * as z from 'zod';
 
 import { shownPackages } from '~/blocks/bundle/bundle';
 import { shownDishes } from '~/blocks/product-selection/product-selection';
+import { PassedMessages } from '~/components/messages/passed-messages';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { CartScreen } from '~/features/cart/page/cart-screen';
+import { readToldCoupons } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { PackageRow } from '~/features/menu';
 import { readPage, readPageLinks } from '~/server/content';
@@ -50,13 +52,14 @@ async function readFavourites(): Promise<DishCard[]> {
 export async function Cart({ block, page, searchParams }: BlockProps) {
     const { showsExtras, text, title } = Values.parse(block);
     const { blocks } = page;
-    const [favourites, links, loaded, menu, settings, trail] =
+    const [favourites, links, loaded, menu, settings, told, trail] =
         await Promise.all([
             readFavourites(),
             readPageLinks(),
             loadCart(),
             readMenu(),
             readSettings(),
+            readToldCoupons(),
             readPageBreadcrumb(page).then(trailOf),
         ]);
     const addressOf = (link: PageLink): string =>
@@ -74,43 +77,47 @@ export async function Cart({ block, page, searchParams }: BlockProps) {
     const rest = otherBlocks(blocks, [block, packages]);
 
     return (
-        <Panels>
-            <CartScreen
-                contactAddress={addressOf(PageLink.Contact)}
-                depositMode={ordering?.depositMode ?? DepositMode.Off}
-                favourites={favourites}
-                introduction={text}
-                loaded={loaded}
-                orderUrl={addressOf(PageLink.Order)}
-                reopensAt={ordering?.reopensAt ?? null}
-                showsExtras={showsExtras}
-                showsPickupNote={ordering?.showPickupNote ?? false}
-                title={title || 'Winkelmandje'}
-                trail={trail}
-            />
-            {!isProblem(menu) && offered.length > 0 && (
-                <Panel tone={PanelTone.White}>
-                    <PackageRow
-                        dishes={menu.dishes}
-                        link={{
-                            title: 'Bekijk alle pakketten',
-                            url: '/pakketten/',
-                        }}
-                        packages={offered}
-                        title={chosen?.title || 'Bekijk onze pakketten'}
-                    />
-                </Panel>
-            )}
-            {rest.length > 0 && (
-                <Panel className="not-has-[[data-slot=block]:not(:empty)]:hidden">
-                    <Blocks
-                        blocks={rest}
-                        className="desktop:gap-[88px]"
-                        page={page}
-                        searchParams={searchParams}
-                    />
-                </Panel>
-            )}
-        </Panels>
+        <>
+            <Panels>
+                <CartScreen
+                    contactAddress={addressOf(PageLink.Contact)}
+                    depositMode={ordering?.depositMode ?? DepositMode.Off}
+                    favourites={favourites}
+                    introduction={text}
+                    loaded={loaded}
+                    orderUrl={addressOf(PageLink.Order)}
+                    reopensAt={ordering?.reopensAt ?? null}
+                    showsExtras={showsExtras}
+                    showsPickupNote={ordering?.showPickupNote ?? false}
+                    title={title || 'Winkelmandje'}
+                    toldCoupons={told}
+                    trail={trail}
+                />
+                {!isProblem(menu) && offered.length > 0 && (
+                    <Panel tone={PanelTone.White}>
+                        <PackageRow
+                            dishes={menu.dishes}
+                            link={{
+                                title: 'Bekijk alle pakketten',
+                                url: '/pakketten/',
+                            }}
+                            packages={offered}
+                            title={chosen?.title || 'Bekijk onze pakketten'}
+                        />
+                    </Panel>
+                )}
+                {rest.length > 0 && (
+                    <Panel className="not-has-[[data-slot=block]:not(:empty)]:hidden">
+                        <Blocks
+                            blocks={rest}
+                            className="desktop:gap-[88px]"
+                            page={page}
+                            searchParams={searchParams}
+                        />
+                    </Panel>
+                )}
+            </Panels>
+            <PassedMessages />
+        </>
     );
 }

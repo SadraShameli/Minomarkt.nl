@@ -11,6 +11,7 @@ The file has one default export, made with `defineOutsideCopy` of `lib/outside-c
 | `waits` | The time before each next try. The last one repeats |
 | `maximumAge` | How long it may keep failing, counted from the first failure (`failing_since`). `null`: no end |
 | `findMissing(since, scope)` | Optional. The subjects since that moment that should have a row, never from before the switch. Doubles and subjects that have a row are passed over |
+| `late: { after, tell(scope, subject) }` | Optional. Runs once, at the first failure that comes this long after the first one. Trying goes on |
 | `whenClosed(scope, subject)` | Optional. Runs when a subject is given up |
 
 A subscriber sends through the same file, with `sendOutsideCopy(scope, sender, subject)`. `send` must be safe to run twice.

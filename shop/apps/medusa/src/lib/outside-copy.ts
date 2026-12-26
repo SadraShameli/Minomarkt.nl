@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import type { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
-import { add, type Duration } from 'date-fns';
+import { add, type Duration, sub } from 'date-fns';
 
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { OutsideCopy } from '../modules/system/models/outside-copy.ts';
@@ -36,6 +36,10 @@ export type OutsideSender = {
         scope: MedusaContainer,
     ) => Promise<readonly string[]>;
     whenClosed?: (scope: MedusaContainer, subject: string) => Promise<void>;
+    late?: {
+        after: Duration;
+        tell: (scope: MedusaContainer, subject: string) => Promise<void>;
+    };
 };
 
 export const SendResult = {
@@ -149,6 +153,23 @@ function waitAfter(waits: OutsideSender['waits'], attempt: number): Duration {
     return waits[Math.min(attempt, waits.length) - 1] ?? waits[0];
 }
 
+function becomesLate(
+    { late, waits }: OutsideSender,
+    row: OutsideCopyRow | null,
+    failingSince: Date,
+    now: Date,
+): boolean {
+    if (late === undefined || !row?.next_attempt_at) {
+        return false;
+    }
+    const lateFrom = add(failingSince, late.after);
+    const lastFailure = sub(
+        row.next_attempt_at,
+        waitAfter(waits, row.attempts),
+    );
+    return now >= lateFrom && lastFailure < lateFrom;
+}
+
 export async function noteFailed(
     scope: MedusaContainer,
     sender: OutsideSender,
@@ -169,6 +190,8 @@ export async function noteFailed(
         nextAttempt > add(failingSince, sender.maximumAge);
     if (isClosed) {
         await sender.whenClosed?.(scope, subject);
+    } else if (becomesLate(sender, row, failingSince, now)) {
+        await sender.late?.tell(scope, subject);
     }
     await saveRow(scope, copy, row, {
         attempts,

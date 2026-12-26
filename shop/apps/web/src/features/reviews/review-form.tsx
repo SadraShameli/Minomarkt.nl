@@ -125,7 +125,7 @@ function StarChoice({
 function TextField({ error, id, label, ...input }: TextFieldProps) {
     return (
         <Field data-invalid={error !== undefined}>
-            <FieldLabel htmlFor={id}>
+            <FieldLabel>
                 {label} <span aria-hidden>*</span>
             </FieldLabel>
             <Input
@@ -284,7 +284,7 @@ export function ReviewForm({
                     )}
                 />
                 <Field data-invalid={errors.text !== undefined}>
-                    <FieldLabel htmlFor="review-text">
+                    <FieldLabel>
                         Wat vond je ervan? <span aria-hidden>*</span>
                     </FieldLabel>
                     <Textarea

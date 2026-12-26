@@ -49,8 +49,8 @@ export function inviteMessage(
     return {
         key: `account:${MessageKind.StaffInvite}:${invite.id}:${expiresAt}`,
         kind: MessageKind.StaffInvite,
+        receiver: email,
         subject: { id, type: 'staff_member' },
-        to: { email },
         values: {
             address: inviteAddress(invite.token),
             expiresAt,

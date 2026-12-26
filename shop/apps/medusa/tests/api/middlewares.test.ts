@@ -57,6 +57,9 @@ const doubles = vi.hoisted(() => ({
 
 vi.mock('@sentry/bun', () => ({
     captureException: doubles.captureException,
+    getIsolationScope: () => null,
+    setUser: vi.fn(),
+    withIsolationScope: (work: () => unknown) => work(),
 }));
 
 vi.mock('@medusajs/framework/http', async (load) => ({
@@ -491,5 +494,25 @@ describe('the size and the raw text of a body', () => {
                 methods: ['POST'],
             },
         ]);
+    });
+});
+
+describe('a refused sign-in', () => {
+    it.each([
+        [
+            MedusaError.Types.UNAUTHORIZED,
+            'Invalid email or password',
+            'E-mailadres of wachtwoord klopt niet.',
+        ],
+        [
+            MedusaError.Types.NOT_ALLOWED,
+            'Invalid MFA challenge code',
+            'Deze code klopt niet.',
+        ],
+    ])('of kind %s is told in Dutch', (type, text, dutch) => {
+        const { response } = answerTo(new MedusaError(type, text));
+        expect(response.json).toHaveBeenCalledWith(
+            expect.objectContaining({ message: dutch }),
+        );
     });
 });

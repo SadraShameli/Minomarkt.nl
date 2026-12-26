@@ -222,6 +222,96 @@ describe('a private address', () => {
     });
 });
 
+const NO_COOKIES = "script-src 'self' 'nonce-N' https://js.mollie.com https://*.googletagmanager.com https://*.clarity.ms; frame-src 'self' https://js.mollie.com https://*.googletagmanager.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'";
+const ONLY_MOLLIE = "script-src 'self' 'nonce-N' https://js.mollie.com; frame-src 'self' https://js.mollie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'";
+
+async function askPolicy(path: string, cookie = '') {
+    const response = await ask(path, {
+        headers: { ...FROM_OUTSIDE, cookie, 'x-nonce': 'made-up' },
+        protocol: 'http',
+    });
+    const policy = response.headers.get('content-security-policy');
+    const nonce = /'nonce-([^']+)'/.exec(policy ?? '')?.[1] ?? '';
+    return {
+        nonce,
+        policy: policy?.replace(`'nonce-${nonce}'`, "'nonce-N'") ?? null,
+        response,
+        whole: policy,
+    };
+}
+
+describe('which scripts may run', () => {
+    it('is written on the checkout and given to the page', async () => {
+        const { nonce, policy, response, whole } =
+            await askPolicy('/afrekenen/');
+        expect(policy).toBe(NO_COOKIES);
+        expect(nonce).toHaveLength(48);
+        expect(passedOn(response, 'x-nonce')).toBe(nonce);
+        expect(passedOn(response, 'content-security-policy')).toBe(whole);
+        expect((await askPolicy('/afrekenen/')).nonce).not.toBe(nonce);
+    });
+
+    it.each([
+        ['1', ONLY_MOLLIE],
+        ['1.statistics', NO_COOKIES],
+    ])('follows the cookie choice %s', async (choice, wanted) => {
+        const { policy } = await askPolicy(
+            '/afrekenen/',
+            `mino_consent=${choice}`,
+        );
+        expect(policy).toBe(wanted);
+    });
+
+    it('lets ads in only after a yes to marketing', async () => {
+        const withAds = await askPolicy(
+            '/afrekenen/',
+            'mino_consent=1.marketing',
+        );
+        expect(withAds.policy).toContain('https://www.googleadservices.com');
+        expect(withAds.policy).toContain('https://td.doubleclick.net');
+        expect(withAds.policy).not.toContain('clarity');
+        expect(NO_COOKIES).not.toContain('doubleclick');
+    });
+
+    it.each(['/afrekenen/order-pay/1042/', '/afrekenen/order-pay/1042/?key=a'])(
+        'measures nothing on the private pay page %s',
+        async (path) => {
+            const { policy } = await askPolicy(
+                path,
+                'mino_consent=1.statistics.marketing',
+            );
+            expect(policy).toBe(ONLY_MOLLIE);
+        },
+    );
+
+    it.each([
+        '/',
+        '/menu/',
+        '/product/pizza/',
+        '/account/',
+        '/afrekenen/order-received/1042/',
+        '/admin',
+    ])('stays free of a nonce at %s, so caching goes on', async (path) => {
+        const { policy, response } = await askPolicy(path);
+        expect(policy).toBeNull();
+        expect(namesPassedOn(response)).not.toContain('x-nonce');
+    });
+
+    it('stands next to asking for https', async () => {
+        const { headers } = await ask('/afrekenen/');
+        expect(headers.get('content-security-policy')).toMatch(
+            /^script-src .*; upgrade-insecure-requests$/,
+        );
+    });
+
+    it('allows eval only while developing', async () => {
+        vi.stubEnv('NODE_ENV', 'development');
+        expect((await askPolicy('/afrekenen/')).policy).toContain(
+            "'unsafe-eval'",
+        );
+    });
+});
+
 describe('the internal addresses', () => {
     it.each([
         '/internal',

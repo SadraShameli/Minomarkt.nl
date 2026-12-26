@@ -14,6 +14,7 @@ import { NewsletterForm } from '~/features/requests';
 import { HeaderSearch } from '~/features/search/header-search';
 
 type Piece = ComponentType | null;
+type PieceWithScript = ComponentType<{ nonce?: string }> | null;
 type Provider = ComponentType<{ children: ReactNode }>;
 
 export interface MenuSection {
@@ -26,8 +27,8 @@ type ReadMenuSections = () => Promise<readonly MenuSection[]>;
 interface Slots {
     readonly account: Piece;
     readonly cartCount: Piece;
-    readonly consent: Piece;
-    readonly early: Piece;
+    readonly consent: PieceWithScript;
+    readonly early: PieceWithScript;
     readonly menuSections: null | ReadMenuSections;
     readonly messagesFromCart: Piece;
     readonly newsletterForm: Piece;

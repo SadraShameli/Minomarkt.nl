@@ -30,7 +30,7 @@ import type { PeopleService } from '../../modules/people/service.ts';
 import { logAction } from '../access/log-action.ts';
 import { refuseField } from './product-fields.ts';
 import { readStoredTerm, readTermUse } from './read/read-terms.ts';
-import { dishesWithTerm } from './save-term.ts';
+import { dishesWithTerms } from './save-term.ts';
 import {
     asStaff,
     type CatalogueAct,
@@ -87,7 +87,7 @@ const planJoin = createStep(
             },
         ] as const;
         const dishIds = idsOf(goneId, 'dishes');
-        const touchedIds = await dishesWithTerm(container, goneId);
+        const touchedIds = await dishesWithTerms(container, [goneId]);
         return new StepResponse({
             added: parts.flatMap(({ has, ids, module }) =>
                 ids

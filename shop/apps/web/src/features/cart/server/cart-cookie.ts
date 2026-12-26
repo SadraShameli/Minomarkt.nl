@@ -3,6 +3,7 @@ import 'server-only';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { cookies } from 'next/headers';
+import * as z from 'zod';
 
 import { readCartDays } from '~/server/cart-days';
 import { readSession } from '~/server/session';
@@ -24,6 +25,11 @@ const CART = {
     sameSite: 'lax',
     secure: true,
 } as const;
+
+const TOLD = { ...CART, name: '__Host-mino_told_coupons' } as const;
+const SECONDS_OF_VISIT = 1800;
+
+const Codes = z.array(z.string());
 
 const COUNT = { ...CART, httpOnly: false, name: COUNT_COOKIE } as const;
 
@@ -67,4 +73,25 @@ export async function forgetCart(): Promise<void> {
     const store = await cookies();
     store.set({ ...CART, maxAge: 0, value: '' });
     store.set({ ...COUNT, maxAge: 0, value: '' });
+}
+
+export async function keepToldCoupons(
+    codes: readonly string[],
+): Promise<void> {
+    const store = await cookies();
+    store.set({
+        ...TOLD,
+        maxAge: SECONDS_OF_VISIT,
+        value: JSON.stringify(codes),
+    });
+}
+
+export async function readToldCoupons(): Promise<readonly string[]> {
+    const store = await cookies();
+    try {
+        const codes: unknown = JSON.parse(store.get(TOLD.name)?.value ?? '[]');
+        return Codes.safeParse(codes).data ?? [];
+    } catch {
+        return [];
+    }
 }

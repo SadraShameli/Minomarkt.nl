@@ -88,8 +88,8 @@ export async function inputFor(
     };
 }
 
-export async function place(scope: MedusaContainer, input: OrderCartInput) {
-    return (await placeOrder(scope).run({ input })).result;
+export function place(scope: MedusaContainer, input: OrderCartInput) {
+    return placeOrder(scope, input);
 }
 
 export async function fillTime(

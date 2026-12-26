@@ -69,7 +69,6 @@ beforeEach(() => {
         ['gluten', 'milk'].map((id, position) => ({
             address: id,
             description: null,
-            drawing: null,
             id,
             kind: TermKind.Allergen,
             name: id,

@@ -167,7 +167,7 @@ async function fillGlobal(
     }
     await payload.updateGlobal({
         context: NO_REFRESH,
-        data: filled.values,
+        data: { ...filled.values, _status: 'published' },
         depth: 0,
         slug,
         user: OWNER,

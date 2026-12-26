@@ -3,7 +3,8 @@ import { z } from 'zod';
 const MOST_FAULTS = 5;
 const UNKNOWN = 'Unknown error';
 const NAME = /^[A-Za-z]\w{0,59}$/;
-const MARK = /^\w{2,40}$/;
+const MARK = /^(?:shop:)?\w{2,40}$/;
+const PROBLEM_FILE = 'src/lib/problem.ts';
 const OWN_FILE = /(?:apps|packages)\/([^\s()]+\.[jt]sx?:\d+)/;
 
 const mark = z.string().regex(MARK).optional().catch(undefined);
@@ -21,7 +22,10 @@ function placeOf(stack: string): string {
     const place = stack
         .split('\n')
         .filter((line) => /^\s*at\s/.test(line))
-        .filter((line) => !line.includes('node_modules'))
+        .filter(
+            (line) =>
+                !line.includes('node_modules') && !line.includes(PROBLEM_FILE),
+        )
         .map((line) => OWN_FILE.exec(line)?.[1])
         .find((found) => found !== undefined);
     return place === undefined ? '' : ` at ${place}`;

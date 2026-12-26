@@ -102,12 +102,19 @@ export function rowsOfChargeback(
     };
 }
 
-async function planBooking(scope: MedusaContainer, chargebackId: string) {
+async function planBooking(
+    scope: MedusaContainer,
+    { chargebackId, reversedOn }: BookChargebackInput,
+) {
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
-    const [chargeback] = await payments.listChargebacks(
+    const [stored] = await payments.listChargebacks(
         { id: chargebackId },
         { take: 1 },
     );
+    const chargeback = stored && {
+        ...stored,
+        reversed_on: reversedOn ?? stored.reversed_on,
+    };
     const [payment] = chargeback
         ? await payments.listMolliePayments(
               { id: chargeback.mollie_payment_id },
@@ -118,12 +125,12 @@ async function planBooking(scope: MedusaContainer, chargebackId: string) {
         return throwProblem(ProblemCode.NotFound, {});
     }
     const orderId = payment.order_id;
-    const [record, lines, stored] = await Promise.all([
+    const [record, lines, booked] = await Promise.all([
         readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
         readLines(scope, orderId),
         readRows(scope, orderId),
     ]);
-    const rows = rowsOfChargeback(chargeback, orderId, lines, stored);
+    const rows = rowsOfChargeback(chargeback, orderId, lines, booked);
     const alert: OrderAlert = {
         kind: AlertKind.Chargeback,
         subject: {
@@ -151,8 +158,31 @@ async function planBooking(scope: MedusaContainer, chargebackId: string) {
 
 const planChargebackBooking = createStep(
     'plan-chargeback-booking',
-    async ({ chargebackId }: BookChargebackInput, { container }) =>
-        new StepResponse(await planBooking(container, chargebackId)),
+    async (input: BookChargebackInput, { container }) =>
+        new StepResponse(await planBooking(container, input)),
+);
+
+const saveReversal = createStep(
+    'save-reversal-of-chargeback',
+    async (
+        { chargebackId, reversedOn }: BookChargebackInput,
+        { container },
+    ) => {
+        if (reversedOn === null) {
+            return new StepResponse<null, string | null>(null, null);
+        }
+        await container
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .updateChargebacks({ id: chargebackId, reversed_on: reversedOn });
+        return new StepResponse<null, string | null>(null, chargebackId);
+    },
+    async (chargebackId, { container }) => {
+        if (chargebackId) {
+            await container
+                .resolve<PaymentsService>(PAYMENTS_MODULE)
+                .updateChargebacks({ id: chargebackId, reversed_on: null });
+        }
+    },
 );
 
 export const bookChargeback = createWorkflow(
@@ -165,6 +195,7 @@ export const bookChargeback = createWorkflow(
             data: { orderId: planned.orderId },
         });
         writeAmountRows([planned.rows]);
+        saveReversal(input);
         return new WorkflowResponse(planned.orderId);
     },
 );

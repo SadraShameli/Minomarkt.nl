@@ -15,16 +15,23 @@ import {
     ContainerRegistrationKeys,
     MedusaError,
 } from '@medusajs/framework/utils';
+import { sendsPersonalData } from '@minomarkt/observing/sentry';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/bun';
+import {
+    captureException,
+    getIsolationScope,
+    setUser,
+    withIsolationScope,
+} from '@sentry/bun';
 
 import { readProblem, throwProblem } from '../lib/problem.ts';
 import { throwUnauthorized } from '../lib/session.ts';
 import {
     readCustomer,
     requireCustomer,
+    type SignedInCustomer,
 } from '../modules/people/access/require-customer.ts';
 import {
     actorOf,
@@ -64,6 +71,18 @@ const UNAVAILABLE_TEXT =
 
 const REFUSED = 400;
 
+const DUTCH_OF_MEDUSA: Readonly<Record<string, string>> = {
+    'Invalid MFA challenge code': 'Deze code klopt niet.',
+    'Invalid MFA verification code': 'Deze code klopt niet.',
+    'Invalid email or password': 'E-mailadres of wachtwoord klopt niet.',
+    'MFA challenge has expired':
+        'Dit duurde te lang. Ga terug en log opnieuw in.',
+    'MFA challenge has too many failed attempts':
+        'Te vaak een verkeerde code. Ga terug en log opnieuw in.',
+    'Too many failed MFA attempts. Try again later.':
+        'Te vaak een verkeerde code. Probeer het later opnieuw.',
+};
+
 const STATUS_OF: Readonly<Partial<Record<ProblemCode, number>>> = {
     [ProblemCode.AlreadyDone]: 409,
     [ProblemCode.Busy]: 409,
@@ -78,6 +97,8 @@ const STATUS_OF: Readonly<Partial<Record<ProblemCode, number>>> = {
     [ProblemCode.WrongPassword]: 401,
 };
 
+const SHARED_SCOPE = getIsolationScope();
+
 type Call = MedusaRequest & { auth_context?: AuthContext };
 
 interface Visit {
@@ -85,8 +106,7 @@ interface Visit {
     readonly rule: Rule | null;
 }
 
-interface Caller {
-    readonly customerId?: string;
+interface Caller extends Partial<SignedInCustomer> {
     readonly person?: StaffPerson;
 }
 
@@ -336,6 +356,13 @@ async function logIfView(
     });
 }
 
+function nameInReports({ customerId, email, person }: Caller): void {
+    const id = person?.id ?? customerId;
+    if (id !== undefined && sendsPersonalData()) {
+        setUser({ email: person?.email ?? email ?? undefined, id });
+    }
+}
+
 async function mayPass(
     request: Call,
     response: MedusaResponse,
@@ -351,12 +378,9 @@ async function mayPass(
         response.sendStatus(404);
         return false;
     }
-    const { customerId, person } = await readCaller(
-        request,
-        response,
-        address,
-        rule,
-    );
+    const caller = await readCaller(request, response, address, rule);
+    nameInReports(caller);
+    const { customerId, person } = caller;
     const isWithinLimits = await applyLimits({
         customerId,
         request,
@@ -370,7 +394,7 @@ async function mayPass(
     return isWithinLimits;
 }
 
-export async function guard(
+async function passOn(
     request: Call,
     response: MedusaResponse,
     next: MedusaNextFunction,
@@ -391,12 +415,31 @@ export async function guard(
     }
 }
 
+export function guard(
+    request: Call,
+    response: MedusaResponse,
+    next: MedusaNextFunction,
+): Promise<void> {
+    const isShared = getIsolationScope() === SHARED_SCOPE;
+    const work = () => passOn(request, response, next);
+    return isShared ? withIsolationScope(work) : work();
+}
+
 export function bodyRoutes(rules: readonly Rule[]): MiddlewareRoute[] {
     return rules.flatMap(({ address, body, method }) =>
         body === undefined
             ? []
             : [{ bodyParser: body, matcher: address, methods: [method] }],
     );
+}
+
+function inDutch(error: unknown): unknown {
+    const text = MedusaError.isMedusaError(error)
+        ? DUTCH_OF_MEDUSA[error.message]
+        : undefined;
+    return MedusaError.isMedusaError(error) && text !== undefined
+        ? new MedusaError(error.type, text)
+        : error;
 }
 
 const answerOtherErrors = errorHandler();
@@ -413,7 +456,7 @@ export function answerError(
     }
     const problem = readProblem(error);
     if (problem === null) {
-        return answerOtherErrors(error, request, response, next);
+        return answerOtherErrors(inDutch(error), request, response, next);
     }
     response.status(STATUS_OF[problem.code] ?? REFUSED).json(problem);
 }

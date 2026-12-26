@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AlgoliaOptions } from '../../../src/modules/algolia/service.ts';
+import { AlgoliaOptions } from '../../../src/modules/algolia/put-settings.ts';
 import { COMPOUNDS } from '../../../src/workflows/search/compounds.ts';
 import {
     ALGOLIA_OPTIONS,

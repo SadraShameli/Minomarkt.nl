@@ -6,7 +6,7 @@
 
 ## Open
 
-**Line 382, "Stuur PII mee".** The owner can switch it on, and nothing changes. The filter in `packages/observing/src/clean.ts` keeps the number and email address of a user, but no program ever tells Sentry who the user is: `setUser` stands nowhere in `apps/` or `packages/`. Missing: in the request of a signed-in customer or staff member, when the setting is on, `setUser({ id, email })` on Sentry's scope of that one request, in Medusa (`api/middlewares.ts` of P03, after the account is known) and with a test that the next request has no user. The browser stays without it, as today: `start-browser.ts` always sends off.
+Nothing. Line 382, "Stuur PII mee", was open at `214f25f7` and is built since: while the setting is on, the number and email address of the signed-in customer or staff member go with the error reports of that one request, never with speed measurements. The browser stays without it: `start-browser.ts` always sends off.
 
 ## Settings
 
@@ -78,7 +78,7 @@
 | 379 | Error reports: General | admin/components/settings/groups/errors.tsx | block | - | built |
 | 380 | Error reports: Sentry inschakelen | admin/components/settings/groups/errors.tsx `enabled` | on = today | packages/observing/src/report-options.ts | built |
 | 381 | Error reports: Omgeving | admin/components/settings/groups/errors.tsx `environment` | the current value, by the move | packages/observing/src/report-options.ts. Empty gives `production`, the name Sentry itself uses; the other modes send nothing | built |
-| 382 | Error reports: Stuur PII mee | admin/components/settings/groups/errors.tsx `sendPersonalData` | off = today by its default; the current value, by the move | packages/observing/src/report-options.ts, packages/observing/src/clean.ts | **open**: "on" does nothing. `cleanUser` lets the number and address through, but no code ever gives Sentry a user, see below |
+| 382 | Error reports: Stuur PII mee | admin/components/settings/groups/errors.tsx `sendPersonalData` | off = today by its default; the current value, by the move | api/middlewares.ts `nameInReports`, apps/web/src/features/error-reports/report-request-error.ts, packages/observing/src/clean.ts | built |
 | 383 | Error reports: PHP | admin/components/settings/groups/errors.tsx | block | - | built |
 | 384 | Error reports: PHP DSN | admin/components/settings/groups/errors.tsx `serverDsn` | the current value, by the move | packages/observing/src/sentry.ts | built |
 | 385 | Error reports: Traces sample rate | admin/components/settings/groups/errors.tsx `serverTraces` | 0; the current value, by the move | packages/observing/src/report-options.ts | built |

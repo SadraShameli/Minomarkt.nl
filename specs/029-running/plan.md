@@ -78,7 +78,7 @@ A merge to `release` that touches `shop/` starts a release, as the owner is used
 | --- | --- | --- |
 | 1 | No release runs, and the image exists. After a merge also: the commit is still the newest, and the image is built by P01's workflow. A tag names its own commit, so documents that were added after the final round do not matter | Stop, nothing changed |
 | 2 | Save: a copy of what changed, then `pgbackrest check`, then the photos | Stop, nothing changed |
-| 3 | Start the application `step` with the new image. It serves nobody and exists only during a release. It runs `medusa db:migrate --execute-safe-links` and Payload's `migrate`, with a lock wait of 5 seconds | Stop; the old version runs on, because changes only add |
+| 3 | Start the application `step` with the new image. It serves nobody and exists only during a release. It runs `medusa db:migrate --execute-safe-links` and `content:upgrade` (Payload's `migrate`, which fails when a migration did not run). Between the two it reads Medusa's publishable key from the database, and the release writes that key in the environment of Dokploy when another one, or none, stands there. So an empty server and a new database go right by themselves. It runs with a lock wait of 5 seconds | Stop; the old version runs on, because changes only add |
 | 4 | Deploy `render`, `worker`, `medusa`, `web`. Each waits until it is healthy | Go back |
 | 5 | `step` asks every program inside the network which commit and which mode it runs (`GET /internal/state`, and the note that P01's job `worker-state` writes in Redis). Dokploy's "done" is not enough: it can go back by itself afterwards | Go back |
 | 6 | Home page, menu, cart and checkout from outside, with `check-shop.ts`. Then every page of a category, dish and package is opened once, so the first visitor does not wait | Go back for the first part. A page that only fails in the second part is named and stops nothing |
@@ -111,7 +111,7 @@ Two checks look from the second server, so they also work when the shop's server
 | Check | Every | Sees |
 | --- | --- | --- |
 | `GET /api/shop-check` with a key in the header | 60 seconds, alert after 2 misses | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk (80% full), memory of every program (90% of its limit). Dokploy 0.32.0 sends no alert for the last two |
-| One push monitor per job | The job's own time plus one hour; 5 minutes for jobs that run every few minutes | P04's `defineJob` reports every good turn; silence gives the alert |
+| One push monitor per job | The job's own time plus one hour. 5 minutes for jobs that run every one or two minutes, and 10 for those that run every five, so one late turn is no alert | P04's `defineJob` reports every good turn; silence gives the alert |
 | `check-shop.ts` in a browser | 2 minutes, alert after 2 misses | Menu, a dish in the cart, checkout with its form and times. Stops before ordering |
 | Certificates and the staff address | 1 hour, 60 seconds | Expiry, dashboard opens |
 

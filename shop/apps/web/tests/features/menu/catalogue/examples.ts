@@ -19,7 +19,6 @@ import { catalogueBook } from '~/features/menu/catalogue/selection';
 export function makeTerm(kind: TermKind, address: string): Term {
     return {
         address,
-        drawing: null,
         id: `${kind}-${address}`,
         kind,
         name: address,

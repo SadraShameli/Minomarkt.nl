@@ -12,6 +12,9 @@ const WHOLE_SHOP_TESTS = ['**/google/*.spec.ts', '**/settings/*.spec.ts'];
 
 const PHONE_SCREEN = { height: 844, width: 390 };
 const COMPUTER_SCREEN = { height: 900, width: 1440 };
+const REACHES_LOCAL_SHOP = {
+    launchOptions: { args: ['--disable-features=LocalNetworkAccessChecks'] },
+};
 
 const config = defineConfig({
     expect: { timeout: 10_000 },
@@ -31,13 +34,21 @@ const config = defineConfig({
             testIgnore: [],
             testMatch: WHOLE_SHOP_TESTS,
             timeout: 240_000,
-            use: { ...devices['Desktop Chrome'], viewport: COMPUTER_SCREEN },
+            use: {
+                ...devices['Desktop Chrome'],
+                ...REACHES_LOCAL_SHOP,
+                viewport: COMPUTER_SCREEN,
+            },
             workers: 1,
         },
         {
             dependencies: [STAFF_PROJECT],
             name: 'phone chromium',
-            use: { ...devices['Pixel 7'], viewport: PHONE_SCREEN },
+            use: {
+                ...devices['Pixel 7'],
+                ...REACHES_LOCAL_SHOP,
+                viewport: PHONE_SCREEN,
+            },
         },
         {
             dependencies: [STAFF_PROJECT],
@@ -47,7 +58,11 @@ const config = defineConfig({
         {
             dependencies: [STAFF_PROJECT],
             name: 'computer chromium',
-            use: { ...devices['Desktop Chrome'], viewport: COMPUTER_SCREEN },
+            use: {
+                ...devices['Desktop Chrome'],
+                ...REACHES_LOCAL_SHOP,
+                viewport: COMPUTER_SCREEN,
+            },
         },
         {
             dependencies: [STAFF_PROJECT],

@@ -6,8 +6,8 @@ import type { AskedOrder } from './order-address';
 import { AfterPress, type PressAnswer } from './press-answer';
 
 export type PressWithoutScripts = (
-    order: AskedOrder,
     before: PressAnswer | null,
+    sent: FormData,
 ) => Promise<PressAnswer>;
 
 export function PressForm({
@@ -23,7 +23,7 @@ export function PressForm({
     readonly order: AskedOrder;
     readonly submit: PressWithoutScripts;
 }) {
-    const [answer, send] = useActionState(submit.bind(null, order), null);
+    const [answer, send] = useActionState(submit, null);
 
     return (
         <form
@@ -36,6 +36,8 @@ export function PressForm({
                 }
             }}
         >
+            <input name="number" type="hidden" value={order.number} />
+            <input name="key" type="hidden" value={order.key ?? ''} />
             {children}
             {answer?.after === AfterPress.Stay && (
                 <p className="mt-1.5 max-w-[34em] font-bold" role="alert">

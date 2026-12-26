@@ -18,7 +18,7 @@ This file says what the part does and which states it has. It points to the over
 | FR-011 | Limits on items, items per dish and weight, each with its explanation |
 | FR-014 | Every condition of a coupon with its refusal; remembering, applying and removing the welcome offer |
 | SC-004 | A cart that answers at least twice as fast |
-| Cart | Block with Heading, Intro tekst and Toon cross-sells |
+| Cart | Block with Titel, Introtekst and "Lekker erbij" tonen |
 | Welcome offer | Block with Titel, Tekst, Voordelen van direct bestellen, Voordeel |
 
 ## Scenarios
@@ -52,16 +52,16 @@ This file says what the part does and which states it has. It points to the over
 1. **Given** a valid code in any mix of capitals, **When** "Toepassen" is pressed, **Then** the code shows with its discount and all amounts follow.
 2. **Given** a code that does not apply, **When** it is used, **Then** the customer reads why, next to the field, and the typed code stays.
 3. **Given** a coupon with a minimum, **When** the cart goes below it, **Then** the coupon goes away with "Kortingscode "..." geldt vanaf € 15,00 en is uit je bestelling gehaald."
-4. **Given** a coupon that stands alone, **When** another coupon is there, **Then** the second is refused and the first stays. Points may be used next to it.
+4. **Given** a coupon that stands alone, **When** another code or points are added, **Then** they are refused and the first stays. **Given** other coupons or points, **When** a code that stands alone is added and counts, **Then** it takes their place, and the customer reads for each what went out. As today.
 5. **Given** enough points, **When** "Punten inwisselen" is pressed, **Then** the discount shows as "Mino Punten", can be removed, and nothing is held until the order is placed.
 6. **Given** a guest, **When** the cart is shown, **Then** it says how many points this order would give with an account, with a link to sign in.
 
 ### Story 5: Welcome offer (P2)
 
 1. **Given** the welcome page, **When** a visitor opens it, **Then** the offer is remembered without a click. A robot, a preloaded page or a search engine remembers nothing.
-2. **Given** a remembered offer, **When** the cart reaches the minimum and holds no other coupon, **Then** the offer is applied by itself.
+2. **Given** a remembered offer, **When** the cart reaches the minimum and holds no other coupon and no points, **Then** the offer is applied by itself.
 3. **Given** the applied offer, **When** the cart goes below the minimum, **Then** it is removed with "Je welkomstkorting geldt vanaf € 15,00. Kom je daar weer boven, dan krijg je de korting vanzelf terug." Above it, it comes back.
-4. **Given** an own coupon in the cart, **When** the offer could come, **Then** the own coupon stays.
+4. **Given** an own coupon in the cart, **When** the offer could come, **Then** the own coupon stays. Once the offer is on the cart it is a coupon like any other: it keeps out a second code when it stands alone, and a code that stands alone replaces it for good.
 5. **Given** a removed offer, **When** the customer removed it by hand, **Then** it does not come back by itself.
 6. **Given** a signed-in customer who ordered before, **When** they open the welcome page, **Then** it says that the offer is only for the first online order. For guests the check on email and phone is in the checkout.
 

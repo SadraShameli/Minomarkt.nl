@@ -2,26 +2,24 @@ import * as z from 'zod';
 
 import { type DownloadFault, FaultReason } from '../board/board-state';
 
-export const MenuFileFault = z.object({ photo: z.string() });
+const PhotoFault = z.object({ photo: z.string() });
 
-export type MenuFileFault = z.infer<typeof MenuFileFault>;
-
-type FileFault = Omit<DownloadFault, 'screens'>;
+type AskFault = Omit<DownloadFault, 'screens'>;
 
 const LONGEST_WAIT_MS = 30_000;
 const TOO_MANY = 429;
 
 export class FileNotMade extends Error {
-    public constructor(public readonly fault: FileFault) {
+    public constructor(public readonly fault: AskFault) {
         super(`The file of the menu was not made: ${fault.reason}`);
     }
 }
 
-async function faultOf(answer: Response): Promise<FileFault> {
+async function faultOf(answer: Response): Promise<AskFault> {
     if (answer.status === TOO_MANY) {
         return { reason: FaultReason.Limit };
     }
-    const told = MenuFileFault.safeParse(
+    const told = PhotoFault.safeParse(
         await answer.json().catch(() => null),
     );
 
@@ -30,7 +28,7 @@ async function faultOf(answer: Response): Promise<FileFault> {
         : { reason: FaultReason.Other };
 }
 
-export function faultFrom(error: unknown): FileFault {
+export function faultFrom(error: unknown): AskFault {
     if (error instanceof FileNotMade) {
         return error.fault;
     }

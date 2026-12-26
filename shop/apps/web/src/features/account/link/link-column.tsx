@@ -1,9 +1,7 @@
 'use client';
 
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { LinkView } from '@minomarkt/shared/shapes/sign-in';
-import { LinkKind } from '@minomarkt/shared/values/people';
 import {
     type ReactNode,
     useEffect,
@@ -12,14 +10,13 @@ import {
     useTransition,
 } from 'react';
 
+import { NativeForm } from '~/components/page/native-form';
 import { wholeEmailWord } from '~/components/page/title-measure';
-import {
-    AccountMoment,
-    accountProblemText,
-} from '~/components/problem-text/account';
+import { accountProblemText } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
+import { OrderAgainMessages } from '~/features/order-again/order-again-messages';
 import { answerInTime } from '~/lib/answer-in-time';
 import { unbroken } from '~/lib/unbroken';
 
@@ -28,20 +25,9 @@ import { AuthCard } from '../sign-in/auth-card';
 import { AUTH_INTRODUCTION, AUTH_LINK } from '../sign-in/auth-look';
 import { AuthTitle } from '../sign-in/auth-title';
 import { submitLink } from './actions';
+import { DEAD_LINKS, momentOfKind } from './link-address';
 import type { LinkTexts } from './link-texts';
-
-const DEAD_LINKS: readonly ProblemCode[] = [
-    ProblemCode.LinkExpired,
-    ProblemCode.LinkUnknown,
-    ProblemCode.LinkUsed,
-];
-
-const MOMENTS: Readonly<Partial<Record<LinkKind, AccountMoment>>> = {
-    [LinkKind.ClaimOrders]: AccountMoment.ClaimOrders,
-    [LinkKind.EmailChange]: AccountMoment.EmailChange,
-    [LinkKind.EmailUndo]: AccountMoment.EmailUndo,
-    [LinkKind.Privacy]: AccountMoment.Privacy,
-};
+import { linkWithoutScripts } from './without-scripts';
 
 interface LinkColumnProps {
     readonly email: string | null;
@@ -73,6 +59,7 @@ function LinkDone({ text }: { readonly text: string }) {
             >
                 <span className="link-line-always">Naar je account</span>
             </a>
+            <OrderAgainMessages />
         </>
     );
 }
@@ -102,10 +89,8 @@ export function LinkColumn({
                 window.location.reload();
             } else {
                 setFault(
-                    accountProblemText(
-                        answer,
-                        MOMENTS[kind] ?? AccountMoment.SignIn,
-                    ) ?? GENERAL_FAULT,
+                    accountProblemText(answer, momentOfKind(kind)) ??
+                        GENERAL_FAULT,
                 );
             }
         });
@@ -141,18 +126,23 @@ export function LinkColumn({
                         {showsPrivacy && (
                             <p className={AUTH_INTRODUCTION}>{privacyLink}</p>
                         )}
-                        <Button
-                            aria-disabled={isBusy}
-                            className="w-full"
-                            onClick={() => {
+                        <NativeForm
+                            action={linkWithoutScripts.bind(null, kind)}
+                            onSend={() => {
                                 if (!isBusy) {
                                     use();
                                 }
                             }}
-                            variant="dark"
                         >
-                            {wholeEmailWord(button)}
-                        </Button>
+                            <Button
+                                aria-disabled={isBusy}
+                                className="w-full"
+                                type="submit"
+                                variant="dark"
+                            >
+                                {wholeEmailWord(button)}
+                            </Button>
+                        </NativeForm>
                     </>
                 )}
             </AuthCard>

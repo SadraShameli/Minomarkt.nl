@@ -1,10 +1,14 @@
-import type { CollectionConfig, PayloadRequest } from 'payload';
+import type {
+    CollectionConfig,
+    PayloadRequest,
+    SanitizedConfig,
+} from 'payload';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ownerOnly } from '~/content/access/owner';
 import { notBelowItself } from '~/content/folders/not-below-itself';
 import { onlyEmpty } from '~/content/folders/only-empty';
-import { guardFolders } from '~/content/folders/settings';
+import { guardFolders, nameFoldersInDutch } from '~/content/folders/settings';
 
 vi.mock('~/environment', () => ({ environment: { PHOTOS_FOLDER: '/photos' } }));
 
@@ -46,6 +50,28 @@ function remove(photos: number, folders: number): Promise<unknown> {
         } as unknown as DeleteArguments),
     );
 }
+
+describe('the folder of a photo', () => {
+    it('is called by its Dutch name, and other fields keep theirs', () => {
+        const config = {
+            collections: [
+                {
+                    fields: [
+                        { label: 'Folder', name: 'folder' },
+                        { label: 'Beschrijving', name: 'alternativeText' },
+                        { name: 'oldId' },
+                    ],
+                },
+            ],
+        } as unknown as SanitizedConfig;
+
+        expect(nameFoldersInDutch(config).collections[0]?.fields).toEqual([
+            { label: 'Map', name: 'folder' },
+            { label: 'Beschrijving', name: 'alternativeText' },
+            { name: 'oldId' },
+        ]);
+    });
+});
 
 describe('moving a folder', () => {
     it.each([

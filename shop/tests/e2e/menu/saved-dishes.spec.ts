@@ -1,6 +1,7 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Locator, Page } from '@playwright/test';
 
+import { FlowTag } from '../../flows.ts';
 import { AccountPage } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -46,41 +47,44 @@ test('a visitor without an account sees no hearts', async ({ page }) => {
     await expect(page.getByRole('button', { name: HEART })).toHaveCount(0);
 });
 
-test('a heart saves everywhere, and undo gives the old place back', async ({
-    messages,
-    page,
-}) => {
-    test.slow();
-    await new AccountPage(page, messages).makeAccount(
-        MessageKind.SignInLinkNew,
-    );
-    for (const key of WANTED) {
-        await page.goto(dishPage(key));
-        await heartOfPage(page).click();
-        await expect(page.getByText(SAVED).first()).toBeVisible();
-        await expect(heartOfPage(page)).toHaveAttribute(
-            'aria-pressed',
-            'true',
+test(
+    'a heart saves everywhere, and undo gives the old place back',
+    { tag: FlowTag.Account },
+    async ({ messages, page }) => {
+        test.slow();
+        await new AccountPage(page, messages).makeAccount(
+            MessageKind.SignInLinkNew,
         );
-    }
+        for (const key of WANTED) {
+            await page.goto(dishPage(key));
+            await heartOfPage(page).click();
+            await expect(page.getByText(SAVED).first()).toBeVisible();
+            await expect(heartOfPage(page)).toHaveAttribute(
+                'aria-pressed',
+                'true',
+            );
+        }
 
-    await page.goto(LIST);
-    await expect.poll(() => savedAddresses(page)).toHaveLength(WANTED.length);
-    const before = await savedAddresses(page);
-    await expectAccessible(page);
-    await cardOf(page, 'rol-noorderwind')
-        .getByRole('button', { name: HEART })
-        .click();
-    await expect(page.getByText(REMOVED).first()).toBeVisible();
-    await expect(cardOf(page, 'rol-noorderwind')).toBeHidden();
-    await expect
-        .poll(() => savedAddresses(page))
-        .toHaveLength(WANTED.length - 1);
-    await page
-        .getByRole('button', { name: /ongedaan maken/i })
-        .first()
-        .click();
-    await expect.poll(() => savedAddresses(page)).toEqual(before);
-    await page.reload();
-    await expect.poll(() => savedAddresses(page)).toEqual(before);
-});
+        await page.goto(LIST);
+        await expect
+            .poll(() => savedAddresses(page))
+            .toHaveLength(WANTED.length);
+        const before = await savedAddresses(page);
+        await expectAccessible(page);
+        await cardOf(page, 'rol-noorderwind')
+            .getByRole('button', { name: HEART })
+            .click();
+        await expect(page.getByText(REMOVED).first()).toBeVisible();
+        await expect(cardOf(page, 'rol-noorderwind')).toBeHidden();
+        await expect
+            .poll(() => savedAddresses(page))
+            .toHaveLength(WANTED.length - 1);
+        await page
+            .getByRole('button', { name: /ongedaan maken/i })
+            .first()
+            .click();
+        await expect.poll(() => savedAddresses(page)).toEqual(before);
+        await page.reload();
+        await expect.poll(() => savedAddresses(page)).toEqual(before);
+    },
+);

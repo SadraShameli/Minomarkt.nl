@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { isReached } from '../../api/limits/count.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { findStaff } from '../staff-messages/find-staff.ts';
+import { countAccountMail } from './allow-mail.ts';
 import { cleanAddress } from './email-address.ts';
 import { findCustomerId } from './finish-sign-in.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
@@ -49,6 +50,7 @@ export function readTarget(target: string | null): Target | null {
 export const sendSignInLink = createWorkflow(
     'ask-sign-in-link',
     (input: WorkflowData<SignInLinkMail>) => {
+        countAccountMail(MessageKind.SignInLink);
         const link = makeOneTimeLink(
             transform({ input }, ({ input: given }) => ({
                 kind: LinkKind.SignIn,
@@ -92,8 +94,9 @@ const tellStaff = createWorkflow(
             readonly email: string;
             readonly staffId: string;
         }>,
-    ) =>
-        new WorkflowResponse(
+    ) => {
+        countAccountMail(MessageKind.SignInLinkStaff);
+        return new WorkflowResponse(
             queueMessage(
                 transform({ input }, ({ input: given }) => ({
                     key: `account:${MessageKind.SignInLinkStaff}:${given.asked}`,
@@ -103,7 +106,8 @@ const tellStaff = createWorkflow(
                     values: {},
                 })),
             ),
-        ),
+        );
+    },
 );
 
 export async function askSignInLink(
