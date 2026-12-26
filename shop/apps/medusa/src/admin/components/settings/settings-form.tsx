@@ -103,8 +103,8 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
         resolver: zodResolver(schema),
     });
     const place = useMemo(
-        () => ({ group, keyStates: loaded.keys }),
-        [group, loaded.keys],
+        () => ({ facts: loaded.facts, group, keyStates: loaded.keys }),
+        [group, loaded.facts, loaded.keys],
     );
 
     async function save(
