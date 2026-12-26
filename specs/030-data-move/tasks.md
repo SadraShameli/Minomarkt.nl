@@ -73,7 +73,7 @@ Each task makes one export and one writer.
   - Lines: Redirects, former addresses of pages and categories, and the addresses of printed QR codes; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T009
   - Done when: no redirect leads to another redirect, and the list for the check of SC-008 is made from it
-- [ ] **P30-T011** Customers with everything of their account (row 7).
+- [x] **P30-T011** Customers with everything of their account (row 7).
   - Files: private `export/07`, `write/07`
   - Holds: same address in another spelling stops the run; Google sign-in; old password hash; open links that are still valid, with their old hash; the billing address as default when the address book has none; saved allergens with an empty time of consent
   - Lines: Customers, addresses, sign-in methods, saved dishes, allergens to avoid, message choices; Quotes, partner logos, preferred pickup times, personal refusal of measuring
