@@ -20,13 +20,12 @@ import {
 } from '~/features/menu/catalogue/catalogue-trail';
 import { readCatalogue } from '~/features/menu/catalogue/read-catalogue';
 import type { CataloguePlace } from '~/features/menu/catalogue/selection';
-import { RowTitle } from '~/features/menu/row-title';
 import { unbroken } from '~/lib/unbroken';
 import type { ContentBlock } from '~/server/content';
 import { addressOf } from '~/server/content-address';
 import { anchorsOf } from '~/views/anchors';
+import { MenuFacts } from '~/views/menu/menu-facts';
 import { ShopItemIds, Words } from '~/views/parts/block-values';
-import { DrawingList, PartValues } from '~/views/parts/drawing-list';
 import { Blocks } from '~/views/render-blocks';
 import type { PageContent, SearchParams } from '~/views/types';
 
@@ -48,7 +47,6 @@ const Overview = z.object({
     title: Words,
 });
 const Packages = z.object({ packages: ShopItemIds, title: Words });
-const Facts = z.object({ parts: PartValues, title: Words });
 
 function firstOf(
     { blocks }: PageContent,
@@ -95,7 +93,6 @@ export async function OrderPage({
     const anchors = anchorsOf(page);
     const { about, firstCategoryIds } = overviewOf(overview);
     const offered = packages && Packages.parse(packages);
-    const told = facts && Facts.parse(facts);
     const catalogue = await readCatalogue({
         asked: await searchParams,
         firstCategoryIds,
@@ -122,11 +119,12 @@ export async function OrderPage({
                 placeTexts={placeTexts}
                 title={(hero && Hero.parse(hero).title) || page.title}
             >
-                {facts && told && told.parts.length > 0 && (
-                    <Panel id={anchors.get(facts.id)} tone={PanelTone.Light}>
-                        <RowTitle>{told.title}</RowTitle>
-                        <DrawingList parts={told.parts} />
-                    </Panel>
+                {facts && (
+                    <MenuFacts
+                        block={facts}
+                        id={anchors.get(facts.id)}
+                        tone={PanelTone.Light}
+                    />
                 )}
                 {rest.length > 0 && (
                     <Panel className="not-has-[[data-slot=block]:not(:empty)]:hidden">

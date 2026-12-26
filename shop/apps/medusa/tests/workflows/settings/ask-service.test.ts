@@ -12,8 +12,8 @@ import {
 const calls = vi.hoisted(() => ({
     fetch: vi.fn(),
     getApiKey: vi.fn(),
-    getList: vi.fn(),
     getMe: vi.fn(),
+    readBrevoList: vi.fn(),
 }));
 
 vi.mock('grammy', () => ({
@@ -21,10 +21,9 @@ vi.mock('grammy', () => ({
         getMe = calls.getMe;
     },
 }));
-vi.mock('@getbrevo/brevo', () => ({
-    BrevoClient: class {
-        contacts = { getList: calls.getList };
-    },
+vi.mock('../../../src/lib/brevo/client.ts', () => ({
+    readBrevoAccount: vi.fn(),
+    readBrevoList: calls.readBrevoList,
 }));
 vi.mock('algoliasearch', () => ({
     algoliasearch: () => ({ getApiKey: calls.getApiKey }),
@@ -71,9 +70,9 @@ describe('asking a service about a key', () => {
     });
 
     it('refuses a list that does not exist at Brevo', async () => {
-        calls.getList.mockRejectedValue({ statusCode: 404 });
+        calls.readBrevoList.mockRejectedValue({ statusCode: 404 });
         expect(await askBrevoList('invented-key', '12')).toBe('refused');
-        expect(calls.getList).toHaveBeenCalledWith({ listId: 12 });
+        expect(calls.readBrevoList).toHaveBeenCalledWith('invented-key', 12);
     });
 
     it('refuses a search key that may write', async () => {

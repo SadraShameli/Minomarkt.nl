@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { LinkKind } from '@minomarkt/shared/values/people';
+import { SignupState } from '@minomarkt/shared/values/requests';
 import {
     afterAll,
     beforeAll,
@@ -58,6 +59,19 @@ function signIn(email: string, password = OLD_PASSWORD) {
 
 async function addressOfAccount() {
     return (await accounts.customers.retrieveCustomer(customerId)).email;
+}
+
+async function switchNewsletterOn() {
+    await accounts.people.changeProfile(customerId, {
+        newsletter_consent: true,
+        newsletter_consent_at: new Date(),
+    });
+}
+
+function signupsOf(email: string) {
+    return accounts.people.listNewsletterSignups({
+        email_key: personKeys({ email }).emailKey ?? '',
+    });
 }
 
 function openLinks(kind: LinkKind) {
@@ -148,6 +162,73 @@ describe('confirming another address', () => {
         });
         expect(await addressOfAccount()).toBe(oldEmail);
         expect((await signIn(oldEmail)).status).toBe(200);
+    });
+});
+
+describe('the newsletter of an account that changes its address', () => {
+    it('leaves the old address and starts at the confirmed new one', async () => {
+        await switchNewsletterOn();
+        await confirm(await makeCode(LinkKind.EmailChange, newEmail));
+        expect(await signupsOf(oldEmail)).toEqual([
+            expect.objectContaining({
+                contact: null,
+                state: SignupState.Cancelled,
+            }),
+        ]);
+        expect(await signupsOf(newEmail)).toEqual([
+            expect.objectContaining({ state: SignupState.Accepted }),
+        ]);
+        expect(await accounts.profileOf(customerId)).toMatchObject({
+            newsletter_consent: true,
+            newsletter_consent_at: expect.any(Date),
+        });
+    });
+
+    it('asks for a click where the address left the list before', async () => {
+        newEmail = `unsubscribed+${randomUUID()}@example.test`;
+        await switchNewsletterOn();
+        await confirm(await makeCode(LinkKind.EmailChange, newEmail));
+        expect(await signupsOf(newEmail)).toEqual([
+            expect.objectContaining({ state: SignupState.Confirming }),
+        ]);
+        expect(
+            (await accounts.profileOf(customerId))?.newsletter_consent,
+        ).toBe(false);
+    });
+
+    it('goes on later when Brevo is silent', async () => {
+        newEmail = `silent+${randomUUID()}@example.test`;
+        await switchNewsletterOn();
+        const code = await makeCode(LinkKind.EmailChange, newEmail);
+        expect((await confirm(code)).status).toBe(200);
+        expect(await signupsOf(newEmail)).toEqual([
+            expect.objectContaining({
+                next_attempt_at: expect.any(Date),
+                state: SignupState.Pending,
+            }),
+        ]);
+    });
+
+    it('tells Brevo nothing when it is off', async () => {
+        await confirm(await makeCode(LinkKind.EmailChange, newEmail));
+        expect(await signupsOf(oldEmail)).toEqual([]);
+        expect(await signupsOf(newEmail)).toEqual([]);
+    });
+
+    it('comes back with the old address', async () => {
+        await switchNewsletterOn();
+        const undoCode = await makeCode(LinkKind.EmailUndo, oldEmail);
+        await confirm(await makeCode(LinkKind.EmailChange, newEmail));
+        await undo(undoCode);
+        expect(await signupsOf(newEmail)).toEqual([
+            expect.objectContaining({
+                contact: null,
+                state: SignupState.Cancelled,
+            }),
+        ]);
+        expect(await signupsOf(oldEmail)).toEqual([
+            expect.objectContaining({ state: SignupState.Accepted }),
+        ]);
     });
 });
 
