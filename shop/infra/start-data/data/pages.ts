@@ -229,9 +229,11 @@ export const pages: readonly Page[] = [
         title: 'Winkel',
         address: '/winkel/',
         blocks: [
-            { block: 'hero-header-compact', title: 'Onze verzonnen winkel', photo: 'zaak' },
+            { block: 'shop-hero', line: '', title: 'Onze verzonnen winkel', text: 'Verse groente, vlees en brood, en je pakketje haal je ook hier op.', dishes: [], buttons: [{ text: 'Plan je route', look: 'button', to: { kind: 'address', address: '#bezoek' } }], photo: 'zaak' },
+            { block: 'split-icon', title: 'Wat vind je hier?', parts: [{ drawing: 'Vlees', title: 'Slagerij', text: 'Vers vlees, voor je gesneden zoals jij het wilt hebben.', photo: 'keuken', button: { text: 'Bekijk de winkel', look: 'arrow', to: { kind: 'page', page: 'contact' } } }, { drawing: 'Boodschappen', title: 'Groente en fruit', text: 'Elke dag vers uit de kist.', photo: 'linnen-tas', button: null }, { drawing: 'Pakket', title: 'Pakketpunt', text: 'Haal je pakket op of geef er een af.', photo: null, button: null }] },
             { block: 'photo-gallery', title: 'Kijk rond', text: 'Alles is getekend.', photos: ['zaak', 'keuken', 'linnen-tas'] },
-            { block: 'google-map', title: 'Kom langs', text: 'We staan op een plein dat niet bestaat.', showsTitle: true, showsContact: true, showsHours: true, showsMap: true, showsAddress: true, showsPhone: true, showsEmail: false },
+            { block: 'counter', figures: [{ before: '', figure: 29, after: '', text: 'verzonnen gerechten' }] },
+            { block: 'google-map', anchor: 'bezoek', title: 'Kom langs', text: 'We staan op een plein dat niet bestaat.', showsTitle: true, showsContact: true, showsHours: true, showsMap: true, showsAddress: true, showsPhone: true, showsEmail: true },
         ],
     },
     {
@@ -251,9 +253,12 @@ export const pages: readonly Page[] = [
         title: 'Over ons',
         address: '/over-ons/',
         blocks: [
-            { block: 'hero-header-compact', title: 'Wie we zijn', photo: 'keuken' },
-            { block: 'counter', figures: [{ before: '', figure: 29, after: '', text: 'verzonnen gerechten' }, { before: 'meer dan', figure: 100, after: '%', text: 'bedacht' }] },
-            { block: 'image-grid', title: 'Kies je kant', text: 'Drie manieren om te beginnen.', photos: [{ photo: 'pizza-kompas', button: { text: "Pizza's", look: 'arrow', to: { kind: 'category', category: 'pizzas' } } }, { photo: 'pakket-duo', button: { text: 'Pakket Tandem', look: 'arrow', to: { kind: 'package', package: 'duo' } } }, { photo: 'zaak', button: { text: 'De winkel', look: 'arrow', to: { kind: 'page', page: 'winkel' } } }] },
+            { block: 'shop-hero', line: '', title: 'Wie we zijn', text: 'Een verzonnen familie met een verzonnen grill, midden in een verzonnen stad.', dishes: [], buttons: [{ text: 'Bekijk het menu', look: 'button', to: { kind: 'address', address: '/menu/' } }], photo: 'keuken' },
+            { block: 'split-icon', title: 'Dit doen we', parts: [{ drawing: 'Grill', title: 'Grill', text: 'Vlees van het vuur, elke dag.', photo: null, button: { text: 'Bekijk de winkel', look: 'arrow', to: { kind: 'page', page: 'contact' } } }, { drawing: 'Boodschappen', title: 'Winkel', text: 'Alles voor je eigen keuken.', photo: null, button: null }] },
+            { block: 'photo-gallery', title: 'Binnen kijken', text: 'Drie getekende foto’s.', photos: ['zaak', 'keuken', 'linnen-tas'] },
+            { block: 'slider-quote', title: 'Verzonnen meningen', quotes: ['quote-lotte', 'quote-daan', 'quote-iris'], button: null },
+            { block: 'accordion', title: 'Veelgestelde vragen', text: 'Misschien staat je antwoord hier.', from: 'groups', groups: ['afhalen', 'betalen'], questions: [], own: [], photo: null, button: { text: 'Bekijk de winkel', look: 'arrow', to: { kind: 'page', page: 'contact' } } },
+            { block: 'google-map', anchor: 'bezoek', title: 'Kom langs', text: 'We staan op een plein dat niet bestaat.', showsTitle: true, showsContact: true, showsHours: true, showsMap: true, showsAddress: true, showsPhone: true, showsEmail: true },
         ],
     },
     {
@@ -262,9 +267,11 @@ export const pages: readonly Page[] = [
         title: 'Contact',
         address: '/contact/',
         blocks: [
-            { block: 'form', title: 'Stuur een bericht', text: 'We lezen alles.', form: 'contact', amounts: null },
-            { block: 'accordion', title: 'Veelgestelde vragen', text: 'Misschien staat je antwoord hier.', from: 'groups', groups: ['afhalen', 'betalen'], questions: [], own: [], photo: null, button: null },
-            { block: 'company-details', title: 'Gegevens', text: 'Ook deze gegevens zijn verzonnen.', button: null },
+            { block: 'shop-hero', line: '', title: 'Stel je vraag', text: 'Bel, app of mail. We antwoorden zo snel als het kan.', dishes: [], buttons: [{ text: 'Even bellen', look: 'button', to: { kind: 'address', address: 'tel:0201234567' } }, { text: 'Stuur een bericht', look: 'arrow', to: { kind: 'address', address: '#bericht' } }], photo: 'zaak' },
+            { block: 'company-details', title: 'Zo bereik je ons', text: '', button: { text: 'Lees meer over ons', look: 'arrow', to: { kind: 'page', page: 'over-ons' } } },
+            { block: 'google-map', anchor: 'bezoek', title: 'Kom langs', text: 'We staan op een plein dat niet bestaat.', showsTitle: true, showsContact: true, showsHours: true, showsMap: true, showsAddress: true, showsPhone: true, showsEmail: true },
+            { block: 'form', anchor: 'bericht', title: 'Stuur een bericht', text: 'We lezen alles.', form: 'contact', amounts: null },
+            { block: 'accordion', title: 'Veelgestelde vragen', text: 'Misschien staat je antwoord hier.', from: 'groups', groups: ['afhalen', 'betalen'], questions: [], own: [], photo: 'keuken', button: null },
         ],
     },
     {
