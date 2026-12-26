@@ -163,6 +163,7 @@ A daily job that was missed may still run within one hour, except on the day of 
 - New order, and order cancelled or failed
 - Order due in 60 minutes, or overdue
 - Automatic refund failed
+- Chargeback, or a refund made outside the shop
 - SMS failed: call the customer
 - Payment arrived late for a pickup time that is full or impossible
 - Online payment on a cash, paid or cancelled order, or with another amount

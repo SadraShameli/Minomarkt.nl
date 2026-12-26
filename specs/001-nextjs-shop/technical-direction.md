@@ -34,7 +34,7 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 | Redis | For Medusa's sessions, events, locks and workflows | Needed by Medusa in production |
 | Customer sign-in | Medusa's customer accounts with password and Google; the link by email is an own provider | One customer record, next to the orders |
 | Staff sign-in | Medusa users for everything, with Medusa's built-in two-step sign-in; Payload accepts that sign-in | One account per person. Forcing the second step, and the link between Payload and Medusa, are ours |
-| Checks on outside data | zod, shared by browser and server | 44,713 stars, 2 billion downloads a month |
+| Checks on outside data | zod, shared by browser and server | 44,714 stars, 2 billion downloads a month |
 | Customer forms | react-hook-form with zod | 44,964 stars, 292 million downloads a month |
 | Customer pages | Server Components and Server Actions, `useOptimistic` for the cart | No separate API or state library needed |
 | Menu filters in the address | nuqs | 10,935 stars, 36 million downloads a month |
@@ -110,7 +110,7 @@ Hard rule from the owner. "Guide" is an official Medusa tutorial with code that 
 | Welcome offer | First-Purchase Discount guide | Match by phone number, remembered offer |
 | Points | Loyalty Points guide for the parts around it | The history with expiry, pending points and returns, and our own discount step (M9, M10): Medusa divides and orders discounts differently |
 | Preorders | Preorder guide, only its date field, because it charges later | Order deadline, limit, one pickup day for the whole order, paying at once |
-| Pickup | Pickup as a fulfilment method, with "picked up" in the admin; places as inventory per block of 5 minutes, so Medusa's reservations and locks do the counting | Times, the end of a hold, and the booking that links order and places (M14): Medusa has no time slots |
+| Pickup | Pickup as a fulfilment method, with "picked up" in the admin | An own booking table with the times, the count of overlapping orders and the end of a hold (M14): Medusa has no time slots, and counting places as stock would need the same table and more |
 | Order status, notes, changes, manual orders | Orders, order edits, draft orders and fulfilment; status names and live updates from the restaurant example | The flow for preparing, ready and not picked up (M16), and a Dutch page for manual orders: Medusa's own is not translated (issue 18527) |
 | Cancel and refund | Refund workflow with refund reasons | The Mollie connection, our cancel around Medusa's, refund state and VAT per refund (M5 to M8), giving coupon use back |
 | VAT | Tax regions, rates and prices including tax | Report per rate and period, a rate from a chosen date, and the VAT of each refund |

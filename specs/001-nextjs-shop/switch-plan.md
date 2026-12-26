@@ -15,7 +15,7 @@
 | --- | --- | --- | --- |
 | 1 | After 21:00 | Ordering closes; visitors read when it opens again. Timed jobs in both shops stop once the evening report of 21:00 has arrived | Owner |
 | 2 | Then | The old shop takes no change and sends nothing. It answers Mollie with 503, so Mollie sends the message again later, to the new shop | Lead |
-| 3 | Then | Every unpaid order is checked at Mollie. The result is kept in a list next to the copy, not in the old shop, and is booked in the new one | Lead |
+| 3 | Then | Every unpaid order is checked at Mollie. The result is kept in a list next to the copy, not in the old shop, and is booked in the new one. Open orders also get their pickup booking, stock, coupon use and state there | Lead |
 | 4 | Then | Last copy, then the comparison of counts and amounts | Lead |
 | 5 | Last moment to go back without any loss | All checks are green, or the old shop opens again | Owner |
 | 6 | Then | The addresses point to the new shop. The old shop stays closed and keeps answering 503 on its old server. Check of menu, cart, checkout, printer and Telegram, and one real payment that is refunded at once, on the owner's word | Lead, payment by the owner's word |

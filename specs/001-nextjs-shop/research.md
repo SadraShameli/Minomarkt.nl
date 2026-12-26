@@ -8,7 +8,7 @@ Read in source and official guides on 26 December 2026. Only the two Bun trials 
 
 | Part | Use | Checked and refused | Own code that is left, and why |
 | --- | --- | --- | --- |
-| Pickup places | Medusa inventory reservations with locks; one stock item per block of 5 minutes, so overlapping times count together | RSC booking plugin (15 stars, 219 downloads, no capacity); ticket-booking and restaurant examples (no times or holds) | Times from opening hours, end of a hold, moving an order: reservations have no end time |
+| Pickup places | Medusa's pickup as fulfilment method and its locks | Places as Medusa stock: needs the same own table, counts twice and fills the stock list; RSC booking plugin (15 stars, 219 downloads, no capacity); ticket-booking and restaurant examples (no times or holds) | A booking table with times, overlap, end of a hold and moving ([M14](money-rules.md)) |
 | Dish choices | Medusa variants with own price and stock; Product Builder example | npm configurators (3D or one vendor); json-rules-engine (3,155 stars, too heavy for one "show if" rule) | Groups, minimum and maximum, conditions, defaults, allergen check |
 | Packages | Bundled Products example with the `afterPromotionsApplied` hook | medusa-bundled-products (2 stars) | The four price rules |
 | Coupons | Medusa promotions and campaigns | Medusa's own limit: counts one attribute and never the phone. Searched npm and GitHub for "medusa coupon limit", "promotion usage phone": nothing | One count over account, email and phone together ([M15](money-rules.md)), Dutch refusal texts |
