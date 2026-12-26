@@ -1,7 +1,6 @@
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
-import { ActionButton } from '~/components/page/page-actions';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -9,6 +8,7 @@ import { NamedDrawing } from '~/views/parts/named-drawing';
 import { PanelTitle } from '~/views/parts/panel-title';
 
 import { drawingOfBenefit } from './benefit-drawings';
+import { OrderAction } from './order-action';
 
 interface WelcomeBenefitsProps {
     readonly benefits: readonly string[];
@@ -76,7 +76,7 @@ export function WelcomeBenefits({
                     className="mt-space-30 max-desktop:hidden"
                     effect={EntranceEffect.Rise}
                 >
-                    <ActionButton link={order} />
+                    <OrderAction link={order} />
                 </Enter>
             </div>
             <ul className="max-desktop:mt-2.75">

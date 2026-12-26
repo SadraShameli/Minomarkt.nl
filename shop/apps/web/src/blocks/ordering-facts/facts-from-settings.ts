@@ -11,7 +11,7 @@ import {
     wayOf,
 } from '~/features/order/pay/ways-to-pay';
 
-const DELIVERY_SERVICE = 'Thuisbezorgd';
+export const DELIVERY_SERVICE = 'Thuisbezorgd';
 
 export interface OrderingFact {
     readonly label: string;
