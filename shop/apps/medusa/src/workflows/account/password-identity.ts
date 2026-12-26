@@ -14,7 +14,7 @@ import { customerIdOf } from './finish-sign-in.ts';
 
 export const PASSWORD_PROVIDER = 'emailpass';
 
-const MovedPassword = z.object({ from_old_shop: z.literal(true) });
+const FromOldShop = z.object({ from_old_shop: z.literal(true) });
 
 const SHORTEST_PASSWORD = 8;
 
@@ -97,14 +97,10 @@ export function isOfProvider(
     );
 }
 
-export function isMadeInNewShop({
-    provider_identities,
-}: AuthIdentityDTO): boolean {
-    return (provider_identities ?? []).some(
-        ({ provider, user_metadata }) =>
-            provider === PASSWORD_PROVIDER &&
-            !MovedPassword.safeParse(user_metadata).success,
-    );
+export function isFromOldShop(
+    metadata: Record<string, unknown> | null | undefined,
+): boolean {
+    return FromOldShop.safeParse(metadata).success;
 }
 
 async function register(
@@ -229,7 +225,7 @@ export const savePassword = createStep(
             known: {
                 identityId: identity.id,
                 linkedId,
-                isMoved: MovedPassword.safeParse(known.user_metadata).success,
+                isMoved: isFromOldShop(known.user_metadata),
                 metadata: known.provider_metadata,
                 rowId: known.id,
             },

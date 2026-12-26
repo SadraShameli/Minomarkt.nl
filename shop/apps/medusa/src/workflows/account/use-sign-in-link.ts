@@ -32,7 +32,7 @@ import { startSession } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { findCustomerId, finishSignIn } from './finish-sign-in.ts';
 import { useOneTimeLink } from './one-time-links.ts';
-import { dropUnprovenPassword } from './unproven-password.ts';
+import { dropUnprovenWays } from './unproven-ways.ts';
 
 interface LinkToUse {
     readonly code: string;
@@ -121,7 +121,7 @@ const signInByLink = createWorkflow(
     'use-sign-in-link',
     (input: WorkflowData<SignInByLink>) => {
         useOneTimeLink({ code: input.code, kind: LinkKind.SignIn });
-        const passwordCode = dropUnprovenPassword(input.email);
+        const passwordCode = dropUnprovenWays(input.email);
         const authIdentityId = findLinkIdentity(input.email);
         const signedIn = finishSignIn.runAsStep({
             input: transform({ authIdentityId, input }, (given) => ({
@@ -142,7 +142,7 @@ const confirmByClaimLink = createWorkflow(
     'use-claim-link',
     (input: WorkflowData<ProvenAddress>) => {
         useOneTimeLink({ code: input.code, kind: LinkKind.ClaimOrders });
-        const passwordCode = dropUnprovenPassword(input.email);
+        const passwordCode = dropUnprovenWays(input.email);
         noteConfirmedAddress({
             customerId: input.customerId,
             email: input.email,
