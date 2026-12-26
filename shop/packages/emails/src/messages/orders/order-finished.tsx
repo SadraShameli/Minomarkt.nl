@@ -5,6 +5,7 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
+import { OrderHelp } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
 import { withShopName } from '../../lib/subject.ts';
 import { whileOrderIs } from '../../lib/useful.ts';
@@ -18,12 +19,12 @@ export const orderFinished = defineMessage({
     startsOn: false,
     values: OrderValues,
     subject: ({ order }, shop) =>
-        withShopName(`Bestelling #${order.number} afgerond`, shop),
+        withShopName(`Je bestelling #${order.number} is nu afgerond`, shop),
     body: ({ order }, shop) => (
         <CustomerOrderMail
+            closing={<OrderHelp shop={shop} />}
             order={order}
             shop={shop}
-            showsContact
             text="We hebben je bestelling verwerkt."
             title="Je bestelling is afgerond"
         />

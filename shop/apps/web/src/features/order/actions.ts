@@ -6,14 +6,29 @@ import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
 import {
+    keepCart,
+    readCartOfVisitor,
+} from '~/features/cart/server/cart-cookie';
+import {
     askReviewQuestion,
+    askWithdrawal,
+    cancelOrder,
     changeWayOfPaying,
+    readOrder,
+    reopenCart,
     retryPayment,
 } from '~/server/shop';
 
 import { AskedOrder, privateAddress } from './order-address';
 import { isShown, readShownOrder, type ShownOrder } from './order-shown';
 import { trustedPayAddress } from './pay/pay-address';
+import {
+    afterRefusal,
+    afterReopening,
+    LOOK_AGAIN,
+    type PressAnswer,
+} from './press-answer';
+import type { OrderPress } from './use-order-press';
 
 const LONGEST_TOKEN = 500;
 
@@ -23,6 +38,8 @@ const SentPayment = ActionInput.extend({
     order: AskedOrder,
 });
 export type SentPayment = z.infer<typeof SentPayment>;
+
+const SentPress = ActionInput.extend({ order: AskedOrder });
 
 export type PaymentAnswer =
     | { readonly next: string }
@@ -74,4 +91,53 @@ export async function submitPayment(
             (payAddress && trustedPayAddress(payAddress)) ||
             privateAddress(order),
     };
+}
+
+export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
+    const press = SentPress.safeParse(sent);
+    if (!press.success) {
+        return LOOK_AGAIN;
+    }
+    const { key, order } = press.data;
+    const [visitor, before] = await Promise.all([
+        readCartOfVisitor(),
+        readOrder(order),
+    ]);
+    const answer = await reopenCart(order, {
+        cartId: visitor?.id ?? null,
+        key,
+    });
+    if (isProblem(answer)) {
+        return afterRefusal(answer);
+    }
+    if (!('cartId' in answer)) {
+        return LOOK_AGAIN;
+    }
+    await keepCart(answer.cartId, answer.cart);
+    return afterReopening(
+        answer.cart,
+        isProblem(before) ? 0 : before.amounts.pointsSpent,
+    );
+}
+
+export async function submitCancel(sent: OrderPress): Promise<PressAnswer> {
+    const press = SentPress.safeParse(sent);
+    if (!press.success) {
+        return LOOK_AGAIN;
+    }
+    const { key, order } = press.data;
+    const answer = await cancelOrder(order, { key });
+    return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
+}
+
+export async function submitWithdrawal(
+    sent: OrderPress,
+): Promise<PressAnswer> {
+    const press = SentPress.safeParse(sent);
+    if (!press.success) {
+        return LOOK_AGAIN;
+    }
+    const { key, order } = press.data;
+    const answer = await askWithdrawal(order, { key });
+    return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
 }

@@ -216,6 +216,39 @@ describe('a command for before there is staff', () => {
     });
 });
 
+describe('a work with two words', () => {
+    it('wins from the work with only the first word', async () => {
+        const template = defineWork({
+            changes: false,
+            input: NoInput,
+            run: async () => ({ lines: ['één woord'] }),
+            summary: '',
+        });
+        const both = defineWork({
+            changes: false,
+            input: NoInput,
+            run: async () => ({ lines: ['twee woorden'] }),
+            summary: '',
+        });
+        loadNamedFiles.mockResolvedValue([
+            {
+                name: 'newsletter',
+                value: defineCommand({
+                    summary: 'Nieuwsbrief',
+                    works: { template, 'template export': both },
+                }),
+            },
+        ]);
+        expect(await run('newsletter', 'template')).toBe('één woord');
+        expect(await run('newsletter', 'template', 'export')).toBe(
+            'twee woorden',
+        );
+        await expect(run('newsletter', 'template', 'other')).rejects.toThrow(
+            'other',
+        );
+    });
+});
+
 describe('a command file that is not right', () => {
     it('without a test for its change stops the runner', async () => {
         const { correct } = points.works;

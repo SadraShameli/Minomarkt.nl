@@ -31,7 +31,7 @@ function OfferRow({ offer }: { readonly offer: OfferForOwner }) {
     const { dish, offerCents, priceCents } = offer;
     return (
         <Table.Row>
-            <Table.Cell>
+            <Table.Cell className="py-2">
                 <Link to={`/products/${dish.id}`}>{dish.name}</Link>
             </Table.Cell>
             <Table.Cell>

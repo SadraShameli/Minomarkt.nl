@@ -14,7 +14,9 @@ import {
     type BotReport,
     type ChatReport,
     ChatState,
+    readSetupPlan,
     SetupFault,
+    type SetupPlan,
 } from '../setup.ts';
 
 const FAULT_TEXTS = {
@@ -76,6 +78,32 @@ export function setupScreen(bots: readonly BotReport[]): Screen {
     };
 }
 
+export function planScreen(plan: readonly SetupPlan[]): Screen {
+    return {
+        back: [HOME_BUTTON],
+        isPrivate: true,
+        isProtected: false,
+        sections: [
+            {
+                lines: [
+                    plan.length === 0
+                        ? 'Er is geen bot ingesteld.'
+                        : 'Hiervan worden het webadres, de opdrachten en de onderwerpen vernieuwd. Er is nog niets gedaan.',
+                ],
+            },
+            ...plan.map(({ address, bot, chats }) => ({
+                heading: bot,
+                lines: [
+                    address,
+                    `Chats: ${chats.join(', ') || 'geen'}`,
+                ],
+            })),
+        ],
+        sign: Sign.Bot,
+        title: 'Botverbinding',
+    };
+}
+
 async function connect({
     shop: { person, scope },
 }: ShopContext): Promise<Screen> {
@@ -105,6 +133,8 @@ const part: TelegramPart = {
             );
             return connect(context);
         },
+        preview: async ({ shop: { scope } }) =>
+            planScreen(await readSetupPlan(scope)),
     },
 };
 

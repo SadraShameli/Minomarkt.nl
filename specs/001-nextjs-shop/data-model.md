@@ -24,7 +24,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | --- | --- | --- |
 | Dish | Product with one variant | The variant holds price, stock and product number. Short text in `subtitle`, long text in `description`. Each image has Payload's number in `metadata.photo_id`. The product id that Google knows is in `metadata.google_id`: the old number, for a new dish Medusa's id. `metadata.reported_address`: the last address told to the site |
 | Offer price with dates | Price list | The "was" price comes from `price_change` |
-| Category, tag such as "Pittig" | Product category, product tag | In the category's `metadata`: `kind` (kind of dish, 11 values), `home_name`, `home_position`, `hidden_places`, `photo_id` with address, search title and description, `reported_address`. A tag has only `reported_address` |
+| Category, tag such as "Pittig" | Product category, product tag | In the category's `metadata`: `kind` (kind of dish, 11 values), `home_name`, `home_name_of` (the name of the category for which that short name was typed), `home_position`, `hidden_places`, `photo_id` with address, search title and description, `reported_address`. A tag has only `reported_address` |
 | Price and stock of a choice | Variant of one hidden product, "Keuzes" | Never shown, searched or sold by itself |
 | Package | Product of the type "pakket", with status, photo and address | Never a line in a cart; its dishes are. `metadata.google_id` as for a dish |
 | Stock | Inventory item and reservation | No number means unlimited: `manage_inventory` is off. "May go below zero" is Medusa's own `allow_backorder` on the variant. Reservations of choices have an `external_id`, never an order line id ([why](contracts/workflows.md#stock-of-choices)) |
@@ -182,7 +182,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `blocked_address` | `email_key`, reason (does not exist, complaint), time, released by |
 | `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time, `old_id` (unique) |
 | `stock_alert` | dish, email address, confirmed, sent, stopped |
-| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted; for a copy the data, for erasing who it is about until it is done) and its end, result without contact. It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
+| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted; for a copy the data, for erasing who it is about until it is done) and its end, result without contact (for erasing the number of orders, and the numbers of those that came from the old shop, for its kept copy). It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
 
 ### `reviews`
 

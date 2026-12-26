@@ -1,4 +1,21 @@
 export const catalogue = {
+    availability: {
+        allOn: 'Alles staat aan.',
+        example: 'Naam van een gerecht of keuze',
+        explanation:
+            'Zet een gerecht of keuze uit als het op is. Klanten kunnen het dan meteen niet meer bestellen.',
+        failed: 'We weten nu niet zeker wat er uit staat. Ververs de pagina.',
+        found: 'Gevonden',
+        kinds: {
+            choice: 'Keuze in {{place}}',
+            choice_of_dish: 'Keuze bij {{place}}',
+            dish: 'Gerecht',
+        },
+        notFound: 'Niets gevonden met deze naam.',
+        off: 'Nu uit of op',
+        search: 'Zoek een gerecht of keuze',
+        title: 'Beschikbaarheid',
+    },
     category: {
         kinds: {
             burgers: 'Burgers en snacks',
@@ -32,12 +49,6 @@ export const catalogue = {
             fromUntil: 'Van {{start}} tot {{end}}.',
             insteadOf: 'in plaats van {{price}}',
             new: 'Nieuwe aanbieding',
-            noWas: {
-                not_cheaper:
-                    'Klanten zien geen oude prijs: dit gerecht was in de 30 dagen ervoor al zo goedkoop.',
-                too_new:
-                    'Klanten zien nog geen oude prijs: de prijs van de 30 dagen ervoor is nog niet bekend.',
-            },
             none: 'Dit gerecht heeft geen aanbieding.',
             openList: 'Open de hele aanbieding',
             priceFirst: 'Vul eerst een prijs in bij "Prijs en btw".',
@@ -46,6 +57,7 @@ export const catalogue = {
                 double: 'In deze dagen loopt al de aanbieding "{{offer}}".',
                 end: 'Het einde moet na het begin liggen.',
                 noPrice: 'Dit gerecht heeft nog geen gewone prijs. Vul die eerst in.',
+                shared: 'Deze aanbieding geldt ook voor {{names}}. Pas het begin en einde aan bij de hele aanbieding.',
                 tooHigh:
                     'De aanbieding moet lager zijn dan de gewone prijs.',
             },
@@ -62,7 +74,7 @@ export const catalogue = {
             stopped: 'De aanbieding is gestopt.',
             title: 'Aanbieding',
             until: 'Tot {{end}}.',
-            was: 'Klanten zien als oude prijs {{price}}.',
+            was: 'Van-prijs voor klanten:',
         },
         preorder: {
             explanation:
@@ -89,13 +101,27 @@ export const catalogue = {
                 off_until_tomorrow: 'Uit tot morgen',
                 on: 'Aanzetten',
             },
-            delivery: 'Zet dit gerecht ook uit bij Thuisbezorgd.',
+            delivery: 'Zet dit ook uit bij Thuisbezorgd.',
+            done: {
+                off: '{{name}} staat uit.',
+                off_until_tomorrow: '{{name}} staat uit tot morgen.',
+                on: '{{name}} staat aan.',
+            },
             failed: 'We weten nu niet of dit gerecht aan staat. Ververs de pagina.',
             held: 'Open bestellingen houden er {{count}} vast. Er zijn er nog {{free}} vrij.',
+            noneLeft: 'De voorraad is op. De eigenaar kan het aantal aanpassen.',
             offSince: 'Uit sinds {{moment}}.',
             offSinceBy: 'Uit sinds {{moment}}, door {{name}}.',
+            onAgain: 'Gaat vanzelf weer aan op {{moment}}.',
             openDelivery: 'Open Thuisbezorgd',
+            problems: {
+                already_done: 'Iemand anders was je voor: dit was al gedaan.',
+                changed_meanwhile:
+                    'Iemand anders heeft {{name}} net gewijzigd. Je ziet nu hoe het staat.',
+                not_found: '{{name}} bestaat niet meer.',
+            },
             short: 'Er zijn er {{count}} te weinig voor de open bestellingen.',
+            soldOut: 'Op',
             states: {
                 off: 'Uit',
                 off_until_tomorrow: 'Uit tot morgen',
@@ -314,7 +340,6 @@ export const catalogue = {
         },
         kind: { label: 'Soort' },
         low_stock_at: {
-            hint: '$t(catalogue:fields.details.low_stock_at.hint)',
             label: '$t(catalogue:fields.details.low_stock_at.label)',
         },
         maximum: {

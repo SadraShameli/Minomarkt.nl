@@ -36,6 +36,7 @@ import {
     judgeOrder,
     ReviewSkip,
 } from './judge.ts';
+import { planReviewRequest } from './plan-review-request.ts';
 import { dishesToReview, stopAddresses } from './review-links.ts';
 
 export { ReviewSkip };
@@ -131,20 +132,23 @@ export async function judgeReviewRequests(
     return judged;
 }
 
-async function isPlanned(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<boolean> {
+async function findRequest(scope: MedusaContainer, orderId: string) {
     const [request] = await scope
         .resolve<ReviewsService>(REVIEWS_MODULE)
         .listReviewRequests({ order_id: orderId }, { take: 1 });
-    return request?.state === ReviewRequestState.Planned;
+    return request ?? null;
+}
+
+function messageKey(orderId: string, sentBefore: Date | null): string {
+    const key = `order:${orderId}:${MessageKind.ReviewRequest}`;
+    return sentBefore === null ? key : `${key}:${sentBefore.getTime()}`;
 }
 
 const prepareRequest = createStep(
     'prepare-review-request',
     async ({ now, orderId }: RequestToSettle, { container }) => {
-        if (!(await isPlanned(container, orderId))) {
+        const request = await findRequest(container, orderId);
+        if (request?.state !== ReviewRequestState.Planned) {
             return new StepResponse({ message: null, state: null });
         }
         const record = await readRecord(
@@ -162,7 +166,7 @@ const prepareRequest = createStep(
         const { order, settings } = facts;
         return new StepResponse({
             message: {
-                key: `order:${orderId}:${MessageKind.ReviewRequest}`,
+                key: messageKey(orderId, request.sent_at),
                 kind: MessageKind.ReviewRequest,
                 subject: { id: orderId, type: SubjectType.Order },
                 values: {
@@ -207,27 +211,30 @@ const saveResult = createStep(
             return new StepResponse(state, null);
         }
         const reviews = container.resolve<ReviewsService>(REVIEWS_MODULE);
-        const [request] = await reviews.listReviewRequests(
-            { order_id: orderId },
-            { take: 1 },
-        );
-        if (!request) {
+        const request = await findRequest(container, orderId);
+        if (request === null) {
             throw new Error(`Order ${orderId} has no review request`);
         }
         await reviews.updateReviewRequests({
             id: request.id,
-            sent_at: state === ReviewRequestState.Sent ? new Date(now) : null,
+            sent_at:
+                state === ReviewRequestState.Sent
+                    ? new Date(now)
+                    : request.sent_at,
             state,
         });
-        return new StepResponse(state, request.id);
+        return new StepResponse(state, {
+            id: request.id,
+            sentAt: request.sent_at,
+        });
     },
-    async (id, { container }) => {
-        if (id) {
+    async (before, { container }) => {
+        if (before) {
             await container
                 .resolve<ReviewsService>(REVIEWS_MODULE)
                 .updateReviewRequests({
-                    id,
-                    sent_at: null,
+                    id: before.id,
+                    sent_at: before.sentAt,
                     state: ReviewRequestState.Planned,
                 });
         }
@@ -263,6 +270,72 @@ const settleRequest = createWorkflow(
     },
 );
 
+async function settle(
+    scope: MedusaContainer,
+    { emailKey, orderId }: Pick<JudgedRequest, 'emailKey' | 'orderId'>,
+    now: Date,
+): Promise<ReviewRequestState> {
+    const run = async () => {
+        const { result } = await settleRequest(scope).run({
+            input: { now: now.toISOString(), orderId },
+        });
+        return result ?? ReviewRequestState.Planned;
+    };
+    return emailKey === null
+        ? run()
+        : underSmallLock(scope, SmallLock.address(emailKey), run);
+}
+
+export async function judgeReviewRequest(
+    scope: MedusaContainer,
+    orderId: string,
+    now: Date = new Date(),
+): Promise<JudgedRequest> {
+    const [record, request] = await Promise.all([
+        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        findRequest(scope, orderId),
+    ]);
+    return {
+        emailKey: record.email_key,
+        orderId,
+        skip: await judgeOrder(scope, await readFacts(scope, record, now)),
+        state: request?.state ?? ReviewRequestState.Planned,
+    };
+}
+
+async function planAgain(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    await planReviewRequest(scope).run({ input: { orderId } });
+    const request = await findRequest(scope, orderId);
+    if (request !== null && request.state !== ReviewRequestState.Planned) {
+        await scope
+            .resolve<ReviewsService>(REVIEWS_MODULE)
+            .updateReviewRequests({
+                id: request.id,
+                state: ReviewRequestState.Planned,
+            });
+    }
+}
+
+export async function sendReviewRequest(
+    scope: MedusaContainer,
+    orderId: string,
+    now: Date = new Date(),
+): Promise<JudgedRequest> {
+    const judged = await judgeReviewRequest(scope, orderId, now);
+    if (judged.skip === null) {
+        await planAgain(scope, orderId);
+    } else if (
+        judged.state !== ReviewRequestState.Planned ||
+        finalStateOf(judged.skip) === null
+    ) {
+        return judged;
+    }
+    return { ...judged, state: await settle(scope, judged, now) };
+}
+
 export async function sendReviewRequests(
     scope: MedusaContainer,
     now: Date = new Date(),
@@ -274,24 +347,10 @@ export async function sendReviewRequests(
     );
     const states: Record<string, number> = {};
     const faults: unknown[] = [];
-    for (const { emailKey, orderId } of planned) {
-        const settle = async () => {
-            const { result } = await settleRequest(scope).run({
-                input: { now: now.toISOString(), orderId },
-            });
-            return result;
-        };
+    for (const request of planned) {
         try {
-            const state =
-                emailKey === null
-                    ? await settle()
-                    : await underSmallLock(
-                          scope,
-                          SmallLock.address(emailKey),
-                          settle,
-                      );
-            const name = state ?? ReviewRequestState.Planned;
-            states[name] = (states[name] ?? 0) + 1;
+            const state = await settle(scope, request, now);
+            states[state] = (states[state] ?? 0) + 1;
         } catch (fault) {
             faults.push(fault);
         }

@@ -33,9 +33,9 @@ export interface PointsHistory {
     readonly waiting: readonly PointsLine[];
 }
 
-async function readNumbers(
+export async function readNumbers(
     scope: MedusaContainer,
-    entries: readonly Entry[],
+    entries: readonly Pick<Entry, 'order_id'>[],
 ): Promise<ReadonlyMap<string, string>> {
     const ids = [...new Set(entries.flatMap((entry) => entry.order_id ?? []))];
     if (ids.length === 0) {

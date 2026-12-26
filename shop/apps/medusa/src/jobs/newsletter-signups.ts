@@ -26,7 +26,7 @@ const ENTERS_INBOX = [
     RequestAction.Restore,
 ];
 
-async function findRequestsWithoutSignup(
+export async function findRequestsWithoutSignup(
     scope: MedusaContainer,
 ): Promise<string[]> {
     const requests = scope.resolve<RequestsService>(REQUESTS_MODULE);
@@ -59,18 +59,9 @@ async function findRequestsWithoutSignup(
     return ids.filter((id) => !found.has(id));
 }
 
-export async function sendWaitingSignups(
+export async function findDueSignups(
     scope: MedusaContainer,
-): Promise<JobResult> {
-    const faults: unknown[] = [];
-    const missing = await findRequestsWithoutSignup(scope);
-    for (const requestId of missing) {
-        try {
-            await signup(scope).run({ input: { requestId } });
-        } catch (fault) {
-            faults.push(fault);
-        }
-    }
+): Promise<string[]> {
     const due = await scope
         .resolve<PeopleService>(PEOPLE_MODULE)
         .listNewsletterSignups(
@@ -84,8 +75,23 @@ export async function sendWaitingSignups(
                 take: SIGNUPS_PER_TURN,
             },
         );
+    return due.map(({ id }) => id);
+}
+
+export async function sendWaitingSignups(
+    scope: MedusaContainer,
+): Promise<JobResult> {
+    const faults: unknown[] = [];
+    const missing = await findRequestsWithoutSignup(scope);
+    for (const requestId of missing) {
+        try {
+            await signup(scope).run({ input: { requestId } });
+        } catch (fault) {
+            faults.push(fault);
+        }
+    }
     const states: Record<string, number> = {};
-    for (const { id } of due) {
+    for (const id of await findDueSignups(scope)) {
         try {
             const { result: state } = await sendSignup(scope).run({
                 input: { signupId: id },

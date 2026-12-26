@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import {
     expect,
     foundCard,
@@ -23,6 +24,7 @@ test('a word shows its results per kind', async ({ page }) => {
     await expect(
         page.getByRole('region', { name: 'Kennisbank' }),
     ).toContainText('Een aardappel vullen');
+    await expectAccessible(page);
 });
 
 test('a chosen kind stands alone, and in the address', async ({ page }) => {

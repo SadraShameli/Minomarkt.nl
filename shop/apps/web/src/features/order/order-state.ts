@@ -74,6 +74,7 @@ export const OrderExtra = {
     PointsInvitation: 'points_invitation',
     PointsTakenOff: 'points_taken_off',
     TimeChanged: 'time_changed',
+    WithdrawalAsked: 'withdrawal_asked',
 } as const;
 
 export type OrderExtra = (typeof OrderExtra)[keyof typeof OrderExtra];
@@ -675,6 +676,11 @@ export function orderState(
                 view.pickupChanged && STATES_IN_HAND.includes(view.state),
                 OrderExtra.TimeChanged,
                 'Je afhaalmoment is gewijzigd.',
+            ),
+            ...lineIf(
+                view.withdrawalAskedAt !== null,
+                OrderExtra.WithdrawalAsked,
+                'We hebben je verzoek om deze bestelling te herroepen ontvangen.',
             ),
             ...attemptLines(view),
             ...moneyLines(view, around.phone),

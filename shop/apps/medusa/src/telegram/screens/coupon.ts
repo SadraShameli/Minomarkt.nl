@@ -37,7 +37,7 @@ import type { PageOf, Screen, ScreenButton } from '../screen.ts';
 const ONLY_ACTIVE = 'active';
 const BETWEEN = ' · ';
 
-const STATE_TEXTS = {
+export const STATE_TEXTS = {
     [CouponState.Active]: 'Actief',
     [CouponState.Planned]: 'Begint later',
     [CouponState.Expired]: 'Verlopen',

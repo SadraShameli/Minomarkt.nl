@@ -1,3 +1,4 @@
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { InventedAlgolia } from './invented-algolia.ts';
 import { FOUND, NOTHING_IN_HEADER, SearchField } from './search-field.ts';
@@ -28,6 +29,7 @@ test('a typed word shows groups with marked letters and a price', async ({
     await expect(dish).toContainText('€ 12,83');
     await expect(dish).toContainText('Champignons en ui');
     await expect(field.groups.first()).toHaveText('Gerechten');
+    await expectAccessible(page);
 });
 
 test('there are never more than eight results', async ({ page }) => {

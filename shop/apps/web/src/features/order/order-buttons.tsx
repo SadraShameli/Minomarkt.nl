@@ -1,12 +1,14 @@
 import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ComponentType, ReactNode } from 'react';
 
 import type { Button } from '~/components/ui/button';
 import { OrderAgainButton } from '~/features/order-again';
 import { readSettings } from '~/server/shop';
 
+import { CancelOrder } from './cancel-order';
+import { ChangeOrder } from './change-order';
 import type { AskedOrder } from './order-address';
 import {
     ArrowLabel,
@@ -17,8 +19,15 @@ import {
 } from './order-links';
 import { OrderAction, type OrderButton } from './order-state';
 import { readShopPages } from './shop-pages';
+import { WithdrawOrder } from './withdraw-order';
 
 type ButtonLook = Pick<ComponentProps<typeof Button>, 'size' | 'variant'>;
+
+interface DoneHereProps extends ButtonLook {
+    readonly children: ReactNode;
+    readonly className: string;
+    readonly order: AskedOrder;
+}
 
 export interface UsableButton {
     readonly action: OrderAction;
@@ -27,6 +36,7 @@ export interface UsableButton {
 }
 
 const AS_TEXT: ButtonLook = { size: 'link', variant: 'link' };
+const NEEDS_SCRIPTS = 'noscript:hidden';
 
 const PAYMENTS: readonly OrderAction[] = [
     OrderAction.ContinuePaying,
@@ -34,7 +44,14 @@ const PAYMENTS: readonly OrderAction[] = [
     OrderAction.Pay,
 ];
 
-const DONE_HERE: readonly OrderAction[] = [OrderAction.Again];
+const DONE_HERE: Readonly<
+    Partial<Record<OrderAction, ComponentType<DoneHereProps>>>
+> = {
+    [OrderAction.Again]: OrderAgainButton,
+    [OrderAction.Cancel]: CancelOrder,
+    [OrderAction.Change]: ChangeOrder,
+    [OrderAction.Withdraw]: WithdrawOrder,
+};
 
 export function usableButtons(
     buttons: readonly OrderButton[],
@@ -43,7 +60,7 @@ export function usableButtons(
     return buttons.flatMap((button) => {
         const { action, label } = button;
         const url = placeOf(button, places);
-        return url === null && !DONE_HERE.includes(action)
+        return url === null && DONE_HERE[action] === undefined
             ? []
             : [{ action, label, url }];
     });
@@ -75,12 +92,14 @@ function OrderButtonItem({
             <OrderButtonLink link={link} variant={variant} />
         );
     }
+    const DoneHere = DONE_HERE[action];
     const look = isText ? AS_TEXT : { variant };
-    const content = isText ? <ArrowLabel>{label}</ArrowLabel> : label;
     return (
-        <OrderAgainButton order={order} {...look}>
-            {content}
-        </OrderAgainButton>
+        DoneHere && (
+            <DoneHere className={NEEDS_SCRIPTS} order={order} {...look}>
+                {isText ? <ArrowLabel>{label}</ArrowLabel> : label}
+            </DoneHere>
+        )
     );
 }
 

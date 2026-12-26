@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useStaff } from '../../components/access/use-staff.ts';
 import { StoredFile } from '../../components/reports/downloads.tsx';
 import { useQuestion } from '../../components/reports/use-question.ts';
+import { OrderExport } from './parts/order-export.tsx';
 import { OwnerFigures } from './parts/owner.tsx';
 import { ChosenPeriod } from './parts/period.tsx';
 import {
@@ -51,6 +52,7 @@ const TABS: readonly Tab[] = [
     { Content: Reviews, isForStaff: true, name: 'reviews' },
     { Content: SearchWords, isForStaff: false, name: 'searchWords' },
     { Content: StandardReports, isForStaff: false, name: 'standard' },
+    { Content: OrderExport, isForStaff: false, name: 'orders' },
 ];
 
 export default function FiguresPage() {

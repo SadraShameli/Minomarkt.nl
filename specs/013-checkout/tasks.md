@@ -142,7 +142,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018; FR-020
   - Waits for: P13-T005, P13-T012, P13-T013, P05-T004 to P05-T009
   - Done when: every invented example can be seen, a reload without the key in the address shows the same order, no request goes to a measuring service, and the page works without scripts
-- [ ] **P13-T022** Build the buttons of an order.
+- [x] **P13-T022** Build the buttons of an order.
   - Files: `apps/web/src/features/order/order-buttons.tsx`, `cancel-order.tsx`, `withdraw-order.tsx`, `actions.ts`
   - Holds: P14's `OrderAgainButton` from row 9 on; "Bestelling wijzigen" and, in rows 5 to 8, "Opnieuw bestellen" through `POST /orders/:id/change`, then the cart; cancelling and withdrawing with a question first; a button that is no longer possible gives the new state instead of an error
   - Lines: FR-018
@@ -164,7 +164,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: SC-001; SC-004; FR-017; FR-019; FR-022; Pickup; Checkout
   - Waits for: P13-T020, P13-T021, P01-T018, P02-T057
   - Done when: the test measures the time and passes only under 2 minutes, and each scenario of the two stories is a named test or a unit test named in the file
-- [ ] **P13-T025** Write the tests for paying and the private page.
+- [x] **P13-T025** Write the tests for paying and the private page.
   - Files: `tests/e2e/checkout/paying.spec.ts`, `card.spec.ts`, `order-page.spec.ts`, `order-page.ts`
   - Holds: story 3 in Mollie's test mode, card included; a failed payment that leaves the cart full, a change of an amount in that cart, "Bestelling wijzigen" after a payment that came in meanwhile; paying a cash order online and stopping halfway, after which the order is still received; an expired order that is changed to paying in the shop; story 4; every request of a private page looked at for measuring and for the key; both pages at 320 pixels with large text and with a screen reader's names
   - Lines: FR-018; FR-020; FR-021

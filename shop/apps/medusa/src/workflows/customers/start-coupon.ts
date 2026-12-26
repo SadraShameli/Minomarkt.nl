@@ -93,7 +93,7 @@ async function describe(
     }
 }
 
-function carryOut(
+export function carryOut(
     scope: MedusaContainer,
     act: StaffAct,
     change: CouponChange,

@@ -80,11 +80,17 @@ export interface CorrectedPoints {
     readonly balance: number;
 }
 
+export interface PlannedCorrection {
+    readonly content: PreparedCorrection;
+    readonly lines: readonly string[];
+}
+
 const correctStep = createStep(
     'correct-points',
     async (input: CorrectPointsInput, { container }) => {
         const { customerId, expiresAt, key, orderId } = input;
         const points = container.resolve<PointsService>(POINTS_MODULE);
+        const [known] = await points.listPointsEntries({ key }, { take: 1 });
         await points.add(container, {
             customerId,
             expiresAt: expiresAt === null ? null : new Date(expiresAt),
@@ -95,7 +101,10 @@ const correctStep = createStep(
             reason: input.reason,
         });
         const { balance } = await points.readBalance(customerId);
-        return new StepResponse({ balance }, { customerId, key });
+        return new StepResponse(
+            { balance },
+            known ? null : { customerId, key },
+        );
     },
     async (booked, { container }) => {
         if (!booked) {
@@ -187,12 +196,12 @@ async function describeExpiry(expiresOn: Day | null): Promise<string[]> {
     ];
 }
 
-async function ask(
+export async function planCorrection(
     scope: MedusaContainer,
-    { person }: StaffAct,
     customerId: string,
     correction: PointsCorrection,
-): Promise<never> {
+    key = `correct-points:${randomUUID()}`,
+): Promise<PlannedCorrection> {
     const { points, reason } = correction;
     const expiresAt = expiryOfCorrection(correction, new Date());
     const name = await readAccountName(scope, customerId);
@@ -209,20 +218,16 @@ async function ask(
     if (free + points < 0) {
         throwProblem(ProblemCode.PointsTooFew, { balance: Math.max(0, free) });
     }
-    const content: PreparedCorrection = {
-        customerId,
-        expiresAt: expiresAt?.toISOString() ?? null,
-        key: `correct-points:${randomUUID()}`,
-        orderId: order?.id ?? null,
-        points,
-        reason,
-    };
-    return askConfirmation(
-        scope,
-        person,
-        StaffAction.PointsCorrect,
-        { ...content },
-        [
+    return {
+        content: {
+            customerId,
+            expiresAt: expiresAt?.toISOString() ?? null,
+            key,
+            orderId: order?.id ?? null,
+            points,
+            reason,
+        },
+        lines: [
             `Klant: ${name}.`,
             `Saldo nu: ${balance} punten.`,
             `Nieuw saldo: ${balance + points} punten.`,
@@ -230,8 +235,70 @@ async function ask(
             ...(order ? [`Bestelling: #${order.number}.`] : []),
             ...(await describeExpiry(correction.expiresOn)),
         ],
+    };
+}
+
+async function ask(
+    scope: MedusaContainer,
+    { person }: StaffAct,
+    customerId: string,
+    correction: PointsCorrection,
+): Promise<never> {
+    const { content, lines } = await planCorrection(
+        scope,
+        customerId,
+        correction,
+    );
+    return askConfirmation(
+        scope,
+        person,
+        StaffAction.PointsCorrect,
+        { ...content },
+        lines,
         { subject: customerId },
     );
+}
+
+function keyOfReference(reference: string): string {
+    return `correct-points:reference:${reference}`;
+}
+
+export async function isReferenceBooked(
+    scope: MedusaContainer,
+    reference: string,
+): Promise<boolean> {
+    const [booked] = await scope
+        .resolve<PointsService>(POINTS_MODULE)
+        .listPointsEntries(
+            { key: keyOfReference(reference) },
+            { select: ['id'], take: 1 },
+        );
+    return booked !== undefined;
+}
+
+export function correctPointsNow(
+    scope: MedusaContainer,
+    act: StaffAct,
+    customerId: string,
+    correction: PointsCorrection,
+    reference: string = randomUUID(),
+): Promise<CorrectedPoints | null> {
+    const about = { action: StaffAction.PointsCorrect, subject: customerId };
+    return logFault(scope, act, about, async () => {
+        if (await isReferenceBooked(scope, reference)) {
+            return null;
+        }
+        const { content } = await planCorrection(
+            scope,
+            customerId,
+            correction,
+            keyOfReference(reference),
+        );
+        const { result } = await correctPoints(scope).run({
+            input: { ...content, ...act },
+        });
+        return result;
+    });
 }
 
 export async function startCorrectingPoints(

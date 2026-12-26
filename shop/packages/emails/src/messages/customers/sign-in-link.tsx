@@ -101,7 +101,7 @@ export const signInLinkStaff = defineMessage({
             button="Naar inloggen"
             href={shop.dashboardUrl}
             shop={shop}
-            text="Je vroeg een inloglink aan. Voor een medewerkersaccount werkt die link niet."
+            text="Je vroeg een inloglink aan. Voor een medewerkersaccount werkt die link niet. Log in met je wachtwoord."
             title="Inloggen op je account"
         />
     ),

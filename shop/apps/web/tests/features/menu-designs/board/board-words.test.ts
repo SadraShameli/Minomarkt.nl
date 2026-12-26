@@ -119,7 +119,11 @@ describe('the words of the menu board', () => {
         });
     });
 
-    it.each<[Omit<DownloadFault, 'screen'>, string]>([
+    it.each<[Omit<DownloadFault, 'screens'>, string]>([
+        [
+            { reason: FaultReason.Limit },
+            'je hebt in korte tijd veel bestanden gemaakt. Probeer het later opnieuw.',
+        ],
         [{ reason: FaultReason.Offline }, 'er is geen internet.'],
         [
             { reason: FaultReason.Other },
@@ -131,8 +135,11 @@ describe('the words of the menu board', () => {
             'de foto van Kapsalon laadt niet.',
         ],
     ])('explains the fault %j', (fault, reason) => {
-        expect(faultText({ ...fault, screen: firstOf(CARD) })).toBe(
+        expect(faultText({ ...fault, screens: [firstOf(CARD)] })).toBe(
             `Kaart 1/2: ${reason}`,
+        );
+        expect(faultText({ ...fault, screens: CARD.screens })).toBe(
+            `Kaart: ${reason}`,
         );
     });
 });

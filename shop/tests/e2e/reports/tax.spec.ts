@@ -4,6 +4,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 
 import { inDatabase } from '../access/own-staff.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     downloadText,
@@ -55,6 +56,7 @@ test('the tax report of a year is right', async ({ ownerPage }) => {
     await expect(
         ownerPage.getByRole('heading', { name: 'Btw-percentages' }),
     ).toBeVisible();
+    await expectAccessible(ownerPage, { within: 'main' });
 });
 
 test('scenario 2: a refund of today leaves the days before alone', async ({

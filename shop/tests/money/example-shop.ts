@@ -1,5 +1,6 @@
-import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
+import type { DishOrder } from '@minomarkt/shared/shapes/cart';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
+import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { ChoiceKind, PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
@@ -31,6 +32,7 @@ import {
     type ExampleCart,
     type ExampleDiscount,
     type ExampleItem,
+    type ExampleLine,
     type ExamplePackage,
     Outcome,
 } from '../carts/schema.ts';
@@ -130,14 +132,11 @@ export class ExampleShop {
             }
             const turn = seen.get(item.dish) ?? 0;
             seen.set(item.dish, turn + 1);
-            const dish = await this.dishOf(cart, item.dish, turn);
             await addDish(this.shop.scope).run({
                 input: {
                     ...by(),
                     cartId,
-                    choices: dish.answersFor(choicesOf(item)),
-                    dishId: dish.id,
-                    pieces: item.pieces,
+                    ...(await this.dishOrder(cart, item, turn)),
                 },
             });
         }
@@ -159,6 +158,19 @@ export class ExampleShop {
             await this.shop.readOrderInput(cartId, way),
         );
         return { ...order, codes };
+    }
+
+    public async dishOrder(
+        cart: ExampleCart,
+        line: ExampleLine,
+        turn = 0,
+    ): Promise<DishOrder> {
+        const dish = await this.dishOf(cart, line.dish, turn);
+        return {
+            choices: dish.answersFor(choicesOf(line)),
+            dishId: dish.id,
+            pieces: line.pieces,
+        };
     }
 
     private newCoupon(coupon: Coupon): Promise<string> {

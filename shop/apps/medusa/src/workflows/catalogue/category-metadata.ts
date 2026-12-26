@@ -18,12 +18,14 @@ export async function changeCategoryMetadata(
     scope: MedusaContainer,
     categoryId: string,
     change: CategoryMetadata,
-): Promise<void> {
+): Promise<CategoryMetadata | null> {
     const products = scope.resolve(Modules.PRODUCT);
-    const { metadata } = await products.retrieveProductCategory(categoryId, {
+    const { metadata: stored } = await products.retrieveProductCategory(categoryId, {
         select: ['id', 'metadata'],
     });
+    const before = stored ?? null;
     await products.updateProductCategories(categoryId, {
-        metadata: mergedMetadata(metadata ?? null, change),
+        metadata: mergedMetadata(before, change),
     });
+    return before;
 }

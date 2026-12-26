@@ -24,7 +24,14 @@ const { submitPayment } = vi.hoisted(() => ({
     submitPayment: vi.fn<(sent: SentPayment) => Promise<PaymentAnswer>>(),
 }));
 
-vi.mock('~/features/order/actions', () => ({ submitPayment }));
+vi.mock('~/features/order/actions', () => ({
+    submitCancel: vi.fn(),
+    submitChange: vi.fn(),
+    submitPayment,
+    submitWithdrawal: vi.fn(),
+}));
+vi.mock('~/features/order-again', () => ({ OrderAgainButton: () => null }));
+vi.mock('~/server/shop', () => ({ readSettings: vi.fn() }));
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
 }));
@@ -103,6 +110,9 @@ describe('the pay page', () => {
         expect(screen.queryByRole('radio')).toBeNull();
         expect(screen.getByRole('status').textContent).not.toBe('');
         expect(screen.getByRole('link', { name: 'Contact' })).toBeDefined();
+        expect(
+            screen.getByRole('button', { name: 'Opnieuw bestellen' }),
+        ).toBeDefined();
     });
 
     it('is not there when nothing is to be paid', () => {

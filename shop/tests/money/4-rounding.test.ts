@@ -27,11 +27,15 @@ import {
     expectedRates,
 } from '../carts/index.ts';
 import {
+    type ExampleChange,
+    type ExampleItem,
     ExampleKind,
+    type ExampleLine,
     type ExampleRefund,
     type ExpectedRow,
 } from '../carts/schema.ts';
 import { askedBy } from '../integration/money/invented-order.ts';
+import { changeDishes } from './change.ts';
 import { endsInAnOrder, ExampleShop } from './example-shop.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
@@ -43,6 +47,9 @@ const LONG_TEST = 120_000;
 const carts = EXAMPLE_CARTS.filter(endsInAnOrder);
 const refunds = EXAMPLE_ORDERS.filter(
     (order) => order.kind === ExampleKind.Refund,
+);
+const changes = EXAMPLE_ORDERS.filter(
+    (order) => order.kind === ExampleKind.Change,
 );
 
 let shop: MoneyShop<PretendMollie>;
@@ -105,14 +112,16 @@ async function placeForRefund({
     order,
     pickedUp,
 }: ExampleRefund): Promise<string> {
-    const { orderId } = await examples.place(
-        cartOf(order),
-        pickedUp ? WayToPay.Cash : WayToPay.Online,
-    );
-    if (pickedUp) {
-        await pickUp(orderId);
-        return orderId;
+    if (!pickedUp) {
+        return placePaid(order);
     }
+    const { orderId } = await examples.place(cartOf(order), WayToPay.Cash);
+    await pickUp(orderId);
+    return orderId;
+}
+
+async function placePaid(order: number): Promise<string> {
+    const { orderId } = await examples.place(cartOf(order), WayToPay.Online);
     await shop.pay(orderId);
     await waitFor(
         'The received order',
@@ -150,6 +159,43 @@ async function refundExample(
         target: asked,
     });
     return preview;
+}
+
+async function refundEarlier(
+    orderId: string,
+    { after }: Pick<ExampleRefund, 'after'>,
+): Promise<void> {
+    for (const number of after) {
+        const earlier = refunds.find((one) => one.number === number);
+        if (!earlier) {
+            throw new Error(`No example refund ${number}.`);
+        }
+        await refundExample(orderId, earlier);
+    }
+}
+
+function linesOf(items: readonly ExampleItem[]): ExampleLine[] {
+    return items.flatMap((item) =>
+        'package' in item ? item.copies.flat() : [item],
+    );
+}
+
+async function changeExample(orderId: string, { items, order }: ExampleChange) {
+    const cart = cartOf(order);
+    const before = linesOf(cart.items);
+    const now = linesOf(items);
+    const { lines } = await readOrder(shop.scope, orderId);
+    return changeDishes(shop, owner, orderId, {
+        lines: before.map(({ dish }, place) => ({
+            lineId: lines[place]?.id ?? '',
+            pieces: now.find((line) => line.dish === dish)?.pieces ?? 0,
+        })),
+        newDishes: await Promise.all(
+            now
+                .filter(({ dish }) => !before.some((line) => line.dish === dish))
+                .map((line) => examples.dishOrder(cart, line)),
+        ),
+    });
 }
 
 beforeAll(async () => {
@@ -200,13 +246,7 @@ describe('money check 4: rounding and VAT of a real order', () => {
         'refund $number: $proves',
         async (refund) => {
             const orderId = await placeForRefund(refund);
-            for (const number of refund.after) {
-                const earlier = refunds.find((one) => one.number === number);
-                if (!earlier) {
-                    throw new Error(`No example refund ${number}.`);
-                }
-                await refundExample(orderId, earlier);
-            }
+            await refundEarlier(orderId, refund);
             const known = new Set(await refundSources(orderId));
             const preview = await refundExample(orderId, refund);
             expect(preview.pointsTakenOff).toBe(refund.expected.pointsTakenOff);
@@ -217,6 +257,32 @@ describe('money check 4: rounding and VAT of a real order', () => {
                 await rowsOf(orderId, AmountRowKind.Refund, known),
             ).toEqual(refund.expected.rows);
             await shop.checkMoney(orderId);
+        },
+        LONG_TEST,
+    );
+
+    it.each(changes)(
+        'change $number: $proves',
+        async (change) => {
+            const { amounts, differenceCents, rows } = change.expected;
+            const orderId = await placePaid(change.order);
+            await refundEarlier(orderId, change);
+            const before = await shop.checkMoney(orderId);
+            const preview = await changeExample(orderId, change);
+            expect(preview.differenceCents).toBe(differenceCents);
+            expect(
+                preview.new.lines
+                    .filter(({ part }) => part === AmountPart.Goods)
+                    .map(columnsOf),
+            ).toEqual(amounts.lines);
+            const { amounts: saved } = await readOrder(shop.scope, orderId);
+            expect(saved.total.netCents).toBe(amounts.totalCents);
+            expect(preview.new.pointsEarned).toBe(amounts.pointsEarned);
+            expect(await rowsOf(orderId, AmountRowKind.Change)).toEqual(rows);
+            expect(await shop.checkMoney(orderId)).toMatchObject({
+                backCents: before.backCents + Math.max(0, -differenceCents),
+                openCents: Math.max(0, differenceCents),
+            });
         },
         LONG_TEST,
     );

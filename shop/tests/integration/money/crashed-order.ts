@@ -7,7 +7,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { completeCartWorkflow } from '@medusajs/medusa/core-flows';
-import { subMinutes } from 'date-fns';
+import { addMinutes } from '@minomarkt/shared/dates';
 
 import { withCartLock } from '../../../apps/medusa/src/lib/locks.ts';
 import {
@@ -49,6 +49,6 @@ export async function crashOrder(
     await scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)('order')
         .where({ id: result })
-        .update({ created_at: subMinutes(new Date(), MINUTES_AGO) });
+        .update({ created_at: addMinutes(new Date(), -MINUTES_AGO) });
     return result;
 }

@@ -150,7 +150,7 @@ describe('correcting an account', () => {
         );
     });
 
-    it('moves the password to the new address', async () => {
+    it('scenario 13: moves the password to the new address', async () => {
         await accounts.addPassword(email, customerId, PASSWORD);
         const token = await accounts.tokenOf(customerId);
         const next = newAddress();
@@ -257,7 +257,7 @@ describe('the address book', () => {
         expect(await defaults()).toEqual(['Thuis']);
     });
 
-    it('leaves the address of a placed order alone', async () => {
+    it('scenario 16: leaves the address of a placed order alone', async () => {
         const orderId = await makeOrder(shop.scope, { customerId, email });
         await save('Thuis');
         const id = await addressId('Thuis');
