@@ -66,7 +66,7 @@ Seen in the code on 26 December 2026. The number is the row in data-move.md.
 | 6 | Pages, posts and `mino_knowledge_base`, `faq`, `quote`, `logo`, menus, `mino_menu_design`, rows of the Redirection plugin, `mino_former_page_addresses`, `mino_former_category_addresses`, search titles (`_wds_title`, `_wds_metadesc`, `wds_taxonomy_meta`), topics | 26 blocks; drafts, passwords and planned dates; addresses of printed QR codes |
 | 7 | `users` with role customer, `billing_*`, `mino_addresses`, `mino_wishlist`, `mino_preferences_*`, `mino_confirmed_email`, `social_users` (Google sign-in), open links `mino_link_*` | A Google sign-in keeps its Google number. The billing address becomes the default address when the address book has none. Links to undo a change of address move with their old hash. The old shop has no time or text of consent for saved allergens. See "Saved allergens" |
 | 8 | `shop_coupon` with use per person | Use counts over account, email and phone (M15), so it is counted from the orders, and compared with the old counter |
-| 9 | Orders with their fields `_mino_*`, notes, WooCommerce's origin fields, `_mino_order_origin`, `_mino_pickup_collector_name` and `_phone`, order key | The old order key becomes the access key, so old links work. The mark `_mino_account_opt_in` becomes "wants an account" on `order_record` |
+| 9 | Orders with their fields `_mino_*`, notes, WooCommerce's origin fields, `_mino_order_origin`, `_mino_pickup_collector_name` and `_phone`, order key | The old order key becomes the access key, so old links work. The mark `_mino_account_opt_in` is dropped: "wants an account" stays off, so nobody gets an unexpected mail |
 | 10 | Mollie's number per order, refunds, `_mino_reported_payments` | Never call Mollie to pay or refund; only read |
 | 11 | `mino_loyalty_entry`, a customer's older list `mino_loyalty_ledger`, points that do not count yet, value of a point per order | The older list only when it was not taken over yet (`_mino_loyalty_migrated`) |
 | 12 | Reviews in comments, `_mino_review_request_*`, `mino_suppression`, `_mino_marketing_*`, `mino_newsletter_signups`, stock alerts of WooCommerce | See "Refusals" below. Refused measuring stands only in the visitor's cookie, so there is nothing to move. A review can have no stars. An open signup keeps its old link: the hash of `newsletter` and the whole old `mino_nieuwsbrief` code is made inside the old shop, because the code is signed with WordPress' own key |
@@ -99,6 +99,8 @@ The old shop saves them without a moment of consent (seen in `src/Customer/Prefe
 | `cancelled` | `cancelled` |
 | `pending`, `on-hold`, `failed` | Asked at Mollie. Paid: `received`. Not paid: `waiting_for_payment` with its hold, `payment_expired` when that is over, `cancelled` when the pickup time has passed |
 | `refunded` | `picked_up` when it was handed over, otherwise `cancelled`; the refund stands next to it |
+
+The old shop keeps no moment of pickup: WooCommerce fills in a completed date only for `completed`, not for `picked-up`. So the moment, and whether a `refunded` order was handed over, come from the first status note that says so. A refunded order without any trace gets a written decision.
 
 Medusa's own states follow the table in money-rules.md, also for old orders. So a picked-up order gets a delivered fulfilment, and is not "completed" in Medusa.
 

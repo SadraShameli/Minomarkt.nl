@@ -1,12 +1,14 @@
 import type { ChatMessage } from '../define.ts';
 import { accountNew } from './account.ts';
 import { chargeback } from './chargeback.ts';
-import { dishNoVat, preorderNoLimit } from './dish-check.ts';
+import { dishNoVat, preorderNoLimit, publishRefused } from './dish-check.ts';
 import { emailByHand } from './email-by-hand.ts';
 import { generalAlerts } from './general.ts';
 import { latePayment } from './late-payment.ts';
 import { optOutFailed } from './opt-out-failed.ts';
+import { orderDue } from './order-due.ts';
 import { orderFailed } from './order-failed.ts';
+import { orderOverdue } from './order-overdue.ts';
 import { outsideRefund } from './outside-refund.ts';
 import {
     paidOnlineAfterAll,
@@ -29,6 +31,8 @@ import { stockBelow, stockLow, stockOut } from './stock.ts';
 export const chatMessages: readonly ChatMessage[] = [
     staffLog,
     orderFailed,
+    orderDue,
+    orderOverdue,
     refundFailed,
     chargeback,
     outsideRefund,
@@ -41,6 +45,7 @@ export const chatMessages: readonly ChatMessage[] = [
     stockBelow,
     dishNoVat,
     preorderNoLimit,
+    publishRefused,
     pointsFailed,
     pointsSkipped,
     pointsShort,

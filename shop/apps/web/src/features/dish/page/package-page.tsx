@@ -7,8 +7,7 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import Link from 'next/link';
 
-import { DrawingName, DRAWINGS } from '~/components/drawings';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import { DrawingName } from '~/components/drawings';
 import { PageBar } from '~/components/frame/page-bar';
 import { Icon, IconName } from '~/components/icons';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
@@ -32,6 +31,7 @@ import {
 import { pickupWindowText } from '~/features/pickup-status';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
+import { NamedDrawing } from '~/views/parts/named-drawing';
 
 import { type DishInPackage, packageNeedsChoices } from '../package-choices';
 import {
@@ -120,25 +120,6 @@ function pickupSteps(
     ];
 }
 
-function DrawnDish({ drawing, label }: DrawnDishes) {
-    const { movement, Picture } = DRAWINGS[drawing];
-
-    return (
-        <>
-            <span className={DRAWN_PICTURE} data-drawing="">
-                {movement === null ? (
-                    <Picture />
-                ) : (
-                    <MovingDrawing movement={movement}>
-                        <Picture />
-                    </MovingDrawing>
-                )}
-            </span>
-            <span>{label.replace(' ', '\u00A0')}</span>
-        </>
-    );
-}
-
 function PackageOpening({ choices, drawn, offered, trail }: OpeningProps) {
     const { Pop, Rise, Title } = EntranceEffect;
     const [, titleBeat = 0, ...beats] = beatsOf([
@@ -200,15 +181,18 @@ function PackageOpening({ choices, drawn, offered, trail }: OpeningProps) {
         >
             {drawn.length > 0 && (
                 <ul aria-label="In dit pakket" className={DRAWINGS_ROW}>
-                    {drawn.map((dishes, place) => (
+                    {drawn.map(({ drawing, label }, place) => (
                         <Enter
                             beat={beats[place]}
                             className={DRAWN_DISH}
                             effect={Pop}
-                            key={dishes.label}
+                            key={label}
                             render={<li />}
                         >
-                            <DrawnDish {...dishes} />
+                            <span className={DRAWN_PICTURE} data-drawing="">
+                                <NamedDrawing name={drawing} />
+                            </span>
+                            <span>{label.replace(' ', '\u00A0')}</span>
                         </Enter>
                     ))}
                 </ul>

@@ -77,14 +77,21 @@ export function accountsOf(shop: StartedShop) {
                 id: authIdentity?.id ?? '',
             });
         },
-        addGoogle(email: string, number: string, customerId?: string) {
+        addGoogle(
+            email: string,
+            number: string,
+            customerId?: string,
+            isFromOldShop = false,
+        ) {
             return auth.createAuthIdentities({
                 app_metadata: customerId ? { customer_id: customerId } : {},
                 provider_identities: [
                     {
                         entity_id: number,
                         provider: 'google',
-                        user_metadata: { email, given_name: 'Noor' },
+                        user_metadata: isFromOldShop
+                            ? { from_old_shop: true }
+                            : { email, given_name: 'Noor' },
                     },
                 ],
             });

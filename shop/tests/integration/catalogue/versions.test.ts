@@ -1,3 +1,7 @@
+import { once } from 'node:events';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
 import {
     ContainerRegistrationKeys,
     Modules,
@@ -19,12 +23,13 @@ import {
     readVersions,
 } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
 import { restoreVersion } from '../../../apps/medusa/src/workflows/catalogue/restore-version.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/workflows/catalogue/subjects.ts';
+import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import {
     keepVersions,
     readDishContent,
     readPackageContent,
 } from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
+import { LOCALHOST } from '../places.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,
@@ -38,7 +43,10 @@ import {
     problemOf,
 } from './catalogue.ts';
 
+const GONE_PHOTO = '99';
+
 let shop: StartedShop;
+let site: Server;
 let owner: StaffPerson;
 
 async function keep(productId: string): Promise<string> {
@@ -111,13 +119,39 @@ async function restore(
     return result;
 }
 
+async function startSite(): Promise<string> {
+    site = createServer(({ url = '' }, response) => {
+        const id = new URL(url, 'http://site.example.test').searchParams.get(
+            'photo',
+        );
+        const photos =
+            id === GONE_PHOTO
+                ? []
+                : [
+                      {
+                          address: `/nieuw-${id}.jpg`,
+                          alternativeText: `Tekst bij ${id}`,
+                          id,
+                          name: `Foto ${id}`,
+                      },
+                  ];
+        response
+            .setHeader('content-type', 'application/json')
+            .end(JSON.stringify({ folders: [], pages: 1, photos }));
+    }).listen(0, LOCALHOST);
+    await once(site, 'listening');
+    const { port } = site.address() as AddressInfo;
+    return `http://${LOCALHOST}:${port}`;
+}
+
 beforeAll(async () => {
-    shop = await startShop();
+    shop = await startShop({ settings: { SITE_URL: await startSite() } });
     owner = await makeOwner(shop.scope);
 });
 
 afterAll(async () => {
     await shop?.stop();
+    site?.close();
 });
 
 describe('restoring a dish', () => {
@@ -198,7 +232,13 @@ describe('restoring a dish', () => {
         expect(after).toMatchObject({
             choice_groups: before.choice_groups,
             details: before.details,
-            photos: before.photos,
+            photos: [
+                {
+                    address: '/nieuw-1.jpg',
+                    alternativeText: 'Tekst bij 1',
+                    photo_id: '1',
+                },
+            ],
             price_cents: 950,
             term_ids: [first],
             title: 'Eerste naam',
@@ -292,6 +332,27 @@ describe('restoring a dish', () => {
         });
     });
 
+    it('names a photo that is gone, and keeps the others', async () => {
+        const { productId } = await makeProduct(shop.scope, 6);
+        await changeProduct(productId, 'Met foto', GONE_PHOTO);
+        const earlier = await keep(productId);
+        await changeProduct(productId, 'Andere foto', '7');
+        const { gone } = await restore(
+            productId,
+            earlier,
+            VersionSubject.Dish,
+        );
+        expect(gone).toEqual([
+            {
+                id: GONE_PHOTO,
+                kind: 'photo',
+                name: `Tekst bij ${GONE_PHOTO}`,
+            },
+        ]);
+        const { photos } = await readDishContent(shop.scope, productId);
+        expect(photos).toEqual([]);
+    });
+
     it('refuses when somebody else saved in between', async () => {
         const { scope } = shop;
         const { productId } = await makeProduct(scope, 7);
@@ -356,6 +417,15 @@ describe('restoring a package', () => {
         await keep(productId);
 
         await restore(productId, earlier, VersionSubject.Package);
-        expect(await readPackageContent(scope, productId)).toEqual(before);
+        expect(await readPackageContent(scope, productId)).toEqual({
+            ...before,
+            photos: [
+                {
+                    address: '/nieuw-4.jpg',
+                    alternativeText: 'Tekst bij 4',
+                    photo_id: '4',
+                },
+            ],
+        });
     });
 });

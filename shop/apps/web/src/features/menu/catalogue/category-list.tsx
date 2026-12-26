@@ -8,7 +8,6 @@ import {
     useRef,
 } from 'react';
 
-import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { useList, WAITING_FADE } from '~/components/page/list';
 import { ScrollArea } from '~/components/ui/scroll-area';
@@ -16,7 +15,8 @@ import { toggleVariants } from '~/components/ui/toggle';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { showListStart, useCatalogueWish } from './catalogue-wish';
+import { showInside } from '../show-inside';
+import { isStacked, showListStart, useCatalogueWish } from './catalogue-wish';
 import {
     addressesOf,
     type CategoryRow,
@@ -50,40 +50,6 @@ interface CategoryRowsProps {
 const ACTIVE = '[aria-current]';
 const FIRST_ROW_MS = 60;
 const NEXT_ROW_MS = 22;
-
-function scrollParent(element: HTMLElement): HTMLElement | null {
-    let parent = element.parentElement;
-    while (
-        parent &&
-        !/auto|scroll/.test(getComputedStyle(parent).overflowY) &&
-        !/auto|scroll/.test(getComputedStyle(parent).overflowX)
-    ) {
-        parent = parent.parentElement;
-    }
-    return parent;
-}
-
-function showInside(chosen: HTMLElement, isSmooth: boolean): void {
-    const view = scrollParent(chosen);
-    if (!view || view === document.documentElement || view === document.body) {
-        return;
-    }
-    const own = chosen.getBoundingClientRect();
-    const room = view.getBoundingClientRect();
-    const isCut =
-        own.top < room.top ||
-        own.bottom > room.bottom ||
-        own.left < room.left ||
-        own.right > room.right;
-    if (isCut) {
-        view.scrollBy({
-            behavior:
-                isSmooth && !hasReducedMotion() ? 'smooth' : 'instant',
-            left: own.left - room.left - (room.width - own.width) / 2,
-            top: own.top - room.top - (room.height - own.height) / 2,
-        });
-    }
-}
 
 function useChosenInView(active: string) {
     const rows = useRef<HTMLUListElement>(null);
@@ -267,7 +233,7 @@ export function CategoryKinds({ className }: { readonly className?: string }) {
                                     'aria-current:bg-primary-950 aria-current:text-white supports-[anchor-scope:--chosen]:aria-current:bg-transparent',
                                     isActive && GLIDES_FROM,
                                 )}
-                                onChoose={() => showListStart(false)}
+                                onChoose={() => showListStart(isStacked())}
                                 to={inCategories({ word }, categories)}
                             >
                                 {unbroken(name)}

@@ -93,10 +93,21 @@
             :where(
                 .not-typeset,
                 [data-not-typeset],
-                .not-typeset *,
-                [data-not-typeset] *,
                 .typeset-site [data-slot],
-                .typeset-site [data-slot] *
+                :is(
+                        .not-typeset,
+                        [data-not-typeset],
+                        .typeset-site [data-slot]
+                    )
+                    *:not(
+                        :is(
+                                .not-typeset,
+                                [data-not-typeset],
+                                .typeset-site [data-slot]
+                            )
+                            .typeset-site
+                            *
+                    )
             )
         ) {
         &:where(
@@ -406,7 +417,7 @@
             th > :first-child,
             figure > :first-child,
             .typeset-scroll > *
-        ):not(:where([data-slot] *)) {
+        ):not(:where([data-slot] *:not([data-slot] .typeset-site *))) {
         margin-block-start: 0;
     }
 

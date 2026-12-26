@@ -103,7 +103,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 1 to 3, 6 to 9 and 13 to 15 hold, and P17 and P28 can start the same workflows
   - Tests: `print-receipt.test.ts` (twice, active job, uncertain job, no station, cash, paid), `handle-print-job.test.ts` (two people, old confirmation), `printing.test.ts` (lost event, moved order without a job, broken order)
 
-- [ ] **P18-T011 [P] The connector's four addresses**
+- [x] **P18-T011 [P] The connector's four addresses**
   - Files: `apps/medusa/src/api/wp-json/mino/v1/print/connector/[action]/route.ts`, `apps/medusa/src/workflows/printing/connector/claim.ts`, `begin.ts`, `heartbeat.ts`, `result.ts` in the same folder
   - Does: the workflows `claim-print-job`, `begin-print-job`, `station-heartbeat` and `finish-print-job`; who is calling through P03's `requireStation` and `requireOwnJob`, checks of the input, the answers of the plan's table, the check of order and fingerprint at `claim` and `begin`, the address of the stylesheet from the settings
   - Lines: FR-043, The connector's code and the pairing of the computers in the shop
@@ -111,7 +111,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: every answer passes the connector's own schemas, and scenarios 4, 5, 7, 10, 11 and 12 hold
   - Tests: `connector.test.ts`: once, changed before and after taking, cancelled, late `begin`, late `result`, result without `begin`, wrong key, other station, too long a message, database gone
 
-- [ ] **P18-T012 [P] Listening to orders and refunds**
+- [x] **P18-T012 [P] Listening to orders and refunds**
   - Files: `apps/medusa/src/subscribers/printing/order-received.ts`, `order-changed.ts`, `order-ended.ts`, `order-picked-up.ts`, `refund-done.ts` in the same folder
   - Does: the first job and the receipt at `shop.order.received`; stopping a waiting job and making a new receipt at `shop.order.changed`; cancelling waiting jobs at `shop.order.ended`; the refund receipt at `shop.refund.changed` when it is done; the mails `receipt` at `shop.order.picked_up`, and `receipt_refunded` or `receipt_part_refunded` with a refund receipt, through `queueMessage`
   - Lines: FR-043, FR-054, automatic release
@@ -119,7 +119,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: each event may come twice and in any order without a second job, document or mail
   - Tests: `printing-events.test.ts` with every event twice, and changed before received
 
-- [ ] **P18-T013 [P] Addresses for the dashboard**
+- [x] **P18-T013 [P] Addresses for the dashboard**
   - Files: `apps/medusa/src/api/admin/shop/printing/board/route.ts`, `apps/medusa/src/api/admin/shop/printing/jobs/route.ts`, `apps/medusa/src/api/admin/shop/printing/jobs/[id]/release/route.ts`, `retry/route.ts` and `cancel/route.ts` beside it, `apps/medusa/src/api/admin/shop/printing/stations/route.ts`, `apps/medusa/src/api/admin/shop/printing/stations/[id]/revoke/route.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/invoice/route.ts`
   - Does: one thin route per action, with role, confirmation where the contract asks it, and the key of a new station shown once and never logged
   - Lines: Pair or withdraw a printer station, Release, retry or cancel a print job, Print a receipt again, FR-054, VAT number of the shop
@@ -127,7 +127,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: staff are refused at the owner's addresses, an uncertain job needs its confirmation, and an invoice without the shop's VAT number is refused
   - Tests: `printing-routes.test.ts` with both roles per address
 
-- [ ] **P18-T020 [P] Documents that were missed**
+- [x] **P18-T020 [P] Documents that were missed**
   - Files: `apps/medusa/src/jobs/missing-documents.ts`
   - Does: every 15 minutes, with `defineJob`: finds received orders without a print job, waiting jobs with an old fingerprint, refunds that are done without a refund receipt and picked up orders without their receipt mail while it is on, over the last 7 days and never from before the switch, and starts the steps of T012 with the same keys
   - Lines: FR-054
@@ -137,7 +137,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 ### Screens
 
-- [ ] **P18-T014 Page "Bonnen": queue and preview**
+- [x] **P18-T014 Page "Bonnen": queue and preview**
   - Files: `apps/medusa/src/admin/routes/bonnen/page.tsx`, `job-list.tsx`, `receipt-preview.tsx` in the same folder
   - Does: search, filters, sorting, every field of a job, buttons, preview on both papers, steps of a job, the notices of now, news every 5 seconds
   - Lines: Release, retry or cancel a print job, Hold and release, preview, retry, cancel, reprint, and a check before an uncertain job is tried again
@@ -145,7 +145,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: everything on the current page has its place, on a computer and a tablet, and a refresh keeps choice and focus
   - Tests: `job-list.test.tsx`, with the question for an uncertain job
 
-- [ ] **P18-T015 [P] Stations and settings**
+- [x] **P18-T015 [P] Stations and settings**
   - Files: `apps/medusa/src/admin/routes/bonnen/stations.tsx`, `pair-drawer.tsx`, `print-settings.tsx` in the same folder
   - Does: online or offline after 45 seconds, fault of the connector, pairing with number and key to copy once, withdrawing, default paper and station, automatic release, saved as the settings group `printing`, the warning about a missing VAT number
   - Lines: Pair or withdraw a printer station, pair and revoke a station, default printer and paper size, station online or not, automatic release, Printing, VAT number of the shop
@@ -153,7 +153,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: scenarios 13 to 15 can be followed, staff see stations but no owner button, and the key is gone after closing
   - Tests: `pair-drawer.test.tsx` (copy fails), `stations.test.tsx` at 45 and 46 seconds
 
-- [ ] **P18-T016 [P] Sound**
+- [x] **P18-T016 [P] Sound**
   - Files: `apps/medusa/src/admin/routes/bonnen/announcements.ts`, `apps/medusa/src/admin/routes/bonnen/sound-switch.tsx`
   - Does: the current tone (880 Hz, 0.18 seconds) through Web Audio, also once as a sample when it is switched on, once per group of new jobs, off until switched on, with its warning
   - Lines: sound
@@ -161,7 +161,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: a job that was seen makes no sound again, and leaving the page closes the sound
   - Tests: `announcements.test.ts`
 
-- [ ] **P18-T017 [P] Section on the order page**
+- [x] **P18-T017 [P] Section on the order page**
   - Files: `apps/medusa/src/admin/widgets/order-prints.tsx`, `apps/medusa/src/admin/lib/printing/invoice-drawer.tsx`
   - Does: jobs with state and buttons, "Bon opnieuw afdrukken", downloads in both papers and kinds, refund receipts, the form for an invoice with company, address, VAT number and reference
   - Lines: Print a receipt again, Download a receipt, reprint, FR-054
@@ -171,7 +171,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 ### For the customer and joining
 
-- [ ] **P18-T018 [P] The customer's own receipt**
+- [x] **P18-T018 [P] The customer's own receipt**
   - Files: `apps/medusa/src/api/store/shop/orders/[id]/receipt/route.ts`, `apps/web/src/app/(site)/afrekenen/order-received/[number]/bon/route.ts`, `apps/web/src/features/receipt/index.ts`, `apps/web/src/features/receipt/receipt-links.tsx`
   - Does: the PDF of a receipt, refund receipt or invoice for who has the private key or, through P03's `requireCustomer`, the right account; the links that P13 and P14 put in their slot, from shadcn's Button
   - Lines: FR-054

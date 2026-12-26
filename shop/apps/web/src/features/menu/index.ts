@@ -6,20 +6,36 @@ export {
     preorderTitle,
     SoldOutBadge,
 } from './availability-badge';
+export { categoryRows } from './catalogue/category-rows';
+export {
+    dishCountText,
+    dishesInOrder,
+    listedDishes,
+} from './catalogue/filter-dishes';
+export {
+    addressOfSelection,
+    EVERYTHING,
+    inCategories,
+} from './catalogue/selection';
 export { DishCard } from './dish-card';
 export { DishCount } from './dish-count';
 export { DishLabels, LabelPlace, PhotoLabels } from './dish-labels';
 export { conflictTitle, DishAllergens, DishNotices } from './dish-notices';
 export { DishPhoto } from './dish-photo';
-export { DishRow } from './dish-row';
 export {
     amountText,
     depositText,
     DishPrice,
+    type PricedDish,
     PriceLook,
     priceNow,
 } from './dish-price';
 export { DishRow } from './dish-row';
+export {
+    type MeasuredFilters,
+    MeasureResults,
+    MeasureViewedDish,
+} from './measure-lists';
 export {
     DirectOrderField,
     type DishChange,
@@ -32,6 +48,7 @@ export {
 export { OrderButton } from './order-button';
 export {
     looksInList,
+    looksInRow,
     PackageCard,
     type PackageLook,
     PackageTone,

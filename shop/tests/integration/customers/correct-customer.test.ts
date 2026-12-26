@@ -1,0 +1,281 @@
+import { randomUUID } from 'node:crypto';
+
+import { Modules } from '@medusajs/framework/utils';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { Channel } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
+import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
+import {
+    type Correction,
+    CorrectionWork,
+} from '../../../apps/medusa/src/workflows/customers/correction-input.ts';
+import {
+    askCorrection,
+    confirmCorrection,
+} from '../../../apps/medusa/src/workflows/customers/start-correcting.ts';
+import { accountsOf, newAddress } from '../account/accounts.ts';
+import { type StartedShop, startShop } from '../start.ts';
+import { makeStaff, problemOf, questionOf } from './invented-owner.ts';
+import { makeCustomer, makeOrder } from './invented-people.ts';
+
+const PASSWORD = 'verzonnen-woord';
+
+const ADDRESS = {
+    address_1: 'Voorbeeldstraat',
+    address_2: '12',
+    address_name: 'Thuis',
+    city: 'Voorbeeldstad',
+    company: '',
+    first_name: '',
+    is_default_shipping: false,
+    last_name: '',
+    phone: '',
+    postal_code: '1234AB',
+};
+
+let shop: StartedShop;
+let accounts: ReturnType<typeof accountsOf>;
+let owner: StaffPerson;
+let email: string;
+let customerId: string;
+
+function act() {
+    return { channel: Channel.Dashboard, person: owner };
+}
+
+function ask(correction: Correction, id = customerId) {
+    return askCorrection(shop.scope, act(), id, correction);
+}
+
+async function correct(correction: Correction, id = customerId) {
+    const { code } = await questionOf(ask(correction, id));
+    const addressId =
+        'addressId' in correction
+            ? (correction.addressId ?? undefined)
+            : undefined;
+    return confirmCorrection(
+        shop.scope,
+        act(),
+        id,
+        { addressId, works: [correction.work] },
+        { confirmation: code },
+    );
+}
+
+async function signIn(address: string) {
+    const { status } = await accounts.post('account/sign-in', {
+        email: address,
+        password: PASSWORD,
+    });
+    return status;
+}
+
+async function defaults() {
+    const addresses = await accounts.customers.listCustomerAddresses({
+        customer_id: customerId,
+        is_default_shipping: true,
+    });
+    return addresses.map(({ address_name: name }) => name);
+}
+
+async function addressId(name: string): Promise<string> {
+    const [address] = await accounts.customers.listCustomerAddresses({
+        address_name: name,
+        customer_id: customerId,
+    });
+    return address?.id ?? '';
+}
+
+function save(name: string, isDefault = false, id: string | null = null) {
+    return correct({
+        address: {
+            ...ADDRESS,
+            address_name: name,
+            is_default_shipping: isDefault,
+        },
+        addressId: id,
+        work: CorrectionWork.Address,
+    });
+}
+
+beforeAll(async () => {
+    shop = await startShop();
+    accounts = accountsOf(shop);
+    owner = await makeStaff(shop.scope);
+});
+
+afterAll(() => shop?.stop());
+
+beforeEach(async () => {
+    email = newAddress();
+    customerId = await accounts.makeAccount(email);
+});
+
+describe('correcting an account', () => {
+    it('shows old and new, and writes one line without a value', async () => {
+        const details = {
+            firstName: 'Sem',
+            lastName: 'Verzonnen',
+            phone: '+31612345678',
+            work: CorrectionWork.Details,
+        } as const;
+        const { lines } = await questionOf(ask(details));
+        expect(lines[0]).toBe('Voornaam: Noor wordt Sem.');
+        await correct(details);
+        const [customer] = await accounts.accountsWith(email);
+        expect(customer).toMatchObject({
+            first_name: 'Sem',
+            phone: '+31612345678',
+        });
+        const logs = await shop.scope
+            .resolve<StaffService>(STAFF_MODULE)
+            .listActionLogs({
+                action: StaffAction.CustomerCorrect,
+                result: ActionResult.Done,
+                subject: customerId,
+            });
+        expect(logs.map((log) => log.details)).toEqual([
+            { fields: ['firstName', 'lastName', 'phone'], work: 'details' },
+        ]);
+        expect((await problemOf(ask(details)))?.code).toBe(
+            ProblemCode.AlreadyDone,
+        );
+    });
+
+    it('moves the password to the new address', async () => {
+        await accounts.addPassword(email, customerId, PASSWORD);
+        const token = await accounts.tokenOf(customerId);
+        const next = newAddress();
+        await correct({ email: next, work: CorrectionWork.Email });
+        expect(await signIn(email)).not.toBe(200);
+        expect(await signIn(next)).toBe(200);
+        expect(await accounts.isSignedIn(token)).toBe(false);
+        expect((await accounts.profileOf(customerId))?.confirmed_email).toBe(
+            null,
+        );
+        expect(await accounts.kindsAbout(customerId)).toContain(
+            MessageKind.EmailChanged,
+        );
+    });
+
+    it('refuses an address in use, also when it was free before', async () => {
+        const next = newAddress();
+        const correction = { email: next, work: CorrectionWork.Email } as const;
+        const { code } = await questionOf(ask(correction));
+        await accounts.makeAccount(next);
+        const late = await problemOf(
+            confirmCorrection(
+                shop.scope,
+                act(),
+                customerId,
+                { works: [CorrectionWork.Email] },
+                { confirmation: code },
+            ),
+        );
+        expect(late?.code).toBe(ProblemCode.AddressInUse);
+        expect((await problemOf(ask(correction)))?.code).toBe(
+            ProblemCode.AddressInUse,
+        );
+    });
+
+    it('makes an account for a guest, once', async () => {
+        const address = newAddress();
+        const guestId = await makeCustomer(shop.scope, {
+            email: address,
+            has_account: false,
+        });
+        await makeOrder(shop.scope, { email: address, firstName: 'Sem' });
+        const correction = { work: CorrectionWork.Account } as const;
+        const made = await correct(correction, guestId);
+        const [account] = await accounts.accountsWith(address);
+        expect(account).toMatchObject({
+            first_name: 'Sem',
+            id: made.customerId,
+        });
+        expect(await accounts.kindsAbout(made.customerId)).toContain(
+            MessageKind.AccountCreatedSetPassword,
+        );
+        expect((await problemOf(ask(correction, guestId)))?.code).toBe(
+            ProblemCode.AddressInUse,
+        );
+    });
+
+    it('refuses the sixth password link of a day', async () => {
+        const correction = { work: CorrectionWork.PasswordLink } as const;
+        for (let sent = 0; sent < 5; sent += 1) {
+            await correct(correction);
+        }
+        expect((await problemOf(ask(correction)))?.code).toBe(
+            ProblemCode.TooManyAttempts,
+        );
+    });
+
+    it('signs out everywhere', async () => {
+        const token = await accounts.tokenOf(customerId);
+        await correct({ work: CorrectionWork.SignOut });
+        expect(await accounts.isSignedIn(token)).toBe(false);
+    });
+
+    it('keeps a way to sign in when Google goes off', async () => {
+        await accounts.addGoogle(email, randomUUID(), customerId);
+        const alone = {
+            withPasswordLink: false,
+            work: CorrectionWork.Google,
+        } as const;
+        expect(await problemOf(ask(alone))).toMatchObject({
+            code: ProblemCode.DetailsMissing,
+            values: { fields: [{ field: 'withPasswordLink' }] },
+        });
+        await correct({ ...alone, withPasswordLink: true });
+        expect(await accounts.providersOf(customerId)).toEqual([]);
+        expect(await accounts.kindsAbout(customerId)).toContain(
+            MessageKind.PasswordReset,
+        );
+    });
+});
+
+describe('the address book', () => {
+    it('always has one default', async () => {
+        await save('Thuis');
+        expect(await defaults()).toEqual(['Thuis']);
+        await save('Werk', true);
+        expect(await defaults()).toEqual(['Werk']);
+        await save('Werk', false, await addressId('Werk'));
+        expect(await defaults()).toEqual(['Werk']);
+        await correct({
+            addressId: await addressId('Werk'),
+            work: CorrectionWork.RemoveAddress,
+        });
+        expect(await defaults()).toEqual(['Thuis']);
+    });
+
+    it('leaves the address of a placed order alone', async () => {
+        const orderId = await makeOrder(shop.scope, { customerId, email });
+        await save('Thuis');
+        const id = await addressId('Thuis');
+        await save('Nieuw huis', true, id);
+        const order = await shop.scope
+            .resolve(Modules.ORDER)
+            .retrieveOrder(orderId, { relations: ['shipping_address'] });
+        expect(order.shipping_address?.last_name).toBe('Verzonnen');
+        expect(order.shipping_address?.id).not.toBe(id);
+    });
+
+    it('refuses the address of somebody else', async () => {
+        await save('Thuis');
+        const id = await addressId('Thuis');
+        customerId = await accounts.makeAccount(newAddress());
+        const problem = await problemOf(
+            ask({ addressId: id, work: CorrectionWork.RemoveAddress }),
+        );
+        expect(problem?.code).toBe(ProblemCode.NotFound);
+    });
+});

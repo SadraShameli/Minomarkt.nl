@@ -52,6 +52,10 @@ interface FooterStyle extends CSSProperties {
 const WHATSAPP: SocialIcon = 'whatsapp';
 const AS_LAYER =
     'in-[body:has([data-footer-layer])]:mt-0 in-[body:has([data-footer-layer])]:pt-[97px] in-[body:has([data-footer-layer])]:before:hidden desktop:in-[body:has([data-footer-layer])]:flex desktop:in-[body:has([data-footer-layer])]:mt-0 desktop:in-[body:has([data-footer-layer])]:flex-col desktop:in-[body:has([data-footer-layer])]:overflow-clip desktop:in-[body:has([data-footer-layer])]:pt-[120px] desktop:in-[body:has([data-footer-layer])]:pb-0 low:in-[body:has([data-footer-layer])]:pt-[112px] upright:in-[body:has([data-footer-layer])]:pt-[100px] upright:in-[body:has([data-footer-layer])]:pb-14';
+const LAST_OF_STACK =
+    'motion-reduce:in-[body:has([data-footer-layer])]:-mt-7 desktop:motion-reduce:in-[body:has([data-footer-layer])]:-mt-11 in-[body:has([data-footer-layer])]:min-h-lvh motion-safe:in-[body:has([data-footer-layer])]:sticky motion-safe:in-[body:has([data-footer-layer])]:top-0 motion-safe:in-[body:has([data-footer-layer])]:z-1 motion-safe:in-[body:has([data-footer-layer])]:-mt-[100lvh] desktop:motion-safe:in-[body:has([data-footer-layer])]:-mt-[100lvh] upright:in-[body:has([data-footer-layer])]:min-h-0 upright:motion-safe:in-[body:has([data-footer-layer])]:relative upright:motion-safe:in-[body:has([data-footer-layer])]:mt-0';
+const ROOM_BELOW =
+    'hidden h-[150lvh] desktop:h-[calc(100lvh-150px)] low:h-[calc(100lvh-148px)] motion-safe:in-[body:has([data-footer-layer])]:block upright:motion-safe:in-[body:has([data-footer-layer])]:hidden print:hidden!';
 const GRID_OF_LAYER =
     'desktop:in-[body:has([data-footer-layer])]:flex-1 desktop:in-[body:has([data-footer-layer])]:grid-rows-[minmax(0,1fr)_auto_minmax(32px,1fr)_2px_minmax(32px,1fr)_auto_minmax(32px,1fr)] upright:in-[body:has([data-footer-layer])]:grid-rows-[0_auto_56px_2px_56px_auto_0]';
 const NEW_TAB = { rel: 'noopener', target: '_blank' } as const;
@@ -322,63 +326,67 @@ export function SiteFooter({
     year,
 }: SiteFooterProps) {
     return (
-        <footer
-            className={cn(
-                LAST_PANEL_COLOR,
-                'relative mt-[39px] overflow-x-clip bg-primary-200 px-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-40))] pb-space-40 text-primary-950 [--footer-column:calc(var(--footer-links-size)*7.2+clamp(44px,5.4vw,100px))] [--footer-links-size:clamp(26px,min(3.1vw,5.6svh),48px)] before:absolute before:inset-x-0 before:-top-px before:h-(--radius-panel) before:rounded-b-panel before:bg-(--last-panel) desktop:mt-24 desktop:pt-[calc(var(--radius-panel)+56px)] desktop:pb-14 desktop:max-[900px]:[--footer-column:calc(var(--footer-links-size)*7.2+24px)] desktop:max-[900px]:[--footer-links-size:22px] print:hidden',
-                '[:has([data-slot=panels])~&]:mt-0 desktop:[:has([data-slot=panels])~&]:mt-0',
-                AS_LAYER,
-            )}
-            data-site-footer
-        >
-            <div
+        <>
+            <footer
                 className={cn(
-                    'isolate grid grid-cols-1 grid-rows-[0_auto_28px_2px_28px_auto_28px_auto] desktop:grid-cols-[minmax(0,1fr)_auto_auto] desktop:grid-rows-[0_auto_56px_2px_56px_auto_0] desktop:gap-x-[clamp(24px,2.6vw,48px)]',
-                    GRID_OF_LAYER,
+                    LAST_PANEL_COLOR,
+                    'relative mt-[39px] overflow-x-clip bg-primary-200 px-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-40))] pb-space-40 text-primary-950 [--footer-column:calc(var(--footer-links-size)*7.2+clamp(44px,5.4vw,100px))] [--footer-links-size:clamp(26px,min(3.1vw,5.6svh),48px)] before:absolute before:inset-x-0 before:-top-px before:h-(--radius-panel) before:rounded-b-panel before:bg-(--last-panel) desktop:mt-24 desktop:pt-[calc(var(--radius-panel)+56px)] desktop:pb-14 desktop:max-[900px]:[--footer-column:calc(var(--footer-links-size)*7.2+24px)] desktop:max-[900px]:[--footer-links-size:22px] print:hidden',
+                    '[:has([data-slot=panels])~&]:mt-0 desktop:[:has([data-slot=panels])~&]:mt-0',
+                    AS_LAYER,
+                    LAST_OF_STACK,
                 )}
+                data-site-footer
             >
-                <div className="col-span-full row-start-2 grid grid-cols-2 gap-x-space-16 gap-y-space-32 max-[380px]:gap-x-2 max-[349px]:grid-cols-[minmax(0,1fr)_max-content] desktop:grid-cols-subgrid desktop:gap-x-[inherit] desktop:gap-y-[clamp(18px,3.4svh,34px)] large-text:grid-cols-1">
-                    <FooterLinks links={links} />
-                    {company && (
-                        <>
-                            <Visit
-                                address={company.address}
-                                hours={hours}
-                                routeAddress={routeAddress}
-                            />
-                            <Contact company={company} />
-                            {showsSocials && (
-                                <Socials socials={company.socials} />
-                            )}
-                        </>
+                <div
+                    className={cn(
+                        'isolate grid grid-cols-1 grid-rows-[0_auto_28px_2px_28px_auto_28px_auto] desktop:grid-cols-[minmax(0,1fr)_auto_auto] desktop:grid-rows-[0_auto_56px_2px_56px_auto_0] desktop:gap-x-[clamp(24px,2.6vw,48px)]',
+                        GRID_OF_LAYER,
                     )}
-                    <Partners partners={partners} />
-                </div>
-                <FooterLine />
-                {newsletter && (
-                    <Newsletter {...newsletter} form={newsletterForm} />
-                )}
-                <div className="col-start-1 row-start-8 grid justify-start gap-4 desktop:row-start-6 desktop:grid-cols-[var(--footer-column)_minmax(0,1fr)] desktop:items-center desktop:justify-normal desktop:gap-0 desktop:self-center desktop:max-[900px]:grid-cols-1 desktop:max-[900px]:gap-5">
-                    <Legal
-                        legalLinks={legalLinks}
-                        shopName={shopName}
-                        year={year}
-                    />
-                    {showsLogo && company?.logo && (
-                        <FooterLogo className="relative aspect-[420/181] h-[90px] desktop:col-start-1 desktop:row-start-1 desktop:h-auto desktop:w-[min(366px,calc(var(--footer-column)-36px))] desktop:max-[900px]:w-60">
-                            <Photo
-                                className="object-contain! object-left!"
-                                photo={{
-                                    ...company.logo,
-                                    alternativeText: shopName,
-                                }}
-                                sizes="(min-width: 801px) 366px, 209px"
-                            />
-                        </FooterLogo>
+                >
+                    <div className="col-span-full row-start-2 grid grid-cols-2 gap-x-space-16 gap-y-space-32 max-[380px]:gap-x-2 max-[349px]:grid-cols-[minmax(0,1fr)_max-content] desktop:grid-cols-subgrid desktop:gap-x-[inherit] desktop:gap-y-[clamp(18px,3.4svh,34px)] large-text:grid-cols-1">
+                        <FooterLinks links={links} />
+                        {company && (
+                            <>
+                                <Visit
+                                    address={company.address}
+                                    hours={hours}
+                                    routeAddress={routeAddress}
+                                />
+                                <Contact company={company} />
+                                {showsSocials && (
+                                    <Socials socials={company.socials} />
+                                )}
+                            </>
+                        )}
+                        <Partners partners={partners} />
+                    </div>
+                    <FooterLine />
+                    {newsletter && (
+                        <Newsletter {...newsletter} form={newsletterForm} />
                     )}
+                    <div className="col-start-1 row-start-8 grid justify-start gap-4 desktop:row-start-6 desktop:grid-cols-[var(--footer-column)_minmax(0,1fr)] desktop:items-center desktop:justify-normal desktop:gap-0 desktop:self-center desktop:max-[900px]:grid-cols-1 desktop:max-[900px]:gap-5">
+                        <Legal
+                            legalLinks={legalLinks}
+                            shopName={shopName}
+                            year={year}
+                        />
+                        {showsLogo && company?.logo && (
+                            <FooterLogo className="relative aspect-[420/181] h-[90px] desktop:col-start-1 desktop:row-start-1 desktop:h-auto desktop:w-[min(366px,calc(var(--footer-column)-36px))] desktop:max-[900px]:w-60">
+                                <Photo
+                                    className="object-contain! object-left!"
+                                    photo={{
+                                        ...company.logo,
+                                        alternativeText: shopName,
+                                    }}
+                                    sizes="(min-width: 801px) 366px, 209px"
+                                />
+                            </FooterLogo>
+                        )}
+                    </div>
                 </div>
-            </div>
-            <KeyboardRoom />
-        </footer>
+                <KeyboardRoom />
+            </footer>
+            <div aria-hidden className={ROOM_BELOW} />
+        </>
     );
 }

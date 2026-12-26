@@ -19,6 +19,7 @@ const Facts = z.object({
     messageSwitches: z.array(MessageSwitch),
     mode: z.enum(ShopMode),
     mollieKey: z.enum(['live', 'test']).nullable(),
+    siteAddress: z.string(),
     waitingMailbox: z.string().nullable(),
     welcomeCoupons: z.array(z.object({ code: z.string(), id: z.string() })),
 });

@@ -16,7 +16,7 @@ import { readLinkCode } from '../link/link-cookie';
 import { AuthFrame } from '../sign-in/auth-frame';
 import { PasswordColumn } from './password-column';
 
-type PasswordStart = ComponentProps<typeof PasswordColumn>;
+type PasswordStart = Omit<ComponentProps<typeof PasswordColumn>, 'undone'>;
 
 const NO_LINK: PasswordStart = { email: null, reason: null };
 
@@ -49,9 +49,10 @@ async function readStart(): Promise<PasswordStart> {
 
 interface PasswordPageProps {
     readonly hasOldLink: boolean;
+    readonly undone: string | null;
 }
 
-export async function PasswordPage({ hasOldLink }: PasswordPageProps) {
+export async function PasswordPage({ hasOldLink, undone }: PasswordPageProps) {
     const [start, settings] = await Promise.all([
         hasOldLink ? DEAD_LINK : readStart(),
         readSettings(),
@@ -61,7 +62,7 @@ export async function PasswordPage({ hasOldLink }: PasswordPageProps) {
         <AuthFrame
             showsPoints={!isProblem(settings) && settings.points.enabled}
         >
-            <PasswordColumn {...start} />
+            <PasswordColumn {...start} undone={undone} />
         </AuthFrame>
     );
 }

@@ -158,13 +158,13 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055
   - Waits for: P06-T017
   - Done when: `bun run local` shows a filled Payload, and loading twice gives the same
-- [ ] **P06-T024** [P] Write the browser tests for sign-in and rights.
+- [x] **P06-T024** [P] Write the browser tests for sign-in and rights.
   - Files: `tests/e2e/content/{sign-in,rights}.spec.ts`
   - Holds: scenarios 1 to 6; every address of Payload asked without a session, as staff and as owner; a request from another origin
   - Lines: FR-055, FR-070
   - Waits for: P06-T023, P01-T018, P03-T017
   - Done when: each scenario has a test and is in P01's list of flows
-- [ ] **P06-T025** [P] Write the browser tests for photos and pages.
+- [x] **P06-T025** [P] Write the browser tests for photos and pages.
   - Files: `tests/e2e/content/{photos,folders,pages,preview,refresh}.spec.ts`
   - Holds: scenarios 7 to 23; a photo of 12 MB and one of 19 MB, sent through the shop's own address with the proxy running, come back whole, and one of 21 MB is refused
   - Lines: FR-055, FR-070, Photos, Smaller copies of new photos, Menu item, "Quote, partner logo, question, article", All content

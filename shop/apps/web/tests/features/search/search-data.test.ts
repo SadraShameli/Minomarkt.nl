@@ -1,0 +1,121 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    CategoryKind,
+    DishAvailability,
+} from '@minomarkt/shared/values/catalogue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+    readFavourites,
+    readSearchCategories,
+    readSearchData,
+} from '~/features/search/search-data';
+
+const { readMenu, readPage, readPageLinks } = vi.hoisted(() => ({
+    readMenu: vi.fn(),
+    readPage: vi.fn(),
+    readPageLinks: vi.fn(),
+}));
+
+vi.mock('react', async (load) => ({
+    ...(await load<typeof import('react')>()),
+    cache: (read: unknown) => read,
+}));
+vi.mock('~/server/content', () => ({ readPage, readPageLinks }));
+vi.mock('~/server/shop', () => ({ readMenu }));
+vi.mock('~/features/search/server/search-algolia', () => ({
+    readListAtAlgolia: async () => null,
+}));
+
+const PHOTO = { address: '/foto.webp', alternativeText: '', id: '1' };
+
+function dish(id: string, values: object = {}) {
+    return {
+        address: id,
+        availability: DishAvailability.Available,
+        categoryIds: ['pizzas'],
+        hiddenFromList: false,
+        id,
+        name: id,
+        offer: null,
+        photo: PHOTO,
+        priceCents: 950,
+        priceFrom: false,
+        text: '',
+        ...values,
+    };
+}
+
+function category(id: string, kind: CategoryKind, name = id) {
+    return { address: id, id, kind, name };
+}
+
+beforeEach(() => {
+    readMenu.mockResolvedValue({
+        categories: [
+            category('pizzas', CategoryKind.Pizza),
+            category('kleine-pizzas', CategoryKind.Pizza),
+            category('dranken', CategoryKind.Drinks, 'Dranken'),
+        ],
+        dishes: [
+            dish('salami', { priceFrom: true }),
+            dish('kaas', { categoryIds: ['kleine-pizzas'] }),
+            dish('cola', { categoryIds: ['dranken'], photo: null }),
+            dish('op', { availability: DishAvailability.SoldOut }),
+        ],
+        packages: [
+            {
+                id: 'feest',
+                photo: null,
+                priceCents: 4500,
+                squarePhoto: PHOTO,
+            },
+        ],
+        terms: [],
+    });
+    readPage.mockResolvedValue({
+        blocks: [
+            {
+                blockType: 'product-selection',
+                dishes: ['kaas', 'op', 'cola', 'gone', 'salami'],
+            },
+        ],
+        needsPassword: false,
+    });
+    readPageLinks.mockResolvedValue({ order: null });
+});
+
+describe('what the fields need', () => {
+    it('are the favourites of the home page that can be shown', async () => {
+        const favourites = await readFavourites();
+        expect(favourites.map(({ id }) => id)).toEqual(['kaas', 'salami']);
+    });
+
+    it('are the prices of the shop', async () => {
+        const { prices } = await readSearchData();
+        expect(prices.salami).toMatch(/^vanaf €\s9,50$/);
+        expect(prices.feest).toMatch(/^€\s45,00$/);
+    });
+
+    it('is nothing but an empty list when the shop is away', async () => {
+        readMenu.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
+        await expect(readSearchData()).resolves.toEqual({
+            favourites: [],
+            list: null,
+            prices: {},
+        });
+    });
+});
+
+it('gives all categories with their number, and packages last', async () => {
+    const cards = await readSearchCategories();
+    expect(cards.map(({ count, name }) => `${name}: ${count}`)).toEqual([
+        'Pizza’s: 3 gerechten',
+        'Dranken: 1 drank',
+        'Pakketten: 1 pakket',
+    ]);
+    expect(cards.at(-1)).toMatchObject({
+        photo: PHOTO,
+        url: '/pakketten/',
+    });
+});

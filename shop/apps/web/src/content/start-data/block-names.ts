@@ -68,6 +68,14 @@ function named(block: PageBlock): Values {
             const { amount, ...rest } = block;
             return { ...rest, count: amount };
         }
+        case 'product-overview': {
+            const { categories, showsTitle, ...rest } = block;
+            return {
+                ...rest,
+                firstCategories: categories,
+                showsText: showsTitle,
+            };
+        }
         case 'shop-hero': {
             const { line, ...rest } = block;
             return { ...rest, eyebrow: line };

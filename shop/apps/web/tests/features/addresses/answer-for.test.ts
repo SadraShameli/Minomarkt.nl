@@ -41,6 +41,7 @@ async function start(isFilled = true) {
                 headers: cookie === undefined ? {} : { cookie },
                 method,
             }),
+            new Headers({ 'x-cleaned': 'yes' }),
         );
     if (isFilled) {
         await open('/');
@@ -90,6 +91,9 @@ describe('the answer before the page starts', () => {
         expect(response?.headers.get('x-middleware-rewrite')).toBe(
             `${SITE}/~/`,
         );
+        expect(
+            response?.headers.get('x-middleware-override-headers'),
+        ).toBe('x-cleaned');
     });
 
     it('keeps an unknown address after the answer, without its question', async () => {

@@ -175,6 +175,7 @@ export interface PretendOrder {
     readonly notes?: readonly {
         readonly fromCustomer?: boolean;
         readonly person?: string;
+        readonly text?: string;
     }[];
     readonly number: number;
     readonly online?: readonly {
@@ -311,6 +312,7 @@ export function tablesOf(orders: readonly PretendOrder[]): Tables {
                 order_id: idOf(number),
                 person: note.person ?? null,
                 from_customer: note.fromCustomer ?? false,
+                text: note.text ?? 'Verzonnen',
             })),
         ),
         AmountRows: orders.flatMap(({ number, rows }) =>
@@ -322,6 +324,7 @@ export function tablesOf(orders: readonly PretendOrder[]): Tables {
         MolliePayments: orders.flatMap(({ number, online }) =>
             (online ?? []).map((payment, place) => ({
                 id: `molpay_${number}_${place}`,
+                mollie_id: `tr_${number}_${place}`,
                 order_id: idOf(number),
                 amount_cents: payment.cents,
                 method:

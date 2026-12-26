@@ -35,21 +35,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 5 holds; header and page name the same categories with the same places
   - Tests: `menu-settings.test.ts`: automatic, chosen, category that is not in the list, category that is gone, "Hier niet tonen", choice group that is gone; `sections.test.ts`: same result as the card
 
-- [ ] **P24-T003 [P] Settings of Classic, Table menu and Grill menu**
+- [x] **P24-T003 [P] Settings of Classic, Table menu and Grill menu**
   - Files: `apps/web/src/content/designs/classic.ts`, `table.ts`, `grillmenu.ts`
   - Does: the 4, 14 and 10 settings of the plan with the same names, labels and start values
   - Lines: `own settings and downloads as image PDF or bundle`, `two designs for the shop TV`, `a table menu`, `a grill menu`
   - Waits for: P24-T001
   - Done when: choosing the kind in the content admin shows exactly these settings, in this order
 
-- [ ] **P24-T004 [P] Settings of Crème, Tri-fold and Menu card**
+- [x] **P24-T004 [P] Settings of Crème, Tri-fold and Menu card**
   - Files: `apps/web/src/content/designs/creme.ts`, `trifold.ts`, `menucard.ts`
   - Does: the 48, 27 and 25 settings of the plan, in groups per screen or side so a long form can be read
   - Lines: `own settings and downloads as image PDF or bundle`, `two designs for the shop TV`, `a tri-fold`, `a menu card for print`
   - Waits for: P24-T001
   - Done when: as T003
 
-- [ ] **P24-T005 [P] Menu for the designs**
+- [x] **P24-T005 [P] Menu for the designs**
   - Files: `apps/web/src/features/menu-designs/menu/menu-data.ts`, `menu-index.ts`, `menu-item.ts`, `business.ts`, `fact.ts`, `load-designs.ts`
   - Does: turns the menu, the settings and the published designs into today's shapes: categories with direct and lower dishes, sizes, prices, extra prices, facts by the five known choice groups, titles from names ("Pizza's & meer"), hours joined per day, no preorders. Reads through the two doors of P06
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`
@@ -66,7 +66,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T001
   - Done when: an empty screen of each format has the right pixels in a browser window of any width, light and dark
 
-- [ ] **P24-T007 [P] Letters that fit**
+- [x] **P24-T007 [P] Letters that fit**
   - Files: `apps/web/src/features/menu-designs/kit/fit/use-fit-scale.ts`, `fit-search.ts`
   - Does: first titles, then columns that share one size, then boxes with their own; again after fonts, photos or a new size; tells when it is ready
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`
@@ -74,7 +74,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the same text gets the same size as today, and nothing falls out of a column
   - Tests: `fit-search.test.ts`: fits at once, fits at the smallest, eight steps
 
-- [ ] **P24-T008 [P] Kit: dishes and lists**
+- [x] **P24-T008 [P] Kit: dishes and lists**
   - Files: `apps/web/src/features/menu-designs/kit/items/` with item row, item name, item list, grouped items, sizes, labels, extra price of a side, legend, section title, subtitle, chips, facts
   - Does: the parts of `assets/scripts/menu-book-tv/variants/kit` for text, in Tailwind
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`
@@ -82,7 +82,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each part next to its current one looks the same, light and dark
   - Tests: `items.test.tsx`: sizes as columns, dishes without sizes in between
 
-- [ ] **P24-T009 [P] Kit: boxes, photos and extra pages**
+- [x] **P24-T009 [P] Kit: boxes, photos and extra pages**
   - Files: `apps/web/src/features/menu-designs/kit/sheet.tsx`, `boxes.tsx`, `photos.tsx`, `price-badge.tsx`, `halal-seal.tsx`, `qr-code.tsx`, `board-footer.tsx`, `opening-hours.tsx`, `drinks.tsx`, `icons.tsx`, `apps/web/src/features/menu-designs/kit/overflow/`
   - Does: sheet, light box, tinted box, dark panel, photos with name and price, halal mark, QR code, foot with ways to order, hours, compact drinks; and the extra pages: which categories have no place, dividing over columns and pages, "vervolg"
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`
@@ -206,7 +206,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P24-T017, P24-T018, P24-T019, P24-T022
   - Done when: the page of today and the new one lie side by side at 390, 1024 and 1440 pixels without a difference that is not on the list
 
-- [ ] **P24-T024 [P] Invented designs**
+- [x] **P24-T024 [P] Invented designs**
   - Files: `apps/web/src/content/start-data/050-menu-designs.ts`
   - Does: six designs on the invented dishes, with one category that has no place, one long name, one dish without photo and one that is gone
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`, `own settings and downloads as image PDF or bundle`

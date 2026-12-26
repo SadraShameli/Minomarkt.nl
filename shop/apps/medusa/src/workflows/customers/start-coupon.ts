@@ -54,7 +54,7 @@ const PreparedChange = z.discriminatedUnion('work', [
 
 const ACTION_OF: Readonly<Record<CouponWork, StaffAction>> = {
     [CouponWork.Change]: StaffAction.CouponMake,
-    [CouponWork.Delete]: StaffAction.CouponStop,
+    [CouponWork.Delete]: StaffAction.CouponRemove,
     [CouponWork.Make]: StaffAction.CouponMake,
     [CouponWork.Stop]: StaffAction.CouponStop,
 };

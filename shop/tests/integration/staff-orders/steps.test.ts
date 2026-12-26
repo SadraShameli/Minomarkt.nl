@@ -24,11 +24,17 @@ import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts'
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
 import {
+    type CorrectStepBody,
+    startCorrecting,
+} from '../../../apps/medusa/src/workflows/staff-orders/confirm-correct-step.ts';
+import {
     type MoveBody,
     moveWithQuestion,
 } from '../../../apps/medusa/src/workflows/staff-orders/move-with-question.ts';
 import { takeStep } from '../../../apps/medusa/src/workflows/staff-orders/staff-steps.ts';
 import {
+    type HandOverBody,
+    handOverMany,
     stepMany,
     type StepManyBody,
 } from '../../../apps/medusa/src/workflows/staff-orders/step-many.ts';
@@ -66,6 +72,32 @@ async function personWith(role: Role): Promise<StaffPerson> {
     };
 }
 
+async function prepared(
+    start: string,
+    end: string,
+    on = dayOf(new Date()),
+): Promise<string> {
+    const orderId = await inventOrder(shop.scope, dish, {
+        day: on,
+        end,
+        start,
+    });
+    for (const to of [Preparing, OrderState.Ready] as const) {
+        await takeStep(shop.scope, to, {
+            actor: {
+                kind: ActorKind.Staff,
+                name: sam.name,
+                role: sam.role,
+                staffId: sam.id,
+            },
+            channel: Channel.Dashboard,
+            key: `${to}:${orderId}`,
+            orderId,
+        });
+    }
+    return orderId;
+}
+
 async function stateOf(orderId: string) {
     const [record] = await shop.scope
         .resolve<OrdersService>(ORDERS_MODULE)
@@ -94,7 +126,9 @@ async function questionOf(work: Promise<unknown>) {
     return problem.values;
 }
 
-const many = (body: StepManyBody) => stepMany(shop.scope, sam, body);
+const by = (person: StaffPerson) => ({ channel: Channel.Dashboard, person });
+
+const many = (body: StepManyBody) => stepMany(shop.scope, by(sam), body);
 
 const seen = (orderId: string) => ({ orderId, seenState: Received });
 
@@ -204,14 +238,14 @@ describe('one step for several orders', () => {
     it('does each order once when two people confirm at once', async () => {
         const orderId = await order('13:15', '13:30');
         const body = { orders: [seen(orderId)], to: Preparing } as const;
-        const byNoor = () => stepMany(shop.scope, noor, body);
+        const byNoor = () => stepMany(shop.scope, by(noor), body);
         const [one, other] = [
             await questionOf(many(body)),
             await questionOf(byNoor()),
         ];
         const answers = await Promise.all([
             many({ confirmation: one.code }),
-            stepMany(shop.scope, noor, { confirmation: other.code }),
+            stepMany(shop.scope, by(noor), { confirmation: other.code }),
         ]);
         expect(answers.flatMap(({ done }) => done)).toEqual([orderId]);
         expect(answers.flatMap(({ skipped }) => skipped)).toMatchObject([
@@ -220,9 +254,92 @@ describe('one step for several orders', () => {
     });
 });
 
+describe('handing over several orders', () => {
+    const { PickedUp, Ready } = OrderState;
+    const handOver = (body: HandOverBody) =>
+        handOverMany(shop.scope, by(sam), body);
+    const ready = (orderId: string) => ({ orderId, seenState: Ready });
+
+    it('takes only orders of today, and says what to collect', async () => {
+        const today = await prepared('00:00', '00:15');
+        const later = await prepared('19:00', '19:15', day);
+        const { code, lines } = await questionOf(
+            handOver({ orders: [ready(today), ready(later)] }),
+        );
+        expect(lines[1]).toContain('nog te ontvangen');
+        const answer = await handOver({ confirmation: code });
+        expect(answer).toMatchObject({
+            done: [today],
+            skipped: [{ orderId: later }],
+        });
+        expect(await stateOf(today)).toBe(PickedUp);
+        const [record] = await shop.scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderRecords({ order_id: today });
+        expect(record?.handed_over_together).toBe(true);
+    });
+
+    it('keeps "not picked up" for after the time', async () => {
+        const later = await prepared('19:15', '19:30', day);
+        expect(
+            await many({ orders: [ready(later)], to: OrderState.NotPickedUp }),
+        ).toMatchObject({
+            done: [],
+            skipped: [{ problem: { code: ProblemCode.NotPossibleNow } }],
+        });
+    });
+});
+
+describe('putting a step back', () => {
+    const { PickedUp, Ready } = OrderState;
+    const correct = (orderId: string, body: CorrectStepBody) =>
+        startCorrecting(shop.scope, by(noor), orderId, body);
+
+    it('names the effects, keeps the reason and happens once', async () => {
+        const orderId = await prepared('00:15', '00:30');
+        const given = await questionOf(
+            handOverMany(shop.scope, by(sam), {
+                orders: [{ orderId, seenState: Ready }],
+            }),
+        );
+        await handOverMany(shop.scope, by(sam), { confirmation: given.code });
+        const body = { reason: 'Verkeerde knop', seenState: PickedUp };
+        const { code, lines } = await questionOf(correct(orderId, body));
+        expect(lines[0]).toContain('terug naar');
+        expect(lines[1]).toContain('Weer te ontvangen');
+        const order = await correct(orderId, { confirmation: code });
+        expect(order.state).toBe(Ready);
+        expect(order.toCollectCents).toBe(order.amounts.total.netCents);
+        expect(order.notes.at(-1)).toMatchObject({
+            person: { name: noor.name },
+            text: expect.stringContaining('Verkeerde knop'),
+        });
+        expect(await problemOf(correct(orderId, body))).toMatchObject({
+            code: ProblemCode.AlreadyDone,
+        });
+    });
+
+    it('is refused for a received order and for staff', async () => {
+        const orderId = await order('19:30', '19:45');
+        expect(
+            await problemOf(
+                correct(orderId, { reason: 'Fout', seenState: Received }),
+            ),
+        ).toMatchObject({ code: ProblemCode.NotPossibleNow });
+        expect(
+            await problemOf(
+                startCorrecting(shop.scope, by(sam), orderId, {
+                    reason: 'Fout',
+                    seenState: Received,
+                }),
+            ),
+        ).toMatchObject({ code: ProblemCode.NotAllowed });
+    });
+});
+
 describe('a move with its questions', () => {
     const move = (orderId: string, body: MoveBody) =>
-        moveWithQuestion(shop.scope, noor, orderId, body);
+        moveWithQuestion(shop.scope, by(noor), orderId, body);
 
     async function asked(orderId: string, pickup: ChosenTime) {
         const { starts_at } = await bookingOf(orderId);

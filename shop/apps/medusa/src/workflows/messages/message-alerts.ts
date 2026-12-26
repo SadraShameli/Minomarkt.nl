@@ -29,6 +29,7 @@ const SERVICES = {
 } as const satisfies Readonly<Record<MessageChannel, KeyedService | null>>;
 
 const KEY_FAULTS: ReadonlyMap<SendFaultName, KeyFault> = new Map([
+    [SendFaultName.KeyMissing, KeyFault.Missing],
     [SendFaultName.KeyRefused, KeyFault.Refused],
     [SendFaultName.NoCredit, KeyFault.NoCredit],
 ]);

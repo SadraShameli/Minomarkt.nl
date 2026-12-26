@@ -57,7 +57,7 @@ function sentenceWithin(text: string, room: number): string {
     return words === '' ? '' : `${words}${CUT}`;
 }
 
-function inSentence(name: string): string {
+export function inSentence(name: string): string {
     return PROPER_NAMES.includes(name.split(' ', 1)[0] ?? '')
         ? name
         : name.toLowerCase();

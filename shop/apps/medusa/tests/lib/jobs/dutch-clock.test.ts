@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     dueTurn,
+    nextTurn,
     scheduleOf,
     turnByHand,
 } from '../../../src/lib/jobs/dutch-clock.ts';
@@ -82,6 +83,20 @@ describe('a job that runs every few minutes', () => {
         const second = new Date('2027-10-31T01:30:10.000Z');
         expect(dueTurn('*/5 * * * *', first)).toBe('2027-10-31T00:30Z');
         expect(dueTurn('*/5 * * * *', second)).toBe('2027-10-31T01:30Z');
+    });
+});
+
+describe('the next turn', () => {
+    it.each([
+        ['09:00', '2027-01-09T07:59:59.000Z', '2027-01-09T08:00:00.000Z'],
+        ['09:00', '2027-01-09T08:00:00.000Z', '2027-01-10T08:00:00.000Z'],
+        ['09:00', '2027-03-27T12:00:00.000Z', '2027-03-28T07:00:00.000Z'],
+        ['* * * * *', '2027-01-09T14:00:10.000Z', '2027-01-09T14:01:00.000Z'],
+        ['*/15 * * * *', '2027-01-09T14:45:00.000Z', '2027-01-09T15:00:00.000Z'],
+        ['0 * * * *', '2027-01-09T14:00:30.000Z', '2027-01-09T15:00:00.000Z'],
+        ['0 3 * * *', '2027-01-09T03:00:00.000Z', '2027-01-10T03:00:00.000Z'],
+    ])('of %s after %s is %s', (times, now, next) => {
+        expect(nextTurn(times, new Date(now))?.toISOString()).toBe(next);
     });
 });
 

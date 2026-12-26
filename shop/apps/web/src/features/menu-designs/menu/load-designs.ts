@@ -1,0 +1,90 @@
+import 'server-only';
+
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import type { Id } from '@minomarkt/shared/shapes/basics';
+
+import { cleanName } from '~/content/fields/address';
+import { environment } from '~/environment';
+import { type MenuDesignView, readMenuDesigns } from '~/server/content';
+import { readMenu, readSettings } from '~/server/shop';
+
+import {
+    type DesignSettings,
+    type DesignValues,
+    type KnownItems,
+    readDesignValues,
+} from '../design-fields';
+import type { DesignKey } from '../designs/design';
+import { DESIGN_SETTINGS } from '../designs/design-settings';
+import { knownItems, type MenuData, toMenuData } from './menu-data';
+
+export interface LoadedDesign {
+    readonly address: string;
+    readonly id: Id;
+    readonly key: DesignKey;
+    readonly name: string;
+    readonly values: DesignValues<DesignSettings>;
+}
+
+export interface LoadedDesigns {
+    readonly designs: readonly LoadedDesign[];
+    readonly menu: MenuData;
+}
+
+export function designAddresses(names: readonly string[]): string[] {
+    const taken = new Set<string>();
+    return names.map((name) => {
+        const start = cleanName(name) || 'ontwerp';
+        let address = start;
+        for (let number = 2; taken.has(address); number += 1) {
+            address = `${start}-${number}`;
+        }
+        taken.add(address);
+        return address;
+    });
+}
+
+function toLoaded(
+    { design, id, name, settings }: MenuDesignView,
+    address: string,
+    known: KnownItems,
+): LoadedDesign {
+    return {
+        address,
+        id,
+        key: design,
+        name,
+        values: readDesignValues<DesignSettings>(
+            DESIGN_SETTINGS[design],
+            settings,
+            known,
+        ),
+    };
+}
+
+export async function loadDesigns(): Promise<LoadedDesigns | Refusal> {
+    const [menu, settings, views] = await Promise.all([
+        readMenu(),
+        readSettings(),
+        readMenuDesigns(),
+    ]);
+    if (isProblem(menu)) {
+        return menu;
+    }
+    if (isProblem(settings)) {
+        return settings;
+    }
+    const data = toMenuData(
+        menu,
+        settings,
+        new URL(environment.SITE_ADDRESS).host,
+    );
+    const known = knownItems(data);
+    const addresses = designAddresses(views.map(({ name }) => name));
+    return {
+        designs: views.map((view, index) =>
+            toLoaded(view, addresses[index] ?? view.id, known),
+        ),
+        menu: data,
+    };
+}
