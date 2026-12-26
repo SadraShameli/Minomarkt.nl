@@ -219,7 +219,7 @@ export function realIds(
     items: readonly EditedItem[],
 ): Record<string, string> {
     const added = items.filter(({ id }) => !before.includes(id));
-    return Object.fromEntries(
+    const ids = Object.fromEntries(
         lines.map(({ id, isNew, position }) => {
             const item = isNew
                 ? added.find(
@@ -234,6 +234,10 @@ export function realIds(
             return [id, item.id];
         }),
     );
+    if (new Set(Object.values(ids)).size !== lines.length) {
+        throw new Error('Two new lines have the same place.');
+    }
+    return ids;
 }
 
 export function withRealIds(

@@ -32,6 +32,7 @@ import {
 import type { Pressed, TelegramPart } from '../part.ts';
 import { pageOf, type Screen } from '../screen.ts';
 import { readArgument, saveArgument } from '../session-store.ts';
+import { EVERYTHING } from './voorraad.ts';
 
 const MOST_ORDERS = 24;
 const MOST_CUSTOMERS = 3;
@@ -173,7 +174,11 @@ export function searchScreen({
                       ],
                   ]),
             [
-                toScreen(ScreenCode.Stock, `${Sign.On} Producten & opties`),
+                toScreen(
+                    ScreenCode.Stock,
+                    `${Sign.On} Producten & opties`,
+                    EVERYTHING,
+                ),
                 toScreen(ScreenCode.Customer, `${Sign.Customer} Klanten`),
             ],
         ],

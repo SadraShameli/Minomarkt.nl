@@ -205,6 +205,31 @@ describe('the dishes of an order', () => {
         ]);
     });
 
+    it('counts what was refunded on a dish that was removed (47)', () => {
+        const order = read({
+            money: {
+                lines: [
+                    inventLine({ net_cents: 550, vat_cents: 45 }),
+                    inventLine({
+                        amount: 0,
+                        id: 'ordline_dish',
+                        line_item_id: 'line_dish',
+                        net_cents: 234,
+                        refunded_gross_cents: 234,
+                        refunded_net_cents: 234,
+                        refunded_vat_cents: 19,
+                        vat_cents: 19,
+                    }),
+                ],
+            },
+        });
+        expect(order.lines.map(({ id }) => id)).toEqual(['line_soup']);
+        expect(order.amounts.total).toMatchObject({
+            netCents: 784,
+            vatCents: 64,
+        });
+    });
+
     it('marks the dish that holds an avoided allergen', () => {
         const gluten = inventTerm('gluten');
         const allergens = new Map([

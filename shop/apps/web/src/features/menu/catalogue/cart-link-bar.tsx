@@ -20,7 +20,7 @@ export function CartLinkBar() {
             <Button
                 className="gap-space-12"
                 nativeButton={false}
-                render={<Link href="/cart/" />}
+                render={<Link href="/cart/" prefetch={false} />}
                 size="bar"
                 variant="dark"
             >

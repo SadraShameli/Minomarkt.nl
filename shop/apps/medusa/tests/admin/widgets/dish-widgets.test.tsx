@@ -284,16 +284,14 @@ describe('the offer of a dish', () => {
         ).toBeNull();
     });
 
-    it('says why there is no old price, and hides what is over', async () => {
+    it('names the old price, and hides what is over', async () => {
         show(DishOffer, {
             offers: [
-                inventOffer({ wasCents: null, whyNoWasPrice: 'too_new' }),
+                inventOffer(),
                 inventOffer({ id: 'price_2', state: 'ended' }),
             ],
         });
-        expect(
-            await screen.findByText('dish.offer.noWas.too_new'),
-        ).toBeDefined();
+        expect(await screen.findByText('dish.offer.was')).toBeDefined();
         expect(screen.queryByText('dish.offer.states.ended')).toBeNull();
     });
 

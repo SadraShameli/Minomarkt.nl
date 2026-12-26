@@ -679,6 +679,7 @@ export function readReceipt(
             address: `${OWN}/orders/:id/receipt`,
             parts: { id: number },
             query: { document: documentId, key },
+            waitMs: LONGEST_WAIT_FOR_ORDER_MS,
         },
         PDF,
     );

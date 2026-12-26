@@ -15,7 +15,10 @@ import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import type { OfferForOwner } from '../../workflows/catalogue/offer-overview.ts';
+import {
+    type OfferForOwner,
+    OfferState,
+} from '../../workflows/catalogue/offer-shapes.ts';
 import type { DishForStaff } from '../../workflows/catalogue/read/read-dishes.ts';
 import {
     type SaveOutcome,
@@ -29,7 +32,7 @@ import {
 import { FormSection } from '../components/catalogue/form-section.tsx';
 import {
     refusalOfOffer,
-    useOffers,
+    useOffersOfDish,
     wrongOfferFields,
 } from '../components/catalogue/offers.ts';
 import { momentText } from '../lib/moment-text.ts';
@@ -210,11 +213,12 @@ function OfferRow({
             </div>
             <Text size="small">{t(...daysOf(offer))}</Text>
             <Text size="small">
-                {offer.wasCents === null
-                    ? t(`dish.offer.noWas.${offer.whyNoWasPrice ?? 'too_new'}`)
-                    : t('dish.offer.was', {
-                          price: amountText(offer.wasCents),
-                      })}
+                {t('dish.offer.was', {
+                    price:
+                        offer.wasCents === null
+                            ? t(`offerList.noWas.${offer.whyNoWasPrice}`)
+                            : amountText(offer.wasCents),
+                })}
             </Text>
             {otherDishes.length > 0 && (
                 <Text size="small">
@@ -253,9 +257,9 @@ function OfferRow({
 
 function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
     const { t } = useTranslation('catalogue');
-    const { data, isError, refetch } = useOffers(id);
+    const { data, isError, refetch } = useOffersOfDish(id);
     const [openForm, setOpenForm] = useState<string | null>(null);
-    const offers = data?.filter(({ state }) => state !== 'ended') ?? [];
+    const offers = data?.filter(({ state }) => state !== OfferState.Ended) ?? [];
     const changing = offers.find((offer) => offer.id === openForm) ?? null;
     const hasPrice = dish.price_cents !== null;
 
@@ -294,7 +298,11 @@ function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
                 )}
                 {data !== undefined && offers.length === 0 && (
                     <Text className="text-ui-fg-subtle px-6 py-4" size="small">
-                        {t(hasPrice ? 'dish.offer.none' : 'dish.offer.priceFirst')}
+                        {t(
+                            hasPrice
+                                ? 'dish.offer.none'
+                                : 'dish.offer.priceFirst',
+                        )}
                     </Text>
                 )}
                 {offers.length > 0 && (

@@ -119,21 +119,21 @@
 
 ## Group C: Cart page
 
-- [ ] **P12-T016** [P] Line with a dish
+- [x] **P12-T016** [P] Line with a dish
   - **Files**: `shop/apps/web/src/features/cart/page/dish-line.tsx`, `shop/apps/web/src/features/cart/page/line-controls.tsx`, `shop/apps/web/src/features/cart/page/line-choices.tsx`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T012, P05-T004 to P05-T009, P11-T015
   - **Does**: Photo with heart, name with link, price per piece or kilo, choices with their extra price, "Afhalen op ..." for a preorder, "Wijzigen", warnings, amount 1 to 99, bin "Verwijder Kapsalon", total. "Wijzigen" opens P11's window filled in.
   - **Done when**: It matches the current cart at 390, 800 and 1280 px, and focus follows plan.md.
 
-- [ ] **P12-T017** [P] Package with its dishes
+- [x] **P12-T017** [P] Package with its dishes
   - **Files**: `shop/apps/web/src/features/cart/page/package-line.tsx`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T016
   - **Does**: Title, price per package, "Je bespaart ...", amount, bin "Verwijder pakket ...", total, and each dish with its amount, choices and warnings. "Wijzigen" opens the package window at the first lost choice.
   - **Done when**: No control changes a single dish of the package.
 
-- [ ] **P12-T018** [P] Removing and undo
+- [x] **P12-T018** [P] Removing and undo
   - **Files**: `shop/apps/web/src/features/cart/page/line-list.tsx`
   - **Lines**: FR-010
   - **Waits for**: P12-T014, P12-T016, P12-T017
@@ -161,7 +161,7 @@
   - **Does**: The texts of plan.md for guest, member below the minimum, member who can spend, and already spent. Hidden when the programme is off. Also exported for the checkout.
   - **Done when**: Each state has its text, with one and with more points.
 
-- [ ] **P12-T022** [P] Empty cart, extras, favourites
+- [x] **P12-T022** [P] Empty cart, extras, favourites
   - **Files**: `shop/apps/web/src/features/cart/page/empty-cart.tsx`, `shop/apps/web/src/features/cart/page/cart-extras.tsx`
   - **Lines**: FR-010, Cart
   - **Waits for**: P12-T002, P12-T012, P11-T015
@@ -182,7 +182,7 @@
   - **Does**: Payload block with Heading ("Winkelmandje"), Intro tekst, Toon cross-sells and Anchor. It is a screen block: it gets the whole page and shows the page's other blocks itself. Places the cart page; the packages row of the page stands below it.
   - **Done when**: The owner can fill the fields and sees them on `/cart/`.
 
-- [ ] **P12-T025** [P] Joining at sign-in
+- [x] **P12-T025** [P] Joining at sign-in
   - **Files**: `shop/apps/web/src/features/cart/server/join-cart.ts`
   - **Lines**: FR-010
   - **Waits for**: P12-T009, P14-T003
@@ -205,7 +205,7 @@
   - **Does**: Ticket with "Wordt automatisch toegepast in je winkelmandje.", "Of gebruik de code" with the code of `GET /settings` as it is typed, "Kopieer", and the conditions with minimum and end date. After pressing it says "Gekopieerd"; when copying is refused, the code is selected and it says "Geselecteerd". The result is read out, and the label returns after 2.5 seconds; "De welkomstkorting zit al in je winkelmandje."; or "... geldt alleen voor je eerste online bestelling." Benefits with a drawing each.
   - **Done when**: The three states and an offer that is switched off, expired or without a coupon are covered; then the ticket is not shown at all.
 
-- [ ] **P12-T028** [P] Block Welcome offer
+- [x] **P12-T028** [P] Block Welcome offer
   - **Files**: `shop/apps/web/src/blocks/welcome-offer/config.ts`, `shop/apps/web/src/blocks/welcome-offer/welcome-offer.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-screen.tsx`
   - **Lines**: Welcome offer
   - **Waits for**: P12-T026, P12-T027, P11-T009
@@ -214,7 +214,7 @@
 
 ## Group E: Measuring, speed and flows
 
-- [ ] **P12-T029** [P] Events of this part
+- [x] **P12-T029** [P] Events of this part
   - **Files**: `shop/apps/web/src/features/cart/measure-cart.ts`, `shop/apps/web/src/features/cart/measure-cart.test.ts`
   - **Lines**: FR-010, FR-014
   - **Waits for**: P12-T012, P26-T001

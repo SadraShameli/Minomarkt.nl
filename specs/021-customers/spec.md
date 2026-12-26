@@ -220,7 +220,7 @@ Not in it: notes of staff about others, keys, and anything of another person. No
 | Form requests | Gone |
 | Newsletter, waiting signups, stock alerts | Gone, also the contact at Brevo |
 | The address in the condition of a coupon | Replaced by its hash |
-| Messages and their receivers | Address and content gone, also at Lettermint as far as it lets us |
+| Messages and their receivers | Address and content gone in our shop. Lettermint cannot delete a message; what it holds goes by itself after 28 days, and the page says so |
 | Cards in Telegram | Made anonymous as far as Telegram allows |
 | Algolia | Holds no names; the measuring number of the customer is removed |
 | Action log | Holds no personal data; the erasing itself is one line |

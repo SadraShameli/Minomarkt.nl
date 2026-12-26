@@ -6,33 +6,16 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import type { OfferForOwner } from '../../../workflows/catalogue/offer-overview.ts';
-import { CATALOGUE_KEY, readFromShop, type WrongField } from './catalogue-client.ts';
+import { OfferForOwner } from '../../../workflows/catalogue/offer-shapes.ts';
+import {
+    CATALOGUE_KEY,
+    readFromShop,
+    type WrongField,
+} from './catalogue-client.ts';
 
 const NAME_BORDER = ':';
 
-const Named = z.object({ id: z.string(), name: z.string() });
-
-const cents = z.number().int();
-
-const Offers: z.ZodType<{ offers: OfferForOwner[] }> = z.object({
-    offers: z.array(
-        z.object({
-            dish: Named,
-            endsAt: z.string().nullable(),
-            id: z.string(),
-            listId: z.string(),
-            listName: z.string(),
-            offerCents: cents,
-            otherDishes: z.array(Named),
-            priceCents: cents.nullable(),
-            startsAt: z.string().nullable(),
-            state: z.enum(['draft', 'ended', 'planned', 'running']),
-            wasCents: cents.nullable(),
-            whyNoWasPrice: z.enum(['not_cheaper', 'too_new']).nullable(),
-        }),
-    ),
-});
+const Offers = z.object({ offers: z.array(OfferForOwner) });
 
 const FIELD_OF_FAULT: Readonly<Record<string, string>> = {
     amount: 'price_cents',
@@ -47,7 +30,7 @@ export type OfferRefusal =
     | { readonly key: 'double'; readonly offer: string }
     | { readonly key: 'end' | 'noPrice' | 'tooHigh' };
 
-export function useOffers(dishId: string) {
+export function useOffersOfDish(dishId: string) {
     return useQuery({
         queryFn: async () =>
             (

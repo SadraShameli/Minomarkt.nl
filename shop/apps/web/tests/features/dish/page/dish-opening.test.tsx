@@ -95,9 +95,9 @@ describe('the opening of a dish', () => {
         fireEvent.click(more as HTMLElement);
         expect(pageText()).toContain('€ 5,00 incl. € 0,30 statiegeld');
         const bar = screen.getByRole('group', { name: 'Cola' });
-        expect(within(bar).getByText(/5,00/)).toBeInTheDocument();
+        expect(within(bar).getByText(/5,00/)).toBeDefined();
         for (const amount of screen.getAllByRole('spinbutton')) {
-            expect(amount).toHaveValue(2);
+            expect((amount as HTMLInputElement).value).toBe('2');
         }
     });
 
@@ -135,7 +135,7 @@ describe('the opening of a dish', () => {
         );
         const buttons = screen.getAllByRole('button', { name: 'Bestellen' });
         expect(buttons).toHaveLength(2);
-        expect(buttons[0]).toHaveAttribute('aria-haspopup', 'dialog');
+        expect(buttons[0]?.getAttribute('aria-haspopup')).toBe('dialog');
         expect(document.querySelector('form')).toBeNull();
     });
 
@@ -172,7 +172,7 @@ describe('the opening of a dish', () => {
             name: 'Bekijk alle gerechten',
         });
         expect(links).toHaveLength(2);
-        expect(links[0]).toHaveAttribute('href', '/producten/');
+        expect(links[0]?.getAttribute('href')).toBe('/producten/');
         expect(screen.queryByRole('button', { name: /Bestellen/ })).toBeNull();
     });
 
@@ -190,9 +190,9 @@ describe('the opening of a dish', () => {
             await act(async () => {
                 fireEvent.click(second);
             });
-            expect(second).toHaveAttribute('aria-pressed', 'true');
-            expect(placeOf('one')).toHaveAttribute('hidden');
-            expect(placeOf('two')).not.toHaveAttribute('hidden');
+            expect(second.getAttribute('aria-pressed')).toBe('true');
+            expect(placeOf('one')?.hasAttribute('hidden')).toBe(true);
+            expect(placeOf('two')?.hasAttribute('hidden')).toBe(false);
         }
     });
 
@@ -200,8 +200,10 @@ describe('the opening of a dish', () => {
         const dish = sampleDish('a', { rating: { average: 4.66, count: 3 } });
         show(dish);
         expect(
-            screen.getByRole('link', { name: /3 beoordelingen/ }),
-        ).toHaveAttribute('href', '#reviews');
+            screen
+                .getByRole('link', { name: /3 beoordelingen/ })
+                .getAttribute('href'),
+        ).toBe('#reviews');
         cleanup();
         show(dish, { hasReviews: false });
         expect(
@@ -221,7 +223,7 @@ describe('the opening of a dish', () => {
         });
         expect(
             screen.getByRole('button', { name: 'Mail mij' }),
-        ).toBeInTheDocument();
+        ).toBeDefined();
     });
 });
 
