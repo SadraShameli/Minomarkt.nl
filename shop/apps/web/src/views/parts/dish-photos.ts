@@ -1,0 +1,16 @@
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+
+import type { PhotoView } from '~/server/photo';
+
+export function dishPhotos(
+    ids: readonly string[],
+    dishes: readonly Pick<Dish, 'id' | 'name' | 'photo'>[],
+    most: number,
+): PhotoView[] {
+    return [...new Set(ids)]
+        .flatMap((wantedId) => dishes.filter(({ id }) => id === wantedId))
+        .flatMap(({ name, photo }) =>
+            photo === null ? [] : [{ ...photo, alternativeText: name }],
+        )
+        .slice(0, most);
+}
