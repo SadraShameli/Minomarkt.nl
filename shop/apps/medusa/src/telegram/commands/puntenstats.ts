@@ -6,6 +6,7 @@ import {
     Sign,
 } from '@minomarkt/emails/chat/texts';
 import { amountText } from '@minomarkt/emails/lib/dutch';
+import { valueText } from '@minomarkt/emails/lib/report-value';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { Role } from '@minomarkt/shared/values/people';
 
@@ -21,7 +22,6 @@ import {
     readPointsFacts,
 } from '../../workflows/reports/read/points.ts';
 import { count, periodText } from '../../workflows/reports/read/view.ts';
-import { valueText } from '../../workflows/reports/value-text.ts';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
