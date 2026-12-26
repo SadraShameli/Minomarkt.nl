@@ -23,6 +23,7 @@ const { actions, openPrivatePage } = vi.hoisted(() => ({
 
 vi.mock('~/features/cart/server/cart-actions', () => actions);
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('~/features/cart/measure-cart', () => ({ measureCartEvent: vi.fn() }));
 vi.mock('~/features/measuring', () => ({ openPrivatePage }));
 vi.mock('~/features/menu', async () => {
     const own = await vi.importActual<
