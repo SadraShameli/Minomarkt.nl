@@ -2,7 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { PayState, WayToPay } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
 import { dashboard, readLog } from '../access/own-staff.ts';
@@ -49,16 +49,20 @@ async function giveCart(
     ]);
 }
 
+function switchBlock(page: Page): Locator {
+    return page
+        .getByRole('heading', { exact: true, name: 'Online bestellen' })
+        .locator('..');
+}
+
 async function openOrdering(page: Page): Promise<void> {
     await openGroup(page, SettingGroup.Ordering);
-    await expect(
-        page.getByRole('heading', { name: 'Online bestellen' }),
-    ).toBeVisible();
+    await expect(switchBlock(page)).toBeVisible();
 }
 
 async function stopOrdering(page: Page, reopensAt = ''): Promise<void> {
     await openOrdering(page);
-    await page.getByLabel('Weer open op').fill(reopensAt);
+    await switchBlock(page).getByLabel('Weer open op').fill(reopensAt);
     await page.getByRole('button', { name: 'Bestellen stoppen' }).click();
     await expect(page.getByRole('alertdialog')).toContainText(
         'ook niet wie al aan het afrekenen is',
