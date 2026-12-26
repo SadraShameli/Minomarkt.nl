@@ -180,7 +180,7 @@ export function pickupScreen(
                 page,
             ),
         ],
-        isPrivate: false,
+        isPrivate: true,
         isProtected: true,
         items: [...closedDays].map((one) =>
             toScreen(
