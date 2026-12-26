@@ -42,7 +42,7 @@ export interface ReviewForStaff {
     readonly answeredAt: Moment | null;
     readonly decidedAt: Moment | null;
     readonly decidedBy: NamedPerson | null;
-    readonly dish: { readonly id: string; readonly name: string };
+    readonly dish: ReviewedDish;
     readonly id: string;
     readonly name: string | null;
     readonly order: OrderOfReview | null;
@@ -53,7 +53,13 @@ export interface ReviewForStaff {
     readonly text: string | null;
 }
 
+interface ReviewedDish {
+    readonly id: string;
+    readonly name: string;
+}
+
 export interface FoundReviews {
+    readonly dishes: readonly ReviewedDish[];
     readonly numbers: Readonly<Record<ReviewState, number>>;
     readonly reviews: readonly ReviewForStaff[];
     readonly total: number;
@@ -65,7 +71,7 @@ function reviewsOf(scope: MedusaContainer): ReviewsService {
 
 async function readDishNames(
     scope: MedusaContainer,
-    rows: readonly ReviewRow[],
+    rows: readonly Pick<ReviewRow, 'dish_id'>[],
 ): Promise<ReadonlyMap<string, string>> {
     const ids = [...new Set(rows.map((row) => row.dish_id))];
     const products = await scope
@@ -152,6 +158,22 @@ export async function showReviews(
     }));
 }
 
+async function readReviewedDishes(
+    scope: MedusaContainer,
+): Promise<ReviewedDish[]> {
+    const rows = await reviewsOf(scope).listReviews(
+        {},
+        { select: ['id', 'dish_id'] },
+    );
+    if (rows.length === 0) {
+        return [];
+    }
+    const names = await readDishNames(scope, rows);
+    return [...names]
+        .map(([id, name]) => ({ id, name }))
+        .toSorted((one, other) => one.name.localeCompare(other.name, 'nl'));
+}
+
 async function countState(
     scope: MedusaContainer,
     state: ReviewState,
@@ -167,7 +189,7 @@ export async function readReviews(
     scope: MedusaContainer,
     { dish, page, stars, state }: ReviewQuestion,
 ): Promise<FoundReviews> {
-    const [[rows, total], waiting, approved, refused] = await Promise.all([
+    const [[rows, total], waiting, approved, refused, dishes] = await Promise.all([
         reviewsOf(scope).listAndCountReviews(
             {
                 state,
@@ -186,8 +208,10 @@ export async function readReviews(
         countState(scope, ReviewState.Waiting),
         countState(scope, ReviewState.Approved),
         countState(scope, ReviewState.Refused),
+        readReviewedDishes(scope),
     ]);
     return {
+        dishes,
         numbers: {
             [ReviewState.Approved]: approved,
             [ReviewState.Refused]: refused,
