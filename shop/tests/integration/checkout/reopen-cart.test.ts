@@ -520,3 +520,12 @@ it('gives nothing to somebody without the key', async () => {
     expect(ShopProblem.parse(answer).code).toBe(ProblemCode.NotFound);
     expect((await recordOf(order)).state).toBe(OrderState.WaitingForPayment);
 });
+
+it('leaves the order payable while ordering is off', async () => {
+    const { order } = await newOrder();
+    await saveSetting(shop.scope, SettingGroup.Ordering, { enabled: false });
+    expect(ShopProblem.parse(await press(order)).code).toBe(
+        ProblemCode.OrderingOff,
+    );
+    expect((await recordOf(order)).state).toBe(OrderState.WaitingForPayment);
+});

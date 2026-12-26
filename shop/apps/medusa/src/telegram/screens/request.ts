@@ -77,7 +77,7 @@ export interface RequestList {
 
 export const FIRST_LIST: RequestList = { days: 7, view: RequestView.Inbox };
 
-const VIEW_NAMES = {
+export const VIEW_NAMES = {
     [RequestView.Inbox]: 'Inbox',
     [RequestView.Doubtful]: 'Te controleren',
     [RequestView.Spam]: 'Spam',
@@ -91,7 +91,7 @@ const FOLDERS = [
     [RequestView.Closed, RequestView.Spam, RequestView.Trash],
 ] as const;
 
-const BOX_VIEWS = {
+export const BOX_VIEWS = {
     [RequestBox.Active]: RequestView.Inbox,
     [RequestBox.Doubtful]: RequestView.Doubtful,
     [RequestBox.Spam]: RequestView.Spam,

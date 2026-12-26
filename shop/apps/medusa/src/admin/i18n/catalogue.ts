@@ -1,4 +1,21 @@
 export const catalogue = {
+    availability: {
+        allOn: 'Alles staat aan.',
+        example: 'Naam van een gerecht of keuze',
+        explanation:
+            'Zet een gerecht of keuze uit als het op is. Klanten kunnen het dan meteen niet meer bestellen.',
+        failed: 'We weten nu niet zeker wat er uit staat. Ververs de pagina.',
+        found: 'Gevonden',
+        kinds: {
+            choice: 'Keuze in {{place}}',
+            choice_of_dish: 'Keuze bij {{place}}',
+            dish: 'Gerecht',
+        },
+        notFound: 'Niets gevonden met deze naam.',
+        off: 'Nu uit of op',
+        search: 'Zoek een gerecht of keuze',
+        title: 'Beschikbaarheid',
+    },
     category: {
         kinds: {
             burgers: 'Burgers en snacks',
@@ -84,13 +101,27 @@ export const catalogue = {
                 off_until_tomorrow: 'Uit tot morgen',
                 on: 'Aanzetten',
             },
-            delivery: 'Zet dit gerecht ook uit bij Thuisbezorgd.',
+            delivery: 'Zet dit ook uit bij Thuisbezorgd.',
+            done: {
+                off: '{{name}} staat uit.',
+                off_until_tomorrow: '{{name}} staat uit tot morgen.',
+                on: '{{name}} staat aan.',
+            },
             failed: 'We weten nu niet of dit gerecht aan staat. Ververs de pagina.',
             held: 'Open bestellingen houden er {{count}} vast. Er zijn er nog {{free}} vrij.',
+            noneLeft: 'De voorraad is op. De eigenaar kan het aantal aanpassen.',
             offSince: 'Uit sinds {{moment}}.',
             offSinceBy: 'Uit sinds {{moment}}, door {{name}}.',
+            onAgain: 'Gaat vanzelf weer aan op {{moment}}.',
             openDelivery: 'Open Thuisbezorgd',
+            problems: {
+                already_done: 'Iemand anders was je voor: dit was al gedaan.',
+                changed_meanwhile:
+                    'Iemand anders heeft {{name}} net gewijzigd. Je ziet nu hoe het staat.',
+                not_found: '{{name}} bestaat niet meer.',
+            },
             short: 'Er zijn er {{count}} te weinig voor de open bestellingen.',
+            soldOut: 'Op',
             states: {
                 off: 'Uit',
                 off_until_tomorrow: 'Uit tot morgen',

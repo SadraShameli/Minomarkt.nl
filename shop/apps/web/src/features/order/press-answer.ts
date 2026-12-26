@@ -2,6 +2,7 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 
 import { cartProblemText } from '~/components/problem-text/cart';
+import { orderingOffText } from '~/components/problem-text/checkout';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import type { AgainMessage } from '~/features/order-again/result-messages';
 
@@ -40,6 +41,8 @@ export function afterRefusal(problem: ShopProblem): PressAnswer {
     switch (problem.code) {
         case ProblemCode.Busy:
             return stay(GENERAL_FAULT, true);
+        case ProblemCode.OrderingOff:
+            return stay(orderingOffText(problem.values.reopensAt));
         case ProblemCode.PaymentUnanswered:
             return stay(BANK_CHECKS);
         case ProblemCode.TooManyAttempts:

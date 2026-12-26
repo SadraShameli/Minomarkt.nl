@@ -199,6 +199,24 @@ describe('reading an order', () => {
         expect(readers.settlePayment).not.toHaveBeenCalled();
     });
 
+    it.each([OrderState.Received, OrderState.PaymentExpired])(
+        'looks at an open payment in %s too',
+        async (state) => {
+            readers.readOrder.mockResolvedValue({ ...waiting, state });
+            readers.settlePayment.mockResolvedValue(received);
+            await readShownOrder(ORDER, { isReturning: true });
+            expect(readers.settlePayment).toHaveBeenCalledOnce();
+        },
+    );
+
+    it('does not look at a payment that failed', async () => {
+        readers.readOrder.mockResolvedValue(
+            exampleOf(OrderRow.PaymentFailed),
+        );
+        await readShownOrder(ORDER, { isReturning: true });
+        expect(readers.settlePayment).not.toHaveBeenCalled();
+    });
+
     it('does not look at the payment while the page follows', async () => {
         readers.readOrder.mockResolvedValue(waiting);
         await readShownOrder(ORDER, { isReturning: false });

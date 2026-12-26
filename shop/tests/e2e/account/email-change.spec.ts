@@ -8,9 +8,14 @@ import { FlowTag } from '../../flows.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { AccountPage, inventEmail, inventPassword } from './account-page.ts';
+import {
+    AccountPage,
+    inventEmail,
+    inventPassword,
+    said,
+} from './account-page.ts';
 
-const CHANGED = 'Je e-mailadres is gewijzigd.';
+const CHANGED = said('Je e-mailadres is gewijzigd.');
 
 async function start(page: Page, messages: KeptMessages) {
     const account = new AccountPage(page, messages);
@@ -73,7 +78,9 @@ test(
         await owner.button('Dit was ik niet').click();
         await expect(
             owner.page.getByText(
-                'Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',
+                said(
+                    'Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',
+                ),
             ),
         ).toBeVisible();
         await account.expectSignedOut();
@@ -126,7 +133,9 @@ test('3.6 an address with an account of its own is refused', async ({
     await confirm(account, newEmail);
     await expect(
         page.getByText(
-            'Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.',
+            said(
+                'Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.',
+            ),
         ),
     ).toBeVisible();
     const still = new AccountPage(await newVisitor(), messages);

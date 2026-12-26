@@ -30,6 +30,18 @@ describe('after a refused press', () => {
         });
     });
 
+    it('stays when ordering is off, so the order can still be paid', () => {
+        expect(
+            afterRefusal({
+                code: ProblemCode.OrderingOff,
+                values: { reopensAt: null },
+            }),
+        ).toMatchObject({
+            after: AfterPress.Stay,
+            text: 'Online bestellen staat op dit moment uit.',
+        });
+    });
+
     it('shows the order when it changed meanwhile', () => {
         expect(
             afterRefusal({ code: ProblemCode.NotFound, values: {} }),

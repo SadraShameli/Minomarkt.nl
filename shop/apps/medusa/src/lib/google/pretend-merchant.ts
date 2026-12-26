@@ -1,6 +1,7 @@
 import * as z from 'zod';
 
 import { withRedis } from '../redis.ts';
+import { PRETEND_PRODUCTS, PRETEND_REFUSALS } from './pretend-names.ts';
 
 const MERCHANT_HOST = 'merchantapi.googleapis.com';
 const SOURCES = '/dataSources';
@@ -9,8 +10,7 @@ const INPUTS = '/productInputs/';
 const PRODUCTS = '/products';
 const NAME_BORDER = '~';
 const SOURCE_ID = '1';
-
-export const PRETEND_PRODUCTS = 'pretend-google:products';
+const DISAPPROVED = 'DISAPPROVED';
 
 const Product = z.looseObject({ offerId: z.string() });
 
@@ -32,12 +32,26 @@ async function dropProduct(path: string): Promise<object> {
 }
 
 async function listProducts(): Promise<object> {
-    const kept = await withRedis((redis) => redis.hvals(PRETEND_PRODUCTS));
+    const [kept, reasons] = await withRedis((redis) =>
+        Promise.all([
+            redis.hvals(PRETEND_PRODUCTS),
+            redis.hgetall(PRETEND_REFUSALS),
+        ]),
+    );
     return {
-        products: kept.map((text) => ({
-            ...Product.parse(JSON.parse(text)),
-            productStatus: { itemLevelIssues: [] },
-        })),
+        products: kept.map((text) => {
+            const product = Product.parse(JSON.parse(text));
+            const description = reasons[product.offerId];
+            return {
+                ...product,
+                productStatus: {
+                    itemLevelIssues:
+                        description === undefined
+                            ? []
+                            : [{ description, severity: DISAPPROVED }],
+                },
+            };
+        }),
     };
 }
 

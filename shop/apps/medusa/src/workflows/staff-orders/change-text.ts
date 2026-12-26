@@ -9,6 +9,17 @@ export type MoneyOfChange = Pick<
     'differenceCents' | 'new' | 'old' | 'paidCents' | 'refunds' | 'way'
 >;
 
+export function needsNewLink(
+    { new: after, paidCents, refunds, way, differenceCents }: MoneyOfChange,
+    state: OrderState,
+): boolean {
+    return state === OrderState.WaitingForPayment
+        ? after.total.netCents > paidCents
+        : way === WayToPay.Online &&
+              refunds.length === 0 &&
+              differenceCents > 0;
+}
+
 export function changeMoneyText(
     {
         differenceCents,
