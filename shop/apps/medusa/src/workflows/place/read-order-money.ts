@@ -1,5 +1,6 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import {
+    AmountRowKind,
     OrderState,
     PaymentOutcome,
     RefundPurpose,
@@ -16,7 +17,11 @@ import type { MolliePayment } from '../../modules/payments/models/mollie-payment
 import type { RefundRecord } from '../../modules/payments/models/refund-record.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { readLines } from './save-line-amounts.ts';
-import { readRows, standingRows } from './write-amount-rows.ts';
+import {
+    readRows,
+    standingRows,
+    type StoredRow,
+} from './write-amount-rows.ts';
 
 type MollieRow = Pick<
     InferTypeOf<typeof MolliePayment>,
@@ -30,6 +35,7 @@ type RefundRow = Pick<
     InferTypeOf<typeof RefundRecord>,
     | 'amount_cents'
     | 'cash_payment_id'
+    | 'id'
     | 'mollie_payment_id'
     | 'purpose'
     | 'state'
@@ -46,6 +52,7 @@ export interface MoneyFacts {
     readonly online: readonly MollieRow[];
     readonly cash: readonly CashRow[];
     readonly refunds: readonly RefundRow[];
+    readonly bookedRefundIds: readonly string[];
     readonly chargebacks: readonly ChargebackRow[];
 }
 
@@ -123,6 +130,14 @@ function moneyOfPayment(
     };
 }
 
+export function idsOfBookedRefunds(
+    standing: readonly Pick<StoredRow, 'kind' | 'source_id'>[],
+): string[] {
+    return standing
+        .filter(({ kind }) => kind === AmountRowKind.Refund)
+        .map(({ source_id: sourceId }) => sourceId.split(':')[0] ?? sourceId);
+}
+
 function owedByLedger({
     ledgerCents,
     state,
@@ -180,7 +195,16 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
         (payment) => payment.chargedBackCents,
     );
     const backCents = refundedCents + chargedBackCents;
-    const openCents = owedByLedger(facts) - paidCents + backCents;
+    const bookedOnTheWay = sumOf(
+        facts.refunds.filter(
+            ({ id, state }) =>
+                ON_THE_WAY_STATES.includes(state) &&
+                facts.bookedRefundIds.includes(id),
+        ),
+        (row) => row.amount_cents,
+    );
+    const openCents =
+        owedByLedger(facts) - paidCents + backCents + bookedOnTheWay;
     const differenceOnTheWay = sumOf(
         facts.refunds.filter(
             ({ purpose, state }) =>
@@ -230,6 +254,7 @@ export async function readOrderMoney(
         online,
         cash,
         refunds,
+        bookedRefundIds: idsOfBookedRefunds(standing),
         chargebacks,
     });
 }

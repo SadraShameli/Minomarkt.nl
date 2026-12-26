@@ -2,6 +2,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { runToEnd } from './processes.ts';
+import { chooseSubnet } from './project.ts';
 import type { LocalSettings } from './settings.ts';
 
 const FOLDER = resolve(import.meta.dirname, '../..');
@@ -13,6 +14,8 @@ const PUBLISHABLE_KEY =
     "SELECT token FROM api_key WHERE type = 'publishable' AND revoked_at IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT 1";
 
 export class Databases {
+    private subnet: Promise<string> | undefined;
+
     public constructor(
         private readonly project: string,
         private readonly settings: LocalSettings,
@@ -86,10 +89,12 @@ export class Databases {
         );
     }
 
-    private compose(
+    private async compose(
         parameters: readonly string[],
         stop?: AbortSignal,
     ): Promise<string> {
+        this.subnet ??= chooseSubnet(this.project);
+        const SHOP_SUBNET = await this.subnet;
         return runToEnd(
             {
                 command: [
@@ -103,7 +108,11 @@ export class Databases {
                 ],
                 folder: FOLDER,
                 name: 'databases',
-                settings: { ...this.settings, SHOP_PROJECT: this.project },
+                settings: {
+                    ...this.settings,
+                    SHOP_PROJECT: this.project,
+                    SHOP_SUBNET,
+                },
             },
             stop,
         );

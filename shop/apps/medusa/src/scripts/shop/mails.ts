@@ -14,14 +14,28 @@ import { Look, mailInLook } from '@minomarkt/emails/lib/look';
 import { type Sample, samples } from '@minomarkt/emails/samples/index';
 import { withDishesOf } from '@minomarkt/emails/samples/with-order';
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
+import { cleanPhone } from '@minomarkt/shared/phone';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import {
+    SettingGroup,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { readSendFault, SendFaultName } from '../../lib/sending.ts';
 import { STAFF_MODULE } from '../../modules/staff/index.ts';
 import type { StaffService } from '../../modules/staff/service.ts';
+import { readSettings } from '../../modules/system/settings/read.ts';
 import { readShopDetails } from '../../workflows/messages/shop-details.ts';
 import { sendTestMail } from '../../workflows/messages/test-mail.ts';
+import {
+    sendTestSms,
+    type TestSms,
+    testSmsText,
+} from '../../workflows/messages/test-sms.ts';
 import { readCustomerOrder } from '../../workflows/orders/read/customer-order.ts';
 import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
 import {
@@ -29,6 +43,7 @@ import {
     defineWork,
     NoInput,
 } from '../shop-runner/define-command.ts';
+import { logWork } from '../shop-runner/log-work.ts';
 
 const PAUSE_MS = 1000;
 
@@ -52,6 +67,18 @@ const SendInput = z.strictObject({
 });
 
 type SendInput = z.infer<typeof SendInput>;
+
+const SmsInput = z.strictObject({
+    only: z.string().trim().default(MessageKind.OrderReadySms),
+    to: z.string().transform((typed, { addIssue }) => {
+        const phone = cleanPhone(typed);
+        if (phone === null) {
+            addIssue({ code: 'custom' });
+            return z.NEVER;
+        }
+        return phone;
+    }),
+});
 
 interface Listed<Message> {
     readonly message: Message;
@@ -91,6 +118,31 @@ function listMails(only: SendInput['only']): Listed<MailMessage>[] {
         );
     }
     return mails.filter(({ message }) => only.includes(message.kind));
+}
+
+function findSms(kind: string): TestSms {
+    for (const { message, sample } of listAll()) {
+        if (
+            message.channel === MessageChannel.Sms &&
+            message.kind === kind
+        ) {
+            return { message, values: sample.values };
+        }
+    }
+    throw new Error(
+        `Deze sms bestaat niet: ${kind}. Alle namen staan in "mails list".`,
+    );
+}
+
+async function requireSmsOn(): Promise<void> {
+    const { smsEnabled } = await readSettings(SettingGroup.Keys, {
+        fresh: true,
+    });
+    if (!smsEnabled) {
+        throw new Error(
+            'Sms staat uit bij de instellingen, dus ook klanten krijgen geen sms.',
+        );
+    }
 }
 
 async function requireStaffAddress(
@@ -135,6 +187,37 @@ async function chooseMails(
         ...mail,
         sample: withDishesOf(mail.sample, ordered),
     }));
+}
+
+const SMS_FAULTS: Readonly<Partial<Record<SendFaultName, string>>> = {
+    [SendFaultName.HeldBack]:
+        'deze winkel is niet live en mag niet naar dit nummer sturen',
+    [SendFaultName.KeyMissing]: 'de sleutel van Bird ontbreekt',
+    [SendFaultName.KeyRefused]: 'Bird weigert de sleutel',
+    [SendFaultName.NoAnswer]:
+        'Bird gaf geen antwoord. Kijk eerst of de sms toch is aangekomen',
+    [SendFaultName.NoCredit]: 'het tegoed bij Bird is op',
+    [SendFaultName.ReceiverBlocked]: 'Bird weigert dit nummer',
+    [SendFaultName.ReceiverWrong]: 'dit nummer kan geen sms krijgen',
+};
+
+async function sendSms(
+    sms: TestSms,
+    shop: ShopDetails,
+    to: string,
+): Promise<void> {
+    try {
+        await sendTestSms(sms, shop, to);
+    } catch (error) {
+        const fault = readSendFault(error);
+        if (fault === null) {
+            throw error;
+        }
+        throw new Error(
+            `De sms is niet verstuurd: ${SMS_FAULTS[fault.name] ?? 'Bird nam de sms niet aan'}.`,
+            { cause: error },
+        );
+    }
 }
 
 function faultText(error: unknown): string {
@@ -271,6 +354,31 @@ export default defineCommand({
                 };
             },
             withoutPerson: true,
+        }),
+        sms: defineWork({
+            action: StaffAction.JobRun,
+            changes: true,
+            input: SmsInput,
+            run: async (context, { only, to }) => {
+                const sms = findSms(only);
+                await requireSmsOn();
+                const shop = await readShopDetails();
+                await logWork(context, `test-sms:${only}`, () =>
+                    sendSms(sms, shop, to),
+                );
+                return { lines: [`Verstuurd: ${testSmsText(sms, shop)}`] };
+            },
+            summary:
+                'Stuurt één sms als test, met verzonnen gegevens: to=<telefoonnummer> [only=<soort>]',
+            test: async (_context, { only }) => {
+                const sms = findSms(only);
+                await requireSmsOn();
+                return {
+                    lines: [
+                        `Deze sms zou gaan: ${testSmsText(sms, await readShopDetails())}`,
+                    ],
+                };
+            },
         }),
     },
 });

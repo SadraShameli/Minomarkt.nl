@@ -181,8 +181,12 @@ describe('a menu file', () => {
         render.mockResolvedValueOnce(refusal(422, 'photo:Kip'));
         expect((await makeMenuFile(FILE, loaded)).fault).toEqual({
             photo: 'Kip',
-            reason: 'photo',
             text: 'de foto van Kip laadt niet.',
+        });
+        render.mockResolvedValueOnce(refusal(422, 'photo:'));
+        expect((await makeMenuFile(FILE, loaded)).fault).toEqual({
+            photo: '',
+            text: 'een foto laadt niet.',
         });
         render.mockResolvedValueOnce(new Response('%PDF'));
         expect((await makeMenuFile(FILE, loaded)).fault).toBeNull();
@@ -195,7 +199,6 @@ describe('a menu file', () => {
     ])('fails when the render service is %s', async (state, answer) => {
         render.mockImplementation(answer);
         expect((await makeMenuFile(FILE, loadedWith(state))).fault).toEqual({
-            reason: 'other',
             text: 'het bestand kon niet worden gemaakt.',
         });
     });

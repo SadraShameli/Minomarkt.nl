@@ -1,4 +1,12 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import * as z from 'zod';
+
+import {
+    AccountMoment,
+    accountProblemText,
+} from '~/components/problem-text/account';
+import { GENERAL_FAULT } from '~/components/problem-text/general';
 
 import { EmailField } from '../sign-in/schema';
 
@@ -6,6 +14,13 @@ export const LEAST_LETTERS = 8;
 
 export const AskPasswordEntry = z.object({ email: EmailField });
 export type AskPasswordEntry = z.infer<typeof AskPasswordEntry>;
+
+export function askFault(problem: Refusal): string {
+    return problem.code === ProblemCode.InvalidEmail
+        ? 'Vul een geldig e-mailadres in.'
+        : (accountProblemText(problem, AccountMoment.SetPassword) ??
+              GENERAL_FAULT);
+}
 
 function requiredPassword(label: string) {
     return z.string().min(1, {

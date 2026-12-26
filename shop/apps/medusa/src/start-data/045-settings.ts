@@ -1,22 +1,29 @@
+import { randomUUID } from 'node:crypto';
+
 import type { ExecArgs } from '@medusajs/framework/types';
 import { dayOf } from '@minomarkt/shared/dates';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { LinkKind } from '@minomarkt/shared/values/people';
+import { Channel, LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import type { PhotoKey } from '../../../../infra/start-data/data/photos.ts';
 import {
     pickupDays,
+    printStation,
     settings,
 } from '../../../../infra/start-data/data/settings.ts';
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';
 import { PICKUP_MODULE } from '../modules/pickup';
 import type { PickupService } from '../modules/pickup/service';
+import { hashSecret, makeSecret } from '../modules/printing/stations';
+import { actorOf } from '../modules/staff/access/log';
 import type { Fields } from '../modules/system/settings/change';
 import { readSettings } from '../modules/system/settings/read';
 import { closeDay } from '../workflows/orders/close-day';
+import { printingOf } from '../workflows/printing/print-settings';
+import { saveStation, StationWork } from '../workflows/printing/save-station';
 import { startSaving } from '../workflows/settings/change-settings';
 import { readOwnerSettings } from '../workflows/settings/read/owner-settings';
 import { setDayHours } from '../workflows/settings/set-day-hours';
@@ -111,6 +118,39 @@ async function ensureMailbox(
     await confirmMailbox(container).run({ input: { code } });
 }
 
+async function ensurePrintStation(
+    container: Container,
+    owner: StaffPerson,
+): Promise<void> {
+    const [known] = await printingOf(container).listPrintStations(
+        {},
+        { select: ['id'], take: 1 },
+    );
+    if (known) {
+        return;
+    }
+    const id = randomUUID();
+    const { name, paper } = printStation;
+    await saveStation(container).run({
+        input: {
+            actor: actorOf(owner),
+            channel: Channel.Dashboard,
+            key: id,
+            station: { id, keyHash: hashSecret(makeSecret()), name, paper },
+            work: StationWork.Pair,
+        },
+    });
+    const { version } = await readOwnerSettings(
+        container,
+        SettingGroup.Printing,
+    );
+    await startSaving(container, owner, SettingGroup.Printing, {
+        content: { paper, stationId: id },
+        keys: {},
+        version,
+    });
+}
+
 async function ensurePickupDays(container: Container): Promise<void> {
     const [known] = await container
         .resolve<PickupService>(PICKUP_MODULE)
@@ -145,4 +185,5 @@ export default async function loadSettings({
     }
     await ensureMailbox(container, owner);
     await ensurePickupDays(container);
+    await ensurePrintStation(container, owner);
 }

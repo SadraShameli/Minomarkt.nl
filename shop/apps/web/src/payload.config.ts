@@ -1,7 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { nl } from '@payloadcms/translations/languages/nl';
@@ -10,6 +9,7 @@ import sharp from 'sharp';
 
 import { ADMIN_TEXTS } from '~/content/admin/texts';
 import { articles } from '~/content/collections/articles';
+import { earlierPhotos } from '~/content/collections/earlier-photos';
 import { logos } from '~/content/collections/logos';
 import { media } from '~/content/collections/media';
 import { menuDesigns } from '~/content/collections/menu-designs';
@@ -66,7 +66,12 @@ export default buildConfig({
                 { height: 844, label: 'Telefoon', name: 'phone', width: 390 },
                 { height: 1024, label: 'Tablet', name: 'tablet', width: 768 },
             ],
-            collections: [pages.slug, articles.slug],
+            collections: [
+                pages.slug,
+                articles.slug,
+                questions.slug,
+                menus.slug,
+            ],
             url: ({ collectionConfig, data }) =>
                 collectionConfig && data.id
                     ? `/voorbeeld/${collectionConfig.slug}/${data.id}/`
@@ -86,6 +91,7 @@ export default buildConfig({
         menus,
         menuDesigns,
         media,
+        earlierPhotos,
         unknownAddresses,
         users,
     ],
@@ -94,7 +100,7 @@ export default buildConfig({
     db: postgresAdapter({
         migrationDir: path.join(source, 'migrations'),
         pool: { connectionString: environment.PAYLOAD_DATABASE_URL },
-        push: readMode() === ShopMode.Local,
+        push: false,
     }),
     editor: lexicalEditor(),
     folders: FOLDER_SETTINGS,

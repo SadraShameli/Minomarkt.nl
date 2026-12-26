@@ -251,7 +251,6 @@ export class CatalogueMaker {
             {
                 address: addressFor(name),
                 description: null,
-                drawing: null,
                 kind,
                 name,
             },

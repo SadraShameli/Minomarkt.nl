@@ -2,10 +2,12 @@
 
 import type { ComponentProps } from 'react';
 
+import { NativeForm } from '~/components/page/native-form';
 import { Button } from '~/components/ui/button';
 import type { OrderAccess } from '~/server/shop';
 
 import { useOrderAgain } from './use-order-again';
+import { orderAgainWithoutScripts } from './without-scripts';
 
 interface OrderAgainButtonProps extends Pick<
     ComponentProps<typeof Button>,
@@ -18,15 +20,17 @@ export function OrderAgainButton({
     order,
     ...button
 }: OrderAgainButtonProps) {
-    const { isBusy, orderAgain } = useOrderAgain({ fromLink: false, order });
+    const ordered = { fromLink: false, order };
+    const { isBusy, orderAgain } = useOrderAgain(ordered);
 
     return (
-        <Button
-            aria-disabled={isBusy}
-            onClick={() => {
+        <NativeForm
+            action={orderAgainWithoutScripts.bind(null, ordered)}
+            onSend={() => {
                 void orderAgain();
             }}
-            {...button}
-        />
+        >
+            <Button aria-disabled={isBusy} type="submit" {...button} />
+        </NativeForm>
     );
 }

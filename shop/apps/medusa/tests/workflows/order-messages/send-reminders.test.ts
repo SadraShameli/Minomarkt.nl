@@ -109,9 +109,9 @@ beforeEach(() => {
             listPickupBookings: async ({
                 starts_at: { $gt, $lte },
             }: {
-                starts_at: { $gt: Date; $lte: Date };
+                starts_at: { $gt: Date; $lte?: Date };
             }) =>
-                startsAt > $gt && startsAt <= $lte
+                startsAt > $gt && ($lte === undefined || startsAt <= $lte)
                     ? [{ order_id: 'order_1', starts_at: startsAt }]
                     : [],
         }),
@@ -210,6 +210,16 @@ describe('the reminder', () => {
     it('is not sent again when the old shop did', async () => {
         keys = [FIRST];
         expect(await turnAt(subHours(START, 3))).toBe(0);
+    });
+
+    it('goes once more by hand, also early, but never against the rules', async () => {
+        keys = [FIRST];
+        vi.setSystemTime(subHours(START, 10));
+        const only = { again: 'invented', orderId: 'order_1' };
+        expect(await sendReminders(scope, only)).toBe(1);
+        expect(keys).toContain('order:order_1:order_reminder:again:invented');
+        placedAt = subHours(START, 5);
+        expect(await sendReminders(scope, only)).toBe(0);
     });
 
     it('can be looked at without sending', async () => {

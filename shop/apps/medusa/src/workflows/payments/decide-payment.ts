@@ -39,6 +39,7 @@ export interface PaymentFacts {
         readonly currency: string;
     };
     readonly orderState: OrderState;
+    readonly hasSale: boolean;
     readonly openCents: number;
     readonly reversedCents: number;
 }
@@ -86,7 +87,37 @@ function decidePaid({
         : PaymentDecision.Show;
 }
 
+function decideUnfinished({
+    hasSale,
+    openCents,
+    orderState,
+    payment,
+    reversedCents,
+}: PaymentFacts): PaymentDecision {
+    if (payment.status !== PaymentState.Paid) {
+        return PaymentDecision.Nothing;
+    }
+    switch (orderState) {
+        case OrderState.WaitingForPayment:
+        case OrderState.PaymentExpired:
+            return PaymentDecision.Receive;
+        case OrderState.CancelRequested:
+            return hasSale
+                ? PaymentDecision.Nothing
+                : PaymentDecision.BookForCancel;
+        case OrderState.NotPickedUp:
+            return reversedCents > 0 && openCents + reversedCents === 0
+                ? PaymentDecision.SellAgain
+                : PaymentDecision.Nothing;
+        default:
+            return PaymentDecision.Nothing;
+    }
+}
+
 export function decidePayment(facts: PaymentFacts): PaymentDecision {
+    if (facts.outcome === PaymentOutcome.Booked) {
+        return decideUnfinished(facts);
+    }
     if (facts.outcome !== PaymentOutcome.None) {
         return PaymentDecision.Nothing;
     }

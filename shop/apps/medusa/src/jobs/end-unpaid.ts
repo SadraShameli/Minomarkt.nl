@@ -5,7 +5,8 @@ import { ORDERS_MODULE } from '../modules/orders/index.ts';
 import type { OrdersService } from '../modules/orders/service.ts';
 import { PICKUP_MODULE } from '../modules/pickup/index.ts';
 import type { PickupService } from '../modules/pickup/service.ts';
-import { endUnpaid, UNPAID_STATES } from '../workflows/payments/end-unpaid.ts';
+import { endUnpaid } from '../workflows/payments/end-unpaid.ts';
+import { UNPAID_STATES } from '../workflows/payments/unpaid-order.ts';
 
 async function readPassed(scope: MedusaContainer): Promise<string[]> {
     const records = await scope

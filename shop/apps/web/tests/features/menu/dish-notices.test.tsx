@@ -38,7 +38,6 @@ const PREORDER = { day: '2027-01-09', orderUntil: '2027-01-08T17:00:00Z' };
 
 const milk = {
     address: 'melk',
-    drawing: null,
     id: 'milk',
     kind: TermKind.Allergen,
     name: 'Melk',

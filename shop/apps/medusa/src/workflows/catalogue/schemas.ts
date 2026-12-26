@@ -188,7 +188,6 @@ export type DishChoicesInput = z.infer<typeof DishChoicesInput>;
 export const TermInput = z.strictObject({
     address: Handle,
     description: OptionalText,
-    drawing: OptionalLine,
     name: Line,
     position: Position.optional(),
 });

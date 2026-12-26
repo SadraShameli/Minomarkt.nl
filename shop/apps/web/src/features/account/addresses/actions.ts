@@ -8,9 +8,10 @@ import {
 } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { Id } from '@minomarkt/shared/shapes/basics';
-import { redirect } from 'next/navigation';
 import * as z from 'zod';
 
+import { goWithMessages } from '~/components/messages/pass-messages';
+import type { PassedMessage } from '~/components/messages/passed-message';
 import {
     addAddress,
     changeAddress,
@@ -19,8 +20,17 @@ import {
     removeAddress,
 } from '~/server/shop';
 
+import { readText } from '../form-text';
+import { doneMessage, faultMessage } from '../frame/refusal-message';
 import { accountAddress, AccountSection } from '../frame/sections';
-import { type AddressAnswer, AddressResult } from './answers';
+import {
+    ADDRESS_REMOVED,
+    ADDRESS_SAVED,
+    type AddressAnswer,
+    AddressResult,
+    DEFAULT_CHANGED,
+    OTHER_CUSTOMER,
+} from './answers';
 import {
     AddressEntry,
     CheckedAddress,
@@ -122,11 +132,6 @@ export async function searchAddress(
         : { code: ProblemCode.PostcodeInvalid, values: {} };
 }
 
-function readText(data: FormData, name: string): string {
-    const value = data.get(name);
-    return typeof value === 'string' ? value : '';
-}
-
 function entryFrom(data: FormData): AddressEntry {
     const names = Object.keys(entryOf(null));
     return AddressEntry.parse({
@@ -139,6 +144,32 @@ function entryFrom(data: FormData): AddressEntry {
 
 function chosenFrom(data: FormData): ChosenAddress {
     return { id: readText(data, 'id'), owner: readText(data, 'owner') };
+}
+
+function messagesOf(
+    { result }: AddressAnswer,
+    doneText: string,
+): PassedMessage[] {
+    switch (result) {
+        case AddressResult.Done:
+            return [doneMessage(doneText)];
+        case AddressResult.OtherCustomer:
+            return [faultMessage(OTHER_CUSTOMER)];
+        case AddressResult.SignedOut:
+            return [];
+        default:
+            return [faultMessage()];
+    }
+}
+
+function goToAddresses(
+    answer: AddressAnswer,
+    doneText: string,
+): Promise<never> {
+    return goWithMessages(
+        accountAddress(AccountSection.Addresses),
+        messagesOf(answer, doneText),
+    );
 }
 
 export async function submitAddressWithoutScripts(
@@ -154,17 +185,21 @@ export async function submitAddressWithoutScripts(
     ) {
         return { answer, entry };
     }
-    return redirect(accountAddress(AccountSection.Addresses));
+    return goToAddresses(answer, ADDRESS_SAVED);
 }
 
 export async function removeWithoutScripts(data: FormData): Promise<void> {
-    await submitRemoval(chosenFrom(data));
-    redirect(accountAddress(AccountSection.Addresses));
+    await goToAddresses(
+        await submitRemoval(chosenFrom(data)),
+        ADDRESS_REMOVED,
+    );
 }
 
 export async function makeDefaultWithoutScripts(
     data: FormData,
 ): Promise<void> {
-    await submitDefault(chosenFrom(data));
-    redirect(accountAddress(AccountSection.Addresses));
+    await goToAddresses(
+        await submitDefault(chosenFrom(data)),
+        DEFAULT_CHANGED,
+    );
 }

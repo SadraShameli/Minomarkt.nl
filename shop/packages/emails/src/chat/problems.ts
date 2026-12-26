@@ -1,113 +1,20 @@
-import { parseISO } from 'date-fns';
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 
-import { timeOf } from '@minomarkt/shared/dates';
-import {
-    MailLimitPeriod,
-    ProblemCode,
-    type ProblemValues,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { PROBLEM_TEXTS, type ProblemTexts } from '../lib/problem-texts.ts';
+import { Notice } from './texts.ts';
 
-import { amountText, dayText } from '../lib/dutch.ts';
-import { ORDER_STATE_NAMES } from '../lib/names.ts';
-import { SALE_PROBLEM_TEXTS } from '../lib/sale-problems.ts';
-import { Notice, shortMomentText } from './texts.ts';
+const OPEN_AGAIN = 'Open het opnieuw.';
 
-type StateNow = ProblemValues<typeof ProblemCode.AlreadyDone>;
-
-type Texts = {
-    readonly [Code in ProblemCode]: (values: ProblemValues<Code>) => string;
-};
-
-const STATE_NAMES: ReadonlyMap<string, string> = new Map(
-    Object.entries(ORDER_STATE_NAMES),
-);
-
-function whoAndWhen({ at, person, state }: StateNow): string {
-    const name = state === null ? undefined : STATE_NAMES.get(state);
-    const details = [
-        ...(name === undefined ? [] : [`De status is nu: ${name}`]),
-        ...(person === null ? [] : [`door ${person}`]),
-        ...(at === null ? [] : [`om ${timeOf(parseISO(at))}`]),
-    ].join(', ');
-    return details === ''
-        ? ''
-        : ` ${details.charAt(0).toUpperCase()}${details.slice(1)}.`;
-}
-
-function namesOf(named: readonly { readonly name: string }[]): string {
-    return named.map(({ name }) => name).join(', ');
-}
-
-const TEXTS: Texts = {
-    ...SALE_PROBLEM_TEXTS,
-    [ProblemCode.OrderingOff]: ({ reopensAt }) =>
-        reopensAt === null
-            ? 'Bestellen op de website staat uit.'
-            : `Bestellen op de website staat uit tot ${shortMomentText(reopensAt)}.`,
-    [ProblemCode.TotalChanged]: ({ newCents, oldCents }) =>
-        `Het totaal is veranderd van ${amountText(oldCents)} naar ${amountText(newCents)}. Controleer het en probeer het opnieuw.`,
-    [ProblemCode.CartAlreadyOrdered]: () => 'Deze bestelling is al geplaatst.',
-    [ProblemCode.DetailsMissing]: () =>
-        'Niet alle gegevens zijn goed ingevuld. Controleer je antwoorden.',
-    [ProblemCode.PickupNotConfirmed]: () =>
-        'De afhaaltijd is nog niet bevestigd.',
-    [ProblemCode.TimeMissing]: () => 'Kies eerst een afhaaltijd.',
-    [ProblemCode.TimeInvalid]: () => 'Deze afhaaltijd bestaat niet.',
-    [ProblemCode.TooManyAttempts]: () => Notice.TooMany,
-    [ProblemCode.PaymentUnanswered]: () =>
-        'Mollie gaf geen antwoord. Controleer de betaling voordat je het opnieuw probeert.',
-    [ProblemCode.RefundTooMuch]: ({ maximumCents }) =>
-        `Je kunt hoogstens ${amountText(maximumCents)} terugbetalen.`,
-    [ProblemCode.RefundWaiting]: () =>
-        'Er loopt al een terugbetaling. Wacht tot die klaar is.',
-    [ProblemCode.RefundRefused]: () =>
-        'Mollie heeft de terugbetaling geweigerd. Controleer de betaling bij Mollie.',
+const TEXTS: ProblemTexts = {
+    ...PROBLEM_TEXTS,
+    [ProblemCode.ChangedMeanwhile]: (now) =>
+        `${PROBLEM_TEXTS.changed_meanwhile(now)} ${OPEN_AGAIN}`,
+    [ProblemCode.ConfirmationExpired]: (values) =>
+        `${PROBLEM_TEXTS.confirmation_expired(values)} Open de actie opnieuw als je verder wilt.`,
+    [ProblemCode.DetailsMissing]: (values) =>
+        `${PROBLEM_TEXTS.details_missing(values)} Controleer je antwoorden.`,
     [ProblemCode.NotAllowed]: () => Notice.NotAllowed,
-    [ProblemCode.NeedsConfirmation]: ({ expiresAt }) =>
-        `Bevestig deze actie eerst. Dat kan tot ${timeOf(parseISO(expiresAt))}.`,
-    [ProblemCode.ConfirmationUsed]: () =>
-        'Deze bevestiging is al gebruikt. Er is niets nog een keer uitgevoerd.',
-    [ProblemCode.ConfirmationExpired]: () =>
-        'Deze bevestiging is verlopen. Er is niets veranderd. Open de actie opnieuw als je verder wilt.',
-    [ProblemCode.AlreadyDone]: (now) => `Dit was al gedaan.${whoAndWhen(now)}`,
-    [ProblemCode.NotPossibleNow]: (now) =>
-        `Dit kan nu niet.${whoAndWhen(now)}`,
-    [ProblemCode.ChangedMeanwhile]: ({ start, ...now }) =>
-        start === null
-            ? `Dit is intussen veranderd.${whoAndWhen(now)} Open het opnieuw.`
-            : `De afhaaltijd is al veranderd naar ${timeOf(parseISO(start))}. Open het opnieuw.`,
-    [ProblemCode.StillUsed]: ({ by }) =>
-        `Dit wordt nog gebruikt door ${namesOf(by)}.`,
-    [ProblemCode.ConditionCircle]: ({ groups }) =>
-        `Deze keuzegroepen wachten op elkaar: ${namesOf(groups)}.`,
-    [ProblemCode.LinkUsed]: () => 'Deze link is al gebruikt.',
-    [ProblemCode.LinkExpired]: () => 'Deze link is verlopen.',
-    [ProblemCode.LinkUnknown]: () => 'Deze link werkt niet.',
-    [ProblemCode.SignInFailed]: () => 'Inloggen is niet gelukt.',
-    [ProblemCode.WrongPassword]: () => 'Het wachtwoord klopt niet.',
-    [ProblemCode.PasswordTooShort]: ({ minimum }) =>
-        `Het wachtwoord heeft minstens ${minimum} tekens nodig.`,
-    [ProblemCode.AddressInUse]: () => 'Dit e-mailadres is al in gebruik.',
-    [ProblemCode.GoogleInUse]: () =>
-        'Dit Google-account hoort al bij een ander account.',
-    [ProblemCode.GoogleUnconfirmed]: () =>
-        'Google heeft dit e-mailadres niet bevestigd.',
-    [ProblemCode.SecondStepNeeded]: () =>
-        'Log eerst in het dashboard in met de tweede stap.',
-    [ProblemCode.MailLimit]: ({ period }) =>
-        period === MailLimitPeriod.Day
-            ? 'Er zijn vandaag te veel e-mails verstuurd. Probeer het morgen opnieuw.'
-            : 'Er zijn dit uur te veel e-mails verstuurd. Probeer het straks opnieuw.',
-    [ProblemCode.MessageOff]: () =>
-        'Dit bericht staat uit bij de instellingen.',
-    [ProblemCode.PostcodeInvalid]: () => 'Deze postcode klopt niet.',
-    [ProblemCode.PostcodeUnknown]: () => 'Dit adres is niet gevonden.',
-    [ProblemCode.PostcodeUnavailable]: () =>
-        'Adressen opzoeken werkt nu niet. Probeer het later opnieuw.',
-    [ProblemCode.NotFound]: () => 'Dit is niet gevonden.',
-    [ProblemCode.Busy]: () =>
-        'Iemand anders is hier net mee bezig. Probeer het zo opnieuw.',
+    [ProblemCode.TooManyAttempts]: () => Notice.TooMany,
 };
 
 export function problemText({ code, values }: ShopProblem): string {

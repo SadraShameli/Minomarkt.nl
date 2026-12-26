@@ -234,6 +234,7 @@ export class PretendTelegram {
     private readonly waiting: WaitingUpdate[] = [];
     private readonly webhooks = new Map<string, Webhook>();
     private number = Math.floor(Date.now() / 1000);
+    private updateNumber = this.number;
 
     async call(
         bot: string,
@@ -331,12 +332,22 @@ export class PretendTelegram {
     }
 
     private toTelegram(message: PretendMessage): object {
-        const { chatId: chat, id, isProtected, onlyFor, text } = message;
+        const {
+            buttons,
+            chatId: chat,
+            id,
+            isProtected,
+            onlyFor,
+            text,
+        } = message;
         return {
             chat: this.chat(chat),
             date: Math.floor(Date.now() / 1000),
             message_id: id,
             text,
+            ...(buttons.length === 0
+                ? {}
+                : { reply_markup: { inline_keyboard: buttons } }),
             ...(isProtected ? { has_protected_content: true } : {}),
             ...(onlyFor === null
                 ? {}
@@ -670,9 +681,10 @@ export class PretendTelegram {
         if (webhook === undefined) {
             return false;
         }
+        this.updateNumber += 1;
         try {
             const response = await fetch(webhook.url, {
-                body: JSON.stringify({ ...body, update_id: this.next() }),
+                body: JSON.stringify({ ...body, update_id: this.updateNumber }),
                 headers: {
                     'content-type': 'application/json',
                     [SECRET_HEADER]: webhook.secret_token,
