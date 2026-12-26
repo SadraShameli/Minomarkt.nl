@@ -4,6 +4,33 @@ export const catalogue = {
         failed: 'De gerechten zijn nu niet bereikbaar. Ververs de pagina.',
         gone: 'Gerecht dat niet meer bestaat',
     },
+    dishParts: {
+        checked: 'Laatst gecontroleerd op {{moment}}.',
+        checkedBy: 'Laatst gecontroleerd door {{name}} op {{moment}}.',
+        google: {
+            explanation:
+                'Laat een veld leeg, dan maakt de winkel zelf een titel of omschrijving voor dit gerecht.',
+            number: 'Nummer bij Google: {{number}}. Dit nummer verandert nooit.',
+            title: 'Google',
+        },
+        packaged: {
+            category: 'Volgens de categorie',
+            no: 'Nee',
+            yes: 'Ja',
+        },
+        photos:
+            "De eerste foto is de hoofdfoto. De omschrijving van een foto pas je aan bij Foto's op de site.",
+        terms: {
+            allergen: 'Allergenen',
+            diet: 'Diëten',
+            ingredient: 'Ingrediënten',
+        },
+        texts: {
+            explanation:
+                'De naam, de korte tekst en de omschrijving pas je bovenaan deze pagina aan.',
+            title: 'Teksten',
+        },
+    },
     fields: {
         address: {
             hint: 'Alleen kleine letters, cijfers en streepjes.',
