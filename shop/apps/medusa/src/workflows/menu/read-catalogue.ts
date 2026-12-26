@@ -315,7 +315,7 @@ function toDish(
     };
 }
 
-function toPackagePrice(rule: PriceRule, value: number): PackagePrice {
+export function toPackagePrice(rule: PriceRule, value: number): PackagePrice {
     switch (rule) {
         case PriceRule.Sum:
             return { rule };
