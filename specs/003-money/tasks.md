@@ -313,7 +313,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T007, T013
   - **Done when**: the same key twice gives one entry, and the balance always equals the history
 
-- [ ] **P02-T035** [P] (B) Mollie
+- [x] **P02-T035** [P] (B) Mollie
   - **Files**: `medusa/modules/mollie/client.ts`, `modules/mollie/provider.ts`, `modules/mollie/index.ts`, `modules/mollie/schemas.ts`, `modules/mollie/client.test.ts`, `modules/mollie/provider.test.ts`
   - **Lines**: Mollie, Paying, FR-068
   - **Rules**: M2, M4, M6, M7
@@ -321,7 +321,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T008, T013, T014
   - **Done when**: no path sends money for a key of Medusa itself, and "no answer" can never be read as "failed"
 
-- [ ] **P02-T036** [P] (B) Stock of dishes and choices
+- [x] **P02-T036** [P] (B) Stock of dishes and choices
   - **Files**: `medusa/workflows/stock/choice-stock.ts`, `medusa/workflows/stock/dish-stock.ts`, `medusa/workflows/stock/choice-stock.test.ts`
   - **Lines**: SC-006
   - **Rules**: M19
@@ -491,7 +491,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T031, T039, T040
   - **Done when**: an entered order cannot be told from one of the site, except by its channel and person
 
-- [ ] **P02-T055** (A) Points of an order
+- [x] **P02-T055** (A) Points of an order
   - **Files**: `medusa/workflows/orders/order-points.ts`, `orders/order-points.test.ts`
   - **Lines**: FR-012
   - **Rules**: M6, M15, M16, M18

@@ -57,7 +57,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `CustomerReview`, `GuestReview` | What a visitor sends as a review: dish, 1 to 5 stars, text of at most 2000 signs, `orderKey`; a guest also a name of at most 245 signs and an email address. In `shapes/people.ts` | P11 | Site, Medusa |
 | `Menu` | All dishes with choices, terms, packages, and categories with kind, short name, place, hidden places and the ids of the 4 best sold dishes that are on sale | P11 | Site, menu designs |
 | `ChoiceGroup`, `LineChoices` | Groups with rules; the answers on a line with name and price of that moment | P02 | Cart, checkout, receipts, order again |
-| `Package`, `PackageLine` | Package with items and rule; which lines form one package | P02 | Same |
+| `Package`, `PackageLine` | Package with items and rule; which lines form one package. `PackageLine` also holds the price rule and `items`, the full contents of that copy (dish and pieces), as they were when the package was added. So an old cart and an order keep their own contents. Empty in `OrderedPackage` for an order of the old shop | P02 | Same |
 | `CartView` | See below | P12 | Site |
 | `CouponConditions` | Minimum and maximum amount in cents, not with offers, only or not for these dishes and categories, only for these email addresses, at most this number of items, stands alone, times per person, times in total | P02 | P02, P12, P21 |
 | `CartNotes` | What is kept in the cart's `metadata.shop`; see the plan of P02 | P02 | P02, P12, P13 |
@@ -100,7 +100,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | Limits | `too_many_items`, `too_many_of_dish`, `too_heavy`, `too_many_attempts` |
 | Coupons and points | `coupon_unknown`, `coupon_expired`, `coupon_minimum`, `coupon_maximum`, `coupon_used`, `coupon_stands_alone`, `coupon_not_for_these`, `coupon_not_for_all`, `coupon_not_on_offer`, `coupon_email`, `coupon_already_added`, `points_too_few`, `points_minimum`, `points_maximum` |
 | Payment | `payment_not_possible`, `payment_unanswered`, `refund_too_much`, `refund_waiting`, `refund_refused` |
-| Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `already_done`, `not_possible_now`, `changed_meanwhile` |
+| Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `confirmation_expired`, `already_done`, `not_possible_now`, `changed_meanwhile` |
 | Account | `link_used`, `link_expired`, `link_unknown`, `sign_in_failed`, `wrong_password`, `password_too_short`, `address_in_use`, `google_in_use`, `google_unconfirmed`, `second_step_needed`, `mail_limit`, `message_off` |
 | Address | `postcode_invalid`, `postcode_unknown`, `postcode_unavailable` |
 | General | `not_found`, `busy` |
@@ -112,6 +112,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | `total_changed` | Old and new total, list of `TotalChange` |
 | `too_many_attempts` | Seconds to wait, name of the limit |
 | `needs_confirmation` | Code, end time, lines to show; for several orders also their number and the total that goes back |
+| `confirmation_expired` | Nothing more. The question is older than 5 minutes, or a newer one replaced it |
 | `ordering_off` | When ordering opens again, when that is known |
 | `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time |
 | `coupon_expired` | `before` the start or `after` the end |

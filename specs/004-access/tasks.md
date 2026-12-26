@@ -63,7 +63,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group D: Confirmations
 
-- [ ] **P03-T012** **Ask, use, cancel.** `askConfirmation`, `useConfirmation` and `cancelConfirmation` in `modules/staff/access/confirm.ts`, `confirm.test.ts`, `api/admin/shop/confirmations/cancel/route.ts`.
+- [x] **P03-T012** **Ask, use, cancel.** `askConfirmation`, `useConfirmation` and `cancelConfirmation` in `modules/staff/access/confirm.ts`, `confirm.test.ts`, `api/admin/shop/confirmations/cancel/route.ts`.
   - Lines: FR-040
   - Waits for: P03-T003, P03-T004, P02-T010
   - Done when: the tests cover twice at the same moment, another person, expired, cancelled, a newer question for the same subject, and content that was changed in between. Each writes its log row
@@ -97,11 +97,11 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group F: Chats and printers
 
-- [ ] **P03-T019** [P] **Telegram person.** `requireTelegramPerson(scope, chatId, userId)` in `modules/staff/access/telegram-person.ts`, `telegram-person.test.ts`. Needs a `telegram_chat` that is on **and** a `staff_account` whose person is on. Says why it refuses, so P17 can answer a stranger in a private chat with their own number.
+- [x] **P03-T019** [P] **Telegram person.** `requireTelegramPerson(scope, chatId, userId)` in `modules/staff/access/telegram-person.ts`, `telegram-person.test.ts`. Needs a `telegram_chat` that is on **and** a `staff_account` whose person is on. Says why it refuses, so P17 can answer a stranger in a private chat with their own number.
   - Lines: FR-069
   - Waits for: P03-T004, P02-T010
   - Done when: the tests cover all four combinations, a person switched off a moment ago, and Telegram's secret header compared in constant time
-- [ ] **P03-T020** [P] **Printer station.** `requireStation` and `requireOwnJob` in `modules/staff/access/print-station.ts`, `print-station.test.ts`. SHA-256 of the key as now, compared in constant time; `requireOwnJob` compares the job's station.
+- [x] **P03-T020** [P] **Printer station.** `requireStation` and `requireOwnJob` in `modules/staff/access/print-station.ts`, `print-station.test.ts`. SHA-256 of the key as now, compared in constant time; `requireOwnJob` compares the job's station.
   - Lines: FR-069
   - Waits for: P03-T003, P02-T009
   - Done when: unknown, withdrawn and wrong key give the same 401, and a job of another station is refused

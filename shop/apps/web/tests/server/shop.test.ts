@@ -1,0 +1,413 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { CoolingOff } from '@minomarkt/shared/values/order';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+    addDish,
+    cancelOrder,
+    changeLine,
+    checkOrderPass,
+    findAddress,
+    makeCart,
+    readCart,
+    readDish,
+    readMenu,
+    readOrder,
+    readPrivacyFile,
+    readReceipt,
+    readStatus,
+    removeAddress,
+    searchShop,
+    signInWithPassword,
+} from '~/server/shop';
+import { isProblem } from '~/server/shop-shapes';
+
+const { incoming, KEY, readHeaders, readSession, SITE_KEY } = vi.hoisted(
+    () => ({
+        incoming: new Map<string, string>(),
+        KEY: 'pk_invented',
+        readHeaders: vi.fn(),
+        readSession: vi.fn(),
+        SITE_KEY: 'invented-key-of-this-test-only-1',
+    }),
+);
+
+vi.mock('~/environment', () => ({
+    environment: {
+        MEDUSA_PUBLISHABLE_KEY: KEY,
+        MEDUSA_URL: 'http://medusa.example.test:9000',
+        SITE_KEY,
+    },
+}));
+vi.mock('next/headers', () => ({ headers: readHeaders }));
+vi.mock('~/server/session', () => ({ readSession }));
+
+const PLACE = 'http://medusa.example.test:9000/store/shop';
+const MENU = { categories: [], dishes: [], packages: [], terms: [] };
+const STATUS = {
+    daysAhead: 7,
+    leadMinutes: 20,
+    now: '2027-01-09T12:00:00Z',
+    onlyThisVisitor: false,
+    orderingOn: true,
+    otherDays: [],
+    pickupHours: [],
+    reopensAt: null,
+    shopHours: [],
+    slotMinutes: 15,
+};
+const FOUND = { dishIds: ['prod_1'], packageIds: [] };
+const ACTION = { key: 'invented-action' };
+const SECRET = 'secret-order-key';
+
+const NO_MONEY = {
+    baseCents: 0,
+    couponCents: 0,
+    grossCents: 0,
+    netCents: 0,
+    packageCents: 0,
+    pointsCents: 0,
+    vatCents: 0,
+};
+const EMPTY_CART = {
+    amounts: {
+        coupons: [],
+        depositCents: 0,
+        goodsCents: 0,
+        lines: [],
+        packages: [],
+        pointsEarned: 0,
+        pointsSpent: 0,
+        rates: [],
+        total: NO_MONEY,
+    },
+    changes: [],
+    contact: {},
+    coolingOff: { answer: CoolingOff.None, dishes: [] },
+    count: 0,
+    coupons: [],
+    extras: [],
+    firstPickup: null,
+    lines: [],
+    mark: 'mark',
+    method: null,
+    note: '',
+    openOrder: null,
+    packages: [],
+    pickup: null,
+    points: null,
+    preorder: null,
+    problems: [],
+    removed: [],
+    reviewRefused: false,
+    way: null,
+    welcome: { applied: false, missingCents: 0, remembered: false },
+};
+
+const ask = vi.fn<typeof fetch>();
+
+function lastAddress(): string {
+    return String(ask.mock.lastCall?.[0]);
+}
+
+function lastHeaders(): Headers {
+    return new Headers(ask.mock.lastCall?.[1]?.headers);
+}
+
+function lastBody(): unknown {
+    return JSON.parse(String(ask.mock.lastCall?.[1]?.body));
+}
+
+beforeEach(() => {
+    incoming.clear();
+    incoming.set('x-forwarded-for', '192.0.2.7');
+    readHeaders.mockResolvedValue(incoming);
+    readSession.mockResolvedValue('token-of-customer');
+    vi.stubGlobal('fetch', ask);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    ask.mockReset();
+    readHeaders.mockReset();
+    readSession.mockReset();
+});
+
+describe('what everybody may see', () => {
+    it('is kept for at most 60 seconds, with both keys', async () => {
+        ask.mockResolvedValue(Response.json(MENU));
+        await expect(readMenu()).resolves.toEqual(MENU);
+        expect(lastAddress()).toBe(`${PLACE}/menu`);
+        expect(ask.mock.lastCall?.[1]).toMatchObject({
+            next: { revalidate: 60, tags: ['menu'] },
+        });
+        expect(lastHeaders().get('x-site-key')).toBe(SITE_KEY);
+        expect(lastHeaders().get('x-publishable-api-key')).toBe(KEY);
+    });
+
+    it('holds nothing of a visitor', async () => {
+        ask.mockResolvedValue(Response.json(MENU));
+        await readMenu();
+        expect(readHeaders).not.toHaveBeenCalled();
+        expect(readSession).not.toHaveBeenCalled();
+        expect(lastHeaders().has('x-visitor-ip')).toBe(false);
+        expect(lastHeaders().has('authorization')).toBe(false);
+    });
+
+    it('follows the settings and the hours in the status', async () => {
+        ask.mockResolvedValue(Response.json(STATUS));
+        await expect(readStatus()).resolves.toEqual(STATUS);
+        expect(ask.mock.lastCall?.[1]).toMatchObject({
+            next: { revalidate: 60, tags: ['settings', 'hours'] },
+        });
+    });
+});
+
+describe('what belongs to one visitor', () => {
+    beforeEach(() => {
+        ask.mockImplementation(() => Promise.resolve(Response.json(FOUND)));
+    });
+
+    it('is never kept, and names the visitor and customer', async () => {
+        await expect(searchShop({ kind: null, word: 'kip' })).resolves.toEqual(
+            FOUND,
+        );
+        expect(lastAddress()).toBe(`${PLACE}/search?word=kip`);
+        const options = ask.mock.lastCall?.[1];
+        expect(options).toMatchObject({ cache: 'no-store' });
+        expect(options).not.toHaveProperty('next');
+        expect(lastHeaders().get('x-visitor-ip')).toBe('192.0.2.7');
+        expect(lastHeaders().get('authorization')).toBe(
+            'Bearer token-of-customer',
+        );
+    });
+
+    it('sends no token for a guest', async () => {
+        readSession.mockResolvedValue(null);
+        await searchShop({ kind: null, word: 'kip' });
+        expect(lastHeaders().has('authorization')).toBe(false);
+    });
+
+    it('takes the address that the server in front added', async () => {
+        incoming.set('x-forwarded-for', '203.0.113.1, 192.0.2.9');
+        await searchShop({ kind: null, word: 'kip' });
+        expect(lastHeaders().get('x-visitor-ip')).toBe('192.0.2.9');
+    });
+
+    it('asks the status with a pass afresh', async () => {
+        ask.mockResolvedValue(
+            Response.json({ ...STATUS, onlyThisVisitor: true }),
+        );
+        await expect(readStatus('pass')).resolves.toMatchObject({
+            onlyThisVisitor: true,
+        });
+        expect(lastHeaders().get('x-order-pass')).toBe('pass');
+        expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
+    });
+
+    it('asks a dish with a preview code afresh', async () => {
+        await readDish('kapsalon', 'signed');
+        expect(lastAddress()).toBe(`${PLACE}/dishes/kapsalon?code=signed`);
+        expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
+    });
+});
+
+describe('an address', () => {
+    beforeEach(() => {
+        ask.mockResolvedValue(new Response(null, { status: 404 }));
+    });
+
+    it('holds each part as one part', async () => {
+        await changeLine('cart/1', 'line?2', { ...ACTION, pieces: 2 });
+        expect(lastAddress()).toBe(`${PLACE}/cart/cart%2F1/lines/line%3F2`);
+        expect(lastBody()).toEqual({ ...ACTION, pieces: 2 });
+    });
+
+    it.each(['', '.', '..'])('is not asked with the part "%s"', async (id) => {
+        await expect(readCart(id)).resolves.toEqual({
+            code: ProblemCode.NotFound,
+            values: {},
+        });
+        expect(ask).not.toHaveBeenCalled();
+    });
+
+    it('holds the key of an order, and the body that of the action', async () => {
+        await cancelOrder({ key: SECRET, number: '1001' }, ACTION);
+        expect(lastAddress()).toBe(
+            `${PLACE}/orders/1001/cancel?key=${SECRET}`,
+        );
+        expect(lastBody()).toEqual(ACTION);
+    });
+
+    it('leaves the key out for a signed-in owner', async () => {
+        await readOrder({ key: null, number: '1001' });
+        expect(lastAddress()).toBe(`${PLACE}/orders/1001`);
+    });
+
+    it('asks about the pass of the owner with the code in the body', async () => {
+        ask.mockResolvedValue(Response.json({ works: false }));
+        await expect(checkOrderPass({ code: SECRET })).resolves.toEqual({
+            works: false,
+        });
+        expect(lastAddress()).toBe(
+            'http://medusa.example.test:9000/internal/order-pass',
+        );
+        expect(lastBody()).toEqual({ code: SECRET });
+    });
+
+    it('reaches the own addresses of Medusa', async () => {
+        ask.mockResolvedValue(
+            Response.json({ deleted: true, id: 'cuaddr_1', parent: {} }),
+        );
+        await expect(removeAddress('cuaddr_1')).resolves.toEqual({
+            deleted: true,
+            id: 'cuaddr_1',
+        });
+        expect(lastAddress()).toBe(
+            'http://medusa.example.test:9000/store/customers/me/addresses/cuaddr_1',
+        );
+        expect(ask.mock.lastCall?.[1]).toMatchObject({ method: 'DELETE' });
+    });
+});
+
+describe('a refusal', () => {
+    it('is the problem that Medusa gave', async () => {
+        const problem = {
+            code: ProblemCode.TooManyAttempts,
+            values: { limit: 'postcode', waitSeconds: 60 },
+        };
+        ask.mockResolvedValue(Response.json(problem, { status: 429 }));
+        const answer = await findAddress({
+            addition: '',
+            number: '1',
+            postcode: '1234 AB',
+        });
+        expect(answer).toEqual(problem);
+        expect(isProblem(answer)).toBe(true);
+        expect(console.error).not.toHaveBeenCalled();
+    });
+
+    it('keeps the cart that came with it', async () => {
+        const refusal = {
+            cart: EMPTY_CART,
+            code: ProblemCode.LineGone,
+            values: {},
+        };
+        ask.mockResolvedValue(Response.json(refusal, { status: 400 }));
+        await expect(changeLine('cart_1', 'line_1', ACTION)).resolves.toEqual(
+            refusal,
+        );
+    });
+
+    it('leaves out a cart in another shape', async () => {
+        const problem = { code: ProblemCode.LineGone, values: {} };
+        ask.mockResolvedValue(
+            Response.json({ ...problem, cart: { lines: 1 } }, { status: 400 }),
+        );
+        await expect(
+            addDish('cart_1', {
+                ...ACTION,
+                choices: [],
+                dishId: 'prod_1',
+                pieces: 1,
+            }),
+        ).resolves.toEqual(problem);
+    });
+
+    it.each([
+        [401, ProblemCode.NotAllowed],
+        [404, ProblemCode.NotFound],
+    ])('without a problem and with status %i is %s', async (status, code) => {
+        ask.mockResolvedValue(
+            Response.json({ message: 'free text', type: 'x' }, { status }),
+        );
+        await expect(
+            readOrder({ key: SECRET, number: '1001' }),
+        ).resolves.toEqual({ code, values: {} });
+    });
+});
+
+describe('no good answer', () => {
+    it.each([
+        [
+            'no answer',
+            () => Promise.reject(new DOMException('late', 'TimeoutError')),
+        ],
+        [
+            'a fault of Medusa',
+            () => Promise.resolve(new Response('oops', { status: 500 })),
+        ],
+        ['another shape', () => Promise.resolve(Response.json({}))],
+        ['no JSON', () => Promise.resolve(new Response('<html>'))],
+    ])('is a problem after %s, and is reported', async (_, answer) => {
+        ask.mockImplementation(answer);
+        const result = await makeCart(ACTION);
+        expect(result).toEqual({ code: ProblemCode.Busy, values: {} });
+        expect(console.error).toHaveBeenCalledOnce();
+    });
+
+    it('gives up after ten seconds', async () => {
+        const timeout = vi.spyOn(AbortSignal, 'timeout');
+        ask.mockResolvedValue(Response.json(FOUND));
+        await searchShop({ kind: null, word: 'kip' });
+        expect(timeout).toHaveBeenCalledWith(10_000);
+    });
+
+    it('reports no key, id or password', async () => {
+        ask.mockRejectedValue(new Error(`${PLACE}/orders/1001?key=${SECRET}`));
+        await readOrder({ key: SECRET, number: '1001' });
+        await signInWithPassword({
+            email: 'klant@example.test',
+            password: SECRET,
+            staySignedIn: false,
+        });
+        const lines = vi.mocked(console.error).mock.calls.flat().join('\n');
+        expect(lines).toContain('/store/shop/orders/:id');
+        expect(lines).not.toContain(SECRET);
+        expect(lines).not.toContain('1001');
+        expect(lines).not.toContain('klant@example.test');
+    });
+});
+
+describe('a file', () => {
+    it('is passed on as it is', async () => {
+        ask.mockResolvedValue(
+            new Response('%PDF', {
+                headers: { 'content-type': 'application/pdf' },
+            }),
+        );
+        const file = await readReceipt(
+            { key: SECRET, number: '1001' },
+            'document_1',
+        );
+        if (isProblem(file)) {
+            throw new Error('The receipt was refused.');
+        }
+        await expect(file.text()).resolves.toBe('%PDF');
+        expect(lastAddress()).toBe(
+            `${PLACE}/orders/1001/receipt?document=document_1&key=${SECRET}`,
+        );
+        expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
+    });
+
+    it('of another kind is refused', async () => {
+        ask.mockResolvedValue(Response.json({}));
+        await expect(
+            readReceipt({ key: SECRET, number: '1001' }, null),
+        ).resolves.toEqual({ code: ProblemCode.Busy, values: {} });
+    });
+
+    it('with own data is asked with the code in the body', async () => {
+        ask.mockResolvedValue(
+            new Response('<html>', {
+                headers: { 'content-type': 'text/html; charset=utf-8' },
+            }),
+        );
+        const file = await readPrivacyFile({ code: SECRET });
+        expect(isProblem(file)).toBe(false);
+        expect(lastAddress()).toBe(`${PLACE}/privacy/file`);
+        expect(lastBody()).toEqual({ code: SECRET });
+    });
+});

@@ -1,0 +1,773 @@
+import 'server-only';
+
+import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import {
+    type AddCouponInput,
+    type AddDishInput,
+    type AddPackageInput,
+    CartAnswer,
+    CartView,
+    type ChangeLineInput,
+    type ChangePackageInput,
+    type RemoveCouponInput,
+    type SetDetailsInput,
+    type SetPointsInput,
+} from '@minomarkt/shared/shapes/cart';
+import {
+    DishPage,
+    Menu,
+    PackagePage,
+} from '@minomarkt/shared/shapes/catalogue';
+import {
+    type ChangeWayOfPayingInput,
+    OrderView,
+    PlacedOrder,
+    type PlaceOrderInput,
+    type RetryPaymentInput,
+} from '@minomarkt/shared/shapes/order';
+import type {
+    CustomerReview,
+    GuestReview,
+} from '@minomarkt/shared/shapes/people';
+import { ShopStatus } from '@minomarkt/shared/shapes/pickup';
+import type { RequestInput } from '@minomarkt/shared/shapes/requests';
+import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import type { FormKind } from '@minomarkt/shared/values/requests';
+import { headers } from 'next/headers';
+import { cache } from 'react';
+import * as z from 'zod';
+
+import { environment } from '~/environment';
+
+import { CacheName } from './cache-names';
+import { readSession } from './session';
+import {
+    Account,
+    type ActionInput,
+    AddressesAnswer,
+    type AddressInput,
+    ChangedOrder,
+    type ChangePasswordInput,
+    ClaimedOrders,
+    type CodeInput,
+    CustomerAnswer,
+    type CustomerInput,
+    type DetailsInput,
+    type EmailChangeInput,
+    EmailUndone,
+    FoundAddress,
+    GoogleFinished,
+    type GoogleFinishInput,
+    GoogleStart,
+    type GoogleStartInput,
+    LinkView,
+    type MessageChoices,
+    NewsletterAnswer,
+    type OrderAgainInput,
+    OrderedAgain,
+    OrderPassState,
+    OwnAllergens,
+    OwnOrders,
+    type OwnOrdersQuestion,
+    OwnPoints,
+    type PasswordLinkInput,
+    type PasswordSignInInput,
+    PickupForCart,
+    type PointsQuestion,
+    type PostcodeQuestion,
+    PreferredTime,
+    PrivacyAsked,
+    type PrivacyInput,
+    Received,
+    type Refusal,
+    type RefusalInput,
+    RemovedAddress,
+    type SaveAllergensInput,
+    type SaveDishInput,
+    SavedDishes,
+    SavedMessages,
+    SearchFound,
+    type SearchQuestion,
+    type SearchWordInput,
+    Session,
+    type SetPasswordInput,
+    SignedIn,
+    SignedInByLink,
+    type SignInLinkInput,
+    SpamChallenge,
+    type StockAlertInput,
+} from './shop-shapes';
+
+const LONGEST_WAIT_MS = 10_000;
+const LONGEST_KEPT_SECONDS = 60;
+const MOST_REPORTED_ISSUES = 5;
+
+const OWN = '/store/shop';
+const CUSTOMER = '/store/customers/me';
+
+const NO_ADDRESS_PART = /^\.{0,2}$/;
+
+const PDF = ['application/pdf'] as const;
+const OWN_DATA = ['text/html', 'application/json'] as const;
+
+const Method = { Delete: 'DELETE', Get: 'GET', Post: 'POST' } as const;
+type Method = (typeof Method)[keyof typeof Method];
+
+interface Question {
+    readonly address: string;
+    readonly body?: object;
+    readonly headers?: Readonly<Record<string, string>>;
+    readonly method?: Method;
+    readonly parts?: Readonly<Record<string, string>>;
+    readonly query?: Readonly<Record<string, number | string | null>>;
+}
+
+interface Keeping extends Pick<RequestInit, 'cache' | 'next'> {
+    readonly headers?: Readonly<Record<string, string>>;
+}
+
+export type ShopAnswer<Result> = Promise<Refusal | Result>;
+
+type Sent<Input, Known extends PropertyKey = never> = Input extends unknown
+    ? Omit<Input, 'actor' | 'channel' | Known>
+    : never;
+
+export interface OrderAccess {
+    readonly key: string | null;
+    readonly number: string;
+}
+
+const HeldCart = z.object({ cart: CartView });
+
+const BUSY: Refusal = { code: ProblemCode.Busy, values: {} };
+const NOT_ALLOWED: Refusal = { code: ProblemCode.NotAllowed, values: {} };
+const NOT_FOUND: Refusal = { code: ProblemCode.NotFound, values: {} };
+
+function reasonOf(error: unknown): string {
+    if (error instanceof z.ZodError) {
+        return error.issues
+            .slice(0, MOST_REPORTED_ISSUES)
+            .map(({ code, path }) => `${path.join('.')}: ${code}`)
+            .join(', ');
+    }
+    if (error instanceof Error) {
+        return 'code' in error
+            ? `${error.name} ${String(error.code)}`
+            : error.name;
+    }
+    return 'unknown';
+}
+
+function report({ address, method }: Question, reason: string): void {
+    console.error(
+        `Medusa gave no good answer to ${method ?? Method.Get} ${address}: ${reason}`,
+    );
+}
+
+function placeOf({ address, parts = {}, query = {} }: Question): URL | null {
+    if (Object.values(parts).some((part) => NO_ADDRESS_PART.test(part))) {
+        return null;
+    }
+    const path = address.replaceAll(/:(\w+)/g, (_, name: string) =>
+        encodeURIComponent(parts[name] ?? ''),
+    );
+    const place = new URL(path, environment.MEDUSA_URL);
+    for (const [name, value] of Object.entries(query)) {
+        if (value !== null) {
+            place.searchParams.set(name, String(value));
+        }
+    }
+    return place;
+}
+
+async function readRefusal(
+    question: Question,
+    response: Response,
+): Promise<Refusal> {
+    const body: unknown = await response.json().catch(() => null);
+    const problem = ShopProblem.safeParse(body);
+    if (problem.success) {
+        const held = HeldCart.safeParse(body);
+        return held.success
+            ? { ...problem.data, cart: held.data.cart }
+            : problem.data;
+    }
+    if (response.status === 404) {
+        return NOT_FOUND;
+    }
+    if (response.status === 401) {
+        return NOT_ALLOWED;
+    }
+    report(question, `status ${response.status}`);
+    return BUSY;
+}
+
+async function askMedusa<Result>(
+    question: Question,
+    { headers: ofVisitor, ...keeping }: Keeping,
+    read: (response: Response) => Promise<Result>,
+): ShopAnswer<Result> {
+    const { body, headers: own, method = Method.Get } = question;
+    try {
+        const place = placeOf(question);
+        if (place === null) {
+            return NOT_FOUND;
+        }
+        const response = await fetch(place, {
+            ...keeping,
+            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            headers: {
+                ...ofVisitor,
+                ...own,
+                ...(body === undefined
+                    ? {}
+                    : { 'content-type': 'application/json' }),
+                'x-publishable-api-key': environment.MEDUSA_PUBLISHABLE_KEY,
+                'x-site-key': environment.SITE_KEY,
+            },
+            method,
+            redirect: 'error',
+            signal: AbortSignal.timeout(LONGEST_WAIT_MS),
+        });
+        return response.ok
+            ? await read(response)
+            : await readRefusal(question, response);
+    } catch (error) {
+        report(question, reasonOf(error));
+        return BUSY;
+    }
+}
+
+function readAs<Shape extends z.ZodType>(shape: Shape) {
+    return async (response: Response): Promise<z.output<Shape>> =>
+        shape.parse(await response.json());
+}
+
+function readFile(kinds: readonly string[]) {
+    return async (response: Response): Promise<Blob> => {
+        const [kind = ''] = (response.headers.get('content-type') ?? '').split(
+            ';',
+            1,
+        );
+        if (!kinds.includes(kind.trim().toLowerCase())) {
+            throw new TypeError('Another kind of file');
+        }
+        return response.blob();
+    };
+}
+
+function askForEverybody<Shape extends z.ZodType>(
+    question: Question,
+    shape: Shape,
+    tags: string[],
+): ShopAnswer<z.output<Shape>> {
+    return askMedusa(
+        question,
+        { next: { revalidate: LONGEST_KEPT_SECONDS, tags } },
+        readAs(shape),
+    );
+}
+
+async function readKeepingOfVisitor(): Promise<Keeping> {
+    const [incoming, token] = await Promise.all([headers(), readSession()]);
+    const visitor = incoming.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+    return {
+        cache: 'no-store',
+        headers: {
+            ...(visitor ? { 'x-visitor-ip': visitor } : {}),
+            ...(token === null ? {} : { authorization: `Bearer ${token}` }),
+        },
+    };
+}
+
+async function askForVisitor<Shape extends z.ZodType>(
+    question: Question,
+    shape: Shape,
+): ShopAnswer<z.output<Shape>> {
+    return askMedusa(question, await readKeepingOfVisitor(), readAs(shape));
+}
+
+async function fileForVisitor(
+    question: Question,
+    kinds: readonly string[],
+): ShopAnswer<Blob> {
+    return askMedusa(question, await readKeepingOfVisitor(), readFile(kinds));
+}
+
+function tell<Shape extends z.ZodType>(
+    address: string,
+    body: object,
+    shape: Shape,
+    parts: Readonly<Record<string, string>> = {},
+): ShopAnswer<z.output<Shape>> {
+    return askForVisitor(
+        { address, body, method: Method.Post, parts },
+        shape,
+    );
+}
+
+export const readMenu = cache(() =>
+    askForEverybody({ address: `${OWN}/menu` }, Menu, [CacheName.Menu]),
+);
+
+export const readSettings = cache(() =>
+    askForEverybody({ address: `${OWN}/settings` }, SiteSettings, [
+        CacheName.Settings,
+        CacheName.Hours,
+    ]),
+);
+
+export const readDish = cache(
+    (address: string, previewCode: string | null = null) => {
+        const question = {
+            address: `${OWN}/dishes/:address`,
+            parts: { address },
+            query: { code: previewCode },
+        };
+        return previewCode === null
+            ? askForEverybody(question, DishPage, [CacheName.Menu])
+            : askForVisitor(question, DishPage);
+    },
+);
+
+export const readPackage = cache(
+    (address: string, previewCode: string | null = null) => {
+        const question = {
+            address: `${OWN}/packages/:address`,
+            parts: { address },
+            query: { code: previewCode },
+        };
+        return previewCode === null
+            ? askForEverybody(question, PackagePage, [CacheName.Menu])
+            : askForVisitor(question, PackagePage);
+    },
+);
+
+export const readStatus = cache((orderPass: string | null = null) => {
+    const address = `${OWN}/status`;
+    return orderPass === null
+        ? askForEverybody({ address }, ShopStatus, [
+              CacheName.Settings,
+              CacheName.Hours,
+          ])
+        : askForVisitor(
+              { address, headers: { 'x-order-pass': orderPass } },
+              ShopStatus,
+          );
+});
+
+export function searchShop({ kind, word }: SearchQuestion) {
+    return askForVisitor(
+        { address: `${OWN}/search`, query: { kind, word } },
+        SearchFound,
+    );
+}
+
+export function countSearchWord(input: SearchWordInput) {
+    return tell(`${OWN}/search/words`, input, Received);
+}
+
+export function sendReview(
+    input: (CustomerReview | GuestReview) & { readonly trap: string },
+) {
+    return tell(`${OWN}/reviews`, input, Received);
+}
+
+export function askStockAlert(input: StockAlertInput) {
+    return tell(`${OWN}/stock-alerts`, input, Received);
+}
+
+export function confirmStockAlert(input: CodeInput) {
+    return tell(`${OWN}/stock-alerts/confirm`, input, Received);
+}
+
+export function stopStockAlert(input: CodeInput) {
+    return tell(`${OWN}/stock-alerts/stop`, input, Received);
+}
+
+export function makeCart(input: ActionInput) {
+    return tell(`${OWN}/cart`, input, CartAnswer);
+}
+
+export function readCart(id: Id) {
+    return askForVisitor(
+        { address: `${OWN}/cart/:id`, parts: { id } },
+        CartView,
+    );
+}
+
+export function addDish(id: Id, input: Sent<AddDishInput, 'cartId'>) {
+    return tell(`${OWN}/cart/:id/dishes`, input, CartView, { id });
+}
+
+export function changeLine(
+    id: Id,
+    line: Id,
+    input: Sent<ChangeLineInput, 'cartId' | 'lineId'>,
+) {
+    return tell(`${OWN}/cart/:id/lines/:line`, input, CartView, { id, line });
+}
+
+export function removeLine(id: Id, line: Id, input: ActionInput) {
+    return tell(`${OWN}/cart/:id/lines/:line/remove`, input, CartView, {
+        id,
+        line,
+    });
+}
+
+export function restoreLine(id: Id, removedKey: Id, input: ActionInput) {
+    return tell(`${OWN}/cart/:id/lines/:line/restore`, input, CartView, {
+        id,
+        line: removedKey,
+    });
+}
+
+export function addPackage(id: Id, input: Sent<AddPackageInput, 'cartId'>) {
+    return tell(`${OWN}/cart/:id/packages`, input, CartView, { id });
+}
+
+export function changePackage(
+    id: Id,
+    packageKey: Id,
+    input: Sent<ChangePackageInput, 'cartId' | 'packageKey'>,
+) {
+    return tell(`${OWN}/cart/:id/packages/:key`, input, CartView, {
+        id,
+        key: packageKey,
+    });
+}
+
+export function removePackage(id: Id, packageKey: Id, input: ActionInput) {
+    return tell(`${OWN}/cart/:id/packages/:key/remove`, input, CartView, {
+        id,
+        key: packageKey,
+    });
+}
+
+export function addCoupon(id: Id, input: Sent<AddCouponInput, 'cartId'>) {
+    return tell(`${OWN}/cart/:id/coupon`, input, CartView, { id });
+}
+
+export function removeCoupon(
+    id: Id,
+    input: Sent<RemoveCouponInput, 'cartId'>,
+) {
+    return tell(`${OWN}/cart/:id/coupon/remove`, input, CartView, { id });
+}
+
+export function rememberWelcome(id: Id, input: ActionInput) {
+    return tell(`${OWN}/cart/:id/welcome`, input, CartView, { id });
+}
+
+export function setPoints(id: Id, input: Sent<SetPointsInput, 'cartId'>) {
+    return tell(`${OWN}/cart/:id/points`, input, CartView, { id });
+}
+
+export function joinCarts(guestCartId: Id, input: ActionInput) {
+    return tell(`${OWN}/cart/:id/join`, input, CartAnswer, {
+        id: guestCartId,
+    });
+}
+
+export function setDetails(id: Id, input: Sent<SetDetailsInput, 'cartId'>) {
+    return tell(`${OWN}/cart/:id/details`, input, CartView, { id });
+}
+
+export function placeOrder(
+    id: Id,
+    input: Sent<PlaceOrderInput, 'cartId' | 'overTheLimit'>,
+) {
+    return tell(`${OWN}/cart/:id/place`, input, PlacedOrder, { id });
+}
+
+export function checkOrderPass(input: CodeInput) {
+    return tell('/internal/order-pass', input, OrderPassState);
+}
+
+export function readPickup(cartId: Id) {
+    return askForVisitor(
+        { address: `${OWN}/pickup`, query: { cart: cartId } },
+        PickupForCart,
+    );
+}
+
+function tellOrder<Shape extends z.ZodType>(
+    address: string,
+    { key, number }: OrderAccess,
+    body: object,
+    shape: Shape,
+): ShopAnswer<z.output<Shape>> {
+    return askForVisitor(
+        {
+            address: `${OWN}/orders/:id${address}`,
+            body,
+            method: Method.Post,
+            parts: { id: number },
+            query: { key },
+        },
+        shape,
+    );
+}
+
+export function readOrder({ key, number }: OrderAccess) {
+    return askForVisitor(
+        {
+            address: `${OWN}/orders/:id`,
+            parts: { id: number },
+            query: { key },
+        },
+        OrderView,
+    );
+}
+
+export function retryPayment(
+    order: OrderAccess,
+    input: Sent<RetryPaymentInput, 'orderId'>,
+) {
+    return tellOrder('/pay', order, input, PlacedOrder);
+}
+
+export function changeWayOfPaying(
+    order: OrderAccess,
+    input: Sent<ChangeWayOfPayingInput, 'orderId'>,
+) {
+    return tellOrder('/way', order, input, PlacedOrder);
+}
+
+export function cancelOrder(order: OrderAccess, input: ActionInput) {
+    return tellOrder('/cancel', order, input, OrderView);
+}
+
+export function reopenCart(
+    order: OrderAccess,
+    input: ActionInput & { readonly cartId: Id | null },
+) {
+    return tellOrder('/change', order, input, ChangedOrder);
+}
+
+export function settlePayment(order: OrderAccess) {
+    return tellOrder('/returned', order, {}, OrderView);
+}
+
+export function askWithdrawal(order: OrderAccess, input: ActionInput) {
+    return tellOrder('/withdraw', order, input, OrderView);
+}
+
+export function orderAgain(order: OrderAccess, input: OrderAgainInput) {
+    return tellOrder('/again', order, input, OrderedAgain);
+}
+
+export function readReceipt(
+    { key, number }: OrderAccess,
+    documentId: Id | null,
+) {
+    return fileForVisitor(
+        {
+            address: `${OWN}/orders/:id/receipt`,
+            parts: { id: number },
+            query: { document: documentId, key },
+        },
+        PDF,
+    );
+}
+
+export function signInWithPassword(input: PasswordSignInInput) {
+    return tell(`${OWN}/account/sign-in`, input, SignedIn);
+}
+
+export function askSignInLink(input: SignInLinkInput) {
+    return tell(`${OWN}/account/link`, input, Received);
+}
+
+export function lookAtLink(input: CodeInput) {
+    return tell(`${OWN}/account/link/look`, input, LinkView);
+}
+
+export function signInWithLink(input: CodeInput) {
+    return tell(`${OWN}/account/link/use`, input, SignedInByLink);
+}
+
+export function startGoogle(input: GoogleStartInput) {
+    return tell(`${OWN}/account/google/start`, input, GoogleStart);
+}
+
+export function finishGoogle(input: GoogleFinishInput) {
+    return tell(`${OWN}/account/google/finish`, input, GoogleFinished);
+}
+
+export function disconnectGoogle() {
+    return tell(`${OWN}/account/google/disconnect`, {}, Received);
+}
+
+export function askPasswordLink(input: PasswordLinkInput) {
+    return tell(`${OWN}/account/password`, input, Received);
+}
+
+export function setPassword(input: SetPasswordInput) {
+    return tell(`${OWN}/account/password/set`, input, Session);
+}
+
+export function changePassword(input: ChangePasswordInput) {
+    return tell(`${OWN}/account/password/change`, input, Session);
+}
+
+export function askEmailChange(input: EmailChangeInput) {
+    return tell(`${OWN}/account/email`, input, Received);
+}
+
+export function confirmEmailChange(input: CodeInput) {
+    return tell(`${OWN}/account/email/confirm`, input, Received);
+}
+
+export function undoEmailChange(input: CodeInput) {
+    return tell(`${OWN}/account/email/undo`, input, EmailUndone);
+}
+
+export function readAccount() {
+    return askForVisitor({ address: `${OWN}/me` }, Account);
+}
+
+export function saveDetails(input: DetailsInput) {
+    return tell(`${OWN}/me`, input, Account);
+}
+
+export function readOwnOrders({ kind, page, search }: OwnOrdersQuestion) {
+    return askForVisitor(
+        { address: `${OWN}/me/orders`, query: { kind, page, search } },
+        OwnOrders,
+    );
+}
+
+export function readOwnPoints({ kind, page }: PointsQuestion) {
+    return askForVisitor(
+        { address: `${OWN}/me/points`, query: { kind, page } },
+        OwnPoints,
+    );
+}
+
+export function saveMessages(input: MessageChoices) {
+    return tell(`${OWN}/me/messages`, input, SavedMessages);
+}
+
+export function savePickupTime(input: PreferredTime) {
+    return tell(`${OWN}/me/pickup-time`, input, PreferredTime);
+}
+
+export function claimOrders(input: ActionInput) {
+    return tell(`${OWN}/me/claim`, input, ClaimedOrders);
+}
+
+export function readSavedDishes() {
+    return askForVisitor({ address: `${OWN}/me/dishes` }, SavedDishes);
+}
+
+export function saveDish(input: SaveDishInput) {
+    return tell(`${OWN}/me/dishes`, input, SavedDishes);
+}
+
+export function readOwnAllergens() {
+    return askForVisitor({ address: `${OWN}/me/allergens` }, OwnAllergens);
+}
+
+export function saveAllergens(input: SaveAllergensInput) {
+    return tell(`${OWN}/me/allergens`, input, OwnAllergens);
+}
+
+export function findAddress({ addition, number, postcode }: PostcodeQuestion) {
+    return askForVisitor(
+        {
+            address: `${OWN}/postcode`,
+            query: { addition, number, postcode },
+        },
+        FoundAddress,
+    );
+}
+
+export function askPrivacy(input: PrivacyInput) {
+    return tell(`${OWN}/privacy`, input, PrivacyAsked);
+}
+
+export function confirmPrivacy(input: CodeInput) {
+    return tell(`${OWN}/privacy/confirm`, input, PrivacyAsked);
+}
+
+export function readPrivacyFile(input: CodeInput) {
+    return fileForVisitor(
+        {
+            address: `${OWN}/privacy/file`,
+            body: input,
+            method: Method.Post,
+        },
+        OWN_DATA,
+    );
+}
+
+export function confirmMailbox(input: CodeInput) {
+    return tell(`${OWN}/mailbox/confirm`, input, Received);
+}
+
+export function readChallenge() {
+    return askForVisitor(
+        { address: `${OWN}/requests/challenge` },
+        SpamChallenge,
+    );
+}
+
+export function noteRequestStart() {
+    return tell(`${OWN}/requests/start`, {}, Received);
+}
+
+export function sendRequest(
+    input: Exclude<RequestInput, { form: typeof FormKind.Newsletter }>,
+) {
+    return tell(`${OWN}/requests`, input, Received);
+}
+
+export function signUpForNewsletter(
+    input: Extract<RequestInput, { form: typeof FormKind.Newsletter }>,
+) {
+    return tell(`${OWN}/newsletter`, input, NewsletterAnswer);
+}
+
+export function confirmNewsletter(input: CodeInput) {
+    return tell(`${OWN}/newsletter/confirm`, input, NewsletterAnswer);
+}
+
+export function sendRefusal(input: RefusalInput) {
+    return tell(`${OWN}/refusals`, input, Received);
+}
+
+export function readCustomer() {
+    return askForVisitor({ address: CUSTOMER }, CustomerAnswer);
+}
+
+export function changeCustomer(input: CustomerInput) {
+    return tell(CUSTOMER, input, CustomerAnswer);
+}
+
+export function readAddresses() {
+    return askForVisitor(
+        { address: `${CUSTOMER}/addresses` },
+        AddressesAnswer,
+    );
+}
+
+export function addAddress(input: AddressInput) {
+    return tell(`${CUSTOMER}/addresses`, input, CustomerAnswer);
+}
+
+export function changeAddress(id: Id, input: AddressInput) {
+    return tell(`${CUSTOMER}/addresses/:id`, input, CustomerAnswer, { id });
+}
+
+export function removeAddress(id: Id) {
+    return askForVisitor(
+        {
+            address: `${CUSTOMER}/addresses/:id`,
+            method: Method.Delete,
+            parts: { id },
+        },
+        RemovedAddress,
+    );
+}

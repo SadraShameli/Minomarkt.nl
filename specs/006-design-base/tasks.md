@@ -59,7 +59,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each part of the list stands in `components/ui` as the command made it, and the theme colours are on it
   - Tests: `apps/web/src/lib/utils.test.ts`: two sizes, two corners and two text sizes of our own names never stay together; `press-guard.test.ts`: same button, same spot, another button, after half a second; `unbroken.test.ts`: number with word, two times, price; `short-text.test.ts`: ends after an ingredient, at a word, a loose "met", a text that fits; `use-back-closes.test.ts`: back, closing with the cross leaves no step, an address that changes in between, one window over another
 
-- [ ] **P05-T005 [P] Look of buttons and marks**
+- [x] **P05-T005 [P] Look of buttons and marks**
   - Files: `apps/web/src/components/ui/button.tsx`, `button-group.tsx`, `badge.tsx`, `toggle.tsx`, `toggle-group.tsx`, `kbd.tsx`, `spinner.tsx`, `avatar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/buttons.tsx`
   - Does: the look of `assets/styles/layout/_action.scss`, `_choice-chips.scss`, `shared/_step-buttons.scss` and `components/_product-labels.scss` as variants; removing is neutral, without change on hover
   - Lines: `SC-013`
@@ -129,7 +129,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: no other file asks the browser about motion or sets an easing by hand
   - Tests: `timing.test.ts`: order and waiting time of parts
 
-- [ ] **P05-T014 Entrances**
+- [x] **P05-T014 Entrances**
   - Files: `apps/web/src/components/motion/enter.tsx`, `effects.ts`, `split-title.tsx`, `apps/web/src/app/(site)/onderdelen/examples/entrances.tsx`
   - Does: the 19 effects of the plan, the first screen from the server with CSS alone, focus shows a waiting part at once, a part that left below the screen waits again
   - Lines: `SC-013`

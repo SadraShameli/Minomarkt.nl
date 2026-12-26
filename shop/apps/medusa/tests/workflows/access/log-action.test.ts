@@ -105,6 +105,7 @@ beforeEach(() => {
     scope.register(
         STAFF_MODULE,
         asValue({
+            listActionLogs: async () => rows.toReversed(),
             addLogRow: async (row: NewLogRow) => {
                 if (rows.some(({ key }) => key === row.key)) {
                     return false;
@@ -170,6 +171,16 @@ describe('logAction', () => {
     it('stays silent for a dish that was off already', async () => {
         await run({ ...SWITCH, details: { changed: false, on: false } });
         expect(rows).toHaveLength(1);
+        expect(queue).not.toHaveBeenCalled();
+    });
+
+    it('stays silent for a day that was closed already', async () => {
+        await run({
+            ...REFRESH,
+            action: LoggedAction.PickupClose,
+            details: { changed: false },
+            subject: '2027-01-09',
+        });
         expect(queue).not.toHaveBeenCalled();
     });
 

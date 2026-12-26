@@ -207,6 +207,20 @@ describe('saving a group', () => {
         ).toEqual({ outcome: 'unchanged', version });
     });
 
+    it('keeps the typed reason with the version', async () => {
+        await system.changeSetting({
+            change: (stored) => ({ ...stored, enabled: false }),
+            group: SettingGroup.Ordering,
+            person: owner.id,
+            reason: 'Invented reason',
+        });
+        const [newest] = await readSettingVersions(
+            shop.scope,
+            SettingGroup.Ordering,
+        );
+        expect(newest?.reason).toBe('Invented reason');
+    });
+
     it('cannot open ordering', async () => {
         await system.changeSetting({
             change: (stored) => ({ ...stored, enabled: false }),
