@@ -68,7 +68,7 @@
 
 ## Group B: The cart on every page
 
-- [ ] **P12-T009** [P] Cookie and actions
+- [x] **P12-T009** [P] Cookie and actions
   - **Files**: `shop/apps/web/src/features/cart/server/cart-cookie.ts`, `shop/apps/web/src/features/cart/server/cart-actions.ts`, `shop/apps/web/src/features/cart/server/load-cart.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: P12-T004, P12-T005, P12-T006, P06-T016

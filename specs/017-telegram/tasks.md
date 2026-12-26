@@ -216,7 +216,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T032
   - Done when: Each outcome of M3 has exactly one text; each says what to do; `order_failed` never says that the time is free, because the hold still runs
 
-- [ ] **P17-T035** [P] Alerts about dishes: sold out, low, below stock, no VAT rate, preorder without a limit
+- [x] **P17-T035** [P] Alerts about dishes: sold out, low, below stock, no VAT rate, preorder without a limit
   - Files: `shop/packages/emails/src/chat/stock.ts`, `shop/packages/emails/src/chat/dish-check.ts`, `shop/packages/emails/src/chat/stock.test.ts`
   - Lines: Dish sold out or low in stock; Dish sold below its stock; Dish without a VAT rate, preorder dish without a stock limit, keys that cannot be read
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T032
