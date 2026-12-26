@@ -30,6 +30,15 @@ const IN_THE_KITCHEN: readonly OrderState[] = [
     OrderState.Ready,
 ];
 
+function nameToShow(
+    displayName: string | null | undefined,
+    firstName: string | null | undefined,
+    email: string,
+): string {
+    const [beforeAt = ''] = email.split('@', 1);
+    return displayName || firstName || beforeAt;
+}
+
 async function readProviders(
     scope: MedusaContainer,
     customerId: string,
@@ -120,7 +129,7 @@ export async function readAccount(
     ]);
     return {
         customerId,
-        displayName: profile?.display_name ?? first_name ?? '',
+        displayName: nameToShow(profile?.display_name, first_name, email),
         email,
         emailConfirmed,
         firstName: first_name ?? '',

@@ -40,6 +40,7 @@ vi.mock('../../../src/workflows/account/save-pickup-time.ts', () => ({
 
 const NOW = new Date('2027-01-09T18:00:00Z');
 
+const retrieveCustomer = vi.fn();
 const customer = {
     email: 'noor@example.test',
     first_name: 'Noor',
@@ -51,7 +52,7 @@ const listAuthIdentities = vi.fn();
 const listPickupBookings = vi.fn();
 const parts: Record<string, unknown> = {
     [Modules.AUTH]: { listAuthIdentities },
-    [Modules.CUSTOMER]: { retrieveCustomer: async () => customer },
+    [Modules.CUSTOMER]: { retrieveCustomer },
     [PEOPLE_MODULE]: { listCustomerProfiles },
     [PICKUP_MODULE]: { listPickupBookings },
     [POINTS_MODULE]: {
@@ -76,6 +77,7 @@ beforeEach(() => {
     listCustomerProfiles.mockResolvedValue([
         { confirmed_email: 'Noor@example.test', preferred_pickup_time: '18:00' },
     ]);
+    retrieveCustomer.mockResolvedValue(customer);
     listAuthIdentities.mockResolvedValue([]);
     listPickupBookings.mockResolvedValue([]);
     orders();
@@ -140,6 +142,21 @@ describe('the overview', () => {
             hasPassword,
         });
     });
+
+    it.each([
+        ['Noortje', 'Noor', 'Noortje'],
+        [null, 'Noor', 'Noor'],
+        ['', '', 'noor'],
+        [null, null, 'noor'],
+    ])(
+        'greets with a name for %j and %j',
+        async (display_name, first_name, shown) => {
+            listCustomerProfiles.mockResolvedValue([{ display_name }]);
+            retrieveCustomer.mockResolvedValue({ ...customer, first_name });
+            const { displayName } = await readAccount(scope, 'cus_1');
+            expect(displayName).toBe(shown);
+        },
+    );
 
     it('holds no points while the programme is off', async () => {
         expect((await readAccount(scope, 'cus_1')).points).toEqual({
