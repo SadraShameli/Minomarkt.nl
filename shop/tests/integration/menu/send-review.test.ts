@@ -26,6 +26,8 @@ import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
 import type { DishService } from '../../../apps/medusa/src/modules/dish/service.ts';
 import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
+import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
 import { REVIEWS_MODULE } from '../../../apps/medusa/src/modules/reviews/index.ts';
 import type { ReviewsService } from '../../../apps/medusa/src/modules/reviews/service.ts';
 import {
@@ -322,6 +324,12 @@ describe('POST /store/shop/reviews', () => {
 
     it('needs no name or address from a signed-in customer', async () => {
         const customerId = await makeCustomer();
+        await shop.scope
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .createCustomerProfiles({
+                customer_id: customerId,
+                display_name: 'Verzonnen Naam',
+            });
         const token = generateJwtToken(
             {
                 actor_id: customerId,
@@ -339,7 +347,7 @@ describe('POST /store/shop/reviews', () => {
         expect(await reviewsOf(dishId)).toEqual([
             expect.objectContaining({
                 customer_id: customerId,
-                name: 'Noor',
+                name: 'Verzonnen Naam',
             }),
         ]);
     });
