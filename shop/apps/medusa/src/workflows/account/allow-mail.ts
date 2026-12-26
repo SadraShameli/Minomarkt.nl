@@ -10,19 +10,22 @@ import { readSettings } from '../../modules/system/settings/read.ts';
 
 const EVERYBODY = '';
 
+export async function requireAccountMail(kind: MessageKind): Promise<void> {
+    const { kinds } = await readSettings(SettingGroup.Messages);
+    if (!kinds[kind]) {
+        throwProblem(ProblemCode.MessageOff, { kind });
+    }
+    const { allowed } = await countAttempt(LimitName.AccountMailTotal);
+    if (!allowed) {
+        throwProblem(ProblemCode.MailLimit, { period: MailLimitPeriod.Day });
+    }
+}
+
 export const allowAccountMail = createStep(
     'allow-account-mail',
     async (kind: MessageKind) => {
-        const { kinds } = await readSettings(SettingGroup.Messages);
-        if (!kinds[kind]) {
-            return throwProblem(ProblemCode.MessageOff, { kind });
-        }
-        const { allowed } = await countAttempt(LimitName.AccountMailTotal);
-        return allowed
-            ? new StepResponse(kind, true)
-            : throwProblem(ProblemCode.MailLimit, {
-                  period: MailLimitPeriod.Day,
-              });
+        await requireAccountMail(kind);
+        return new StepResponse(kind, true);
     },
     async (isCounted) => {
         if (isCounted) {

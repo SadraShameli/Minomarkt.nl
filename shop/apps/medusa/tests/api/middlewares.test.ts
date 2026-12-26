@@ -47,6 +47,7 @@ const doubles = vi.hoisted(() => ({
     authenticate: vi.fn(),
     captureException: vi.fn(),
     logView: vi.fn(),
+    readCustomer: vi.fn(),
     readToken: vi.fn(),
     requireCustomer: vi.fn(),
     requireStaff: vi.fn(),
@@ -73,6 +74,7 @@ vi.mock('../../src/api/limits/apply.ts', () => ({
 }));
 
 vi.mock('../../src/modules/people/access/require-customer.ts', () => ({
+    readCustomer: doubles.readCustomer,
     requireCustomer: doubles.requireCustomer,
 }));
 
@@ -327,6 +329,45 @@ describe('a customer', () => {
         const [first] = doubles.authenticate.mock.invocationCallOrder;
         const [second] = doubles.requireCustomer.mock.invocationCallOrder;
         expect(first).toBeLessThan(second ?? 0);
+    });
+});
+
+describe('an address for a guest or a customer', () => {
+    const PICKUP = '/store/shop/pickup';
+
+    async function whoIs(auth: AuthContext | undefined) {
+        const answer = await ask('GET', PICKUP, { auth, key: SITE_KEY });
+        const [[call] = []] = doubles.applyLimits.mock.calls;
+        return {
+            auth: call.request.auth_context,
+            customerId: call.customerId,
+            passed: answer.passed,
+        };
+    }
+
+    it('knows the customer', async () => {
+        doubles.readCustomer.mockResolvedValue({ customerId: 'cus_invented' });
+        expect(await whoIs(CUSTOMER)).toEqual({
+            auth: CUSTOMER,
+            customerId: 'cus_invented',
+            passed: true,
+        });
+    });
+
+    it.each([
+        ['nobody', undefined],
+        ['a session that ended elsewhere', CUSTOMER],
+    ])('sees a guest in %s', async (_name, auth) => {
+        doubles.readCustomer.mockResolvedValue(null);
+        expect(await whoIs(auth)).toEqual({
+            auth: undefined,
+            customerId: undefined,
+            passed: true,
+        });
+    });
+
+    it('stays closed without the site key', async () => {
+        expect((await ask('GET', PICKUP)).passed).toBe(false);
     });
 });
 

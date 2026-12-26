@@ -19,7 +19,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Fields and data
 
-- [ ] **P24-T001 [P] Words and kinds of fields**
+- [x] **P24-T001 [P] Words and kinds of fields**
   - Files: `apps/web/src/features/menu-designs/words.ts`, `design-fields.ts`, `index.ts`
   - Does: the 110 words of the plan, typed, with filling in; the five kinds of settings (categories, products, text, toggle, image) as Payload fields with label and start value, and one schema that turns what is stored into values, with the start value for an empty text
   - Lines: `own settings and downloads as image PDF or bundle`, `Menu board`

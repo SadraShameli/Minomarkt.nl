@@ -10,13 +10,13 @@ import {
     findAskedOrder,
 } from '../../../src/workflows/checkout/read-order-view.ts';
 
-const { readCustomerOf, requireCustomer } = vi.hoisted(() => ({
+const { readCustomer, readCustomerOf } = vi.hoisted(() => ({
     readCustomerOf: vi.fn(),
-    requireCustomer: vi.fn(),
+    readCustomer: vi.fn(),
 }));
 
 vi.mock('../../../src/modules/people/access/require-customer.ts', () => ({
-    requireCustomer,
+    readCustomer,
 }));
 vi.mock('../../../src/workflows/orders/read-order-points.ts', () => ({
     readCustomerOf,
@@ -55,17 +55,16 @@ function ask(changes: Partial<AskedOrder>) {
 beforeEach(() => {
     vi.clearAllMocks();
     readCustomerOf.mockResolvedValue('cus_1');
-    requireCustomer.mockImplementation(
-        async (_scope: unknown, auth: AuthContext) => ({
-            customerId: auth.actor_id,
-        }),
+    readCustomer.mockImplementation(
+        async (_scope: unknown, auth: AuthContext | undefined) =>
+            auth ? { customerId: auth.actor_id } : null,
     );
 });
 
 describe('who may see an order', () => {
     it('is the one with its key', async () => {
         expect(await ask({ key: KEY })).toBe('order_1');
-        expect(requireCustomer).not.toHaveBeenCalled();
+        expect(readCustomer).not.toHaveBeenCalled();
     });
 
     it('is the owner who signed in, also with a wrong key', async () => {
@@ -87,6 +86,14 @@ describe('who may see an order', () => {
             (error: unknown) => readProblem(error),
         );
         expect(problem).toEqual({ code: ProblemCode.NotFound, values: {} });
+    });
+
+    it('gives nothing extra to a session that has ended', async () => {
+        readCustomer.mockResolvedValue(null);
+        await expect(ask({ auth: signedIn('cus_1') })).rejects.toThrow();
+        expect(await ask({ auth: signedIn('cus_1'), key: KEY })).toBe(
+            'order_1',
+        );
     });
 
     it('gives the order of a guest to nobody who signed in', async () => {

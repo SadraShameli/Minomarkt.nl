@@ -16,7 +16,11 @@ import {
 import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
 import { addUpMoney } from '../../../src/workflows/place/read-order-money.ts';
 import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
-import { divideRefund } from '../../../src/workflows/refunds/save-refund-records.ts';
+import {
+    divideRefund,
+    recordsOf,
+    stillOwedOf,
+} from '../../../src/workflows/refunds/save-refund-records.ts';
 import {
     answerOf,
     equalRefundWaitsUntil,
@@ -96,6 +100,28 @@ function problemOf(work: () => unknown) {
 function amount(amountCents: number) {
     return { what: 'amount', amountCents } as const;
 }
+
+describe('recordsOf', () => {
+    it('gives every record of one refund the same moment', () => {
+        const paid = money(2500, [2000, 500]);
+        const { parts } = divideRefund(amount(2400), paid, LINES);
+        const records = recordsOf(
+            {
+                orderId: 'order_invented',
+                person: null,
+                reason: '',
+                source: RefundSource.System,
+            },
+            parts,
+            paid,
+        );
+        const [first, second] = records;
+        expect(records).toHaveLength(2);
+        expect(first?.id).not.toBe(second?.id);
+        expect(first?.requested_at).toBeInstanceOf(Date);
+        expect(second?.requested_at).toBe(first?.requested_at);
+    });
+});
 
 describe('divideRefund', () => {
     it('takes the newest payment first, each up to what is left', () => {
@@ -237,5 +263,54 @@ describe('answerOf', () => {
         expect(answerOf(new Error('Invented fault'))).toBe(
             RefundAnswer.NoAnswer,
         );
+    });
+});
+
+describe('stillOwedOf', () => {
+    const FAILED_AT = new Date('2027-01-10T12:00:00Z');
+    const soup = LINES.find(({ lineId }) => lineId === 'soup');
+    const failed = refund({
+        amount_cents: 550,
+        state: RefundState.Failed,
+        failed_at: FAILED_AT,
+        lines: [soup] as unknown as Record<string, unknown>,
+    });
+    const difference = refund({
+        id: 'refrec_difference',
+        purpose: RefundPurpose.Difference,
+        amount_cents: 550,
+        state: RefundState.AtMollie,
+        requested_at: new Date('2027-01-11T12:00:00Z'),
+    });
+
+    it('is the whole amount when nothing changed since', () => {
+        expect(stillOwedOf(failed, [failed], LINES, 0)).toBe(550);
+    });
+
+    it('is nothing when the dish went off the order since', () => {
+        const withoutSoup = LINES.filter(({ lineId }) => lineId !== 'soup');
+        expect(stillOwedOf(failed, [failed], withoutSoup, 0)).toBe(0);
+    });
+
+    it('is nothing when a change paid that money back already', () => {
+        expect(stillOwedOf(failed, [failed, difference], LINES, 0)).toBe(0);
+        expect(stillOwedOf(failed, [failed], LINES, 550)).toBe(0);
+    });
+
+    it('does not count what went back before it failed, or failed', () => {
+        const earlier = {
+            ...difference,
+            requested_at: new Date('2027-01-09T12:00:00Z'),
+        };
+        const refused = { ...difference, state: RefundState.Failed };
+        expect(
+            stillOwedOf(failed, [failed, earlier, refused], LINES, 0),
+        ).toBe(550);
+    });
+
+    it('is at most the difference that is open now', () => {
+        const old = { ...failed, purpose: RefundPurpose.Difference };
+        expect(stillOwedOf(old, [old], LINES, 200)).toBe(200);
+        expect(stillOwedOf(old, [old], LINES, 0)).toBe(0);
     });
 });

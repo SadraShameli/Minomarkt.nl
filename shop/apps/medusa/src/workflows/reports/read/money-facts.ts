@@ -27,6 +27,11 @@ const CHARGEBACK_KINDS: readonly AmountRowKind[] = [
     AmountRowKind.ChargebackReversed,
 ];
 
+export const BACK_KINDS: readonly AmountRowKind[] = [
+    ...REFUND_KINDS,
+    ...CHARGEBACK_KINDS,
+];
+
 export interface SplitRows {
     readonly chargebacks: readonly StoredRow[];
     readonly dropped: readonly StoredRow[];
@@ -110,17 +115,12 @@ export async function addMoney(
     scope: MedusaContainer,
     orders: readonly ReportOrder[],
 ): Promise<OrderWithMoney[]> {
-    const rows = await readMoneyRows(
+    const moneyOf = await readMoneyRows(
         scope,
-        orders.map(({ record }) => record),
+        orders.map(({ record }) => record.order_id),
     );
     return orders.map((order) => {
-        const money = rows.get(order.record.order_id);
-        if (money === undefined) {
-            throw new Error(
-                `The money of order ${order.record.order_id} was not read.`,
-            );
-        }
+        const money = moneyOf(order.record.order_id);
         return { ...order, facts: moneyFactsOf(order, money), money };
     });
 }

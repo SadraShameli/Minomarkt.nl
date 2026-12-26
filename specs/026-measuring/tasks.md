@@ -147,7 +147,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group F: Proof
 
-- [ ] **P26-T019 [P] The guide to the figures**
+- [x] **P26-T019 [P] The guide to the figures**
   - Files: `docs/measuring.md`
   - Does: what Tag Manager must hold per event, the wanted settings of Google Analytics, no link with Google Ads, how an ad tag is added, how SC-011 is measured in seven steps with the two periods of 28 days, and what waits for the owner's word. No ids and no figures
   - Lines: `SC-011`; `From Tag Manager: contact_click (phone, email, WhatsApp, directions)`; `From Tag Manager: scroll_depth (25, 50, 75, 100)`

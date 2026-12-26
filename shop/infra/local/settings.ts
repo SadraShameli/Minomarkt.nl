@@ -30,6 +30,7 @@ function addressesOf(
         RENDER_URL: `http://127.0.0.1:${ports.RENDER_PORT}`,
         SITE_ADDRESS: `https://localhost:${ports.GATEWAY_SITE_PORT}`,
         SITE_URL: `http://127.0.0.1:${ports.SITE_PORT}`,
+        TELEGRAM_API_ROOT: `http://localhost:${ports.TELEGRAM_PORT}`,
     };
 }
 
@@ -100,6 +101,7 @@ function portTexts(ports: Ports): Readonly<Record<PortName, string>> {
         GATEWAY_SITE_PORT: String(ports.GATEWAY_SITE_PORT),
         GATEWAY_DASHBOARD_PORT: String(ports.GATEWAY_DASHBOARD_PORT),
         MOLLIE_PORT: String(ports.MOLLIE_PORT),
+        TELEGRAM_PORT: String(ports.TELEGRAM_PORT),
     };
 }
 

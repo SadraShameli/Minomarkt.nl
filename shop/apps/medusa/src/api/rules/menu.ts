@@ -50,7 +50,7 @@ export const menu: PartRules = {
             address: '/store/shop/reviews',
             limit: [LimitName.ProductReview],
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/stock-alerts',

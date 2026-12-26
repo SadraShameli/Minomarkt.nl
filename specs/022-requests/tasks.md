@@ -37,14 +37,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P05-T006; P06-T016; P22-T003; P26-T001
   - Done when: all texts of the plan are there, nothing typed is lost after a mistake or a fault, and the form can be used with the keyboard and a screen reader
   - Tests: `request-form.test.tsx`, `send-request.test.ts`: each text, a silent Medusa, a double click, sent one second after the first focus, a proof that never comes, no answer within 30 seconds; `request-field.test.tsx`: typed date, today, 31 April, choosing by keyboard, focus after a mistake opens nothing
-- [ ] **P22-T005 [P] Newsletter form and start box**
+- [x] **P22-T005 [P] Newsletter form and start box**
   - Files: `apps/web/src/features/requests/newsletter-form.tsx`, `apps/web/src/features/requests/request-start.tsx`
   - Does: the form in one line for P05's place `newsletterForm`, with its own states; date and number of people that move to the catering form and give the focus to the first field on a computer
   - Lines: `FR-056`
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T004
   - Done when: the footer shows the form through the place, and the start box fills both fields and scrolls to the form, without movement for who asked for less
   - Tests: `newsletter-form.test.tsx`, `request-start.test.tsx`
-- [ ] **P22-T006 [P] Page block "Formulier"**
+- [x] **P22-T006 [P] Page block "Formulier"**
   - Files: `apps/web/src/blocks/form/config.ts`, `apps/web/src/blocks/form/form.tsx`, `apps/web/src/blocks/form/portions.tsx`
   - Does: gets `{ block, page, place }`; the fields Anker, Titel, Tekst, Formulier, and under "Hoeveel eten": Titel, at most three "Gerechten met advies" with Naam, Advies and Foto van gerecht, and Artikel uit de kennisbank. The fields go through `forPages` of P23-T038
   - Lines: `Form`
@@ -68,7 +68,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T007, T011
   - Done when: the table "Handling" holds for each box, staff are refused and logged, and an approved newsletter request starts its signup
   - Tests: `handle-request.test.ts`: every action in every box, old revision, two people at once, removed member of staff, confirmation used twice
-- [ ] **P22-T009 The page "Aanvragen"**
+- [x] **P22-T009 The page "Aanvragen"**
   - Files: `apps/medusa/src/admin/routes/aanvragen/page.tsx`, `apps/medusa/src/admin/routes/aanvragen/[id]/page.tsx`, `apps/medusa/src/admin/routes/aanvragen/parts/table.tsx`, `apps/medusa/src/admin/routes/aanvragen/parts/actions.tsx`, `apps/medusa/src/admin/i18n/requests.ts`
   - Does: tabs, table, filters in the address, command bar, one request with answers and history, buttons to mail and call, live updates, all in Dutch with Medusa's own components
   - Lines: `Read and unread with a count`; `inbox`; `doubtful`; `spam and trash`; `restore and delete for good`; `assign`; `unassign`; `close and reopen`; `search`; `filter by form and period`; `bulk changes`
@@ -99,7 +99,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T004, T011
   - Done when: a second click gives the same result, a code from an old mail works, and the page is not cached, not indexed and not measured
   - Tests: `confirm-signup.test.ts`, `newsletter-result.test.tsx`
-- [ ] **P22-T013 Account and unsubscribing**
+- [x] **P22-T013 Account and unsubscribing**
   - Files: `apps/medusa/src/workflows/newsletter/set-newsletter.ts`, `apps/medusa/src/workflows/newsletter/opt-out.ts`, `apps/medusa/src/api/wp-json/mino/v1/newsletter/brevo/route.ts`
   - Does: on and off from the account with the four answers, a row in `outside_copy` when Brevo does not take an opt-out, and Brevo's messages with secret, size and number of events
   - Lines: `FR-056`
@@ -113,7 +113,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011, T051; P03-T005, T010; P04-T009; P22-T010
   - Done when: a guest, a customer without consent and an unknown address send nothing or end well, and several orders handed over at once give one call per customer
   - Tests: `update-contact.test.ts`, `brevo.test.ts` next to the sender: each waiting time, 7 days, an opt-out before an update
-- [ ] **P22-T015 [P] The template at Brevo**
+- [x] **P22-T015 [P] The template at Brevo**
   - Files: `apps/medusa/src/workflows/newsletter/prepare-template.ts`
   - Does: finds, makes or changes the double sign-up template from P20's file, checks it and stores its number in `newsletter.brevoTemplateId`
   - Lines: `Newsletter signups that still have to be sent on`

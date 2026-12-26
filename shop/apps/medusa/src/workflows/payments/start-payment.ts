@@ -38,7 +38,7 @@ import {
     repeatAttempt,
     sendNewAttempt,
 } from './attempts.ts';
-import { putAttemptOnSession } from './medusa-payments.ts';
+import { attemptOnSession } from './medusa-payments.ts';
 
 export interface StartedPayment {
     readonly attemptId: string;
@@ -185,12 +185,12 @@ export const startPayment = createWorkflow(
                     given.opened.hasSession &&
                     given.opened.state !== PaymentState.Paid,
             ).then(() => {
-                putAttemptOnSession(
-                    transform({ input, opened }, (given) => ({
+                attemptOnSession.runAsStep({
+                    input: transform({ input, opened }, (given) => ({
                         attemptId: given.opened.attemptId,
                         orderId: given.input.orderId,
                     })),
-                );
+                });
             });
             return opened;
         });

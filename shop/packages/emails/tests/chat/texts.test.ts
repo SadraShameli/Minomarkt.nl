@@ -97,7 +97,7 @@ const problems: {
     [ProblemCode.ConfirmationExpired]: {},
     [ProblemCode.AlreadyDone]: nothing,
     [ProblemCode.NotPossibleNow]: nothing,
-    [ProblemCode.ChangedMeanwhile]: nothing,
+    [ProblemCode.ChangedMeanwhile]: { ...nothing, start: AT },
     [ProblemCode.StillUsed]: { by: [named] },
     [ProblemCode.ConditionCircle]: { groups: [named] },
     [ProblemCode.LinkUsed]: {},

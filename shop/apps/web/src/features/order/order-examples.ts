@@ -117,6 +117,7 @@ function orderWith(
         account: false,
         amounts,
         chargeback: null,
+        collector: null,
         contact: {
             email: 'sam@example.test',
             firstName: 'Sam',

@@ -1,3 +1,12 @@
+import { randomUUID } from 'node:crypto';
+
+import { readMode, ShopMode } from '@minomarkt/shared/mode';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+
+import { keepMessage } from '../kept-message.ts';
 import {
     answerOf,
     type BrevoAnswer,
@@ -44,6 +53,24 @@ function readStanding(email: string): BrevoReading<ContactStanding> {
         : { answer, ok: false };
 }
 
+async function keepInvitation(
+    email: string,
+    confirmAddress: string,
+): Promise<void> {
+    if (readMode() !== ShopMode.Local) {
+        return;
+    }
+    await keepMessage(`brevo-${randomUUID()}`, {
+        buttons: [{ address: confirmAddress, text: 'Aanmelding bevestigen' }],
+        channel: MessageChannel.Email,
+        html: null,
+        kind: MessageKind.NewsletterConfirm,
+        receiver: email,
+        subject: 'Bevestig je aanmelding voor onze nieuwsbrief',
+        text: `Bevestig je aanmelding: ${confirmAddress}`,
+    });
+}
+
 export const pretendBrevo: Brevo = {
     canInvite: true,
     list: PRETEND_LIST,
@@ -53,11 +80,13 @@ export const pretendBrevo: Brevo = {
         value: [{ id: PRETEND_TEMPLATE, name: 'Pretend template' }],
     }),
     forget: async (email) => answerFor(email),
-    invite: async ({ email }) => {
+    invite: async ({ email }, confirmAddress) => {
         const answer = answerFor(email);
-        return answer.result === BrevoResult.Accepted
-            ? { ...answer, result: BrevoResult.Invited }
-            : answer;
+        if (answer.result !== BrevoResult.Accepted) {
+            return answer;
+        }
+        await keepInvitation(email, confirmAddress);
+        return { ...answer, result: BrevoResult.Invited };
     },
     isInviteTemplate: async () => ({ ok: true, value: true }),
     readStanding: async (email) => readStanding(email),

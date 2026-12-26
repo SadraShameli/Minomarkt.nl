@@ -1,6 +1,8 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { subDays } from 'date-fns';
+import type { SearchPage } from '@minomarkt/shared/shapes/search';
 import { unstable_cache } from 'next/cache';
 import {
     flattenAllFields,
@@ -20,6 +22,12 @@ import { blocks, designs } from '~/content/lists/made';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { MadeBy, RedirectTarget } from '~/content/redirect-values';
 import { isOwner } from '~/content/sign-in/is-owner';
+import {
+    mayBeFound,
+    pageRecord,
+    SEARCHED_COLLECTIONS,
+    type SearchedCollection,
+} from '~/features/search/content/page-records';
 import config from '~/payload.config';
 
 import { CacheName, pageCacheName } from './cache-names';
@@ -52,10 +60,20 @@ export type {
 } from './content-view';
 
 const LONGEST_KEPT_SECONDS = 60;
+const FOLDERS = 'payload-folders';
+const PHOTOS_PER_PAGE = 40;
 const WORDS_OF_SUMMARY = 30;
 const MOST_UNKNOWN_ADDRESSES = 2000;
+const DAYS_OF_JOBS = 7;
+const DAYS_OF_UNKNOWN_ADDRESSES = 90;
 
-const PAGE_PARTS = { blocks: true, meta: true, photo: true, text: true };
+const PAGE_PARTS = {
+    blocks: true,
+    createdAt: true,
+    meta: true,
+    photo: true,
+    text: true,
+};
 
 const PUBLISHED: Where = { _status: { equals: 'published' } };
 const BY_HAND = '_order';
@@ -94,6 +112,7 @@ const PageRow = z.object({
 
 const PageDocument = z.object({
     blocks: Rows,
+    createdAt: z.string().optional(),
     meta: SearchTexts,
     photo: z.unknown(),
     text: z.unknown(),
@@ -202,6 +221,13 @@ const OldRow = z.object({
     oldId: z.number().nullish(),
 });
 
+const FoundRow = z.object({
+    doc: z.object({
+        relationTo: z.enum(SEARCHED_COLLECTIONS),
+        value: Key,
+    }),
+});
+
 const OldPhotoRow = z.object({
     oldAddress: z.string().nullish(),
     oldId: z.number().nullish(),
@@ -221,6 +247,7 @@ export interface ClosedPage extends PageSummary {
 
 export interface OpenPage extends PageSummary {
     readonly blocks: readonly ContentBlock[];
+    readonly madeAt?: string;
     readonly needsPassword: false;
     readonly photo: PhotoView | null;
     readonly searchDescription: string;
@@ -302,7 +329,7 @@ export type PageLinksView = Readonly<Record<PageLink, RecordView | null>>;
 export type RedirectGoal =
     | { readonly address: string; readonly type: 'address' }
     | {
-          readonly collection: string;
+          readonly collection: string | null;
           readonly record: RecordView | null;
           readonly type: 'content';
       }
@@ -316,6 +343,28 @@ export interface RedirectView {
     readonly from: string;
     readonly goal: RedirectGoal;
     readonly madeBy: MadeBy;
+}
+
+export interface PhotoQuestion {
+    readonly folder?: number;
+    readonly page: number;
+    readonly photo?: number;
+    readonly word?: string;
+}
+
+export interface PhotoListView {
+    readonly folders: readonly {
+        readonly id: Id;
+        readonly name: string;
+        readonly parentId: Id | null;
+    }[];
+    readonly pages: number;
+    readonly photos: readonly (PhotoView & { readonly name: string })[];
+}
+
+export interface FoundContent {
+    readonly collection: SearchedCollection;
+    readonly id: Id;
 }
 
 interface ListQuestion {
@@ -420,13 +469,20 @@ async function openPageOf(
     summary: PageSummary,
     page: unknown,
 ): Promise<OpenPage> {
-    const { blocks: rows, meta, photo, text } = PageDocument.parse(page);
+    const {
+        blocks: rows,
+        createdAt: madeAt,
+        meta,
+        photo,
+        text,
+    } = PageDocument.parse(page);
     const views = await Promise.all(
         rows.map((row) => viewOfBlock(row, fieldsOfBlock)),
     );
     return {
         ...summary,
         blocks: views.filter(notNull),
+        madeAt,
         needsPassword: false,
         photo: photoOf(photo),
         searchDescription: meta.description,
@@ -728,6 +784,8 @@ export async function readGlobal<Shape extends z.ZodType>(
     );
 }
 
+const NO_RECORD = { relationTo: null, value: null } as const;
+
 function goalOf({
     from,
     to,
@@ -735,11 +793,11 @@ function goalOf({
     if (to.type === RedirectTarget.OwnAddress && to.url) {
         return { address: to.url, type: 'address' };
     }
-    if (to.type === RedirectTarget.Content && to.reference) {
-        const { relationTo, value } = to.reference;
+    if (to.type === RedirectTarget.Content) {
+        const { relationTo, value } = to.reference ?? NO_RECORD;
         return {
             collection: relationTo,
-            record: recordFrom(relationTo, value),
+            record: relationTo === null ? null : recordFrom(relationTo, value),
             type: 'content',
         };
     }
@@ -909,4 +967,155 @@ async function dropUnknownAddresses(payload: Payload): Promise<void> {
         collection: 'unknown-addresses',
         where: { id: { in: docs.map(({ id }) => id) } },
     });
+}
+
+async function deleteOld(
+    payload: Payload,
+    collection: string,
+    where: Where,
+): Promise<number> {
+    const { docs, errors } = await payload.delete({
+        collection,
+        depth: 0,
+        where,
+    });
+    if (errors.length > 0) {
+        throw new Error(
+            `${errors.length} old records of ${collection} are still there.`,
+        );
+    }
+    return docs.length;
+}
+
+export async function cleanUpContent(now: Date): Promise<{
+    readonly finishedJobs: number;
+    readonly unknownAddresses: number;
+}> {
+    const payload = await getPayload({ config, cron: true });
+    const before = (days: number) => subDays(now, days).toISOString();
+    return {
+        finishedJobs: await deleteOld(payload, 'payload-jobs', {
+            and: [
+                {
+                    or: [
+                        { completedAt: { exists: true } },
+                        { hasError: { equals: true } },
+                    ],
+                },
+                { updatedAt: { less_than: before(DAYS_OF_JOBS) } },
+            ],
+        }),
+        unknownAddresses: await deleteOld(payload, 'unknown-addresses', {
+            lastSeen: { less_than: before(DAYS_OF_UNKNOWN_ADDRESSES) },
+        }),
+    };
+}
+
+const FolderRow = z.object({
+    folder: Key.nullish(),
+    id: Key,
+    name: z.string(),
+});
+
+const NamedFile = z.object({ filename: z.string() });
+
+function wherePhotos({ folder, photo, word }: PhotoQuestion): Where {
+    return {
+        and: [
+            ...(photo === undefined ? [] : [{ id: { equals: photo } }]),
+            ...(folder === undefined ? [] : [{ folder: { equals: folder } }]),
+            ...(word
+                ? [
+                      {
+                          or: [
+                              { filename: { like: word } },
+                              { alternativeText: { like: word } },
+                          ],
+                      },
+                  ]
+                : []),
+        ],
+    };
+}
+
+export async function readPhotoList(
+    question: PhotoQuestion,
+): Promise<PhotoListView> {
+    const payload = await getPayload({ config, cron: true });
+    const [media, folders] = await Promise.all([
+        payload.find({
+            collection: 'media',
+            depth: 0,
+            limit: PHOTOS_PER_PAGE,
+            page: question.page,
+            sort: 'filename',
+            where: wherePhotos(question),
+        }),
+        payload.find({
+            collection: FOLDERS,
+            depth: 0,
+            pagination: false,
+            sort: 'name',
+        }),
+    ]);
+    return {
+        folders: z
+            .array(FolderRow)
+            .parse(folders.docs)
+            .map(({ folder, id, name }) => ({
+                id,
+                name,
+                parentId: folder ?? null,
+            })),
+        pages: media.totalPages,
+        photos: media.docs.flatMap((record) => {
+            const photo = photoOf(record);
+            const { filename } = NamedFile.parse(record);
+            return photo ? [{ ...photo, name: filename }] : [];
+        }),
+    };
+}
+
+export async function readSearchPages(): Promise<SearchPage[]> {
+    const lists = await keep('search pages', [], (payload) =>
+        Promise.all(
+            SEARCHED_COLLECTIONS.map(async (collection) => {
+                const { docs } = await payload.find({
+                    collection,
+                    depth: 1,
+                    draft: false,
+                    pagination: false,
+                    where: PUBLISHED,
+                });
+                return docs
+                    .filter(mayBeFound)
+                    .map((page) => pageRecord(collection, page, fieldsOfBlock));
+            }),
+        ),
+    );
+    return lists.flat();
+}
+
+export async function searchContent(
+    words: readonly string[],
+): Promise<FoundContent[]> {
+    const payload = await getPayload({ config, cron: true });
+    const { docs } = await payload.find({
+        collection: 'search',
+        depth: 0,
+        pagination: false,
+        select: { doc: true },
+        sort: ['-priority', 'title'],
+        where: {
+            and: words.map((word) => ({
+                or: ['title', 'summary', 'topic', 'text'].map((field) => ({
+                    [field]: { like: word },
+                })),
+            })),
+        },
+    });
+    return z
+        .array(FoundRow)
+        .parse(docs)
+        .map(({ doc }) => ({ collection: doc.relationTo, id: doc.value }));
 }

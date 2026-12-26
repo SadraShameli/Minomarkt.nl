@@ -18,6 +18,7 @@ import {
 } from '~/features/menu';
 
 import { DishForm, type DishFormProps } from './dish-form';
+import { StockAlert } from './stock-alert';
 import { OrderWindowHead, OrderWindowTitle } from './window-layout';
 import type { DishForWindow } from './window-shapes';
 
@@ -48,7 +49,12 @@ export function ingredientsOf({
         : names;
 }
 
-export function DishWindow({ depositMode, dish, ...form }: DishWindowProps) {
+export function DishWindow({
+    depositMode,
+    dish,
+    hasStockAlert,
+    ...form
+}: DishWindowProps) {
     const page = usePathname();
     const address = `/product/${dish.address}/`;
     const text = dish.description || dish.text;
@@ -112,6 +118,7 @@ export function DishWindow({ depositMode, dish, ...form }: DishWindowProps) {
                         />
                     </p>
                 )}
+                <StockAlert dish={dish} isEnabled={hasStockAlert} />
                 {page !== address && (
                     <ArrowLink
                         link={{
