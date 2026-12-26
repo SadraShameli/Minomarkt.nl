@@ -15,8 +15,11 @@ import {
 } from './discounts.ts';
 import { at, divideAmount, sum } from './divide.ts';
 import {
+    type BookedSaving,
     divideSaving,
+    type OrderedPieces,
     type PackageCopy,
+    savingAsBooked,
     savingOfCopy,
     vatOfSaving,
 } from './packages.ts';
@@ -55,11 +58,12 @@ export type AmountsInput = {
 
 export type AmountsRest = Omit<AmountsInput, 'depositMode' | 'lines'> & {
     lines: readonly GrossLine[];
+    bookedSavings: ReadonlyMap<string, BookedSaving>;
 };
 
 export type GoodsAmounts = Pick<Amounts, 'coupons' | 'lines' | 'packages'>;
 
-type GrossLine = AmountsLine & PricedLine;
+type GrossLine = AmountsLine & OrderedPieces & PricedLine;
 
 type Savings = {
     packages: Amounts['packages'];
@@ -111,8 +115,7 @@ function centsOnLine(
 }
 
 function savePackages(
-    lines: readonly GrossLine[],
-    copies: readonly PackageCopy[],
+    { lines, packages: copies, bookedSavings }: AmountsRest,
     afterDiscounts: readonly number[],
 ): Savings {
     const keys = new Set(lines.map(({ packageKey }) => packageKey));
@@ -127,21 +130,25 @@ function savePackages(
         if (copy === undefined) {
             throw new RangeError('package_of_line_is_missing');
         }
-        const { savingCents, basicPrices } = savingOfCopy(lines, copy);
+        const booked = bookedSavings.get(copy.key);
+        const { savingCents, basicPrices, planned } =
+            booked === undefined
+                ? savingOfCopy(lines, copy)
+                : savingAsBooked(lines, booked);
         if (savingCents === 0) {
             packages.push({ key: copy.key, savingCents: 0 });
             continue;
         }
         const divided = divideSaving(
             savingCents,
-            basicPrices,
+            planned,
             left,
             lines.map(({ packageKey }) => packageKey === key),
         );
         left = left.map((cents, index) => cents - at(divided.taken, index));
         packages.push({ key: copy.key, savingCents: sum(divided.taken) });
         for (const [vatRate, vatCents] of vatOfSaving(
-            savingCents,
+            sum(divided.taken),
             basicPrices,
             divided,
             vatRates,
@@ -226,7 +233,7 @@ export function calculateGoods(input: AmountsRest): GoodsAmounts {
     const afterDiscounts = lines.map(
         (line) => line.grossCents - centsOnLine(given, line),
     );
-    const savings = savePackages(lines, input.packages, afterDiscounts);
+    const savings = savePackages(input, afterDiscounts);
     const net = afterDiscounts.map(
         (cents, index) => cents - at(savings.centsPerLine, index),
     );
@@ -297,7 +304,9 @@ export function calculateAmounts(input: AmountsInput): Amounts {
             ...line,
             pieceCents: priceOfPiece(line),
             grossCents: grossOfLine(line),
+            orderedPieces: line.pieces,
         })),
+        bookedSavings: new Map(),
     });
     const deposits =
         depositMode === DepositMode.Separate ? depositLines(lines) : [];

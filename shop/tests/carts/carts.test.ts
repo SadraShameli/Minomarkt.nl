@@ -14,7 +14,7 @@ import {
 } from './index.ts';
 import { ExampleKind } from './schema.ts';
 
-const LAST_NUMBER = 114;
+const LAST_NUMBER = 115;
 
 const refunds = EXAMPLE_ORDERS.filter(
     (order) => order.kind === ExampleKind.Refund,
@@ -29,7 +29,7 @@ const vatDays = EXAMPLE_ORDERS.filter(
 );
 
 describe('the example carts', () => {
-    it('have every number from 1 to 114 once', () => {
+    it('have every number from 1 to 115 once', () => {
         const numbers = [...EXAMPLE_CARTS, ...EXAMPLE_ORDERS]
             .map(({ number }) => number)
             .toSorted((a, b) => a - b);

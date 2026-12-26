@@ -245,9 +245,8 @@ function takePieces(
             .map(({ pieces }) => pieces);
 
     for (const { lineId } of wanted) {
-        if (
-            sum(piecesOf(wanted, lineId)) > Math.max(0, ...piecesOf(left, lineId))
-        ) {
+        const mostLeft = Math.max(0, ...piecesOf(left, lineId));
+        if (sum(piecesOf(wanted, lineId)) > mostLeft) {
             throw new RangeError('more_pieces_than_are_left');
         }
     }

@@ -649,4 +649,84 @@ export const orderExamples = exampleOrders([
             differenceCents: -562,
         },
     },
+    {
+        kind: ExampleKind.Change,
+        number: 115,
+        proves: 'The booked saving stays when only a dish is added',
+        onlyNew: true,
+        order: 68,
+        after: [113],
+        items: [
+            {
+                package: PackageKey.P1,
+                rule: PriceRule.Percent,
+                value: 1000,
+                copies: [
+                    [
+                        { dish: DishKey.Grill },
+                        { dish: DishKey.Toast },
+                        { dish: DishKey.MintTea, pieces: 2 },
+                    ],
+                ],
+            },
+            { dish: DishKey.Wine },
+        ],
+        steps: [
+            'Refunded Mint tea, as booked: gross 295, package 30, net 265, VAT 22',
+            'P1: no dish taken out, so the saving that is left stays: 263 - 30 = 233, Grill 125, Toast 79, Mint tea 29',
+            'Rest, net: Grill 1120, Toast 716, Mint tea 266, Wine 1899',
+            'VAT of the rest, 9%: 103 + 66 + 24 = 193, saving 233 x 9 / 109 = 19.2385, half down 19: 174',
+            'VAT, 9%, divided by net: Grill 93, Toast 59, Mint tea 22',
+            'VAT, Wine: 1899 x 21 / 121 = 329.5785, half down 330',
+            'Mint tea, both: gross 590, package 59, net 531, VAT 44',
+            'Total: 1120 + 716 + 531 + 1899 = 4266, of which 265 went back',
+            'Points earned: 4266 / 100 x 1 = 42.66, down 42',
+            'Row 9%: all columns equal, no row',
+            'Difference: 4266 - 2367 = 1899, only the Wine',
+        ],
+        expected: {
+            amounts: {
+                lines: [
+                    {
+                        grossCents: 1245,
+                        packageCents: 125,
+                        netCents: 1120,
+                        vatCents: 93,
+                    },
+                    {
+                        grossCents: 795,
+                        packageCents: 79,
+                        netCents: 716,
+                        vatCents: 59,
+                    },
+                    {
+                        grossCents: 590,
+                        packageCents: 59,
+                        netCents: 531,
+                        vatCents: 44,
+                    },
+                    { grossCents: 1899, netCents: 1899, vatCents: 330 },
+                ],
+                packageSavingsCents: [263],
+                vat: [
+                    { vatRate: 900, vatCents: 196 },
+                    { vatRate: 2100, vatCents: 330 },
+                ],
+                goodsCents: 4529,
+                totalCents: 4266,
+                pointsEarned: 42,
+            },
+            rows: [
+                {
+                    kind: AmountRowKind.Change,
+                    part: AmountPart.Goods,
+                    vatRate: 2100,
+                    grossCents: 1899,
+                    netCents: 1899,
+                    vatCents: 330,
+                },
+            ],
+            differenceCents: 1899,
+        },
+    },
 ]);

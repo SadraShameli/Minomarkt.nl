@@ -18,10 +18,20 @@ export type PackagedLine = {
     packageKey: string | null;
 };
 
+export type OrderedPieces = { orderedPieces: number };
+
 export type CopySaving = {
     savingCents: number;
     basicPrices: readonly number[];
+    planned: readonly number[];
 };
+
+export type BookedSaving = {
+    savingCents: number;
+    centsByLine: ReadonlyMap<string, number>;
+};
+
+const NO_SAVING: CopySaving = { savingCents: 0, basicPrices: [], planned: [] };
 
 export type DividedSaving = {
     planned: readonly number[];
@@ -72,42 +82,57 @@ export function basicPricesInCopy(
 }
 
 export function savingOfCopy(
-    lines: readonly (PackagedLine & PricedLine)[],
+    lines: readonly (OrderedPieces & PackagedLine & PricedLine)[],
     copy: PackageCopy,
 ): CopySaving {
-    const whole = basicPricesInCopy(lines, copy) ?? [];
+    const whole =
+        basicPricesInCopy(
+            lines.map((line) => ({ ...line, pieces: line.orderedPieces })),
+            copy,
+        ) ?? [];
     const planned = packageSaving(sum(whole), copy.price);
     if (planned === 0) {
-        return { savingCents: 0, basicPrices: [] };
+        return NO_SAVING;
     }
-    const basicPrices = lines.map(({ grossCents, pieces, pieceCents }, index) =>
-        at(whole, index) === 0
-            ? 0
-            : shareOf(
-                  at(whole, index),
-                  grossCents,
-                  pieces * pieceCents,
-                  Rounding.HalfUp,
-              ),
+    const basicPrices = lines.map(
+        ({ grossCents, orderedPieces, pieceCents }, index) =>
+            at(whole, index) === 0
+                ? 0
+                : shareOf(
+                      at(whole, index),
+                      grossCents,
+                      orderedPieces * pieceCents,
+                      Rounding.HalfUp,
+                  ),
+    );
+    const savingCents = shareOf(
+        planned,
+        sum(basicPrices),
+        sum(whole),
+        Rounding.HalfUp,
     );
     return {
-        savingCents: shareOf(
-            planned,
-            sum(basicPrices),
-            sum(whole),
-            Rounding.HalfUp,
-        ),
+        savingCents,
         basicPrices,
+        planned: divideAmount(savingCents, basicPrices),
     };
+}
+
+export function savingAsBooked(
+    lines: readonly PricedLine[],
+    { savingCents, centsByLine }: BookedSaving,
+): CopySaving {
+    const booked = lines.map(({ lineId }) => centsByLine.get(lineId) ?? 0);
+    const planned = divideAmount(Math.min(savingCents, sum(booked)), booked);
+    return { savingCents, basicPrices: planned, planned };
 }
 
 export function divideSaving(
     savingCents: number,
-    basicPrices: readonly number[],
+    planned: readonly number[],
     leftCents: readonly number[],
     isInCopy: readonly boolean[],
 ): DividedSaving {
-    const planned = divideAmount(savingCents, basicPrices);
     let taken = planned.map((cents, index) =>
         Math.min(cents, at(leftCents, index)),
     );

@@ -135,17 +135,18 @@ function changeSome(
         before.lines.find(
             (line) => line.lineId === lineId && line.part === 'goods',
         )?.refundedPieces ?? 0;
+    const onlyAdds = random(0, 2) === 0;
     const kept = before.input.lines
         .map((line) => ({
             ...line,
             pieces: Math.max(
                 refundedPieces(line.lineId),
-                line.pieces + random(-2, 2),
+                line.pieces + (onlyAdds ? 0 : random(-2, 2)),
             ),
         }))
         .filter(({ pieces }) => pieces > 0);
     const added =
-        kept.length === 0 || random(0, 1) === 0
+        onlyAdds || kept.length === 0 || random(0, 1) === 0
             ? [
                   order('wine', random(1, 2), {
                       lineId: newLineId,
@@ -164,13 +165,29 @@ function changeSome(
         'the rows are the difference',
         rows,
     );
+    const lines = afterChange(before.lines, amounts, [
+        ...before.input.lines,
+        ...input.lines,
+    ]);
+    const isNothingLeft = lines.every(
+        ({ part, netCents, refunded }) =>
+            part === 'deposit' || netCents === refunded.netCents,
+    );
+    check(
+        !onlyAdds ||
+            isNothingLeft ||
+            before.amounts.packages.every(
+                ({ key, savingCents }) =>
+                    (amounts.packages.find((saving) => saving.key === key)
+                        ?.savingCents ?? 0) >= savingCents,
+            ),
+        'a saving stays when only a dish is added',
+        { before: before.amounts, after: amounts },
+    );
     return {
         input,
         amounts,
-        lines: afterChange(before.lines, amounts, [
-            ...before.input.lines,
-            ...input.lines,
-        ]),
+        lines,
         ledger: subtractRows([...before.ledger, ...rows], []),
     };
 }

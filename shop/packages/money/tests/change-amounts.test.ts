@@ -245,6 +245,50 @@ describe('a change after a refund', () => {
         expect(last.rates[0]?.packageCents).toBe(0);
     });
 
+    it('keeps the booked saving when only a dish is added', () => {
+        const { lines, copy } = firstPackage();
+        const packages = [copy];
+        const old = calculateAmounts(cart(lines, { packages }));
+        for (const lineId of ['p1-mint', 'p1-toast']) {
+            const refunded = refundPieces(ordered(old, lines), lineId).lines;
+            const { amounts, rows } = change(
+                refunded,
+                cart([...lines, order('wine')], { packages }),
+                old.packages,
+            );
+            expect(netAndVat(rows)).toEqual([[1899, 330]]);
+            expect(amounts.packages).toEqual(old.packages);
+            expect(amounts.lines.slice(0, 3)).toEqual(old.lines);
+        }
+    });
+
+    it('keeps the saving when a dish of the package is replaced', () => {
+        const { lines, copy } = firstPackage();
+        const packages = [copy];
+        const old = calculateAmounts(cart(lines, { packages }));
+        const { lines: refunded } = refundPieces(
+            ordered(old, lines),
+            'p1-mint',
+        );
+        const { amounts } = change(
+            refunded,
+            cart(
+                lines.map((line) =>
+                    line.dishId === 'toast'
+                        ? {
+                              ...line,
+                              lineId: 'brown',
+                              choices: [{ priceCents: 35 }],
+                          }
+                        : line,
+                ),
+                { packages },
+            ),
+            old.packages,
+        );
+        expect(amounts.packages).toEqual([{ key: 'p1', savingCents: 264 }]);
+    });
+
     it('gives a fixed amount and points only once', () => {
         const soups = [order('soup', 2)];
         const discountsAsAdded = [amountOff(300), pointsOff(50, true)];
