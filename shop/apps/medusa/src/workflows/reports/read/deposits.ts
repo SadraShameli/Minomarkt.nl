@@ -42,7 +42,7 @@ const MODE_NAMES = {
     [DepositMode.Separate]: 'Apart op de bon',
 } as const satisfies Readonly<Record<DepositMode, string>>;
 
-const DISH_COLUMNS = [
+export const DISH_COLUMNS = [
     'Gerecht',
     'Prijs',
     'Statiegeld',
