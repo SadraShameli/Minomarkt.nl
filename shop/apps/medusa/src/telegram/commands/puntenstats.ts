@@ -21,7 +21,7 @@ import {
     readPointsFacts,
 } from '../../workflows/reports/read/points.ts';
 import { count, periodText } from '../../workflows/reports/read/view.ts';
-import { valueText } from '../../workflows/reports/value-text.ts';
+import { valueText } from '@minomarkt/emails/lib/report-value';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
