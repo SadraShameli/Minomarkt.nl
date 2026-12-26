@@ -2,7 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { generateEntityId } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { refundAmounts, type RefundPart } from '@minomarkt/money';
+import { momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Day } from '@minomarkt/shared/shapes/basics';
 import {
     type RefundTarget,
     RefundWhat,
@@ -36,10 +38,15 @@ import {
 } from './refund-shares.ts';
 
 const REFUND_ID = 'refrec';
+const MIDDLE_OF_THE_DAY = '12:00';
 
 interface SavedRecords {
     readonly refundIds: string[];
     readonly before: readonly SharedColumns[];
+}
+
+export interface RefundToSave extends SendRefundInput {
+    readonly byHandOn?: Day;
 }
 
 export interface PaymentToReturn {
@@ -117,11 +124,15 @@ async function refuseSecondRetry(
 }
 
 function recordOf(
-    input: SendRefundInput,
+    input: RefundToSave,
     { amountCents, lines, paymentId, purpose }: RefundPart,
     money: OrderMoney,
 ) {
     const id = generateEntityId(undefined, REFUND_ID);
+    const givenAt =
+        input.byHandOn === undefined
+            ? null
+            : momentOf(input.byHandOn, MIDDLE_OF_THE_DAY);
     const isOnline = money.paymentsNewestFirst.some(
         (payment) => payment.paymentId === paymentId && payment.isOnline,
     );
@@ -137,9 +148,14 @@ function recordOf(
                 : null,
         retry_of: input.retryOf ?? null,
         amount_cents: amountCents,
-        way: isOnline ? RefundWay.Online : RefundWay.ByHand,
+        way:
+            isOnline && givenAt === null
+                ? RefundWay.Online
+                : RefundWay.ByHand,
         key: refundKey(id),
-        state: RefundState.Requested,
+        state: givenAt === null ? RefundState.Requested : RefundState.Done,
+        accepted_at: givenAt,
+        done_at: givenAt,
         source: input.source,
         lines: lines as unknown as Record<string, unknown>,
         reason: input.reason || null,
@@ -160,7 +176,7 @@ async function removeRecords(
 
 export const saveRefundRecords = createStep(
     'save-refund-records',
-    async (input: SendRefundInput, { container }) => {
+    async (input: RefundToSave, { container }) => {
         await refuseSecondRetry(container, input);
         const [money, lines] = await Promise.all([
             readOrderMoney(container, input.orderId),

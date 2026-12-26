@@ -144,7 +144,7 @@ async function readPayments(scope: MedusaContainer, refund: RefundRow) {
     };
 }
 
-async function readAtMedusa(
+export async function readAtMedusa(
     scope: MedusaContainer,
     paymentId: string | null,
 ): Promise<RefundedPayment | null> {
