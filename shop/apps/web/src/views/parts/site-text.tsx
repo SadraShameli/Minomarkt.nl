@@ -128,19 +128,27 @@ function convertersFor(
     };
 }
 
+export type AdaptConverters = (converters: JSXConverters) => JSXConverters;
+
 export interface SiteTextProps {
+    readonly adapt?: AdaptConverters;
     readonly className?: string;
     readonly showBlock?: ShowBlock;
     readonly text: TextView | null;
 }
 
-export function SiteText({ className, showBlock, text }: SiteTextProps) {
+export function SiteText({
+    adapt = (converters) => converters,
+    className,
+    showBlock,
+    text,
+}: SiteTextProps) {
     return (
         isFilled(text) && (
             <RichText
                 className={cn('typeset-site [&_strong]:font-bold', className)}
                 converters={({ defaultConverters }) =>
-                    convertersFor(defaultConverters, showBlock)
+                    adapt(convertersFor(defaultConverters, showBlock))
                 }
                 data={text as unknown as SerializedEditorState}
             />
