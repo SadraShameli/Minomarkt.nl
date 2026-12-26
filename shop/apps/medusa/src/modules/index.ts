@@ -28,4 +28,12 @@ export const shopModules: InputConfigModules = [
                 MovedOrder.parse(order).custom_display_id,
         },
     },
+    {
+        resolve: '@medusajs/medusa/payment',
+        options: { providers: [{ resolve: './src/modules/mollie' }] },
+    },
+    {
+        resolve: '@medusajs/medusa/tax',
+        options: { providers: [{ resolve: './src/modules/vat', id: 'vat' }] },
+    },
 ];
