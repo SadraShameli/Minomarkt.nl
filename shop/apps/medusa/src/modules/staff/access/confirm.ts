@@ -90,7 +90,7 @@ async function refuse(
     const problem = !isTheirs
         ? ProblemCode.NotAllowed
         : isExpired
-          ? ProblemCode.NotPossibleNow
+          ? ProblemCode.ConfirmationExpired
           : ProblemCode.ConfirmationUsed;
     await writeLog(scope, {
         action: asked,
@@ -101,13 +101,6 @@ async function refuse(
         result: isExpired ? ActionResult.Expired : ActionResult.Refused,
         subject: question.subject,
     });
-    if (problem === ProblemCode.NotPossibleNow) {
-        throwProblem(problem, {
-            at: new Date(question.expires_at).toISOString(),
-            person: null,
-            state: ActionResult.Expired,
-        });
-    }
     return throwProblem(problem, {});
 }
 
