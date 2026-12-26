@@ -16,8 +16,18 @@ import { updateOrdersStep } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ClaimedOrders } from '@minomarkt/shared/shapes/account';
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';
+import type { ActorInput } from '@minomarkt/shared/shapes/staff';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { LinkKind } from '@minomarkt/shared/values/people';
+import {
+    ActorKind,
+    Channel,
+    LinkKind,
+    Role,
+} from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
 import { SmallLock, underSmallLock, withOrderLock } from '../../lib/locks.ts';
@@ -30,6 +40,7 @@ import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { POINTS_MODULE } from '../../modules/points/index.ts';
 import { PointsCause, type PointsService } from '../../modules/points/service.ts';
+import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import {
     readPosition,
@@ -48,6 +59,8 @@ export interface OrderClaim {
     readonly emailKey: string | null;
     readonly orderId: string;
 }
+
+export type ClaimOrderInput = ActorInput & OrderClaim;
 
 export interface PointsOfClaim {
     readonly pendingPoints: number;
@@ -107,8 +120,19 @@ async function isStillGuestOrder(
 
 const checkClaimStep = createStep(
     'check-order-claim',
-    async (claim: OrderClaim, { container }) =>
-        new StepResponse(await isStillGuestOrder(container, claim)),
+    async (claim: ClaimOrderInput, { container }) => {
+        const { actor, customerId, emailKey } = claim;
+        const isAllowed =
+            actor.kind === ActorKind.Staff
+                ? actor.role === Role.Owner
+                : actor.kind === ActorKind.Customer &&
+                  actor.customerId === customerId &&
+                  emailKey !== null;
+        if (!isAllowed) {
+            throwProblem(ProblemCode.NotAllowed, {});
+        }
+        return new StepResponse(await isStillGuestOrder(container, claim));
+    },
 );
 
 const readPointsStep = createStep(
@@ -144,7 +168,7 @@ const countPointsStep = createStep(
 
 export const claimOrder = createWorkflow(
     'claim-orders',
-    (claim: WorkflowData<OrderClaim>) => {
+    (claim: WorkflowData<ClaimOrderInput>) => {
         const added = withOrderLock(claim.orderId, () => {
             const isGuestOrder = checkClaimStep(claim);
             return when({ isGuestOrder }, (given) => given.isGuestOrder).then(
@@ -156,7 +180,24 @@ export const claimOrder = createWorkflow(
                         })),
                     );
                     settleOrderPoints(readPointsStep(claim.orderId));
-                    return countPointsStep(claim);
+                    const counted = countPointsStep(claim);
+                    logAction(
+                        transform({ claim, counted }, (given) => ({
+                            action: StaffAction.CustomerClaim,
+                            channel: given.claim.channel,
+                            details: {
+                                orders: [given.claim.orderId],
+                                points:
+                                    given.counted.points +
+                                    given.counted.pendingPoints,
+                            },
+                            key: given.claim.key,
+                            person: given.claim.actor,
+                            result: ActionResult.Done,
+                            subject: given.claim.customerId,
+                        })),
+                    );
+                    return counted;
                 },
             );
         });
@@ -245,7 +286,14 @@ async function addOrders(
     const added: PointsOfClaim[] = [];
     for (const orderId of await readOrdersToClaim(scope, email)) {
         const { result } = await claimOrder(scope).run({
-            input: { customerId, emailKey, orderId },
+            input: {
+                actor: { customerId, kind: ActorKind.Customer },
+                channel: Channel.Site,
+                customerId,
+                emailKey,
+                key: `claim-orders:${customerId}:${orderId}`,
+                orderId,
+            },
         });
         if (result.added) {
             added.push(result.added);

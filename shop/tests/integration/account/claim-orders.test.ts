@@ -8,7 +8,11 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { Channel } from '@minomarkt/shared/values/people';
+import {
+    ActorKind,
+    Channel,
+    Role,
+} from '@minomarkt/shared/values/people';
 import {
     afterAll,
     beforeAll,
@@ -26,6 +30,8 @@ import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts'
 import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
 import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
 import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
+import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
+import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
 import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import {
@@ -133,6 +139,12 @@ function balance() {
         .readBalance(customerId);
 }
 
+function logRows() {
+    return shop.scope
+        .resolve<StaffService>(STAFF_MODULE)
+        .listActionLogs({ action: 'customer.claim', subject: customerId });
+}
+
 async function problemOf(work: Promise<unknown>) {
     const error = await work.then(
         () => null,
@@ -172,6 +184,7 @@ describe('earlier orders of a guest', () => {
             Array(3).fill(customerId),
         );
         expect(await balance()).toMatchObject({ balance: 12, pending: 8 });
+        expect(await logRows()).toEqual([]);
     });
 
     it('are added once by two devices at the same moment', async () => {
@@ -235,9 +248,21 @@ describe('earlier orders of a guest', () => {
 });
 
 describe('one order, added by the owner', () => {
-    const start = (orderId: string) =>
+    const start = (orderId: string, role: Role = Role.Owner) =>
         claimOrder(shop.scope).run({
-            input: { customerId, emailKey: null, orderId },
+            input: {
+                actor: {
+                    kind: ActorKind.Staff,
+                    name: 'Invented Person',
+                    role,
+                    staffId: 'staff_invented',
+                },
+                channel: Channel.Dashboard,
+                customerId,
+                emailKey: null,
+                key: randomUUID(),
+                orderId,
+            },
         });
 
     it('may have another address, and is only looked at first', async () => {
@@ -261,6 +286,21 @@ describe('one order, added by the owner', () => {
         const again = await start(orderId);
         expect(again.result.added).toBeUndefined();
         expect(await balance()).toMatchObject({ balance: 12 });
+        expect(await logRows()).toEqual([
+            expect.objectContaining({
+                details: { orders: [orderId], points: 12 },
+                person: 'staff_invented',
+                result: 'done',
+            }),
+        ]);
+    });
+
+    it('is refused for staff who are not the owner', async () => {
+        const orderId = await makeGuestOrder(OrderState.PickedUp);
+        expect(await problemOf(start(orderId, Role.Staff))).toBe(
+            ProblemCode.NotAllowed,
+        );
+        expect(await ownerOf(orderId)).not.toBe(customerId);
     });
 
     it('is refused when it is of another account', async () => {
