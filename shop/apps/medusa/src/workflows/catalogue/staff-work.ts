@@ -18,8 +18,10 @@ import {
 import type { GonePart } from './gone-parts.ts';
 
 export const CatalogueWork = {
+    ChangeProduct: 'change-product',
     CopyDish: 'copy-dish',
     JoinTerms: 'join-terms',
+    RemoveProduct: 'remove-product',
     RemoveGroup: 'remove-choice-group',
     RemoveTerm: 'remove-term',
     RestoreVersion: 'restore-version',
