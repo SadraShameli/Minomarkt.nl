@@ -1,14 +1,22 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { CoolingOff } from '@minomarkt/shared/values/order';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import {
+    CoolingOff,
+    OrderSource,
+    PayMethod,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     addDish,
     cancelOrder,
     changeLine,
+    changeWayOfPaying,
+    checkOrderPass,
     findAddress,
-    isProblem,
     makeCart,
+    placeOrder,
     readCart,
     readDish,
     readMenu,
@@ -17,7 +25,10 @@ import {
     readReceipt,
     readStatus,
     removeAddress,
+    reopenCart,
+    retryPayment,
     searchShop,
+    settlePayment,
     signInWithPassword,
 } from '~/server/shop';
 
@@ -59,6 +70,19 @@ const FOUND = { dishIds: ['prod_1'], packageIds: [] };
 const ACTION = { key: 'invented-action' };
 const SECRET = 'secret-order-key';
 
+const OWN_ORDER = { key: null, number: '1001' };
+const PAYMENT = { ...ACTION, cardToken: null, method: PayMethod.Ideal };
+const ORDER = {
+    ...PAYMENT,
+    agreedChanges: [],
+    expectedTotalCents: 2500,
+    measuring: null,
+    orderPass: null,
+    origin: { detail: '', source: OrderSource.Direct },
+    pickup: { day: '2027-01-09', end: '18:15', start: '18:00' },
+    pickupConfirmed: true,
+    way: WayToPay.Online,
+};
 const NO_MONEY = {
     baseCents: 0,
     couponCents: 0,
@@ -245,6 +269,17 @@ describe('an address', () => {
         expect(lastAddress()).toBe(`${PLACE}/orders/1001`);
     });
 
+    it('asks about the pass of the owner with the code in the body', async () => {
+        ask.mockResolvedValue(Response.json({ works: false }));
+        await expect(checkOrderPass({ code: SECRET })).resolves.toEqual({
+            works: false,
+        });
+        expect(lastAddress()).toBe(
+            'http://medusa.example.test:9000/internal/order-pass',
+        );
+        expect(lastBody()).toEqual({ code: SECRET });
+    });
+
     it('reaches the own addresses of Medusa', async () => {
         ask.mockResolvedValue(
             Response.json({ deleted: true, id: 'cuaddr_1', parent: {} }),
@@ -306,6 +341,7 @@ describe('a refusal', () => {
 
     it.each([
         [401, ProblemCode.NotAllowed],
+        [403, ProblemCode.NotAllowed],
         [404, ProblemCode.NotFound],
     ])('without a problem and with status %i is %s', async (status, code) => {
         ask.mockResolvedValue(
@@ -341,6 +377,30 @@ describe('no good answer', () => {
         ask.mockResolvedValue(Response.json(FOUND));
         await searchShop({ kind: null, word: 'kip' });
         expect(timeout).toHaveBeenCalledWith(10_000);
+    });
+
+    it.each([
+        ['place', () => placeOrder('cart_1', ORDER)],
+        ['pay', () => retryPayment(OWN_ORDER, PAYMENT)],
+        [
+            'way',
+            () =>
+                changeWayOfPaying(OWN_ORDER, { ...ACTION, way: WayToPay.Cash }),
+        ],
+        [
+            'change',
+            () => reopenCart(OWN_ORDER, { ...ACTION, cartId: null }),
+        ],
+        ['cancel', () => cancelOrder(OWN_ORDER, ACTION)],
+        ['returned', () => settlePayment(OWN_ORDER)],
+    ])('waits 45 seconds for %s', async (address, tell) => {
+        const timeout = vi.spyOn(AbortSignal, 'timeout');
+        ask.mockResolvedValue(new Response(null, { status: 404 }));
+        await tell();
+        expect(new URL(lastAddress()).pathname).toMatch(
+            new RegExp(`/${address}$`),
+        );
+        expect(timeout).toHaveBeenCalledWith(45_000);
     });
 
     it('reports no key, id or password', async () => {

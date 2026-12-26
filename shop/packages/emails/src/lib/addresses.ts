@@ -8,6 +8,7 @@ export const LinkAddress = z.string().regex(/^\/(?![/\\])/);
 
 export type LinkAddress = z.infer<typeof LinkAddress>;
 
+export const MAIL_LETTERS = '/mail/gabarito-latin.woff2';
 export const ACCOUNT_PAGE = '/account/';
 export const PRIVACY_PAGE = '/privacybeleid/';
 

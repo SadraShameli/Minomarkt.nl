@@ -129,6 +129,62 @@ Every limit of the inventory, with its number and what happens without a counter
 
 The site counts the first two itself, on the same Redis and with the same table. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which skips only this count and never the check of the person.
 
+### What is sent and answered
+
+Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody writes a second one. The file stands behind the name when it is not `cart.ts`, `order.ts`, `catalogue.ts` or `pickup.ts`.
+
+- **Body.** Where a shape belongs to a workflow (`AddDishInput`, `PlaceOrderInput` and so on), the site leaves out `actor`, `channel`, every id that stands in the address, and `overTheLimit`. The route puts these over the body, never the other way round, and then checks the whole with the workflow's schema.
+- **Key of an action.** `key` in the body, `ActionInput` in `answers.ts` when nothing else is sent. **Key of an order**: `key` in the address, on every address under `/orders/:id`. It is left out for the signed-in owner.
+- **Question in the address.** An empty choice is left out. The schemas read text and fill in what is missing.
+- **Refusal.** `Refusal` in `answers.ts`: `{ code, values }`, and at a cart also `cart` with the present `CartView`. `isProblem(answer)` in the same file tells it from an answer, also in the browser.
+- **Nothing to tell.** `Received` in `answers.ts`: `{ received: true }`.
+
+**How long the site waits.** 45 seconds for `/cart/:id/place` and `/pay`, `/way`, `/change`, `/cancel` and `/returned` of an order, because a lock may take 30 seconds and Mollie 10. All others 10 seconds.
+
+**No answer is `busy`.** The site gives that code when Medusa does not answer in time, or answers something it cannot read. It then means "unknown", never "failed": what was asked may still have happened. The caller asks again with **the same** `key`, and gets the first answer when it did happen. A new `key` is only for a new wish of the customer.
+
+| Address | Sends | Answers |
+| --- | --- | --- |
+| `GET /menu`, `/settings`, `/status` | | `Menu`, `SiteSettings` in `site-settings.ts`, `ShopStatus` |
+| `GET /dishes/:address`, `/packages/:address` | `?code=`, the preview code | `DishPage`, `PackagePage` |
+| `GET /search` | `?word=&kind=`, `SearchQuestion` in `search.ts` | `SearchFound` in `search.ts` |
+| `POST /search/words` | `SearchWordInput` in `search.ts` | `Received` |
+| `POST /stock-alerts` | `StockAlertInput` in `own-dishes.ts` | `Received` |
+| `POST /stock-alerts/confirm`, `/stock-alerts/stop`, `/mailbox/confirm` | `CodeInput` in `answers.ts` | `Received` |
+| `POST /cart`, `/cart/:id/join` | `ActionInput` | `CartAnswer`: the cart's id with its `CartView` |
+| `POST /cart/:id/dishes`, `/lines/:line`, `/packages`, `/packages/:key`, `/coupon`, `/coupon/remove`, `/points`, `/details` | `AddDishInput`, `ChangeLineInput`, `AddPackageInput`, `ChangePackageInput`, `AddCouponInput`, `RemoveCouponInput`, `SetPointsInput`, `SetDetailsInput` | `CartView` |
+| `POST /cart/:id/lines/:line/remove`, `/lines/:line/restore`, `/packages/:key/remove`, `/welcome` | `ActionInput` | `CartView` |
+| `POST /cart/:id/place` | `PlaceOrderInput` | `PlacedOrder` |
+| `GET /pickup` | `?cart=`, the cart's id | `PickupForCart` in `checkout.ts`: days, the time this cart holds, the time to choose beforehand, and the reason when there is none |
+| `GET /orders/:id` | `?key=` | `OrderView` |
+| `POST /orders/:id/pay`, `/way` | `RetryPaymentInput`, `ChangeWayOfPayingInput` | `PlacedOrder` |
+| `POST /orders/:id/cancel`, `/withdraw` | `ActionInput` | `OrderView` |
+| `POST /orders/:id/returned` | Nothing | `OrderView` |
+| `POST /orders/:id/change` | `ReopenCartInput` in `checkout.ts` | `ChangedOrder` in `checkout.ts`: `ReopenedCart`, or `OrderView` when it was paid meanwhile |
+| `POST /orders/:id/review-question` | Nothing | `ReviewQuestion` in `checkout.ts` |
+| `POST /orders/:id/again` | `OrderAgainInput` in `checkout.ts` | `OrderedAgain` in `checkout.ts` |
+| `GET /orders/:id/receipt` | `?key=&document=`, the id of an `OrderReceipt`; without it the newest receipt | PDF |
+| `POST /account/sign-in` | `PasswordSignInInput` in `sign-in.ts`, as all shapes of `/account` | `SignedIn`: token, until when the cookie stays (empty: until the browser closes), new account or not |
+| `POST /account/link`, `/link/look`, `/link/use` | `SignInLinkInput`, `CodeInput`, `CodeInput` | `Received`, `LinkView`, `SignedInByLink` |
+| `POST /account/google/start`, `/finish`, `/disconnect` | `GoogleStartInput`, `GoogleFinishInput`, nothing | `GoogleStart`, `GoogleFinished`, `Received` |
+| `POST /account/password`, `/password/set`, `/password/change` | `PasswordLinkInput`, `SetPasswordInput`, `ChangePasswordInput` | `Received`, `Session`, `Session` |
+| `POST /account/email`, `/email/confirm`, `/email/undo` | `EmailChangeInput`, `CodeInput`, `CodeInput` | `Received`, `Received`, `EmailUndone` |
+| `GET /me`, `POST /me` | `POST`: `DetailsInput` in `account.ts` | `Account` in `account.ts` |
+| `GET /me/orders`, `/me/points` | `?search=&kind=&page=`, `OwnOrdersQuestion`; `?kind=&page=`, `PointsQuestion`; both in `account.ts` | `OwnOrders`, `OwnPoints` in `account.ts` |
+| `POST /me/messages`, `/me/pickup-time`, `/me/claim` | `MessageChoices`, `PreferredTime` in `account.ts`, `ActionInput` | `SavedMessages`, `PreferredTime`, `ClaimedOrders` in `account.ts` |
+| `GET` and `POST /me/dishes` | `POST`: `SaveDishInput` in `own-dishes.ts` | `SavedDishes` in `own-dishes.ts` |
+| `GET` and `POST /me/allergens` | `POST`: `SaveAllergensInput` in `own-dishes.ts` | `OwnAllergens` in `own-dishes.ts` |
+| `GET /postcode` | `?postcode=&number=&addition=`, `PostcodeQuestion` in `addresses.ts` | `FoundAddress` in `addresses.ts` |
+| `POST /privacy`, `/privacy/confirm` | `PrivacyInput` in `privacy.ts`, `CodeInput` | `PrivacyAsked` in `privacy.ts` |
+| `POST /privacy/file` | `CodeInput` | The file, as HTML or JSON |
+| `GET /requests/challenge`, `POST /requests/start` | Nothing | `SpamChallenge` in `spam-check.ts`, `Received` |
+| `POST /requests`, `/newsletter` | `RequestInput` in `requests.ts` | `Received`, `NewsletterAnswer` in `newsletter.ts` |
+| `POST /newsletter/confirm` | `CodeInput` | `NewsletterAnswer` |
+| `POST /refusals` | `RefusalInput` in `refusals.ts` | `Received` |
+| `/store/customers/me` and its addresses | `CustomerInput`, `AddressInput` in `addresses.ts`, with Medusa's own field names | `CustomerAnswer`, `AddressesAnswer`, `RemovedAddress` in `addresses.ts` |
+
+`POST /internal/order-pass` takes `CodeInput` and answers `OrderPassState` in `checkout.ts`.
+
 ## Cooling-off period
 
 FR-022 asks for a text that is right per kind of dish. The rule stands once, in `coolingOff(lines)` in `packages/shared` (P02), and `CartView` and `OrderView` hold its answer.
@@ -147,7 +203,7 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 | Group | Fields for the site |
 | --- | --- |
 | `company`, `hours`, `restaurant`, `pickup`, `points` | All |
-| `ordering` | On or off, when it opens again (`reopensAt`), limits, ways and methods of paying, deposit mode, pickup note, saved addresses, withdrawal |
+| `ordering` | On or off, when it opens again (`reopensAt`), limits, ways and methods of paying, deposit mode, pickup note, saved addresses, withdrawal, how many days a cart is kept (`cartDays`) and with an account (`cartDaysAccount`) |
 | `welcome` | On or off, minimum, percentage or amount, end date, and the code as it is typed. The code is public on the welcome page. It is absent when the offer is off, expired or without a coupon |
 | `reviews` | Google's review link |
 | `newsletter`, `messages` | Whether the newsletter is on; whether `stock_alert_confirm` is on |

@@ -33,7 +33,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: The three `GET` addresses of store-api.md, with input schema and the limit "Product options" on the last two. `/menu` answers with the shape `Menu`. `/dishes/:address` and `/packages/:address` also take a preview code of the dashboard: a valid one gives that one dish or package as a draft, never cached. The rules file also holds the rules of the other addresses of this part: reviews ("Product review"), saved dishes, allergens and stock alerts. An unknown address gives 404.
   - **Done when**: Each address does the four things of workflows.md and nothing more, and a draft without a valid code gives 404.
 
-- [ ] **P11-T004** [P] What belongs to one visitor
+- [x] **P11-T004** [P] What belongs to one visitor
   - **Files**: `shop/apps/web/src/features/menu/visitor.tsx`, `shop/apps/web/src/features/menu/visitor-actions.ts`
   - **Lines**: FR-002, FR-006
   - **Waits for**: P11-T001, P06-T016

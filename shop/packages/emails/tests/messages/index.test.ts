@@ -7,27 +7,12 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import type { ShopDetails } from '../../src/define.ts';
 import { ALERT_MAILS, ALERT_VALUES } from '../../src/lib/alerts.ts';
 import { messages } from '../../src/messages/index.ts';
 import { MESSAGES } from '../../src/registry.ts';
 import { samples } from '../../src/samples/index.ts';
 import { alertSamples } from '../../src/samples/shop.ts';
-
-const shop: ShopDetails = {
-    name: 'Voorbeeldwinkel',
-    logoUrl: null,
-    phone: '+31200000000',
-    email: 'winkel@example.test',
-    kvk: '00000000',
-    address: {
-        street: 'Voorbeeldstraat 1',
-        postcode: '1234 AB',
-        city: 'Voorbeeldstad',
-    },
-    siteUrl: 'https://example.test',
-    dashboardUrl: 'https://dashboard.example.test',
-};
+import { shop } from '../shop.ts';
 
 const kinds = Object.values(MessageKind).filter(
     (kind) => kind !== MessageKind.StaffLog,

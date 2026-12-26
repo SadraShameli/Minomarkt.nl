@@ -18,8 +18,8 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `GET /internal/search-pages` | Site | Page and article records for the search | P15 | P15 in Medusa |
 | `GET /internal/menu-book` | Site | Title, address, category ids and hand-picked dish ids of the one block "Menu book" on the menu page | P27 | P27 in Medusa |
 | `GET /internal/menu-designs/:design` | Site | A menu design without the frame, for a picture or PDF | P24 | Render service |
-| `POST /internal/staff/exchange` | Medusa | A code of the hand-over for person and role | P03 | P06 |
-| `POST /internal/staff/check` | Medusa | Is this person still on, with which role | P03 | P06, at every request of Payload |
+| `POST /internal/staff/exchange` | Medusa | A code of the hand-over for the handle of the session. `ContentCodeInput`, answers `ContentHandle`, both in `shapes/content-staff.ts` | P03 | P06 |
+| `POST /internal/staff/check` | Medusa | Is this person still on, with which role. `ContentHandle`, answers `ContentPerson` | P03 | P06, at every request of Payload |
 | `GET` and `POST /internal/photos` | Medusa | Where a photo is used; starts `replace-photo` | P06 | P06 in Payload |
 | `POST /internal/order-pass` | Medusa | A code of the owner's test order: does it still work, and until when | P28 | P13 |
 | `GET /internal/check` | Medusa | "Good" or "not good" per part of the shop | P29 | `GET /api/shop-check` on the site |
@@ -105,6 +105,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | Coupon service | `modules/coupons/service.ts` | `take`, `giveOrder`, `use`, `giveBack`, `takeAgain`, `countUse(promotionId, person, cartId?) => { byPerson, inTotal }`. `use` goes from `held` to `used` when the order is received |
 | `sendRefund` | `workflows/refunds/send-refund.ts` | The only function that sends money back. Its own run, never a step inside a cancel. Started only when no lock on the order is held |
 | `takeAgain` | `workflows/payments/take-again.ts` | Place, stock, coupon and points once more, for paying again, another way of paying and a late payment |
+| `readCustomerOrder` | `workflows/orders/read/customer-order.ts` (P13-T004) | `(scope, orderId) => Promise<CustomerOrder>`: `OrderView` with who collects, when it was paid, the private address and the address for ordering again. The one reading of an order for its page, mails and receipts (P13, P18, P20) |
 | `calculateAmounts`, `divideAmount`, `refundAmounts`, `changeAmounts`, `moveAmounts` | `shop/packages/money/src/` | Pure, whole cents |
 | `coolingOff` | `shop/packages/shared/src/cooling-off.ts` | `(lines) => { answer: CoolingOff, dishes }` |
 
@@ -135,7 +136,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | Function | Path | Signature |
 | --- | --- | --- |
 | `defineMessage`, `defineChatMessage`, `renderMail`, `MESSAGES`, `CHAT_MESSAGES` | `@minomarkt/emails` | A text function gets `(values, shop: ShopDetails)`, and `isStillUseful` gets `(values, present: PresentState)`; both types stand in `packages/emails/src/define.ts`. `ShopDetails` is saved with the message when it is queued. The registry is chosen by the channel, never by the kind alone |
-| `queueMessage` | `workflows/messages/queue-message.ts` | Step: `{ kind, subject: { type, id }, values, key, dueAt? } => { id }`, `off` or `no_address` |
+| `queueMessage` | `workflows/messages/queue-message.ts` | Step: `{ kind, subject: { type, id }, values, key, dueAt?, receiver? } => { id }`, `off` or `no_address`. `receiver` only when the message goes to another address than the one of the subject, such as a new email address |
 | `raiseAlert` | `workflows/messages/raise-alert.ts` | Step: `(kind, subject, values)`; one row per place |
 | `defineJob` | `lib/jobs/run-job.ts` | `({ name, times, work })` |
 | `listen` | `lib/listen.ts` | `(event, name, handler, { foundBy })` around every subscriber. `foundBy` is the job that finds the work when the listener failed for good, or `none` with the reason |

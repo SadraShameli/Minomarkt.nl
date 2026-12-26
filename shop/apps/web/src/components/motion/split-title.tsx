@@ -1,19 +1,13 @@
-import {
-    Children,
-    type CSSProperties,
-    Fragment,
-    type ReactNode,
-} from 'react';
+import { Children, Fragment, type ReactNode } from 'react';
 
 import { EntranceEffect } from './effects';
 import { Enter, type EnterProps } from './enter';
+import type { MotionStyle } from './timing';
 
 const FIRST_WORD_STEP = 55;
 const SPACES = /[ \n\t]+/;
 
-type LetterStyle = CSSProperties & Record<`--${string}`, string>;
-
-function lettersStyle(place: number): LetterStyle {
+function lettersStyle(place: number): MotionStyle {
     return { '--word-wait': `${place * FIRST_WORD_STEP}ms` };
 }
 

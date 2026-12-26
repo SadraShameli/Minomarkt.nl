@@ -165,6 +165,34 @@
     }
 }
 
+@keyframes enter-photo {
+    from {
+        clip-path: inset(100% 0 0 round var(--photo-corner, 0px));
+    }
+
+    to {
+        clip-path: inset(0 round var(--photo-corner, 0px));
+    }
+}
+
+@keyframes enter-digit {
+    from {
+        transform: translateY(125%);
+    }
+}
+
+@keyframes enter-bar {
+    from {
+        translate: -101% 0;
+    }
+}
+
+@keyframes draw-line {
+    from {
+        scale: 0 1;
+    }
+}
+
 @theme inline {
     --animate-enter-move: enter-move var(--enter-time) var(--ease-soft)
         var(--enter-wait) backwards;
@@ -180,6 +208,24 @@
         calc(var(--enter-wait) + var(--word-wait)) backwards;
     --animate-enter-dot: enter-dot var(--enter-time) var(--ease-spring)
         calc(var(--enter-wait) + 60ms) backwards;
+    --animate-enter-photo: enter-photo var(--photo-time) var(--photo-ease)
+        calc(var(--enter-wait) + 80ms + var(--photo-order) * var(--photo-step))
+        backwards;
+    --animate-enter-photo-mark: enter-dot 350ms var(--ease-spring)
+        calc(
+            var(--enter-wait) + 80ms + var(--photo-order) * var(--photo-step) +
+                var(--photo-time) * 0.7
+        )
+        backwards;
+    --animate-enter-digit: enter-digit 700ms var(--ease-soft)
+        calc(var(--enter-wait) + 250ms + var(--digit-order) * 45ms) backwards;
+    --animate-enter-bar: enter-bar 650ms var(--ease-glide)
+        calc(var(--enter-wait) + 450ms + var(--bar-order) * 380ms) backwards;
+    --animate-enter-mark: enter-dot 500ms var(--ease-spring)
+        calc(var(--enter-wait) + 700ms) backwards;
+    --animate-draw-line: draw-line 1200ms var(--ease-soft) backwards;
+    --animate-reveal: var(--reveal-name) var(--reveal-time) var(--ease-soft)
+        var(--reveal-wait) backwards;
 }
 
 @custom-variant waiting {
@@ -215,6 +261,38 @@
                     )
                     *
             ) {
+            @slot;
+        }
+    }
+}
+
+@custom-variant unrevealed {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        &[data-reveal='waiting']:not(:focus-within) {
+            @slot;
+        }
+    }
+}
+
+@custom-variant in-unrevealed {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        &:is([data-reveal='waiting']:not(:focus-within) *) {
+            @slot;
+        }
+    }
+}
+
+@custom-variant revealing {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        &[data-reveal='shown'] {
+            @slot;
+        }
+    }
+}
+
+@custom-variant in-revealing {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        &:is([data-reveal='shown'] *) {
             @slot;
         }
     }
