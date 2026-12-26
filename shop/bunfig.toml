@@ -4,6 +4,639 @@ publicHoistPattern = ["@medusajs/*"]
 exact = true
 
 [fmt]
+ignorePatterns = [
+    "bun.lock",
+    "next-env.d.ts",
+    "**/content/lists/made*",
+    "**/migrations/",
+    "infra/legal/*.html",
+    "packages/theme/src/colors.css",
+]
 printWidth = 80
 singleQuote = true
+sortImports = true
 tabWidth = 4
+
+[fmt.sortTailwindcss]
+stylesheet = "./apps/web/src/app/globals.css"
+
+[lint]
+configLookup = false
+ignorePatterns = [
+    "next-env.d.ts",
+    "**/content/lists/made*",
+    "apps/web/src/app/(payload)/",
+    "payload-types.ts",
+]
+inlineConfig = false
+maxWarnings = 0
+plugins = [
+    { name = "better-tailwindcss", specifier = "eslint-plugin-better-tailwindcss" },
+    "./lint/plugin.ts",
+]
+typeAware = true
+
+[lint.rules]
+"for-direction" = "error"
+"id-match" = [
+    "error",
+    "^(?!NEXT_PUBLIC_)",
+    { properties = true },
+]
+"no-async-promise-executor" = "error"
+"no-case-declarations" = "error"
+"no-compare-neg-zero" = "error"
+"no-cond-assign" = "error"
+"no-constant-binary-expression" = "error"
+"no-constant-condition" = "error"
+"no-control-regex" = "error"
+"no-debugger" = "error"
+"no-delete-var" = "error"
+"no-dupe-else-if" = "error"
+"no-duplicate-case" = "error"
+"no-empty" = "error"
+"no-empty-character-class" = "error"
+"no-empty-pattern" = "error"
+"no-empty-static-block" = "error"
+"no-ex-assign" = "error"
+"no-extra-boolean-cast" = "error"
+"no-fallthrough" = "error"
+"no-global-assign" = "error"
+"no-invalid-regexp" = "error"
+"no-irregular-whitespace" = "error"
+"no-loss-of-precision" = "error"
+"no-misleading-character-class" = "error"
+"no-nonoctal-decimal-escape" = "error"
+"no-octal" = "error"
+"no-prototype-builtins" = "error"
+"no-regex-spaces" = "error"
+"no-restricted-syntax" = [
+    "error",
+    { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
+    { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
+    { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
+]
+"no-self-assign" = "error"
+"no-shadow-restricted-names" = "error"
+"no-sparse-arrays" = "error"
+"no-unassigned-vars" = "error"
+"no-unsafe-finally" = "error"
+"no-unsafe-optional-chaining" = "error"
+"no-unused-labels" = "error"
+"no-unused-private-class-members" = "error"
+"no-useless-assignment" = "error"
+"no-useless-backreference" = "error"
+"no-useless-catch" = "error"
+"no-useless-escape" = "error"
+"no-var" = "error"
+"prefer-const" = "error"
+"prefer-rest-params" = "error"
+"prefer-spread" = "error"
+"preserve-caught-error" = "error"
+"require-yield" = "error"
+"use-isnan" = "error"
+"valid-typeof" = "error"
+"@typescript-eslint/adjacent-overload-signatures" = "error"
+"@typescript-eslint/await-thenable" = "error"
+"@typescript-eslint/ban-ts-comment" = [
+    "error",
+    { ts-expect-error = true, ts-ignore = true, ts-nocheck = true },
+]
+"@typescript-eslint/ban-tslint-comment" = "error"
+"@typescript-eslint/class-literal-property-style" = "error"
+"@typescript-eslint/consistent-generic-constructors" = "error"
+"@typescript-eslint/consistent-indexed-object-style" = "error"
+"@typescript-eslint/consistent-type-assertions" = "error"
+"@typescript-eslint/consistent-type-imports" = [
+    "error",
+    { fixStyle = "inline-type-imports", prefer = "type-imports" },
+]
+"@typescript-eslint/dot-notation" = "error"
+"@typescript-eslint/no-array-constructor" = "error"
+"@typescript-eslint/no-array-delete" = "error"
+"@typescript-eslint/no-base-to-string" = "error"
+"@typescript-eslint/no-confusing-non-null-assertion" = "error"
+"@typescript-eslint/no-confusing-void-expression" = [
+    "error",
+    { ignoreArrowShorthand = true },
+]
+"@typescript-eslint/no-deprecated" = "error"
+"@typescript-eslint/no-duplicate-enum-values" = "error"
+"@typescript-eslint/no-duplicate-type-constituents" = "error"
+"@typescript-eslint/no-dynamic-delete" = "error"
+"@typescript-eslint/no-empty-function" = "error"
+"@typescript-eslint/no-empty-object-type" = "error"
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/no-extra-non-null-assertion" = "error"
+"@typescript-eslint/no-extraneous-class" = "error"
+"@typescript-eslint/no-floating-promises" = "error"
+"@typescript-eslint/no-for-in-array" = "error"
+"@typescript-eslint/no-generated-empty-object-type" = "error"
+"@typescript-eslint/no-implied-eval" = "error"
+"@typescript-eslint/no-inferrable-types" = "error"
+"@typescript-eslint/no-invalid-void-type" = "error"
+"@typescript-eslint/no-meaningless-void-operator" = "error"
+"@typescript-eslint/no-misused-new" = "error"
+"@typescript-eslint/no-misused-promises" = [
+    "error",
+    { checksVoidReturn = { attributes = false } },
+]
+"@typescript-eslint/no-misused-spread" = "error"
+"@typescript-eslint/no-mixed-enums" = "error"
+"@typescript-eslint/no-namespace" = "error"
+"@typescript-eslint/no-non-null-asserted-nullish-coalescing" = "error"
+"@typescript-eslint/no-non-null-asserted-optional-chain" = "error"
+"@typescript-eslint/no-non-null-assertion" = "error"
+"@typescript-eslint/no-redundant-type-constituents" = "error"
+"@typescript-eslint/no-require-imports" = "error"
+"@typescript-eslint/no-this-alias" = "error"
+"@typescript-eslint/no-unnecessary-boolean-literal-compare" = "error"
+"@typescript-eslint/no-unnecessary-condition" = "error"
+"@typescript-eslint/no-unnecessary-template-expression" = "error"
+"@typescript-eslint/no-unnecessary-type-arguments" = "error"
+"@typescript-eslint/no-unnecessary-type-assertion" = "error"
+"@typescript-eslint/no-unnecessary-type-constraint" = "error"
+"@typescript-eslint/no-unnecessary-type-conversion" = "error"
+"@typescript-eslint/no-unnecessary-type-parameters" = "error"
+"@typescript-eslint/no-unsafe-argument" = "error"
+"@typescript-eslint/no-unsafe-assignment" = "error"
+"@typescript-eslint/no-unsafe-call" = "error"
+"@typescript-eslint/no-unsafe-declaration-merging" = "error"
+"@typescript-eslint/no-unsafe-enum-assignment" = "error"
+"@typescript-eslint/no-unsafe-enum-comparison" = "error"
+"@typescript-eslint/no-unsafe-function-type" = "error"
+"@typescript-eslint/no-unsafe-member-access" = "error"
+"@typescript-eslint/no-unsafe-return" = "error"
+"@typescript-eslint/no-unsafe-unary-minus" = "error"
+"@typescript-eslint/no-unused-expressions" = "error"
+"@typescript-eslint/no-unused-vars" = [
+    "error",
+    { argsIgnorePattern = "^_" },
+]
+"@typescript-eslint/no-useless-constructor" = "error"
+"@typescript-eslint/no-useless-default-assignment" = "error"
+"@typescript-eslint/no-wrapper-object-types" = "error"
+"@typescript-eslint/non-nullable-type-assertion-style" = "error"
+"@typescript-eslint/only-throw-error" = "error"
+"@typescript-eslint/prefer-as-const" = "error"
+"@typescript-eslint/prefer-find" = "error"
+"@typescript-eslint/prefer-for-of" = "error"
+"@typescript-eslint/prefer-function-type" = "error"
+"@typescript-eslint/prefer-includes" = "error"
+"@typescript-eslint/prefer-literal-enum-member" = "error"
+"@typescript-eslint/prefer-namespace-keyword" = "error"
+"@typescript-eslint/prefer-nullish-coalescing" = "error"
+"@typescript-eslint/prefer-optional-chain" = "error"
+"@typescript-eslint/prefer-promise-reject-errors" = "error"
+"@typescript-eslint/prefer-reduce-type-parameter" = "error"
+"@typescript-eslint/prefer-regexp-exec" = "error"
+"@typescript-eslint/prefer-return-this-type" = "error"
+"@typescript-eslint/prefer-string-starts-ends-with" = "error"
+"@typescript-eslint/related-getter-setter-pairs" = "error"
+"@typescript-eslint/restrict-plus-operands" = [
+    "error",
+    { allowAny = false, allowBoolean = false, allowNullish = false, allowNumberAndString = false, allowRegExp = false },
+]
+"@typescript-eslint/restrict-template-expressions" = [
+    "error",
+    { allowBoolean = true, allowNumber = true },
+]
+"@typescript-eslint/return-await" = ["error", "error-handling-correctness-only"]
+"@typescript-eslint/switch-exhaustiveness-check" = "error"
+"@typescript-eslint/triple-slash-reference" = "error"
+"@typescript-eslint/unbound-method" = "error"
+"@typescript-eslint/unified-signatures" = "error"
+"@typescript-eslint/use-unknown-in-catch-callback-variable" = "error"
+"bun/no-restricted-text" = [
+    "error",
+    { patterns = [
+        { pattern = "[\\s\\S]+", message = "No comments. Names explain the code, and a reason goes in the report.", in = ["comments"] },
+        { pattern = "(?:^|[\\[\\s:\"(,])#(?:[0-9a-f]{8}|[0-9a-f]{6}|(?=[0-9]*[a-f])[0-9a-f]{3,4})(?=$|[\\]\\s;\"),])", flags = "iu", message = "Colours come from packages/theme. Ask the lead for a missing one.", in = ["strings", "templates"] },
+        { pattern = "\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\\(", flags = "iu", message = "Colours come from packages/theme. See-through is written with a slash: bg-primary-950/40.", in = ["strings", "templates"] },
+        { pattern = "(?:^|[\\s:!])(?:bg|text|border(?:-[trblxyse])?|ring|ring-offset|outline|fill|stroke|from|via|to|decoration|accent|caret|divide|placeholder|shadow|drop-shadow)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe|black)(?:-\\d{2,3})?(?:/\\S+)?(?=$|[\\s!])", message = "Use a colour name of packages/theme, not one of Tailwind.", in = ["strings", "templates"] },
+        { pattern = "^(?:red|crimson|darkred|firebrick|indianred|maroon|orangered|tomato|salmon|rose|coral)$", flags = "iu", message = "Never red, also not for an error, a warning or removing.", in = ["strings", "templates"] },
+    ] },
+]
+"import/no-cycle" = "error"
+"import/no-default-export" = "error"
+"import/no-relative-packages" = "error"
+"import/no-restricted-paths" = [
+    "error",
+    { zones = [
+        { target = "./packages", from = "./apps", message = "A package uses no app." },
+        { target = "./packages/shared", from = "./packages", except = ["./shared"], message = "packages/shared uses no other package." },
+        { target = "./apps/web", from = "./apps/medusa", message = "The site asks Medusa through server/shop.ts." },
+        { target = "./apps/web", from = "./apps/render", message = "The site and the render service share only packages." },
+        { target = "./apps/medusa", from = "./apps/web", message = "Medusa asks the site through its internal addresses." },
+        { target = "./apps/medusa", from = "./apps/render", message = "Medusa asks the render service through its addresses." },
+        { target = "./apps/render", from = "./apps/web", message = "The render service opens pages, it uses no code of them." },
+        { target = "./apps/render", from = "./apps/medusa", message = "The render service uses no code of Medusa." },
+    ] },
+]
+"jsx-a11y/alt-text" = "error"
+"jsx-a11y/anchor-has-content" = "error"
+"jsx-a11y/anchor-is-valid" = "error"
+"jsx-a11y/aria-activedescendant-has-tabindex" = "error"
+"jsx-a11y/aria-props" = "error"
+"jsx-a11y/aria-proptypes" = "error"
+"jsx-a11y/aria-role" = "error"
+"jsx-a11y/aria-unsupported-elements" = "error"
+"jsx-a11y/autocomplete-valid" = "error"
+"jsx-a11y/click-events-have-key-events" = "error"
+"jsx-a11y/heading-has-content" = "error"
+"jsx-a11y/html-has-lang" = "error"
+"jsx-a11y/iframe-has-title" = "error"
+"jsx-a11y/img-redundant-alt" = "error"
+"jsx-a11y/label-has-associated-control" = "error"
+"jsx-a11y/media-has-caption" = "error"
+"jsx-a11y/mouse-events-have-key-events" = "error"
+"jsx-a11y/no-access-key" = "error"
+"jsx-a11y/no-autofocus" = "error"
+"jsx-a11y/no-distracting-elements" = "error"
+"jsx-a11y/no-redundant-roles" = "error"
+"jsx-a11y/role-has-required-aria-props" = "error"
+"jsx-a11y/role-supports-aria-props" = "error"
+"jsx-a11y/scope" = "error"
+"jsx-a11y/tabindex-no-positive" = "error"
+"promise/no-callback-in-promise" = "error"
+"promise/no-nesting" = "error"
+"promise/no-new-statics" = "error"
+"promise/no-promise-in-callback" = "error"
+"promise/no-return-in-finally" = "error"
+"promise/no-return-wrap" = "error"
+"promise/param-names" = "error"
+"promise/valid-params" = "error"
+"react/exhaustive-deps" = "error"
+"react/jsx-key" = "error"
+"react/rules-of-hooks" = "error"
+"shop/borders" = "error"
+"unicorn/catch-error-name" = "error"
+"unicorn/consistent-assert" = "error"
+"unicorn/consistent-date-clone" = "error"
+"unicorn/consistent-empty-array-spread" = "error"
+"unicorn/consistent-existence-index-check" = "error"
+"unicorn/consistent-template-literal-escape" = "error"
+"unicorn/error-message" = "error"
+"unicorn/escape-case" = "error"
+"unicorn/explicit-length-check" = "error"
+"unicorn/explicit-timer-delay" = "error"
+"unicorn/filename-case" = [
+    "error",
+    { case = "kebabCase", ignore = ["^\\[.+\\]", "\\.d\\.ts$", "^Migration\\d+"] },
+]
+"unicorn/import-style" = "error"
+"unicorn/max-nested-calls" = "error"
+"unicorn/new-for-builtins" = "error"
+"unicorn/no-accessor-recursion" = "error"
+"unicorn/no-anonymous-default-export" = "error"
+"unicorn/no-array-fill-with-reference-type" = "error"
+"unicorn/no-array-method-this-argument" = "error"
+"unicorn/no-array-reverse" = "error"
+"unicorn/no-array-sort" = "error"
+"unicorn/no-await-expression-member" = "error"
+"unicorn/no-await-in-promise-methods" = "error"
+"unicorn/no-confusing-array-with" = "error"
+"unicorn/no-console-spaces" = "error"
+"unicorn/no-document-cookie" = "error"
+"unicorn/no-empty-file" = "error"
+"unicorn/no-instanceof-builtins" = "error"
+"unicorn/no-invalid-fetch-options" = "error"
+"unicorn/no-invalid-remove-event-listener" = "error"
+"unicorn/no-lonely-if" = "error"
+"unicorn/no-magic-array-flat-depth" = "error"
+"unicorn/no-negated-condition" = "error"
+"unicorn/no-negation-in-equality-check" = "error"
+"unicorn/no-new-array" = "error"
+"unicorn/no-new-buffer" = "error"
+"unicorn/no-object-as-default-parameter" = "error"
+"unicorn/no-process-exit" = "error"
+"unicorn/no-single-promise-in-promise-methods" = "error"
+"unicorn/no-static-only-class" = "error"
+"unicorn/no-thenable" = "error"
+"unicorn/no-this-assignment" = "error"
+"unicorn/no-typeof-undefined" = "error"
+"unicorn/no-unnecessary-array-flat-depth" = "error"
+"unicorn/no-unnecessary-array-splice-count" = "error"
+"unicorn/no-unnecessary-await" = "error"
+"unicorn/no-unnecessary-slice-end" = "error"
+"unicorn/no-unreadable-array-destructuring" = "error"
+"unicorn/no-unreadable-iife" = "error"
+"unicorn/no-useless-collection-argument" = "error"
+"unicorn/no-useless-error-capture-stack-trace" = "error"
+"unicorn/no-useless-fallback-in-spread" = "error"
+"unicorn/no-useless-iterator-to-array" = "error"
+"unicorn/no-useless-length-check" = "error"
+"unicorn/no-useless-promise-resolve-reject" = "error"
+"unicorn/no-useless-spread" = "error"
+"unicorn/no-useless-switch-case" = "error"
+"unicorn/no-zero-fractions" = "error"
+"unicorn/numeric-separators-style" = "error"
+"unicorn/prefer-add-event-listener" = "error"
+"unicorn/prefer-array-find" = "error"
+"unicorn/prefer-array-flat" = "error"
+"unicorn/prefer-array-flat-map" = "error"
+"unicorn/prefer-array-index-of" = "error"
+"unicorn/prefer-array-some" = "error"
+"unicorn/prefer-at" = "error"
+"unicorn/prefer-bigint-literals" = "error"
+"unicorn/prefer-blob-reading-methods" = "error"
+"unicorn/prefer-class-fields" = "error"
+"unicorn/prefer-classlist-toggle" = "error"
+"unicorn/prefer-code-point" = "error"
+"unicorn/prefer-date-now" = "error"
+"unicorn/prefer-default-parameters" = "error"
+"unicorn/prefer-dom-node-append" = "error"
+"unicorn/prefer-dom-node-remove" = "error"
+"unicorn/prefer-dom-node-text-content" = "error"
+"unicorn/prefer-event-target" = "error"
+"unicorn/prefer-export-from" = "error"
+"unicorn/prefer-includes" = "error"
+"unicorn/prefer-keyboard-event-key" = "error"
+"unicorn/prefer-logical-operator-over-ternary" = "error"
+"unicorn/prefer-math-min-max" = "error"
+"unicorn/prefer-math-trunc" = "error"
+"unicorn/prefer-modern-dom-apis" = "error"
+"unicorn/prefer-modern-math-apis" = "error"
+"unicorn/prefer-module" = "error"
+"unicorn/prefer-native-coercion-functions" = "error"
+"unicorn/prefer-negative-index" = "error"
+"unicorn/prefer-node-protocol" = "error"
+"unicorn/prefer-number-coercion" = "error"
+"unicorn/prefer-object-from-entries" = "error"
+"unicorn/prefer-optional-catch-binding" = "error"
+"unicorn/prefer-prototype-methods" = "error"
+"unicorn/prefer-query-selector" = "error"
+"unicorn/prefer-reflect-apply" = "error"
+"unicorn/prefer-regexp-test" = "error"
+"unicorn/prefer-response-static-json" = "error"
+"unicorn/prefer-set-has" = "error"
+"unicorn/prefer-set-size" = "error"
+"unicorn/prefer-single-call" = "error"
+"unicorn/prefer-string-raw" = "error"
+"unicorn/prefer-string-replace-all" = "error"
+"unicorn/prefer-string-slice" = "error"
+"unicorn/prefer-string-starts-ends-with" = "error"
+"unicorn/prefer-string-trim-start-end" = "error"
+"unicorn/prefer-structured-clone" = "error"
+"unicorn/prefer-ternary" = "error"
+"unicorn/prefer-top-level-await" = "error"
+"unicorn/prefer-type-error" = "error"
+"unicorn/relative-url-style" = "error"
+"unicorn/require-array-join-separator" = "error"
+"unicorn/require-module-attributes" = "error"
+"unicorn/require-module-specifiers" = "error"
+"unicorn/require-number-to-fixed-digits-argument" = "error"
+"unicorn/switch-case-braces" = "error"
+"unicorn/switch-case-break-position" = "error"
+"unicorn/text-encoding-identifier-case" = "error"
+"unicorn/throw-new-error" = "error"
+
+[[lint.overrides]]
+files = ["apps/*/src/**", "packages/*/src/**"]
+
+[lint.overrides.rules]
+"shop/ask-before-leaving" = "error"
+
+[[lint.overrides]]
+files = ["apps/*/src/**"]
+excludeFiles = ["apps/*/src/environment.ts", "apps/web/src/instrumentation*.ts"]
+
+[lint.overrides.rules]
+"no-process-env" = "error"
+
+[[lint.overrides]]
+files = ["apps/web/src/**"]
+
+[lint.overrides.rules]
+"no-restricted-imports" = [
+    "error",
+    { paths = [
+        { name = "payload", importNames = ["getPayload"], message = "Read content through server/content.ts." },
+    ], patterns = [
+        { regex = "^\\.\\.(?:/|$)", message = "Write ~/ for another folder of the site." },
+        { regex = "^(?:@medusajs/|pg$|pg/)", message = "The site never reaches Medusa's code or database. Ask through server/shop.ts." },
+    ] },
+]
+"no-restricted-properties" = [
+    "error",
+    { property = "MEDUSA_URL", message = "Ask Medusa through server/shop.ts." },
+]
+"no-restricted-syntax" = [
+    "error",
+    { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
+    { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
+    { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
+    { selector = "JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.type='Identifier']", message = "Looks are Tailwind classes. Only a value that is known while running may stand here, as a custom property: '--progress'." },
+    { selector = "Literal[value='__Host-mino_customer']", message = "Only server/session.ts touches the cookie of a signed-in customer." },
+]
+"better-tailwindcss/no-conflicting-classes" = [
+    "error",
+    { entryPoint = "apps/web/src/app/globals.css" },
+]
+"better-tailwindcss/no-unknown-classes" = [
+    "error",
+    { entryPoint = "apps/web/src/app/globals.css" },
+]
+"nextjs/google-font-display" = "error"
+"nextjs/google-font-preconnect" = "error"
+"nextjs/inline-script-id" = "error"
+"nextjs/next-script-for-ga" = "error"
+"nextjs/no-assign-module-variable" = "error"
+"nextjs/no-async-client-component" = "error"
+"nextjs/no-before-interactive-script-outside-document" = "error"
+"nextjs/no-css-tags" = "error"
+"nextjs/no-document-import-in-page" = "error"
+"nextjs/no-duplicate-head" = "error"
+"nextjs/no-head-element" = "error"
+"nextjs/no-head-import-in-document" = "error"
+"nextjs/no-html-link-for-pages" = "error"
+"nextjs/no-img-element" = "error"
+"nextjs/no-page-custom-font" = "error"
+"nextjs/no-script-component-in-head" = "error"
+"nextjs/no-styled-jsx-in-document" = "error"
+"nextjs/no-sync-scripts" = "error"
+"nextjs/no-title-in-document-head" = "error"
+"nextjs/no-typos" = "error"
+"nextjs/no-unwanted-polyfillio" = "error"
+
+[[lint.overrides]]
+files = [
+    "apps/web/src/server/shop.ts",
+    "apps/web/src/proxy.ts",
+    "apps/web/src/environment.ts",
+]
+
+[lint.overrides.rules]
+"no-restricted-properties" = "off"
+
+[[lint.overrides]]
+files = [
+    "apps/web/src/server/**",
+    "apps/web/src/content/**",
+    "apps/web/src/app/internal/**",
+]
+
+[lint.overrides.rules]
+"no-restricted-imports" = [
+    "error",
+    { patterns = [
+        { regex = "^\\.\\.(?:/|$)", message = "Write ~/ for another folder of the site." },
+        { regex = "^(?:@medusajs/|pg$|pg/)", message = "The site never reaches Medusa's code or database. Ask through server/shop.ts." },
+    ] },
+]
+
+[[lint.overrides]]
+files = [
+    "apps/web/src/server/session.ts",
+    "apps/web/src/features/consent/**",
+]
+
+[lint.overrides.rules]
+"no-restricted-syntax" = [
+    "error",
+    { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
+    { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
+    { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
+    { selector = "JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.type='Identifier']", message = "Looks are Tailwind classes. Only a value that is known while running may stand here, as a custom property: '--progress'." },
+]
+
+[[lint.overrides]]
+files = ["apps/web/src/components/ui/**"]
+
+[lint.overrides.rules]
+"no-restricted-syntax" = [
+    "error",
+    { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
+    { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
+    { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
+    { selector = "Literal[value='__Host-mino_customer']", message = "Only server/session.ts touches the cookie of a signed-in customer." },
+]
+
+[[lint.overrides]]
+files = ["packages/{emails,print}/src/**/*.tsx"]
+
+[lint.overrides.rules]
+"better-tailwindcss/no-unknown-classes" = [
+    "error",
+    { entryPoint = "packages/theme/src/index.css" },
+]
+
+[[lint.overrides]]
+files = ["apps/medusa/src/**"]
+
+[lint.overrides.rules]
+"no-restricted-imports" = [
+    "error",
+    { patterns = [
+        { regex = "^(?:payload$|@payloadcms/|next$|next/)", message = "Medusa never reads Payload's database. Ask the site through its internal addresses." },
+    ] },
+]
+
+[[lint.overrides]]
+files = ["apps/medusa/src/admin/**"]
+
+[lint.overrides.rules]
+"no-restricted-properties" = [
+    "error",
+    { object = "toast", property = "error", message = "This message is red. Use toast.warning." },
+]
+"no-restricted-syntax" = [
+    "error",
+    { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
+    { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
+    { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
+    { selector = "JSXAttribute[name.name='variant'] > Literal[value='danger']", message = "This variant is red." },
+    { selector = "Property[key.name='variant'] > Literal[value='danger']", message = "This variant is red." },
+    { selector = "CallExpression[callee.name='prompt'] > ObjectExpression:not(:has(Property[key.name='variant']))", message = "Medusa's question is red unless it gets variant: 'confirmation'." },
+]
+
+[[lint.overrides]]
+files = ["apps/medusa/src/jobs/**"]
+excludeFiles = ["apps/medusa/src/jobs/worker-state.ts"]
+
+[lint.overrides.rules]
+"no-restricted-syntax" = [
+    "error",
+    { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
+    { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
+    { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
+    { selector = "Program:not(:has(CallExpression[callee.name='defineJob']))", message = "Make a job with defineJob." },
+    { selector = "Program:not(:has(ExportNamedDeclaration VariableDeclarator[id.name='config']))", message = "Export Medusa's config of this job." },
+]
+
+[[lint.overrides]]
+files = ["apps/medusa/src/subscribers/**"]
+
+[lint.overrides.rules]
+"no-restricted-syntax" = [
+    "error",
+    { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
+    { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
+    { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
+    { selector = "Program:not(:has(CallExpression[callee.name='listen']))", message = "Wrap a subscriber in listen()." },
+]
+
+[[lint.overrides]]
+files = [
+    "**/*.config.ts",
+    "lint/plugin.ts",
+    "tests/integration/prepare.ts",
+    "tests/load/**",
+    "apps/medusa/medusa-config.ts",
+    "apps/medusa/src/{jobs,links,loaders,migration-scripts,scripts,search,start-data,subscribers}/**",
+    "apps/medusa/src/modules/**/{index,service}.ts",
+    "apps/medusa/src/modules/**/{loaders,models}/**",
+    "apps/medusa/src/admin/routes/**/page.tsx",
+    "apps/medusa/src/admin/widgets/**",
+    "apps/medusa/src/admin/i18n/index.ts",
+    "apps/web/src/app/**",
+    "apps/web/src/content/start-data/**",
+]
+
+[lint.overrides.rules]
+"import/no-default-export" = "off"
+
+[[lint.overrides]]
+files = ["apps/medusa/medusa-config.ts"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-require-imports" = "off"
+"unicorn/prefer-module" = "off"
+
+[[lint.overrides]]
+files = ["{apps,packages}/*/src/**/*.{test,spec}.{ts,tsx}"]
+
+[lint.overrides.rules]
+"no-restricted-syntax" = [
+    "error",
+    { selector = "Program", message = "A test stands in tests/, under the same path as in src/." },
+]
+
+[[lint.overrides]]
+files = ["**/tests/**", "packages/theme/**", "lint/**", "infra/legal/**"]
+
+[lint.overrides.rules]
+"bun/no-restricted-text" = [
+    "error",
+    { patterns = [
+        { pattern = "[\\s\\S]+", message = "No comments. Names explain the code, and a reason goes in the report.", in = ["comments"] },
+    ] },
+]
+
+[[lint.overrides]]
+files = [
+    "apps/medusa/src/start-data/**",
+    "apps/web/src/content/start-data/**",
+    "infra/**",
+    "tests/**",
+]
+
+[lint.overrides.rules]
+"import/no-relative-packages" = "off"
+
+[[lint.overrides]]
+files = ["tests/e2e/**"]
+
+[lint.overrides.rules]
+"react/exhaustive-deps" = "off"
+"react/rules-of-hooks" = "off"

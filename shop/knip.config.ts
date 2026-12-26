@@ -1,0 +1,54 @@
+import type { KnipConfig } from 'knip';
+
+const CODE = '**/*.{ts,tsx}';
+
+const config: KnipConfig = {
+    ignoreBinaries: ['docker', 'k6'],
+    workspaces: {
+        '.': {
+            entry: [
+                'infra/**/{main,run,server,start,restart-watch}.ts',
+                'lint/plugin.ts',
+                'tests/load/*.{js,ts}',
+            ],
+            ignoreDependencies: [/^@medusajs\//],
+            project: ['*.ts', '{infra,lint,tests}/**/*.{js,ts,tsx}'],
+        },
+        'apps/medusa': {
+            entry: [
+                'medusa-config.ts',
+                'instrumentation.ts',
+                'src/admin/{routes/**/page,widgets/**/*,i18n/index}.{ts,tsx}',
+                'src/api/**/{route,middlewares}.ts',
+                'src/{jobs,links,migration-scripts,scripts,search,start-data,subscribers}/**/*.ts',
+                'src/modules/*/index.ts',
+                'src/modules/*/migrations/*.ts',
+                'src/workflows/hooks/**/*.ts',
+            ],
+            ignoreDependencies: [
+                '@medusajs/admin-sdk',
+                '@medusajs/cli',
+                '@medusajs/dashboard',
+            ],
+            project: [`{src,tests}/${CODE}`, '*.ts'],
+        },
+        'apps/render': {
+            entry: ['src/server.ts'],
+            project: `{src,tests}/${CODE}`,
+        },
+        'apps/web': {
+            entry: [
+                'src/blocks/*/config.ts',
+                'src/content/lists/make-lists.ts',
+                'src/content/{designs,globals,plugins,start-data}/*.ts',
+            ],
+            project: [`{src,tests}/${CODE}`, '*.ts'],
+        },
+        'packages/*': {
+            includeEntryExports: true,
+            project: `{scripts,src,tests}/${CODE}`,
+        },
+    },
+};
+
+export default config;
