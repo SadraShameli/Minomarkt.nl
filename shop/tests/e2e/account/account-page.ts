@@ -168,6 +168,9 @@ export class AccountPage {
     public async askOtherEmail(email: string, password: string): Promise<void> {
         await forgetMailTotal();
         await this.open('/account/bewerken/');
+        const main = this.page.getByRole('main');
+        await main.getByLabel('Voornaam').first().fill('Noor');
+        await main.getByLabel('Achternaam').first().fill('Voorbeeld');
         await this.email.fill(email);
         await this.page
             .getByLabel('Huidig wachtwoord', { exact: false })
