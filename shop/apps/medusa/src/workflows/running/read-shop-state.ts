@@ -4,6 +4,10 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { ALERT_MAILS } from '@minomarkt/emails/lib/alerts';
 import { calculateAmounts, readPointsRules } from '@minomarkt/money';
+import {
+    readMemoryShares,
+    readRedisMemory,
+} from '@minomarkt/observing/memory';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
@@ -39,7 +43,7 @@ import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
 import type { TelegramService } from '../../modules/telegram/service.ts';
 import { readMenu } from '../menu/read-menu.ts';
 import { SubjectType, subjectText } from '../messages/person-message.ts';
-import { readBackupState } from './read-backup-state.ts';
+import { askMonitor, readBackupState } from './read-backup-state.ts';
 
 const LONGEST_ANSWER_MS = 5000;
 const KEEP_MOLLIE_MS = 60_000;
@@ -48,7 +52,10 @@ const MINUTES_TO_SEND = 10;
 const MINUTES_TO_PRINT = 10;
 const MINUTES_WITHOUT_GOOD_TURN = 15;
 const FAILING_ATTEMPTS = 3;
+export const REDIS_MEMORY_BYTES = 512 * 1024 ** 2;
+
 const FULLEST_DISK = 0.8;
+const FULLEST_MEMORY = 0.9;
 const PIECES = 3;
 
 const UNSENT_STATES: readonly MessageState[] = [
@@ -60,6 +67,15 @@ const WAITING_PRINTS: readonly JobState[] = [
     JobState.Claimed,
     JobState.Submitting,
 ];
+
+const ONLY_ON_A_SERVER: readonly ShopPart[] = [
+    ShopPart.Copies,
+    ShopPart.Memory,
+];
+
+const MemoryOfPostgres = z.tuple([
+    z.object({ share: z.coerce.number().nullable() }),
+]);
 
 const MovedOrder = z.object({ old_id: z.union([z.string(), z.number()]) });
 
@@ -266,6 +282,20 @@ async function isDiskGood(): Promise<boolean> {
     return 1 - bavail / blocks < FULLEST_DISK;
 }
 
+async function isMemoryGood(): Promise<boolean> {
+    const [programs, redisBytes, postgres] = await Promise.all([
+        withRedis(readMemoryShares),
+        withRedis(readRedisMemory),
+        askMonitor(
+            (database) => database`SELECT monitor.memory_share() AS share`,
+        ),
+    ]);
+    const [{ share }] = MemoryOfPostgres.parse(postgres);
+    return [...programs, redisBytes / REDIS_MEMORY_BYTES, share ?? 0].every(
+        (used) => used < FULLEST_MEMORY,
+    );
+}
+
 async function withinTime(work: Promise<boolean>): Promise<boolean> {
     const { promise, reject } = Promise.withResolvers<never>();
     const timer = setTimeout(
@@ -285,6 +315,7 @@ function checksOf(menu: Promise<Menu>): Readonly<Record<ShopPart, Check>> {
         [ShopPart.Database]: isDatabaseGood,
         [ShopPart.Disk]: isDiskGood,
         [ShopPart.Jobs]: areJobsGood,
+        [ShopPart.Memory]: isMemoryGood,
         [ShopPart.Menu]: async () => isMenuGood(await menu),
         [ShopPart.Messages]: areMessagesSent,
         [ShopPart.Mollie]: isMollieGood,
@@ -297,7 +328,7 @@ function checksOf(menu: Promise<Menu>): Readonly<Record<ShopPart, Check>> {
 }
 
 function hasPart(part: ShopPart): boolean {
-    return part !== ShopPart.Copies || readMode() !== ShopMode.Local;
+    return !ONLY_ON_A_SERVER.includes(part) || readMode() !== ShopMode.Local;
 }
 
 export async function readShopState(

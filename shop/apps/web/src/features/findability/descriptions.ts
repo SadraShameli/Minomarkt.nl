@@ -5,9 +5,9 @@ import type {
 } from '@minomarkt/shared/shapes/catalogue';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 
-import { SHOP_NAME } from './structured-data/shop-facts';
 import { lengthOf } from './titles';
 
 export const LONGEST_DESCRIPTION = 160;

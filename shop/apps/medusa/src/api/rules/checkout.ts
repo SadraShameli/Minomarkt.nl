@@ -17,8 +17,26 @@ export const checkout: PartRules = {
             role: Access.Site,
         },
         {
+            address: '/store/shop/cart/:id/details',
+            limit: [LimitName.AjaxCart],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/cart/:id/place',
+            limit: [LimitName.CheckoutSubmit],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
             address: '/store/shop/orders/:id',
             method: Method.Get,
+            role: Access.Site,
+        },
+        {
+            address: '/store/shop/orders/:id/withdraw',
+            limit: [LimitName.SiteForm],
+            method: Method.Post,
             role: Access.Site,
         },
     ],

@@ -1,0 +1,538 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { PAY_METHOD_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
+import { timeOf } from '@minomarkt/shared/dates';
+import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
+import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
+import {
+    AmountPart,
+    type OrderSource,
+    OrderState,
+} from '@minomarkt/shared/values/order';
+
+import {
+    comparisonBlock,
+    type EarlierPeriod,
+    earlierPeriods,
+    type EarlierSold,
+    sameTimeTitle,
+} from './compare.ts';
+import { addMoney, type OrderWithMoney } from './money-facts.ts';
+import {
+    type OrderQuestion,
+    OtherWay,
+    readReportOrders,
+    ReportDate,
+    type WayPaid,
+} from './order-facts.ts';
+import {
+    daysOf,
+    lengthOf,
+    type Period,
+    PeriodChoice,
+    periodOf,
+    type PeriodQuestion,
+} from './period.ts';
+import {
+    barsBlock,
+    buildReport,
+    cents,
+    count,
+    DateName,
+    day,
+    figure,
+    figuresBlock,
+    ORDER_CONTENTS,
+    shortDayText,
+    tableBlock,
+    text,
+    textBlock,
+} from './view.ts';
+
+const HOURS_IN_DAY = 24;
+const MOST_DAY_ROWS = 92;
+const LETTERS_OF_MONTH = 7;
+
+const WAITING: readonly OrderState[] = [
+    OrderState.Received,
+    OrderState.Preparing,
+];
+
+export const OPEN_STATES: readonly OrderState[] = [
+    ...WAITING,
+    OrderState.Ready,
+];
+
+const WAY_NAMES: Readonly<Record<WayPaid, string>> = {
+    ...PAY_METHOD_NAMES,
+    [OtherWay.Cash]: 'Betalen bij afhalen',
+    [OtherWay.Other]: 'Andere betaalmethode',
+};
+
+const PERIOD_WORDS: Readonly<Record<PeriodChoice, string>> = {
+    [PeriodChoice.Today]: 'voor vandaag',
+    [PeriodChoice.Days7]: 'in de laatste 7 dagen',
+    [PeriodChoice.Days30]: 'in de laatste 30 dagen',
+    [PeriodChoice.Total]: 'in de bestelgeschiedenis',
+    [PeriodChoice.Own]: 'in deze periode',
+};
+
+export interface FiguresOptions {
+    readonly compared?: boolean;
+    readonly now?: Date;
+}
+
+export interface Sold {
+    readonly orders: number;
+    readonly valueCents: number;
+}
+
+export interface Outcome {
+    readonly cancelled: number;
+    readonly cancelRequested: number;
+    readonly notPickedUp: number;
+    readonly notReadyTooLate: number;
+    readonly pickedUp: number;
+    readonly preparing: number;
+    readonly ready: number;
+    readonly readyTooLate: number;
+    readonly received: number;
+}
+
+export interface StaffFigures extends Sold {
+    readonly averageCents: number;
+    readonly cashCents: number;
+    readonly chargedBackCents: number;
+    readonly days: ReadonlyMap<Day, Sold>;
+    readonly dishes: readonly (readonly [name: string, pieces: number])[];
+    readonly firstTime: ClockTime | null;
+    readonly hours: readonly (readonly [hour: string, orders: number])[];
+    readonly lastTime: ClockTime | null;
+    readonly notes: number;
+    readonly openCashCents: number;
+    readonly openCents: number;
+    readonly openOrders: number;
+    readonly origins: readonly (readonly [OrderSource, number])[];
+    readonly outcome: Outcome;
+    readonly paidCents: number;
+    readonly refundedCents: number;
+    readonly totalOrders: number;
+    readonly ways: readonly (readonly [WayPaid, Sold])[];
+    readonly withoutTime: number;
+}
+
+function sum<Item>(
+    items: readonly Item[],
+    amountOf: (item: Item) => number,
+): number {
+    return items.reduce((total, item) => total + amountOf(item), 0);
+}
+
+function sold(orders: readonly OrderWithMoney[]): Sold {
+    return {
+        orders: orders.length,
+        valueCents: sum(orders, ({ facts }) => facts.valueCents),
+    };
+}
+
+export function countsAsOrder({ facts, record }: OrderWithMoney): boolean {
+    return record.state !== OrderState.Cancelled && !facts.isRefunded;
+}
+
+function hourText(startsAt: Date): string {
+    const hour = Number(timeOf(startsAt).split(':')[0]);
+    const clock = (value: number): string =>
+        `${String(value % HOURS_IN_DAY).padStart(2, '0')}:00`;
+    return `${clock(hour)} tot ${clock(hour + 1)}`;
+}
+
+function busiestHours(
+    orders: readonly OrderWithMoney[],
+): StaffFigures['hours'] {
+    const perHour = Map.groupBy(
+        orders.flatMap(({ pickup }) => pickup ?? []),
+        ({ startsAt }) => hourText(startsAt),
+    );
+    return [...perHour]
+        .map(([hour, own]) => [hour, own.length] as const)
+        .toSorted(
+            ([hour, number], [otherHour, other]) =>
+                other - number || hour.localeCompare(otherHour),
+        );
+}
+
+function dishesOf(orders: readonly OrderWithMoney[]): StaffFigures['dishes'] {
+    const pieces = new Map<string, number>();
+    for (const { money } of orders) {
+        for (const { amount, name, part } of money.lines) {
+            if (part === AmountPart.Goods && amount > 0) {
+                pieces.set(name, (pieces.get(name) ?? 0) + amount);
+            }
+        }
+    }
+    return [...pieces].toSorted(
+        ([name, number], [otherName, other]) =>
+            other - number || name.localeCompare(otherName, 'nl'),
+    );
+}
+
+function outcomeOf(orders: readonly OrderWithMoney[], now: Date): Outcome {
+    const inState = (...states: readonly OrderState[]): OrderWithMoney[] =>
+        orders.filter(({ record }) => states.includes(record.state));
+    const isLate = ({ pickup }: OrderWithMoney): boolean =>
+        pickup !== null && pickup.endsAt < now;
+    const ready = inState(OrderState.Ready);
+    const readyTooLate = ready.filter(isLate).length;
+    return {
+        cancelled: inState(OrderState.Cancelled).length,
+        cancelRequested: inState(OrderState.CancelRequested).length,
+        notPickedUp: inState(OrderState.NotPickedUp).length,
+        notReadyTooLate: inState(...WAITING).filter(isLate).length,
+        pickedUp: inState(OrderState.PickedUp).length,
+        preparing: inState(OrderState.Preparing).length,
+        ready: ready.length - readyTooLate,
+        readyTooLate,
+        received: inState(OrderState.Received).length,
+    };
+}
+
+export function addUpFigures(
+    orders: readonly OrderWithMoney[],
+    now: Date,
+): StaffFigures {
+    const counting = orders.filter(countsAsOrder);
+    const total = sold(counting);
+    const times = counting
+        .flatMap(({ pickup }) => (pickup ? timeOf(pickup.startsAt) : []))
+        .toSorted();
+    const perDay = Map.groupBy(
+        counting.filter(({ pickup }) => pickup !== null),
+        ({ pickup }) => pickup?.day ?? '',
+    );
+    const perOrigin = Map.groupBy(counting, ({ origin }) => origin);
+    const perWay = Map.groupBy(counting, ({ facts }) => facts.way);
+    return {
+        ...total,
+        averageCents:
+            total.orders === 0
+                ? 0
+                : Math.round(total.valueCents / total.orders),
+        cashCents: sum(orders, ({ facts }) => facts.cashCents),
+        chargedBackCents: sum(orders, ({ facts }) => facts.chargedBackCents),
+        days: new Map([...perDay].map(([key, own]) => [key, sold(own)])),
+        dishes: dishesOf(counting),
+        firstTime: times[0] ?? null,
+        hours: busiestHours(counting),
+        lastTime: times.at(-1) ?? null,
+        notes: orders.filter(({ hasNote }) => hasNote).length,
+        openCashCents: sum(
+            orders.filter(({ facts }) => facts.way === OtherWay.Cash),
+            ({ facts }) => facts.openCents,
+        ),
+        openCents: sum(orders, ({ facts }) => facts.openCents),
+        openOrders: orders.filter(({ record }) =>
+            OPEN_STATES.includes(record.state),
+        ).length,
+        origins: [...perOrigin]
+            .map(([origin, own]) => [origin, own.length] as const)
+            .toSorted(
+                ([origin, number], [otherOrigin, other]) =>
+                    other - number ||
+                    SOURCE_NAMES[origin].localeCompare(
+                        SOURCE_NAMES[otherOrigin],
+                        'nl',
+                    ),
+            ),
+        outcome: outcomeOf(orders, now),
+        paidCents: sum(orders, ({ facts }) => facts.paidCents),
+        refundedCents: sum(orders, ({ facts }) => facts.refundedCents),
+        totalOrders: orders.length,
+        ways: [...perWay]
+            .map(([way, own]) => [way, sold(own)] as const)
+            .toSorted(
+                ([way, own], [otherWay, other]) =>
+                    other.valueCents - own.valueCents ||
+                    WAY_NAMES[way].localeCompare(WAY_NAMES[otherWay], 'nl'),
+            ),
+        withoutTime: orders.filter(({ pickup }) => pickup === null).length,
+    };
+}
+
+export async function readOrdersWithMoney(
+    scope: MedusaContainer,
+    question: OrderQuestion,
+): Promise<OrderWithMoney[]> {
+    const orders: OrderWithMoney[] = [];
+    for await (const turn of readReportOrders(scope, question)) {
+        orders.push(...(await addMoney(scope, turn)));
+    }
+    return orders;
+}
+
+export async function readFigures(
+    scope: MedusaContainer,
+    period: Period | null,
+    now: Date,
+    placedBefore: Date | null = null,
+): Promise<StaffFigures> {
+    const orders = await readOrdersWithMoney(scope, {
+        date: ReportDate.PickupDay,
+        period,
+        placedBefore,
+    });
+    return addUpFigures(orders, now);
+}
+
+export async function readComparison(
+    scope: MedusaContainer,
+    title: string,
+    current: Sold,
+    earlier: readonly EarlierPeriod[],
+    now: Date,
+): Promise<ReportBlock[]> {
+    const sold: EarlierSold[] = [];
+    for (const { label, period, placedBefore } of earlier) {
+        const figures = await readFigures(scope, period, now, placedBefore);
+        sold.push({ label, sold: figures });
+    }
+    return sold.length === 0 ? [] : [comparisonBlock(title, current, sold)];
+}
+
+export function salesBlock(figures: StaffFigures): ReportBlock {
+    return figuresBlock('Verkoop', [
+        figure('Bestelwaarde', cents(figures.valueCents)),
+        figure('Bestellingen', count(figures.orders)),
+        figure('Totaal, ook geannuleerd', count(figures.totalOrders)),
+        figure('Gemiddeld per bestelling', cents(figures.averageCents)),
+        figure('Betaald', cents(figures.paidCents)),
+        figure('Terugbetaald', cents(figures.refundedCents)),
+        ...(figures.chargedBackCents === 0
+            ? []
+            : [
+                  figure(
+                      'Teruggehaald door de bank',
+                      cents(figures.chargedBackCents),
+                  ),
+              ]),
+        figure('Nog te ontvangen', cents(figures.openCents)),
+        ...(figures.withoutTime === 0
+            ? []
+            : [
+                  figure(
+                      'Bestellingen zonder afhaaltijd',
+                      count(figures.withoutTime),
+                  ),
+              ]),
+    ]);
+}
+
+export function outcomeBlock({ outcome }: StaffFigures): ReportBlock {
+    return figuresBlock('Afhandeling', [
+        figure('Nieuw', count(outcome.received)),
+        figure('In voorbereiding', count(outcome.preparing)),
+        figure('Klaar voor afhalen', count(outcome.ready)),
+        figure('Klaar, afhaaltijd voorbij', count(outcome.readyTooLate)),
+        figure(
+            'Nog niet klaar, afhaaltijd voorbij',
+            count(outcome.notReadyTooLate),
+        ),
+        figure('Opgehaald', count(outcome.pickedUp)),
+        figure('Niet opgehaald', count(outcome.notPickedUp)),
+        ...(outcome.cancelRequested === 0
+            ? []
+            : [
+                  figure(
+                      'Annulering aangevraagd',
+                      count(outcome.cancelRequested),
+                  ),
+              ]),
+        figure('Geannuleerd', count(outcome.cancelled)),
+    ]);
+}
+
+export function hoursBlock(
+    { hours }: StaffFigures,
+    most: number = hours.length,
+): ReportBlock {
+    return barsBlock(
+        'Drukste uren',
+        hours
+            .slice(0, most)
+            .map(([label, orders]) => ({ label, value: count(orders) })),
+    );
+}
+
+export function dishesBlock(
+    { dishes }: StaffFigures,
+    most: number = dishes.length,
+): ReportBlock {
+    return tableBlock(
+        'Meest bestelde gerechten',
+        ['Gerecht', 'Aantal'],
+        dishes
+            .slice(0, most)
+            .map(([name, pieces]) => [text(name), count(pieces)]),
+    );
+}
+
+export function waysBlock({ ways }: StaffFigures): ReportBlock {
+    return tableBlock(
+        'Bestelwaarde per betaalmethode',
+        ['Betaalmethode', 'Bestellingen', 'Bestelwaarde'],
+        ways.map(([way, { orders, valueCents }]) => [
+            text(WAY_NAMES[way]),
+            count(orders),
+            cents(valueCents),
+        ]),
+    );
+}
+
+export function originsBlock({ origins }: StaffFigures): ReportBlock {
+    return tableBlock(
+        'Herkomst',
+        ['Waar vandaan', 'Bestellingen'],
+        origins.map(([origin, orders]) => [
+            text(SOURCE_NAMES[origin]),
+            count(orders),
+        ]),
+    );
+}
+
+function timesBlock({
+    firstTime,
+    lastTime,
+    notes,
+}: StaffFigures): ReportBlock {
+    return figuresBlock('Afhalen', [
+        figure(
+            'Eerste afhaaltijd',
+            firstTime === null ? null : text(firstTime),
+        ),
+        figure('Laatste afhaaltijd', lastTime === null ? null : text(lastTime)),
+        figure('Met een opmerking', count(notes)),
+    ]);
+}
+
+export function cashBlock(
+    title: string,
+    { cashCents, openCashCents }: StaffFigures,
+): ReportBlock {
+    return figuresBlock(title, [
+        figure(
+            'Contant ontvangen, na terugbetalingen',
+            cents(cashCents),
+        ),
+        figure('Nog contant te ontvangen', cents(openCashCents)),
+    ]);
+}
+
+function shownDays(
+    { days }: StaffFigures,
+    period: Period | null,
+): Period | null {
+    if (period !== null) {
+        return period;
+    }
+    const known = [...days.keys()].toSorted();
+    const [from] = known;
+    const to = known.at(-1);
+    return from === undefined || to === undefined ? null : { from, to };
+}
+
+function daysBlock(
+    figures: StaffFigures,
+    period: Period | null,
+): ReportBlock[] {
+    const shown = shownDays(figures, period);
+    if (shown === null || lengthOf(shown) === 1) {
+        return [];
+    }
+    const none: Sold = { orders: 0, valueCents: 0 };
+    const all = daysOf(shown).map(
+        (key) => [key, figures.days.get(key) ?? none] as const,
+    );
+    if (all.length <= MOST_DAY_ROWS) {
+        return [
+            tableBlock(
+                'Per dag',
+                ['Afhaaldag', 'Bestellingen', 'Bestelwaarde'],
+                all.map(([key, { orders, valueCents }]) => [
+                    day(key),
+                    count(orders),
+                    cents(valueCents),
+                ]),
+            ),
+        ];
+    }
+    const months = Map.groupBy(all, ([key]) => key.slice(0, LETTERS_OF_MONTH));
+    return [
+        tableBlock(
+            'Per maand',
+            ['Maand', 'Bestellingen', 'Bestelwaarde'],
+            [...months].map(([month, own]) => [
+                text(shortDayText(`${month}-01`).replace(/^\d+ /, '')),
+                count(sum(own, ([, { orders }]) => orders)),
+                cents(sum(own, ([, { valueCents }]) => valueCents)),
+            ]),
+        ),
+    ];
+}
+
+function blocksOf(
+    figures: StaffFigures,
+    period: Period | null,
+    comparison: readonly ReportBlock[],
+): ReportBlock[] {
+    return [
+        salesBlock(figures),
+        ...comparison,
+        cashBlock('Contant', figures),
+        outcomeBlock(figures),
+        timesBlock(figures),
+        hoursBlock(figures),
+        dishesBlock(figures),
+        ...daysBlock(figures, period),
+        waysBlock(figures),
+        originsBlock(figures),
+    ];
+}
+
+function compare(
+    scope: MedusaContainer,
+    { choice }: PeriodQuestion,
+    figures: StaffFigures,
+    now: Date,
+    period: Period | null,
+): Promise<ReportBlock[]> {
+    return readComparison(
+        scope,
+        choice === PeriodChoice.Today ? sameTimeTitle(now) : 'Vergelijking',
+        figures,
+        earlierPeriods(choice, period, now),
+        now,
+    );
+}
+
+export async function readStaffFigures(
+    scope: MedusaContainer,
+    question: PeriodQuestion,
+    { compared = true, now = new Date() }: FiguresOptions = {},
+): Promise<ReportView> {
+    const period = periodOf(question, now);
+    const figures = await readFigures(scope, period, now);
+    const isEmpty = figures.totalOrders === 0;
+    const nothing = `Er zijn geen bestellingen ${PERIOD_WORDS[question.choice]}.`;
+    const comparison =
+        isEmpty || !compared
+            ? []
+            : await compare(scope, question, figures, now, period);
+    return buildReport({
+        blocks: isEmpty
+            ? [textBlock('Verkoop', nothing)]
+            : blocksOf(figures, period, comparison),
+        contents: ORDER_CONTENTS,
+        date: DateName.PickupDay,
+        madeAt: now,
+        period,
+        title: 'Verkoopcijfers',
+    });
+}

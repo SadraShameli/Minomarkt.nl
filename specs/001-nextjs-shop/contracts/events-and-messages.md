@@ -88,8 +88,8 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | Sender | Lettermint for all shop mail, with its own key against double sending; answers go to the shop's mailbox. Bird for SMS, called directly. Brevo only for the newsletter |
 | Trying again | After 1, 5, 30 and 120 minutes and 12 hours. Then it shows under "Status" and gives one alert. **An SMS without an answer is not tried again after 3 hours**, because Bird keeps a key that long. An SMS that fails gives the alert "call the customer" at once |
 | Not useful any more | A message about a state the order has left is not sent (`order_ready` after pickup, `order_reminder` after the time). Its row becomes `not_needed` |
-| Values | Stored encrypted on the row until it is sent, then emptied. A sign-in link cannot be made again from its hash |
-| Refused addresses | Lettermint's messages about addresses that do not exist or complaints fill `blocked_address` |
+| Values | Stored encrypted on the row until it is sent, then emptied. A sign-in link cannot be made again from its hash. Two exceptions: a message that failed keeps them until the 90 days are over, so it can be tried again, and a mail that has an SMS for people without an address keeps the values of that SMS for one hour, because Lettermint may still report that it skipped the address |
+| Refused addresses | Lettermint's messages about addresses that do not exist or complaints fill `blocked_address`. The number of each report is kept in `job_run` with the job `mail-events`, so a report that comes twice counts once |
 | Mails WordPress and plugins sent | The ones that are about WordPress itself (updates, app, reports) end with WordPress. Every other one is built. Which were on was read from the live shop on 26 December 2026 and stands in [inventory.md](../inventory.md), "Live values"; each starts as it is today |
 
 ### Every message

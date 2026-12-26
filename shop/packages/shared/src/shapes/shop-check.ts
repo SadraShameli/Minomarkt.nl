@@ -5,6 +5,7 @@ export const ShopPart = {
     Database: 'database',
     Disk: 'disk',
     Jobs: 'jobs',
+    Memory: 'memory',
     Menu: 'menu',
     Messages: 'messages',
     Mollie: 'mollie',

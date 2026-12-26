@@ -10,18 +10,14 @@ import { Alert, AlertContent } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { FieldGroup } from '~/components/ui/field';
-import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
 import { Spinner } from '~/components/ui/spinner';
 
-import { FORM_FIELD, TRAP_FIELD } from './field-names';
+import { HiddenFields, StartWithoutScripts } from './hidden-parts';
 import { RequestField } from './request-field';
 import { RequestThanks } from './request-thanks';
 import { SpamCheck } from './spam-check';
 import { Outcome, type RequestEntry, SEND_TEXTS } from './texts';
 import { useRequestForm } from './use-request-form';
-
-const START_ADDRESS = '/api/requests/start';
 
 interface RequestFormProps {
     readonly form: Exclude<FormKind, typeof FormKind.Newsletter>;
@@ -73,24 +69,7 @@ export function RequestForm({
                     void submit(event);
                 }}
             >
-                <input name={FORM_FIELD} type="hidden" value={form} />
-                <div
-                    aria-hidden
-                    className="absolute -left-[10000px] size-px overflow-hidden"
-                >
-                    <Label htmlFor={`${id}-trap`}>Laat dit veld leeg</Label>
-                    <Input
-                        autoComplete="off"
-                        data-1p-ignore
-                        data-bwignore="true"
-                        data-form-type="other"
-                        data-lpignore="true"
-                        id={`${id}-trap`}
-                        name={TRAP_FIELD}
-                        ref={trap}
-                        tabIndex={-1}
-                    />
-                </div>
+                <HiddenFields form={form} trap={trap} />
                 <FieldGroup>
                     {outcome?.kind === Outcome.Refused && (
                         <Alert
@@ -150,15 +129,7 @@ export function RequestForm({
                 </FieldGroup>
             </form>
             <SpamCheck ref={spamCheck} />
-            <noscript>
-                <img
-                    alt=""
-                    className="sr-only"
-                    height="1"
-                    src={START_ADDRESS}
-                    width="1"
-                />
-            </noscript>
+            <StartWithoutScripts />
         </RequestCard>
     );
 }

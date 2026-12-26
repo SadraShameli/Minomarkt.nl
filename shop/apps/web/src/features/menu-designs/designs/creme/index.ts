@@ -6,4 +6,5 @@ export const creme: Design = {
     key: DesignKey.Creme,
     purpose: DesignPurpose.Tv,
     screens: () => [{ content: null, key: 'speciale-pizzas', title: '' }],
+    sizeWord: 'size_tv',
 };
