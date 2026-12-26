@@ -1,0 +1,89 @@
+import 'server-only';
+
+import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+
+import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { ArrowLink } from '~/components/page/arrow-link';
+import { cn } from '~/lib/utils';
+import { readSettings } from '~/server/shop';
+
+import { MapCanvas } from './map-canvas';
+
+const ROUTE_ADDRESS = 'https://google.com/maps/dir/';
+const SHOP_NAME = 'Mino Grill & Toast';
+const USUAL_ZOOM = 17;
+
+type Props = {
+    readonly className?: string;
+    readonly waitsForScroll?: boolean;
+    readonly zoom?: number;
+};
+
+export function routeAddress({
+    googleMapsPlaceId,
+    googleMapsPlaceName,
+}: Pick<
+    SiteSettings['keys'],
+    'googleMapsPlaceId' | 'googleMapsPlaceName'
+>): string {
+    const address = new URL(ROUTE_ADDRESS);
+    address.searchParams.set('api', '1');
+    if (googleMapsPlaceName !== '') {
+        address.searchParams.set('destination', googleMapsPlaceName);
+    }
+    if (googleMapsPlaceId !== '') {
+        address.searchParams.set('destination_place_id', googleMapsPlaceId);
+    }
+    return address.href;
+}
+
+export async function ShopMap({
+    className,
+    waitsForScroll = false,
+    zoom = USUAL_ZOOM,
+}: Props) {
+    const settings = await readSettings();
+    if (isProblem(settings)) {
+        return null;
+    }
+    const { company, keys } = settings;
+    const { latitude, longitude } = company.address;
+
+    return (
+        <Enter
+            className={cn(
+                'relative h-64.5 overflow-hidden rounded-corner-36 bg-white text-primary-950 desktop:h-140 narrow:h-95 large-text:h-115',
+                className,
+            )}
+            effect={EntranceEffect.Map}
+        >
+            <MapCanvas
+                apiKey={
+                    mayLeave(OutsideService.Google) ? keys.googleMapsKey : ''
+                }
+                coordinates={
+                    latitude === null || longitude === null
+                        ? null
+                        : { lat: latitude, lng: longitude }
+                }
+                name={SHOP_NAME}
+                placeId={keys.googleMapsPlaceId}
+                waitsForScroll={waitsForScroll}
+                zoom={zoom}
+            />
+            <ArrowLink
+                className="absolute bottom-6 left-4 h-size-48 min-h-0 rounded-pill bg-white pr-space-18 pl-space-20 text-18 shadow-float transition-colors hover:bg-primary-100 [&_.link-line]:bg-none"
+                data-map-route=""
+                link={{
+                    opensNewTab: true,
+                    title: 'Routebeschrijving',
+                    url: routeAddress(keys),
+                }}
+            />
+        </Enter>
+    );
+}
