@@ -28,6 +28,7 @@ function makeProduct(
     return {
         id,
         title: id,
+        updated_at: LONG_AGO,
         subtitle: null,
         description: null,
         handle: id,
@@ -101,6 +102,7 @@ const NOTHING: StoredCatalogue = {
     stock: new Map(),
     terms: [],
     vatClasses: new Map(),
+    versionMoments: new Map(),
 };
 
 const ONE_DISH: StoredCatalogue = {
@@ -400,5 +402,129 @@ describe('a package', () => {
             available: false,
             priceCents: null,
         });
+    });
+});
+
+describe('the last change', () => {
+    const YESTERDAY = new Date('2027-02-28T12:00:00.000Z');
+    const TOMORROW = new Date('2027-03-02T12:00:00.000Z');
+    const later = { ...ROW, updated_at: YESTERDAY };
+    const priceRow = {
+        created_at: LONG_AGO,
+        offer_cents: 800,
+        price_cents: 1000,
+        valid_from: LONG_AGO,
+        valid_to: null,
+    };
+    const term = {
+        ...later,
+        id: 'cheese',
+        kind: TermKind.Ingredient,
+        name: 'Kaas',
+        address: 'kaas',
+        description: null,
+        drawing: null,
+        position: 0,
+        reported_address: null,
+        old_id: null,
+    };
+    const link = {
+        ...ROW,
+        group_id: 'sauce',
+        id: 'pizza-sauce',
+        position: 0,
+        product_id: 'pizza',
+    };
+
+    it('is that of the product when nothing else changed', () => {
+        expect(readOne({})?.updatedAt).toBe(LONG_AGO.toISOString());
+    });
+
+    it.each<[string, object]>([
+        [
+            'a saved version',
+            { versionMoments: new Map([['pizza', [YESTERDAY]]]) },
+        ],
+        [
+            'an offer that began',
+            {
+                priceRows: new Map([
+                    ['pizza-variant', [{ ...priceRow, valid_from: YESTERDAY }]],
+                ]),
+            },
+        ],
+        [
+            'an offer that ended',
+            {
+                priceRows: new Map([
+                    ['pizza-variant', [{ ...priceRow, valid_to: YESTERDAY }]],
+                ]),
+            },
+        ],
+        [
+            'a term',
+            {
+                dishes: [
+                    makeProduct('pizza', { dish_terms: [{ id: 'cheese' }] }),
+                ],
+                terms: [term],
+            },
+        ],
+        [
+            'a choice of its group',
+            {
+                choices: [{ ...later, group_id: 'sauce', id: 'garlic' }],
+                dishGroups: [link],
+            },
+        ],
+    ])('is that of %s', (_, stored) => {
+        expect(readOne(stored)?.updatedAt).toBe(YESTERDAY.toISOString());
+    });
+
+    it('leaves out what is still to come, and the sales rank', () => {
+        const dish = readOne({
+            details: [
+                { ...makeDetails('pizza'), sales_rank: 1, updated_at: NOW },
+            ],
+            priceRows: new Map([
+                [
+                    'pizza-variant',
+                    [
+                        { ...priceRow, valid_to: TOMORROW },
+                        { ...priceRow, valid_from: TOMORROW },
+                    ],
+                ],
+            ]),
+        });
+        expect(dish?.updatedAt).toBe(LONG_AGO.toISOString());
+    });
+
+    it('counts for the category of the dish', () => {
+        const category = {
+            description: null,
+            handle: 'pizzas',
+            id: 'pizzas',
+            metadata: null,
+            name: 'Pizza’s',
+            rank: 0,
+            updated_at: LONG_AGO,
+        };
+        const { categories } = assembleCatalogue(
+            {
+                ...ONE_DISH,
+                categories: [category, { ...category, id: 'empty' }],
+                dishes: [
+                    makeProduct('pizza', {
+                        categories: [{ id: 'pizzas' }],
+                        updated_at: YESTERDAY,
+                    }),
+                ],
+            },
+            NOW,
+        );
+        expect(categories.map(({ updatedAt }) => updatedAt)).toEqual([
+            YESTERDAY.toISOString(),
+            LONG_AGO.toISOString(),
+        ]);
     });
 });
