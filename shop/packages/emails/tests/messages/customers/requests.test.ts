@@ -32,14 +32,14 @@ describe('mails about forms, privacy and stock', () => {
         expect(text.replaceAll(/\s+/g, ' ')).toContain(words);
     });
 
-    it('lets a guest stop and a customer change the stock alerts', async () => {
-        const kind = MessageKind.StockAlertConfirmed;
-        const guest = await writtenMail(kind, 'Zonder account');
-        const customer = await writtenMail(kind, 'Met account');
-        expect(guest.text).toContain('Meld je af');
-        expect(customer.text).toContain('Pas je meldingen aan');
-        expect(customer.text).not.toContain('Meld je af');
-    });
+    it.each([MessageKind.StockAlertConfirmed, MessageKind.StockAlertBack])(
+        '%s lets everybody stop the stock alert',
+        async (kind) => {
+            const { text } = await writtenMail(kind);
+            expect(text).toContain('Meld je af');
+            expect(text).not.toContain('Pas je meldingen aan');
+        },
+    );
 
     it('tells the shop when a request is doubtful', async () => {
         const doubtful = await writtenMail(MessageKind.ShopFormDoubtful);

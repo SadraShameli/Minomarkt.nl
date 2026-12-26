@@ -31,15 +31,18 @@ import {
     readOrderToChange,
 } from './order-to-change.ts';
 import {
+    keyOfOrder,
     type OrderChange,
     type OrderPlan,
     planChange,
     type SaleForChange,
     withOwnStock,
 } from './plan-change.ts';
+import { refuseAsChanged } from './refuse-as-changed.ts';
 
 export type PreviewChangeInput = OrderChange &
-    Pick<ChangeOrderInput, 'actor'>;
+    Pick<ChangeOrderInput, 'actor'> &
+    Partial<Pick<ChangeOrderInput, 'previewKey'>>;
 
 const CHANGEABLE: readonly OrderState[] = [
     OrderState.WaitingForPayment,
@@ -143,6 +146,7 @@ async function readSaleForChange(
 export async function readChange(
     scope: MedusaContainer,
     change: OrderChange,
+    previewKey?: string,
 ): Promise<{ readonly order: OrderToChange; readonly plan: OrderPlan }> {
     const { orderId } = change;
     const record = await readOrderRecord(scope, orderId);
@@ -150,6 +154,12 @@ export async function readChange(
         return refuseState(scope, record);
     }
     const order = await readOrderToChange(scope, orderId);
+    if (
+        previewKey !== undefined &&
+        !previewKey.startsWith(keyOfOrder(order))
+    ) {
+        return refuseAsChanged(scope, orderId);
+    }
     const facts = await readSaleForChange(scope, order, change);
     try {
         return { order, plan: planChange(order, facts, change) };
@@ -171,11 +181,11 @@ export async function readChange(
 
 export async function previewChange(
     scope: MedusaContainer,
-    { actor, ...change }: PreviewChangeInput,
+    { actor, previewKey, ...change }: PreviewChangeInput,
 ): Promise<ChangePreview> {
     if (actor.kind !== ActorKind.Staff || actor.role !== Role.Owner) {
         throwProblem(ProblemCode.NotAllowed, {});
     }
-    const { plan } = await readChange(scope, change);
+    const { plan } = await readChange(scope, change, previewKey);
     return plan.preview;
 }

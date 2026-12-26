@@ -66,7 +66,7 @@ const SELLER = {
     email: 'winkel@example.test',
     kvk: '12345678',
     legalName: 'Voorbeeldwinkel',
-    phone: '0201234567',
+    phone: '0200001234',
     vat: 'NL000000000B00',
 };
 
@@ -80,7 +80,7 @@ function openCheckout(): void {
             accountEmail={null}
             addresses={[]}
             card={null}
-            collector={{ firstName: 'Noor', lastName: '', phone: '0201234567' }}
+            collector={{ firstName: 'Noor', lastName: '', phone: '0200001234' }}
             firstCart={CART}
             firstPickup={EXAMPLE_PICKUP}
             loaded={LOADED}

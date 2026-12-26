@@ -48,7 +48,7 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 | `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Ajax nonce |
 | `GET /cart/:id` | `CartView`. When its order is not paid yet, or ended before the shop received it, the same `CartView` with `openOrder`; when its order was received, `cart_already_ordered` with the private address | P12 | P12, P13 | |
 | `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
-| `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle |
+| `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle for adding, Ajax cart for changing and removing |
 | `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Ajax coupon |
 | `POST /cart/:id/points` | Points | P12 | P12, P13 | Ajax cart |
 | `POST /cart/:id/join` | At sign-in | P12 | P14 | |
@@ -238,6 +238,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `mino_signed_in` | Tells the page that somebody is signed in, so a guest causes no request. Holds only `1` | Same as `__Host-mino_customer` | Yes | Functional | P14, written with it through `server/session.ts` |
 | `__Host-mino_account_link` | Holds the code of a link from a mail, so it leaves the address bar | Until the link is used, at most 1 hour | No | Functional | P14 |
 | `__Host-mino_google_state` | Ties a sign-in with Google to this browser | 20 minutes | No | Functional | P14 |
+| `mino_messages` | What changed in the cart at signing in (a coupon that fell away), so the next page can say it. Never in an address | Until shown, at most 10 minutes | Yes | Functional | P14 |
 | `mino_page_<page id>` | Opens a page behind a password | 10 days | No | Functional | P06 |
 | `mino_cookies` | The cookie choice | 1 year | Yes | Functional | P26 |
 | `mino_consent` | The same choice in the old form, while the way back is open. Goes on day 8 | 1 year | Yes | Functional | P26 |
@@ -259,6 +260,8 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `__prerender_bypass` | Next.js' own preview mode | Session | P06 |
 | `payload-*` | Language and theme of Payload's admin | 1 year | P06 |
 | `__Host-medusa` | Session on the staff address | 10 hours | P03 |
+| `lng`, `medusa_admin_theme`, `notificationsLastReadAt` | Medusa's own dashboard, in the browser's store: language, light or dark, which notices were read. `lng` may also be a cookie until the browser closes | Until cleared | P03 |
+| `medusa_preload_error_reloaded_at` | Medusa's own dashboard, in the tab: stops it from loading again and again | Until the tab closes | P03 |
 
 ### Storage in the browser
 
@@ -268,6 +271,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `mino-order-again` | Tab | What came of ordering again, until the cart shows it | Until the cart shows it, or the tab closes | P14 |
 | `mino-form-draft` | Tab | What was typed in an account form when the session ended | 1 hour, or the tab closes | P14 |
 | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` | Browser | Choices on the page Menu TV | Until cleared | P24 |
+| `AlgoliaObjectQueryCache` | Browser | Which search led to a clicked result. Written by Algolia's own library, only after a yes to statistics; a refusal removes it | Until refused or cleared | P26 |
 | `sentryReplaySession` | Tab | Keeps a Sentry recording together, only after a yes to statistics | Until the tab closes | P29 |
 
 No other storage is used. A private page sets no cookie for measuring.

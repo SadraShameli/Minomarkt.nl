@@ -14,7 +14,7 @@ const { captureException, place, start } = vi.hoisted(() => ({
 
 vi.mock('@sentry/bun', () => ({ captureException }));
 vi.mock('../../../src/workflows/place/place-order.ts', () => ({
-    placeOrder: () => ({ run: place }),
+    placeOrder: place,
 }));
 vi.mock('../../../src/workflows/payments/start-payment.ts', () => ({
     startPayment: () => ({ run: start }),
@@ -51,7 +51,7 @@ function order() {
 
 beforeEach(() => {
     vi.resetAllMocks();
-    place.mockResolvedValue({ result: { ...PLACED, mustStartPayment: true } });
+    place.mockResolvedValue({ ...PLACED, mustStartPayment: true });
     start.mockResolvedValue({
         result: { attemptId: 'molpay_1', payAddress: 'https://pay.example.test' },
     });
@@ -77,9 +77,7 @@ describe('ordering and paying', () => {
     });
 
     it('starts no payment when there is one, or none is due', async () => {
-        place.mockResolvedValue({
-            result: { ...PLACED, mustStartPayment: false },
-        });
+        place.mockResolvedValue({ ...PLACED, mustStartPayment: false });
         expect(await order()).toEqual(PLACED);
         expect(start).not.toHaveBeenCalled();
     });

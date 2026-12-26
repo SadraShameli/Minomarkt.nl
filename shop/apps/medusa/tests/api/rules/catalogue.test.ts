@@ -14,6 +14,7 @@ import { Access } from '../../../src/api/rules/types.ts';
 import { readProblem } from '../../../src/lib/problem.ts';
 import { throwUnauthorized } from '../../../src/lib/session.ts';
 import { STAFF_ACTIONS } from '../../../src/modules/staff/access/actions.ts';
+import { layoutFor } from '../../../src/modules/staff/access/layouts.ts';
 
 const SIGNED_IN: AuthContext = {
     actor_id: 'user_invented',
@@ -30,7 +31,11 @@ const doubles = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@sentry/bun', () => ({
+    captureException: vi.fn(),
+    getIsolationScope: () => null,
+    withIsolationScope: (work: () => unknown) => work(),
+}));
 
 vi.mock('@medusajs/framework/http', async (load) => ({
     ...(await load<object>()),
@@ -103,6 +108,41 @@ beforeEach(() => {
     doubles.authenticate.mockImplementation(
         (_request: unknown, _response: unknown, next: () => void) => next(),
     );
+});
+
+describe('the pages of the catalogue', () => {
+    it.each(Object.values(Role))(
+        'show %s the actions above the list of dishes',
+        (role) => {
+            const { default_configuration: layout } = layoutFor(
+                catalogue.layouts ?? [],
+                'product.list',
+                role,
+            );
+            expect(layout?.configuration.widgets).toEqual({
+                'widget:dish-list-actions': { order: -1 },
+            });
+        },
+    );
+});
+
+describe('the technical data of Medusa', () => {
+    it.each([
+        'price_list.details',
+        'product.details',
+        'product_category.details',
+        'product_tag.details',
+    ])('is hidden on %s', (zone) => {
+        const { default_configuration: layout } = layoutFor(
+            catalogue.layouts ?? [],
+            zone,
+            Role.Owner,
+        );
+        expect(layout?.configuration.widgets).toMatchObject({
+            'core:JsonViewSection': { hidden: true },
+            'core:MetadataSection': { hidden: true },
+        });
+    });
 });
 
 describe('the addresses of the catalogue', () => {

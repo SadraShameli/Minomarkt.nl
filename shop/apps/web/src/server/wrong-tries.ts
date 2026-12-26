@@ -41,7 +41,11 @@ export async function startTry(name: LimitName, visitor: string): Promise<Try> {
     const key = keyOf(name, visitor);
     const { number, seconds } = LIMITS[name];
     const giveBack = async () => {
-        await withRedis((redis) => redis.decr(key));
+        await withRedis(async (redis) => {
+            if ((await redis.decr(key)) < 0) {
+                await redis.del(key);
+            }
+        });
     };
     try {
         return await withRedis(async (redis) => {

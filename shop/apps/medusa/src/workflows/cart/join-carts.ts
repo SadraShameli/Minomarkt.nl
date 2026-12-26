@@ -17,6 +17,7 @@ import { z } from 'zod';
 
 import { withCartLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
+import { codesOf } from './apply-amounts.ts';
 import {
     answerOnce,
     type CartChange,
@@ -26,6 +27,7 @@ import {
     REFRESH,
     type RewrittenLine,
 } from './change-cart.ts';
+import { codeThatStandsAlone } from './check-coupon.ts';
 import { isSameDish } from './check-line.ts';
 import { readCart, readOpenCart, type ShopCart } from './read-cart.ts';
 
@@ -171,7 +173,16 @@ const planJoinedCarts = createStep(
         requireOwnCart(guest, customerId);
         if (cartId !== guestCartId) {
             const account = await readOpenCart(container, cartId);
-            return new StepResponse(joining(account, guest));
+            const change = joining(account, guest);
+            const lonely = await codeThatStandsAlone(
+                container,
+                codesOf(guest),
+            );
+            return new StepResponse(
+                lonely === null
+                    ? change
+                    : { ...change, notes: { ...change.notes, pointsWanted: 0 } },
+            );
         }
         if (guest.customer !== null) {
             return new StepResponse(changeOf(cartId, { answer: cartId }));

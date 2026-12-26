@@ -66,6 +66,7 @@ Each task makes one export and one writer.
 - [ ] **P30-T010** Redirects, former addresses and search titles (row 6).
   - Files: private `export/06-addresses`, `write/06-addresses`
   - Holds: the 22 redirects stand in [the plan of P25](../025-findability/plan.md)
+  - Holds: also every `_wp_old_slug` in the database, of which that plan names the 26 that Google knows, and its 12 "New redirects at the switch"
   - Lines: Redirects, former addresses of pages and categories, and the addresses of printed QR codes; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T009
   - Done when: no redirect leads to another redirect, and the list for the check of SC-008 is made from it
@@ -77,6 +78,7 @@ Each task makes one export and one writer.
   - Done when: the old hash and the Google number stand where the sign-in providers read them, staff accounts do not become customers, and the rehearsal signs in with both
 - [ ] **P30-T012** Coupons with their use (row 8).
   - Files: private `export/08`, `write/08`
+  - Holds: the end of a coupon moves as the exact moment, never as a day. WordPress ends a date at 00:00 of that day and the bot at 23:59:59; the new screen shows the last day on which the code still counts
   - Lines: Coupons with use per person
   - Waits for: P30-T011
   - Done when: someone who used the welcome offer is refused by account, by email and by phone, and each difference with the old counter is explained
@@ -169,6 +171,7 @@ Each task makes one export and one writer.
 - [ ] **P30-T027** First rehearsal on a copy of the live data, on the owner's word.
   - Files: private `reports/first`, `specs/030-data-move/evening.md`
   - Holds: the whole evening by the steps of switch-plan.md, without changing address records or the live shop, and in the mode `test` from beginning to end; the first release with its check at the new server's address; images from P01-T023; two runs from empty, the second one with staff, second step, keys and Google's connection taken over from the first; sign-in with an old password and with Google; a paired station with its old key; an old order card; all jobs on for a day in the mode `test` without a second message, print or statistic; new orders of every kind; the owner's test order with its link while ordering is off; the three ways back, the second with a form request, a signup, a new account and an erasing that came in before ordering opened, the third with an erased customer, a changed price and a closed day; time of every step
+  - Holds: `tests/e2e/findability/old-addresses.spec.ts` with `MOVED_SHOP_ADDRESS`, the address of the shop with the moved data, through the server in front
   - Lines: FR-074, FR-075, FR-076, FR-077, FR-078, FR-081, SC-003
   - Waits for: P30-T025, P30-T026, L005, L031
   - Done when: both runs are equal and green, and each surprise has a changed script or step

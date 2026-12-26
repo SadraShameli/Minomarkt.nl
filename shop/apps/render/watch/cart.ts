@@ -7,7 +7,7 @@ const TIME_BETWEEN_PRESSES = 2000;
 const BIN = '[data-cart-bin]';
 const OPENER = 'main button[data-order-opener]:not([disabled])';
 const WINDOW = '[role="dialog"]';
-const SUBMIT = `${WINDOW} button[type="submit"]:not([disabled])`;
+const SUBMIT = `${WINDOW} button[type="submit"]`;
 const EMPTY = 'Je winkelmandje is leeg';
 const REQUIRED = 'Verplicht';
 
@@ -69,7 +69,7 @@ async function choose(page: Page): Promise<boolean> {
 
 async function closeWindow(page: Page): Promise<void> {
     await page.keyboard.press('Escape');
-    await page.waitForSelector(WINDOW, { hidden: true });
+    await page.waitForSelector(SUBMIT, { hidden: true });
 }
 
 export async function addDishWithChoice(page: Page): Promise<void> {
@@ -86,7 +86,7 @@ export async function addDishWithChoice(page: Page): Promise<void> {
             if (submit) {
                 await press(submit);
             }
-            await page.waitForSelector(WINDOW, { hidden: true });
+            await page.waitForSelector(SUBMIT, { hidden: true });
             if ((await countInCart(page)) <= before) {
                 throw new CheckProblem('The dish did not reach the cart');
             }

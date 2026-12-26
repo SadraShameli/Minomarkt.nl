@@ -70,7 +70,14 @@
             var(--kit-item-size, calc(var(--kit-name-start, 28) * var(--kit-unit))) *
                 var(--kit-fit, 1)
         );
-        --kit-price-column: calc(3.4 * var(--kit-name-letters));
+        --kit-price-column: calc(
+            3.4 *
+                max(
+                    var(--kit-name-min),
+                    var(--kit-item-size, calc(28 * var(--kit-unit))) *
+                        var(--kit-fit, 1)
+                )
+        );
         --kit-price-gap: calc(
             var(--kit-item-price-gap, calc(20 * var(--kit-unit))) *
                 var(--kit-fit, 1)

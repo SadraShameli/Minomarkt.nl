@@ -24,7 +24,7 @@ import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
 import { together, waitFor } from './together.ts';
-import { readPayments, readRefunds } from './watch.ts';
+import { changedMeanwhile, readPayments, readRefunds } from './watch.ts';
 
 const DISH_CENTS = 2000;
 const SOUP_CENTS = 500;
@@ -246,9 +246,25 @@ describe('money check 6: an order that changes', () => {
             () => changeOrder(shop.scope, input),
         ]);
         expect(done).toHaveLength(1);
-        expect(refused).toHaveLength(1);
+        expect(refused).toEqual([changedMeanwhile(OrderState.Received)]);
         expect(await readRefunds(shop, orderId)).toHaveLength(1);
         expect((await shop.checkMoney(orderId)).backCents).toBe(SOUP_CENTS);
+    });
+
+    it('adds the last portion once when it is asked twice', async () => {
+        const scarce = await shop.newDish({ priceCents: SOUP_CENTS, stock: 1 });
+        const orderId = await paidOrder(both());
+        const { input } = await prepareChange(shop, owner, orderId, {
+            newDishes: [{ choices: [], dishId: scarce.id, pieces: 1 }],
+        });
+        const { done, refused } = await together([
+            () => changeOrder(shop.scope, input),
+            () => changeOrder(shop.scope, input),
+        ]);
+        expect(done).toHaveLength(1);
+        expect(refused).toEqual([changedMeanwhile(OrderState.Received)]);
+        expect((await shop.checkMoney(orderId)).openCents).toBe(SOUP_CENTS);
+        expect(await readPayments(shop, orderId)).toHaveLength(2);
     });
 
     it('asks the new total of an order that is not paid yet', async () => {

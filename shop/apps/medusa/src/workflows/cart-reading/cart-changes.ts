@@ -46,7 +46,7 @@ function changeOfLine(name: string, problem: ShopProblem): CartChange[] {
     }
 }
 
-export function lostPoints(
+export function missingPoints(
     { discountOrder, pointsWanted }: CartNotes,
     balance: number,
 ): CartChange[] {

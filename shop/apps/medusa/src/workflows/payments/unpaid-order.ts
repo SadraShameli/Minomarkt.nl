@@ -24,7 +24,7 @@ import { orderAddresses } from '../orders/order-addresses.ts';
 import { readCustomerOf } from '../orders/read-order-points.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 
-const UNPAID_STATES: readonly OrderState[] = [
+export const UNPAID_STATES: readonly OrderState[] = [
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ];

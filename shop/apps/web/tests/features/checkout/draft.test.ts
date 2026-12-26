@@ -55,7 +55,7 @@ describe('a reload loses nothing', () => {
         openPage().type({ firstName: 'Noortje' });
         expect(save).not.toHaveBeenCalled();
         expect(afterReload().firstName).toBe('Noortje');
-        expect(afterReload().phone).toBe('0201234567');
+        expect(afterReload().phone).toBe('0200001234');
     });
 
     it('within the half second after a choice', async () => {

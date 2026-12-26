@@ -337,7 +337,7 @@ describe('orders that come in another way', () => {
                 email: `${crypto.randomUUID()}@example.test`,
                 firstName: 'Verzonnen',
                 lastName: 'Beller',
-                phone: '0687654321',
+                phone: '0600000021',
             },
             couponCode: code,
             customerId: caller,

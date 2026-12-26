@@ -18,7 +18,7 @@ vi.mock('~/features/menu-designs/files/make-file', () => ({
 }));
 vi.mock('~/features/menu-designs/menu/load-designs', () => ({ loadDesigns }));
 vi.mock('~/server/visitor-address', () => ({
-    readVisitorAddress: () => Promise.resolve('10.0.0.1'),
+    readVisitorAddress: () => Promise.resolve('192.0.2.7'),
 }));
 vi.mock('~/server/wrong-tries', () => ({ startTry }));
 
@@ -56,7 +56,7 @@ describe('the address of a menu file', () => {
         );
         expect(answer.headers.get('x-robots-tag')).toBe('noindex');
         expect(await answer.text()).toBe('%PDF');
-        expect(startTry).toHaveBeenCalledWith('menu_files', '10.0.0.1');
+        expect(startTry).toHaveBeenCalledWith('menu_files', '192.0.2.7');
     });
 
     it.each([

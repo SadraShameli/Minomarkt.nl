@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clearSession, readSession, writeSession } from '~/server/session';
+import {
+    clearSession,
+    readSession,
+    sessionInHeader,
+    writeSession,
+} from '~/server/session';
 
 const { store } = vi.hoisted(() => ({
     store: { get: vi.fn(), set: vi.fn() },
@@ -30,6 +35,15 @@ describe('session of a customer', () => {
             await expect(readSession()).resolves.toBeNull();
         },
     );
+
+    it.each([
+        [`other=1; ${NAME}=token; last=2`, 'token'],
+        [`${NAME}=`, null],
+        [`not-${NAME}=token`, null],
+        ['', null],
+    ])('finds the token in the header %j', (header, token) => {
+        expect(sessionInHeader(header)).toBe(token);
+    });
 
     it('keeps the cookie until the end that it is given', async () => {
         const keepUntil = new Date('2027-01-09T12:00:00Z');

@@ -18,6 +18,7 @@ import {
     makeCart,
     placeOrder,
     readCart,
+    readCustomerOfSession,
     readDish,
     readMenu,
     readOrder,
@@ -157,6 +158,26 @@ afterEach(() => {
     ask.mockReset();
     readHeaders.mockReset();
     readSession.mockReset();
+});
+
+describe('the customer of a failed request', () => {
+    it('is asked with the token of that request alone', async () => {
+        const customer = {
+            addresses: [],
+            email: 'noor@example.test',
+            first_name: null,
+            id: 'cus_invented',
+            last_name: null,
+            phone: null,
+        };
+        ask.mockResolvedValue(Response.json({ customer }));
+        await expect(readCustomerOfSession('its-own-token')).resolves.toEqual({
+            customer,
+        });
+        expect(lastHeaders().get('authorization')).toBe('Bearer its-own-token');
+        expect(readSession).not.toHaveBeenCalled();
+        expect(readHeaders).not.toHaveBeenCalled();
+    });
 });
 
 describe('what everybody may see', () => {

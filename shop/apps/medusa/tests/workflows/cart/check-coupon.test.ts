@@ -233,6 +233,8 @@ describe('a refused coupon', () => {
         expect(answer(alone, lines)).toBeNull();
         expect(answer(alone, lines, { others: [other] })).toEqual(expected);
         expect(answer(other, lines, { others: [alone] })).toEqual(expected);
+        const second = ten({ stands_alone: true }, { code: 'OOK' });
+        expect(answer(second, lines, { others: [alone] })).toEqual(expected);
     });
 
     it('has no dish that counts', () => {
@@ -264,6 +266,38 @@ describe('a refused coupon', () => {
             answer(threeEuros({ not_categories: ['cold'] }), [grill, drink])
                 ?.code,
         ).toBe('coupon_not_for_all');
+    });
+
+    it.each([
+        ['a percentage', ten],
+        ['a fixed amount', threeEuros],
+    ])('needs one of each list, with %s', (_kind, make) => {
+        const asked = make({
+            only_categories: ['drinks'],
+            only_dishes: ['grill'],
+        });
+        const drink = rowOf('beer', 1, { categoryIds: ['drinks'] });
+        for (const alone of [grill, drink]) {
+            expect(answer(asked, [alone])?.code).toBe('coupon_not_for_these');
+        }
+        expect(answer(asked, [grill, drink])).toBeNull();
+    });
+
+    it('needs a dish of its category that is no offer', () => {
+        const asked = ten({
+            not_with_offers: true,
+            only_categories: ['drinks'],
+            only_dishes: ['grill'],
+        });
+        const onOffer = rowOf('beer', 1, {
+            categoryIds: ['drinks'],
+            isOffer: true,
+        });
+        const normal = rowOf('soup', 1, { categoryIds: ['drinks'] });
+        expect(answer(asked, [grill, onOffer])?.code).toBe(
+            'coupon_not_on_offer',
+        );
+        expect(answer(asked, [grill, onOffer, normal])).toBeNull();
     });
 
     it('waits for an address, and then looks at it', () => {

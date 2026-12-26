@@ -20,7 +20,7 @@ import { z } from 'zod';
 
 import { HiddenProduct } from '../../lib/hidden-products.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
-import { checkWithRemembered } from './apply-remembered.ts';
+import { checkWithRemembered, wantsPoints } from './apply-remembered.ts';
 import { type CheckedCoupon, staysOnCart } from './check-coupon.ts';
 import {
     type CartRow,
@@ -79,10 +79,6 @@ const DepositProduct = z.object({
     title: z.string(),
     variants: z.array(z.object({ id: z.string() })).min(1),
 });
-
-function wantsPoints({ customer, notes }: ShopCart): boolean {
-    return customer !== null && notes.pointsWanted > 0;
-}
 
 export function codesOf({ notes, promotions }: ShopCart): string[] {
     return [

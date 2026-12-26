@@ -197,6 +197,19 @@ async function readCoupons(
     );
 }
 
+export async function codeThatStandsAlone(
+    scope: MedusaContainer,
+    codes: readonly string[],
+): Promise<string | null> {
+    if (codes.length === 0) {
+        return null;
+    }
+    const coupons = await readCoupons(scope, codes);
+    return (
+        codes.find((code) => coupons.get(code)?.rule.stands_alone) ?? null
+    );
+}
+
 function isNamed(
     { categoryIds, dishId }: CouponLine,
     dishes: readonly string[],
@@ -236,13 +249,26 @@ function countingLines(
     );
 }
 
+function hasEachList(
+    { rule }: Coupon,
+    lines: readonly CouponLine[],
+): boolean {
+    const { only_categories: categories, only_dishes: dishes } = rule;
+    return (
+        (dishes.length === 0 ||
+            lines.some((line) => isNamed(line, dishes, []))) &&
+        (categories.length === 0 ||
+            lines.some((line) => isNamed(line, [], categories)))
+    );
+}
+
 function checkDishes(
     coupon: Coupon,
     lines: readonly CouponLine[],
 ): ShopProblem | null {
     const values = { code: coupon.code };
     const chosen = lines.filter((line) => isChosen(line, coupon));
-    if (chosen.length === 0) {
+    if (chosen.length === 0 || !hasEachList(coupon, lines)) {
         return { code: ProblemCode.CouponNotForThese, values };
     }
     if (coupon.kind === DiscountKind.Fixed) {
@@ -254,7 +280,14 @@ function checkDishes(
             : null;
     }
     if (countingLines(coupon, lines).length > 0) {
-        return null;
+        const { only_categories: categories } = coupon.rule;
+        const ofCategories = lines.filter((line) =>
+            isNamed(line, [], categories),
+        );
+        return categories.length > 0 &&
+            ofCategories.every((line) => isRefusedOffer(line, coupon))
+            ? { code: ProblemCode.CouponNotOnOffer, values }
+            : null;
     }
     const isOnlyOffers = chosen.some(
         (line) => !isExcluded(line, coupon) && isRefusedOffer(line, coupon),
@@ -347,9 +380,8 @@ export function checkCoupon(
         return { code: ProblemCode.CouponUsed, values: { code } };
     }
     const lonely =
-        rule.stands_alone && others.length > 0
-            ? coupon
-            : others.find((other) => other.rule.stands_alone);
+        others.find((other) => other.rule.stands_alone) ??
+        (rule.stands_alone && others.length > 0 ? coupon : undefined);
     if (lonely) {
         return {
             code: ProblemCode.CouponStandsAlone,

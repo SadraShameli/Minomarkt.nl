@@ -10,9 +10,14 @@ import type { AddCouponInput } from '@minomarkt/shared/shapes/cart';
 
 import { throwProblem } from '../../lib/problem.ts';
 import { codesOf } from './apply-amounts.ts';
-import { readRememberedCode } from './apply-remembered.ts';
+import { isOnCart, readRememberedCode } from './apply-remembered.ts';
 import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
-import { checkCoupons, findCode, staysOnCart } from './check-coupon.ts';
+import {
+    checkCoupons,
+    codeThatStandsAlone,
+    findCode,
+    staysOnCart,
+} from './check-coupon.ts';
 import { readOpenCart } from './read-cart.ts';
 
 const planAddedCoupon = createStep(
@@ -20,27 +25,41 @@ const planAddedCoupon = createStep(
     async ({ cartId, code: typedCode }: AddCouponInput, { container }) => {
         const cart = await readOpenCart(container, cartId);
         const code = await findCode(container, typedCode);
-        const present = codesOf(cart);
+        const remembered = await readRememberedCode(container, cart);
+        const present = codesOf(cart).filter(
+            (other) => other !== remembered || isOnCart(cart, other),
+        );
         if (present.includes(code)) {
             throwProblem(ProblemCode.CouponAlreadyAdded, { code });
         }
-        const remembered = await readRememberedCode(container, cart);
-        const typed = present.filter((other) => other !== remembered);
-        const checked = await checkCoupons(container, cart, [...typed, code]);
+        const standsAlone =
+            (await codeThatStandsAlone(container, [code])) !== null;
+        const staying = standsAlone ? [] : present;
+        const checked = await checkCoupons(container, cart, [
+            ...staying,
+            code,
+        ]);
         const added = checked.find((coupon) => coupon.code === code);
         if (added?.problem && !staysOnCart(added)) {
             throwProblem(added.problem.code, added.problem.values);
         }
+        const replacesWelcome =
+            standsAlone && remembered !== null && present.includes(remembered);
         const linked = cart.promotions
             .map((promotion) => promotion.code)
-            .filter((other) => other !== remembered);
+            .filter((other) => staying.includes(other));
         return new StepResponse(
             changeOf(cartId, {
                 answer: code,
                 notes: {
-                    discountOrder: [...cart.notes.discountOrder, code],
+                    discountOrder: standsAlone
+                        ? [code]
+                        : [...cart.notes.discountOrder, code],
+                    ...(standsAlone && { pointsWanted: 0 }),
                     rememberedWelcome:
-                        cart.notes.rememberedWelcome && code !== remembered,
+                        cart.notes.rememberedWelcome &&
+                        code !== remembered &&
+                        !replacesWelcome,
                 },
                 refresh: { ...REFRESH, promoCodes: [...linked, code] },
             }),

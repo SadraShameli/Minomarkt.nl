@@ -119,7 +119,7 @@ describe('a form of the settings', () => {
         show(SettingGroup.Company, <TextField name="phone" />);
         fireEvent.change(
             await screen.findByLabelText('fields.company.phone.label'),
-            { target: { value: '+31201234567' } },
+            { target: { value: '+31200001234' } },
         );
         ask.mockResolvedValueOnce(
             Response.json(

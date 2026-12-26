@@ -7,7 +7,10 @@ import { useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { ButtonLink } from '~/components/page/button-link';
-import { removedCouponText } from '~/components/problem-text/cart';
+import {
+    removedCouponText,
+    shownCode,
+} from '~/components/problem-text/cart';
 import {
     Alert,
     AlertAction,
@@ -30,7 +33,7 @@ function changeText({
 }: CartView['changes'][number]): string {
     switch (subject) {
         case CartSubject.Coupon:
-            return removedCouponText(name.toUpperCase(), problem);
+            return removedCouponText(shownCode(name), problem);
         case CartSubject.Points:
             return POINTS_CHANGED;
         case CartSubject.Package:

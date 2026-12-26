@@ -20,6 +20,7 @@ import {
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
+import { OrderAgainMessages } from '~/features/order-again/order-again-messages';
 import { answerInTime } from '~/lib/answer-in-time';
 import { unbroken } from '~/lib/unbroken';
 
@@ -73,6 +74,7 @@ function LinkDone({ text }: { readonly text: string }) {
             >
                 <span className="link-line-always">Naar je account</span>
             </a>
+            <OrderAgainMessages />
         </>
     );
 }

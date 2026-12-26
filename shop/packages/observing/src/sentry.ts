@@ -16,6 +16,12 @@ interface Starting {
     readonly start: (options: ReportOptions) => unknown;
 }
 
+let current: ErrorsSettings | null = null;
+
+export function sendsPersonalData(): boolean {
+    return current !== null && current.enabled && current.sendPersonalData;
+}
+
 export async function startReports({
     program,
     redisAddress,
@@ -23,11 +29,11 @@ export async function startReports({
     start,
 }: Starting): Promise<void> {
     cleanLogs();
+    current = null;
     if (!mayLeave(OutsideService.ErrorReports)) {
         return;
     }
     let hasStarted = false;
-    let current: ErrorsSettings | null = null;
     await followErrorsSettings({
         read,
         take: (settings) => {

@@ -65,7 +65,7 @@ function OrderTab({ isError, stored, subject }: OrderTabProps) {
                 nameOf={({ name }) => name}
                 onChange={setMoved}
             />
-            <div className="bg-ui-bg-base sticky bottom-0 flex gap-x-2 py-3">
+            <div className="bg-ui-bg-base sticky -bottom-10 flex gap-x-2 py-3">
                 <Button
                     disabled={moved === null}
                     isLoading={isSaving}

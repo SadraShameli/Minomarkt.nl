@@ -51,14 +51,15 @@ async function readAddress(
     return { email, emailKey };
 }
 
-function saveSignup(
+export function saveSignup(
     scope: MedusaContainer,
     { email, emailKey }: Address,
+    firstAttempt = new Date(),
 ): Promise<string> {
     const people = scope.resolve<PeopleService>(PEOPLE_MODULE);
     return underSmallLock(scope, SmallLock.newsletter(emailKey), async () => {
         const values = {
-            ...started(new Date()),
+            ...started(firstAttempt),
             contact: email,
             email_key: emailKey,
         };

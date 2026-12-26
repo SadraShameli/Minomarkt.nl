@@ -15,7 +15,7 @@ Every agent that writes code for the new shop reads this file first, then the fi
 3. **Run no test, lint, format, type check or build.** Write the tests with the code and report them as "written, not run". A hook blocks these commands. Never work around it.
 4. Same design as now, in Tailwind, with the parts of shadcn from `components/ui`. Staff screens use Medusa's own dashboard with its own components, and Payload's own admin.
 5. Bun only: `bun`, `bunx`, `bun --bun`. Never `node`, `npm`, `npx`, `pnpm` or `yarn`.
-6. The repository is public: no customer data, secrets, server addresses, private names or sales figures. Invented data only.
+6. The repository is public: no customer data, secrets, server addresses, private names or sales figures. Invented data only. Invented phone numbers are `06 000000xx` and `020 000 xxxx`; a push with another number is refused. Search everything that is committed with `bash shop/infra/secrets/pre-push --all-files`.
 7. No comments in any file. Names explain the code. No `any`, fixed values as `as const` or enums, colours only from the theme, never red, Dutch texts with "je".
 8. Simple code: no dead code, no options that nobody uses, no second way for the same thing.
 

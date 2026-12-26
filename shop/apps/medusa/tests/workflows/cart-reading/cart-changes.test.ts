@@ -7,7 +7,7 @@ import { NEW_NOTES } from '../../../src/workflows/cart/read-cart.ts';
 import {
     changesOf,
     lostCodes,
-    lostPoints,
+    missingPoints,
 } from '../../../src/workflows/cart-reading/cart-changes.ts';
 
 const dish = { id: 'toast', name: 'Toast' };
@@ -58,7 +58,7 @@ describe('the coupons that fell away', () => {
 
 it('names points that were wanted and could not come along', () => {
     const notes = { ...NEW_NOTES, discountOrder: ['points'] };
-    expect(lostPoints(notes, 20)).toEqual([
+    expect(missingPoints(notes, 20)).toEqual([
         {
             subject: CartSubject.Points,
             name: 'points',
@@ -68,8 +68,8 @@ it('names points that were wanted and could not come along', () => {
             },
         },
     ]);
-    expect(lostPoints({ ...notes, pointsWanted: 100 }, 20)).toEqual([]);
-    expect(lostPoints(NEW_NOTES, 20)).toEqual([]);
+    expect(missingPoints({ ...notes, pointsWanted: 100 }, 20)).toEqual([]);
+    expect(missingPoints(NEW_NOTES, 20)).toEqual([]);
 });
 
 describe('what is gone from the menu', () => {

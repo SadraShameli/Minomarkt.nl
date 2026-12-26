@@ -27,6 +27,7 @@ import type { PaymentsService } from '../../modules/payments/service.ts';
 import { writeNotes } from '../cart/write-notes.ts';
 import { findOrderOfCart, type StartOfOrder } from '../hooks/complete-cart.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
+import { nameShortStock } from '../stock/name-short-stock.ts';
 import {
     checkBeforeOrder,
     checkTotal,
@@ -147,7 +148,7 @@ export const orderCart = createWorkflow(
     },
 );
 
-export const placeOrder = createWorkflow(
+const placeOrderOnce = createWorkflow(
     'place-order',
     (input: WorkflowData<OrderCartInput>) => {
         const order = withCartLock(input.cartId, () => {
@@ -164,3 +165,13 @@ export const placeOrder = createWorkflow(
         return new WorkflowResponse(order);
     },
 );
+
+export function placeOrder(
+    scope: MedusaContainer,
+    input: OrderCartInput,
+): Promise<OrderOfCart> {
+    return nameShortStock(scope, async () => {
+        const { result } = await placeOrderOnce(scope).run({ input });
+        return result;
+    });
+}

@@ -70,7 +70,7 @@ const FileSubject = z.tuple([
     z.enum([FileKind.Pdf, FileKind.Png]),
 ]);
 
-const REFUSAL_TEXTS: Readonly<Partial<Record<PrintRefusal, string>>> = {
+export const REFUSAL_TEXTS = {
     [PrintRefusal.ContentChanged]:
         'De bestelling is intussen veranderd. Probeer het opnieuw.',
     [PrintRefusal.JobActive]: 'Deze bon wacht al op de printer.',
@@ -83,7 +83,7 @@ const REFUSAL_TEXTS: Readonly<Partial<Record<PrintRefusal, string>>> = {
         'Van deze bestelling kan geen bon worden afgedrukt.',
     [PrintRefusal.RenderFailed]:
         'Het bestand kon niet worden gemaakt. Probeer het zo opnieuw.',
-};
+} as const satisfies Readonly<Partial<Record<PrintRefusal, string>>>;
 
 const NAMED_REFUSALS: ReadonlyMap<string, string> = new Map(
     Object.entries(REFUSAL_TEXTS),
@@ -227,7 +227,7 @@ export function requestIdOf(key: string): string {
         .replace(UUID_PARTS, '$1-$2-8$3-8$4-$5');
 }
 
-function textIfRefused(error: unknown): string {
+export function textIfRefused(error: unknown): string {
     const problem = readProblem(error);
     if (problem === null || problem.code === ProblemCode.NotAllowed) {
         throw error;

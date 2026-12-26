@@ -3,10 +3,12 @@ import {
     ProblemCode,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 
 import { amountText } from '~/lib/dutch';
 
-const NO_POINTS = 'Je Mino Punten kunnen op dit moment niet worden ingewisseld.';
+export const NO_POINTS =
+    'Je Mino Punten kunnen op dit moment niet worden ingewisseld.';
 const ONLY_FIRST_ORDER =
     'De welkomstkorting geldt alleen voor je eerste online bestelling. We hebben de code verwijderd; controleer het nieuwe totaal en bestel opnieuw.';
 
@@ -90,12 +92,30 @@ export function cartProblemText(problem: ShopProblem): string | null {
     }
 }
 
+export function shownCode(name: string): string {
+    return name === POINTS_DISCOUNT ? name : name.toUpperCase();
+}
+
+function standsAloneText(gone: string, alone: string): string {
+    if (gone === POINTS_DISCOUNT) {
+        return `Je Mino Punten-korting is verwijderd: kortingscode "${alone}" werkt niet samen met Mino Punten.`;
+    }
+    const reason =
+        gone.toUpperCase() === alone.toUpperCase()
+            ? 'deze code'
+            : `kortingscode "${alone}"`;
+    return `${codeText(gone)} is uit je winkelmandje gehaald: ${reason} werkt niet samen met een andere kortingscode.`;
+}
+
 export function removedCouponText(
     code: string,
     problem: ShopProblem,
 ): string {
     if (problem.code === ProblemCode.CouponMinimum) {
         return `${codeText(code)} geldt vanaf ${amountText(problem.values.amountCents)} en is uit je bestelling gehaald.`;
+    }
+    if (problem.code === ProblemCode.CouponStandsAlone) {
+        return standsAloneText(code, problem.values.code);
     }
     const gone = `${codeText(code)} is uit je winkelmandje gehaald`;
     const reason = cartProblemText(problem);
@@ -108,6 +128,8 @@ export function removedWelcomeText(problem: ShopProblem): string {
             return `Je welkomstkorting geldt vanaf ${amountText(problem.values.amountCents)}. Kom je daar weer boven, dan krijg je de korting vanzelf terug.`;
         case ProblemCode.CouponUsed:
             return ONLY_FIRST_ORDER;
+        case ProblemCode.CouponStandsAlone:
+            return `Je welkomstkorting is verwijderd: kortingscode "${problem.values.code}" werkt niet samen met een andere kortingscode.`;
         default:
             return 'Je welkomstkorting is verwijderd.';
     }

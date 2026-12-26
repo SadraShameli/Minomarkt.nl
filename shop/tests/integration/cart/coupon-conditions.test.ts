@@ -264,26 +264,59 @@ describe.each(KINDS)('a coupon with %s', (_name, discount) => {
         expect(cart.coupons).toHaveLength(1);
     });
 
-    it('stands alone, whichever came first', async () => {
+    it('stands alone and keeps out the next one', async () => {
         const alone = await coupon({ standsAlone: true }, discount);
         const normal = await coupon({}, discount);
-        for (const [first, second] of [
-            [alone, normal],
-            [normal, alone],
-        ] as const) {
-            const visitor = await cartWith([[grill, 1]]);
-            await visitor.change('coupon', { code: first.code });
-            const { cart, problem } = await visitor.refused('coupon', {
-                code: second.code,
-            });
-            expect(problem).toEqual({
-                code: ProblemCode.CouponStandsAlone,
-                values: { code: alone.code },
-            });
-            expect(cart?.coupons.map(({ code }) => code)).toEqual([
-                first.code,
-            ]);
-        }
+        const visitor = await cartWith([[grill, 1]]);
+        await visitor.change('coupon', { code: alone.code });
+        const { cart, problem } = await visitor.refused('coupon', {
+            code: normal.code,
+        });
+        expect(problem).toEqual({
+            code: ProblemCode.CouponStandsAlone,
+            values: { code: alone.code },
+        });
+        expect(cart?.coupons.map(({ code }) => code)).toEqual([alone.code]);
+    });
+
+    it('stands alone and takes the place of the others', async () => {
+        const first = await coupon({}, discount);
+        const second = await coupon({}, discount);
+        const alone = await coupon({ standsAlone: true }, discount);
+        const next = await coupon({ standsAlone: true }, discount);
+        const visitor = await cartWith([[grill, 2]]);
+        await visitor.change('coupon', { code: first.code });
+        await visitor.change('coupon', { code: second.code });
+        const cart = await visitor.change('coupon', { code: alone.code });
+        const goneFor = (name: string, code: string) => ({
+            name,
+            problem: { code: ProblemCode.CouponStandsAlone, values: { code } },
+            subject: 'coupon',
+        });
+        expect(cart.coupons.map(({ code }) => code)).toEqual([alone.code]);
+        expect(cart.changes).toEqual([
+            goneFor(first.code, alone.code),
+            goneFor(second.code, alone.code),
+        ]);
+        const after = await visitor.change('coupon', { code: next.code });
+        expect(after.coupons.map(({ code }) => code)).toEqual([next.code]);
+        expect(after.changes).toEqual([goneFor(alone.code, next.code)]);
+        expect((await visitor.read()).changes).toEqual([]);
+    });
+
+    it('leaves the others when it does not count itself', async () => {
+        const normal = await coupon({}, discount);
+        const alone = await coupon(
+            { minimumCents: 90_000, standsAlone: true },
+            discount,
+        );
+        const visitor = await cartWith([[grill, 1]]);
+        await visitor.change('coupon', { code: normal.code });
+        const { cart, problem } = await visitor.refused('coupon', {
+            code: alone.code,
+        });
+        expect(problem.code).toBe(ProblemCode.CouponMinimum);
+        expect(cart?.coupons.map(({ code }) => code)).toEqual([normal.code]);
     });
 
     it('is refused when none of its dishes is in the cart', async () => {
@@ -468,7 +501,7 @@ describe('a coupon next to points and a package', () => {
             customerId,
         );
         await visitor.orderPackage(lunch);
-        const { code } = await coupon({ standsAlone: true });
+        const { code } = await coupon();
         await visitor.change('coupon', { code });
         const cart = await visitor.change('points', { points: 100 });
         const { amounts } = cart;
@@ -488,6 +521,28 @@ describe('a coupon next to points and a package', () => {
                 amounts.depositCents -
                 (cart.coupons[0]?.savingCents ?? 0) -
                 500,
+        );
+    });
+
+    it('takes points out for a code that stands alone', async () => {
+        const { id: customerId } = await newMember(200);
+        const visitor = await cartWith([[grill, 2]], customerId);
+        await visitor.change('points', { points: 100 });
+        const { code } = await coupon({ standsAlone: true });
+        const cart = await visitor.change('coupon', { code });
+        expect(cart.points).toMatchObject({ balance: 200, spent: 0 });
+        expect(cart.changes).toEqual([
+            {
+                name: 'points',
+                problem: {
+                    code: ProblemCode.CouponStandsAlone,
+                    values: { code },
+                },
+                subject: 'coupon',
+            },
+        ]);
+        expect(await visitor.codeOf('points', { points: 100 })).toBe(
+            ProblemCode.CouponStandsAlone,
         );
     });
 
@@ -549,30 +604,57 @@ describe('the welcome offer', () => {
         expect((await visitor.order(grill.productId)).coupons).toEqual([]);
     });
 
-    it('comes back without naming the coupon that was taken off', async () => {
+    it('stays away after a code that stands alone replaced it', async () => {
         const visitor = await cartWith([[grill, 2]]);
         await visitor.change('welcome');
         const { code } = await coupon({ standsAlone: true });
-        await visitor.change('coupon', { code });
+        const replaced = await visitor.change('coupon', { code });
+        expect(replaced.changes).toMatchObject([
+            {
+                name: welcome.code,
+                problem: { code: ProblemCode.CouponStandsAlone },
+            },
+        ]);
         const cart = await visitor.change('coupon/remove', { code });
         expect(cart).toMatchObject({
             changes: [],
-            coupons: [{ code: welcome.code, welcome: true }],
+            coupons: [],
+            welcome: { applied: false, remembered: false },
         });
     });
 
-    it('gives way to an own coupon, and goes next to points', async () => {
+    it('does not come next to an own coupon or points', async () => {
+        const { id: customerId } = await newMember(100);
+        const withCode = await cartWith([[grill, 2]], customerId);
+        const { code } = await coupon();
+        await withCode.change('coupon', { code });
+        const own = await withCode.change('welcome');
+        expect(own.coupons.map((applied) => applied.code)).toEqual([code]);
+        expect(own.welcome).toMatchObject({ applied: false, remembered: true });
+
+        const { id: otherId } = await newMember(100);
+        const withPoints = await cartWith([[grill, 2]], otherId);
+        await withPoints.change('points', { points: 100 });
+        const spent = await withPoints.change('welcome');
+        expect(spent.points?.spent).toBe(100);
+        expect(spent.welcome.applied).toBe(false);
+        const back = await withPoints.change('points', { points: 0 });
+        expect(back.welcome.applied).toBe(true);
+    });
+
+    it('stays once it is there, when it does not stand alone', async () => {
         const { id: customerId } = await newMember(100);
         const visitor = await cartWith([[grill, 2]], customerId);
         await visitor.change('welcome');
-        const spent = await visitor.change('points', { points: 100 });
-        expect(spent.welcome.applied).toBe(true);
-        expect(spent.points?.spent).toBe(100);
         const { code } = await coupon();
-        const own = await visitor.change('coupon', { code });
-        expect(own.coupons.map((applied) => applied.code)).toEqual([code]);
-        expect(own.changes).toEqual([]);
-        expect(own.welcome).toMatchObject({ applied: false, remembered: true });
+        const both = await visitor.change('coupon', { code });
+        expect(both.coupons.map((applied) => applied.code)).toEqual([
+            welcome.code,
+            code,
+        ]);
+        const cart = await visitor.change('points', { points: 100 });
+        expect(cart.welcome.applied).toBe(true);
+        expect(cart.points?.spent).toBe(100);
     });
 
     it('is not for a person with a paid order', async () => {
