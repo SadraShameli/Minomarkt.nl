@@ -134,6 +134,36 @@ describe('a field that stands in a form more than once', () => {
     });
 });
 
+describe('a refusal about a field of another form', () => {
+    it('does not stop the next time that is saved', async () => {
+        const asked = showWithShop(<DishForm />, () =>
+            Response.json(
+                {
+                    code: 'details_missing',
+                    values: {
+                        fields: [
+                            { fault: 'required', field: 'change.vat_class' },
+                        ],
+                    },
+                },
+                { status: 400 },
+            ),
+        );
+        type('title', 'Pizza');
+        press('form.save');
+        await waitFor(() => expect(asked).toHaveLength(1));
+        await waitFor(() =>
+            expect(
+                screen.getByRole<HTMLButtonElement>('button', {
+                    name: 'form.save',
+                }).disabled,
+            ).toBe(false),
+        );
+        press('form.save');
+        await waitFor(() => expect(asked).toHaveLength(2));
+    });
+});
+
 describe('wrongFieldsOf', () => {
     it('names the fields as the form does', () => {
         expect(
