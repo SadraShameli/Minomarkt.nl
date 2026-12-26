@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { Icon, IconName } from '~/components/icons';
 import { cn } from '~/lib/utils';
 
 import {
@@ -16,6 +17,7 @@ const MINUTE_MS = 60_000;
 interface Props extends OpeningDays {
     readonly className?: string;
     readonly describe?: (now: OpeningNow) => string;
+    readonly hasClock?: boolean;
     readonly label?: string;
     readonly now: string;
 }
@@ -42,6 +44,7 @@ export function OpeningStatus({
     className,
     days,
     describe = ({ text }) => text,
+    hasClock = false,
     label = 'Eten afhalen',
     now,
     otherDays,
@@ -52,8 +55,24 @@ export function OpeningStatus({
     }
     const hours = { days, otherDays };
     const opening = moment && openingAt(hours, moment);
+    const text = opening
+        ? describe(opening)
+        : openingOfDay(hours, new Date(now));
 
-    return (
+    return hasClock ? (
+        <p
+            className={cn(
+                'flex items-start gap-2 desktop:items-center desktop:gap-space-10',
+                className,
+            )}
+        >
+            <Icon
+                className="mt-px size-4.5 flex-none desktop:mt-0 desktop:size-size-24"
+                name={IconName.Clock}
+            />
+            <span>{text}</span>
+        </p>
+    ) : (
         <p
             className={cn(
                 'relative flex flex-wrap gap-x-2 pl-[calc(14px+var(--spacing-space-12))] text-[clamp(14px,3.75vw,16px)] leading-[1.25] font-bold before:absolute before:top-[calc(0.625em-7px)] before:left-0 before:size-3.5 before:rounded-pill before:border-3 before:border-current desktop:text-[18px]',
@@ -62,11 +81,7 @@ export function OpeningStatus({
             )}
         >
             <span>{label}:</span>
-            <span>
-                {opening
-                    ? describe(opening)
-                    : openingOfDay(hours, new Date(now))}
-            </span>
+            <span>{text}</span>
         </p>
     );
 }
