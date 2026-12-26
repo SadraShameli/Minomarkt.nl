@@ -235,7 +235,7 @@
   - **Does**: Stories 1 to 3 on phone and computer, once with keys only and once with reduced motion.
   - **Done when**: Every scenario has a test, also the refused ones.
 
-- [ ] **P12-T032** [P] Browser tests: coupon, points and welcome offer
+- [x] **P12-T032** [P] Browser tests: coupon, points and welcome offer
   - **Files**: `shop/tests/e2e/cart/coupon.spec.ts`, `shop/tests/e2e/cart/points.spec.ts`, `shop/tests/e2e/cart/welcome-offer.spec.ts`
   - **Lines**: FR-014, Welcome offer
   - **Waits for**: P12-T024, P12-T028
