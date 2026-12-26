@@ -86,7 +86,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T050 to T052; P03-T010, T012, T019; P17-T012
   - Done when: Scenarios 2 and 11; a refused step shows the current state and refreshes the card
 
-- [ ] **P17-T014** [P] More options: phone, dashboard, cancel with refund, move, receipt, notes, customer
+- [x] **P17-T014** [P] More options: phone, dashboard, cancel with refund, move, receipt, notes, customer
   - Files: `shop/apps/medusa/src/telegram/screens/order-more.ts`, `shop/apps/medusa/src/telegram/screens/order-cancel.ts`, `shop/apps/medusa/src/telegram/screens/order-more.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011, T049; P03-T010, T012, T019; P17-T007, T012; P18-T010

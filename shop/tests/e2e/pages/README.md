@@ -40,6 +40,16 @@ A test that follows one of the 14 flows carries its `FlowTag`. The final round i
 
 Every page may call only this computer and Mollie. Any other call is stopped, and the test fails with its address.
 
+## For everyone
+
+Each flow checks its own screens with one line from `fixtures/accessibility.ts`, once the screen shows what the flow is about.
+
+| Line | Does |
+| --- | --- |
+| `await expectAccessible(page)` | WCAG 2.2 A and AA of the open page, with an open window or message |
+| `await expectAccessible(staffPage, { within: 'main' })` | The same for our own part of the dashboard, without Medusa's frame |
+| `await walkWithTab(page)` | Goes through the page with Tab: a visible focus, a name, and nothing covered. Not in WebKit, because Safari skips links with Tab |
+
 ## Before a run
 
 The shop runs with `bun run local`. The tests read the addresses from `.env.local`.

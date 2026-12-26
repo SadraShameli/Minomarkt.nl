@@ -88,7 +88,7 @@ export const reviewRequest = defineMessage({
                 Je krijgt deze e-mail omdat je bij ons een bestelling hebt
                 afgehaald. Wil je geen beoordelingsverzoeken?{' '}
                 <TextLink href={onSite(values.stopAddress, shop)}>
-                    Meld je af
+                    Afmelden
                 </TextLink>
             </Paragraph>
         </Mail>

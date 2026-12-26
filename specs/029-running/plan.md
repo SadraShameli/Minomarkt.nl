@@ -19,7 +19,7 @@ shop/infra/
 ├── postgres/            settings, start.sh, backup.sh, photos.sh, restore-test.sh, first/
 ├── release/             dokploy.ts, applications.ts, make-applications.ts, release.ts, step.ts, go-back.ts
 ├── restore/             compare.ts
-├── watch/               compose.yaml, check-shop.ts, monitors.md
+├── watch/               compose.yaml, monitors.md; the browser check stands in apps/render/watch/, next to its puppeteer-core
 ├── legal/               services.ts, privacybeleid.html, cookiebeleid.html
 └── running.md           the guide for release, way back, restore and alarms
 ```

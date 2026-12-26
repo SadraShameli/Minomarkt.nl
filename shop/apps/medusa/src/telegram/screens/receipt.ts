@@ -89,8 +89,12 @@ const NAMED_REFUSALS: ReadonlyMap<string, string> = new Map(
     Object.entries(REFUSAL_TEXTS),
 );
 
-export function receiptButton(number: string, text: string): ScreenButton {
-    return toScreen(ScreenCode.Receipt, text, number);
+export function receiptButton(
+    number: string,
+    text: string,
+    page = 1,
+): ScreenButton {
+    return toScreen(ScreenCode.Receipt, text, number, page);
 }
 
 export function printButton(number: string, text: string): ScreenButton {
@@ -135,6 +139,7 @@ export function receiptScreen(
     order: OrderInShort,
     jobs: readonly Pick<PrintJobView, 'changedAt' | 'state'>[],
     receiptsPage: string,
+    page = 1,
 ): Screen {
     const { number, state } = order;
     const isUncertain = jobs.some(
@@ -158,8 +163,12 @@ export function receiptScreen(
           : [];
     return {
         back: [
-            toScreen(ScreenCode.Printer, ButtonText.Back),
-            receiptButton(number, `${Sign.Refresh} ${ButtonText.Refresh}`),
+            toScreen(ScreenCode.Printer, ButtonText.Back, '', page),
+            receiptButton(
+                number,
+                `${Sign.Refresh} ${ButtonText.Refresh}`,
+                page,
+            ),
             HOME_BUTTON,
         ],
         isPrivate: true,
@@ -182,6 +191,7 @@ export function receiptScreen(
 export async function showReceipt(
     { shop }: ShopContext,
     number: string,
+    page = 1,
 ): Promise<Screen> {
     const { scope } = shop;
     try {
@@ -200,6 +210,7 @@ export async function showReceipt(
             order,
             jobs,
             inDashboard(DashboardPage.Receipts, details),
+            page,
         );
     } catch (error) {
         if (readProblem(error)?.code !== ProblemCode.NotFound) {
@@ -306,7 +317,8 @@ const part: TelegramPart = {
     screens: [
         {
             code: ScreenCode.Receipt,
-            open: (context, { subject }) => showReceipt(context, subject),
+            open: (context, { page, subject }) =>
+                showReceipt(context, subject, page),
             role: Role.Staff,
         },
     ],

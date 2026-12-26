@@ -60,13 +60,12 @@ function readWork([tool, ...words]: readonly string[]): Work | null {
 const work = readWork(process.argv.slice(2));
 if (work === null) {
     console.error(['Zo gebruik je dit:', ...USAGE].join('\n  '));
-    process.exitCode = 1;
-} else {
-    const payload = await getPayload({ config });
-    try {
-        const lines = await work(payload);
-        console.log(lines.join('\n'));
-    } finally {
-        await payload.destroy();
-    }
+    process.exit(1);
+}
+const payload = await getPayload({ config });
+try {
+    const lines = await work(payload);
+    console.log(lines.join('\n'));
+} finally {
+    await payload.destroy();
 }

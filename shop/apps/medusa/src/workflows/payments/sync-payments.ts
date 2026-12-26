@@ -15,6 +15,7 @@ import {
 import { subDays, subMinutes } from 'date-fns';
 
 import { withOrderLock } from '../../lib/locks.ts';
+import { isMollieOff } from '../../modules/mollie/client.ts';
 import { readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
@@ -215,16 +216,31 @@ async function planCancels(scope: MedusaContainer): Promise<SyncWork[]> {
     ].map((orderId) => () => goOnWithCancel(scope, orderId));
 }
 
+async function hasNothingAtMollie(scope: MedusaContainer): Promise<boolean> {
+    if (!(await isMollieOff())) {
+        return false;
+    }
+    const [payment] = await scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listMolliePayments({}, { select: ['id'], take: 1 });
+    return payment === undefined;
+}
+
 export async function syncPayments(
     scope: MedusaContainer,
 ): Promise<{ handled: number }> {
     const startedAt = new Date();
     const since = await readStartOfLists(scope);
+    const skipsLists = await hasNothingAtMollie(scope);
     const plans: (() => Promise<SyncWork[]>)[] = [
         () => planMessages(scope),
         () => planAttempts(scope),
-        () => planOutsideRefunds(scope, since),
-        () => planChargebacks(scope, since),
+        ...(skipsLists
+            ? []
+            : [
+                  () => planOutsideRefunds(scope, since),
+                  () => planChargebacks(scope, since),
+              ]),
         ...(startedAt.getMinutes() < HOURLY_BEFORE_MINUTE
             ? [() => planOpenChargebacks(scope)]
             : []),

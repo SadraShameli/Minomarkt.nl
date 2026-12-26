@@ -125,7 +125,9 @@ export function todayScreen(
         ],
         isPrivate: true,
         isProtected: true,
-        items: items.map((order) => orderButton(order)),
+        items: items.map((order) =>
+            orderButton(order, { code: ScreenCode.Today, page, subject: tab }),
+        ),
         pages: { code: ScreenCode.Today, page, subject: tab, total },
         rows: isEmpty
             ? []

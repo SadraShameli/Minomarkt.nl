@@ -29,6 +29,12 @@ import { startStoppingCoupon } from '../../workflows/customers/start-coupon.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen, showQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
+import {
+    type ListPlace,
+    readPlace,
+    subjectIn,
+    toList,
+} from '../list-place.ts';
 import { toScreen } from '../order-list.ts';
 import { readPage } from '../pages.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
@@ -37,7 +43,7 @@ import type { PageOf, Screen, ScreenButton } from '../screen.ts';
 const ONLY_ACTIVE = 'active';
 const BETWEEN = ' · ';
 
-const STATE_TEXTS = {
+export const STATE_TEXTS = {
     [CouponState.Active]: 'Actief',
     [CouponState.Planned]: 'Begint later',
     [CouponState.Expired]: 'Verlopen',
@@ -129,7 +135,12 @@ export function couponsScreen(
             toScreen(
                 ScreenCode.Coupon,
                 `${signOf(found)} ${found.coupon.code}`,
-                found.id,
+                subjectIn(found.id, {
+                    code: ScreenCode.Coupons,
+                    page,
+                    subject,
+                }),
+                page,
             ),
         ),
         pages: { code: ScreenCode.Coupons, page, subject, total },
@@ -163,17 +174,21 @@ export function couponsScreen(
     };
 }
 
-export function couponScreen(found: CouponForStaff): Screen {
+export function couponScreen(
+    found: CouponForStaff,
+    place: ListPlace | null = null,
+): Screen {
     const { conditions, coupon, id, isWelcomeNow, state } = found;
     const canStop =
         CAN_STOP.has(state) && !isWelcomeNow && !coupon.isWelcome;
     return {
         back: [
-            COUPONS_BUTTON,
+            place === null ? COUPONS_BUTTON : toList(place),
             toScreen(
                 ScreenCode.Coupon,
                 `${Sign.Refresh} ${ButtonText.Refresh}`,
-                id,
+                subjectIn(id, place),
+                place?.page,
             ),
         ],
         isPrivate: true,
@@ -242,10 +257,11 @@ export async function showCoupons(
 
 async function showCoupon(
     { shop: { scope } }: ShopContext,
-    { subject }: Pressed,
+    pressed: Pressed,
 ): Promise<Screen> {
+    const { id, place } = readPlace(pressed);
     try {
-        return couponScreen(await readCoupon(scope, subject));
+        return couponScreen(await readCoupon(scope, id), place);
     } catch (error) {
         if (readProblem(error)?.code !== ProblemCode.NotFound) {
             throw error;

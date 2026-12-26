@@ -228,7 +228,7 @@
   - **Does**: k6 script on the shared base of P01-T019 that measures reading, adding, changing and removing in a cart with 1 and with 15 lines, next to the current shop's numbers in the overall spec, with 0.32 seconds as the limit for 95 of 100 requests. Repairs in this part's code what costs a second round trip.
   - **Done when**: Each change is one call from site to Medusa, and the script is ready for the final round.
 
-- [ ] **P12-T031** [P] Browser tests: cart
+- [x] **P12-T031** [P] Browser tests: cart
   - **Files**: `shop/tests/e2e/cart/cart-lines.spec.ts`, `shop/tests/e2e/cart/cart-undo.spec.ts`, `shop/tests/e2e/cart/cart-limits.spec.ts`, `shop/tests/e2e/cart/cart-tabs.spec.ts`
   - **Lines**: FR-010, FR-011, Cart
   - **Waits for**: P12-T024, P12-T025

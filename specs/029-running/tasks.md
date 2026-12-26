@@ -84,13 +84,13 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-084, Measuring slow pages: waiting prints and failed jobs
   - Waits for: P29-T009
   - Done when: an order without a sent message to staff turns it "not good" after 2 minutes, and the answer holds no number, name or address. P28 can show the same state on its page through `read-shop-state`
-- [ ] **P29-T013** [P] Write the check in a browser.
+- [x] **P29-T013** [P] Write the check in a browser.
   - Files: `infra/watch/check-shop.ts`, `infra/watch/cart.ts`
   - Holds: menu, a dish with a required choice, cart, checkout with form and times; when ordering is off or it is closed it looks for that text instead; one cart that is emptied again; no statistics; reports to Uptime Kuma; can also run once from GitHub for a release, at the shop's address or at a server's own address with the shop's host name
   - Lines: FR-084, FR-085
   - Waits for: P01-T007, P11-T031, P12-T023, P13-T020
   - Done when: it never presses the last button, and a second run finds the cart of the first
-- [ ] **P29-T014** [P] Write the watching server.
+- [x] **P29-T014** [P] Write the watching server.
   - Files: `infra/watch/compose.yaml`, `infra/watch/monitors.md`
   - Holds: Uptime Kuma and the browser check; every monitor with address part, time, number of misses and text of the alert in Dutch, also the push monitor of each job; the own Telegram bot and mail; copy of its data folder; no real address
   - Lines: FR-084
@@ -170,7 +170,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-086
   - Waits for: P01-T004, P01-T017, P01-T018, P02-T057, P04-T013, P15-T009, P17-T004, P22-T010, P26-T016, P27-T001
   - Done when: a new provider without a case makes this test red
-- [ ] **P29-T025** [P] Write the browser and module tests of this part.
+- [x] **P29-T025** [P] Write the browser and module tests of this part.
   - Files: `tests/integration/running/{clean-up,shop-state,after-restore}.test.ts`, `tests/e2e/running/{shop-check,errors}.spec.ts`
   - Lines: FR-071, FR-083, FR-084
   - Waits for: P29-T008, P29-T011, P29-T012, P29-T013, P29-T019, P29-T020

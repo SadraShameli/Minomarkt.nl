@@ -15,6 +15,7 @@ import {
     ButtonText,
     shortMomentText,
     Sign,
+    STATE_SIGNS,
 } from '@minomarkt/emails/chat/texts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type {
@@ -37,7 +38,6 @@ import {
 } from '../card-lines.ts';
 import type { ShopContext } from '../context.ts';
 import {
-    orderButton,
     orderListLine,
     readNumbered,
     toScreen,
@@ -131,7 +131,13 @@ export function notesListScreen(
         back: [HOME_BUTTON],
         isPrivate: true,
         isProtected: true,
-        items: items.map((order) => orderButton(order, ScreenCode.Notes)),
+        items: items.map(({ number, state }) =>
+            toScreen(
+                ScreenCode.Notes,
+                `${STATE_SIGNS[state]} ${number}`,
+                number,
+            ),
+        ),
         pages: { code: ScreenCode.Notes, page, subject: '', total },
         sections: [
             {

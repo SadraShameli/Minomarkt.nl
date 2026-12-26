@@ -13,7 +13,7 @@ import type { SaveOutcome } from './catalogue-client.ts';
 import { type ChangedValues, changedValues } from './changed-values.ts';
 import { SaveBar } from './save-bar.tsx';
 
-const FORGET_TYPED = { keepDirty: false, keepDirtyValues: false } as const;
+const FROM_THE_START = { keepDirty: false, keepDirtyValues: false } as const;
 
 interface FormSectionProps<Values extends FieldValues> {
     readonly children: ReactNode;
@@ -43,12 +43,13 @@ export function FormSection<Values extends FieldValues>({
     });
     const [timesSaved, setTimesSaved] = useState(0);
     const { defaultValues, isDirty } = form.formState;
-    const startAgain = (): void => form.reset(values, FORGET_TYPED);
-    const startAfterSave = useEffectEvent(startAgain);
+    const startAgain = useEffectEvent(() =>
+        form.reset(values, FROM_THE_START),
+    );
 
     useEffect(() => {
         if (timesSaved > 0) {
-            startAfterSave();
+            startAgain();
         }
     }, [timesSaved]);
 
@@ -84,7 +85,10 @@ export function FormSection<Values extends FieldValues>({
             <FormProvider {...form}>
                 <form
                     noValidate
-                    onSubmit={(event) => void form.handleSubmit(save)(event)}
+                    onSubmit={(event) => {
+                        form.clearErrors();
+                        void form.handleSubmit(save)(event);
+                    }}
                 >
                     <div className="flex flex-col gap-y-6 px-6 py-4">
                         {children}
@@ -92,7 +96,7 @@ export function FormSection<Values extends FieldValues>({
                     <SaveBar
                         isDirty={isDirty}
                         isSaving={isSaving}
-                        onReset={startAgain}
+                        onReset={() => form.reset(values, FROM_THE_START)}
                     />
                 </form>
             </FormProvider>

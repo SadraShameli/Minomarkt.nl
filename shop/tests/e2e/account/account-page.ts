@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import {
     MessageChannel,
-    type MessageKind,
+    MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import type { Locator, Page } from '@playwright/test';
 
@@ -13,6 +13,18 @@ import { expect } from '../fixtures/shop.ts';
 const LINK = /https?:\/\/[^\s"'<>]+\/account\/link\/open\?[^\s"'<>]+/;
 
 export const LINK_PAGE = /\/account\/link\/$/;
+
+const SPECIAL_LETTERS = /[.*+?^${}()|[\]\\]/g;
+const EMAIL_HYPHEN = /(?<=\be)-(?=mail)/gi;
+
+export function said(text: string): RegExp {
+    return new RegExp(
+        text
+            .replaceAll(SPECIAL_LETTERS, '\\$&')
+            .replaceAll(EMAIL_HYPHEN, '[-\u2011]')
+            .replaceAll(' ', '\\s+'),
+    );
+}
 
 export function inventEmail(): string {
     return `noor-${randomUUID().slice(0, 8)}@example.test`;
@@ -43,7 +55,7 @@ export class AccountPage {
     ) {
         this.email = page
             .getByRole('main')
-            .getByLabel('E-mailadres', { exact: false })
+            .getByLabel(said('E-mailadres'))
             .first();
     }
 
@@ -65,7 +77,7 @@ export class AccountPage {
         await this.email.fill(email);
         await this.button('Ga verder').click();
         await expect(
-            this.page.getByRole('heading', { name: 'E-mail verzonden' }),
+            this.page.getByRole('heading', { name: said('E-mail verzonden') }),
         ).toBeVisible();
     }
 
@@ -132,6 +144,13 @@ export class AccountPage {
         await this.expectSignedIn();
     }
 
+    public async signInByLink(email: string): Promise<void> {
+        await this.askLink(email);
+        await this.open(await this.linkInMail(MessageKind.SignInLink, email));
+        await this.button('Inloggen').click();
+        await this.expectSignedIn();
+    }
+
     public async signOut(): Promise<void> {
         await this.signOutButton().click();
         await expect(this.button('Ga verder')).toBeVisible();
@@ -156,7 +175,7 @@ export class AccountPage {
             .fill(password);
         await this.button('Wijzigingen opslaan').click();
         await expect(
-            this.page.getByText('Klik op de link in de e-mail aan'),
+            this.page.getByText(said('Klik op de link in de e-mail aan')),
         ).toBeVisible();
     }
 

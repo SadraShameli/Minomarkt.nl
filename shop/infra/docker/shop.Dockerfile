@@ -49,6 +49,7 @@ ENV NODE_ENV=production \
 COPY --from=packages /shop ./
 COPY --from=build /shop/tsconfig.json ./
 COPY --from=build /shop/infra/docker ./infra/docker
+COPY --from=build /shop/infra/legal ./infra/legal
 COPY --from=build /shop/infra/release ./infra/release
 COPY --from=build --exclude=**/node_modules /shop/packages ./packages
 COPY --from=build /shop/apps/medusa/.medusa/server ./apps/medusa/.medusa/server

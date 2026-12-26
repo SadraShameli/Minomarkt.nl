@@ -21,7 +21,11 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import type { AskedOrder } from './order-address';
-import { contactLink, OrderButtonLink } from './order-links';
+import {
+    OrderButtonItems,
+    type UsableButton,
+    usableButtons,
+} from './order-buttons';
 import { OrderRow, orderState } from './order-state';
 import { OrderSummary } from './order-summary';
 import { cardSettingsOf } from './pay/card-settings';
@@ -73,10 +77,12 @@ function startOf(
 }
 
 function Closed({
-    pages,
+    buttons,
+    order,
     text,
 }: {
-    readonly pages: ShopPages;
+    readonly buttons: readonly UsableButton[];
+    readonly order: AskedOrder;
     readonly text: string;
 }) {
     return (
@@ -88,7 +94,7 @@ function Closed({
                 </AlertContent>
             </Alert>
             <div className="flex flex-wrap items-center gap-x-space-28 gap-y-space-12">
-                <OrderButtonLink link={contactLink(pages)} variant="dark" />
+                <OrderButtonItems buttons={buttons} order={order} />
             </div>
         </Card>
     );
@@ -149,11 +155,11 @@ function Layout({
 export function payScreen({
     order,
     pages,
-    settings: { company, keys, ordering, points },
+    settings: { company, keys, ordering, points, reviews },
     view,
 }: PayScreenProps): ReactNode {
     const { coolingOff, openCents, pickup, possible } = view;
-    const { row, text } = orderState(view, {
+    const { buttons, row, text } = orderState(view, {
         isSignedIn: false,
         phone: phoneInGroups(company.phone),
         pointsAreOn: points.enabled,
@@ -188,7 +194,15 @@ export function payScreen({
     }
     return CLOSED_ROWS.includes(row) ? (
         <Layout isClosed view={view}>
-            <Closed pages={pages} text={text} />
+            <Closed
+                buttons={usableButtons(buttons, {
+                    googleUrl: reviews.googleUrl,
+                    order,
+                    pages,
+                })}
+                order={order}
+                text={text}
+            />
         </Layout>
     ) : null;
 }

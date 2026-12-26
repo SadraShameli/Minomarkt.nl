@@ -34,6 +34,8 @@ const Word = {
     Test: 'test',
 } as const;
 
+const WORDS_OF_WORK = [2, 1] as const;
+
 const PAIR = /^([A-Za-z]\w*)=(.*)$/s;
 
 const Choices = z.object({
@@ -105,11 +107,14 @@ function findWork(
             `De opdracht "${name}" bestaat niet. Kies uit: ${[...commands.keys()].join(', ')}.`,
         );
     }
-    const [word = WITHOUT_WORD, ...rest] = words;
-    if (word !== WITHOUT_WORD && Object.hasOwn(command.works, word)) {
-        const work = command.works[word];
+    for (const length of WORDS_OF_WORK) {
+        const word = words.slice(0, length).join(' ');
+        const work =
+            word !== WITHOUT_WORD && Object.hasOwn(command.works, word)
+                ? command.works[word]
+                : undefined;
         if (work) {
-            return { rest, work };
+            return { rest: words.slice(length), work };
         }
     }
     const work = command.works[WITHOUT_WORD];

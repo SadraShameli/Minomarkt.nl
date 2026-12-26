@@ -31,6 +31,21 @@ async function addNote(
     return openForm(context, noteForm, number);
 }
 
+function openCommand(
+    context: ShopContext,
+    mayStore: boolean,
+): Promise<Screen | null> {
+    const asked = readNumbered(wordsOf(context));
+    return asked === null
+        ? Promise.resolve(
+              usageScreen(
+                  'Begin met het bestelnummer en schrijf daarna je notitie.',
+                  '/notitie 1652 klant belt zelf terug',
+              ),
+          )
+        : addNote(context, asked.number, mayStore ? asked.rest : '');
+}
+
 const part: TelegramPart = {
     actions: [
         {
@@ -40,15 +55,8 @@ const part: TelegramPart = {
     ],
     command: {
         name: 'notitie',
-        open: async (context) => {
-            const asked = readNumbered(wordsOf(context));
-            return asked === null
-                ? usageScreen(
-                      'Begin met het bestelnummer en schrijf daarna je notitie.',
-                      '/notitie 1652 klant belt zelf terug',
-                  )
-                : addNote(context, asked.number, asked.rest);
-        },
+        open: (context) => openCommand(context, true),
+        preview: (context) => openCommand(context, false),
     },
     forms: [noteForm],
 };

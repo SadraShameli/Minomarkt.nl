@@ -87,6 +87,20 @@ describe('a list with an order', () => {
         expect(shownOrder()).toEqual(['Soep', 'Pizza', 'Taart']);
     });
 
+    it('shows more of one item below its row', () => {
+        render(
+            <OrderList
+                below={(name) => name === 'Pizza' && <p>Meer over {name}</p>}
+                items={['Soep', 'Pizza']}
+                keyOf={(name) => name}
+                label="Volgorde"
+                nameOf={(name) => name}
+                onChange={vi.fn()}
+            />,
+        );
+        expect(shownOrder()).toEqual(['Soep', 'PizzaMeer over Pizza']);
+    });
+
     it('takes one out only when that may', () => {
         const { unmount } = render(<Dishes />);
         expect(

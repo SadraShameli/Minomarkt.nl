@@ -7,7 +7,11 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
 import { OfferForOwner } from '../../../workflows/catalogue/offer-shapes.ts';
-import { CATALOGUE_KEY, readFromShop, type WrongField } from './catalogue-client.ts';
+import {
+    CATALOGUE_KEY,
+    readFromShop,
+    type WrongField,
+} from './catalogue-client.ts';
 
 const NAME_BORDER = ':';
 
@@ -24,9 +28,10 @@ const FIELD_OF_FAULT: Readonly<Record<string, string>> = {
 
 export type OfferRefusal =
     | { readonly key: 'double'; readonly offer: string }
+    | { readonly key: 'shared'; readonly names: string }
     | { readonly key: 'end' | 'noPrice' | 'tooHigh' };
 
-export function useOffers(dishId: string) {
+export function useOffersOfDish(dishId: string) {
     return useQuery({
         queryFn: async () =>
             (
@@ -36,6 +41,7 @@ export function useOffers(dishId: string) {
                 )
             ).offers,
         queryKey: [...CATALOGUE_KEY, 'offers', dishId],
+        staleTime: 0,
     });
 }
 
@@ -56,9 +62,16 @@ export function wrongOfferFields(
 
 export function refusalOfOffer(
     problem: ShopProblem | null,
+    dishId: string,
 ): OfferRefusal | null {
     if (problem?.code === ProblemCode.StillUsed) {
-        return { key: 'double', offer: problem.values.by[1]?.name ?? '' };
+        const [dish, other] = problem.values.by;
+        return dish?.id === dishId && other !== undefined
+            ? { key: 'double', offer: other.name }
+            : {
+                  key: 'shared',
+                  names: problem.values.by.map(({ name }) => name).join(', '),
+              };
     }
     if (problem?.code !== ProblemCode.DetailsMissing) {
         return null;

@@ -10,7 +10,13 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 
 import { MenuFault, throwMenuFault } from './menu-fault.ts';
-import { dishLabelOf, labelOf, type MenuLabel } from './menu-labels.ts';
+import {
+    dishLabelOf,
+    GoogleDiet,
+    labelOf,
+    type MenuLabel,
+    SPICY,
+} from './menu-labels.ts';
 import {
     type GoogleMoney,
     type MenuPrice,
@@ -19,19 +25,18 @@ import {
 } from './menu-price.ts';
 
 const PARENT_BORDER = ': ';
-const SPICY = 'MEDIUM';
 
-const DIETS: ReadonlyMap<string, string> = new Map([
-    ['vegetarisch', 'VEGETARIAN'],
-    ['veganistisch', 'VEGAN'],
-    ['vegan', 'VEGAN'],
-    ['halal', 'HALAL'],
-    ['glutenvrij', 'GLUTEN_FREE'],
-    ['gluten-vrij', 'GLUTEN_FREE'],
+const DIETS: ReadonlyMap<string, GoogleDiet> = new Map([
+    ['vegetarisch', GoogleDiet.Vegetarian],
+    ['veganistisch', GoogleDiet.Vegan],
+    ['vegan', GoogleDiet.Vegan],
+    ['halal', GoogleDiet.Halal],
+    ['glutenvrij', GoogleDiet.GlutenFree],
+    ['gluten-vrij', GoogleDiet.GlutenFree],
 ]);
 
 interface ItemAttributes {
-    readonly dietaryRestriction: readonly string[];
+    readonly dietaryRestriction: readonly GoogleDiet[];
     readonly price: GoogleMoney;
     readonly spiciness?: typeof SPICY;
 }

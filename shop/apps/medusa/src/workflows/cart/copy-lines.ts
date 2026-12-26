@@ -68,7 +68,7 @@ async function copyLines(
     const stored = z.array(StoredLine).parse(
         await service.listLineItems(
             { id: lines.map(({ lineId }) => lineId) },
-            { relations: ['tax_lines'] },
+            { relations: ['tax_lines'], take: lines.length },
         ),
     );
     const added = await service.addLineItems(

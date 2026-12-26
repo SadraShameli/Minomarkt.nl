@@ -63,10 +63,9 @@ export function startCollector(
     if (!isSameCollector(typed, NOBODY)) {
         return typed;
     }
-    const known = [
-        account,
-        addresses.find(({ isDefault }) => isDefault) ?? null,
-    ].find((one) => one !== null && isComplete(one));
+    const known = [account, addresses[0] ?? null].find(
+        (one) => one !== null && isComplete(one),
+    );
     const { firstName, lastName, phone } = known ?? account ?? NOBODY;
     return { firstName, lastName, phone };
 }

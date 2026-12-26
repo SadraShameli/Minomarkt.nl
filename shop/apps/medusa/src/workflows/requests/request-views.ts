@@ -2,6 +2,7 @@ import {
     FormKind,
     RequestAction,
     RequestBox,
+    SignupState,
 } from '@minomarkt/shared/values/requests';
 
 export const RequestView = {
@@ -56,6 +57,15 @@ export const ACTION_LABELS: Readonly<Record<RequestAction, string>> = {
     [RequestAction.Close]: 'Markeer als afgehandeld',
     [RequestAction.Reopen]: 'Heropenen',
 };
+
+export const SIGNUP_LABELS = {
+    [SignupState.Accepted]: 'Aangemeld',
+    [SignupState.Confirming]: 'Wacht op klik in de e-mail',
+    [SignupState.Pending]: 'Wordt verwerkt',
+    [SignupState.Processing]: 'Wordt verwerkt',
+    [SignupState.Failed]: 'Aanmelden mislukt',
+    [SignupState.Cancelled]: 'Geannuleerd',
+} as const satisfies Readonly<Record<SignupState, string>>;
 
 const IN_INBOX = [
     RequestAction.Read,

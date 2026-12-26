@@ -29,6 +29,7 @@ import type { OrderToTell } from '../../workflows/staff-orders/read/to-tell.ts';
 import { openPersonal, requireLowestRole } from '../access.ts';
 import { orQuestion, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
+import { type ListPlace, subjectIn } from '../list-place.ts';
 import { orderListLine, toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
@@ -69,10 +70,19 @@ function toTellLine({ isMoved, isTold, order }: OrderToTell): string {
     ].join(BETWEEN);
 }
 
-function orderRow({ order }: OrderToTell, isOwner: boolean): ScreenButton[] {
+function orderRow(
+    { order }: OrderToTell,
+    isOwner: boolean,
+    place: ListPlace,
+): ScreenButton[] {
     const { number } = order;
     return [
-        toScreen(ScreenCode.Order, `#${number}`, number),
+        toScreen(
+            ScreenCode.Order,
+            `#${number}`,
+            subjectIn(number, place),
+            place.page,
+        ),
         toScreen(ScreenCode.OrderMore, 'Contact', number),
         ...(isOwner
             ? [toScreen(ScreenCode.FreeTimes, 'Verzetten', number)]
@@ -133,7 +143,13 @@ export function closedDayScreen(
             subject: day,
             total,
         },
-        rows: items.map((one) => orderRow(one, isOwner)),
+        rows: items.map((one) =>
+            orderRow(one, isOwner, {
+                code: ScreenCode.ClosedDayOrders,
+                page,
+                subject: day,
+            }),
+        ),
         sections: [
             { lines: [closingText(closing)] },
             {

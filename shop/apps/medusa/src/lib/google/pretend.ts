@@ -5,12 +5,10 @@ import { GOOGLE_PERMISSIONS, GOOGLE_SCOPES } from './permissions.ts';
 import { answerFigures } from './pretend-figures.ts';
 import { answerMenu } from './pretend-menu.ts';
 import { answerMerchant } from './pretend-merchant.ts';
+import { LEFT_OUT, PRETEND_CODE } from './pretend-names.ts';
 
 const TOKEN_ADDRESS = 'https://oauth2.googleapis.com/token';
-const LEFT_OUT = '~';
 const HOUR_IN_SECONDS = 3600;
-
-export const PRETEND_CODE = 'pretend';
 
 const PretendCode = z
     .string()

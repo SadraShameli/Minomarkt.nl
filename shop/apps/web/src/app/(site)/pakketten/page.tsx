@@ -13,9 +13,11 @@ import {
     breadcrumbNode,
     breadcrumbOf,
     listNode,
+    organizationNode,
     packagesMetadata,
     restaurantNode,
     StructuredData,
+    websiteNode,
 } from '~/features/findability';
 import type { AskedParameters } from '~/features/menu/catalogue/selection';
 import { PackagesScreen } from '~/features/menu/packages/packages-screen';
@@ -115,6 +117,8 @@ export default async function PackagesPage({
             <StructuredData
                 address={PACKAGES_PATH}
                 nodes={[
+                    organizationNode(shop),
+                    websiteNode(shop),
                     listNode(
                         PACKAGES_PATH,
                         view.packages.map(({ address, name }) => ({

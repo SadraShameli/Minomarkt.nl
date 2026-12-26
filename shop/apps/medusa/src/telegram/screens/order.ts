@@ -10,9 +10,10 @@ import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import { orderScreen } from '../card.ts';
 import type { ShopContext } from '../context.ts';
+import { readPlace, toList } from '../list-place.ts';
 import { toScreen } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
-import type { Screen } from '../screen.ts';
+import type { Screen, ScreenButton } from '../screen.ts';
 
 export function orderNotFound(number: string): Screen {
     return {
@@ -37,11 +38,16 @@ export function orderNotFound(number: string): Screen {
 export async function showOrder(
     { shop }: ShopContext,
     number: string,
+    list: ScreenButton | null = null,
 ): Promise<Screen> {
     try {
         const { order_id: orderId } = await findRecord(shop.scope, number);
         await openPersonal(shop, ScreenCode.Order, orderId);
-        return orderScreen(await readOrder(shop.scope, orderId), new Date());
+        return orderScreen(
+            await readOrder(shop.scope, orderId),
+            new Date(),
+            list,
+        );
     } catch (error) {
         if (readProblem(error)?.code !== ProblemCode.NotFound) {
             throw error;
@@ -54,7 +60,14 @@ const part: TelegramPart = {
     screens: [
         {
             code: ScreenCode.Order,
-            open: (context, { subject }) => showOrder(context, subject),
+            open: (context, pressed) => {
+                const { id: number, place } = readPlace(pressed);
+                return showOrder(
+                    context,
+                    number,
+                    place === null ? null : toList(place),
+                );
+            },
             role: Role.Staff,
         },
     ],

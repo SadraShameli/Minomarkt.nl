@@ -214,7 +214,7 @@ export function cardOf(order: OrderForStaff, now: Date): Screen {
 export function orderScreen(
     order: OrderForStaff,
     now: Date,
-    back: ScreenButton = HOME_BUTTON,
+    list: ScreenButton | null = null,
 ): Screen {
     const card = cardOf(order, now);
     const activity = activityLines({
@@ -224,7 +224,7 @@ export function orderScreen(
     });
     return {
         ...card,
-        back: [back],
+        back: [...(list === null ? [] : [list]), HOME_BUTTON],
         isPrivate: true,
         sections: [
             ...card.sections,

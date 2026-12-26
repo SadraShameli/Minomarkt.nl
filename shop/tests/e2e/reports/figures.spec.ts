@@ -6,6 +6,7 @@ import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 
 import { inDatabase } from '../access/own-staff.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import {
@@ -108,6 +109,7 @@ test('the owner chooses a period with its comparison', async ({
     await expect(
         ownerPage.getByText('De 7 dagen ervoor'),
     ).toBeVisible();
+    await expectAccessible(ownerPage, { within: 'main' });
 });
 
 test('scenario 12: every file holds the amounts of the screen', async ({
@@ -166,7 +168,7 @@ test('scenario 15: only the person who asked gets the file with all orders', asy
     staffPage,
 }) => {
     const year = new Date().getFullYear();
-    await ownerPage.goto('/app/cijfers?tab=period');
+    await ownerPage.goto('/app/cijfers?tab=orders');
     const form = ownerPage
         .getByRole('heading', { name: 'Bestellingen downloaden' })
         .locator('..');

@@ -44,6 +44,7 @@ import {
     mayBeTried,
     postponed,
     type SignupProgress,
+    started,
     unclaimed,
 } from './states.ts';
 
@@ -65,6 +66,7 @@ const INVITED_ENOUGH: BrevoAnswer = {
 type Signup = InferTypeOf<typeof NewsletterSignup>;
 
 export interface SignupInput {
+    readonly isRetry?: boolean;
     readonly signupId: string;
 }
 
@@ -261,9 +263,16 @@ async function carryOn(
     return save(scope, id, progress);
 }
 
+function startAgain(signup: Signup): Signup {
+    return signup.state === SignupState.Failed
+        ? { ...signup, ...started(new Date()) }
+        : signup;
+}
+
 export async function attemptSignup(
     scope: MedusaContainer,
     id: string,
+    isRetry = false,
 ): Promise<SignupState> {
     const found = await findSignup(scope, id);
     if (found === null) {
@@ -276,15 +285,15 @@ export async function attemptSignup(
             const signup = await findSignup(scope, id);
             return signup === null
                 ? SignupState.Cancelled
-                : carryOn(scope, signup);
+                : carryOn(scope, isRetry ? startAgain(signup) : signup);
         },
     );
 }
 
 const attemptSignupStep = createStep(
     { maxRetries: 0, name: 'attempt-signup' },
-    async ({ signupId }: SignupInput, { container }) =>
-        new StepResponse(await attemptSignup(container, signupId)),
+    async ({ isRetry, signupId }: SignupInput, { container }) =>
+        new StepResponse(await attemptSignup(container, signupId, isRetry)),
 );
 
 export const sendSignup = createWorkflow(

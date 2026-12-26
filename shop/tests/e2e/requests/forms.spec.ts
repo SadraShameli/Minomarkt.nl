@@ -7,6 +7,7 @@ import {
 
 import { FlowTag } from '../../flows.ts';
 import { keepInside } from '../fixtures/borders.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     fillContact,
@@ -50,6 +51,7 @@ test('1.2 and 1.3 the contact form names each mistake and keeps the rest', async
     ).toBeVisible();
     await expect(form.getByLabel('Naam')).toBeFocused();
     await expect(form.getByLabel('Bericht')).toHaveValue('Blijft staan');
+    await expectAccessible(page);
 });
 
 test('1.4 a date of today is refused, tomorrow can be chosen by keyboard', async ({
@@ -88,6 +90,7 @@ test(
         await expect(
             page.getByText('We bellen je zo snel mogelijk.'),
         ).toBeVisible();
+        await expectAccessible(page);
         await openList(staffPage, { words: name });
         await expect(staffPage.getByText(name)).toBeVisible();
     },
@@ -103,6 +106,7 @@ test(
         await expect(
             page.getByRole('status').filter({ hasText: 'Bedankt!' }),
         ).toBeFocused();
+        await expectAccessible(page);
         const receipt = await messages.waitFor({
             channel: MessageChannel.Email,
             kind: MessageKind.FormReceipt,

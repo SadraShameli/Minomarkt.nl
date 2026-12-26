@@ -86,7 +86,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Checks
 
-- [ ] **P10-T013** [P] Check the stock of choices, with tests against a started Medusa.
+- [x] **P10-T013** [P] Check the stock of choices, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/check-choice-stock.ts`, `M/workflows/catalogue/check-choice-stock.test.ts`, `M/jobs/check-choice-stock.ts`
   - Lines: Check of the stock of choices
   - Waits for: P10-T007
@@ -141,12 +141,12 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Package
   - Waits for: P10-T001
   - Done when: the tests refuse a code after one hour, a changed code, and one for another dish
-- [ ] **P10-T022** [P] Make the page Beschikbaarheid.
+- [x] **P10-T022** [P] Make the page Beschikbaarheid.
   - Files: `M/admin/routes/beschikbaarheid/page.tsx`, `M/admin/components/catalogue/{off-list,availability-search}.tsx`
   - Lines: FR-035, Switch a dish or choice on or off
   - Waits for: P10-T009, P10-T016
   - Done when: staff can follow scenarios 1, 2, 3, 5 and 6 on a phone with one hand
-- [ ] **P10-T023** [P] Make the page Keuzes.
+- [x] **P10-T023** [P] Make the page Keuzes.
   - Files: `M/admin/routes/keuzes/page.tsx`, `M/admin/routes/keuzes/[id]/page.tsx`, `M/admin/components/catalogue/{choice-group-form,choice-form}.tsx`
   - Lines: Choice group, Choice groups
   - Waits for: P10-T006, P10-T016
