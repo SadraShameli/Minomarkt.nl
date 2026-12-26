@@ -126,7 +126,7 @@
   - **Does**: Photo with heart, name with link, price per piece or kilo, choices with their extra price, "Afhalen op ..." for a preorder, "Wijzigen", warnings, amount 1 to 99, bin "Verwijder Kapsalon", total. "Wijzigen" opens P11's window filled in.
   - **Done when**: It matches the current cart at 390, 800 and 1280 px, and focus follows plan.md.
 
-- [ ] **P12-T017** [P] Package with its dishes
+- [x] **P12-T017** [P] Package with its dishes
   - **Files**: `shop/apps/web/src/features/cart/page/package-line.tsx`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T016
@@ -161,7 +161,7 @@
   - **Does**: The texts of plan.md for guest, member below the minimum, member who can spend, and already spent. Hidden when the programme is off. Also exported for the checkout.
   - **Done when**: Each state has its text, with one and with more points.
 
-- [ ] **P12-T022** [P] Empty cart, extras, favourites
+- [x] **P12-T022** [P] Empty cart, extras, favourites
   - **Files**: `shop/apps/web/src/features/cart/page/empty-cart.tsx`, `shop/apps/web/src/features/cart/page/cart-extras.tsx`
   - **Lines**: FR-010, Cart
   - **Waits for**: P12-T002, P12-T012, P11-T015

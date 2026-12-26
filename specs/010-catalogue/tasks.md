@@ -162,7 +162,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Start and end of offer prices, Dish
   - Waits for: P10-T010, P10-T016
   - Done when: scenarios 24 to 26, 34 and 35 can be followed in Medusa's own screens
-- [ ] **P10-T026** [P] Make the page Kenmerken.
+- [x] **P10-T026** [P] Make the page Kenmerken.
   - Files: `M/admin/routes/kenmerken/page.tsx`, `M/admin/components/catalogue/term-form.tsx`
   - Lines: Dish, Choice group
   - Waits for: P10-T005, P10-T016
