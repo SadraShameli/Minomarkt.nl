@@ -119,7 +119,7 @@
 
 ## Group C: Cart page
 
-- [ ] **P12-T016** [P] Line with a dish
+- [x] **P12-T016** [P] Line with a dish
   - **Files**: `shop/apps/web/src/features/cart/page/dish-line.tsx`, `shop/apps/web/src/features/cart/page/line-controls.tsx`, `shop/apps/web/src/features/cart/page/line-choices.tsx`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T012, P05-T004 to P05-T009, P11-T015
@@ -182,7 +182,7 @@
   - **Does**: Payload block with Heading ("Winkelmandje"), Intro tekst, Toon cross-sells and Anchor. It is a screen block: it gets the whole page and shows the page's other blocks itself. Places the cart page; the packages row of the page stands below it.
   - **Done when**: The owner can fill the fields and sees them on `/cart/`.
 
-- [ ] **P12-T025** [P] Joining at sign-in
+- [x] **P12-T025** [P] Joining at sign-in
   - **Files**: `shop/apps/web/src/features/cart/server/join-cart.ts`
   - **Lines**: FR-010
   - **Waits for**: P12-T009, P14-T003

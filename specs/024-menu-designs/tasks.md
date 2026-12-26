@@ -165,7 +165,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: every state of today can be seen with invented results
   - Tests: `board-words.test.ts`: screens and pages together, number of files per kind, each reason of a fault
 
-- [ ] **P24-T019 [P] Viewer**
+- [x] **P24-T019 [P] Viewer**
   - Files: `apps/web/src/features/menu-designs/board/screen-viewer.tsx`
   - Does: Dialog with film, zoom to 4 times in steps of a half, the click, wheel, drag and keys of the plan's row "Viewer", fit, place, light or dark, on the receipt, and download of this one screen
   - Lines: `Menu board`, `Light and dark choice on the menu board`, `own settings and downloads as image PDF or bundle`

@@ -205,7 +205,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each name of table G is either a kind or in `ended.ts`, and never both
   - Tests: `ended.test.ts`: the names of the inventory's chapter "Every email" are all accounted for
 
-- [ ] **P20-T018 Seeing and sending all messages as a test**
+- [x] **P20-T018 Seeing and sending all messages as a test**
   - Files: `apps/medusa/src/scripts/shop/mails.ts`, `mails.test.ts`, `packages/emails/src/samples/`
   - Does: the commands `mails list`, `mails send` and `mails export` as in the plan, with today's names, and invented data for each variant, so that P01's page `bun run mails` shows them all
   - Lines: FR-062
