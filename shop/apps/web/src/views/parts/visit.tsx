@@ -15,7 +15,8 @@ import type { ContentBlock, TextView } from '~/server/content';
 import { readSettings, readStatus } from '~/server/shop';
 
 import { TextValue, Words } from './block-values';
-import { PanelText, PanelTitle } from './panel-words';
+import { PanelText } from './panel-text';
+import { PanelTitle } from './panel-title';
 import { answerOrNull } from './shop-answer';
 
 const Shown = z.boolean().nullish();
@@ -86,16 +87,13 @@ export function VisitDetails({
     return (
         company !== null &&
         details.length > 0 && (
-            <Enter
-                effect={EntranceEffect.Rise}
-                render={
-                    <ContactDetails
-                        className={className}
-                        company={company}
-                        parts={details}
-                    />
-                }
-            />
+            <Enter effect={EntranceEffect.Rise}>
+                <ContactDetails
+                    className={className}
+                    company={company}
+                    parts={details}
+                />
+            </Enter>
         )
     );
 }

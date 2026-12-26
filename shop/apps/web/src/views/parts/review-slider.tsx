@@ -14,7 +14,7 @@ import { useIsMobile } from '~/lib/use-mobile';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { PanelTitle } from './panel-words';
+import { PanelTitle } from './panel-title';
 import type { ShownQuote } from './quotes-of';
 
 const NAMES = {

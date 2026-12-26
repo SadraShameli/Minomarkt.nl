@@ -10,7 +10,7 @@ import type { ContentBlock } from '~/server/content';
 import type { PhotoView } from '~/server/photo';
 
 import { Words } from './block-values';
-import { PanelTitle } from './panel-words';
+import { PanelTitle } from './panel-title';
 
 const NAMES = { next: 'Volgende foto’s', previous: 'Vorige foto’s' };
 
