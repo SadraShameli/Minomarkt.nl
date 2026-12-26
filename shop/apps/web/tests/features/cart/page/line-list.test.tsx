@@ -1,15 +1,14 @@
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { CartEvent } from '~/features/cart/cart-wishes';
 import { LineList } from '~/features/cart/page/line-list';
 
 import { EXAMPLE_CART } from '../../checkout/example-cart';
 import { sampleLine } from '../sample-cart';
 
 const { store } = vi.hoisted(() => ({
-    store: { change: vi.fn(), listen: vi.fn() },
+    store: { change: vi.fn() },
 }));
 
 vi.mock('~/features/cart/cart-provider', () => ({
@@ -24,7 +23,7 @@ vi.mock('~/features/cart/page/dish-line', () => ({
         line: CartLine;
         onRemove: () => void;
     }) => (
-        <button data-cart-bin={line.id} onClick={onRemove}>
+        <button onClick={onRemove} type="button">
             {line.name}
         </button>
     ),
@@ -32,32 +31,15 @@ vi.mock('~/features/cart/page/dish-line', () => ({
 vi.mock('~/features/cart/page/package-line', () => ({
     PackageLine: () => null,
 }));
-vi.mock('~/features/cart/page/line-controls', () => ({
-    BIN_MARK: 'data-cart-bin',
+vi.mock('~/features/cart/page/line-focus', () => ({
+    LINE_LIST_ID: 'cart-lines',
 }));
 
 const WRAP = sampleLine('wrap', { dishId: 'wrap', name: 'Wrap', position: 0 });
 const PIZZA = sampleLine('pizza', { name: 'Pizza', position: 1 });
 const BOTH = { ...EXAMPLE_CART, lines: [WRAP, PIZZA] };
-const ONLY_PIZZA = { ...EXAMPLE_CART, lines: [PIZZA] };
-
-function tell(event: CartEvent): void {
-    const [listener] = store.listen.mock.lastCall ?? [];
-    act(() => {
-        listener(event);
-    });
-}
-
-beforeEach(() => {
-    store.listen.mockReturnValue(() => undefined);
-    vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
-        run();
-        return 0;
-    });
-});
 
 afterEach(() => {
-    vi.unstubAllGlobals();
     vi.resetAllMocks();
 });
 
@@ -72,55 +54,5 @@ describe('LineList', () => {
             { kind: 'remove_line', lineId: 'wrap' },
             ['wrap', 'wrap'],
         );
-    });
-
-    it('moves the focus to the next line, or to the title', () => {
-        render(
-            <>
-                <h1 id="cart-title" tabIndex={-1}>
-                    Winkelmandje
-                </h1>
-                <LineList cart={ONLY_PIZZA} />
-            </>,
-        );
-        tell({
-            after: ONLY_PIZZA,
-            before: BOTH,
-            problem: null,
-            wish: { kind: 'remove_line', lineId: 'wrap' },
-        });
-        expect(document.activeElement?.textContent).toBe('Pizza');
-        tell({
-            after: EXAMPLE_CART,
-            before: ONLY_PIZZA,
-            problem: null,
-            wish: { kind: 'remove_line', lineId: 'pizza' },
-        });
-        expect(document.activeElement?.id).toBe('cart-title');
-    });
-
-    it('moves the focus to a line that came back', () => {
-        render(<LineList cart={BOTH} />);
-        tell({
-            after: BOTH,
-            before: {
-                ...ONLY_PIZZA,
-                removed: [{ key: 'old', name: 'Wrap', position: 0 }],
-            },
-            problem: null,
-            wish: { kind: 'restore', removedKey: 'old' },
-        });
-        expect(document.activeElement?.textContent).toBe('Wrap');
-    });
-
-    it('leaves the focus alone after a refusal', () => {
-        render(<LineList cart={BOTH} />);
-        tell({
-            after: BOTH,
-            before: BOTH,
-            problem: { code: 'busy', values: {} },
-            wish: { kind: 'remove_line', lineId: 'wrap' },
-        });
-        expect(document.activeElement).toBe(document.body);
     });
 });
