@@ -5,6 +5,7 @@ import {
     isSwiped,
     leanTo,
     poseBehind,
+    startsSwipe,
 } from '~/features/consent/notice/pile';
 import {
     overlaps,
@@ -44,6 +45,16 @@ describe('what stands under the notice', () => {
 });
 
 describe('the pile', () => {
+    it.each([
+        [4, 0, false],
+        [-8, 3, false],
+        [12, 20, false],
+        [-12, 5, true],
+        [9, 0, true],
+    ])('takes a move of %i by %i as a swipe: %s', (x, y, isSwipe) => {
+        expect(startsSwipe({ x, y })).toBe(isSwipe);
+    });
+
     it.each([
         [90, 0, true],
         [-90, 0, true],
