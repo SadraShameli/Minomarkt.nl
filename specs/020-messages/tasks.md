@@ -26,7 +26,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: every address of this part has its rule; the registry holds every kind of the plan, each start value equals the plan, and each kind has invented data
   - Tests: `messages/index.test.ts`: the list of kinds, their switches and the invented data are complete and equal
 
-- [ ] **P20-T002 Layout and blocks**
+- [x] **P20-T002 Layout and blocks**
   - Files: `packages/emails/src/layout/tailwind.tsx`, `layout.tsx`, `blocks.tsx`, `packages/emails/src/lib/dutch.ts`
   - Does: react-email's `Tailwind` with `pixelBasedPreset` and the theme of `packages/theme` as the one wrapper; no colour is written in a mail itself; today's look (`views/emails/layout.twig` and `parts/`) with react-email: head, foot, all blocks of the plan except the order, light and dark, Outlook, small screens of at most 480 pixels, plain text, preview line
   - Lines: FR-062

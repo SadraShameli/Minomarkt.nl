@@ -73,7 +73,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T004
   - Done when: a form with each field looks as today in rest, focus, filled, wrong and off
 
-- [ ] **P05-T007 [P] Look of windows**
+- [x] **P05-T007 [P] Look of windows**
   - Files: `apps/web/src/components/ui/dialog.tsx`, `alert-dialog.tsx`, `drawer.tsx`, `sheet.tsx`, `popover.tsx`, `tooltip.tsx`, `hover-card.tsx`, `dropdown-menu.tsx`, `context-menu.tsx`, `menubar.tsx`, `command.tsx`, `apps/web/src/app/(site)/onderdelen/examples/windows.tsx`
   - Does: the look of `layout/_window.scss`: window in the middle on a computer, from below on a phone, dimmed page, round close button "Sluiten", foot that stays in view; the closing words in Dutch
   - Lines: `SC-013`
@@ -137,7 +137,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each effect on `/onderdelen` looks as on the current site; without scripts and with reduced motion everything stands there
   - Tests: `effects.test.ts`: every effect has its time and step; `tests/e2e/design-base/movement.spec.ts`: without scripts, with reduced motion, and with focus on a waiting part
 
-- [ ] **P05-T015 [P] Details inside an entrance**
+- [x] **P05-T015 [P] Details inside an entrance**
   - Files: `apps/web/src/components/motion/details.ts`, `count-up.tsx`, `digits.tsx`, `bars.tsx`, `photo-opens.tsx`, `reveal.tsx`, `apps/web/src/app/(site)/onderdelen/examples/details.tsx`
   - Does: photos that open, numbers that count (a screen reader hears the end number once), digits that roll, bars that fill, marks that pop, lines that draw themselves, and `Reveal` for the 14 shared keyframes
   - Lines: `SC-013`

@@ -82,6 +82,33 @@ module.exports = utils.defineConfig({
                 ],
             },
         },
+        {
+            resolve: '@medusajs/medusa/notification',
+            options: {
+                providers: [
+                    {
+                        resolve: './src/modules/lettermint',
+                        id: 'lettermint',
+                        options: { channels: ['email'] },
+                    },
+                    {
+                        resolve: './src/modules/bird',
+                        id: 'bird',
+                        options: { channels: ['sms'] },
+                    },
+                    {
+                        resolve: './src/modules/telegram-chat',
+                        id: 'telegram-chat',
+                        options: { channels: ['telegram'] },
+                    },
+                    {
+                        resolve: '@medusajs/medusa/notification-local',
+                        id: 'local',
+                        options: { channels: ['feed'] },
+                    },
+                ],
+            },
+        },
         ...own.shopModules,
     ],
 });
