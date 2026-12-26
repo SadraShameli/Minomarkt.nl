@@ -20,8 +20,6 @@ import {
 import { orderUntilText, preorderTitle } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 
-import { refusalText } from '../refusal-text';
-
 const WIDE = 'w-auto max-w-none';
 const POINTS_CHANGED =
     'Je Mino Punten-saldo is gewijzigd. Controleer je korting.';
@@ -31,16 +29,9 @@ function changeText({
     problem,
     subject,
 }: CartView['changes'][number]): string {
-    switch (subject) {
-        case CartSubject.Coupon:
-            return removedCouponText(shownCode(name), problem);
-        case CartSubject.Points:
-            return POINTS_CHANGED;
-        case CartSubject.Package:
-            return `${name}: ${refusalText(problem)}`;
-        default:
-            return refusalText(problem);
-    }
+    return subject === CartSubject.Points
+        ? POINTS_CHANGED
+        : removedCouponText(shownCode(name), problem);
 }
 
 function useChangesSinceLastTime({
@@ -54,7 +45,7 @@ function useChangesSinceLastTime({
     const shown = changes.filter(({ name, subject }) =>
         subject === CartSubject.Coupon
             ? lostBefore.includes(name)
-            : subject !== CartSubject.Choice,
+            : subject === CartSubject.Points,
     );
     return [...new Set(shown.map(changeText))];
 }

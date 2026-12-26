@@ -46,6 +46,7 @@ export function PickupTime({
                 <NativeSelect
                     aria-describedby={`${id}-text`}
                     id={id}
+                    name="pickupTime"
                     onChange={({ currentTarget: { value } }) =>
                         onChoose(value === NO_PREFERENCE ? null : value)
                     }
