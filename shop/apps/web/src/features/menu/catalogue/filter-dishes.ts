@@ -1,0 +1,278 @@
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
+import {
+    CategoryKind,
+    DishLabel,
+    TermKind,
+} from '@minomarkt/shared/values/catalogue';
+
+import {
+    CatalogueParameter,
+    type CataloguePlace,
+    isFixed,
+    isPlaceOfLabel,
+    LABEL_PLACES,
+    PlaceKind,
+    type Selection,
+} from './selection';
+
+export type FilterParameter =
+    | typeof CatalogueParameter.Categories
+    | typeof CatalogueParameter.Ingredients
+    | typeof CatalogueParameter.Labels;
+
+export interface FilterOption {
+    readonly address: string;
+    readonly isFolded: boolean;
+    readonly name: string;
+}
+
+export interface CatalogueFilter {
+    readonly label: string;
+    readonly options: readonly FilterOption[];
+    readonly parameter: FilterParameter;
+}
+
+export interface DishSlice {
+    readonly dishes: readonly Dish[];
+    readonly page: number;
+    readonly pages: number;
+}
+
+const DISHES_PER_PAGE = 12;
+const MOST_INGREDIENTS = 16;
+
+export const LABEL_NAMES: Readonly<Record<DishLabel, string>> = {
+    [DishLabel.Vegetarian]: 'Vegetarisch',
+    [DishLabel.Spicy]: 'Pittig',
+};
+
+type Categories = Menu['categories'];
+
+function categoriesOf(dish: Dish, categories: Categories): string[] {
+    return categories
+        .filter(({ id }) => dish.categoryIds.includes(id))
+        .map(({ address }) => address);
+}
+
+function termsOf({ terms }: Dish, kind: TermKind): string[] {
+    return terms
+        .filter((term) => term.kind === kind)
+        .map(({ address }) => address);
+}
+
+function hasAny(
+    chosen: readonly string[],
+    own: () => readonly string[],
+): boolean {
+    return chosen.length === 0 || own().some((one) => chosen.includes(one));
+}
+
+function belongsTo(dish: Dish, { address, kind }: CataloguePlace): boolean {
+    switch (kind) {
+        case PlaceKind.Allergen:
+            return termsOf(dish, TermKind.Allergen).includes(address);
+        case PlaceKind.Diet:
+            return termsOf(dish, TermKind.Diet).includes(address);
+        case PlaceKind.Tag:
+            return dish.tags.some((tag) => tag.address === address);
+        case PlaceKind.Category:
+        case PlaceKind.Ingredient:
+            return true;
+    }
+}
+
+export function listedDishes(
+    { categories, dishes }: Menu,
+    firstCategoryIds: readonly Id[] = [],
+): Dish[] {
+    const ranks = new Map(
+        [...new Set(firstCategoryIds)].map((id, rank) => [id, rank]),
+    );
+    const rankOf = ({ categoryIds }: Dish): number => {
+        const first = categories.find(
+            ({ id }) => categoryIds.includes(id) && ranks.has(id),
+        );
+        return ranks.get(first?.id ?? '') ?? ranks.size;
+    };
+    return dishes
+        .filter(({ hiddenFromList }) => !hiddenFromList)
+        .toSorted((one, other) => rankOf(one) - rankOf(other));
+}
+
+export function dishesInOrder(
+    dishes: readonly Dish[],
+    foundIds: readonly Id[],
+): Dish[] {
+    const known = new Map(dishes.map((dish) => [dish.id, dish]));
+    return [...new Set(foundIds)].flatMap((id) => known.get(id) ?? []);
+}
+
+export function filterDishes(
+    dishes: readonly Dish[],
+    selection: Selection,
+    categories: Categories,
+): Dish[] {
+    const { allergens, ingredients, labels, place } = selection;
+    return dishes.filter(
+        (dish) =>
+            hasAny(selection.categories, () =>
+                categoriesOf(dish, categories),
+            ) &&
+            hasAny(ingredients, () => termsOf(dish, TermKind.Ingredient)) &&
+            hasAny(allergens, () => termsOf(dish, TermKind.Allergen)) &&
+            labels.every((label) => dish.labels.includes(label)) &&
+            (place === null || belongsTo(dish, place)),
+    );
+}
+
+export function sliceOf(
+    dishes: readonly Dish[],
+    askedPage: number,
+): DishSlice {
+    const pages = Math.max(1, Math.ceil(dishes.length / DISHES_PER_PAGE));
+    const page = Math.min(pages, Math.max(1, askedPage));
+    const start = (page - 1) * DISHES_PER_PAGE;
+    return {
+        dishes: dishes.slice(start, start + DISHES_PER_PAGE),
+        page,
+        pages,
+    };
+}
+
+export function mixesCategories(
+    dishes: readonly Dish[],
+    { word }: Pick<Selection, 'word'>,
+): boolean {
+    return (
+        word !== '' ||
+        new Set(dishes.map(({ categoryIds }) => categoryIds[0])).size > 1
+    );
+}
+
+export function dishCountText(
+    count: number,
+    chosen: readonly string[],
+    categories: Categories,
+): string {
+    const isDrinks =
+        chosen.length > 0 &&
+        chosen.every((address) =>
+            categories.some(
+                (category) =>
+                    category.address === address &&
+                    category.kind === CategoryKind.Drinks,
+            ),
+        );
+    const [one, several] = isDrinks
+        ? ['drank', 'dranken']
+        : ['gerecht', 'gerechten'];
+    return `${count === 0 ? 'Geen' : count} ${count === 1 ? one : several}`;
+}
+
+function countsOf(values: readonly string[]): Map<string, number> {
+    const counts = new Map<string, number>();
+    for (const value of values) {
+        counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    return counts;
+}
+
+function labelOptions(
+    found: readonly Dish[],
+    { labels, place }: Selection,
+): FilterOption[] {
+    return Object.values(DishLabel)
+        .filter(
+            (label) =>
+                labels.includes(label) ||
+                (!isPlaceOfLabel(label, place) &&
+                    found.some((dish) => dish.labels.includes(label))),
+        )
+        .map((label) => ({
+            address: LABEL_PLACES[label].address,
+            isFolded: false,
+            name: LABEL_NAMES[label],
+        }));
+}
+
+function categoryOptions(
+    found: readonly Dish[],
+    chosen: readonly string[],
+    categories: Categories,
+): FilterOption[] {
+    return categories
+        .filter(
+            ({ address, id }) =>
+                chosen.includes(address) ||
+                found.some(({ categoryIds }) => categoryIds.includes(id)),
+        )
+        .map(({ address, name }) => ({ address, isFolded: false, name }));
+}
+
+function ingredientOptions(
+    found: readonly Dish[],
+    chosen: readonly string[],
+    terms: Menu['terms'],
+): FilterOption[] {
+    const counts = countsOf(
+        found.flatMap((dish) => termsOf(dish, TermKind.Ingredient)),
+    );
+    const mostUsed = [...counts]
+        .toSorted(([, one], [, other]) => other - one)
+        .slice(0, MOST_INGREDIENTS)
+        .map(([address]) => address);
+    return terms
+        .filter(
+            ({ address, kind }) =>
+                kind === TermKind.Ingredient &&
+                (counts.has(address) || chosen.includes(address)),
+        )
+        .map(({ address, name }) => ({
+            address,
+            isFolded: !chosen.includes(address) && !mostUsed.includes(address),
+            name,
+        }))
+        .toSorted((one, other) =>
+            one.name.localeCompare(other.name, 'nl', { sensitivity: 'base' }),
+        );
+}
+
+export function catalogueFilters(
+    searched: readonly Dish[],
+    selection: Selection,
+    { categories, terms }: Menu,
+): CatalogueFilter[] {
+    const without = (change: Partial<Selection>): Dish[] =>
+        filterDishes(searched, { ...selection, ...change }, categories);
+    const filters: CatalogueFilter[] = [
+        {
+            label: 'Voorkeur',
+            options: labelOptions(without({}), selection),
+            parameter: CatalogueParameter.Labels,
+        },
+        {
+            label: 'Categorie',
+            options: categoryOptions(
+                without({ categories: [] }),
+                selection.categories,
+                categories,
+            ),
+            parameter: CatalogueParameter.Categories,
+        },
+        {
+            label: 'Ingrediënten',
+            options: ingredientOptions(
+                without({ ingredients: [] }),
+                selection.ingredients,
+                terms,
+            ),
+            parameter: CatalogueParameter.Ingredients,
+        },
+    ];
+    return filters.filter(({ options }) => options.length > 0);
+}
+
+export function chosenCategories(selection: Selection): readonly string[] {
+    return isFixed(selection) ? [] : selection.categories;
+}

@@ -17,7 +17,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Frame of pages and blocks
 
-- [ ] **P23-T001 Page, block and view**
+- [x] **P23-T001 Page, block and view**
   - Files: `apps/web/src/views/types.ts`, `pick-view.ts`, `index.ts`, `render-blocks.tsx`, `block-boundary.tsx`, and a first `<name>-view.tsx` per view
   - Does: `BlockProps`, `PageContent`, the five rules of "Which view a page gets", blocks in their plain look with the title, text, lines, photos, actions and place of `views/blocks/section.twig`, and an error boundary per block. It puts the "Anchor" of a block on the page as the name of its place, also for blocks of other parts, and leaves it out when it is empty; two blocks with one name get it once. Each view gets its file at once, showing the plain look, and `index.ts` names them all; the task of a view takes over its own file, so no two tasks share one
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Pages`, `Shop, company, opening hours, services and pages: Product Overview Page`, `Shop, company, opening hours, services and pages: Menupagina`, `Shop, company, opening hours, services and pages: Winkelpagina`, `Shop, company, opening hours, services and pages: Pagina Over ons`, `Shop, company, opening hours, services and pages: Contactpagina`, `Shop, company, opening hours, services and pages: Cateringpagina`, `Shop, company, opening hours, services and pages: Kennisbank pagina`, `Shop, company, opening hours, services and pages: Cookiebeleid`, `Anchor of every block`
@@ -27,7 +27,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Blocks
 
-- [ ] **P23-T002 [P] Block Accordion**
+- [x] **P23-T002 [P] Block Accordion**
   - Files: `apps/web/src/blocks/accordion/config.ts`, `accordion.tsx`, `questions-of.ts`
   - Does: fields of the plan with their conditions: own questions, all questions of chosen groups, or chosen ones in order; shadcn Accordion with one answer open at a time, as today. `questions-of.ts` also gives the list to P25
   - Lines: `Accordion`
@@ -35,14 +35,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each of the three ways gives the right questions; none: the block is gone
   - Tests: `questions-of.test.ts`: three ways, a question without answer, a question that was deleted
 
-- [ ] **P23-T003 [P] Block Company details**
+- [x] **P23-T003 [P] Block Company details**
   - Files: `apps/web/src/blocks/company-details/config.ts`, `company-details.tsx`
   - Does: title, text, address, phone, email, KvK and BTW from the settings, link
   - Lines: `Company details`
   - Waits for: P23-T001
   - Done when: an empty KvK or BTW number leaves out its own line only
 
-- [ ] **P23-T004 [P] Block Counter**
+- [x] **P23-T004 [P] Block Counter**
   - Files: `apps/web/src/blocks/counter/config.ts`, `counter.tsx`, `google-rating.ts`
   - Does: the figures with words before and after, counting up; `google-rating.ts` finds the row about Google and gives the width of the five stars
   - Lines: `Counter`
@@ -50,21 +50,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: "4.8" shows as "4,8", and the home page can take the stars from it
   - Tests: `google-rating.test.ts`: 4.8, 5, 0, no row, a row with text instead of a number
 
-- [ ] **P23-T005 [P] Block Hero header compact**
+- [x] **P23-T005 [P] Block Hero header compact**
   - Files: `apps/web/src/blocks/hero-header-compact/config.ts`, `hero-header-compact.tsx`
   - Does: the title; the photo only goes to search and sharing
   - Lines: `Hero header compact`
   - Waits for: P23-T001
   - Done when: the help text says that the photo is not on the page itself
 
-- [ ] **P23-T006 [P] Blocks with photos**
+- [x] **P23-T006 [P] Blocks with photos**
   - Files: `apps/web/src/blocks/image-grid/config.ts`, `image-grid.tsx`, `apps/web/src/blocks/photo-gallery/config.ts`, `photo-gallery.tsx`
   - Does: three photos with a link each; 2 to 6 photos in order, text of the photo or else the title for screen readers
   - Lines: `Image grid`, `Photo gallery`
   - Waits for: P23-T001
   - Done when: both refuse a wrong number of photos in the content admin, in Dutch
 
-- [ ] **P23-T007 [P] Blocks with articles**
+- [x] **P23-T007 [P] Blocks with articles**
   - Files: `apps/web/src/blocks/knowledge-base/config.ts`, `knowledge-base.tsx`, `apps/web/src/blocks/latest-articles/config.ts`, `latest-articles.tsx`, `apps/web/src/views/parts/article-card.tsx`, `article-row.tsx`, `article-facts.ts`
   - Does: all or the newest 1 to 12 articles as cards, without the article one is reading; card with photo, date, reading time, title and 24 words; the sliding row for the home page
   - Lines: `Knowledge base`, `Latest articles`
@@ -72,14 +72,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a draft or planned article never shows
   - Tests: `article-facts.test.ts`: reading time, words of the short text, changed on the same and on another day
 
-- [ ] **P23-T008 [P] Block Shop hero**
+- [x] **P23-T008 [P] Block Shop hero**
   - Files: `apps/web/src/blocks/shop-hero/config.ts`, `shop-hero.tsx`
   - Does: line, title, text, photo, up to 3 dishes, 1 or 2 buttons; the plain look. The views take the same values for their opening; the fields go through `forPages` of T038
   - Lines: `Shop hero`
   - Waits for: P23-T001
   - Done when: every field is used by at least one view or the plain look, and the help texts say where
 
-- [ ] **P23-T009 [P] Block Slider quote**
+- [x] **P23-T009 [P] Block Slider quote**
   - Files: `apps/web/src/blocks/slider-quote/config.ts`, `slider-quote.tsx`, `apps/web/src/views/parts/review-slider.tsx`, `quotes-of.ts`
   - Does: chosen quotes in order, or all; Carousel with arrows, swipe and reading out; name with role unless they are the same; "Beoordeel ons op Google" when the link is in the settings; the fields go through `forPages` of T038
   - Lines: `Slider quote`
@@ -87,7 +87,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: it looks and moves as `components/review-slider.twig`, and one quote has no arrows
   - Tests: `quotes-of.test.ts`: chosen, all, without text, emoji
 
-- [ ] **P23-T010 [P] Blocks Split content and Split icon**
+- [x] **P23-T010 [P] Blocks Split content and Split icon**
   - Files: `apps/web/src/blocks/split-content/config.ts`, `split-content.tsx`, `apps/web/src/blocks/split-icon/config.ts`, `split-icon.tsx`, `apps/web/src/views/parts/facts.tsx`, `drawing-list.tsx`, `drawing-choices.ts`
   - Does: text with photo, button and up to 4 facts with a drawing and a hidden explanation; 1 to 3 parts with drawing, text, photo and link; the two lists of drawings with the table of old icon names for the move; the fields go through `forPages` of T038
   - Lines: `Split content`, `Split icon`
@@ -95,7 +95,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each drawing that can be chosen shows and moves; an icon without drawing shows the text alone
   - Tests: `drawing-choices.test.ts`: every old name of the plan has its drawing
 
-- [ ] **P23-T011 [P] Block Ordering facts**
+- [x] **P23-T011 [P] Block Ordering facts**
   - Files: `apps/web/src/blocks/ordering-facts/config.ts`, `ordering-facts.tsx`, `ordering-facts.ts`
   - Does: the seven lines from the settings with the sentences of today: hours, blocks of minutes, first and last day, ways to pay in one sentence, parking, Thuisbezorgd
   - Lines: `Ordering facts`
@@ -103,7 +103,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a change of the pickup settings changes the sentences by itself; `ordering-facts.ts` can be used by the welcome page (P12)
   - Tests: `ordering-facts.test.ts`: one, two and three ways to pay, no Thuisbezorgd link, no hours
 
-- [ ] **P23-T038 [P] Help texts and hidden fields per page**
+- [x] **P23-T038 [P] Help texts and hidden fields per page**
   - Files: `apps/web/src/content/page-fields.ts`, `page-fields.test.ts`
   - Does: `forPages(block, fields)`, which every `config.ts` of a block puts around its fields. It gives every help text of `src/ThirdParty/ACF/Editor/FieldNotes.php` that still applies, on the page where it counts, and hides fields that a page does not show, as `UnusedFields.php` does today, "Anchor" too. Known pages come from the page links. T002 to T011 and the blocks of P11, P12, P22 and P26 call it by its path
   - Lines: `FR-057`

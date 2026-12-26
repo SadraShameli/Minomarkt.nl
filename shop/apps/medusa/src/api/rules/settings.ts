@@ -1,9 +1,22 @@
+import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { hide } from '../../modules/staff/access/layouts.ts';
 import { Access, Method } from './types.ts';
 import type { PartRules } from './types.ts';
 
 export const settings: PartRules = {
+    layouts: [
+        {
+            roles: [Role.Staff],
+            widgets: hide(
+                'core:settings-nav:/settings/logboek',
+                'core:settings-nav:/settings/medewerkers',
+                'core:settings-nav:/settings/winkel',
+            ),
+            zone: 'settings.sidebar',
+        },
+    ],
     rules: [
         {
             action: StaffAction.OrderingSwitch,
@@ -84,6 +97,41 @@ export const settings: PartRules = {
             action: StaffAction.StaffChange,
             address: '/admin/shop/staff/:id/second-step',
             method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            address: '/admin/shop/staff/email/confirm',
+            method: Method.Post,
+            role: Access.Staff,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/invites',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/invites/:id',
+            method: Method.Delete,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/invites/:id/resend',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/users/:id',
+            method: Method.Post,
+            role: Access.Owner,
+        },
+        {
+            action: StaffAction.StaffChange,
+            address: '/admin/users/:id',
+            method: Method.Delete,
             role: Access.Owner,
         },
         {

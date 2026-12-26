@@ -140,11 +140,7 @@ export const orderSamples: Samples<MailOrSmsKind> = {
     [MessageKind.OrderDetails]: [{ name: 'Gewoon', values: { order } }],
     [MessageKind.OrderReminder]: [{ name: 'Gewoon', values: { order } }],
     [MessageKind.OrderRefunded]: [
-        { name: 'Met bon', values: { order: refunded, receiptAddress } },
-        {
-            name: 'Zonder bon',
-            values: { order: refunded, receiptAddress: null },
-        },
+        { name: 'Gewoon', values: { order: refunded } },
     ],
     [MessageKind.OrderPartRefunded]: [
         {
@@ -153,7 +149,6 @@ export const orderSamples: Samples<MailOrSmsKind> = {
                 amountCents: 1150,
                 changed: false,
                 order: partRefunded,
-                receiptAddress,
             },
         },
         {
@@ -162,7 +157,6 @@ export const orderSamples: Samples<MailOrSmsKind> = {
                 amountCents: 350,
                 changed: true,
                 order,
-                receiptAddress: null,
             },
         },
     ],

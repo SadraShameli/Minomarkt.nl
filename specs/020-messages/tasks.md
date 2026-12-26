@@ -55,7 +55,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each row of table A named here can be seen with `bun run mails`, also the confirmation after a late payment
   - Tests: `orders/received.test.ts`: subject, text and conditions per row
 
-- [ ] **P20-T005 [P] Mails about paying, cancelling and money back**
+- [x] **P20-T005 [P] Mails about paying, cancelling and money back**
   - Files: in `packages/emails/src/messages/orders/`: `order-cancelled.tsx`, `order-cancelled-short.tsx`, `order-unpaid.tsx`, `order-on-hold.tsx`, `payment-failed.tsx`, `payment-link.tsx`, `order-refunded.tsx`, `order-part-refunded.tsx`, `payment-returned.tsx`; `apps/medusa/src/subscribers/order-messages/refunds.ts`
   - Does: the mails, and the listener that queues one refund mail per refund action, also when it is divided over payments; the text for a difference after a change; none for a payment that was sent back by itself
   - Lines, all in table A: To customers (34): Geannuleerd; Geannuleerd, niet betaald; Geannuleerd, standaard; In de wacht; Betaling mislukt; Betaallink; Terugbetaald; Gedeeltelijk terugbetaald
@@ -176,7 +176,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: a person who asked confirms, hears once that the dish is back, and can stop; while the function is off nothing of it is visible or reachable
   - Tests: `send-stock-alerts.test.ts` (twice back, not confirmed, stopped), browser test `tests/e2e/messages/stock-alert.spec.ts`
 
-- [ ] **P20-T015 [P] Sending again and notes by staff**
+- [x] **P20-T015 [P] Sending again and notes by staff**
   - Files: `apps/medusa/src/workflows/order-messages/send-order-message.ts`, `apps/medusa/src/api/admin/shop/orders/[id]/messages/route.ts`, `apps/medusa/src/admin/components/order-messages.tsx`, `apps/medusa/src/admin/i18n/messages.ts`
   - Does: the address of the contract, the table "Can be sent" per state, one send per press, the SMS when there is no address, the log, and the section "Berichten" that P16 places on the order page
   - Lines:
@@ -194,7 +194,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: no kind can be sent without a reply address, and the list matches step 2 of switch-plan.md
   - Tests: `sender.test.ts`: every kind has a sender and the right reply address
 
-- [ ] **P20-T017 [P] What ends with WordPress, and messages that keep failing**
+- [x] **P20-T017 [P] What ends with WordPress, and messages that keep failing**
   - Files: `packages/emails/src/messages/shop/shop-message-failed.tsx`, `packages/emails/src/messages/ended.ts`
   - Does: the alert for a message that keeps failing, on top of P04's sending. `ended.ts` is the list of names that end, with their replacement, and `mails list` prints it below the list, so the owner sees that nothing disappeared silently
   - Lines:

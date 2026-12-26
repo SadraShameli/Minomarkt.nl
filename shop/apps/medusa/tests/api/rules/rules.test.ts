@@ -156,6 +156,7 @@ describe('what is open', () => {
         ['GET', '/store/customers/me', Access.Customer],
         ['DELETE', '/store/customers/me/addresses/one', Access.Customer],
         ['GET', '/internal/state', Access.Site],
+        ['GET', '/store/shop/pickup', Access.GuestOrCustomer],
         ['GET', '/health', Access.Open],
     ])('%s %s for %s', (method, address, role) => {
         expect(findRule(method, address)?.role).toBe(role);

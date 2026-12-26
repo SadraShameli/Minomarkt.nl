@@ -5,9 +5,12 @@
     "type": "module",
     "description": "The print protocol and the layout of a receipt.",
     "exports": {
-        ".": "./src/index.ts"
+        "./layout/*": "./src/layout/*.tsx",
+        "./receipt/*": "./src/receipt/*.ts",
+        "./styles/*": "./src/styles/*.ts"
     },
     "scripts": {
+        "make-files": "bun src/styles/compile.ts",
         "typecheck": "bun check"
     },
     "dependencies": {

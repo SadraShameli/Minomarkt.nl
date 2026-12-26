@@ -43,7 +43,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 10 | Payments, refunds, their numbers at Mollie | Medusa payments, `mollie_payment`, `cash_payment`, `refund_record`, `amount_row` |
 | 11 | Points, also pending ones | `points_entry`; the balance per customer must be equal |
 | 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts, refused measuring | `reviews`, `people`. For open signups the hash of the whole old `mino_nieuwsbrief` code is stored, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
-| 13 | Form requests | `requests` |
+| 13 | Form requests | `requests`. See "Form requests and newsletter signups" |
 | 14 | Staff, Telegram accounts and chats, action log | Medusa users, `staff`, `telegram` |
 | 15 | Print stations and history | `printing`, with station id and key hash unchanged |
 | 16 | "Already sent" marks of messages, prints and statistics | `message` and `outside_copy`, with the same keys the new shop would use |
@@ -52,6 +52,19 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
 
+### Form requests and newsletter signups
+
+The new shop compares these fields with new forms (P22), so P30 fills them for every moved request:
+
+| Field | Filled with |
+| --- | --- |
+| `repeat_key` | `personKeys` of `lib/person-key.ts`: the phone number for `catering`, the email address for `contact` and `newsletter`. Without it an address that signed up before counts as new |
+| `email`, `phone` | The address without spaces and in small letters; the number through `cleanPhone`. Also from fields that are no longer asked, so a person is found by them |
+| `answers` | Under the new `name` of the field. A field that only old requests have keeps its old number as name, such as `"3"`; `RequestForms` has its label |
+| `created_at`, `last_touched_at` | The moments of the old shop |
+
+Every newsletter request gets its row in `newsletter_signup` with the state of the old shop, also the ones that ended. An invitation of an account that was not confirmed yet becomes a signup without a request. The subject of every moved `newsletter` link is the id of its signup, and its `code_hash` is made with `hashLinkCode('newsletter', <whole old code>)`. No event is written for a moved request, because the job `newsletter-signups` takes a request with a fresh event and without a signup for a lost one, and would send a mail.
+
 ## What was learned with invented orders
 
 60 old orders in, 10 new ones back, both run twice from empty: every total, VAT amount and refund equal to the cent, no mail sent.
@@ -59,6 +72,7 @@ Every row reports: read, written, skipped with the reason. Two customers with th
 - **Number:** Medusa's order module gets the option `generateCustomDisplayId` that returns the given `custom_display_id`. Without it the number reads back empty; the comparison checks this for every order.
 - **Tax day:** `amount_row` gets the tax day that today's rule gives: the day of ordering.
 - **VAT:** Medusa calculates VAT again when it reads an order. With the plain rate of 9% or 21%, 10 of 41 ordinary orders differed by a cent, and all 19 with a package discount differed. So the tax line gets the exact rate (old VAT divided by the amount without VAT), and the real rate and the old cents in its `data`. Our reports use `amount_row`.
+- **Another collector:** name and phone of somebody else who collects go to `metadata.collector` (`{ name, phone }`) on the shipping address of the order. The address itself holds the customer.
 - **Refunded orders:** Medusa lowers an order's total after a refund. The comparison therefore counts the refund back.
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
 - **Passwords:** the old password works once and is then replaced by a new hash.

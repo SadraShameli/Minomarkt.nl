@@ -6,4 +6,5 @@ export const table: Design = {
     key: DesignKey.Table,
     purpose: DesignPurpose.Print,
     screens: () => [{ content: null, key: 'grill', title: '' }],
+    sizeWord: 'size_a5_portrait',
 };

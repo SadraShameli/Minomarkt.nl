@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     ClockTime,
@@ -13,7 +12,6 @@ import { BookingState, PickupTimeState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
 import { DISH_MODULE } from '../../modules/dish/index.ts';
 import type { DishService } from '../../modules/dish/service.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
@@ -23,11 +21,16 @@ import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
 import type { PickupService } from '../../modules/pickup/service.ts';
 import { chosenTimeOf, type OfferedDay } from '../../modules/pickup/times.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
+import { type AskedCart, requireOwnCart } from './own-cart.ts';
 
-const AskedCart = z.object({
-    customer: z
-        .object({ id: z.string(), has_account: z.boolean() })
-        .nullish(),
+const CART_FIELDS = [
+    'metadata',
+    'items.product_id',
+    'items.product_title',
+    'items.title',
+] as const;
+
+const CartWithDishes = z.object({
     items: z
         .array(
             z.object({
@@ -41,48 +44,16 @@ const AskedCart = z.object({
         .object({ shop: CartNotes.pick({ pickup: true }).optional() })
         .nullish(),
 });
-type AskedCart = z.infer<typeof AskedCart>;
-
-export interface PickupQuestion {
-    readonly cartId: Id;
-    readonly customerId: Id | null;
-}
+type CartWithDishes = z.infer<typeof CartWithDishes>;
 
 interface PreorderedDish {
     readonly dish: { readonly id: Id; readonly name: string };
     readonly day: Day;
 }
 
-async function findCart(
-    scope: MedusaContainer,
-    { cartId, customerId }: PickupQuestion,
-): Promise<AskedCart> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'cart',
-            fields: [
-                'metadata',
-                'customer.id',
-                'customer.has_account',
-                'items.product_id',
-                'items.product_title',
-                'items.title',
-            ],
-            filters: { id: cartId },
-        });
-    if (data[0] === undefined) {
-        return throwProblem(ProblemCode.NotFound, {});
-    }
-    const cart = AskedCart.parse(data[0]);
-    const isOfAnother =
-        cart.customer?.has_account === true && cart.customer.id !== customerId;
-    return isOfAnother ? throwProblem(ProblemCode.NotFound, {}) : cart;
-}
-
 async function readPreorders(
     scope: MedusaContainer,
-    { items }: AskedCart,
+    { items }: CartWithDishes,
 ): Promise<PreorderedDish[]> {
     const names = new Map(
         (items ?? []).flatMap(({ product_id, product_title, title }) =>
@@ -192,10 +163,12 @@ function chooseStart(
 
 export async function readPickupForCart(
     scope: MedusaContainer,
-    question: PickupQuestion,
+    question: AskedCart,
 ): Promise<PickupForCart> {
     const { cartId, customerId } = question;
-    const cart = await findCart(scope, question);
+    const cart = CartWithDishes.parse(
+        await requireOwnCart(scope, question, CART_FIELDS),
+    );
     const service = scope.resolve<PickupService>(PICKUP_MODULE);
     const [preorders, held] = await Promise.all([
         readPreorders(scope, cart),

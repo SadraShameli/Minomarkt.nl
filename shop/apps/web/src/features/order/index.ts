@@ -1,5 +1,5 @@
 export { OrderAmounts } from './order-amounts';
-export { OrderLines } from './order-lines';
+export { OrderLines, unitOf } from './order-lines';
 export { OrderSlot } from './order-slot';
 export {
     OrderAction,
@@ -12,3 +12,11 @@ export {
     OrderTone,
 } from './order-state';
 export { OrderSteps } from './order-steps';
+export { PayPart } from './pay/pay-part';
+export {
+    type ChosenWay,
+    payOptions,
+    PayPlace,
+    wayInSentence,
+    wayOf,
+} from './pay/ways-to-pay';

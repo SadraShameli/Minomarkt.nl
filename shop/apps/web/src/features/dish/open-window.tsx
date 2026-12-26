@@ -1,0 +1,225 @@
+'use client';
+
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
+import type { ReactNode, RefObject } from 'react';
+
+import {
+    MessageSource,
+    MessageType,
+    showMessage,
+    showMissingPart,
+} from '~/components/messages';
+import { answerInTime } from '~/lib/answer-in-time';
+import { holdPress } from '~/lib/press-guard';
+
+export const WindowKind = {
+    Dish: 'dish',
+    Package: 'package',
+} as const;
+
+export type WindowKind = (typeof WindowKind)[keyof typeof WindowKind];
+
+export interface DishRequest {
+    readonly address: string;
+    readonly change?: CartLine;
+    readonly kind: typeof WindowKind.Dish;
+    readonly opener: HTMLElement | null;
+    readonly startChoiceId?: Id;
+}
+
+export interface PackageRequest {
+    readonly address: string;
+    readonly change?: CartPackage;
+    readonly kind: typeof WindowKind.Package;
+    readonly opener: HTMLElement | null;
+}
+
+export type WindowRequest = DishRequest | PackageRequest;
+
+export interface OpenedWindow {
+    readonly content: ReactNode;
+    readonly isOpen: boolean;
+    readonly number: number;
+    readonly opener: HTMLElement | null;
+    readonly startAt: RefObject<HTMLElement | null>;
+}
+
+type Loaded =
+    | { readonly content: ReactNode }
+    | { readonly showFault: () => void };
+
+type StartAt = OpenedWindow['startAt'];
+
+const SOON_MS = 50;
+
+let opened: OpenedWindow | null = null;
+let lastNumber = 0;
+const listeners = new Set<() => void>();
+
+function change(next: OpenedWindow): void {
+    opened = next;
+    listeners.forEach((tell) => {
+        tell();
+    });
+}
+
+export function followWindow(tell: () => void): () => void {
+    listeners.add(tell);
+    return () => {
+        listeners.delete(tell);
+    };
+}
+
+export function readWindow(): OpenedWindow | null {
+    return opened;
+}
+
+export function closeWindow(): void {
+    lastNumber += 1;
+    if (opened?.isOpen) {
+        change({ ...opened, isOpen: false });
+    }
+}
+
+function faultOf(text: string): Loaded {
+    return {
+        showFault: () => {
+            showMessage({
+                kind: MessageType.Error,
+                source: MessageSource.Page,
+                text,
+            });
+        },
+    };
+}
+
+async function loadDish(
+    { address, change: line, startChoiceId }: DishRequest,
+    startAt: StartAt,
+): Promise<Loaded> {
+    const [{ DishWindow }, { dishWindows }] = await Promise.all([
+        import('./dish-window'),
+        import('./window-data'),
+    ]);
+    const known = await answerInTime(() => dishWindows.read(address));
+    return typeof known === 'string'
+        ? faultOf(known)
+        : {
+              content: (
+                  <DishWindow
+                      {...known}
+                      change={line}
+                      onDone={closeWindow}
+                      startAt={startAt}
+                      startChoiceId={startChoiceId}
+                  />
+              ),
+          };
+}
+
+async function loadPackage(
+    { address, change: line }: PackageRequest,
+    startAt: StartAt,
+): Promise<Loaded> {
+    const [{ PackageWindow }, { packageWindows }] = await Promise.all([
+        import('./package-window'),
+        import('./window-data'),
+    ]);
+    const known = await answerInTime(() => packageWindows.read(address));
+    return typeof known === 'string'
+        ? faultOf(known)
+        : {
+              content: (
+                  <PackageWindow
+                      {...known}
+                      change={line}
+                      onDone={closeWindow}
+                      startAt={startAt}
+                  />
+              ),
+          };
+}
+
+function load(request: WindowRequest, startAt: StartAt): Promise<Loaded> {
+    const loading =
+        request.kind === WindowKind.Dish
+            ? loadDish(request, startAt)
+            : loadPackage(request, startAt);
+    return loading.catch((error: unknown) => {
+        reportError(error);
+        return { showFault: showMissingPart };
+    });
+}
+
+function soon(): Promise<null> {
+    return new Promise((resolve) => {
+        window.setTimeout(resolve, SOON_MS, null);
+    });
+}
+
+export async function openWindow(request: WindowRequest): Promise<void> {
+    holdPress()();
+    lastNumber += 1;
+    const number = lastNumber;
+    const startAt: StartAt = { current: null };
+    const loading = load(request, startAt);
+
+    const show = (content: ReactNode): void => {
+        change({
+            content,
+            isOpen: true,
+            number,
+            opener: request.opener,
+            startAt,
+        });
+    };
+
+    if ((await Promise.race([loading, soon()])) === null) {
+        if (number !== lastNumber) {
+            return;
+        }
+        show(null);
+    }
+    const loaded = await loading;
+    if (number !== lastNumber) {
+        return;
+    }
+    if ('content' in loaded) {
+        show(loaded.content);
+    } else {
+        closeWindow();
+        loaded.showFault();
+    }
+}
+
+function savesData(): boolean {
+    const connection: unknown = Reflect.get(navigator, 'connection');
+    return (
+        typeof connection === 'object' &&
+        connection !== null &&
+        Reflect.get(connection, 'saveData') === true
+    );
+}
+
+export async function prepareWindow(
+    kind: WindowKind,
+    address: string,
+): Promise<void> {
+    if (savesData()) {
+        return;
+    }
+    try {
+        const [{ dishWindows, packageWindows }] = await Promise.all([
+            import('./window-data'),
+            kind === WindowKind.Dish
+                ? import('./dish-window')
+                : import('./package-window'),
+        ]);
+        await (kind === WindowKind.Dish ? dishWindows : packageWindows).read(
+            address,
+        );
+    } catch {
+        return;
+    }
+}

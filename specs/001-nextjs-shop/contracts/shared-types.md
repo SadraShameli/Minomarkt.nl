@@ -52,7 +52,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 
 | Shape | Holds | Made by | Used by |
 | --- | --- | --- | --- |
-| `Dish`, `DishCard` | What a page shows of a dish: price, offer, "from", photo, terms, allergens checked, state of availability | P11 | Site, search, Google, menu designs |
+| `Dish`, `DishCard` | What a page shows of a dish: price, offer, "from", photo, terms, allergens checked, state of availability. `Dish`, `Package` and `Category` have `updatedAt`: the last moment that what a page shows was changed, also through a price, photo, term or choice. A dish counts for its packages and categories too. Stock, reviews and the sales rank do not count | P11 | Site, search, Google, menu designs |
 | `DishReview` | An approved review: name and stars, both empty when unknown (old reviews may have no stars and never count in the average), text, real buyer or not, answer, moment | P11 | Site |
 | `CustomerReview`, `GuestReview` | What a visitor sends as a review: dish, 1 to 5 stars, text of at most 2000 signs, `orderKey`; a guest also a name of at most 245 signs and an email address. In `shapes/people.ts` | P11 | Site, Medusa |
 | `Menu` | All dishes with choices, terms, packages, and categories with kind, short name, place, hidden places and the ids of the 4 best sold dishes that are on sale | P11 | Site, menu designs |
@@ -95,7 +95,7 @@ Lines and packages, each with photo, choices, amount, prices, **its own problems
 
 ### `OrderView`
 
-Number, state, pay state, lines, amounts, VAT per rate; pickup day and time; contact details; last payment attempt with method and state; `hold until`; late (`over` or `full`) for a payment that came after its time; open difference; refunds with their state; chargeback; points; receipts that exist; the cooling-off period; what is possible now (pay, other way, change the order, cancel, order again, withdraw), each with the reason when it is not. It holds no internal note, no staff member and no key.
+Number, state, pay state, lines, amounts, VAT per rate; pickup day and time; contact details; name and phone of another collector, only on old orders; last payment attempt with method and state; `hold until`; late (`over` or `full`) for a payment that came after its time; open difference; refunds with their state; chargeback; points; receipts that exist; the cooling-off period; what is possible now (pay, other way, change the order, cancel, order again, withdraw), each with the reason when it is not. It holds no internal note, no staff member and no key.
 
 ## `ShopProblem`
 
@@ -109,7 +109,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | Limits | `too_many_items`, `too_many_of_dish`, `too_heavy`, `too_many_attempts` |
 | Coupons and points | `coupon_unknown`, `coupon_expired`, `coupon_minimum`, `coupon_maximum`, `coupon_used`, `coupon_stands_alone`, `coupon_not_for_these`, `coupon_not_for_all`, `coupon_not_on_offer`, `coupon_email`, `coupon_already_added`, `points_too_few`, `points_minimum`, `points_maximum` |
 | Payment | `payment_not_possible`, `payment_unanswered`, `refund_too_much`, `refund_waiting`, `refund_refused` |
-| Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `confirmation_expired`, `already_done`, `not_possible_now`, `changed_meanwhile` |
+| Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `confirmation_expired`, `already_done`, `not_possible_now`, `changed_meanwhile`, `still_used`, `condition_circle` |
 | Account | `link_used`, `link_expired`, `link_unknown`, `sign_in_failed`, `wrong_password`, `password_too_short`, `address_in_use`, `google_in_use`, `google_unconfirmed`, `second_step_needed`, `mail_limit`, `message_off` |
 | Address | `postcode_invalid`, `postcode_unknown`, `postcode_unavailable` |
 | General | `not_found`, `busy` |
@@ -123,7 +123,9 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | `needs_confirmation` | Code, end time, lines to show; for several orders also their number and the total that goes back |
 | `confirmation_expired` | Nothing more. The question is older than 5 minutes, or a newer one replaced it |
 | `ordering_off` | When ordering opens again, when that is known |
-| `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time |
+| `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time of the change. `changed_meanwhile` also has `start`: the new pickup time when an order was moved meanwhile, otherwise empty |
+| `still_used` | Id and name of everything that still uses it, such as the packages with a dish, or the dishes with a choice group |
+| `condition_circle` | Id and name of the choice groups that wait for each other |
 | `coupon_expired` | `before` the start or `after` the end |
 | `coupon_stands_alone` | The code that stands alone |
 | `coupon_minimum`, `coupon_maximum` | The amount in cents |

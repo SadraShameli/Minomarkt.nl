@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { calculateAmounts } from '../src/calculate-amounts.ts';
-import { moveAmounts } from '../src/move-amounts.ts';
+import { giveBackRefund, moveAmounts } from '../src/move-amounts.ts';
+import { oppositeRows, subtractRows } from '../src/columns.ts';
 import { refundAmounts } from '../src/refund-amounts.ts';
 import { cart, order } from './examples.ts';
 import {
@@ -112,5 +113,72 @@ describe('moveAmounts', () => {
         expect(() =>
             moveAmounts({ lines, rows: sale, newVatRates: new Map() }),
         ).toThrow(RangeError);
+    });
+});
+
+describe('giveBackRefund', () => {
+    const refund = refundAmounts(
+        refundOf(lines, { target: { what: 'amount', amountCents: 300 } }),
+    );
+    const waiting = afterRefund(lines, refund);
+
+    it('gives the share back without rows when the rate is the same', () => {
+        expect(
+            giveBackRefund({ lines: waiting, refundLines: refund.lines }),
+        ).toEqual({ lines, reversedRows: [], saleRows: [] });
+    });
+
+    it('moves the share to the new rate, so a full refund ends at zero', () => {
+        const moved = moveAmounts({ lines: waiting, rows: sale, newVatRates });
+        const failed = giveBackRefund({
+            lines: moved.lines,
+            refundLines: refund.lines,
+        });
+        expect(failed.reversedRows).toMatchObject([
+            { vatRate: 900, netCents: -300, vatCents: -24 },
+        ]);
+        expect(failed.saleRows).toMatchObject([
+            { vatRate: 1000, netCents: 300, vatCents: 27 },
+        ]);
+        expect(failed.lines).toMatchObject([
+            { vatRate: 1000, netCents: 1950, vatCents: 177 },
+            { vatRate: 1000, netCents: 550, vatCents: 50 },
+        ]);
+
+        const last = refundAmounts(refundOf(failed.lines));
+        expect(
+            subtractRows(
+                [
+                    ...moved.saleRows,
+                    ...failed.reversedRows,
+                    ...failed.saleRows,
+                ],
+                oppositeRows(last.parts.flatMap(({ rows }) => rows)),
+            ),
+        ).toEqual([]);
+    });
+
+    it('does the same for a refund that was booked before the move', () => {
+        const booked = refund.parts.flatMap(({ rows }) => rows);
+        const moved = moveAmounts({
+            lines: waiting,
+            rows: [...sale, ...ledger('refund', 'one', booked)],
+            newVatRates,
+        });
+        const failed = giveBackRefund({
+            lines: moved.lines,
+            refundLines: refund.lines,
+        });
+        expect(
+            subtractRows(
+                [
+                    ...moved.saleRows,
+                    ...oppositeRows(booked),
+                    ...failed.reversedRows,
+                    ...failed.saleRows,
+                ],
+                failed.lines,
+            ),
+        ).toEqual([]);
     });
 });

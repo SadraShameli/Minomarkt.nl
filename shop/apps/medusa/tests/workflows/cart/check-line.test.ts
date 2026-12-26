@@ -9,6 +9,11 @@ import type {
 import { describe, expect, it } from 'vitest';
 
 import { readProblem } from '../../../src/lib/problem.ts';
+import {
+    addingLines,
+    nextPosition,
+    rememberAction,
+} from '../../../src/workflows/cart/change-cart.ts';
 import { requireLooseLine } from '../../../src/workflows/cart/change-line.ts';
 import {
     answersFrom,
@@ -24,10 +29,6 @@ import {
 } from '../../../src/workflows/cart/read-cart.ts';
 import { rememberRemoved } from '../../../src/workflows/cart/remove-line.ts';
 import { notesAfterRestoring } from '../../../src/workflows/cart/restore-line.ts';
-import {
-    nextPosition,
-    planLines,
-} from '../../../src/workflows/cart/save-lines.ts';
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
@@ -117,6 +118,7 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
         salesRank: null,
         searchTitle: '',
         searchDescription: '',
+        updatedAt: '2027-01-04T09:00:00.000Z',
         ...changes,
     };
 }
@@ -368,17 +370,15 @@ describe('equal lines', () => {
     });
 
     it('become one line with more pieces', () => {
-        expect(planLines(cartWith([same]), [accepted], 9)).toEqual({
+        expect(addingLines(cartWith([same]), [accepted], () => 9)).toEqual({
             added: [],
-            cartId: 'cart_1',
-            position: 4,
-            raised: { lineId: 'line_grill', pieces: 3 },
+            changed: { lineId: 'line_grill', update: { quantity: 3 } },
         });
     });
 
     it('are not found for another choice, which gets a new line', () => {
         const other = rowOf('grill', 1, { choices: [garlic] });
-        expect(planLines(cartWith([other]), [accepted], 9)).toEqual({
+        expect(addingLines(cartWith([other]), [accepted], () => 9)).toEqual({
             added: [
                 {
                     metadata: {
@@ -391,9 +391,7 @@ describe('equal lines', () => {
                     variantId: 'variant_grill',
                 },
             ],
-            cartId: 'cart_1',
-            position: 9,
-            raised: null,
+            changed: null,
         });
     });
 });
@@ -419,7 +417,13 @@ describe('a removed line', () => {
                 coupons: ['TIEN', 'points'],
                 key: 'line_soup',
                 lines: [
-                    { choices: [], dishId: 'soup', package: null, pieces: 1 },
+                    {
+                        choices: [],
+                        dishId: 'soup',
+                        package: null,
+                        pieces: 1,
+                        position: 1,
+                    },
                 ],
                 position: 1,
                 removedAt: NOW.toISOString(),
@@ -492,5 +496,19 @@ describe('a line that is changed or removed', () => {
         expect(codeOf([rowOf('soup', 1, { package: inPackage })])).toBe(
             'not_allowed',
         );
+    });
+});
+
+describe('the key of an action', () => {
+    it('is remembered with its answer, and only the last fifty', () => {
+        const fifty = Array.from({ length: 50 }, (_, index) => ({
+            answer: `line_${index}`,
+            key: `key_${index}`,
+        }));
+        const next = { answer: 'line_new', key: 'key_new' };
+        const remembered = rememberAction(fifty, next);
+        expect(remembered).toHaveLength(50);
+        expect(remembered.at(0)?.key).toBe('key_1');
+        expect(remembered.at(-1)).toEqual(next);
     });
 });

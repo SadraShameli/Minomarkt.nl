@@ -1,0 +1,170 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const shop = vi.hoisted(() => ({
+    readMenu: vi.fn(),
+    readSettings: vi.fn(),
+    readStatus: vi.fn(),
+}));
+const content = vi.hoisted(() => ({
+    readGlobal: vi.fn(),
+    readLogos: vi.fn(),
+    readMenus: vi.fn(),
+    readPageLinks: vi.fn(),
+}));
+const captureException = vi.hoisted(() => vi.fn());
+
+vi.mock('server-only', () => ({}));
+vi.mock('react', async (load) => ({
+    ...(await load<typeof import('react')>()),
+    cache: <Read>(read: Read) => read,
+}));
+vi.mock('next/navigation', () => ({ unstable_rethrow: () => undefined }));
+vi.mock('@sentry/nextjs', () => ({ captureException }));
+vi.mock('~/server/shop', () => shop);
+vi.mock('~/server/content', () => content);
+vi.mock('~/content/collections/menus', () => ({
+    MenuPlace: { Footer: 'footer', Legal: 'legal', Main: 'main' },
+}));
+vi.mock('~/app/(site)/slots', () => ({
+    SLOTS: { menuSections: null, newsletterForm: () => null },
+}));
+
+const REFUSAL = { code: 'busy', values: {} };
+const DELIVERY = 'https://delivery.example.test/';
+const COMPANY = {
+    address: {
+        city: 'Voorbeeldstad',
+        postcode: '1234 AB',
+        street: 'Voorbeeldstraat 1',
+    },
+    logo: { address: '/logo.webp', alternativeText: '', id: '1' },
+};
+
+function settingsWith(deliveryUrl: string, enabled = true) {
+    return {
+        company: COMPANY,
+        keys: { googleMapsPlaceId: 'place', googleMapsPlaceName: 'Voorbeeld' },
+        ordering: { enabled },
+        restaurant: { deliveryUrl },
+    };
+}
+
+function itemTo(address: string) {
+    return { link: { address, newTab: false, text: address } };
+}
+
+function choicesWith(changed: object = {}) {
+    return {
+        logos: [{ id: '2' }, { id: '9' }, { id: '1' }],
+        newsletterForm: true,
+        newsletterText: 'Tekst',
+        newsletterTitle: 'Titel',
+        settings: { showLogo: true, showLogos: true, showSocials: true },
+        ...changed,
+    };
+}
+
+async function readFrame() {
+    const data = await import('~/components/frame/frame-data');
+    return data.readFrame();
+}
+
+beforeEach(() => {
+    vi.resetModules();
+    captureException.mockReset();
+    shop.readSettings.mockResolvedValue(settingsWith(DELIVERY));
+    shop.readMenu.mockResolvedValue({
+        categories: [],
+        dishes: [],
+        packages: [],
+    });
+    shop.readStatus.mockResolvedValue({
+        now: '2027-01-13T12:00:00Z',
+        otherDays: [],
+        pickupHours: [{ weekday: 'monday' }],
+    });
+    content.readMenus.mockResolvedValue({
+        footer: [itemTo('/pakketten/'), itemTo('')],
+        legal: [itemTo('/privacybeleid/')],
+        main: [itemTo('/producten/')],
+    });
+    content.readPageLinks.mockResolvedValue({
+        contact: { address: '/bezoek/' },
+    });
+    content.readGlobal.mockResolvedValue(choicesWith());
+    content.readLogos.mockResolvedValue(
+        ['1', '2'].map((id) => ({ id, picture: { address: `/${id}.svg` } })),
+    );
+});
+
+describe('readFrame', () => {
+    it('joins the data of shop and content', async () => {
+        const { bar, footer, header } = await readFrame();
+        expect(bar).toEqual({ deliveryUrl: DELIVERY, isOrderingOn: true });
+        expect(footer.links.map(({ address }) => address)).toEqual([
+            '/pakketten/',
+        ]);
+        expect(footer.partners.map(({ id }) => id)).toEqual(['2', '1']);
+        expect(footer.routeAddress).toContain('destination_place_id=place');
+        expect(header.contactAddress).toBe('/bezoek/');
+        expect(header.visit?.address).toBe(
+            'Voorbeeldstraat 1 in Voorbeeldstad',
+        );
+        expect(captureException).not.toHaveBeenCalled();
+    });
+
+    it('gives fixed links when the menus are missing', async () => {
+        const fault = new Error('no menus');
+        content.readMenus.mockRejectedValue(fault);
+        const { footer, header } = await readFrame();
+        const addresses = header.navigation.items.map(
+            ({ link }) => link.address,
+        );
+        expect(addresses).toEqual(['/menu/', '/contact/']);
+        expect(footer.links.map(({ address }) => address)).toEqual(addresses);
+        expect(footer.legalLinks).toEqual([]);
+        expect(captureException).toHaveBeenCalledWith(fault);
+    });
+
+    it('stands without settings, so without a logo', async () => {
+        shop.readSettings.mockResolvedValue(REFUSAL);
+        const { bar, footer, header } = await readFrame();
+        expect(header.logo).toBeNull();
+        expect(header.visit).toBeNull();
+        expect(header.shopName).not.toBe('');
+        expect(footer.routeAddress).toBeNull();
+        expect(bar).toEqual({ deliveryUrl: '', isOrderingOn: true });
+        expect(captureException).toHaveBeenCalledOnce();
+    });
+
+    it('leaves out the hours when they are not known', async () => {
+        shop.readStatus.mockResolvedValue(REFUSAL);
+        expect((await readFrame()).footer.hours).toBeNull();
+    });
+
+    it('has no Thuisbezorgd link when the owner gave none', async () => {
+        shop.readSettings.mockResolvedValue(settingsWith('', false));
+        expect((await readFrame()).bar).toEqual({
+            deliveryUrl: '',
+            isOrderingOn: false,
+        });
+    });
+
+    it('follows the switches of the footer', async () => {
+        content.readGlobal.mockResolvedValue(
+            choicesWith({
+                newsletterForm: false,
+                settings: {
+                    showLogo: false,
+                    showLogos: false,
+                    showSocials: false,
+                },
+            }),
+        );
+        const { footer } = await readFrame();
+        expect(footer.newsletter).toBeNull();
+        expect(footer.partners).toEqual([]);
+        expect(footer.showsLogo).toBe(false);
+        expect(footer.showsSocials).toBe(false);
+    });
+});

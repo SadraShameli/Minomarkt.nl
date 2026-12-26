@@ -221,9 +221,9 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `setting` | group (unique), content, encrypted keys. Schemas in `packages/shared` |
 | `setting_version` | id (names the version in the address), group, content without keys, person, reason that the owner typed (`reason`, may be empty), time |
 | `message` | unique key, kind, channel, place, receiver, subject, person, values (encrypted, emptied after sending), state (`MessageState`), result (such as `no_address`), due at, lease until, sent at, number at the service (`service_number`), attempts, last error. Written together with the change it reports, so nothing is lost in a crash |
-| `job_run` | job, turn (unique together), started, finished, complete (yes, or stopped halfway), result, error |
+| `job_run` | job, turn (unique together), started, finished, complete (yes, or stopped halfway), result, error. Also holds the numbers of Lettermint's reports, with the job `mail-events` and the number as turn. `clean-up` removes rows after 90 days |
 | `report_file` | kind, name, type of file (`file_type`), content (encrypted), person who asked, state (`working`, `ready`, `failed`), made at, ends at (24 hours later). For report files and the order export that are made in the background (P19). Only the person who asked can open one |
-| `outside_copy` | service (`algolia`, `algolia_orders`, `google_analytics`, `merchant`, `business_profile`, `brevo`), subject, fingerprint, sent at, attempts, next attempt, failing since (`failing_since`: the first failure after the last success, for the greatest age), error. Unique per service and subject |
+| `outside_copy` | service (`algolia`, `algolia_orders`, `google_analytics`, `merchant`, `business_profile`, `brevo`), subject, fingerprint, sent at, attempts, next attempt, failing since (`failing_since`: the first failure after the last success, for the greatest age), lease until (`lease_until`: one sender at a time), asked again (`asked_again`: a second event came while it was being sent), error. Unique per service and subject |
 | `search_word` | day, words (unique together), results, times. No visitor |
 
 ## States of an order
@@ -279,7 +279,7 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Points entries | As long as the account. When an order goes after 7 years they lose the link to it, so the balance stays right (FR-031) | Same |
 | Receiver in `message` and in Medusa's notification | 90 days, then emptied; key, kind and times stay with the order | Same |
 | Form requests | 1 year after closing; untouched for 1 year closes by itself | Same |
-| Internet addresses, measuring ids, Mollie messages, error data, unknown addresses, search words | 90 days | Same |
+| Internet addresses, measuring ids, Mollie messages, error data, unknown addresses, search words, runs of jobs with the numbers of Lettermint's reports (`job_run`) | 90 days | Same |
 | Print receipts | Content 90 days, the event list as long as the order | Same |
 | Telegram cards with personal data | Made anonymous 90 days after the order ended, as far as Telegram allows changing them | Same |
 | Action log | 7 years, holds no personal data | Same |

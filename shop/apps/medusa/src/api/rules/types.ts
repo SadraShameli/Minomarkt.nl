@@ -19,6 +19,7 @@ export const Access = {
     StaffSignIn: 'staff_sign_in',
     Site: 'site',
     Customer: 'customer',
+    GuestOrCustomer: 'guest_or_customer',
     Machine: 'machine',
     Open: 'open',
 } as const;

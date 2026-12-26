@@ -1,0 +1,143 @@
+'use client';
+
+import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import type { FormKind } from '@minomarkt/shared/values/requests';
+import { type ReactNode, useId } from 'react';
+import { Controller } from 'react-hook-form';
+
+import { Icon, IconName } from '~/components/icons';
+import { Alert, AlertContent } from '~/components/ui/alert';
+import { Button } from '~/components/ui/button';
+import { Card } from '~/components/ui/card';
+import { FieldGroup } from '~/components/ui/field';
+import { Spinner } from '~/components/ui/spinner';
+
+import { HiddenFields, StartWithoutScripts } from './hidden-parts';
+import { RequestField } from './request-field';
+import { RequestThanks } from './request-thanks';
+import { SpamCheck } from './spam-check';
+import { Outcome, type RequestEntry, SEND_TEXTS } from './texts';
+import { useRequestForm } from './use-request-form';
+
+interface RequestFormProps {
+    readonly form: Exclude<FormKind, typeof FormKind.Newsletter>;
+    readonly privacyUrl: string;
+    readonly start?: RequestEntry;
+    readonly title: string;
+}
+
+export function RequestForm({
+    form,
+    privacyUrl,
+    start,
+    title,
+}: RequestFormProps) {
+    const id = useId();
+    const {
+        control,
+        errorOf,
+        firstEarlierFault,
+        isSending,
+        keepElement,
+        outcome,
+        spamCheck,
+        startCheck,
+        submit,
+        submitAction,
+        trap,
+    } = useRequestForm({ form, start, title });
+
+    if (outcome?.kind === Outcome.Sent || outcome?.kind === Outcome.Waiting) {
+        return (
+            <RequestCard>
+                <RequestThanks
+                    form={form}
+                    isWaiting={outcome.kind === Outcome.Waiting}
+                />
+            </RequestCard>
+        );
+    }
+
+    return (
+        <RequestCard>
+            <form
+                action={submitAction}
+                aria-busy={isSending}
+                noValidate
+                onFocus={startCheck}
+                onSubmit={(event) => {
+                    void submit(event);
+                }}
+            >
+                <HiddenFields form={form} trap={trap} />
+                <FieldGroup>
+                    {outcome?.kind === Outcome.Refused && (
+                        <Alert
+                            className="col-span-full"
+                            variant="destructive"
+                        >
+                            <Icon name={IconName.Alert} />
+                            <AlertContent>{outcome.text}</AlertContent>
+                        </Alert>
+                    )}
+                    {RequestForms[form].fields.map((field) => (
+                        <Controller
+                            control={control}
+                            key={field.name}
+                            name={field.name}
+                            render={({ field: { onBlur, onChange, value } }) => (
+                                <RequestField
+                                    error={errorOf(field.name)}
+                                    field={field}
+                                    fieldRef={(element) => {
+                                        keepElement(field.name, element);
+                                    }}
+                                    hasFocus={firstEarlierFault === field.name}
+                                    id={`${id}-${field.name}`}
+                                    onBlur={onBlur}
+                                    onChange={onChange}
+                                    value={value ?? ''}
+                                />
+                            )}
+                        />
+                    ))}
+                    <Button
+                        aria-disabled={isSending}
+                        className="w-full desktop:w-fit"
+                        type="submit"
+                    >
+                        {isSending && (
+                            <Spinner className="size-[1em] border-2" />
+                        )}
+                        {SEND_TEXTS[form]}
+                    </Button>
+                    <p className="col-span-full text-16 leading-[1.4] text-pretty">
+                        We gebruiken je gegevens alleen om contact op te nemen.
+                        Zie ons{' '}
+                        <a
+                            className="font-bold"
+                            href={privacyUrl}
+                            rel="noopener"
+                            target="_blank"
+                        >
+                            <span className="link-line-always">
+                                privacybeleid
+                            </span>
+                        </a>
+                        .
+                    </p>
+                </FieldGroup>
+            </form>
+            <SpamCheck ref={spamCheck} />
+            <StartWithoutScripts />
+        </RequestCard>
+    );
+}
+
+function RequestCard({ children }: { readonly children: ReactNode }) {
+    return (
+        <Card className="block rounded-[28px] bg-white px-4 py-5 text-primary-950 ring-0 desktop:rounded-[36px] desktop:p-9">
+            {children}
+        </Card>
+    );
+}

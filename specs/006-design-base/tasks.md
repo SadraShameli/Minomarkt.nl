@@ -184,7 +184,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a row works with finger, trackpad, buttons and keyboard, and never loops
   - Tests: `tests/e2e/design-base/moving-row.spec.ts`: buttons at both ends, focus on a card out of view
 
-- [ ] **P05-T021 [P] Lists**
+- [x] **P05-T021 [P] Lists**
   - Files: `apps/web/src/components/page/list-bar.tsx`, `list-status.tsx`, `list-empty.tsx`, `pager.tsx`, `apps/web/src/app/(site)/onderdelen/examples/lists.tsx`
   - Does: the bar with search word and choices as a normal GET form that also works without scripts, the number found as a status, "Wis filters", the empty state, and pages with room for a phone, all by the table "Lists" of the plan; a choice that leads to nothing is grey and cannot be chosen
   - Lines: `SC-013`
@@ -200,7 +200,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the texts equal those of `src/Helpers/OpeningStatus.php` for each moment
   - Tests: `opening-text.test.ts`: before opening, open, after closing, closed day, day with other hours, tomorrow closed, both clock changes
 
-- [ ] **P05-T023 [P] Notice page**
+- [x] **P05-T023 [P] Notice page**
   - Files: `apps/web/src/components/page/notice-page.tsx`, `notice-sign.tsx`, `apps/web/src/app/(site)/onderdelen/examples/notice.tsx`
   - Does: the page with the hanging sign (`views/notice`): drawing, title, text and one action; the sign turns to its other side after an answer and shakes softly after a refusal; below it "Verder op de site" with menu, shop and contact
   - Lines: `SC-013`
@@ -210,7 +210,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Frame
 
-- [ ] **P05-T024 [P] Header**
+- [x] **P05-T024 [P] Header**
   - Files: `apps/web/src/components/frame/site-header.tsx`, `header-panel.tsx`, `panel-pictures.tsx`, `skip-link.tsx`, `navigation.ts`, `apps/web/src/app/(site)/onderdelen/examples/header.tsx`
   - Does: bar, logo from `company.logo`, account and cart that stay when ordering is off, navigation with four panel layouts, picture that follows the link, dim layer, search, account and cart as links with their place, and `navigation.ts` that turns the main menu, packages, categories and menu sections into panels
   - Lines: `SC-013`
@@ -226,7 +226,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2 works at 320, 390 and 1080 pixels and with letters at 200%
   - Tests: `tests/e2e/design-base/phone-menu.spec.ts`: one group open, back button, link to the current page
 
-- [ ] **P05-T026 [P] Order bar**
+- [x] **P05-T026 [P] Order bar**
   - Files: `apps/web/src/components/frame/order-bar.tsx`, `use-bar-room.ts`, `bar-rules.ts`, `page-bar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/order-bar.tsx`
   - Does: the bar with its two links or with what a page brings, and the rules when it hides. When ordering is off it leaves out "Bestel online". `PageBar` and `NoOrderBar` let a page replace or drop the bar, by the rule of the plan. It writes its height for the messages. The click on Thuisbezorgd carries the place where it stood, for measuring (P26)
   - Lines: `SC-013`
@@ -234,7 +234,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 3 holds on home, article, contact and catering length of page; the bar never covers a field or button
   - Tests: `bar-rules.test.ts`: form in view, footer, short stay, reading down, scrolling up, low screen, ordering off with and without a Thuisbezorgd link; `tests/e2e/design-base/order-bar.spec.ts`: no focus in a hidden bar, never a change without scrolling, right at every place along a dish, a package, the cart and five reading pages, away at the footer after an order by keyboard, away on a lying phone, and there after 3 seconds when the scripts do not come
 
-- [ ] **P05-T027 [P] Footer**
+- [x] **P05-T027 [P] Footer**
   - Files: `apps/web/src/components/frame/site-footer.tsx`, `footer-parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/footer.tsx`
   - Does: all parts of the plan's table: links in two columns, address with hours and route, phone, WhatsApp and email, social links, partner logos (DHL on its yellow ground), line that draws itself, newsletter with its place, legal links, year and name, large logo from `company.logo`; each group comes in on scroll
   - Lines: `Footer: Footer`, `Footer: Logos`, `Footer: Nieuwsbrief`, `Footer: Nieuwsbrief titel`, `Footer: Nieuwsbrief beschrijving`, `Footer: Nieuwsbriefformulier tonen`, `Footer: Show Logo`, `Footer: Show Logos`, `Footer: Show Socials`
@@ -242,14 +242,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the footer looks as today at 390, 801, 1080 and 1600 pixels, and each switch takes away exactly its own part
   - Tests: `tests/e2e/design-base/footer.spec.ts`: each switch, logo without link, WhatsApp opens in a new tab
 
-- [ ] **P05-T028 Footer fields in the content admin**
+- [x] **P05-T028 Footer fields in the content admin**
   - Files: `apps/web/src/content/globals/footer.ts`
   - Does: the global `footer`, which P06's list maker finds by itself, with Dutch labels and help texts: logos (from `logos`, in order), newsletter title, text and switch, and the group "Instellingen" with the three switches. Start values as today: logo off, partner logos and social links on, form on
   - Lines: `Footer: Footer`, `Footer: Logos`, `Footer: Nieuwsbrief`, `Footer: Nieuwsbrief titel`, `Footer: Nieuwsbrief beschrijving`, `Footer: Nieuwsbriefformulier tonen`, `Footer: Settings`, `Footer: Show Logo`, `Footer: Show Logos`, `Footer: Show Socials`
   - Waits for: P05-T027, P06-T002, P06-T006, P06-T010
   - Done when: the owner can change every field, look at it before publishing and go back to an earlier version
 
-- [ ] **P05-T029 The site's layout**
+- [x] **P05-T029 The site's layout**
   - Files: `apps/web/src/app/(site)/layout.tsx`, `apps/web/src/components/frame/site-frame.tsx`, `frame-data.ts`, `footer-edge.tsx`
   - Does: takes over the first layout of P01, puts the frame inside `PageBase` (T035) and joins it to menus, footer and page links of Payload, and to company with logo, hours, ordering on or off and Thuisbezorgd link of `GET /settings`, with the cache names `menus`, `site`, `settings` and `hours`; an error boundary around each place. `FooterEdge` lets the home page tell bar and footer where its last layer ends
   - Lines: `SC-013`, `Footer: Footer`
@@ -257,7 +257,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a page shows the frame with the invented local data; each fault of the plan's table gives the frame without that part
   - Tests: `frame-data.test.ts`: menus missing, no settings and so no logo, no hours, no Thuisbezorgd link
 
-- [ ] **P05-T030 [P] Waiting**
+- [x] **P05-T030 [P] Waiting**
   - Files: `apps/web/src/components/page/waiting.tsx`, `apps/web/src/app/(site)/onderdelen/examples/waiting.tsx`
   - Does: one look for waiting, by the table "Waiting" of the plan: the old content fades and stays in its place, or soft grey-brown shapes of the same size; at least 0.4 seconds once shown, one beat for all, a number that glides to its new width, never a jump; "Even geduld" for a screen reader
   - Lines: `SC-013`

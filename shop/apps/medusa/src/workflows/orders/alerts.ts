@@ -2,22 +2,25 @@ import type {
     MedusaContainer,
     WorkflowTransaction,
 } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    transform,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
+import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import type { AlertValues } from '@minomarkt/emails/lib/alerts';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import type { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
-import { raiseAlert } from '../messages/raise-alert.ts';
+import type { SubjectType } from '../messages/person-message.ts';
+import {
+    type AlertSubject,
+    raiseAlertAlone,
+} from '../messages/raise-alert.ts';
 
 type OrderAlertKind =
     | typeof AlertKind.Chargeback
+    | typeof AlertKind.LatePayment
+    | typeof AlertKind.OrderCancelled
+    | typeof AlertKind.OrderFailed
     | typeof AlertKind.OrderNew
+    | typeof AlertKind.PaidOnlineAfterAll
+    | typeof AlertKind.PaymentCheck
+    | typeof AlertKind.PaymentSentBack
     | typeof AlertKind.PointsFailed
     | typeof AlertKind.PointsNegative
     | typeof AlertKind.PointsShort
@@ -25,14 +28,9 @@ type OrderAlertKind =
     | typeof AlertKind.RefundFailed
     | typeof AlertKind.WelcomeTwice;
 
-interface AlertSubject {
-    readonly type: 'customer' | 'order';
-    readonly id: string;
-}
-
 interface AlertOf<Kind extends OrderAlertKind> {
     readonly kind: Kind;
-    readonly subject: AlertSubject;
+    readonly subject: AlertSubject & { readonly type: SubjectType };
     readonly values: AlertValues<Kind>;
 }
 
@@ -45,38 +43,12 @@ export interface SentAlert {
     readonly transaction: WorkflowTransaction;
 }
 
-function alertWorkflow(kind: OrderAlertKind) {
-    return createWorkflow(
-        `raise-${kind.replaceAll('_', '-')}`,
-        (alert: WorkflowData<OrderAlert>) => {
-            const subject = transform(
-                { alert },
-                (given) => given.alert.subject,
-            );
-            const values = transform({ alert }, (given) => given.alert.values);
-            raiseAlert(kind, subject, values);
-            return new WorkflowResponse(subject);
-        },
-    );
-}
-
-const ALERT_WORKFLOWS = {
-    [AlertKind.Chargeback]: alertWorkflow(AlertKind.Chargeback),
-    [AlertKind.OrderNew]: alertWorkflow(AlertKind.OrderNew),
-    [AlertKind.PointsFailed]: alertWorkflow(AlertKind.PointsFailed),
-    [AlertKind.PointsNegative]: alertWorkflow(AlertKind.PointsNegative),
-    [AlertKind.PointsShort]: alertWorkflow(AlertKind.PointsShort),
-    [AlertKind.PointsSkipped]: alertWorkflow(AlertKind.PointsSkipped),
-    [AlertKind.RefundFailed]: alertWorkflow(AlertKind.RefundFailed),
-    [AlertKind.WelcomeTwice]: alertWorkflow(AlertKind.WelcomeTwice),
-} as const satisfies Readonly<Record<OrderAlertKind, unknown>>;
-
 export async function takeAlertsBack(
     scope: MedusaContainer,
     sent: readonly SentAlert[],
 ): Promise<void> {
-    for (const { kind, transaction } of sent.toReversed()) {
-        await ALERT_WORKFLOWS[kind](scope).cancel({ transaction });
+    for (const { transaction } of sent.toReversed()) {
+        await raiseAlertAlone(scope).cancel({ transaction });
     }
 }
 
@@ -87,9 +59,9 @@ export async function sendAlerts(
     const sent: SentAlert[] = [];
     try {
         for (const alert of alerts) {
-            const { transaction } = await ALERT_WORKFLOWS[alert.kind](
-                scope,
-            ).run({ input: alert });
+            const { transaction } = await raiseAlertAlone(scope).run({
+                input: alert,
+            });
             sent.push({ kind: alert.kind, transaction });
         }
     } catch (error) {

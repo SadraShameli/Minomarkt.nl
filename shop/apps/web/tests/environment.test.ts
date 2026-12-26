@@ -12,8 +12,10 @@ const settings = {
     PAYLOAD_SECRET: SECRET,
     PHOTOS_FOLDER: '/photos',
     REDIS_URL: 'redis://example.test:6379',
+    SHOP_CHECK_KEY: SECRET,
     SITE_ADDRESS: 'https://shop.example.test',
     SITE_KEY: SECRET,
+    SITE_URL: 'http://127.0.0.1:3000',
 } as const;
 
 function loadEnvironment() {
@@ -51,6 +53,7 @@ describe('environment', () => {
     });
 
     it.each([
+        ['SHOP_CHECK_KEY', 'short'],
         ['SITE_KEY', 'short'],
         ['MEDUSA_URL', 'medusa'],
         ['PAYLOAD_DATABASE_URL', 'mysql://example.test/payload'],

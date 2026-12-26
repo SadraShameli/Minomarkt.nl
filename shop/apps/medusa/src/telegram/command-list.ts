@@ -1,8 +1,5 @@
 import { Role } from '@minomarkt/shared/values/people';
 
-import type { ShopContext } from './context.ts';
-import type { Screen } from './screen.ts';
-
 export const CommandGroup = {
     Orders: 'Bestellingen',
     Stock: 'Voorraad',
@@ -292,8 +289,3 @@ export const COMMANDS = [
 ] as const satisfies readonly About[];
 
 export type CommandName = (typeof COMMANDS)[number]['name'];
-
-export interface Command {
-    readonly name: CommandName;
-    readonly open: (context: ShopContext) => Promise<Screen>;
-}

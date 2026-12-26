@@ -100,6 +100,7 @@ const shared = {
     amounts: Amounts,
     pickup: ChosenTime.nullable(),
     contact: Contact,
+    collector: z.object({ name: z.string(), phone: z.string() }).nullable(),
     placedAt: Moment,
     receivedAt: Moment.nullable(),
     pickedUpAt: Moment.nullable(),
@@ -250,7 +251,6 @@ export const OrderForStaff = z.object({
     ...shared,
     id: Id,
     customerId: Id.nullable(),
-    collector: z.object({ name: z.string(), phone: z.string() }).nullable(),
     channel: z.enum(Channel),
     enteredBy: NamedPerson.nullable(),
     origin: OrderOrigin,
@@ -439,7 +439,7 @@ export type HandOverInput = z.infer<typeof HandOverInput>;
 export const CorrectStepInput = OrderStepInput.extend({ reason: Reason });
 export type CorrectStepInput = z.infer<typeof CorrectStepInput>;
 
-export const DelayOrderInput = OrderStepInput;
+export const DelayOrderInput = OrderStepInput.required({ seenStart: true });
 export type DelayOrderInput = z.infer<typeof DelayOrderInput>;
 
 export const MoveOrderInput = OrderStepInput.extend({

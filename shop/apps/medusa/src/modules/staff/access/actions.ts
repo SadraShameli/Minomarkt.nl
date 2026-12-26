@@ -284,7 +284,7 @@ export const STAFF_ACTIONS: Readonly<Record<StaffAction, StaffActionRule>> = {
         telegram: InTelegram.None,
     },
     [StaffAction.CatalogueEdit]: {
-        confirm: Confirm.Never,
+        confirm: Confirm.Sometimes,
         personalData: false,
         role: Role.Owner,
         telegram: InTelegram.None,
