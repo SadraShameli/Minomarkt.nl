@@ -315,6 +315,16 @@ async function handleReport(
     }
 }
 
+async function requireComplete(
+    system: SystemService,
+    turn: string,
+): Promise<void> {
+    const [run] = await system.listJobRuns({ job: REPORTS, turn });
+    if (!run?.complete) {
+        throw new Error('The same report is still being handled');
+    }
+}
+
 const handleReportStep = createStep(
     'handle-mail-report',
     async (report: MailReport, { container }) => {
@@ -329,6 +339,7 @@ const handleReportStep = createStep(
             turn: report.id,
         });
         if (id === null) {
+            await requireComplete(system, report.id);
             return new StepResponse(false);
         }
         try {
