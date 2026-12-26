@@ -85,7 +85,12 @@ const StoredCart = z.object({
         })
         .nullish(),
     shipping_address: z
-        .object({ id: z.string(), phone: z.string().nullable() })
+        .object({
+            id: z.string(),
+            first_name: z.string().nullable(),
+            last_name: z.string().nullable(),
+            phone: z.string().nullable(),
+        })
         .nullish(),
     promotions: z
         .array(z.object({ id: z.string(), code: z.string() }).nullish())
@@ -168,7 +173,9 @@ export interface ShopCart extends PriceRegion {
         readonly unitPrice: number;
     } | null;
     readonly email: string | null;
+    readonly firstName: string | null;
     readonly id: string;
+    readonly lastName: string | null;
     readonly lines: readonly CartRow[];
     readonly notes: CartNotes;
     readonly phone: string | null;
@@ -330,6 +337,8 @@ export async function readCart(
                 'customer.email',
                 'customer.has_account',
                 'shipping_address.id',
+                'shipping_address.first_name',
+                'shipping_address.last_name',
                 'shipping_address.phone',
                 'promotions.id',
                 'promotions.code',
@@ -425,7 +434,9 @@ export async function readCart(
             ? { id: deposit.id, unitPrice: deposit.unit_price }
             : null,
         email: cart.email,
+        firstName: cart.shipping_address?.first_name ?? null,
         id: cart.id,
+        lastName: cart.shipping_address?.last_name ?? null,
         lines: lines.toSorted(
             (first, second) =>
                 first.position - second.position ||
