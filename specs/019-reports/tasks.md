@@ -45,7 +45,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T005; P19-T005
   - Done when: No percentage when the earlier amount is zero; today is compared at the same time of day
 
-- [ ] **P19-T007** [P] Morning report and evening report
+- [x] **P19-T007** [P] Morning report and evening report
   - Files: `shop/apps/medusa/src/workflows/reports/read/morning.ts`, `shop/apps/medusa/src/workflows/reports/read/evening.ts`, `shop/apps/medusa/src/workflows/reports/read/daily.test.ts`
   - Lines: FR-044; Morning report; Evening report
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T006
@@ -59,13 +59,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Owner figures
 
-- [ ] **P19-T009** [P] Google Analytics: visitors, visits and channels
+- [x] **P19-T009** [P] Google Analytics: visitors, visits and channels
   - Files: `shop/apps/medusa/src/workflows/reports/read/google/analytics.ts`, `shop/apps/medusa/src/workflows/reports/read/google/analytics.test.ts`
   - Lines: Owner: visitors
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004; P27-T001
   - Done when: Channels are tested in the order of the spec; an answer with another shape gives "Niet beschikbaar"
 
-- [ ] **P19-T010** [P] Search Console and business profile
+- [x] **P19-T010** [P] Search Console and business profile
   - Files: `shop/apps/medusa/src/workflows/reports/read/google/search.ts`, `shop/apps/medusa/src/workflows/reports/read/google/profile.ts`, `shop/apps/medusa/src/workflows/reports/read/google/search.test.ts`, `shop/apps/medusa/src/workflows/reports/read/google/profile.test.ts`
   - Lines: Owner: Google search and Google business profile together
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004; P27-T001
@@ -85,32 +85,32 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Reports on request
 
-- [ ] **P19-T013** [P] Points report with what expires in 30 days
+- [x] **P19-T013** [P] Points report with what expires in 30 days
   - Files: `shop/apps/medusa/src/workflows/reports/read/points.ts`, `shop/apps/medusa/src/workflows/reports/read/points.test.ts`
   - Lines: On request: points
   - Waits for: P02-T001 to T011; P03-T005; P19-T004
   - Done when: The sum of the balances equals the sum of the final entries; held and pending points are not in it
 
-- [ ] **P19-T014** [P] Deposits report
+- [x] **P19-T014** [P] Deposits report
   - Files: `shop/apps/medusa/src/workflows/reports/read/deposits.ts`, `shop/apps/medusa/src/workflows/reports/read/deposits.test.ts`
   - Lines: On request: deposits
   - Waits for: P02-T001 to T011; P03-T005; P19-T003, T004
   - Holds: per dish price, deposit, price without deposit and number of choice groups; dishes without a deposit in the chosen category, with their number
   - Done when: With the deposit switched off it still lists the dishes and says that it is off; a dish without a price has no amount without deposit
 
-- [ ] **P19-T015** [P] Preorders report
+- [x] **P19-T015** [P] Preorders report
   - Files: `shop/apps/medusa/src/workflows/reports/read/preorders.ts`, `shop/apps/medusa/src/workflows/reports/read/preorders.test.ts`
   - Lines: On request: preorders
   - Waits for: P02-T001 to T011; P03-T005; P19-T002, T004
   - Done when: Refunded pieces are taken off; picked up orders are ordered but not "still to prepare"
 
-- [ ] **P19-T016** [P] Reviews report
+- [x] **P19-T016** [P] Reviews report
   - Files: `shop/apps/medusa/src/workflows/reports/read/reviews.ts`, `shop/apps/medusa/src/workflows/reports/read/reviews.test.ts`
   - Lines: On request: reviews
   - Waits for: P02-T001 to T011; P03-T005; P19-T004
   - Done when: Every reason for skipping has its Dutch name; it uses the same rule as the sending of P20
 
-- [ ] **P19-T031** [P] Search words: most searched, and without a result
+- [x] **P19-T031** [P] Search words: most searched, and without a result
   - Files: `shop/apps/medusa/src/workflows/reports/read/search-words.ts`, `shop/apps/medusa/src/workflows/reports/read/search-words.test.ts`
   - Lines: On request: Zoekwoorden
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004

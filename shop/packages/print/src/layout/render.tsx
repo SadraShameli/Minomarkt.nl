@@ -1,0 +1,125 @@
+import { dayOf } from '@minomarkt/shared/dates';
+import type { Receipt } from '@minomarkt/shared/shapes/receipt';
+import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
+import type { ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import { momentText } from '../receipt/texts.ts';
+import { A4_BODY, A4Receipt, A4Test } from './a4.tsx';
+import { THERMAL_BODY, ThermalReceipt, ThermalTest } from './thermal.tsx';
+
+const HEAD_END = '</head>';
+
+const PRINT_SCRIPT = `
+addEventListener('load', async () => {
+    await document.fonts.ready;
+    if (document.body.dataset.paper === '${PaperLayout.Thermal}') {
+        const page = [...document.querySelector('style').sheet.cssRules].find(
+            (rule) => rule instanceof CSSPageRule,
+        );
+        const { height, width } = document.body.getBoundingClientRect();
+        page.style.setProperty(
+            'size',
+            width + 'px ' + (Math.ceil(height) + 1) + 'px',
+        );
+    }
+    print();
+});
+`;
+
+const FILE_KINDS = {
+    [DocumentKind.Receipt]: 'bon',
+    [DocumentKind.RefundReceipt]: 'terugbetaalbon',
+    [DocumentKind.Invoice]: 'factuur',
+} as const satisfies Readonly<Record<DocumentKind, string>>;
+
+const FILE_ENDS = {
+    [PaperLayout.A4]: 'a4',
+    [PaperLayout.Thermal]: '80mm',
+} as const satisfies Readonly<Record<PaperLayout, string>>;
+
+const BODIES = {
+    [PaperLayout.A4]: A4_BODY,
+    [PaperLayout.Thermal]: THERMAL_BODY,
+} as const satisfies Readonly<Record<PaperLayout, string>>;
+
+export interface TestReceipt {
+    readonly brand: string;
+    readonly madeOn: Date;
+}
+
+export function receiptFileName(
+    { kind, orderedAt, orderNumber }: Receipt,
+    paper: PaperLayout,
+): string {
+    const day = dayOf(new Date(orderedAt));
+    return `minomarkt-${FILE_KINDS[kind]}-${day}-bestelling-${orderNumber}-${FILE_ENDS[paper]}`;
+}
+
+export function testFileName(
+    { madeOn }: TestReceipt,
+    paper: PaperLayout,
+): string {
+    return `minomarkt-testbon-${dayOf(madeOn)}-${FILE_ENDS[paper]}`;
+}
+
+function toPage(title: string, paper: PaperLayout, content: ReactNode): string {
+    const page = renderToStaticMarkup(
+        <html lang="nl">
+            <head>
+                <meta charSet="utf-8" />
+                <meta
+                    content="width=device-width, initial-scale=1"
+                    name="viewport"
+                />
+                <title>{title}</title>
+            </head>
+            <body className={BODIES[paper]} data-paper={paper}>
+                {content}
+            </body>
+        </html>,
+    );
+    return `<!DOCTYPE html>${page}`;
+}
+
+export function receiptPage(receipt: Receipt, paper: PaperLayout): string {
+    return toPage(
+        receiptFileName(receipt, paper),
+        paper,
+        paper === PaperLayout.Thermal ? (
+            <ThermalReceipt receipt={receipt} />
+        ) : (
+            <A4Receipt receipt={receipt} />
+        ),
+    );
+}
+
+export function testPage(test: TestReceipt, paper: PaperLayout): string {
+    const content = {
+        brand: test.brand,
+        createdLabel: momentText(test.madeOn.toISOString()),
+    };
+    return toPage(
+        testFileName(test, paper),
+        paper,
+        paper === PaperLayout.Thermal ? (
+            <ThermalTest {...content} />
+        ) : (
+            <A4Test {...content} />
+        ),
+    );
+}
+
+export function withStylesheet(page: string, css: string): string {
+    return page.replace(
+        HEAD_END,
+        () => `<style>${css}</style>${HEAD_END}`,
+    );
+}
+
+export function withPrintWindow(page: string): string {
+    return page.replace(
+        HEAD_END,
+        () => `<script>${PRINT_SCRIPT}</script>${HEAD_END}`,
+    );
+}

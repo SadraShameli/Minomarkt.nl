@@ -152,6 +152,7 @@ async function readNow(
         at: last?.time.toISOString() ?? null,
         person: member?.name ?? null,
         state: request.box,
+        start: null,
     };
 }
 

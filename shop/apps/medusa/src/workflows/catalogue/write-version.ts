@@ -7,6 +7,7 @@ import {
 } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { Cents } from '@minomarkt/shared/shapes/basics';
+import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import {
     DishUnit,
     PriceRule,
@@ -38,13 +39,17 @@ const moment = z.coerce
     .nullable()
     .transform((at) => at?.toISOString() ?? null);
 
+const PhotoDetails = Photo.omit({ address: true, id: true }).partial();
+
 const ProductContent = z.object({
     title: z.string(),
     subtitle: text,
     description: text,
     handle: z.string(),
     status: z.enum(ProductStatus),
-    photos: z.array(z.object({ address: z.string(), photo_id: text })),
+    photos: z.array(
+        PhotoDetails.extend({ address: z.string(), photo_id: text }),
+    ),
 });
 
 const SearchContent = {
@@ -148,9 +153,9 @@ const StoredProduct = z.object({
         z.object({
             url: z.string(),
             rank: z.number(),
-            metadata: z
-                .object({ photo_id: z.coerce.string().optional() })
-                .nullish(),
+            metadata: PhotoDetails.extend({
+                photo_id: z.coerce.string().optional(),
+            }).nullish(),
         }),
     ),
     categories: Ids,
@@ -223,13 +228,14 @@ function toProductContent(
         photos: product.images
             .toSorted((one, other) => one.rank - other.rank)
             .map(({ metadata, url }) => ({
+                ...metadata,
                 address: url,
                 photo_id: metadata?.photo_id ?? null,
             })),
     };
 }
 
-async function readDishContent(
+export async function readDishContent(
     scope: MedusaContainer,
     productId: string,
 ): Promise<DishVersion> {
@@ -279,7 +285,7 @@ async function readDishContent(
     });
 }
 
-async function readPackageContent(
+export async function readPackageContent(
     scope: MedusaContainer,
     productId: string,
 ): Promise<PackageVersion> {

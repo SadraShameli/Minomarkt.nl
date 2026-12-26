@@ -216,6 +216,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `ask-email-change`, `confirm-email-change`, `undo-email-change` | Customer | New address, its confirmation, "this was not me" | P14 |
 | `save-details`, `save-messages`, `save-pickup-time` | Customer | Details and preferences | P14 |
 | `claim-orders` | Customer; the owner for one named order of a guest (`customer.claim`), with confirmation and the points shown first | Guest orders with the confirmed address, and their points. Not confirmed yet: sends the link first. An order of another account is refused | P14 |
+| `ask-claim-link` | `claim-orders` of the customer, when the address is not confirmed yet | The link of the kind `claim_orders` and its mail `email_confirm`. Using it at `/account/link/use` notes the address as confirmed, signs in, and then adds the orders | P14 |
 | `make-account-from-order` | Event `shop.order.received`, when the order has "wants an account" | A guest order whose customer asked for an account gets one, with the mail `sign_in_link_checkout`. An address that has an account already only marks the order for claiming | P14 |
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |
@@ -247,7 +248,8 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
-| `send-message` | `shop.message.queued`, job `messages`, "try again" | Sends one row of `message` | P04 |
+| `send-message` | `shop.message.queued`, job `messages` | Sends one row of `message` | P04 |
+| `retry-message` | Owner, page "Status" | Sends a failed message again and writes the log | P04 |
 | `block-address`, `release-address` | Lettermint's report, owner | `blocked_address`, also at Lettermint | P04 |
 | `forget-receiver` | `erase-person`, `clean-up` | Empties receiver and values in `message` and Medusa's notification | P04 |
 | `announce` | Every event the dashboard shows | Passes the kind of change and ids to the open dashboards | P04 |
@@ -286,7 +288,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `make-report`, `make-tax-report` | Staff, owner | A file of a report; a large one and the order export go to `report_file` in the background | P19 |
 | `send-report` | Jobs of 09:00 and 21:00 | A report to the chats, once per day | P19 |
 | `send-order-event`, `send-algolia-order` | Events of an order, job `outside-copies` | `order_placed` and `purchase` to Google; the order to Algolia | P26 |
-| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself | P27 |
+| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself. The return starts `finish-google-connection` through `finishConnection`, which also logs an attempt that was refused, cancelled or failed | P27 |
 | `sync-google-menu` | Job, command | The menu on the business profile | P27 |
 | `send-product`, `remove-product` | `shop.dish.changed`, jobs | A dish in Merchant Center | P27 |
 

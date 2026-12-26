@@ -108,7 +108,7 @@ Two checks look from the second server, so they also work when the shop's server
 
 | Check | Every | Sees |
 | --- | --- | --- |
-| `GET /api/shop-check` with a key in the header | 60 seconds, alert after 2 misses | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk |
+| `GET /api/shop-check` with a key in the header | 60 seconds, alert after 2 misses | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk (80% full), memory of every program (90% of its limit). Dokploy 0.32.0 sends no alert for the last two |
 | One push monitor per job | The job's own time plus one hour; 5 minutes for jobs that run every few minutes | P04's `defineJob` reports every good turn; silence gives the alert |
 | `check-shop.ts` in a browser | 2 minutes, alert after 2 misses | Menu, a dish in the cart, checkout with its form and times. Stops before ordering |
 | Certificates and the staff address | 1 hour, 60 seconds | Expiry, dashboard opens |
@@ -130,6 +130,7 @@ One job at 04:00, one step per kind, at most 500 records at a time. Each step us
 | --- | --- | --- |
 | The rows of "How long data stays" in data-model.md | As there | As there |
 | `message` and Medusa's notifications | 90 days | Receiver and content go; the key stays, so nothing is sent twice |
+| `job_run`, also the rows `mail-events` with the numbers of Lettermint's reports | 90 days | Deleted |
 | Used or expired links, confirmations, sessions of Telegram, `telegram_update` | 7 days | Deleted, except `newsletter` links, which stay as long as their signup |
 | Carts | `ordering.cartDays`, with an account `ordering.cartDaysAccount` | Deleted, unless it became an order |
 | Newsletter signups that were never confirmed | 30 days | Deleted |

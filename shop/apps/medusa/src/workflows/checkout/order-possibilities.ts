@@ -36,13 +36,11 @@ type Possibility = Possibilities['pay'];
 
 export interface PossibilityFacts {
     readonly coolingOff: CoolingOff;
-    readonly now: Date;
     readonly openCents: number;
     readonly ordering: Pick<
         OrderingSettings,
         'payMethods' | 'waysToPay' | 'withdrawalEnabled'
     >;
-    readonly pickedUpAt: Date | null;
     readonly refusal: ShopProblem | null;
     readonly state: OrderState;
     readonly withdrawalAskedAt: Date | null;
@@ -73,9 +71,6 @@ interface WantedVariant {
     readonly pieces: number;
     readonly variantId: string;
 }
-
-const WITHDRAWAL_DAYS = 14;
-const DAY_IN_MS = 86_400_000;
 
 const UNPAID: readonly OrderState[] = [
     OrderState.WaitingForPayment,
@@ -149,9 +144,7 @@ function payInShop({
 
 function withdraw({
     coolingOff,
-    now,
     ordering,
-    pickedUpAt,
     state,
     withdrawalAskedAt,
 }: PossibilityFacts): Possibility {
@@ -165,12 +158,8 @@ function withdraw({
             },
         });
     }
-    const isInTime =
-        pickedUpAt === null ||
-        now.getTime() - pickedUpAt.getTime() <= WITHDRAWAL_DAYS * DAY_IN_MS;
     return when(
         ordering.withdrawalEnabled &&
-            isInTime &&
             coolingOff !== CoolingOff.None &&
             !UNPAID.includes(state) &&
             !CANCELLED.includes(state),
@@ -383,8 +372,8 @@ export async function readRefusalToTakeAgain(
 ): Promise<ShopProblem | null> {
     return (
         (await refusalOfTime(scope, order, now)) ??
-        (await refusalOfPoints(scope, order)) ??
         (await refusalOfCoupons(scope, order)) ??
+        (await refusalOfPoints(scope, order)) ??
         (await refusalOfStock(scope, order))
     );
 }

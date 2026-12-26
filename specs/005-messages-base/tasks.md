@@ -123,7 +123,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a new service needs one file and no change here, and a service that fails does not stop the others
   - Tests: `outside-copies.test.ts`: waiting times, greatest age, two workers, one failing service, no file at all, a subject that `findMissing` names twice
 
-- [ ] **P04-T013 Wiring**
+- [x] **P04-T013 Wiring**
   - Files: list for the lead: `medusa-config.ts` (Notification Module with `email`, `sms`, `telegram` and Medusa's own `feed`; workflow engine and events on Redis, the events with `jobOptions`: 5 attempts and a wait that doubles from 5 seconds), `proxy.ts` (`/api/mail-events`)
   - Does: hands the lead the exact lines and checks them after the lead's merge
   - Lines: FR-065

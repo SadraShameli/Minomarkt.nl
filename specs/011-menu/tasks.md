@@ -119,14 +119,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group B: Order page and lists
 
-- [ ] **P11-T016** [P] Address of a selection
+- [x] **P11-T016** [P] Address of a selection
   - **Files**: `shop/apps/web/src/features/menu/catalogue/selection.ts`, `shop/apps/web/src/features/menu/catalogue/selection.test.ts`
   - **Lines**: FR-001
   - **Waits for**: P11-T015
   - **Does**: nuqs parsers for `_product_search`, `_product_category`, `_product_ingredients`, `_product_allergens`, `_product_labels` and `_paged`, the same names as today, with values split by a comma and also as a list (`[]`). Turns a selection into its one right address: one category goes to its own page. Unknown values fall away, former names of categories are understood, a page number too high becomes the last.
   - **Done when**: The tests hold today's addresses with their expected selection and address.
 
-- [ ] **P11-T017** [P] Filtering, counting and ordering
+- [x] **P11-T017** [P] Filtering, counting and ordering
   - **Files**: `shop/apps/web/src/features/menu/catalogue/filter-dishes.ts`, `shop/apps/web/src/features/menu/catalogue/filter-dishes.test.ts`, `shop/apps/web/src/features/menu/catalogue/category-rows.ts`
   - **Lines**: FR-001, Product overview
   - **Waits for**: P11-T015

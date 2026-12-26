@@ -157,6 +157,7 @@ describe('saving', () => {
                 state: null,
                 person: null,
                 at: null,
+                start: null,
             }),
         );
         await expect(savePickup()).rejects.toThrow();

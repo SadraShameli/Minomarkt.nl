@@ -6,7 +6,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { requireRole } from '../../modules/staff/access/require-staff.ts';
 import { telegramSetup } from '../../workflows/telegram/telegram-setup.ts';
 import { HOME_BUTTON } from '../answer.ts';
-import type { Command } from '../command-list.ts';
+import type { TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
 import {
     type BotReport,
@@ -74,18 +74,22 @@ export function setupScreen(bots: readonly BotReport[]): Screen {
     };
 }
 
-export const webhook: Command = {
-    name: 'webhook',
-    open: async ({ shop: { person, scope } }) => {
-        await requireRole(
-            scope,
-            person,
-            StaffAction.TelegramConnect,
-            Channel.Telegram,
-        );
-        const { result } = await telegramSetup(scope).run({
-            input: { channel: Channel.Telegram, person },
-        });
-        return setupScreen(result.bots);
+const part: TelegramPart = {
+    command: {
+        name: 'webhook',
+        open: async ({ shop: { person, scope } }) => {
+            await requireRole(
+                scope,
+                person,
+                StaffAction.TelegramConnect,
+                Channel.Telegram,
+            );
+            const { result } = await telegramSetup(scope).run({
+                input: { channel: Channel.Telegram, person },
+            });
+            return setupScreen(result.bots);
+        },
     },
 };
+
+export default part;

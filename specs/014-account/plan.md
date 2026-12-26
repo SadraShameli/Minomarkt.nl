@@ -139,6 +139,21 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 
 `features/account/index.ts` gives other parts: `AccountFrame`, `SignInCard` (for the checkout), `accountAddress(section, returnTo)`.
 
+### Every link in an account mail arrives at one address
+
+For T019 and T020. The mails about signing in, a password, another email address, earlier orders and own data all link to `/account/link/open`, never straight to a page. So no code stays in the address of a page.
+
+| Kind of link | Name in the address | After the code is in the cookie |
+| --- | --- | --- |
+| `sign_in` | `mino_auth` | `/account/link/`, then `POST /account/link/use` |
+| `email_change` | `mino_email_link` | `/account/link/`, then `POST /account/email/confirm` |
+| `email_undo` | `mino_email_undo` | `/account/link/`, then `POST /account/email/undo` |
+| `set_password` | `code` | `/account/wachtwoord-vergeten/`, then `POST /account/password/set` |
+| `claim_orders` | `code` | `/account/link/`, then `POST /account/link/use`: confirms the address, signs in and adds the earlier orders |
+| `privacy` | `code` | `/account/link/`, then `POST /privacy/confirm` |
+
+`POST /account/link/look` tells the kind and the address, and changes nothing. The address of a `set_password` link is for the password manager.
+
 ### Workflows
 
 | Workflow | Locks | Undo |

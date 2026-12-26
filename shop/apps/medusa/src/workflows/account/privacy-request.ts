@@ -1,0 +1,375 @@
+import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import {
+    ContainerRegistrationKeys,
+    Modules,
+} from '@medusajs/framework/utils';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { emitEventStep } from '@medusajs/medusa/core-flows';
+import { ShopEvent } from '@minomarkt/shared/events';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { CodeInput } from '@minomarkt/shared/shapes/answers';
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import type {
+    PrivacyAsked,
+    PrivacyInput,
+} from '@minomarkt/shared/shapes/privacy';
+import {
+    AlertKind,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import { OrderState, RefundState } from '@minomarkt/shared/values/order';
+import {
+    LinkKind,
+    PrivacyKind,
+    PrivacyState,
+} from '@minomarkt/shared/values/people';
+
+import { SmallLock, underSmallLock } from '../../lib/locks.ts';
+import { personKeys } from '../../lib/person-key.ts';
+import { throwProblem } from '../../lib/problem.ts';
+import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+import type { OrdersService } from '../../modules/orders/service.ts';
+import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
+import type { PaymentsService } from '../../modules/payments/service.ts';
+import { PEOPLE_MODULE } from '../../modules/people/index.ts';
+import type { PrivacyRequest } from '../../modules/people/models/privacy-request.ts';
+import type { PeopleService } from '../../modules/people/service.ts';
+import { queueMessage } from '../messages/queue-message.ts';
+import { raiseAlert } from '../messages/raise-alert.ts';
+import { allowAccountMail } from './allow-mail.ts';
+import { makeOneTimeLink, useOneTimeLink } from './one-time-links.ts';
+
+type RequestRow = InferTypeOf<typeof PrivacyRequest>;
+
+export interface AskPrivacyInput extends PrivacyInput {
+    readonly customerId: Id;
+}
+
+interface FoundRequest extends PrivacyAsked {
+    readonly email: string;
+    readonly id: string;
+    readonly needsLink: boolean;
+}
+
+interface ConfirmedRequest extends PrivacyAsked {
+    readonly confirmedAt: string;
+    readonly id: string;
+    readonly isNew: boolean;
+}
+
+const CONFIRM_MAILS = {
+    [PrivacyKind.Copy]: MessageKind.PrivacyConfirmCopy,
+    [PrivacyKind.Erase]: MessageKind.PrivacyConfirmErase,
+} as const;
+
+const NOT_ANSWERED: readonly PrivacyState[] = [
+    PrivacyState.Asked,
+    PrivacyState.Confirmed,
+    PrivacyState.Waiting,
+    PrivacyState.Working,
+];
+
+const NOT_FINISHED: readonly OrderState[] = [
+    OrderState.WaitingForPayment,
+    OrderState.PaymentExpired,
+    OrderState.Received,
+    OrderState.Preparing,
+    OrderState.Ready,
+    OrderState.CancelRequested,
+];
+
+const REFUND_ENDED: readonly RefundState[] = [
+    RefundState.Done,
+    RefundState.Failed,
+];
+
+async function readOrderIdsOfAccount(
+    scope: MedusaContainer,
+    email: string,
+): Promise<string[]> {
+    const [customer] = await scope
+        .resolve(Modules.CUSTOMER)
+        .listCustomers(
+            { email, has_account: true },
+            { select: ['id'], take: 1 },
+        );
+    if (!customer) {
+        return [];
+    }
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order',
+            fields: ['id'],
+            filters: { customer_id: customer.id },
+        });
+    return data.map(({ id }) => id);
+}
+
+export async function hasOpenOrders(
+    scope: MedusaContainer,
+    email: string,
+): Promise<boolean> {
+    const orders = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords(
+            {
+                $or: [
+                    { email_key: emailKeyOf(email) },
+                    { order_id: await readOrderIdsOfAccount(scope, email) },
+                ],
+            },
+            { select: ['order_id', 'state'] },
+        );
+    if (orders.some(({ state }) => NOT_FINISHED.includes(state))) {
+        return true;
+    }
+    const [refund] = await scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listRefundRecords(
+            {
+                order_id: orders.map(({ order_id }) => order_id),
+                state: { $nin: [...REFUND_ENDED] },
+            },
+            { select: ['id'], take: 1 },
+        );
+    return refund !== undefined;
+}
+
+function emailKeyOf(email: string): string {
+    const { emailKey } = personKeys({ email });
+    if (emailKey === undefined) {
+        throw new Error('A privacy request needs an address');
+    }
+    return emailKey;
+}
+
+async function hasOpenLink(
+    people: PeopleService,
+    requestId: string,
+): Promise<boolean> {
+    const [link] = await people.listOneTimeLinks(
+        {
+            expires_at: { $gt: new Date() },
+            kind: LinkKind.Privacy,
+            subject: requestId,
+            used_at: null,
+        },
+        { select: ['id'], take: 1 },
+    );
+    return link !== undefined;
+}
+
+async function readWaiting(
+    scope: MedusaContainer,
+    kind: PrivacyKind,
+    email: string,
+): Promise<boolean> {
+    return kind === PrivacyKind.Erase && (await hasOpenOrders(scope, email));
+}
+
+const findRequestStep = createStep(
+    'find-privacy-request',
+    async ({ customerId, kind }: AskPrivacyInput, { container }) => {
+        const people = container.resolve<PeopleService>(PEOPLE_MODULE);
+        const customer = await container
+            .resolve(Modules.CUSTOMER)
+            .retrieveCustomer(customerId, { select: ['id', 'email'] });
+        if (!customer.email) {
+            return throwProblem(ProblemCode.NotFound, {});
+        }
+        const email = customer.email.toLowerCase();
+        const emailKey = emailKeyOf(email);
+        const waitsForOrders = await readWaiting(container, kind, email);
+        return underSmallLock(
+            container,
+            SmallLock.address(emailKey),
+            async () => {
+                const [known] = await people.listPrivacyRequests(
+                    {
+                        email_key: emailKey,
+                        kind,
+                        state: [...NOT_ANSWERED],
+                    },
+                    { order: { created_at: 'ASC', id: 'ASC' }, take: 1 },
+                );
+                if (known) {
+                    const found: FoundRequest = {
+                        email,
+                        id: known.id,
+                        kind,
+                        needsLink:
+                            known.state === PrivacyState.Asked &&
+                            !(await hasOpenLink(people, known.id)),
+                        waitsForOrders,
+                    };
+                    return new StepResponse<FoundRequest, string | null>(
+                        found,
+                        null,
+                    );
+                }
+                const { id } = await people.createPrivacyRequests({
+                    contact: email,
+                    email_key: emailKey,
+                    kind,
+                    waits_for_orders: waitsForOrders,
+                });
+                const made: FoundRequest = {
+                    email,
+                    id,
+                    kind,
+                    needsLink: true,
+                    waitsForOrders,
+                };
+                return new StepResponse<FoundRequest, string | null>(made, id);
+            },
+        );
+    },
+    async (id, { container }) => {
+        if (id) {
+            await container
+                .resolve<PeopleService>(PEOPLE_MODULE)
+                .deletePrivacyRequests(id);
+        }
+    },
+);
+
+const confirmRequestStep = createStep(
+    'confirm-privacy-request',
+    async (
+        { requestId }: { readonly requestId: string | null },
+        { container },
+    ) => {
+        const people = container.resolve<PeopleService>(PEOPLE_MODULE);
+        const [request]: (RequestRow | undefined)[] =
+            requestId === null
+                ? []
+                : await people.listPrivacyRequests(
+                      { id: requestId },
+                      { take: 1 },
+                  );
+        if (!request?.contact) {
+            return throwProblem(ProblemCode.LinkUnknown, {});
+        }
+        const { contact, id, kind, state, waits_for_orders } = request;
+        const isNew = state === PrivacyState.Asked;
+        const waitsForOrders = isNew
+            ? await readWaiting(container, kind, contact)
+            : waits_for_orders;
+        if (isNew) {
+            await people.updatePrivacyRequests({
+                id,
+                state: PrivacyState.Confirmed,
+                waits_for_orders: waitsForOrders,
+            });
+        }
+        const confirmed: ConfirmedRequest = {
+            confirmedAt: new Date().toISOString(),
+            id,
+            isNew,
+            kind,
+            waitsForOrders,
+        };
+        return new StepResponse(
+            confirmed,
+            isNew ? { id, waits_for_orders } : null,
+        );
+    },
+    async (previous, { container }) => {
+        if (previous) {
+            await container
+                .resolve<PeopleService>(PEOPLE_MODULE)
+                .updatePrivacyRequests({
+                    ...previous,
+                    state: PrivacyState.Asked,
+                });
+        }
+    },
+);
+
+export const askPrivacy = createWorkflow(
+    'ask-privacy',
+    (input: WorkflowData<AskPrivacyInput>) => {
+        const request = findRequestStep(input);
+        when(
+            'request-needs-a-link',
+            { request },
+            (given) => given.request.needsLink,
+        ).then(() => {
+            const mail = transform(
+                { request },
+                (given) => CONFIRM_MAILS[given.request.kind],
+            );
+            allowAccountMail(mail);
+            const link = makeOneTimeLink(
+                transform({ request }, (given) => ({
+                    kind: LinkKind.Privacy,
+                    subject: given.request.id,
+                    target: given.request.email,
+                })),
+            );
+            queueMessage(
+                transform({ input, link, mail, request }, (given) => ({
+                    key: `account:${given.mail}:${given.link.id}`,
+                    kind: given.mail,
+                    receiver: given.request.email,
+                    subject: { id: given.input.customerId, type: 'customer' },
+                    values: {
+                        address: given.link.address,
+                        expiresAt: given.link.expiresAt,
+                    },
+                })),
+            );
+        });
+        return new WorkflowResponse(
+            transform({ request }, (given): PrivacyAsked => ({
+                kind: given.request.kind,
+                waitsForOrders: given.request.waitsForOrders,
+            })),
+        );
+    },
+);
+
+export const confirmPrivacy = createWorkflow(
+    'confirm-privacy',
+    (input: WorkflowData<CodeInput>) => {
+        const link = useOneTimeLink({
+            code: input.code,
+            kind: LinkKind.Privacy,
+        });
+        const request = confirmRequestStep({ requestId: link.subject });
+        when(
+            'request-is-confirmed-now',
+            { request },
+            (given) => given.request.isNew,
+        ).then(() => {
+            const alert = transform({ request }, (given) => ({
+                subject: { id: given.request.id, type: 'privacy_request' },
+                values: {
+                    confirmedAt: given.request.confirmedAt,
+                    request: given.request.kind,
+                    requestId: given.request.id,
+                },
+            }));
+            raiseAlert(AlertKind.PrivacyRequest, alert.subject, alert.values);
+            emitEventStep({
+                eventName: ShopEvent.PrivacyConfirmed,
+                data: { requestId: request.id },
+            });
+        });
+        return new WorkflowResponse(
+            transform({ request }, (given): PrivacyAsked => ({
+                kind: given.request.kind,
+                waitsForOrders: given.request.waitsForOrders,
+            })),
+        );
+    },
+);

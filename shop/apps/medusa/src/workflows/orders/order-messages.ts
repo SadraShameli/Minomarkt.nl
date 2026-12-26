@@ -20,31 +20,13 @@ import type { OrdersService } from '../../modules/orders/service.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { MESSAGE_OFF, queueMessage } from '../messages/queue-message.ts';
 import { readOrder } from '../staff-orders/read/read-order.ts';
-
-export interface OrderAddresses {
-    readonly address: string;
-    readonly payAddress: string;
-    readonly againAddress: string;
-}
+import { type OrderAddresses, orderAddresses } from './order-addresses.ts';
 
 export interface MessageOrder {
     readonly orderId: string;
     readonly customer: CustomerOrder;
     readonly shop: ShopOrder;
     readonly payAddress: string;
-}
-
-export function orderAddresses(
-    number: string,
-    accessKey: string,
-): OrderAddresses {
-    const key = new URLSearchParams({ key: accessKey });
-    const again = new URLSearchParams({ order: number, key: accessKey });
-    return {
-        address: `/afrekenen/order-received/${number}/?${key}`,
-        payAddress: `/afrekenen/order-pay/${number}/?${key}`,
-        againAddress: `/account/opnieuw/?${again}`,
-    };
 }
 
 function customerOrderOf(

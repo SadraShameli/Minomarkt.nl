@@ -23,7 +23,7 @@ const config: KnipConfig = {
         'apps/medusa': {
             entry: [
                 'medusa-config.ts',
-                'instrumentation.ts',
+                'instrument.mts',
                 'src/admin/{routes/**/page,widgets/**/*,i18n/index}.{ts,tsx}',
                 'src/api/**/{route,middlewares}.ts',
                 'src/{jobs,links,migration-scripts,scripts,search,start-data,subscribers}/**/*.ts',
@@ -36,11 +36,11 @@ const config: KnipConfig = {
                 '@medusajs/cli',
                 '@medusajs/dashboard',
             ],
-            project: [`{src,tests}/${CODE}`, '*.ts'],
+            project: [`{src,tests}/${CODE}`, '*.{mts,ts}'],
         },
         'apps/render': {
-            entry: ['src/server.ts'],
-            project: `{src,tests}/${CODE}`,
+            entry: ['instrument.ts', 'src/server.ts'],
+            project: [`{src,tests}/${CODE}`, '*.ts'],
         },
         'apps/web': {
             entry: [

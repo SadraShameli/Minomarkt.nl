@@ -10,6 +10,7 @@
         "./styles/*": "./src/styles/*.ts"
     },
     "scripts": {
+        "make-files": "bun src/styles/compile.ts",
         "typecheck": "bun check"
     },
     "dependencies": {

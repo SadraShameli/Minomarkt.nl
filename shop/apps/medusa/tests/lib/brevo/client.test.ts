@@ -6,11 +6,13 @@ import {
 } from '../../../src/lib/brevo/answers.ts';
 import { connectBrevo, openBrevo } from '../../../src/lib/brevo/client.ts';
 
-const { readKey, readSettings } = vi.hoisted(() => ({
+const { keepMessage, readKey, readSettings } = vi.hoisted(() => ({
+    keepMessage: vi.fn(),
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));
 
+vi.mock('../../../src/lib/kept-message.ts', () => ({ keepMessage }));
 vi.mock('../../../src/modules/system/settings/read.ts', () => ({
     readKey,
     readSettings,
@@ -36,6 +38,7 @@ function sentBody(call = 0): unknown {
 }
 
 beforeEach(() => {
+    keepMessage.mockReset();
     send.mockReset();
     vi.stubGlobal('fetch', send);
     readSettings.mockReset().mockResolvedValue(SETTINGS);
@@ -58,6 +61,7 @@ describe('opening Brevo', () => {
                 status: 201,
                 waitSeconds: null,
             });
+            expect(keepMessage).toHaveBeenCalledTimes(mode === 'local' ? 1 : 0);
             expect(readKey).not.toHaveBeenCalled();
             expect(send).not.toHaveBeenCalled();
         },
