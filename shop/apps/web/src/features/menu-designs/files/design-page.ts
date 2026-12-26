@@ -33,18 +33,16 @@ export const PageQuestion = z.object({
     theme: z.enum(ScreenTheme),
 });
 
-export function questionOf({
+export function designPagePath({
+    address,
     screens,
     theme,
-}: Pick<AskedPage, 'screens' | 'theme'>): URLSearchParams {
-    return new URLSearchParams({
+}: AskedPage): string {
+    const question = new URLSearchParams({
         screens: screens.join(BETWEEN_SCREENS),
         theme,
     });
-}
-
-export function designPagePath({ address, ...question }: AskedPage): string {
-    return `${PAGES}/${encodeURIComponent(address)}?${questionOf(question)}`;
+    return `${PAGES}/${encodeURIComponent(address)}?${question}`;
 }
 
 export function writeFault({ kind, name }: PageFault): string {

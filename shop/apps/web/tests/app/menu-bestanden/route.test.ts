@@ -79,7 +79,7 @@ describe('the address of a menu file', () => {
     });
 
     it('tells what went wrong', async () => {
-        const fault = { photo: 'Kip', reason: 'photo', text: 'Verzonnen' };
+        const fault = { photo: 'Kip', text: 'Verzonnen' };
         makeMenuFile.mockResolvedValue({ content: null, fault });
         const answer = await ask('menu-tafelmenu.pdf');
         expect(answer.status).toBe(503);
