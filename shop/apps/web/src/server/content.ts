@@ -14,10 +14,12 @@ import * as z from 'zod';
 
 import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
+import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { blocks, designs } from '~/content/lists/made';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { MadeBy, RedirectTarget } from '~/content/redirect-values';
+import { isOwner } from '~/content/sign-in/is-owner';
 import config from '~/payload.config';
 
 import { CacheName, pageCacheName } from './cache-names';
@@ -181,6 +183,18 @@ const RedirectRow = z.object({
         type: z.enum(RedirectTarget),
         url: z.string().nullish(),
     }),
+});
+
+const DraftQuestion = z.object({
+    collection: z.enum(['articles', 'pages']),
+    id: z.coerce.number().int().positive(),
+});
+
+const DraftRow = z.object({
+    address: z.string().nullish(),
+    id: Key,
+    title: Words,
+    updatedAt: z.string(),
 });
 
 const OldRow = z.object({
@@ -783,6 +797,41 @@ export const readAddressesOfOldRecords = cache(
         ]);
     },
 );
+
+export async function readDraft(
+    collection: string,
+    id: string,
+): Promise<OpenPage | null> {
+    const wanted = DraftQuestion.safeParse({ collection, id });
+    if (!wanted.success || !(await isOwner())) {
+        return null;
+    }
+    const payload = await getPayload({ config, cron: true });
+    const found = await payload.findByID({
+        collection: wanted.data.collection,
+        depth: 1,
+        disableErrors: true,
+        draft: true,
+        id: wanted.data.id,
+        populate: RECORD_FIELDS,
+    });
+    if (!found) {
+        return null;
+    }
+    const row = DraftRow.parse(found);
+    const kind =
+        wanted.data.collection === 'pages' ? LinkKind.Page : LinkKind.Article;
+    return openPageOf(
+        {
+            address: row.address ? addressOf(kind, row.address) : '',
+            id: row.id,
+            needsPassword: false,
+            title: row.title,
+            updatedAt: row.updatedAt,
+        },
+        found,
+    );
+}
 
 const readOldPhotos = cache(async () => {
     const photos = await keep('old photos', [], (payload) =>

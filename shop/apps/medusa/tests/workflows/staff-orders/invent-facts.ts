@@ -23,6 +23,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
+import { PointsCause } from '../../../src/modules/points/service.ts';
 import type {
     LogRow,
     OrderFacts,
@@ -164,6 +165,7 @@ export function inventPoints(
     kind: PointsKind,
     points: number,
     state: PointsState = PointsState.Final,
+    cause: string = PointsCause.PickedUp,
 ): PointsRow {
     return {
         ...stored,
@@ -171,7 +173,7 @@ export function inventPoints(
         customer_id: 'cus_invented',
         order_id: ORDER,
         kind,
-        cause: 'received',
+        cause,
         points,
         state,
         cart_id: null,

@@ -17,7 +17,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Frame of pages and blocks
 
-- [ ] **P23-T001 Page, block and view**
+- [x] **P23-T001 Page, block and view**
   - Files: `apps/web/src/views/types.ts`, `pick-view.ts`, `index.ts`, `render-blocks.tsx`, `block-boundary.tsx`, and a first `<name>-view.tsx` per view
   - Does: `BlockProps`, `PageContent`, the five rules of "Which view a page gets", blocks in their plain look with the title, text, lines, photos, actions and place of `views/blocks/section.twig`, and an error boundary per block. It puts the "Anchor" of a block on the page as the name of its place, also for blocks of other parts, and leaves it out when it is empty; two blocks with one name get it once. Each view gets its file at once, showing the plain look, and `index.ts` names them all; the task of a view takes over its own file, so no two tasks share one
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Pages`, `Shop, company, opening hours, services and pages: Product Overview Page`, `Shop, company, opening hours, services and pages: Menupagina`, `Shop, company, opening hours, services and pages: Winkelpagina`, `Shop, company, opening hours, services and pages: Pagina Over ons`, `Shop, company, opening hours, services and pages: Contactpagina`, `Shop, company, opening hours, services and pages: Cateringpagina`, `Shop, company, opening hours, services and pages: Kennisbank pagina`, `Shop, company, opening hours, services and pages: Cookiebeleid`, `Anchor of every block`
