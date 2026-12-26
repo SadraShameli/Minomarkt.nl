@@ -75,11 +75,11 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Search": Algolia, Algolia inschakelen, Application ID, Search API Key, Write API Key
   - Waits for: P28-T003, P28-T004
   - Done when: a key that may write is refused as search key, and the page says that a new application or key starts one full rebuild, which P15 does
-- [ ] **P28-T017** [P] **Error reports.** `errors.tsx`, `errors.test.tsx`.
+- [x] **P28-T017** [P] **Error reports.** `errors.tsx`, `errors.test.tsx`.
   - Lines: table "Error reports": General, Sentry inschakelen, Omgeving, Stuur PII mee, PHP, PHP DSN, Traces sample rate, Browser, Browser DSN, Browser traces sample rate, Session replay rate, Error replay rate
   - Waits for: P28-T003, P28-T004, P28-T021
   - Done when: switches and rates count at once, a new server address offers the restart, and an empty browser address uses the one of the server
-- [ ] **P28-T018** [P] **Google.** `google.tsx`, `google.test.tsx`. Also `google.tagManagerId`, `google.measurementId`, `google.measurementSecret`, `google.merchantAccountId` and `google.merchantDataSource`. The button uses `POST /admin/shop/google/connect`, the state comes from `connectionState`, both P27's.
+- [x] **P28-T018** [P] **Google.** `google.tsx`, `google.test.tsx`. Also `google.tagManagerId`, `google.measurementId`, `google.measurementSecret`, `google.merchantAccountId` and `google.merchantDataSource`. The button uses `POST /admin/shop/google/connect`, the state comes from `connectionState`, both P27's.
   - Lines: table "Google": Verbinding, OAuth Client ID, OAuth Client Secret, Bedrijfsprofiel, Menukaart synchroniseren inschakelen, Google-account-ID, Google-locatie-ID, Rapportcijfers, GA4-property-ID, Search Console-property, Klantlogin; table "Also in use, missing above": Client ID voor Inloggen met Google, Client secret voor Inloggen met Google
   - Waits for: P28-T003, P28-T004, P28-T021, P27-T002, P27-T003
   - Done when: each of the four permissions shows its own state, one that is missing leaves the other three working, the menu cannot be switched on without its own permission and both numbers, and the return address can be copied
@@ -94,7 +94,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T001, P28-T004, P02-T052
   - Done when: `place-order` refuses with `ordering_off` from that moment, `enter-order` and paying a placed order still work, the switch shows who and when, and stopping twice gives `already_done`
-- [ ] **P28-T021** **Empty the caches, and restart.** `workflows/system/refresh-site.ts`, `restart.ts`, `refresh-site.test.ts`, `api/admin/shop/system/refresh/route.ts`, `api/admin/shop/system/restart/route.ts`, `restart.test.ts`, `admin/components/settings/system-actions.tsx`. `restart` writes the mark `restart:wanted` in Redis with the order worker, site, server; P01-T024 does the looking and stopping.
+- [x] **P28-T021** **Empty the caches, and restart.** `workflows/system/refresh-site.ts`, `restart.ts`, `refresh-site.test.ts`, `api/admin/shop/system/refresh/route.ts`, `api/admin/shop/system/restart/route.ts`, `restart.test.ts`, `admin/components/settings/system-actions.tsx`. `restart` writes the mark `restart:wanted` in Redis with the order worker, site, server; P01-T024 does the looking and stopping.
   - Lines: "Empty the caches"
   - Waits for: P28-T001, P06-T019
   - Done when: every cache name of content.md is refreshed, sessions, limits, locks and codes stay, the answer names what did not answer, `/cache` of P17 uses the same workflow, and the tests of `restart` cover a program that does not come back, a second press, and Redis that is away
@@ -109,7 +109,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-041; "Add, change or remove staff"
   - Waits for: P28-T022
   - Done when: Medusa's own buttons for inviting and removing run our workflows, "wachtwoord vergeten" on the login page sends a link only to a staff member who is on, and the limit "Staff password mail" holds at five a day per person
-- [ ] **P28-T024** **Page and widget.** `admin/routes/settings/medewerkers/page.tsx`, `admin/components/staff/staff-form.tsx`, `staff-table.tsx`, `admin/widgets/staff-member.tsx`.
+- [x] **P28-T024** **Page and widget.** `admin/routes/settings/medewerkers/page.tsx`, `admin/components/staff/staff-form.tsx`, `staff-table.tsx`, `admin/widgets/staff-member.tsx`.
   - Lines: FR-041; "Add, change or remove staff"; table "Telegram and staff": Beheerders, Naam, Rol, Chataccounts, Platform, Gebruikers-ID
   - Waits for: P28-T002, P28-T023
   - Done when: the page shows role, on or off, Telegram, second step, last sign-in and open invitation, and explains how to find a Telegram number
@@ -124,7 +124,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-042; "Commands for: action log"
   - Waits for: P28-T001
   - Done when: result, person, channel, action, order and period can be combined, only an owner gets in, and there is no address that writes, changes or deletes. A filter on an order also finds actions on several orders at once
-- [ ] **P28-T027** **The log page.** `admin/routes/settings/logboek/page.tsx`.
+- [x] **P28-T027** **The log page.** `admin/routes/settings/logboek/page.tsx`.
   - Lines: FR-042
   - Waits for: P28-T026
   - Done when: refused, cancelled, expired, failed and views of personal data can each be filtered, and an order number opens that order
@@ -132,7 +132,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-039; "Newsletter, search, Google menu, error reports" (live value: that they are on and work)
   - Waits for: P28-T001
   - Done when: the tests cover a job that never ran, a late job, a service that does not answer within 3 seconds, an unreadable key, a switched-on function without a key, four permissions of Google of which one is missing, and a staff member who gets only the messages that keep failing
-- [ ] **P28-T029** **The status page.** `admin/routes/settings/status/page.tsx`, `admin/components/status/attention.tsx`, `jobs.tsx`, `messages.tsx`, `telegram.tsx`, `printers.tsx`, `connections.tsx`. The block "Snelheidsmeting" is T044.
+- [x] **P28-T029** **The status page.** `admin/routes/settings/status/page.tsx`, `admin/components/status/attention.tsx`, `jobs.tsx`, `messages.tsx`, `telegram.tsx`, `printers.tsx`, `connections.tsx`. The block "Snelheidsmeting" is T044.
   - Lines: FR-039; "Newsletter, search, Google menu, error reports"
   - Waits for: P28-T028, P28-T021, P04-T012
   - Done when: urgent things stand on top in words with what to do, the owner can try a failed message again, stopped jobs stand on top, and nothing is red
@@ -145,11 +145,11 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Waits for: P28-T003, P28-T004
   - Done when: the page shows who stopped the jobs and when, and "Status" says it on top
 
-- [ ] **P28-T043** **One own test order.** `workflows/system/make-order-pass.ts`, `modules/system/order-pass.ts`, `order-pass.test.ts`, `api/admin/shop/ordering/pass/route.ts`, `api/internal/order-pass/route.ts`, `admin/components/settings/order-pass.tsx`. `orderPassWorks` and `useOrderPass` for P02 and P13.
+- [x] **P28-T043** **One own test order.** `workflows/system/make-order-pass.ts`, `modules/system/order-pass.ts`, `order-pass.test.ts`, `api/admin/shop/ordering/pass/route.ts`, `api/internal/order-pass/route.ts`, `admin/components/settings/order-pass.tsx`. `orderPassWorks` and `useOrderPass` for P02 and P13.
   - Lines: FR-023; "Stop or restart online ordering"
   - Waits for: P28-T020
   - Done when: the tests cover ordering that is on (no pass is made), a staff member who is refused, a second link that ends the first, 61 minutes, two orders at once with one code of which one wins, a checkout that was refused and keeps the code, and a log row that never holds the code
-- [ ] **P28-T044** [P] **Snelheidsmeting.** `admin/components/status/speed.tsx`, `speed.test.tsx`, `api/admin/shop/speed/route.ts`, `api/admin/shop/speed/start/route.ts`, `stop/route.ts`, `[id]/route.ts`, `[id]/file/route.ts` in the same folder. The block of the plan's status table, on the functions of P29.
+- [x] **P28-T044** [P] **Snelheidsmeting.** `admin/components/status/speed.tsx`, `speed.test.tsx`, `api/admin/shop/speed/route.ts`, `api/admin/shop/speed/start/route.ts`, `stop/route.ts`, `[id]/route.ts`, `[id]/file/route.ts` in the same folder. The block of the plan's status table, on the functions of P29.
   - Lines: FR-039; Page to start, stop and remove measurements of slow pages
   - Waits for: P28-T001, P28-T029, P29-T022
   - Done when: the owner can do everything that today's page "Snelheidsmeting" can, also "alleen langzamer dan", removing asks first, staff are refused, and the block shows the measurement of a command too
@@ -162,7 +162,7 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands that send can also run without sending"
   - Waits for: P28-T001
   - Done when: the tests cover `test`, `confirm`, `person`, a role that is too low, an unknown word, and a command file that sends without a `test`, which stops the runner
-- [ ] **P28-T031** [P] **Own commands.** `log.ts`, `staff.ts`, `refresh.ts`, `jobs.ts`, with tests. `jobs list` reads `readJobs` of P04, `jobs run name=<job>` starts `runJobOnce`: the evening of the switch needs it for `sync-payments` while the jobs are stopped.
+- [x] **P28-T031** [P] **Own commands.** `log.ts`, `staff.ts`, `refresh.ts`, `jobs.ts`, with tests. `jobs list` reads `readJobs` of P04, `jobs run name=<job>` starts `runJobOnce`: the evening of the switch needs it for `sync-payments` while the jobs are stopped.
   - Lines: "Commands for": action log, roles, caches, jobs
   - Waits for: P28-T021, P28-T025, P28-T026, P28-T030, P04-T007, P04-T012
   - Done when: the lists equal the pages, and one job runs once while `running.jobsStopped` is on

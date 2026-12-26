@@ -22,10 +22,6 @@ interface Filled {
     readonly values: Values;
 }
 
-const OTHER_NAMES: Readonly<Record<string, string>> = {
-    line: 'eyebrow',
-    showsTitle: 'showContent',
-};
 const SHOWS = /^shows(?=[A-Z])/;
 
 const Keys = z.union([
@@ -113,28 +109,39 @@ function asRow(value: unknown, fields: readonly FlattenedField[]): Values {
         : Row.parse(value);
 }
 
+async function valuesBelow(
+    { fields, name }: { readonly fields: Field[]; readonly name: string },
+    data: Values,
+    finder: Finder,
+    left: string[],
+): Promise<Values> {
+    const below = await fill(fields, data, finder);
+    left.push(...below.left.map((part) => `${name}.${part}`));
+    return below.values;
+}
+
 async function valueFor(
     field: FlattenedField,
     value: unknown,
     finder: Finder,
+    left: string[],
 ): Promise<unknown> {
     switch (field.type) {
-        case 'array': {
-            const rows = await Promise.all(
+        case 'array':
+            return Promise.all(
                 Rows.parse(value).map((row) =>
-                    fill(
-                        field.fields,
+                    valuesBelow(
+                        field,
                         asRow(row, field.flattenedFields),
                         finder,
+                        left,
                     ),
                 ),
             );
-            return rows.map(({ values }) => values);
-        }
         case 'group':
             return isLink(field)
                 ? linkValues(value, finder)
-                : (await fill(field.fields, Row.parse(value), finder)).values;
+                : valuesBelow(field, Row.parse(value), finder, left);
         case 'relationship':
         case 'upload':
             return relationValues(field, value, finder);
@@ -149,6 +156,13 @@ async function valueFor(
                 finder.shopItem(kind.data, key),
             );
             return field.hasMany === true ? ids : ids[0];
+        }
+        case 'select': {
+            const named = field.options.find(
+                (option) =>
+                    typeof option !== 'string' && option.label === value,
+            );
+            return typeof named === 'object' ? named.value : value;
         }
         default:
             return value;
@@ -177,13 +191,12 @@ export async function fill(
     for (const [name, value] of Object.entries(data)) {
         const field =
             known.get(name) ??
-            known.get(OTHER_NAMES[name] ?? '') ??
             known.get(name.replace(SHOWS, 'show'));
         if (field !== undefined && !isEmpty(value)) {
-            values[field.name] = await valueFor(field, value, finder);
+            values[field.name] = await valueFor(field, value, finder, left);
         } else if (field === undefined && !isEmpty(value)) {
             left.push(name);
         }
     }
-    return { left, values };
+    return { left: [...new Set(left)], values };
 }

@@ -3,6 +3,8 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { actorOf, type StaffActor } from '../../modules/staff/access/log.ts';
+
 export type Row = Readonly<Record<string, boolean | number | string | null>>;
 
 export type CommandAnswer =
@@ -33,6 +35,7 @@ interface ReadingWork<Input> extends AnyWork {
 interface ChangingWork<Input> extends AnyWork {
     readonly changes: true;
     readonly needsConfirm?: true;
+    readonly withoutPerson?: true;
     readonly run: Work<Input>;
     readonly test: Work<Input>;
 }
@@ -55,6 +58,13 @@ export const WITHOUT_WORD = '';
 
 export const NoInput = z.strictObject({});
 
+export function actorFrom({ person }: CommandContext): StaffActor {
+    if (person === null) {
+        throw new Error('This command was started without a person.');
+    }
+    return actorOf(person);
+}
+
 export function defineWork<Schema extends z.ZodType>(
     work: WorkInput<Schema>,
 ): CommandWork {
@@ -69,6 +79,7 @@ export function defineWork<Schema extends z.ZodType>(
               ...about,
               changes: true,
               needsConfirm: work.needsConfirm,
+              withoutPerson: work.withoutPerson,
               run: checked(work.run),
               test: checked(work.test),
           }

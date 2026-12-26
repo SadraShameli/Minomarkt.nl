@@ -27,6 +27,7 @@ export const CatalogueWork = {
     RestoreVersion: 'restore-version',
     SaveDish: 'save-dish',
     SaveGroup: 'save-choice-group',
+    SavePackage: 'save-package',
     SaveTerm: 'save-term',
 } as const;
 
@@ -34,6 +35,7 @@ export type CatalogueWork =
     (typeof CatalogueWork)[keyof typeof CatalogueWork];
 
 type CatalogueAction =
+    | typeof StaffAction.AvailabilitySet
     | typeof StaffAction.CatalogueEdit
     | typeof StaffAction.DishChoice
     | typeof StaffAction.DishStock;

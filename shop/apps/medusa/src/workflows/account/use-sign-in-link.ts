@@ -26,10 +26,13 @@ import type {
 import { SIGN_IN_LINK_PROVIDER } from '../../modules/sign-in-link/service.ts';
 import { readTarget } from './ask-sign-in-link.ts';
 import { claimOrders } from './claim-orders.ts';
+import { noteConfirmedAddress } from './confirmed-address.ts';
+import { readContactOfLink } from './contact.ts';
 import { startSession } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { findCustomerId, finishSignIn } from './finish-sign-in.ts';
 import { useOneTimeLink } from './one-time-links.ts';
+import { dropUnprovenWays } from './unproven-ways.ts';
 
 interface LinkToUse {
     readonly code: string;
@@ -118,6 +121,7 @@ const signInByLink = createWorkflow(
     'use-sign-in-link',
     (input: WorkflowData<SignInByLink>) => {
         useOneTimeLink({ code: input.code, kind: LinkKind.SignIn });
+        const passwordCode = dropUnprovenWays(input.email);
         const authIdentityId = findLinkIdentity(input.email);
         const signedIn = finishSignIn.runAsStep({
             input: transform({ authIdentityId, input }, (given) => ({
@@ -130,36 +134,7 @@ const signInByLink = createWorkflow(
                 way: SignInWay.Link,
             })),
         });
-        return new WorkflowResponse(signedIn);
-    },
-);
-
-const confirmAddressStep = createStep(
-    'confirm-own-address',
-    async ({ customerId, email }: ProvenAddress, { container }) => {
-        const [customer] = await container
-            .resolve(Modules.CUSTOMER)
-            .listCustomers(
-                { has_account: true, id: customerId },
-                { select: ['id', 'email'], take: 1 },
-            );
-        if (!customer || cleanAddress(customer.email) !== email) {
-            throwProblem(ProblemCode.LinkUnknown, {});
-        }
-        const before = await peopleOf(container).changeProfile(customerId, {
-            confirmed_email: email,
-        });
-        return new StepResponse(undefined, {
-            confirmedEmail: before.confirmed_email,
-            customerId,
-        });
-    },
-    async (undo, { container }) => {
-        if (undo) {
-            await peopleOf(container).changeProfile(undo.customerId, {
-                confirmed_email: undo.confirmedEmail,
-            });
-        }
+        return new WorkflowResponse({ passwordCode, signedIn });
     },
 );
 
@@ -167,29 +142,59 @@ const confirmByClaimLink = createWorkflow(
     'use-claim-link',
     (input: WorkflowData<ProvenAddress>) => {
         useOneTimeLink({ code: input.code, kind: LinkKind.ClaimOrders });
-        confirmAddressStep(input);
-        return new WorkflowResponse(
-            startSession({ customerId: input.customerId, staySignedIn: false }),
-        );
+        const passwordCode = dropUnprovenWays(input.email);
+        noteConfirmedAddress({
+            customerId: input.customerId,
+            email: input.email,
+        });
+        const session = startSession({
+            customerId: input.customerId,
+            staySignedIn: false,
+        });
+        return new WorkflowResponse({ passwordCode, session });
     },
 );
+
+async function countAddedOrders(
+    scope: MedusaContainer,
+    customerId: string,
+    key: string,
+): Promise<number> {
+    try {
+        const claimed = await claimOrders(scope, { customerId, key });
+        return claimed.linkSent ? 0 : claimed.orders;
+    } catch (error) {
+        captureException(error);
+        return 0;
+    }
+}
 
 async function useClaimLink(
     scope: MedusaContainer,
     code: string,
-    { id, subject, target }: OpenLink,
+    link: OpenLink,
 ): Promise<SignedInByLink> {
-    const email = cleanAddress(target);
-    const customerId = subject ?? throwProblem(ProblemCode.LinkUnknown, {});
-    const { result } = await underAddressLocks(scope, [email], () =>
-        confirmByClaimLink(scope).run({ input: { code, customerId, email } }),
+    const { customerId, result } = await underAddressLocks(
+        scope,
+        [cleanAddress(link.target)],
+        async () => {
+            const { customerId: ownerId, email } = await readContactOfLink(
+                scope,
+                link,
+            );
+            const { result: session } = await confirmByClaimLink(scope).run({
+                input: { code, customerId: ownerId, email },
+            });
+            return { customerId: ownerId, result: session };
+        },
     );
-    try {
-        await claimOrders(scope, { customerId, key: id });
-    } catch (error) {
-        captureException(error);
-    }
-    return { ...result, newAccount: false, returnTo: AccountPlace.Dashboard };
+    return {
+        ...result.session,
+        addedOrders: await countAddedOrders(scope, customerId, link.id),
+        newAccount: false,
+        passwordCode: result.passwordCode,
+        returnTo: AccountPlace.Dashboard,
+    };
 }
 
 export async function useAccountLink(
@@ -209,5 +214,10 @@ export async function useAccountLink(
     const { result } = await underAddressLocks(scope, [email], () =>
         signInByLink(scope).run({ input: { code, email, visitor } }),
     );
-    return { ...result, returnTo };
+    return {
+        ...result.signedIn,
+        addedOrders: 0,
+        passwordCode: result.passwordCode,
+        returnTo,
+    };
 }

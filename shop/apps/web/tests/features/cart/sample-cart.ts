@@ -1,0 +1,49 @@
+import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
+
+export function sampleLine(
+    id: string,
+    changes: Partial<CartLine> = {},
+): CartLine {
+    return {
+        address: 'kapsalon',
+        choices: [],
+        depositCents: 0,
+        dishId: 'kapsalon',
+        googleId: '11',
+        id,
+        maximumPieces: 20,
+        name: 'Kapsalon',
+        photo: null,
+        pieceCents: 1000,
+        pieces: 1,
+        position: 0,
+        problems: [],
+        totalCents: 1000 * (changes.pieces ?? 1),
+        wasPieceCents: null,
+        ...changes,
+    };
+}
+
+export function samplePackage(
+    key: string,
+    lineIds: readonly string[],
+    changes: Partial<CartPackage> = {},
+): CartPackage {
+    return {
+        address: 'samen',
+        dishesCents: 3000,
+        googleId: '21',
+        key,
+        lines: lineIds.map((id) => sampleLine(id)),
+        maximumPieces: 5,
+        name: 'Samen',
+        packageId: 'samen',
+        photo: null,
+        pieces: 1,
+        position: 0,
+        problems: [],
+        savingCents: 300,
+        totalCents: 2700,
+        ...changes,
+    };
+}

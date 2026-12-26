@@ -18,6 +18,11 @@ import {
     unknownAddresses,
 } from '../../../../../infra/start-data/data/pages';
 import {
+    namesOfBlock,
+    namesOfFooter,
+    namesOfPackagesPage,
+} from './block-names';
+import {
     type Finder,
     makeFinder,
     orSkip,
@@ -42,23 +47,24 @@ const OWNER = {
 
 const GLOBALS = {
     'error-pages': siteTexts.errorPages,
-    footer: siteTexts.footer,
-    'packages-page': siteTexts.packagesPage,
+    footer: namesOfFooter(siteTexts.footer),
+    'packages-page': namesOfPackagesPage(siteTexts.packagesPage),
     site: siteTexts.site,
 } as const;
 
 async function blockValues(
-    { block: slug, ...data }: PageBlock,
+    shown: PageBlock,
     title: string,
     finder: Finder,
 ) {
+    const slug = shown.block;
     const what = `blok ${slug} op ${title}`;
     const block = blocks.find((one) => one.slug === slug);
     if (block === undefined) {
         tellSkipped(`${what}, want dat blok is er nog niet`);
         return null;
     }
-    const filled = await orSkip(what, () => fill(block.fields, data, finder));
+    const filled = await orSkip(what, () => fill(block.fields, namesOfBlock(shown), finder));
     if (filled !== null && filled.left.length > 0) {
         tellSkipped(`${filled.left.join(', ')} van ${what}, zonder veld`);
     }

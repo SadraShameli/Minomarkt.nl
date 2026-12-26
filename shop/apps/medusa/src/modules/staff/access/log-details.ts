@@ -91,6 +91,7 @@ export const LOG_DETAILS = {
         unanswered: count,
     }),
     [LoggedAction.SystemRestart]: details({ programs: ids }),
+    [LoggedAction.JobRun]: details({}),
     [LoggedAction.TelegramCommands]: details({ bot: LogId }),
     [LoggedAction.TelegramConnect]: details({ bot: LogId }),
     [LoggedAction.CouponMake]: details({
@@ -104,6 +105,7 @@ export const LOG_DETAILS = {
         fields,
     }),
     [LoggedAction.CouponStop]: details({ code: CouponCode }),
+    [LoggedAction.CouponRemove]: details({ code: CouponCode }),
     [LoggedAction.RequestHandle]: details({
         action: z.enum(RequestAction),
         form: z.enum(FormKind),

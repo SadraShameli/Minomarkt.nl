@@ -18,12 +18,12 @@ import { cn } from '~/lib/utils';
 import type { TextView } from '~/server/content';
 
 import { PhotoValue } from './block-values';
-import { HEADING_ID } from './headings';
+import { headingIdOf } from './headings';
 import { isFilled } from './is-filled';
+import { withEntrances } from './text-entrances';
 
 export const TEXT_PHOTO_SIZES = '(max-width: 50em) 92vw, 800px';
 
-const HeadingNode = z.object({ [HEADING_ID]: z.string().optional() });
 const UploadNode = z.object({ value: PhotoValue });
 
 type ShowBlock = (node: unknown) => ReactNode;
@@ -99,7 +99,7 @@ function convertHeading({
     const Tag = node.tag;
 
     return (
-        <Tag id={HeadingNode.parse(node)[HEADING_ID]}>
+        <Tag id={headingIdOf(node)}>
             {nodesToJSX({ nodes: node.children })}
         </Tag>
     );
@@ -128,20 +128,36 @@ function convertersFor(
     };
 }
 
+export type AdaptConverters = (converters: JSXConverters) => JSXConverters;
+
 export interface SiteTextProps {
+    readonly adapt?: AdaptConverters;
     readonly className?: string;
+    readonly entersByPart?: boolean;
     readonly showBlock?: ShowBlock;
     readonly text: TextView | null;
 }
 
-export function SiteText({ className, showBlock, text }: SiteTextProps) {
+export function SiteText({
+    adapt = (converters) => converters,
+    className,
+    entersByPart = false,
+    showBlock,
+    text,
+}: SiteTextProps) {
     return (
         isFilled(text) && (
             <RichText
                 className={cn('typeset-site [&_strong]:font-bold', className)}
-                converters={({ defaultConverters }) =>
-                    convertersFor(defaultConverters, showBlock)
-                }
+                converters={({ defaultConverters }) => {
+                    const converters = convertersFor(
+                        defaultConverters,
+                        showBlock,
+                    );
+                    return adapt(
+                        entersByPart ? withEntrances(converters) : converters,
+                    );
+                }}
                 data={text as unknown as SerializedEditorState}
             />
         )

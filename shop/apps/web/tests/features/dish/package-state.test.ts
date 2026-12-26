@@ -102,6 +102,7 @@ function orderedLine(
         photo: null,
         pieceCents: 1000,
         pieces: 1,
+        position: 0,
         problems: [],
         totalCents: 1000,
         wasPieceCents: null,

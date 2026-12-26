@@ -35,6 +35,8 @@ Every way ends in the workflow `finish-sign-in`. So the limits, the linking and 
 5. Note the confirmed address, except after signing in with a password. Choosing a password through a link notes it too, because the link came by mail.
 6. Make the token and return it with its end.
 
+**A password or Google account from before the address was proven.** A link of the kind `sign_in` or `claim_orders` that confirms an address for the first time first removes a password that was made in the new shop, and ends every session (`workflows/account/unproven-ways.ts`). So somebody who once made an account with another person's address keeps no way in. `SignedInByLink` then holds `passwordCode`, a link of the kind `set_password` that is not mailed: the site keeps it in the cookie and opens the page for a new password. A password that came from the old shop stays, also after its first use gave it a new hash: that identity carries `from_old_shop` in its `user_metadata`, until the customer chooses another password. A Google account that was connected in the new shop goes at the same moment, because its owner need not be the owner of the address. It stays with `from_old_shop`, which P30 writes, or when the address that Google confirmed at the connection is the address of the account. Removing only Google gives no `passwordCode`. A `set_password` link proves the address too, so it removes the same. `addedOrders` tells how many earlier orders a `claim_orders` link added.
+
 ### Staying signed in
 
 | | Today | New |

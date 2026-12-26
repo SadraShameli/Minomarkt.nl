@@ -28,17 +28,13 @@ import { navigationOf, type NavigationSource } from './navigation';
 import type { SiteFooterProps } from './site-footer';
 import type { SiteHeaderProps } from './site-header';
 
-export interface HeaderData extends SiteHeaderProps {
-    readonly contactUrl: string;
-}
-
 export interface FrameData {
     readonly bar: {
         readonly deliveryUrl: string;
         readonly isOrderingOn: boolean;
     };
     readonly footer: Omit<SiteFooterProps, 'newsletterForm'>;
-    readonly header: HeaderData;
+    readonly header: SiteHeaderProps;
 }
 
 const Tick = z

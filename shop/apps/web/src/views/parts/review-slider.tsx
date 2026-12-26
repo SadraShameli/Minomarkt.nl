@@ -1,12 +1,11 @@
 'use client';
 
-import { motion, type PanInfo } from 'motion/react';
+import { motion } from 'motion/react';
 import { useRef, useState } from 'react';
 
 import { EntranceEffect, play } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { SplitTitle } from '~/components/motion/split-title';
 import { Easing } from '~/components/motion/timing';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { StepButtons } from '~/components/page/step-buttons';
@@ -15,19 +14,14 @@ import { useIsMobile } from '~/lib/use-mobile';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
+import { PanelTitle } from './panel-title';
 import type { ShownQuote } from './quotes-of';
+import { followFinger, isSwiped } from './swipe';
 
 const NAMES = {
     next: 'Volgende beoordeling',
     previous: 'Vorige beoordeling',
 };
-
-const SWIPE = {
-    enoughOfWidth: 0.2,
-    fast: 450,
-    most: 24,
-    softness: 90,
-} as const;
 
 const PHOTO_SHAPE = 1.5;
 const PHOTO_SIZES = '(max-width: 50em) 156px, min(40vw - 54px, 518px)';
@@ -40,22 +34,6 @@ const FOLLOWS_FINGER =
 
 const PHOTO =
     'relative col-start-2 row-start-2 size-[90px] overflow-clip rounded-[19px] [--framed-photo:clamp(190px,min(31vw,100svh-440px),440px)] desktop:row-span-full desktop:h-(--framed-photo) desktop:w-[min(100%,var(--framed-photo)*1.5)] desktop:self-center desktop:justify-self-end desktop:rounded-[44px]';
-
-function followFinger(distance: number): number {
-    return (
-        Math.sign(distance) *
-        SWIPE.most *
-        (1 - Math.exp(-Math.abs(distance) / SWIPE.softness))
-    );
-}
-
-function isSwiped({ offset, velocity }: PanInfo, width: number): boolean {
-    return (
-        Math.abs(offset.x) > width * SWIPE.enoughOfWidth ||
-        (Math.abs(velocity.x) > SWIPE.fast &&
-            Math.sign(velocity.x) === Math.sign(offset.x))
-    );
-}
 
 function moveIn(item: Element | undefined): void {
     if (!item || hasReducedMotion()) {
@@ -168,11 +146,9 @@ export function ReviewSlider({
     return (
         <div className="relative">
             <div className="flex items-center justify-between gap-4 large-text:flex-wrap desktop:gap-space-32">
-                {title && (
-                    <SplitTitle className="min-w-0 text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance large-text:flex-[1_0_100%] large-text:text-[min(32px,14vw)] desktop:text-[clamp(40px,5vw,72px)]">
-                        {unbroken(title)}
-                    </SplitTitle>
-                )}
+                <PanelTitle className="min-w-0 large-text:flex-[1_0_100%]">
+                    {title}
+                </PanelTitle>
                 {hasSteps && (
                     <StepButtons
                         className="ml-auto max-desktop:hidden"

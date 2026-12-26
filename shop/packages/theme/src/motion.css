@@ -122,6 +122,13 @@
     }
 }
 
+@keyframes reveal-drawing {
+    from {
+        opacity: var(--drawing-seen, 0);
+        transform: var(--drawing-from);
+    }
+}
+
 @property --enter-x {
     inherits: false;
     initial-value: 0px;
@@ -169,6 +176,13 @@
 @keyframes enter-dot {
     from {
         scale: 0;
+    }
+}
+
+@keyframes enter-hold {
+    from,
+    to {
+        opacity: 0;
     }
 }
 
@@ -273,6 +287,7 @@
         calc(var(--enter-wait) + var(--word-wait)) backwards;
     --animate-enter-dot: enter-dot var(--enter-time) var(--ease-spring)
         calc(var(--enter-wait) + 60ms) backwards;
+    --animate-enter-hold: enter-hold 2.5s;
     --animate-enter-photo: enter-photo var(--photo-time) var(--photo-ease)
         calc(var(--enter-wait) + 80ms + var(--photo-order) * var(--photo-step))
         backwards;
@@ -290,6 +305,8 @@
         calc(var(--enter-wait) + 700ms) backwards;
     --animate-draw-line: draw-line 1200ms var(--ease-soft) backwards;
     --animate-late: entrance-late 0.3s 3s backwards;
+    --animate-reveal-drawing: reveal-drawing var(--drawing-time, 700ms)
+        var(--drawing-ease, var(--ease-soft)) var(--drawing-wait, 0ms) backwards;
     --animate-reveal: var(--reveal-name) var(--reveal-time) var(--ease-soft)
         var(--reveal-wait) backwards;
 }

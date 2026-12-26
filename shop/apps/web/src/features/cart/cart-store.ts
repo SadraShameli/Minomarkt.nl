@@ -1,0 +1,490 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import {
+    type CartView,
+    LONGEST_AMOUNT,
+} from '@minomarkt/shared/shapes/cart';
+
+import { readCookie } from '~/features/consent/choice';
+import { writeCookie } from '~/features/consent/write-cookie';
+import { openPrivatePage } from '~/features/measuring';
+import type { OrderAnswer } from '~/features/menu';
+import { answerInTime } from '~/lib/answer-in-time';
+
+import type { CartAnswer, KeptCart } from './cart-answer';
+import {
+    type CartEvent,
+    type CartWish,
+    submitWish,
+    WishKind,
+} from './cart-wishes';
+import { ChangeQueue } from './change-queue';
+import { COUNT_COOKIE, countIn, countMark } from './count-cookie';
+import { askCart } from './server/cart-actions';
+
+export interface CartSnapshot {
+    readonly amounts: ReadonlyMap<Id, number>;
+    readonly busyIds: readonly Id[];
+    readonly cart: CartView | null;
+    readonly changesDishes: boolean;
+    readonly count: number;
+    readonly isChanging: boolean;
+    readonly isWaiting: boolean;
+    readonly orderAddress: string | null;
+}
+
+interface Outcome extends CartAnswer {
+    readonly before: CartView | null;
+    readonly wish: CartWish | null;
+}
+
+interface WishedDish {
+    readonly amount: number;
+    alreadyThere: number | null;
+}
+
+type Plan = (cart: CartView | null) => CartWish | null;
+
+const RunningKind = {
+    Discounts: 'discounts',
+    Dishes: 'dishes',
+    Reading: 'reading',
+} as const;
+
+interface Running {
+    readonly ids: readonly Id[];
+    readonly kind: (typeof RunningKind)[keyof typeof RunningKind];
+}
+
+const READING = 'read';
+
+const DISCOUNT_WISHES: readonly WishKind[] = [
+    WishKind.AddCoupon,
+    WishKind.RememberWelcome,
+    WishKind.RemoveCoupon,
+    WishKind.SetPoints,
+];
+
+const NOTHING_KNOWN: CartSnapshot = {
+    amounts: new Map(),
+    busyIds: [],
+    cart: null,
+    changesDishes: false,
+    count: 0,
+    isChanging: false,
+    isWaiting: false,
+    orderAddress: null,
+};
+
+const NO_ANSWER: CartAnswer = {
+    kept: undefined,
+    problem: { code: ProblemCode.Busy, values: {} },
+};
+
+function readCountCookie(): string | null {
+    return readCookie(document.cookie, COUNT_COOKIE);
+}
+
+function amountIn(cart: CartView | null, dishId: Id): number {
+    return (cart?.lines ?? [])
+        .filter((line) => line.dishId === dishId)
+        .reduce((sum, { pieces }) => sum + pieces, 0);
+}
+
+function planDish(
+    dishId: Id,
+    amount: number,
+    cart: CartView | null,
+): CartWish | null {
+    const difference = amount - amountIn(cart, dishId);
+    const line = cart?.lines.findLast((one) => one.dishId === dishId);
+    if (difference === 0) {
+        return null;
+    }
+    if (line === undefined) {
+        return {
+            kind: WishKind.AddDish,
+            order: { choices: [], dishId, pieces: amount },
+        };
+    }
+    const pieces = line.pieces + difference;
+    return pieces > 0
+        ? {
+              change: { lineId: line.id, pieces },
+              kind: WishKind.ChangeLine,
+          }
+        : { kind: WishKind.RemoveLine, lineId: line.id };
+}
+
+function nameOf(wish: CartWish): string {
+    switch (wish.kind) {
+        case WishKind.AddDish:
+            return `${wish.kind}:${wish.order.dishId}`;
+        case WishKind.RemoveLine:
+            return wish.lineId;
+        case WishKind.RemovePackage:
+            return wish.packageKey;
+        default:
+            return wish.kind;
+    }
+}
+
+async function inTime(ask: () => Promise<CartAnswer>): Promise<CartAnswer> {
+    const answer = await answerInTime(ask);
+    return typeof answer === 'string' ? NO_ANSWER : answer;
+}
+
+export class CartStore {
+    private hasToRead = false;
+
+    private kept: KeptCart | null = null;
+
+    private readonly listeners = new Set<(event: CartEvent) => void>();
+
+    private orderAddress: string | null = null;
+
+    private readonly queue = new ChangeQueue<Outcome>({
+        answered: (outcome, isReplaced) => {
+            this.receive(outcome);
+            this.tell(outcome, isReplaced);
+        },
+        isRefused: ({ problem, wish }) => problem !== null && wish !== null,
+    });
+
+    private running: Running[] = [];
+
+    private seenCookie: string | null = null;
+
+    private snapshot = NOTHING_KNOWN;
+
+    private readonly watchers = new Set<() => void>();
+
+    private readonly wishedDishes = new Map<Id, WishedDish>();
+
+    private readonly wishedPieces = new Map<Id, number>();
+
+    public readonly read = (): CartSnapshot => this.snapshot;
+
+    public readonly watch = (tell: () => void): (() => void) => {
+        this.watchers.add(tell);
+        return () => {
+            this.watchers.delete(tell);
+        };
+    };
+
+    public listen(tell: (event: CartEvent) => void): () => void {
+        this.listeners.add(tell);
+        return () => {
+            this.listeners.delete(tell);
+        };
+    }
+
+    public start(): () => void {
+        const ended = new AbortController();
+        const { signal } = ended;
+        const follow = (): void => {
+            this.followCookie();
+        };
+        const followWhenSeen = (): void => {
+            if (document.visibilityState === 'visible') {
+                follow();
+            }
+        };
+        const hurry = (): void => {
+            this.queue.hurry();
+        };
+        window.addEventListener('focus', follow, { signal });
+        window.addEventListener('pageshow', follow, { signal });
+        window.addEventListener('pagehide', hurry, { signal });
+        document.addEventListener('visibilitychange', followWhenSeen, {
+            signal,
+        });
+        follow();
+        return () => {
+            ended.abort();
+        };
+    }
+
+    public take(loaded: CartAnswer): void {
+        if (!this.queue.isRunning) {
+            this.receive(loaded);
+        }
+    }
+
+    public change(
+        wish: CartWish,
+        busyIds: readonly Id[] = [],
+    ): Promise<OrderAnswer> {
+        return this.follow(
+            {
+                ids: busyIds,
+                kind: DISCOUNT_WISHES.includes(wish.kind)
+                    ? RunningKind.Discounts
+                    : RunningKind.Dishes,
+            },
+            this.queue.run({
+                name: nameOf(wish),
+                send: () => this.send(() => wish),
+            }),
+        );
+    }
+
+    public wantLine(lineId: Id, pieces: number): Promise<OrderAnswer> {
+        return this.wantPieces(lineId, pieces, (cart) =>
+            cart?.lines.find(({ id }) => id === lineId)?.pieces === pieces
+                ? null
+                : { change: { lineId, pieces }, kind: WishKind.ChangeLine },
+        );
+    }
+
+    public wantPackage(
+        packageKey: Id,
+        pieces: number,
+    ): Promise<OrderAnswer> {
+        return this.wantPieces(packageKey, pieces, (cart) =>
+            cart?.packages.find(({ key }) => key === packageKey)?.pieces ===
+            pieces
+                ? null
+                : {
+                      change: { packageKey, pieces },
+                      kind: WishKind.ChangePackage,
+                  },
+        );
+    }
+
+    public wantDish(dishId: Id, amount: number): Promise<OrderAnswer> {
+        const earlier = this.wishedDishes.get(dishId);
+        const start = this.hasToRead && this.kept === null ? null : 0;
+        const wished: WishedDish = {
+            alreadyThere: earlier ? earlier.alreadyThere : start,
+            amount,
+        };
+        this.wishedDishes.set(dishId, wished);
+        return this.follow(
+            { ids: [dishId], kind: RunningKind.Dishes },
+            this.queue.want({
+                name: dishId,
+                send: () =>
+                    this.send((cart) => {
+                        wished.alreadyThere ??= amountIn(cart, dishId);
+                        this.settleStart(dishId, wished.alreadyThere);
+                        return planDish(
+                            dishId,
+                            this.amountOf(wished),
+                            cart,
+                        );
+                    }),
+            }),
+            () => {
+                if (this.wishedDishes.get(dishId) === wished) {
+                    this.wishedDishes.delete(dishId);
+                }
+            },
+        );
+    }
+
+    public settled(): Promise<boolean> {
+        this.queue.hurry();
+        return this.queue.settled();
+    }
+
+    private settleStart(dishId: Id, alreadyThere: number): void {
+        const latest = this.wishedDishes.get(dishId);
+        if (latest) {
+            latest.alreadyThere ??= alreadyThere;
+        }
+    }
+
+    private amountOf({ alreadyThere, amount }: WishedDish): number {
+        return Math.min(amount + (alreadyThere ?? 0), LONGEST_AMOUNT);
+    }
+
+    private wantPieces(
+        id: Id,
+        pieces: number,
+        plan: Plan,
+    ): Promise<OrderAnswer> {
+        this.wishedPieces.set(id, pieces);
+        return this.follow(
+            { ids: [], kind: RunningKind.Dishes },
+            this.queue.want({ name: id, send: () => this.send(plan) }),
+            () => {
+                if (this.wishedPieces.get(id) === pieces) {
+                    this.wishedPieces.delete(id);
+                }
+            },
+        );
+    }
+
+    private async follow(
+        change: Running,
+        sending: Promise<Outcome>,
+        end?: () => void,
+    ): Promise<OrderAnswer> {
+        this.running = [...this.running, change];
+        this.publish();
+        const { problem } = await sending;
+        this.running = this.running.filter((one) => one !== change);
+        end?.();
+        this.publish();
+        return (
+            problem ??
+            this.kept?.cart ?? { code: ProblemCode.CartEmpty, values: {} }
+        );
+    }
+
+    private async send(plan: Plan): Promise<Outcome> {
+        if (this.hasToRead) {
+            const loaded = await inTime(askCart);
+            if (loaded.kept === undefined) {
+                const before = this.kept?.cart ?? null;
+                return { ...loaded, before, wish: plan(before) };
+            }
+            this.receive(loaded);
+        }
+        const before = this.kept?.cart ?? null;
+        const wish = plan(before);
+        const answer =
+            wish === null
+                ? { kept: undefined, problem: null }
+                : await inTime(() => submitWish(wish, crypto.randomUUID()));
+        return { ...answer, before, wish };
+    }
+
+    private receive({ kept, problem }: CartAnswer): void {
+        if (kept === undefined) {
+            this.hasToRead ||= problem?.code === ProblemCode.Busy;
+        } else {
+            this.kept = kept;
+            this.hasToRead = false;
+            this.orderAddress =
+                problem?.code === ProblemCode.CartAlreadyOrdered
+                    ? problem.values.address
+                    : null;
+            this.keepCookie();
+        }
+        this.publish();
+    }
+
+    private keepCookie(): void {
+        if (this.kept === null) {
+            this.seenCookie = null;
+            return;
+        }
+        const { cart, keptUntil } = this.kept;
+        writeCookie(
+            COUNT_COOKIE,
+            encodeURIComponent(countMark(cart)),
+            Math.max(0, keptUntil - Math.floor(Date.now() / 1000)),
+        );
+        this.seenCookie = readCountCookie();
+    }
+
+    private tell(
+        { before, problem, wish }: Outcome,
+        isReplaced: boolean,
+    ): void {
+        if (wish === null || (problem !== null && isReplaced)) {
+            return;
+        }
+        if (problem?.code === ProblemCode.CartAlreadyOrdered) {
+            openPrivatePage(problem.values.address);
+            return;
+        }
+        if (this.hasToRead) {
+            this.readAgain();
+        }
+        const after = this.kept?.cart ?? null;
+        for (const listener of this.listeners) {
+            try {
+                listener({ after, before, problem, wish });
+            } catch (error) {
+                reportError(error);
+            }
+        }
+    }
+
+    private readAgain(): void {
+        this.hasToRead = true;
+        void this.follow(
+            { ids: [], kind: RunningKind.Reading },
+            this.queue.run({
+                name: READING,
+                send: () => this.send(() => null),
+            }),
+        );
+    }
+
+    private followCookie(): void {
+        const cookie = readCountCookie();
+        if (cookie === this.seenCookie || this.queue.isRunning) {
+            return;
+        }
+        if (cookie === null) {
+            const address = this.kept?.cart.openOrder?.address;
+            this.receive({
+                kept: null,
+                problem:
+                    address === undefined
+                        ? null
+                        : {
+                              code: ProblemCode.CartAlreadyOrdered,
+                              values: { address },
+                          },
+            });
+            return;
+        }
+        this.seenCookie = cookie;
+        this.readAgain();
+    }
+
+    private shownCart(): CartView | null {
+        if (this.kept === null || this.wishedPieces.size === 0) {
+            return this.kept?.cart ?? null;
+        }
+        const { cart } = this.kept;
+        return {
+            ...cart,
+            lines: cart.lines.map((line) => ({
+                ...line,
+                pieces: this.wishedPieces.get(line.id) ?? line.pieces,
+            })),
+            packages: cart.packages.map((copy) => ({
+                ...copy,
+                pieces: this.wishedPieces.get(copy.key) ?? copy.pieces,
+            })),
+        };
+    }
+
+    private publish(): void {
+        const cart = this.shownCart();
+        const amounts = new Map(
+            (cart?.lines ?? []).map(({ dishId }) => [
+                dishId,
+                amountIn(cart, dishId),
+            ]),
+        );
+        for (const [dishId, wished] of this.wishedDishes) {
+            amounts.set(dishId, this.amountOf(wished));
+        }
+        this.snapshot = {
+            amounts,
+            busyIds: this.running.flatMap(({ ids }) => ids),
+            cart,
+            changesDishes: this.running.some(
+                ({ kind }) => kind === RunningKind.Dishes,
+            ),
+            count: this.hasToRead
+                ? countIn(this.seenCookie)
+                : (cart?.count ?? 0),
+            isChanging: this.running.some(
+                ({ kind }) => kind !== RunningKind.Reading,
+            ),
+            isWaiting: this.queue.isRunning,
+            orderAddress: this.orderAddress,
+        };
+        this.watchers.forEach((tell) => {
+            tell();
+        });
+    }
+}

@@ -27,6 +27,7 @@ export type PaymentCheckValues = AlertValues<
 export type SetupValues = AlertValues<
     | typeof AlertKind.DishNoVat
     | typeof AlertKind.PreorderNoLimit
+    | typeof AlertKind.PublishRefused
     | typeof AlertKind.KeysUnreadable
 >;
 
@@ -48,11 +49,15 @@ export type TechnicalValues = AlertValues<
     | typeof AlertKind.RestoreCheck
 >;
 
+function minutesText(minutes: number): string {
+    return minutes === 1 ? '1 minuut' : `${minutes} minuten`;
+}
+
 export function dueText({ alert, minutes, number, state }: DueValues): AlertText {
     if (alert === AlertKind.OrderDue) {
         return {
             title: `Maak bestelling #${number} klaar`,
-            paragraphs: [`De klant kan over ${minutes} minuten afhalen.`],
+            paragraphs: [`De klant kan over ${minutesText(minutes)} afhalen.`],
         };
     }
 
@@ -60,8 +65,8 @@ export function dueText({ alert, minutes, number, state }: DueValues): AlertText
         title: `Bestelling #${number} is te laat`,
         paragraphs: [
             state === OrderState.Ready
-                ? `De bestelling staat klaar, maar de klant is ${minutes} minuten te laat.`
-                : `De bestelling is nog niet klaar. Het afhaalmoment is ${minutes} minuten voorbij.`,
+                ? `De bestelling staat klaar, maar de klant is ${minutesText(minutes)} te laat.`
+                : `De bestelling is nog niet klaar. Het afhaalmoment is ${minutesText(minutes)} voorbij.`,
         ],
     };
 }
@@ -119,6 +124,14 @@ export function setupText(values: SetupValues): AlertText {
                 paragraphs: [
                     `${values.name} is een pre-order zonder voorraad, dus er is geen maximum.`,
                     'Vul bij het gerecht in hoeveel je er kunt maken.',
+                ],
+            };
+        case AlertKind.PublishRefused:
+            return {
+                title: 'Niet online gezet',
+                paragraphs: [
+                    `${values.name} zou nu op de site komen, maar dat is niet gelukt. ${values.reason}`,
+                    'Los het op, dan komt het binnen een kwartier vanzelf online.',
                 ],
             };
         case AlertKind.KeysUnreadable:

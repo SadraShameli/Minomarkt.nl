@@ -128,7 +128,7 @@ async function readAccount(
         emailConfirmed:
             email !== null &&
             profile?.confirmed_email?.toLowerCase() === email.toLowerCase(),
-        lastSignInAt: null,
+        lastSignInAt: profile?.last_sign_in_at?.toISOString() ?? null,
         signInWays: Object.values(SignInWay).filter((way) =>
             ways.includes(way),
         ),

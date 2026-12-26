@@ -1,4 +1,5 @@
 import {
+    PaymentOutcome,
     PaymentState,
     PayMethod,
 } from '@minomarkt/shared/values/order';
@@ -11,7 +12,9 @@ import { startMollie } from '../../../../../infra/local/mollie/server.ts';
 import { PaymentChoice } from '../../../../../infra/local/mollie/store.ts';
 import {
     closeOneAttempt,
+    findReplacedAttempt,
     makeAttempt,
+    mayStillBePaid,
     repeatAttempt,
     sendNewAttempt,
 } from '../../../src/workflows/payments/attempts.ts';
@@ -189,6 +192,41 @@ describe('closeOneAttempt', () => {
         expect((await closeOneAttempt(payments.scope, attempt)).state).toBe(
             PaymentState.Replaced,
         );
+    });
+});
+
+describe('mayStillBePaid', () => {
+    it.each([
+        [PaymentState.Creating, true],
+        [PaymentState.Open, true],
+        [PaymentState.Paid, true],
+        [PaymentState.Replaced, true],
+        [PaymentState.Failed, false],
+        [PaymentState.Canceled, false],
+        [PaymentState.Expired, false],
+    ])('may still be paid while %s: %s', async (state, may) => {
+        const row = await makeAttempt(payments.scope, WANTED);
+        expect(mayStillBePaid({ ...row, state })).toBe(may);
+        expect(
+            mayStillBePaid({ ...row, outcome: PaymentOutcome.Booked, state }),
+        ).toBe(false);
+    });
+});
+
+describe('findReplacedAttempt', () => {
+    it('finds the number, and keeps it replaced', async () => {
+        const known = await open();
+        const replaced = await payments.service.updateMolliePayments({
+            id: known.id,
+            mollie_id: null,
+            state: PaymentState.Replaced,
+        });
+        expect(
+            await findReplacedAttempt(payments.scope, replaced),
+        ).toMatchObject({
+            mollie_id: known.mollie_id,
+            state: PaymentState.Replaced,
+        });
     });
 });
 

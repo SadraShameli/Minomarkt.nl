@@ -100,25 +100,25 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Commands
 
-- [ ] **P17-T016** [P] `/vandaag` and `/open` with their tabs and groups
+- [x] **P17-T016** [P] `/vandaag` and `/open` with their tabs and groups
   - Files: `shop/apps/medusa/src/telegram/commands/vandaag.ts`, `shop/apps/medusa/src/telegram/commands/open.ts`, `shop/apps/medusa/src/telegram/commands/open.test.ts`
   - Lines: /vandaag; /open
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T006; P17-T010
   - Done when: The six groups and the tab "Nu" follow the spec around midnight and at the clock change
 
-- [ ] **P17-T017** [P] `/bestelling` and `/zoek`
+- [x] **P17-T017** [P] `/bestelling` and `/zoek`
   - Files: `shop/apps/medusa/src/telegram/commands/bestelling.ts`, `shop/apps/medusa/src/telegram/commands/zoek.ts`, `shop/apps/medusa/src/telegram/commands/zoek.test.ts`
   - Lines: /bestelling; /zoek
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T004; P17-T010, T012
   - Done when: A number that does not exist is named; the customers part appears only for the owner; a search word is never in a button
 
-- [ ] **P17-T018** [P] `/notitie` and `/notities` with the form
+- [x] **P17-T018** [P] `/notitie` and `/notities` with the form
   - Files: `shop/apps/medusa/src/telegram/commands/notitie.ts`, `shop/apps/medusa/src/telegram/commands/notities.ts`, `shop/apps/medusa/src/telegram/forms/note.ts`, `shop/apps/medusa/src/telegram/forms/note.test.ts`
   - Lines: /notitie; /notities
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T003; P17-T008, T010
   - Done when: A note of 1,001 characters is refused with the limit; `/notities` also shows the lines of the shop itself, as "systeem"; the person and channel are saved with it
 
-- [ ] **P17-T019** [P] `/opgehaald`: tick, check, confirm
+- [x] **P17-T019** [P] `/opgehaald`: tick, check, confirm
   - Files: `shop/apps/medusa/src/telegram/commands/opgehaald.ts`, `shop/apps/medusa/src/telegram/screens/hand-over-many.ts`, `shop/apps/medusa/src/telegram/screens/hand-over-many.test.ts`
   - Lines: /opgehaald
   - Waits for: P02-T001 to T011, T051; P03-T010, T012, T019; P17-T007, T010
@@ -160,19 +160,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T052; P03-T010, T012, T019; P16-T005; P17-T007, T010
   - Done when: The orders are in a private message; closing a closed day says so; the reason and person are shown
 
-- [ ] **P17-T026** [P] `/verzet` with choosing a time, a full time and typed values
+- [x] **P17-T026** [P] `/verzet` with choosing a time, a full time and typed values
   - Files: `shop/apps/medusa/src/telegram/commands/verzet.ts`, `shop/apps/medusa/src/telegram/screens/free-times.ts`, `shop/apps/medusa/src/telegram/forms/move.ts`, `shop/apps/medusa/src/telegram/screens/free-times.test.ts`
   - Lines: /verzet
   - Waits for: P02-T001 to T011, T052; P03-T010, T012, T019; P16-T005; P17-T007, T008, T010
   - Done when: A full time needs the second confirmation, also when it filled up between the two
 
-- [ ] **P17-T027** [P] `/klant` and `/punten`
+- [x] **P17-T027** [P] `/klant` and `/punten`
   - Files: `shop/apps/medusa/src/telegram/commands/klant.ts`, `shop/apps/medusa/src/telegram/commands/punten.ts`, `shop/apps/medusa/src/telegram/screens/customer.ts`, `shop/apps/medusa/src/telegram/forms/points.ts`, `shop/apps/medusa/src/telegram/screens/customer.test.ts`
   - Lines: /klant; /punten
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T008, T010; P21-T001, T002, T008
   - Done when: A guest without an email address is found by phone; the same confirmation books once; below zero is refused
 
-- [ ] **P17-T028** [P] `/coupon` with list, making and switching off
+- [x] **P17-T028** [P] `/coupon` with list, making and switching off
   - Files: `shop/apps/medusa/src/telegram/commands/coupon.ts`, `shop/apps/medusa/src/telegram/screens/coupon.ts`, `shop/apps/medusa/src/telegram/forms/coupon.ts`, `shop/apps/medusa/src/telegram/forms/coupon.test.ts`
   - Lines: /coupon
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T008, T010; P21-T012, T013
@@ -184,7 +184,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T006, T010; P18-T009, T010
   - Done when: An uncertain job has no button to print again
 
-- [ ] **P17-T030** [P] `/formulieren` with folders, periods, assigning and all changes
+- [x] **P17-T030** [P] `/formulieren` with folders, periods, assigning and all changes
   - Files: `shop/apps/medusa/src/telegram/commands/formulieren.ts`, `shop/apps/medusa/src/telegram/screens/request.ts`, `shop/apps/medusa/src/telegram/screens/request.test.ts`
   - Lines: /formulieren
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T007, T010; P22-T007, T008
@@ -204,7 +204,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T006, T009; P20-T001
   - Done when: One row per chat and event; a deleted topic falls back to the group; "Log" never goes to an own chat, has a text for each of its seven actions and no personal data; every value of `AlertKind` has an own or the general text, and `figures_differ` and `erase_failed` reach only owners' chats
 
-- [ ] **P17-T033** [P] Job for orders due in 60 minutes or overdue
+- [x] **P17-T033** [P] Job for orders due in 60 minutes or overdue
   - Files: `shop/apps/medusa/src/jobs/order-alerts.ts`, `shop/packages/emails/src/chat/order-due.ts`, `shop/packages/emails/src/chat/order-overdue.ts`, `shop/apps/medusa/src/jobs/order-alerts.test.ts`
   - Lines: Alert 60 minutes before pickup, and when an order is overdue; Order due in 60 minutes, or overdue
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T005, T012, T032
@@ -216,19 +216,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T032
   - Done when: Each outcome of M3 has exactly one text; each says what to do; `order_failed` never says that the time is free, because the hold still runs
 
-- [ ] **P17-T035** [P] Alerts about dishes: sold out, low, below stock, no VAT rate, preorder without a limit
+- [x] **P17-T035** [P] Alerts about dishes: sold out, low, below stock, no VAT rate, preorder without a limit
   - Files: `shop/packages/emails/src/chat/stock.ts`, `shop/packages/emails/src/chat/dish-check.ts`, `shop/packages/emails/src/chat/stock.test.ts`
   - Lines: Dish sold out or low in stock; Dish sold below its stock; Dish without a VAT rate, preorder dish without a stock limit, keys that cannot be read
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T032
   - Done when: A dish gives "sold out" once until it had stock again; a dish without stock numbers never does
 
-- [ ] **P17-T036** [P] Alerts about customers: SMS, points, new account, opt-out, email address; the note about a second welcome offer on the card. P02 writes that note as `order_note`
+- [x] **P17-T036** [P] Alerts about customers: SMS, points, new account, opt-out, email address; the note about a second welcome offer on the card. P02 writes that note as `order_note`
   - Files: `shop/packages/emails/src/chat/sms-failed.ts`, `shop/packages/emails/src/chat/points.ts`, `shop/packages/emails/src/chat/account.ts`, `shop/packages/emails/src/chat/opt-out-failed.ts`, `shop/packages/emails/src/chat/email-by-hand.ts`, `shop/packages/emails/src/chat/customers.test.ts`
   - Lines: SMS failed: call the customer; Points booking failed, skipped or short, or a negative balance; New customer account; Newsletter opt-out that did not reach Brevo; Email address that must be put back by hand; Welcome offer used a second time (as a note on the order)
   - Waits for: P02-T001 to T011, T055; P03-T010, T012, T019; P17-T032
   - Done when: The four points alerts differ in text; a note about the welcome offer shows on the card and gives no message of its own; "new account" goes to the chat only after the owner switches it on
 
-- [ ] **P17-T037** [P] Alerts for a new request and a review
+- [x] **P17-T037** [P] Alerts for a new request and a review
   - Files: `shop/packages/emails/src/chat/request.ts`, `shop/packages/emails/src/chat/review.ts`, `shop/packages/emails/src/chat/request.test.ts`
   - Lines: New form request, and new review to approve
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T030, T032; P21-T015

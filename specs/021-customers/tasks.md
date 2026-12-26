@@ -38,7 +38,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Correcting an account
 
-- [ ] **P21-T006** Correcting name, phone, email address and address book (add, change, delete, default), making an account for a guest, password link, signing out everywhere, disconnecting Google
+- [x] **P21-T006** Correcting name, phone, email address and address book (add, change, delete, default), making an account for a guest, password link, signing out everywhere, disconnecting Google
   - Files: `shop/apps/medusa/src/workflows/customers/correct-customer.ts`, `shop/apps/medusa/src/workflows/customers/send-password-link.ts`, `shop/apps/medusa/src/workflows/customers/sign-out-everywhere.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/password-link/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/sign-out/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/addresses/route.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/addresses/[address]/route.ts`, `shop/apps/medusa/src/workflows/customers/correct-customer.test.ts`
   - Lines: Correct an account or send a password link; FR-036
   - Waits for: P02-T001 to T011; P03-T003, T005; P04-T002; P14-T003, T008, T009
@@ -76,7 +76,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T055; P03-T003, T005; P04-T009
   - Done when: Each row of the spec's table "Points" has a test, with the live values and with a maximum, rounding up and "not taken back"; scenario 3; started twice gives the same
 
-- [ ] **P21-T011** [P] Page "Punten": list with filters, history of one customer, correcting
+- [x] **P21-T011** [P] Page "Punten": list with filters, history of one customer, correcting
   - Files: `shop/apps/medusa/src/workflows/customers/read/points-list.ts`, `shop/apps/medusa/src/api/admin/shop/points/route.ts`, `shop/apps/medusa/src/admin/routes/punten/page.tsx`, `shop/apps/medusa/src/admin/routes/punten/parts/correct.tsx`, `shop/apps/medusa/src/workflows/customers/read/points-list.test.ts`
   - Lines: FR-031; Correct points; Points
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T002, T003, T008
@@ -96,7 +96,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T003, T005
   - Done when: The five states follow from one function; scenario 7; use that was given back is shown as such
 
-- [ ] **P21-T014** [P] "Kortingscodes" inside Medusa's page for promotions: our list, form and blocks, with the Dutch name
+- [x] **P21-T014** [P] "Kortingscodes" inside Medusa's page for promotions: our list, form and blocks, with the Dutch name
   - Files: `shop/apps/medusa/src/admin/widgets/coupon-list.tsx`, `shop/apps/medusa/src/admin/widgets/coupon-details.tsx`, `shop/apps/medusa/src/admin/widgets/coupon-use.tsx`, `shop/apps/medusa/src/admin/components/coupons/form.tsx`, `shop/apps/medusa/src/api/admin/shop/coupons/route.test.ts`
   - Lines: Make a coupon; Switch off a coupon; Coupons
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003, T012, T013
@@ -110,7 +110,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T003, T005; P11-T035
   - Done when: Scenarios 9 and 10; text, stars and name cannot be changed by any address; two decisions at once give `changed_meanwhile`; the event twice gives one alert
 
-- [ ] **P21-T016** [P] Page "Beoordelingen"
+- [x] **P21-T016** [P] Page "Beoordelingen"
   - Files: `shop/apps/medusa/src/admin/routes/beoordelingen/page.tsx`, `shop/apps/medusa/src/admin/routes/beoordelingen/parts/review.tsx`, `shop/apps/medusa/src/admin/routes/beoordelingen/parts/answer.tsx`
   - Lines: Approve or answer a review; Reviews
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003, T015
@@ -118,7 +118,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Data of a person
 
-- [ ] **P21-T017** The list of sources with personal data: finding, exporting and erasing, one file per source
+- [x] **P21-T017** The list of sources with personal data: finding, exporting and erasing, one file per source
   - Files: `shop/apps/medusa/src/workflows/customers/read/person-data.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.ts`, `shop/apps/medusa/src/workflows/customers/erase/account.ts`, `shop/apps/medusa/src/workflows/customers/erase/people.ts`, `shop/apps/medusa/src/workflows/customers/erase/orders.ts`, `shop/apps/medusa/src/workflows/customers/erase/order-extras.ts`, `shop/apps/medusa/src/workflows/customers/erase/documents.ts`, `shop/apps/medusa/src/workflows/customers/erase/points.ts`, `shop/apps/medusa/src/workflows/customers/erase/reviews.ts`, `shop/apps/medusa/src/workflows/customers/erase/requests.ts`, `shop/apps/medusa/src/workflows/customers/erase/messages.ts`, `shop/apps/medusa/src/workflows/customers/erase/telegram.ts`, `shop/apps/medusa/src/workflows/customers/erase/outside.ts`, `shop/apps/medusa/src/workflows/customers/erase/carts.ts`, `shop/apps/medusa/src/workflows/customers/erase/coupons.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.test.ts`
   - Lines: FR-030
   - Waits for: P02-T001 to T011; P03-T003, T005; P14-T016; P21-T001; P22-T016
