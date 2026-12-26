@@ -159,7 +159,10 @@ export const catalogue = {
             label: 'Webadres',
         },
         help_text: { label: 'Hulptekst' },
-        items: { label: 'Gerechten in dit pakket' },
+        items: {
+            fault: 'Kies minstens één gerecht.',
+            label: 'Gerechten in dit pakket',
+        },
         kind: { label: 'Soort' },
         maximum: {
             hint: '0 betekent geen maximum.',
@@ -170,19 +173,43 @@ export const catalogue = {
             label: 'Minstens',
         },
         name: { label: 'Naam' },
+        package_description: {
+            hint: 'Noem in de eerste zin wat er in het pakket zit. De rest staat op de pagina van het pakket.',
+            label: 'Omschrijving',
+        },
         other: { label: 'Kenmerk dat verdwijnt' },
         photos: { label: "Foto's" },
         position: { label: 'Plek in de lijst' },
-        price: { label: 'Prijsregel' },
+        price: {
+            discountCents: {
+                hint: 'Dit bedrag in euro gaat van de gerechten samen af.',
+                label: 'Korting in euro',
+            },
+            label: 'Prijsregel',
+            percentHundredths: {
+                fault: 'Vul een percentage van 0 tot en met 100 in.',
+                label: 'Korting in procenten',
+            },
+            priceCents: { label: 'Prijs van het pakket' },
+            rule: { label: 'Prijsregel' },
+        },
         price_cents: { label: 'Prijs' },
         product_number: {
             fault: 'Een ander gerecht heeft dit artikelnummer al.',
             label: 'Artikelnummer',
         },
+        publish_at: {
+            hint: 'Het pakket gaat dan vanzelf online, binnen 15 minuten.',
+            label: 'Online zetten op',
+        },
         required: { label: 'Verplicht' },
         search_description: { label: 'Omschrijving in Google' },
         search_title: { label: 'Titel in Google' },
         shown_when: { label: 'Alleen tonen als' },
+        square_photo: {
+            hint: 'Zonder vierkante foto snijden we de hoofdfoto vierkant.',
+            label: 'Vierkante foto',
+        },
         staff_name: {
             hint: 'Alleen jij ziet deze naam.',
             label: 'Naam voor jezelf',
@@ -259,10 +286,55 @@ export const catalogue = {
         remove: '{{name}} weghalen',
         up: '{{name}} omhoog',
     },
+    packages: {
+        amount: 'Aantal van {{name}}',
+        back: 'Terug naar alle pakketten',
+        dishOff: 'Niet online',
+        dishes: 'Volgorde van de gerechten',
+        empty: 'Er zijn nog geen pakketten.',
+        form: 'Pakket',
+        list: { name: 'Naam', photo: 'Foto', status: 'Status' },
+        make: 'Pakket maken',
+        newHint:
+            'Een nieuw pakket is eerst een concept. Na het opslaan kun je het bekijken en online zetten.',
+        newTitle: 'Nieuw pakket',
+        ownerOnly: 'Alleen de eigenaar kan pakketten aanpassen.',
+        price: {
+            dishes: 'Gerechten samen',
+            failed: 'De prijs is nu niet te berekenen. Controleer of alle gerechten nog bestaan.',
+            noAmount: 'Vul de korting of de prijs in, dan zie je wat klanten betalen.',
+            noDishes: 'Kies eerst een gerecht, dan zie je wat klanten betalen.',
+            noPrice: 'Een van deze gerechten heeft nog geen prijs.',
+            saving: 'Korting',
+            total: 'Klanten betalen',
+            wait: 'De prijs wordt berekend.',
+        },
+        productPage: 'Verwijderen of meer gegevens',
+        retry: 'Opnieuw proberen',
+        rules: {
+            fixed_discount: 'Vast bedrag korting',
+            fixed_price: 'Vaste prijs',
+            percent: 'Percentage korting',
+            sum: 'Prijs van de gerechten samen',
+        },
+        states: {
+            draft: 'Concept',
+            proposed: 'Concept',
+            published: 'Online',
+            rejected: 'Concept',
+        },
+        title: 'Pakketten',
+    },
     photos: {
         first: 'Hoofdfoto',
         noText: 'Foto zonder omschrijving',
         order: "Volgorde van de foto's",
+    },
+    preview: {
+        blocked:
+            'Je browser hield het nieuwe tabblad tegen. Sta pop-ups toe en probeer het opnieuw.',
+        hint: 'Je ziet wat is opgeslagen. De link werkt een uur.',
+        open: 'Bekijk voorbeeld',
     },
     priceHistory: {
         all: 'Alle {{count}} prijzen tonen',

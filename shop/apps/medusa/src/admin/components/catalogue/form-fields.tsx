@@ -117,8 +117,14 @@ export function CountedTextField({
     );
 }
 
-export function LongTextField({ name }: FieldProps) {
-    const { frame, onBlur, onChange, ref, value } = useCatalogueField(name);
+export function LongTextField({
+    name,
+    ...texts
+}: FieldProps & OwnTextProps) {
+    const { frame, onBlur, onChange, ref, value } = useCatalogueField(
+        name,
+        texts,
+    );
     return (
         <FieldFrame {...frame}>
             {(control) => (
