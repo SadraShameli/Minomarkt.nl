@@ -12,10 +12,11 @@ import { startMollie } from '../../../../../infra/local/mollie/server.ts';
 import { PaymentChoice } from '../../../../../infra/local/mollie/store.ts';
 import {
     closeOneAttempt,
-    findReplacedAttempt,
+    lookUpAttempt,
     makeAttempt,
     mayStillBePaid,
     repeatAttempt,
+    saveAnswerOfMollie,
     sendNewAttempt,
 } from '../../../src/workflows/payments/attempts.ts';
 import {
@@ -213,20 +214,45 @@ describe('mayStillBePaid', () => {
     });
 });
 
-describe('findReplacedAttempt', () => {
-    it('finds the number, and keeps it replaced', async () => {
+describe('a replaced attempt that Mollie answers later', () => {
+    async function replaced() {
         const known = await open();
-        const replaced = await payments.service.updateMolliePayments({
+        const attempt = await payments.service.updateMolliePayments({
             id: known.id,
             mollie_id: null,
             state: PaymentState.Replaced,
         });
-        expect(
-            await findReplacedAttempt(payments.scope, replaced),
-        ).toMatchObject({
-            mollie_id: known.mollie_id,
+        return { attempt, mollieId: known.mollie_id };
+    }
+
+    it('gets its number, and stays replaced', async () => {
+        const { attempt, mollieId } = await replaced();
+        expect(await lookUpAttempt(payments.scope, attempt)).toMatchObject({
+            mollie_id: mollieId,
             state: PaymentState.Replaced,
         });
+    });
+
+    it.each([
+        [PaymentState.Paid, PaymentState.Replaced],
+        [PaymentState.Failed, PaymentState.Failed],
+    ] as const)('%s is saved as %s', async (status, state) => {
+        const { attempt, mollieId } = await replaced();
+        expect(
+            await saveAnswerOfMollie(payments.scope, attempt, {
+                amountCents: 2500,
+                canBeClosed: false,
+                createdAt: '2027-01-09T12:00:00.000Z',
+                currency: 'EUR',
+                endedAt: null,
+                id: mollieId ?? '',
+                metadata: null,
+                method: PayMethod.CreditCard,
+                paidAt: null,
+                payAddress: null,
+                status,
+            }),
+        ).toMatchObject({ mollie_id: mollieId, pay_address: null, state });
     });
 });
 

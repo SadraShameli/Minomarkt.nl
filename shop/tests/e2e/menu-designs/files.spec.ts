@@ -13,6 +13,11 @@ const ENTRY_NAME = 46;
 const PICTURE_WIDTH = 16;
 const PICTURE_HEIGHT = 20;
 const REAL_FILE_MS = 60_000;
+const PHOTO_FAULT = JSON.stringify({
+    photo: 'Rol Noorderwind',
+    reason: 'photo',
+    text: 'de foto van Rol Noorderwind laadt niet.',
+});
 const BUNDLE = /^menu-mino-\d{4}-\d{2}-\d{2}\.zip$/;
 const PAGE_BOX = /\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g;
 
@@ -158,7 +163,7 @@ test('3.6 the receipt names the photo, and only that file is made again', async 
     let isPhotoThere = false;
     const asked = await board.pretendFiles((name) =>
         name === SNACKS && !isPhotoThere
-            ? { body: '{"photo":"Rol Noorderwind"}', status: 502 }
+            ? { body: PHOTO_FAULT, status: 502 }
             : ready(name),
     );
     await board.open(TWO_SCREENS);

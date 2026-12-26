@@ -12,7 +12,7 @@ const FILLED_IN = {
     firstName: 'Noor',
     hasTime: true,
     isPickupConfirmed: true,
-    phone: '020 123 4567',
+    phone: '020 000 1234',
 };
 
 describe('filledParts', () => {

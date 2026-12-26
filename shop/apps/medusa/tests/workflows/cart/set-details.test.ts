@@ -105,7 +105,7 @@ describe('calculating again', () => {
             newVat: false,
             promoCodes: null,
         });
-        expect(refreshOf({ phone: '0687654321' })).toEqual({
+        expect(refreshOf({ phone: '0600000021' })).toEqual({
             newVat: false,
             promoCodes: null,
         });

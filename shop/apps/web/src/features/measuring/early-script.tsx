@@ -14,7 +14,7 @@ import { readSettings } from '~/server/shop';
 import { earlyScript } from './early';
 import { PRIVATE_PARAMETERS, PRIVATE_PATHS } from './private-address';
 
-export async function EarlyScript() {
+export async function EarlyScript({ nonce }: { nonce?: string }) {
     const settings = await readSettings();
 
     return (
@@ -33,6 +33,7 @@ export async function EarlyScript() {
                     privatePaths: PRIVATE_PATHS,
                 }),
             }}
+            nonce={nonce}
         />
     );
 }

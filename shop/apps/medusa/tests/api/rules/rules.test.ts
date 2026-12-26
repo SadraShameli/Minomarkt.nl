@@ -107,6 +107,7 @@ describe('what stays closed', () => {
         ['POST', '/admin/draft-orders'],
         ['POST', '/admin/layouts/order.list/configuration'],
         ['DELETE', '/admin/layouts/order.list/configuration'],
+        ['POST', '/admin/layouts/configurations'],
         ['GET', '/admin/uploads/file_1'],
         ['GET', '/admin/cloud/announcements'],
         ['GET', '/rbac/roles'],
@@ -137,6 +138,8 @@ describe('what is open', () => {
     it.each([
         ['GET', '/admin/users/me', Access.SettingUp],
         ['GET', '/admin/layouts/order.list/configuration', Access.SettingUp],
+        ['GET', '/admin/layouts/configurations', Access.SettingUp],
+        ['GET', '/api/media/file/soep.webp', Access.Open],
         ['POST', '/admin/users/me', Access.Staff],
         ['POST', '/admin/invites/accept', Access.Invited],
         ['GET', '/admin/stores', Access.SettingUp],

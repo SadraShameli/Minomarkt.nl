@@ -4,6 +4,10 @@ import {
     OrderState,
     PaymentOutcome,
     PaymentState,
+    RefundPurpose,
+    RefundSource,
+    RefundState,
+    RefundWay,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
@@ -52,13 +56,35 @@ async function makeOrder(
     return orderId;
 }
 
-async function pay(orderId: string, outcome: PaymentOutcome): Promise<void> {
-    await payments.createMolliePayments({
+async function pay(
+    orderId: string,
+    outcome: PaymentOutcome,
+): Promise<string> {
+    const { id } = await payments.createMolliePayments({
         order_id: orderId,
         amount_cents: 2500,
         state: PaymentState.Paid,
         outcome,
         key: randomUUID(),
+    });
+    return id;
+}
+
+async function refund(
+    orderId: string,
+    paymentId: string,
+    amountCents: number,
+): Promise<void> {
+    await payments.createRefundRecords({
+        order_id: orderId,
+        mollie_payment_id: paymentId,
+        purpose: RefundPurpose.Order,
+        amount_cents: amountCents,
+        way: RefundWay.Online,
+        key: randomUUID(),
+        state: RefundState.AtMollie,
+        source: RefundSource.Staff,
+        requested_at: new Date(),
     });
 }
 
@@ -104,6 +130,16 @@ describe('paidBefore', () => {
         const person = newPerson();
         const orderId = await makeOrder({ email_key: person.emailKey });
         await pay(orderId, PaymentOutcome.PaidBack);
+        expect(await paidBefore(shop.scope, person)).toBe(false);
+    });
+
+    it('counts an order until everything is refunded', async () => {
+        const person = newPerson();
+        const orderId = await makeOrder({ email_key: person.emailKey });
+        const paymentId = await pay(orderId, PaymentOutcome.Booked);
+        await refund(orderId, paymentId, 1000);
+        expect(await paidBefore(shop.scope, person)).toBe(true);
+        await refund(orderId, paymentId, 1500);
         expect(await paidBefore(shop.scope, person)).toBe(false);
     });
 

@@ -71,7 +71,6 @@ export function toTerm(term: StoredCatalogue['terms'][number]): Term {
         name: term.name,
         address: term.address,
         text: term.description ?? '',
-        drawing: term.drawing,
         position: term.position,
     };
 }

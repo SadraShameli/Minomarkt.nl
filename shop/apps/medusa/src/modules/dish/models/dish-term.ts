@@ -8,7 +8,6 @@ export const DishTerm = model
         name: model.text(),
         address: model.text(),
         description: model.text().nullable(),
-        drawing: model.text().nullable(),
         position: model.number().default(0),
         reported_address: model.text().nullable(),
         old_id: model.text().nullable(),

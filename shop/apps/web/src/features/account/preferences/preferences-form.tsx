@@ -30,6 +30,7 @@ import {
     PreferencesDraft,
     preferencesOf,
 } from './schema';
+import { preferencesWithoutScripts } from './without-scripts';
 
 const NO_TIME = '';
 
@@ -124,9 +125,12 @@ export function PreferencesForm({
 
     return (
         <form
+            action={preferencesWithoutScripts.bind(null, {
+                isNewsletterOn,
+                owner: customerId,
+            })}
             aria-busy={isSaving}
             className={PARTS}
-            method="post"
             noValidate
             onSubmit={save}
         >

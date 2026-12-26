@@ -8,7 +8,7 @@ import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';
 import { saveTerm } from '../workflows/catalogue/save-term';
 import { saveAllergens } from '../workflows/menu/save-allergens';
-import { newAct, pick, readPhotos, readTermIds } from './example-shop';
+import { newAct, pick, readTermIds } from './example-shop';
 
 type Container = ExecArgs['container'];
 
@@ -21,9 +21,8 @@ async function ensureTerms(container: Container): Promise<void> {
     if (missing.length === 0) {
         return;
     }
-    const photos = await readPhotos(container);
     for (const term of missing) {
-        const { address, description, drawing, kind, name, position } = term;
+        const { address, description, kind, name, position } = term;
         await saveTerm(container).run({
             input: {
                 ...newAct(),
@@ -31,8 +30,6 @@ async function ensureTerms(container: Container): Promise<void> {
                 wanted: {
                     address,
                     description,
-                    drawing:
-                        (drawing && photos.get(drawing)?.address) ?? null,
                     name,
                     position,
                 },

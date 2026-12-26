@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { Modules } from '@medusajs/framework/utils';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
 import { ReviewQuestion } from '@minomarkt/shared/shapes/checkout';
 import { OrderView, PlacedOrder } from '@minomarkt/shared/shapes/order';
 import {
@@ -12,6 +14,7 @@ import {
     PayMethod,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { ActorKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -24,10 +27,13 @@ import type { PickupService } from '../../../apps/medusa/src/modules/pickup/serv
 import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import { encryptText } from '../../../apps/medusa/src/modules/system/settings/cipher.ts';
+import { reopenCart } from '../../../apps/medusa/src/workflows/checkout/reopen-cart.ts';
 import { expireHold } from '../../../apps/medusa/src/workflows/payments/expire-hold.ts';
 import { startPayment } from '../../../apps/medusa/src/workflows/payments/start-payment.ts';
 import { startMollie } from '../../../infra/local/mollie/server.ts';
 import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+import { newAddress } from '../account/accounts.ts';
+import { makeDish, Visitor } from '../cart/cart-shop.ts';
 import { inventDish } from '../money/invented-order.ts';
 import {
     guest,
@@ -212,6 +218,37 @@ describe('the buttons of an order that is not paid', () => {
                 OrderState.Cancelled,
             );
         }
+    });
+
+    it('goes back into the open cart of the account, which keeps its dishes', async () => {
+        const { scope } = shop;
+        const { key, number } = await newOrder(WayToPay.Online);
+        const { id: customerId } = await scope
+            .resolve(Modules.CUSTOMER)
+            .createCustomers({ email: newAddress(), has_account: true });
+        const customer = await Visitor.withCart(shop, customerId);
+        const toast = await makeDish(scope, 'Toast', 7.95);
+        await customer.order(toast.productId);
+
+        const { cart, cartId } = ReopenedCart.parse(
+            await reopenCart(scope, {
+                actor: { customerId, kind: ActorKind.Customer },
+                asked: { customerId, key, number: String(number) },
+                input: { cartId: null, key: randomUUID() },
+            }),
+        );
+
+        expect(cartId).toBe(customer.cartId);
+        expect(
+            cart.lines.map((line) => [line.dishId, line.pieces]),
+        ).toEqual([
+            [toast.productId, 1],
+            [dishId, 2],
+        ]);
+        const carts = await scope
+            .resolve(Modules.CART)
+            .listCarts({ customer_id: customerId });
+        expect(carts).toHaveLength(1);
     });
 });
 

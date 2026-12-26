@@ -3,7 +3,7 @@ import type { Received } from '@minomarkt/shared/shapes/answers';
 import { SignInLinkInput } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
-import { requireAccountMail } from '../../../../../workflows/account/allow-mail.ts';
+import { requireRoomForMail } from '../../../../../workflows/account/allow-mail.ts';
 import { askSignInLink } from '../../../../../workflows/account/ask-sign-in-link.ts';
 import { answerFirst } from '../../../../answer-first.ts';
 import { readVisitor } from '../../../../limits/visitor.ts';
@@ -15,7 +15,7 @@ export async function POST(
 ): Promise<void> {
     const asked = readInput(SignInLinkInput, request.body);
     const visitor = readVisitor(request, request.path);
-    await requireAccountMail(MessageKind.SignInLink);
+    await requireRoomForMail(MessageKind.SignInLink);
     await answerFirst(response, () =>
         askSignInLink(request.scope, { ...asked, visitor }),
     );

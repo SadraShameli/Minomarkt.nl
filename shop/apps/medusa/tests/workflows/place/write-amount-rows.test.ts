@@ -72,6 +72,7 @@ function amountOf(amountCents: number): RefundTarget {
 }
 
 interface Refund {
+    id: string;
     amount_cents: number;
     cash_payment_id: string | null;
     mollie_payment_id: string | null;
@@ -106,6 +107,7 @@ class PathOrder {
             online: this.#online,
             cash: this.#cash,
             refunds: this.#refunds,
+            bookedRefundIds: [],
             chargebacks: this.#chargebacks,
         });
     }
@@ -187,9 +189,10 @@ class PathOrder {
             points: { earned: 0, spent: 0 },
         });
         this.lines = afterRefund(this.lines, amounts);
-        const requested = amounts.parts.map((part) => {
+        const requested = amounts.parts.map((part, index) => {
             const isCash = part.paymentId.startsWith('cash');
             return {
+                id: `refund_${this.#refunds.length + index}`,
                 amount_cents: part.amountCents,
                 cash_payment_id: isCash ? part.paymentId : null,
                 mollie_payment_id: isCash ? null : part.paymentId,

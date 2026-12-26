@@ -232,7 +232,7 @@ export const welcomeCarts = exampleCarts([
             },
         ],
         person: { email: 'PERSON@EXAMPLE.TEST', phone: '0612345678' },
-        earlierOrder: { email: 'person@example.test', phone: '0687654321' },
+        earlierOrder: { email: 'person@example.test', phone: '0600000021' },
         refused: { code: ProblemCode.CouponUsed },
         steps: [
             'Soup: 550 x 3 = 1650',

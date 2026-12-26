@@ -135,7 +135,6 @@ describe('the buttons of an order', () => {
             .mockImplementation(() => undefined);
         submits.submitChange.mockResolvedValue({
             after: AfterPress.ToCart,
-            messages: [],
         });
         show(OrderAction.Change, 'Bestelling wijzigen');
         click('Bestelling wijzigen');

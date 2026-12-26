@@ -53,7 +53,6 @@ const chicken = {
     name: 'Kip',
     address: 'kip',
     text: '',
-    drawing: null,
     position: 0,
 };
 

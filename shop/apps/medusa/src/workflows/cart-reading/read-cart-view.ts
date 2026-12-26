@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { coolingOff } from '@minomarkt/shared/cooling-off';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { CartView } from '@minomarkt/shared/shapes/cart';
+import { CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
@@ -12,10 +12,11 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { type CalculatedCart, calculateCart } from '../cart/apply-amounts.ts';
-import { readWelcomeCode } from '../cart/apply-remembered.ts';
+import { readWelcomeCode, wantsPoints } from '../cart/apply-remembered.ts';
 import {
     type CheckedCoupon,
     checkCoupons,
+    codeThatStandsAlone,
     staysOnCart,
 } from '../cart/check-coupon.ts';
 import {
@@ -27,7 +28,7 @@ import { readCart, type ShopCart } from '../cart/read-cart.ts';
 import { readPickupForCart } from '../checkout/read-pickup-for-cart.ts';
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
 import { readStoredCatalogue } from '../menu/stored-catalogue.ts';
-import { changesOf, lostCodes } from './cart-changes.ts';
+import { changesOf, lostCodes, missingPoints } from './cart-changes.ts';
 import {
     type LineFacts,
     packagesIn,
@@ -117,6 +118,15 @@ function welcomeOf(
     };
 }
 
+function lostPoints(code: string): CheckedCoupon {
+    return {
+        code: POINTS_DISCOUNT,
+        discount: null,
+        problem: { code: ProblemCode.CouponStandsAlone, values: { code } },
+        promotionId: null,
+    };
+}
+
 async function readLostCoupons(
     scope: MedusaContainer,
     cart: ShopCart,
@@ -124,12 +134,19 @@ async function readLostCoupons(
     { coupons }: CalculatedCart,
 ): Promise<CheckedCoupon[]> {
     const lost = lostCodes(codesBefore, coupons);
-    if (lost.length === 0) {
-        return [];
-    }
     const staying = coupons.filter(staysOnCart).map(({ code }) => code);
-    const checked = await checkCoupons(scope, cart, [...staying, ...lost]);
-    return checked.filter(({ code }) => lost.includes(code));
+    const checked =
+        lost.length === 0
+            ? []
+            : await checkCoupons(scope, cart, [...staying, ...lost]);
+    const lonely =
+        codesBefore.includes(POINTS_DISCOUNT) && !wantsPoints(cart)
+            ? await codeThatStandsAlone(scope, staying)
+            : null;
+    return [
+        ...checked.filter(({ code }) => lost.includes(code)),
+        ...(lonely === null ? [] : [lostPoints(lonely)]),
+    ];
 }
 
 function contactOf({
@@ -267,7 +284,12 @@ export async function readCartView(
             settings: pointsSettings,
         }),
         coolingOff: coolingOffOf(cart, sale, menu),
-        changes: changesOf({ lines, packages }, lost),
+        changes: [
+            ...changesOf({ lines, packages }, lost),
+            ...(lost.some(({ code }) => code === POINTS_DISCOUNT)
+                ? []
+                : missingPoints(cart.notes, free)),
+        ],
         openOrder: order?.shown ?? null,
         problems: isHeld
             ? []

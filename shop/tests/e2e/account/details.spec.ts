@@ -134,7 +134,7 @@ test('the address on this page becomes the default address', async ({
         ['Voornaam', 'Noor'],
         ['Achternaam', 'Voorbeeld'],
         ['Weergavenaam', 'Noor'],
-        ['Telefoon', '0612345602'],
+        ['Telefoon', '0600000002'],
         ['Postcode', '1000 SS'],
         ['Nummer en toevoeging', '1'],
         ['Straat', 'Verzonnenlaan'],

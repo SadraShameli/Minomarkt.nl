@@ -105,7 +105,7 @@ const CUSTOMER = {
 const TESTER = {
     chat: '-1000000000001',
     email: 'staff@example.test',
-    phone: '+31687654321',
+    phone: '+31600000021',
 } as const;
 
 const LIVE_KEYS = {
@@ -218,9 +218,9 @@ async function saveLiveSettings(): Promise<void> {
         },
     );
     await save(SettingGroup.Errors, {
-        browserDsn: 'https://invented@o1.ingest.de.sentry.io/1',
+        browserDsn: 'https://a@o1.ingest.de.sentry.io/1',
         enabled: true,
-        serverDsn: 'https://invented@o1.ingest.de.sentry.io/2',
+        serverDsn: 'https://a@o1.ingest.de.sentry.io/2',
         serverTraces: 1,
     });
 }
@@ -531,7 +531,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
             program: 'invented',
             read: async () =>
                 ErrorsSettings.parse({
-                    serverDsn: 'https://invented@o1.ingest.de.sentry.io/2',
+                    serverDsn: 'https://a@o1.ingest.de.sentry.io/2',
                 }),
             redisAddress: shop.settings.REDIS_URL ?? '',
             start,

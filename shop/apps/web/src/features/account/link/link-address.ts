@@ -1,4 +1,6 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { CodeInput } from '@minomarkt/shared/shapes/answers';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { AccountMoment } from '~/components/problem-text/account';
 
@@ -37,7 +39,24 @@ export function readMailLink(parameters: URLSearchParams): MailLink | null {
     return null;
 }
 
-export function linkPageOf(moment: LinkMoment): string {
+const MOMENTS: Readonly<Partial<Record<LinkKind, AccountMoment>>> = {
+    [LinkKind.ClaimOrders]: AccountMoment.ClaimOrders,
+    [LinkKind.EmailChange]: AccountMoment.EmailChange,
+    [LinkKind.EmailUndo]: AccountMoment.EmailUndo,
+    [LinkKind.Privacy]: AccountMoment.Privacy,
+};
+
+export const DEAD_LINKS: readonly ProblemCode[] = [
+    ProblemCode.LinkExpired,
+    ProblemCode.LinkUnknown,
+    ProblemCode.LinkUsed,
+];
+
+export function momentOfKind(kind: LinkKind): AccountMoment {
+    return MOMENTS[kind] ?? AccountMoment.SignIn;
+}
+
+export function linkPageOf(moment: AccountMoment | null): string {
     const word = LINKS_IN_MAILS.find((link) => link.moment === moment)?.word;
     return word
         ? `${LINK_PAGE}?${new URLSearchParams({ [MOMENT_PARAMETER]: word })}`

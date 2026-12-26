@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ChangeActionType,
     ContainerRegistrationKeys,
+    Modules,
 } from '@medusajs/framework/utils';
 import {
     createStep,
@@ -20,6 +21,7 @@ import {
     emitEventStep,
     orderEditAddNewItemWorkflow,
     orderEditUpdateItemQuantityWorkflow,
+    updateOrderChangeActionsStep,
 } from '@medusajs/medusa/core-flows';
 import { priceOfPiece, toEuros } from '@minomarkt/money';
 import { ShopEvent } from '@minomarkt/shared/events';
@@ -66,6 +68,7 @@ import { refuseAsChanged } from './refuse-as-changed.ts';
 import { saveChangedLines } from './save-changed-lines.ts';
 import {
     bookDifference,
+    rememberCollections,
     settleDifference,
     type SettledDifference,
 } from './settle-difference.ts';
@@ -100,6 +103,7 @@ interface PlannedOrder extends Pick<OrderPlan, 'preorderDay' | 'rows'> {
     readonly edit: EditOfOrder;
     readonly hasOpenEdit: boolean;
     readonly lines: readonly PlannedLine[];
+    readonly keptCents: number;
     readonly newCents: number;
     readonly oldCents: number;
     readonly state: OrderState;
@@ -124,6 +128,15 @@ const PlaceOfItem = z.object({ position: z.number() });
 export function depositOnOwnLine(lines: readonly LineAmounts[]): number {
     return lines
         .filter(({ part }) => part === AmountPart.Deposit)
+        .reduce((sum, { netCents }) => sum + netCents, 0);
+}
+
+export function leftOnRemovedLines(
+    amounts: readonly LineAmounts[],
+    lines: readonly { readonly id: string }[],
+): number {
+    return amounts
+        .filter(({ lineId }) => !lines.some(({ id }) => id === lineId))
         .reduce((sum, { netCents }) => sum + netCents, 0);
 }
 
@@ -305,6 +318,9 @@ const planEdit = createStep(
             },
             hasOpenEdit: order.hasOpenEdit,
             lines: plan.lines,
+            keptCents:
+                leftOnRemovedLines(plan.amounts.lines, plan.lines) -
+                leftOnRemovedLines(order.allLines, order.lines),
             newCents: plan.amounts.total.netCents,
             oldCents: plan.preview.old.total.netCents,
             preorderDay: plan.preorderDay,
@@ -337,6 +353,18 @@ const requireNotPaid = createStep(
               ),
 );
 
+const readNewLineActions = createStep(
+    'read-new-line-actions',
+    async ({ changeId }: { changeId: string }, { container }) => {
+        const actions = await container
+            .resolve(Modules.ORDER)
+            .listOrderChangeActions({ order_change_id: changeId });
+        return new StepResponse(
+            actions.filter(({ action }) => action === ChangeActionType.ITEM_ADD),
+        );
+    },
+);
+
 const closeCash = createWorkflow(
     'close-cash-for-change',
     (input: WorkflowData<{ orderId: string }>) => {
@@ -363,6 +391,26 @@ function stockLines(
         lineId: ids[line.id] ?? line.id,
         pieces: line.pieces,
     }));
+}
+
+function creditActions(
+    { keptCents }: Pick<PlannedOrder, 'keptCents'>,
+    change: { readonly id: string; readonly version: number },
+    orderId: string,
+) {
+    return keptCents === 0
+        ? []
+        : [
+              {
+                  action: ChangeActionType.CREDIT_LINE_ADD,
+                  amount: toEuros(-keptCents),
+                  order_change_id: change.id,
+                  order_id: orderId,
+                  reference: 'order_change',
+                  reference_id: change.id,
+                  version: change.version,
+              },
+          ];
 }
 
 function adjustmentActions(
@@ -409,6 +457,7 @@ const saveChange = createWorkflow(
             });
             cancelWaitingSessions(order);
             closeCash.runAsStep({ input: order });
+            rememberCollections(order);
             when(
                 'order-has-open-edit',
                 { planned },
@@ -470,15 +519,30 @@ const saveChange = createWorkflow(
             createOrderChangeActionsWorkflow.runAsStep({
                 input: transform(
                     { change, ids, input, planned },
-                    (given) =>
-                        adjustmentActions(
+                    (given) => [
+                        ...adjustmentActions(
                             given.planned,
                             given.ids,
                             given.change,
                             given.input.orderId,
                         ),
+                        ...creditActions(
+                            given.planned,
+                            given.change,
+                            given.input.orderId,
+                        ),
+                    ],
                 ),
             });
+            const newLines = readNewLineActions({ changeId: change.id });
+            updateOrderChangeActionsStep(
+                transform({ newLines }, (given) =>
+                    given.newLines.map(({ details, id }) => ({
+                        details: { ...details, allow_backorder: false },
+                        id,
+                    })),
+                ),
+            );
             confirmOrderEditRequestWorkflow.runAsStep({
                 input: transform({ input }, ({ input: given }) => ({
                     confirmed_by: idOfActor(given.actor) ?? undefined,

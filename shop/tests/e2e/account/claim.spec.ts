@@ -29,7 +29,7 @@ import { heldByUnitTests } from './unit-tests.ts';
 
 const ADD = 'Voeg toe aan mijn account';
 const EVENT_TIME = 90_000;
-const PHONE = '0612345601';
+const PHONE = '0600000001';
 const POINTS = '/account/loyaliteit/';
 
 heldByUnitTests([

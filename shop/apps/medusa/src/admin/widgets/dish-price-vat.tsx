@@ -76,5 +76,5 @@ export default function DishPriceVat({
 
 export const config = defineWidgetConfig({
     id: 'dish-price-vat',
-    zone: 'product.details.side',
+    zone: 'product.details',
 });

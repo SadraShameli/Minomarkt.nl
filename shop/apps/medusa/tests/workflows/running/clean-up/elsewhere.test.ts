@@ -36,6 +36,7 @@ const scope = {
 } as unknown as MedusaContainer;
 
 const done = {
+    earlierPhotos: 0,
     finishedJobs: 1,
     photosPassedOn: 2,
     photosWaiting: 0,

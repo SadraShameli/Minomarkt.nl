@@ -44,6 +44,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | When discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent. See "Orders with other VAT" below | The old shop then ends some cents too high or too low. **Needs your written yes** |
 | With a coupon of, for example, 29%, 35%, 57% or 58%, one cent of the discount can go to another dish in the order | The old shop makes a small mistake in counting there. The customer pays the same; the VAT can differ by 1 cent |
 | Discounts never take anything off the deposit, when you charge deposit as a separate amount. Example: the discounts cover all dishes and there is €0.90 deposit. The new shop asks €0.90, the old shop can ask nothing | You pay the deposit back when the bottle returns, so it is not a price to give a discount on. Deposit is off in the shop today, so nobody notices this now |
+| A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits | Today the code is refused until the address is known |
 
 ### New sentences on the pages of an order
 
@@ -93,8 +94,12 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | What | Why |
 | --- | --- |
 | Only the owner still changes dishes, prices, settings, coupons and form requests. Each change of a form request asks to confirm | Today everybody who can sign in to WordPress can do this. The bot in Telegram already works this way |
+| The number of unread requests stands on the page "Aanvragen" itself, not in the menu beside it | The menu of the new dashboard cannot show a number |
 | A wrong step of an order can be put back by the owner only, one step at a time, with a reason. The customer hears nothing | Today everybody can choose any state in WordPress, without a trace of why |
 | A placed order can no longer be deleted, and the text of a review can no longer be changed | An order is part of the books. A review is what the customer wrote; you can answer or refuse it |
+| The last day of a coupon counts until midnight, wherever you fill it in | Today that is so in Telegram. A date filled in in WordPress ends at the start of that day |
+| When an order is refunded in full, the use of its coupon comes back for the person and in the total | Today it comes back for the person only, and the total stays one too high |
+| A coupon can no longer be limited to brands | No dish has a brand |
 | After its first use, the code and the discount of a coupon are fixed. End date, conditions and "off" can still change | Otherwise old orders would show a discount that no longer fits |
 | The WooCommerce app on the phone stops | It only works with WordPress. The dashboard opens on a phone, and Telegram tells about each order |
 | Work is done in the new dashboard on its own address, not in WordPress | WordPress stops |

@@ -15,7 +15,6 @@ import {
     askWithdrawal,
     cancelOrder,
     changeWayOfPaying,
-    readOrder,
     reopenCart,
     retryPayment,
 } from '~/server/shop';
@@ -26,7 +25,6 @@ import { whereToPay } from './pay/pay-address';
 import {
     AfterPress,
     afterRefusal,
-    afterReopening,
     LOOK_AGAIN,
     type PressAnswer,
 } from './press-answer';
@@ -96,10 +94,7 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
         return LOOK_AGAIN;
     }
     const { key, order } = press.data;
-    const [visitor, before] = await Promise.all([
-        readCartOfVisitor(),
-        readOrder(order),
-    ]);
+    const visitor = await readCartOfVisitor();
     const answer = await reopenCart(order, {
         cartId: visitor?.id ?? null,
         key,
@@ -111,10 +106,7 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
         return LOOK_AGAIN;
     }
     await keepCart(answer.cartId, answer.cart);
-    return afterReopening(
-        answer.cart,
-        isProblem(before) ? 0 : before.amounts.pointsSpent,
-    );
+    return { after: AfterPress.ToCart };
 }
 
 export async function submitCancel(sent: OrderPress): Promise<PressAnswer> {
@@ -139,28 +131,34 @@ export async function submitWithdrawal(
     return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
 }
 
-function newPress(order: AskedOrder): OrderPress {
-    return { key: crypto.randomUUID(), order };
+function newPress(sent: FormData): OrderPress {
+    return {
+        key: crypto.randomUUID(),
+        order: {
+            key: String(sent.get('key') ?? '') || null,
+            number: String(sent.get('number') ?? ''),
+        },
+    };
 }
 
 export async function changeWithoutScripts(
-    order: AskedOrder,
     _before: PressAnswer | null,
+    sent: FormData,
 ): Promise<PressAnswer> {
-    const answer = await submitChange(newPress(order));
+    const answer = await submitChange(newPress(sent));
     return answer.after === AfterPress.ToCart ? redirect('/cart/') : answer;
 }
 
 export async function cancelWithoutScripts(
-    order: AskedOrder,
     _before: PressAnswer | null,
+    sent: FormData,
 ): Promise<PressAnswer> {
-    return submitCancel(newPress(order));
+    return submitCancel(newPress(sent));
 }
 
 export async function withdrawWithoutScripts(
-    order: AskedOrder,
     _before: PressAnswer | null,
+    sent: FormData,
 ): Promise<PressAnswer> {
-    return submitWithdrawal(newPress(order));
+    return submitWithdrawal(newPress(sent));
 }

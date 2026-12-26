@@ -5,6 +5,7 @@ import { expect, ownName, test } from './content-test.ts';
 
 const COLLECTIONS = [
     'articles',
+    'earlier-photos',
     'logos',
     'media',
     'menu-designs',
@@ -109,7 +110,7 @@ test('the owner reads every list', async ({ content }) => {
 test('nobody adds or changes a person or an unknown address', async ({
     content,
 }) => {
-    for (const slug of ['users', 'unknown-addresses']) {
+    for (const slug of ['earlier-photos', 'users', 'unknown-addresses']) {
         expect((await content.ask('POST', `/${slug}`, {})).status()).toBe(403);
         expect((await content.ask('PATCH', `/${slug}/1`, {})).status()).toBe(
             403,

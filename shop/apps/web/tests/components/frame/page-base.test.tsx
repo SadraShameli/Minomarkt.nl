@@ -17,13 +17,13 @@ const EMPTY = {
 
 vi.mock('~/app/globals.css', () => ({}));
 
-async function renderPage(slots: object): Promise<string> {
+async function renderPage(slots: object, nonce?: string): Promise<string> {
     vi.doMock('~/app/(site)/slots', () => ({
         SLOTS: { ...EMPTY, ...slots },
     }));
     const { PageBase } = await import('~/components/frame/page-base');
     return renderToStaticMarkup(
-        <PageBase>
+        <PageBase nonce={nonce}>
             <script src="/later.js" />
             <main>Pizza</main>
         </PageBase>,
@@ -63,6 +63,21 @@ describe('PageBase', () => {
         expect(page.indexOf('id="early"')).toBeLessThan(
             page.indexOf('</head>'),
         );
+    });
+
+    it('gives its scripts the nonce of the checkout, and none elsewhere', async () => {
+        const Early = ({ nonce }: { nonce?: string }) => (
+            <script id="early" nonce={nonce} />
+        );
+        const inCheckout = await renderPage({ early: Early }, 'invented');
+        const [head = ''] = inCheckout.split('</head>');
+        const scripts = head.match(/<script[^>]*>/g) ?? [];
+        expect(scripts).toHaveLength(2);
+        for (const script of scripts) {
+            expect(script).toContain('nonce="invented"');
+        }
+        vi.resetModules();
+        expect(await renderPage({ early: Early })).not.toContain('nonce');
     });
 
     it('puts the providers around the page and its extra pieces', async () => {
