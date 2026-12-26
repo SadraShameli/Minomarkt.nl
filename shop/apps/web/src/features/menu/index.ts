@@ -6,6 +6,17 @@ export {
     preorderTitle,
     SoldOutBadge,
 } from './availability-badge';
+export { categoryRows } from './catalogue/category-rows';
+export {
+    dishCountText,
+    dishesInOrder,
+    listedDishes,
+} from './catalogue/filter-dishes';
+export {
+    addressOfSelection,
+    EVERYTHING,
+    inCategories,
+} from './catalogue/selection';
 export { DishCard } from './dish-card';
 export { DishCount } from './dish-count';
 export { DishLabels, LabelPlace, PhotoLabels } from './dish-labels';
@@ -15,6 +26,7 @@ export {
     amountText,
     depositText,
     DishPrice,
+    type PricedDish,
     PriceLook,
     priceNow,
 } from './dish-price';
