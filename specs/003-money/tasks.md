@@ -347,7 +347,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T008, T011, T013, T017, T023, T034, T055
   - **Done when**: each step can run again after a crash without a second row, mail or event; the place of an order that was paid after 3 minutes is still taken after an hour; ledger = paid - back + open in a test for every path of the plan
 
-- [ ] **P02-T039** (B) Placing an order
+- [x] **P02-T039** (B) Placing an order
   - **Files**: `medusa/workflows/place/place-order.ts`, `place/check-before-order.ts`, `place/payment-session.ts`, `place/finish-order.ts`, `medusa/jobs/repair-orders.ts`, `medusa/workflows/place/place-order.test.ts`
   - **Lines**: FR-008, FR-024, FR-025, Paying, Order limits
   - **Rules**: M4, M5, M9, M12, M14, M17
