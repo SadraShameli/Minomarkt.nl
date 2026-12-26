@@ -1,18 +1,22 @@
 # Check H: menu designs, page blocks, fields and other customer lines
 
-Lines 664 to 737 of [coverage.md](../coverage.md). Checked by reading: every field of `src/ThirdParty/ACF` and of WooCommerce next to the screen where the owner fills it in, and from there to the place on the site that shows it. Nothing was run, and nothing was seen in a browser. Not judged: whether every look is the same to the pixel.
+Lines 664 to 737 of [coverage.md](../coverage.md). Checked by reading: every field of `src/ThirdParty/ACF` and of WooCommerce next to the screen where the owner fills it in, and from there to the place on the site that shows it. Nothing was run, and nothing was seen in a browser; only the public pages of the live shop were read, for three fields. Not judged: whether every look is the same to the pixel.
 
-**Open: 3 lines, 3 fields. Repaired: 2.** The line "Coupon" is partly my own work and needs another reader.
+**Open lines: none. Repaired: 2. Different on purpose: 3 fields.** The line "Coupon" is partly my own work and needs another reader.
 
 Without another folder, files are under `shop/apps/web/src/`. `M/` is `shop/apps/medusa/src/`.
 
-## Open
+## Fields that today's shop does not use
 
-| Line | Field of today | What is missing |
+Three fields of today's code are on no screen in the new shop. The public pages of the live shop, read on 26 December 2026, use none of them. Each has a line in [differences.md](../differences.md), "You, the owner".
+
+| Line | Field of today | On the live site |
 | --- | --- | --- |
-| Dish | WooCommerce's "Beoordelingen inschakelen" per dish. `ProductReviewsContext` closes the form when it is off, and `ReviewableProducts` leaves the dish out of a review request | No field in `dish_details`, on no screen, and nothing asks for it. Needs a column (lead), a switch in the widget "Tonen", and a check in the review form, its address and `review-requests/review-links.ts`. First look at the live shop: when it is on for every dish, a line in differences.md is enough |
-| Dish (tags such as "Pittig") | The description of a product tag. `ProductArchiveContext` shows it on the page of the tag, and makes a sentence itself only when it is empty | Medusa's tag has no text, and `features/menu/catalogue/term-texts.ts` always uses the sentence. Needs a text in the tag's `metadata` with a widget, or a line in differences.md when no live tag has a text |
-| Choices of a dish, Choice group | "Toeslag (€)" and "Toeslag override" may be below zero today: neither field has a lowest value, and `OptionGroupRegistry` uses the number as it is | `Cents` refuses an amount below zero, in the form and in the shape. Not in differences.md. Look whether the live shop has one. If so, the money rules have to say what it does; if not, a line in differences.md |
+| Dish | WooCommerce's "Beoordelingen inschakelen" per dish | The review form is on all 115 dish pages. Packages have no reviews in today's code |
+| Dish (tags such as "Pittig") | The description of a product tag | One tag page, with exactly the sentence that the shop makes itself |
+| Choices of a dish, Choice group | A surcharge below zero | 2,134 choices on 100 pages, from 0.00 to 10.00 euro, none below zero |
+
+Public pages do not show dishes that are drafts or hidden, choices that are off or sold out, and tags without a dish. The data move must stop at a surcharge below zero, a dish with reviews off or a tag with a text.
 
 ## Menu designs
 
@@ -63,9 +67,9 @@ Fields stand in `blocks/<name>/config.ts`. A field that a known page does not us
 
 | Line | Main file | Result | Seen |
 | --- | --- | --- | --- |
-| Dish | `M/admin/widgets/dish-*.tsx`, `features/dish/page/dish-page.tsx` | open | Two fields, see above. All others are on a screen and used. Name, texts, address, categories, tags and weight are Medusa's own sections, which `M/api/rules/catalogue.ts` leaves visible |
-| Choices of a dish | `M/admin/components/catalogue/choice-answers.tsx` | open | Only the surcharge below zero |
-| Choice group | `M/admin/components/catalogue/choice-group-form.tsx`, `choice-form.tsx` | open | Only the surcharge below zero. The condition is chosen instead of typed |
+| Dish | `M/admin/widgets/dish-*.tsx`, `features/dish/page/dish-page.tsx` | different on purpose | Two fields: differences.md, "You, the owner". All others are on a screen and used. Name, texts, address, categories, tags and weight are Medusa's own sections, which `M/api/rules/catalogue.ts` leaves visible |
+| Choices of a dish | `M/admin/components/catalogue/choice-answers.tsx` | different on purpose | Only the surcharge below zero: differences.md, "You, the owner" |
+| Choice group | `M/admin/components/catalogue/choice-group-form.tsx`, `choice-form.tsx` | different on purpose | Only the surcharge below zero: differences.md, "You, the owner". The condition is chosen instead of typed |
 | Package | `M/admin/components/catalogue/package-form.tsx`, `features/dish/page/package-page.tsx` | built | The subtitle is used in search and for Google |
 | Coupon | `M/admin/components/coupons/form.tsx` | built | Every field of the line. **Partly my own work: let someone else look** |
 | Category | `M/admin/widgets/category-details.tsx` | built | Kind, three hidden places, short name and place on the home page, photo |
