@@ -61,4 +61,7 @@ Every example is invented.
 
 ## What it does not see
 
-Texts inside pictures, PDF, Word and Excel files, messages of commits, and names of branches. Excel files are refused by their name.
+- Texts inside pictures, also SVG files, and inside PDF, Word and Excel files. Excel files are refused by their name.
+- `gitleaks.toml` itself, `node_modules`, and the other paths in gitleaks' own list of exceptions.
+- Messages of commits and names of branches.
+- An internet address in the same line as a drawing, and phone numbers written with a loose digit.
