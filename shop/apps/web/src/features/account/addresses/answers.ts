@@ -22,5 +22,9 @@ export type AddressAnswer =
           >;
       };
 
+export const ADDRESS_REMOVED = 'Adres verwijderd.';
+export const ADDRESS_SAVED = 'Adres opgeslagen.';
+export const DEFAULT_CHANGED = 'Standaardadres bijgewerkt.';
+
 export const OTHER_CUSTOMER =
     'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.';

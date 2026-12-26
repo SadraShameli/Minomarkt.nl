@@ -8,14 +8,18 @@ import { useTransition } from 'react';
 
 import { GoogleColors } from '~/components/icons/brands';
 import { MessageType, showMessage } from '~/components/messages';
+import { NativeForm } from '~/components/page/native-form';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
+import { cn } from '~/lib/utils';
 
 import { AccountPart, PartTitle } from '../account-part';
 import { submitGoogleStart } from '../google/actions';
 import { submitGoogleEnd } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
+import { GOOGLE_DISCONNECTED } from './saved-text';
+import { googleEndWithoutScripts } from './without-scripts';
 
 export function GoogleConnection({
     customerId,
@@ -49,7 +53,7 @@ export function GoogleConnection({
         } else {
             showMessage({
                 kind: MessageType.Success,
-                text: 'Google-account ontkoppeld.',
+                text: GOOGLE_DISCONNECTED,
             });
             router.refresh();
         }
@@ -70,24 +74,32 @@ export function GoogleConnection({
                             : 'Nog niet gekoppeld aan je account.'}
                     </p>
                 </div>
-                <Button
-                    aria-disabled={isBusy}
-                    aria-label={
-                        isConnected
-                            ? 'Google-account ontkoppelen'
-                            : 'Google-account koppelen'
-                    }
-                    className="ml-auto max-desktop:px-4 max-desktop:text-[15px]"
-                    onClick={() => {
+                <NativeForm
+                    action={googleEndWithoutScripts.bind(null, customerId)}
+                    onSend={() => {
                         if (!isBusy) {
                             startWork(isConnected ? disconnect : connect);
                         }
                     }}
-                    size="sm"
-                    variant="secondary"
                 >
-                    {isConnected ? 'Ontkoppelen' : 'Koppelen'}
-                </Button>
+                    <Button
+                        aria-disabled={isBusy}
+                        aria-label={
+                            isConnected
+                                ? 'Google-account ontkoppelen'
+                                : 'Google-account koppelen'
+                        }
+                        className={cn(
+                            'ml-auto max-desktop:px-4 max-desktop:text-[15px]',
+                            !isConnected && 'noscript:hidden',
+                        )}
+                        size="sm"
+                        type="submit"
+                        variant="secondary"
+                    >
+                        {isConnected ? 'Ontkoppelen' : 'Koppelen'}
+                    </Button>
+                </NativeForm>
             </div>
         </AccountPart>
     );
