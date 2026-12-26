@@ -24,6 +24,7 @@ import {
     addColumns,
     isWithoutAmounts,
     oppositeRows,
+    subtractColumns,
     subtractRows,
     sumColumns,
 } from './columns.ts';
@@ -214,32 +215,48 @@ function addRefunded(
     return [...kept, ...onlyRefunded];
 }
 
+function isNothingLeft(line: ChangedLine): boolean {
+    return (
+        line.pieces === line.refundedPieces &&
+        isWithoutAmounts(subtractColumns(line, line.refunded))
+    );
+}
+
 function refundedSavings({
     lines,
     packages,
 }: ChangeInput): Amounts['packages'] {
-    const ofCopy = packages.map(({ key, savingCents }) =>
-        Math.min(
-            savingCents,
-            sum(
-                lines
-                    .filter(({ packageKey }) => packageKey === key)
-                    .map(({ refunded }) => refunded.packageCents),
-            ),
-        ),
-    );
+    const goods = lines.filter(({ part }) => part === AmountPart.Goods);
     const refundedCents = sumColumns(
-        lines.map(({ refunded }) => refunded),
+        goods.map(({ refunded }) => refunded),
     ).packageCents;
+    const copies = packages.map(({ key, savingCents }) => {
+        const ofCopy = goods.filter(({ packageKey }) => packageKey === key);
+        const onOwnLines = sumColumns(ofCopy.map(({ refunded }) => refunded));
+        const isGone = ofCopy.every(isNothingLeft);
+        return {
+            goneCents: isGone ? savingCents : 0,
+            ownCents: isGone
+                ? 0
+                : Math.min(savingCents, onOwnLines.packageCents),
+        };
+    });
+
+    const gone = copies.map(({ goneCents }) => goneCents);
+    const ofGone = divideAmount(Math.min(refundedCents, sum(gone)), gone);
+    const restCents = refundedCents - sum(ofGone);
+    const own = copies.map(({ ownCents }) => ownCents);
+    const ofOwn = sum(own) <= restCents ? own : divideAmount(restCents, own);
     const outside = divideAmount(
-        refundedCents - sum(ofCopy),
+        restCents - sum(ofOwn),
         packages.map(
-            ({ savingCents }, index) => savingCents - at(ofCopy, index),
+            ({ savingCents }, index) =>
+                savingCents - at(ofGone, index) - at(ofOwn, index),
         ),
     );
     return packages.map(({ key }, index) => ({
         key,
-        savingCents: at(ofCopy, index) + at(outside, index),
+        savingCents: at(ofGone, index) + at(ofOwn, index) + at(outside, index),
     }));
 }
 
