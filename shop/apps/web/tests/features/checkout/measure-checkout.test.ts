@@ -49,14 +49,7 @@ describe('events of the checkout', () => {
     });
 
     it('tells nothing for an order that was placed', () => {
-        measureAnswer({
-            placed: {
-                address: '/afrekenen/order-received/1/',
-                number: '1',
-                orderId: 'order_1',
-                payAddress: null,
-            },
-        });
+        measureAnswer({ next: '/afrekenen/order-received/1/' });
         measureRefusal({
             code: ProblemCode.CartAlreadyOrdered,
             values: { address: '/afrekenen/order-received/1/' },

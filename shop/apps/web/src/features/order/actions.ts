@@ -21,7 +21,7 @@ import {
 
 import { AskedOrder, privateAddress } from './order-address';
 import { isShown, readShownOrder, type ShownOrder } from './order-shown';
-import { trustedPayAddress } from './pay/pay-address';
+import { whereToPay } from './pay/pay-address';
 import {
     afterRefusal,
     afterReopening,
@@ -85,12 +85,7 @@ export async function submitPayment(
             ? { next: privateAddress(order) }
             : { problem };
     }
-    const { payAddress } = answer;
-    return {
-        next:
-            (payAddress && trustedPayAddress(payAddress)) ||
-            privateAddress(order),
-    };
+    return { next: whereToPay(answer) };
 }
 
 export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
