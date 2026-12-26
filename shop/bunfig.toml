@@ -2,3 +2,8 @@
 linker = "isolated"
 publicHoistPattern = ["@medusajs/*"]
 exact = true
+
+[fmt]
+printWidth = 80
+singleQuote = true
+tabWidth = 4

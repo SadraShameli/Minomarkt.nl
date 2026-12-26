@@ -52,7 +52,7 @@ Input for `/speckit-plan`. "Decided" was chosen by the owner. "Proposed" was rec
 | Dates | `date-fns` with `@date-fns/tz` | Keeps the shop's own time zone |
 | Money and VAT sums | Medusa's own totals and tax lines, with discounts per line and VAT per rate saved in whole cents | Medusa does not round discounts to whole cents (issue 17630). Rules M8 to M10 in [money-rules.md](money-rules.md) |
 | Settings to start | `@t3-oss/env-nextjs` | 4,029 stars, 16 million downloads a month |
-| Checks, run once at the end | Vitest, Playwright with axe, k6, ESLint, Prettier, Stylelint, Knip | As in the other projects; Medusa's own test kit needs Jest, which did not start on Bun |
+| Checks, run once at the end | Vitest, Playwright with axe, k6, `bun check`, `bun lint`, `bun fmt`, Stylelint, Knip | As in sadra.nl; Medusa's own test kit needs Jest, which did not start on Bun |
 | Stays | Algolia, Brevo, Mollie, Bird, Postcode.eu, Sentry, Tag Manager and GA4, Microsoft Clarity (through Tag Manager, after a yes to statistics, C31), Google customer reviews (own small script, only after a yes to marketing), Google APIs, print connector | Work today |
 
 Left out: Payload's ecommerce plugin (beta, only Stripe listed, no refund code found), `@openprim/commerce-orders` (days old, 3 stars; refused by the owner), an own order system, Better Auth, Vendure (8,668 stars), EverShop (10,604 stars, 11,438 downloads a month), Sanity, Redux, Zustand, Three.js, Lenis and next-intl.

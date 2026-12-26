@@ -8,7 +8,7 @@
 shop/
 ├── CLAUDE.md, README.md, package.json, bunfig.toml, bun.lock, turbo.json, tsconfig.json
 ├── .gitignore, .dockerignore, .env.example
-├── vitest.config.ts, eslint.config.ts, prettier.config.ts, stylelint.config.ts, knip.config.ts
+├── vitest.config.ts, stylelint.config.ts, knip.config.ts, lint/ with our own rules for bun lint
 ├── apps/medusa/      package.json, tsconfig.json, medusa-config.ts, src/environment.ts,
 │                     src/api/internal/state/route.ts, src/jobs/worker-state.ts
 ├── apps/web/         package.json, tsconfig.json, next.config.ts, src/environment.ts, src/proxy.ts,
@@ -64,7 +64,9 @@ No shadcn and no Payload screen is in this part.
 | Asking a service only whether a key works (Telegram, Brevo, Algolia, Lettermint, Bird, Postcode.eu) | Nothing | Allowed: it reads and changes nothing | On |
 | Signing in at Google: connecting the shop's Google account, and customers' sign-in | Nothing | Allowed: Google only gives a permission. No menu, dish or figure goes out | On |
 
-The last two rows are there because the owner and staff prepare the new shop before the switch, while it still runs in `test` ([switch-plan.md](../001-nextjs-shop/switch-plan.md#before-the-evening)). They have own names, `key-check` and `google-sign-in`, so no other call can use them. The addresses of staff stand in `TEST_RECEIVERS`, so invitations and password links reach them.
+| Looking up an address at Postcode.eu, and error reports to Sentry | Nothing | Allowed | On |
+
+The two rows with keys and signing in are there because the owner and staff prepare the new shop before the switch, while it still runs in `test` ([switch-plan.md](../001-nextjs-shop/switch-plan.md#before-the-evening)). They have own names, `key-check` and `google-sign-in`, so no other call can use them. The addresses of staff stand in `TEST_RECEIVERS`, so invitations and password links reach them.
 
 **A live key in the mode `test`** may be stored, but never used: `mayLeave("mollie")` looks at the key and refuses one that starts with `live_`. The move needs this, because the old shop's key moves before the mode changes.
 

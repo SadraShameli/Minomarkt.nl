@@ -24,7 +24,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-073
   - Waits for: P29-T002
   - Done when: a second run finds nothing that is not a named exception
-- [ ] **P29-T004** [P] Check that work on the new shop deploys nothing.
+- [x] **P29-T004** [P] Check that work on the new shop deploys nothing.
   - Files: `infra/running.md` (section "The current shop")
   - Holds: read `deploy-theme.yml`: it ignores `shop/**`, `specs/**`, `.github/**` and hides `/shop/` and `/specs/` from the server; the rule that no other new root file may be made; what a mixed merge does
   - Lines: FR-082
@@ -138,7 +138,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days
   - Waits for: P29-T018, P29-T019, P04-T010, P06-T022, P17-T015, P18-T006
   - Done when: every table with personal data in data-model.md is in one step, or is named with the reason why it stays
-- [ ] **P29-T021** [P] Write the list of services and the two legal texts.
+- [x] **P29-T021** [P] Write the list of services and the two legal texts.
   - Files: `infra/legal/{services.ts,privacybeleid.html,cookiebeleid.html}`
   - Holds: the privacy text and the cookie text, both in "je". The cookie notice and the cookie list are P26's. From the current texts in `deployment/legal`, brought to the new shop: Mollie, Lettermint, Brevo, Bird, Telegram, Google with each of its services, Microsoft, Algolia, Sentry, Postcode.eu, the hosting and the second server; for each the data, purpose, period, country and link; the periods of C20; right to see, change and erase; the saved allergens with their consent, also the ones that moved and are asked once; Dutch with "je". Services that stop are out: WPMU DEV and the hosting of the old shop
   - Lines: FR-072, FR-071

@@ -1,25 +1,25 @@
 {
-  "name": "@minomarkt/emails",
-  "private": true,
-  "type": "module",
-  "exports": {
-    ".": "./src/index.ts"
-  },
-  "dependencies": {
-    "@date-fns/tz": "1.5.0",
-    "@minomarkt/money": "workspace:*",
-    "@minomarkt/shared": "workspace:*",
-    "@minomarkt/theme": "workspace:*",
-    "date-fns": "4.4.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "react-email": "6.11.23",
-    "zod": "4.6.7"
-  },
-  "devDependencies": {
-    "@types/bun": "1.5.0",
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
-    "typescript": "6.0.3"
-  }
+    "name": "@minomarkt/emails",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "dependencies": {
+        "@date-fns/tz": "catalog:",
+        "@minomarkt/money": "workspace:*",
+        "@minomarkt/shared": "workspace:*",
+        "@minomarkt/theme": "workspace:*",
+        "date-fns": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "react-email": "6.11.23",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@types/bun": "catalog:",
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:",
+        "typescript": "catalog:"
+    }
 }

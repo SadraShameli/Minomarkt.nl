@@ -1,23 +1,32 @@
 {
-  "$schema": "https://turbo.build/schema.json",
-  "envMode": "loose",
-  "ui": "stream",
-  "tasks": {
-    "build": {
-      "dependsOn": ["make-files", "^make-files"],
-      "outputs": [".medusa/server/**", ".next/**", "!.next/cache/**"]
-    },
-    "dev": {
-      "cache": false,
-      "persistent": true
-    },
-    "make-files": {
-      "cache": false,
-      "dependsOn": ["^make-files"]
-    },
-    "start": {
-      "cache": false,
-      "persistent": true
+    "$schema": "https://turbo.build/schema.json",
+    "envMode": "loose",
+    "ui": "stream",
+    "tasks": {
+        "build": {
+            "dependsOn": [
+                "make-files",
+                "^make-files"
+            ],
+            "outputs": [
+                ".medusa/server/**",
+                ".next/**",
+                "!.next/cache/**"
+            ]
+        },
+        "dev": {
+            "cache": false,
+            "persistent": true
+        },
+        "make-files": {
+            "cache": false,
+            "dependsOn": [
+                "^make-files"
+            ]
+        },
+        "start": {
+            "cache": false,
+            "persistent": true
+        }
     }
-  }
 }

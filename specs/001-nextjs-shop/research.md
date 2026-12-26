@@ -215,8 +215,6 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [date-fns](https://www.npmjs.com/package/date-fns) | 4.4.0, 2026-05-29 | 2014 | MIT | 36,673 | 535,596,663 |
 | [@date-fns/tz](https://www.npmjs.com/package/@date-fns/tz) | 1.5.0, 2026-05-21 | 2024 | MIT | 36,673 | 201,013,748 |
 | [embla-carousel-react](https://www.npmjs.com/package/embla-carousel-react) | 8.6.0, 2025-04-04 | 2019 | MIT | 8,694 | 121,508,125 |
-| [eslint](https://www.npmjs.com/package/eslint) | 10.17.0, 2026-12-11 | 2013 | MIT | 27,816 | 938,116,146 |
-| [eslint-plugin-react-hooks](https://www.npmjs.com/package/eslint-plugin-react-hooks) | 7.1.1, 2026-04-17 | 2018 | MIT | 251,633 | 522,275,716 |
 | [feed](https://www.npmjs.com/package/feed) | 6.0.0, 2026-07-05 | 2013 | MIT | 1,417 | 10,317,740 |
 | [fflate](https://www.npmjs.com/package/fflate) | 0.8.4, 2026-12-07 | 2020 | MIT | 3,153 | 773,925,882 |
 | [@getbrevo/brevo](https://www.npmjs.com/package/@getbrevo/brevo) | 6.5.0, 2026-12-21 | 2023 | MIT | 123 | 1,546,504 |
@@ -229,7 +227,6 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [graphql](https://www.npmjs.com/package/graphql) | 16.12.0, 2025-11-01, for Payload; 17.1.0 is newest, 2026-11-04 | 2015 | MIT | 20,383 | 321,678,464 |
 | [iconv-lite](https://www.npmjs.com/package/iconv-lite) | 0.7.3, 2026-07-03 | 2011 | MIT | 3,189 | 1,992,220,153 |
 | [input-otp](https://www.npmjs.com/package/input-otp) | 1.5.0, 2026-08-18 | 2024 | MIT | 3,409 | 125,042,733 |
-| [jsdom](https://www.npmjs.com/package/jsdom) | 31.3.0, 2026-12-13 | 2011 | MIT | 21,787 | 736,763,824 |
 | [json-2-csv](https://www.npmjs.com/package/json-2-csv) | 5.7.4, 2026-12-22 | 2014 | MIT | 458 | 9,980,395 |
 | [knip](https://www.npmjs.com/package/knip) | 6.58.0, 2026-12-23 | 2022 | ISC | 12,909 | 157,129,588 |
 | [lettermint](https://www.npmjs.com/package/lettermint) | 3.4.0, 2026-12-02 | 2025 | MIT | 12 | 197,906 |
@@ -260,7 +257,6 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [@payloadcms/ui](https://www.npmjs.com/package/@payloadcms/ui) | 3.97.0, 2026-12-16 | 2024 | MIT | 46,395 | 6,331,712 |
 | [@playwright/test](https://www.npmjs.com/package/@playwright/test) | 1.66.1, 2026-12-17 | 2020 | Apache-2.0 | 103,490 | 594,106,604 |
 | [postcss](https://www.npmjs.com/package/postcss) | 8.5.35, 2026-12-11 | 2013 | MIT | 29,013 | 1,962,276,866 |
-| [prettier](https://www.npmjs.com/package/prettier) | 3.10.3, 2026-12-14 | 2017 | MIT | 52,858 | 855,448,759 |
 | [puppeteer-core](https://www.npmjs.com/package/puppeteer-core) | 26.3.0, 2026-12-17 | 2018 | Apache-2.0 | 96,008 | 154,708,000 |
 | [qrcode](https://www.npmjs.com/package/qrcode) | 1.5.4, 2024-08-05 | 2010 | MIT | 8,197 | 191,055,975 |
 | [rate-limiter-flexible](https://www.npmjs.com/package/rate-limiter-flexible) | 11.9.0, 2026-12-20 | 2018 | ISC | 3,614 | 22,823,166 |
@@ -293,11 +289,15 @@ Every chosen package, read from the npm registry, npm's download figures for the
 | [@types/react](https://www.npmjs.com/package/@types/react) | 19.3.4, 2026-12-14 | 2016 | MIT | 51,546 | 1,125,321,419 |
 | [@types/react-dom](https://www.npmjs.com/package/@types/react-dom) | 19.3.0, 2026-09-09 | 2016 | MIT | 51,546 | 942,366,362 |
 | [typescript](https://www.npmjs.com/package/typescript) | 6.0.3 chosen, 2026-04-16; 7.1.2 is newest, 2026-12-17 | 2012 | Apache-2.0 | 112,202 | 2,028,191,356 |
-| [typescript-eslint](https://www.npmjs.com/package/typescript-eslint) | 8.77.0, 2026-12-21 | 2019 | MIT | 16,515 | 536,280,252 |
 | [vanilla-cookieconsent](https://www.npmjs.com/package/vanilla-cookieconsent) | 3.3.1, 2026-12-05 | 2021 | MIT | 5,828 | 3,437,122 |
 | [@vis.gl/react-google-maps](https://www.npmjs.com/package/@vis.gl/react-google-maps) | 1.10.2, 2026-10-30 | 2023 | MIT | 1,968 | 12,852,636 |
 | [vitest](https://www.npmjs.com/package/vitest) | 5.1.2, 2026-11-25 | 2021 | MIT | 17,686 | 870,587,416 |
 | [zod](https://www.npmjs.com/package/zod) | 4.6.7, 2026-10-12 | 2020 | MIT | 44,714 | 2,046,689,930 |
+| [happy-dom](https://www.npmjs.com/package/happy-dom) | 21.0.4, 2026-10-20 | 2019 | MIT | 4,817 | 175,844,414 |
+| [@hookform/resolvers](https://www.npmjs.com/package/@hookform/resolvers) | 7.0.24 for the site, 6.0.0 for the dashboard, as Medusa has it | 2020 | MIT | 2,271 | 237,024,659 |
+| [server-only](https://www.npmjs.com/package/server-only) | 0.0.1, 2022-09-03 | 2022 | MIT | From the makers of React | 154,485,713 |
+| [babel-plugin-react-compiler](https://www.npmjs.com/package/babel-plugin-react-compiler) | 1.0.0, 2025-10-07 | 2024 | MIT | Part of React | 139,038,363 |
+| [@types/qrcode](https://www.npmjs.com/package/@types/qrcode) | 1.5.6, 2025-10-24 | 2016 | MIT | 51,546 | 123,824,796 |
 
 Services and programs: pgBackRest (4,565 stars, MIT), restic (38,229, BSD-2-Clause), Uptime Kuma (95,942, MIT), gitleaks (32,154, MIT), k6 (32,624, AGPL), PostgreSQL 18, Redis 8, Dokploy.
 
@@ -306,7 +306,7 @@ What the added packages are for:
 | Package | For |
 | --- | --- |
 | `@axe-core/playwright` | The WCAG check in the browser tests; the axe rules themselves have 8,083 stars |
-| `@testing-library/react`, `jsdom` | Tests of parts of a screen (`.test.tsx`) in Vitest, which P28 and other parts write |
+| `@testing-library/react`, `@testing-library/dom`, `happy-dom` | Tests of parts of a screen (`.test.tsx`) in Vitest, which P28 and other parts write |
 | `@medusajs/ui`, `@medusajs/admin-sdk`, `@medusajs/dashboard`, `@medusajs/core-flows` | Own pages, widgets and workflows inside Medusa |
 | Payload's `next`, `ui`, `db-postgres`, `richtext-lexical`, `translations`, `live-preview-react` | Payload inside the site, in Dutch, with previews |
 | `sharp`, `svgo` | Payload needs sharp to rewrite photos; svgo cleans a drawing, because Payload only refuses a dangerous one |
@@ -316,10 +316,15 @@ What the added packages are for:
 | `redis` | The counter of attempts. Medusa's framework asks for `^6.3.0`, so the app takes the same one |
 | `@napi-rs/keyring`, `iconv-lite` | The print connector, which moves unchanged |
 | `class-variance-authority`, `cn`, `cmdk`, `input-otp`, `react-resizable-panels`, `tw-animate-css` | Come along with the shadcn parts that P05 installs, read from shadcn's own list for the style `base-nova` |
-| `eslint-plugin-react-hooks`, `typescript-eslint`, `postcss`, `@tailwindcss/postcss`, `@types/bun` | Checks and building |
+| `postcss`, `@tailwindcss/postcss`, `@types/bun`, `@types/qrcode` | Checks and building |
+| `@hookform/resolvers` | Lets react-hook-form check a form with our zod schemas |
+| `server-only` | Stops the build when code of the server would reach the browser |
+| `babel-plugin-react-compiler` | Next.js' setting `reactCompiler`, as in sadra.nl: React remembers results by itself |
 
 - **Part of `@medusajs/medusa` itself**, so not listed apart: its modules for customers, notifications, analytics, search, locks, events and workflows on Redis, with `@medusajs/notification-local` and the PostgreSQL provider for search.
-- **TypeScript stays at 6.0.3.** Version 7.1.2 is newest, but `typescript-eslint` 8.77.0 asks for a version below 6.1.0.
+- **TypeScript stays at 6.0.3**, because `medusa build` and Medusa's loader use its programming interface, which 7 no longer has in the same form. Type checking itself is done by `bun check`.
+- **Bun checks and formats** (`bun check`, `bun lint`, `bun fmt`), as in sadra.nl since December 2026. So ESLint, Prettier and `typescript-eslint` are not installed. Own rules are a small plugin in `lint/`, which `bunfig.toml` loads. Stylelint and Knip stay: Bun has neither.
+- **One version per package**: a version that two or more packages use stands once, in the `catalog` of the root `package.json`, as in TradingBot.
 - **recharts:** shadcn's `chart` asks for 3.8.0. We pin 3.11.3 for the site and the dashboard, so there is one version. Its look is checked when the page with all parts is opened.
 - **GraphQL:** Payload asks for 16. Version 17 comes with Medusa's side; `isolated` keeps them apart.
 - `sonner`, `next-themes`, `vaul` and `@shadcn/react` are not added: none of the parts that P05 installs brings them.

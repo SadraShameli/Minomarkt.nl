@@ -29,7 +29,7 @@ Only after every line of the whole project is written, refactored and merged, an
 | 1 | Release image, built once | It starts and becomes healthy. This image goes live |
 | 2 | Money checks 1 to 8 of [technical-direction.md](technical-direction.md), in Mollie's test mode | All as described there |
 | 3 | The 112 example carts (SC-002) | Every amount equals the current shop to the cent, except the two that the owner approved in writing: carts 84 and 85 |
-| 4 | Types, ESLint, Stylelint, Prettier, Knip | No finding |
+| 4 | Bun's own type check, lint and format, Stylelint, Knip | No finding |
 | 5 | Unit tests, and tests of modules and workflows against a started Medusa with an empty database, all with Vitest | All green |
 | 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit. If WebKit does not start on Bun: the same flows by hand in Safari on an iPhone and a Mac | All green, or every flow walked through and written down |
 | 7 | 50 people ordering at once (SC-006) | No lost or double order, no overbooked time, no server error |
@@ -49,7 +49,7 @@ The round is split over at most 20 agents side by side. The money checks start f
 | --- | --- | --- |
 | First | 1 | 1: the image, then everything else uses it |
 | At once after it | 4 | 2 and 3: money checks 1 and 2, 3 and 4, 5 and 6, 7 and 8 with the example carts. Each with its own database and its own test payments |
-| Next to them | 3 | 4: types; ESLint with Stylelint and Prettier; Knip |
+| Next to them | 3 | 4: types; lint with format and Stylelint; Knip |
 | Next to them | 4 | 5: unit tests, and the tests against a started Medusa in three groups |
 | Next to them | 6 | 6 and 9: browser tests by part, with the check for WCAG in each |
 | Next to them | 2 | 10, 11, 12 and 14 |

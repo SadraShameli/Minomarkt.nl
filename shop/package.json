@@ -1,49 +1,71 @@
 {
-  "name": "@minomarkt/shop",
-  "private": true,
-  "type": "module",
-  "packageManager": "bun@1.5.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "scripts": {
-    "final-round": "bun infra/final-round/run.ts",
-    "local": "bun infra/local/start.ts",
-    "local:empty": "bun infra/local/start.ts --empty",
-    "mails": "bun infra/local/mails/server.ts",
-    "make-files": "bun --bun turbo run make-files",
-    "print:connector": "bun packages/connector/src/print-connector/main.ts",
-    "print:pair": "bun packages/connector/src/print-connector/main.ts --pair",
-    "printer": "bun infra/local/printer/server.ts",
-    "shop": "cd apps/medusa && bun --bun medusa exec ./src/scripts/shop.ts"
-  },
-  "devDependencies": {
-    "@axe-core/playwright": "4.14.1",
-    "@minomarkt/emails": "workspace:*",
-    "@minomarkt/money": "workspace:*",
-    "@minomarkt/shared": "workspace:*",
-    "@mollie/api-client": "4.7.0",
-    "@playwright/test": "1.66.1",
-    "@testing-library/react": "16.3.3",
-    "@types/bun": "1.5.0",
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
-    "eslint": "10.17.0",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "jsdom": "31.3.0",
-    "knip": "6.58.0",
-    "prettier": "3.10.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "stylelint": "18.3.0",
-    "turbo": "2.11.17",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0",
-    "vitest": "5.1.2",
-    "zod": "4.6.7"
-  },
-  "trustedDependencies": [
-    "esbuild"
-  ]
+    "name": "@minomarkt/shop",
+    "private": true,
+    "type": "module",
+    "packageManager": "bun@1.5.0",
+    "workspaces": {
+        "packages": [
+            "apps/*",
+            "packages/*"
+        ],
+        "catalog": {
+            "@date-fns/tz": "1.5.0",
+            "@mollie/api-client": "4.7.0",
+            "@sentry/bun": "11.29.0",
+            "@tailwindcss/postcss": "4.3.5",
+            "@types/bun": "1.5.0",
+            "@types/react": "19.3.4",
+            "@types/react-dom": "19.3.0",
+            "algoliasearch": "5.68.0",
+            "altcha-lib": "2.10.0",
+            "date-fns": "4.4.0",
+            "libphonenumber-js": "1.13.19",
+            "postcss": "8.5.35",
+            "puppeteer-core": "26.3.0",
+            "react": "19.3.1",
+            "react-dom": "19.3.1",
+            "react-is": "19.3.1",
+            "recharts": "3.11.3",
+            "tailwindcss": "4.3.5",
+            "tw-animate-css": "1.5.0",
+            "typescript": "6.0.3",
+            "zod": "4.6.7"
+        }
+    },
+    "scripts": {
+        "final-round": "bun infra/final-round/run.ts",
+        "local": "bun infra/local/start.ts",
+        "local:empty": "bun infra/local/start.ts --empty",
+        "mails": "bun infra/local/mails/server.ts",
+        "make-files": "bun --bun turbo run make-files",
+        "print:connector": "bun packages/connector/src/print-connector/main.ts",
+        "print:pair": "bun packages/connector/src/print-connector/main.ts --pair",
+        "printer": "bun infra/local/printer/server.ts",
+        "shop": "cd apps/medusa && bun --bun medusa exec ./src/scripts/shop.ts"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "4.14.1",
+        "@minomarkt/emails": "workspace:*",
+        "@minomarkt/money": "workspace:*",
+        "@minomarkt/shared": "workspace:*",
+        "@mollie/api-client": "catalog:",
+        "@playwright/test": "1.66.1",
+        "@testing-library/dom": "10.4.2",
+        "@testing-library/react": "16.3.3",
+        "@types/bun": "catalog:",
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:",
+        "happy-dom": "21.0.4",
+        "knip": "6.58.0",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "stylelint": "18.3.0",
+        "turbo": "2.11.17",
+        "typescript": "catalog:",
+        "vitest": "5.1.2",
+        "zod": "catalog:"
+    },
+    "trustedDependencies": [
+        "esbuild"
+    ]
 }

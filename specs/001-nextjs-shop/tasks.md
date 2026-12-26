@@ -48,11 +48,11 @@ Only the lead's own work. The parts have their own `tasks.md`; the data move is 
 These tasks come back at every merge.
 
 - [ ] **L007** Read and merge every branch
-  - Does: Into `nextjs-shop-build`, in the order of roadmap.md, "Merging first" and "Exact waits". A wait is met when the task is merged there. Per merge: the files are the ones of its tasks, its lines are built, no shared file was changed, the contracts are followed, C1 to C38 hold, and nothing private is in it
+  - Does: Into `nextjs-shop-build`, in the order of roadmap.md, "Merging first" and "Exact waits". A wait is met when the task is merged there. Per merge: the files are the ones of its tasks, its lines are built, no shared file was changed, the contracts are followed, C1 to C40 hold, and nothing private is in it
   - Waits for: L001
   - Done when: Every part is merged and read by someone who did not write it
 - [ ] **L008** Own every `package.json` and `bun.lock`
-  - Does: Exact versions from research.md, section 5, and nothing else. TypeScript 6.0.3, recharts 3.11.3 for site and dashboard, the list from P05-T004, `@axe-core/playwright` for P05-T032, `jsdom` and `@testing-library/react` for P01-T017, `altcha` and `altcha-lib` for P22, `redis` for P03, `simple-icons` for P05, `react-instantsearch` 7.57.0 for P15, `svgo`, `sharp`, `feed` and `json-2-csv` for P06, P10 and P25. Not any more: `bcryptjs` (P14 uses `Bun.password.verify`) and `@googleapis/businessprofileperformance` (P27 calls that address through `google-auth-library`). The scripts that P18, P28 and P20 ask for
+  - Does: Exact versions from research.md, section 5, and nothing else. TypeScript 6.0.3, recharts 3.11.3 for site and dashboard, the list from P05-T004, `@axe-core/playwright` for P05-T032, `happy-dom` and `@testing-library/react` for P01-T017, `altcha` and `altcha-lib` for P22, `redis` for P03, `simple-icons` for P05, `react-instantsearch` 7.57.0 for P15, `svgo`, `sharp`, `feed` and `json-2-csv` for P06, P10 and P25. Not any more: `bcryptjs` (P14 uses `Bun.password.verify`) and `@googleapis/businessprofileperformance` (P27 calls that address through `google-auth-library`). The scripts that P18, P28 and P20 ask for
   - Waits for: P01-T001, P01-T003
   - Done when: No package is installed that research.md does not name
 - [ ] **L009** Own `medusa-config.ts`
@@ -100,7 +100,7 @@ These tasks come back at every merge.
   - Waits for: L007, L051
   - Done when: No line is open. An open line is built first, whatever the date (C1)
 - [ ] **L018** Independent review of all parts together
-  - Does: New agents, with owner-constraints.md and without the lead's opinion: C1 to C38, money-rules.md against the code, contradictions between parts, own code where something ready exists
+  - Does: New agents, with owner-constraints.md and without the lead's opinion: C1 to C40, money-rules.md against the code, contradictions between parts, own code where something ready exists
   - Waits for: L017, L016
   - Done when: No finding is open
 - [ ] **L019** Take out what nobody uses
@@ -132,7 +132,7 @@ Starts on the owner's word, after every line is written, refactored and merged (
   - Does: All 112, next to the current shop
   - Waits for: L022
   - Done when: Equal to the cent, except the differences the owner approved in writing (carts 84 and 85)
-- [ ] **L025** Types, ESLint, Stylelint, Prettier, Knip (4)
+- [ ] **L025** Types, lint, format, Stylelint, Knip (4)
   - Does: Three agents
   - Waits for: L021
   - Done when: No finding

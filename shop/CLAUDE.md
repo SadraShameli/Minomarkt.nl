@@ -37,8 +37,13 @@ For everyone who writes code in this folder. Inside `shop/` this file wins over 
 ### Imports
 
 - A package by name: `@minomarkt/money`. `packages/shared` has no `index.ts`: open the file by its path, `@minomarkt/shared/values/order`.
-- In `apps/web`: `@/` is `src/`. In `apps/medusa` and in packages: relative paths. No `baseUrl` in a `tsconfig.json`.
+- In `apps/web`: `~/` is `src/`, as in the owner's other projects. In `apps/medusa` and in packages: relative paths. No `baseUrl` in a `tsconfig.json`.
 - Code that is not merged yet: import it by the path and name in [between-parts.md](../specs/001-nextjs-shop/contracts/between-parts.md#calls-to-a-part-that-is-not-merged-yet).
+
+- A version that two packages use stands once, in the `catalog` of the root `package.json`; the packages write `catalog:`.
+- A file of the site that may never reach the browser starts with `import 'server-only'`.
+
+Style: 4 spaces, single quotes, lines of at most 80 characters, a comma after the last item. `bun fmt` does the rest in the final round.
 
 ## Borders
 

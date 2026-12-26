@@ -6,7 +6,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Ground
 
-- [ ] **P01-T001** [P] Make the workspace.
+- [x] **P01-T001** [P] Make the workspace.
   - Files: `package.json`, `bunfig.toml`, `bun.lock`, `turbo.json`, `tsconfig.json`, `.gitignore`, `.dockerignore`, `.env.example`
   - Holds: workspaces `apps/*` and `packages/*`; `packageManager` Bun 1.5.0; the two lines for `bunfig.toml` from research.md; trusted packages by name; exact versions from research.md, section 5; the scripts `local`, `local:empty`, `mails`, `printer`, `final-round` of quickstart.md; the turbo step `make-files`, which runs the script of that name in every app and package that has one; `.env.example` with names and no values
   - Waits for: nothing
@@ -16,12 +16,12 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: the owner's hard rules; Tailwind and shadcn, no SCSS; no comments; types; colours from the theme only; never red; Dutch with "je"; no real data; who owns which shared file; the commands and what to do when a start fails
   - Waits for: nothing
   - Done when: every rule of the root `CLAUDE.md` that counts for the new shop is in it, and nothing about WordPress
-- [ ] **P01-T003** [P] Make the empty packages.
+- [x] **P01-T003** [P] Make the empty packages.
   - Files: `packages/{shared,money,print,connector,emails,theme}/package.json`, `tsconfig.json` in each, `packages/{money,print,connector,emails,theme}/src/index.ts`
   - Holds: `packages/shared` has no `src/index.ts`: its `package.json` opens each file by its own path, so two parts never change one list
   - Waits for: P01-T001
   - Done when: each package can be imported by its name from an app, and a file of `packages/shared` by its path
-- [ ] **P01-T004** [P] Write the three modes, with their unit tests.
+- [x] **P01-T004** [P] Write the three modes, with their unit tests.
   - Files: `packages/shared/src/mode.ts`, `packages/shared/src/mode.test.ts`
   - Holds: the table "Three modes" of the plan as one typed map; `ShopMode` with `local`, `test` and `live`; `mayLeave(service, receiver?)`; the two services `key-check` and `google-sign-in` that `test` allows; a live key of Mollie that is never used in `test`; without a mode the answer is that of `test`
   - Waits for: P01-T003
@@ -52,7 +52,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Local start
 
-- [ ] **P01-T009** [P] Start the databases.
+- [x] **P01-T009** [P] Start the databases.
   - Files: `infra/local/compose.yaml`, `infra/local/databases.sql`, `infra/redis/redis.conf`
   - Holds: the two official images; databases `medusa` and `payload`, each with its own user that cannot read the other; Redis with saving to disk and `noeviction`; ports only on this computer
   - Waits for: P01-T001
@@ -97,7 +97,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 - [ ] **P01-T017** [P] Set up the unit and module tests.
   - Files: `vitest.config.ts`, `tests/medusa/start.ts`
-  - Holds: unit tests next to the code; tests of modules and workflows against a started Medusa with an own empty database, as research.md chose; `jsdom` and `@testing-library/react` for the `.test.tsx` files, whose lines in `package.json` the lead adds (L008)
+  - Holds: unit tests next to the code; tests of modules and workflows against a started Medusa with an own empty database, as research.md chose; `happy-dom` and `@testing-library/react` for the `.test.tsx` files, whose lines in `package.json` the lead adds (L008)
   - Lines: FR-089
   - Waits for: P01-T003
   - Done when: a part can add a `.test.ts` file without touching this setup
@@ -114,7 +114,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Waits for: P01-T001
   - Done when: a part adds a load script with only its own steps, and one red count makes the whole result red
 - [ ] **P01-T020** [P] Set up the code checks.
-  - Files: `eslint.config.ts`, `prettier.config.ts`, `stylelint.config.ts`, `knip.config.ts`
+  - Files: `bunfig.toml` (the parts `[lint]` and `[fmt]`), `lint/`, `stylelint.config.ts`, `knip.config.ts`
   - Holds: no comments, no `any`, no red, no colour outside the theme, no import across a border of "Who may use whom", no call to an outside service without `mayLeave`
   - Waits for: P01-T001
   - Done when: each rule of `shop/CLAUDE.md` that a program can check is in one of these files

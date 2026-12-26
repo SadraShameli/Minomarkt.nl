@@ -1,16 +1,16 @@
 {
-  "name": "@minomarkt/theme",
-  "private": true,
-  "type": "module",
-  "exports": {
-    ".": "./src/index.ts"
-  },
-  "dependencies": {
-    "tailwindcss": "4.3.5",
-    "tw-animate-css": "1.5.0"
-  },
-  "devDependencies": {
-    "@types/bun": "1.5.0",
-    "typescript": "6.0.3"
-  }
+    "name": "@minomarkt/theme",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "dependencies": {
+        "tailwindcss": "catalog:",
+        "tw-animate-css": "catalog:"
+    },
+    "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:"
+    }
 }

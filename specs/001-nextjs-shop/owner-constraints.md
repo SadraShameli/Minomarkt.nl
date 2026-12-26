@@ -45,6 +45,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C37 | No trials before building. Everything that is not proven yet is checked in the one test round at the end, or in the rehearsals of the switch | Yes |
 | C38 | The plan is deep enough: no more review rounds before building. What is found while building is fixed there | Yes |
 | C39 | The go to build, given on 26 December 2026, with a yes to the four points that were asked with it: the VAT cents of example orders 84 and 85 and the rare carts in which the total differs by some cents; differences.md as written; the whole list of young or little used packages; Uptime Kuma on Node.js on the second server | Yes |
+| C40 | The code is set up like the owner's other projects (sadra.nl, shiftpilot, TradingBot): folders, tools and libraries. Something else only with a written reason, such as Medusa asking for it | Yes |
 
 ## Independent reviews
 

@@ -1,18 +1,18 @@
 {
-  "name": "@minomarkt/shared",
-  "private": true,
-  "type": "module",
-  "exports": {
-    "./*": "./src/*.ts"
-  },
-  "dependencies": {
-    "@date-fns/tz": "1.5.0",
-    "date-fns": "4.4.0",
-    "libphonenumber-js": "1.13.19",
-    "zod": "4.6.7"
-  },
-  "devDependencies": {
-    "@types/bun": "1.5.0",
-    "typescript": "6.0.3"
-  }
+    "name": "@minomarkt/shared",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./*": "./src/*.ts"
+    },
+    "dependencies": {
+        "@date-fns/tz": "catalog:",
+        "date-fns": "catalog:",
+        "libphonenumber-js": "catalog:",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:"
+    }
 }
