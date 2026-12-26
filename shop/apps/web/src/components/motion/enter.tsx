@@ -39,6 +39,8 @@ export type Movement = Pick<Animation, 'finish' | 'finished'>;
 
 type PlayInside = (moment: EntranceMoment) => readonly Movement[];
 
+export const EntranceGate = createContext(true);
+
 const InnerParts = createContext<Set<PlayInside> | null>(null);
 
 export function usePlayOnEnter(play: PlayInside): void {
@@ -93,6 +95,7 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
     } = ENTRANCES[effect];
     const part = useRef<HTMLElement>(null);
     const movements = useRef<readonly Movement[] | null>(null);
+    const isOpen = useContext(EntranceGate);
     const [innerParts] = useState(() => new Set<PlayInside>());
     const { hasReachedStart, isOnScreen } = usePartInView(
         part,
@@ -100,9 +103,10 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
     );
 
     const rest = (element: HTMLElement): void => {
-        element.dataset.entered = isBelowScreen(element)
-            ? Entered.Waiting
-            : Entered.Shown;
+        element.dataset.entered =
+            isBelowScreen(element) || !isOpen
+                ? Entered.Waiting
+                : Entered.Shown;
     };
 
     const follow = (
@@ -147,7 +151,7 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
             !hasReducedMotion()
         ) {
             followOpening(element);
-        } else if (!isOnScreen) {
+        } else if (!isOnScreen || !isOpen) {
             rest(element);
         }
     });
@@ -190,12 +194,13 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
 
     useEffect(() => {
         settle();
-    }, [isOnScreen]);
+    }, [isOnScreen, isOpen]);
 
     useEffect(() => {
         const element = part.current;
         if (
             !hasReachedStart ||
+            !isOpen ||
             element?.dataset.entered !== Entered.Waiting
         ) {
             return;
@@ -207,7 +212,7 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
             isImmediate,
             step,
         });
-    }, [hasReachedStart, isImmediate, step]);
+    }, [hasReachedStart, isImmediate, isOpen, step]);
 
     const style: MotionStyle = {
         '--enter-time': `${time}ms`,
