@@ -33,19 +33,19 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Saving and putting back
 
-- [ ] **P29-T005** [P] Write the image and settings of PostgreSQL.
+- [x] **P29-T005** [P] Write the image and settings of PostgreSQL.
   - Files: `infra/docker/postgres.Dockerfile`, `infra/postgres/{postgresql.conf,pgbackrest.conf,start.sh}`, `infra/postgres/first/{010-databases.sh,020-monitor.sql}`
   - Holds: `postgres:18.7-trixie` with pgBackRest, restic and an SSH client, which restic needs for SFTP; the two databases with own users; `monitor.pgbackrest_info()` in a third small database; memory for a limit of 2 GB; the restore at the start as the plan says; passphrases only from settings
   - Lines: FR-083
   - Waits for: P01-T009
   - Done when: a start without a restore wish never touches data, and the same `RESTORE_ID` twice does nothing the second time
-- [ ] **P29-T006** Write the copies.
+- [x] **P29-T006** Write the copies.
   - Files: `infra/postgres/{backup.sh,photos.sh}`
   - Holds: whole on Sunday, changes every night, photos every hour from the photo disk, and putting the photos back; own removal after the period; a lock so two never run together; exit codes that Dokploy and the release can read
   - Lines: FR-083, FR-071
   - Waits for: P29-T005
   - Done when: no copy can be older than 35 days, and a failed copy never removes an older one
-- [ ] **P29-T007** [P] Write the restore test.
+- [x] **P29-T007** [P] Write the restore test.
   - Files: `infra/postgres/restore-test.sh`, `infra/restore/compare.ts`, `infra/restore/compare.test.ts`
   - Holds: puts the newest copy in a scratch folder with `--archive-mode=off`, starts it on an inner port with little memory, compares tables, counts, newest order and sum of `amount_row` with the live database at that moment, writes the time it took, cleans up also after a stop; every first day of a quarter at 04:30
   - Lines: FR-083

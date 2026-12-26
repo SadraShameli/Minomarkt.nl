@@ -49,7 +49,7 @@ Patterns taken from the owner's projects: asking Dokploy again but never startin
 | --- | --- | --- |
 | How | Every change is sent as it happens, at the latest after 60 seconds (`archive_timeout`), with `archive-async` | Every hour, only what changed |
 | Whole copy | Every Sunday; every night what changed | |
-| Kept | `repo1-retention-full-type=time`, 28 days. A whole copy goes when a newer one is 28 days old, so nothing is older than 35 days | 34 days |
+| Kept | `repo1-retention-full-type=time`, 26 days. A whole copy goes when a newer one is 26 days old, so with a late clean-up nothing is older than 35 days | 30 days |
 | Locked with | AES-256 with an own passphrase | restic's own encryption |
 | Where the passphrases are | In Dokploy, and with the owner. Never only on the server: without them no copy can be read |
 
