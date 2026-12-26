@@ -10,6 +10,7 @@ import reviews from '../../../src/telegram/commands/reviews.ts';
 import type { ShopContext } from '../../../src/telegram/context.ts';
 import type { TelegramPart } from '../../../src/telegram/part.ts';
 import { toMessage } from '../../../src/telegram/screen.ts';
+import { reportScreen } from '../../../src/telegram/screens/report.ts';
 import { readAskedReport } from '../../../src/workflows/reports/asked-report.ts';
 
 vi.mock(
@@ -116,6 +117,25 @@ describe('a report in Telegram', () => {
             isSilent: true,
             topic: 'reports',
         });
+    });
+
+    it('folds the details out, above the line with the date', () => {
+        const { sections } = reportScreen(view, {
+            code: 'ss',
+            folded: {
+                blocks: new Set(['Meest bestelde gerechten']),
+                title: 'Meer verkoopdetails',
+            },
+            page: 1,
+            rows: [],
+            sign: '📊',
+        });
+        expect(sections).toHaveLength(2);
+        expect(sections[0]).toMatchObject({
+            foldsOut: true,
+            heading: 'Meer verkoopdetails',
+        });
+        expect(JSON.stringify(sections[1])).toContain('9 jan 2027');
     });
 
     it('leads to the reviews that wait', async () => {

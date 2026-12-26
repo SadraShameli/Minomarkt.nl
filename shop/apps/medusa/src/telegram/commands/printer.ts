@@ -73,7 +73,7 @@ export function printerScreen(
         isPrivate: true,
         isProtected: false,
         items: [...numbers].map((number) =>
-            receiptButton(number, `${Sign.Printer} #${number}`),
+            receiptButton(number, `${Sign.Printer} #${number}`, page),
         ),
         pages: { code: ScreenCode.Printer, page, subject: '', total },
         sections: [
