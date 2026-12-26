@@ -117,7 +117,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T006, T007, T008, T009, T010
   - **Done when**: `query.graph` can go from an order to its record, amounts, payments and booking
 
-- [ ] **P02-T012** (B) First set-up of a shop
+- [x] **P02-T012** (B) First set-up of a shop
   - **Files**: `medusa/migration-scripts/shop-base.ts`, `medusa/migration-scripts/shop-base.test.ts`, `medusa/modules/index.ts`
   - **Lines**: Paying, VAT, Deposit
   - **Rules**: M14, M15, M17

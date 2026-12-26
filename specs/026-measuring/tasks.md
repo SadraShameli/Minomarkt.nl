@@ -116,7 +116,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T005
   - Done when: every row gives its origin and detail, a refusal gives nothing at all, and no whole address is kept
   - Tests: `order-origin.test.ts`, `order-measuring.test.ts`: each row, printed QR addresses, both forms of Google's session cookie, broken cookies
-- [ ] **P26-T015 [P] Provider for Google Analytics**
+- [x] **P26-T015 [P] Provider for Google Analytics**
   - Files: `apps/medusa/src/modules/google-analytics/index.ts`, `service.ts`, `schemas.ts` in the same folder
   - Does: Medusa's analytics provider that checks and sends one event, reads its settings at each send, and answers sent, try again or wrong; outside live it only writes to the log
   - Lines: `From the server: order_placed`; `From the server: purchase`
