@@ -1,6 +1,7 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 import { FlowTag } from '../../flows.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     AccountPage,
@@ -34,8 +35,10 @@ test(
             await expect(page).toHaveURL(LINK_PAGE);
             await expect(page.getByText(email)).toBeVisible();
         }
+        await expectAccessible(page);
         await account.button('Account aanmaken').click();
         await account.expectSignedIn();
+        await expectAccessible(page);
     },
 );
 
@@ -202,6 +205,7 @@ test('signing in works with the keyboard alone', async ({
         page.getByText('Vul een geldig e-mailadres in.'),
     ).toBeVisible();
     await expect(account.email).toBeFocused();
+    await expectAccessible(page);
     await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.type(email);
     await page.keyboard.press('Enter');
