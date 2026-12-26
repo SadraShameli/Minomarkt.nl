@@ -359,6 +359,10 @@ function checkBlocks(
     ];
 }
 
+function filled(value: string) {
+    return value === '' ? null : text(value);
+}
+
 export async function readTax(
     scope: MedusaContainer,
     period: Period,
@@ -393,9 +397,9 @@ export async function readTax(
             ]),
             ...correctionsBlock(orders, period),
             figuresBlock('Bedrijf', [
-                figure('Naam', text(company.legalName)),
-                figure('KvK', text(company.kvk)),
-                figure('Btw-nummer', text(company.vat)),
+                figure('Naam', filled(company.legalName)),
+                figure('KvK', filled(company.kvk)),
+                figure('Btw-nummer', filled(company.vat)),
             ]),
         ],
         contents:
