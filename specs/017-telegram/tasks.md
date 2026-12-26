@@ -74,7 +74,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Card
 
-- [ ] **P17-T012** The order card: building, with "Recente activiteit" only on the screen that a person opens, and the allergens the customer avoids on an open order; fingerprint, posting and editing per chat, repairing
+- [x] **P17-T012** The order card: building, with "Recente activiteit" only on the screen that a person opens, and the allergens the customer avoids on an open order; fingerprint, posting and editing per chat, repairing
   - Files: `shop/apps/medusa/src/telegram/card.ts`, `shop/apps/medusa/src/workflows/telegram/sync-card.ts`, `shop/apps/medusa/src/workflows/telegram/repair-cards.ts`, `shop/apps/medusa/src/subscribers/telegram/order-card.ts`, `shop/apps/medusa/src/telegram/card.test.ts`
   - Lines: FR-037; New order, and order cancelled or failed
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P04-T009; P16-T002; P17-T001, T002, T006, T009

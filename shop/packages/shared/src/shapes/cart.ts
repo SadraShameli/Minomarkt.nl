@@ -100,7 +100,7 @@ export const CartPackage = z.object({
     photo: Photo.nullable(),
     pieces: Pieces,
     maximumPieces: Pieces,
-    lines: z.array(CartLine).min(1),
+    lines: z.array(CartLine.extend({ itemId: Id })).min(1),
     dishesCents: Cents,
     savingCents: Cents,
     totalCents: Cents,

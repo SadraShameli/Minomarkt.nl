@@ -114,10 +114,13 @@ export function NumberField({ name, scale = 1, step = 1 }: NumberFieldProps) {
     );
 }
 
-export function SwitchField({ name }: FieldProps) {
+export function SwitchField({
+    label,
+    name,
+}: FieldProps & { readonly label?: string }) {
     const { frame, onBlur, onChange, ref, value } = useSetting(name);
     return (
-        <FieldFrame {...frame} isBeside>
+        <FieldFrame {...frame} isBeside label={label}>
             {(control) => (
                 <Switch
                     {...control}

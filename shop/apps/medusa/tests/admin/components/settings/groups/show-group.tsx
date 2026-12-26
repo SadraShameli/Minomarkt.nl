@@ -31,9 +31,12 @@ export async function showGroup(
                 : {
                       content: Settings[group].parse(content),
                       facts: {
+                          alertSwitches: [],
                           brevoAddress: null,
+                          messageSwitches: [],
                           mode: 'live',
                           mollieKey: null,
+                          waitingMailbox: null,
                           welcomeCoupons: [],
                           ...facts,
                       },

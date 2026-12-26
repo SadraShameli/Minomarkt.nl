@@ -9,6 +9,7 @@ import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import {
     AmountPart,
+    DocumentKind,
     PayState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
@@ -63,6 +64,7 @@ export interface RefundedShare {
 }
 
 export interface RefundToShow {
+    readonly changedLines: Receipt['lines'];
     readonly rates: readonly RateAmounts[];
     readonly shares: readonly RefundedShare[];
     readonly total: AmountColumns;
@@ -127,18 +129,28 @@ export function amountsOfOrder({
     };
 }
 
-function withoutShares({ rates, total }: RefundToShow): ReceiptAmounts {
+function amountsOfChange({
+    changedLines,
+    rates,
+    total,
+}: RefundToShow): ReceiptAmounts {
     const { couponCents, packageCents, pointsCents } = total;
+    const goodsCents = grossOf(rates, AmountPart.Goods);
+    const isComplete =
+        changedLines.length > 0 &&
+        sum(changedLines.map(({ grossCents }) => grossCents)) === goodsCents;
     return {
-        lines: [
-            {
-                name: RECEIPT_TEXTS.lowerOrder,
-                pieces: null,
-                choices: [],
-                packageName: null,
-                grossCents: grossOf(rates, AmountPart.Goods),
-            },
-        ],
+        lines: isComplete
+            ? [...changedLines]
+            : [
+                  {
+                      name: RECEIPT_TEXTS.lowerOrder,
+                      pieces: null,
+                      choices: [],
+                      packageName: null,
+                      grossCents: goodsCents,
+                  },
+              ],
         packageDiscounts:
             packageCents === 0 ? [] : [{ name: '', cents: packageCents }],
         coupons: couponCents === 0 ? [] : [{ code: '', cents: couponCents }],
@@ -152,7 +164,7 @@ function withoutShares({ rates, total }: RefundToShow): ReceiptAmounts {
 export function amountsOfRefund(refund: RefundToShow): ReceiptAmounts {
     const { rates, shares, total } = refund;
     if (shares.length === 0) {
-        return withoutShares(refund);
+        return amountsOfChange(refund);
     }
     const goods = shares.filter(
         ({ amounts }) => amounts.part === AmountPart.Goods,
@@ -201,7 +213,7 @@ function shownPayState({
         : payState;
 }
 
-export function presentOf(
+function presentOf(
     order: ReceiptOrder,
 ): Pick<Receipt, 'customer' | 'method' | 'note' | 'payState' | 'pickup' | 'way'> {
     const { collector, contact, method, note, pickup, way } = order;
@@ -236,6 +248,20 @@ export function buildReceipt(
     });
 }
 
+export function withPresent(receipt: Receipt, order: ReceiptOrder): Receipt {
+    if (receipt.kind === DocumentKind.RefundReceipt) {
+        return receipt;
+    }
+    const isErased = receipt.customer?.name === RECEIPT_TEXTS.erased;
+    return finishReceipt({
+        ...receipt,
+        ...presentOf(order),
+        ...(isErased
+            ? { customer: receipt.customer, note: receipt.note }
+            : {}),
+    });
+}
+
 export function withoutPerson(receipt: Receipt): Receipt {
     return finishReceipt({ ...receipt, customer: null, note: '' });
 }
@@ -247,5 +273,44 @@ export function forgetPersonOf(receipt: Receipt): Receipt {
         customer:
             receipt.customer === null ? null : { name: erased, phone: erased },
         note: '',
+    });
+}
+
+function sameLine({
+    choices,
+    name,
+    packageName,
+}: Receipt['lines'][number]): string {
+    return JSON.stringify([
+        name,
+        packageName,
+        choices.map(({ groupTitle, label }) => [groupTitle, label]),
+    ]);
+}
+
+export function linesOfChange(
+    before: Pick<Receipt, 'lines'>,
+    after: Pick<Receipt, 'lines'>,
+): Receipt['lines'] {
+    const all = [
+        ...before.lines.map((line) => ({ line, sign: 1 })),
+        ...after.lines.map((line) => ({ line, sign: -1 })),
+    ];
+    const groups = Map.groupBy(all, ({ line }) => sameLine(line));
+    return [...groups.values()].flatMap((group) => {
+        const total = (of: (line: Receipt['lines'][number]) => number) =>
+            sum(group.map(({ line, sign }) => sign * of(line)));
+        const grossCents = total((line) => line.grossCents);
+        const pieces = total((line) => line.pieces ?? 0);
+        const [first] = group;
+        return first === undefined || (grossCents === 0 && pieces === 0)
+            ? []
+            : [
+                  {
+                      ...first.line,
+                      grossCents,
+                      pieces: pieces > 0 ? pieces : null,
+                  },
+              ];
     });
 }

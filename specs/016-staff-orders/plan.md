@@ -133,7 +133,7 @@ The rules and what happens at the next "picked up" stand in [money-rules.md](../
 
 ## Several orders at once
 
-One address for steps (`POST /orders/steps`) and one for cancelling (`POST /orders/cancel`). Handing over keeps its own address. Each first answers `needs_confirmation` with the lines of the spec, made by the server. After the confirmation the route runs the workflow of each order, one after the other, with a key of the confirmation and the order. So a repeated call does nothing twice, and a stop halfway leaves the rest untouched; the answer of a repeated call says which ones are left. The log gets one row per order.
+One address for steps (`POST /orders/steps`) and one for cancelling (`POST /orders/cancel`). Handing over keeps its own address. Each first answers `needs_confirmation` with the lines of the spec, made by the server. After the confirmation the route runs the workflow of each order, one after the other, with a key of the confirmation and the order. A code works once, so a repeated confirmation does nothing twice and answers `confirmation_used`. A stop halfway leaves the rest untouched: ticking the same orders again names what was done, by whom and when, and asks only about the ones that are left. The log gets one row per order.
 
 ## Own code, and why
 

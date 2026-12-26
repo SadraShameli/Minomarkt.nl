@@ -68,6 +68,7 @@ export type KeyFault = (typeof KeyFault)[keyof typeof KeyFault];
 export const BackupPart = {
     Changes: 'changes',
     Copy: 'copy',
+    Photos: 'photos',
     RestoreTest: 'restore_test',
 } as const;
 
