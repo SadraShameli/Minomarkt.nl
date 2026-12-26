@@ -26,6 +26,7 @@ import {
     ComboboxContent,
     ComboboxInput,
 } from '~/components/ui/combobox';
+import { measureTypedWord } from '~/features/measuring';
 import { cn } from '~/lib/utils';
 
 import { ClearButton, FieldLook, inputLook, SearchSign } from './field-look';
@@ -176,6 +177,7 @@ function SuggestionField({
     function type(typed: string): void {
         setWord(typed);
         setIsOpen(typed.trim() !== '');
+        measureTypedWord(typed);
         clearTimeout(pause.current);
         pause.current = setTimeout(
             () => refine(typed.trim()),

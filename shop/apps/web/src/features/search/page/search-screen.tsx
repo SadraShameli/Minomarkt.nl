@@ -1,5 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
+import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import {
     GROUP_TITLES,
     ListGroup,
@@ -12,7 +13,11 @@ import { DrawingName } from '~/components/drawings';
 import { List } from '~/components/page/list';
 import { ListBar, type ListChoice } from '~/components/page/list-bar';
 import { PanelTone } from '~/components/page/panels';
-import { dishesInOrder, listedDishes } from '~/features/menu';
+import {
+    dishesInOrder,
+    listedDishes,
+    MeasureResults,
+} from '~/features/menu';
 import {
     type ArticleSummary,
     readArticles,
@@ -278,36 +283,45 @@ export async function SearchScreen({ asked }: { asked: AskedSearch }) {
               ]);
 
     return (
-        <List className={LIST_IS_PANELS} data-slot="panels">
-            <SearchOpening
-                drawing={drawingFor(findings, total)}
-                drawings={drawings}
-                list={list}
-                prices={prices}
-                status={status()}
-                word={word}
+        <>
+            <MeasureResults
+                filters={{
+                    [FilterName.SiteType]:
+                        chosen === null ? [] : [kindValue(chosen)],
+                }}
+                results={searchAddress({ ...asked, group: chosen })}
             />
-            {findings && total > 0 ? (
-                <Results
-                    asked={{ ...asked, group: chosen }}
-                    findings={findings}
-                    groups={groups}
-                    total={total}
+            <List className={LIST_IS_PANELS} data-slot="panels">
+                <SearchOpening
+                    drawing={drawingFor(findings, total)}
+                    drawings={drawings}
+                    list={list}
+                    prices={prices}
+                    status={status()}
+                    word={word}
                 />
-            ) : (
-                <SearchStart
-                    categories={categories}
-                    depositMode={depositMode}
-                    favourites={favourites}
-                    notice={
-                        isUnanswered
-                            ? NOT_ANSWERED
-                            : word === ''
-                              ? null
-                              : NOTHING_FOUND
-                    }
-                />
-            )}
-        </List>
+                {findings && total > 0 ? (
+                    <Results
+                        asked={{ ...asked, group: chosen }}
+                        findings={findings}
+                        groups={groups}
+                        total={total}
+                    />
+                ) : (
+                    <SearchStart
+                        categories={categories}
+                        depositMode={depositMode}
+                        favourites={favourites}
+                        notice={
+                            isUnanswered
+                                ? NOT_ANSWERED
+                                : word === ''
+                                  ? null
+                                  : NOTHING_FOUND
+                        }
+                    />
+                )}
+            </List>
+        </>
     );
 }
