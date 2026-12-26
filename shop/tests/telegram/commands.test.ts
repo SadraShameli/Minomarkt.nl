@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { STAFF_MODULE } from '../../apps/medusa/src/modules/staff/index.ts';
 import type { StaffService } from '../../apps/medusa/src/modules/staff/service.ts';
 import { COMMANDS } from '../../apps/medusa/src/telegram/command-list.ts';
+import { readAsText } from '../../apps/medusa/src/telegram/read-as-text.ts';
 import { readCoupons } from '../../apps/medusa/src/workflows/customers/read/coupons.ts';
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
@@ -19,6 +20,7 @@ import {
     STAFF,
     startTelegramShop,
     type TelegramShop,
+    toPerson,
 } from './telegram-shop.ts';
 
 const SECOND_OWNER = 1003;
@@ -86,6 +88,27 @@ describe('every command', () => {
     it('refuses a person that the shop does not know', async () => {
         const { text } = await telegramShop.say(SECOND_OWNER, '/menu');
         expect(text).toContain('Jouw Telegram-ID');
+    });
+});
+
+describe('a screen as text', () => {
+    it.each(COMMANDS)('/$name, for its role', async ({ name, role }) => {
+        const { owner, shop, staff, telegram } = telegramShop;
+        const sent = telegram.messages.size;
+        const read = (person: typeof owner) =>
+            readAsText(shop.scope, {
+                name,
+                page: 1,
+                person: toPerson(person),
+                words: '',
+            });
+        expect(await read(owner)).not.toBe('');
+        if (role === Role.Owner) {
+            await expect(read(staff)).rejects.toThrow();
+        } else {
+            expect(await read(staff)).not.toBe('');
+        }
+        expect(telegram.messages.size).toBe(sent);
     });
 });
 

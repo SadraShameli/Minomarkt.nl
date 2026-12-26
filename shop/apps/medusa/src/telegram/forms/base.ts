@@ -81,16 +81,16 @@ export function answerOf<Kind extends FieldKind>(
     return (answers[key] ?? null) as FieldValues[Kind] | null;
 }
 
-export function questionText(
+export function questionSections(
     { fields, title }: Pick<Form, 'fields' | 'title'>,
     step: number,
     fault: string | null,
-): string {
+): Section[] {
     const field = fields[step];
     if (field === undefined) {
         throw new Error(`The form ${title} has no question ${step + 1}`);
     }
-    const sections: Section[] = [
+    return [
         {
             lines: [
                 [bold(title), ` · stap ${step + 1} van ${fields.length}`],
@@ -118,7 +118,14 @@ export function questionText(
             ],
         },
     ];
-    return writeHtml(sections);
+}
+
+export function questionText(
+    form: Pick<Form, 'fields' | 'title'>,
+    step: number,
+    fault: string | null,
+): string {
+    return writeHtml(questionSections(form, step, fault));
 }
 
 async function sendQuestion(
