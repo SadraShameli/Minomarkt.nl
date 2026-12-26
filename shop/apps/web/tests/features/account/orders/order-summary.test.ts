@@ -1,0 +1,50 @@
+import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { describe, expect, it } from 'vitest';
+
+import {
+    OrderStepToTake,
+    piecesText,
+    stateLabel,
+    stepToTake,
+} from '~/features/account/orders/order-summary';
+import { OrderRow } from '~/features/order/order-state';
+import { ORDER_EXAMPLES } from '~/features/order/order-examples';
+
+const around = {
+    isSignedIn: true,
+    phone: '020 000 1042',
+    pointsAreOn: true,
+};
+
+function exampleOf(row: OrderRow): OrderView {
+    const example = ORDER_EXAMPLES.find((entry) => entry.row === row);
+    if (example === undefined) {
+        throw new Error(`No example of row ${row}`);
+    }
+    return example.view;
+}
+
+describe('an order in short', () => {
+    it.each([
+        [OrderRow.PaymentFailed, OrderStepToTake.Pay],
+        [OrderRow.ExpiredStillFree, OrderStepToTake.Pay],
+        [OrderRow.ReceivedToPayInShop, OrderStepToTake.Follow],
+        [OrderRow.Preparing, OrderStepToTake.Follow],
+        [OrderRow.PickedUp, OrderStepToTake.Again],
+    ])('of row %i offers %s', (row, step) => {
+        expect(stepToTake(exampleOf(row))).toBe(step);
+    });
+
+    it.each([
+        [OrderRow.Preparing, 'In voorbereiding'],
+        [OrderRow.PickedUp, 'Opgehaald'],
+        [OrderRow.PaymentFailed, 'Betaling niet gelukt'],
+        [OrderRow.PaidAfterTime, 'Betaling ontvangen'],
+    ])('of row %i is called %s', (row, label) => {
+        expect(stateLabel(exampleOf(row), around)).toBe(label);
+    });
+
+    it('counts the pieces', () => {
+        expect(piecesText(exampleOf(OrderRow.PickedUp))).toBe('2 producten');
+    });
+});
