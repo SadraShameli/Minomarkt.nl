@@ -53,7 +53,7 @@ describe('photos.sh save', () => {
         expect(run('save').status).toBe(0);
         expect(resticCalls().slice(-3)).toEqual([
             'restic backup .',
-            'restic forget --keep-within 33d --prune --max-unused 0',
+            'restic forget --keep-within 30d --prune --max-unused 0',
             'restic check',
         ]);
     });

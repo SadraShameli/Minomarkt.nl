@@ -29,7 +29,7 @@ save() {
     fi
     restic backup .
     if [ "$(date -u +%H)" = 03 ]; then
-        restic forget --keep-within 33d --prune --max-unused 0
+        restic forget --keep-within 30d --prune --max-unused 0
         restic check
     fi
 }
