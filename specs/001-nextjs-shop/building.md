@@ -29,7 +29,7 @@ The tasks sometimes say that a test stands "next to" its code, or name it there.
 - When a contract or plan is wrong or misses something: choose the smallest answer that fits the owner's rules when it touches only your own files, and report it. When it touches another part, build the rest, and report the gap with a proposal.
 - Read the source of a library in `node_modules` before you rely on how it behaves.
 - Code of a part that is not merged yet: import it by the path and name that its plan or the contract fixes.
-- One commit per task, Conventional Commits, scope `shop`, no trailer, for example `feat(shop): write the three modes (P01-T004)`. Stage paths by name. Never push, never merge, never stash.
+- One commit per task, Conventional Commits, scope `shop`, no trailer, for example `feat(shop): write the three modes (P01-T004)`. Stage paths by name. Never push, never stash. Merging `nextjs-shop-build` into your own branch is allowed; the lead merges the other way, also while you still work. So **never rewrite a commit** (no amend, no rebase): a correction is a new commit.
 - Do not tick tasks in `tasks.md`. The lead does that at the merge.
 - Start no other agents. Do not start the shop, databases or containers unless your brief says so: they are shared by everyone on this computer.
 - Temporary files only in your own folder from `mktemp -d`; remove only that folder.
