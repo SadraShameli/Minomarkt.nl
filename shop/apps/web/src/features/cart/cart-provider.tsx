@@ -4,7 +4,7 @@ import {
     createContext,
     type ReactNode,
     useContext,
-    useEffect,
+    useLayoutEffect,
     useState,
     useSyncExternalStore,
 } from 'react';
@@ -59,7 +59,7 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
     const cart: Cart = { ...snapshot, store };
 
     useWaitingLinks(store);
-    useEffect(() => store.start(), [store]);
+    useLayoutEffect(() => store.start(), [store]);
 
     return (
         <CartContext value={cart}>
