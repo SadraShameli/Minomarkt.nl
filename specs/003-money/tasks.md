@@ -29,7 +29,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 1: Types and tables
 
-- [ ] **P02-T001** (A) Fixed values and order steps
+- [x] **P02-T001** (A) Fixed values and order steps
   - **Files**: `packages/shared/package.json`, `packages/shared/src/values/order.ts`, `values/catalogue.ts`, `values/people.ts`, `values/requests.ts`, `values/staff-actions.ts`, `values/message-kinds.ts`, `values/order-steps.ts`, `values/order-steps.test.ts`
   - **Lines**: FR-025
   - **Rules**: M6, M16, M18
