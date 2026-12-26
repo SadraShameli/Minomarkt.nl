@@ -26,12 +26,10 @@ vi.mock('~/features/menu', () => ({ useVisitor: () => ({ keepAllergens }) }));
 function allergen(id: string, name: string) {
     return {
         address: name.toLowerCase(),
-        drawing: null,
+        description: '',
         id,
         kind: TermKind.Allergen,
         name,
-        position: 0,
-        text: '',
     };
 }
 

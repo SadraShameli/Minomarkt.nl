@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 
 import { PasswordPage } from '~/features/account/password/password-page';
 import {
-    newPasswordReason,
-    REASON_PARAMETER,
-} from '~/features/account/password/new-password-reason';
+    UNDO_PARAMETER,
+    undoneText,
+} from '~/features/account/password/undone';
 
 const OLD_KEY = 'key';
 
@@ -27,7 +27,7 @@ export default async function ForgottenPasswordPage({
     return (
         <PasswordPage
             hasOldLink={asked[OLD_KEY] !== undefined}
-            introduction={newPasswordReason(asked[REASON_PARAMETER])}
+            undone={undoneText(asked[UNDO_PARAMETER])}
         />
     );
 }

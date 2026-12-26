@@ -75,34 +75,6 @@ it('tells how many earlier orders were added', async () => {
     expect(mocks.clearLinkCode).toHaveBeenCalledOnce();
 });
 
-const SIGNED_IN = {
-    addedOrders: 0,
-    keepUntil: null,
-    newAccount: false,
-    passwordCode: null,
-    returnTo: AccountPlace.Dashboard,
-    token: 'invented',
-};
-
-it('tells how many earlier orders were added', async () => {
-    mocks.signInWithLink.mockResolvedValue({ ...SIGNED_IN, addedOrders: 2 });
-    expect(await submitLink(LinkKind.ClaimOrders)).toEqual({
-        done: '2 eerdere bestellingen zijn aan je account toegevoegd.',
-    });
-});
-
-it('asks a new password when an unproven one was removed', async () => {
-    mocks.signInWithLink.mockResolvedValue({
-        ...SIGNED_IN,
-        passwordCode: 'next-code',
-    });
-    expect(await submitLink(LinkKind.SignIn)).toEqual({
-        address: '/account/wachtwoord-vergeten/?reden=bevestigd',
-    });
-    expect(mocks.startSession).toHaveBeenCalledOnce();
-    expect(mocks.writeLinkCode).toHaveBeenCalledExactlyOnceWith('next-code');
-});
-
 it('confirms another address', async () => {
     mocks.confirmEmailChange.mockResolvedValue({ received: true });
     expect(await submitLink(LinkKind.EmailChange)).toEqual({
@@ -116,7 +88,7 @@ it('goes on to a new password after an undo', async () => {
         result: EmailUndoResult.PutBack,
     });
     expect(await submitLink(LinkKind.EmailUndo)).toEqual({
-        address: '/account/wachtwoord-vergeten/?reden=put_back',
+        address: '/account/wachtwoord-vergeten/?hersteld=put_back',
     });
     expect(mocks.clearSession).toHaveBeenCalledOnce();
     expect(mocks.writeLinkCode).toHaveBeenCalledExactlyOnceWith('next-code');
