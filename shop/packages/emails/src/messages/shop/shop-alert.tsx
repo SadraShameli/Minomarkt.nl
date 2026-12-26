@@ -384,6 +384,7 @@ export const shopSetupProblem = defineAlertMail({
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.DishNoVat],
         ALERT_VALUES[AlertKind.PreorderNoLimit],
+        ALERT_VALUES[AlertKind.PublishRefused],
         ALERT_VALUES[AlertKind.KeysUnreadable],
     ]),
     content: (values, shop) => ({

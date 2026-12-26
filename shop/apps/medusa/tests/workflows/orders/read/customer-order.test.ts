@@ -21,10 +21,13 @@ import { POINTS_MODULE } from '../../../../src/modules/points/index.ts';
 import { STAFF_MODULE } from '../../../../src/modules/staff/index.ts';
 import { readCustomerOrder } from '../../../../src/workflows/orders/read/customer-order.ts';
 
-const { money, readRefusalToTakeAgain } = vi.hoisted(() => ({
-    money: { current: {} as Record<string, unknown> },
-    readRefusalToTakeAgain: vi.fn(),
-}));
+const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(
+    () => ({
+        money: { current: {} as Record<string, unknown> },
+        readRefusalToTakeAgain: vi.fn(),
+        refusalOfWelcome: vi.fn(),
+    }),
+);
 
 vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),
@@ -44,6 +47,7 @@ vi.mock(
     async (original) => ({
         ...(await original<object>()),
         readRefusalToTakeAgain,
+        refusalOfWelcome,
     }),
 );
 
@@ -250,6 +254,7 @@ function read(shop: Shop = {}) {
 
 beforeEach(() => {
     readRefusalToTakeAgain.mockReset().mockResolvedValue(null);
+    refusalOfWelcome.mockReset().mockResolvedValue(null);
     money.current = {
         chargedBackCents: 0,
         openCents: 0,
@@ -430,6 +435,20 @@ describe('around the order', () => {
         expect((await read({ moves: [{ id: 'log_1' }] })).pickupChanged).toBe(
             true,
         );
+    });
+
+    it('does not offer to pay with a welcome offer that was used', async () => {
+        money.current = { ...money.current, openCents: 1030, paidCents: 0 };
+        const reason = { code: 'coupon_used', values: { code: 'TEST' } };
+        refusalOfWelcome.mockResolvedValue(reason);
+        const { possible } = await read({
+            record: {
+                received_at: null,
+                state: OrderState.WaitingForPayment,
+            },
+        });
+        expect(possible.pay).toEqual({ possible: false, reason });
+        expect(possible.cancel).toEqual({ possible: true });
     });
 
     it('asks only for an expired order whether it can be had', async () => {

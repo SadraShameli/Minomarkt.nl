@@ -98,7 +98,7 @@ export async function ContentPage({
     return (
         <main>
             {page.needsPassword ? (
-                <PasswordView />
+                <PasswordView address={page.address} />
             ) : (
                 <OpenPageView page={page} searchParams={searchParams} />
             )}

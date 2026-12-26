@@ -61,6 +61,7 @@ import { LineKind } from '../../cart/read-cart.ts';
 import {
     orderPossibilities,
     readRefusalToTakeAgain,
+    refusalOfWelcome,
 } from '../../checkout/order-possibilities.ts';
 import { lineAllergens } from '../../menu/line-allergens.ts';
 import { readOrderMoney } from '../../place/read-order-money.ts';
@@ -728,22 +729,18 @@ export async function readCustomerOrder(
         booking === null
             ? null
             : { startsAt: booking.starts_at, endsAt: booking.ends_at };
+    const coupons = (stored.promotions ?? []).flatMap((promotion) =>
+        promotion
+            ? [{ code: promotion.code, promotionId: promotion.id }]
+            : [],
+    );
+    const isWaiting = record.state === OrderState.WaitingForPayment;
     const refusal =
         record.state === OrderState.PaymentExpired
             ? await readRefusalToTakeAgain(
                   scope,
                   {
-                      coupons: (stored.promotions ?? []).flatMap(
-                          (promotion) =>
-                              promotion
-                                  ? [
-                                        {
-                                            code: promotion.code,
-                                            promotionId: promotion.id,
-                                        },
-                                    ]
-                                  : [],
-                      ),
+                      coupons,
                       customerId,
                       emailKey: record.email_key,
                       lines: items.map(({ choices, goods, item }) => ({
@@ -759,7 +756,9 @@ export async function readCustomerOrder(
                   },
                   now,
               )
-            : null;
+            : isWaiting
+              ? await refusalOfWelcome(scope, { coupons, orderId })
+              : null;
     const number = String(record.visible_number);
     const { address, againAddress } = orderAddresses(
         number,

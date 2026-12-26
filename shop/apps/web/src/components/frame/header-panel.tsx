@@ -25,7 +25,7 @@ export interface ShopVisit {
 }
 
 export const PANEL_BOX =
-    'max-h-[calc(100dvh-64px-max(122px,var(--keyboard,0px)+24px))] overflow-x-hidden overflow-y-auto overscroll-contain px-[23px] pt-3 pb-[23px] [scrollbar-color:currentColor_transparent] [scrollbar-gutter:stable_both-edges] [scrollbar-width:thin] desktop:max-h-[calc(100dvh-120px-var(--keyboard,0px))] desktop:px-12 desktop:py-11 desktop:[@media(max-height:499px)]:pt-5 desktop:[@media(max-height:499px)]:pb-6';
+    'max-h-[calc(100dvh-64px-max(122px,var(--keyboard,0px)+24px)-var(--list-cut,0px))] overflow-x-hidden overflow-y-auto overscroll-contain px-[23px] pt-3 pb-[23px] [scrollbar-color:currentColor_transparent] [scrollbar-gutter:stable_both-edges] [scrollbar-width:thin] desktop:max-h-[calc(100dvh-120px-var(--keyboard,0px)-var(--list-cut,0px))] desktop:px-12 desktop:py-11 desktop:[@media(max-height:499px)]:pt-5 desktop:[@media(max-height:499px)]:pb-6';
 
 const LARGE = 'text-[clamp(21px,calc(4vw-22px),34px)]';
 

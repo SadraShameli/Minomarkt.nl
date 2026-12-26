@@ -190,15 +190,22 @@ async function findPerson(
         : refuse('Deze medewerker bestaat niet of staat uit.');
 }
 
+function needsPerson(work: CommandWork, isTest: boolean): boolean {
+    const isPersonal =
+        work.action !== undefined && STAFF_ACTIONS[work.action].personalData;
+    return (
+        isPersonal || (work.changes && !work.withoutPerson && !isTest)
+    );
+}
+
 async function readPerson(
     scope: MedusaContainer,
-    { action, changes }: CommandWork,
+    work: CommandWork,
     { choices: { person: email }, isTest }: Asked,
 ): Promise<StaffPerson | null> {
-    const isPersonal =
-        action !== undefined && STAFF_ACTIONS[action].personalData;
+    const { action } = work;
     if (email === undefined) {
-        return isPersonal || (changes && !isTest)
+        return needsPerson(work, isTest)
             ? refuse('Zeg erbij wie dit doet: person=<e-mailadres>.')
             : null;
     }

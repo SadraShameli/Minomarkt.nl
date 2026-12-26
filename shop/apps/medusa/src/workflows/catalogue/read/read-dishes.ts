@@ -13,7 +13,7 @@ import type { DishService } from '../../../modules/dish/service.ts';
 import { readPeople } from '../../settings/read/owner-settings.ts';
 import { requireSubject } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
-import { PACKAGE_TYPE } from '../subjects.ts';
+import { PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
 import { type DishVersion, readDishContent } from '../write-version.ts';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
