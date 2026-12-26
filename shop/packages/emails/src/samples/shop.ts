@@ -406,7 +406,19 @@ export const alertSamples: AlertSamples = {
     [AlertKind.OptOutFailed]: [
         {
             name: usual,
-            values: { customerId: 'cus_voorbeeld', email: 'noor@example.test' },
+            values: {
+                customerId: 'cus_voorbeeld',
+                email: 'noor@example.test',
+                isGivenUp: true,
+            },
+        },
+        {
+            name: 'na 1 dag',
+            values: {
+                customerId: 'cus_voorbeeld',
+                email: 'noor@example.test',
+                isGivenUp: false,
+            },
         },
     ],
     [AlertKind.SmsFailed]: [

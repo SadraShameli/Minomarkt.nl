@@ -67,6 +67,7 @@ const EXPECTED = {
         '140-dish-details',
         '145-coupons',
         '150-orders',
+        '155-requests',
     ],
     [App.Web]: [
         '010-photos',

@@ -11,6 +11,8 @@ import { NoticePage } from '~/components/page/notice-page';
 import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
 import { ActionButton } from '~/components/page/page-actions';
 
+import { NEWSLETTER_ANCHOR } from './field-names';
+
 export const ResultKind = {
     Done: 'done',
     Failed: 'failed',
@@ -45,7 +47,7 @@ const LINK_PROBLEMS: readonly ProblemCode[] = [
 
 const TRAIL = [{ title: 'Home', url: '/' }, { title: 'Nieuwsbrief' }];
 const HOME = { title: 'Terug naar de homepagina', url: '/' };
-const AGAIN = { title: 'Opnieuw aanmelden', url: '#footer-newsletter' };
+const AGAIN = { title: 'Opnieuw aanmelden', url: `#${NEWSLETTER_ANCHOR}` };
 
 export function resultOf(answer: NewsletterAnswer | Refusal): ResultKind {
     if (isProblem(answer)) {

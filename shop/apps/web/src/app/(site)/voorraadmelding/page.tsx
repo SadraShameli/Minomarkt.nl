@@ -29,9 +29,13 @@ export default async function StockAlertPage({
         notFound();
     }
     const link = AlertLink.safeParse(given);
-    return link.success ? (
-        <AlertNotice link={link.data} />
-    ) : (
-        <WrongAlertLink />
+    return (
+        <main>
+            {link.success ? (
+                <AlertNotice link={link.data} />
+            ) : (
+                <WrongAlertLink />
+            )}
+        </main>
     );
 }

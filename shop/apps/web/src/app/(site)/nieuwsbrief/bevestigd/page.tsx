@@ -42,5 +42,9 @@ export async function generateMetadata(
 }
 
 export default async function ConfirmedPage(props: ConfirmedPageProps) {
-    return <NewsletterResult result={await readResult(props)} />;
+    return (
+        <main>
+            <NewsletterResult result={await readResult(props)} />
+        </main>
+    );
 }
