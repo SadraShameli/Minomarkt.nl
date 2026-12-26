@@ -1,12 +1,17 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { MedusaError, Modules } from '@medusajs/framework/utils';
+import type { Logger, MedusaContainer } from '@medusajs/framework/types';
+import {
+    ContainerRegistrationKeys,
+    MedusaError,
+    Modules,
+} from '@medusajs/framework/utils';
 import { KeyedService, KeyFault } from '@minomarkt/emails/lib/alerts';
 import { dayOf } from '@minomarkt/shared/dates';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
-import { addMinutes } from 'date-fns';
+import { addMinutes, subMinutes } from 'date-fns';
 import { z } from 'zod';
 
+import { FinderJob } from '../lib/listen.ts';
 import {
     defineOutsideCopy,
     readOutsideCopy,
@@ -25,11 +30,16 @@ export const CHANGED_DOCUMENTS = SearchList.Site;
 export const FULL_REBUILD = `${SearchList.Site}:full`;
 
 const MINUTES_BETWEEN_TURNS = 4;
+const MINUTES_BEFORE_ALERT = 30;
+const PART = 'zoeklijsten';
 
 const Subject = z.enum([CHANGED_DOCUMENTS, FULL_REBUILD]);
 
 const NoListInUse = z.object({
-    type: z.literal(MedusaError.Types.NOT_ALLOWED),
+    type: z.enum([
+        MedusaError.Types.NOT_ALLOWED,
+        MedusaError.Types.NOT_FOUND,
+    ]),
 });
 
 const FAULTS: ReadonlyMap<number, KeyFault> = new Map([
@@ -56,16 +66,32 @@ async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
         service,
         subject: CHANGED_DOCUMENTS,
     });
-    try {
-        await scope.resolve(Modules.SEARCH).reindex({
-            index: SearchList.Site,
-            since: last?.sent_at ?? new Date(0),
-        });
-    } catch (error) {
-        if (!NoListInUse.safeParse(error).success) {
-            throw error;
+    const faults: unknown[] = [];
+    const missing: SearchList[] = [];
+    for (const index of [SearchList.Dishes, SearchList.Site]) {
+        try {
+            await scope.resolve(Modules.SEARCH).reindex({
+                index,
+                since: last?.sent_at ?? new Date(0),
+            });
+        } catch (error) {
+            if (NoListInUse.safeParse(error).success) {
+                missing.push(index);
+            } else {
+                faults.push(error);
+            }
         }
+    }
+    if (missing.length > 0) {
+        scope
+            .resolve<Logger>(ContainerRegistrationKeys.LOGGER)
+            .warn(
+                `Not there: search list ${missing.join(', ')}. All lists are made again.`,
+            );
         await rebuildAll(scope);
+    }
+    if (faults.length > 0) {
+        throw faults[0];
     }
     return {
         fingerprint: null,
@@ -94,6 +120,33 @@ async function alertAboutKey(
     });
 }
 
+async function alertWhenStillBroken(
+    scope: MedusaContainer,
+    subject: string,
+): Promise<void> {
+    const now = new Date();
+    const since = (await readOutsideCopy(scope, { service, subject }))
+        ?.failing_since;
+    if (!since || since > subMinutes(now, MINUTES_BEFORE_ALERT)) {
+        return;
+    }
+    await raiseAlertAlone(scope).run({
+        input: {
+            kind: AlertKind.JobFailed,
+            subject: {
+                type: 'job',
+                id: FinderJob.OutsideCopies,
+                event: `${service}:${since.toISOString()}`,
+            },
+            values: {
+                failedAt: now.toISOString(),
+                job: FinderJob.OutsideCopies,
+                part: PART,
+            },
+        },
+    });
+}
+
 export default defineOutsideCopy({
     service,
     waits: [{ minutes: MINUTES_BETWEEN_TURNS }],
@@ -105,6 +158,7 @@ export default defineOutsideCopy({
             return await send(scope);
         } catch (error) {
             await alertAboutKey(scope, error);
+            await alertWhenStillBroken(scope, subject);
             throw error;
         }
     },
