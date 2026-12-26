@@ -15,7 +15,6 @@ interface OrderAgainButtonProps extends Pick<
 }
 
 export function OrderAgainButton({
-
     order,
     ...button
 }: OrderAgainButtonProps) {

@@ -5,7 +5,7 @@ import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { OrderAgainFromLink } from '~/features/order-again';
 
-const Parameter = { Key: 'key', Order: 'order_id' } as const;
+const Parameter = { Key: 'key', Order: 'order' } as const;
 
 export const metadata: Metadata = {
     referrer: 'no-referrer',
