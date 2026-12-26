@@ -39,7 +39,7 @@ import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish.ts';
 import { refuseField } from './product-fields.ts';
 import { requireSameVersion } from './read-version.ts';
 import {
-    Confirmed,
+    type Confirmed,
     DishChange,
     type NewDish,
     ReadVersion,
@@ -74,11 +74,11 @@ export interface SavedDish {
     readonly productId: string;
 }
 
-export const SaveDishBody = z.union([
-    Confirmed,
-    z.strictObject({ change: DishChange, version: ReadVersion }),
-]);
-export type SaveDishBody = z.infer<typeof SaveDishBody>;
+export const SaveDishBody = z.strictObject({
+    change: DishChange,
+    version: ReadVersion,
+});
+export type SaveDishBody = Confirmed | z.infer<typeof SaveDishBody>;
 
 const SaveQuestion = z.object({
     change: DishChange,
