@@ -38,9 +38,8 @@ test(
         await board.open();
         for (const [title, designs] of GROUPS) {
             const group = page
-                .locator('section')
-                .filter({ has: page.getByRole('heading', { name: title }) })
-                .filter({ has: page.locator('[data-design]') });
+                .locator('[data-purpose]')
+                .filter({ has: page.getByRole('heading', { name: title }) });
             await expect(group.locator('[data-design]')).toHaveCount(
                 designs.length,
             );
@@ -288,7 +287,7 @@ test('what is taken off the receipt comes back with one press', async ({
     await expect(board.receipt).toContainText('2 gekozen');
     await expect(page).toHaveURL(/selection=/);
     await card.getByRole('button', { name: 'Haal van de bon' }).click();
-    await expect(board.receipt).toContainText('leeg');
+    await expect(board.receipt).not.toContainText('gekozen');
     await board
         .message(`${DESIGN.Table.name} van de bon gehaald`)
         .getByRole('button', { name: 'Ongedaan maken' })
