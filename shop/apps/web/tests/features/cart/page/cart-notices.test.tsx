@@ -27,9 +27,15 @@ const GONE: CartView['changes'][number] = {
     subject: 'dish',
 };
 
-function text(changes: Partial<CartView>): string {
+function text(
+    changes: Partial<CartView>,
+    toldCoupons: readonly string[] = [],
+): string {
     const { container } = render(
-        <CartNotices cart={{ ...EXAMPLE_CART, ...changes }} />,
+        <CartNotices
+            cart={{ ...EXAMPLE_CART, ...changes }}
+            toldCoupons={toldCoupons}
+        />,
     );
     return (container.textContent ?? '').replaceAll('\u00A0', ' ');
 }
@@ -79,16 +85,26 @@ describe('CartNotices', () => {
         );
     });
 
+    it('does not repeat what was told at signing in, and tells the rest', () => {
+        const later = { ...LOST_COUPON, name: 'later5' };
+        const shown = text({ changes: [LOST_COUPON, later] }, ['zomer10']);
+        expect(shown).not.toContain('ZOMER10" is uit');
+        expect(shown).toContain('Kortingscode "LATER5" is uit');
+    });
+
     it('leaves a dish that is gone to its own line', () => {
         expect(text({ changes: [GONE] })).toBe('');
     });
 
     it('leaves a coupon that falls away now to the messages', () => {
         const { container, rerender } = render(
-            <CartNotices cart={EXAMPLE_CART} />,
+            <CartNotices cart={EXAMPLE_CART} toldCoupons={[]} />,
         );
         rerender(
-            <CartNotices cart={{ ...EXAMPLE_CART, changes: [LOST_COUPON] }} />,
+            <CartNotices
+                cart={{ ...EXAMPLE_CART, changes: [LOST_COUPON] }}
+                toldCoupons={[]}
+            />,
         );
         expect(container.textContent).toBe('');
     });

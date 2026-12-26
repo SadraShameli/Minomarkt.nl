@@ -34,12 +34,17 @@ function changeText({
         : removedCouponText(shownCode(name), problem);
 }
 
-function useChangesSinceLastTime({
-    changes,
-}: Pick<CartView, 'changes'>): string[] {
+function useChangesSinceLastTime(
+    changes: CartView['changes'],
+    toldCoupons: readonly string[],
+): string[] {
     const [lostBefore] = useState(() =>
         changes
-            .filter(({ subject }) => subject === CartSubject.Coupon)
+            .filter(
+                ({ name, subject }) =>
+                    subject === CartSubject.Coupon &&
+                    !toldCoupons.includes(name),
+            )
             .map(({ name }) => name),
     );
     const shown = changes.filter(({ name, subject }) =>
@@ -52,11 +57,13 @@ function useChangesSinceLastTime({
 
 export function CartNotices({
     cart,
+    toldCoupons,
 }: {
     readonly cart: Pick<CartView, 'changes' | 'openOrder' | 'preorder'>;
+    readonly toldCoupons: readonly string[];
 }) {
     const { openOrder, preorder } = cart;
-    const changes = useChangesSinceLastTime(cart);
+    const changes = useChangesSinceLastTime(cart.changes, toldCoupons);
     const ordered = {
         availability: DishAvailability.PreorderOpen,
         preorder,
