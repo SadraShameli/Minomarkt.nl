@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
@@ -25,12 +23,13 @@ export async function POST(
     response: MedusaResponse<{ readonly id: string }>,
 ): Promise<void> {
     const person = await requireStaff(scope, auth, StaffAction.PrintAgain);
+    const asked = readBody(PrintAgainBody, body);
     response.json(
         await printAgain(scope, {
-            ...readBody(PrintAgainBody, body),
+            ...asked,
             actor: actorOf(person),
             channel: Channel.Dashboard,
-            key: randomUUID(),
+            key: asked.requestId,
         }),
     );
 }
