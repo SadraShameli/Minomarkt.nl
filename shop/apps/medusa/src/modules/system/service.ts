@@ -31,6 +31,31 @@ const WRITE_SETTING = `
         "updated_at" = now()
 `;
 
+const CLAIM_JOB_RUN = `
+    insert into "job_run" ("id", "job", "turn", "started_at")
+    values (?, ?, ?, now())
+    on conflict ("job", "turn") where "deleted_at" is null
+    do update set
+        "started_at" = now(),
+        "finished_at" = null,
+        "result" = null,
+        "error" = null,
+        "updated_at" = now()
+    where ?::boolean
+        and not "job_run"."complete"
+        and (
+            "job_run"."finished_at" is not null
+            or "job_run"."started_at" < now() - interval '1 hour'
+        )
+    returning "id"
+`;
+
+export interface JobTurn {
+    readonly job: string;
+    readonly repeatsFailed: boolean;
+    readonly turn: string;
+}
+
 export const SettingOutcome = {
     ChangedMeanwhile: 'changed_meanwhile',
     Saved: 'saved',
@@ -83,6 +108,24 @@ export class SystemService extends MedusaService({
     constructor(container: { baseRepository: DAL.RepositoryService }) {
         super(container);
         this.baseRepository_ = container.baseRepository;
+    }
+
+    async claimJobRun({
+        job,
+        repeatsFailed,
+        turn,
+    }: JobTurn): Promise<string | null> {
+        const claimed = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ id: string }[]>(CLAIM_JOB_RUN, [
+                generateEntityId(undefined, 'jobrun'),
+                job,
+                turn,
+                repeatsFailed,
+            ]),
+        );
+        return claimed[0]?.id ?? null;
     }
 
     changeSetting({
