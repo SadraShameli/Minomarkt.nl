@@ -224,6 +224,9 @@ async function faultsOfPortions(
                         and r.inventory_item_id = stock.inventory_item_id
                         and r.deleted_at is null) as held
             from order_item item
+            join "order" present
+                on present.id = item.order_id
+                    and present.version = item.version
             join order_line_item line on line.id = item.item_id
             join product_variant variant
                 on variant.id = line.variant_id and variant.manage_inventory
