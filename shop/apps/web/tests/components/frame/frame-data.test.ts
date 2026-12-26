@@ -22,6 +22,7 @@ vi.mock('next/navigation', () => ({ unstable_rethrow: () => undefined }));
 vi.mock('@sentry/nextjs', () => ({ captureException }));
 vi.mock('~/server/shop', () => shop);
 vi.mock('~/server/content', () => content);
+vi.mock('~/components/map/map-canvas', () => ({ MapCanvas: () => null }));
 vi.mock('~/content/collections/menus', () => ({
     MenuPlace: { Footer: 'footer', Legal: 'legal', Main: 'main' },
 }));
