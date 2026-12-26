@@ -26,7 +26,11 @@ import { CheckoutField } from '~/components/problem-text/checkout';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { useCart } from '~/features/cart';
 import type { CartAnswer } from '~/features/cart/cart-answer';
-import { openPrivatePage } from '~/features/measuring';
+import {
+    measureBeginCheckout,
+    measureSelectPickupSlot,
+    openPrivatePage,
+} from '~/features/measuring';
 import {
     type CardFieldsHandle,
     type CardSettings,
@@ -54,6 +58,11 @@ import {
 } from './draft';
 import { fieldId } from './field-id';
 import { isStillFree, useFreshTimes } from './fresh-times';
+import {
+    measureAnswer,
+    measureRefusal,
+    measureSentOrder,
+} from './measure-checkout';
 import { PickupPart } from './pickup-part';
 import {
     askForOrder,
@@ -208,6 +217,7 @@ export function CheckoutForm({
     const begin = useEffectEvent((): void => {
         store.take(loaded);
         setHasStarted(true);
+        measureBeginCheckout(firstCart);
         const draft = readDraft();
         const { method, pickup: typedTime, way, ...typed } = draft;
         for (const [name, value] of Object.entries(typed)) {
@@ -311,8 +321,10 @@ export function CheckoutForm({
         { pickup: chosenTime, pickupConfirmed }: CheckoutEntry,
         agreed: Agreed,
     ): Promise<boolean> {
+        measureSentOrder(cart, chosen);
         const unsaved = await saver.saveNow();
         if (unsaved !== null) {
+            measureRefusal(unsaved);
             await refuse(unsaved);
             return false;
         }
@@ -333,6 +345,7 @@ export function CheckoutForm({
             pickupConfirmed,
             way: payment.way,
         });
+        measureAnswer(answer);
         if (answer === null) {
             showMessages([noAnswerText(payment.way)]);
             return false;
@@ -428,6 +441,7 @@ export function CheckoutForm({
 
     function chooseTime(next: ChosenTime | null): void {
         setValue('pickup', next, { shouldValidate: next !== null });
+        measureSelectPickupSlot();
         if (next !== null) {
             saver.choose({ pickup: next });
         }

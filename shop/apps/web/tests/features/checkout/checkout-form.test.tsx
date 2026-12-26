@@ -39,7 +39,13 @@ vi.mock('~/features/checkout/checkout-parts', () => ({
 vi.mock('~/features/checkout/read-times', () => ({ readTimes: vi.fn() }));
 vi.mock('~/features/checkout/save-details', () => ({ saveDetails }));
 vi.mock('~/features/checkout/submit-order', () => ({ submitOrder }));
-vi.mock('~/features/measuring', () => ({ openPrivatePage: vi.fn() }));
+vi.mock('~/features/measuring', () => ({
+    measureAddPaymentInfo: vi.fn(),
+    measureBeginCheckout: vi.fn(),
+    measureCheckoutRejected: vi.fn(),
+    measureSelectPickupSlot: vi.fn(),
+    openPrivatePage: vi.fn(),
+}));
 vi.mock('~/components/messages', () => ({
     MessageSource: { Checkout: 'checkout' },
     replaceMessages,
