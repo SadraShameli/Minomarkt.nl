@@ -91,6 +91,8 @@ const PageAction = z.discriminatedUnion('action', [
         userId: z.number(),
     }),
     z.object({ action: z.literal('removeTopics'), chatId: z.string() }),
+    z.object({ action: z.literal('removeBot'), chatId: z.string() }),
+    z.object({ action: z.literal('addBot'), chatId: z.string() }),
 ]);
 
 type PageAction = z.infer<typeof PageAction>;
@@ -223,6 +225,7 @@ export class PretendTelegram {
     readonly commands = new Map<string, unknown>();
     mode: PretendMode = PretendMode.Up;
 
+    private readonly leftChats = new Set<string>();
     private readonly openChats = new Set<number>(
         PEOPLE.filter(({ startsOpen }) => startsOpen).map(({ id }) => id),
     );
@@ -263,6 +266,18 @@ export class PretendTelegram {
                     }
                 }
                 return;
+            case 'removeBot':
+                this.leftChats.add(action.chatId);
+                this.changeMembership(action.chatId, 'member', 'kicked');
+                break;
+            case 'addBot':
+                this.leftChats.delete(action.chatId);
+                this.changeMembership(
+                    action.chatId,
+                    'left',
+                    'administrator',
+                );
+                break;
             case 'tap':
                 this.tap(action);
                 break;
@@ -349,6 +364,12 @@ export class PretendTelegram {
     }
 
     private requireOpen(chat: string): void {
+        if (this.leftChats.has(chat)) {
+            throw new Refusal(
+                403,
+                'Forbidden: bot was kicked from the supergroup chat',
+            );
+        }
         if (!chat.startsWith('-') && !this.openChats.has(Number(chat))) {
             throw new Refusal(
                 403,
@@ -546,6 +567,31 @@ export class PretendTelegram {
                 return this.answerTap(payload);
             default:
                 throw new Refusal(404, `Not Found: ${method}`);
+        }
+    }
+
+    private changeMembership(
+        chat: string,
+        before: string,
+        now: string,
+    ): void {
+        const member = (status: string) => ({
+            status,
+            ...(status === 'administrator' && { can_manage_topics: true }),
+        });
+        for (const bot of this.webhooks.keys()) {
+            this.waiting.push({
+                body: {
+                    my_chat_member: {
+                        chat: this.chat(chat),
+                        date: Math.floor(Date.now() / 1000),
+                        from: this.person(PEOPLE[0].id),
+                        new_chat_member: member(now),
+                        old_chat_member: member(before),
+                    },
+                },
+                bot,
+            });
         }
     }
 
