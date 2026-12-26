@@ -55,6 +55,7 @@ function PlaceField({ name, onPlace, place }: PlaceFieldProps) {
 }
 
 interface OrderListProps<Item> {
+    readonly below?: (item: Item, index: number) => ReactNode;
     readonly children?: (item: Item, index: number) => ReactNode;
     readonly items: readonly Item[];
     readonly keyOf: (item: Item) => string;
@@ -65,6 +66,7 @@ interface OrderListProps<Item> {
 }
 
 export function OrderList<Item>({
+    below,
     children,
     items,
     keyOf,
@@ -105,7 +107,7 @@ export function OrderList<Item>({
                                 onPlace={(place) => move(index, place - 1)}
                                 place={index + 1}
                             />
-                            <div className="min-w-32 flex-1">
+                            <div className="min-w-28 flex-1">
                                 {children?.(item, index) ?? (
                                     <Text size="small">{name}</Text>
                                 )}
@@ -144,6 +146,7 @@ export function OrderList<Item>({
                                     <Trash />
                                 </IconButton>
                             )}
+                            {below?.(item, index)}
                         </li>
                     );
                 })}

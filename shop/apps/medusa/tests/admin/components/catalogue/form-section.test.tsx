@@ -220,6 +220,18 @@ describe('a form while the shop goes on', () => {
         ]);
     });
 
+    it('shows what the server made of the typed text', async () => {
+        showWithShop(<StockForm />, () => {
+            Object.assign(answer, { title: 'Pizza' });
+            return {};
+        });
+        await screen.findByText('Voorraad');
+        type('title', 'Pizza ');
+        press('form.save');
+        await waitFor(() => expect(field('title').value).toBe('Pizza'));
+        expect(screen.queryByRole('button', { name: 'form.save' })).toBeNull();
+    });
+
     it('keeps typed text and its save bar when fresh values come', async () => {
         const asked = showWithShop(<StockForm />, () => ({}));
         await screen.findByText('Voorraad');
