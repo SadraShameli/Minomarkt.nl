@@ -104,7 +104,8 @@ function textOf(values: StaffLogValues): string {
             const { newStart, oldStart } = values.details;
             const from = oldStart ? ` van ${shortMomentText(oldStart)}` : '';
             const to = newStart ? ` naar ${shortMomentText(newStart)}` : '';
-            return `${Sign.Calendar} Bestelling verzet${from}${to}`;
+            const name = values.title ? ` ${values.title}` : '';
+            return `${Sign.Calendar} Bestelling${name} verzet${from}${to}`;
         }
         case StaffAction.PickupClose:
             return `${Sign.Locked} Afhalen gesloten${dayOfSubject(values.subject)}`;

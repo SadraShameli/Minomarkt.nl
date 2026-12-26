@@ -159,7 +159,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table | Fields |
 | --- | --- |
-| `document` | number (unique per kind), kind (`receipt`, `refund_receipt`, `invoice`), order, refund, number it replaces (`replaces_number`), buyer's company data (`buyer_company`), content, fingerprint, made on. Never changed; erasing personal data replaces name and contact only |
+| `document` | number (unique per kind), kind (`receipt`, `refund_receipt`, `invoice`), order, refund, number it replaces (`replaces_number`), buyer's company data (`buyer_company`), content, fingerprint, made on. Never changed; erasing personal data replaces name and contact only. After a restore one row per kind, marked as deleted and without content, holds the number from which counting goes on |
 
 ### `printing`
 
@@ -200,7 +200,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table | Fields |
 | --- | --- |
-| `staff_member` | user (empty until the invitation is accepted; unique), email address, role (`owner`, `staff`), name, on, `sessions_valid_after`, removed at. A removed row stays, so the log keeps the name |
+| `staff_member` | user (empty until the invitation is accepted; unique), email address, role (`owner`, `staff`), name, on, `sessions_valid_after`, last sign-in (`last_sign_in_at`, written at most once per session), removed at. A removed row stays, so the log keeps the name |
 | `staff_account` | staff member, Telegram user id (unique) |
 | `action_log` | key of the action (`key`, unique; a repeat writes no second row), person, role, channel (`dashboard`, `telegram`, `system`), action, subject, result (`done`, `refused`, `cancelled`, `expired`, `failed`), details without personal data, time. The database itself refuses to change or delete a row younger than its period |
 | `confirmation` | hash of the code (`code_hash`, unique), action, subject (may be empty), content, person, expires at, used at |
@@ -286,10 +286,12 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Used or expired links, confirmations, sessions, saved Telegram messages | 7 days, except `newsletter` links, which stay as long as their signup | Same |
 | Newsletter signups that were never confirmed | 30 days | Same |
 | Stock alerts | 30 days after sending; 1 year when never sent | Same |
-| Privacy requests | 1 year after the answer; their file 7 days | Same |
+| Privacy requests | 1 year after the answer, or 1 year after asking when never confirmed; then contact and file go. Their file 7 days | Same |
 | `message_refusal`, `blocked_address` | Stay: they hold a keyed hash only, and must keep working | |
 | Reviews | Until the customer asks to remove them | Customer or staff |
 | Carts | As long as today: `ordering.cartDays` and `ordering.cartDaysAccount` | Same |
+| Guest customers without an account, an order or a cart | After `ordering.cartDays` | Same |
+| Addresses of an order or cart that no order or cart uses any more: Medusa makes a new row at a change and leaves the old one | 1 day | Same; `erase-person` at once |
 | Accounts, saved dishes, allergens | Until the customer deletes them | Customer or staff |
 | Report files made in the background | 24 hours | Same |
 | Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |

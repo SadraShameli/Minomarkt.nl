@@ -37,9 +37,13 @@ function answerSettings(
         Response.json({
             content: Settings[group].parse(content),
             facts: {
+                alertSwitches: [],
                 brevoAddress: null,
+                messageSwitches: [],
                 mode: 'live',
                 mollieKey: null,
+                siteAddress: 'https://example.test',
+                waitingMailbox: null,
                 welcomeCoupons: [],
             },
             keys,

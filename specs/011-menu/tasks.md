@@ -133,14 +133,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: The filter rules of plan.md, counts, options that still give a result, the 16 most used ingredients, categories with photo, drawing and number, the groups of plan.md from the kinds of pizza and from the links of the main menu, each with title, breadcrumb, kinds and the text for everything, and the order of the block. P25 uses the same function for the title and breadcrumb of a group.
   - **Done when**: Same dishes, same order and same counts as the current page for the same address; the test has the three groups of the live menu, a link with three categories and a link with a category that is gone.
 
-- [ ] **P11-T018** [P] Filters
+- [x] **P11-T018** [P] Filters
   - **Files**: `shop/apps/web/src/features/menu/catalogue/filter-sheet.tsx`, `shop/apps/web/src/features/menu/catalogue/chosen-filters.tsx`
   - **Lines**: FR-001
   - **Waits for**: P11-T016, P11-T017
   - **Does**: Sheet with "Voorkeur", "Categorie" and "Ingrediënten", "Toon alle 98 ingrediënten", "Wis filters" and "Toon 24 gerechten" that counts along. The list behind it changes at once. Chosen filters as badges, "Verwijder filter Kip". Focus stays on the pressed box; after removing a badge it goes to the next one or the filter button.
   - **Done when**: It works with keys only, and closing shows the start of the list when something changed.
 
-- [ ] **P11-T019** [P] Categories and search
+- [x] **P11-T019** [P] Categories and search
   - **Files**: `shop/apps/web/src/features/menu/catalogue/category-list.tsx`, `shop/apps/web/src/features/menu/catalogue/category-drawer.tsx`, `shop/apps/web/src/features/menu/catalogue/catalogue-bar.tsx`, `shop/apps/web/src/features/menu/catalogue/search-field.tsx`
   - **Lines**: FR-001, Product overview
   - **Waits for**: P11-T016, P11-T017
@@ -168,7 +168,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: The order page for one term, with its own title and text or today's standard ones, such as "Gerechten met geregistreerd allergeen: gluten". Allergen, ingredient, diet and tag stay fixed while other filters change. Unknown term: 404 before sending.
   - **Done when**: Existing allergen addresses show the dishes that contain it, and pages for allergen, ingredient and diet are marked to stay out of Google.
 
-- [ ] **P11-T023** [P] Blocks Product selection and Bundle
+- [x] **P11-T023** [P] Blocks Product selection and Bundle
   - **Files**: `shop/apps/web/src/blocks/product-selection/config.ts`, `shop/apps/web/src/blocks/product-selection/product-selection.tsx`, `shop/apps/web/src/blocks/bundle/config.ts`, `shop/apps/web/src/blocks/bundle/bundle.tsx`
   - **Lines**: Product selection, Bundle
   - **Waits for**: P11-T015
@@ -182,7 +182,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Payload global with the four fields and today's standard texts as start values: "Pakketten en maaltijddeals", its introduction and its Google text. The photo is chosen by package.
   - **Done when**: An empty field falls back to the standard text, and saving clears the right cache name.
 
-- [ ] **P11-T025** [P] List of packages
+- [x] **P11-T025** [P] List of packages
   - **Files**: `shop/apps/web/src/features/menu/packages/packages-screen.tsx`, `shop/apps/web/src/features/menu/packages/packages-selection.ts`, `shop/apps/web/src/features/menu/packages/packages-selection.test.ts`, `shop/apps/web/src/app/(site)/pakketten/page.tsx`
   - **Lines**: FR-001, Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P11-T015, P11-T024
@@ -191,14 +191,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group C: Menu card
 
-- [ ] **P11-T026** [P] Data of the menu card
+- [x] **P11-T026** [P] Data of the menu card
   - **Files**: `shop/apps/web/src/features/menu/card/card-data.ts`, `shop/apps/web/src/features/menu/card/card-data.test.ts`
   - **Lines**: FR-001, FR-003, FR-004
   - **Waits for**: P11-T015
   - **Does**: Turns the menu into categories with first sentence and rest, facts such as sauces with their extra price, prices per size as columns, extras per dish, allergens, and the panels in their fixed rhythm of colours. Takes the settings of the block Menu book as input: automatic or chosen categories, column, extra choices, dishes, show ingredients, show allergens.
   - **Done when**: Same categories, prices and texts as the current card with the same settings.
 
-- [ ] **P11-T027** [P] Menu card with guide
+- [x] **P11-T027** [P] Menu card with guide
   - **Files**: `shop/apps/web/src/features/menu/card/menu-card.tsx`, `shop/apps/web/src/features/menu/card/menu-category.tsx`, `shop/apps/web/src/features/menu/card/menu-dish.tsx`, `shop/apps/web/src/features/menu/card/menu-guide.tsx`, `shop/apps/web/src/features/menu/card/menu-index.tsx`
   - **Lines**: FR-001, FR-003, SC-005
   - **Waits for**: P11-T026
@@ -221,7 +221,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group D: Dish and package pages
 
-- [ ] **P11-T030** [P] Dish page: opening
+- [x] **P11-T030** [P] Dish page: opening
   - **Files**: `shop/apps/web/src/features/dish/page/dish-opening.tsx`, `shop/apps/web/src/features/dish/page/dish-photos.tsx`, `shop/apps/web/src/features/dish/page/direct-order.tsx`, `shop/apps/web/src/features/dish/page/dish-bar.tsx`
   - **Lines**: FR-001, FR-002, FR-003, FR-004, SC-005
   - **Waits for**: P11-T015
@@ -235,7 +235,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: "Gebruiksaanwijzing" and "Productnummer", "Onderdeel van dit pakket" or "deze pakketten", related dishes with their own or standard texts, and the reviews. Gives its data to the title and structured data of P25. Sends `view_item` once.
   - **Done when**: The page comes from the cache, is readable without scripts, and an unknown dish gives 404.
 
-- [ ] **P11-T032** [P] Package page
+- [x] **P11-T032** [P] Package page
   - **Files**: `shop/apps/web/src/features/dish/page/package-page.tsx`, `shop/apps/web/src/features/dish/page/package-receipt.tsx`, `shop/apps/web/src/app/(site)/pakketten/[package]/page.tsx`
   - **Lines**: FR-001, FR-003
   - **Waits for**: P11-T015

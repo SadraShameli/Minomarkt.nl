@@ -172,6 +172,13 @@
     }
 }
 
+@keyframes enter-hold {
+    from,
+    to {
+        opacity: 0;
+    }
+}
+
 @keyframes enter-photo {
     from {
         clip-path: inset(100% 0 0 round var(--photo-corner, 0px));
@@ -273,6 +280,7 @@
         calc(var(--enter-wait) + var(--word-wait)) backwards;
     --animate-enter-dot: enter-dot var(--enter-time) var(--ease-spring)
         calc(var(--enter-wait) + 60ms) backwards;
+    --animate-enter-hold: enter-hold 2.5s;
     --animate-enter-photo: enter-photo var(--photo-time) var(--photo-ease)
         calc(var(--enter-wait) + 80ms + var(--photo-order) * var(--photo-step))
         backwards;

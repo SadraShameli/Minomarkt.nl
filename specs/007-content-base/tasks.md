@@ -153,12 +153,12 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 ## Data and tests
 
 - [x] **P06-T023** [P] Load invented content.
-  - Files: `apps/web/src/content/start-data/{010-photos,020-content,030-pages,040-menus}.ts`
+  - Files: `apps/web/src/content/start-data/{010-photos,020-content,160-pages,170-menus}.ts`
   - Holds: P01's lists of invented pages and photos; folders in folders; a draft, a planned page, a page with a password, a redirect, an unknown address and a block with a dish that is gone
   - Lines: FR-055
   - Waits for: P06-T017
   - Done when: `bun run local` shows a filled Payload, and loading twice gives the same
-- [ ] **P06-T024** [P] Write the browser tests for sign-in and rights.
+- [x] **P06-T024** [P] Write the browser tests for sign-in and rights.
   - Files: `tests/e2e/content/{sign-in,rights}.spec.ts`
   - Holds: scenarios 1 to 6; every address of Payload asked without a session, as staff and as owner; a request from another origin
   - Lines: FR-055, FR-070

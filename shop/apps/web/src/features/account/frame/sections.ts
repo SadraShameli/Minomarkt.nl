@@ -53,8 +53,29 @@ export function accountAddress(
         : `${address}?${new URLSearchParams({ [RETURN_PARAMETER]: returnTo })}`;
 }
 
+const RETURN_ADDRESSES: Readonly<Record<AccountPlace, string>> = {
+    [AccountPlace.Addresses]: ADDRESSES[AccountSection.Addresses],
+    [AccountPlace.Checkout]: '/afrekenen/',
+    [AccountPlace.Dashboard]: ADDRESSES[AccountSection.Overview],
+    [AccountPlace.Details]: ADDRESSES[AccountSection.Details],
+    [AccountPlace.Preferences]: ADDRESSES[AccountSection.Preferences],
+};
+
+export function returnAddress(place: AccountPlace): string {
+    return RETURN_ADDRESSES[place];
+}
+
+export function askedPlace(value: unknown): AccountPlace {
+    return (
+        Object.values(AccountPlace).find((place) => place === value) ??
+        AccountPlace.Dashboard
+    );
+}
+
 export function orderAddress(number: string): string {
     return `${ADDRESSES[AccountSection.Order]}${encodeURIComponent(number)}/`;
 }
 
 export const FOOD_ADDRESS = '/producten/';
+
+export const PASSWORD_ADDRESS = '/account/wachtwoord-vergeten/';

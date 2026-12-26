@@ -30,6 +30,7 @@ export const EXAMPLE_CART: CartView = {
     firstPickup: null,
     lines: [],
     mark: 'one',
+    mayAskReview: true,
     method: null,
     note: '',
     openOrder: null,

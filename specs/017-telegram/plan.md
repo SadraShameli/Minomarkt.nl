@@ -115,7 +115,7 @@ Not only cards hold personal data. After 90 days the shop also changes these mes
 | Protected screen in someone's own chat (order, customer, request) and a file with personal data | `telegram_session` under `shown:<bot>:<chat>:<message>`, which ends after 90 days. It holds only these three numbers. `deliver.ts` writes it with `rememberShown` | 90 days after it was shown last |
 | Private message in a group | Not kept: Telegram lets it expire by itself | |
 
-`forget-card` does the cards, and the same clean-up runs `forget-messages` for the two others: it edits the text, takes the buttons away, and replaces a file by one without content. Only then is the row of `telegram_session` removed. A chat that is gone counts as done; an answer that Telegram is down is tried at the next clean-up.
+`forget-card` does the cards (for one person's orders with `orderIds`, otherwise everything that ended 90 days ago), and the same clean-up runs `forget-messages` for the two others: it edits the text, takes the buttons away, and replaces a file by one without content. Only then is the row of `telegram_session` removed, or `service_number` of the alert emptied, so it is done once. After a new number of a group the old numbers are emptied too: they could belong to another message there. A chat that is gone counts as done; an answer that Telegram is down is tried at the next clean-up.
 
 So the clean-up of P29 removes a row of `telegram_session` by its `expires_at`, never by its age, and leaves rows that start with `shown:` to this part. It keeps `place` and `service_number` of `message` when it empties receiver and content.
 

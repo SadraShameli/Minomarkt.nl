@@ -6,20 +6,24 @@ import {
     DataTable,
     Heading,
     Select,
-    StatusBadge,
+    Text,
     useDataTable,
 } from '@medusajs/ui';
+import { amountText, dateText, dayText } from '@minomarkt/emails/lib/dutch';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { CouponState } from '../../workflows/customers/coupon-state.ts';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { CouponDrawer } from '../components/coupons/form.tsx';
-import { STATE_COLORS } from '../components/coupons/state-colors.ts';
-import { Fault } from '../components/customers/block.tsx';
-import { dateText, dayText, euroText } from '../components/customers/texts.ts';
-import { type CouponForStaff, useCoupons } from '../lib/coupons/api.ts';
+import {
+    COUPONS_KEY,
+    type CouponForStaff,
+    readCoupons,
+} from '../components/coupons/read-coupons.ts';
+import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
 
 const ALL = 'all';
 const PER_PAGE = 20;
@@ -27,56 +31,69 @@ const PER_PAGE = 20;
 const column = createDataTableColumnHelper<CouponForStaff>();
 
 function useColumns() {
-    const { t } = useTranslation('customers');
+    const { t } = useTranslation('coupons');
     return useMemo(
         () => [
-            column.accessor('coupon.code', {
-                header: t('coupons.columns.code'),
-            }),
-            column.accessor('discount', {
-                header: t('coupons.columns.discount'),
+            column.display({
+                cell: ({ row }) => (
+                    <Text size="small" weight="plus">
+                        {row.original.coupon.code}
+                    </Text>
+                ),
+                header: t('columns.code'),
+                id: 'code',
             }),
             column.display({
-                cell: ({ row: { original } }) =>
-                    original.coupon.conditions.timesInTotal === null
+                cell: ({ row }) => row.original.discount,
+                header: t('columns.discount'),
+                id: 'discount',
+            }),
+            column.display({
+                cell: ({ row: { original } }) => {
+                    const limit = original.coupon.conditions.timesInTotal;
+                    return limit === null
                         ? original.used
-                        : `${original.used} / ${original.coupon.conditions.timesInTotal}`,
-                header: t('coupons.columns.used'),
+                        : t('usedOf', { limit, used: original.used });
+                },
+                header: t('columns.used'),
                 id: 'used',
             }),
             column.display({
                 cell: ({ row }) => dateText(row.original.madeAt),
-                header: t('coupons.columns.madeAt'),
+                header: t('columns.madeAt'),
                 id: 'madeAt',
             }),
             column.display({
-                cell: ({ row }) =>
-                    row.original.coupon.endsOn &&
-                    dayText(row.original.coupon.endsOn),
-                header: t('coupons.columns.endsOn'),
-                id: 'endsOn',
+                cell: ({ row }) => {
+                    const { endsOn } = row.original.coupon;
+                    return endsOn === null ? '–' : dayText(endsOn);
+                },
+                header: t('columns.lastDay'),
+                id: 'lastDay',
             }),
             column.display({
                 cell: ({ row }) => {
-                    const cents = row.original.coupon.conditions.minimumCents;
-                    return cents === null ? null : euroText(cents);
+                    const { minimumCents } = row.original.coupon.conditions;
+                    return minimumCents === null
+                        ? '–'
+                        : amountText(minimumCents);
                 },
-                header: t('coupons.columns.minimum'),
+                header: t('columns.minimum'),
                 id: 'minimum',
             }),
             column.display({
-                cell: ({ row }) => row.original.conditions.join(' '),
-                header: t('coupons.columns.conditions'),
+                cell: ({ row }) => (
+                    <Text className="whitespace-normal" size="small">
+                        {row.original.conditions.join(' ') || '–'}
+                    </Text>
+                ),
+                header: t('columns.conditions'),
                 id: 'conditions',
                 maxSize: 360,
             }),
             column.display({
-                cell: ({ row }) => (
-                    <StatusBadge color={STATE_COLORS[row.original.state]}>
-                        {t(`coupons.states.${row.original.state}`)}
-                    </StatusBadge>
-                ),
-                header: t('coupons.columns.state'),
+                cell: ({ row }) => <CouponStateBadge {...row.original} />,
+                header: t('columns.state'),
                 id: 'state',
             }),
         ],
@@ -84,19 +101,35 @@ function useColumns() {
     );
 }
 
-function CouponTable() {
-    const { t } = useTranslation('customers');
+function Coupons() {
+    const { t } = useTranslation('coupons');
     const navigate = useNavigate();
-    const [page, setPage] = useState(1);
-    const [state, setState] = useState<CouponState | null>(CouponState.Active);
-    const [words, setWords] = useState('');
-    const { data, isError, isPending, refetch } = useCoupons({
-        page,
-        state,
-        words,
+    const [question, setQuestion] = useSearchParams();
+    const [isMaking, setIsMaking] = useState(false);
+    const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
+    const { data, isError, isPending, refetch } = useQuery({
+        placeholderData: keepPreviousData,
+        queryFn: () => readCoupons(question),
+        queryKey: [...COUPONS_KEY, 'list', question.toString()],
     });
-    const open = (id: string): void =>
+
+    function change(name: 'page' | 'state' | 'words', value: string): void {
+        const next = new URLSearchParams(question);
+        if (value === '') {
+            next.delete(name);
+        } else {
+            next.set(name, value);
+        }
+        if (name !== 'page') {
+            next.delete('page');
+        }
+        setQuestion(next, { replace: true });
+    }
+
+    function open(id: string): void {
         void navigate(`/promotions/${encodeURIComponent(id)}`);
+    }
+
     const instance = useDataTable({
         autoResetPageIndex: false,
         columns: useColumns(),
@@ -105,93 +138,105 @@ function CouponTable() {
         isLoading: isPending,
         onRowClick: (_event, { id }) => open(id),
         pagination: {
-            onPaginationChange: ({ pageIndex }) => setPage(pageIndex + 1),
+            onPaginationChange: ({ pageIndex }) =>
+                change('page', String(pageIndex + 1)),
             state: { pageIndex: page - 1, pageSize: PER_PAGE },
         },
         rowCount: data?.total ?? 0,
         search: {
-            onSearchChange: (next) => {
-                setWords(next);
-                setPage(1);
-            },
-            state: words,
+            onSearchChange: (words) => change('words', words),
+            state: question.get('words') ?? '',
         },
     });
 
-    function choose(next: string): void {
-        setState(
-            Object.values(CouponState).find((one) => one === next) ?? null,
-        );
-        setPage(1);
-    }
-
     return (
         <Container className="p-0">
-            <div className="flex items-center justify-between gap-x-4 px-6 py-4">
-                <Heading>{t('coupons.title')}</Heading>
-                <CouponDrawer onSaved={open}>
-                    <Button size="small">{t('coupons.make')}</Button>
-                </CouponDrawer>
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+                <Heading>{t('title')}</Heading>
+                <Button onClick={() => setIsMaking(true)} size="small">
+                    {t('actions.make')}
+                </Button>
             </div>
             {isError ? (
-                <Fault onRetry={() => void refetch()} />
+                <div className="flex flex-col items-start gap-y-4 px-6 py-4">
+                    <Text>{t('failed')}</Text>
+                    <Button onClick={() => void refetch()} variant="secondary">
+                        {t('retry')}
+                    </Button>
+                </div>
             ) : (
                 <DataTable instance={instance}>
                     <DataTable.Toolbar className="flex flex-col items-start justify-between gap-2 md:flex-row md:items-center">
                         <div className="w-56">
                             <Select
-                                onValueChange={choose}
+                                onValueChange={(state) =>
+                                    change('state', state === ALL ? '' : state)
+                                }
                                 size="small"
-                                value={state ?? ALL}
+                                value={question.get('state') ?? ALL}
                             >
                                 <Select.Trigger
-                                    aria-label={t('coupons.filter')}
+                                    aria-label={t('filters.state')}
                                 >
                                     <Select.Value />
                                 </Select.Trigger>
                                 <Select.Content>
                                     <Select.Item value={ALL}>
-                                        {t('coupons.all')}
+                                        {t('filters.all')}
                                     </Select.Item>
-                                    {Object.values(CouponState).map((one) => (
-                                        <Select.Item key={one} value={one}>
-                                            {one === CouponState.Active
-                                                ? t('coupons.onlyActive')
-                                                : t(`coupons.states.${one}`)}
-                                        </Select.Item>
-                                    ))}
+                                    {Object.values(CouponState).map(
+                                        (state) => (
+                                            <Select.Item
+                                                key={state}
+                                                value={state}
+                                            >
+                                                {t(`filters.states.${state}`)}
+                                            </Select.Item>
+                                        ),
+                                    )}
                                 </Select.Content>
                             </Select>
                         </div>
-                        <DataTable.Search
-                            placeholder={t('coupons.searchCode')}
-                        />
+                        <DataTable.Search placeholder={t('filters.search')} />
                     </DataTable.Toolbar>
                     <DataTable.Table
                         emptyState={{
-                            empty: { heading: t('coupons.none') },
-                            filtered: { heading: t('coupons.none') },
+                            empty: { heading: t('empty') },
+                            filtered: { heading: t('empty') },
                         }}
                     />
                     <DataTable.Pagination
                         translations={{
                             next: t('pages.next'),
-                            of: t('pages.between'),
+                            of: t('pages.of'),
                             pages: t('pages.pages'),
-                            prev: t('pages.previous'),
+                            prev: t('pages.prev'),
                             results: t('pages.results'),
                         }}
                     />
                 </DataTable>
             )}
+            <CouponDrawer
+                coupon={null}
+                isOpen={isMaking}
+                onClose={() => setIsMaking(false)}
+                onSaved={open}
+            />
         </Container>
     );
 }
 
 export default function CouponList() {
+    const { t } = useTranslation('coupons');
     return (
-        <OwnerOnly>
-            <CouponTable />
+        <OwnerOnly
+            instead={
+                <Container>
+                    <Text>{t('ownerOnly')}</Text>
+                </Container>
+            }
+        >
+            <Coupons />
         </OwnerOnly>
     );
 }

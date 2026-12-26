@@ -144,8 +144,7 @@ export function PackageWindow({
     onDone,
     startAt,
 }: PackageWindowProps) {
-    const { addPackage, amountOf, changePackage, countOf } =
-        useOrderActions();
+    const { addPackage, changePackage, piecesPerDish } = useOrderActions();
     const { allergens, conflictsOf, mayOrder, reload } = useVisitor();
     const avoidedIds = allergens.map(({ id }) => id);
     const parts = partsOf(offered, dishes);
@@ -298,10 +297,9 @@ export function PackageWindow({
     const most =
         change?.maximumPieces ??
         mostPackages(parts, {
-            inCart: countOf(),
             maxItems,
             maxPerDish,
-            ofDish: amountOf,
+            piecesPerDish: piecesPerDish(),
         });
     const orderText = isLast ? 'Bestellen' : 'Volgende';
     const submitText = change ? 'Opslaan' : orderText;

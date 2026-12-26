@@ -1,6 +1,7 @@
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import type { ErrorsSettings } from '@minomarkt/shared/settings/errors';
 
+import { cleanLogs } from './logs.ts';
 import {
     makeReportOptions,
     type ReportOptions,
@@ -21,6 +22,7 @@ export async function startReports({
     read = () => readErrorsSettings(redisAddress),
     start,
 }: Starting): Promise<void> {
+    cleanLogs();
     if (!mayLeave(OutsideService.ErrorReports)) {
         return;
     }

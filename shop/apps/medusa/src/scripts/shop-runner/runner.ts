@@ -31,7 +31,6 @@ const COMMANDS_FOLDER = join(__dirname, '../shop');
 
 const Word = {
     Confirm: 'confirm',
-    Help: 'help',
     Test: 'test',
 } as const;
 
@@ -249,8 +248,7 @@ export async function runCommand(
     args: readonly string[],
 ): Promise<string> {
     const commands = await loadCommands();
-    const [first] = args;
-    if (first === undefined || first === Word.Help) {
+    if (args.length === 0) {
         return printAnswer(helpFor(commands), Format.Table);
     }
     const { rest, work } = findWork(commands, args);

@@ -122,7 +122,8 @@ export default function RequestPage() {
     const navigate = useNavigate();
     const client = useQueryClient();
     const { data, isError, refetch } = useQuery({
-        queryFn: () => readRequest(id),
+        queryFn: ({ client: cache, queryKey }) =>
+            readRequest(id, cache.getQueryData(queryKey) !== undefined),
         queryKey: [...REQUESTS_KEY, 'one', id],
     });
     useLive([LiveKind.Request], [[...REQUESTS_KEY, 'one', id]]);

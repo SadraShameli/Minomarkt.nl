@@ -134,6 +134,23 @@ describe('asking to withdraw', () => {
         );
     });
 
+    it.each([
+        [13, false],
+        [15, true],
+    ])('%i days after pickup, tells staff: %s', async (days, periodOver) => {
+        const pickedUpAt = new Date(
+            Date.now() - days * 86_400_000,
+        ).toISOString();
+        calls.readCustomerOrder.mockResolvedValue({ ...ORDER, pickedUpAt });
+        await ask();
+        expect(calls.updateOrderRecords).toHaveBeenCalledOnce();
+        expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                values: expect.objectContaining({ periodOver }),
+            }),
+        );
+    });
+
     it('gives one pair of messages for two requests', async () => {
         await ask();
         calls.readCustomerOrder.mockResolvedValue({

@@ -146,9 +146,10 @@ function makeScope(): MedusaContainer {
                     value: 1000,
                 },
             ],
-            listPackageItems: async () => [
-                { product_id: 'prod_2', amount: 2, position: 0 },
-            ],
+            listPackageItems: async (asked: { package_id?: string }) =>
+                asked.package_id === undefined
+                    ? []
+                    : [{ product_id: 'prod_2', amount: 2, position: 0 }],
         },
     };
     return {

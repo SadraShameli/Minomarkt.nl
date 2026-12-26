@@ -69,7 +69,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each row can be seen, a hold that ends gives one mail and the final cancel none, and a refund over two payments gives one mail
   - Tests: `orders/money.test.ts`, `refunds.test.ts`
 
-- [ ] **P20-T006 [P] Receipts and withdrawal**
+- [x] **P20-T006 [P] Receipts and withdrawal**
   - Files: in `packages/emails/src/messages/orders/`: `receipt.tsx`, `receipt-refunded.tsx`, `receipt-part-refunded.tsx`, `withdrawal-received.tsx`; `packages/emails/src/messages/shop/shop-withdrawal.tsx`
   - Lines in table A: To customers (34): Kassabon; Kassabon, terugbetaald
   - Lines in table G: Kassabon, gedeeltelijk terugbetaald; Annulering aangevraagd; Beheer: annulering aangevraagd; Verzending aangemaakt; Verzending gewijzigd; Verzending verwijderd. The three about shipping end; this task checks that no kind and no text about parcels exists

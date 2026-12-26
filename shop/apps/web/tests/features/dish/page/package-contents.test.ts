@@ -1,0 +1,105 @@
+import { CategoryKind } from '@minomarkt/shared/values/catalogue';
+import { describe, expect, it } from 'vitest';
+
+import {
+    drawnDishes,
+    packedDishes,
+    sentencesOf,
+} from '~/features/dish/page/package-contents';
+
+import { sampleDish, samplePackage } from '../../../sample-dish';
+
+const CATEGORIES = [
+    ...Object.values(CategoryKind).map((kind) => ({ id: kind, kind })),
+    { id: 'other', kind: null },
+];
+
+function drawn(
+    address: string,
+    category: string,
+    pieces = 1,
+    text = '',
+): string[] {
+    const dish = sampleDish(address, { categoryIds: [category], text });
+    return drawnDishes(
+        [{ dish, id: 'item', isAvailable: true, pieces }],
+        CATEGORIES,
+    ).map(({ drawing, label }) => `${drawing}: ${label}`);
+}
+
+describe('the drawings of a package', () => {
+    it.each([
+        ['pizza-test', CategoryKind.Pizza, 2, 'dish-pizza: 2 pizza’s'],
+        ['kapsalon-kip', CategoryKind.Kapsalon, 1, 'kapsalon: 1 kapsalon'],
+        ['kipburger', CategoryKind.Burgers, 3, 'burger: 3 burgers'],
+        ['patat-oorlog', CategoryKind.Burgers, 1, 'fries: 1 patat oorlog'],
+        ['patat-groot', CategoryKind.Burgers, 2, 'fries: 2 patat'],
+        ['kipwings-6-st', CategoryKind.Burgers, 2, 'wings: 12 wings'],
+        ['coca-cola', CategoryKind.Drinks, 4, 'can: 4 cola'],
+        ['ayran', CategoryKind.Drinks, 1, 'ayran: 1 ayran'],
+        ['fanta', CategoryKind.Drinks, 2, 'can: 2 dranken'],
+        ['wrap-kip', CategoryKind.Wraps, 1, 'dish-wrap: 1 wrap'],
+        ['broodje-kip', CategoryKind.Wraps, 2, 'dish-wrap: 2 wraps of broodjes'],
+        ['iets-anders', 'other', 2, 'dish-platter: 2 gerechten'],
+    ])('draws %s', (address, category, pieces, expected) => {
+        expect(drawn(address, category, pieces)).toEqual([expected]);
+    });
+
+    it('counts the nuggets that the text names', () => {
+        expect(
+            drawn('kipnuggets', CategoryKind.Burgers, 2, '6 stuks met saus'),
+        ).toEqual(['nuggets: 12 kipnuggets']);
+        expect(drawn('kipnuggets', CategoryKind.Burgers)).toEqual([
+            'nuggets: kipnuggets',
+        ]);
+    });
+
+    it('leaves out a dish that has no drawing', () => {
+        expect(drawn('calzone', CategoryKind.Calzone)).toEqual([]);
+    });
+
+    it('adds up dishes of one kind', () => {
+        const pizza = (id: string) => ({
+            dish: sampleDish(id, { categoryIds: [CategoryKind.Pizza] }),
+            id,
+            isAvailable: true,
+            pieces: 1,
+        });
+        expect(drawnDishes([pizza('one'), pizza('two')], CATEGORIES)).toEqual([
+            { drawing: 'dish-pizza', label: '2 pizza’s' },
+        ]);
+    });
+});
+
+describe('the contents of a package', () => {
+    it('keeps the order and knows what is off', () => {
+        const offered = samplePackage({
+            items: [
+                { dishId: 'cola', id: 'b', pieces: 2, position: 2 },
+                { dishId: 'pizza', id: 'a', pieces: 1, position: 1 },
+                { dishId: 'gone', id: 'c', pieces: 1, position: 3 },
+            ],
+            unavailableDishIds: ['cola'],
+        });
+        const packed = packedDishes(offered, [
+            sampleDish('cola'),
+            sampleDish('pizza'),
+        ]);
+        expect(
+            packed.map(({ dish, isAvailable }) => [dish.id, isAvailable]),
+        ).toEqual([
+            ['pizza', true],
+            ['cola', false],
+        ]);
+    });
+
+    it('divides the text after its first sentence', () => {
+        expect(
+            sentencesOf({ description: 'Twee pizza’s. Voor thuis! Lekker.' }),
+        ).toEqual({ first: 'Twee pizza’s.', rest: 'Voor thuis! Lekker.' });
+        expect(sentencesOf({ description: '' })).toEqual({
+            first: '',
+            rest: '',
+        });
+    });
+});

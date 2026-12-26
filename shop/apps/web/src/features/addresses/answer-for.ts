@@ -1,0 +1,94 @@
+import { after, type NextRequest, NextResponse } from 'next/server';
+
+import { environment } from '~/environment';
+import { PREVIEW_COOKIE } from '~/server/preview-cookie';
+
+import { keepAddressBook } from './address-book';
+import { isForOthers, resolveAddress } from './resolve';
+import { AddressAnswerKind } from './types';
+import { rememberUnknown } from './unknown';
+
+const LONGEST_WAIT_MS = 3000;
+const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
+
+const MAY_CHANGE_BACK = { 'cache-control': 'no-cache' } as const;
+
+export const MISSING_PAGE = '/~/';
+
+async function askSite(init: RequestInit): Promise<Response> {
+    const answer = await fetch(
+        new URL('/internal/addresses', environment.SITE_URL),
+        {
+            ...init,
+            cache: 'no-store',
+            headers: {
+                'content-type': 'application/json',
+                'x-site-key': environment.SITE_KEY,
+            },
+            redirect: 'error',
+            signal: AbortSignal.timeout(LONGEST_WAIT_MS),
+        },
+    );
+    if (!answer.ok) {
+        throw new Error('The site gave no good answer');
+    }
+    return answer;
+}
+
+const keeper = keepAddressBook(async () =>
+    (await askSite({ method: 'GET' })).json(),
+);
+
+const remember = rememberUnknown((address) =>
+    askSite({ body: JSON.stringify({ address }), method: 'POST' }),
+);
+
+async function findAnswer(
+    request: NextRequest,
+    headers: Headers,
+): Promise<NextResponse | null> {
+    const { pathname, search } = new URL(request.url);
+    const address = `${pathname}${search}`;
+    if (!READING_METHODS.includes(request.method) || isForOthers(address)) {
+        return null;
+    }
+    const known = keeper.read();
+    if (known === null) {
+        return null;
+    }
+    const first = resolveAddress(address, known);
+    const answer =
+        first.kind === AddressAnswerKind.Gone
+            ? resolveAddress(address, (await keeper.readAgain()) ?? known)
+            : first;
+    if (answer.kind === AddressAnswerKind.Moved) {
+        return NextResponse.redirect(new URL(answer.address, request.url), {
+            headers: MAY_CHANGE_BACK,
+            status: 308,
+        });
+    }
+    if (
+        answer.kind === AddressAnswerKind.Gone &&
+        !request.cookies.has(PREVIEW_COOKIE)
+    ) {
+        after(() => remember(pathname));
+        return NextResponse.rewrite(new URL(MISSING_PAGE, request.url), {
+            request: { headers },
+        });
+    }
+    return null;
+}
+
+export async function answerFor(
+    request: NextRequest,
+    headers: Headers,
+): Promise<NextResponse | null> {
+    try {
+        return await findAnswer(request, headers);
+    } catch (error) {
+        console.error(
+            `An address was not looked up: ${error instanceof Error ? error.name : 'unknown'}`,
+        );
+        return null;
+    }
+}

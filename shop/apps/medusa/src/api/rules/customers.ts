@@ -29,6 +29,8 @@ export const customers: PartRules = {
             roles: Object.values(Role),
             widgets: hide(
                 'core:CampaignSection',
+                'core:JsonViewSection',
+                'core:MetadataSection',
                 'core:PromotionConditionsSection:buy-rules',
                 'core:PromotionConditionsSection:rules',
                 'core:PromotionConditionsSection:target-rules',

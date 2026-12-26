@@ -92,7 +92,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P04-T007; P22-T003, T010
   - Done when: a full day uses no attempt, a changed list ends as failed, and a repeated start sends one mail
   - Tests: `states.test.ts`, `send-signup.test.ts`: every row of both tables, a crash in `processing`, 101 signups on one day
-- [ ] **P22-T012 The link and its page**
+- [x] **P22-T012 The link and its page**
   - Files: `apps/medusa/src/workflows/newsletter/confirm-signup.ts`, `apps/medusa/src/api/store/shop/newsletter/confirm/route.ts`, `apps/web/src/app/(site)/nieuwsbrief/bevestigd/page.tsx`, `apps/web/src/features/requests/newsletter-result.tsx`
   - Does: checks the code, puts the address on the list, switches the account on, and shows one of the three results with P05's notice page
   - Lines: `FR-056`; `Newsletter signups that still have to be sent on`
@@ -106,7 +106,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P14-T011; P22-T012
   - Done when: off counts in the shop at once, also when Brevo is silent, and an event sent twice changes nothing the second time
   - Tests: `set-newsletter.test.ts`, `opt-out.test.ts`: confirmed and unconfirmed address, unsubscribed at Brevo before, wrong secret, 501 events, storage fault
-- [ ] **P22-T014 [P] After a pickup**
+- [x] **P22-T014 [P] After a pickup**
   - Files: `apps/medusa/src/workflows/newsletter/update-contact.ts`, `apps/medusa/src/subscribers/brevo/picked-up.ts`, `apps/medusa/src/outside-copies/brevo.ts`
   - Does: sends the three values, only with consent, once per state; the sender for the job `outside-copies` with its waiting times and 7 days, for a contact and for an opt-out, finding pickups without a row through `findMissing` of `defineOutsideCopy`, and the alert `opt_out_failed` at the end
   - Lines: `Brevo contact updated after a pickup, with consent`; `FR-056`

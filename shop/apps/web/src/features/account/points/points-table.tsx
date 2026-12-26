@@ -15,10 +15,9 @@ import {
     TableHeader,
     TableRow,
 } from '~/components/ui/table';
-import { amountText } from '~/lib/dutch';
+import { amountText, dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
-import { longDateText } from '../dates';
 import { orderAddress } from '../frame/sections';
 
 type Entry = OwnPoints['entries'][number];
@@ -112,7 +111,7 @@ function PointsRow({
                 className={cn(CELL, 'max-desktop:[grid-area:2/1]')}
                 role="cell"
             >
-                {pending ? 'Bijgeschreven na afhalen' : longDateText(at)}
+                {pending ? 'Bijgeschreven na afhalen' : dateText(at)}
             </TableCell>
             <TableCell
                 className={cn(CELL, 'max-desktop:[grid-area:3/1]')}

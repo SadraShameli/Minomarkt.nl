@@ -35,21 +35,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 5 holds; header and page name the same categories with the same places
   - Tests: `menu-settings.test.ts`: automatic, chosen, category that is not in the list, category that is gone, "Hier niet tonen", choice group that is gone; `sections.test.ts`: same result as the card
 
-- [ ] **P24-T003 [P] Settings of Classic, Table menu and Grill menu**
+- [x] **P24-T003 [P] Settings of Classic, Table menu and Grill menu**
   - Files: `apps/web/src/content/designs/classic.ts`, `table.ts`, `grillmenu.ts`
   - Does: the 4, 14 and 10 settings of the plan with the same names, labels and start values
   - Lines: `own settings and downloads as image PDF or bundle`, `two designs for the shop TV`, `a table menu`, `a grill menu`
   - Waits for: P24-T001
   - Done when: choosing the kind in the content admin shows exactly these settings, in this order
 
-- [ ] **P24-T004 [P] Settings of Crème, Tri-fold and Menu card**
+- [x] **P24-T004 [P] Settings of Crème, Tri-fold and Menu card**
   - Files: `apps/web/src/content/designs/creme.ts`, `trifold.ts`, `menucard.ts`
   - Does: the 48, 27 and 25 settings of the plan, in groups per screen or side so a long form can be read
   - Lines: `own settings and downloads as image PDF or bundle`, `two designs for the shop TV`, `a tri-fold`, `a menu card for print`
   - Waits for: P24-T001
   - Done when: as T003
 
-- [ ] **P24-T005 [P] Menu for the designs**
+- [x] **P24-T005 [P] Menu for the designs**
   - Files: `apps/web/src/features/menu-designs/menu/menu-data.ts`, `menu-index.ts`, `menu-item.ts`, `business.ts`, `fact.ts`, `load-designs.ts`
   - Does: turns the menu, the settings and the published designs into today's shapes: categories with direct and lower dishes, sizes, prices, extra prices, facts by the five known choice groups, titles from names ("Pizza's & meer"), hours joined per day, no preorders. Reads through the two doors of P06
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`

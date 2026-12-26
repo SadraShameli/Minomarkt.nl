@@ -36,6 +36,7 @@ const EMPTY = new Response(null, { status: 200 });
 export class PretendDokploy {
     readonly applications: PretendApplication[] = [];
     readonly calls: PretendCall[] = [];
+    readonly proxyFiles = new Map<string, string>();
     readonly running = new Map<string, string>();
     readonly schedules: PretendSchedule[] = [];
     environment = '';
@@ -127,6 +128,15 @@ export class PretendDokploy {
                     enabled: true,
                 });
                 return undefined;
+            case 'domain.update':
+                Object.assign(
+                    this.applications
+                        .flatMap(({ domains }) => domains)
+                        .find(({ domainId }) => domainId === fields.domainId) ??
+                        {},
+                    fields,
+                );
+                return undefined;
             case 'mounts.create':
                 this.#byId(fields.serviceId).mounts.push({
                     content: null,
@@ -152,6 +162,14 @@ export class PretendDokploy {
                 );
             case 'schedule.runManually':
                 return this.#runSchedule(fields);
+            case 'settings.readTraefikFile':
+                return this.proxyFiles.get(String(fields.path)) ?? null;
+            case 'settings.updateTraefikFile':
+                this.proxyFiles.set(
+                    String(fields.path),
+                    String(fields.traefikConfig),
+                );
+                return true;
             default:
                 throw new Error(`The pretend Dokploy does not know ${path}`);
         }

@@ -1,41 +1,45 @@
-import { DiscountKind } from '@minomarkt/money';
+import { DiscountKind, toCents, toEuros } from '@minomarkt/money';
 
-import type { StoredCoupon } from '../../lib/coupons/api.ts';
+import {
+    CouponInput,
+    isErasedAddress,
+} from '../../../workflows/customers/coupon-input.ts';
+import type { CouponForStaff } from './read-coupons.ts';
 
-const ERASED_ADDRESS = /^[\da-f]{64}$/;
-const DECIMAL = /^\d{1,6}(?:[.,]\d{1,2})?$/;
-const WHOLE = /^\d{1,9}$/;
-const HUNDRED = 100;
+const DECIMAL = /^\d+(?:[.,]\d{1,2})?$/;
+const WHOLE = /^\d+$/;
 
-export interface CouponValues {
-    readonly amount: string;
-    readonly code: string;
-    readonly emails: string;
-    readonly endsOn: string;
-    readonly erasedEmails: readonly string[];
-    readonly isWelcome: boolean;
-    readonly kind: DiscountKind;
-    readonly maximum: string;
-    readonly maximumPieces: string;
-    readonly minimum: string;
-    readonly notCategoryIds: readonly string[];
-    readonly notDishIds: readonly string[];
-    readonly notWithOffers: boolean;
-    readonly note: string;
-    readonly onlyCategoryIds: readonly string[];
-    readonly onlyDishIds: readonly string[];
-    readonly standsAlone: boolean;
-    readonly startsOn: string;
-    readonly timesInTotal: string;
-    readonly timesPerPerson: string;
+type StoredCoupon = CouponForStaff['coupon'];
+
+export interface CouponFormValues {
+    allowedEmails: string;
+    amount: string;
+    code: string;
+    endsOn: string;
+    isWelcome: boolean;
+    kind: DiscountKind;
+    maximum: string;
+    maximumPieces: string;
+    minimum: string;
+    notCategoryIds: string[];
+    notDishIds: string[];
+    notWithOffers: boolean;
+    note: string;
+    onlyCategoryIds: string[];
+    onlyDishIds: string[];
+    standsAlone: boolean;
+    startsOn: string;
+    timesInTotal: string;
+    timesPerPerson: string;
 }
 
-export const EMPTY_COUPON: CouponValues = {
+export type CouponField = keyof CouponFormValues;
+
+const NEW_COUPON: CouponFormValues = {
+    allowedEmails: '',
     amount: '',
     code: '',
-    emails: '',
     endsOn: '',
-    erasedEmails: [],
     isWelcome: false,
     kind: DiscountKind.Percent,
     maximum: '',
@@ -53,135 +57,118 @@ export const EMPTY_COUPON: CouponValues = {
     timesPerPerson: '',
 };
 
+const OTHER_NAMES: Readonly<Record<string, CouponField>> = {
+    discount: 'amount',
+    maximumCents: 'maximum',
+    minimumCents: 'minimum',
+};
+
 function decimalText(hundredths: number | null): string {
     return hundredths === null
         ? ''
-        : (hundredths / HUNDRED).toFixed(2).replace('.', ',');
+        : toEuros(hundredths).replace('.', ',').replace(/,00$/, '');
 }
 
-function wholeText(number: number | null): string {
-    return number === null ? '' : String(number);
+function numberText(value: number | null): string {
+    return value === null ? '' : String(value);
 }
 
-export function valuesOf({
-    code,
-    conditions,
-    discount,
-    endsOn,
-    isWelcome,
-    note,
-    startsOn,
-}: StoredCoupon): CouponValues {
-    const isErased = (entry: string): boolean => ERASED_ADDRESS.test(entry);
+function readDecimal(text: string): number | null {
+    const typed = text.trim();
+    if (typed === '') {
+        return null;
+    }
+    return DECIMAL.test(typed) ? toCents(typed.replace(',', '.')) : Number.NaN;
+}
+
+function readWhole(text: string): number | null {
+    const typed = text.trim();
+    if (typed === '') {
+        return null;
+    }
+    return WHOLE.test(typed) ? Number(typed) : Number.NaN;
+}
+
+export function valuesOf(coupon: StoredCoupon | null): CouponFormValues {
+    if (coupon === null) {
+        return NEW_COUPON;
+    }
+    const { conditions, discount } = coupon;
     return {
+        allowedEmails: conditions.allowedEmails
+            .filter((entry) => !isErasedAddress(entry))
+            .join('\n'),
         amount: decimalText(
             discount.kind === DiscountKind.Percent
                 ? discount.percentHundredths
                 : discount.amountCents,
         ),
-        code,
-        emails: conditions.allowedEmails
-            .filter((entry) => !isErased(entry))
-            .join('\n'),
-        endsOn: endsOn ?? '',
-        erasedEmails: conditions.allowedEmails.filter(isErased),
-        isWelcome,
+        code: coupon.code,
+        endsOn: coupon.endsOn ?? '',
+        isWelcome: coupon.isWelcome,
         kind: discount.kind,
         maximum: decimalText(conditions.maximumCents),
-        maximumPieces: wholeText(conditions.maximumPieces),
+        maximumPieces: numberText(conditions.maximumPieces),
         minimum: decimalText(conditions.minimumCents),
         notCategoryIds: conditions.notCategoryIds,
         notDishIds: conditions.notDishIds,
         notWithOffers: conditions.notWithOffers,
-        note,
+        note: coupon.note,
         onlyCategoryIds: conditions.onlyCategoryIds,
         onlyDishIds: conditions.onlyDishIds,
         standsAlone: conditions.standsAlone,
-        startsOn: startsOn ?? '',
-        timesInTotal: wholeText(conditions.timesInTotal),
-        timesPerPerson: wholeText(conditions.timesPerPerson),
+        startsOn: coupon.startsOn ?? '',
+        timesInTotal: numberText(conditions.timesInTotal),
+        timesPerPerson: numberText(conditions.timesPerPerson),
     };
 }
 
-function hundredthsOf(text: string): number | null {
-    const typed = text.trim();
-    if (!DECIMAL.test(typed)) {
+export function fieldOf(path: readonly PropertyKey[]): CouponField | null {
+    const [first, second] = path.map(String);
+    const name = first === 'conditions' ? second : first;
+    if (name === undefined) {
         return null;
     }
-    const [whole = '', part = ''] = typed.split(/[.,]/);
-    return Number(whole) * HUNDRED + Number(part.padEnd(2, '0'));
+    const other = OTHER_NAMES[name];
+    if (other !== undefined) {
+        return other;
+    }
+    return Object.hasOwn(NEW_COUPON, name) ? (name as CouponField) : null;
 }
 
-function wholeOf(text: string): number | null {
-    const typed = text.trim();
-    return WHOLE.test(typed) && Number(typed) > 0 ? Number(typed) : null;
-}
+export type ReadForm =
+    | { readonly coupon: CouponInput }
+    | { readonly faults: readonly CouponField[] };
 
-export type CouponField =
-    | 'amount'
-    | 'code'
-    | 'emails'
-    | 'endsOn'
-    | 'isWelcome'
-    | 'maximum'
-    | 'maximumPieces'
-    | 'minimum'
-    | 'notChoices'
-    | 'onlyChoices'
-    | 'startsOn'
-    | 'timesInTotal'
-    | 'timesPerPerson';
-
-export function wrongFields(values: CouponValues): CouponField[] {
-    const amounts = ['minimum', 'maximum'] as const;
-    const numbers = [
-        'maximumPieces',
-        'timesInTotal',
-        'timesPerPerson',
-    ] as const;
-    return [
-        ...(values.code.trim() === '' ? (['code'] as const) : []),
-        ...((hundredthsOf(values.amount) ?? 0) === 0
-            ? (['amount'] as const)
-            : []),
-        ...amounts.filter(
-            (name) =>
-                values[name].trim() !== '' &&
-                (hundredthsOf(values[name]) ?? 0) === 0,
-        ),
-        ...numbers.filter(
-            (name) =>
-                values[name].trim() !== '' && wholeOf(values[name]) === null,
-        ),
-    ];
-}
-
-export function couponOf(values: CouponValues) {
-    const amount = hundredthsOf(values.amount) ?? 0;
-    return {
-        code: values.code.trim(),
+export function readForm(
+    values: CouponFormValues,
+    erasedAddresses: readonly string[],
+): ReadForm {
+    const amount = readDecimal(values.amount);
+    const result = CouponInput.safeParse({
+        code: values.code,
         conditions: {
             allowedEmails: [
-                ...values.emails
-                    .split(/[\s,;]+/)
-                    .map((entry) => entry.toLowerCase())
+                ...values.allowedEmails
+                    .split('\n')
+                    .map((entry) => entry.trim())
                     .filter(Boolean),
-                ...values.erasedEmails,
+                ...erasedAddresses,
             ],
-            maximumCents: hundredthsOf(values.maximum),
+            maximumCents: readDecimal(values.maximum),
             maximumPieces:
                 values.kind === DiscountKind.Fixed
                     ? null
-                    : wholeOf(values.maximumPieces),
-            minimumCents: hundredthsOf(values.minimum),
+                    : readWhole(values.maximumPieces),
+            minimumCents: readDecimal(values.minimum),
             notCategoryIds: values.notCategoryIds,
             notDishIds: values.notDishIds,
             notWithOffers: values.notWithOffers,
             onlyCategoryIds: values.onlyCategoryIds,
             onlyDishIds: values.onlyDishIds,
             standsAlone: values.standsAlone,
-            timesInTotal: wholeOf(values.timesInTotal),
-            timesPerPerson: wholeOf(values.timesPerPerson),
+            timesInTotal: readWhole(values.timesInTotal),
+            timesPerPerson: readWhole(values.timesPerPerson),
         },
         discount:
             values.kind === DiscountKind.Percent
@@ -189,28 +176,14 @@ export function couponOf(values: CouponValues) {
                 : { amountCents: amount, kind: values.kind },
         endsOn: values.endsOn || null,
         isWelcome: values.isWelcome,
-        note: values.note.trim(),
+        note: values.note,
         startsOn: values.startsOn || null,
-    };
-}
-
-const FIELD_OF: readonly (readonly [start: string, field: CouponField])[] = [
-    ['code', 'code'],
-    ['discount', 'amount'],
-    ['endsOn', 'endsOn'],
-    ['startsOn', 'startsOn'],
-    ['isWelcome', 'isWelcome'],
-    ['conditions.allowedEmails', 'emails'],
-    ['conditions.maximumCents', 'maximum'],
-    ['conditions.maximumPieces', 'maximumPieces'],
-    ['conditions.minimumCents', 'minimum'],
-    ['conditions.not', 'notChoices'],
-    ['conditions.only', 'onlyChoices'],
-    ['conditions.timesInTotal', 'timesInTotal'],
-    ['conditions.timesPerPerson', 'timesPerPerson'],
-];
-
-export function fieldOfFault(path: string): CouponField | null {
-    const name = path.replace(/^coupon\./, '');
-    return FIELD_OF.find(([start]) => name.startsWith(start))?.[1] ?? null;
+    });
+    if (result.success) {
+        return { coupon: result.data };
+    }
+    const faults = result.error.issues.flatMap(
+        ({ path }) => fieldOf(path) ?? [],
+    );
+    return { faults: [...new Set(faults)] };
 }

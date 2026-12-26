@@ -1,101 +1,126 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type {
-    AdminPromotion,
-    DetailWidgetProps,
-} from '@medusajs/framework/types';
-import { Button, StatusBadge, Text, toast } from '@medusajs/ui';
-import { useQueryClient } from '@tanstack/react-query';
+import { SectionRow } from '@medusajs/dashboard/components';
+import type { AdminPromotion, DetailWidgetProps } from '@medusajs/framework/types';
+import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
+import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { CouponState } from '../../workflows/customers/coupon-state.ts';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
-import { useConfirmedAction } from '../components/access/use-confirmed-action.tsx';
-import { CouponDrawer } from '../components/coupons/form.tsx';
-import { STATE_COLORS } from '../components/coupons/state-colors.ts';
-import { Block, Fault, Line, Row } from '../components/customers/block.tsx';
-import { dateText } from '../components/customers/texts.ts';
 import {
-    couponAddress,
+    type ConfirmedAction,
+    useConfirmedAction,
+} from '../components/access/use-confirmed-action.tsx';
+import { CouponDrawer } from '../components/coupons/form.tsx';
+import {
+    addressOf,
     COUPONS_KEY,
     type OpenedCoupon,
-    useCoupon,
-} from '../lib/coupons/api.ts';
+    readCoupon,
+} from '../components/coupons/read-coupons.ts';
+import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
 
-const LIST = '/promotions';
 const WELCOME_SETTINGS = '/settings/winkel/welcome';
 
-function CouponActions({ coupon }: { readonly coupon: OpenedCoupon }) {
-    const { t } = useTranslation('customers');
-    const client = useQueryClient();
+function Actions({
+    coupon,
+    onChange,
+}: {
+    readonly coupon: OpenedCoupon;
+    readonly onChange: () => void;
+}) {
+    const { t } = useTranslation('coupons');
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const { isRunning, run } = useConfirmedAction();
-    const address = couponAddress(coupon.id);
-    const isOff = coupon.state === CouponState.Off;
+    const address = addressOf(coupon.id);
 
     async function act(
-        name: 'delete' | 'start' | 'stop',
-        action: Pick<Parameters<typeof run>[0], 'address' | 'body' | 'method'>,
-    ): Promise<void> {
-        const outcome = await run({
-            ...action,
-            confirmText: t(`coupons.${name}.confirm`),
-            title: t(`coupons.${name}.question`),
-        });
-        if (!outcome.isDone) {
-            return;
+        action: ConfirmedAction,
+        done: string,
+    ): Promise<boolean> {
+        const { isDone } = await run(action);
+        if (isDone) {
+            toast.success(done);
         }
-        toast.success(t(`coupons.${name}.done`));
-        if (name === 'delete') {
-            void navigate(LIST);
+        return isDone;
+    }
+
+    async function refresh(): Promise<void> {
+        await queryClient.invalidateQueries({ queryKey: COUPONS_KEY });
+    }
+
+    async function stop(): Promise<void> {
+        await act(
+            { address: `${address}/stop`, title: t('questions.stop') },
+            t('done.stopped'),
+        );
+        await refresh();
+    }
+
+    async function switchOn(): Promise<void> {
+        await act(
+            {
+                address,
+                body: { coupon: coupon.coupon, switchOn: true },
+                title: t('questions.switchOn'),
+            },
+            t('done.switchedOn'),
+        );
+        await refresh();
+    }
+
+    async function remove(): Promise<void> {
+        const isGone = await act(
+            { address, method: 'DELETE', title: t('questions.delete') },
+            t('done.deleted'),
+        );
+        if (isGone) {
+            await navigate('/promotions');
         }
-        await client.invalidateQueries({ queryKey: COUPONS_KEY });
+        await refresh();
     }
 
     return (
-        <div className="flex flex-wrap gap-2 px-6 py-4">
-            <CouponDrawer coupon={coupon} key={JSON.stringify(coupon.coupon)}>
-                <Button size="small" variant="secondary">
-                    {t('coupons.change')}
-                </Button>
-            </CouponDrawer>
-            {isOff && (
+        <div className="flex flex-wrap gap-2">
+            <Button
+                disabled={isRunning}
+                onClick={onChange}
+                size="small"
+                variant="secondary"
+            >
+                {t('actions.change')}
+            </Button>
+            {coupon.state === CouponState.Off ? (
                 <Button
-                    isLoading={isRunning}
-                    onClick={() =>
-                        void act('start', {
-                            address,
-                            body: { coupon: coupon.coupon, switchOn: true },
-                        })
-                    }
+                    disabled={isRunning}
+                    onClick={() => void switchOn()}
                     size="small"
                     variant="secondary"
                 >
-                    {t('coupons.start.button')}
+                    {t('actions.switchOn')}
                 </Button>
-            )}
-            {!isOff && !coupon.isWelcomeNow && (
+            ) : (
                 <Button
-                    isLoading={isRunning}
-                    onClick={() =>
-                        void act('stop', { address: `${address}/stop` })
-                    }
+                    disabled={isRunning || coupon.isWelcomeNow}
+                    onClick={() => void stop()}
                     size="small"
                     variant="secondary"
                 >
-                    {t('coupons.stop.button')}
+                    {t('actions.stop')}
                 </Button>
             )}
             {!coupon.isUsed && !coupon.isWelcomeNow && (
                 <Button
-                    isLoading={isRunning}
-                    onClick={() =>
-                        void act('delete', { address, method: 'DELETE' })
-                    }
+                    disabled={isRunning}
+                    onClick={() => void remove()}
                     size="small"
                     variant="secondary"
                 >
-                    {t('coupons.delete.button')}
+                    {t('actions.delete')}
                 </Button>
             )}
         </div>
@@ -103,72 +128,95 @@ function CouponActions({ coupon }: { readonly coupon: OpenedCoupon }) {
 }
 
 function Details({ id }: { readonly id: string }) {
-    const { t } = useTranslation('customers');
-    const { data, isError, isPending, refetch } = useCoupon(id);
-    if (isPending || isError || data === null) {
+    const { t } = useTranslation('coupons');
+    const [isChanging, setIsChanging] = useState(false);
+    const { data: coupon, isError, refetch } = useQuery({
+        queryFn: () => readCoupon(id, 1),
+        queryKey: [...COUPONS_KEY, id, 1],
+    });
+
+    if (isError) {
         return (
-            <Block title={t('coupons.one')}>
-                {isError ? (
-                    <Fault onRetry={() => void refetch()} />
-                ) : (
-                    <Line>
-                        {isPending ? t('loading') : t('coupons.gone')}
-                    </Line>
-                )}
-            </Block>
+            <Container className="flex flex-col items-start gap-y-4">
+                <Text>{t('failed')}</Text>
+                <Button onClick={() => void refetch()} variant="secondary">
+                    {t('retry')}
+                </Button>
+            </Container>
         );
     }
-    const { conditions, coupon, discount, isWelcomeNow, madeAt, state } = data;
+    if (coupon === undefined) {
+        return null;
+    }
+    const { conditions, endsOn, note, startsOn, code } = coupon.coupon;
+    const limit = conditions.timesInTotal;
     return (
-        <Block
-            extra={
-                <StatusBadge color={STATE_COLORS[state]}>
-                    {t(`coupons.states.${state}`)}
-                </StatusBadge>
-            }
-            title={coupon.code}
-        >
-            {isWelcomeNow && (
-                <Text className="px-6 py-4" size="small">
-                    {t('coupons.welcomeNow')}{' '}
-                    <Link to={WELCOME_SETTINGS}>
-                        {t('coupons.toWelcomeSettings')}
-                    </Link>
-                </Text>
+        <Container className="flex flex-col p-0">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+                <div className="flex flex-wrap items-center gap-3">
+                    <Heading>{t('details.title', { code })}</Heading>
+                    <CouponStateBadge {...coupon} />
+                </div>
+                <Actions coupon={coupon} onChange={() => setIsChanging(true)} />
+            </div>
+            {coupon.isWelcomeNow && (
+                <div className="flex flex-col items-start gap-y-2 px-6 pb-4">
+                    <Text size="small">{t('details.welcomeStays')}</Text>
+                    <Button asChild size="small" variant="secondary">
+                        <Link to={WELCOME_SETTINGS}>
+                            {t('details.welcomeSettings')}
+                        </Link>
+                    </Button>
+                </div>
             )}
-            <dl className="divide-y">
-                <Row label={t('coupons.columns.discount')}>{discount}</Row>
-                <Row label={t('coupons.columns.conditions')}>
-                    {conditions.length === 0 ? (
-                        t('coupons.noConditions')
-                    ) : (
-                        <ul className="flex flex-col gap-y-1">
-                            {conditions.map((condition) => (
-                                <li key={condition}>{condition}</li>
-                            ))}
-                        </ul>
-                    )}
-                </Row>
-                <Row label={t('coupons.columns.madeAt')}>
-                    {dateText(madeAt)}
-                </Row>
-                {coupon.isWelcome && (
-                    <Row label={t('coupons.welcome')}>{t('coupons.yes')}</Row>
-                )}
-                {coupon.note !== '' && (
-                    <Row label={t('coupons.fields.note')}>{coupon.note}</Row>
-                )}
-            </dl>
-            <CouponActions coupon={data} />
-        </Block>
+            <SectionRow title={t('columns.discount')} value={coupon.discount} />
+            <SectionRow
+                title={t('columns.used')}
+                value={
+                    limit === null
+                        ? String(coupon.used)
+                        : t('usedOf', { limit, used: coupon.used })
+                }
+            />
+            <SectionRow
+                title={t('columns.conditions')}
+                value={coupon.conditions.join('\n') || null}
+            />
+            <SectionRow
+                title={t('details.startsOn')}
+                value={startsOn && dayText(startsOn)}
+            />
+            <SectionRow
+                title={t('columns.lastDay')}
+                value={endsOn && dayText(endsOn)}
+            />
+            <SectionRow
+                title={t('columns.madeAt')}
+                value={dateText(coupon.madeAt)}
+            />
+            <SectionRow title={t('details.note')} value={note || null} />
+            <CouponDrawer
+                coupon={coupon}
+                isOpen={isChanging}
+                onClose={() => setIsChanging(false)}
+                onSaved={() => setIsChanging(false)}
+            />
+        </Container>
     );
 }
 
 export default function CouponDetails({
     data: { id },
 }: DetailWidgetProps<AdminPromotion>) {
+    const { t } = useTranslation('coupons');
     return (
-        <OwnerOnly>
+        <OwnerOnly
+            instead={
+                <Container>
+                    <Text>{t('ownerOnly')}</Text>
+                </Container>
+            }
+        >
             <Details id={id} />
         </OwnerOnly>
     );

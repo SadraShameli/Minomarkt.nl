@@ -1,0 +1,182 @@
+import { LimitName } from '@minomarkt/shared/limits';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { wholeEmailWord } from '~/components/page/title-measure';
+import { SignInColumn } from '~/features/account/sign-in/sign-in-column';
+
+const { submitPassword, submitSignInLink } = vi.hoisted(() => ({
+    submitPassword: vi.fn(),
+    submitSignInLink: vi.fn(),
+}));
+
+vi.mock('~/features/account/sign-in/actions', () => ({
+    submitPassword,
+    submitSignInLink,
+}));
+
+const EMAIL = 'gast@example.test';
+const assign = vi.fn();
+
+function show(hasEnded = false): void {
+    render(
+        <SignInColumn
+            address="/account/bestellingen/"
+            hasEnded={hasEnded}
+            returnTo={AccountPlace.Dashboard}
+        />,
+    );
+}
+
+function fill(label: RegExp, value: string): void {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+}
+
+function press(name: string): void {
+    fireEvent.click(screen.getByRole('button', { name }));
+}
+
+function openPassword(): void {
+    press('Liever inloggen met een wachtwoord?');
+}
+
+beforeEach(() => {
+    vi.stubGlobal('location', { ...window.location, assign });
+});
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetAllMocks();
+});
+
+describe('asking a link', () => {
+    it.each([
+        ['', 'E-mailadres is een verplicht veld.'],
+        ['geen adres', 'Vul een geldig e-mailadres in.'],
+        [
+            `${'a'.repeat(100)}@example.test`,
+            'Dit e-mailadres is te lang. Gebruik een adres van maximaal 100 tekens.',
+        ],
+    ])('refuses the address "%s"', async (address, text) => {
+        show();
+        fill(/E-mailadres/, address);
+        press('Ga verder');
+        await screen.findByText(text);
+        expect(submitSignInLink).not.toHaveBeenCalled();
+    });
+
+    it('shows where to look and can go back', async () => {
+        submitSignInLink.mockResolvedValue({ received: true });
+        show();
+        fill(/E-mailadres/, ` ${EMAIL} `);
+        press('Ga verder');
+        await screen.findByRole('heading', { name: /mail verzonden/ });
+        expect(submitSignInLink).toHaveBeenCalledExactlyOnceWith({
+            email: EMAIL,
+            returnTo: AccountPlace.Dashboard,
+        });
+        press('Terug naar inloggen');
+        expect(
+            screen.getByRole('heading', { name: 'Mijn account' }),
+        ).toBeDefined();
+    });
+
+    it('opens the password part after the limit of the day', async () => {
+        submitSignInLink.mockResolvedValue({
+            code: ProblemCode.MailLimit,
+            values: { period: 'day' },
+        });
+        show();
+        fill(/E-mailadres/, EMAIL);
+        press('Ga verder');
+        await screen.findByText(/vandaag geen inloglink mailen/);
+        expect(screen.getByRole('button', { name: 'Inloggen' })).toBeDefined();
+        expect(screen.getByDisplayValue(EMAIL)).toBeDefined();
+    });
+});
+
+describe('signing in with a password', () => {
+    it('goes to the page that was asked', async () => {
+        submitPassword.mockResolvedValue({ received: true });
+        show();
+        fill(/E-mailadres/, EMAIL);
+        openPassword();
+        fill(/^Wachtwoord/, 'een lang wachtwoord');
+        press('Inloggen');
+        await waitFor(() =>
+            expect(assign).toHaveBeenCalledWith('/account/bestellingen/'),
+        );
+        expect(submitPassword).toHaveBeenCalledExactlyOnceWith({
+            email: EMAIL,
+            password: 'een lang wachtwoord',
+            staySignedIn: false,
+        });
+    });
+
+    it('keeps what was typed after a refusal', async () => {
+        submitPassword.mockResolvedValue({
+            code: ProblemCode.SignInFailed,
+            values: {},
+        });
+        show();
+        fill(/E-mailadres/, EMAIL);
+        openPassword();
+        fill(/^Wachtwoord/, 'fout');
+        press('Inloggen');
+        await screen.findByText('Dit e-mailadres of wachtwoord klopt niet.');
+        expect(screen.getByDisplayValue(EMAIL)).toBeDefined();
+        expect(screen.getByDisplayValue('fout')).toBeDefined();
+        expect(assign).not.toHaveBeenCalled();
+    });
+
+    it('speaks of too many tries', async () => {
+        submitPassword.mockResolvedValue({
+            code: ProblemCode.TooManyAttempts,
+            values: { limit: LimitName.LoginUser, waitSeconds: 60 },
+        });
+        show();
+        fill(/E-mailadres/, EMAIL);
+        openPassword();
+        fill(/^Wachtwoord/, 'fout');
+        press('Inloggen');
+        await screen.findByText(/Te veel inlogpogingen/);
+    });
+
+    it('opens by itself when a password is filled in', () => {
+        show();
+        expect(screen.queryByRole('button', { name: 'Inloggen' })).toBeNull();
+        fill(/^Wachtwoord/, 'uit de kluis');
+        expect(screen.getByRole('button', { name: 'Inloggen' })).toBeDefined();
+    });
+
+    it('moves to the field that is still empty', () => {
+        show();
+        openPassword();
+        expect(document.activeElement).toBe(
+            screen.getByLabelText(/E-mailadres/),
+        );
+        press(wholeEmailWord('Liever een link per e-mail?'));
+        fill(/E-mailadres/, EMAIL);
+        openPassword();
+        expect(document.activeElement).toBe(
+            screen.getByLabelText(/^Wachtwoord/),
+        );
+    });
+
+    it('shows and hides the password', () => {
+        show();
+        openPassword();
+        const field = screen.getByLabelText(/^Wachtwoord/);
+        press('Toon wachtwoord');
+        expect(field.getAttribute('type')).toBe('text');
+        press('Verberg wachtwoord');
+        expect(field.getAttribute('type')).toBe('password');
+    });
+});
+
+it('says why somebody has to sign in again', () => {
+    show(true);
+    expect(screen.getByText(/Je was intussen uitgelogd/)).toBeDefined();
+});

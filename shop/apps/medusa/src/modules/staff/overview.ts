@@ -30,6 +30,7 @@ export interface StaffOverview {
     readonly email: string;
     readonly id: string;
     readonly invitation: OpenInvitation | null;
+    readonly lastSignInAt: string | null;
     readonly name: string;
     readonly on: boolean;
     readonly role: Role;
@@ -103,6 +104,9 @@ export async function readStaff(
                     member.user_id === null
                         ? await readInvitation(scope, member)
                         : null,
+                lastSignInAt: member.last_sign_in_at
+                    ? new Date(member.last_sign_in_at).toISOString()
+                    : null,
                 name: member.name,
                 on: member.on,
                 role: member.role,
