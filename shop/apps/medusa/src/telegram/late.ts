@@ -2,8 +2,9 @@ import { Notice } from '@minomarkt/emails/chat/texts';
 import type { MiddlewareFn } from 'grammy';
 import type { Update } from 'grammy/types';
 
-import { sendPrivately, textScreen } from './answer.ts';
+import { textScreen } from './answer.ts';
 import type { ShopContext } from './context.ts';
+import { deliver } from './deliver.ts';
 
 const LONGEST_WAIT_IN_MS = 10 * 60_000;
 
@@ -23,7 +24,7 @@ export const refuseLate: MiddlewareFn<ShopContext> = async (
 ) => {
     const receivedAt = arrivals.get(context.update);
     if (receivedAt !== undefined && isLate(receivedAt)) {
-        await sendPrivately(context, textScreen(Notice.TooLate));
+        await deliver(context, textScreen(Notice.TooLate));
         return;
     }
     await next();
