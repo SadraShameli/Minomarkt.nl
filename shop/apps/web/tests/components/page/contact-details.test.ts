@@ -4,7 +4,7 @@ import { phoneInGroups } from '~/components/page/contact-details';
 
 describe('phoneInGroups', () => {
     it('writes a number in groups of 3, 3 and 4', () => {
-        const groups = '020\u00A0123\u00A04567';
+        const groups = '020\u00A0000\u00A01234';
         expect(phoneInGroups('0200001234')).toBe(groups);
         expect(phoneInGroups('+31200001234')).toBe(groups);
     });
