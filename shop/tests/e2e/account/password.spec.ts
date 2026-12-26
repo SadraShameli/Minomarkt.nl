@@ -6,7 +6,7 @@ import {
 import { FlowTag } from '../../flows.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { AccountPage, inventPassword } from './account-page.ts';
+import { AccountPage, inventPassword, said } from './account-page.ts';
 
 test(
     '2.1 a forgotten password is chosen again and signs out elsewhere',
@@ -88,7 +88,9 @@ test('2.2 who has no password is mailed a link to choose one', async ({
     await account.button('Stuur de link').click();
     await expect(
         page.getByText(
-            'We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.',
+            said(
+                'We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.',
+            ),
         ),
     ).toBeVisible();
     await account.open(
