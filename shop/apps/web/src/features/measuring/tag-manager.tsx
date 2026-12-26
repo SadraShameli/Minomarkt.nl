@@ -1,0 +1,68 @@
+'use client';
+
+import { ConsentKind } from '@minomarkt/shared/values/people';
+import { GoogleTagManager } from '@next/third-parties/google';
+import { useEffect, useState } from 'react';
+
+import { isAllowed, runsUntilRefused } from '~/features/consent/choice';
+import { useConsent } from '~/features/consent/consent';
+import { connectMeasure } from '~/lib/measure';
+
+import { followConsent, followRefusals } from './follow-consent';
+import { isPrivateAddress } from './private-address';
+
+export type TagManagerProps = {
+    readonly containerId: string;
+    readonly mayLeave: boolean;
+    readonly measurementId: string;
+};
+
+let hasStarted = false;
+
+function isPrivatePage(): boolean {
+    return (
+        window.isPrivateLanding === true ||
+        isPrivateAddress(window.location.href)
+    );
+}
+
+function Started({ containerId }: Pick<TagManagerProps, 'containerId'>) {
+    useEffect(() => {
+        hasStarted = true;
+    }, []);
+
+    return <GoogleTagManager gtmId={containerId} />;
+}
+
+export function TagManager({
+    containerId,
+    mayLeave,
+    measurementId,
+}: TagManagerProps) {
+    const consent = useConsent();
+    const [isReady, setIsReady] = useState(false);
+    const mayMeasure = mayLeave && containerId !== '';
+    const isWanted =
+        runsUntilRefused(ConsentKind.Statistics, consent) ||
+        isAllowed(ConsentKind.Marketing, consent);
+
+    useEffect(() => {
+        if (!mayMeasure || isPrivatePage()) {
+            connectMeasure(null);
+            return;
+        }
+        const stop = followConsent({
+            hasTagManager: () => hasStarted,
+            measurementId,
+        });
+        const timer = window.setTimeout(() => setIsReady(true));
+        return () => {
+            window.clearTimeout(timer);
+            stop();
+        };
+    }, [mayMeasure, measurementId]);
+
+    useEffect(() => followRefusals(), []);
+
+    return isReady && isWanted && <Started containerId={containerId} />;
+}
