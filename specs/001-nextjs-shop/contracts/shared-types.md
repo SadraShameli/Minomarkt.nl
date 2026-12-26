@@ -79,6 +79,14 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `SiteSettings` | The fields of the settings that the site may know, see [store-api.md](store-api.md#settings-for-the-site) | P03 | Site |
 | `Settings.*` | One schema per group of settings, with the start values. The fields are the tables "Every setting" in the plan of P28 and "Settings" in [data-model.md](../data-model.md#settings) | P02 | Medusa, site |
 | `ShopEvent` | Name and content per event | P02 | Workflows, subscribers |
+| `Refusal`, `isProblem`, `Received`, `CodeInput`, `ActionInput` | `shapes/answers.ts`: a refusal with the cart that came with it, how to tell it from an answer, "received", the code of a mail, the key of an action | P06 | Site, browser, every route of store-api.md |
+| `PickupForCart`, `ReopenCartInput`, `ChangedOrder`, `OrderAgainInput`, `OrderedAgain`, `OrderPassState` | `shapes/checkout.ts`: days and times for a cart, opening an order again, ordering again, the owner's pass | P06 | P13, P14, P28 |
+| `SearchQuestion`, `SearchFound`, `SearchWordInput` | `shapes/search.ts`: word and kind (`dish`, `package`), ids of dishes and packages, a counted word | P06 | P15 |
+| `Session`, `SignedIn`, `LinkView`, `GoogleFinished`, `EmailUndone` and the inputs of `/account` | `shapes/sign-in.ts`: every way to sign in, passwords and change of address. `AccountPlace` is the fixed list of places to return to | P06 | P14 |
+| `Account`, `OwnOrders`, `OwnPoints`, `MessageChoices`, `SavedMessages`, `PreferredTime`, `ClaimedOrders` with their questions | `shapes/account.ts`: the pages of an account. `NewsletterChange` is `on`, `invited`, `busy`, `failed` | P06 | P14, P22 |
+| `SavedDishes`, `SaveDishInput`, `OwnAllergens`, `SaveAllergensInput`, `StockAlertInput` | `shapes/own-dishes.ts`: saved dishes, allergens to avoid with the state of the consent (`none`, `given`, `to_ask`), asking a stock alert | P06 | P11, P14 |
+| `PostcodeQuestion`, `FoundAddress`, `MedusaCustomer`, `MedusaAddress`, `CustomerInput`, `AddressInput` | `shapes/addresses.ts`: address by postcode; Medusa's own customer and addresses, without `metadata` | P06 | P14 |
+| `PrivacyInput`, `PrivacyAsked`; `NewsletterAnswer`; `SpamChallenge`; `RefusalInput` | `shapes/privacy.ts`, `newsletter.ts`, `spam-check.ts`, `refusals.ts` | P06 | P14, P20, P21, P22, P26 |
 
 ### `CartView`
 

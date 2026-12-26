@@ -1,6 +1,33 @@
 import 'server-only';
 
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import {
+    Account,
+    ClaimedOrders,
+    type DetailsInput,
+    type MessageChoices,
+    OwnOrders,
+    type OwnOrdersQuestion,
+    OwnPoints,
+    type PointsQuestion,
+    PreferredTime,
+    SavedMessages,
+} from '@minomarkt/shared/shapes/account';
+import {
+    AddressesAnswer,
+    type AddressInput,
+    CustomerAnswer,
+    type CustomerInput,
+    FoundAddress,
+    type PostcodeQuestion,
+    RemovedAddress,
+} from '@minomarkt/shared/shapes/addresses';
+import {
+    type ActionInput,
+    type CodeInput,
+    Received,
+    type Refusal,
+} from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import {
     type AddCouponInput,
@@ -20,19 +47,63 @@ import {
     PackagePage,
 } from '@minomarkt/shared/shapes/catalogue';
 import {
+    ChangedOrder,
+    type OrderAgainInput,
+    OrderedAgain,
+    OrderPassState,
+    PickupForCart,
+    type ReopenCartInput,
+} from '@minomarkt/shared/shapes/checkout';
+import { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
+import {
     type ChangeWayOfPayingInput,
     OrderView,
     PlacedOrder,
     type PlaceOrderInput,
     type RetryPaymentInput,
 } from '@minomarkt/shared/shapes/order';
+import {
+    OwnAllergens,
+    type SaveAllergensInput,
+    SavedDishes,
+    type SaveDishInput,
+    type StockAlertInput,
+} from '@minomarkt/shared/shapes/own-dishes';
 import type {
     CustomerReview,
     GuestReview,
 } from '@minomarkt/shared/shapes/people';
 import { ShopStatus } from '@minomarkt/shared/shapes/pickup';
+import {
+    PrivacyAsked,
+    type PrivacyInput,
+} from '@minomarkt/shared/shapes/privacy';
+import type { RefusalInput } from '@minomarkt/shared/shapes/refusals';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
+import {
+    SearchFound,
+    type SearchQuestion,
+    type SearchWordInput,
+} from '@minomarkt/shared/shapes/search';
+import {
+    type ChangePasswordInput,
+    type EmailChangeInput,
+    EmailUndone,
+    GoogleFinished,
+    type GoogleFinishInput,
+    GoogleStart,
+    type GoogleStartInput,
+    LinkView,
+    type PasswordLinkInput,
+    type PasswordSignInInput,
+    Session,
+    type SetPasswordInput,
+    SignedIn,
+    SignedInByLink,
+    type SignInLinkInput,
+} from '@minomarkt/shared/shapes/sign-in';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { headers } from 'next/headers';
 import { cache } from 'react';
@@ -42,62 +113,6 @@ import { environment } from '~/environment';
 
 import { CacheName } from './cache-names';
 import { readSession } from './session';
-import {
-    Account,
-    type ActionInput,
-    AddressesAnswer,
-    type AddressInput,
-    ChangedOrder,
-    type ChangePasswordInput,
-    ClaimedOrders,
-    type CodeInput,
-    CustomerAnswer,
-    type CustomerInput,
-    type DetailsInput,
-    type EmailChangeInput,
-    EmailUndone,
-    FoundAddress,
-    GoogleFinished,
-    type GoogleFinishInput,
-    GoogleStart,
-    type GoogleStartInput,
-    LinkView,
-    type MessageChoices,
-    NewsletterAnswer,
-    type OrderAgainInput,
-    OrderedAgain,
-    OrderPassState,
-    OwnAllergens,
-    OwnOrders,
-    type OwnOrdersQuestion,
-    OwnPoints,
-    type PasswordLinkInput,
-    type PasswordSignInInput,
-    PickupForCart,
-    type PointsQuestion,
-    type PostcodeQuestion,
-    PreferredTime,
-    PrivacyAsked,
-    type PrivacyInput,
-    Received,
-    type Refusal,
-    type RefusalInput,
-    RemovedAddress,
-    type SaveAllergensInput,
-    type SaveDishInput,
-    SavedDishes,
-    SavedMessages,
-    SearchFound,
-    type SearchQuestion,
-    type SearchWordInput,
-    Session,
-    type SetPasswordInput,
-    SignedIn,
-    SignedInByLink,
-    type SignInLinkInput,
-    SpamChallenge,
-    type StockAlertInput,
-} from './shop-shapes';
 
 const LONGEST_WAIT_MS = 10_000;
 const LONGEST_KEPT_SECONDS = 60;
@@ -541,7 +556,7 @@ export function cancelOrder(order: OrderAccess, input: ActionInput) {
 
 export function reopenCart(
     order: OrderAccess,
-    input: ActionInput & { readonly cartId: Id | null },
+    input: ReopenCartInput,
 ) {
     return tellOrder('/change', order, input, ChangedOrder);
 }

@@ -1,4 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { CoolingOff } from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,7 +21,6 @@ import {
     searchShop,
     signInWithPassword,
 } from '~/server/shop';
-import { isProblem } from '~/server/shop-shapes';
 
 const { incoming, KEY, readHeaders, readSession, SITE_KEY } = vi.hoisted(
     () => ({
