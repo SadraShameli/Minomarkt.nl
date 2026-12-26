@@ -32,8 +32,9 @@ type State = (typeof State)[keyof typeof State];
 const SHOWN_COMMIT = 8;
 const WHOLE_ROUND = '`bun run final-round`';
 const ONLY_FAILED = '`bun run final-round --failed`';
-const WAITS_FOR_IMAGE =
-    'Start het release-image van deze versie en zet de instellingen ervan in `shop/.env.release`.';
+const WAITS_FOR_TEST_SHOP =
+    'Zet de instellingen van de testwinkel, met de testsleutel van Mollie, in `shop/.env.release`.';
+const NOT_STARTED = 'Nog niet gedraaid.';
 
 function resultOf(
     { id }: Step,
@@ -118,14 +119,16 @@ function howToNote({ id }: Step): string {
 }
 
 function tellOpen(step: Step): string {
-    const todo = {
-        [Stage.ByHand]: `${step.byHand ?? ''} ${howToNote(step)}`,
-        [Stage.ReleaseImage]: WAITS_FOR_IMAGE,
-        [Stage.LocalShop]: 'Nog niet gedraaid.',
-        [Stage.Prepare]: 'Nog niet gedraaid.',
-        [Stage.Together]: 'Nog niet gedraaid.',
-    }[step.stage];
-    return `- **${step.part}. ${step.name}**: ${todo}`;
+    return `- **${step.part}. ${step.name}**: ${todoFor(step)}`;
+}
+
+function todoFor(step: Step): string {
+    if (step.stage === Stage.ByHand) {
+        return `${step.byHand ?? ''} ${howToNote(step)}`;
+    }
+    return step.inTestMode
+        ? `${NOT_STARTED} ${WAITS_FOR_TEST_SHOP}`
+        : NOT_STARTED;
 }
 
 export function writeReport(round: Round): string {

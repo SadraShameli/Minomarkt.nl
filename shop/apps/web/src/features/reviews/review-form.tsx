@@ -31,29 +31,22 @@ import { Label } from '~/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
 import { Textarea } from '~/components/ui/textarea';
 import { measureReviewSubmit } from '~/features/measuring';
+import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
-import {
-    hasCustomerSession,
-    type ReviewAnswer,
-    type ReviewForm as SentForm,
-    submitReview,
-} from './review-action';
+import { hasCustomerSession, submitReview } from './review-action';
 import {
     CustomerEntry,
     fieldTextsOf,
-    GENERAL_FAULT,
     GuestEntry,
     type ReviewEntry,
     ReviewField,
     STARS,
     textOfIssue,
     textOfProblem,
-    TOO_SLOW,
 } from './review-schema';
 
 const KEY_PARAMETER = 'key';
-const LONGEST_WAIT_MS = 30_000;
 const NEAR_VIEW = '600px 0px';
 const CARD =
     'block rounded-[28px] bg-primary-100 px-4 py-5 text-primary-950 ring-0 desktop:rounded-[36px] desktop:p-9';
@@ -96,20 +89,6 @@ function useOrderKey(): string | undefined {
     }, []);
 
     return orderKey;
-}
-
-async function sendInTime(form: SentForm): Promise<ReviewAnswer | string> {
-    let clock: number | undefined;
-    const tooSlow = new Promise<string>((resolve) => {
-        clock = window.setTimeout(resolve, LONGEST_WAIT_MS, TOO_SLOW);
-    });
-    try {
-        return await Promise.race([submitReview(form), tooSlow]);
-    } catch {
-        return GENERAL_FAULT;
-    } finally {
-        window.clearTimeout(clock);
-    }
 }
 
 function StarChoice({
@@ -270,12 +249,14 @@ export function ReviewForm({ dishId, privacyUrl }: ReviewFormProps) {
         }
         isSending.current = true;
         const trapped = trap.current?.value ?? '';
-        const answer = await sendInTime({
-            ...entry,
-            dishId,
-            orderKey,
-            trap: trapped,
-        });
+        const answer = await answerInTime(() =>
+            submitReview({
+                ...entry,
+                dishId,
+                orderKey,
+                trap: trapped,
+            }),
+        );
         isSending.current = false;
         if (typeof answer === 'string') {
             showMessage({ kind: 'error', source: 'form', text: answer });

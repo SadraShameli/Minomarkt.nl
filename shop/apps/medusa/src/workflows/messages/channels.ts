@@ -59,3 +59,10 @@ export function chooseChannel(
         ? { message: smsWithoutAddress, receiver: phone }
         : { message, receiver: email };
 }
+
+export function keyForKind(key: string, from: string, to: string): string {
+    return key
+        .split(':')
+        .map((part) => (part === from ? to : part))
+        .join(':');
+}

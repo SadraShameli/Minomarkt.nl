@@ -35,6 +35,7 @@ import { type StartedShop, startShop } from '../start.ts';
 const REVIEWS = 22;
 
 let shop: StartedShop;
+let draftId: string;
 let pizzaId: string;
 let glutenId: string;
 let milkId: string;
@@ -80,7 +81,12 @@ beforeAll(async () => {
     const products = shop.scope.resolve(Modules.PRODUCT);
 
     const pizza = await makeProduct('proef-pizza', 9.5);
-    await makeProduct('proef-concept', 8, ProductStatus.DRAFT);
+    const draft = await makeProduct(
+        'proef-concept',
+        8,
+        ProductStatus.DRAFT,
+    );
+    draftId = draft.id;
     const sauce = await makeProduct(
         'proef-saus',
         0.75,
@@ -207,9 +213,12 @@ it('gives the 20 newest approved reviews of a dish', async () => {
     expect(page.reviews[0]?.text).toBe(`Verzonnen ${REVIEWS - 1}`);
 });
 
-it('gives a draft only when asked for', async () => {
+it('gives a draft only by its own id', async () => {
     const address = 'proef-concept';
     await expect(readDish(shop.scope, address)).resolves.toBeNull();
-    const page = await readDish(shop.scope, address, { withDraft: true });
+    await expect(
+        readDish(shop.scope, address, pizzaId),
+    ).resolves.toBeNull();
+    const page = await readDish(shop.scope, address, draftId);
     expect(page?.dish.address).toBe(address);
 });

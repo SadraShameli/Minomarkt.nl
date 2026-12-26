@@ -1,9 +1,11 @@
 import utils = require('@medusajs/framework/utils');
+import mode = require('@minomarkt/shared/mode');
 import settings = require('./src/environment');
 import own = require('./src/modules/index');
 
 const environment = settings.readEnvironment();
 const redisUrl = environment.REDIS_URL;
+const searchPrefix = mode.readMode();
 
 module.exports = utils.defineConfig({
     projectConfig: {
@@ -106,6 +108,25 @@ module.exports = utils.defineConfig({
                         resolve: '@medusajs/medusa/notification-local',
                         id: 'local',
                         options: { channels: ['feed'] },
+                    },
+                ],
+            },
+        },
+        {
+            resolve: '@medusajs/medusa/search',
+            options: {
+                index_prefix: searchPrefix,
+                default_provider: 'search-postgres',
+                providers: [
+                    {
+                        resolve: '@medusajs/medusa/search-postgres',
+                        id: 'postgres',
+                        options: { language: 'dutch' },
+                    },
+                    {
+                        resolve: './src/modules/algolia',
+                        id: 'algolia',
+                        options: { index_prefix: searchPrefix },
                     },
                 ],
             },

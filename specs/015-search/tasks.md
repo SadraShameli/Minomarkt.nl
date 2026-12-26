@@ -24,7 +24,7 @@
   - **Does**: Counts pieces per dish in the last 90 days, in orders that are received, preparing, ready or picked up, dishes in packages included, and per package how often it was sold; equal numbers share a rank; no sales means no rank. It only counts; `count-sales-rank` (T011) writes.
   - **Done when**: The test covers equal numbers, a cancelled order, an unpaid order, a package and the edge of 90 days in Dutch time.
 
-- [ ] **P15-T003** [P] Documents of dishes and packages
+- [x] **P15-T003** [P] Documents of dishes and packages
   - **Files**: `shop/apps/medusa/src/workflows/search/dish-document.ts`, `shop/apps/medusa/src/workflows/search/dish-document.test.ts`
   - **Lines**: FR-005
   - **Waits for**: P15-T001, P11-T002
@@ -45,14 +45,14 @@
   - **Does**: Settings for `@payloadcms/plugin-search` with pages and articles, their short text, plain text without blocks that only show dishes, topic, photo, weight and the moment of the last change. Drafts, planned pages, pages with a password and the pages for cart, checkout and account stay out. `page-records.ts` gives all records, and `GET /internal/search-pages` hands them to Medusa with the header `x-site-key`.
   - **Done when**: A page that is unpublished is out of the collection, P06's list maker finds the plugin by itself, and without the key the address answers 404.
 
-- [ ] **P15-T006** [P] The two lists, and our own search
+- [x] **P15-T006** [P] The two lists, and our own search
   - **Files**: `shop/apps/medusa/src/search/site.ts`, `shop/apps/medusa/src/search/dishes.ts`, `shop/apps/medusa/src/workflows/search/fill-list.ts`, `shop/apps/medusa/src/workflows/search/fill-list.test.ts`, `shop/apps/medusa/src/workflows/search/read-search-list.ts`, `shop/apps/medusa/src/workflows/search/read-search-list.test.ts`, `shop/apps/medusa/src/workflows/search/search-shop.ts`, `shop/apps/medusa/src/workflows/search/search-shop.test.ts`
   - **Lines**: FR-005, Search that keeps working when Algolia is down, Search refresh
   - **Waits for**: P15-T003, P15-T004
   - **Does**: `defineSearchIndex` for `site` with the provider `algolia` and for `dishes` with `search-postgres`, both with `shop.dish.changed` in `events`, weights in the same order and the extra words as fields. `fill-list.ts` has `consume` and `seed` by the table "What `seed` gives", with the stop at too few documents; the pages come from `page-documents.ts` (T010), by its path. `readSearchList` gives the name of the Algolia list in use, from `provider_metadata.index`, kept for 60 seconds. `search-shop.ts` asks `dishes` through the Search Module and gives ids in order: all words first, any word when nothing is found, no guess for vegan, veganistisch and halal.
   - **Done when**: Each word of story 2 finds its dishes in the test without Algolia, except what is written there as a known difference; the tests cover a changed, hidden and deleted dish, a package whose dish changed, and with `since` a renamed category, tag, term and choice while the dish itself did not change, a full rebuild that was stopped and goes on, too few documents, and the name of the list after a rebuild.
 
-- [ ] **P15-T007** [P] Address of our own search
+- [x] **P15-T007** [P] Address of our own search
   - **Files**: `shop/apps/medusa/src/api/store/shop/search/route.ts`, `shop/apps/medusa/src/api/store/shop/search/words/route.ts`, `shop/apps/medusa/src/api/rules/search.ts`
   - **Lines**: Search that keeps working when Algolia is down
   - **Waits for**: P15-T006, P03-T005, P03-T010
@@ -75,7 +75,7 @@
   - **Does**: The file of the service `algolia` for P04's job `outside-copies`, with `defineOutsideCopy`: every 5 minutes, without end, a partial `reindex` of `site` with `since` set to the moment at which the last good turn began, kept in the row `site` of `outside_copy`. When there is no list in use yet, or the row `site:full` holds an error, it starts `refresh-search` instead. It does not read Medusa's own state of the list, which is "error" after a failed partial turn too. The subscriber starts `refresh-search` at `shop.settings.changed` when search goes on or the application or a key changes. A key that Algolia refuses, or a used up credit, gives the alert `keys_unreadable`, once a day.
   - **Done when**: A dish that Algolia did not take is there after the next turn; a turn that failed is taken along by the one after it; an outage of an hour starts no full rebuild; other settings start nothing; one key fault gives one alert a day.
 
-- [ ] **P15-T010** [P] Pages in the list
+- [x] **P15-T010** [P] Pages in the list
   - **Files**: `shop/apps/medusa/src/workflows/search/page-documents.ts`, `shop/apps/medusa/src/workflows/search/page-documents.test.ts`
   - **Lines**: FR-005, Search refresh
   - **Waits for**: P15-T005, P15-T006
