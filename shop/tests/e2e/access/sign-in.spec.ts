@@ -142,7 +142,7 @@ test('staff see no menu item of the owner, and no page by hand', async ({
             await expect(page.locator(closed)).toBeHidden();
         }
     }
-    for (const name of ['Prijslijsten', 'Inhoud']) {
+    for (const name of ['Aanbiedingen', 'Inhoud']) {
         const item = { exact: true, name };
         await expect(owner.getByRole('link', item)).toBeVisible();
         await expect(staff.getByRole('link', item)).toHaveCount(0);
