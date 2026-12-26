@@ -1,4 +1,5 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -22,13 +23,18 @@ import {
     BrevoResult,
     ContactStanding,
 } from '../../lib/brevo/answers.ts';
-import { type Brevo, openBrevo } from '../../lib/brevo/client.ts';
+import {
+    type Brevo,
+    type BrevoContact,
+    openBrevo,
+} from '../../lib/brevo/client.ts';
 import { SmallLock, underSmallLock } from '../../lib/locks.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { NewsletterSignup } from '../../modules/people/models/newsletter-signup.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
 import type { RequestsService } from '../../modules/requests/service.ts';
+import { ConsentText, switchAccountsOn } from './account-consent.ts';
 import {
     answered,
     cancelled,
@@ -109,26 +115,40 @@ async function isStillAsked(
     return request !== undefined;
 }
 
-async function isConfirmedInShop(
+interface OwnAccount {
+    readonly firstName: string | null;
+    readonly isConfirmed: boolean;
+}
+
+async function readAccount(
     scope: MedusaContainer,
     { request_id: requestId }: Signup,
     email: string,
-): Promise<boolean> {
+): Promise<OwnAccount | null> {
     if (requestId !== null) {
-        return false;
+        return null;
     }
-    const [profile] = await peopleOf(scope).listCustomerProfiles(
-        { confirmed_email: email },
-        { select: ['id'], take: 1 },
-    );
-    return profile !== undefined;
+    const [[customer], [profile]] = await Promise.all([
+        scope.resolve(Modules.CUSTOMER).listCustomers(
+            { email, has_account: true },
+            { select: ['first_name'], take: 1 },
+        ),
+        peopleOf(scope).listCustomerProfiles(
+            { confirmed_email: email },
+            { select: ['id'], take: 1 },
+        ),
+    ]);
+    return {
+        firstName: customer?.first_name ?? null,
+        isConfirmed: profile !== undefined,
+    };
 }
 
 async function sendInvitation(
     scope: MedusaContainer,
     brevo: Brevo,
     id: string,
-    email: string,
+    contact: BrevoContact,
 ): Promise<BrevoAnswer> {
     const { code } = await peopleOf(scope).makeLink({
         kind: LinkKind.Newsletter,
@@ -137,15 +157,16 @@ async function sendInvitation(
     });
     const address = new URL('/', readEnvironment().SITE_ADDRESS);
     address.searchParams.set(CODE_PARAMETER, code);
-    return brevo.invite({ email }, address.href);
+    return brevo.invite(contact, address.href);
 }
 
 async function invite(
     scope: MedusaContainer,
     brevo: Brevo,
     id: string,
-    email: string,
+    contact: BrevoContact,
 ): Promise<BrevoAnswer | null> {
+    const { email } = contact;
     const own = await countAttempt(LimitName.NewsletterInvite, email);
     if (!own.allowed) {
         return INVITED_ENOUGH;
@@ -158,8 +179,8 @@ async function invite(
         await giveBackAttempt(LimitName.NewsletterInvite, email);
         return null;
     }
-    const answer = await sendInvitation(scope, brevo, id, email);
-    if (answer.result !== BrevoResult.Invited) {
+    const answer = await sendInvitation(scope, brevo, id, contact);
+    if (answer.result !== BrevoResult.Invited && answer.status !== null) {
         await giveBackAttempt(LimitName.NewsletterInvite, email);
         await giveBackAttempt(LimitName.NewsletterInviteTotal, EVERYBODY);
     }
@@ -179,10 +200,14 @@ async function askBrevo(
     if (standing.value === ContactStanding.Subscribed) {
         return ALREADY_THERE;
     }
-    return standing.value === ContactStanding.Unknown &&
-        (await isConfirmedInShop(scope, signup, email))
-        ? brevo.addToList({ email })
-        : invite(scope, brevo, signup.id, email);
+    const account = await readAccount(scope, signup, email);
+    const contact: BrevoContact = {
+        email,
+        ...(account?.firstName ? { firstName: account.firstName } : {}),
+    };
+    return standing.value === ContactStanding.Unknown && account?.isConfirmed
+        ? brevo.addToList(contact)
+        : invite(scope, brevo, signup.id, contact);
 }
 
 function reportFailure(id: string, progress: SignupProgress): void {
@@ -225,6 +250,13 @@ async function carryOn(
             : answered(claim, answer, new Date());
     if (progress.state === SignupState.Failed) {
         reportFailure(id, progress);
+    }
+    if (progress.state === SignupState.Accepted && signup.request_id === null) {
+        await switchAccountsOn(
+            scope,
+            { email, emailKey: signup.email_key },
+            { at: new Date(), text: ConsentText.Account },
+        );
     }
     return save(scope, id, progress);
 }

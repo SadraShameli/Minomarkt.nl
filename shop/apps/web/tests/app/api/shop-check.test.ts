@@ -1,18 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { beforeEach, expect, it, vi } from 'vitest';
 
 import { GET } from '~/app/api/shop-check/route';
 
-const { askStores, environment, readShopCheck } = vi.hoisted(() => ({
-    askStores: vi.fn(),
-    environment: { SHOP_CHECK_KEY: undefined as string | undefined },
-    readShopCheck: vi.fn(),
+const KEY = 'invented-key-of-at-least-32-signs-long';
+
+const { readShopCheck } = vi.hoisted(() => ({ readShopCheck: vi.fn() }));
+
+vi.mock('~/environment', () => ({
+    environment: { SHOP_CHECK_KEY: 'invented-key-of-at-least-32-signs-long' },
 }));
-
-vi.mock('@minomarkt/observing/stores', () => ({ askStores }));
-vi.mock('~/environment', () => ({ environment }));
 vi.mock('~/server/shop', () => ({ readShopCheck }));
-
-const KEY = 'an-invented-word-for-this-test-only';
 
 function ask(key?: string): Promise<Response> {
     return GET(
@@ -23,47 +21,34 @@ function ask(key?: string): Promise<Response> {
 }
 
 beforeEach(() => {
-    environment.SHOP_CHECK_KEY = KEY;
-    askStores.mockReset().mockResolvedValue({ database: true, redis: true });
-    readShopCheck.mockReset().mockResolvedValue({ menu: true });
+    readShopCheck.mockReset();
 });
 
-describe('the check of the shop', () => {
-    it.each([undefined, '', 'wrong'])('hides from the key %s', async (key) => {
-        expect((await ask(key)).status).toBe(404);
-        expect(readShopCheck).not.toHaveBeenCalled();
-    });
+it.each([undefined, '', 'wrong'])('answers 404 for the key %s', async (key) => {
+    expect((await ask(key)).status).toBe(404);
+    expect(readShopCheck).not.toHaveBeenCalled();
+});
 
-    it('is closed in a place without a key', async () => {
-        environment.SHOP_CHECK_KEY = undefined;
-        expect((await ask(KEY)).status).toBe(404);
-    });
+it('passes on a good state', async () => {
+    const check = { parts: { menu: 'good' }, shop: 'good' };
+    readShopCheck.mockResolvedValue(check);
+    const answer = await ask(KEY);
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get('cache-control')).toBe('no-store');
+    expect(await answer.json()).toEqual(check);
+});
 
-    it('says that all is good', async () => {
-        const answer = await ask(KEY);
-        expect(answer.status).toBe(200);
-        expect(await answer.json()).toEqual({
-            parts: { content: 'good', medusa: 'good', menu: 'good' },
-            shop: 'good',
-        });
+it('answers 503 when a part is not good', async () => {
+    readShopCheck.mockResolvedValue({
+        parts: { menu: 'not good' },
+        shop: 'not good',
     });
+    expect((await ask(KEY)).status).toBe(503);
+});
 
-    it('names the part that is not good', async () => {
-        readShopCheck.mockResolvedValue({ menu: true, worker: false });
-        const answer = await ask(KEY);
-        expect(answer.status).toBe(503);
-        expect(await answer.json()).toMatchObject({
-            parts: { menu: 'good', worker: 'not good' },
-            shop: 'not good',
-        });
-    });
-
-    it('is not good without Medusa', async () => {
-        readShopCheck.mockResolvedValue({ code: 'busy', person: null, values: {} });
-        const answer = await ask(KEY);
-        expect(answer.status).toBe(503);
-        expect(await answer.json()).toMatchObject({
-            parts: { medusa: 'not good' },
-        });
-    });
+it('answers 503 when Medusa is silent', async () => {
+    readShopCheck.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
+    const answer = await ask(KEY);
+    expect(answer.status).toBe(503);
+    expect(await answer.json()).toEqual({ parts: {}, shop: 'not good' });
 });

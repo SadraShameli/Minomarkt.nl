@@ -15,6 +15,9 @@ import {
     useState,
 } from 'react';
 
+import { readCookie } from '~/features/consent/choice';
+import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
+
 import { readVisitorLists } from './visitor-actions';
 
 interface KnownVisitor {
@@ -42,6 +45,10 @@ const GUEST: KnownVisitor = {
     isSignedIn: false,
     savedDishIds: [],
 };
+
+function isMarkedSignedIn(): boolean {
+    return readCookie(document.cookie, SIGNED_IN_MARKER) !== null;
+}
 
 const VisitorContext = createContext<Visitor | null>(null);
 
@@ -92,6 +99,10 @@ export function VisitorProvider({
     async function reload(): Promise<void> {
         lastReading.current += 1;
         const reading = lastReading.current;
+        if (!isMarkedSignedIn()) {
+            setKnown(GUEST);
+            return;
+        }
         const allergensBefore = allergenChanges.current;
         const savedBefore = savedChanges.current;
         try {

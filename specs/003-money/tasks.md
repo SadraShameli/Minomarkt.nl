@@ -265,7 +265,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T005, T022, T023, T024
   - **Done when**: every refusal has its code and changes nothing in the cart
 
-- [ ] **P02-T029** (A) Packages in the cart
+- [x] **P02-T029** (A) Packages in the cart
   - **Files**: `medusa/workflows/cart/add-package.ts`, `change-package.ts`, `remove-package.ts`, `medusa/workflows/cart/package-lines.ts`, `package-lines.test.ts`
   - **Lines**: FR-013, Order limits
   - **Rules**: M9, M10
@@ -273,7 +273,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T028
   - **Done when**: no path leaves half a package behind
 
-- [ ] **P02-T030** (A) Coupon, points and welcome offer
+- [x] **P02-T030** (A) Coupon, points and welcome offer
   - **Files**: `medusa/workflows/cart/add-coupon.ts`, `remove-coupon.ts`, `set-points.ts`, `remember-welcome.ts`, `apply-remembered.ts`, `apply-remembered.test.ts`
   - **Lines**: FR-012
   - **Rules**: M9, M15
@@ -347,7 +347,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T008, T011, T013, T017, T023, T034, T055
   - **Done when**: each step can run again after a crash without a second row, mail or event; the place of an order that was paid after 3 minutes is still taken after an hour; ledger = paid - back + open in a test for every path of the plan
 
-- [ ] **P02-T039** (B) Placing an order
+- [x] **P02-T039** (B) Placing an order
   - **Files**: `medusa/workflows/place/place-order.ts`, `place/check-before-order.ts`, `place/payment-session.ts`, `place/finish-order.ts`, `medusa/jobs/repair-orders.ts`, `medusa/workflows/place/place-order.test.ts`
   - **Lines**: FR-008, FR-024, FR-025, Paying, Order limits
   - **Rules**: M4, M5, M9, M12, M14, M17
@@ -355,7 +355,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T027, T028, T036, T037, T038
   - **Done when**: scenarios 10, 27, 43 and 45 and paths 1, 36, 37 and 38 can be followed in the code
 
-- [ ] **P02-T040** (B) Starting a payment
+- [x] **P02-T040** (B) Starting a payment
   - **Files**: `medusa/workflows/payments/start-payment.ts`, `payments/close-attempt.ts`, `payments/cash-payment.ts`, `payments/start-payment.test.ts`, `payments/cash-payment.test.ts`
   - **Lines**: FR-025, Mollie
   - **Rules**: M1, M3, M4
@@ -363,7 +363,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T035, T039
   - **Done when**: there is no moment at which a payment exists at Mollie and not in our table, and after `close-cash-payment` the old amount can never be recorded
 
-- [ ] **P02-T041** (B) Booking a payment
+- [x] **P02-T041** (B) Booking a payment
   - **Files**: `medusa/workflows/payments/settle-payment.ts`, `payments/decide-payment.ts`, `payments/return-payment.ts`, `payments/decide-payment.test.ts`, `payments/settle-payment.test.ts`
   - **Lines**: FR-025, FR-026, FR-068
   - **Rules**: M1, M3, M5, M12, M18
@@ -387,7 +387,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T041
   - **Done when**: paths 5 and 7 to 10 can be followed; no path brings a received order back to "waiting for payment" or "payment expired"
 
-- [ ] **P02-T044** [P] (B) End of the hold
+- [x] **P02-T044** [P] (B) End of the hold
   - **Files**: `medusa/workflows/payments/expire-hold.ts`, `payments/end-unpaid.ts`, `medusa/jobs/expire-holds.ts`, `medusa/jobs/end-unpaid.ts`, `medusa/workflows/payments/expire-hold.test.ts`
   - **Lines**: Unpaid orders get "payment expired" when the hold ends, with the mail "Geannuleerd, niet betaald", and are cancelled after their pickup time
   - **Rules**: M18, M19
@@ -411,15 +411,15 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T038
   - **Done when**: an error halfway can be repeated with the same key without a second row, and paths 14 and 21 leave the right rows
 
-- [ ] **P02-T064** (A) The one way money goes back
+- [x] **P02-T064** (A) The one way money goes back
   - **Files**: `medusa/workflows/refunds/send-refund.ts`, `refunds/send-refund.test.ts`
   - **Lines**: FR-025, FR-027, FR-050
   - **Rules**: M5, M6, M7, M8
-  - **Builds**: `sendRefund`, the only function that sends money, in the three kinds of runs of workflows.md: save the records, send each in its own run, keep the answer. It is a plain function around workflows that are started with `throwOnError: false`, so an error is an answer and undoes nothing of the caller. Never started while a lock on the order is held, and never a step of another workflow: the caller starts it after its own run (workflows.md, "What follows on a lock"). Division over payments, newest first, and over the purposes. `refundPaymentWorkflow` as a step, or straight to Mollie with `book-refund` after it when Medusa does not know the payment or has less left on it than we do before this refund; then every record of that payment goes that way. The share per line is saved with the record. Answers: accepted, waiting for Mollie's hour, refused, no answer. A new try after a refusal or a late failure is a new record that names the old one. A payment that goes back by itself takes the same way with its own key.
+  - **Builds**: `sendRefund`, the only function that sends money, in the three kinds of runs of workflows.md: save the records, send each in its own run, keep the answer. It is a plain function around workflows that are started with `throwOnError: false`, so an error is an answer and undoes nothing of the caller. Never started while a lock on the order is held, and never a step of another workflow: the caller starts it after its own run (workflows.md, "What follows on a lock"). Division over payments, newest first, and over the purposes. `refundPaymentWorkflow` as a step, or straight to Mollie with `book-refund` after it when Medusa does not know the payment or has less left on it than we do before this refund; then every record of that payment goes that way. The share per line is saved with the record, with its coupon codes. `readLines` gives no codes, because `order_line_amount` has none: take `coupons` of every line, and `refundedCoupons` from the saved shares, before `refundAmounts` is called. The codes stand on Medusa's line adjustments. Without them the next change of the order is refused. Answers: accepted, waiting for Mollie's hour, refused, no answer. When a refund is refused or fails later, the step that writes the failure uses `giveBackRefund` of `packages/money`: it takes the saved share off `order_line_amount` again and, when the order moved to another VAT percentage meanwhile, gives the `reversed` and `sale` rows that bring the share to the new percentage, with this refund as their source; without a move it gives no rows. A new try after a refusal or a late failure is a new record that names the old one. A payment that goes back by itself takes the same way with its own key.
   - **Waits for**: T035, T046
   - **Done when**: a refused refund leaves everything that was saved before it, no path sends money without a stored key, and paths 3, 15, 20, 21 and 23 can be followed
 
-- [ ] **P02-T047** (A) Refunding
+- [x] **P02-T047** (A) Refunding
   - **Files**: `medusa/workflows/refunds/preview-refund.ts`, `refunds/refund-order.ts`, `refunds/refund-order.test.ts`
   - **Lines**: FR-009, FR-025, FR-050
   - **Rules**: M5, M7, M8, M19
@@ -427,7 +427,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T064
   - **Done when**: scenarios 31 and 32 and paths 19 to 23 can be followed
 
-- [ ] **P02-T048** [P] (A) Money given back by hand
+- [x] **P02-T048** [P] (A) Money given back by hand
   - **Files**: `medusa/workflows/refunds/refund-by-hand.ts`, `refunds/refund-by-hand.test.ts`
   - **Lines**: FR-050
   - **Rules**: M6, M7
@@ -435,7 +435,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T049
   - **Done when**: a cancel afterwards sends nothing for that amount; paths 24 and 32
 
-- [ ] **P02-T049** (A) Cancelling
+- [x] **P02-T049** (A) Cancelling
   - **Files**: `medusa/workflows/refunds/cancel-order.ts`, `refunds/finish-cancel.ts`, `refunds/cancel-order.test.ts`
   - **Lines**: FR-025, FR-026
   - **Rules**: M5, M6, M12, M19
@@ -443,7 +443,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T036, T040, T047
   - **Done when**: it can start again from every run and step, a refused refund leaves run 1 as it was, scenarios 29, 30 and 33 and paths 27 to 32 can be followed, and the test has a received order that gives one mail, an unpaid order cancelled by the customer that gives one, and an expired order that `end-unpaid` cancels without a second one
 
-- [ ] **P02-T050** [P] (A) Preparing and ready
+- [x] **P02-T050** [P] (A) Preparing and ready
   - **Files**: `medusa/workflows/orders/start-preparing.ts`, `orders/make-ready.ts`, `orders/make-ready.test.ts`
   - **Lines**: FR-025
   - **Rules**: M5, M16, M19
@@ -459,7 +459,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T041, T050
   - **Done when**: money check 8 and paths 11 to 13, 16, 17 and 33 to 35 can be followed in the code
 
-- [ ] **P02-T052** [P] (A) Delay, move, days, stop and start
+- [x] **P02-T052** [P] (A) Delay, move, days, stop and start
   - **Files**: `medusa/workflows/orders/delay-order.ts`, `orders/move-order.ts`, `orders/close-day.ts`, `orders/reopen-day.ts`, `orders/switch-ordering.ts`, `orders/move-order.test.ts`, `orders/switch-ordering.test.ts`
   - **Lines**: FR-016
   - **Rules**: M5, M8, M14
@@ -471,7 +471,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Files**: `medusa/workflows/orders/preview-change.ts`, `orders/change-order.ts`, `orders/settle-difference.ts`, `orders/change-order.test.ts`
   - **Lines**: FR-049, FR-050
   - **Rules**: M13, M19
-  - **Builds**: `change-order`, owner only, in `waiting_for_payment`, `received` and `preparing`: preview with key; `close-attempt`, and `close-cash-payment` for a cash order; Medusa's order edit (`beginOrderEditOrderWorkflow`, `orderEditAddNewItemWorkflow`, `orderEditUpdateItemQuantityWorkflow`) with today's price for new dishes and the old price for existing ones; choice stock; our discounts on every line as `ITEM_ADJUSTMENTS_REPLACE`, written last; `confirmOrderEditRequestWorkflow`. Coupons and points stay, also below the minimum; an incomplete package loses its saving. A piece that was refunded cannot be removed, and a line never becomes less than what was refunded of it (R3). Never `carry_over_promotions`. Then the three cases of the plan "After an order change". `change` rows and new line amounts. Then: unpaid online, a payment for the new amount, or received at zero; cash, nothing more: `record-cash` takes the new amount at pickup; paid, a link or paying at pickup for more, `sendRefund` with the purpose `difference` for less, after the workflow is finished. A refused refund leaves the change as it is. An amount to pay online queues `payment_link`; when the owner ticks that the customer gets the new details, `order_details` goes out. An error cancels the edit.
+  - **Builds**: `change-order`, owner only, in `waiting_for_payment`, `received` and `preparing`: preview with key; `close-attempt`, and `close-cash-payment` for a cash order; Medusa's order edit (`beginOrderEditOrderWorkflow`, `orderEditAddNewItemWorkflow`, `orderEditUpdateItemQuantityWorkflow`) with today's price for new dishes and the old price for existing ones; choice stock; our discounts on every line as `ITEM_ADJUSTMENTS_REPLACE`, written last; `confirmOrderEditRequestWorkflow`. Coupons and points stay, also below the minimum; an incomplete package loses its saving. A piece that was refunded cannot be removed, and a line never becomes less than what was refunded of it (R3). `changeAmounts` gets three things. The saved lines, each with `dishId`, `packageKey` (the key of its package copy, or null; both also for a line that an earlier change removed), what was refunded of it, and `refundedCoupons`: the cents per coupon code, added up from the lines saved with each refund of the order, because `order_line_amount` has no codes; without them it refuses. The package savings of the order as it was. The whole new order as for a cart, with the refunded pieces still on their lines, the contents of each package copy, and the points and the value of a point of the order. A line of which something was refunded keeps its line and price; other choices become a new line, in the same package copy when it stood in one. Never `carry_over_promotions`. Then the three cases of the plan "After an order change". `change` rows and new line amounts. Then: unpaid online, a payment for the new amount, or received at zero; cash, nothing more: `record-cash` takes the new amount at pickup; paid, a link or paying at pickup for more, `sendRefund` with the purpose `difference` for less, after the workflow is finished. A refused refund leaves the change as it is. An amount to pay online queues `payment_link`; when the owner ticks that the customer gets the new details, `order_details` goes out. An error cancels the edit.
   - **Waits for**: T036, T040, T043, T047
   - **Done when**: money check 6 and scenarios 23 and 24 can be followed for more, less, zero and equal, with paths 11, 12, 14 to 18, 41, 46 and 47
 

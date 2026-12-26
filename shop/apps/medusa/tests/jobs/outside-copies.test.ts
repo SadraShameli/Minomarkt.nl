@@ -11,6 +11,7 @@ import {
     type OutsideSender,
 } from '../../src/lib/outside-copy.ts';
 import { SYSTEM_MODULE } from '../../src/modules/system/index.ts';
+import { pretendClaims } from '../lib/pretend-claims.ts';
 import type {
     JobTurn,
     WaitingCopies,
@@ -69,6 +70,7 @@ function addRow(values: Partial<Row> & Pick<Row, 'service' | 'subject'>) {
 function makeSystem() {
     const turns = new Set<string>();
     return {
+        ...pretendClaims(rows, async (copy) => addRow(copy)),
         addOutsideCopies: async (wanted: WaitingCopies) => {
             const { nextAttemptAt, service, subjects } = wanted;
             const missing = subjects.filter(
@@ -92,7 +94,7 @@ function makeSystem() {
         },
         createOutsideCopies: async (values: Row) => addRow(values),
         listOutsideCopies: async (wanted: {
-            next_attempt_at?: { $lte: Date };
+            $or?: [{ next_attempt_at: { $lte: Date } }, object];
             service: string;
             subject?: string;
         }) =>
@@ -101,9 +103,10 @@ function makeSystem() {
                     service === wanted.service &&
                     (wanted.subject === undefined ||
                         subject === wanted.subject) &&
-                    (wanted.next_attempt_at === undefined ||
+                    (wanted.$or === undefined ||
                         (next_attempt_at !== null &&
-                            next_attempt_at <= wanted.next_attempt_at.$lte)),
+                            next_attempt_at <=
+                                wanted.$or[0].next_attempt_at.$lte)),
             ),
         updateJobRuns: async () => {},
         updateOutsideCopies: async ({ id, ...values }: Partial<Row>) => {

@@ -1,9 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { CartNotes } from '@minomarkt/shared/shapes/cart';
 import { z } from 'zod';
 
+import { throwProblem } from '../../lib/problem.ts';
 import { NEW_NOTES } from './read-cart.ts';
 
 export interface NotesChange {
@@ -17,16 +19,24 @@ const CartWithNotes = z.object({
 
 const PartOfNotes = CartNotes.partial();
 
-async function changeNotes(
+export async function readNotes(
+    scope: MedusaContainer,
+    cartId: string,
+): Promise<CartNotes> {
+    const [cart] = await scope
+        .resolve(Modules.CART)
+        .listCarts({ id: cartId }, { select: ['id', 'metadata'], take: 1 });
+    return cart === undefined
+        ? throwProblem(ProblemCode.NotFound, {})
+        : (CartWithNotes.parse(cart).metadata?.shop ?? NEW_NOTES);
+}
+
+export async function changeNotes(
     scope: MedusaContainer,
     { cartId, notes }: NotesChange,
 ): Promise<NotesChange> {
-    const service = scope.resolve(Modules.CART);
-    const { metadata } = CartWithNotes.parse(
-        await service.retrieveCart(cartId, { select: ['id', 'metadata'] }),
-    );
-    const current = metadata?.shop ?? NEW_NOTES;
-    await service.updateCarts(cartId, {
+    const current = await readNotes(scope, cartId);
+    await scope.resolve(Modules.CART).updateCarts(cartId, {
         metadata: { shop: { ...current, ...notes } },
     });
     return {

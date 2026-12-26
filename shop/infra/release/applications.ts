@@ -215,6 +215,7 @@ function siteSettings(place: Place): Settings {
         MEDUSA_URL: inside(place, Program.Medusa, 9000),
         PAYLOAD_DATABASE_URL: databaseAddress(place, 'payload'),
         PHOTOS_FOLDER: '/photos',
+        SITE_URL: inside(place, Program.Web, 3000),
     };
 }
 

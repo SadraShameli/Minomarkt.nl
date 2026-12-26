@@ -134,7 +134,7 @@ describe('a long argument', () => {
 });
 
 describe('a personal screen that was shown', () => {
-    const shown = { bot: BOT, chat: '1001', messageId: 55 };
+    const shown = { bot: BOT, chat: '1001', isFile: false, messageId: 55 };
 
     it('is due after 90 days, until it is forgotten', async () => {
         await rememberShown(scope, shown);

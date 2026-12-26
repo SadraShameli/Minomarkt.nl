@@ -13,7 +13,6 @@
         "./redis": "./src/redis.ts",
         "./report-options": "./src/report-options.ts",
         "./sentry": "./src/sentry.ts",
-        "./shop-state": "./src/shop-state.ts",
         "./stores": "./src/stores.ts"
     },
     "scripts": {

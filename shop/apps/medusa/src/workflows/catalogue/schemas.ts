@@ -1,0 +1,115 @@
+import { ProductStatus } from '@medusajs/framework/utils';
+import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
+import { PackagePrice, Photo } from '@minomarkt/shared/shapes/catalogue';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import { VatClass } from '@minomarkt/shared/values/order';
+import { z } from 'zod';
+
+const LONGEST_LINE = 255;
+const LONGEST_TEXT = 20_000;
+const MOST_LINKS = 200;
+const DEPOSITS_IN_CENTS = [0, 15, 25] as const;
+const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const Line = z.string().trim().min(1).max(LONGEST_LINE);
+
+const textUpTo = (longest: number) =>
+    z
+        .string()
+        .trim()
+        .max(longest)
+        .transform((text) => (text === '' ? null : text))
+        .nullable();
+
+const OptionalLine = textUpTo(LONGEST_LINE);
+const OptionalText = textUpTo(LONGEST_TEXT);
+
+const ExactMoment = Moment.transform((moment) =>
+    new Date(moment).toISOString(),
+);
+
+const Ids = z
+    .array(Id)
+    .max(MOST_LINKS)
+    .transform((ids) => [...new Set(ids)]);
+
+const Position = z.int().nonnegative();
+
+export const Handle = z.string().max(LONGEST_LINE).regex(HANDLE);
+
+export const ChosenPhoto = Photo.omit({ id: true }).extend({ photo_id: Id });
+export type ChosenPhoto = z.infer<typeof ChosenPhoto>;
+
+const Shown = {
+    description: OptionalText,
+    handle: Handle,
+    photos: z.array(ChosenPhoto).max(MOST_LINKS),
+    status: z.enum([ProductStatus.DRAFT, ProductStatus.PUBLISHED]),
+    title: Line,
+};
+
+const Found = {
+    position: Position,
+    publish_at: ExactMoment.nullable(),
+    search_description: OptionalText,
+    search_title: OptionalLine,
+};
+
+const DishDetailsInput = z.strictObject({
+    ...Found,
+    deposit_cents: z.literal(DEPOSITS_IN_CENTS),
+    extras: Ids,
+    hidden: z.boolean(),
+    low_stock_at: z.int().nonnegative().nullable(),
+    mail_note: OptionalText,
+    one_per_order: z.boolean(),
+    order_until: ExactMoment.nullable(),
+    packaged: z.boolean().nullable(),
+    preorder_day: Day.nullable(),
+    related_button: OptionalLine,
+    related_text: OptionalText,
+    related_title: OptionalLine,
+    unit: z.enum(DishUnit),
+    usage_text: OptionalText,
+});
+
+export const DishInput = z.strictObject({
+    ...Shown,
+    allergens_checked: z.boolean(),
+    allow_backorder: z.boolean(),
+    category_ids: Ids,
+    details: DishDetailsInput.partial(),
+    price_cents: Cents.positive(),
+    product_number: OptionalLine,
+    subtitle: OptionalText,
+    tag_ids: Ids,
+    term_ids: Ids,
+    vat_class: z.enum(VatClass),
+    weight: z.int().nonnegative().nullable(),
+});
+export type DishInput = z.infer<typeof DishInput>;
+
+export const DishChange = DishInput.partial();
+export type DishChange = z.infer<typeof DishChange>;
+
+export const NewDish = DishChange.required({ title: true });
+
+export const PackageInput = z.strictObject({
+    ...Found,
+    ...Shown,
+    items: z
+        .array(z.strictObject({ amount: z.int().min(1), product_id: Id }))
+        .min(1)
+        .max(MOST_LINKS),
+    price: PackagePrice,
+    square_photo: z.object({ address: Line, photo_id: Id }).nullable(),
+    subtitle: OptionalText,
+});
+export type PackageInput = z.infer<typeof PackageInput>;
+
+export const PackageChange = PackageInput.partial();
+export type PackageChange = z.infer<typeof PackageChange>;
+
+export const Confirmed = z.strictObject({ confirmation: z.string().min(1) });
+
+export const ReadVersion = Id.nullable();

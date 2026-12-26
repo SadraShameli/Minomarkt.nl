@@ -30,15 +30,19 @@ function pointOf(
 export function lateOf({
     booking,
     money: { online },
-}: Pick<OrderFacts, 'booking' | 'money'>): LatePayment | null {
+    record: { received_at: receivedAt },
+}: Pick<OrderFacts, 'booking' | 'money' | 'record'>): LatePayment | null {
     if (booking === null) {
         return null;
     }
     const paidAt = online
         .filter(
-            ({ outcome, purpose }) =>
+            ({ outcome, paid_at, purpose }) =>
                 outcome === PaymentOutcome.Booked &&
-                purpose === PaymentPurpose.Order,
+                purpose === PaymentPurpose.Order &&
+                (receivedAt === null ||
+                    paid_at === null ||
+                    paid_at <= receivedAt),
         )
         .flatMap((payment) => payment.paid_at?.getTime() ?? []);
     if (

@@ -1,0 +1,205 @@
+'use client';
+
+import { Popover } from '@base-ui/react/popover';
+import {
+    dayOfTyped,
+    firstRequestDay,
+} from '@minomarkt/shared/request-faults';
+import type { Day } from '@minomarkt/shared/shapes/basics';
+import { format, parseISO } from 'date-fns';
+import { type ComponentProps, useRef, useState } from 'react';
+
+import { Calendar } from '~/components/ui/calendar';
+import { Input } from '~/components/ui/input';
+import { popoverStyle } from '~/components/ui/popover';
+import { cn } from '~/lib/utils';
+
+import { isQuietFocus } from './quiet-focus';
+
+const GAP = 8;
+const EDGE = 12;
+
+interface DateFieldProps
+    extends Omit<ComponentProps<typeof Input>, 'onChange' | 'value'> {
+    readonly label: string;
+    readonly onChange: (typed: string) => void;
+    readonly value: string;
+}
+
+function dateOf(day: Day): Date {
+    return parseISO(day);
+}
+
+function shownDay(typed: string, first: Day): Day {
+    const day = dayOfTyped(typed);
+    return day !== null && day >= first ? day : first;
+}
+
+export function DateField({
+    label,
+    onChange,
+    value,
+    ...input
+}: DateFieldProps) {
+    const field = useRef<HTMLInputElement>(null);
+    const popup = useRef<HTMLDivElement>(null);
+    const isReturning = useRef(false);
+    const [first, setFirst] = useState<Day | null>(null);
+    const [month, setMonth] = useState<Date>();
+    const [isOpen, setIsOpen] = useState(false);
+    const typedDay = dayOfTyped(value);
+
+    function open(): void {
+        const firstDay = firstRequestDay();
+        setFirst(firstDay);
+        if (!isOpen) {
+            setMonth(dateOf(shownDay(value, firstDay)));
+            setIsOpen(true);
+        }
+    }
+
+    function type(typed: string): void {
+        onChange(typed);
+        if (first !== null && dayOfTyped(typed) !== null) {
+            setMonth(dateOf(shownDay(typed, first)));
+        }
+    }
+
+    function closeToField(): void {
+        isReturning.current = true;
+        field.current?.focus({ preventScroll: true });
+        isReturning.current = false;
+        setIsOpen(false);
+    }
+
+    function choose(date: Date): void {
+        onChange(format(date, 'dd/MM/yyyy'));
+        closeToField();
+    }
+
+    function enterCalendar(): void {
+        open();
+        window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+                popup.current
+                    ?.querySelector<HTMLElement>(
+                        'td button[tabindex="0"]',
+                    )
+                    ?.focus({ preventScroll: true });
+            });
+        });
+    }
+
+    function holds(target: EventTarget | null): boolean {
+        return (
+            target instanceof Node &&
+            (field.current?.contains(target) === true ||
+                popup.current?.contains(target) === true)
+        );
+    }
+
+    return (
+        <Popover.Root
+            onOpenChange={(next, { event, reason }) => {
+                if (next) {
+                    return;
+                }
+                if (reason === 'escape-key') {
+                    closeToField();
+                } else if (!holds(event.target)) {
+                    setIsOpen(false);
+                }
+            }}
+            open={isOpen}
+        >
+            <Input
+                {...input}
+                aria-haspopup="dialog"
+                autoComplete="off"
+                onBlur={(event) => {
+                    input.onBlur?.(event);
+                    if (
+                        event.relatedTarget !== null &&
+                        !holds(event.relatedTarget)
+                    ) {
+                        setIsOpen(false);
+                    }
+                }}
+                onChange={(event) => {
+                    type(event.target.value);
+                }}
+                onClick={open}
+                onFocus={(event) => {
+                    if (
+                        !isReturning.current &&
+                        !isQuietFocus(event.currentTarget)
+                    ) {
+                        open();
+                    }
+                }}
+                onKeyDown={(event) => {
+                    if (event.key === 'ArrowDown') {
+                        event.preventDefault();
+                        enterCalendar();
+                    }
+                }}
+                ref={(element: HTMLInputElement | null) => {
+                    field.current = element;
+                    if (element) {
+                        element.inputMode = 'none';
+                    }
+                    if (typeof input.ref === 'function') {
+                        input.ref(element);
+                    }
+                }}
+                type="text"
+                value={value}
+            />
+            <Popover.Portal>
+                <Popover.Positioner
+                    align="start"
+                    anchor={field}
+                    className="isolate z-50"
+                    collisionPadding={EDGE}
+                    side="bottom"
+                    sideOffset={({ side }) => {
+                        const box = field.current;
+                        const labelTop =
+                            box?.labels?.[0]?.getBoundingClientRect().top;
+                        return side === 'top' && box && labelTop !== undefined
+                            ? box.getBoundingClientRect().top - labelTop + GAP
+                            : GAP;
+                    }}
+                >
+                    <Popover.Popup
+                        aria-label={label}
+                        className={cn(popoverStyle, 'overflow-hidden')}
+                        finalFocus={false}
+                        initialFocus={false}
+                        ref={popup}
+                    >
+                        {first !== null && (
+                            <Calendar
+                                disabled={{ before: dateOf(first) }}
+                                mode="single"
+                                month={month}
+                                onDayClick={(date, { disabled }) => {
+                                    if (!disabled) {
+                                        choose(date);
+                                    }
+                                }}
+                                onMonthChange={setMonth}
+                                selected={
+                                    typedDay === null
+                                        ? undefined
+                                        : dateOf(typedDay)
+                                }
+                                startMonth={dateOf(first)}
+                            />
+                        )}
+                    </Popover.Popup>
+                </Popover.Positioner>
+            </Popover.Portal>
+        </Popover.Root>
+    );
+}

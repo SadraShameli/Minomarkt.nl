@@ -1,162 +1,134 @@
-import type { Logger, MedusaContainer } from '@medusajs/framework/types';
-import { ShopPart } from '@minomarkt/observing/shop-state';
-import { JobState } from '@minomarkt/shared/values/order';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { PointsSettings } from '@minomarkt/shared/settings/points';
+import { PartCheck, ShopPart } from '@minomarkt/shared/shapes/shop-check';
+import { DepositMode } from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    areJobsGood,
-    inTime,
-    isDiskGood,
-    readShopState,
-    REDIS_MEMORY_BYTES,
-} from '../../../src/workflows/running/read-shop-state.ts';
 import {
     describeApplications,
     Place,
     Program,
 } from '../../../../../infra/release/applications.ts';
+import { LEDGER_MODULE } from '../../../src/modules/ledger/index.ts';
+import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
+import { PRINTING_MODULE } from '../../../src/modules/printing/index.ts';
+import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+import {
+    readShopState,
+    REDIS_MEMORY_BYTES,
+} from '../../../src/workflows/running/read-shop-state.ts';
 
-const NOW = new Date('2027-01-09T17:00:00.000Z');
-const MINUTE = 60_000;
-const ORDER = 'order_invented';
-
-const shop = vi.hoisted(() => ({
-    cards: [] as string[],
-    copies: { changes: { good: true }, copies: null as unknown },
-    mails: [] as string[],
-    menu: { dishes: [{}] as unknown[] },
-    orders: [] as { order_id: string; received_at: Date }[],
-    postgresShare: '0.5',
-    prints: [] as { state: string; updated_at: Date }[],
-    redisBytes: 1,
-    shares: [0.4] as number[],
-    worker: '{"commit":"0123abc"}' as string | null,
+const mocks = vi.hoisted(() => ({
+    askMonitor: vi.fn(),
+    get: vi.fn(),
+    readMemoryShares: vi.fn(),
+    readRedisMemory: vi.fn(),
+    readBackupState: vi.fn(),
+    readMenu: vi.fn(),
+    readMethods: vi.fn(),
+    statfs: vi.fn(),
 }));
-const readPaymentMethods = vi.hoisted(() => vi.fn());
 
 vi.mock('@minomarkt/observing/memory', () => ({
-    readMemoryShares: async () => shop.shares,
-    readRedisMemory: async () => shop.redisBytes,
+    readMemoryShares: mocks.readMemoryShares,
+    readRedisMemory: mocks.readRedisMemory,
 }));
-vi.mock('@minomarkt/observing/stores', () => ({
-    askStores: async () => ({ database: true, redis: true }),
-}));
-vi.mock('../../../src/environment.ts', () => ({
-    readEnvironment: () => ({}),
+vi.mock('node:fs/promises', () => ({ statfs: mocks.statfs }));
+vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
+    loadJobs: async () => [{ config: { name: 'messages' } }],
 }));
 vi.mock('../../../src/lib/redis.ts', () => ({
     withRedis: (work: (redis: unknown) => unknown) =>
-        work({ get: async () => shop.worker }),
+        work({ get: mocks.get, ping: async () => 'PONG' }),
 }));
-vi.mock('../../../src/lib/redis', () => ({ withRedis: vi.fn() }));
 vi.mock('../../../src/modules/mollie/client.ts', () => ({
     MollieResult: { Done: 'done' },
-    readPaymentMethods,
+    readMethods: mocks.readMethods,
 }));
-vi.mock('../../../src/modules/orders/index.ts', () => ({
-    ORDERS_MODULE: 'orders',
-}));
-vi.mock('../../../src/modules/printing/index.ts', () => ({
-    PRINTING_MODULE: 'printing',
-}));
-vi.mock('../../../src/modules/system/index.ts', () => ({
-    SYSTEM_MODULE: 'system',
-}));
-vi.mock('../../../src/modules/telegram/index.ts', () => ({
-    TELEGRAM_MODULE: 'telegram',
-}));
-vi.mock('../../../src/workflows/cart/read-cart.ts', () => ({
-    readTodayPrices: async (_: unknown, _region: unknown, [id]: string[]) =>
-        new Map([[id, { cents: 1000 }]]),
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    readSettings: async (group: string) =>
+        group === SettingGroup.Points
+            ? PointsSettings.parse({})
+            : { depositMode: DepositMode.Off },
 }));
 vi.mock('../../../src/workflows/menu/read-menu.ts', () => ({
-    readMenu: async () => shop.menu,
-}));
-vi.mock('../../../src/workflows/messages/message-overview.ts', () => ({
-    readJobs: async () => [],
-}));
-vi.mock('../../../src/workflows/messages/person-message.ts', () => ({
-    subjectText: ({ id }: { id: string }) => `order:${id}`,
-    SubjectType: { Order: 'order' },
+    readMenu: mocks.readMenu,
 }));
 vi.mock('../../../src/workflows/running/read-backup-state.ts', () => ({
-    askMonitor: async () => [{ share: shop.postgresShare }],
-    readBackupState: async () => shop.copies,
+    askMonitor: mocks.askMonitor,
+    readBackupState: mocks.readBackupState,
 }));
 
-const logger = { error: vi.fn() };
+const NOW = new Date('2027-01-09T12:00:00.000Z');
+const good = { good: true, lastGoodAt: null };
 
-interface Between {
-    readonly $gte?: Date;
-    readonly $lt?: Date;
+function before(minutes: number): Date {
+    return new Date(NOW.getTime() - minutes * 60_000);
 }
 
-function lies(moment: Date, { $gte, $lt }: Between): boolean {
-    return (!$gte || moment >= $gte) && (!$lt || moment < $lt);
+function run(minutes: number, complete: boolean) {
+    const moment = before(minutes);
+    return { complete, finished_at: moment, job: 'messages', started_at: moment };
 }
+
+const lists = {
+    listMessages: vi.fn(),
+    listOrderRecords: vi.fn(),
+    listOrders: vi.fn(),
+    listPrintJobs: vi.fn(),
+    listTelegramCards: vi.fn(),
+};
+const lastJobRuns = vi.fn();
+const raw = vi.fn();
 
 const services: Readonly<Record<string, unknown>> = {
-    logger,
-    orders: {
-        listOrderRecords: async ({ received_at }: { received_at: Between }) =>
-            shop.orders.filter((order) =>
-                lies(order.received_at, received_at),
-            ),
-    },
-    printing: {
-        listPrintJobs: async (wanted: {
-            state: string[];
-            updated_at: Between;
-        }) =>
-            shop.prints.filter(
-                ({ state, updated_at }) =>
-                    wanted.state.includes(state) &&
-                    lies(updated_at, wanted.updated_at),
-            ),
-    },
-    query: {
-        graph: async () => ({ data: [{ currency_code: 'eur', id: 'one' }] }),
-    },
-    system: {
-        listMessages: async ({ subject }: { subject?: string[] }) =>
-            subject
-                ? shop.mails.map((id) => ({ subject: `order:${id}` }))
-                : [],
-    },
-    telegram: {
-        listTelegramCards: async () =>
-            shop.cards.map((order_id) => ({ order_id })),
-    },
+    [ContainerRegistrationKeys.LOGGER]: { error: vi.fn() },
+    [ContainerRegistrationKeys.PG_CONNECTION]: { raw },
+    [LEDGER_MODULE]: { readRates: async () => ({ high: 2100, low: 900 }) },
+    [Modules.ORDER]: lists,
+    [ORDERS_MODULE]: lists,
+    [PRINTING_MODULE]: lists,
+    [SYSTEM_MODULE]: { ...lists, lastJobRuns },
+    [TELEGRAM_MODULE]: lists,
 };
-
 const scope = {
     resolve: (name: string) => services[name],
 } as unknown as MedusaContainer;
 
-function minutesAgo(minutes: number): Date {
-    return new Date(NOW.getTime() - minutes * MINUTE);
+async function readPart(part: ShopPart) {
+    return (await readShopState(scope)).parts[part];
 }
 
 beforeEach(() => {
-    vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
-    vi.stubEnv('SHOP_COMMIT', '0123abc');
-    logger.error.mockReset();
-    readPaymentMethods.mockReset().mockResolvedValue({
-        result: 'done',
-        value: 2,
+    vi.resetAllMocks();
+    vi.useFakeTimers({ now: NOW });
+    vi.stubEnv('SHOP_MODE', 'live');
+    for (const list of Object.values(lists)) {
+        list.mockResolvedValue([]);
+    }
+    lastJobRuns.mockResolvedValue([run(1, true)]);
+    raw.mockResolvedValue({});
+    mocks.askMonitor.mockResolvedValue([{ share: '0.5' }]);
+    mocks.readMemoryShares.mockResolvedValue([0.4]);
+    mocks.readRedisMemory.mockResolvedValue(1);
+    mocks.get.mockResolvedValue('{}');
+    mocks.readBackupState.mockResolvedValue({
+        changes: good,
+        copies: {
+            copy: good,
+            day: '2027-01-09',
+            photos: good,
+            restoreTest: good,
+        },
     });
-    Object.assign(shop, {
-        cards: [],
-        copies: { changes: { good: true }, copies: null },
-        mails: [],
-        menu: { dishes: [{}] },
-        orders: [],
-        postgresShare: '0.5',
-        prints: [],
-        redisBytes: 1,
-        shares: [0.4],
-        worker: '{"commit":"0123abc"}',
+    mocks.readMenu.mockResolvedValue({
+        dishes: [{ id: 'dish', priceCents: 1295 }],
     });
+    mocks.readMethods.mockResolvedValue({ result: 'done', value: [{}] });
+    mocks.statfs.mockResolvedValue({ bavail: 50, blocks: 100 });
 });
 
 afterEach(() => {
@@ -164,135 +136,142 @@ afterEach(() => {
     vi.unstubAllEnvs();
 });
 
-describe('an order', () => {
-    it('is not good when staff were not told within 2 minutes', async () => {
-        shop.orders = [{ order_id: ORDER, received_at: minutesAgo(1) }];
-        expect((await readShopState(scope)).orders_told).toBe(true);
-        shop.orders = [{ order_id: ORDER, received_at: minutesAgo(3) }];
-        expect((await readShopState(scope)).orders_told).toBe(false);
-    });
-
-    it.each(['cards', 'mails'] as const)(
-        'is good when one of the %s left',
-        async (way) => {
-            shop.orders = [{ order_id: ORDER, received_at: minutesAgo(3) }];
-            shop[way] = [ORDER];
-            expect((await readShopState(scope)).orders_told).toBe(true);
-        },
-    );
-});
-
-describe('the other parts', () => {
-    it('see a worker that is away or runs another commit', async () => {
-        shop.worker = null;
-        expect((await readShopState(scope)).worker).toBe(false);
-        shop.worker = '{"commit":"other"}';
-        expect((await readShopState(scope)).worker).toBe(false);
-    });
-
-    it('see an empty menu', async () => {
-        shop.menu = { dishes: [] };
-        expect((await readShopState(scope)).menu).toBe(false);
-    });
-
-    it('see a print that waits 5 minutes, or is uncertain', async () => {
-        shop.prints = [{ state: JobState.Queued, updated_at: minutesAgo(4) }];
-        expect((await readShopState(scope)).prints).toBe(true);
-        shop.prints = [{ state: JobState.Queued, updated_at: minutesAgo(6) }];
-        expect((await readShopState(scope)).prints).toBe(false);
-        shop.prints = [
-            { state: JobState.Uncertain, updated_at: minutesAgo(1) },
-        ];
-        expect((await readShopState(scope)).prints).toBe(false);
-    });
-
-    it('see a copy that is too old', async () => {
-        shop.copies = {
-            changes: { good: true },
-            copies: {
-                copy: { good: false },
-                photos: { good: true },
-                restoreTest: { good: true },
-            },
-        };
-        expect((await readShopState(scope)).copies).toBe(false);
-    });
-
-    it.each([
-        ['a program', () => (shop.shares = [0.4, 0.9])],
-        ['PostgreSQL', () => (shop.postgresShare = '0.95')],
-        ['Redis', () => (shop.redisBytes = REDIS_MEMORY_BYTES)],
-    ])('see that %s is almost out of memory', async (_, fill) => {
-        expect((await readShopState(scope)).memory).toBe(true);
-        fill();
-        expect((await readShopState(scope)).memory).toBe(false);
-    });
-
-    it('ask Mollie once in 60 seconds', async () => {
-        vi.setSystemTime(NOW.getTime() + 10 * MINUTE);
-        await readShopState(scope);
-        vi.setSystemTime(Date.now() + 59_000);
-        await readShopState(scope);
-        expect(readPaymentMethods).toHaveBeenCalledTimes(1);
-        readPaymentMethods.mockResolvedValue({ result: 'no_answer' });
-        vi.setSystemTime(Date.now() + 1_000);
-        expect((await readShopState(scope)).mollie).toBe(false);
-    });
-
-    it('hold only good or not good', async () => {
-        const state = await readShopState(scope);
-        expect(Object.keys(state).toSorted()).toEqual(
-            Object.values(ShopPart).toSorted(),
+describe('the state of the shop', () => {
+    it('is good when every part is good', async () => {
+        const { parts, shop } = await readShopState(scope);
+        expect(shop).toBe(PartCheck.Good);
+        expect(Object.keys(parts).sort()).toEqual(
+            Object.values(ShopPart).sort(),
         );
-        expect(Object.values(state).every((good) => good === true)).toBe(true);
+    });
+
+    it('holds only names of parts and good or not good', async () => {
+        const answer = JSON.stringify(await readShopState(scope));
+        expect(answer).not.toMatch(/\d/);
+    });
+
+    it('does not wait for a slow part', async () => {
+        raw.mockReturnValue(new Promise(() => {}));
+        const reading = readShopState(scope);
+        await vi.advanceTimersByTimeAsync(5000);
+        const { parts, shop } = await reading;
+        expect(shop).toBe(PartCheck.NotGood);
+        expect(parts).toMatchObject({
+            database: PartCheck.NotGood,
+            menu: PartCheck.Good,
+        });
+    });
+
+    it('has no copies on the own computer', async () => {
+        vi.stubEnv('SHOP_MODE', 'local');
+        expect(await readPart(ShopPart.Copies)).toBeUndefined();
+    });
+
+    it('asks Mollie again only after 60 seconds', async () => {
+        vi.setSystemTime(before(-60));
+        await readShopState(scope);
+        await readShopState(scope);
+        expect(mocks.readMethods).toHaveBeenCalledOnce();
+        vi.setSystemTime(before(-61));
+        mocks.readMethods.mockResolvedValue({ result: 'no_answer' });
+        expect(await readPart(ShopPart.Mollie)).toBe(PartCheck.NotGood);
     });
 });
 
-it('stops waiting for one slow part after 5 seconds', async () => {
-    vi.useFakeTimers();
-    const looking = inTime(
-        logger as unknown as Logger,
-        'mollie',
-        () => new Promise(() => undefined),
-    );
-    await vi.advanceTimersByTimeAsync(5_000);
-    expect(await looking).toBe(false);
-});
-
-it('finds a disk full at 80%', () => {
-    expect(isDiskGood(100, 21)).toBe(true);
-    expect(isDiskGood(100, 20)).toBe(false);
-});
-
-it('knows the memory limit that Redis has in Dokploy', () => {
-    const redis = describeApplications(Place.Live).find(
-        ({ program }) => program === Program.Redis,
-    );
-    expect(REDIS_MEMORY_BYTES).toBe(redis?.memoryBytes);
-});
-
-describe('jobs', () => {
-    const run = (minutes: number, complete: boolean, isFinished = true) => ({
-        complete,
-        error: null,
-        finished_at: isFinished ? minutesAgo(minutes) : null,
-        result: null,
-        started_at: minutesAgo(minutes),
-        turn: 'invented',
+describe('orders that staff must know', () => {
+    beforeEach(() => {
+        lists.listOrderRecords.mockResolvedValue([{ order_id: 'order_1' }]);
+        lists.listOrders.mockResolvedValue([{ id: 'order_1', metadata: null }]);
     });
-    const job = (
-        lastRun: ReturnType<typeof run> | null,
-        lastGoodRun: ReturnType<typeof run> | null,
-    ) => [{ lastGoodRun, lastRun, name: 'invented', times: '* * * * *' }];
+
+    it('are asked for after 2 minutes', async () => {
+        expect(await readPart(ShopPart.Orders)).toBe(PartCheck.NotGood);
+        expect(lists.listOrderRecords).toHaveBeenCalledWith(
+            { received_at: { $gte: before(24 * 60), $lt: before(2) } },
+            expect.anything(),
+        );
+    });
+
+    it('are told by mail or by a card in Telegram', async () => {
+        lists.listMessages.mockImplementation(async ({ kind }) =>
+            kind ? [{ subject: 'order:order_1' }] : [],
+        );
+        expect(await readPart(ShopPart.Orders)).toBe(PartCheck.Good);
+        lists.listMessages.mockResolvedValue([]);
+        lists.listTelegramCards.mockResolvedValue([{ order_id: 'order_1' }]);
+        expect(await readPart(ShopPart.Orders)).toBe(PartCheck.Good);
+    });
+
+    it('do not count when they came from the old shop', async () => {
+        lists.listOrders.mockResolvedValue([
+            { id: 'order_1', metadata: { old_id: 12 } },
+        ]);
+        expect(await readPart(ShopPart.Orders)).toBe(PartCheck.Good);
+    });
+});
+
+describe('what keeps failing', () => {
+    it.each([
+        ['one failed turn after a good one', [run(6, true), run(1, false)], true],
+        ['no good turn for 15 minutes', [run(16, true), run(1, false)], false],
+        ['a failure that is over', [run(1, true), run(6, false)], true],
+        ['a job that never went well', [run(1, false)], false],
+    ])('sees %s', async (_name, runs, isGood) => {
+        lastJobRuns.mockResolvedValue(runs);
+        expect(await readPart(ShopPart.Jobs)).toBe(
+            isGood ? PartCheck.Good : PartCheck.NotGood,
+        );
+    });
 
     it.each([
-        ['never ran', job(null, null), true],
-        ['ran well', job(run(1, true), run(1, true)), true],
-        ['is running', job(run(1, false, false), null), true],
-        ['failed once', job(run(1, false), run(6, true)), true],
-        ['keeps failing', job(run(1, false), run(16, true)), false],
-        ['never succeeded', job(run(1, false), null), false],
-    ])('a job that %s', (_, jobs, good) => {
-        expect(areJobsGood(jobs, NOW)).toBe(good);
+        [ShopPart.Messages, lists.listMessages],
+        [ShopPart.Prints, lists.listPrintJobs],
+    ])('sees waiting %s', async (part, list) => {
+        list.mockResolvedValue([{ id: 'invented' }]);
+        expect(await readPart(part)).toBe(PartCheck.NotGood);
+    });
+
+    it('sees a worker without a note, a full disk and an old check', async () => {
+        mocks.get.mockResolvedValue(null);
+        mocks.statfs.mockResolvedValue({ bavail: 20, blocks: 100 });
+        mocks.readBackupState.mockResolvedValue({
+            changes: good,
+            copies: {
+                copy: good,
+                day: '2027-01-07',
+                photos: good,
+                restoreTest: good,
+            },
+        });
+        expect((await readShopState(scope)).parts).toMatchObject({
+            copies: PartCheck.NotGood,
+            disk: PartCheck.NotGood,
+            worker: PartCheck.NotGood,
+        });
+    });
+});
+
+describe('the memory', () => {
+    it.each([
+        ['a program', () => mocks.readMemoryShares.mockResolvedValue([0.9])],
+        [
+            'PostgreSQL',
+            () => mocks.askMonitor.mockResolvedValue([{ share: '0.95' }]),
+        ],
+        [
+            'Redis',
+            () => mocks.readRedisMemory.mockResolvedValue(REDIS_MEMORY_BYTES),
+        ],
+    ])('is not good when %s has almost reached its limit', async (_, fill) => {
+        expect(await readPart(ShopPart.Memory)).toBe(PartCheck.Good);
+        fill();
+        expect(await readPart(ShopPart.Memory)).toBe(PartCheck.NotGood);
+    });
+
+    it('compares Redis with the limit it has in Dokploy', () => {
+        const redis = describeApplications(Place.Live).find(
+            ({ program }) => program === Program.Redis,
+        );
+        expect(REDIS_MEMORY_BYTES).toBe(redis?.memoryBytes);
     });
 });

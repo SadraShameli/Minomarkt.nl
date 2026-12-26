@@ -1,0 +1,293 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    OrderState,
+    PaymentOutcome,
+    RefundPurpose,
+    RefundSource,
+    RefundState,
+    RefundWay,
+} from '@minomarkt/shared/values/order';
+import { describe, expect, it, vi } from 'vitest';
+
+import {
+    ordered,
+    PATH_ORDER,
+} from '../../../../../packages/money/tests/orders.ts';
+import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
+import { addUpMoney } from '../../../src/workflows/place/read-order-money.ts';
+import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
+import {
+    divideRefund,
+    stillOwedOf,
+} from '../../../src/workflows/refunds/save-refund-records.ts';
+import {
+    answerOf,
+    equalRefundWaitsUntil,
+    leftAtMedusa,
+    RefundAnswer,
+} from '../../../src/workflows/refunds/send-refund.ts';
+
+vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+    raiseAlertAlone: vi.fn(),
+}));
+
+const NOW = new Date('2027-01-09T12:00:00Z');
+const LINES = ordered(PATH_ORDER);
+
+function refund(changes: Partial<RefundRow> = {}): RefundRow {
+    return {
+        id: 'refrec_a',
+        order_id: 'order_invented',
+        mollie_payment_id: 'molpay_1',
+        cash_payment_id: null,
+        refund_id: null,
+        mollie_refund_id: null,
+        purpose: RefundPurpose.Order,
+        change_id: null,
+        retry_of: null,
+        amount_cents: 300,
+        way: RefundWay.Online,
+        key: 'mino-refund:refrec_a',
+        state: RefundState.Requested,
+        source: RefundSource.Staff,
+        lines: null,
+        reason: null,
+        person: null,
+        requested_at: NOW,
+        tried_at: null,
+        accepted_at: null,
+        done_at: null,
+        failed_at: null,
+        created_at: NOW,
+        updated_at: NOW,
+        deleted_at: null,
+        ...changes,
+    };
+}
+
+function money(
+    ledgerCents: number,
+    payments: readonly number[],
+    refunds: readonly RefundRow[] = [],
+) {
+    return addUpMoney({
+        state: OrderState.Received,
+        totalCents: 2500,
+        ledgerCents,
+        online: payments.map((amount, index) => ({
+            id: `molpay_${index + 1}`,
+            amount_cents: amount,
+            made_at: NOW,
+            paid_at: new Date(NOW.getTime() + index),
+            outcome: PaymentOutcome.Booked,
+        })),
+        cash: [],
+        refunds,
+        chargebacks: [],
+    });
+}
+
+function problemOf(work: () => unknown) {
+    try {
+        work();
+    } catch (error) {
+        return readProblem(error);
+    }
+    return null;
+}
+
+function amount(amountCents: number) {
+    return { what: 'amount', amountCents } as const;
+}
+
+describe('divideRefund', () => {
+    it('takes the newest payment first, each up to what is left', () => {
+        const { parts } = divideRefund(
+            amount(2400),
+            money(2500, [2000, 500]),
+            LINES,
+        );
+        expect(
+            parts.map(({ amountCents, paymentId }) => [paymentId, amountCents]),
+        ).toEqual([
+            ['molpay_2', 500],
+            ['molpay_1', 1900],
+        ]);
+    });
+
+    it('pays what a cheaper order is owed first (15)', () => {
+        const { parts } = divideRefund(
+            amount(700),
+            money(1950, [2500]),
+            LINES,
+        );
+        expect(
+            parts.map(({ amountCents, purpose }) => [purpose, amountCents]),
+        ).toEqual([
+            [RefundPurpose.Difference, 550],
+            [RefundPurpose.Order, 150],
+        ]);
+    });
+
+    it('does not pay a difference twice while it is on the way', () => {
+        const onTheWay = refund({
+            amount_cents: 550,
+            purpose: RefundPurpose.Difference,
+        });
+        const { parts } = divideRefund(
+            amount(100),
+            money(1950, [2500], [onTheWay]),
+            LINES,
+        );
+        expect(parts.map(({ purpose }) => purpose)).toEqual([
+            RefundPurpose.Order,
+        ]);
+    });
+
+    it('refuses more than is left, also with a refund on the way', () => {
+        const facts = money(2500, [2500], [refund({ amount_cents: 1000 })]);
+        expect(
+            problemOf(() => divideRefund(amount(1501), facts, LINES)),
+        ).toEqual({
+            code: ProblemCode.RefundTooMuch,
+            values: { maximumCents: 1500 },
+        });
+    });
+
+    it('refuses more pieces than are left', () => {
+        const target = {
+            what: 'lines',
+            lines: [{ lineId: 'soup', pieces: 2 }],
+        } as const;
+        expect(
+            problemOf(() =>
+                divideRefund(
+                    { ...target, lines: [...target.lines] },
+                    money(2500, [2500]),
+                    LINES,
+                ),
+            )?.code,
+        ).toBe(ProblemCode.RefundTooMuch);
+    });
+});
+
+describe('leftAtMedusa', () => {
+    const payment = {
+        data: {},
+        captures: [{ amount: '25' }],
+        refunds: [
+            { id: 'ref_1', amount: '5.5', idempotency_key: 'mino-refund:old' },
+            { id: 'ref_2', amount: '3', idempotency_key: 'mino-refund:new' },
+        ],
+    };
+
+    it('still counts a refund that Mollie failed later (15, 23)', () => {
+        expect(leftAtMedusa(payment, new Set())).toBe(1650);
+    });
+
+    it('leaves out a refund of ours that has no answer yet (21)', () => {
+        expect(leftAtMedusa(payment, new Set(['mino-refund:new']))).toBe(1950);
+    });
+});
+
+describe('equalRefundWaitsUntil', () => {
+    const accepted = refund({
+        id: 'refrec_b',
+        state: RefundState.AtMollie,
+        accepted_at: new Date('2027-01-09T11:30:00Z'),
+    });
+
+    it('waits an hour after an equal refund of that payment (22)', () => {
+        expect(equalRefundWaitsUntil(refund(), [accepted], NOW)).toEqual(
+            new Date('2027-01-09T12:30:00Z'),
+        );
+    });
+
+    it.each([
+        ['another amount', { amount_cents: 301 }],
+        ['another payment', { mollie_payment_id: 'molpay_2' }],
+        ['an hour ago', { accepted_at: new Date('2027-01-09T11:00:00Z') }],
+        ['no answer', { accepted_at: null }],
+        ['itself', { id: 'refrec_a' }],
+    ])('does not wait for %s', (_name, changes) => {
+        expect(
+            equalRefundWaitsUntil(
+                refund(),
+                [{ ...accepted, ...changes }],
+                NOW,
+            ),
+        ).toBeNull();
+    });
+});
+
+describe('answerOf', () => {
+    it.each([
+        [ProblemCode.RefundRefused, RefundAnswer.Refused],
+        [ProblemCode.RefundWaiting, RefundAnswer.Waiting],
+        [ProblemCode.PaymentUnanswered, RefundAnswer.NoAnswer],
+        [ProblemCode.Busy, RefundAnswer.NoAnswer],
+    ])('reads %s as %s', (code, answer) => {
+        let thrown: unknown;
+        try {
+            throwProblem(code, {});
+        } catch (error) {
+            thrown = error;
+        }
+        expect(answerOf(thrown)).toBe(answer);
+    });
+
+    it('never calls an unknown fault refused', () => {
+        expect(answerOf(new Error('Invented fault'))).toBe(
+            RefundAnswer.NoAnswer,
+        );
+    });
+});
+
+describe('stillOwedOf', () => {
+    const FAILED_AT = new Date('2027-01-10T12:00:00Z');
+    const soup = LINES.find(({ lineId }) => lineId === 'soup');
+    const failed = refund({
+        amount_cents: 550,
+        state: RefundState.Failed,
+        failed_at: FAILED_AT,
+        lines: [soup] as unknown as Record<string, unknown>,
+    });
+    const difference = refund({
+        id: 'refrec_difference',
+        purpose: RefundPurpose.Difference,
+        amount_cents: 550,
+        state: RefundState.AtMollie,
+        requested_at: new Date('2027-01-11T12:00:00Z'),
+    });
+
+    it('is the whole amount when nothing changed since', () => {
+        expect(stillOwedOf(failed, [failed], LINES, 0)).toBe(550);
+    });
+
+    it('is nothing when the dish went off the order since', () => {
+        const withoutSoup = LINES.filter(({ lineId }) => lineId !== 'soup');
+        expect(stillOwedOf(failed, [failed], withoutSoup, 0)).toBe(0);
+    });
+
+    it('is nothing when a change paid that money back already', () => {
+        expect(stillOwedOf(failed, [failed, difference], LINES, 0)).toBe(0);
+        expect(stillOwedOf(failed, [failed], LINES, 550)).toBe(0);
+    });
+
+    it('does not count what went back before it failed, or failed', () => {
+        const earlier = {
+            ...difference,
+            requested_at: new Date('2027-01-09T12:00:00Z'),
+        };
+        const refused = { ...difference, state: RefundState.Failed };
+        expect(
+            stillOwedOf(failed, [failed, earlier, refused], LINES, 0),
+        ).toBe(550);
+    });
+
+    it('is at most the difference that is open now', () => {
+        const old = { ...failed, purpose: RefundPurpose.Difference };
+        expect(stillOwedOf(old, [old], LINES, 200)).toBe(200);
+        expect(stillOwedOf(old, [old], LINES, 0)).toBe(0);
+    });
+});
