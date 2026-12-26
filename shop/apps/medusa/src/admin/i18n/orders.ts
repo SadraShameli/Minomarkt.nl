@@ -18,6 +18,15 @@ export const orders = {
         enter: 'Bestelling invoeren',
         customerTold: 'Klant ingelicht',
     },
+    answers: {
+        cancelled: 'De bestelling is geannuleerd.',
+        cancelRunning:
+            'Annuleren loopt. De terugbetaling is nog niet rond; kijk bij de bestelling wat je kunt doen.',
+        contact: 'De contactgegevens zijn gewijzigd.',
+        corrected: 'De stap is teruggezet.',
+        moved: 'De afhaaltijd is verzet. Geef de nieuwe tijd zelf door aan de klant.',
+        refundAgain: 'We proberen de terugbetaling opnieuw.',
+    },
     attention: {
         payment_not_booked: 'Een betaling is niet geboekt.',
         late_payment:
@@ -64,6 +73,25 @@ export const orders = {
         day: 'Dag waarop je het geld gaf',
         record: 'Vastleggen',
     },
+    card: {
+        more: 'Meer acties voor bestelling #{{number}}',
+        note: 'Er staat een notitie van het team bij',
+        noTime: 'Geen afhaaltijd bekend',
+        open: 'Bestelling #{{number}} openen',
+        paid: 'Betaald',
+        total: 'Totaal {{amount}}',
+    },
+    cancel: {
+        back: 'Nee, terug',
+        confirm: 'Ja, annuleer de bestelling',
+        confirmPaid: 'Annuleer en betaal {{amount}} terug',
+    },
+    correct: {
+        title: 'Stap terugzetten',
+        explanation: 'Van ‘{{from}}’ terug naar ‘{{to}}’. De klant hoort hier niets van.',
+        confirm: 'Ja, zet terug naar ‘{{to}}’',
+        next: 'Verder',
+    },
     empty: {
         today: 'Er staan nog geen bestellingen gepland om vandaag af te halen.',
         open: 'Geen open bestellingen in dit overzicht.',
@@ -79,6 +107,29 @@ export const orders = {
         offline: 'Geen verbinding. Deze lijst is van {{time}}.',
         list: 'Dit overzicht kon niet worden geladen. Probeer het opnieuw.',
         retry: 'Opnieuw proberen',
+    },
+    move: {
+        title: 'Bestelling #{{number}} verzetten',
+        now: 'Nu: {{time}}',
+        day: 'Dag',
+        times: 'Tijd',
+        free: '{{free}} van de {{maximum}} plaatsen vrij',
+        full: 'vol',
+        closed: 'Afhalen is op deze dag gesloten.',
+        new: 'Nieuw: {{time}}',
+        notTold: 'De klant krijgt geen automatisch bericht. Geef de nieuwe tijd zelf door.',
+        confirm: 'Verzetten',
+        wait: 'We laden de tijden.',
+    },
+    contact: {
+        title: 'Contactgegevens van bestelling #{{number}}',
+        explanation: 'Dit wijzigt alleen deze bestelling.',
+        firstName: 'Voornaam',
+        lastName: 'Achternaam',
+        phone: 'Telefoonnummer',
+        email: 'E-mailadres',
+        wrong: 'Controleer dit veld.',
+        save: 'Wijzigen',
     },
     notNow: {
         after: 'na {{time}}',

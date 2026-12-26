@@ -1,0 +1,190 @@
+'use client';
+
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import Link from 'next/link';
+import { useRef } from 'react';
+
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import {
+    OPENER_MARK,
+    openWindow,
+    prepareWindow,
+    WindowKind,
+} from '~/features/dish';
+import { unbroken } from '~/lib/unbroken';
+import { cn } from '~/lib/utils';
+
+import { LABELS } from '../dish-labels';
+import { amountText } from '../dish-price';
+import { useVisitor } from '../visitor';
+import { type CardDish, type CardSize, CategoryLayout } from './card-data';
+
+export const DISH_MARK = 'data-menu-dish';
+
+interface MenuDishProps {
+    readonly dish: CardDish;
+    readonly layout: CategoryLayout;
+}
+
+interface PriceProps {
+    readonly dish: CardDish;
+    readonly isOrderable: boolean;
+    readonly onPress: (opener: HTMLElement, choiceId?: Id) => void;
+    readonly size: CardSize | null;
+}
+
+const PRICE =
+    'grid min-h-size-48 min-w-[72px] content-center place-items-center rounded-corner-24 px-[9px] py-1 text-[16px] leading-[1.1] font-extrabold tabular-nums desktop:min-w-24 desktop:px-3 desktop:text-[19px]';
+const PRICE_OF_SIZE =
+    'max-desktop:flex max-desktop:min-w-0 max-desktop:items-center max-desktop:justify-center max-desktop:gap-[5px] max-desktop:px-1 max-desktop:py-0 max-[374px]:gap-1 max-[374px]:text-[15px] large-text:justify-between large-text:gap-3 large-text:px-4 large-text:py-1';
+const QUIET_TEXT =
+    'mt-1 max-w-[58ch] text-[16px] leading-[1.35] text-(--menu-quiet) desktop:text-[17px]';
+
+function Price({ dish, isOrderable, onPress, size }: PriceProps) {
+    const priceCents = size?.priceCents ?? dish.priceCents;
+    if (priceCents === null) {
+        return null;
+    }
+    const wasCents = size === null ? dish.wasCents : null;
+    const words = (
+        <>
+            {size !== null && (
+                <span className="text-[14px] font-semibold whitespace-nowrap">
+                    {size.label}
+                </span>
+            )}
+            {wasCents !== null && (
+                <del className="text-[14px] font-semibold">
+                    <span className="sr-only">Oorspronkelijke prijs: </span>
+                    {amountText(wasCents)}
+                </del>
+            )}
+            {amountText(priceCents)}
+        </>
+    );
+    const look = cn(PRICE, size !== null && PRICE_OF_SIZE);
+
+    return isOrderable ? (
+        <button
+            aria-haspopup="dialog"
+            className={cn(
+                look,
+                'bg-(--menu-soft) transition-colors hover:bg-(--menu-ink) hover:text-(--menu-color)',
+            )}
+            onClick={({ currentTarget }) => {
+                onPress(currentTarget, size?.choiceId);
+            }}
+            onPointerDown={() => {
+                void prepareWindow(WindowKind.Dish, dish.address);
+            }}
+            type="button"
+            {...{ [OPENER_MARK]: dish.id }}
+        >
+            <span className="sr-only">Bestel {dish.name}, </span>
+            {words}
+        </button>
+    ) : (
+        <p className={look}>{words}</p>
+    );
+}
+
+export function MenuDish({ dish, layout }: MenuDishProps) {
+    const { mayOrder } = useVisitor();
+    const link = useRef<HTMLAnchorElement>(null);
+    const isOrderable = dish.isOrderable && mayOrder;
+    const hasSizes = dish.sizes.length > 0;
+    const isTwoColumns = layout === CategoryLayout.TwoColumns;
+
+    const open = (opener: HTMLElement | null, startChoiceId?: Id): void => {
+        void openWindow({
+            address: dish.address,
+            kind: WindowKind.Dish,
+            opener,
+            startChoiceId,
+        });
+    };
+
+    return (
+        <Enter
+            className={cn(
+                'relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-[9px] border-t-2 border-(--menu-line) py-space-14 desktop:min-h-23 desktop:gap-x-5 desktop:gap-y-1 large-text:grid-cols-1',
+                hasSizes && 'max-desktop:grid-cols-1',
+                isTwoColumns &&
+                    'desktop:items-start min-[1361px]:min-h-19 min-[1361px]:items-center',
+            )}
+            effect={EntranceEffect.Dish}
+            render={<li />}
+            {...{ [DISH_MARK]: dish.id }}
+        >
+            <div>
+                <h3 className="flex flex-wrap items-center gap-x-space-10 gap-y-[3px] text-[18px] leading-[1.15] font-extrabold tracking-[-0.015em] desktop:text-[22px]">
+                    <Link
+                        className="flex-[1_0_100%] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:inset-x-[-12px] focus-visible:after:inset-y-[5px] focus-visible:after:rounded-corner-16 focus-visible:after:outline-3 focus-visible:after:outline-(--focus-ring,var(--color-primary-700))"
+                        href={`/product/${dish.address}/`}
+                        onNavigate={(event) => {
+                            if (isOrderable) {
+                                event.preventDefault();
+                                open(link.current);
+                            }
+                        }}
+                        prefetch={false}
+                        ref={link}
+                    >
+                        <span className="link-line">
+                            {unbroken(dish.name)}
+                        </span>
+                    </Link>
+                    {dish.labels.map((label) => {
+                        const { icon, text } = LABELS[label];
+                        return (
+                            <span
+                                className="inline-flex items-center gap-[5px] text-15 leading-none font-semibold tracking-normal whitespace-nowrap text-(--menu-quiet) [&_svg]:size-size-16"
+                                key={label}
+                            >
+                                {icon}
+                                {text}
+                            </span>
+                        );
+                    })}
+                </h3>
+                {dish.text !== '' && (
+                    <p className={QUIET_TEXT}>{unbroken(dish.text)}</p>
+                )}
+                {dish.extras.map(({ name, priceCents }) => (
+                    <p className={QUIET_TEXT} key={name}>
+                        Met {name.toLowerCase()}
+                        {'\u00A0'}
+                        <strong>+{amountText(priceCents)}</strong>
+                    </p>
+                ))}
+                {dish.allergens !== null && (
+                    <p className={QUIET_TEXT}>Allergenen: {dish.allergens}</p>
+                )}
+            </div>
+            {dish.isInStock ? (
+                <div
+                    className={cn(
+                        'relative z-1 grid grid-flow-col gap-1.5 large-text:justify-start',
+                        hasSizes &&
+                            'max-desktop:grid-flow-row max-desktop:grid-cols-3 max-desktop:gap-2 large-text:grid-cols-1',
+                    )}
+                >
+                    {(hasSizes ? dish.sizes : [null]).map((size) => (
+                        <Price
+                            dish={dish}
+                            isOrderable={isOrderable}
+                            key={size?.choiceId ?? 'price'}
+                            onPress={open}
+                            size={size}
+                        />
+                    ))}
+                </div>
+            ) : (
+                <p className="text-16 leading-[1.2] font-semibold text-(--menu-quiet) max-desktop:col-span-full desktop:max-w-[12ch] desktop:text-right">
+                    Tijdelijk niet beschikbaar
+                </p>
+            )}
+        </Enter>
+    );
+}

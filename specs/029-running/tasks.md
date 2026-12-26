@@ -176,12 +176,16 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-071, FR-083, FR-084
   - Waits for: P29-T008, P29-T011, P29-T012, P29-T013, P29-T019, P29-T020
   - Done when: scenarios 1, 5 to 8, 13 and 14 of the spec each have a test
+  - Written: 1 in `after-restore.test.ts`, 6 in `shop-state.test.ts`, 8 in `errors.spec.ts`, 13 in `clean-up-orders.test.ts`, 14 in `clean-up.test.ts`; the day before and after each period in `clean-up-kinds.test.ts`
+  - Still to write in `tests/e2e/running/shop-check.spec.ts`: 5 and 7, with `infra/watch/check-shop.ts` (P29-T013)
 - [ ] **P29-T026** Write the guide.
   - Files: `infra/running.md`
   - Holds: release, way back, restore on the same and on a new server with the time per step, each alarm with what to do, the quarterly test, changing a key, updating PostgreSQL, Redis, Medusa (hooks.md first) and Uptime Kuma; which periods are set at which service; the steps for part 13 of the final round, also: the change from `test` to `live` with the first release, invented data and the keys of test accounts, the order "stop first", the restart button, and the closed paths of the staff address. No real name or address
   - Lines: FR-083, FR-084, FR-085, FR-071
   - Waits for: P29-T004, P29-T007, P29-T014, P29-T017, P29-T019, P29-T021, P29-T023
   - Done when: someone who did not build it can restore from this text alone, and the steps add up to less than 2 hours
+  - Written: everything except the watching server
+  - Still to write, after P29-T014: updating Uptime Kuma, what to do with each of its monitors, and putting its data folder back. The minutes of the restore are estimates until part 13 measured them
 
 ## Order
 
