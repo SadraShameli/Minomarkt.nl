@@ -70,7 +70,9 @@ describe('the requests for a review', () => {
 
     it('say when the mail is off', async () => {
         readSettings.mockResolvedValue(
-            MessagesSettings.parse({ [MessageKind.ReviewRequest]: false }),
+            MessagesSettings.parse({
+                kinds: { [MessageKind.ReviewRequest]: false },
+            }),
         );
         expect(
             figuresOf(await report(), 'Verzoeken om een beoordeling'),

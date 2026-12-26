@@ -65,7 +65,7 @@ async function requestBlocks(
         readSettings(SettingGroup.Messages),
     ]);
     const skips = Map.groupBy(judged, ({ skip }) => skip);
-    const isOn = messages[MessageKind.ReviewRequest];
+    const isOn = messages.kinds[MessageKind.ReviewRequest];
     return [
         figuresBlock('Verzoeken om een beoordeling', [
             figure('Mail staat', text(isOn ? 'Aan' : 'Uit')),
