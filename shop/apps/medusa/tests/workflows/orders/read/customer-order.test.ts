@@ -302,6 +302,26 @@ describe('an order as its customer sees it', () => {
         ]);
     });
 
+    it('counts what was refunded on a dish that was removed (47)', async () => {
+        const removed = {
+            ...GOODS,
+            amount: 0,
+            coupon_cents: 0,
+            gross_cents: 234,
+            line_item_id: 'line_removed',
+            net_cents: 234,
+            refunded_gross_cents: 234,
+            refunded_net_cents: 234,
+            refunded_vat_cents: 19,
+            vat_cents: 19,
+        };
+        const { amounts, lines } = await read({
+            rows: [GOODS, DEPOSIT, removed],
+        });
+        expect(lines).toHaveLength(1);
+        expect(amounts.total.netCents).toBe(1030 + 234);
+    });
+
     it.each([
         ['is gone', null],
         ['is a draft', { ...PRODUCT, status: 'draft' }],
