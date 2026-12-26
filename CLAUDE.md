@@ -3,6 +3,19 @@
 Mandatory conventions for Claude Code and contributors. Match them exactly: they override default behavior.
 Bias to caution and correctness over speed.
 
+## The new shop: the owner's hard rules
+
+The WordPress shop is being replaced (`specs/001-nextjs-shop/`). These rules win over everything else in this file for that work, for every agent and in every session. Copy them into every brief for another agent.
+
+1. **Nothing is dropped, postponed or half done**, not even the smallest part. A late part moves the launch.
+2. **Existing solutions first**, for all current custom code and every library, in this order: a feature of Medusa, then of Payload, Next.js, PostgreSQL or the browser; an official plugin or guide; an extension of one of these; an established and widely used library; own code only when absolutely needed, with the evidence written down. Never stop at the first search.
+3. **Write first, test at the very end.** Write the new unit and browser tests with the code, but run no test, lint, format, type check or build until every line of the whole project is written, refactored and merged. Then one round, before going live. Allowed before that: starting the app to build or show a page, small trials before building (none with money), rehearsals of the data move, and the images GitHub Actions builds for those. A hook blocks the checks during the build; never work around it.
+4. **Same design as now**, all in Tailwind. Every part of a screen we make for the site comes from shadcn: first a ready block (dashboard, sidebar, login, sign-up, charts), then a component, then shadcn components put together. Install them with the shadcn command and give them our look. Make an own component only when there is absolutely no other way, with the reason written down. Never rebuild a ready third-party screen in shadcn: staff use Medusa's own dashboard, extended with Medusa's own components, and Payload's own admin.
+5. **Bun only**, for installing packages, running scripts and running the live server. No Node.js runtime, pnpm, npm or yarn.
+6. **This repository is public**: no customer data, secrets, server addresses or sales figures.
+
+Every decision of the owner is numbered in `specs/001-nextjs-shop/owner-constraints.md`: add a new one there the same day, and review against that list. The full rules are in `.specify/memory/constitution.md`. The rest of this file is for the WordPress shop, except these rules, which also count for the new one: no comments, type safety for TypeScript, colours only from tokens, never red, surgical changes and fail loud.
+
 ## Code style (hard rules)
 
 - **No prose, rationale, or section comments, ever, in *any* file type** (PHP, TypeScript/TSX, JS, SCSS/CSS, Twig). No `//`, `/* … */`, or section-divider comments anywhere: CSS/SCSS is **not** exempt. Code must read self-explanatory. The *only* exception is **type-only docblocks**: `@param`/`@return`/`@var` carrying `array<K,V>` generics and other types PHPStan level 8 needs. Never write a comment that explains *why* or *what* in words.
