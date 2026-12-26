@@ -51,6 +51,7 @@ export const access: PartRules = {
             widgets: hide(
                 'nav-child:/orders:/draft-orders',
                 'nav-child:/products:/collections',
+                'nav-child:/products:/product-options',
                 'nav-child:/promotions:/campaigns',
             ),
             zone: 'sidebar',
