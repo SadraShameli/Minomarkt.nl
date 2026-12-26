@@ -85,7 +85,9 @@ describe('PackageLine', () => {
     it('changes all dishes together, never a single one', () => {
         show();
         expect(
-            screen.getAllByRole('button').map(({ ariaLabel }) => ariaLabel),
+            screen
+                .getAllByRole('button')
+                .map((button) => button.getAttribute('aria-label')),
         ).toEqual(['Verlagen', 'Verhogen', 'Verwijder pakket Samen']);
         fireEvent.click(screen.getByRole('button', { name: 'Verhogen' }));
         expect(cart.store.wantPackage).toHaveBeenCalledWith('copy', 2);
