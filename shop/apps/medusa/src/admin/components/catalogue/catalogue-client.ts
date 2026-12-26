@@ -233,7 +233,7 @@ export function useVersions(productId: string) {
     });
 }
 
-export function useSiteAddress(): (address: string) => string {
+export function useSiteAddress(): (address: string) => string | undefined {
     const { data } = useQuery({
         queryFn: async () =>
             (await readSettings(SettingGroup.Company)).facts.siteAddress,
@@ -241,7 +241,7 @@ export function useSiteAddress(): (address: string) => string {
         staleTime: Infinity,
     });
     return (address) =>
-        data === undefined ? '' : new URL(address, data).href;
+        data === undefined ? undefined : new URL(address, data).href;
 }
 
 export interface WrongField {

@@ -19,9 +19,9 @@ const FoundPhotos = z.object({
 });
 
 async function findPhotos(question: {
-    readonly folder: string;
+    readonly folder?: string;
     readonly page: string;
-    readonly word: string;
+    readonly word?: string;
 }): Promise<z.infer<typeof FoundPhotos>> {
     const asked = await askShop(
         `/admin/shop/photos?${new URLSearchParams(question)}`,
@@ -34,7 +34,7 @@ async function findPhotos(question: {
 
 interface PhotoPickerProps {
     readonly onChoose: (photo: Photo) => void;
-    readonly onSite: (address: string) => string;
+    readonly onSite: (address: string) => string | undefined;
 }
 
 function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
@@ -44,9 +44,9 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
     const wanted = useDeferredValue(word.trim());
     const { t } = useTranslation('settings');
     const question = {
-        folder: folder === ALL_FOLDERS ? '' : folder,
         page: String(page),
-        word: wanted,
+        ...(folder !== ALL_FOLDERS && { folder }),
+        ...(wanted !== '' && { word: wanted }),
     };
     const { data, isError } = useQuery({
         placeholderData: keepPreviousData,
@@ -208,13 +208,13 @@ export function PhotoChoice({ id, onChange, photos }: PhotoChoiceProps) {
                 onChange={onChange}
             >
                 {(photo, index) => (
-                    <div className="flex items-center gap-x-3">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <img
                             alt=""
                             className="size-16 rounded-lg object-contain"
                             src={onSite(photo.address)}
                         />
-                        <div>
+                        <div className="min-w-32 flex-1">
                             {index === 0 && (
                                 <Text size="small" weight="plus">
                                     {t('photos.first')}

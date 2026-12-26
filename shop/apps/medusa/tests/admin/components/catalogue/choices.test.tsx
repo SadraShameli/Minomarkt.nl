@@ -119,7 +119,7 @@ describe('choosing terms', () => {
 
 describe('choosing photos', () => {
     function show(photos: Parameters<typeof PhotoChoice>[0]['photos']) {
-        showWithShop(
+        return showWithShop(
             <PhotoChoice onChange={onChange} photos={photos} />,
             (address: string) =>
                 address.startsWith('/admin/shop/photos')
@@ -141,6 +141,15 @@ describe('choosing photos', () => {
                 width: 800,
             },
         ]);
+    });
+
+    it('asks for all photos without an empty folder or word', async () => {
+        const asked = show([]);
+        fireEvent.click(screen.getByRole('button', { name: 'photos.choose' }));
+        await screen.findByText('Verzonnen soep');
+        expect(asked.map(({ address }) => address)).toContain(
+            '/admin/shop/photos?page=1',
+        );
     });
 
     it('never takes the same photo twice', async () => {
