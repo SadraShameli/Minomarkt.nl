@@ -3,90 +3,21 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-    type RefObject,
-    useEffect,
-    useEffectEvent,
-    useRef,
-} from 'react';
+import { useRef } from 'react';
 
 import { useReducedMotion } from '~/components/motion/reduced';
 import { Easing } from '~/components/motion/timing';
 import { holdPress } from '~/lib/press-guard';
 
 import { useCart } from '../cart-provider';
-import { type CartEvent, type CartWish, WishKind } from '../cart-wishes';
-import {
-    cartEntries,
-    type CartEntry,
-    neighbourOf,
-    restoredEntry,
-} from './cart-entries';
-import { CART_TITLE_ID } from './cart-title';
+import { type CartWish, WishKind } from '../cart-wishes';
+import { cartEntries, type CartEntry } from './cart-entries';
 import { DishLine } from './dish-line';
-import { BIN_MARK } from './line-controls';
+import { LINE_LIST_ID } from './line-focus';
 import { PackageLine } from './package-line';
 
 const FOLDED = { height: 0, opacity: 0 };
 const OPEN = { height: 'auto', opacity: 1 };
-
-function focusBin(list: HTMLElement | null, id: Id | null): void {
-    const bin =
-        id === null
-            ? null
-            : list?.querySelector<HTMLElement>(
-                  `[${BIN_MARK}="${CSS.escape(id)}"]`,
-              );
-    (bin ?? document.getElementById(CART_TITLE_ID))?.focus({
-        preventScroll: true,
-    });
-}
-
-function isFocusLeft(list: HTMLElement | null): boolean {
-    const { activeElement, body } = document;
-    return (
-        activeElement === null ||
-        activeElement === body ||
-        list?.contains(activeElement) === true
-    );
-}
-
-function useFocusAfterChange(list: RefObject<HTMLElement | null>): void {
-    const { store } = useCart();
-
-    const follow = useEffectEvent(
-        ({ after, before, problem, wish }: CartEvent): void => {
-            if (problem !== null) {
-                return;
-            }
-            const focusSoon = (id: Id | null): void => {
-                window.requestAnimationFrame(() => {
-                    focusBin(list.current, id);
-                });
-            };
-            switch (wish.kind) {
-                case WishKind.RemoveLine:
-                case WishKind.RemovePackage: {
-                    const removedId =
-                        wish.kind === WishKind.RemoveLine
-                            ? wish.lineId
-                            : wish.packageKey;
-                    if (isFocusLeft(list.current)) {
-                        focusSoon(neighbourOf(removedId, before, after));
-                    }
-                    return;
-                }
-                case WishKind.Restore:
-                    focusSoon(restoredEntry(wish.removedKey, before, after));
-                    return;
-                default:
-                    return;
-            }
-        },
-    );
-
-    useEffect(() => store.listen((event) => follow(event)), [store]);
-}
 
 function removalOf(entry: CartEntry): CartWish {
     return 'line' in entry
@@ -101,9 +32,7 @@ export function LineList({
 }) {
     const { store } = useCart();
     const isStill = useReducedMotion();
-    const list = useRef<HTMLUListElement>(null);
     const removing = useRef(new Set<Id>());
-    useFocusAfterChange(list);
 
     async function remove(entry: CartEntry): Promise<void> {
         if (removing.current.has(entry.id)) {
@@ -120,7 +49,7 @@ export function LineList({
     return (
         <ul
             className="overflow-clip rounded-[24px] bg-white desktop:rounded-[32px]"
-            ref={list}
+            id={LINE_LIST_ID}
         >
             <AnimatePresence
                 initial={false}

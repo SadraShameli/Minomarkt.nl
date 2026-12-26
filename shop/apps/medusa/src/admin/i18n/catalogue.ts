@@ -98,6 +98,32 @@ export const catalogue = {
             title: 'Voorraad en beschikbaarheid',
         },
     },
+    dishChoices: {
+        add: 'Keuzegroep toevoegen',
+        answers: 'Antwoorden',
+        answersOf: 'Antwoorden van {{name}}',
+        asInGroupOff: 'Zoals in de groep (uit)',
+        asInGroupOn: 'Zoals in de groep (aan)',
+        emptyIsGroup:
+            'Wat je hier invult, geldt alleen voor dit gerecht. Een leeg veld volgt de groep.',
+        explanation:
+            'Kies welke keuzegroepen klanten bij dit gerecht zien. Haal je een groep weg, dan vervallen ook de eigen namen, prijzen en voorraad van dit gerecht in die groep.',
+        failed: 'De keuzegroepen zijn nu niet bereikbaar. Probeer het later opnieuw.',
+        held_one: 'Hiervan is {{count}} vastgehouden voor een bestelling.',
+        held_other: 'Hiervan zijn er {{count}} vastgehouden voor bestellingen.',
+        isOff: 'Uit',
+        none: 'Dit gerecht heeft nog geen keuzes.',
+        off: 'Uit bij dit gerecht',
+        offUntil: 'Gaat vanzelf weer aan op {{moment}}.',
+        on: 'Aan bij dit gerecht',
+        order: 'Volgorde van de keuzegroepen',
+        priceInGroup: 'In de groep: {{price}}.',
+        soldOut: 'Uitverkocht',
+        startAfterSaving:
+            'Een leeg veld volgt de groep. Na het opslaan zie je welk antwoord vooraf gekozen is.',
+        startsChosen: 'Vooraf gekozen',
+        title: 'Keuzes',
+    },
     dishes: {
         add: 'Gerecht toevoegen',
         failed: 'De gerechten zijn nu niet bereikbaar. Ververs de pagina.',
@@ -231,13 +257,31 @@ export const catalogue = {
             usage_text: { label: 'Gebruiksaanwijzing' },
             value: { label: 'Waarde van de prijsregel' },
         },
+        dish_choice: {
+            available: { label: 'Beschikbaar' },
+            label: {
+                fault: 'Deze naam is te lang.',
+                hint: 'Leeg is de naam uit de groep.',
+                label: 'Eigen naam',
+            },
+            price_cents: { label: 'Eigen toeslag' },
+            stock: {
+                fault: 'Vul een heel aantal in, van 0 tot 100.000.',
+                hint: 'Leeg is de voorraad van de groep. Bij 0 kunnen klanten dit niet kiezen.',
+                label: 'Eigen voorraad',
+            },
+        },
         drawing: { label: 'Tekening' },
+        group_ids: { label: 'Keuzegroepen' },
         handle: {
             fault: 'Dit webadres is al in gebruik of klopt niet. Gebruik alleen kleine letters, cijfers en streepjes.',
             label: 'Webadres',
         },
         help_text: { label: 'Hulptekst' },
-        items: { label: 'Gerechten in dit pakket' },
+        items: {
+            fault: 'Kies minstens één gerecht.',
+            label: 'Gerechten in dit pakket',
+        },
         kind: { label: 'Soort' },
         low_stock_at: {
             hint: '$t(catalogue:fields.details.low_stock_at.hint)',
@@ -252,6 +296,11 @@ export const catalogue = {
             label: 'Minstens',
         },
         name: { label: 'Naam' },
+        package_description: {
+            hint: 'Noem in de eerste zin wat er in het pakket zit. De rest staat op de pagina van het pakket.',
+            label: 'Omschrijving',
+        },
+        other: { label: 'Kenmerk dat verdwijnt' },
         number: {
             hint: 'Laat dit leeg als er altijd genoeg is.',
             label: 'Voorraad',
@@ -270,19 +319,38 @@ export const catalogue = {
         one_per_order: {
             label: '$t(catalogue:fields.details.one_per_order.label)',
         },
-        other: { label: 'Kenmerk dat verdwijnt' },
         photos: { label: "Foto's" },
         position: { label: 'Plek in de lijst' },
-        price: { label: 'Prijsregel' },
+        price: {
+            discountCents: {
+                hint: 'Dit bedrag in euro gaat van de gerechten samen af.',
+                label: 'Korting in euro',
+            },
+            label: 'Prijsregel',
+            percentHundredths: {
+                fault: 'Vul een percentage van 0 tot en met 100 in.',
+                label: 'Korting in procenten',
+            },
+            priceCents: { label: 'Prijs van het pakket' },
+            rule: { label: 'Prijsregel' },
+        },
         price_cents: { label: 'Prijs' },
         product_number: {
             fault: 'Een ander gerecht heeft dit artikelnummer al.',
             label: 'Artikelnummer',
         },
+        publish_at: {
+            hint: 'Het pakket gaat dan vanzelf online, binnen 15 minuten.',
+            label: 'Online zetten op',
+        },
         required: { label: 'Verplicht' },
         search_description: { label: 'Omschrijving in Google' },
         search_title: { label: 'Titel in Google' },
         shown_when: { label: 'Alleen tonen als' },
+        square_photo: {
+            hint: 'Zonder vierkante foto snijden we de hoofdfoto vierkant.',
+            label: 'Vierkante foto',
+        },
         staff_name: {
             hint: 'Alleen jij ziet deze naam.',
             label: 'Naam voor jezelf',
@@ -359,10 +427,55 @@ export const catalogue = {
         remove: '{{name}} weghalen',
         up: '{{name}} omhoog',
     },
+    packages: {
+        amount: 'Aantal van {{name}}',
+        back: 'Terug naar alle pakketten',
+        dishOff: 'Niet online',
+        dishes: 'Volgorde van de gerechten',
+        empty: 'Er zijn nog geen pakketten.',
+        form: 'Pakket',
+        list: { name: 'Naam', photo: 'Foto', status: 'Status' },
+        make: 'Pakket maken',
+        newHint:
+            'Een nieuw pakket is eerst een concept. Na het opslaan kun je het bekijken en online zetten.',
+        newTitle: 'Nieuw pakket',
+        ownerOnly: 'Alleen de eigenaar kan pakketten aanpassen.',
+        price: {
+            dishes: 'Gerechten samen',
+            failed: 'De prijs is nu niet te berekenen. Controleer of alle gerechten nog bestaan.',
+            noAmount: 'Vul de korting of de prijs in, dan zie je wat klanten betalen.',
+            noDishes: 'Kies eerst een gerecht, dan zie je wat klanten betalen.',
+            noPrice: 'Een van deze gerechten heeft nog geen prijs.',
+            saving: 'Korting',
+            total: 'Klanten betalen',
+            wait: 'De prijs wordt berekend.',
+        },
+        productPage: 'Verwijderen of meer gegevens',
+        retry: 'Opnieuw proberen',
+        rules: {
+            fixed_discount: 'Vast bedrag korting',
+            fixed_price: 'Vaste prijs',
+            percent: 'Percentage korting',
+            sum: 'Prijs van de gerechten samen',
+        },
+        states: {
+            draft: 'Concept',
+            proposed: 'Concept',
+            published: 'Online',
+            rejected: 'Concept',
+        },
+        title: 'Pakketten',
+    },
     photos: {
         first: 'Hoofdfoto',
         noText: 'Foto zonder omschrijving',
         order: "Volgorde van de foto's",
+    },
+    preview: {
+        blocked:
+            'Je browser hield het nieuwe tabblad tegen. Sta pop-ups toe en probeer het opnieuw.',
+        hint: 'Je ziet wat is opgeslagen. De link werkt een uur.',
+        open: 'Bekijk voorbeeld',
     },
     priceHistory: {
         all: 'Alle {{count}} prijzen tonen',
