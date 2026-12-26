@@ -1,5 +1,10 @@
 {
     "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "paths": {
+            "~/printing/*": ["./src/printing/*"]
+        }
+    },
     "include": [
         "src",
         "tests"
