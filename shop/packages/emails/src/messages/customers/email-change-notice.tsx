@@ -11,7 +11,6 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { LinkMail } from '../../layout/link-mail.tsx';
 import { onSite } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { untilExpired } from '../../lib/useful.ts';
 import { LinkValues } from '../../lib/values.ts';
 
@@ -24,7 +23,7 @@ export const emailChangeNotice = defineMessage({
     values: LinkValues.extend({
         newEmail: z.email().max(LONGEST_EMAIL),
     }),
-    subject: (_, shop) => withShopName('Je e-mailadres wordt gewijzigd', shop),
+    subject: () => 'Je e-mailadres wordt gewijzigd',
     body: ({ address, newEmail }, shop) => (
         <LinkMail
             button="Dit was ik niet"
