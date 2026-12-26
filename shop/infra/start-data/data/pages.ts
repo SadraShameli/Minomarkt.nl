@@ -1,0 +1,459 @@
+import type { DishKey, CategoryKey } from './dishes.ts';
+import type { Moment } from './moment.ts';
+import type { PackageKey } from './packages.ts';
+import type { PhotoKey } from './photos.ts';
+
+export const GONE_DISH = 'verdwenen-gerecht';
+
+export type ContentState =
+    | { kind: 'published' }
+    | { kind: 'draft' }
+    | { kind: 'planned'; publishAt: Moment };
+
+export type ContentLink =
+    | { kind: 'page'; page: string }
+    | { kind: 'article'; article: string }
+    | { kind: 'category'; category: CategoryKey }
+    | { kind: 'package'; package: PackageKey }
+    | { kind: 'address'; address: string };
+
+export type ContentButton = {
+    text: string;
+    look: 'button' | 'arrow';
+    to: ContentLink;
+};
+
+export type DishChoice = DishKey | typeof GONE_DISH;
+
+export type PageBlock = { anchor?: string } & (
+    | {
+          block: 'accordion';
+          title: string;
+          text: string;
+          from: 'menu' | 'groups' | 'questions' | 'own';
+          groups: readonly string[];
+          questions: readonly string[];
+          own: readonly { question: string; answer: string }[];
+          photo: PhotoKey | null;
+          button: ContentButton | null;
+      }
+    | { block: 'account-dashboard'; title: string; text: string }
+    | { block: 'bundle'; title: string; packages: readonly PackageKey[] }
+    | { block: 'cart'; title: string; text: string; showsExtras: boolean }
+    | { block: 'checkout'; title: string; text: string }
+    | { block: 'company-details'; title: string; text: string; button: ContentButton | null }
+    | { block: 'consent-switches' }
+    | { block: 'cookie-list' }
+    | {
+          block: 'counter';
+          figures: readonly { before: string; figure: number; after: string; text: string }[];
+      }
+    | {
+          block: 'form';
+          title: string;
+          text: string;
+          form: 'catering' | 'contact' | 'newsletter';
+          amounts: {
+              title: string;
+              dishes: readonly { name: string; advice: string; photo: PhotoKey }[];
+              article: string;
+          } | null;
+      }
+    | {
+          block: 'google-map';
+          title: string;
+          text: string;
+          showsTitle: boolean;
+          showsContact: boolean;
+          showsHours: boolean;
+          showsMap: boolean;
+          showsAddress: boolean;
+          showsPhone: boolean;
+          showsEmail: boolean;
+      }
+    | { block: 'hero-header-compact'; title: string; photo: PhotoKey }
+    | {
+          block: 'image-grid';
+          title: string;
+          text: string;
+          photos: readonly { photo: PhotoKey; button: ContentButton }[];
+      }
+    | { block: 'knowledge-base'; title: string }
+    | { block: 'latest-articles'; title: string; text: string; amount: number; button: ContentButton | null }
+    | { block: 'menu-board' }
+    | {
+          block: 'menu-book';
+          categories: readonly {
+              category: CategoryKey;
+              hasChoiceColumn: boolean;
+              hasExtraChoices: boolean;
+              dishes: readonly DishKey[];
+              isTall: boolean;
+          }[];
+          showsIngredients: boolean;
+          showsAllergens: boolean;
+      }
+    | { block: 'ordering-facts'; title: string }
+    | { block: 'photo-gallery'; title: string; text: string; photos: readonly PhotoKey[] }
+    | {
+          block: 'product-overview';
+          title: string;
+          text: string;
+          showsTitle: boolean;
+          categories: readonly CategoryKey[];
+      }
+    | { block: 'product-selection'; title: string; text: string; dishes: readonly DishChoice[]; button: ContentButton | null }
+    | {
+          block: 'shop-hero';
+          line: string;
+          title: string;
+          text: string;
+          dishes: readonly DishKey[];
+          buttons: readonly ContentButton[];
+          photo: PhotoKey;
+      }
+    | { block: 'slider-quote'; title: string; quotes: readonly string[]; button: ContentButton | null }
+    | {
+          block: 'split-content';
+          title: string;
+          text: string;
+          button: ContentButton | null;
+          photo: PhotoKey;
+          facts: readonly { word: string; drawing: string; spoken: string }[];
+          dishes: readonly DishKey[];
+      }
+    | {
+          block: 'split-icon';
+          title: string;
+          parts: readonly {
+              drawing: string;
+              title: string;
+              text: string;
+              photo: PhotoKey | null;
+              button: ContentButton | null;
+          }[];
+      }
+    | { block: 'welcome-offer'; title: string; text: string; benefits: readonly string[] }
+);
+
+export type Page = {
+    key: string;
+    title: string;
+    address: string;
+    state: ContentState;
+    password: string | null;
+    photo: PhotoKey | null;
+    blocks: readonly PageBlock[];
+    searchTitle: string;
+    searchDescription: string;
+};
+
+export type Article = {
+    key: string;
+    title: string;
+    address: string;
+    summary: string;
+    paragraphs: readonly string[];
+    photo: PhotoKey;
+    topic: string;
+    writtenOn: Moment;
+    state: ContentState;
+};
+
+export type MenuItem = {
+    text: string;
+    to: ContentLink;
+    photo: PhotoKey | null;
+    overviewText: string;
+    bottomLink: ContentButton | null;
+    showsPackages: boolean;
+    showsMenuSections: boolean;
+    items: readonly { text: string; to: ContentLink }[];
+};
+
+const published: ContentState = { kind: 'published' };
+
+const orderButton: ContentButton = {
+    text: 'Bestel online',
+    look: 'button',
+    to: { kind: 'page', page: 'eten-bestellen' },
+};
+
+const plainPage = {
+    state: published,
+    password: null,
+    photo: null,
+    searchTitle: '',
+    searchDescription: '',
+} as const satisfies Partial<Page>;
+
+export const pages: readonly Page[] = [
+    {
+        ...plainPage,
+        key: 'home',
+        title: 'Home',
+        address: '/',
+        photo: 'zaak',
+        searchTitle: 'De proefkeuken',
+        searchDescription: 'Een verzonnen winkel om de site mee te bekijken.',
+        blocks: [
+            { block: 'shop-hero', line: 'Alles hier is verzonnen', title: 'Welkom in de proefkeuken', text: 'Kies wat je lekker vindt en haal het op.', dishes: ['pizza-zonnewijzer', 'burger-tractor', 'salade-vijver'], buttons: [orderButton, { text: 'Bekijk het menu', look: 'arrow', to: { kind: 'page', page: 'menu' } }], photo: 'zaak' },
+            { block: 'product-selection', title: 'Om mee te beginnen', text: 'Vier gerechten, waarvan er een niet meer bestaat.', dishes: ['pizza-kompas', 'rol-noorderwind', GONE_DISH, 'taart-honingraat'], button: orderButton },
+            { block: 'bundle', title: 'Samen eten', packages: ['duo', 'gezin', 'lunch'] },
+            { block: 'split-content', title: 'Zo werken we', text: 'We tekenen elk gerecht zelf.', button: { text: 'Lees over ons', look: 'arrow', to: { kind: 'page', page: 'over-ons' } }, photo: 'keuken', facts: [{ word: 'Warm', drawing: 'Grill', spoken: 'Van de grill' }, { word: 'Samen', drawing: 'Gedekte tafel', spoken: 'Om samen te eten' }], dishes: ['schaal-kampvuur', 'kumpir-wolkenveld'] },
+            { block: 'slider-quote', title: 'Verzonnen meningen', quotes: ['quote-lotte', 'quote-daan', 'quote-iris'], button: null },
+            { block: 'latest-articles', title: 'Lees verder', text: 'Kleine stukjes over eten.', amount: 3, button: { text: 'Alle artikelen', look: 'arrow', to: { kind: 'page', page: 'kennisbank' } } },
+        ],
+    },
+    {
+        ...plainPage,
+        key: 'eten-bestellen',
+        title: 'Eten bestellen',
+        address: '/producten/',
+        blocks: [{ block: 'product-overview', title: 'Kies je eten', text: 'Klik op een gerecht om het te bekijken.', showsTitle: true, categories: ['pizzas', 'rollen', 'burgers', 'schalen'] }],
+    },
+    {
+        ...plainPage,
+        key: 'menu',
+        title: 'Menu',
+        address: '/menu/',
+        blocks: [
+            { block: 'menu-book', categories: [{ category: 'pizzas', hasChoiceColumn: true, hasExtraChoices: true, dishes: [], isTall: true }, { category: 'rollen', hasChoiceColumn: false, hasExtraChoices: true, dishes: ['rol-noorderwind', 'rol-tuinhek'], isTall: false }, { category: 'dranken', hasChoiceColumn: false, hasExtraChoices: false, dishes: [], isTall: false }], showsIngredients: true, showsAllergens: true },
+            { block: 'ordering-facts', title: 'Goed om te weten' },
+        ],
+    },
+    { ...plainPage, key: 'menu-tv', title: 'Menu TV', address: '/menu-tv/', blocks: [{ block: 'menu-board' }] },
+    {
+        ...plainPage,
+        key: 'winkel',
+        title: 'Winkel',
+        address: '/winkel/',
+        blocks: [
+            { block: 'hero-header-compact', title: 'Onze verzonnen winkel', photo: 'zaak' },
+            { block: 'photo-gallery', title: 'Kijk rond', text: 'Alles is getekend.', photos: ['zaak', 'keuken', 'linnen-tas'] },
+            { block: 'google-map', title: 'Kom langs', text: 'We staan op een plein dat niet bestaat.', showsTitle: true, showsContact: true, showsHours: true, showsMap: true, showsAddress: true, showsPhone: true, showsEmail: false },
+        ],
+    },
+    {
+        ...plainPage,
+        key: 'catering',
+        title: 'Catering',
+        address: '/catering/',
+        blocks: [
+            { block: 'hero-header-compact', title: 'Eten voor een groep', photo: 'feestschaal-lantaarn' },
+            { block: 'split-icon', title: 'Zo gaat het', parts: [{ drawing: 'Groep mensen', title: 'Vertel met hoeveel je bent', text: 'Een schatting is genoeg.', photo: null, button: null }, { drawing: 'Verjaardag', title: 'Kies wat je wilt eten', text: 'We denken met je mee.', photo: 'schaal-kampvuur', button: orderButton }] },
+            { block: 'form', title: 'Vraag het aan', text: 'We bellen je terug.', form: 'catering', amounts: { title: 'Hoeveel heb je nodig?', dishes: [{ name: 'Schaal Kampvuur', advice: 'Een schaal voor twee mensen', photo: 'schaal-kampvuur' }, { name: 'Taart Honingraat', advice: 'Een stuk per persoon', photo: 'taart-honingraat' }], article: 'artikel-groep' } },
+        ],
+    },
+    {
+        ...plainPage,
+        key: 'over-ons',
+        title: 'Over ons',
+        address: '/over-ons/',
+        blocks: [
+            { block: 'hero-header-compact', title: 'Wie we zijn', photo: 'keuken' },
+            { block: 'counter', figures: [{ before: '', figure: 29, after: '', text: 'verzonnen gerechten' }, { before: 'meer dan', figure: 100, after: '%', text: 'bedacht' }] },
+            { block: 'image-grid', title: 'Kies je kant', text: 'Drie manieren om te beginnen.', photos: [{ photo: 'pizza-kompas', button: { text: "Pizza's", look: 'arrow', to: { kind: 'category', category: 'pizzas' } } }, { photo: 'pakket-duo', button: { text: 'Pakket Tandem', look: 'arrow', to: { kind: 'package', package: 'duo' } } }, { photo: 'zaak', button: { text: 'De winkel', look: 'arrow', to: { kind: 'page', page: 'winkel' } } }] },
+        ],
+    },
+    {
+        ...plainPage,
+        key: 'contact',
+        title: 'Contact',
+        address: '/contact/',
+        blocks: [
+            { block: 'form', title: 'Stuur een bericht', text: 'We lezen alles.', form: 'contact', amounts: null },
+            { block: 'accordion', title: 'Veelgestelde vragen', text: 'Misschien staat je antwoord hier.', from: 'groups', groups: ['afhalen', 'betalen'], questions: [], own: [], photo: null, button: null },
+            { block: 'company-details', title: 'Gegevens', text: 'Ook deze gegevens zijn verzonnen.', button: null },
+        ],
+    },
+    {
+        ...plainPage,
+        key: 'kennisbank',
+        title: 'Kennisbank',
+        address: '/kennisbank/',
+        blocks: [
+            { block: 'knowledge-base', title: 'Alles over verzonnen eten' },
+            { block: 'form', title: 'Blijf op de hoogte', text: 'Een paar keer per jaar.', form: 'newsletter', amounts: null },
+        ],
+    },
+    { ...plainPage, key: 'welkom', title: 'Welkom', address: '/welkom/', blocks: [{ block: 'welcome-offer', title: 'Je eerste bestelling', text: 'Met korting, omdat je er nieuw bent.', benefits: ['Je bestelt direct bij de keuken', 'Je spaart punten', 'Je kiest zelf je afhaaltijd'] }] },
+    { ...plainPage, key: 'winkelmandje', title: 'Winkelmandje', address: '/cart/', blocks: [{ block: 'cart', title: 'Je winkelmandje', text: 'Klopt alles?', showsExtras: true }] },
+    { ...plainPage, key: 'afrekenen', title: 'Afrekenen', address: '/afrekenen/', blocks: [{ block: 'checkout', title: 'Afrekenen', text: 'Nog even en je bent klaar.' }] },
+    { ...plainPage, key: 'account', title: 'Account', address: '/account/', blocks: [{ block: 'account-dashboard', title: 'Je account', text: 'Je bestellingen en je gegevens bij elkaar.' }] },
+    { ...plainPage, key: 'privacybeleid', title: 'Privacybeleid', address: '/privacybeleid/', blocks: [{ block: 'accordion', title: 'Wat we bewaren', text: 'Dit is een voorbeeldtekst, niet de echte.', from: 'own', groups: [], questions: [], own: [{ question: 'Bewaren jullie iets?', answer: 'In deze proefwinkel alleen verzonnen gegevens.' }], photo: null, button: null }] },
+    { ...plainPage, key: 'cookiebeleid', title: 'Cookiebeleid', address: '/cookiebeleid/', blocks: [{ block: 'consent-switches' }, { block: 'cookie-list' }] },
+    {
+        ...plainPage,
+        key: 'vragen',
+        title: 'Vragen',
+        address: '/vragen/',
+        blocks: [
+            { block: 'accordion', anchor: 'gekozen', title: 'Gekozen vragen', text: '', from: 'questions', groups: [], questions: ['vraag-op-tijd', 'vraag-contant'], own: [], photo: 'thee-ochtendmist', button: { text: 'Stel je eigen vraag', look: 'arrow', to: { kind: 'page', page: 'contact' } } },
+            { block: 'accordion', anchor: 'menu', title: 'Vragen uit het menu FAQ', text: '', from: 'menu', groups: [], questions: [], own: [], photo: null, button: null },
+        ],
+    },
+    { ...plainPage, key: 'concept', title: 'Pagina in de maak', address: '/in-de-maak/', state: { kind: 'draft' }, blocks: [{ block: 'hero-header-compact', title: 'Nog niet af', photo: 'keuken' }] },
+    { ...plainPage, key: 'gepland', title: 'Pagina voor later', address: '/voor-later/', state: { kind: 'planned', publishAt: { daysFromNow: 3, time: '08:00' } }, blocks: [{ block: 'hero-header-compact', title: 'Komt vanzelf online', photo: 'zaak' }] },
+    { ...plainPage, key: 'besloten', title: 'Besloten pagina', address: '/besloten/', password: 'proefwoord', blocks: [{ block: 'hero-header-compact', title: 'Je kent het proefwoord', photo: 'keuken' }] },
+];
+
+export const pageLinks = {
+    order: 'eten-bestellen',
+    menu: 'menu',
+    shop: 'winkel',
+    about: 'over-ons',
+    contact: 'contact',
+    catering: 'catering',
+    articles: 'kennisbank',
+    privacy: 'privacybeleid',
+    cookies: 'cookiebeleid',
+    welcome: 'welkom',
+} as const;
+
+export const topics = [
+    { key: 'koken', name: 'Koken', address: 'koken' },
+    { key: 'samen', name: 'Samen eten', address: 'samen-eten' },
+] as const;
+
+export const articles: readonly Article[] = [
+    { key: 'artikel-groep', title: 'Hoeveel eten voor een groep?', address: 'hoeveel-eten-voor-een-groep', summary: 'Reken het rustig uit.', paragraphs: ['Begin met het aantal mensen dat zeker komt.', 'Een Schaal Kampvuur is genoeg voor twee. Neem voor na het eten een Taart Honingraat per persoon.', 'Houd iets over? Zet het gekoeld weg.'], photo: 'feestschaal-lantaarn', topic: 'samen', writtenOn: { daysFromNow: -30, time: '10:00' }, state: published },
+    { key: 'artikel-warm', title: 'Zo blijft je eten warm', address: 'zo-blijft-je-eten-warm', summary: 'Drie dingen die helpen.', paragraphs: ['Neem een tas mee die goed dicht kan.', 'Zet koude dranken apart.', 'Een Rol Noorderwind blijft in zijn papier het langst warm.'], photo: 'rol-noorderwind', topic: 'koken', writtenOn: { daysFromNow: -18, time: '10:00' }, state: published },
+    { key: 'artikel-aardappel', title: 'Een aardappel vullen', address: 'een-aardappel-vullen', summary: 'Van boter tot rode kool.', paragraphs: ['Maak de aardappel eerst los met een vork.', 'Doe daarna de kaas erbij, dan smelt die vanzelf.'], photo: 'kumpir-wolkenveld', topic: 'koken', writtenOn: { daysFromNow: -7, time: '10:00' }, state: published },
+    { key: 'artikel-concept', title: 'Nog zonder einde', address: 'nog-zonder-einde', summary: '', paragraphs: ['Hier komt nog iets.'], photo: 'keuken', topic: 'koken', writtenOn: { daysFromNow: 0, time: '10:00' }, state: { kind: 'draft' } },
+    { key: 'artikel-gepland', title: 'Salade voor morgen', address: 'salade-voor-morgen', summary: 'Vandaag snijden, morgen eten.', paragraphs: ['Bewaar de dressing apart.'], photo: 'salade-vijver', topic: 'koken', writtenOn: { daysFromNow: 4, time: '10:00' }, state: { kind: 'planned', publishAt: { daysFromNow: 4, time: '10:00' } } },
+];
+
+export const questionGroups = [
+    { key: 'afhalen', name: 'Afhalen' },
+    { key: 'betalen', name: 'Betalen' },
+] as const;
+
+export const questions = [
+    { key: 'vraag-op-tijd', group: 'afhalen', question: 'Wat als ik te laat ben?', answer: 'Bel even, dan houden we je eten warm.' },
+    { key: 'vraag-ander', group: 'afhalen', question: 'Mag iemand anders mijn eten ophalen?', answer: 'Ja, geef je bestelnummer mee.' },
+    { key: 'vraag-contant', group: 'betalen', question: 'Kan ik contant betalen?', answer: 'Ja, als je je eten ophaalt.' },
+] as const;
+
+export const quotes: readonly {
+    key: string;
+    name: string;
+    role: string;
+    text: string;
+    photo: PhotoKey | null;
+}[] = [
+    { key: 'quote-lotte', name: 'Lotte', role: 'Verzonnen buurvrouw', text: 'Mijn aardappel had precies genoeg kaas.', photo: 'kumpir-wolkenveld' },
+    { key: 'quote-daan', name: 'Daan', role: 'Verzonnen fietser', text: 'Snel klaar en nog warm toen ik thuis was.', photo: null },
+    { key: 'quote-iris', name: 'Iris', role: 'Verzonnen fijnproever', text: 'De taart was op voordat ik een foto kon maken.', photo: 'taart-honingraat' },
+];
+
+export const partnerLogos: readonly {
+    key: string;
+    name: string;
+    picture: PhotoKey;
+    address: string;
+}[] = [
+    { key: 'molen', name: 'De Molen', picture: 'logo-molen', address: 'https://molen.example.test' },
+    { key: 'boot', name: 'De Boot', picture: 'logo-boot', address: 'https://boot.example.test' },
+];
+
+const plainItem = {
+    photo: null,
+    overviewText: '',
+    bottomLink: null,
+    showsPackages: false,
+    showsMenuSections: false,
+    items: [],
+} as const satisfies Partial<MenuItem>;
+
+export const menus: readonly {
+    place: 'main' | 'footer' | 'legal';
+    items: readonly MenuItem[];
+}[] = [
+    {
+        place: 'main',
+        items: [
+            { ...plainItem, text: 'Eten bestellen', to: { kind: 'page', page: 'eten-bestellen' }, photo: 'pizza-zonnewijzer', overviewText: 'Bekijk alles', bottomLink: orderButton, showsMenuSections: true, items: [{ text: "Pizza's", to: { kind: 'category', category: 'pizzas' } }, { text: 'Rollen', to: { kind: 'category', category: 'rollen' } }] },
+            { ...plainItem, text: 'Pakketten', to: { kind: 'address', address: '/pakketten/' }, photo: 'pakket-duo', overviewText: 'Alle pakketten', showsPackages: true, items: [{ text: 'Pakket Keukentafel', to: { kind: 'package', package: 'gezin' } }] },
+            { ...plainItem, text: 'Catering', to: { kind: 'page', page: 'catering' } },
+            { ...plainItem, text: 'Kennisbank', to: { kind: 'page', page: 'kennisbank' }, items: [{ text: 'Eten voor een groep', to: { kind: 'article', article: 'artikel-groep' } }] },
+        ],
+    },
+    {
+        place: 'footer',
+        items: [
+            { ...plainItem, text: 'Winkel', to: { kind: 'page', page: 'winkel' } },
+            { ...plainItem, text: 'Over ons', to: { kind: 'page', page: 'over-ons' } },
+            { ...plainItem, text: 'Contact', to: { kind: 'page', page: 'contact' } },
+        ],
+    },
+    {
+        place: 'legal',
+        items: [
+            { ...plainItem, text: 'Privacybeleid', to: { kind: 'page', page: 'privacybeleid' } },
+            { ...plainItem, text: 'Cookiebeleid', to: { kind: 'page', page: 'cookiebeleid' } },
+        ],
+    },
+];
+
+export const siteTexts: {
+    site: { icon: PhotoKey; socialPhoto: PhotoKey };
+    footer: {
+        newsletterTitle: string;
+        newsletterText: string;
+        showsNewsletterForm: boolean;
+        showsLogo: boolean;
+        showsPartnerLogos: boolean;
+        showsSocials: boolean;
+        partnerLogos: readonly string[];
+    };
+    errorPages: { notFoundTitle: string; notFoundText: string };
+    packagesPage: {
+        title: string;
+        text: string;
+        searchDescription: string;
+        photoOfPackage: PackageKey;
+    };
+} = {
+    site: { icon: 'logo-proefkeuken', socialPhoto: 'zaak' },
+    footer: {
+        newsletterTitle: 'Post uit de proefkeuken',
+        newsletterText: 'Af en toe een verzonnen nieuwtje.',
+        showsNewsletterForm: true,
+        showsLogo: true,
+        showsPartnerLogos: true,
+        showsSocials: true,
+        partnerLogos: ['molen', 'boot'],
+    },
+    errorPages: {
+        notFoundTitle: 'Deze pagina is op',
+        notFoundText: 'Kijk of je iets anders lekker vindt.',
+    },
+    packagesPage: {
+        title: 'Pakketten van de proefkeuken',
+        text: 'Handig bij elkaar gezet.',
+        searchDescription: 'Bekijk de verzonnen pakketten.',
+        photoOfPackage: 'gezin',
+    },
+};
+
+export const redirects: readonly {
+    from: string;
+    to: ContentLink;
+    kind: 'permanent' | 'temporary';
+    isOn: boolean;
+}[] = [
+    { from: '/oude-winkel/', to: { kind: 'page', page: 'winkel' }, kind: 'permanent', isOn: true },
+    { from: '/oude-pizzas/', to: { kind: 'category', category: 'pizzas' }, kind: 'permanent', isOn: true },
+    { from: '/actie/', to: { kind: 'address', address: '/welkom/' }, kind: 'temporary', isOn: false },
+];
+
+export const unknownAddresses: readonly {
+    address: string;
+    times: number;
+    firstSeen: Moment;
+    lastSeen: Moment;
+}[] = [
+    { address: '/bestaat-niet/', times: 7, firstSeen: { daysFromNow: -14, time: '09:00' }, lastSeen: { daysFromNow: -1, time: '21:10' } },
+    { address: '/lang-geleden/', times: 1, firstSeen: { daysFromNow: -120, time: '09:00' }, lastSeen: { daysFromNow: -120, time: '09:00' } },
+];
