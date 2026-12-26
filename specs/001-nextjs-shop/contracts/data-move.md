@@ -65,6 +65,24 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 Every row reports: read, written, skipped with the reason. Two customers with the same address in another spelling stop the move and are reported.
 
+### Addresses on printed QR codes
+
+Printed once and spread, so they must work as long as a bag or flyer is around. The list is `content/qr-codes/2026-10-27/qr-codes.csv`, with the pictures beside it. All six open `/welkom/`, each with `utm_source=qr`, `utm_campaign=welkom` and its own `utm_medium`:
+
+| Printed on | `utm_medium` |
+| --- | --- |
+| Bag for delivery through Thuisbezorgd | `tas-thuisbezorgd` |
+| Bag for pickup | `tas-afhalen` |
+| Counter | `toonbank` |
+| Pizza box | `pizzadoos` |
+| Window poster | `raamposter` |
+| Flyer | `flyer` |
+
+- `/welkom/` moves as the page chosen at "Welkomstpagina" and keeps its address. If the owner renames it, the redirect made by itself must keep the part behind `?`, or orders lose where they came from.
+- The menu design with the folded card has a QR code too. It is drawn from the setting for the delivery address and opens another website, so nothing moves for it. Receipts carry no QR code.
+- No redirect of the old shop is for a printed code. The two tagged links of the Google profile open `/` and `/menu/`; they are links, not printed.
+- `tests/e2e/findability/addresses.json` has the six with the source `printed_codes`.
+
 ### Old dates stay
 
 The sitemap and the menu give Google `updatedAt` of each dish, package and category (P25-T014). It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
