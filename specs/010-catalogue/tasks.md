@@ -118,7 +118,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Dishes, "Set stock numbers, or change a choice for one dish"
   - Waits for: P10-T008, P10-T009, P10-T010, P10-T016, P10-T021, P06-T001
   - Done when: scenarios 8 to 13, 24, 25, 32 and 33 can be followed
-- [ ] **P10-T018** [P] Make the widgets at a dish: photos, terms, extras, texts, Google and versions.
+- [x] **P10-T018** [P] Make the widgets at a dish: photos, terms, extras, texts, Google and versions.
   - Files: `M/admin/widgets/{dish-photos,dish-terms,dish-extras,dish-texts,dish-google,dish-versions}.tsx`
   - Holds: alternative text shown from Payload; "Tekst in de bevestiging"; "allergenen gecontroleerd" with person and date; "Verzegeld of verpakt" with yes, no and "Volgens de categorie", and a help text on what it changes for the customer; length of the search title and description
   - Lines: Dish, Dishes
