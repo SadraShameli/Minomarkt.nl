@@ -23,7 +23,7 @@ export async function MissingShopItems({ payload, user }: ServerProps) {
         return null;
     }
     return (
-        <section>
+        <section style={{ marginBlockEnd: 'calc(var(--base) * 2)' }}>
             <h2>Hier staat iets dat niet meer bestaat</h2>
             <p>
                 Bezoekers zien deze keuzes niet. Open de pagina, haal de keuze

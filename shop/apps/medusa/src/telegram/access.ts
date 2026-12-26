@@ -25,8 +25,9 @@ import { LoggedAction } from '../modules/staff/access/log-details.ts';
 import { hasRole } from '../modules/staff/access/require-staff.ts';
 import { readTelegramPerson } from '../modules/staff/access/telegram-person.ts';
 import { TelegramRefusal } from '../modules/staff/access/telegram-refusal.ts';
-import { isOwnChat, sendPrivately } from './answer.ts';
+import { isOwnChat } from './answer.ts';
 import type { ShopContext } from './context.ts';
+import { deliver } from './deliver.ts';
 import type { Screen } from './screen.ts';
 
 const COMMAND = /^\/(\w{1,32})(?:@(\w+))?(?:\s+([\s\S]*))?$/;
@@ -114,7 +115,7 @@ async function requireRoom(
 }
 
 async function refuse(
-    context: Context,
+    context: ShopContext,
     asked: Asked,
     {
         bot,
@@ -150,7 +151,7 @@ async function refuse(
         asked.kind === AskedKind.Command &&
         refusal === TelegramRefusal.NotLinked
     ) {
-        await sendPrivately(context, strangerScreen(userId));
+        await deliver(context, strangerScreen(userId));
     }
 }
 
@@ -203,32 +204,35 @@ export const limitWork: MiddlewareFn<ShopContext> = async (
     await next();
 };
 
-export interface ScreenRule {
-    readonly code: ScreenCode;
-    readonly personalSubject?: string;
-    readonly role: Role;
+type Shop = Pick<ShopContext['shop'], 'person' | 'scope'>;
+
+export async function requireLowestRole(
+    { person, scope }: Shop,
+    role: Role,
+    subject: string,
+): Promise<void> {
+    if (hasRole(person, role)) {
+        return;
+    }
+    await writeRefused(scope, actorOf(person), {
+        action: LoggedAction.ChatMessage,
+        channel: Channel.Telegram,
+        details: { problem: ProblemCode.NotAllowed },
+        subject,
+    });
+    throwProblem(ProblemCode.NotAllowed, {});
 }
 
-export async function requireScreen(
-    { person, scope }: Pick<ShopContext['shop'], 'person' | 'scope'>,
-    { code: screen, personalSubject, role }: ScreenRule,
+export async function openPersonal(
+    { person, scope }: Shop,
+    screen: ScreenCode,
+    subject: string,
 ): Promise<void> {
-    if (!hasRole(person, role)) {
-        await writeRefused(scope, actorOf(person), {
-            action: LoggedAction.ChatMessage,
-            channel: Channel.Telegram,
-            details: { problem: ProblemCode.NotAllowed },
-            subject: screen,
-        });
-        throwProblem(ProblemCode.NotAllowed, {});
-    }
-    if (personalSubject !== undefined) {
-        await requireRoom(LimitName.AdminPersonalData, person, screen);
-        await logView(scope, {
-            channel: Channel.Telegram,
-            person: actorOf(person),
-            screen,
-            subject: personalSubject,
-        });
-    }
+    await requireRoom(LimitName.AdminPersonalData, person, screen);
+    await logView(scope, {
+        channel: Channel.Telegram,
+        person: actorOf(person),
+        screen,
+        subject,
+    });
 }

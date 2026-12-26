@@ -2,54 +2,30 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
-    transform,
-    when,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import {
-    refreshCartItemsWorkflow,
-    updateCartsStep,
-} from '@medusajs/medusa/core-flows';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import {
     type CartDetails,
-    type CartNotes,
     POINTS_DISCOUNT,
     type SetDetailsInput,
 } from '@minomarkt/shared/shapes/cart';
 import { VatDay } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { withCartLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
+import {
+    type CartChange,
+    type CartContact,
+    changeCartOnce,
+    changeOf,
+    REFRESH,
+} from './change-cart.ts';
 import { readOpenCart, type ShopCart } from './read-cart.ts';
-import { writeNotes } from './write-notes.ts';
-
-export const RefreshNeed = {
-    None: 'none',
-    Coupons: 'coupons',
-    Vat: 'vat',
-} as const;
-
-export type RefreshNeed = (typeof RefreshNeed)[keyof typeof RefreshNeed];
-
-export interface PlannedDetails {
-    readonly contact: {
-        email?: string | null;
-        shipping_address?: {
-            first_name?: string;
-            id: string;
-            last_name?: string;
-            phone?: string;
-        };
-    };
-    readonly notes: Partial<CartNotes>;
-    readonly refresh: RefreshNeed;
-}
 
 type WaysToPay = Pick<OrderingSettings, 'payMethods' | 'vatDay' | 'waysToPay'>;
 
@@ -59,7 +35,7 @@ function withoutEmpty<Values extends object>(values: Values): Partial<Values> {
     ) as Partial<Values>;
 }
 
-function requireWayThatIsOn(
+export function requireWayThatIsOn(
     { method, way }: CartDetails,
     { payMethods, waysToPay }: WaysToPay,
 ): void {
@@ -74,7 +50,7 @@ function requireWayThatIsOn(
 function contactOf(
     { addressId }: ShopCart,
     { email, firstName, lastName, phone }: CartDetails,
-): PlannedDetails['contact'] {
+): CartContact {
     const address = withoutEmpty({
         first_name: firstName,
         last_name: lastName,
@@ -105,21 +81,19 @@ function refreshFor(
     { email, phone, pickup }: CartDetails,
     { vatDay }: WaysToPay,
     now: Date,
-): RefreshNeed {
+): CartChange['refresh'] {
     const oldDay = cart.notes.pickup?.day ?? dayOf(now);
     if (
         vatDay === VatDay.PickupDay &&
         pickup !== undefined &&
         pickup.day !== oldDay
     ) {
-        return RefreshNeed.Vat;
+        return { ...REFRESH, newVat: true };
     }
     const isOtherPerson =
         (email !== undefined && (email || null) !== cart.email) ||
         (phone !== undefined && phone !== (cart.phone ?? ''));
-    return isOtherPerson && hasCoupon(cart)
-        ? RefreshNeed.Coupons
-        : RefreshNeed.None;
+    return isOtherPerson && hasCoupon(cart) ? REFRESH : null;
 }
 
 export function planDetails(
@@ -127,11 +101,12 @@ export function planDetails(
     details: CartDetails,
     ordering: WaysToPay,
     now: Date,
-): PlannedDetails {
+): CartChange {
     requireWayThatIsOn(details, ordering);
     const { method, note, pickup, reviewNoticeShown, reviewRefused, way } =
         details;
-    return {
+    return changeOf(cart.id, {
+        answer: cart.id,
         contact: contactOf(cart, details),
         notes: withoutEmpty({
             method,
@@ -142,7 +117,7 @@ export function planDetails(
             way,
         }),
         refresh: refreshFor(cart, details, ordering, now),
-    };
+    });
 }
 
 const planDetailsStep = createStep(
@@ -161,34 +136,9 @@ const planDetailsStep = createStep(
 export const setDetails = createWorkflow(
     'set-details',
     (input: WorkflowData<SetDetailsInput>) => {
-        withCartLock(input.cartId, () => {
-            const plan = planDetailsStep(input);
-            updateCartsStep(
-                transform({ input, plan }, (data) =>
-                    Object.keys(data.plan.contact).length > 0
-                        ? [{ id: data.input.cartId, ...data.plan.contact }]
-                        : [],
-                ),
-            );
-            writeNotes(
-                transform({ input, plan }, (data) => ({
-                    cartId: data.input.cartId,
-                    notes: data.plan.notes,
-                })),
-            );
-            when(
-                'details-change-the-price',
-                { plan },
-                (data) => data.plan.refresh !== RefreshNeed.None,
-            ).then(() => {
-                refreshCartItemsWorkflow.runAsStep({
-                    input: transform({ input, plan }, (data) => ({
-                        cart_id: data.input.cartId,
-                        force_refresh: data.plan.refresh === RefreshNeed.Vat,
-                    })),
-                });
-            });
-        });
-        return new WorkflowResponse({ cartId: input.cartId });
+        const cartId = changeCartOnce(input, () =>
+            planDetailsStep(input),
+        );
+        return new WorkflowResponse({ cartId });
     },
 );

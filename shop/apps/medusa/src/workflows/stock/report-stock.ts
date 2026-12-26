@@ -39,6 +39,32 @@ interface SentAlert {
     readonly transaction: WorkflowTransaction;
 }
 
+function valuesOf(
+    kind: StockAlert,
+    { change, orderId, orderNumber }: StockNotice,
+): object {
+    const dish = {
+        choices: [],
+        id: change.dishId,
+        name: change.name,
+        photo: null,
+        priceCents: null,
+    };
+    switch (kind) {
+        case AlertKind.StockLow:
+            return { dish, left: change.after };
+        case AlertKind.StockOut:
+            return { dish };
+        case AlertKind.StockBelow:
+            return {
+                dish,
+                number: orderNumber,
+                orderId,
+                short: Math.abs(change.after),
+            };
+    }
+}
+
 function alertWorkflow(kind: StockAlert) {
     return createWorkflow(
         `raise-${kind.replaceAll('_', '-')}`,
@@ -46,18 +72,13 @@ function alertWorkflow(kind: StockAlert) {
             const subject = transform(
                 { notice },
                 ({ notice: { change, orderId } }) => ({
+                    event: orderId,
+                    id: change.variantId,
                     type: 'variant',
-                    id: `${change.variantId}:${orderId}`,
                 }),
             );
-            const values = transform(
-                { notice },
-                ({ notice: { change, orderNumber } }) => ({
-                    dishId: change.dishId,
-                    left: change.after,
-                    name: change.name,
-                    orderNumber,
-                }),
+            const values = transform({ notice }, (given) =>
+                valuesOf(kind, given.notice),
             );
             raiseAlert(kind, subject, values);
             return new WorkflowResponse(subject);

@@ -52,6 +52,7 @@ const WithId = z.object({ id: z.string() });
 const StoredProduct = z.object({
     id: z.string(),
     title: z.string(),
+    updated_at: z.coerce.date(),
     subtitle: text,
     description: text,
     handle: z.string(),
@@ -80,6 +81,7 @@ export type StoredProduct = z.infer<typeof StoredProduct>;
 const StoredCategory = z.object({
     id: z.string(),
     name: z.string(),
+    updated_at: z.coerce.date(),
     description: text,
     handle: z.string(),
     rank: z.number(),
@@ -143,6 +145,7 @@ export interface StoredCatalogue {
     readonly stock: ReadonlyMap<string, number>;
     readonly terms: readonly InferTypeOf<typeof DishTerm>[];
     readonly vatClasses: ReadonlyMap<string, VatClass>;
+    readonly versionMoments: ReadonlyMap<string, readonly Date[]>;
 }
 
 function queryOf(scope: MedusaContainer) {
@@ -152,12 +155,14 @@ function queryOf(scope: MedusaContainer) {
 async function readProducts(
     scope: MedusaContainer,
     draftId: string | null,
+    onlyIds: readonly string[] | null,
 ): Promise<StoredProduct[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product',
         fields: [
             'id',
             'title',
+            'updated_at',
             'subtitle',
             'description',
             'handle',
@@ -175,15 +180,17 @@ async function readProducts(
             'variants.id',
             'variants.sku',
         ],
-        filters:
-            draftId === null
+        filters: {
+            ...(onlyIds !== null && { id: [...onlyIds] }),
+            ...(draftId === null
                 ? { status: ProductStatus.PUBLISHED }
                 : {
                       $or: [
                           { status: ProductStatus.PUBLISHED },
                           { id: draftId },
                       ],
-                  },
+                  }),
+        },
     });
     return z
         .array(StoredProduct)
@@ -196,7 +203,15 @@ async function readCategories(
 ): Promise<StoredCategory[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product_category',
-        fields: ['id', 'name', 'description', 'handle', 'rank', 'metadata'],
+        fields: [
+            'id',
+            'name',
+            'updated_at',
+            'description',
+            'handle',
+            'rank',
+            'metadata',
+        ],
         filters: { is_active: true, is_internal: false },
     });
     return z
@@ -207,10 +222,12 @@ async function readCategories(
 
 async function readChoiceTermIds(
     scope: MedusaContainer,
+    choiceIds: readonly string[],
 ): Promise<ReadonlyMap<string, readonly string[]>> {
     const { data } = await queryOf(scope).graph({
         entity: 'choice',
         fields: ['id', 'dish_terms.id'],
+        filters: { id: [...choiceIds] },
     });
     return new Map(
         z
@@ -284,6 +301,26 @@ async function readStars(
     );
 }
 
+async function readVersionMoments(
+    service: DishService,
+    productIds: readonly string[],
+): Promise<ReadonlyMap<string, readonly Date[]>> {
+    const versions = await service.listCatalogueVersions(
+        { product_id: [...productIds] },
+        { select: ['id', 'product_id', 'saved_at'] },
+    );
+    const perProduct = Map.groupBy(
+        versions,
+        ({ product_id }) => product_id,
+    );
+    return new Map(
+        [...perProduct].map(([productId, rows]) => [
+            productId,
+            rows.map(({ saved_at }) => saved_at),
+        ]),
+    );
+}
+
 export function variantOf(
     product: StoredProduct,
     dishChoices: StoredCatalogue['dishChoices'],
@@ -298,39 +335,48 @@ export async function readStoredCatalogue(
     scope: MedusaContainer,
     draftId: string | null,
     now: Date,
+    onlyIds: readonly string[] | null = null,
 ): Promise<StoredCatalogue> {
     const dishService = scope.resolve<DishService>(DISH_MODULE);
     const choiceService = scope.resolve<ChoicesService>(CHOICES_MODULE);
     const packageService = scope.resolve<PackagesService>(PACKAGES_MODULE);
-    const products = await readProducts(scope, draftId);
+    const products = await readProducts(scope, draftId, onlyIds);
     const isPackage = ({ type }: StoredProduct): boolean =>
         type?.value === PACKAGE_TYPE;
     const packages = products.filter(isPackage);
     const dishes = products.filter((product) => !isPackage(product));
     const dishIds = dishes.map(({ id }) => id);
     const packageIds = packages.map(({ id }) => id);
+    const dishGroups = await choiceService.listDishChoiceGroups({
+        product_id: dishIds,
+    });
+    const groupIds = [...new Set(dishGroups.map(({ group_id }) => group_id))];
+    const choices = await choiceService.listChoices(
+        onlyIds === null ? {} : { group_id: groupIds },
+        { order: { position: 'ASC' } },
+    );
 
     const [
         categories,
-        choices,
         choiceTermIds,
         details,
         dishChoices,
-        dishGroups,
         groups,
         packageDetails,
         packageItems,
         stars,
         terms,
         vatClasses,
+        versionMoments,
     ] = await Promise.all([
         readCategories(scope),
-        choiceService.listChoices({}, { order: { position: 'ASC' } }),
-        readChoiceTermIds(scope),
+        readChoiceTermIds(
+            scope,
+            choices.map(({ id }) => id),
+        ),
         dishService.listDishDetails({ product_id: dishIds }),
         choiceService.listDishChoices({ product_id: dishIds }),
-        choiceService.listDishChoiceGroups({ product_id: dishIds }),
-        choiceService.listChoiceGroups({}),
+        choiceService.listChoiceGroups({ id: groupIds }),
         packageService.listPackageDetails({ product_id: packageIds }),
         packageService.listPackageItems(
             { package_id: packageIds },
@@ -342,6 +388,7 @@ export async function readStoredCatalogue(
             { order: { position: 'ASC', name: 'ASC' } },
         ),
         readVatClasses(scope, dishIds),
+        readVersionMoments(dishService, [...dishIds, ...packageIds]),
     ]);
 
     const dishVariantIds = dishes.flatMap(
@@ -383,5 +430,6 @@ export async function readStoredCatalogue(
         stock,
         terms,
         vatClasses,
+        versionMoments,
     };
 }

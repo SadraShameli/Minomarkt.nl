@@ -1,6 +1,7 @@
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { OrderState } from '@minomarkt/shared/values/order';
 
-import type { AlertValues } from './alerts.ts';
+import { type AlertValues, SentBackCause } from './alerts.ts';
 import { amountText, dateText, dayText, momentText } from './dutch.ts';
 import {
     BACKUP_PART_NAMES,
@@ -12,6 +13,16 @@ export interface AlertText {
     title: string;
     paragraphs: readonly string[];
 }
+
+export type DueValues = AlertValues<
+    typeof AlertKind.OrderDue | typeof AlertKind.OrderOverdue
+>;
+
+export type PaymentCheckValues = AlertValues<
+    | typeof AlertKind.PaidOnlineAfterAll
+    | typeof AlertKind.PaymentSentBack
+    | typeof AlertKind.PaymentCheck
+>;
 
 export type SetupValues = AlertValues<
     | typeof AlertKind.DishNoVat
@@ -36,6 +47,59 @@ export type TechnicalValues = AlertValues<
     | typeof AlertKind.BackupLate
     | typeof AlertKind.RestoreCheck
 >;
+
+export function dueText({ alert, minutes, number, state }: DueValues): AlertText {
+    if (alert === AlertKind.OrderDue) {
+        return {
+            title: `Maak bestelling #${number} klaar`,
+            paragraphs: [`De klant kan over ${minutes} minuten afhalen.`],
+        };
+    }
+
+    return {
+        title: `Bestelling #${number} is te laat`,
+        paragraphs: [
+            state === OrderState.Ready
+                ? `De bestelling staat klaar, maar de klant is ${minutes} minuten te laat.`
+                : `De bestelling is nog niet klaar. Het afhaalmoment is ${minutes} minuten voorbij.`,
+        ],
+    };
+}
+
+export function paymentCheckText(values: PaymentCheckValues): AlertText {
+    switch (values.alert) {
+        case AlertKind.PaidOnlineAfterAll:
+            return {
+                title: `Bestelling #${values.number} is online betaald`,
+                paragraphs: [
+                    `Bestelling #${values.number} zou contant worden betaald, maar de klant heeft ${amountText(values.amountCents)} online betaald.`,
+                    'Laat de klant niet nog een keer betalen, ook niet als er contant op de bon staat.',
+                ],
+            };
+        case AlertKind.PaymentSentBack:
+            return {
+                title: `Betaling van bestelling #${values.number} teruggestuurd`,
+                paragraphs: [
+                    `${amountText(values.amountCents)} is vanzelf terugbetaald, omdat ${
+                        values.cause === SentBackCause.PaidTwice
+                            ? 'de bestelling al was betaald'
+                            : 'de bestelling was geannuleerd'
+                    }.`,
+                    'De klant krijgt hierover bericht. Je hoeft niets te doen.',
+                ],
+            };
+        case AlertKind.PaymentCheck:
+            return {
+                title: `Controleer de betaling van bestelling #${values.number}`,
+                paragraphs: [
+                    values.received
+                        ? `Er kwam een betaling binnen voor bestelling #${values.number} die niet vanzelf past. Verwacht: ${amountText(values.expectedCents)}. Ontvangen: ${amountText(values.received.amountCents, values.received.currency)}.`
+                        : `Mollie geeft geen antwoord over de betaling van ${amountText(values.expectedCents)} voor bestelling #${values.number}.`,
+                    'Controleer de betaling bij Mollie.',
+                ],
+            };
+    }
+}
 
 export function setupText(values: SetupValues): AlertText {
     switch (values.alert) {

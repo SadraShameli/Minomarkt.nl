@@ -7,9 +7,8 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
-import { Paragraph, TextLink } from '../../layout/blocks.tsx';
+import { RefundReceipt } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { onSite, LinkAddress } from '../../lib/addresses.ts';
 import { amountText } from '../../lib/dutch.ts';
 import { withShopName } from '../../lib/subject.ts';
 import { always } from '../../lib/useful.ts';
@@ -24,11 +23,10 @@ export const orderPartRefunded = defineMessage({
     values: OrderValues.extend({
         amountCents: Cents,
         changed: z.boolean(),
-        receiptAddress: LinkAddress.nullable(),
     }),
     subject: ({ order }, shop) =>
         withShopName(`Bestelling #${order.number} gedeeltelijk terugbetaald`, shop),
-    body: ({ amountCents, changed, order, receiptAddress }, shop) => (
+    body: ({ amountCents, changed, order }, shop) => (
         <CustomerOrderMail
             order={order}
             shop={shop}
@@ -39,13 +37,7 @@ export const orderPartRefunded = defineMessage({
             }
             title="Je krijgt een deel terug"
         >
-            {receiptAddress && (
-                <Paragraph>
-                    <TextLink href={onSite(receiptAddress, shop)}>
-                        Bekijk de bon van je terugbetaling
-                    </TextLink>
-                </Paragraph>
-            )}
+            <RefundReceipt address={order.address} shop={shop} />
         </CustomerOrderMail>
     ),
     isStillUseful: always,

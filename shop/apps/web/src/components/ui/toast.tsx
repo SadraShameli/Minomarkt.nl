@@ -21,7 +21,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
       data-slot="toast-viewport"
       aria-label="Meldingen"
       className={cn(
-        "pointer-events-none fixed top-auto block left-auto z-50 m-0 w-[min(25rem,100vw-32px)] scroll-pb-[calc(16px+env(safe-area-inset-bottom,0px))] overflow-visible border-0 bg-transparent p-0 text-primary-950 outline-none right-4 bottom-(--toast-floor) desktop:right-6 desktop:w-[min(25rem,100vw-48px)] desktop:scroll-pb-[calc(24px+env(safe-area-inset-bottom,0px))] print:hidden",
+        "pointer-events-none fixed top-auto block left-auto z-50 m-0 w-[min(25rem,100vw-32px)] scroll-pb-[calc(16px+env(safe-area-inset-bottom,0px))] overflow-visible border-0 bg-transparent p-0 text-primary-950 outline-none right-4 bottom-(--messages-floor) desktop:right-6 desktop:w-[min(25rem,100vw-48px)] desktop:scroll-pb-[calc(24px+env(safe-area-inset-bottom,0px))] print:hidden",
         className
       )}
       {...props}

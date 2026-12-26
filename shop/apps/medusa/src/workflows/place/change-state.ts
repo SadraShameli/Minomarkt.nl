@@ -71,6 +71,7 @@ export async function readStateOfNow(
         state,
         person: member?.name ?? null,
         at: change?.changed_at.toISOString() ?? null,
+        start: null,
     };
 }
 
@@ -104,7 +105,7 @@ async function undoChange(
     );
 }
 
-async function readAllowedStep(
+export async function readAllowedStep(
     scope: MedusaContainer,
     { kind, orderId, seenState, to }: AskedChange,
 ) {

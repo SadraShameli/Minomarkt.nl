@@ -49,6 +49,7 @@ import {
 } from '../../messages/message-overview.ts';
 import { SubjectType, subjectText } from '../../messages/person-message.ts';
 import { AlertPlace } from '../../messages/raise-alert.ts';
+import { AddressNotes } from '../../orders/read/collector.ts';
 import { readCustomerOf } from '../../orders/read-order-points.ts';
 import { choicesOf } from './order-lines.ts';
 import { type MoneyRows, readMoneyRows } from './order-money.ts';
@@ -80,7 +81,12 @@ const rowsOf = <Row extends z.ZodType>(row: Row) =>
 export const MedusaOrder = z.object({
     email: text,
     shipping_address: z
-        .object({ first_name: text, last_name: text, phone: text })
+        .object({
+            first_name: text,
+            last_name: text,
+            metadata: AddressNotes,
+            phone: text,
+        })
         .nullish(),
     items: rowsOf(
         z.object({
@@ -167,6 +173,7 @@ async function readMedusaOrder(
                 'email',
                 'shipping_address.first_name',
                 'shipping_address.last_name',
+                'shipping_address.metadata',
                 'shipping_address.phone',
                 'items.*',
                 'items.adjustments.*',
@@ -236,6 +243,16 @@ async function readCoupons(
     }));
 }
 
+export function bookingOfNow(
+    newestFirst: readonly BookingRow[],
+): BookingRow | null {
+    return (
+        newestFirst.find(({ state }) => state === BookingState.Active) ??
+        newestFirst[0] ??
+        null
+    );
+}
+
 async function readBooking(
     scope: MedusaContainer,
     orderId: string,
@@ -246,11 +263,7 @@ async function readBooking(
             { order_id: orderId },
             { order: { created_at: 'DESC', id: 'DESC' } },
         );
-    return (
-        bookings.find(({ state }) => state === BookingState.Active) ??
-        bookings[0] ??
-        null
-    );
+    return bookingOfNow(bookings);
 }
 
 async function readAlerts(
@@ -351,15 +364,12 @@ export async function readOrderFacts(
     const ofOrder = { order_id: orderId };
     const inOrder = { order: { created_at: 'ASC', id: 'ASC' } } as const;
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const [order, moneyRows, customerId] = await Promise.all([
+    const [order, moneyOf, customerId] = await Promise.all([
         readMedusaOrder(scope, orderId),
-        readMoneyRows(scope, [record]),
+        readMoneyRows(scope, [orderId]),
         readCustomerOf(scope, orderId),
     ]);
-    const money = moneyRows.get(orderId);
-    if (!money) {
-        throw new Error(`The money of order ${orderId} was not read.`);
-    }
+    const money = moneyOf(orderId);
     const [
         alerts,
         allergens,

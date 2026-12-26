@@ -1,0 +1,132 @@
+import type {
+    SerializedTableCellNode,
+    SerializedTableNode,
+    SerializedTableRowNode,
+} from '@payloadcms/richtext-lexical';
+import {
+    type JSXConverterArgs,
+    type JSXConverters,
+    RichText,
+} from '@payloadcms/richtext-lexical/react';
+import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
+import type { ReactNode } from 'react';
+import * as z from 'zod';
+
+import { Photo } from '~/components/photo/photo';
+import { cn } from '~/lib/utils';
+import type { TextView } from '~/server/content';
+
+import { PhotoValue } from './block-values';
+import { isFilled } from './is-filled';
+
+export const TEXT_PHOTO_SIZES = '(max-width: 50em) 92vw, 800px';
+
+const UploadNode = z.object({ value: PhotoValue });
+
+type ShowBlock = (node: unknown) => ReactNode;
+
+function isHeaderRow({ children }: SerializedTableRowNode): boolean {
+    return (
+        children.length > 0 &&
+        children.every((cell) =>
+            Boolean((cell as SerializedTableCellNode).headerState),
+        )
+    );
+}
+
+function TextPhoto({ node }: { readonly node: unknown }) {
+    const { value } = UploadNode.parse(node);
+
+    return value && <Photo photo={value} sizes={TEXT_PHOTO_SIZES} />;
+}
+
+function convertTable({
+    node,
+    nodesToJSX,
+}: JSXConverterArgs<SerializedTableNode>) {
+    const rows = node.children as SerializedTableRowNode[];
+    const firstPlainRow = rows.findIndex((row) => !isHeaderRow(row));
+    const headerRows = firstPlainRow === -1 ? 0 : firstPlainRow;
+
+    return (
+        <div className="typeset-scroll" tabIndex={0}>
+            <table>
+                {headerRows > 0 && (
+                    <thead>
+                        {nodesToJSX({ nodes: rows.slice(0, headerRows) })}
+                    </thead>
+                )}
+                <tbody>{nodesToJSX({ nodes: rows.slice(headerRows) })}</tbody>
+            </table>
+        </div>
+    );
+}
+
+function convertCell({
+    node,
+    nodesToJSX,
+    parent,
+}: JSXConverterArgs<SerializedTableCellNode>) {
+    const children = nodesToJSX({ nodes: node.children });
+    const spans = {
+        colSpan: node.colSpan ?? 1,
+        rowSpan: node.rowSpan ?? 1,
+    };
+
+    return node.headerState ? (
+        <th
+            scope={
+                isHeaderRow(parent as unknown as SerializedTableRowNode)
+                    ? 'col'
+                    : 'row'
+            }
+            {...spans}
+        >
+            {children}
+        </th>
+    ) : (
+        <td {...spans}>{children}</td>
+    );
+}
+
+function convertersFor(
+    defaults: JSXConverters,
+    showBlock: ShowBlock | undefined,
+): JSXConverters {
+    return {
+        ...defaults,
+        table: convertTable,
+        tablecell: convertCell,
+        tablerow: ({
+            node,
+            nodesToJSX,
+        }: JSXConverterArgs<SerializedTableRowNode>) => (
+            <tr>{nodesToJSX({ nodes: node.children })}</tr>
+        ),
+        upload: ({ node }: JSXConverterArgs) => <TextPhoto node={node} />,
+        ...(showBlock && {
+            unknown: ({ node }: JSXConverterArgs) =>
+                node.type === 'block' ? showBlock(node) : null,
+        }),
+    };
+}
+
+export interface SiteTextProps {
+    readonly className?: string;
+    readonly showBlock?: ShowBlock;
+    readonly text: TextView | null;
+}
+
+export function SiteText({ className, showBlock, text }: SiteTextProps) {
+    return (
+        isFilled(text) && (
+            <RichText
+                className={cn('typeset-site [&_strong]:font-bold', className)}
+                converters={({ defaultConverters }) =>
+                    convertersFor(defaultConverters, showBlock)
+                }
+                data={text as unknown as SerializedEditorState}
+            />
+        )
+    );
+}

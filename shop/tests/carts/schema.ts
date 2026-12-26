@@ -183,7 +183,7 @@ const Basket = z.object(basket);
 export type Basket = z.infer<typeof Basket>;
 
 const head = {
-    number: z.int().min(1).max(112),
+    number: z.int().min(1).max(115),
     proves: z.string().min(1),
     steps: z.array(z.string().min(1)).min(1),
 };
@@ -249,6 +249,7 @@ const ExampleChange = z.object({
     kind: z.literal(ExampleKind.Change),
     onlyNew: z.literal(true),
     order: z.int().positive(),
+    after: z.array(z.int().positive()).default([]),
     items: z.array(ExampleItem),
     expected: z.object({
         amounts: ExpectedAmounts,

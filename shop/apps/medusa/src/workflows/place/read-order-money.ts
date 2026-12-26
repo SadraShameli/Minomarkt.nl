@@ -2,6 +2,7 @@ import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import {
     OrderState,
     PaymentOutcome,
+    RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
 
@@ -67,6 +68,7 @@ export interface OrderMoney {
     readonly onTheWayCents: number;
     readonly leftToRefundCents: number;
     readonly openCents: number;
+    readonly owedDifferenceCents: number;
     readonly paymentsNewestFirst: readonly PaymentMoney[];
 }
 
@@ -178,6 +180,15 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
         (payment) => payment.chargedBackCents,
     );
     const backCents = refundedCents + chargedBackCents;
+    const openCents = owedByLedger(facts) - paidCents + backCents;
+    const differenceOnTheWay = sumOf(
+        facts.refunds.filter(
+            ({ purpose, state }) =>
+                purpose === RefundPurpose.Difference &&
+                ON_THE_WAY_STATES.includes(state),
+        ),
+        (row) => row.amount_cents,
+    );
     return {
         paidCents,
         refundedCents,
@@ -185,7 +196,8 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
         backCents,
         onTheWayCents: sumOf(payments, (payment) => payment.onTheWayCents),
         leftToRefundCents: sumOf(payments, (payment) => payment.leftCents),
-        openCents: owedByLedger(facts) - paidCents + backCents,
+        openCents,
+        owedDifferenceCents: Math.max(0, -openCents - differenceOnTheWay),
         paymentsNewestFirst: payments,
     };
 }

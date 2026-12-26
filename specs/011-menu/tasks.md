@@ -96,21 +96,21 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: One frame for dish and package: Drawer below 801 px, Dialog from 801 px. Name gets the focus, back button closes, focus returns to the opener or the nearest one, the foot with amount and total stays above the keyboard, the page behind does not move and keeps its scrollbar. Soft waiting shapes until the content is there.
   - **Done when**: It opens and closes as in story 1, scenario 9, also with a zoomed page and with reduced motion.
 
-- [ ] **P11-T013** [P] Dish window
+- [x] **P11-T013** [P] Dish window
   - **Files**: `shop/apps/web/src/features/dish/dish-window.tsx`, `shop/apps/web/src/features/dish/dish-form.tsx`
   - **Lines**: FR-001, FR-002, FR-003, FR-004
   - **Waits for**: P11-T006, P11-T007, P11-T011, P11-T012
   - **Does**: Photo, name, notices, labels, text, ingredients ("Ingrediënten: ...", left out when the text already is that list), allergens, price details, "Bekijk volledige details" (not on its own page), groups, amount 1 to 99 and "Bestellen" with the total. Opens with a given size, or filled for a change with "Opslaan". Calls `OrderActions`. Loads early when the pointer rests on a button, not with data saving on.
   - **Done when**: A refusal leaves the window open with every choice, and pressing twice adds once.
 
-- [ ] **P11-T014** [P] Package window
+- [x] **P11-T014** [P] Package window
   - **Files**: `shop/apps/web/src/features/dish/package-window.tsx`, `shop/apps/web/src/features/dish/package-steps.tsx`, `shop/apps/web/src/features/dish/package-steps.test.ts`
   - **Lines**: FR-003, FR-004
   - **Waits for**: P11-T011, P11-T012
   - **Does**: Steps with photo, "2× Kapsalon", chosen answers and a check when done; "Kies per gerecht je opties.", "Zit er ook bij:" for dishes without choices; back, "Volgende", "Bestellen" or "Opslaan"; amount of packages within the limits. Jumping stops at the first step that is not finished. A second press on the spot of "Volgende" does nothing for half a second (`press-guard.ts` of P05-T004), so a double tap never skips a dish.
   - **Done when**: Story 5 can be followed in the code, and the total follows the rule in plan.md.
 
-- [ ] **P11-T015** Doors of the features
+- [x] **P11-T015** Doors of the features
   - **Files**: `shop/apps/web/src/features/menu/index.ts`, `shop/apps/web/src/features/dish/index.ts`, `shop/apps/web/src/features/menu/order-button.tsx`
   - **Lines**: FR-001, FR-004
   - **Waits for**: P11-T004 to P11-T014, P05-T010
@@ -119,14 +119,14 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
 
 ## Group B: Order page and lists
 
-- [ ] **P11-T016** [P] Address of a selection
+- [x] **P11-T016** [P] Address of a selection
   - **Files**: `shop/apps/web/src/features/menu/catalogue/selection.ts`, `shop/apps/web/src/features/menu/catalogue/selection.test.ts`
   - **Lines**: FR-001
   - **Waits for**: P11-T015
   - **Does**: nuqs parsers for `_product_search`, `_product_category`, `_product_ingredients`, `_product_allergens`, `_product_labels` and `_paged`, the same names as today, with values split by a comma and also as a list (`[]`). Turns a selection into its one right address: one category goes to its own page. Unknown values fall away, former names of categories are understood, a page number too high becomes the last.
   - **Done when**: The tests hold today's addresses with their expected selection and address.
 
-- [ ] **P11-T017** [P] Filtering, counting and ordering
+- [x] **P11-T017** [P] Filtering, counting and ordering
   - **Files**: `shop/apps/web/src/features/menu/catalogue/filter-dishes.ts`, `shop/apps/web/src/features/menu/catalogue/filter-dishes.test.ts`, `shop/apps/web/src/features/menu/catalogue/category-rows.ts`
   - **Lines**: FR-001, Product overview
   - **Waits for**: P11-T015

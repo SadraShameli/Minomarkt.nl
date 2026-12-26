@@ -7,7 +7,7 @@ import { add, type Duration } from 'date-fns';
 
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { OutsideCopy } from '../modules/system/models/outside-copy.ts';
-import type { SystemService } from '../modules/system/service.ts';
+import { CopyClaim, type SystemService } from '../modules/system/service.ts';
 import { describeError } from './describe-error.ts';
 
 export type OutsideCopyRow = InferTypeOf<typeof OutsideCopy>;
@@ -58,7 +58,7 @@ function systemOf(scope: MedusaContainer): SystemService {
     return scope.resolve<SystemService>(SYSTEM_MODULE);
 }
 
-export async function readOutsideCopy(
+async function findRow(
     scope: MedusaContainer,
     { service, subject }: OutsideSubject,
 ): Promise<OutsideCopyRow | null> {
@@ -67,6 +67,22 @@ export async function readOutsideCopy(
         { take: 1 },
     );
     return row ?? null;
+}
+
+function isEmpty({
+    error,
+    next_attempt_at,
+    sent_at,
+}: OutsideCopyRow): boolean {
+    return error === null && next_attempt_at === null && sent_at === null;
+}
+
+export async function readOutsideCopy(
+    scope: MedusaContainer,
+    copy: OutsideSubject,
+): Promise<OutsideCopyRow | null> {
+    const row = await findRow(scope, copy);
+    return row === null || isEmpty(row) ? null : row;
 }
 
 export async function isSent(
@@ -119,7 +135,7 @@ export async function noteSent(
         ...copy
     }: OutsideSubject & SentCopy,
 ): Promise<void> {
-    await saveRow(scope, copy, await readOutsideCopy(scope, copy), {
+    await saveRow(scope, copy, await findRow(scope, copy), {
         fingerprint,
         sent_at: sentAt,
         attempts: 0,
@@ -140,7 +156,7 @@ export async function noteFailed(
     error: unknown,
 ): Promise<typeof SendResult.Waiting | typeof SendResult.Closed> {
     const copy = { service: sender.service, subject };
-    const row = await readOutsideCopy(scope, copy);
+    const row = await findRow(scope, copy);
     const now = new Date();
     const wasClosed =
         row !== null && row.error !== null && row.next_attempt_at === null;
@@ -167,7 +183,7 @@ async function closeWaiting(
     scope: MedusaContainer,
     copy: OutsideSubject,
 ): Promise<void> {
-    const row = await readOutsideCopy(scope, copy);
+    const row = await findRow(scope, copy);
     const isDue =
         row !== null &&
         row.next_attempt_at !== null &&
@@ -182,7 +198,7 @@ async function closeWaiting(
     }
 }
 
-export async function sendOutsideCopy(
+async function sendClaimed(
     scope: MedusaContainer,
     sender: OutsideSender,
     subject: string,
@@ -205,4 +221,33 @@ export async function sendOutsideCopy(
         ? noteSent(scope, { ...copy, ...sent })
         : closeWaiting(scope, copy));
     return SendResult.Done;
+}
+
+export async function sendOutsideCopy(
+    scope: MedusaContainer,
+    sender: OutsideSender,
+    subject: string,
+): Promise<SendResult> {
+    const system = systemOf(scope);
+    const copy = { service: sender.service, subject };
+    const claim = await system.claimOutsideCopy(copy);
+    if (claim === CopyClaim.Busy) {
+        return SendResult.Waiting;
+    }
+    const removesEmpty = claim === CopyClaim.New;
+    let result: SendResult;
+    do {
+        try {
+            result = await sendClaimed(scope, sender, subject);
+        } catch (error) {
+            await system.releaseOutsideCopy(copy, {
+                mayGoOn: false,
+                removesEmpty,
+            });
+            throw error;
+        }
+    } while (
+        await system.releaseOutsideCopy(copy, { mayGoOn: true, removesEmpty })
+    );
+    return result;
 }

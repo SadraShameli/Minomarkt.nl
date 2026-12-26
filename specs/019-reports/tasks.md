@@ -6,26 +6,26 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Base
 
-- [ ] **P19-T001** Periods: Dutch days, closed week and month, period before, same period last year, same time of day, who may see which period
+- [x] **P19-T001** Periods: Dutch days, closed week and month, period before, same period last year, same time of day, who may see which period
   - Files: `shop/apps/medusa/src/workflows/reports/read/period.ts`, `shop/apps/medusa/src/workflows/reports/read/period.test.ts`
   - Lines: FR-045; Staff: comparison with earlier periods; See sales over a chosen period
   - Waits for: P02-T001 to T011; P03-T005
   - Done when: Right around midnight, both clock changes, the turn of the year and 29 February; staff get only today
 
-- [ ] **P19-T002** [P] Facts per order: pickup day, placed, state, origin, way of paying, notes
+- [x] **P19-T002** [P] Facts per order: pickup day, placed, state, origin, way of paying, notes
   - Files: `shop/apps/medusa/src/workflows/reports/read/order-facts.ts`, `shop/apps/medusa/src/workflows/reports/read/order-facts.test.ts`
   - Lines: FR-044
   - Waits for: P02-T001 to T011; P03-T005; P19-T001
   - Done when: A cancelled order still has its last pickup day; an order without a time is counted apart
 
-- [ ] **P19-T003** [P] Money per order and per period from the ledger; money received; open amount
+- [x] **P19-T003** [P] Money per order and per period from the ledger; money received; open amount
   - Files: `shop/apps/medusa/src/workflows/reports/read/money-facts.ts`, `shop/apps/medusa/src/workflows/reports/read/money-facts.test.ts`
   - Lines: FR-052; Staff: cash received and still due
   - Waits for: P02-T001 to T011, T038, T046; P03-T005; P19-T001
   - Holds: pairs a `reversed` with the `sale` that follows on it; money through `readOrderMoney`
   - Done when: An order paid online with a difference paid at pickup is right in both ways of paying; a failed refund is taken off again; an order that moved over a tax day, one picked up after "not picked up", and one whose pickup was put back each count once
 
-- [ ] **P19-T004** [P] Helpers that build a `ReportView`, with the line that names the date and what is in it
+- [x] **P19-T004** [P] Helpers that build a `ReportView`, with the line that names the date and what is in it
   - Files: `shop/apps/medusa/src/workflows/reports/read/view.ts`, `shop/apps/medusa/src/workflows/reports/read/view.test.ts`
   - Lines: FR-045
   - Waits for: P02-T001 to T011; P03-T005
@@ -33,19 +33,19 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Staff and daily reports
 
-- [ ] **P19-T005** Staff figures: value, orders, average, paid, refunded, still due, dishes, hours, days, origin, way of paying, outcome, notes, cash
+- [x] **P19-T005** Staff figures: value, orders, average, paid, refunded, still due, dishes, hours, days, origin, way of paying, outcome, notes, cash
   - Files: `shop/apps/medusa/src/workflows/reports/read/staff-figures.ts`, `shop/apps/medusa/src/workflows/reports/read/staff-figures.test.ts`
   - Lines: Staff: sales; Staff: orders; Staff: best-selling dishes; Staff: busiest hours; Staff: figures per day; Staff: order source; Staff: payment method; Staff: outcome; Staff: cash received and still due
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004
   - Done when: Each figure of the spec's table has a test with an invented day that holds every order state
 
-- [ ] **P19-T006** [P] Comparison lines for today, evening, 7 and 30 days, own period
+- [x] **P19-T006** [P] Comparison lines for today, evening, 7 and 30 days, own period
   - Files: `shop/apps/medusa/src/workflows/reports/read/compare.ts`, `shop/apps/medusa/src/workflows/reports/read/compare.test.ts`
   - Lines: Staff: comparison with earlier periods
   - Waits for: P02-T001 to T011; P03-T005; P19-T005
   - Done when: No percentage when the earlier amount is zero; today is compared at the same time of day
 
-- [ ] **P19-T007** [P] Morning report and evening report
+- [x] **P19-T007** [P] Morning report and evening report
   - Files: `shop/apps/medusa/src/workflows/reports/read/morning.ts`, `shop/apps/medusa/src/workflows/reports/read/evening.ts`, `shop/apps/medusa/src/workflows/reports/read/daily.test.ts`
   - Lines: FR-044; Morning report; Evening report
   - Waits for: P02-T001 to T011; P03-T005; P19-T005, T006
@@ -85,32 +85,32 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Reports on request
 
-- [ ] **P19-T013** [P] Points report with what expires in 30 days
+- [x] **P19-T013** [P] Points report with what expires in 30 days
   - Files: `shop/apps/medusa/src/workflows/reports/read/points.ts`, `shop/apps/medusa/src/workflows/reports/read/points.test.ts`
   - Lines: On request: points
   - Waits for: P02-T001 to T011; P03-T005; P19-T004
   - Done when: The sum of the balances equals the sum of the final entries; held and pending points are not in it
 
-- [ ] **P19-T014** [P] Deposits report
+- [x] **P19-T014** [P] Deposits report
   - Files: `shop/apps/medusa/src/workflows/reports/read/deposits.ts`, `shop/apps/medusa/src/workflows/reports/read/deposits.test.ts`
   - Lines: On request: deposits
   - Waits for: P02-T001 to T011; P03-T005; P19-T003, T004
   - Holds: per dish price, deposit, price without deposit and number of choice groups; dishes without a deposit in the chosen category, with their number
   - Done when: With the deposit switched off it still lists the dishes and says that it is off; a dish without a price has no amount without deposit
 
-- [ ] **P19-T015** [P] Preorders report
+- [x] **P19-T015** [P] Preorders report
   - Files: `shop/apps/medusa/src/workflows/reports/read/preorders.ts`, `shop/apps/medusa/src/workflows/reports/read/preorders.test.ts`
   - Lines: On request: preorders
   - Waits for: P02-T001 to T011; P03-T005; P19-T002, T004
   - Done when: Refunded pieces are taken off; picked up orders are ordered but not "still to prepare"
 
-- [ ] **P19-T016** [P] Reviews report
+- [x] **P19-T016** [P] Reviews report
   - Files: `shop/apps/medusa/src/workflows/reports/read/reviews.ts`, `shop/apps/medusa/src/workflows/reports/read/reviews.test.ts`
   - Lines: On request: reviews
   - Waits for: P02-T001 to T011; P03-T005; P19-T004
   - Done when: Every reason for skipping has its Dutch name; it uses the same rule as the sending of P20
 
-- [ ] **P19-T031** [P] Search words: most searched, and without a result
+- [x] **P19-T031** [P] Search words: most searched, and without a result
   - Files: `shop/apps/medusa/src/workflows/reports/read/search-words.ts`, `shop/apps/medusa/src/workflows/reports/read/search-words.test.ts`
   - Lines: On request: Zoekwoorden
   - Waits for: P02-T001 to T011; P03-T005; P19-T001, T004

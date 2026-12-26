@@ -1,0 +1,67 @@
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { receiptPage } from '../../src/layout/render.tsx';
+import { compileStyles } from '../../src/styles/compile.ts';
+import { STYLESHEETS } from '../../src/styles/stylesheets.ts';
+import { inventOrder, inventReceipt, SOUP } from '../samples.ts';
+
+let folder: string;
+
+beforeAll(async () => {
+    folder = await mkdtemp(join(tmpdir(), 'receipt-styles-'));
+    await compileStyles(pathToFileURL(`${folder}/`));
+});
+
+afterAll(() => rm(folder, { force: true, recursive: true }));
+
+function classesOf(paper: PaperLayout): Set<string> {
+    const receipt = inventReceipt(inventOrder([SOUP], { note: 'Zonder ui' }));
+    const pages = Object.values(DocumentKind).map((kind) =>
+        receiptPage({ ...receipt, kind }, paper),
+    );
+    return new Set(
+        pages.flatMap((page) =>
+            [...page.matchAll(/class="([^"]+)"/g)].flatMap(([, names = '']) =>
+                names.split(' '),
+            ),
+        ),
+    );
+}
+
+function asSelector(name: string): string {
+    return `.${name.replaceAll(/[^\w-]/g, String.raw`\$&`)}`;
+}
+
+describe('the compiled stylesheets', () => {
+    it('are one per paper', async () => {
+        expect((await readdir(folder)).toSorted()).toEqual(
+            Object.values(STYLESHEETS).toSorted(),
+        );
+    });
+
+    it.each(Object.values(PaperLayout))(
+        'of %s start with the page and ask for nothing',
+        async (paper) => {
+            const css = await readFile(join(folder, STYLESHEETS[paper]), 'utf8');
+            expect(css).toMatch(/^@page\s*\{/);
+            expect(css).not.toMatch(/@import|url\(|@font-face/);
+        },
+    );
+
+    it.each(Object.values(PaperLayout))(
+        'of %s know every class of the layout',
+        async (paper) => {
+            const css = await readFile(join(folder, STYLESHEETS[paper]), 'utf8');
+            const missing = [...classesOf(paper)].filter(
+                (name) => !css.includes(asSelector(name)),
+            );
+            expect(missing).toEqual([]);
+        },
+    );
+});

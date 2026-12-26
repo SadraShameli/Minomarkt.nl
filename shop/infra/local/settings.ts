@@ -30,6 +30,7 @@ function addressesOf(
         RENDER_URL: `http://127.0.0.1:${ports.RENDER_PORT}`,
         SITE_ADDRESS: `https://localhost:${ports.GATEWAY_SITE_PORT}`,
         SITE_URL: `http://127.0.0.1:${ports.SITE_PORT}`,
+        TELEGRAM_API_ROOT: `http://localhost:${ports.TELEGRAM_PORT}`,
     };
 }
 
@@ -44,6 +45,7 @@ function keysOf(kept: Readonly<Record<string, string>>) {
             KEY_BYTES,
         ),
         SITE_KEY: made('SITE_KEY', KEY_BYTES),
+        SHOP_CHECK_KEY: made('SHOP_CHECK_KEY', KEY_BYTES),
         SETTINGS_KEY: made('SETTINGS_KEY', KEY_BYTES),
         PERSON_KEY: made('PERSON_KEY', KEY_BYTES),
         JWT_SECRET: made('JWT_SECRET', KEY_BYTES),
@@ -99,6 +101,7 @@ function portTexts(ports: Ports): Readonly<Record<PortName, string>> {
         GATEWAY_SITE_PORT: String(ports.GATEWAY_SITE_PORT),
         GATEWAY_DASHBOARD_PORT: String(ports.GATEWAY_DASHBOARD_PORT),
         MOLLIE_PORT: String(ports.MOLLIE_PORT),
+        TELEGRAM_PORT: String(ports.TELEGRAM_PORT),
     };
 }
 

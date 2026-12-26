@@ -8,7 +8,6 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { personKeys } from '../../../../lib/person-key.ts';
-import { requireCustomer } from '../../../../modules/people/access/require-customer.ts';
 import {
     sendReview,
     type SendReviewInput,
@@ -22,12 +21,9 @@ const EmptyTrap = z.object({ trap: z.literal('').optional() });
 
 const RECEIVED = { received: true } as const;
 
-async function readReview(request: VisitorRequest): Promise<SendReviewInput> {
-    if (request.auth_context?.actor_id) {
-        const { customerId } = await requireCustomer(
-            request.scope,
-            request.auth_context,
-        );
+function readReview(request: VisitorRequest): SendReviewInput {
+    const customerId = request.auth_context?.actor_id;
+    if (customerId) {
         return {
             actor: { customerId, kind: ActorKind.Customer },
             review: readInput(CustomerReview, request.body),
@@ -53,7 +49,7 @@ export async function POST(
 ): Promise<void> {
     if (EmptyTrap.safeParse(request.body).success) {
         await sendReview(request.scope).run({
-            input: await readReview(request),
+            input: readReview(request),
         });
     }
     response.status(201).json(RECEIVED);

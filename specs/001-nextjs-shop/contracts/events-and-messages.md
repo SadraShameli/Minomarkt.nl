@@ -15,7 +15,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | `shop.mollie.message` | Mollie's address, after saving (P02) | `handle-message` (P02) |
 | `shop.dish.changed` | One subscriber for product, choice, package, availability, price, stock (P10) | Site refresh (P06), both search lists (P15), Merchant Center (P27), stock alerts (P20), checks of the dish (P10) |
 | `shop.address.changed` | `save-term`, `join-terms` (P10); holds kind, id, old and new address | Redirect (P25) |
-| `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields | Site refresh (P06), new search keys (P15), error reports (P29), dashboard (P04) |
+| `shop.settings.changed` | `save-settings`, `restore-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields. Closing, reopening and other hours of a day give the group `hours` with the field `otherDays` | Site refresh (P06), new search keys (P15), error reports (P29), dashboard (P04) |
 | `shop.request.received` | `take-request` (P22) | Dashboard (P04). The alert and the mail are queued by the workflow itself |
 | `shop.review.received` | `send-review` (P11) | Alert `review_new` (P21), dashboard (P04) |
 | `shop.privacy.confirmed` | `confirm-privacy` (P14) | `export-person` or `erase-person` (P21) |
@@ -88,8 +88,8 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | Sender | Lettermint for all shop mail, with its own key against double sending; answers go to the shop's mailbox. Bird for SMS, called directly. Brevo only for the newsletter |
 | Trying again | After 1, 5, 30 and 120 minutes and 12 hours. Then it shows under "Status" and gives one alert. **An SMS without an answer is not tried again after 3 hours**, because Bird keeps a key that long. An SMS that fails gives the alert "call the customer" at once |
 | Not useful any more | A message about a state the order has left is not sent (`order_ready` after pickup, `order_reminder` after the time). Its row becomes `not_needed` |
-| Values | Stored encrypted on the row until it is sent, then emptied. A sign-in link cannot be made again from its hash |
-| Refused addresses | Lettermint's messages about addresses that do not exist or complaints fill `blocked_address` |
+| Values | Stored encrypted on the row until it is sent, then emptied. A sign-in link cannot be made again from its hash. Two exceptions: a message that failed keeps them until the 90 days are over, so it can be tried again, and a mail that has an SMS for people without an address keeps the values of that SMS for one hour, because Lettermint may still report that it skipped the address |
+| Refused addresses | Lettermint's messages about addresses that do not exist or complaints fill `blocked_address`. The number of each report is kept in `job_run` with the job `mail-events`, so a report that comes twice counts once |
 | Mails WordPress and plugins sent | The ones that are about WordPress itself (updates, app, reports) end with WordPress. Every other one is built. Which were on was read from the live shop on 26 December 2026 and stands in [inventory.md](../inventory.md), "Live values"; each starts as it is today |
 
 ### Every message
@@ -103,7 +103,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `payment_returned` | Customer | Refund | P02 |
 | `order_details` | Customer | Change, or `again` | P02, P20 |
 | `order_reminder` | Customer | `first` or move | P20 |
-| `order_refunded`, `order_part_refunded` | Customer | Refund | P20 |
+| `order_refunded`, `order_part_refunded` | Customer | Refund: the first `refund_record` of the action. All records of one refund have the same `requested_at`, so a refund over two payments gives one mail. It goes out when no record of the action is open any more, and links to the private order page, where the refund receipt appears as soon as it is made | P20 |
 | `order_note` | Customer | Note | P20 |
 | `review_request` | Customer | None. Each link to a dish carries the order's `access_key`, the key of the private page, so `POST /reviews` can mark the review as a real buyer's | P20 |
 | `receipt`, `receipt_refunded`, `receipt_part_refunded` | Customer | Document | P18 |

@@ -2,17 +2,19 @@ import { conversations } from '@grammyjs/conversations';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { problemText } from '@minomarkt/emails/chat/problems';
 import { Notice } from '@minomarkt/emails/chat/texts';
-import { Bot, GrammyError, type Middleware, type MiddlewareFn } from 'grammy';
+import { Bot, type Middleware, type MiddlewareFn } from 'grammy';
 
 import { readProblem } from '../lib/problem.ts';
 import { admit, limitWork } from './access.ts';
-import { answerShort, sendPrivately, textScreen } from './answer.ts';
+import { textScreen } from './answer.ts';
 import { type Connection, connectBot } from './connection.ts';
 import type { ShopContext } from './context.ts';
-import { reportFault } from './faults.ts';
+import { answerShort, deliver } from './deliver.ts';
+import { isRefused, reportFault } from './faults.ts';
+import { endOldForm } from './forms/base.ts';
+import { makeWork } from './handlers.ts';
+import { refuseLate } from './late.ts';
 import { formStorage } from './session-store.ts';
-
-const REFUSED = 400;
 
 interface OpenBot {
     readonly bot: Bot<ShopContext>;
@@ -34,10 +36,7 @@ const answerEveryTap: MiddlewareFn<ShopContext> = async (context, next) => {
     try {
         await context.answerCallbackQuery();
     } catch (error) {
-        if (
-            !(error instanceof GrammyError) ||
-            error.error_code !== REFUSED
-        ) {
+        if (!isRefused(error)) {
             throw error;
         }
     }
@@ -51,7 +50,7 @@ const showFaults: MiddlewareFn<ShopContext> = async (context, next) => {
         try {
             if (problem === null) {
                 reportFault(error, context.shop.bot);
-                await sendPrivately(context, textScreen(Notice.Failed));
+                await deliver(context, textScreen(Notice.Failed));
             } else {
                 await answerShort(context, problemText(problem));
             }
@@ -75,7 +74,9 @@ export async function makeBot(
         answerEveryTap,
         admit(scope, id),
         showFaults,
+        refuseLate,
         limitWork,
+        endOldForm,
         conversations({ storage: formStorage<ShopContext>(scope, id) }),
         ...work,
     );
@@ -85,7 +86,6 @@ export async function makeBot(
 export async function openBot(
     scope: MedusaContainer,
     id: string,
-    ...work: readonly Middleware<ShopContext>[]
 ): Promise<Bot<ShopContext> | null> {
     const connection = await connectBot(id);
     if (connection === null) {
@@ -96,7 +96,7 @@ export async function openBot(
     if (open?.token === connection.token) {
         return open.bot;
     }
-    const bot = await makeBot(scope, connection, ...work);
+    const bot = await makeBot(scope, connection, ...(await makeWork()));
     openBots.set(id, { bot, token: connection.token });
     return bot;
 }

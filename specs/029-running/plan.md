@@ -72,7 +72,7 @@ A new server: `make-applications.ts` makes every Dokploy application from one ty
 
 ## Releasing
 
-A merge to `release` that touches `shop/` starts a release, as the owner is used to. Until the switch this is off with the repository variable `SHOP_LIVE`. A tag `shop-release-*` on a commit starts one by hand; that is how the image of the final round goes live unchanged. Merging and tagging are the owner's word (C27).
+A merge to `release` that touches `shop/` starts a release, as the owner is used to. Until the switch this is off with the repository variable `SHOP_LIVE`. A tag `shop-release-*` on a commit starts one by hand; that is how the image of the final round goes live unchanged. A tag `shop-release-first-*` starts the form `first` below. A tag never builds an image: without one, step 1 stops. Merging and tagging are the owner's word (C27).
 
 | Step | What | When it fails |
 | --- | --- | --- |
@@ -92,6 +92,8 @@ A merge to `release` that touches `shop/` starts a release, as the owner is used
 | What it expects | Ordering on, or its text | Ordering off, with the hour of opening, and the mode of the settings: `test` in a rehearsal, `live` on the evening |
 | When a step fails | All four programs get the previous commit | All four programs stop. No visitor has seen them, and the old shop is still there |
 
+**After a way back of the evening.** When the first release was good and the owner still chooses way back 1 or 2 of [switch-plan.md](../001-nextjs-shop/switch-plan.md#way-back), the lead takes `live` out of the note, which is the description of the application `step` in Dokploy. Otherwise the form `first` is refused on the next evening. The guide `running.md` (T026) and `evening.md` of P30 have this as a step.
+
 **Open pages during a release.** A page that somebody opened before a release asks for files of that version. Each image has the commit as Next.js' `deploymentId`: when a page notices another version, it loads itself again at the next step instead of breaking (Next.js' own [setting](https://nextjs.org/docs/app/api-reference/config/next-config-js/deploymentId)). What is typed in the checkout stays, because it is kept in the tab. When a file still cannot be loaded, `showMissingPart` of P05 says so. Today the old files stay for 30 days; that is not needed any more.
 
 Going back means: all four programs get the previous commit, also those that were fine, because they belong together. Tables stay as they are and nothing is migrated, so orders stay. A change that removes a table or field may only be in a release after the one that stopped using it; the list of changes shows that to the lead.
@@ -106,7 +108,7 @@ Two checks look from the second server, so they also work when the shop's server
 
 | Check | Every | Sees |
 | --- | --- | --- |
-| `GET /api/shop-check` with a key in the header | 60 seconds, alert after 2 misses | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk |
+| `GET /api/shop-check` with a key in the header | 60 seconds, alert after 2 misses | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk (80% full), memory of every program (90% of its limit). Dokploy 0.32.0 sends no alert for the last two |
 | One push monitor per job | The job's own time plus one hour; 5 minutes for jobs that run every few minutes | P04's `defineJob` reports every good turn; silence gives the alert |
 | `check-shop.ts` in a browser | 2 minutes, alert after 2 misses | Menu, a dish in the cart, checkout with its form and times. Stops before ordering |
 | Certificates and the staff address | 1 hour, 60 seconds | Expiry, dashboard opens |
@@ -128,6 +130,7 @@ One job at 04:00, one step per kind, at most 500 records at a time. Each step us
 | --- | --- | --- |
 | The rows of "How long data stays" in data-model.md | As there | As there |
 | `message` and Medusa's notifications | 90 days | Receiver and content go; the key stays, so nothing is sent twice |
+| `job_run`, also the rows `mail-events` with the numbers of Lettermint's reports | 90 days | Deleted |
 | Used or expired links, confirmations, sessions of Telegram, `telegram_update` | 7 days | Deleted, except `newsletter` links, which stay as long as their signup |
 | Carts | `ordering.cartDays`, with an account `ordering.cartDaysAccount` | Deleted, unless it became an order |
 | Newsletter signups that were never confirmed | 30 days | Deleted |

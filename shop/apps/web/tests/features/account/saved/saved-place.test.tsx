@@ -1,0 +1,92 @@
+import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
+import { DepositMode } from '@minomarkt/shared/values/order';
+import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { SavedPlace, SavedTiles } from '~/features/account/saved/saved-place';
+
+const { refresh, visitor } = vi.hoisted(() => ({
+    refresh: vi.fn(),
+    visitor: { isSignedIn: true, savedDishIds: [] as string[] },
+}));
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
+vi.mock('~/features/menu', () => ({
+    DishCard: ({ dish }: { readonly dish: DishCard }) => (
+        <button aria-pressed type="button">
+            {dish.id}
+        </button>
+    ),
+    useVisitor: () => visitor,
+}));
+
+const IDS = ['one', 'two', 'three'];
+
+function page(dishIds: readonly string[] = IDS) {
+    return (
+        <SavedPlace dishIds={dishIds} empty={<p>Nog leeg</p>}>
+            <SavedTiles
+                depositMode={DepositMode.Off}
+                dishes={dishIds.map((id) => ({ id }) as DishCard)}
+            />
+        </SavedPlace>
+    );
+}
+
+const tileOf = (id: string) => screen.getByText(id).closest('li');
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+    visitor.isSignedIn = true;
+    visitor.savedDishIds = IDS;
+});
+
+describe('SavedPlace', () => {
+    it('takes a removed dish away, asks a fresh list and moves the focus', () => {
+        const { rerender } = render(page());
+        expect(refresh).not.toHaveBeenCalled();
+        screen.getByText('two').focus();
+
+        visitor.savedDishIds = ['one', 'three'];
+        rerender(page());
+
+        expect(tileOf('two')?.hasAttribute('data-leaving')).toBe(true);
+        expect(document.activeElement).toBe(screen.getByText('three'));
+        expect(refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the dish again after undo', () => {
+        const { rerender } = render(page());
+        visitor.savedDishIds = ['one', 'three'];
+        rerender(page());
+        visitor.savedDishIds = [...IDS];
+        rerender(page());
+
+        expect(tileOf('two')?.hasAttribute('data-leaving')).toBe(false);
+    });
+
+    it('shows the empty state after the last one, and the list after undo', () => {
+        visitor.savedDishIds = ['one'];
+        const { rerender } = render(page(['one']));
+        visitor.savedDishIds = [];
+        rerender(page(['one']));
+        expect(screen.getByText('Nog leeg')).toBeTruthy();
+
+        visitor.savedDishIds = ['one'];
+        rerender(page(['one']));
+        expect(screen.getByText('one')).toBeTruthy();
+    });
+
+    it('takes nothing away while the lists of the visitor are not there', () => {
+        visitor.isSignedIn = false;
+        visitor.savedDishIds = [];
+        const { rerender } = render(page());
+        visitor.isSignedIn = true;
+        visitor.savedDishIds = [...IDS];
+        rerender(page());
+
+        expect(document.querySelector('[data-leaving]')).toBeNull();
+        expect(refresh).not.toHaveBeenCalled();
+    });
+});

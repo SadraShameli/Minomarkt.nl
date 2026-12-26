@@ -60,7 +60,7 @@ export async function findOrderOfCart(
     return data[0]?.order_id ?? null;
 }
 
-async function readPreorderDay(
+export async function readPreorderDay(
     scope: MedusaContainer,
     { lines }: ShopCart,
 ): Promise<Day | null> {

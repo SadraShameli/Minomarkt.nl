@@ -1,0 +1,317 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { generateEntityId } from '@medusajs/framework/utils';
+import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
+import {
+    type OrderedLine,
+    refundAmounts,
+    type RefundPart,
+} from '@minomarkt/money';
+import { momentOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Day } from '@minomarkt/shared/shapes/basics';
+import {
+    type RefundTarget,
+    RefundWhat,
+    type SendRefundInput,
+} from '@minomarkt/shared/shapes/refund';
+import {
+    RefundPurpose,
+    RefundSource,
+    RefundState,
+    RefundWay,
+} from '@minomarkt/shared/values/order';
+
+import { throwProblem } from '../../lib/problem.ts';
+import { refundKey, returnKey } from '../../modules/mollie/schemas.ts';
+import { readLastChange } from '../../modules/orders/history.ts';
+import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+import type { OrdersService } from '../../modules/orders/service.ts';
+import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
+import type { PaymentsService } from '../../modules/payments/service.ts';
+import { readStateOfNow } from '../place/change-state.ts';
+import {
+    type OrderMoney,
+    readOrderMoney,
+} from '../place/read-order-money.ts';
+import { readLines } from '../place/save-line-amounts.ts';
+import {
+    type RefundRow,
+    restoreLines,
+    saveRefundedShares,
+    type SharedColumns,
+    sharesOf,
+} from './refund-shares.ts';
+
+const REFUND_ID = 'refrec';
+const MIDDLE_OF_THE_DAY = '12:00';
+
+interface SavedRecords {
+    readonly refundIds: string[];
+    readonly before: readonly SharedColumns[];
+}
+
+export interface RefundToSave extends SendRefundInput {
+    readonly byHandOn?: Day;
+}
+
+export interface PaymentToReturn {
+    readonly orderId: string;
+    readonly paymentId: string;
+}
+
+function targetOf({ amountCents, lines }: SendRefundInput): RefundTarget {
+    return lines === undefined
+        ? { what: RefundWhat.Amount, amountCents: amountCents ?? 0 }
+        : { what: RefundWhat.Lines, lines };
+}
+
+export function divideRefund(
+    target: RefundTarget,
+    money: OrderMoney,
+    lines: Awaited<ReturnType<typeof readLines>>,
+) {
+    if (
+        target.what === RefundWhat.Amount &&
+        target.amountCents > money.leftToRefundCents
+    ) {
+        throwProblem(ProblemCode.RefundTooMuch, {
+            maximumCents: money.leftToRefundCents,
+        });
+    }
+    try {
+        return refundAmounts({
+            lines,
+            target,
+            owedCents: money.owedDifferenceCents,
+            paymentsNewestFirst: money.paymentsNewestFirst,
+            points: { earned: 0, spent: 0 },
+        });
+    } catch (error) {
+        if (error instanceof RangeError) {
+            return throwProblem(ProblemCode.RefundTooMuch, {
+                maximumCents: money.leftToRefundCents,
+            });
+        }
+        throw error;
+    }
+}
+
+export function stillOwedOf(
+    old: RefundRow,
+    refunds: readonly RefundRow[],
+    lines: readonly OrderedLine[],
+    owedDifferenceCents: number,
+): number {
+    if (old.purpose === RefundPurpose.Difference) {
+        return Math.min(old.amount_cents, owedDifferenceCents);
+    }
+    const paidBackSince = refunds
+        .filter(
+            ({ purpose, requested_at: at, state }) =>
+                purpose === RefundPurpose.Difference &&
+                state !== RefundState.Failed &&
+                old.failed_at !== null &&
+                new Date(at) >= new Date(old.failed_at),
+        )
+        .reduce((sum, { amount_cents: cents }) => sum + cents, 0);
+    const leftOnLines = sharesOf(old).reduce((sum, share) => {
+        const line = lines.find(
+            ({ lineId, part }) =>
+                lineId === share.lineId && part === share.part,
+        );
+        const left = line ? line.netCents - line.refunded.netCents : 0;
+        return sum + Math.min(share.netCents, left);
+    }, 0);
+    return Math.max(
+        0,
+        Math.min(
+            leftOnLines,
+            old.amount_cents - paidBackSince - owedDifferenceCents,
+        ),
+    );
+}
+
+async function checkRetry(
+    scope: MedusaContainer,
+    { orderId, retryOf }: SendRefundInput,
+    amountCents: number,
+    lines: readonly OrderedLine[],
+    { owedDifferenceCents }: OrderMoney,
+): Promise<void> {
+    if (retryOf === undefined) {
+        return;
+    }
+    const refunds = await scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listRefundRecords(
+            { order_id: orderId },
+            { order: { requested_at: 'ASC' } },
+        );
+    const old = refunds.find(({ id }) => id === retryOf);
+    if (!old) {
+        return throwProblem(ProblemCode.NotFound, {});
+    }
+    const isTried = refunds.some(
+        ({ retry_of: tried, state }) =>
+            tried === retryOf && state !== RefundState.Failed,
+    );
+    if (old.state !== RefundState.Failed || isTried) {
+        const last = await readLastChange(
+            scope.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
+        throwProblem(
+            ProblemCode.AlreadyDone,
+            await readStateOfNow(scope, last?.to_state ?? null, last),
+        );
+    }
+    const maximumCents = stillOwedOf(
+        old,
+        refunds,
+        lines,
+        owedDifferenceCents,
+    );
+    if (amountCents > maximumCents) {
+        throwProblem(ProblemCode.RefundTooMuch, { maximumCents });
+    }
+}
+
+function recordOf(
+    input: RefundToSave,
+    { amountCents, lines, paymentId, purpose }: RefundPart,
+    money: OrderMoney,
+    requestedAt: Date,
+) {
+    const id = generateEntityId(undefined, REFUND_ID);
+    const givenAt =
+        input.byHandOn === undefined
+            ? null
+            : momentOf(input.byHandOn, MIDDLE_OF_THE_DAY);
+    const isOnline = money.paymentsNewestFirst.some(
+        (payment) => payment.paymentId === paymentId && payment.isOnline,
+    );
+    return {
+        id,
+        order_id: input.orderId,
+        mollie_payment_id: isOnline ? paymentId : null,
+        cash_payment_id: isOnline ? null : paymentId,
+        purpose,
+        change_id:
+            purpose === RefundPurpose.Difference
+                ? (input.changeId ?? null)
+                : null,
+        retry_of: input.retryOf ?? null,
+        amount_cents: amountCents,
+        way:
+            isOnline && givenAt === null
+                ? RefundWay.Online
+                : RefundWay.ByHand,
+        key: refundKey(id),
+        state: givenAt === null ? RefundState.Requested : RefundState.Done,
+        accepted_at: givenAt,
+        done_at: givenAt,
+        source: input.source,
+        lines: lines as unknown as Record<string, unknown>,
+        reason: input.reason || null,
+        person: input.person?.id ?? null,
+        requested_at: requestedAt,
+    };
+}
+
+export function recordsOf(
+    input: RefundToSave,
+    parts: readonly RefundPart[],
+    money: OrderMoney,
+) {
+    const requestedAt = new Date();
+    return parts.map((part) => recordOf(input, part, money, requestedAt));
+}
+
+async function removeRecords(
+    scope: MedusaContainer,
+    { before, refundIds }: SavedRecords,
+): Promise<void> {
+    await scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .deleteRefundRecords(refundIds);
+    await restoreLines(scope, before);
+}
+
+export const saveRefundRecords = createStep(
+    'save-refund-records',
+    async (input: RefundToSave, { container }) => {
+        const [money, lines] = await Promise.all([
+            readOrderMoney(container, input.orderId),
+            readLines(container, input.orderId),
+        ]);
+        const { amountCents, parts } = divideRefund(
+            targetOf(input),
+            money,
+            lines,
+        );
+        await checkRetry(container, input, amountCents, lines, money);
+        const records = recordsOf(input, parts, money);
+        const refundIds = records.map(({ id }) => id);
+        await container
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .createRefundRecords(records);
+        try {
+            const before = await saveRefundedShares(container, input.orderId);
+            const saved: SavedRecords = { refundIds, before };
+            return new StepResponse(refundIds, saved);
+        } catch (error) {
+            await removeRecords(container, { refundIds, before: [] });
+            throw error;
+        }
+    },
+    async (saved, { container }) => {
+        if (saved) {
+            await removeRecords(container, saved);
+        }
+    },
+);
+
+function isStillGoing({ state }: RefundRow): boolean {
+    return state !== RefundState.Failed;
+}
+
+export const saveReturnRecord = createStep(
+    'save-return-record',
+    async ({ orderId, paymentId }: PaymentToReturn, { container }) => {
+        const payments = container.resolve<PaymentsService>(PAYMENTS_MODULE);
+        const tries = await payments.listRefundRecords(
+            { mollie_payment_id: paymentId },
+            { order: { requested_at: 'ASC' } },
+        );
+        const going = tries.find(isStillGoing);
+        if (going) {
+            return new StepResponse<string, string | null>(going.id, null);
+        }
+        const [payment] = await payments.listMolliePayments(
+            { id: paymentId, order_id: orderId },
+            { take: 1 },
+        );
+        if (!payment) {
+            return throwProblem(ProblemCode.NotFound, {});
+        }
+        const record = await payments.createRefundRecords({
+            order_id: orderId,
+            mollie_payment_id: paymentId,
+            purpose: RefundPurpose.Order,
+            retry_of: tries.at(-1)?.id ?? null,
+            amount_cents: payment.amount_cents,
+            way: RefundWay.Online,
+            key: returnKey(paymentId, tries.length + 1),
+            source: RefundSource.System,
+            requested_at: new Date(),
+        });
+        return new StepResponse<string, string | null>(record.id, record.id);
+    },
+    async (refundId, { container }) => {
+        if (refundId) {
+            await container
+                .resolve<PaymentsService>(PAYMENTS_MODULE)
+                .deleteRefundRecords(refundId);
+        }
+    },
+);

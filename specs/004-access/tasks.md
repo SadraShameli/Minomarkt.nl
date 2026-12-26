@@ -56,7 +56,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: FR-067, and the 30 limits with "By address" in the plan's table
   - Waits for: P03-T005, P03-T009
   - Done when: every address in that column is matched in a test, and a made-up `x-visitor-ip` without the site key changes nothing
-- [ ] **P03-T011** [P] **Counting in the work.** `api/limits/README.md` with one line per limit that says "In the work": which part calls it, with which subject, before which step.
+- [x] **P03-T011** [P] **Counting in the work.** `api/limits/README.md` with one line per limit that says "In the work": which part calls it, with which subject, before which step.
   - Lines: Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Account mail total, Staff password mail, Newsletter invite, Newsletter invite total, Menu files, Page password; and the second place of Register ip, Admin interaction and Admin personal data
   - Waits for: P03-T009
   - Done when: P06, P14, P17, P22, P24 and P28 need no other text to place the call
@@ -90,7 +90,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T004, P03-T007
   - Done when: a code works once, for 60 seconds, with its own state only; the handle is tied to that person and that session; another person who signs in in the same browser makes the old handle useless
-- [ ] **P03-T018** **The first owner.** `scripts/make-owner.ts`: makes an owner with an invitation when there is none, and resets the second step of the only owner. Prints a link, never a password.
+- [x] **P03-T018** **The first owner.** `scripts/make-owner.ts`: makes an owner with an invitation when there is none, and resets the second step of the only owner. Prints a link, never a password.
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T003, P03-T014
   - Done when: with another owner that is on, the script refuses and points to the dashboard

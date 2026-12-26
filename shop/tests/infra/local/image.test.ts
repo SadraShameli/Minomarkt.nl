@@ -14,6 +14,7 @@ const settings = {
     RENDER_URL: 'http://127.0.0.1:20004',
     SITE_PORT: '20005',
     SITE_URL: 'http://127.0.0.1:20005',
+    TELEGRAM_PORT: '20007',
     WORKER_PORT: '20006',
 } as unknown as LocalSettings & { readonly MEDUSA_PUBLISHABLE_KEY: string };
 

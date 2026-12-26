@@ -67,6 +67,7 @@ const shop = {
 };
 
 let blocks: Block[];
+let claimed: Map<string, 'complete' | 'failed' | 'running'>;
 let refusals: object[];
 let rows: MessageRow[];
 let scope: MedusaContainer;
@@ -108,21 +109,22 @@ beforeEach(() => {
     blocks = [];
     refusals = [];
     rows = [makeRow({ sent_at: new Date(AT), state: 'sent' })];
-    const claimed = new Map<string, boolean>();
+    claimed = new Map();
     scope = createMedusaContainer();
     scope.register(
         SYSTEM_MODULE,
         asValue({
             claimJobRun: async ({ turn }: JobTurn) => {
-                if (claimed.get(turn) !== undefined && !claimed.get(turn)) {
-                    return turn;
-                }
-                if (claimed.has(turn)) {
+                const state = claimed.get(turn);
+                if (state === 'running' || state === 'complete') {
                     return null;
                 }
-                claimed.set(turn, true);
+                claimed.set(turn, 'running');
                 return turn;
             },
+            listJobRuns: async ({ turn }: { turn: string }) => [
+                { complete: claimed.get(turn) === 'complete' },
+            ],
             listMessages: async (wanted: { id?: string; key?: string }) =>
                 rows.filter(
                     ({ id, key }) => id === wanted.id || key === wanted.key,
@@ -131,7 +133,10 @@ beforeEach(() => {
                 complete?: boolean;
                 id: string;
             }) => {
-                claimed.set(values.id, values.complete ?? false);
+                claimed.set(
+                    values.id,
+                    values.complete ? 'complete' : 'failed',
+                );
             },
             updateMessages: async ({ id, ...values }: Partial<MessageRow>) => {
                 Object.assign(rows.find((row) => row.id === id) ?? {}, values);
@@ -316,5 +321,16 @@ describe('a message', () => {
         await handle(early);
         expect(blocks).toHaveLength(1);
         expect(rows[0]?.state).toBe('failed');
+    });
+});
+
+describe('the same report again', () => {
+    it('is not confirmed while the first one is still busy', async () => {
+        claimed.set('report_1', 'running');
+        const again = report('message.hard_bounced');
+        await expect(handle(again)).rejects.toBeDefined();
+        claimed.set('report_1', 'failed');
+        await handle(again);
+        expect(blocks).toHaveLength(1);
     });
 });

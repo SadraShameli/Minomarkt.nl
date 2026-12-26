@@ -44,6 +44,10 @@ function renderVisitor(
     });
 }
 
+function markSignedIn(isSignedIn: boolean): void {
+    document.cookie = `mino_signed_in=1; Path=/${isSignedIn ? '' : '; Max-Age=0'}`;
+}
+
 function comeBack(): void {
     act(() => {
         document.dispatchEvent(new Event('visibilitychange'));
@@ -51,6 +55,7 @@ function comeBack(): void {
 }
 
 beforeEach(() => {
+    markSignedIn(true);
     usePathname.mockReturnValue('/menu/');
     readVisitorLists.mockResolvedValue(LISTS);
 });
@@ -58,6 +63,31 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.resetAllMocks();
+});
+
+describe('a guest', () => {
+    beforeEach(() => {
+        markSignedIn(false);
+    });
+
+    it('causes no request, also after coming back', () => {
+        const { result } = renderVisitor();
+        comeBack();
+        expect(result.current.isSignedIn).toBe(false);
+        expect(readVisitorLists).not.toHaveBeenCalled();
+    });
+
+    it('is known after signing in in the same tab', async () => {
+        const { result } = renderVisitor();
+        markSignedIn(true);
+        await act(() => result.current.reload());
+        expect(result.current.isSignedIn).toBe(true);
+        markSignedIn(false);
+        await act(() => result.current.reload());
+        expect(result.current.isSignedIn).toBe(false);
+        expect(result.current.allergens).toEqual([]);
+        expect(readVisitorLists).toHaveBeenCalledOnce();
+    });
 });
 
 describe('the lists of a visitor', () => {

@@ -6,4 +6,5 @@ export const classic: Design = {
     key: DesignKey.Classic,
     purpose: DesignPurpose.Tv,
     screens: () => [{ content: null, key: '1', title: '' }],
+    sizeWord: 'size_tv',
 };

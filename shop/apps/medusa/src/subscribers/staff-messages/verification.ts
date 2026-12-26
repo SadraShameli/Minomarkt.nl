@@ -12,10 +12,10 @@ const EMAIL_ENTITY = 'email';
 
 const AskedVerification = z.object({
     auth_identity_id: z.string().min(1),
-    code: z.string().min(1),
+    code: z.string().min(1).nullish(),
     entity_id: z.string(),
     entity_type: z.string(),
-    expires_at: z.coerce.date(),
+    expires_at: z.coerce.date().nullish(),
 });
 
 const listener = listen(
@@ -23,14 +23,15 @@ const listener = listen(
     'staff-messages/verification',
     async ({ content, scope }) => {
         const asked = AskedVerification.parse(content);
-        if (asked.entity_type !== EMAIL_ENTITY) {
+        const { code, expires_at: expiresAt } = asked;
+        if (asked.entity_type !== EMAIL_ENTITY || !code || !expiresAt) {
             return;
         }
         const staff = await findStaff(scope, { id: [asked.auth_identity_id] });
         if (staff === null) {
             return;
         }
-        const request = createHash('sha256').update(asked.code).digest('hex');
+        const request = createHash('sha256').update(code).digest('hex');
         await queueStaffMessage(scope).run({
             input: {
                 key: `account:${MessageKind.StaffEmailConfirm}:${request}`,
@@ -38,8 +39,8 @@ const listener = listen(
                 subject: { id: staff.id, type: 'staff_member' },
                 receiver: asked.entity_id,
                 values: {
-                    address: `/verify?${new URLSearchParams({ code: asked.code })}`,
-                    expiresAt: asked.expires_at.toISOString(),
+                    address: `/verify?${new URLSearchParams({ code })}`,
+                    expiresAt: expiresAt.toISOString(),
                 },
             },
         });

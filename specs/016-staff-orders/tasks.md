@@ -17,7 +17,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ### Server
 
-- [ ] **P16-T001 [P] Rules, texts and buttons per state**
+- [x] **P16-T001 [P] Rules, texts and buttons per state**
   - Files: `api/rules/staff-orders.ts`, `admin/lib/orders/api.ts`, `admin/lib/orders/query-keys.ts`, `admin/lib/orders/actions-per-state.ts`, `admin/i18n/orders.ts`, `admin/components/orders/state-badge.tsx`
   - Does: every address of this part with its role; the buttons per state and role from `ORDER_STEPS` and the spec's table; all Dutch texts, badge colours without red; the texts of the spec's table for an empty list, waiting and faults; one client for all calls that turns each `ShopProblem` into the result of the plan's table
   - Lines: FR-032, Change the order status
@@ -25,7 +25,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the function gives exactly the spec's table "Buttons per state" for every state and both roles
   - Tests: `actions-per-state.test.ts` with every cell of that table, `api.test.ts` with every refusal
 
-- [ ] **P16-T002 [P] One order for staff, with its history**
+- [x] **P16-T002 [P] One order for staff, with its history**
   - Files: `workflows/staff-orders/read/read-order.ts`, `workflows/staff-orders/read/history.ts`, `api/admin/shop/orders/[id]/route.ts`
   - Does: `readOrder` gives `OrderForStaff` with dishes, choices, allergens per line through `lineAllergens` of P11, amounts per line, VAT per rate, payments, refunds with their purpose, chargebacks, points of attention, contact, origin, notes; the points of the order (spent, expected, earned, given back); the objection to marketing; the allergens the customer avoids, with a mark at each line that holds one; the joined history, with points and the use of a coupon. Used by P17 too
   - Lines: FR-046
@@ -33,7 +33,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: all fields of the spec's table "Order page" come from this answer, and amounts come only from the saved rows
   - Tests: `read-order.test.ts` (old order with a gone dish, two rates, a line without checked allergens, a dish inside a package, a customer who avoids one of the allergens, a guest, an objection to marketing, points earned and given back, a difference that was refunded, a payment that was sent back by itself, erased person, late payment), `history.test.ts` (order of events, no double line)
 
-- [ ] **P16-T003 [P] Notes**
+- [x] **P16-T003 [P] Notes**
   - Files: `workflows/staff-orders/add-note.ts`, `api/admin/shop/orders/[id]/notes/route.ts`
   - Does: a staff note of 1 to 1,000 characters with person and time, under the order's lock, never visible to the customer, with an entry in the log without the text; then `shop.order.changed`
   - Lines: Add an order note
@@ -41,7 +41,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the same key twice writes one note, and P17 can start the same workflow
   - Tests: `add-note.test.ts`
 
-- [ ] **P16-T004 [P] Finding orders**
+- [x] **P16-T004 [P] Finding orders**
   - Files: `workflows/staff-orders/read/find-orders.ts`, `api/admin/shop/orders/search/route.ts`
   - Does: `findOrders`: number, name, phone in both spellings, email, dish, day of ordering, pickup day and time, state and payment, alone and together, with pages and a total; without a filter all orders, newest first
   - Lines: FR-046
@@ -49,7 +49,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each filter works alone and with each other filter, also on orders with an old number
   - Tests: `find-orders.test.ts` with one case per filter, three combinations, no result, and a term of one character
 
-- [ ] **P16-T005 [P] Pickup days**
+- [x] **P16-T005 [P] Pickup days**
   - Files: `workflows/staff-orders/read/pickup-days.ts`, `workflows/staff-orders/read/to-tell.ts`, `api/admin/shop/pickup/days/route.ts`, `api/admin/shop/pickup/days/[day]/route.ts`, `api/admin/shop/pickup/days/[day]/close/route.ts`, `api/admin/shop/pickup/days/[day]/reopen/route.ts`
   - Does: `readPickupDays`, `readPickupDay`, `readFreeTimes`, `readClosings` and `readToTell`: hours and places per time, closed days with reason and person, days with other hours; closing with the list of affected orders in the summary, reopening with the hours that count again; which customers still have to be told
   - Lines: Close a pickup day, Reopen a pickup day, FR-034
@@ -57,7 +57,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 10 and 11 can be shown from these answers, and a moved order stays in the list until the customer is told
   - Tests: `pickup-days.test.ts` (both clock changes, day with other hours, held places), `to-tell.test.ts`
 
-- [ ] **P16-T006 [P] The board**
+- [x] **P16-T006 [P] The board**
   - Files: `workflows/staff-orders/read/board.ts`, `api/admin/shop/board/route.ts`
   - Does: `readBoard`: today's orders per time with the figures on top, all open orders in the six groups with the filters of today, and which orders are ready to hand over
   - Lines: FR-032
@@ -73,7 +73,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: every row of "Two people at once" about steps, delay and move has its answer; scenarios 28 and 29 hold; a repeated confirmation does no order twice
   - Tests: `step.test.ts`, `correct-step.test.ts` (each pair of states, after a refund, twice at once), `steps.test.ts` (one skipped, a stop halfway), `hand-over.test.ts`, `delay.test.ts`, `move.test.ts`, each with two calls at the same time
 
-- [ ] **P16-T008 [P] Cancelling**
+- [x] **P16-T008 [P] Cancelling**
   - Files: `api/admin/shop/orders/[id]/cancel/route.ts`, `api/admin/shop/orders/cancel/route.ts`, `api/admin/orders/[id]/cancel/route.ts`
   - Does: the summary of the spec's "Cancelling", confirming, trying again from "cancel requested"; cancelling several orders with one confirmation that shows the number and the total that goes back per way of paying, each order through `cancel-order`, and an answer per order; and the route that replaces Medusa's, which without a code answers `needs_confirmation`, points to our button and starts nothing
   - Lines: Cancel an order, with refund, Cancel several orders at once, with refund, FR-032
@@ -81,7 +81,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 12, 13 and 30 hold, and Medusa's address never reaches Medusa's own workflow
   - Tests: `cancel.test.ts` (paid, cash, nothing to pay, refused refund, twice at once, old code), `cancel-many.test.ts` (paid and cash together, one refused, one already cancelled, the total in the question)
 
-- [ ] **P16-T009 [P] Giving money back**
+- [x] **P16-T009 [P] Giving money back**
   - Files: `api/admin/shop/orders/[id]/refund/preview/route.ts`, `api/admin/shop/orders/[id]/refund/route.ts`, `api/admin/payments/[id]/refund/route.ts`
   - Does: preview and refund of lines, an amount or all; trying again; recording money given back by hand with day and reason; the route that replaces Medusa's, which without a code answers `needs_confirmation` and starts nothing
   - Lines: FR-047, FR-048, Refund one dish or an amount
@@ -97,7 +97,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: scenarios 21 to 25 hold; an order that is not confirmed holds no place, coupon, points or stock
   - Tests: `enter-order-route.test.ts` (guest, customer, full time, coupon, points, allergen, sold out after the preview), `change-route.test.ts` (dearer, cheaper, equal, paid, cash, waiting, broken package, wrong state, changed meanwhile, phone only on this order)
 
-- [ ] **P16-T011 [P] What is hidden on Medusa's order page**
+- [x] **P16-T011 [P] What is hidden on Medusa's order page**
   - Files: `api/rules/staff-orders.ts`
   - Does: gives P03's layout for `order.details` the ten sections of the plan that are hidden for both roles, and the order of our widgets and those of P18 and P20; and for `order.list` the hidden table of Medusa, whose export button cannot be hidden by itself
   - Lines: FR-046

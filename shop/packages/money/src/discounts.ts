@@ -36,6 +36,7 @@ export type PricedLine = {
     lineId: string;
     pieces: number;
     pieceCents: number;
+    grossCents: number;
 };
 
 export type OpenLine = PricedLine & { leftCents: number };
@@ -45,6 +46,10 @@ export type GivenDiscount = {
     pieces: number | null;
     centsByLine: ReadonlyMap<string, number>;
 };
+
+export type UsedParts = ReadonlyMap<string, number>;
+
+export const PARTS_OF_PIECE = 10_000;
 
 const KIND_ORDER = [
     DiscountKind.PerProduct,
@@ -72,13 +77,14 @@ export function dearestFirst<Line extends PricedLine>(
     );
 }
 
-export function countPieces(
+function countParts(
     lines: readonly PricedLine[],
-    maximumPieces: number | null,
+    maximumParts: number | null,
 ): number[] {
-    let left = maximumPieces ?? sum(lines.map(({ pieces }) => pieces));
+    let left =
+        maximumParts ?? sum(lines.map(({ pieces }) => pieces * PARTS_OF_PIECE));
     return lines.map(({ pieces }) => {
-        const counted = Math.min(pieces, left);
+        const counted = Math.min(pieces * PARTS_OF_PIECE, left);
         left -= counted;
         return counted;
     });
@@ -100,36 +106,42 @@ function centPerPiece(
 export function amountPerProduct(
     lines: readonly OpenLine[],
     amountCents: number,
-    maximumPieces: number | null,
+    maximumParts: number | null,
 ): number[] {
-    const counted = countPieces(lines, maximumPieces);
-    return lines.map(({ leftCents, pieceCents }, index) => {
+    const counted = countParts(lines, maximumParts);
+    return lines.map(({ leftCents, pieces, pieceCents, grossCents }, index) => {
         const perPiece =
-            maximumPieces === null
+            maximumParts === null
                 ? amountCents
                 : Math.min(amountCents, pieceCents);
-        return Math.min(leftCents, perPiece * at(counted, index));
+        const wanted = shareOf(
+            perPiece * at(counted, index),
+            grossCents,
+            pieces * PARTS_OF_PIECE * pieceCents,
+            Rounding.HalfUp,
+        );
+        return Math.min(leftCents, wanted);
     });
 }
 
 export function percentage(
     lines: readonly OpenLine[],
     percentHundredths: number,
-    maximumPieces: number | null,
+    maximumParts: number | null,
 ): number[] {
-    const counted = countPieces(lines, maximumPieces);
+    const counted = countParts(lines, maximumParts);
     const roundedDown = lines.map(({ leftCents, pieces }, index) =>
         shareOf(
             leftCents * at(counted, index),
             percentHundredths,
-            pieces * WHOLE_IN_HUNDREDTHS,
+            pieces * PARTS_OF_PIECE * WHOLE_IN_HUNDREDTHS,
             Rounding.Down,
         ),
     );
 
     const partlyCounted = lines.find(({ pieces }, index) => {
         const count = at(counted, index);
-        return count > 0 && count < pieces;
+        return count > 0 && count < pieces * PARTS_OF_PIECE;
     });
     const parts = partlyCounted?.pieces ?? 1;
     const countedParts = sum(
@@ -141,7 +153,7 @@ export function percentage(
     const whole = shareOf(
         countedParts,
         percentHundredths,
-        parts * WHOLE_IN_HUNDREDTHS,
+        parts * PARTS_OF_PIECE * WHOLE_IN_HUNDREDTHS,
         Rounding.HalfDown,
     );
 
@@ -183,42 +195,63 @@ export function fixedAmount(
     return given;
 }
 
-function amountsOf(discount: Discount, lines: readonly OpenLine[]): number[] {
+function amountsOf(
+    discount: Discount,
+    lines: readonly OpenLine[],
+    maximumParts: number | null,
+): number[] {
     switch (discount.kind) {
         case DiscountKind.PerProduct:
             return amountPerProduct(
                 lines,
                 discount.amountCents,
-                discount.maximumPieces,
+                maximumParts,
             );
         case DiscountKind.Percent:
             return percentage(
                 lines,
                 discount.percentHundredths,
-                discount.maximumPieces,
+                maximumParts,
             );
         case DiscountKind.Fixed:
             return fixedAmount(lines, discount.amountCents);
     }
 }
 
+function maximumPartsLeft(
+    discount: Discount,
+    usedParts: UsedParts,
+): number | null {
+    const maximum = maximumOf(discount);
+    const used = usedParts.get(discount.code) ?? 0;
+    return maximum === null
+        ? null
+        : Math.max(0, maximum * PARTS_OF_PIECE - used);
+}
+
 function countedWithMaximum(
     lines: readonly OpenLine[],
-    maximumPieces: number | null,
+    discount: Discount,
+    usedParts: UsedParts,
 ): number | null {
-    if (maximumPieces === null) {
+    const maximum = maximumOf(discount);
+    if (maximum === null) {
         return null;
     }
-    return sum(countPieces(lines, maximumPieces)) || null;
+    const parts =
+        sum(countParts(lines, maximumPartsLeft(discount, usedParts))) +
+        (usedParts.get(discount.code) ?? 0);
+    return Math.min(maximum, Math.round(parts / PARTS_OF_PIECE)) || null;
 }
 
 export function giveDiscounts(
     lines: readonly PricedLine[],
     discounts: readonly Discount[],
+    usedParts: UsedParts = new Map(),
 ): GivenDiscount[] {
     let openLines: OpenLine[] = dearestFirst(lines).map((line) => ({
         ...line,
-        leftCents: line.pieces * line.pieceCents,
+        leftCents: line.grossCents,
     }));
 
     return inOrderOfDiscounts(discounts).map((discount) => {
@@ -228,7 +261,11 @@ export function giveDiscounts(
                 (discount.kind === DiscountKind.Fixed ||
                     discount.lineIds.includes(lineId)),
         );
-        const cents = amountsOf(discount, counting);
+        const cents = amountsOf(
+            discount,
+            counting,
+            maximumPartsLeft(discount, usedParts),
+        );
         const centsByLine = new Map(
             counting.map(({ lineId }, index) => [lineId, at(cents, index)]),
         );
@@ -238,7 +275,7 @@ export function giveDiscounts(
         }));
         return {
             code: discount.code,
-            pieces: countedWithMaximum(counting, maximumOf(discount)),
+            pieces: countedWithMaximum(counting, discount, usedParts),
             centsByLine,
         };
     });

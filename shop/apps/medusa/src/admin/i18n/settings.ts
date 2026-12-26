@@ -1,10 +1,10 @@
-import {
-    ActionResult,
-    SettingGroup,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import type { LoggedAction } from '../../modules/staff/access/log-details.ts';
+import {
+    ACTION_NAMES,
+    RESULT_NAMES,
+} from '../../modules/staff/access/log-texts.ts';
+import { blocks, fields, notices } from './fields/index.ts';
 
 interface GroupText {
     readonly explanation: string;
@@ -88,67 +88,120 @@ const groups = {
     },
 } as const satisfies Readonly<Record<SettingGroup, GroupText>>;
 
-const actions = {
-    [StaffAction.AvailabilitySet]: 'Gerecht of keuze aan- of uitgezet',
-    [StaffAction.SystemRefresh]: 'Caches geleegd',
-    [StaffAction.SystemRestart]: 'Programma’s opnieuw gestart',
-    [StaffAction.TelegramCommands]: 'Telegram-opdrachten vernieuwd',
-    [StaffAction.TelegramConnect]: 'Telegram-verbinding vernieuwd',
-    [StaffAction.CouponMake]: 'Kortingscode gemaakt of gewijzigd',
-    [StaffAction.CouponStop]: 'Kortingscode gestopt',
-    [StaffAction.RequestHandle]: 'Aanvraag behandeld',
-    [StaffAction.PointsCorrect]: 'Punten gecorrigeerd',
-    [StaffAction.OrderCancel]: 'Bestelling geannuleerd',
-    [StaffAction.OrderDelay]: 'Bestelling vertraagd',
-    [StaffAction.OrderNote]: 'Notitie bij een bestelling',
-    [StaffAction.OrderStep]: 'Status van een bestelling gewijzigd',
-    [StaffAction.OrderStepMany]: 'Status van meer bestellingen gewijzigd',
-    [StaffAction.OrderCorrectStep]: 'Status van een bestelling hersteld',
-    [StaffAction.OrderCancelMany]: 'Meer bestellingen geannuleerd',
-    [StaffAction.OrderHandOverMany]: 'Meer bestellingen meegegeven',
-    [StaffAction.PickupClose]: 'Afhaaldag gesloten',
-    [StaffAction.PickupReopen]: 'Afhaaldag weer geopend',
-    [StaffAction.PickupHours]: 'Andere tijden voor een afhaaldag',
-    [StaffAction.OrderMove]: 'Bestelling verzet',
-    [StaffAction.PrintAgain]: 'Bon opnieuw geprint',
-    [StaffAction.ReceiptDownload]: 'Bon gedownload',
-    [StaffAction.FiguresDownload]: 'Cijfers gedownload',
-    [StaffAction.FiguresPeriod]: 'Cijfers van een andere periode bekeken',
-    [StaffAction.OrderRefund]: 'Geld terugbetaald',
-    [StaffAction.OrderEnter]: 'Bestelling ingevoerd',
-    [StaffAction.OrderChange]: 'Bestelling gewijzigd',
-    [StaffAction.TaxDownload]: 'Btw-overzicht gedownload',
-    [StaffAction.TaxRate]: 'Btw-tarief gewijzigd',
-    [StaffAction.PersonExport]: 'Klantgegevens gedownload',
-    [StaffAction.PersonView]: 'Klantgegevens bekeken',
-    [StaffAction.PersonErase]: 'Klantgegevens gewist',
-    [StaffAction.OrderingSwitch]: 'Online bestellen aan- of uitgezet',
-    [StaffAction.OrderingPass]: 'Testbestelling toegestaan',
-    [StaffAction.SpeedMeasure]: 'Snelheidsmeting',
-    [StaffAction.OrderMail]: 'Bericht over een bestelling verstuurd',
-    [StaffAction.MessageRetry]: 'Bericht opnieuw geprobeerd',
-    [StaffAction.ReviewHandle]: 'Beoordeling behandeld',
-    [StaffAction.CustomerCorrect]: 'Klantaccount aangepast',
-    [StaffAction.CustomerClaim]: 'Bestellingen aan een account gekoppeld',
-    [StaffAction.DishStock]: 'Voorraad gewijzigd',
-    [StaffAction.DishChoice]: 'Keuzes van een gerecht gewijzigd',
-    [StaffAction.CatalogueEdit]: 'Gerecht of categorie gewijzigd',
-    [StaffAction.PrintStation]: 'Printer gewijzigd',
-    [StaffAction.PrintJob]: 'Printopdracht behandeld',
-    [StaffAction.StaffChange]: 'Medewerker gewijzigd',
-    [StaffAction.SettingsChange]: 'Instellingen gewijzigd',
-    [StaffAction.GoogleConnect]: 'Google verbonden',
-    [StaffAction.LogView]: 'Logboek bekeken',
-    'address.open': 'Pagina zonder toegang geopend',
-    'chat.message': 'Telegram-bericht zonder toegang',
-} as const satisfies Readonly<Record<LoggedAction, string>>;
+const faults = {
+    invalid: 'Dit klopt niet. Controleer wat je hebt ingevuld.',
+    required: 'Vul dit in.',
+};
 
-const results = {
-    [ActionResult.Done]: 'Gelukt',
-    [ActionResult.Refused]: 'Geweigerd',
-    [ActionResult.Cancelled]: 'Geannuleerd',
-    [ActionResult.Expired]: 'Verlopen',
-    [ActionResult.Failed]: 'Mislukt',
-} as const satisfies Readonly<Record<ActionResult, string>>;
+const form = {
+    add: 'Toevoegen',
+    check: 'Er klopt nog iets niet. Kijk bij de velden met uitleg.',
+    clash: '{{person}} heeft deze instellingen intussen aangepast {{time}}. Wat je hebt ingevuld staat er nog.',
+    down: 'Omlaag',
+    failed: 'De instellingen kunnen nu niet worden gelezen. Probeer het zo nog eens.',
+    keyStays: 'Laat leeg om de sleutel te houden.',
+    loadNewest: 'Nieuwste versie laden',
+    none: 'Geen',
+    nothing: 'Er is niets veranderd.',
+    remove: 'Weghalen',
+    retry: 'Opnieuw proberen',
+    save: 'Opslaan',
+    saveAnyway: 'Toch opslaan',
+    saved: 'Opgeslagen.',
+    savedInPart:
+        'Opgeslagen, maar niet alles wat daarna moest gebeuren is gelukt. Bekijk de pagina Status.',
+    somebody: 'Iemand anders',
+    sure: 'Weet je het zeker?',
+    up: 'Omhoog',
+    wait: 'Even geduld.',
+};
 
-export const settings = { actions, groups, results };
+const keyStates = {
+    missing: 'Niet ingesteld',
+    set: 'Ingesteld',
+    unreadable: 'Kan niet worden gelezen',
+};
+
+const ordering = {
+    off: 'Online bestellen staat uit',
+    on: 'Online bestellen staat aan',
+    reason: 'Reden, voor jezelf en het logboek',
+    reopens: 'Bezoekers lezen: weer open op {{time}}.',
+    reopensAt: 'Weer open op',
+    since: 'Sinds {{time}}, door {{person}}.',
+    start: 'Bestellen weer aanzetten',
+    stop: 'Bestellen stoppen',
+    title: 'Online bestellen',
+};
+
+const orderPass = {
+    allow: 'Eén testbestelling toestaan',
+    explanation:
+        'Bestel en betaal zelf één keer terwijl bestellen voor alle anderen uit blijft.',
+    once: 'Deze link zie je maar één keer. Hij werkt tot {{time}}.',
+    open: 'Link openen',
+    title: 'Testbestelling',
+};
+
+const page = {
+    back: 'Alle instellingen',
+    menu: 'Winkel',
+    ownerOnly: 'Alleen de eigenaar kan dit zien en aanpassen.',
+    title: 'Instellingen van de winkel',
+    unknown: 'Deze pagina bestaat niet.',
+};
+
+const content = {
+    pages: {
+        explanation:
+            'Kies bij Inhoud welke pagina het menu, contact, catering en de rest is.',
+        title: 'Pagina’s van de site',
+    },
+    welcome: {
+        explanation:
+            'De pagina waar de aanbieding op staat. Die kies je bij Inhoud.',
+        title: 'Welkomstpagina',
+    },
+};
+
+const photos = {
+    choose: 'Foto kiezen',
+    failed: 'De foto’s kunnen nu niet worden gelezen. Probeer het zo nog eens.',
+    needsText: 'Geef deze foto eerst een beschrijving bij Inhoud.',
+    none: 'Geen foto’s gevonden.',
+    remove: 'Weghalen',
+    search: 'Zoek op naam',
+};
+
+const versions = {
+    empty: 'leeg',
+    explanation:
+        'Sleutels horen niet bij een versie. Die blijven zoals ze nu zijn.',
+    none: 'Er zijn nog geen eerdere versies.',
+    off: 'uit',
+    on: 'aan',
+    restore: 'Terugzetten',
+    same: 'Gelijk aan wat er nu staat.',
+    see: 'Bekijken',
+    shop: 'De winkel zelf',
+    thenAndNow: 'Toen: {{then}}. Nu: {{now}}.',
+    title: 'Eerdere versies',
+};
+
+export const settings = {
+    actions: ACTION_NAMES,
+    blocks,
+    content,
+    faults,
+    fields,
+    form,
+    groups,
+    keyStates,
+    notices,
+    ordering,
+    orderPass,
+    page,
+    photos,
+    results: RESULT_NAMES,
+    versions,
+};

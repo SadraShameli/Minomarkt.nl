@@ -99,7 +99,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group D: The map
 
-- [ ] **P26-T013 [P] The map and its block**
+- [x] **P26-T013 [P] The map and its block**
   - Files: `apps/web/src/components/map/shop-map.tsx`, `map-waiting.tsx`, `map-colors.ts`, `pin.tsx` in the same folder, `apps/web/src/blocks/google-map/config.ts`, `apps/web/src/blocks/google-map/google-map.tsx`
   - Does: waiting picture, button, loading near the screen, colours from the theme, pin, place by id or coordinates, 15 seconds at most, `showMissingPart` of P05 when its file cannot be loaded, route link; the block with Anker, its two fields and seven switches. The fields go through `forPages` of P23-T038
   - Lines: `Google map`; `Marketing: Google Maps (or with its own button), Google customer reviews`; `FR-061`
@@ -147,7 +147,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group F: Proof
 
-- [ ] **P26-T019 [P] The guide to the figures**
+- [x] **P26-T019 [P] The guide to the figures**
   - Files: `docs/measuring.md`
   - Does: what Tag Manager must hold per event, the wanted settings of Google Analytics, no link with Google Ads, how an ad tag is added, how SC-011 is measured in seven steps with the two periods of 28 days, and what waits for the owner's word. No ids and no figures
   - Lines: `SC-011`; `From Tag Manager: contact_click (phone, email, WhatsApp, directions)`; `From Tag Manager: scroll_depth (25, 50, 75, 100)`

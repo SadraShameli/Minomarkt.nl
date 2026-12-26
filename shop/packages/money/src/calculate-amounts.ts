@@ -11,13 +11,17 @@ import {
     DiscountKind,
     type GivenDiscount,
     giveDiscounts,
+    type PricedLine,
+    type UsedParts,
 } from './discounts.ts';
 import { at, divideAmount, sum } from './divide.ts';
 import {
-    basicPricesInCopy,
+    type BookedSaving,
     divideSaving,
+    type OrderedPieces,
     type PackageCopy,
-    packageSaving,
+    savingAsBooked,
+    savingOfCopy,
     vatOfSaving,
 } from './packages.ts';
 import {
@@ -53,6 +57,16 @@ export type AmountsInput = {
     depositMode: DepositMode;
 };
 
+export type AmountsRest = Omit<AmountsInput, 'depositMode' | 'lines'> & {
+    lines: readonly GrossLine[];
+    bookedSavings: ReadonlyMap<string, BookedSaving>;
+    usedParts: UsedParts;
+};
+
+export type GoodsAmounts = Pick<Amounts, 'coupons' | 'lines' | 'packages'>;
+
+type GrossLine = AmountsLine & OrderedPieces & PricedLine;
+
 type Savings = {
     packages: Amounts['packages'];
     centsPerLine: readonly number[];
@@ -66,7 +80,7 @@ export function priceOfPiece({
     return dishCents + sum(choices.map(({ priceCents }) => priceCents));
 }
 
-function grossOfLine(line: AmountsLine): number {
+export function grossOfLine(line: AmountsLine): number {
     return priceOfPiece(line) * line.pieces;
 }
 
@@ -78,7 +92,7 @@ function readDiscounts({
     lines,
     discountsAsAdded,
     points,
-}: AmountsInput): Discount[] {
+}: AmountsRest): Discount[] {
     return discountsAsAdded.map((discount) =>
         discount.kind === POINTS_DISCOUNT
             ? {
@@ -86,7 +100,7 @@ function readDiscounts({
                   kind: DiscountKind.Fixed,
                   amountCents: pointsDiscount(
                       discount.points,
-                      goodsAmount(lines),
+                      sum(lines.map(({ grossCents }) => grossCents)),
                       points,
                       discount.isOnOrder,
                   ),
@@ -103,8 +117,7 @@ function centsOnLine(
 }
 
 function savePackages(
-    lines: readonly AmountsLine[],
-    copies: readonly PackageCopy[],
+    { lines, packages: copies, bookedSavings }: AmountsRest,
     afterDiscounts: readonly number[],
 ): Savings {
     const keys = new Set(lines.map(({ packageKey }) => packageKey));
@@ -119,22 +132,25 @@ function savePackages(
         if (copy === undefined) {
             throw new RangeError('package_of_line_is_missing');
         }
-        const basicPrices = basicPricesInCopy(lines, copy) ?? [];
-        const saving = packageSaving(sum(basicPrices), copy.price);
-        if (saving === 0) {
+        const booked = bookedSavings.get(copy.key);
+        const { savingCents, basicPrices, planned } =
+            booked === undefined
+                ? savingOfCopy(lines, copy)
+                : savingAsBooked(lines, booked);
+        if (savingCents === 0) {
             packages.push({ key: copy.key, savingCents: 0 });
             continue;
         }
         const divided = divideSaving(
-            saving,
-            basicPrices,
+            savingCents,
+            planned,
             left,
             lines.map(({ packageKey }) => packageKey === key),
         );
         left = left.map((cents, index) => cents - at(divided.taken, index));
         packages.push({ key: copy.key, savingCents: sum(divided.taken) });
         for (const [vatRate, vatCents] of vatOfSaving(
-            saving,
+            sum(divided.taken),
             basicPrices,
             divided,
             vatRates,
@@ -184,51 +200,58 @@ function vatPerLine(
     return result;
 }
 
+export function depositLine(
+    lineId: string,
+    pieces: number,
+    cents: number,
+): LineAmounts {
+    return {
+        lineId,
+        part: AmountPart.Deposit,
+        vatRate: 0,
+        pieces,
+        ...NO_AMOUNTS,
+        grossCents: cents,
+        netCents: cents,
+        baseCents: cents,
+        coupons: [],
+    };
+}
+
 function depositLines(lines: readonly AmountsLine[]): LineAmounts[] {
     return lines
         .filter(({ depositCents }) => depositCents > 0)
-        .map(({ lineId, pieces, depositCents }) => {
-            const cents = depositCents * pieces;
-            return {
-                lineId,
-                part: AmountPart.Deposit,
-                vatRate: 0,
-                pieces,
-                ...NO_AMOUNTS,
-                grossCents: cents,
-                netCents: cents,
-                baseCents: cents,
-                coupons: [],
-            };
-        });
+        .map(({ lineId, pieces, depositCents }) =>
+            depositLine(lineId, pieces, depositCents * pieces),
+        );
 }
 
-export function calculateAmounts(input: AmountsInput): Amounts {
-    const { lines, points, depositMode } = input;
+export function calculateGoods(input: AmountsRest): GoodsAmounts {
+    const { lines } = input;
     const given = giveDiscounts(
-        lines.map((line) => ({ ...line, pieceCents: priceOfPiece(line) })),
+        lines,
         readDiscounts(input),
+        input.usedParts,
     );
     const coupons = given.filter(({ code }) => code !== POINTS_DISCOUNT);
     const spent = given.filter(({ code }) => code === POINTS_DISCOUNT);
 
     const afterDiscounts = lines.map(
-        (line) => grossOfLine(line) - centsOnLine(given, line),
+        (line) => line.grossCents - centsOnLine(given, line),
     );
-    const savings = savePackages(lines, input.packages, afterDiscounts);
+    const savings = savePackages(input, afterDiscounts);
     const net = afterDiscounts.map(
         (cents, index) => cents - at(savings.centsPerLine, index),
     );
     const vat = vatPerLine(lines, afterDiscounts, net, savings.vatPerRate);
 
-    const goodsLines = lines.map((line, index): LineAmounts => {
-        const { lineId, vatRate, pieces } = line;
-        return {
-            lineId,
+    return {
+        lines: lines.map((line, index) => ({
+            lineId: line.lineId,
             part: AmountPart.Goods,
-            vatRate,
-            pieces,
-            grossCents: grossOfLine(line),
+            vatRate: line.vatRate,
+            pieces: line.pieces,
+            grossCents: line.grossCents,
             packageCents: at(savings.centsPerLine, index),
             couponCents: centsOnLine(coupons, line),
             pointsCents: centsOnLine(spent, line),
@@ -238,35 +261,65 @@ export function calculateAmounts(input: AmountsInput): Amounts {
             coupons: coupons
                 .map(({ code, centsByLine }) => ({
                     code,
-                    cents: centsByLine.get(lineId) ?? 0,
+                    cents: centsByLine.get(line.lineId) ?? 0,
                 }))
                 .filter(({ cents }) => cents > 0),
-        };
-    });
-
-    const allLines =
-        depositMode === DepositMode.Separate
-            ? [...goodsLines, ...depositLines(lines)]
-            : goodsLines;
-    const total = sumColumns(allLines);
-    const depositCents =
-        depositMode === DepositMode.Off
-            ? 0
-            : sum(lines.map((line) => line.depositCents * line.pieces));
-
-    return {
-        lines: allLines,
-        rates: sumPerRate(allLines),
-        total,
+        })),
         coupons: coupons.map(({ code, pieces, centsByLine }) => ({
             code,
             cents: sum([...centsByLine.values()]),
             pieces,
         })),
         packages: savings.packages,
-        goodsCents: goodsAmount(lines),
+    };
+}
+
+export function addTotals(
+    goods: GoodsAmounts,
+    includedDepositCents: number,
+    points: PointsRules,
+): Amounts {
+    const { lines } = goods;
+    const total = sumColumns(lines);
+    const grossOf = (part: AmountPart): number =>
+        sumColumns(lines.filter((line) => line.part === part)).grossCents;
+    const depositCents = includedDepositCents + grossOf(AmountPart.Deposit);
+
+    return {
+        ...goods,
+        rates: sumPerRate(lines),
+        total,
+        goodsCents: grossOf(AmountPart.Goods),
         depositCents,
         pointsSpent: pointsSpent(total.pointsCents, points.valueHundredths),
         pointsEarned: pointsEarned(total.netCents - depositCents, points),
     };
+}
+
+export function includedDeposit({ lines, depositMode }: AmountsInput): number {
+    return depositMode === DepositMode.Included
+        ? sum(lines.map(({ depositCents, pieces }) => depositCents * pieces))
+        : 0;
+}
+
+export function calculateAmounts(input: AmountsInput): Amounts {
+    const { lines, points, depositMode } = input;
+    const goods = calculateGoods({
+        ...input,
+        lines: lines.map((line) => ({
+            ...line,
+            pieceCents: priceOfPiece(line),
+            grossCents: grossOfLine(line),
+            orderedPieces: line.pieces,
+        })),
+        bookedSavings: new Map(),
+        usedParts: new Map(),
+    });
+    const deposits =
+        depositMode === DepositMode.Separate ? depositLines(lines) : [];
+    return addTotals(
+        { ...goods, lines: [...goods.lines, ...deposits] },
+        includedDeposit(input),
+        points,
+    );
 }

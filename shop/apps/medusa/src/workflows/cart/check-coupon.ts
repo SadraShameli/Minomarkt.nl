@@ -20,6 +20,7 @@ import {
 import { z } from 'zod';
 
 import { personKeys } from '../../lib/person-key.ts';
+import { throwProblem } from '../../lib/problem.ts';
 import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
 import type { CouponRule } from '../../modules/coupons/models/coupon-rule.ts';
 import type {
@@ -32,6 +33,7 @@ import { decryptText } from '../../modules/system/settings/cipher.ts';
 import type { CartRow, ShopCart } from './read-cart.ts';
 
 export const SHOP_COUPONS = 'shop_coupons';
+export const CHECKED_COUPONS = { shop_checked_coupons: true } as const;
 
 type Rule = InferTypeOf<typeof CouponRule>;
 
@@ -84,6 +86,8 @@ export interface CheckedCoupon {
 
 const Address = z.string().trim().toLowerCase().pipe(z.email());
 
+const CodesFound = z.array(z.object({ code: z.string() }));
+
 const StoredPromotions = z.array(
     z.object({
         id: z.string(),
@@ -106,7 +110,7 @@ type StoredMethod = z.infer<
     typeof StoredPromotions
 >[number]['application_method'];
 
-function kindOf({ allocation, type }: StoredMethod): DiscountKind {
+export function kindOf({ allocation, type }: StoredMethod): DiscountKind {
     if (type === ApplicationMethodType.PERCENTAGE) {
         return DiscountKind.Percent;
     }
@@ -115,13 +119,29 @@ function kindOf({ allocation, type }: StoredMethod): DiscountKind {
         : DiscountKind.PerProduct;
 }
 
-function readAllowedEmails(stored: string | null): string[] {
+export function readAllowedEmails(stored: string | null): string[] {
     return stored === null
         ? []
         : decryptText(stored)
               .split('\n')
               .map((entry) => entry.trim().toLowerCase())
               .filter(Boolean);
+}
+
+export async function findCode(
+    scope: MedusaContainer,
+    typedCode: string,
+): Promise<string> {
+    const code = typedCode.trim();
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'promotion',
+            fields: ['code'],
+            filters: { code: { $ilike: code.replace(/[%\\_]/g, '\\$&') } },
+        });
+    const [found] = CodesFound.parse(data);
+    return found?.code ?? throwProblem(ProblemCode.CouponUnknown, { code });
 }
 
 async function readCoupons(

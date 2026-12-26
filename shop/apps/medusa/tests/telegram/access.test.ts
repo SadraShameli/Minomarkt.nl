@@ -16,8 +16,12 @@ import {
 } from '../../src/modules/staff/access/log.ts';
 import { readTelegramPerson } from '../../src/modules/staff/access/telegram-person.ts';
 import { TelegramRefusal } from '../../src/modules/staff/access/telegram-refusal.ts';
-import { requireScreen } from '../../src/telegram/access.ts';
+import {
+    openPersonal,
+    requireLowestRole,
+} from '../../src/telegram/access.ts';
 import { makeBot } from '../../src/telegram/bot.ts';
+import { noteArrival } from '../../src/telegram/late.ts';
 import type { ShopContext } from '../../src/telegram/context.ts';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
@@ -56,12 +60,20 @@ const OWN_CHAT = { first_name: 'Invented', id: 1001, type: 'private' };
 const GROUP = { id: -100, title: 'Invented', type: 'supergroup' };
 
 const scope = {
-    resolve: () => ({ listTelegramSessions: async () => [] }),
+    resolve: () => ({
+        listTelegramChats: async () => [],
+        listTelegramSessions: async () => [],
+    }),
 } as unknown as MedusaContainer;
 const call = vi.fn<(method: string, payload: object) => void>();
 const work = vi.fn<(context: ShopContext) => Promise<void>>();
 
-async function receive(update: object): Promise<void> {
+async function receive(
+    given: object,
+    arrivedAt = new Date(),
+): Promise<void> {
+    const update = { update_id: 7, ...given } as Update;
+    noteArrival(update, arrivedAt);
     const api = new Api(TOKEN);
     api.config.use(async (_, method, payload) => {
         call(method, payload);
@@ -75,7 +87,7 @@ async function receive(update: object): Promise<void> {
         handlers,
     );
     call.mockClear();
-    await bot.handleUpdate({ update_id: 7, ...update } as Update);
+    await bot.handleUpdate(update);
 }
 
 function typed(text: string, chat: object = OWN_CHAT) {
@@ -278,14 +290,28 @@ describe('the limits', () => {
     );
 });
 
+describe('a message that waited more than ten minutes', () => {
+    it('changes nothing and says so', async () => {
+        const arrivedAt = new Date(Date.now() - 11 * 60_000);
+        await receive(tapped('2:a:os:1234.ready:', OWN_CHAT), arrivedAt);
+        expect(work).not.toHaveBeenCalled();
+        expect(countAttempt).not.toHaveBeenCalled();
+        expect(call).toHaveBeenCalledWith(
+            'editMessageText',
+            expect.objectContaining({ text: Notice.TooLate }),
+        );
+    });
+});
+
 describe('a screen with a role', () => {
     const shop = { person: PERSON, scope };
 
     it('is refused with a line when the role is too low', async () => {
-        const error = await requireScreen(shop, {
-            code: ScreenCode.Admin,
-            role: Role.Owner,
-        }).catch((reason: unknown) => reason);
+        const error = await requireLowestRole(
+            shop,
+            Role.Owner,
+            ScreenCode.Admin,
+        ).catch((reason: unknown) => reason);
         expect(readProblem(error)?.code).toBe('not_allowed');
         expect(writeRefused).toHaveBeenCalledExactlyOnceWith(
             scope,
@@ -298,11 +324,7 @@ describe('a screen with a role', () => {
     });
 
     it('is counted and written down when it is personal', async () => {
-        await requireScreen(shop, {
-            code: ScreenCode.Order,
-            personalSubject: 'order_1',
-            role: Role.Staff,
-        });
+        await openPersonal(shop, ScreenCode.Order, 'order_1');
         expect(countAttempt).toHaveBeenCalledWith(
             'admin_personal_data',
             'staff_1|telegram|oc',
