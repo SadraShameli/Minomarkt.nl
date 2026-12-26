@@ -236,6 +236,16 @@ async function readCoupons(
     }));
 }
 
+export function bookingOfNow(
+    newestFirst: readonly BookingRow[],
+): BookingRow | null {
+    return (
+        newestFirst.find(({ state }) => state === BookingState.Active) ??
+        newestFirst[0] ??
+        null
+    );
+}
+
 async function readBooking(
     scope: MedusaContainer,
     orderId: string,
@@ -246,11 +256,7 @@ async function readBooking(
             { order_id: orderId },
             { order: { created_at: 'DESC', id: 'DESC' } },
         );
-    return (
-        bookings.find(({ state }) => state === BookingState.Active) ??
-        bookings[0] ??
-        null
-    );
+    return bookingOfNow(bookings);
 }
 
 async function readAlerts(
@@ -351,15 +357,12 @@ export async function readOrderFacts(
     const ofOrder = { order_id: orderId };
     const inOrder = { order: { created_at: 'ASC', id: 'ASC' } } as const;
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const [order, moneyRows, customerId] = await Promise.all([
+    const [order, moneyOf, customerId] = await Promise.all([
         readMedusaOrder(scope, orderId),
-        readMoneyRows(scope, [record]),
+        readMoneyRows(scope, [orderId]),
         readCustomerOf(scope, orderId),
     ]);
-    const money = moneyRows.get(orderId);
-    if (!money) {
-        throw new Error(`The money of order ${orderId} was not read.`);
-    }
+    const money = moneyOf(orderId);
     const [
         alerts,
         allergens,
