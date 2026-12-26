@@ -199,7 +199,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T018, T019
   - **Done when**: the list of differences can go to the owner as it is
 
-- [ ] **P02-T021** (R) Second reading of the amounts
+- [x] **P02-T021** (R) Second reading of the amounts
   - **Files**: none; findings go to A and B
   - **Lines**: SC-002, FR-008
   - **Rules**: M9, M10
