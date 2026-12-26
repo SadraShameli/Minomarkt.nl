@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+
+import { AmountLook, amountText } from '../src/amounts.ts';
+
+describe('amounts as the shop writes them', () => {
+    it.each([
+        [0, '€0,00'],
+        [5, '€0,05'],
+        [1600, '€16,00'],
+        [123_456, '€1.234,56'],
+        [-1150, '-€11,50'],
+        [-0, '€0,00'],
+    ])('writes %i cents', (cents, text) => {
+        expect(amountText(cents)).toBe(text);
+    });
+
+    it.each([
+        [100, '€1'],
+        [150, '€1,50'],
+    ])('leaves out the zeros of a short amount of %i cents', (cents, text) => {
+        expect(amountText(cents, { look: AmountLook.Short })).toBe(text);
+    });
+
+    it.each([
+        [5, '€0,05'],
+        [0.25, '€0,0025'],
+    ])('keeps every decimal of an exact amount of %d cents', (cents, text) => {
+        expect(amountText(cents, { look: AmountLook.Exact })).toBe(text);
+    });
+
+    it('writes another currency in the same way', () => {
+        expect(amountText(2000, { currency: 'GBP' })).toBe('£20,00');
+    });
+});

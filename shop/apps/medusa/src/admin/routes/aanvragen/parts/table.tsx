@@ -1,7 +1,7 @@
 import {
     Checkbox,
+    CommandBar,
     createDataTableColumnHelper,
-    createDataTableCommandHelper,
     DataTable,
     type DataTableRowSelectionState,
     Text,
@@ -32,7 +32,6 @@ const SHORTCUTS: Readonly<Partial<Record<RequestAction, string>>> = {
 };
 
 const column = createDataTableColumnHelper<RequestForStaff>();
-const { command } = createDataTableCommandHelper();
 
 interface RequestsTableProps {
     readonly filters: ReactNode;
@@ -150,29 +149,16 @@ export function RequestsTable({
     const { t } = useTranslation('requests');
     const [selection, setSelection] = useState<DataTableRowSelectionState>({});
 
-    async function handle(
-        action: RequestAction,
-        chosen: DataTableRowSelectionState,
-    ): Promise<void> {
-        await onHandle(
-            action,
-            requests.filter(({ id }) => chosen[id]),
-        );
+    const chosen = requests.filter(({ id }) => selection[id]);
+
+    async function handle(action: RequestAction): Promise<void> {
+        await onHandle(action, chosen);
         setSelection({});
     }
 
     const instance = useDataTable({
         autoResetPageIndex: false,
         columns: useColumns(isOwner),
-        commands: isOwner
-            ? MANY_ACTIONS[view].map((action) =>
-                  command({
-                      action: (chosen) => void handle(action, chosen),
-                      label: t(`actions.${action}`),
-                      shortcut: SHORTCUTS[action] ?? '',
-                  }),
-              )
-            : [],
         data: [...requests],
         getRowId: ({ id }) => id,
         isLoading,
@@ -184,11 +170,7 @@ export function RequestsTable({
         rowCount: total,
         rowSelection: {
             onRowSelectionChange: setSelection,
-            state: Object.fromEntries(
-                Object.entries(selection).filter(([id]) =>
-                    requests.some((request) => request.id === id),
-                ),
-            ),
+            state: Object.fromEntries(chosen.map(({ id }) => [id, true])),
         },
         search: { onSearchChange: onWords, state: words },
     });
@@ -214,9 +196,21 @@ export function RequestsTable({
                     results: t('pages.results'),
                 }}
             />
-            <DataTable.CommandBar
-                selectedLabel={(count) => t('selected', { count })}
-            />
+            <CommandBar open={chosen.length > 0}>
+                <CommandBar.Bar className="max-w-[calc(100vw-1rem)] flex-wrap justify-center rounded-2xl sm:flex-nowrap sm:rounded-full">
+                    <CommandBar.Value>
+                        {t('selected', { count: chosen.length })}
+                    </CommandBar.Value>
+                    {MANY_ACTIONS[view].map((action) => (
+                        <CommandBar.Command
+                            action={() => handle(action)}
+                            key={action}
+                            label={t(`actions.${action}`)}
+                            shortcut={SHORTCUTS[action] ?? ''}
+                        />
+                    ))}
+                </CommandBar.Bar>
+            </CommandBar>
         </DataTable>
     );
 }

@@ -1,6 +1,5 @@
-import { toEuros } from '@minomarkt/money';
 import { momentOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
-import type { Moment, SignedCents } from '@minomarkt/shared/shapes/basics';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     DocumentKind,
@@ -84,10 +83,6 @@ const FIXED_SPACE = '\u00A0';
 
 const inShop = { timeZone: SHOP_TIME_ZONE } as const;
 
-const euros = new Intl.NumberFormat('nl-NL', {
-    currency: 'EUR',
-    style: 'currency',
-});
 const percentages = new Intl.NumberFormat('nl-NL');
 const dates = new Intl.DateTimeFormat('nl-NL', {
     ...inShop,
@@ -106,10 +101,6 @@ const times = new Intl.DateTimeFormat('nl-NL', {
     hour: '2-digit',
     minute: '2-digit',
 });
-
-export function amountText(cents: SignedCents): string {
-    return euros.format(Number(toEuros(cents)));
-}
 
 export function rateText(vatRate: number): string {
     return `${percentages.format(vatRate / HUNDREDTHS)}%`;

@@ -107,7 +107,7 @@ async function planOrder(
         holdUntil,
         lines: {
             orderId,
-            lines: placing.lines.map(({ amounts, choices, name, position }) => {
+            lines: placing.lines.map(({ amounts, position, ...ordered }) => {
                 const line = order.items.find(
                     ({ metadata }) => metadata?.position === position,
                 );
@@ -115,8 +115,7 @@ async function planOrder(
                     throw new Error(`Order ${orderId} misses a line.`);
                 }
                 return {
-                    name,
-                    choices,
+                    ...ordered,
                     amounts: { ...amounts, lineId: line.id },
                 };
             }),

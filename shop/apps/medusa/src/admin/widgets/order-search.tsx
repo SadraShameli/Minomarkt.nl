@@ -12,7 +12,8 @@ import {
     Text,
     useDataTable,
 } from '@medusajs/ui';
-import { amountText, shortPickupText } from '@minomarkt/emails/lib/dutch';
+import { shortPickupText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import {

@@ -1,6 +1,7 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
-import { amountText, dayInYearText } from '~/lib/dutch';
+import { dayInYearText } from '~/lib/dutch';
 
 export const WelcomeState = {
     Applied: 'applied',

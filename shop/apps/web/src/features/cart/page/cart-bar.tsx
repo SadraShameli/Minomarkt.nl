@@ -1,12 +1,12 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 
 import { PageBar } from '~/components/frame/page-bar';
 import { ButtonLink } from '~/components/page/button-link';
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
 import { useVisitor } from '~/features/menu';
-import { amountText } from '~/lib/dutch';
 
 import { useCart } from '../cart-provider';
 import { CHECKOUT_ADDRESS, WaitingLink } from '../waiting-link';

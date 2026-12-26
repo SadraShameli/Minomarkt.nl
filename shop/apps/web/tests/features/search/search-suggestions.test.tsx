@@ -85,7 +85,7 @@ const usual: SearchSuggestionsProps = {
     label: 'Zoeken op de site',
     list: { appId: 'APP', listName: 'site_v3', searchKey: 'invented' },
     look: 'field',
-    prices: { dish_1: '€ 9,50' },
+    prices: { dish_1: '€9,50' },
 };
 
 function show(values: Partial<SearchSuggestionsProps> = {}): HTMLElement {
@@ -129,7 +129,7 @@ describe('the field with suggestions', () => {
             screen.getByRole('group', { name: 'Gerechten' }),
         ).toBeDefined();
         const [dish, page] = screen.getAllByRole('option');
-        expect(dish?.textContent).toContain('€ 9,50');
+        expect(dish?.textContent).toContain('€9,50');
         expect(dish?.getAttribute('href')).toBe('#wrap-kip');
         expect(page?.textContent).toBe('Kip en wij');
         expect(screen.getByRole('status').textContent).toBe('2 resultaten');

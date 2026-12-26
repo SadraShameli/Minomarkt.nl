@@ -43,7 +43,7 @@ test('a new name and a new price follow within a minute', async ({
         await expect(foundCard(page, after)).toBeVisible(AT_ONCE);
         await expect(
             page.getByRole('region', { name: 'Gerechten' }),
-        ).toContainText('€ 8,88', AT_ONCE);
+        ).toContainText('€8,88', AT_ONCE);
     });
     await page.goto(`/?s=${before}`);
     await expect(foundCard(page, before)).toHaveCount(0);

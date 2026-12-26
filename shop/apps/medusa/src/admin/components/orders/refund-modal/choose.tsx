@@ -1,5 +1,5 @@
 import { Input, Label, RadioGroup, Text } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';

@@ -44,12 +44,12 @@ describe('a receipt', () => {
             ['Linzensoep', 2],
             ['Limonade', 1],
         ]);
-        expect(valueOf(data.fees, 'Zonder btw 9%')).toBe('€ 10,00');
-        expect(valueOf(data.fees, 'Waarvan btw 9%')).toBe('€ 0,90');
-        expect(valueOf(data.fees, 'Zonder btw 21%')).toBe('€ 2,00');
-        expect(valueOf(data.fees, 'Waarvan btw 21%')).toBe('€ 0,42');
-        expect(valueOf(data.fees, 'Statiegeld')).toBe('€ 0,15');
-        expect(data.total.replace(SPACE, ' ')).toBe('€ 13,47');
+        expect(valueOf(data.fees, 'Zonder btw 9%')).toBe('€10,00');
+        expect(valueOf(data.fees, 'Waarvan btw 9%')).toBe('€0,90');
+        expect(valueOf(data.fees, 'Zonder btw 21%')).toBe('€2,00');
+        expect(valueOf(data.fees, 'Waarvan btw 21%')).toBe('€0,42');
+        expect(valueOf(data.fees, 'Statiegeld')).toBe('€0,15');
+        expect(data.total.replace(SPACE, ' ')).toBe('€13,47');
     });
 
     it('shows number, date, seller, pickup and payment', () => {
@@ -124,8 +124,8 @@ describe('a receipt', () => {
         const { data } = inventReceipt(
             inventOrder([free], { openCents: 0, payState: PayState.ToPay }),
         );
-        expect(data.total.replace(SPACE, ' ')).toBe('€ 0,00');
-        expect(valueOf(data.fees, 'Waarvan btw 9%')).toBe('€ 0,00');
+        expect(data.total.replace(SPACE, ' ')).toBe('€0,00');
+        expect(valueOf(data.fees, 'Waarvan btw 9%')).toBe('€0,00');
         expect(valueOf(data.rows, 'Betaalstatus')).toBe('Betaald');
     });
 
@@ -201,7 +201,7 @@ describe('the open amount', () => {
         'stands on a %s next to what is paid',
         (kind) => {
             expect(read({ openCents: 340 }, { kind })).toEqual({
-                settled: ['€ 7,50', '€ 3,40', undefined],
+                settled: ['€7,50', '€3,40', undefined],
                 state: 'Gedeeltelijk betaald',
             });
         },
@@ -229,7 +229,7 @@ describe('the open amount', () => {
 
     it('is no amount to pay when money goes back', () => {
         expect(read({ openCents: -200 })).toEqual({
-            settled: [undefined, undefined, '€ 2,00'],
+            settled: [undefined, undefined, '€2,00'],
             state: 'Betaald',
         });
     });
@@ -238,7 +238,7 @@ describe('the open amount', () => {
         expect(
             read({ openCents: 1090, payState: PayState.ChargedBack }),
         ).toEqual({
-            settled: [undefined, '€ 10,90', undefined],
+            settled: [undefined, '€10,90', undefined],
             state: 'Teruggeboekt',
         });
     });
