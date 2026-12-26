@@ -294,7 +294,7 @@ function messageName(
     );
 }
 
-function historyText(entry: HistoryEntry): string {
+export function historyText(entry: HistoryEntry): string {
     switch (entry.kind) {
         case HistoryKind.Action:
             return `${ACTION_TEXTS[entry.action] ?? 'Actie'} ${RESULT_TEXTS[entry.result]}`;
