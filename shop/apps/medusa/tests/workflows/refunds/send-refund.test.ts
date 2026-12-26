@@ -18,6 +18,7 @@ import { addUpMoney } from '../../../src/workflows/place/read-order-money.ts';
 import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
 import {
     divideRefund,
+    recordsOf,
     stillOwedOf,
 } from '../../../src/workflows/refunds/save-refund-records.ts';
 import {
@@ -99,6 +100,28 @@ function problemOf(work: () => unknown) {
 function amount(amountCents: number) {
     return { what: 'amount', amountCents } as const;
 }
+
+describe('recordsOf', () => {
+    it('gives every record of one refund the same moment', () => {
+        const paid = money(2500, [2000, 500]);
+        const { parts } = divideRefund(amount(2400), paid, LINES);
+        const records = recordsOf(
+            {
+                orderId: 'order_invented',
+                person: null,
+                reason: '',
+                source: RefundSource.System,
+            },
+            parts,
+            paid,
+        );
+        const [first, second] = records;
+        expect(records).toHaveLength(2);
+        expect(first?.id).not.toBe(second?.id);
+        expect(first?.requested_at).toBeInstanceOf(Date);
+        expect(second?.requested_at).toBe(first?.requested_at);
+    });
+});
 
 describe('divideRefund', () => {
     it('takes the newest payment first, each up to what is left', () => {

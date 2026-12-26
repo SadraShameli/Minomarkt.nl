@@ -3,8 +3,6 @@ import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
 
 import type { RefundRow } from '../refunds/refund-shares.ts';
 
-const ONE_ACTION_MS = 1000;
-
 const OPEN_STATES: readonly RefundState[] = [
     RefundState.Requested,
     RefundState.Waiting,
@@ -14,12 +12,8 @@ export type SavedRefund = Pick<
     RefundRow,
     | 'amount_cents'
     | 'id'
-    | 'person'
     | 'purpose'
-    | 'reason'
     | 'requested_at'
-    | 'retry_of'
-    | 'source'
     | 'state'
 >;
 
@@ -32,21 +26,10 @@ export interface RefundMessage {
     readonly amountCents: number;
     readonly changed: boolean;
     readonly kind: RefundKind;
-    readonly refundIds: readonly string[];
 }
 
 function momentOf({ requested_at: requestedAt }: SavedRefund): number {
     return new Date(requestedAt).getTime();
-}
-
-function isSameAction(one: SavedRefund, other: SavedRefund): boolean {
-    return (
-        one.person === other.person &&
-        one.reason === other.reason &&
-        one.retry_of === other.retry_of &&
-        one.source === other.source &&
-        Math.abs(momentOf(one) - momentOf(other)) < ONE_ACTION_MS
-    );
 }
 
 function sumOf(refunds: readonly SavedRefund[]): number {
@@ -62,8 +45,9 @@ export function refundMessage(
     if (!refund) {
         return null;
     }
+    const moment = momentOf(refund);
     const action = refunds
-        .filter((other) => isSameAction(refund, other))
+        .filter((other) => momentOf(other) === moment)
         .toSorted((one, other) => one.id.localeCompare(other.id));
     const accepted = action.filter(
         ({ state }) => state !== RefundState.Failed,
@@ -76,13 +60,12 @@ export function refundMessage(
     ) {
         return null;
     }
-    const lastMoment = Math.max(...action.map(momentOf));
     const refundedCents = sumOf(
         refunds.filter(
             (other) =>
                 other.state !== RefundState.Failed &&
                 !OPEN_STATES.includes(other.state) &&
-                momentOf(other) <= lastMoment,
+                momentOf(other) <= moment,
         ),
     );
     const { chargedBackCents, paidCents } = money;
@@ -97,7 +80,6 @@ export function refundMessage(
             !changed && refundedCents + chargedBackCents >= paidCents
                 ? MessageKind.OrderRefunded
                 : MessageKind.OrderPartRefunded,
-        refundIds: accepted.map(({ id }) => id),
     };
 }
 
