@@ -146,7 +146,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: FR-035, Switch a dish or choice on or off
   - Waits for: P10-T009, P10-T016
   - Done when: staff can follow scenarios 1, 2, 3, 5 and 6 on a phone with one hand
-- [ ] **P10-T023** [P] Make the page Keuzes.
+- [x] **P10-T023** [P] Make the page Keuzes.
   - Files: `M/admin/routes/keuzes/page.tsx`, `M/admin/routes/keuzes/[id]/page.tsx`, `M/admin/components/catalogue/{choice-group-form,choice-form}.tsx`
   - Lines: Choice group, Choice groups
   - Waits for: P10-T006, P10-T016
