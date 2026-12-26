@@ -158,6 +158,8 @@ export const orders = {
         dishOff: 'uitverkocht of niet te bestellen',
         fullTime:
             'Dit tijdstip is vol. Bij het plaatsen vragen we of je toch wilt inplannen.',
+        getsLink:
+            'De klant krijgt eerst een betaallink per e-mail, en na het betalen een bevestiging.',
         getsMail: 'De klant krijgt een bevestiging per e-mail.',
         getsSms: 'De klant krijgt een bevestiging per sms.',
         guest: 'Verder als gast',
@@ -165,6 +167,8 @@ export const orders = {
             'Er is nog niets vastgehouden. Dat gebeurt pas als je de bestelling plaatst.',
         loading: 'We laden de kaart.',
         moved: 'Afhaaltijd en contactgegevens wijzig je bij de bestelling zelf.',
+        needsEmail:
+            'Vul bij de contactgegevens een e-mailadres in. De betaallink en de nieuwe gegevens gaan per e-mail.',
         noChoice: 'Geen keuze',
         noPeople: 'Niemand gevonden. Vul de gegevens zelf in.',
         note: 'Opmerking van de klant',
