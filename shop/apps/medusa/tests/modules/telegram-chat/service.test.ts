@@ -6,7 +6,8 @@ import { readSendFault } from '../../../src/lib/sending.ts';
 import { TelegramChatService } from '../../../src/modules/telegram-chat/service.ts';
 import { readKey } from '../../../src/modules/system/settings/read.ts';
 
-const { answer, report } = vi.hoisted(() => ({
+const { answer, clear, report } = vi.hoisted(() => ({
+    clear: vi.fn(),
     answer: vi.fn<(url: string, init: { body: string }) => Promise<Response>>(),
     report: vi.fn(),
 }));
@@ -35,6 +36,10 @@ vi.mock('../../../src/modules/system/settings/read.ts', () => ({
 
 vi.mock('../../../src/workflows/messages/report-blocked-chat.ts', () => ({
     reportBlockedChat: () => ({ run: report }),
+}));
+
+vi.mock('../../../src/workflows/messages/clear-blocked-chat.ts', () => ({
+    clearBlockedChat: () => ({ run: clear }),
 }));
 
 const CHAT = '-1001';
@@ -149,6 +154,17 @@ describe('sending', () => {
         });
         expect(payloads()[0]).not.toHaveProperty('reply_markup');
         expect(payloads()[0]).not.toHaveProperty('message_thread_id');
+    });
+
+    it('takes an old mark away, and stays sent when that fails', async () => {
+        answer.mockResolvedValue(sent());
+        clear.mockRejectedValue(new Error('invented fault'));
+        expect(await service.send(ALERT)).toEqual({ id: '55' });
+        expect(clear).toHaveBeenCalledExactlyOnceWith({
+            input: { bot: 'shop', chat: CHAT },
+        });
+        expect(captureException).toHaveBeenCalledOnce();
+        expect(report).not.toHaveBeenCalled();
     });
 
     it('uses the group itself when its topic is gone', async () => {

@@ -181,17 +181,27 @@ async function deliver(
     return fault;
 }
 
-async function tellBlocked(bot: string, chat: string): Promise<void> {
+async function noteChat(
+    bot: string,
+    chat: string,
+    isBlocked: boolean,
+): Promise<void> {
     try {
-        const { reportBlockedChat } = await import(
-            '../../workflows/messages/report-blocked-chat.ts'
-        );
-        await reportBlockedChat(container).run({ input: { bot, chat } });
+        const input = { bot, chat };
+        if (isBlocked) {
+            const { reportBlockedChat } = await import(
+                '../../workflows/messages/report-blocked-chat.ts'
+            );
+            await reportBlockedChat(container).run({ input });
+        } else {
+            const { clearBlockedChat } = await import(
+                '../../workflows/messages/clear-blocked-chat.ts'
+            );
+            await clearBlockedChat(container).run({ input });
+        }
     } catch (cause) {
         captureException(
-            new Error('A chat that blocked the bot was not reported', {
-                cause,
-            }),
+            new Error('The state of a chat was not noted', { cause }),
             { tags: { bot } },
         );
     }
@@ -231,10 +241,11 @@ export class TelegramChatService extends AbstractNotificationProviderService {
         );
         const result = await deliver(openChat(token), to, content, details);
         if (typeof result === 'string') {
+            await noteChat(details.bot, to, false);
             return { id: result };
         }
         if (result.name === SendFaultName.ReceiverBlocked) {
-            await tellBlocked(details.bot, to);
+            await noteChat(details.bot, to, true);
         }
         return throwSendFault(result);
     }

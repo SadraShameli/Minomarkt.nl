@@ -24,6 +24,11 @@ interface MarkedChat {
     readonly label: string;
 }
 
+interface EarlierFault {
+    readonly id: string;
+    readonly last_fault: string | null;
+}
+
 const markBlockedChat = createStep(
     'mark-blocked-chat',
     async (input: BlockedChat, { container }) => {
@@ -31,28 +36,28 @@ const markBlockedChat = createStep(
         const [chat] = await telegram.listTelegramChats({
             bot: input.bot,
             chat_id: input.chat,
-            last_fault: null,
         });
-        if (chat === undefined) {
-            return new StepResponse<MarkedChat | null, string | null>(
+        if (!chat || chat.last_fault === AlertKind.BotBlocked) {
+            return new StepResponse<MarkedChat | null, EarlierFault | null>(
                 null,
                 null,
             );
         }
+        const { id, label, last_fault } = chat;
         await telegram.updateTelegramChats({
-            id: chat.id,
+            id,
             last_fault: AlertKind.BotBlocked,
         });
-        return new StepResponse<MarkedChat | null, string | null>(
-            { day: dayOf(new Date()), id: chat.id, label: chat.label },
-            chat.id,
+        return new StepResponse<MarkedChat | null, EarlierFault | null>(
+            { day: dayOf(new Date()), id, label },
+            { id, last_fault },
         );
     },
-    async (id, { container }) => {
-        if (id) {
+    async (earlier, { container }) => {
+        if (earlier) {
             await container
                 .resolve<TelegramService>(TELEGRAM_MODULE)
-                .updateTelegramChats({ id, last_fault: null });
+                .updateTelegramChats(earlier);
         }
     },
 );
@@ -61,7 +66,7 @@ export const reportBlockedChat = createWorkflow(
     'report-blocked-chat',
     (input: BlockedChat) => {
         const marked = markBlockedChat(input);
-        when({ marked }, ({ marked }) => marked !== null).then(() => {
+        when({ marked }, ({ marked }) => Boolean(marked)).then(() => {
             const subject = transform({ marked }, ({ marked }) => ({
                 id: `${marked?.id}:${marked?.day}`,
                 type: 'telegram_chat',
