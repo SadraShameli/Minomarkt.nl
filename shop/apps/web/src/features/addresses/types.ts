@@ -2,6 +2,7 @@ export const AddressAnswerKind = {
     Page: 'page',
     Moved: 'moved',
     Gone: 'gone',
+    Removed: 'removed',
     Untouched: 'untouched',
 } as const;
 
@@ -13,10 +14,12 @@ export type AddressAnswer =
           readonly kind:
               | typeof AddressAnswerKind.Gone
               | typeof AddressAnswerKind.Page
+              | typeof AddressAnswerKind.Removed
               | typeof AddressAnswerKind.Untouched;
       }
     | {
           readonly address: string;
+          readonly isTemporary: boolean;
           readonly kind: typeof AddressAnswerKind.Moved;
       };
 
@@ -29,5 +32,7 @@ export interface AddressBook {
     readonly live: ReadonlySet<string>;
     readonly oldNumbers: ReadonlyMap<number, string>;
     readonly redirects: ReadonlyMap<string, string | null>;
+    readonly removed: ReadonlySet<string>;
+    readonly temporary: ReadonlySet<string>;
     readonly welcome: WelcomePage | null;
 }

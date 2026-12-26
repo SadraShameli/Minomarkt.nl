@@ -31,7 +31,12 @@ const book: AddressBook = {
         ['/rond/', '/om/'],
         ['/om/', '/rond/'],
         ['/elders/', 'https://other.example.test/pagina/'],
+        ['/actie/', '/contact/'],
+        ['/oude-actie/', '/actie/'],
+        ['/vroeger/', '/weg/'],
     ]),
+    removed: new Set(['/contact/', '/weg/']),
+    temporary: new Set(['/actie/']),
     welcome: null,
 };
 
@@ -39,8 +44,8 @@ const page: AddressAnswer = { kind: AddressAnswerKind.Page };
 const gone: AddressAnswer = { kind: AddressAnswerKind.Gone };
 const untouched: AddressAnswer = { kind: AddressAnswerKind.Untouched };
 
-function moved(address: string): AddressAnswer {
-    return { address, kind: AddressAnswerKind.Moved };
+function moved(address: string, isTemporary = false): AddressAnswer {
+    return { address, isTemporary, kind: AddressAnswerKind.Moved };
 }
 
 describe('resolveAddress', () => {
@@ -149,6 +154,22 @@ describe('resolveAddress', () => {
     ])('leaves %s to others', (address) => {
         expect(resolveAddress(address, book)).toEqual(untouched);
     });
+
+    it.each([
+        ['itself', '/actie/?utm_source=x', '/contact/?utm_source=x'],
+        ['a step on the way', '/oude-actie/', '/contact/'],
+    ])('is temporary when %s is', (_name, address, target) => {
+        expect(resolveAddress(address, book)).toEqual(moved(target, true));
+    });
+
+    it.each(['/weg/', '/weg', '/vroeger/'])(
+        'says that %s is removed for good',
+        (address) => {
+            expect(resolveAddress(address, book)).toEqual({
+                kind: AddressAnswerKind.Removed,
+            });
+        },
+    );
 
     it('prefers a live page to a redirect', () => {
         expect(resolveAddress('/contact/', book)).toEqual(page);

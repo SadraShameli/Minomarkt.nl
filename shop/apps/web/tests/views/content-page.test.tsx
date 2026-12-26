@@ -9,7 +9,12 @@ import {
 import { blockOf, NO_SEARCH, openPage, textOf } from './page';
 
 const { door, notFound, readOpenedPage, readSettings } = vi.hoisted(() => ({
-    door: { readPage: vi.fn(), readPageLinks: vi.fn(), readSite: vi.fn() },
+    door: {
+        readPage: vi.fn(),
+        readPageLinks: vi.fn(),
+        readSite: vi.fn(),
+        readTopics: vi.fn(),
+    },
     notFound: vi.fn(),
     readOpenedPage: vi.fn(),
     readSettings: vi.fn(),
@@ -98,6 +103,65 @@ describe('what Google reads', () => {
             NO_SEARCH,
         );
         expect(description).toBe('Een tekst en een blok en nog een');
+    });
+
+    describe('at a topic of the articles', () => {
+        const LIST = openPage({
+            address: '/kennisbank/',
+            blocks: [blockOf('knowledge-base')],
+            searchTitle: 'Alle artikelen',
+        });
+        const TOPIC = {
+            address: 'halal',
+            id: '1',
+            isOutOfGoogle: false,
+            name: 'Halal',
+            searchDescription: 'Alles over halal',
+            searchTitle: 'Halal eten',
+        };
+        const ask = (parameters: Record<string, string>) =>
+            describeContentPage('/kennisbank/', Promise.resolve(parameters));
+
+        beforeEach(() => {
+            door.readPage.mockResolvedValue(LIST);
+            door.readTopics.mockResolvedValue([TOPIC]);
+        });
+
+        it('is what the topic says, at its own address', async () => {
+            expect(await ask({ _kb_category: 'halal' })).toMatchObject({
+                alternates: {
+                    canonical:
+                        'https://shop.example.test/kennisbank/?_kb_category=halal',
+                },
+                description: 'Alles over halal',
+                title: { absolute: 'Halal eten' },
+            });
+        });
+
+        it('is noindex when the owner says so', async () => {
+            door.readTopics.mockResolvedValue([
+                { ...TOPIC, isOutOfGoogle: true },
+            ]);
+            const { robots } = await ask({ _kb_category: 'halal' });
+            expect(robots).toMatchObject({ index: false });
+        });
+
+        it.each([
+            ['an unknown topic', [TOPIC], 'niets'],
+            [
+                'a topic without search texts',
+                [{ ...TOPIC, searchDescription: '', searchTitle: '' }],
+                'halal',
+            ],
+        ])('stays that of the list for %s', async (_name, topics, asked) => {
+            door.readTopics.mockResolvedValue(topics);
+            expect(await ask({ _kb_category: asked })).toMatchObject({
+                alternates: {
+                    canonical: 'https://shop.example.test/kennisbank/',
+                },
+                title: { absolute: 'Alle artikelen' },
+            });
+        });
     });
 
     it('is only the name of a closed page', async () => {

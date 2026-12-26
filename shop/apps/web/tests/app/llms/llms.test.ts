@@ -8,6 +8,7 @@ const { readers, SITE } = vi.hoisted(() => ({
         readArticles: vi.fn(),
         readMenu: vi.fn(),
         readPageLinks: vi.fn(),
+        readPages: vi.fn(),
         readSettings: vi.fn(),
         readStatus: vi.fn(),
     },
@@ -19,6 +20,7 @@ vi.mock('~/environment', () => ({ environment: { SITE_ADDRESS: SITE } }));
 vi.mock('~/server/content', () => ({
     readArticles: readers.readArticles,
     readPageLinks: readers.readPageLinks,
+    readPages: readers.readPages,
 }));
 vi.mock('~/server/shop', () => ({
     readMenu: readers.readMenu,
@@ -54,6 +56,7 @@ const settings = {
 function article(number: number) {
     return {
         address: `/kennisbank/artikel-${number}/`,
+        isOutOfGoogle: false,
         summary: `Kort\n ${number}`,
         title: `Artikel ${number}`,
     };
@@ -78,6 +81,7 @@ beforeEach(() => {
         menu: { address: '/menu/', id: '2', name: 'Menu' },
         order: null,
     });
+    readers.readPages.mockResolvedValue([]);
     readers.readSettings.mockResolvedValue(settings);
     readers.readStatus.mockResolvedValue({ pickupHours });
 });
@@ -143,6 +147,21 @@ describe('the text for AI services', () => {
         );
         readers.readArticles.mockResolvedValue([]);
         expect(await (await GET()).text()).not.toContain('## Kennisbank');
+    });
+
+    it('names nothing that the owner keeps out of Google', async () => {
+        readers.readArticles.mockResolvedValue([
+            article(1),
+            { ...article(2), isOutOfGoogle: true },
+        ]);
+        readers.readPages.mockResolvedValue([
+            { address: '/menu/', isOutOfGoogle: true },
+        ]);
+        const text = await (await GET()).text();
+        expect(text).not.toContain('/artikel-2/');
+        expect(text).toContain(
+            `- [Volledig menu met prijzen](${SITE}/producten/)`,
+        );
     });
 
     it('gives no half text when the shop does not answer', async () => {

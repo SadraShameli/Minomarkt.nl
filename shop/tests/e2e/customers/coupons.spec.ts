@@ -136,9 +136,7 @@ test('staff reach no coupon', async ({ newVisitor, request }) => {
         });
     }
     await page.goto(dashboard('/app/promotions'));
-    await expect(
-        page.getByText('Toegang geweigerd'),
-    ).toBeVisible();
+    await expect(page.getByText('Toegang geweigerd')).toBeVisible();
     await expect(
         page.getByRole('button', { name: 'Nieuwe kortingscode' }),
     ).toHaveCount(0);

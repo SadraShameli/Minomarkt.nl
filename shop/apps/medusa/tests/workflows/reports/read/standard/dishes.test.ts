@@ -110,8 +110,8 @@ describe('the dishes report', () => {
         const report = viewOf(await dishesReport(SHOP, question(), TODAY));
         expect(rowsOf(report, 'Gerechten')).toEqual([
             ['Pizza nieuw', 'P1', 4, 1917, 2, 'Pizza’s, Aanraders', null],
-            ['– Kaas', null, 4, null, 2, null, 400],
-            ['– Extra: ja', null, 2, null, 1, null, 0],
+            ['–\u00A0Kaas', null, 4, null, 2, null, 400],
+            ['–\u00A0Extra: ja', null, 2, null, 1, null, 0],
             ['Oud gerecht', null, 1, 234, 1, 'Zonder categorie', null],
             ['Totaal', null, 5, 2151, 2, null, null],
         ]);
@@ -128,8 +128,8 @@ describe('the dishes report', () => {
         expect(rowsOf(report, 'Gerechten').map(([name]) => name)).toEqual([
             'Oud gerecht',
             'Pizza nieuw',
-            '– Kaas',
-            '– Extra: ja',
+            '–\u00A0Kaas',
+            '–\u00A0Extra: ja',
             'Totaal',
         ]);
     });

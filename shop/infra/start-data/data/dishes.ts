@@ -128,8 +128,8 @@ export const categories: readonly (Category & { key: CategoryKey })[] =
     categoryList;
 
 const tagList = [
-    { key: 'pittig', name: 'Pittig', address: 'proef-pittig' },
-    { key: 'nieuw', name: 'Nieuw', address: 'proef-nieuw' },
+    { key: 'pittig', name: 'Pittig', address: 'pittig' },
+    { key: 'nieuw', name: 'Nieuw', address: 'nieuw' },
 ] as const satisfies readonly Tag[];
 
 export type TagKey = (typeof tagList)[number]['key'];
