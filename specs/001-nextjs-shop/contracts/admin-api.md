@@ -94,7 +94,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Pair or withdraw a printer station | `print.station` | Owner | Yes | `POST /printing/stations`, `/printing/stations/:id/revoke` | `save-station` | No | P18 |
 | Release, retry or cancel a print job | `print.job` | Staff | Only when uncertain | `POST /printing/jobs/:id/release`, `/printing/jobs/:id/retry`, `/printing/jobs/:id/cancel` | `handle-print-job` | No | P18 |
 | Add, change or remove staff; new link, password link, reset of the second step | `staff.change` | Owner | Yes | `POST /staff`, `POST` and `DELETE /staff/:id`, `POST /staff/:id/invite`, `/staff/:id/password-link`, `/staff/:id/second-step` | `invite-staff`, `save-staff`, `remove-staff`, `reset-second-step` | No | P28 |
-| Change a setting, or put an earlier version back | `settings.change` | Owner | Only where the page warns | `POST /settings/:group`, `/settings/:group/versions/:number/restore` | `save-settings`, `restore-settings` | No | P03 |
+| Change a setting, or put an earlier version back | `settings.change` | Owner | Only where the page warns | `POST /settings/:group`, `/settings/:group/versions/:id/restore` | `save-settings`, `restore-settings` | No | P03 |
 | Connect Google | `google.connect` | Owner | No | `POST /google/connect` | `start-google-connection`, `finish-google-connection` | No | P27 |
 | See or download the action log | `log.view` | Owner | No | `GET /log`, `/log/file` | None | Yes, seeing | P28 |
 

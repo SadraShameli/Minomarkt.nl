@@ -16,6 +16,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Active rows | "Unique while active" means a unique index on only the rows that are not freed or given back |
 | Who may write | Only the module that owns the table, and only through the workflows in [contracts/workflows.md](contracts/workflows.md) |
 | Links | Own tables point to Medusa records through Medusa's module links, never through a copy of the data |
+| Migrations | All modules share one migrations table, so a migration keeps Medusa's name `Migration<timestamp>.ts`. With an equal name in two modules the second one would be skipped |
 
 ## What Medusa keeps
 
@@ -158,14 +159,14 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table | Fields |
 | --- | --- |
-| `document` | number (unique per kind), kind (`receipt`, `refund_receipt`, `invoice`), order, refund, number it replaces, buyer's company data, content, fingerprint, made on. Never changed; erasing personal data replaces name and contact only |
+| `document` | number (unique per kind), kind (`receipt`, `refund_receipt`, `invoice`), order, refund, number it replaces (`replaces_number`), buyer's company data (`buyer_company`), content, fingerprint, made on. Never changed; erasing personal data replaces name and contact only |
 
 ### `printing`
 
 | Table | Fields |
 | --- | --- |
-| `print_station` | id (UUID, kept from the old shop), name, paper (`a4`, `thermal`), hash of the key, last seen, on, message |
-| `print_job` | id (UUID), `request_id` (unique), order, station, state (`held`, `queued`, `claimed`, `submitting`, `submitted`, `failed`, `uncertain`, `cancelled`), attempt, hash of the lease, lease until, receipt with fingerprint, message, printer's number |
+| `print_station` | id (UUID, given by the caller, kept from the old shop), name, paper (`a4`, `thermal`), hash of the key, last seen, on, message |
+| `print_job` | id (UUID, given by the caller), `request_id` (unique), order, station, state (`held`, `queued`, `claimed`, `submitting`, `submitted`, `failed`, `uncertain`, `cancelled`), attempt, hash of the lease, lease until, receipt with fingerprint, message, printer's number (`printer_number`). One job in hand (`claimed` or `submitting`) per station |
 | `print_job_event` | job, state, attempt, time, message, person |
 
 ### `people`
@@ -174,25 +175,25 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | --- | --- |
 | `customer_profile`, one per customer | display name, confirmed email address, `sessions_valid_after`, allergens to avoid with the time and text of the consent (an empty time means: moved, consent still to be asked by P14; "no" deletes them), preferred pickup time, choice per kind of message, newsletter consent with text and time, refused measuring |
 | `saved_dish` | customer, dish. Unique together |
-| `one_time_link` | kind (`sign_in`, `email_change`, `email_undo`, `set_password`, `claim_orders`, `newsletter`, `privacy`, `stock_alert`, `shop_mailbox`), hash of the code, subject, target, expires at, used at. A `newsletter` link has no end and may be used again: the state of the signup decides |
-| `message_refusal` | `email_key` or `phone_key`, kind (`review`, `newsletter`, `reminder`), key in the stop link, time |
+| `one_time_link` | kind (`sign_in`, `email_change`, `email_undo`, `set_password`, `claim_orders`, `newsletter`, `privacy`, `stock_alert`, `shop_mailbox`), hash of the code (`code_hash`, unique), subject, target, expires at, used at. A `newsletter` link has no end and may be used again: the state of the signup decides |
+| `message_refusal` | `email_key` or `phone_key`, kind (`review`, `newsletter`, `reminder`), key in the stop link (`stop_key`), time |
 | `blocked_address` | `email_key`, reason (does not exist, complaint), time, released by |
-| `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time |
+| `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time, `old_id` (unique) |
 | `stock_alert` | dish, email address, confirmed, sent, stopped |
-| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders, person, state per source, attempts, next attempt, file (encrypted) and its end, result without contact. It keeps the customer's number in the old shop, `email_key` and `phone_key` after erasing, so the way back can repeat it |
+| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, file (encrypted) and its end, result without contact. It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
 
 ### `reviews`
 
 | Table | Fields |
 | --- | --- |
-| `review` | dish, order line (for a real buyer), customer, name, stars, text, state (`waiting`, `approved`, `refused`), answer, person, times, `old_id` |
+| `review` | dish, order line (for a real buyer), customer, name, stars (1 to 5; empty only for a moved review that had none), text, state (`waiting`, `approved`, `refused`), answer, person, times (`received_at`, `decided_at`, `answered_at`), `old_id` (unique) |
 | `review_request` | order (unique), due, sent, state |
 
 ### `requests`
 
 | Table | Fields |
 | --- | --- |
-| `form_request` | form (`catering`, `contact`, `newsletter`), box (`active`, `doubtful`, `spam`, `trash`), read, closed at, assigned to, revision, name, email, phone, answers, page, key against repeats, last touched |
+| `form_request` | form (`catering`, `contact`, `newsletter`), box (`active`, `doubtful`, `spam`, `trash`), read, closed at, assigned to, revision, name, email, phone, answers, page, key against repeats (`repeat_key`), last touched. The time of sending is `created_at`; the data move fills it in |
 | `form_request_event` | request, action, person, time |
 
 ### `staff`
@@ -201,16 +202,16 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | --- | --- |
 | `staff_member` | user (empty until the invitation is accepted; unique), email address, role (`owner`, `staff`), name, on, `sessions_valid_after`, removed at. A removed row stays, so the log keeps the name |
 | `staff_account` | staff member, Telegram user id (unique) |
-| `action_log` | person, role, channel (`dashboard`, `telegram`, `system`), action, subject, result (`done`, `refused`, `cancelled`, `expired`, `failed`), details without personal data, time. The database itself refuses to change or delete a row younger than its period |
-| `confirmation` | hash of the code, action, content, person, expires at, used at |
+| `action_log` | key of the action (`key`, unique; a repeat writes no second row), person, role, channel (`dashboard`, `telegram`, `system`), action, subject, result (`done`, `refused`, `cancelled`, `expired`, `failed`), details without personal data, time. The database itself refuses to change or delete a row younger than its period |
+| `confirmation` | hash of the code (`code_hash`, unique), action, subject (may be empty), content, person, expires at, used at |
 
 ### `telegram`
 
 | Table | Fields |
 | --- | --- |
 | `telegram_chat` | bot, chat id (unique together), label, topics, events, forms, silent, on, last fault |
-| `telegram_card` | chat, order, message id, fingerprint of the content. Unique per chat and order |
-| `telegram_session` | key, content, expires at (for grammY's conversations; also long button arguments, 7 days) |
+| `telegram_card` | chat (`chat_id` is the id of our own row in `telegram_chat`, not Telegram's number), order, message id, fingerprint of the content. Unique per chat and order |
+| `telegram_session` | key (unique), content, expires at (for grammY's conversations; also long button arguments, 7 days) |
 | `telegram_update` | bot and Telegram's number (unique together), content, received, handled, attempts, error (7 days) |
 
 ### `system`
@@ -218,12 +219,12 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | Table | Fields |
 | --- | --- |
 | `setting` | group (unique), content, encrypted keys. Schemas in `packages/shared` |
-| `setting_version` | group, content without keys, person, time |
-| `message` | unique key, kind, channel, place, receiver, subject, person, values (encrypted, emptied after sending), state (`MessageState`), result (such as `no_address`), due at, lease until, sent at, number at the service, attempts, last error. Written together with the change it reports, so nothing is lost in a crash |
+| `setting_version` | id (names the version in the address), group, content without keys, person, time |
+| `message` | unique key, kind, channel, place, receiver, subject, person, values (encrypted, emptied after sending), state (`MessageState`), result (such as `no_address`), due at, lease until, sent at, number at the service (`service_number`), attempts, last error. Written together with the change it reports, so nothing is lost in a crash |
 | `job_run` | job, turn (unique together), started, finished, complete (yes, or stopped halfway), result, error |
-| `report_file` | kind, name, type of file, content (encrypted), person who asked, state (`working`, `ready`, `failed`), made at, ends at (24 hours later). For report files and the order export that are made in the background (P19). Only the person who asked can open one |
+| `report_file` | kind, name, type of file (`file_type`), content (encrypted), person who asked, state (`working`, `ready`, `failed`), made at, ends at (24 hours later). For report files and the order export that are made in the background (P19). Only the person who asked can open one |
 | `outside_copy` | service (`algolia`, `algolia_orders`, `google_analytics`, `merchant`, `business_profile`, `brevo`), subject, fingerprint, sent at, attempts, next attempt, error. Unique per service and subject |
-| `search_word` | day, words, results, times. No visitor |
+| `search_word` | day, words (unique together), results, times. No visitor |
 
 ## States of an order
 
