@@ -996,7 +996,7 @@ async function passOnWaitingPhotos(
         collection: 'media',
         depth: 0,
         pagination: false,
-        select: {},
+        select: { waitsForShop: true },
         where: { waitsForShop: { equals: true } },
     });
     let photosPassedOn = 0;
