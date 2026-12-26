@@ -1,0 +1,130 @@
+'use server';
+
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { ActionKey } from '@minomarkt/shared/shapes/basics';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { OrderedAgain } from '@minomarkt/shared/shapes/checkout';
+import type { OrderAgain } from '@minomarkt/shared/shapes/order';
+import { cookies, headers } from 'next/headers';
+import * as z from 'zod';
+
+import { changeCart } from '~/features/cart/server/cart-calls';
+import { keepCart, readCartOfVisitor } from '~/features/cart/server/cart-cookie';
+import {
+    type AddedPieces,
+    cartLineItem,
+    cartPackageItem,
+    flashCookie,
+} from '~/features/measuring';
+import { orderAgain } from '~/server/shop';
+
+import { type AgainMessage, againMessages, refusedMessages } from './result-messages';
+
+const AskedAgain = z.object({
+    fromLink: z.boolean(),
+    key: ActionKey,
+    order: z.object({
+        key: z.string().min(1).max(200).nullable(),
+        number: z.string().min(1).max(50),
+    }),
+});
+type AskedAgain = z.infer<typeof AskedAgain>;
+
+const NOT_THIS_ORDER: Refusal = {
+    code: ProblemCode.NotPossibleNow,
+    values: { at: null, person: null, state: null },
+};
+
+async function addToNewCart({
+    order,
+    ...input
+}: AskedAgain): Promise<OrderedAgain | Refusal> {
+    const answer = await orderAgain(order, { ...input, cartId: null });
+    if (!isProblem(answer)) {
+        await keepCart(answer.cartId, answer.cart);
+    }
+    return answer;
+}
+
+async function addToCart(
+    asked: AskedAgain,
+): Promise<OrderedAgain | Refusal> {
+    const visitor = await readCartOfVisitor();
+    if (visitor === null) {
+        return addToNewCart(asked);
+    }
+    const { order, ...input } = asked;
+    const answers: OrderedAgain[] = [];
+    const { problem } = await changeCart({
+        key: input.key,
+        send: async (cartId) => {
+            const answer = await orderAgain(order, { ...input, cartId });
+            if (isProblem(answer)) {
+                return answer.code === ProblemCode.NotFound
+                    ? NOT_THIS_ORDER
+                    : answer;
+            }
+            answers.push(answer);
+            if (answer.cartId !== cartId) {
+                await keepCart(answer.cartId, answer.cart);
+            }
+            return answer.cart;
+        },
+    });
+    const done = answers.at(-1);
+    if (done !== undefined) {
+        return done;
+    }
+    return problem?.code === ProblemCode.CartAlreadyOrdered
+        ? addToNewCart(asked)
+        : (problem ?? NOT_THIS_ORDER);
+}
+
+function addedPieces(
+    { lines, packages }: CartView,
+    { added }: OrderAgain,
+): AddedPieces[] {
+    const places = [
+        ...lines.map((line) => ({
+            googleId: cartLineItem(line).googleId,
+            id: line.id,
+        })),
+        ...packages.map((ordered) => ({
+            googleId: cartPackageItem(ordered).googleId,
+            id: ordered.key,
+        })),
+    ];
+    return added.flatMap(({ googleId, quantity }) => {
+        const place = places.find((one) => one.googleId === googleId);
+        return place ? [{ id: place.id, pieces: quantity }] : [];
+    });
+}
+
+async function measure({ again, cart }: OrderedAgain): Promise<void> {
+    const [incoming, store] = await Promise.all([headers(), cookies()]);
+    const flash = flashCookie({
+        cookies: incoming.get('cookie') ?? '',
+        events: [],
+        isStaff: false,
+        orderedAgain: addedPieces(cart, again),
+    });
+    if (flash !== null) {
+        store.set(flash.name, flash.value, flash.options);
+    }
+}
+
+export async function submitOrderAgain(
+    sent: AskedAgain,
+): Promise<readonly AgainMessage[]> {
+    const asked = AskedAgain.safeParse(sent);
+    if (!asked.success) {
+        return refusedMessages(NOT_THIS_ORDER);
+    }
+    const answer = await addToCart(asked.data);
+    if (isProblem(answer)) {
+        return refusedMessages(answer);
+    }
+    await measure(answer);
+    return againMessages(answer.again);
+}
