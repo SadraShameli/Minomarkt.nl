@@ -54,6 +54,8 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/nieuwsbrief/bevestigd/` | Result of the link in the newsletter mail | P22 |
 | `/afmelden/` | Stop review requests or reminders; one button | P20 |
 | `/voorraadmelding/` | Confirm or stop a stock alert; one button | P20 |
+| `/winkelmail/` | Confirm the shop's new mailbox; one button, calls `POST /store/shop/mailbox/confirm` | P20 |
+| `/mijn-gegevens/` | Download the copy of the own data with the code of the mail; one button, calls `POST /store/shop/privacy/file` | P21 |
 | `/menu-bestanden/<file>` | PNG or PDF of a menu design, without a slash at the end | P24 |
 | `/admin` | Payload, for the owner | P06 |
 | `/staff/start`, `/staff/callback`, `/staff/leave` | Hand-over between dashboard and Payload | P06 |

@@ -91,7 +91,7 @@ Two parts never change the same file. The first column belongs to the second; th
 | Dish card, price, availability badge, choice window, menu card | P11 | Used from `features/menu` |
 | `features/measuring`, `features/consent`, `components/map` | P26 | Used by P11 to P15, P22 and P23. "Half a card in view" and the cookie `mino_algolia_attribution` are P26's; P11 calls the first, P15 sends the two events of Algolia. Private pages are opened and left with a full load, through `openPrivatePage` |
 | `lib/google` | P27 | P19 asks `googleClient` for its permission. Each of the four permissions works on its own, and P28 shows them apart |
-| Job `outside-copies` | P04 | One file per service: P15, P26 and P27 |
+| Job `outside-copies` | P04 | One file per service: P15, P22, P26 and P27 |
 | Account and order page frames | P14, P13 | Parts put their own section in it |
 | Dashboard texts in Dutch | Each part, own file in `admin/i18n/` | P03 makes them empty |
 | Widgets on Medusa's order page | P16 | Printing (P18) and messages (P20) deliver a section |
@@ -264,6 +264,8 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | P19-T023 | P02-T045 |
 | P19-T024 | P01-T007 |
 | P19-T026 | P03-T013, T016 |
+| P19-T027 | P03-T013, T016 |
+| P19-T030 | P02-T025; P03-T013, T016 |
 | **P20 Mail and SMS**, all | P04-T001 |
 | P20-T002 | P05-T001 |
 | P20-T005 | P02-T046, T047, T049 |

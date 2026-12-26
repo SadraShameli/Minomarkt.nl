@@ -88,6 +88,8 @@ The card token is used once. It is never stored, logged or sent to Sentry.
 | `GET` and `POST /me/dishes`, `GET` and `POST /me/allergens` | Saved dishes; allergens to avoid with consent | P11 | Ajax cart |
 | `GET /postcode` | Address by postcode | P14 | Postcode |
 | `POST /privacy`, `/privacy/confirm` | Asks a copy or erasing; confirms it with the code of the mail | P14 | Site form |
+| `POST /privacy/file` | The file with the own data, with the code of the mail, for 7 days | P21 | Site form |
+| `POST /mailbox/confirm` | The shop's new mailbox counts from now on, with the code of the mail | P20 | Site form |
 
 `Register ip` and `Account mail total` count inside the workflows of P14.
 
@@ -193,7 +195,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 
 No other storage is used. A private page sets no cookie for measuring.
 
-**Scripts of others.** The checkout loads Mollie's own script `js.mollie.com/v1/mollie.js` for the card fields, only when the customer chooses the card. Its frames belong to Mollie. What it stores is looked up in the final round, in Mollie's test mode, and added here and to the cookie page before going live. The map, Tag Manager, Clarity, Algolia's clicks and Google customer reviews load only as the cookie choice allows.
+**Scripts of others.** The checkout loads Mollie's own script `js.mollie.com/v1/mollie.js` for the card fields, only when the customer chooses the card. Its frames belong to Mollie. Nothing that stores a cookie or browser data was found in Mollie's own files on 26 December 2026. P26-T020 checks it once more in Mollie's test mode, and adds what it finds here and to the cookie page before going live. The map, Tag Manager, Clarity, Algolia's clicks and Google customer reviews load only as the cookie choice allows.
 
 ## Search
 

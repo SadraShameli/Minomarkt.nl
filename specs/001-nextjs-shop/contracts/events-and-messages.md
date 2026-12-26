@@ -46,7 +46,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | Account, privacy, stock alert | `account:<kind>:<id of the link, request or change>` |
 | Form request | `request:<id>:<kind>` |
 | Report | `report:<kind>:<day>:<chat>` |
-| Line in the topic "Log" | `log:<action id>:<chat>` |
+| Line in the topic "Log". `log-action` queues it in the same step, for emptying caches, points, coupons, availability, and closing or reopening a day | `log:<action id>:<chat>` |
 | Moved from the old shop as already sent | The same key, written by the move with the old time |
 
 | Agreement | Detail |
@@ -107,7 +107,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | --- | --- | --- | --- | --- |
 | `order_new` | An order is received | P02 | The card | `shop_order_new`, on |
 | `order_cancelled` | An order is cancelled, or its hold ends | P02 | The card | `shop_order_cancelled`, on |
-| `order_failed` | An online order ended without payment, or Mollie says "failed" | P02 | On | `shop_order_failed`, on |
+| `order_failed` | Mollie says "failed" while the hold still runs. When the hold ends, only `order_cancelled` goes out | P02 | On | `shop_order_failed`, on |
 | `order_due`, `order_overdue` | 60 minutes before pickup; the time has passed | P17 | On | `shop_order_due`, off |
 | `refund_failed` | A refund is refused, fails later, or has no answer for 20 minutes | P02 | On | `shop_refund_failed`, on |
 | `chargeback`, `outside_refund` | `sync-payments` finds one | P02 | On | `shop_payment_outside`, on |
@@ -118,7 +118,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `stock_low`, `stock_out`, `stock_below` | A stock number reaches `ordering.lowStockAt`, reaches zero, or an order took more than there was | P02 | On | `shop_stock_low`, `shop_stock_out`, `shop_stock_below`, on |
 | `points_failed`, `points_skipped`, `points_short`, `points_negative` | An entry cannot be written, the lock was not free, too few points, below zero | P02, P21 | On | `shop_points_failed`, `shop_points_skipped`, `shop_points_short`, `shop_points_negative`, on |
 | `welcome_twice` | The welcome offer on an order of someone who already paid another | P02 | A note on the order and its card | `shop_welcome_twice`, off |
-| `request_new` | A form request that is not spam | P22 | On, silent, only the forms the chat chose | `shop_form_new` and the others above, with their own key |
+| `request_new` | A form request that is not spam | P22 | On, silent, only the forms the chat chose | `shop_form_new` and the others above, with their own key. `raiseAlert` writes no mailbox row for this kind, so the shop gets one mail |
 | `review_new` | A review waits for approval | P21, at `shop.review.received` | On, silent | `shop_review_new`, on |
 | `account_new` | A customer made an account | P14 | Off | `shop_account_new`, on |
 | `password_changed` | A new password through a link | P14 | Off | `shop_password_changed`, on |

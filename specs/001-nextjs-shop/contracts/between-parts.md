@@ -114,14 +114,15 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `listen` | `lib/listen.ts` | `(event, name, handler)` around every subscriber |
 | Fingerprints | `lib/outside-copy.ts` | Compare, note as sent, note as failed |
 | Sender of an outside service | `outside-copies/<service>.ts`, one file per part | `defineOutsideCopy({ service, send, waits, maximumAge })`; P04 gives the function, the part the file |
-| `forgetReceiver` | `workflows/messages/forget-receiver.ts` | `({ email?, phone?, before? })` |
+| `forgetReceiver` | `workflows/messages/forget-receiver.ts` | `({ email?, phone?, before? })`. Also erases at Lettermint, as far as it allows |
 | `useLive` | `admin/lib/live.ts` | `(kinds, keys)`: reads the changed parts again |
 
 ### From other parts
 
 | Function | Part | Path | Used by |
 | --- | --- | --- | --- |
-| `measure` | P05 | `shop/apps/web/src/lib/measure.ts`: `(event: BrowserEvent) => void`. Keeps events until P26 connects it, and does nothing without consent | P26 only |
+| `measure` | P05 | `shop/apps/web/src/lib/measure.ts`: `(event: BrowserEvent) => void`. Keeps events until P26 connects it, and does nothing without consent. `connectMeasure(send)` in the same file connects it | P26 only |
+| `forgetMeasuring` | P26 | `shop/apps/medusa/src/workflows/measuring/forget.ts`: `(orderIds)` removes the measuring values of these orders and the visitor token at Algolia | P21 |
 | All functions per event, `openPrivatePage`, `algoliaMeasuring`, half a card in view | P26 | `shop/apps/web/src/features/measuring/index.ts` (P26-T001, merged early) | P11 to P15, P22, P23 |
 | `useConsent`, `whenAllowed`, `allowMap` | P26 | `shop/apps/web/src/features/consent/index.ts` | P13, P23 |
 | `ShopMap` | P26 | `shop/apps/web/src/components/map/` | P13, P23 |
