@@ -228,7 +228,7 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | `algolia_orders` | P26 | 5, 10, 20, 40 minutes, then every hour | 72 hours |
 | `google_analytics` | P26 | Same | 72 hours, because Google refuses older events |
 | `merchant` | P27 | Same; also rows older than 25 days | No end |
-| `brevo` | P22 | Same | 7 days, then `opt_out_failed` for an opt-out |
+| `brevo` | P22 | Same | A pickup 7 days; an opt-out 1 day, then `opt_out_failed` |
 
 `business_profile` has only a fingerprint in the table: the job `google-menu` sends the whole menu every hour.
 
