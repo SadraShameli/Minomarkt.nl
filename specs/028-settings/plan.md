@@ -58,7 +58,7 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 2. The form checks with the same schema as the server.
 3. `check-settings` adds the checks that need the database: does the code exist, which orders fall outside the new hours. A key that is asked at its service first (Telegram, Brevo, Algolia, Lettermint, Bird, Postcode.eu) goes through `mayLeave("key-check")` of P01, which also works in the mode `test`, so the keys can be filled in before the switch. A warning needs one extra press; a fault stops.
 4. P03's `save-settings` writes it, with version and log.
-5. `after-settings` does what today happens after saving: a new webhook secret when there is none, `telegram-setup` when the bot's key changed, and the alert `payment_way_on` when a way of paying was switched on.
+5. `after-settings` does what today happens after saving: a new webhook secret when there is none, `telegram-setup` when the bot's key changed, and the alert `payment_way_on` when a way of paying was switched on. When a field of `company.address` changed, it also writes street, postcode and city to the shop's stock location with Medusa's `updateStockLocationsWorkflow`, because `shop-base.ts` makes that location before the address is filled in.
 6. The event `shop.settings.changed` does the rest, each by its owner: P06's one subscriber refreshes the site at once, with the 60 seconds as the safety net; P15 rebuilds the search when it is switched on or its application or key changed; P29 passes new values on to the error reports.
 
 Every page has "Eerdere versies". Every group is one file, so two people can build two groups side by side.
