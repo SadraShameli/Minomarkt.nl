@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { PhotoMark } from '~/components/motion/photo-opens';
 import { measureTitle } from '~/components/page/title-measure';
 import { Card } from '~/components/ui/card';
+import { packageNeedsChoices } from '~/features/dish';
 import { cn } from '~/lib/utils';
 
 import { DishPhoto } from './dish-photo';
@@ -125,12 +126,6 @@ export function looksInRow(
     }));
 }
 
-export function needsChoices(dishes: readonly PackedDish[]): boolean {
-    return dishes.some(({ choiceGroups }) =>
-        choiceGroups.some(({ required }) => required),
-    );
-}
-
 function titleSize({ isAlone, isInRow, isWide }: PackageLook): string {
     if (isAlone) {
         return ALONE_TITLE;
@@ -210,7 +205,6 @@ export function PackageCard({
             const dish = dishes.find((known) => known.id === dishId);
             return dish ? [{ dish, id, pieces }] : [];
         });
-    const needs = needsChoices(packed.map(({ dish }) => dish));
 
     return (
         <Card
@@ -310,14 +304,16 @@ export function PackageCard({
                     />
                     <OrderButton
                         className="px-space-20"
-                        needsChoices={needs}
+                        dishes={dishes}
                         offered={offered}
                         size="sm"
                         variant={
                             tone === PackageTone.Terra ? 'dark' : 'default'
                         }
                     >
-                        {needs ? 'Stel samen' : 'In winkelmandje'}
+                        {packageNeedsChoices(offered, dishes)
+                            ? 'Stel samen'
+                            : 'In winkelmandje'}
                         <span className="sr-only"> {offered.name}</span>
                     </OrderButton>
                 </div>
