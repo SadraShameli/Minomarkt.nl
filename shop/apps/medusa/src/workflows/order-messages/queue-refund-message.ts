@@ -21,7 +21,10 @@ import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import { readCustomerOrder } from '../orders/read/customer-order.ts';
+import {
+    type CustomerOrder,
+    readCustomerOrder,
+} from '../orders/read/customer-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import type { RefundRow } from '../refunds/refund-shares.ts';
 import {
@@ -33,7 +36,7 @@ import {
 
 export type RefundOfOrder = ShopEventContent<typeof ShopEvent.RefundChanged>;
 
-async function readRefundsOfSale(
+export async function readRefundsOfSale(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<RefundRow[]> {
@@ -68,17 +71,25 @@ async function isQueued(
     return queued.length > 0;
 }
 
-async function readReceipt(
+export async function refundValues(
     scope: MedusaContainer,
-    refundIds: readonly string[],
-): Promise<string | null> {
+    order: CustomerOrder,
+    { amountCents, changed, refundIds }: RefundMessage,
+) {
     const [receipt] = await scope
         .resolve<DocumentsService>(DOCUMENTS_MODULE)
         .listDocuments(
             { kind: DocumentKind.RefundReceipt, refund_id: [...refundIds] },
             { order: { made_on: 'DESC' }, select: ['id'], take: 1 },
         );
-    return receipt?.id ?? null;
+    return {
+        amountCents,
+        changed,
+        order,
+        receiptAddress: receipt
+            ? receiptAddress(order.address, receipt.id)
+            : null,
+    };
 }
 
 const prepareRefundMessage = createStep(
@@ -92,24 +103,13 @@ const prepareRefundMessage = createStep(
         if (message === null || (await isQueued(container, orderId, message))) {
             return new StepResponse(null);
         }
-        const { actionId, amountCents, changed, kind, refundIds } = message;
-        const [order, receiptId] = await Promise.all([
-            readCustomerOrder(container, orderId),
-            readReceipt(container, refundIds),
-        ]);
+        const { actionId, kind } = message;
+        const order = await readCustomerOrder(container, orderId);
         return new StepResponse({
             key: refundMessageKey(orderId, kind, actionId),
             kind,
             subject: { id: orderId, type: SubjectType.Order },
-            values: {
-                amountCents,
-                changed,
-                order,
-                receiptAddress:
-                    receiptId === null
-                        ? null
-                        : receiptAddress(order.address, receiptId),
-            },
+            values: await refundValues(container, order, message),
         });
     },
 );

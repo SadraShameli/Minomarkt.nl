@@ -7,6 +7,11 @@ import type { PartRules } from './types.ts';
 export const messages: PartRules = {
     rules: [
         {
+            address: '/admin/shop/orders/:id/messages',
+            method: Method.Get,
+            role: Access.Staff,
+        },
+        {
             action: StaffAction.OrderMail,
             address: '/admin/shop/orders/:id/messages',
             method: Method.Post,
