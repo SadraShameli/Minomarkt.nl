@@ -257,7 +257,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a page shows the frame with the invented local data; each fault of the plan's table gives the frame without that part
   - Tests: `frame-data.test.ts`: menus missing, no settings and so no logo, no hours, no Thuisbezorgd link
 
-- [ ] **P05-T030 [P] Waiting**
+- [x] **P05-T030 [P] Waiting**
   - Files: `apps/web/src/components/page/waiting.tsx`, `apps/web/src/app/(site)/onderdelen/examples/waiting.tsx`
   - Does: one look for waiting, by the table "Waiting" of the plan: the old content fades and stays in its place, or soft grey-brown shapes of the same size; at least 0.4 seconds once shown, one beat for all, a number that glides to its new width, never a jump; "Even geduld" for a screen reader
   - Lines: `SC-013`

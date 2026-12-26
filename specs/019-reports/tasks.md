@@ -33,13 +33,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Staff and daily reports
 
-- [ ] **P19-T005** Staff figures: value, orders, average, paid, refunded, still due, dishes, hours, days, origin, way of paying, outcome, notes, cash
+- [x] **P19-T005** Staff figures: value, orders, average, paid, refunded, still due, dishes, hours, days, origin, way of paying, outcome, notes, cash
   - Files: `shop/apps/medusa/src/workflows/reports/read/staff-figures.ts`, `shop/apps/medusa/src/workflows/reports/read/staff-figures.test.ts`
   - Lines: Staff: sales; Staff: orders; Staff: best-selling dishes; Staff: busiest hours; Staff: figures per day; Staff: order source; Staff: payment method; Staff: outcome; Staff: cash received and still due
   - Waits for: P02-T001 to T011; P03-T005; P19-T002 to T004
   - Done when: Each figure of the spec's table has a test with an invented day that holds every order state
 
-- [ ] **P19-T006** [P] Comparison lines for today, evening, 7 and 30 days, own period
+- [x] **P19-T006** [P] Comparison lines for today, evening, 7 and 30 days, own period
   - Files: `shop/apps/medusa/src/workflows/reports/read/compare.ts`, `shop/apps/medusa/src/workflows/reports/read/compare.test.ts`
   - Lines: Staff: comparison with earlier periods
   - Waits for: P02-T001 to T011; P03-T005; P19-T005

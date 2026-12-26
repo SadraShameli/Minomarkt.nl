@@ -105,7 +105,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: FR-041; "Add, change or remove staff"; "Staff" (live value)
   - Waits for: P28-T001, P03-T014, P04-T002, P04-T007
   - Done when: the tests cover the last owner, oneself, a Telegram number in use, an address in use, an expired invitation, a user without an invitation, an accepted invitation whose event was lost, and every session ended after a lower role, "off" and removal
-- [ ] **P28-T023** **Addresses of staff.** `api/admin/shop/staff/route.ts`, `api/admin/shop/staff/[id]/route.ts`, `api/admin/shop/staff/[id]/invite/route.ts`, `password-link/route.ts`, `second-step/route.ts` in the same folder, `api/admin/invites/route.ts`, `api/admin/invites/[id]/route.ts`, `api/admin/invites/[id]/resend/route.ts`, `api/admin/users/[id]/route.ts`, `workflows/staff/may-send-password-link.ts`, `staff.test.ts`. P20's listener on `auth.password_reset` sends the mail `staff_password_reset` and asks `may-send-password-link.ts` first.
+- [x] **P28-T023** **Addresses of staff.** `api/admin/shop/staff/route.ts`, `api/admin/shop/staff/[id]/route.ts`, `api/admin/shop/staff/[id]/invite/route.ts`, `password-link/route.ts`, `second-step/route.ts` in the same folder, `api/admin/invites/route.ts`, `api/admin/invites/[id]/route.ts`, `api/admin/invites/[id]/resend/route.ts`, `api/admin/users/[id]/route.ts`, `workflows/staff/may-send-password-link.ts`, `staff.test.ts`. P20's listener on `auth.password_reset` sends the mail `staff_password_reset` and asks `may-send-password-link.ts` first.
   - Lines: FR-041; "Add, change or remove staff"
   - Waits for: P28-T022
   - Done when: Medusa's own buttons for inviting and removing run our workflows, "wachtwoord vergeten" on the login page sends a link only to a staff member who is on, and the limit "Staff password mail" holds at five a day per person
@@ -120,7 +120,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
 
 ## Group E: Log and status
 
-- [ ] **P28-T026** **Reading the log.** `readLog` in `modules/staff/log-overview.ts`, `log-overview.test.ts`, `api/admin/shop/log/route.ts`, `api/admin/shop/log/file/route.ts`.
+- [x] **P28-T026** **Reading the log.** `readLog` in `modules/staff/log-overview.ts`, `log-overview.test.ts`, `api/admin/shop/log/route.ts`, `api/admin/shop/log/file/route.ts`.
   - Lines: FR-042; "Commands for: action log"
   - Waits for: P28-T001
   - Done when: result, person, channel, action, order and period can be combined, only an owner gets in, and there is no address that writes, changes or deletes. A filter on an order also finds actions on several orders at once
