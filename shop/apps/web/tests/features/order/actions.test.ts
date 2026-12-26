@@ -56,6 +56,13 @@ const online = {
     order: ORDER,
 };
 
+function form(): FormData {
+    const sent = new FormData();
+    sent.set('key', ORDER.key);
+    sent.set('number', ORDER.number);
+    return sent;
+}
+
 beforeEach(() => {
     vi.resetAllMocks();
 });
@@ -193,7 +200,7 @@ describe('changing an order', () => {
             cartId: 'cart_new',
             lines: [],
         });
-        await changeWithoutScripts(ORDER, null);
+        await changeWithoutScripts(null, form());
         expect(redirect).toHaveBeenCalledExactlyOnceWith('/cart/');
     });
 
@@ -203,7 +210,7 @@ describe('changing an order', () => {
             values: {},
         };
         doors.reopenCart.mockResolvedValue(problem);
-        await expect(changeWithoutScripts(ORDER, null)).resolves.toMatchObject(
+        await expect(changeWithoutScripts(null, form())).resolves.toMatchObject(
             { after: AfterPress.Stay },
         );
         expect(redirect).not.toHaveBeenCalled();
@@ -211,7 +218,7 @@ describe('changing an order', () => {
 
     it('cancels without scripts', async () => {
         doors.cancelOrder.mockResolvedValue({ number: '1001' });
-        await expect(cancelWithoutScripts(ORDER, null)).resolves.toEqual(
+        await expect(cancelWithoutScripts(null, form())).resolves.toEqual(
             lookAgain,
         );
         expect(doors.cancelOrder).toHaveBeenCalledExactlyOnceWith(ORDER, {

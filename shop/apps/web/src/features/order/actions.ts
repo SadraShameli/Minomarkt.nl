@@ -131,28 +131,34 @@ export async function submitWithdrawal(
     return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
 }
 
-function newPress(order: AskedOrder): OrderPress {
-    return { key: crypto.randomUUID(), order };
+function newPress(sent: FormData): OrderPress {
+    return {
+        key: crypto.randomUUID(),
+        order: {
+            key: String(sent.get('key') ?? '') || null,
+            number: String(sent.get('number') ?? ''),
+        },
+    };
 }
 
 export async function changeWithoutScripts(
-    order: AskedOrder,
     _before: PressAnswer | null,
+    sent: FormData,
 ): Promise<PressAnswer> {
-    const answer = await submitChange(newPress(order));
+    const answer = await submitChange(newPress(sent));
     return answer.after === AfterPress.ToCart ? redirect('/cart/') : answer;
 }
 
 export async function cancelWithoutScripts(
-    order: AskedOrder,
     _before: PressAnswer | null,
+    sent: FormData,
 ): Promise<PressAnswer> {
-    return submitCancel(newPress(order));
+    return submitCancel(newPress(sent));
 }
 
 export async function withdrawWithoutScripts(
-    order: AskedOrder,
     _before: PressAnswer | null,
+    sent: FormData,
 ): Promise<PressAnswer> {
-    return submitWithdrawal(newPress(order));
+    return submitWithdrawal(newPress(sent));
 }
