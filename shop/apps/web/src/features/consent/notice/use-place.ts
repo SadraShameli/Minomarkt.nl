@@ -4,8 +4,7 @@ import { type RefObject, useEffect, useState } from 'react';
 import { currentPageType } from '~/features/measuring';
 
 import { readCookie } from '../choice';
-
-export const CONSENT_OPENER_MARK = 'data-consent-open';
+import { CONSENT_OPENER_MARK } from './opener-mark';
 
 const GAP = 12;
 

@@ -22,8 +22,8 @@ import type { Choice, Consent } from '../choice';
 
 import { saveChoice, startConsent, useConsent } from '../consent';
 import { ConsentNotice } from './cards';
+import { CONSENT_OPENER_MARK } from './opener-mark';
 import { savedText } from './texts';
-import { CONSENT_OPENER_MARK } from './use-place';
 
 const FIRST_LINK = 'header a[href]';
 

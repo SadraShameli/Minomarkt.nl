@@ -38,8 +38,9 @@ function openCard(): HTMLElement {
 
 function press(name: string): void {
     const button = [...openCard().querySelectorAll('button')].find(
-        ({ ariaLabel, textContent }) =>
-            [ariaLabel, textContent].includes(name),
+        (candidate) =>
+            candidate.getAttribute('aria-label') === name ||
+            candidate.textContent === name,
     );
     if (!button) {
         throw new Error(`This card has no button "${name}"`);

@@ -50,6 +50,8 @@ export const SWITCH_TEXTS = {
 } as const;
 
 export const COOKIE_LIST_TEXTS = {
+    use: 'Gebruik',
+    sharing: 'Delen van gegevens',
     title: 'Cookies',
     name: 'Naam',
     period: 'Bewaartermijn',
