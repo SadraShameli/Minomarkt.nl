@@ -76,6 +76,7 @@ const PAID_ONLINE = 'Online';
 const PAID_IN_SHOP = 'Contant bij afhalen';
 const PAID_BACK_IN_SHOP = 'Teruggegeven in de winkel';
 const HUNDREDTHS = 100;
+const FIXED_SPACE = '\u00A0';
 
 const inShop = { timeZone: SHOP_TIME_ZONE } as const;
 
@@ -120,7 +121,7 @@ export function momentText(moment: Moment): string {
 
 export function pickupText({ day, end, start }: ChosenTime): string {
     const date = pickupDays.format(momentOf(day, '12:00'));
-    return `${date} · ${start} - ${end}`;
+    return `${date} · ${start}${FIXED_SPACE}-${FIXED_SPACE}${end}`;
 }
 
 export function payStateText(state: PayState): string {

@@ -89,6 +89,7 @@ function ThermalFrame({
 
 export function ThermalReceipt({ receipt }: { readonly receipt: Receipt }) {
     const { kind, lines, note, rates, seller, total } = receipt;
+    const sellerLines = sellerRows(receipt);
     return (
         <ThermalFrame
             brand={seller.name}
@@ -128,12 +129,16 @@ export function ThermalReceipt({ receipt }: { readonly receipt: Receipt }) {
                     </div>
                 </>
             )}
-            <Divider />
-            <div className="text-[10px]">
-                {sellerRows(receipt).map((row) => (
-                    <Row key={row.label} {...row} />
-                ))}
-            </div>
+            {sellerLines.length > 0 && (
+                <>
+                    <Divider />
+                    <div className="text-[10px]">
+                        {sellerLines.map((row) => (
+                            <Row key={row.label} {...row} />
+                        ))}
+                    </div>
+                </>
+            )}
         </ThermalFrame>
     );
 }
