@@ -483,6 +483,7 @@ describe('what needs attention', () => {
             alerts: [
                 {
                     created_at: at('17:05'),
+                    key: `alert:${AlertKind.PaidOnlineAfterAll}:${ORDER}:dashboard`,
                     kind: AlertKind.PaidOnlineAfterAll,
                     subject: `order:${ORDER}`,
                 },
@@ -557,16 +558,17 @@ describe('what needs attention', () => {
     });
 
     it('is a shortage and a second welcome offer', () => {
-        const alert = (kind: AlertKind, subject: string) => ({
+        const alert = (kind: AlertKind, subject: string, event = '') => ({
             created_at: at('10:05'),
+            key: `alert:${kind}:${subject.split(':').at(-1)}${event && `:${event}`}:dashboard`,
             kind,
             subject,
         });
         expect(
             read({
                 alerts: [
-                    alert(AlertKind.PointsShort, `order:${ORDER}:30`),
-                    alert(AlertKind.StockBelow, `variant:variant_a:${ORDER}`),
+                    alert(AlertKind.PointsShort, `order:${ORDER}`, '30'),
+                    alert(AlertKind.StockBelow, 'variant:variant_a', ORDER),
                     alert(AlertKind.WelcomeTwice, `order:${ORDER}`),
                 ],
             }).attention,
@@ -593,6 +595,7 @@ describe('what needs attention', () => {
         const alerts = [
             {
                 created_at: at('16:00'),
+                key: `alert:${AlertKind.SmsFailed}:${ORDER}:dashboard`,
                 kind: AlertKind.SmsFailed,
                 subject: `order:${ORDER}`,
             },

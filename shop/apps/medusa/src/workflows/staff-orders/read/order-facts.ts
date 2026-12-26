@@ -5,6 +5,7 @@ import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { AmountPart, BookingState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
@@ -64,7 +65,7 @@ export type PrintRow = Pick<
 >;
 export type AlertRow = Pick<
     InferTypeOf<typeof Message>,
-    'created_at' | 'kind' | 'subject'
+    'created_at' | 'key' | 'kind' | 'subject'
 >;
 export type CouponUseRow = InferTypeOf<typeof CouponUse> & {
     readonly code: string;
@@ -276,8 +277,11 @@ async function readAlerts(
             place: AlertPlace.Dashboard,
             $or: [
                 { subject },
-                { subject: { $like: `${subject}:%` } },
-                { subject: { $like: `variant:%:${orderId}` } },
+                {
+                    key: {
+                        $like: `alert:${AlertKind.StockBelow}:%:${orderId}:${AlertPlace.Dashboard}`,
+                    },
+                },
             ],
         },
         { order: { created_at: 'ASC', id: 'ASC' } },
