@@ -1,0 +1,444 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { momentOf } from '@minomarkt/shared/dates';
+import { Settings } from '@minomarkt/shared/settings/groups';
+import { OrderView } from '@minomarkt/shared/shapes/order';
+import {
+    BookingState,
+    OrderState,
+    PaymentState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { COUPONS_MODULE } from '../../../../src/modules/coupons/index.ts';
+import { DISH_MODULE } from '../../../../src/modules/dish/index.ts';
+import { DOCUMENTS_MODULE } from '../../../../src/modules/documents/index.ts';
+import { ORDERS_MODULE } from '../../../../src/modules/orders/index.ts';
+import { PAYMENTS_MODULE } from '../../../../src/modules/payments/index.ts';
+import { PICKUP_MODULE } from '../../../../src/modules/pickup/index.ts';
+import { POINTS_MODULE } from '../../../../src/modules/points/index.ts';
+import { STAFF_MODULE } from '../../../../src/modules/staff/index.ts';
+import { readCustomerOrder } from '../../../../src/workflows/orders/read/customer-order.ts';
+
+const { money, readRefusalToTakeAgain } = vi.hoisted(() => ({
+    money: { current: {} as Record<string, unknown> },
+    readRefusalToTakeAgain: vi.fn(),
+}));
+
+vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+    readSettings: async (group: SettingGroup) => Settings[group].parse({}),
+}));
+vi.mock('../../../../src/workflows/menu/line-allergens.ts', () => ({
+    lineAllergens: async () =>
+        new Map([['line_1', { allergens: [], allergensChecked: true }]]),
+}));
+vi.mock('../../../../src/workflows/orders/order-messages.ts', () => ({
+    orderAddresses: (number: string, key: string) => ({
+        address: `/afrekenen/order-received/${number}/?key=${key}`,
+        againAddress: `/account/opnieuw/?order=${number}&key=${key}`,
+    }),
+}));
+vi.mock('../../../../src/workflows/place/read-order-money.ts', () => ({
+    readOrderMoney: async () => money.current,
+}));
+vi.mock(
+    '../../../../src/workflows/checkout/order-possibilities.ts',
+    async (original) => ({
+        ...(await original<object>()),
+        readRefusalToTakeAgain,
+    }),
+);
+
+const DAY = '2027-01-09';
+const PLACED = momentOf(DAY, '17:00');
+const STARTS = momentOf(DAY, '18:00');
+const ENDS = momentOf(DAY, '18:15');
+
+const RECORD = {
+    access_key: 'secret-key',
+    email_key: null,
+    ended_at: null,
+    hold_until: null,
+    order_id: 'order_1',
+    phone_key: null,
+    picked_up_at: null,
+    placed_at: PLACED,
+    received_at: PLACED,
+    state: OrderState.Received,
+    visible_number: 1042,
+    way_to_pay: WayToPay.Online,
+    withdrawal_asked_at: null,
+};
+
+const NOTHING_REFUNDED = {
+    refunded_amount: 0,
+    refunded_coupon_cents: 0,
+    refunded_gross_cents: 0,
+    refunded_net_cents: 0,
+    refunded_package_cents: 0,
+    refunded_points_cents: 0,
+    refunded_vat_cents: 0,
+};
+
+const GOODS = {
+    ...NOTHING_REFUNDED,
+    amount: 2,
+    choices: [],
+    coupon_cents: 100,
+    created_at: PLACED,
+    gross_cents: 1100,
+    line_item_id: 'line_1',
+    name: 'Soep van toen',
+    net_cents: 1000,
+    package_cents: 0,
+    part: 'goods',
+    points_cents: 0,
+    vat_cents: 83,
+    vat_rate: 900,
+};
+
+const DEPOSIT = {
+    ...GOODS,
+    coupon_cents: 0,
+    gross_cents: 30,
+    net_cents: 30,
+    part: 'deposit',
+    vat_cents: 0,
+    vat_rate: 0,
+};
+
+const ATTEMPT = {
+    amount_cents: 1030,
+    attempt: 1,
+    created_at: PLACED,
+    id: 'molpay_1',
+    made_at: PLACED,
+    method: 'ideal',
+    outcome: 'booked',
+    paid_at: momentOf(DAY, '17:01'),
+    pay_address: 'https://pay.example.test/1',
+    state: PaymentState.Paid,
+};
+
+const BOOKING = {
+    ends_at: ENDS,
+    over_limit: false,
+    person: null,
+    starts_at: STARTS,
+    state: BookingState.Active,
+};
+
+const PRODUCT = {
+    categories: [{ metadata: { kind: null } }],
+    handle: 'soep',
+    id: 'prod_1',
+    images: [
+        { id: 'img_2', metadata: null, rank: 1, url: '/later.jpg' },
+        {
+            id: 'img_1',
+            metadata: { photo_id: 7 },
+            rank: 0,
+            url: '/soep.jpg',
+        },
+    ],
+    metadata: { google_id: 55 },
+    status: 'published',
+    variants: [{ id: 'variant_1', sku: 'S1' }],
+};
+
+interface Shop {
+    readonly attempts?: readonly object[];
+    readonly booking?: object;
+    readonly chargebacks?: readonly object[];
+    readonly customer?: object | null;
+    readonly entries?: readonly object[];
+    readonly moves?: readonly object[];
+    readonly product?: object | null;
+    readonly record?: object;
+    readonly refunds?: readonly object[];
+    readonly rows?: readonly object[];
+}
+
+function makeScope({
+    attempts = [ATTEMPT],
+    booking = {},
+    chargebacks = [],
+    customer = null,
+    entries = [],
+    moves = [],
+    product = PRODUCT,
+    record = {},
+    refunds = [],
+    rows = [GOODS, DEPOSIT],
+}: Shop): MedusaContainer {
+    const order = {
+        customer,
+        email: 'sam@example.test',
+        items: [
+            {
+                id: 'deposit',
+                metadata: { kind: 'deposit' },
+                product_id: 'prod_deposit',
+            },
+            {
+                adjustments: [
+                    { amount: 1, code: 'TEST' },
+                    { amount: 0.5, code: null },
+                ],
+                id: 'line_1',
+                metadata: { package: null, position: 0 },
+                product_id: 'prod_1',
+                variant_id: 'variant_1',
+            },
+        ],
+        shipping_address: {
+            first_name: 'Sam',
+            last_name: null,
+            metadata: null,
+            phone: '0612345678',
+        },
+    };
+    const parts: Record<string, unknown> = {
+        [ContainerRegistrationKeys.QUERY]: {
+            graph: async ({ entity }: { entity: string }) => ({
+                data: {
+                    order: [order],
+                    product: product === null ? [] : [product],
+                    promotion: [],
+                }[entity],
+            }),
+        },
+        [COUPONS_MODULE]: { listCouponUses: async () => [] },
+        [DISH_MODULE]: {
+            listDishDetails: async () => [
+                { mail_note: 'Heet', packaged: null, product_id: 'prod_1' },
+            ],
+        },
+        [DOCUMENTS_MODULE]: {
+            listDocuments: async () => [
+                {
+                    id: 'doc_1',
+                    kind: 'receipt',
+                    made_on: PLACED,
+                    number: '2027-1',
+                },
+            ],
+        },
+        [ORDERS_MODULE]: {
+            listOrderLineAmounts: async () => rows,
+            listOrderNotes: async () => [{ text: 'Zonder ui' }],
+            listOrderRecords: async () => [{ ...RECORD, ...record }],
+        },
+        [PAYMENTS_MODULE]: {
+            listChargebacks: async () => chargebacks,
+            listMolliePayments: async () => attempts,
+            listRefundRecords: async () => refunds,
+        },
+        [PICKUP_MODULE]: {
+            listPickupBookings: async () => [{ ...BOOKING, ...booking }],
+        },
+        [POINTS_MODULE]: { listPointsEntries: async () => entries },
+        [STAFF_MODULE]: { listActionLogs: async () => moves },
+    };
+    return {
+        resolve: (name: string) => parts[name],
+    } as unknown as MedusaContainer;
+}
+
+function read(shop: Shop = {}) {
+    return readCustomerOrder(makeScope(shop), 'order_1');
+}
+
+beforeEach(() => {
+    readRefusalToTakeAgain.mockReset().mockResolvedValue(null);
+    money.current = {
+        chargedBackCents: 0,
+        openCents: 0,
+        paidCents: 1030,
+        paymentsNewestFirst: [{ paidAt: ATTEMPT.paid_at }],
+        refundedCents: 0,
+    };
+});
+
+describe('an order as its customer sees it', () => {
+    it('fits the shape of the contract', async () => {
+        const order = await read();
+        const { address, againAddress, collector, paidAt, ...view } = order;
+        expect(OrderView.parse(view)).toEqual(view);
+        expect({ address, againAddress, collector, paidAt }).toEqual({
+            address: '/afrekenen/order-received/1042/?key=secret-key',
+            againAddress: '/account/opnieuw/?order=1042&key=secret-key',
+            collector: null,
+            paidAt: '2027-01-09T16:01:00.000Z',
+        });
+    });
+
+    it('keeps name, price and amounts of the moment of ordering', async () => {
+        const { amounts, lines } = await read();
+        expect(lines).toHaveLength(1);
+        expect(lines[0]).toMatchObject({
+            address: 'soep',
+            googleId: '55',
+            mailNote: 'Heet',
+            name: 'Soep van toen',
+            photo: { address: '/soep.jpg', id: '7' },
+            pieceCents: 550,
+            pieces: 2,
+            productNumber: 'S1',
+        });
+        expect(amounts).toMatchObject({
+            coupons: [{ cents: 100, code: 'TEST', pieces: null }],
+            depositCents: 30,
+            goodsCents: 1100,
+            total: { couponCents: 100, grossCents: 1130, netCents: 1030 },
+        });
+        expect(amounts.rates.map(({ part }) => part)).toEqual([
+            'goods',
+            'deposit',
+        ]);
+    });
+
+    it.each([
+        ['is gone', null],
+        ['is a draft', { ...PRODUCT, status: 'draft' }],
+    ])('gives no address when the dish %s', async (_name, product) => {
+        const { lines } = await read({ product });
+        expect(lines[0]).toMatchObject({
+            address: null,
+            name: 'Soep van toen',
+        });
+    });
+});
+
+describe('payments', () => {
+    it('gives the page of Mollie only while it is open', async () => {
+        const open = { ...ATTEMPT, attempt: 2, state: PaymentState.Open };
+        const failed = { ...open, state: PaymentState.Failed };
+        expect(
+            (await read({ attempts: [ATTEMPT, open] })).lastAttempt,
+        ).toMatchObject({ payAddress: ATTEMPT.pay_address, state: 'open' });
+        expect(
+            (await read({ attempts: [ATTEMPT, failed] })).lastAttempt,
+        ).toMatchObject({ payAddress: null, state: 'failed' });
+    });
+
+    it('forgets an attempt from before paying in the shop', async () => {
+        const record = {
+            received_at: momentOf(DAY, '17:10'),
+            way_to_pay: WayToPay.Cash,
+        };
+        const before = { ...ATTEMPT, outcome: 'none', state: 'canceled' };
+        const after = { ...before, created_at: momentOf(DAY, '17:20') };
+        expect(
+            (await read({ attempts: [before], record })).lastAttempt,
+        ).toBeNull();
+        expect(
+            (await read({ attempts: [after], record })).lastAttempt?.state,
+        ).toBe('canceled');
+    });
+
+    it('knows a payment after the pickup time', async () => {
+        const paid_at = momentOf(DAY, '18:05');
+        const attempts = [{ ...ATTEMPT, paid_at }];
+        const late = { received_at: momentOf(DAY, '18:06') };
+        expect((await read({ attempts, record: late })).late).toBe('over');
+        expect((await read({ attempts })).late).toBeNull();
+    });
+
+    it('knows a late payment for a full time', async () => {
+        expect((await read({ booking: { over_limit: true } })).late).toBe(
+            'full',
+        );
+        expect(
+            (await read({ booking: { over_limit: true, person: 'user_1' } }))
+                .late,
+        ).toBeNull();
+    });
+
+    it('keeps money that was sent back apart from refunds', async () => {
+        const refund = {
+            amount_cents: 500,
+            cash_payment_id: null,
+            done_at: STARTS,
+            failed_at: null,
+            id: 'refrec_1',
+            mollie_payment_id: 'molpay_1',
+            purpose: 'order',
+            requested_at: PLACED,
+            state: 'done',
+            way: 'online',
+        };
+        const second = { ...ATTEMPT, id: 'molpay_2', outcome: 'paid_back' };
+        const order = await read({
+            attempts: [ATTEMPT, second],
+            refunds: [
+                refund,
+                { ...refund, id: 'refrec_2', mollie_payment_id: 'molpay_2' },
+            ],
+        });
+        expect(order.refunds.map(({ id }) => id)).toEqual(['refrec_1']);
+        expect(order.returnedCents).toBe(1030);
+    });
+
+    it('shows a chargeback until it is reversed', async () => {
+        const row = {
+            amount_cents: 1030,
+            charged_back_on: '2027-01-20',
+            reversed_on: null,
+        };
+        expect((await read({ chargebacks: [row] })).chargeback).toEqual({
+            amountCents: 1030,
+            on: '2027-01-20',
+        });
+        expect(
+            (await read({ chargebacks: [{ ...row, reversed_on: DAY }] }))
+                .chargeback,
+        ).toBeNull();
+    });
+});
+
+describe('around the order', () => {
+    it('gives points only with an account', async () => {
+        const entries = [
+            { kind: 'redeemed', points: -50, state: 'final' },
+            { kind: 'earned', points: 12, state: 'pending' },
+            { kind: 'earned', points: 9, state: 'void' },
+        ];
+        const customer = { has_account: true, id: 'cus_1' };
+        expect(await read({ customer, entries })).toMatchObject({
+            account: true,
+            points: {
+                earned: 0,
+                expected: 12,
+                givenBack: 0,
+                spent: 50,
+                takenOff: 0,
+            },
+        });
+        expect(
+            await read({ customer: { has_account: false, id: 'cus_2' } }),
+        ).toMatchObject({ account: false, points: null });
+    });
+
+    it('says that the time was changed', async () => {
+        expect((await read()).pickupChanged).toBe(false);
+        expect((await read({ moves: [{ id: 'log_1' }] })).pickupChanged).toBe(
+            true,
+        );
+    });
+
+    it('asks only for an expired order whether it can be had', async () => {
+        await read();
+        expect(readRefusalToTakeAgain).not.toHaveBeenCalled();
+        const reason = { code: 'time_invalid', values: {} };
+        readRefusalToTakeAgain.mockResolvedValue(reason);
+        money.current = { ...money.current, openCents: 1030, paidCents: 0 };
+        const { possible } = await read({
+            record: { received_at: null, state: OrderState.PaymentExpired },
+        });
+        expect(possible.pay).toEqual({ possible: false, reason });
+        expect(possible.change).toEqual({ possible: true });
+    });
+});

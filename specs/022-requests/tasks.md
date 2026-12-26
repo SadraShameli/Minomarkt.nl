@@ -30,7 +30,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group B: Forms on the site
 
-- [ ] **P22-T004 [P] The form**
+- [x] **P22-T004 [P] The form**
   - Files: `apps/web/src/features/requests/request-form.tsx`, `request-field.tsx`, `request-thanks.tsx`, `spam-check.tsx`, `send-request.ts`, `texts.ts`, `index.ts` in the same folder
   - Does: the three forms from the shared list, with shadcn Field, Input, Textarea, Calendar and Button; mistakes per field and focus on the first; thanks with drawing; works without scripts; the wait of 3.6 seconds; a second press on the same spot does nothing (`press-guard.ts` of P05-T004); the calls for `generate_lead` and `form_error` with `form_id` and `form_name`
   - Lines: `FR-056`
