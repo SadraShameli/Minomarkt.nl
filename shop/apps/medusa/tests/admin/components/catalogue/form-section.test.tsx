@@ -112,6 +112,28 @@ describe('a form of the catalogue', () => {
     });
 });
 
+describe('a field that stands in a form more than once', () => {
+    it('takes its words from one name and its own hint', () => {
+        showWithShop(
+            <FormSection
+                isSaving={false}
+                onSave={() => Promise.resolve({ isSaved: false, wrong: [] })}
+                title="Keuzes"
+                values={{ own: { one: { stock: 3 } } }}
+            >
+                <NumberField
+                    hint="Twee vastgehouden"
+                    name="own.one.stock"
+                    textName="dish_choice.stock"
+                />
+            </FormSection>,
+            () => ({}),
+        );
+        expect(field('dish_choice.stock').value).toBe('3');
+        expect(screen.getByText('Twee vastgehouden')).toBeTruthy();
+    });
+});
+
 describe('wrongFieldsOf', () => {
     it('names the fields as the form does', () => {
         expect(
