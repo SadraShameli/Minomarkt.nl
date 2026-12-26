@@ -1,4 +1,5 @@
 import { company } from './company.ts';
+import { errors } from './errors.ts';
 import { hours } from './hours.ts';
 import { keys } from './keys.ts';
 import { messages } from './messages.ts';
@@ -15,6 +16,7 @@ import { welcome } from './welcome.ts';
 
 const parts = {
     company,
+    errors,
     hours,
     keys,
     messages,
