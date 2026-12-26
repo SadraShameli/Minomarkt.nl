@@ -13,6 +13,7 @@ import {
     sendOutsideCopy,
 } from '../../src/lib/outside-copy.ts';
 import { SYSTEM_MODULE } from '../../src/modules/system/index.ts';
+import { pretendClaims } from './pretend-claims.ts';
 
 type Row = Record<string, unknown>;
 
@@ -25,25 +26,27 @@ function minutesLater(minutes: number): Date {
 
 function makeScope(changes: Row = {}): MedusaContainer {
     const rows: Row[] = [];
+    const create = async (values: Row) => {
+        rows.push({
+            id: `outcopy_${rows.length + 1}`,
+            fingerprint: null,
+            sent_at: null,
+            attempts: 0,
+            next_attempt_at: null,
+            failing_since: null,
+            error: null,
+            ...values,
+        });
+    };
     const system = {
+        ...pretendClaims(rows, create),
         listOutsideCopies: async (wanted: Row) =>
             rows.filter(
                 (row) =>
                     row.service === wanted.service &&
                     row.subject === wanted.subject,
             ),
-        createOutsideCopies: async (values: Row) => {
-            rows.push({
-                id: `outcopy_${rows.length + 1}`,
-                fingerprint: null,
-                sent_at: null,
-                attempts: 0,
-                next_attempt_at: null,
-                failing_since: null,
-                error: null,
-                ...values,
-            });
-        },
+        createOutsideCopies: create,
         updateOutsideCopies: async ({ id, ...values }: Row) => {
             const row = rows.find((candidate) => candidate.id === id);
             Object.assign(row ?? {}, values);
@@ -211,16 +214,96 @@ describe('sending', () => {
     });
 
     it('never calls a sent copy failed when noting fails', async () => {
-        const createOutsideCopies = vi.fn(async () => {
+        const updateOutsideCopies = vi.fn(async () => {
             throw new Error('invented database fault');
         });
-        const scope = makeScope({ createOutsideCopies });
+        const scope = makeScope({ updateOutsideCopies });
         await expect(
             sendOutsideCopy(scope, makeSender(), copy.subject),
         ).rejects.toThrow('invented database fault');
-        expect(createOutsideCopies).toHaveBeenCalledExactlyOnceWith(
+        expect(updateOutsideCopies).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ fingerprint: 'new', error: null }),
         );
+    });
+});
+
+describe('two events at the same moment', () => {
+    it('send one after the other, and equal content once', async () => {
+        const scope = makeScope();
+        const call = vi.fn(async () => {});
+        let underway = 0;
+        const sender = makeSender({
+            send: async (_scope, subject) => {
+                underway += 1;
+                expect(underway).toBe(1);
+                const entry = { ...copy, subject, fingerprint: 'same' };
+                const isDone = await isSent(scope, entry);
+                if (!isDone) {
+                    await call();
+                }
+                underway -= 1;
+                return isDone ? null : { fingerprint: 'same' };
+            },
+        });
+        const send = () => sendOutsideCopy(scope, sender, copy.subject);
+        expect(await Promise.all([send(), send()])).toEqual([
+            SendResult.Done,
+            SendResult.Waiting,
+        ]);
+        expect(call).toHaveBeenCalledOnce();
+    });
+
+    it('never lose what changed while the first was sending', async () => {
+        const scope = makeScope();
+        const sent: string[] = [];
+        let content = 'old';
+        const sender = makeSender({
+            send: async () => {
+                const fingerprint = content;
+                if (fingerprint === 'old') {
+                    content = 'new';
+                    await sendOutsideCopy(scope, sender, copy.subject);
+                }
+                sent.push(fingerprint);
+                return { fingerprint };
+            },
+        });
+        await sendOutsideCopy(scope, sender, copy.subject);
+        expect(sent).toEqual(['old', 'new']);
+        expect(await readOutsideCopy(scope, copy)).toMatchObject({
+            fingerprint: 'new',
+        });
+    });
+
+    it('leave no trace when there is nothing to send', async () => {
+        const scope = makeScope();
+        const seen: unknown[] = [];
+        const sender = makeSender({
+            send: async () => {
+                seen.push(await readOutsideCopy(scope, copy));
+                return null;
+            },
+        });
+        await sendOutsideCopy(scope, sender, copy.subject);
+        seen.push(await readOutsideCopy(scope, copy));
+        expect(seen).toEqual([null, null]);
+    });
+
+    it('are free again after a fault in noting', async () => {
+        const scope = makeScope();
+        const broken = makeSender({
+            maximumAge: { minutes: 1 },
+            send: async () => {
+                throw new Error('invented fault');
+            },
+            whenClosed: async () => {
+                throw new Error('invented fault');
+            },
+        });
+        const send = (sender = broken) =>
+            sendOutsideCopy(scope, sender, copy.subject);
+        await expect(send()).rejects.toBeDefined();
+        expect(await send(makeSender())).toBe(SendResult.Done);
     });
 });
 

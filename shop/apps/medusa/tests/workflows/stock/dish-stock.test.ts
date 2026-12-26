@@ -5,6 +5,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,7 +22,11 @@ import {
 import { DISH_VARIANT, LINE, ORDER, PretendStock } from './pretend-stock.ts';
 
 const alerts = vi.hoisted(() => ({
-    raised: [] as { kind: string; subject: unknown; values: unknown }[],
+    raised: [] as {
+        kind: keyof typeof ALERT_VALUES;
+        subject: unknown;
+        values: object;
+    }[],
 }));
 
 vi.mock('../../../src/modules/system/settings/read.ts', () => ({
@@ -117,6 +122,14 @@ function numbers() {
     };
 }
 
+function expectWholeAlerts(): void {
+    for (const { kind, values } of alerts.raised) {
+        expect(
+            ALERT_VALUES[kind].safeParse({ ...values, alert: kind }).success,
+        ).toBe(true);
+    }
+}
+
 beforeEach(() => {
     alerts.raised = [];
     shop = new PretendStock();
@@ -166,6 +179,8 @@ describe('stock of dishes', () => {
         expect(alerts.raised.map(({ kind }) => kind)).toEqual([
             AlertKind.StockBelow,
         ]);
+        expect(alerts.raised[0]).toMatchObject({ values: { short: 2 } });
+        expectWholeAlerts();
     });
 
     it('is given back once per refund, at most what was used', async () => {
@@ -220,6 +235,7 @@ describe('stock of dishes', () => {
             AlertKind.StockLow,
         ]);
         expect(alerts.raised[0]).toMatchObject({ values: { left: 2 } });
+        expectWholeAlerts();
     });
 });
 

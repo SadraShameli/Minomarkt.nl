@@ -6,15 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { amountsOf } from '../../../src/workflows/cart/apply-amounts.ts';
 import {
     checkCoupon,
+    CHECKED_COUPONS,
     type Coupon,
     type CouponSituation,
     discountOf,
 } from '../../../src/workflows/cart/check-coupon.ts';
 import type { CartRow } from '../../../src/workflows/cart/read-cart.ts';
-import {
-    CHECKED_COUPONS,
-    requireKnownCodes,
-} from '../../../src/workflows/hooks/promotion-context.ts';
+import { requireKnownCodes } from '../../../src/workflows/hooks/promotion-context.ts';
 import { readProblem } from '../../../src/lib/problem.ts';
 import { cartWith, rowOf } from './shop-cart.ts';
 

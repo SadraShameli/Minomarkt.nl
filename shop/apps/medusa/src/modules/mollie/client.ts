@@ -17,6 +17,7 @@ import { readEnvironment } from '../../environment.ts';
 import { readKey } from '../system/settings/read.ts';
 import {
     ChargebackAtMollie,
+    MethodAtMollie,
     OUR_KEY_PREFIX,
     PaymentAtMollie,
     PaymentNumber,
@@ -434,5 +435,11 @@ export function readChargebacksSince(
         ChargebackAtMollie,
         (mollie, part) => mollie.chargebacks.page(part),
         since,
+    );
+}
+
+export async function readMethods(): Promise<ReadAnswer<MethodAtMollie[]>> {
+    return toReadAnswer(
+        await ask(z.array(MethodAtMollie), (mollie) => mollie.methods.list()),
     );
 }

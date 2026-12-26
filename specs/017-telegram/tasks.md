@@ -30,13 +30,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P04-T006; P17-T001 to T003
   - Done when: Every row of "Who gets an answer" in the spec has its answer and its line in the log
 
-- [ ] **P17-T005** [P] Route for Telegram's messages, saving them in `telegram_update` with `save-telegram-update`, sending `shop.telegram.update`, and handling them in the worker at that event, one by one per person
+- [x] **P17-T005** [P] Route for Telegram's messages, saving them in `telegram_update` with `save-telegram-update`, sending `shop.telegram.update`, and handling them in the worker at that event, one by one per person
   - Files: `shop/apps/medusa/src/api/wp-json/mino/v1/telegram/webhook/[channel]/route.ts`, `shop/apps/medusa/src/workflows/telegram/save-telegram-update.ts`, `shop/apps/medusa/src/subscribers/telegram/updates.ts`, `shop/apps/medusa/src/api/wp-json/mino/v1/telegram/webhook/[channel]/route.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T004
   - Done when: Wrong secret 401, unknown channel 200, the same number once, a message older than 10 minutes changes nothing
 
-- [ ] **P17-T006** [P] Private messages in a group, falling back to the own chat, files to the own chat, closing a message
+- [x] **P17-T006** [P] Private messages in a group, falling back to the own chat, files to the own chat, closing a message
   - Files: `shop/apps/medusa/src/telegram/deliver.ts`, `shop/apps/medusa/src/telegram/deliver.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001, T004
@@ -66,7 +66,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T004, T006
   - Done when: The list has 33 names with the texts and roles of the inventory; all 12 old names work; staff never see an owner command
 
-- [ ] **P17-T011** [P] Connection, command list per role and chat, menu button, topics; two staff actions with their addresses
+- [x] **P17-T011** [P] Connection, command list per role and chat, menu button, topics; two staff actions with their addresses
   - Files: `shop/apps/medusa/src/telegram/setup.ts`, `shop/apps/medusa/src/workflows/telegram/telegram-setup.ts`, `shop/apps/medusa/src/api/admin/shop/telegram/commands/route.ts`, `shop/apps/medusa/src/api/admin/shop/telegram/connect/route.ts`, `shop/apps/medusa/src/api/rules/telegram.ts`, `shop/apps/medusa/src/telegram/commands/webhook.ts`, `shop/apps/medusa/src/telegram/setup.test.ts`
   - Lines: Refresh the Telegram command list; Refresh the Telegram connection; /webhook
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T004

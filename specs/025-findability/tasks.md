@@ -6,7 +6,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 ## Addresses
 
-- [ ] **P25-T001** Write the rules that turn an address into an answer, with their unit tests.
+- [x] **P25-T001** Write the rules that turn an address into an answer, with their unit tests.
   - Files: `W/features/addresses/{index,resolve,fixed-addresses,types}.ts`, `W/features/addresses/resolve.test.ts`
   - Holds: the four answers; the order of the plan; cleaning and slash in the same step; the fixed table, also `/kennisbank-onderwerp/<topic>/` to `/kennisbank/?_kb_category=<topic>`; the old addresses that other parts answer stay untouched; at most 5 steps; what stands after `?` is kept
   - Lines: FR-058, FR-059, SC-008
@@ -36,7 +36,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-058, FR-059
   - Waits for: P04-T007, P10-T004
   - Done when: a category that is renamed in Medusa's own screen, and a term that is renamed or joined, redirect within one minute, also after a second rename; a rename while the site was silent, and one whose event got lost, redirect after the next turn of the job
-- [ ] **P25-T006** [P] Keep old photo addresses working, with unit tests.
+- [x] **P25-T006** [P] Keep old photo addresses working, with unit tests.
   - Files: `W/features/addresses/old-photo.ts`, `W/features/addresses/old-photo.test.ts`, `W/app/wp-content/uploads/[...file]/route.ts`
   - Lines: FR-058
   - Waits for: P06-T006
@@ -50,7 +50,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 ## Titles and sharing
 
-- [ ] **P25-T008** [P] Write titles and descriptions, with their unit tests.
+- [x] **P25-T008** [P] Write titles and descriptions, with their unit tests.
   - Files: `W/features/findability/{index,titles,descriptions}.ts`, `W/features/findability/titles.test.ts`
   - Holds: the table "Titles and descriptions" of the plan, word for word as today
   - Lines: FR-059
@@ -62,7 +62,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-059
   - Waits for: P25-T008
   - Done when: every row of "Addresses for visitors" in machine-addresses.md has a type, and scenarios 12 to 15 have a test
-- [ ] **P25-T010** [P] Write the breadcrumb, with unit tests.
+- [x] **P25-T010** [P] Write the breadcrumb, with unit tests.
   - Files: `W/features/findability/breadcrumb.ts`, `W/features/findability/breadcrumb.test.ts`
   - Holds: today's path per type of page, by the plan, also for a group of categories, for the page and for the structured data
   - Lines: FR-059
@@ -71,13 +71,13 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 ## Structured data
 
-- [ ] **P25-T011** Write the fixed nodes, with unit tests.
+- [x] **P25-T011** Write the fixed nodes, with unit tests.
   - Files: `W/features/findability/structured-data.tsx`, `W/features/findability/structured-data/{organization,website,restaurant,store,catering,opening-hours,ids}.ts`, `W/features/findability/structured-data/places.test.ts`
   - Holds: every field of today's classes in `src/Schema` and `OrganizationIdentity.php`; closed days and other hours; empty fields left out
   - Lines: FR-059
   - Waits for: P25-T010
   - Done when: the `@id` of each node equals today's, and a text with `</script>` cannot end the script
-- [ ] **P25-T012** [P] Write dish and package, with unit tests.
+- [x] **P25-T012** [P] Write dish and package, with unit tests.
   - Files: `W/features/findability/structured-data/{dish,package,offer,reviews}.ts`, `W/features/findability/structured-data/dish.test.ts`
   - Holds: lowest price with required choices through `packages/money`; state; brand; weight; at most 5 reviews; score only with reviews; pickup only; no returns for fresh food and 14 days for sealed drinks and packaged goods, by `coolingOff`
   - Lines: FR-059
@@ -109,7 +109,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-059
   - Waits for: P25-T008
   - Done when: it has every heading of today's `LlmsText.php`
-- [ ] **P25-T017** [P] Make the change-password address, with a unit test.
+- [x] **P25-T017** [P] Make the change-password address, with a unit test.
   - Files: `W/app/.well-known/change-password/route.ts`, `W/app/.well-known/change-password/change-password.test.ts`
   - Holds: a temporary redirect to the account page with the password, with and without a slash
   - Lines: FR-059, FR-058

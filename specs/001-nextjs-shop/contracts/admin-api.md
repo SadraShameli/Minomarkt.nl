@@ -15,8 +15,10 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | Medusa's own addresses | Staff | Owner |
 | --- | --- | --- |
 | Setting up: `users/me`, `feature-flags`, `plugins`, `modules`, `layouts/:zone/configuration` | Read, also without a second step. Own name: write | Same |
+| `GET /admin/stores` | Read, also without a second step: Medusa's menu stops with an error without it, before anyone reaches the page that sets the step up | Same |
+| `DELETE /auth/mfa/factors/:id` | Only a second step of their own that was never finished: Medusa's page removes that one before it starts again. One that is on: refused | Same |
 | `POST /admin/invites/accept` | Open to an invited person | |
-| `stores` | Read: Medusa's menu stops with an error without it | Read |
+| `GET /admin/stores/:id` | Read | Read |
 | Orders: list, one, changes, preview | Read | Read |
 | Every export and import of Medusa itself: orders, products, customers | Refused | Refused. Medusa writes such a file with its File Module. We set up none, and the one it then takes by itself puts the file under `/static`, open to anyone who knows the name (read in `local-file.js` and `express-loader.js`). Their buttons are hidden. The order export is on the page "Cijfers" (P19), dishes on the list of dishes (P10), a person on "Klantgegevens" (P21) |
 | Orders: cancel | Replaced | Replaced |
@@ -90,7 +92,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Put a guest's order on an account | `customer.claim` | Owner | Yes, with the points that come along | `POST /customers/:id/orders` | `claim-orders` | No | P21 |
 | Set stock numbers | `dish.stock` | Owner | No | `POST /dishes/:id/stock` | `set-dish-stock` | No | P10 |
 | Change a choice for one dish | `dish.choice` | Owner | No | `POST /dishes/:id/choices` | `save-dish-choices` | No | P10 |
-| Change anything else in the catalogue | `catalogue.edit` | Owner | No | "Catalogue" below | "Dishes" in workflows.md | No | P10 |
+| Change anything else in the catalogue | `catalogue.edit` | Owner | When a dish is published whose allergens were not checked | "Catalogue" below | "Dishes" in workflows.md | No | P10 |
 | Pair or withdraw a printer station | `print.station` | Owner | Yes | `POST /printing/stations`, `/printing/stations/:id/revoke` | `save-station` | No | P18 |
 | Release, retry or cancel a print job | `print.job` | Staff | Only when uncertain | `POST /printing/jobs/:id/release`, `/printing/jobs/:id/retry`, `/printing/jobs/:id/cancel` | `handle-print-job` | No | P18 |
 | Add, change or remove staff; new link, password link, reset of the second step | `staff.change` | Owner | Yes | `POST /staff`, `POST` and `DELETE /staff/:id`, `POST /staff/:id/invite`, `/staff/:id/password-link`, `/staff/:id/second-step` | `invite-staff`, `save-staff`, `remove-staff`, `reset-second-step` | No | P28 |
@@ -112,7 +114,8 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | --- | --- | --- | --- |
 | `GET /me` | Own person, role, second step ready | Staff, also without a second step | P03 |
 | `POST /confirmations/cancel` | Cancels a question, so the log shows it (FR-042) | Staff | P03 |
-| `POST /content-link` | Code for the content admin | Owner | P03 |
+| `GET /content-link` | Address of the content admin, for the menu item "Inhoud" | Owner | P03 |
+| `POST /content-link` | Code for the content admin, with the state of the site. Answers the address to go to | Owner | P03 |
 | `GET /settings/:group`, `/settings/:group/versions` | Content without keys; earlier versions | Owner | P03 |
 | `GET /live` | The live connection | Staff | P04 |
 | `GET /photos` | Photos of Payload by name and folder | Owner | P06 |

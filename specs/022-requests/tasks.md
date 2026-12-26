@@ -30,7 +30,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group B: Forms on the site
 
-- [ ] **P22-T004 [P] The form**
+- [x] **P22-T004 [P] The form**
   - Files: `apps/web/src/features/requests/request-form.tsx`, `request-field.tsx`, `request-thanks.tsx`, `spam-check.tsx`, `send-request.ts`, `texts.ts`, `index.ts` in the same folder
   - Does: the three forms from the shared list, with shadcn Field, Input, Textarea, Calendar and Button; mistakes per field and focus on the first; thanks with drawing; works without scripts; the wait of 3.6 seconds; a second press on the same spot does nothing (`press-guard.ts` of P05-T004); the calls for `generate_lead` and `form_error` with `form_id` and `form_name`
   - Lines: `FR-056`
@@ -61,7 +61,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T003
   - Done when: one function serves dashboard, Telegram and command, and a phone number is found in every way of writing
   - Tests: `read-requests.test.ts`: each view, each number, each filter together with words, a word with `%` and `_`, old answers with their old names
-- [ ] **P22-T008 Handling**
+- [x] **P22-T008 Handling**
   - Files: `apps/medusa/src/workflows/requests/handle-request.ts`, `apps/medusa/src/api/admin/shop/requests/[id]/route.ts`, `apps/medusa/src/api/admin/shop/requests/[id]/read/route.ts`, `apps/medusa/src/api/admin/shop/requests/many/route.ts`
   - Does: the ten actions with lock, revision, confirmation, history and action log; marking as read on opening; many at once, each on its own, with the ones that were skipped
   - Lines: `Change a form request`; `restore and delete for good`; `assign`; `unassign`; `close and reopen`; `bulk changes`; `Read and unread with a count`
@@ -123,7 +123,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group E: A person's data, and the flows
 
-- [ ] **P22-T016 [P] A person's requests**
+- [x] **P22-T016 [P] A person's requests**
   - Files: `apps/medusa/src/workflows/requests/person-requests.ts`, `apps/medusa/src/workflows/newsletter/forget-contact.ts`
   - Does: finds, gives and erases requests by email address or phone number, cancels signups and removes the contact at Brevo, as steps for P21's workflows
   - Lines: `FR-056`

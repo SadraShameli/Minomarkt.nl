@@ -6,11 +6,11 @@ import {
     PaymentOutcome,
     PointsKind,
     PointsState,
-    WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 
 import { chosenTimeOf } from '../../../modules/pickup/times.ts';
+import { PointsCause } from '../../../modules/points/service.ts';
 import { attentionOf, lateOf } from './attention.ts';
 import { findRecord } from './find-record.ts';
 import { historyOf } from './history.ts';
@@ -20,7 +20,7 @@ import {
     readOrderFacts,
 } from './order-facts.ts';
 import { orderAmounts, orderLines } from './order-lines.ts';
-import { moneyForStaff, type OnlinePayment } from './order-money.ts';
+import { methodOf, moneyForStaff } from './order-money.ts';
 import { refundChangedAt, refundTriedAgainAt } from './refund-moments.ts';
 
 type PointsOfOrder = NonNullable<OrderForStaff['points']>;
@@ -29,42 +29,46 @@ function momentOf(date: Date | null): string | null {
     return date?.toISOString() ?? null;
 }
 
-export function pointsOfOrder(entries: readonly PointsRow[]): PointsOfOrder {
-    const total = (
-        kind: PointsKind,
-        states: readonly PointsState[],
-    ): number =>
-        Math.abs(
-            entries
-                .filter(
-                    (entry) =>
-                        entry.kind === kind && states.includes(entry.state),
-                )
-                .reduce((sum, { points }) => sum + points, 0),
-        );
-    return {
-        spent: total(PointsKind.Redeemed, [
-            PointsState.Held,
-            PointsState.Final,
-        ]),
-        expected: total(PointsKind.Earned, [PointsState.Pending]),
-        earned: total(PointsKind.Earned, [PointsState.Final]),
-        givenBack: total(PointsKind.Restored, [PointsState.Final]),
-        takenOff: total(PointsKind.Reversed, [PointsState.Final]),
-    };
+function totalOf(entries: readonly PointsRow[]): number {
+    return entries.reduce((sum, { points }) => sum + points, 0);
 }
 
-function chosenPayment({
-    money: { online },
-    record,
-}: OrderFacts): OnlinePayment | undefined {
-    const booked = online.findLast(
-        ({ outcome }) => outcome === PaymentOutcome.Booked,
+export function pointsOfOrder(
+    oldestFirst: readonly PointsRow[],
+): PointsOfOrder {
+    const counting = oldestFirst.filter(
+        ({ state }) => state !== PointsState.Void,
     );
-    return (
-        booked ??
-        (record.way_to_pay === WayToPay.Online ? online.at(-1) : undefined)
+    const lastSpent = counting.findLastIndex(
+        ({ kind }) => kind === PointsKind.Redeemed,
     );
+    const ofKind = (kind: PointsKind): PointsRow[] =>
+        counting.filter((entry) => entry.kind === kind);
+    const restored = ofKind(PointsKind.Restored);
+    const spentAgain = restored.filter(
+        (entry) => counting.indexOf(entry) < lastSpent,
+    );
+    const earned = ofKind(PointsKind.Earned);
+    const reversed = ofKind(PointsKind.Reversed);
+    const steppedBack = reversed.filter(
+        ({ cause }) => cause === PointsCause.StepBack,
+    );
+    const isPending = ({ state }: PointsRow): boolean =>
+        state === PointsState.Pending;
+    return {
+        spent: Math.max(
+            0,
+            -totalOf(ofKind(PointsKind.Redeemed)) - totalOf(spentAgain),
+        ),
+        expected: totalOf(earned.filter(isPending)),
+        earned: Math.max(
+            0,
+            totalOf(earned.filter((entry) => !isPending(entry))) +
+                totalOf(steppedBack),
+        ),
+        givenBack: totalOf(restored) - totalOf(spentAgain),
+        takenOff: Math.abs(totalOf(reversed) - totalOf(steppedBack)),
+    };
 }
 
 export function assembleOrder(facts: OrderFacts): OrderForStaff {
@@ -89,7 +93,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
         state: record.state,
         payState: money.payState,
         way: record.way_to_pay,
-        method: chosenPayment(facts)?.method ?? null,
+        method: methodOf(record, rows),
         lines,
         amounts: orderAmounts(lines, {
             spent: points?.spent ?? 0,
