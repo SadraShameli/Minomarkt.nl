@@ -1,0 +1,147 @@
+import { asValue } from '@medusajs/framework/awilix';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { askStockAlert } from '../../../src/workflows/menu/ask-stock-alert.ts';
+import { makeDish } from './examples.ts';
+
+const calls = vi.hoisted(() => ({
+    createStockAlerts: vi.fn(),
+    deleteOneTimeLinks: vi.fn(),
+    deleteStockAlerts: vi.fn(),
+    listStockAlerts: vi.fn(),
+    makeLink: vi.fn(),
+    queueMessage: vi.fn(),
+    readMenu: vi.fn(),
+    readSettings: vi.fn(),
+    updateStockAlerts: vi.fn(),
+}));
+
+vi.mock('../../../src/lib/person-key.ts', () => ({
+    personKeys: () => ({ emailKey: 'invented-key' }),
+}));
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    readSettings: calls.readSettings,
+}));
+vi.mock('../../../src/workflows/menu/read-menu.ts', () => ({
+    readMenu: calls.readMenu,
+}));
+vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+    const sdk = await import('@medusajs/framework/workflows-sdk');
+    return {
+        queueMessage: sdk.createStep('queue-message', async (message) => {
+            await calls.queueMessage(message);
+            return new sdk.StepResponse(null);
+        }),
+    };
+});
+
+const EMAIL = 'gast@example.test';
+const MOMENT = new Date('2027-01-05T12:00:00.000Z');
+const KNOWN = {
+    confirmed_at: null,
+    id: 'alert',
+    sent_at: null,
+    stopped_at: null,
+};
+
+let scope: MedusaContainer;
+
+function ask() {
+    return askStockAlert(scope).run({
+        input: { dishId: 'dish', email: 'Gast@Example.test' },
+    });
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    scope = createMedusaContainer();
+    scope.register(PEOPLE_MODULE, asValue(calls));
+    scope.register(
+        Modules.LOCKING,
+        asValue({ execute: (_: string, work: () => unknown) => work() }),
+    );
+    calls.readSettings.mockResolvedValue({
+        kinds: { stock_alert_confirm: true },
+    });
+    calls.readMenu.mockResolvedValue({
+        dishes: [
+            makeDish('dish', { availability: DishAvailability.SoldOut }),
+        ],
+    });
+    calls.listStockAlerts.mockResolvedValue([]);
+    calls.createStockAlerts.mockResolvedValue({ id: 'alert' });
+    calls.makeLink.mockResolvedValue({
+        code: 'invented code',
+        expiresAt: MOMENT,
+        id: 'link',
+    });
+});
+
+it('keeps the wish and sends the mail with the link', async () => {
+    await ask();
+    expect(calls.createStockAlerts).toHaveBeenCalledExactlyOnceWith({
+        dish_id: 'dish',
+        email: EMAIL,
+    });
+    expect(calls.queueMessage).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+            key: 'account:stock_alert_confirm:link',
+            receiver: EMAIL,
+            subject: { id: 'alert', type: 'stock_alert' },
+            values: expect.objectContaining({
+                address: '/voorraadmelding/?code=invented+code',
+            }),
+        }),
+    );
+});
+
+it('keeps the same wish once and mails until it is confirmed', async () => {
+    calls.listStockAlerts.mockResolvedValue([KNOWN]);
+    await ask();
+    expect(calls.createStockAlerts).not.toHaveBeenCalled();
+    expect(calls.queueMessage).toHaveBeenCalledOnce();
+});
+
+it('sends nothing for a wish that is confirmed', async () => {
+    calls.listStockAlerts.mockResolvedValue([
+        { ...KNOWN, confirmed_at: MOMENT },
+    ]);
+    await ask();
+    expect(calls.makeLink).not.toHaveBeenCalled();
+    expect(calls.queueMessage).not.toHaveBeenCalled();
+});
+
+it('asks again after the alert was sent or stopped', async () => {
+    calls.listStockAlerts.mockResolvedValue([
+        { ...KNOWN, confirmed_at: MOMENT, sent_at: MOMENT },
+    ]);
+    await ask();
+    expect(calls.updateStockAlerts).toHaveBeenCalledExactlyOnceWith(KNOWN);
+    expect(calls.queueMessage).toHaveBeenCalledOnce();
+});
+
+it('leaves nothing behind when the mail cannot be queued', async () => {
+    calls.queueMessage.mockRejectedValue(new Error('no database'));
+    await expect(ask()).rejects.toThrow();
+    expect(calls.deleteOneTimeLinks).toHaveBeenCalledWith('link');
+    expect(calls.deleteStockAlerts).toHaveBeenCalledWith('alert');
+});
+
+it('refuses while its mail is off', async () => {
+    calls.readSettings.mockResolvedValue({
+        kinds: { stock_alert_confirm: false },
+    });
+    await expect(ask()).rejects.toMatchObject({ code: 'shop:message_off' });
+    expect(calls.createStockAlerts).not.toHaveBeenCalled();
+});
+
+it('refuses a dish that can be ordered or is not there', async () => {
+    calls.readMenu.mockResolvedValue({ dishes: [makeDish('dish')] });
+    await expect(ask()).rejects.toMatchObject({ code: 'shop:not_found' });
+    calls.readMenu.mockResolvedValue({ dishes: [] });
+    await expect(ask()).rejects.toMatchObject({ code: 'shop:not_found' });
+});

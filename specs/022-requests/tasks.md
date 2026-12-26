@@ -20,7 +20,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010
   - Done when: every row of the table holds
   - Tests: `repeat.test.ts`: same answers after 23 and 25 hours, other answers, phone in three ways of writing, email in capitals, spam, trash, doubtful, newsletter after a year
-- [ ] **P22-T003 Take a request**
+- [x] **P22-T003 Take a request**
   - Files: `apps/medusa/src/workflows/requests/take-request.ts`, `apps/medusa/src/workflows/requests/mails.ts`, `apps/medusa/src/api/store/shop/requests/route.ts`, `apps/medusa/src/api/store/shop/newsletter/route.ts`, `apps/medusa/src/api/rules/requests.ts`
   - Does: the eight steps of the plan with lock and undo, the four mails with their limits, the alert `request_new`, the event `shop.request.received`, the rules for every address of this part
   - Lines: `FR-056`; `inbox`; `a repeated request is kept once`

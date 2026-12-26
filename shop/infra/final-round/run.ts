@@ -14,12 +14,11 @@ import { $ } from 'bun';
 import { z } from 'zod';
 
 import { keptFolder } from '../local/kept.ts';
-import { endGroup, type Settings } from '../local/processes.ts';
+import { endGroup } from '../local/processes.ts';
 import { prepareSettings, readKept } from '../local/settings.ts';
 import { findMissing, SHOP_FOLDER } from './missing.ts';
 import {
     describeSteps,
-    IMAGE_STEP,
     RESULTS,
     Stage,
     type Step,
@@ -34,11 +33,11 @@ import {
 const LOCK = resolve(SHOP_FOLDER, '../.claude/final-round');
 const RESULTS_FILE = join(SHOP_FOLDER, RESULTS, 'results.json');
 const REPORT = `${RESULTS}/report.md`;
-const IMAGE_SETTINGS = join(SHOP_FOLDER, '.env.release');
+const TEST_SHOP_SETTINGS = join(SHOP_FOLDER, '.env.release');
 const SHOP_LOG = `${RESULTS}/shop.log`;
 const SHOP_RUNS = 'De winkel draait.';
 const SHOP_FAILS = "Niet alle programma's draaien.";
-const LONGEST_SHOP_START = 15 * 60_000;
+const LONGEST_SHOP_START = 30 * 60_000;
 const TIME_BETWEEN_LOOKS = 1_000;
 const SHOWN_LINES = 20;
 
@@ -52,14 +51,17 @@ interface Started {
 function start(
     [program, ...parameters]: readonly [string, ...string[]],
     log: string,
-    folder = '.',
-    settings: Settings = {},
+    { folder = '.', inTestMode }: Pick<Step, 'folder' | 'inTestMode'> = {},
 ): Started {
     const output = openSync(join(SHOP_FOLDER, log), 'w', 0o600);
     const started = spawn(program, parameters, {
         cwd: join(SHOP_FOLDER, folder),
         detached: true,
-        env: { ...process.env, ...settings },
+        env: {
+            ...process.env,
+            ...readKept(),
+            ...(inTestMode ? readKept(TEST_SHOP_SETTINGS) : {}),
+        },
         stdio: ['ignore', output, output],
     });
     closeSync(output);
@@ -136,9 +138,14 @@ class FinalRound {
     }
 
     public async run(onlyFailed: boolean): Promise<void> {
-        const settings = await prepareSettings();
-        const chosen = this.steps.filter((step) =>
+        await prepareSettings();
+        const wanted = this.steps.filter((step) =>
             this.isChosen(step, onlyFailed),
+        );
+        const chosen = this.steps.filter(
+            (step) =>
+                wanted.includes(step) ||
+                (step.isGate && wanted.some(({ stage }) => stage === step.stage)),
         );
         const again = new Set(chosen.map(({ id }) => id));
         this.results = this.results.filter(
@@ -148,14 +155,18 @@ class FinalRound {
         );
         this.save();
         const inStage = (stage: Stage) =>
-            chosen.filter((step) => step.stage === stage);
+            chosen.filter(
+                (step) =>
+                    step.stage === stage &&
+                    (!step.inTestMode || existsSync(TEST_SHOP_SETTINGS)),
+            );
 
-        if (!(await this.runInOrder(inStage(Stage.Prepare), settings))) {
+        if (!(await this.runInOrder(inStage(Stage.Prepare)))) {
             return;
         }
         await this.runTogether(inStage(Stage.Together));
-        await this.runWithShop(inStage(Stage.LocalShop));
-        await this.runOnImage(inStage(Stage.ReleaseImage));
+        await this.runWithShop(inStage(Stage.Shop));
+        await this.runInOrder(inStage(Stage.TestShop));
     }
 
     public report(): boolean {
@@ -175,7 +186,7 @@ class FinalRound {
         if (step.command === undefined) {
             return false;
         }
-        if (step.stage === Stage.Prepare || step.id === IMAGE_STEP) {
+        if (step.stage === Stage.Prepare) {
             return true;
         }
         const result = this.results.find(({ id }) => id === step.id);
@@ -184,13 +195,14 @@ class FinalRound {
             : result?.note === undefined || result.commit !== this.commit;
     }
 
-    private async runInOrder(
-        steps: readonly Step[],
-        settings?: Settings,
-    ): Promise<boolean> {
+    private async runInOrder(steps: readonly Step[]): Promise<boolean> {
         let isGood = true;
         for (const step of steps) {
-            isGood = (await this.runStep(step, settings)) && isGood;
+            const isStepGood = await this.runStep(step);
+            isGood &&= isStepGood;
+            if (step.isGate && !isStepGood) {
+                break;
+            }
         }
         return isGood;
     }
@@ -212,10 +224,13 @@ class FinalRound {
             return;
         }
         console.log('De winkel starten...');
-        const shop = start(['bun', 'infra/local/start.ts'], SHOP_LOG);
+        const shop = start(
+            ['bun', 'infra/local/start.ts', '--image', this.commit],
+            SHOP_LOG,
+        );
         try {
             if (await this.isShopUp(shop)) {
-                await this.runInOrder(steps, readKept());
+                await this.runInOrder(steps);
                 return;
             }
             for (const { id } of steps) {
@@ -258,23 +273,8 @@ class FinalRound {
         return false;
     }
 
-    private async runOnImage(steps: readonly Step[]): Promise<void> {
-        const settings = readKept(IMAGE_SETTINGS);
-        if (Object.keys(settings).length === 0) {
-            return;
-        }
-        for (const step of steps) {
-            const isGood = await this.runStep(step, settings);
-            if (step.id === IMAGE_STEP && !isGood) {
-                return;
-            }
-        }
-    }
-
-    private async runStep(
-        { command, folder, id, name, needs, part }: Step,
-        settings?: Settings,
-    ): Promise<boolean> {
+    private async runStep(step: Step): Promise<boolean> {
+        const { command, id, name, needs, part } = step;
         this.stop.throwIfAborted();
         if (command === undefined) {
             throw new RoundProblem(`"${id}" heeft geen opdracht.`);
@@ -292,7 +292,7 @@ class FinalRound {
         }
         console.log(`  ${part}. ${name}...`);
         const log = `${RESULTS}/${id.replaceAll(':', '-')}.log`;
-        const started = start(command, log, folder, settings);
+        const started = start(command, log, step);
         const interrupt = Promise.withResolvers<null>();
         const onStop = () => interrupt.resolve(null);
         this.stop.addEventListener('abort', onStop, { once: true });

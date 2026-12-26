@@ -37,12 +37,9 @@ async function readReviews(
 export async function readDish(
     scope: MedusaContainer,
     address: string,
-    { withDraft = false }: { readonly withDraft?: boolean } = {},
+    draftId: string | null = null,
 ): Promise<DishPage | null> {
-    const { categories, dishes } = await readCatalogue(
-        scope,
-        withDraft ? address : null,
-    );
+    const { categories, dishes } = await readCatalogue(scope, draftId);
     const dish = dishes.find((candidate) => candidate.address === address);
     return dish
         ? {

@@ -151,7 +151,7 @@ function queryOf(scope: MedusaContainer) {
 
 async function readProducts(
     scope: MedusaContainer,
-    draftAddress: string | null,
+    draftId: string | null,
 ): Promise<StoredProduct[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product',
@@ -176,12 +176,12 @@ async function readProducts(
             'variants.sku',
         ],
         filters:
-            draftAddress === null
+            draftId === null
                 ? { status: ProductStatus.PUBLISHED }
                 : {
                       $or: [
                           { status: ProductStatus.PUBLISHED },
-                          { handle: draftAddress },
+                          { id: draftId },
                       ],
                   },
     });
@@ -296,13 +296,13 @@ export function variantOf(
 
 export async function readStoredCatalogue(
     scope: MedusaContainer,
-    draftAddress: string | null,
+    draftId: string | null,
     now: Date,
 ): Promise<StoredCatalogue> {
     const dishService = scope.resolve<DishService>(DISH_MODULE);
     const choiceService = scope.resolve<ChoicesService>(CHOICES_MODULE);
     const packageService = scope.resolve<PackagesService>(PACKAGES_MODULE);
-    const products = await readProducts(scope, draftAddress);
+    const products = await readProducts(scope, draftId);
     const isPackage = ({ type }: StoredProduct): boolean =>
         type?.value === PACKAGE_TYPE;
     const packages = products.filter(isPackage);

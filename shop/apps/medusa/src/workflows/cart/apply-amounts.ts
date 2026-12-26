@@ -22,7 +22,11 @@ import { z } from 'zod';
 
 import { HiddenProduct } from '../../lib/hidden-products.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
-import { type CheckedCoupon, checkCoupons } from './check-coupon.ts';
+import {
+    type CheckedCoupon,
+    checkCoupons,
+    staysOnCart,
+} from './check-coupon.ts';
 import {
     type CartRow,
     LineKind,
@@ -101,16 +105,14 @@ export function discountOrderOf(
     cart: ShopCart,
     coupons: readonly CheckedCoupon[],
 ): string[] {
-    const counting = [
-        ...coupons.flatMap(({ code, problem }) =>
-            problem === null ? [code] : [],
-        ),
+    const staying = [
+        ...coupons.filter(staysOnCart).map(({ code }) => code),
         ...(wantsPoints(cart) ? [POINTS_DISCOUNT] : []),
     ];
     const { discountOrder } = cart.notes;
     return [
-        ...discountOrder.filter((name) => counting.includes(name)),
-        ...counting.filter((name) => !discountOrder.includes(name)),
+        ...discountOrder.filter((name) => staying.includes(name)),
+        ...staying.filter((name) => !discountOrder.includes(name)),
     ];
 }
 

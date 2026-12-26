@@ -7,12 +7,9 @@ import { LONGEST_ROW } from './related-dishes.ts';
 export async function readPackage(
     scope: MedusaContainer,
     address: string,
-    { withDraft = false }: { readonly withDraft?: boolean } = {},
+    draftId: string | null = null,
 ): Promise<PackagePage | null> {
-    const { dishes, packages } = await readCatalogue(
-        scope,
-        withDraft ? address : null,
-    );
+    const { dishes, packages } = await readCatalogue(scope, draftId);
     const found = packages.find(
         (candidate) => candidate.address === address,
     );
