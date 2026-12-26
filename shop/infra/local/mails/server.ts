@@ -1,25 +1,44 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import {
+    CHAT_MESSAGES,
+    type ChatKind,
+    type ChatMessage,
+    type MailMessage,
+    type MailOrSmsKind,
+    MESSAGES,
+    renderMail,
+    type SmsMessage,
+} from '@minomarkt/emails';
+import {
+    chatSamples,
+    type Sample,
+    type Samples,
+    samples,
+} from '@minomarkt/emails/samples/index';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
 import { listPage, Look, mailInLook, messagePage } from './page.ts';
-import type { KeptLink, Shown, TemplateFileView, Variant } from './page.ts';
+import type { KeptLink, Shown, TemplateLink, Variant } from './page.ts';
+import { shop } from './shop.ts';
 
-export type Folders = {
-    emails: string;
+export type Contents = {
+    messages: readonly (MailMessage | SmsMessage)[];
+    samples: Samples<MailOrSmsKind>;
+    chatMessages: readonly ChatMessage[];
+    chatSamples: Samples<ChatKind>;
     kept: string;
 };
 
-const SHOP = resolve(import.meta.dirname, '../../..');
-
-const FOLDERS: Folders = {
-    emails: resolve(SHOP, 'packages/emails/src'),
-    kept: resolve(SHOP, '.local/messages'),
+const CONTENTS: Contents = {
+    messages: MESSAGES.entries,
+    samples,
+    chatMessages: CHAT_MESSAGES.entries,
+    chatSamples,
+    kept: resolve(import.meta.dirname, '../../../.local/messages'),
 };
-
-const NO_TEMPLATES = new Set(['messages/ended.ts']);
 
 const buttonSchema = z.object({ text: z.string(), address: z.string() });
 
@@ -36,55 +55,14 @@ export const keptMessageSchema = z.object({
 
 type KeptMessage = z.infer<typeof keptMessageSchema>;
 
-const definitionSchema = z.object({
-    kind: z.string(),
-    label: z.string(),
-    channels: z.array(z.enum(MessageChannel)),
-});
-
-type Definition = z.infer<typeof definitionSchema>;
-
-const namedKindSchema = z.object({ kind: z.string() });
-const groupSchema = z.union([
-    z.array(z.unknown()),
-    z.record(z.string(), z.unknown()),
-]);
-
-const sampleSchema = z.record(
-    z.string(),
-    z.array(z.object({ name: z.string(), values: z.unknown() })),
-);
-
-const renderedSchema = z.object({
-    subject: z.string().default(''),
-    html: z.string().nullable().default(null),
-    text: z.string(),
-    buttons: z.array(buttonSchema).default([]),
-});
-
-type Rendered = z.infer<typeof renderedSchema>;
-
-type Render = (
-    message: unknown,
-    values: unknown,
-    channel: MessageChannel,
-) => unknown;
-
-const renderSchema = z.object({
-    renderMessage: z.custom<Render>((value) => typeof value === 'function'),
-});
-
 type Template = {
-    file: string;
-    message: unknown;
-    definition: Definition;
+    message: MailMessage | SmsMessage | ChatMessage;
+    group: string;
+    samples: readonly Sample[];
 };
 
-type TemplateFile = {
-    file: string;
-    templates: readonly Template[];
-    texts: readonly { name: string; text: string }[];
-    fault: string | null;
+type Written = Omit<Shown, 'channel' | 'htmlAddress'> & {
+    html: string | null;
 };
 
 type KeptFile = {
@@ -96,118 +74,63 @@ function faultText(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
 }
 
-async function open(path: string): Promise<Record<string, unknown>> {
-    return z.record(z.string(), z.unknown()).parse({ ...(await import(path)) });
+function templatesOf(contents: Contents): Template[] {
+    return [
+        ...contents.messages.map((message) => ({
+            message,
+            group: message.group,
+            samples: contents.samples[message.kind] ?? [],
+        })),
+        ...contents.chatMessages.map((message) => ({
+            message,
+            group: 'Telegram',
+            samples: contents.chatSamples[message.kind] ?? [],
+        })),
+    ];
 }
 
-async function filesIn(folder: string, pattern: string): Promise<string[]> {
-    if (!existsSync(folder)) {
-        return [];
-    }
-    return (await Array.fromAsync(new Bun.Glob(pattern).scan(folder))).sort();
-}
-
-function textsOf(
-    name: string,
-    value: unknown,
-): { name: string; text: string }[] {
-    if (typeof value === 'string') {
-        return [{ name, text: value }];
-    }
-    const texts = z.record(z.string(), z.string()).safeParse(value);
-    return texts.success
-        ? Object.entries(texts.data).map(([key, text]) => ({
-              name: `${name}.${key}`,
-              text,
-          }))
-        : [];
-}
-
-function definitionsIn(name: string, value: unknown): [string, unknown][] {
-    if (namedKindSchema.safeParse(value).success) {
-        return [[name, value]];
-    }
-    const group = groupSchema.safeParse(value);
-    return group.success
-        ? Object.entries(group.data)
-              .filter(([, entry]) => namedKindSchema.safeParse(entry).success)
-              .map(([key, entry]) => [`${name}.${key}`, entry])
-        : [];
-}
-
-async function readTemplate(
-    emails: string,
-    file: string,
-): Promise<TemplateFile> {
-    const templates: Template[] = [];
-    const texts: { name: string; text: string }[] = [];
-    const faults: string[] = [];
-    try {
-        for (const [name, value] of Object.entries(
-            await open(resolve(emails, file)),
-        )) {
-            const found = definitionsIn(name, value);
-            for (const [entry, message] of found) {
-                const definition = definitionSchema.safeParse(message);
-                if (definition.success) {
-                    templates.push({
-                        file,
-                        message,
-                        definition: definition.data,
-                    });
-                } else {
-                    faults.push(
-                        `${entry}: ${z.prettifyError(definition.error)}`,
-                    );
-                }
-            }
-            if (!found.length) {
-                texts.push(...textsOf(name, value));
-            }
-        }
-    } catch (error) {
-        faults.push(faultText(error));
-    }
-    return { file, templates, texts, fault: faults.join('\n') || null };
-}
-
-export async function readTemplates(emails: string): Promise<TemplateFile[]> {
-    const files = await filesIn(emails, '{messages,chat}/**/*.{ts,tsx}');
-    return Promise.all(
-        files
-            .filter(
-                (file) =>
-                    !NO_TEMPLATES.has(file) && !/(?:^|\/)index\.ts$/.test(file),
-            )
-            .map((file) => readTemplate(emails, file)),
-    );
-}
-
-async function readSamples(emails: string, kind: string) {
-    const path = resolve(emails, 'samples/index.ts');
-    if (!existsSync(path)) {
-        return [];
-    }
-    const { samples } = await open(path);
-    return sampleSchema.parse(samples)[kind] ?? [];
-}
-
-async function render(
-    emails: string,
-    template: Template,
+async function write(
+    message: Template['message'],
     values: unknown,
-    channel: MessageChannel,
-): Promise<Rendered> {
-    const { renderMessage } = renderSchema.parse(
-        await open(resolve(emails, 'render.tsx')),
-    );
-    return renderedSchema.parse(
-        await renderMessage(template.message, values, channel),
-    );
+): Promise<Written> {
+    switch (message.channel) {
+        case MessageChannel.Email: {
+            const { subject, html, text } = await renderMail(
+                message,
+                values,
+                shop,
+            );
+            return { subject, html, text, buttons: [] };
+        }
+        case MessageChannel.Sms:
+            return {
+                subject: '',
+                html: null,
+                text: message.write(values, shop),
+                buttons: [],
+            };
+        case MessageChannel.Telegram: {
+            const { text, buttons } = message.write(values, shop);
+            return {
+                subject: '',
+                html: null,
+                text,
+                buttons: buttons.flat().map((button) => ({
+                    text: button.text,
+                    address: 'url' in button ? button.url : button.data,
+                })),
+            };
+        }
+    }
 }
 
 export async function readKept(folder: string): Promise<KeptFile[]> {
-    const files = await filesIn(folder, '*.json');
+    if (!existsSync(folder)) {
+        return [];
+    }
+    const files = (
+        await Array.fromAsync(new Bun.Glob('*.json').scan(folder))
+    ).sort();
     const kept = await Promise.all(
         files.map(async (file) => {
             const content = await Bun.file(resolve(folder, file)).text();
@@ -263,37 +186,21 @@ function notFound(): Response {
     return page(messagePage('Niet gevonden', 'Dit bericht is er niet.', []), 404);
 }
 
-function fileView({
-    file,
-    templates,
-    texts,
-    fault,
-}: TemplateFile): TemplateFileView {
-    const messages = templates.map(({ definition }) => ({
-        name: definition.label,
-        kind: definition.kind,
-        channels: definition.channels,
-        address: addressOf('/sjabloon', {
-            bestand: file,
-            soort: definition.kind,
-        }),
-    }));
-    if (texts.length) {
-        messages.push({
-            name: 'Losse teksten',
-            kind: `${texts.length}`,
-            channels: [],
-            address: addressOf('/teksten', { bestand: file }),
-        });
-    }
+function templateAddress(
+    path: string,
+    { channel, kind }: Template['message'],
+    values: Record<string, string> = {},
+): string {
+    return addressOf(path, { kanaal: channel, soort: kind, ...values });
+}
+
+function templateLink({ message, group }: Template): TemplateLink {
     return {
-        file,
-        messages,
-        fault,
-        note:
-            messages.length || fault
-                ? null
-                : 'Hier staat geen los bericht of vaste tekst in.',
+        group,
+        name: message.label,
+        kind: message.kind,
+        channel: message.channel,
+        address: templateAddress('/sjabloon', message),
     };
 }
 
@@ -308,103 +215,69 @@ function keptView({ file, message }: KeptFile): KeptLink {
     };
 }
 
-async function findTemplate(
-    emails: string,
+function findTemplate(
+    contents: Contents,
     address: URL,
-): Promise<Template | undefined> {
-    const file = address.searchParams.get('bestand');
+): Template | undefined {
+    const channel = address.searchParams.get('kanaal');
     const kind = address.searchParams.get('soort');
-    return (await readTemplates(emails))
-        .flatMap((entry) => entry.templates)
-        .find(
-            (template) =>
-                template.file === file && template.definition.kind === kind,
-        );
+    return templatesOf(contents).find(
+        ({ message }) => message.channel === channel && message.kind === kind,
+    );
 }
 
-async function templatePage(emails: string, address: URL): Promise<Response> {
-    const template = await findTemplate(emails, address);
+async function variantOf(
+    message: Template['message'],
+    { name, values }: Sample,
+    index: number,
+): Promise<Variant> {
+    try {
+        const { html, ...rest } = await write(message, values);
+        const htmlAddress =
+            html === null
+                ? null
+                : templateAddress('/sjabloon/e-mail', message, {
+                      voorbeeld: `${index}`,
+                  });
+        return {
+            name,
+            shown: { ...rest, channel: message.channel, htmlAddress },
+            fault: null,
+        };
+    } catch (error) {
+        return { name, shown: null, fault: faultText(error) };
+    }
+}
+
+async function templatePage(
+    contents: Contents,
+    address: URL,
+): Promise<Response> {
+    const template = findTemplate(contents, address);
     if (!template) {
         return notFound();
     }
-    const { kind, label, channels } = template.definition;
-    const samples = await readSamples(emails, kind);
+    const { message } = template;
     const variants = await Promise.all(
-        samples.map(async ({ name, values }, index): Promise<Variant> => {
-            try {
-                const shown = await Promise.all(
-                    channels.map(async (channel): Promise<Shown> => {
-                        const { html, ...rest } = await render(
-                            emails,
-                            template,
-                            values,
-                            channel,
-                        );
-                        return {
-                            ...rest,
-                            channel,
-                            htmlAddress:
-                                html === null
-                                    ? null
-                                    : addressOf('/sjabloon/e-mail', {
-                                          bestand: template.file,
-                                          soort: kind,
-                                          voorbeeld: `${index}`,
-                                      }),
-                        };
-                    }),
-                );
-                return { name, shown, fault: null };
-            } catch (error) {
-                return { name, shown: [], fault: faultText(error) };
-            }
-        }),
+        template.samples.map((sample, index) =>
+            variantOf(message, sample, index),
+        ),
     );
-    return page(messagePage(label, `${kind}, ${template.file}`, variants));
+    return page(messagePage(message.label, message.kind, variants));
 }
 
-async function templateMail(emails: string, address: URL): Promise<Response> {
-    const template = await findTemplate(emails, address);
-    if (!template) {
+async function templateMail(
+    contents: Contents,
+    address: URL,
+): Promise<Response> {
+    const template = findTemplate(contents, address);
+    const sample =
+        template?.samples[Number(address.searchParams.get('voorbeeld'))];
+    if (!template || !sample) {
         return notFound();
     }
-    const samples = await readSamples(emails, template.definition.kind);
-    const sample = samples[Number(address.searchParams.get('voorbeeld'))];
-    if (!sample) {
-        return notFound();
-    }
-    const { html } = await render(
-        emails,
-        template,
-        sample.values,
-        MessageChannel.Email,
-    );
+    const { html } = await write(template.message, sample.values);
     return html === null ? notFound() : mail(html, address);
-}
-
-async function textsPage(emails: string, address: URL): Promise<Response> {
-    const file = (await readTemplates(emails)).find(
-        (entry) => entry.file === address.searchParams.get('bestand'),
-    );
-    if (!file) {
-        return notFound();
-    }
-    const variants = file.texts.map(({ name, text }) => ({
-        name,
-        fault: null,
-        shown: [
-            {
-                channel: file.file.startsWith('chat/')
-                    ? MessageChannel.Telegram
-                    : MessageChannel.Email,
-                subject: '',
-                text,
-                htmlAddress: null,
-                buttons: [],
-            },
-        ],
-    }));
-    return page(messagePage('Losse teksten', file.file, variants));
 }
 
 async function findKept(
@@ -435,7 +308,7 @@ async function keptPage(folder: string, address: URL): Promise<Response> {
             [
                 {
                     name: 'Bewaard bericht',
-                    shown: [{ ...message, htmlAddress }],
+                    shown: { ...message, htmlAddress },
                     fault: null,
                 },
             ],
@@ -450,27 +323,25 @@ async function keptMail(folder: string, address: URL): Promise<Response> {
 
 export async function answer(
     request: Request,
-    { emails, kept }: Folders = FOLDERS,
+    contents: Contents = CONTENTS,
 ): Promise<Response> {
     const address = new URL(request.url);
     switch (address.pathname) {
         case '/':
             return page(
                 listPage(
-                    (await readTemplates(emails)).map(fileView),
-                    (await readKept(kept)).map(keptView),
+                    templatesOf(contents).map(templateLink),
+                    (await readKept(contents.kept)).map(keptView),
                 ),
             );
         case '/sjabloon':
-            return templatePage(emails, address);
+            return templatePage(contents, address);
         case '/sjabloon/e-mail':
-            return templateMail(emails, address);
-        case '/teksten':
-            return textsPage(emails, address);
+            return templateMail(contents, address);
         case '/bewaard':
-            return keptPage(kept, address);
+            return keptPage(contents.kept, address);
         case '/bewaard/e-mail':
-            return keptMail(kept, address);
+            return keptMail(contents.kept, address);
         default:
             return notFound();
     }

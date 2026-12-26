@@ -16,17 +16,11 @@ export type Shown = {
 };
 
 export type TemplateLink = {
+    group: string;
     name: string;
     kind: string;
+    channel: string;
     address: string;
-    channels: readonly string[];
-};
-
-export type TemplateFileView = {
-    file: string;
-    messages: readonly TemplateLink[];
-    fault: string | null;
-    note: string | null;
 };
 
 export type KeptLink = {
@@ -40,7 +34,7 @@ export type KeptLink = {
 
 export type Variant = {
     name: string;
-    shown: readonly Shown[];
+    shown: Shown | null;
     fault: string | null;
 };
 
@@ -144,18 +138,17 @@ function link(address: string, text: string): string {
     return `<a href="${escape(address)}">${escape(text)}</a>`;
 }
 
-function templateFile(view: TemplateFileView): string {
-    const messages = view.messages
+function templateGroup(
+    group: string,
+    templates: readonly TemplateLink[],
+): string {
+    const rows = templates
         .map(
-            (message) =>
-                `<li>${link(message.address, message.name)} <span class="quiet">${escape(message.kind)}, ${escape(message.channels.map(channelName).join(' en '))}</span></li>`,
+            ({ address, name, kind, channel }) =>
+                `<li>${link(address, name)} <span class="quiet">${escape(kind)}, ${escape(channelName(channel))}</span></li>`,
         )
         .join('');
-    const fault = view.fault
-        ? `<p><strong>Niet alles in dit bestand kan worden gelezen.</strong></p><pre>${escape(view.fault)}</pre>`
-        : '';
-    const note = view.note ? `<p class="quiet">${escape(view.note)}</p>` : '';
-    return `<section><h3>${escape(view.file)}</h3>${messages ? `<ul>${messages}</ul>` : ''}${note}${fault}</section>`;
+    return `<section><h3>${escape(group)}</h3><ul>${rows}</ul></section>`;
 }
 
 function keptRow(kept: KeptLink): string {
@@ -169,11 +162,13 @@ function keptRow(kept: KeptLink): string {
 }
 
 export function listPage(
-    templates: readonly TemplateFileView[],
+    templates: readonly TemplateLink[],
     kept: readonly KeptLink[],
 ): string {
-    const files = templates.length
-        ? templates.map(templateFile).join('')
+    const groups = templates.length
+        ? [...Map.groupBy(templates, ({ group }) => group)]
+              .map(([group, entries]) => templateGroup(group, entries))
+              .join('')
         : '<p>Er zijn nog geen berichten gemaakt.</p>';
     const messages = kept.length
         ? `<ul>${kept.map(keptRow).join('')}</ul>`
@@ -183,7 +178,7 @@ export function listPage(
         `<h1>Alle berichten</h1>
 <p>Er gaat hier niets de deur uit. Heb je een bestand veranderd? Start deze pagina dan opnieuw.</p>
 <div class="sides">
-<main><h2>Gemaakte berichten</h2>${files}</main>
+<main><h2>Gemaakte berichten</h2>${groups}</main>
 <aside><h2>Bewaard in plaats van verstuurd</h2>${messages}</aside>
 </div>`,
     );
@@ -198,7 +193,7 @@ function mailLook(address: string, look: Look): string {
 <div class="looks">${frame('wide', 'Breed')}${frame('phone', 'Telefoon')}</div>`;
 }
 
-export function shownMessage(shown: Shown): string {
+function shownMessage(shown: Shown): string {
     const parts = [`<h3>${escape(channelName(shown.channel))}</h3>`];
     if (shown.subject) {
         parts.push(`<p>Onderwerp: <strong>${escape(shown.subject)}</strong></p>`);
@@ -232,7 +227,7 @@ export function messagePage(
         ? variants
               .map(
                   (variant) =>
-                      `<section><h2>${escape(variant.name)}</h2>${variant.fault ? `<p><strong>Dit voorbeeld kan niet worden getoond.</strong></p><pre>${escape(variant.fault)}</pre>` : ''}${variant.shown.map(shownMessage).join('')}</section>`,
+                      `<section><h2>${escape(variant.name)}</h2>${variant.fault ? `<p><strong>Dit voorbeeld kan niet worden getoond.</strong></p><pre>${escape(variant.fault)}</pre>` : ''}${variant.shown ? shownMessage(variant.shown) : ''}</section>`,
               )
               .join('')
         : '<p>Dit bericht heeft nog geen voorbeeld.</p>';
