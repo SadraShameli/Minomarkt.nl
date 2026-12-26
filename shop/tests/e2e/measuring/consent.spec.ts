@@ -1,5 +1,6 @@
 import { FlowTag } from '../../flows.ts';
 import { inventEmail } from '../account/account-page.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import {
@@ -276,6 +277,7 @@ test.describe('what is loaded', () => {
                 expect(
                     names.some((cookie) => STATISTICS_COOKIES.test(cookie)),
                 ).toBe(runs.analytics);
+                await expectAccessible(page);
             },
         );
     }

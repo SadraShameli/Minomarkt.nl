@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { JobState, OrderState } from '@minomarkt/shared/values/order';
 
 import { FlowTag } from '../../flows.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import {
     expect,
     findOrder,
@@ -84,6 +85,7 @@ test(
         });
         await expect(row).toContainText('In de wachtrij');
         await expect(row).toContainText(station.name);
+        await expectAccessible(staffPage, { within: 'main' });
         await row.getByRole('button', { name: 'Annuleren' }).click();
         await expect
             .poll(async () => (await readJobs(staffPage, order.id))[0]?.state)
