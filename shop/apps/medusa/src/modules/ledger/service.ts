@@ -1,12 +1,39 @@
+import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
+import type { DAL } from '@medusajs/framework/types';
 import { MedusaService } from '@medusajs/framework/utils';
 import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Day, VatRate as Rate } from '@minomarkt/shared/shapes/basics';
-import { VatClass } from '@minomarkt/shared/values/order';
+import {
+    AmountPart,
+    AmountRowKind,
+    VatClass,
+} from '@minomarkt/shared/values/order';
+import { z } from 'zod';
 
 import { AmountRow } from './models/amount-row.ts';
 import { VatRate } from './models/vat-rate.ts';
 
 export type VatRates = Readonly<Record<VatClass, Rate>>;
+
+const ADD_UP_TAX_DAYS = `
+    select kind, part, vat_rate as "vatRate",
+        sum(net_cents) as "netCents", sum(vat_cents) as "vatCents"
+    from amount_row
+    where tax_day between ? and ? and deleted_at is null
+    group by kind, part, vat_rate
+`;
+
+const KindSums = z.array(
+    z.object({
+        kind: z.enum(AmountRowKind),
+        part: z.enum(AmountPart),
+        vatRate: z.coerce.number().int(),
+        netCents: z.coerce.number().int(),
+        vatCents: z.coerce.number().int(),
+    }),
+);
+
+export type KindSum = z.infer<typeof KindSums>[number];
 
 const GeneratedService = MedusaService({ AmountRow, VatRate });
 
@@ -34,6 +61,20 @@ const ServiceWithoutRowEdits = GeneratedService as Pick<
     ) => KeptFunctions);
 
 export class LedgerService extends ServiceWithoutRowEdits {
+    protected readonly baseRepository_: DAL.RepositoryService;
+
+    constructor(container: { baseRepository: DAL.RepositoryService }) {
+        super(container);
+        this.baseRepository_ = container.baseRepository;
+    }
+
+    async addUpTaxDays(from: Day, to: Day): Promise<KindSum[]> {
+        const rows = await this.baseRepository_.transaction<SqlEntityManager>(
+            (manager) => manager.execute(ADD_UP_TAX_DAYS, [from, to]),
+        );
+        return KindSums.parse(rows);
+    }
+
     async readRates(day: Day): Promise<VatRates> {
         const rows = await this.listVatRates(
             { valid_from: { $lte: day } },
