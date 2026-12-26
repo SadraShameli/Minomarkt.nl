@@ -36,6 +36,7 @@ const NOT_LOADED = 'De lijst kon niet worden geladen. Probeer het zo nog eens.';
 const TOO_LONG =
     'Dit duurt te lang. Controleer je internet en probeer het opnieuw.';
 
+const START = '[data-slot=list-start]';
 const RESULTS = '[data-slot=list-results]';
 const FIRST_RESULT = 'a[href]:not([tabindex="-1"]), button';
 const FIRST_CHOICE = '[data-slot=list-choice][href]';
@@ -138,7 +139,7 @@ export function List({
     };
 
     const showStart = () => {
-        root.current?.scrollIntoView({
+        (root.current?.querySelector(START) ?? root.current)?.scrollIntoView({
             behavior: hasReducedMotion() ? 'instant' : 'smooth',
             block: 'start',
         });
