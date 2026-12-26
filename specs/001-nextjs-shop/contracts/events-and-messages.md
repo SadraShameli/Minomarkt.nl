@@ -162,6 +162,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `message_failed` | A message keeps failing | P04 | On | `shop_message_failed`, on, not for a mail |
 | `bot_removed`, `bot_blocked`, `bot_promoted`, `chat_renumbered` | Telegram says so | P04 for blocked, P17 for the rest | On, in the other chats | `shop_telegram`, on |
 | `dish_no_vat`, `preorder_no_limit` | Seen at a change of the dish | P10 | On, silent | `shop_setup_problem`, on |
+| `publish_refused` | A dish or package could not go online at its planned time. Once per planned time | P10 | On, silent | `shop_setup_problem`, on |
 | `keys_unreadable` | A key cannot be read, is refused by its service, or its credit is used up; Google's permission was taken away. Once a day per service; an ended connection with Google once, when it ends | P03, P04, P15, P27 | On | `shop_setup_problem`, on |
 | `mailbox_confirm`, `mailbox_changed` | The shop's mailbox is changed | P20 | Off | `shop_mailbox_confirm`, `shop_mailbox_changed`, on |
 | `payment_way_on` | A way of paying is switched on | P28 | Off | `shop_payment_way_on`, on |
