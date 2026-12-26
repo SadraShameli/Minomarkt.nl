@@ -256,7 +256,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Average, stars and number; 20 newest approved reviews with answer of the shop, date and "Geverifieerde koper"; the explanation of FR-022 where reviews come from, that buyers are checked against the order, that others are not, and how the score is made; link to Google. Form with stars, "Wat vond je ervan?" (2000 signs), name (245 signs) and email for a guest, a hidden field against spam, and today's texts: "Kies een aantal sterren.", "Vul je beoordeling in.", "Gebruik maximaal 2000 tekens.", "Vul je naam in.", "Vul je e-mailadres in.", "Vul een geldig e-mailadres in.", an address of at most 100 signs. The same person may review a dish more than once, as today. Reading the key of an order page or review link from the address without keeping it there.
   - **Done when**: Story 6, scenarios 1 to 3, can be followed; the form works without a mouse and keeps what was typed.
 
-- [ ] **P11-T035** [P] Receiving a review
+- [x] **P11-T035** [P] Receiving a review
   - **Files**: `shop/apps/medusa/src/api/store/shop/reviews/route.ts`, `shop/apps/medusa/src/workflows/menu/send-review.ts`, `shop/apps/medusa/src/workflows/menu/send-review.test.ts`
   - **Lines**: FR-006
   - **Waits for**: P02-T009, P03-T005

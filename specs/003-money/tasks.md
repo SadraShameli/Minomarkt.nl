@@ -143,7 +143,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 2: Amounts
 
-- [ ] **P02-T014** (A) Cents, dividing and VAT
+- [x] **P02-T014** (A) Cents, dividing and VAT
   - **Files**: `packages/money/package.json`, `packages/money/src/cents.ts`, `divide.ts`, `vat.ts`, `cents.test.ts`, `divide.test.ts`, `vat.test.ts`
   - **Lines**: FR-008, VAT
   - **Rules**: M9
@@ -151,7 +151,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T002
   - **Done when**: `divideAmount` always gives back exactly the amount, also with weights of zero
 
-- [ ] **P02-T015** (A) Discounts and packages
+- [x] **P02-T015** (A) Discounts and packages
   - **Files**: `packages/money/src/discounts.ts`, `packages.ts`, `discounts.test.ts`, `packages.test.ts`
   - **Lines**: FR-008, FR-012, FR-013
   - **Rules**: M9, M10
@@ -159,7 +159,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T014
   - **Done when**: each rule can be read next to the PHP function that the plan names, and the tests have K1, K3 to K5, K7, K8 and K11 of carts.md
 
-- [ ] **P02-T016** (A) Points and `calculateAmounts`
+- [x] **P02-T016** (A) Points and `calculateAmounts`
   - **Files**: `packages/money/src/points.ts`, `calculate-amounts.ts`, `index.ts`, `points.test.ts`, `calculate-amounts.test.ts`
   - **Lines**: FR-008, FR-009, FR-012, Deposit
   - **Rules**: M9, M10, M15
