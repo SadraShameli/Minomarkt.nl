@@ -21,6 +21,7 @@ import {
     vi,
 } from 'vitest';
 
+import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
 import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
 import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
 import type { DishService } from '../../../apps/medusa/src/modules/dish/service.ts';
@@ -36,7 +37,11 @@ import {
 } from '../../../apps/medusa/src/workflows/menu/send-review.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
-const GUEST: Reviewer = { kind: ActorKind.Guest, name: 'Verzonnen Gast' };
+const GUEST: Reviewer = {
+    emailKey: 'invented-email-key',
+    kind: ActorKind.Guest,
+    name: 'Verzonnen Gast',
+};
 
 let shop: StartedShop;
 let dishId: string;
@@ -163,6 +168,7 @@ describe('send-review', () => {
         expect(await reviewsOf(dishId)).toEqual([
             expect.objectContaining({
                 customer_id: null,
+                email_key: 'invented-email-key',
                 name: 'Verzonnen Gast',
                 order_line_id: null,
                 stars: 4,
@@ -190,6 +196,7 @@ describe('send-review', () => {
         expect(await reviewsOf(dishId)).toEqual([
             expect.objectContaining({
                 customer_id: customerId,
+                email_key: null,
                 name: 'Noor',
                 order_line_id: lineIds[0],
             }),
@@ -260,6 +267,19 @@ describe('send-review', () => {
         );
     });
 
+    it('lets the database refuse a second mark on one line', async () => {
+        const reviews = shop.scope.resolve<ReviewsService>(REVIEWS_MODULE);
+        const { lineIds } = await makeOrder();
+        const marked = {
+            dish_id: dishId,
+            order_line_id: lineIds[0],
+            received_at: new Date(),
+        };
+        await reviews.createReviews(marked);
+        await expect(reviews.createReviews(marked)).rejects.toThrow();
+        expect(await reviewsOf(dishId)).toHaveLength(1);
+    });
+
     it('refuses a product that is no dish', async () => {
         const product = await shop.scope
             .resolve(Modules.PRODUCT)
@@ -291,6 +311,18 @@ describe('POST /store/shop/reviews', () => {
             ]),
         );
         expect(await reviewsOf(dishId)).toHaveLength(4);
+    });
+
+    it('keeps the address of a guest only as a key', async () => {
+        await post({ email: ' Gast@Example.test ' });
+        const { emailKey } = personKeys(
+            { email: 'gast@example.test' },
+            shop.settings.PERSON_KEY,
+        );
+        const [review] = await reviewsOf(dishId);
+        expect(emailKey).toBeDefined();
+        expect(review?.email_key).toBe(emailKey);
+        expect(JSON.stringify(review)).not.toMatch(/example\.test/i);
     });
 
     it('saves nothing when the hidden field is filled', async () => {
