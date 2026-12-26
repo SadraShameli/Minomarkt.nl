@@ -1,10 +1,8 @@
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
-import { environment } from '~/environment';
 import {
     closedMetadata,
     contentPageMetadata,
@@ -12,17 +10,19 @@ import {
     missingMetadata,
 } from '~/features/findability';
 import { MISSING_PAGE } from '~/lib/missing-page';
+import { askedPage } from '~/features/menu/catalogue/selection';
 import {
     type OpenPage,
     type PageView,
     readPage,
     readPageLinks,
-    readSite,
 } from '~/server/content';
 import { readOpenedPage } from '~/server/page-password';
-import { readSettings } from '~/server/shop';
 
+import { BlockBoundary } from './block-boundary';
 import { pickView, VIEWS } from './index';
+import { PageRecords } from './page-records';
+import { readMetadataFacts } from './parts/metadata-facts';
 import { wordsOf } from './parts/page-words';
 import { PasswordView } from './password/password-view';
 import type { SearchParams } from './types';
@@ -32,7 +32,7 @@ const MissingView = dynamic(async () =>
 );
 
 const MENU_BOARD = 'menu-board';
-const NO_PLACE = { city: '', locality: '' } as const;
+const LIST_BLOCKS: readonly string[] = ['knowledge-base', 'product-overview'];
 
 const readShownPage = cache(
     async (address: string): Promise<PageView | null> => {
@@ -43,7 +43,10 @@ const readShownPage = cache(
     },
 );
 
-export async function describeContentPage(address: string): Promise<Metadata> {
+export async function describeContentPage(
+    address: string,
+    searchParams: SearchParams,
+): Promise<Metadata> {
     const page = await readPage(address);
     if (page === null) {
         return missingMetadata();
@@ -51,17 +54,16 @@ export async function describeContentPage(address: string): Promise<Metadata> {
     if (page.needsPassword) {
         return closedMetadata(page.title);
     }
-    const [settings, site] = await Promise.all([readSettings(), readSite()]);
-    const describe = page.blocks.some(
-        ({ blockType }) => blockType === MENU_BOARD,
-    )
-        ? menuBoardMetadata
-        : contentPageMetadata;
-    return describe(page, wordsOf(page), {
-        place: isProblem(settings) ? NO_PLACE : settings.company.address,
-        site,
-        siteAddress: environment.SITE_ADDRESS,
-    });
+    const facts = await readMetadataFacts();
+    const words = wordsOf(page);
+    const slugs = page.blocks.map(({ blockType }) => blockType);
+    if (slugs.includes(MENU_BOARD)) {
+        return menuBoardMetadata(page, words, facts);
+    }
+    const pageNumber = slugs.some((slug) => LIST_BLOCKS.includes(slug))
+        ? askedPage(await searchParams)
+        : 1;
+    return contentPageMetadata(page, words, facts, pageNumber);
 }
 
 export async function OpenPageView({
@@ -100,6 +102,9 @@ export async function ContentPage({
             ) : (
                 <OpenPageView page={page} searchParams={searchParams} />
             )}
+            <BlockBoundary name="page-records">
+                <PageRecords address={page.address} />
+            </BlockBoundary>
         </main>
     );
 }
