@@ -7,6 +7,8 @@ import { cn } from '~/lib/utils';
 export const PART_TITLE =
     'text-[27px] leading-none font-extrabold tracking-[-0.02em] text-balance desktop:text-[clamp(32px,2.8vw,40px)]';
 
+export const PARTS = 'grid gap-[11px] desktop:gap-5';
+
 export const PART_TEXT = 'mt-2 max-w-[26em] text-pretty desktop:mt-3';
 
 export function AccountPart({
@@ -31,4 +33,15 @@ export function AccountPart({
 
 export function PartTitle({ className, ...props }: ComponentProps<'h2'>) {
     return <h2 className={cn(PART_TITLE, className)} {...props} />;
+}
+
+export function SaveRow({ children }: { readonly children: ReactNode }) {
+    return (
+        <Enter
+            className="mt-[5px] grid desktop:mt-3 desktop:justify-end"
+            effect={EntranceEffect.Rise}
+        >
+            {children}
+        </Enter>
+    );
 }

@@ -1,0 +1,27 @@
+import type { PanInfo } from 'motion/react';
+
+const SWIPE = {
+    enoughOfWidth: 0.2,
+    fast: 450,
+    most: 24,
+    softness: 90,
+} as const;
+
+export function followFinger(distance: number): number {
+    return (
+        Math.sign(distance) *
+        SWIPE.most *
+        (1 - Math.exp(-Math.abs(distance) / SWIPE.softness))
+    );
+}
+
+export function isSwiped(
+    { offset, velocity }: Pick<PanInfo, 'offset' | 'velocity'>,
+    width: number,
+): boolean {
+    return (
+        Math.abs(offset.x) > width * SWIPE.enoughOfWidth ||
+        (Math.abs(velocity.x) > SWIPE.fast &&
+            Math.sign(velocity.x) === Math.sign(offset.x))
+    );
+}

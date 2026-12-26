@@ -1,0 +1,111 @@
+import { cn } from '~/lib/utils';
+
+import type { DesignScreen } from '../../designs/design';
+import { SCREEN_FORMATS, type ScreenFormat } from '../../format/screen-format';
+import type { MenuIndex } from '../../menu/menu-index';
+import { word } from '../../words';
+import { HalalSeal } from '../halal-seal';
+import { Legend, Subtitle } from '../items';
+import { ShopLogo } from '../photos';
+import { Sheet } from '../sheet';
+import {
+    type ExtraPage,
+    extraPages,
+    type Placement,
+} from './extra-pages';
+import { ExtraSections } from './extra-sections';
+
+const SHEET_LOOKS: Readonly<Record<string, string>> = {
+    [SCREEN_FORMATS.a4Landscape.key]:
+        'px-[32px] pt-[40px] pb-[30px] [--kit-item-padding:2px] [--kit-item-price-gap:6px] [--kit-scale:0.47]',
+    [SCREEN_FORMATS.a4Portrait.key]:
+        'p-[40px] [--kit-extra-title:44px] [--kit-item-price-gap:8px] [--kit-scale:0.45]',
+    [SCREEN_FORMATS.a5Portrait.key]:
+        'px-[40px] pt-[34px] pb-[30px] [--kit-scale:0.52]',
+};
+
+interface ExtraSheetProps {
+    readonly format: ScreenFormat;
+    readonly menu: MenuIndex;
+    readonly page: ExtraPage;
+    readonly title: string;
+}
+
+function ExtraSheet({
+    format,
+    menu: { business },
+    page,
+    title,
+}: ExtraSheetProps) {
+    const places = Array.from(
+        { length: format.extraPage.columns },
+        (_, place) => place,
+    );
+
+    return (
+        <Sheet className={cn('flex flex-col', SHEET_LOOKS[format.key])}>
+            <header className="flex items-end justify-between gap-[20px]">
+                <div className="flex min-w-0 flex-col gap-[10px]">
+                    <h1 className="text-[length:var(--kit-extra-title,34px)] leading-none font-bold tracking-[-0.03em] text-balance text-kit-ink">
+                        {title}
+                    </h1>
+                    <Subtitle text={word('overflow_subtitle')} />
+                </div>
+                <div className="flex shrink-0 items-center gap-[14px]">
+                    <ShopLogo
+                        business={business}
+                        className="block h-[40px] w-auto"
+                    />
+                    <HalalSeal className="size-[50px]" />
+                </div>
+            </header>
+            <div className="mt-[20px] grid min-h-0 flex-[1_1_0%] auto-cols-[minmax(0,1fr)] grid-flow-col gap-x-[28px]">
+                {places.map((place) => (
+                    <div
+                        className="flex min-h-0 min-w-0 flex-col gap-[calc(18px*var(--kit-fit,1))] overflow-hidden"
+                        data-fit-column
+                        key={place}
+                    >
+                        <ExtraSections column={page.columns[place] ?? []} />
+                    </div>
+                ))}
+            </div>
+            <footer className="mt-[16px] flex flex-none items-center justify-between gap-[16px] border-t border-kit-line pt-[10px]">
+                <Legend />
+                <span className="text-right text-[12px] leading-[1.4] font-medium text-kit-quiet">
+                    {[business.addressLine, business.phone]
+                        .filter((part) => part !== '')
+                        .join(' · ')}
+                </span>
+            </footer>
+        </Sheet>
+    );
+}
+
+interface ExtraScreensInput {
+    readonly format: ScreenFormat;
+    readonly menu: MenuIndex;
+    readonly placement: Placement;
+}
+
+export function extraScreens({
+    format,
+    menu,
+    placement,
+}: ExtraScreensInput): DesignScreen[] {
+    return extraPages({ format, menu, placement }).map((page, place) => {
+        const title = menu.title(page.categoryIds);
+        return {
+            content: (
+                <ExtraSheet
+                    format={format}
+                    menu={menu}
+                    page={page}
+                    title={title}
+                />
+            ),
+            key: `meer-${place + 1}`,
+            title,
+        };
+    });
+}

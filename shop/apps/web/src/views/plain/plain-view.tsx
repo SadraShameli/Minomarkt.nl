@@ -5,16 +5,14 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels } from '~/components/page/panels';
-import { Photo } from '~/components/photo/photo';
 import { cn } from '~/lib/utils';
 
 import { Contents } from '../parts/contents';
 import { markSections } from '../parts/headings';
 import { isFilled } from '../parts/is-filled';
+import { OpeningPhoto } from '../parts/opening-photo';
 import { Blocks, PageText } from '../render-blocks';
 import type { ViewProps } from '../types';
-
-const PHOTO_SIZES = '(max-width: 50em) calc(100vw - 40px), min(47vw, 640px)';
 
 const CLOCHE_OPENING =
     'min-h-0 pb-[33px] desktop:min-h-[400px] desktop:pb-16 desktop:[@media(min-height:1101px)]:min-h-[400px] desktop:[&>[data-slot=opening-content]]:pr-80 [&_[data-slot=opening-introduction]]:min-h-touch [&_[data-slot=opening-introduction]]:pr-[95px] desktop:[&_[data-slot=opening-introduction]]:pr-0';
@@ -51,12 +49,7 @@ export function PlainView({ page, searchParams }: ViewProps) {
                 layout={photo ? OpeningLayout.Framed : OpeningLayout.Plain}
                 photo={
                     photo && (
-                        <Photo
-                            boxShape={1}
-                            isFirst
-                            photo={photo}
-                            sizes={PHOTO_SIZES}
-                        />
+                        <OpeningPhoto photo={photo} title={title} />
                     )
                 }
                 title={title}

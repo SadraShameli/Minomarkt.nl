@@ -4,12 +4,27 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import * as z from 'zod';
 
+import { LinkKind } from '~/content/fields/link';
 import { packagesTexts } from '~/content/packages-page-texts';
-import { pageTitle, titleOfListPage } from '~/features/findability';
+import { environment } from '~/environment';
+import { readPageFacts } from '~/features/dish/page/page-facts';
+import {
+    BreadcrumbKind,
+    breadcrumbNode,
+    breadcrumbOf,
+    listNode,
+    packagesMetadata,
+    restaurantNode,
+    StructuredData,
+} from '~/features/findability';
 import type { AskedParameters } from '~/features/menu/catalogue/selection';
 import { PackagesScreen } from '~/features/menu/packages/packages-screen';
-import { packagesView } from '~/features/menu/packages/packages-selection';
-import { readGlobal } from '~/server/content';
+import {
+    PACKAGES_PATH,
+    packagesView,
+} from '~/features/menu/packages/packages-selection';
+import { readGlobal, readSite } from '~/server/content';
+import { addressOf } from '~/server/content-address';
 import { readMenu, readSettings } from '~/server/shop';
 
 interface PackagesPageProps {
@@ -48,6 +63,7 @@ async function readPackagesPage(searchParams: Promise<AskedParameters>) {
             name: SHOP_NAME,
             town: locality || city,
         }),
+        town: settings.company.address,
         view: packagesView(menu, asked),
     };
 }
@@ -55,20 +71,37 @@ async function readPackagesPage(searchParams: Promise<AskedParameters>) {
 export async function generateMetadata({
     searchParams,
 }: PackagesPageProps): Promise<Metadata> {
-    const { texts, view } = await readPackagesPage(searchParams);
-    return {
-        description: texts.googleText,
-        title: titleOfListPage(
-            pageTitle({ name: texts.title, searchTitle: '' }),
-            view.page,
-        ),
-    };
+    const { photo, texts, town, view } =
+        await readPackagesPage(searchParams);
+    return packagesMetadata(
+        {
+            address: PACKAGES_PATH,
+            description: texts.googleText,
+            photo,
+            title: texts.title,
+        },
+        {
+            place: town,
+            site: await readSite(),
+            siteAddress: environment.SITE_ADDRESS,
+        },
+        view.page,
+    );
 }
 
 export default async function PackagesPage({
     searchParams,
 }: PackagesPageProps) {
     const { menu, photo, texts, view } = await readPackagesPage(searchParams);
+    const { orderPage, shop } = await readPageFacts();
+    const breadcrumb = breadcrumbOf(
+        {
+            above: [],
+            current: { address: PACKAGES_PATH, name: texts.title },
+            kind: BreadcrumbKind.Page,
+        },
+        orderPage,
+    );
 
     return (
         <main>
@@ -78,6 +111,21 @@ export default async function PackagesPage({
                 text={texts.text}
                 title={texts.title}
                 view={view}
+            />
+            <StructuredData
+                address={PACKAGES_PATH}
+                nodes={[
+                    listNode(
+                        PACKAGES_PATH,
+                        view.packages.map(({ address, name }) => ({
+                            address: addressOf(LinkKind.Package, address),
+                            name,
+                        })),
+                        shop,
+                    ),
+                    restaurantNode(shop),
+                    breadcrumbNode(breadcrumb, shop.siteAddress),
+                ]}
             />
         </main>
     );

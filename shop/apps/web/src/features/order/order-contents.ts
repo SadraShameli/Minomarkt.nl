@@ -138,7 +138,7 @@ export function orderEntries(view: Contents): OrderEntry[] {
     });
 }
 
-function vatPerRate({ rates }: Contents['amounts']): OrderSums['vat'] {
+export function vatPerRate({ rates }: Contents['amounts']): OrderSums['vat'] {
     const perRate = new Map<number, Cents>();
     for (const { vatCents, vatRate } of rates) {
         perRate.set(vatRate, (perRate.get(vatRate) ?? 0) + vatCents);

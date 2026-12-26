@@ -108,7 +108,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `order_note` | Customer | Note | P20 |
 | `review_request` | Customer | None. Each link to a dish carries the order's `access_key`, the key of the private page, so `POST /reviews` can mark the review as a real buyer's | P20 |
 | `receipt`, `receipt_refunded`, `receipt_part_refunded` | Customer | Document | P18 |
-| `withdrawal_received` | Customer | Request | P13 |
+| `withdrawal_received` | Customer | `order:<id>:withdrawal_received`: one per order | P13 |
 | `order_ready_sms`, `order_confirmed_sms` | Customer, by SMS | None | P02 |
 | `order_cancelled_sms` | Customer, by SMS | None, or attempt | P02 |
 | `order_delayed_sms` | Customer, by SMS | Delay | P02 |
@@ -121,7 +121,8 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `privacy_confirm_copy`, `privacy_confirm_erase` | The person | Link | P14 |
 | `privacy_copy_ready`, `privacy_erased` | The person | Request | P21 |
 | `stock_alert_confirm` | The person | Link | P11 |
-| `stock_alert_confirmed`, `stock_alert_back` | The person | Alert | P20 |
+| `stock_alert_confirmed` | The person | Link | P20 |
+| `stock_alert_back` | The person | Alert and moment of confirming | P20 |
 | `newsletter_confirm` | The person, sent by Brevo | At Brevo | P22 |
 | `form_receipt` | The sender | Request | P22 |
 | `staff_log` | Telegram, topic "Log" of a chat | `log:<action id>:<chat>` | P03; the text is P17's |
@@ -162,7 +163,8 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `message_failed` | A message keeps failing | P04 | On | `shop_message_failed`, on, not for a mail |
 | `bot_removed`, `bot_blocked`, `bot_promoted`, `chat_renumbered` | Telegram says so | P04 for blocked, P17 for the rest | On, in the other chats | `shop_telegram`, on |
 | `dish_no_vat`, `preorder_no_limit` | Seen at a change of the dish | P10 | On, silent | `shop_setup_problem`, on |
-| `keys_unreadable` | A key cannot be read, is refused by its service, or its credit is used up; Google's permission was taken away. Once a day per service; an ended connection with Google once, when it ends | P03, P04, P15, P27 | On | `shop_setup_problem`, on |
+| `publish_refused` | A dish or package could not go online at its planned time. Once per planned time | P10 | On, silent | `shop_setup_problem`, on |
+| `keys_unreadable` | A key is missing while something has to go out, cannot be read, is refused by its service, or its credit is used up; Google's permission was taken away. Once a day per service; an ended connection with Google once, when it ends | P03, P04, P15, P27 | On | `shop_setup_problem`, on |
 | `mailbox_confirm`, `mailbox_changed` | The shop's mailbox is changed | P20 | Off | `shop_mailbox_confirm`, `shop_mailbox_changed`, on |
 | `payment_way_on` | A way of paying is switched on | P28 | Off | `shop_payment_way_on`, on |
 | `choice_stock_wrong` | A reservation of a choice could not be repaired | P10 | On | `shop_technical`, on |

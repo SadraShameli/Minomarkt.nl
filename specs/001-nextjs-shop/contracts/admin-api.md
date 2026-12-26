@@ -52,10 +52,12 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Switch a dish or choice on or off | `availability.set` | Staff | No | `POST /availability` | `set-availability` | Yes | P10 |
 | Empty the caches | `system.refresh` | Owner | Yes | `POST /system/refresh` | `refresh-site` | Yes | P28 |
 | Restart the programs, for a key that counts only then | `system.restart` | Owner | Yes | `POST /system/restart` | `restart` | No | P28 |
+| Run one job once, also while all jobs are stopped | `job.run` | Owner | Yes | None: the command `jobs run` | None | No | P28 |
 | Refresh the Telegram command list | `telegram.commands` | Owner | No | `POST /telegram/commands` | `telegram-setup` | Yes | P17 |
 | Refresh the Telegram connection | `telegram.connect` | Owner | No | `POST /telegram/connect` | `telegram-setup` | Yes | P17 |
 | Make a coupon, change it, switch it on again | `coupon.make` | Owner | Yes | `POST /coupons`, `/coupons/:id` | `save-coupon` | Yes, making | P21 |
 | Switch off a coupon | `coupon.stop` | Owner | Yes | `POST /coupons/:id/stop` | `save-coupon` | Yes | P21 |
+| Delete a coupon that was never used | `coupon.remove` | Owner | Yes | `DELETE /coupons/:id` | `save-coupon` | No | P21 |
 | Change a form request | `request.handle` | Owner | Yes | `POST /requests/:id`, `/requests/many` | `handle-request` | Yes | P22 |
 | Correct points | `points.correct` | Owner | Yes | `POST /customers/:id/points` | `correct-points` | Yes | P21 |
 | Cancel an order, with refund | `order.cancel` | Staff | Yes | `POST /orders/:id/cancel` | `cancel-order` | Yes | P16 |
@@ -84,7 +86,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Erase the data of a customer or guest | `person.erase` | Staff | Yes | `POST /people/erase` | `erase-person` | No | P21 |
 | Stop or restart online ordering | `ordering.switch` | Owner | Yes | `POST /ordering` | `stop-ordering`, `start-ordering` | No | P28 |
 | Open ordering for one own test order, while it is off for everyone else | `ordering.pass` | Owner | Yes | `POST /ordering/pass` | `make-order-pass` | No | P28 |
-| Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id` | The functions of P29 in [between-parts.md](between-parts.md#from-other-parts) | No | P28 |
+| Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id`, `DELETE /speed/all` for all of them | The functions of P29 in [between-parts.md](between-parts.md#from-other-parts) | No | P28 |
 | Send an order mail again, or a note to the customer | `order.mail` | Staff | No | `POST /orders/:id/messages` | `send-order-message` | No | P20 |
 | Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `retry-message` | No | P28 |
 | Approve or answer a review | `review.handle` | Owner | No | `POST /reviews/:id` | `approve-review`, `answer-review` | No | P21 |
@@ -131,7 +133,6 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /tax`, `/tax/mollie`, `/tax/rates` | Tax report, comparison with Mollie, percentages with their start | Owner | P19 |
 | `GET /people/requests`, `/points`, `/reviews` | Privacy requests, points per customer, reviews. View | Staff | P21 |
 | `GET /coupons`, `/coupons/:id` | Coupons | Owner | P21 |
-| `DELETE /coupons/:id` | Deletes a coupon that was never used | Owner | P21 |
 | `GET /requests`, `/requests/:id`, `POST /requests/:id/read` | Requests; opening one marks it as read, for staff and owner, without a question. View | Staff | P22 |
 | `GET /google/connect` | State of the connection with Google: each permission by itself, and the return address | Owner | P27 |
 | `GET /google/callback`, `/google/menu` | Return from Google; preview of the Google menu | Owner | P27 |

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { removeStaff } from '../../../src/workflows/staff/remove-staff.ts';
 import { saveStaff } from '../../../src/workflows/staff/save-staff.ts';
-import type { StaffChanges } from '../../../src/workflows/staff/staff-rules.ts';
+import type { StaffChanges } from '../../../src/workflows/staff/staff-input.ts';
 import { flows } from './pretend-flows.ts';
 import {
     ACT,
@@ -87,7 +87,10 @@ describe('changing staff', () => {
         await save('staff_cook', { telegramNumbers: ['1001'] });
         await expect(
             save(OWNER.id, { name: 'New Name', telegramNumbers: ['1001'] }),
-        ).rejects.toMatchObject({ code: 'shop:details_missing' });
+        ).rejects.toMatchObject({
+            code: 'shop:still_used',
+            message: expect.stringContaining('staff_cook'),
+        });
         expect(memberOf(OWNER.id)?.name).toBe('Invented Person');
         await save('staff_cook', { telegramNumbers: ['1002'] });
         expect(

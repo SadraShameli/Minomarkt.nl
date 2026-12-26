@@ -371,9 +371,9 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 
 | Line | Commands | Does it through |
 | --- | --- | --- |
-| action log | `log [result=] [person=] [order=] [limit=]` | `readLog` |
-| roles | `staff list`, `staff owner` | `readStaff`; P03's `make-owner` |
-| jobs | `jobs list`: every job with its times, last run and next turn, as `wp mino schedule list` today. `jobs run name=<job>`: one job once, also while all are stopped; needs `confirm` | `readJobs` and `runJobOnce` of P04 |
+| action log | `log [result=] [by=<email>] [order=] [limit=]`: `by` is whose actions, because `person` says who reads | `readLog` |
+| roles | `staff list`, `staff owner email= name=`: this one asks no `person`, because it also makes the first owner | `readStaff`; P03's `make-owner` |
+| jobs | `jobs list`: every job with its times, last run and next turn, as `wp mino schedule list` today. `jobs run name=<job>`: one job once, also while all are stopped; action `job.run`, owner only, needs `confirm`; the log says who, which job and whether it worked | `readJobs` and `runJobOnce` of P04 |
 | search settings | `search settings` | P15, `readSearchList` |
 | ranking | `search ranking` | P15, `count-sales-rank` |
 | rebuild and sync | `search rebuild`, `search sync [dish=]` | P15, `refresh-search` |

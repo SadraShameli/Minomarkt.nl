@@ -38,7 +38,7 @@ const BETWEEN = ' · ';
 
 type Attention = OrderForStaff['attention'][number];
 
-const PRINT_TEXTS: Readonly<Record<JobState, string>> = {
+export const PRINT_TEXTS: Readonly<Record<JobState, string>> = {
     [JobState.Held]: 'Bon staat stil',
     [JobState.Queued]: 'Bon wacht op de printer',
     [JobState.Claimed]: 'Bon ligt bij de printer',

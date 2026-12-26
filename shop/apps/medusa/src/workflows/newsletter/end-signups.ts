@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { LinkKind } from '@minomarkt/shared/values/people';
+import { SignupState } from '@minomarkt/shared/values/requests';
 
 import { SmallLock, underSmallLock } from '../../lib/locks.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
@@ -35,10 +36,14 @@ export function cancelSignups(
     whose: WhoseSignups,
 ): Promise<void> {
     const people = peopleOf(scope);
+    const states =
+        'email_key' in whose
+            ? [...OPEN_STATES, SignupState.Accepted]
+            : [...OPEN_STATES];
     return perAddress(scope, whose, async (wanted) => {
         const open = await people.listNewsletterSignups({
             ...wanted,
-            state: [...OPEN_STATES],
+            state: states,
         });
         for (const signup of open) {
             const { next_attempt_at, state } = cancelled(signup);

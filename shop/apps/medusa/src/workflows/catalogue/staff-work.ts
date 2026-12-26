@@ -20,6 +20,7 @@ import type { GonePart } from './gone-parts.ts';
 export const CatalogueWork = {
     ChangeProduct: 'change-product',
     CopyDish: 'copy-dish',
+    EndOffer: 'end-offer',
     JoinTerms: 'join-terms',
     RemoveProduct: 'remove-product',
     RemoveGroup: 'remove-choice-group',
@@ -29,12 +30,14 @@ export const CatalogueWork = {
     SaveGroup: 'save-choice-group',
     SavePackage: 'save-package',
     SaveTerm: 'save-term',
+    SetOffer: 'set-offer',
 } as const;
 
 export type CatalogueWork =
     (typeof CatalogueWork)[keyof typeof CatalogueWork];
 
 type CatalogueAction =
+    | typeof StaffAction.AvailabilitySet
     | typeof StaffAction.CatalogueEdit
     | typeof StaffAction.DishChoice
     | typeof StaffAction.DishStock;
@@ -63,13 +66,23 @@ export function staffIdOf(actor: Actor): string | null {
 export async function asStaff<Result>(
     scope: MedusaContainer,
     person: StaffPerson,
-    { action, subject }: { action: CatalogueAction; subject: string | null },
+    {
+        action,
+        channel = Channel.Dashboard,
+        key = randomUUID(),
+        subject,
+    }: {
+        action: CatalogueAction;
+        channel?: Channel;
+        key?: string;
+        subject: string | null;
+    },
     run: (act: CatalogueAct) => Promise<Result>,
 ): Promise<Result> {
     const act = {
         actor: actorOf(person),
-        channel: Channel.Dashboard,
-        key: randomUUID(),
+        channel,
+        key,
     };
     try {
         return await run(act);

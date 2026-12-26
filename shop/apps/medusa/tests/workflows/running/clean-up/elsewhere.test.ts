@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     cleanUpSite,
     clearPrintContent,
+    forgetCards,
     forgetReceivers,
+    forgetTelegramMessages,
 } from '../../../../src/workflows/running/clean-up/elsewhere.ts';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
@@ -17,6 +19,13 @@ vi.mock('../../../../src/environment.ts', () => ({
 }));
 vi.mock('../../../../src/workflows/messages/forget-receiver.ts', () => ({
     forgetReceiver: () => ({ run }),
+}));
+
+vi.mock('../../../../src/workflows/telegram/forget-card.ts', () => ({
+    forgetCard: () => ({ run }),
+}));
+vi.mock('../../../../src/workflows/telegram/forget-messages.ts', () => ({
+    forgetMessages: () => ({ run }),
 }));
 
 const DAYS_AGO_90 = new Date('2027-01-10T02:00:00.000Z');
@@ -55,6 +64,16 @@ it('empties prints of 90 days in small groups until none is left', async () => {
     expect(await clearPrintContent(scope)).toBe(507);
     expect(clearOldContent).toHaveBeenCalledTimes(2);
     expect(clearOldContent).toHaveBeenCalledWith(DAYS_AGO_90, 500);
+});
+
+it.each([
+    ['cards', forgetCards],
+    ['other messages', forgetTelegramMessages],
+])('counts %s in Telegram and fails when one stays', async (_name, forget) => {
+    run.mockResolvedValueOnce({ result: { done: 4, failed: 0 } });
+    expect(await forget(scope)).toBe(4);
+    run.mockResolvedValueOnce({ result: { done: 3, failed: 1 } });
+    await expect(forget(scope)).rejects.toThrow('1 messages in Telegram');
 });
 
 describe('the site', () => {

@@ -33,6 +33,7 @@ import {
     removeReportFiles,
     removeSearchWords,
 } from '../../../apps/medusa/src/workflows/running/clean-up/technical.ts';
+import { forgetVisitorNumber } from '../../../apps/medusa/src/workflows/measuring/refuse-measuring.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
 type Values = Readonly<Record<string, unknown>>;
@@ -339,6 +340,38 @@ describe('the clean-up', () => {
         expect(await holds(kind, old)).toBe(false);
         expect(await holds(kind, recent)).toBe(true);
         expect(await kind.cleanUp(shop.scope)).toBe(0);
+    });
+
+    it('forgets only the orders of a refused visitor number', async () => {
+        const order = (clientId: string) => {
+            const number = (lastNumber += 1);
+            return add('order_record', {
+                access_key: `access-${number}`,
+                channel: 'site',
+                measuring: { clientId, statistics: 'not_chosen' },
+                order_id: `order-${number}`,
+                placed_at: NOW,
+                state: 'received',
+                visible_number: 700_000 + number,
+                way_to_pay: 'cash',
+            });
+        };
+        const refused = await order('1234567890.1700000000');
+        const other = await order('9876543210.1700000000');
+        await forgetVisitorNumber(shop.scope, '1234567890.1700000000');
+        const kind = { emptied: 'measuring', table: 'order_record' };
+        expect(await holds(kind, refused)).toBe(false);
+        expect(await holds(kind, other)).toBe(true);
+    });
+
+    it('leaves what Telegram still shows to its own part', async () => {
+        const shown = await add('telegram_session', {
+            content: {},
+            expires_at: subDays(NOW, 1),
+            key: 'shown:invented:1:2',
+        });
+        await removeTelegramSessions(shop.scope);
+        expect(await holds({ table: 'telegram_session' }, shown)).toBe(true);
     });
 
     it('removes search words after 90 days', async () => {

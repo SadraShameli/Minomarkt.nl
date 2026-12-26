@@ -1,0 +1,201 @@
+import type { Locator, Page } from '@playwright/test';
+
+import { expect, test } from '../fixtures/shop.ts';
+
+const WIDEST_SPACE = 40;
+const DRAW = 180;
+
+const stageOf = (page: Page) => page.locator('[data-dish-stage]');
+const activeOf = (page: Page) =>
+    page.locator('[data-dish-stage] [data-state="active"]');
+const nextOf = (page: Page) =>
+    page.getByRole('button', { exact: true, name: 'Volgend gerecht' });
+const previousOf = (page: Page) =>
+    page.getByRole('button', { exact: true, name: 'Vorig gerecht' });
+const barOf = (page: Page) =>
+    page.getByRole('navigation', { exact: true, name: 'Bestellen' });
+const dotsOf = (page: Page) =>
+    page.getByRole('group', { name: 'Gerechten' }).getByRole('button');
+const categoriesOf = (page: Page) =>
+    page.getByRole('group', { name: 'Categorieën' }).getByRole('button');
+
+async function shows(page: Page, number: number): Promise<void> {
+    const dot = dotsOf(page).nth(number - 1);
+    const count = await dotsOf(page).count();
+    await expect(dot).toHaveAttribute('aria-current', 'true');
+    const name = await dot.getAttribute('aria-label');
+    await expect(stageOf(page).locator('[aria-live]')).toHaveText(
+        `${name}, ${number} van ${count}`,
+    );
+    await expect(activeOf(page)).toHaveCount(1);
+    await expect(activeOf(page).getByRole('heading')).toHaveText(name ?? '');
+}
+
+async function scrollTo(page: Page, number: number): Promise<void> {
+    const steps = (await dotsOf(page).count()) - 0.5;
+    await page.locator('[data-dish-runway]').evaluate(
+        (runway, share) =>
+            window.scrollTo({
+                behavior: 'instant',
+                top: (runway as HTMLElement).offsetHeight * share,
+            }),
+        (number - 1) / steps,
+    );
+}
+
+async function pull(page: Page, direction: -1 | 1): Promise<void> {
+    const box = await stageOf(page).boundingBox();
+    if (box === null) {
+        throw new Error('The dishes are not on the screen.');
+    }
+    const y = box.y + box.height * 0.45;
+    const start = box.x + box.width / 2 - (direction * DRAW) / 2;
+    await page.mouse.move(start, y);
+    await page.mouse.down();
+    await page.mouse.move(start + direction * DRAW, y, { steps: 8 });
+    await page.mouse.up();
+}
+
+async function topOf(part: Locator): Promise<number> {
+    return Math.round((await part.boundingBox())?.y ?? Number.NaN);
+}
+
+async function wordsOf(page: Page) {
+    return activeOf(page)
+        .locator('[data-dish-words]')
+        .evaluateAll((parts) =>
+            parts.map((part) => {
+                const { bottom, top } = part.getBoundingClientRect();
+                return {
+                    bottom,
+                    hidden: part.scrollHeight - part.clientHeight,
+                    top,
+                };
+            }),
+        );
+}
+
+test.beforeEach(async ({ javaScriptEnabled, page }) => {
+    await page.goto('/');
+    if (javaScriptEnabled) {
+        await shows(page, 1);
+    }
+});
+
+test('the dishes follow the scroll, with the bar until the last one', async ({
+    page,
+}) => {
+    const count = await dotsOf(page).count();
+    for (let number = 1; number <= count; number += 1) {
+        await scrollTo(page, number);
+        await shows(page, number);
+        expect(await topOf(stageOf(page))).toBeGreaterThanOrEqual(0);
+        await expect(barOf(page)).toBeVisible();
+    }
+    await scrollTo(page, 1);
+    await shows(page, 1);
+});
+
+test('arrows, dots and keyboard bring the scroll place along', async ({
+    page,
+}) => {
+    await expect(previousOf(page)).toBeDisabled();
+    await nextOf(page).click();
+    await shows(page, 2);
+    await previousOf(page).press('Enter');
+    await shows(page, 1);
+    await dotsOf(page).nth(3).click();
+    await shows(page, 4);
+    await scrollTo(page, 3);
+    await shows(page, 3);
+    await dotsOf(page).last().click();
+    await expect(nextOf(page)).toBeDisabled();
+});
+
+test('another category starts at its first dish', async ({ page }) => {
+    await scrollTo(page, 3);
+    await shows(page, 3);
+    const second = categoriesOf(page).nth(1);
+    await second.click();
+    await expect(second).toHaveAttribute('aria-pressed', 'true');
+    await shows(page, 1);
+    expect(await dotsOf(page).count()).toBeLessThanOrEqual(6);
+    await scrollTo(page, 2);
+    await shows(page, 2);
+});
+
+test('the arrows stay in place in every category', async ({ page }) => {
+    const before = [await topOf(previousOf(page)), await topOf(nextOf(page))];
+    for (const category of await categoriesOf(page).all()) {
+        await category.click();
+        await shows(page, 1);
+        expect([
+            await topOf(previousOf(page)),
+            await topOf(nextOf(page)),
+        ]).toEqual(before);
+    }
+});
+
+test('pulling goes to the next dish and back', async ({ page }) => {
+    await pull(page, -1);
+    await shows(page, 2);
+    await pull(page, -1);
+    await shows(page, 3);
+    await pull(page, 1);
+    await shows(page, 2);
+});
+
+test('a reload halfway shows the dish of that place', async ({ page }) => {
+    await scrollTo(page, 4);
+    await shows(page, 4);
+    await page.reload();
+    await shows(page, 4);
+});
+
+test('every text is whole, with the price close below it', async ({
+    page,
+}) => {
+    for (const number of (await dotsOf(page).all()).keys()) {
+        await dotsOf(page).nth(number).click();
+        await shows(page, number + 1);
+        const [copy, order] = await wordsOf(page);
+        expect(copy?.hidden).toBeLessThanOrEqual(1);
+        const space = (order?.top ?? 0) - (copy?.bottom ?? 0);
+        expect(space).toBeGreaterThan(0);
+        expect(space).toBeLessThan(WIDEST_SPACE);
+        expect(await topOf(barOf(page))).toBeGreaterThan(order?.bottom ?? 0);
+    }
+});
+
+test.describe('with reduced motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+    test('the dots work and the page just scrolls on', async ({ page }) => {
+        await dotsOf(page).nth(2).click();
+        await shows(page, 3);
+        const before = await topOf(stageOf(page));
+        await page.evaluate(() => scrollBy({ behavior: 'instant', top: 200 }));
+        await expect
+            .poll(() => topOf(stageOf(page)))
+            .toBeLessThan(before - 100);
+        await shows(page, 3);
+    });
+});
+
+test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('the categories are links and the first dishes stand there', async ({
+        page,
+    }) => {
+        await expect(
+            page
+                .getByRole('navigation', { name: 'Categorieën' })
+                .getByRole('link')
+                .first(),
+        ).toHaveAttribute('href', /^\/product-category\//);
+        await expect(
+            stageOf(page).getByRole('heading', { level: 2 }).first(),
+        ).toBeVisible();
+    });
+});

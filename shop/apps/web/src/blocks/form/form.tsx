@@ -16,10 +16,30 @@ export interface FormBlock extends PortionsBlock {
 
 const UNNAMED = 'form';
 
-async function readPrivacyUrl(): Promise<string> {
+export async function readPrivacyUrl(): Promise<string> {
     const { privacy } = await readPageLinks();
     return (
         privacy?.address ?? `/${PAGE_LINKS[PageLink.Privacy].usualAddress}/`
+    );
+}
+
+export async function FormCard({
+    form,
+    title,
+}: {
+    readonly form: FormKind;
+    readonly title: string;
+}) {
+    return form === FormKind.Newsletter ? (
+        <Card>
+            <NewsletterForm />
+        </Card>
+    ) : (
+        <RequestForm
+            form={form}
+            privacyUrl={await readPrivacyUrl()}
+            title={title || UNNAMED}
+        />
     );
 }
 
@@ -28,10 +48,7 @@ export async function Form({ block }: { readonly block: FormBlock }) {
     if (!form) {
         return null;
     }
-    const [amounts, privacyUrl] = await Promise.all([
-        readPortions(block),
-        readPrivacyUrl(),
-    ]);
+    const amounts = await readPortions(block);
 
     return (
         <div className="grid gap-space-48">
@@ -47,17 +64,7 @@ export async function Form({ block }: { readonly block: FormBlock }) {
                         {text}
                     </p>
                 )}
-                {form === FormKind.Newsletter ? (
-                    <Card>
-                        <NewsletterForm />
-                    </Card>
-                ) : (
-                    <RequestForm
-                        form={form}
-                        privacyUrl={privacyUrl}
-                        title={title || UNNAMED}
-                    />
-                )}
+                <FormCard form={form} title={title ?? ''} />
             </div>
         </div>
     );

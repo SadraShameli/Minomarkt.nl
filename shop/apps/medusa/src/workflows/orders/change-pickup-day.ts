@@ -29,7 +29,7 @@ import { type AskedAction, orRefuse } from './staff-step.ts';
 
 const LAST_DAY_AHEAD = 365;
 
-const CHANGED_SETTING = { fields: ['otherDays'], group: SettingGroup.Hours };
+export const CHANGED_SETTING = { fields: ['otherDays'], group: SettingGroup.Hours };
 
 export interface DayChange extends ActorInput {
     readonly closing: { readonly reason: string } | null;
@@ -76,7 +76,7 @@ export function reopenedDay(
         : { ...stored, closed: false, person, reason: null };
 }
 
-function requireDayAhead(day: Day): void {
+export function requireDayAhead(day: Day): void {
     const today = dayOf(new Date());
     if (day < today || day > addDays(today, LAST_DAY_AHEAD)) {
         throwProblem(ProblemCode.NotPossibleNow, {
@@ -87,7 +87,7 @@ function requireDayAhead(day: Day): void {
     }
 }
 
-async function refuseSameDay(
+export async function refuseSameDay(
     scope: MedusaContainer,
     { before, changedBefore }: Pick<ChangedDay, 'before' | 'changedBefore'>,
 ): Promise<never> {

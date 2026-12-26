@@ -139,7 +139,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: same groups, order and dishes as the current home page with the same data
   - Tests: `home-data.test.ts`: block missing, two Split content blocks in both orders; `dish-groups.test.ts`: hidden category, place, short name, dish without photo, off
 
-- [ ] **P23-T015 Dishes on the home page**
+- [x] **P23-T015 Dishes on the home page**
   - Files: `apps/web/src/views/home/dishes/dish-show.tsx`, `dish-slide.tsx`, `dish-dots.tsx`, `dish-categories.tsx`, `use-dish-scroll.ts`, `dish-steps.ts`
   - Does: the first layer: categories, one dish at a time with words, price and "Bestellen" (P11), arrows, dots, swipe, trackpad and scroll that stay together; photos one behind and two ahead are loaded; "1 van 6" for screen readers; `view_item_list` and `select_item` as today, through `features/measuring` (P26), which also sees when half a card is in view
   - Lines: `FR-057`
@@ -147,7 +147,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 1, scenarios 1 to 4, hold at 390, 800, 900 and 1280 pixels and on a low screen
   - Tests: `dish-steps.test.ts`: place to dish, both ends, half step, other number of dishes; `tests/e2e/pages-of-the-site/home-dishes.spec.ts`: category, arrows, keyboard, scroll place after a choice, and what today's own tests guard (`tests/e2e/specs/homepage.spec.ts`): a reload halfway shows the dish of that place, the arrows stay in place in every category, no text is cut or behind the bar, the price follows the text without a hole, the bar stays until the last dish
 
-- [ ] **P23-T016 Layers of the home page**
+- [x] **P23-T016 Layers of the home page**
   - Files: `apps/web/src/views/home/home-view.tsx`, `layers.tsx`, `use-layers.ts`, `layer-values.ts`
   - Does: the stack with footer as last layer: lift, corners, fade, colour behind, pause per layer, focus that brings its layer into view, and `FooterEdge` of P05 for bar and footer. Blocks that have no place are not shown, as today; the preview of the owner names them with "Dit blok staat niet op de homepagina"
   - Lines: `FR-057`
@@ -155,7 +155,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: it moves as today at 390 and 1280 pixels; with reduced motion the parts stand under each other
   - Tests: `layer-values.test.ts`: values at the start, halfway and at the end on both screens; `tests/e2e/pages-of-the-site/home-layers.spec.ts`: Tab through all layers, link to `#onze-winkel`, reduced motion
 
-- [ ] **P23-T017 [P] Shop, catering, reviews and steps on the home page**
+- [x] **P23-T017 [P] Shop, catering, reviews and steps on the home page**
   - Files: `apps/web/src/views/home/shop-layer.tsx`, `catering-layer.tsx`, `reviews-layer.tsx`, `steps-layer.tsx`, `google-stars.tsx`
   - Does: the four layers with their own entrances of `home/_entrance.scss`: photos that lift, facts that climb, stars that turn in, hours row by row, words of titles, row of articles. The clock turns, the pizza opens, the bag gets its receipt
   - Lines: `FR-057`
@@ -171,7 +171,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P23-T002, P23-T006, P13-T009, P26-T013
   - Done when: each switch of the block Google map takes away only its own part
 
-- [ ] **P23-T019 [P] Shop page**
+- [x] **P23-T019 [P] Shop page**
   - Files: `apps/web/src/views/store/store-view.tsx`, `departments.tsx`
   - Does: opening with the photo behind a shutter and the shop's status, departments with photo or drawing, partner logos at "Pakket", photo row, visit
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Winkelpagina`
@@ -179,14 +179,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2, scenario 1, holds by mouse, finger and keyboard
   - Tests: `tests/e2e/pages-of-the-site/store.spec.ts`: one department open, focus on its name
 
-- [ ] **P23-T020 [P] About us**
+- [x] **P23-T020 [P] About us**
   - Files: `apps/web/src/views/about/about-view.tsx`, `collage.tsx`
   - Does: opening, offer with drawings, collage of three or photo row, reviews, questions, visit
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Pagina Over ons`
   - Waits for: P23-T008, P23-T009, P23-T010, P23-T012, P23-T018
   - Done when: with 2, 3 and 5 photos the page looks as today
 
-- [ ] **P23-T021 [P] Contact**
+- [x] **P23-T021 [P] Contact**
   - Files: `apps/web/src/views/contact/contact-view.tsx`, `contact-options.tsx`, `contact-options.ts`
   - Does: opening with both statuses; four ways to contact with drawing: phone (with the text of the owner's own button), WhatsApp "Stuur een appje", email, route; other buttons beside; hours, map, company data with the link to About us; form card of P22; questions with photo
   - Lines: `FR-057`, `WhatsApp as a way to contact, in the footer and on Contact`, `Shop, company, opening hours, services and pages: Contactpagina`
@@ -194,7 +194,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 2, scenarios 3 to 5, hold; the WhatsApp link is the one of the settings, the same as in the footer
   - Tests: `contact-options.test.ts`: each channel missing, own text on the phone button; `tests/e2e/pages-of-the-site/contact.spec.ts`: WhatsApp and route open in a new tab
 
-- [ ] **P23-T022 [P] Catering: page**
+- [x] **P23-T022 [P] Catering: page**
   - Files: `apps/web/src/views/catering/catering-view.tsx`, `request-steps.ts`, `catering-bar.tsx`
   - Does: opening with `RequestStart` of P22, whose date and number fill the request form, occasions, request with `RequestForm` of P22, "Zo werkt het" by story 3, scenario 2, with the address from the settings in step 3, phone link, questions, reviews, and the own bar with "Bel ons" in P05's `PageBar`
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cateringpagina`
@@ -211,7 +211,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Articles
 
-- [ ] **P23-T024 [P] List of articles**
+- [x] **P23-T024 [P] List of articles**
   - Files: `apps/web/src/views/knowledge-base/knowledge-base-view.tsx`, `article-list.tsx`, `list-address.ts`, `loupe.tsx`
   - Does: opening with the loupe, bar with word and topics, number, 5 per page with the first one large when the row is not full, pages, empty state. Works without scripts
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Kennisbank pagina`, `Knowledge base`
@@ -219,7 +219,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 4, scenario 1, holds for topics and pages; the loupe rests within 5 seconds
   - Tests: `list-address.test.ts`: `_kb_category`, `_paged`, unknown topic, page too high; `tests/e2e/pages-of-the-site/articles.spec.ts`: topic, back button, without scripts
 
-- [ ] **P23-T025 Finding an article by a word**
+- [x] **P23-T025 Finding an article by a word**
   - Files: `apps/web/src/views/knowledge-base/find-articles.ts`, `article-list.tsx`
   - Does: the word goes to the search of P15 on the server, with parts of words and synonyms; topics that give nothing with that word are off
   - Lines: `FR-057`
@@ -243,7 +243,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: the links are the same as today for the same text and dishes
   - Tests: `dish-links.test.ts`: numbered list, name inside a link, longer name first, capitals, name of one word, part of a word, signs such as "ö" and "&"
 
-- [ ] **P23-T029 [P] Dishes and invitation below an article**
+- [x] **P23-T029 [P] Dishes and invitation below an article**
   - Files: `apps/web/src/views/article/article-order.tsx`, `article-dishes.ts`, `article-invitation.ts`, `article-view.tsx`
   - Does: up to 4 dishes by the rule of the plan with the dish card of P11 and the best sold dishes per category of `Menu`, and the two invitations
   - Lines: `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`
@@ -253,14 +253,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Menu, legal and closed pages
 
-- [ ] **P23-T030 [P] Menu page around the card**
+- [x] **P23-T030 [P] Menu page around the card**
   - Files: `apps/web/src/views/menu/menu-view.tsx`, `menu-opening.tsx`, `menu-order.tsx`, `menu-facts.tsx`
   - Does: opening with up to three dish photos, the block Menu book, "how to order" with two photos and button, facts with bag, wheat and cloche
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Menupagina`
   - Waits for: P23-T008, P23-T010, P23-T012, P24-T002
   - Done when: the page looks as today at 390, 800 and 1280 pixels, with the card of P11 between
 
-- [ ] **P23-T031 [P] Legal texts**
+- [x] **P23-T031 [P] Legal texts**
   - Files: `apps/web/src/views/legal/legal-view.tsx`, `legal-text.tsx`, `legal-print.css`
   - Does: shows the texts that P29 writes: opening with lock or cookie, first slanted sentence as introduction, "Beheer toestemming", contents, entrances per kind of line, the places for the blocks Consent switches and Cookie list, printing as a plain document with all folds open
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cookiebeleid`
@@ -276,7 +276,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: story 6, scenario 3, holds, also after too many attempts
   - Tests: `tests/e2e/pages-of-the-site/password.spec.ts`: wrong, right, too many, nothing of the page in the answer
 
-- [ ] **P23-T033 [P] Page not found and page with a fault**
+- [x] **P23-T033 [P] Page not found and page with a fault**
   - Files: `apps/web/src/app/(site)/not-found.tsx`, `apps/web/src/app/(site)/error.tsx`, `apps/web/src/views/missing/missing-view.tsx`, `sliced-dish.tsx`, `slices.ts`, `crumbs.tsx`, `missing-categories.tsx`, `apps/web/src/content/globals/error-pages.ts`
   - Does: the global with "404 Error Title" and "404 Error Description" (both needed, start values of today); the sliced dish between two fours, search field, categories with number and photo and after them the card "Pakketten" of P15, link home; and the fault page in Dutch with "Opnieuw proberen" and phone
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: 404 Error Title`, `Shop, company, opening hours, services and pages: 404 Error Description`

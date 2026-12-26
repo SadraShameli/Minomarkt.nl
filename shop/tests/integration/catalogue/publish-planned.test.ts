@@ -72,7 +72,7 @@ async function alertsAbout(productId: string): Promise<number> {
     const rows = await shop.scope
         .resolve<SystemService>(SYSTEM_MODULE)
         .listMessages({
-            key: { $like: `alert:job_failed:${productId}:%:dashboard` },
+            key: { $like: `alert:publish_refused:${productId}:%:dashboard` },
         });
     return rows.length;
 }
