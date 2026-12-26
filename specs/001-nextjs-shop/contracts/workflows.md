@@ -34,6 +34,7 @@ Every workflow is in one table of this file, with the part that makes it. The na
 | `document:<kind>` | Numbers of receipts, refund receipts and invoices |
 | `request:<id>`, `request-sender:<form>:<key>`, `newsletter:<email_key>` | Form requests and the newsletter |
 | `card:<order>:<chat>`, `telegram:<chat>:<user>` | One Telegram card; one person's messages after each other |
+| `catalogue` | Saving dishes, choices, terms and packages. One lock for all, because they share groups, terms and the hidden product "Keuzes" |
 | `google-menu` | One menu to Google at a time |
 
 ## Cart
