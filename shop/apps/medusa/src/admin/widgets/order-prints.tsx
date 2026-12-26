@@ -11,9 +11,9 @@ import {
     Label,
     Text,
 } from '@medusajs/ui';
-import {
+import type {
     OrderForStaff,
-    type OrderReceipt,
+    OrderReceipt,
 } from '@minomarkt/shared/shapes/order';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import { useQuery } from '@tanstack/react-query';
@@ -22,15 +22,13 @@ import { useTranslation } from 'react-i18next';
 
 import { mayPrint } from '../../modules/printing/job-machine.ts';
 import type { PrintBoard } from '../../workflows/printing/read/board-shape.ts';
-import { askShop } from '../components/access/ask-shop.ts';
 import { JobBadge } from '../components/printing/job-badge.tsx';
 import {
     JobButtons,
     usePrintWork,
 } from '../components/printing/job-buttons.tsx';
 import { momentText } from '../lib/moment-text.ts';
-import { ORDER_ADDRESSES } from '../lib/orders/api.ts';
-import { ORDER_KEYS } from '../lib/orders/query-keys.ts';
+import { useOrder } from '../lib/orders/use-order.ts';
 import {
     downloadFile,
     FileKind,
@@ -47,14 +45,6 @@ import { PaperSelect } from '../routes/bonnen/receipt-preview.tsx';
 const ASK_EVERY_MS = 10_000;
 
 type ShownReceipt = Pick<OrderReceipt, 'kind'> & Partial<OrderReceipt>;
-
-async function readOrder(orderId: string): Promise<OrderForStaff> {
-    const asked = await askShop(ORDER_ADDRESSES.order(orderId));
-    if (!asked.isDone) {
-        throw new Error('The order could not be read.');
-    }
-    return OrderForStaff.parse(asked.answer);
-}
 
 function Receipts({
     orderId,
@@ -197,11 +187,7 @@ export default function OrderPrints({
     data: { id },
 }: DetailWidgetProps<AdminOrder>) {
     const { t } = useTranslation('printing');
-    const order = useQuery({
-        queryFn: () => readOrder(id),
-        queryKey: ORDER_KEYS.order(id),
-        refetchInterval: ASK_EVERY_MS,
-    });
+    const order = useOrder(id);
     const board = useQuery({
         queryFn: () => readPrintBoard(true, id),
         queryKey: PRINT_KEYS.order(id),
