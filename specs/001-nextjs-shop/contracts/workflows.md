@@ -274,7 +274,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `make-report`, `make-tax-report` | Staff, owner | A file of a report; a large one and the order export go to `report_file` in the background | P19 |
 | `send-report` | Jobs of 09:00 and 21:00 | A report to the chats, once per day | P19 |
 | `send-order-event`, `send-algolia-order` | Events of an order, job `outside-copies` | `order_placed` and `purchase` to Google; the order to Algolia | P26 |
-| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself | P27 |
+| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself. The return starts `finish-google-connection` through `finishConnection`, which also logs an attempt that was refused, cancelled or failed | P27 |
 | `sync-google-menu` | Job, command | The menu on the business profile | P27 |
 | `send-product`, `remove-product` | `shop.dish.changed`, jobs | A dish in Merchant Center | P27 |
 
