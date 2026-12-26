@@ -43,7 +43,7 @@ export type SmallLock = ReturnType<(typeof SmallLock)[keyof typeof SmallLock]>;
 function withLock<Result>(
     kind: LockKind,
     id: string | string[],
-    steps: () => Result,
+    steps: (ownerId: string) => Result,
 ): Result {
     const ownerId = transform({}, () => randomUUID());
     acquireLockStep({
@@ -52,7 +52,7 @@ function withLock<Result>(
         timeout: WAIT_SECONDS,
         ttl: HOLD_SECONDS,
     }).config({ name: `acquire-${kind}-lock` });
-    const result = steps();
+    const result = steps(ownerId);
     releaseLockStep({ key: id, ownerId }).config({
         name: `release-${kind}-lock`,
     });
@@ -73,8 +73,20 @@ export function withOrderLock<Result>(
     return withLock(LockKind.Order, orderId, steps);
 }
 
-export function withCatalogueLock<Result>(steps: () => Result): Result {
+export function withCatalogueLock<Result>(
+    steps: (ownerId: string) => Result,
+): Result {
     return withLock(LockKind.Catalogue, LockKind.Catalogue, steps);
+}
+
+export function holdCatalogueLonger(
+    scope: MedusaContainer,
+    ownerId: string,
+): Promise<void> {
+    return scope.resolve(Modules.LOCKING).acquire(LockKind.Catalogue, {
+        expire: HOLD_SECONDS,
+        ownerId,
+    });
 }
 
 export function underSmallLock<Result>(

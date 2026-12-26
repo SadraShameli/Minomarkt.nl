@@ -2,14 +2,14 @@ import { Panel, type PanelTone } from '~/components/page/panels';
 import type { ContentBlock } from '~/server/content';
 
 import { Blocks } from '../render-blocks';
-import type { ViewProps } from '../types';
+import type { BlockProps } from '../types';
 
 export function Rest({
     blocks,
     page,
     searchParams,
     tone,
-}: ViewProps & {
+}: Pick<BlockProps, 'page' | 'searchParams'> & {
     readonly blocks: readonly ContentBlock[];
     readonly tone?: PanelTone;
 }) {

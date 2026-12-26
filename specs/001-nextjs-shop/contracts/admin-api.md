@@ -150,7 +150,7 @@ All P10 and all for the owner, except the first two rows. Writing is `catalogue.
 | --- | --- |
 | `GET /availability` | What is off, and search. Staff |
 | `GET /dishes`, `/dishes/:id`, `/packages`, `/packages/:id` | Reading. Staff |
-| `POST /dishes`, `/dishes/:id`, `/dishes/:id/copy`, `/dishes/:id/preview` | Make, change, copy, preview code |
+| `POST /dishes`, `/dishes/:id`, `/dishes/:id/copy`, `/dishes/:id/preview` | Make, change, copy; the address of the preview on the site, for a dish and a package |
 | `GET /dishes/export`, `POST /dishes/import/look`, `/dishes/import` | File out; look; do |
 | `GET` and `POST /terms`, `/terms/:id`, `POST /terms/:id/join` | Allergens, ingredients, diets |
 | `GET` and `POST /choice-groups`, `/choice-groups/:id` | Choice groups |

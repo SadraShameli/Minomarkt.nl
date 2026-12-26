@@ -52,10 +52,10 @@ function textOf(
 describe('the line about money', () => {
     it('says how a paid order gets the rest', () => {
         expect(textOf([2500, 2850])).toBe(
-            'De klant betaalt € 3,50 bij, bij het afhalen.',
+            'De klant betaalt € 3,50 bij. Dat gaat bij het afhalen.',
         );
         expect(textOf([2500, 2850], { way: WayToPay.Online })).toBe(
-            'De klant betaalt € 3,50 bij, met een betaallink.',
+            'De klant betaalt € 3,50 bij. Dat gaat met een betaallink.',
         );
     });
 

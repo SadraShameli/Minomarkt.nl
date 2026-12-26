@@ -33,7 +33,7 @@ import {
     layFilm,
     limitsOf,
     nearestPage,
-    pageAfterSwipe,
+    pageToRest,
     placeOfPage,
     type ViewSize,
     ZOOM_STEP,
@@ -161,6 +161,7 @@ export function ScreenFilm({
     const move = useRef(0);
     const isMoving = useRef(false);
     const goalZoom = useRef(position.zoom);
+    const wasEnlarged = useRef(false);
     const settling = useRef(0);
     const enlargedAt = useRef(0);
 
@@ -184,6 +185,7 @@ export function ScreenFilm({
         const own = move.current;
         isMoving.current = true;
         goalZoom.current = place.scale;
+        wasEnlarged.current = place.scale > 1;
         restingPage.current = index;
         window.clearTimeout(settling.current);
         report({ index, zoom: latest.current.zoom });
@@ -213,16 +215,18 @@ export function ScreenFilm({
         }
         const place = placeOf(current);
         const scale = allowedZoom(place.scale);
-        const index =
-            scale === 1 && place.scale === 1
-                ? pageAfterSwipe(film, place, restingPage.current)
-                : nearestPage(film, place);
+        const index = pageToRest(film, place, {
+            from: restingPage.current,
+            scale,
+            wasEnlarged: wasEnlarged.current,
+        });
         const goal =
             scale === 1
                 ? placeOfPage(film, index, 1)
                 : insideFilm(film, { ...place, scale });
         if (isSamePlace(place, goal)) {
             restingPage.current = index;
+            wasEnlarged.current = scale > 1;
         } else {
             moveTo(goal, index);
         }
@@ -243,6 +247,7 @@ export function ScreenFilm({
             report({ index: latest.current.index, zoom });
             return;
         }
+        wasEnlarged.current ||= place.scale > 1;
         report({ index: nearestPage(film, place), zoom });
         settleSoon();
     };

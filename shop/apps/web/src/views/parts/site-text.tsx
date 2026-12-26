@@ -24,6 +24,8 @@ import { withEntrances } from './text-entrances';
 
 export const TEXT_PHOTO_SIZES = '(max-width: 50em) 92vw, 800px';
 
+const HEADS_A_COLUMN = 1;
+
 const UploadNode = z.object({ value: PhotoValue });
 
 type ShowBlock = (node: unknown) => ReactNode;
@@ -31,8 +33,11 @@ type ShowBlock = (node: unknown) => ReactNode;
 function isHeaderRow({ children }: SerializedTableRowNode): boolean {
     return (
         children.length > 0 &&
-        children.every((cell) =>
-            Boolean((cell as SerializedTableCellNode).headerState),
+        children.every(
+            (cell) =>
+                ((cell as SerializedTableCellNode).headerState &
+                    HEADS_A_COLUMN) !==
+                0,
         )
     );
 }

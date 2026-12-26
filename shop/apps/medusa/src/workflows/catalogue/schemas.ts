@@ -1,7 +1,12 @@
 import { isOwnAddress } from '@minomarkt/shared/own-address';
 import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { PackagePrice, Photo } from '@minomarkt/shared/shapes/catalogue';
-import { ChoiceKind, DishUnit } from '@minomarkt/shared/values/catalogue';
+import {
+    CategoryKind,
+    CategoryPlace,
+    ChoiceKind,
+    DishUnit,
+} from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
@@ -12,7 +17,7 @@ const LONGEST_TEXT = 20_000;
 const MOST_LINKS = 200;
 const MOST_CHOICES = 2000;
 const MOST_STOCK = 100_000;
-const DEPOSITS_IN_CENTS = [0, 15, 25] as const;
+export const DEPOSITS_IN_CENTS = [0, 15, 25] as const;
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const Line = z.string().trim().min(1).max(LONGEST_LINE);
@@ -110,6 +115,8 @@ export const NewDish = DishChange.omit({ status: true }).required({
 });
 export type NewDish = z.infer<typeof NewDish>;
 
+const LinkedPhoto = z.object({ address: Line, photo_id: Id }).nullable();
+
 export const PackageInput = z.strictObject({
     ...Found,
     ...Shown,
@@ -118,7 +125,7 @@ export const PackageInput = z.strictObject({
         .min(1)
         .max(MOST_LINKS),
     price: PackagePrice,
-    square_photo: z.object({ address: Line, photo_id: Id }).nullable(),
+    square_photo: LinkedPhoto,
     subtitle: OptionalText,
 });
 export type PackageInput = z.infer<typeof PackageInput>;
@@ -186,6 +193,19 @@ export const TermInput = z.strictObject({
     position: Position.optional(),
 });
 export type TermInput = z.infer<typeof TermInput>;
+
+export const CategoryInput = z.strictObject({
+    hidden_places: z
+        .array(z.enum(CategoryPlace))
+        .transform((places) => [...new Set(places)]),
+    home_name: OptionalLine,
+    home_position: z.int().positive().nullable(),
+    kind: z.enum(CategoryKind).nullable(),
+    photo: LinkedPhoto,
+    search_description: OptionalText,
+    search_title: OptionalLine,
+});
+export type CategoryInput = z.infer<typeof CategoryInput>;
 
 export const Confirmed = z.strictObject({ confirmation: z.string().min(1) });
 export type Confirmed = z.infer<typeof Confirmed>;

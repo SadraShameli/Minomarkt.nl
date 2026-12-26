@@ -300,7 +300,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Stories 1, 2 and 5 on phone and computer, with keys only once, with reduced motion once, and closing in every way. Also what today's own tests guard (`tests/e2e/specs/window.spec.ts`, `ordering.spec.ts`): no sideways scrollbar in any step; the back button closes a window, the categories, the filters, the menu and the search on the same page and place; closing with the cross leaves no extra step in the history; a card that is still sliding in opens at the first tap; the same dish twice from one page counts twice.
   - **Done when**: Every scenario of the three stories has a test.
 
-- [ ] **P11-T041** [P] Browser tests: finding and reading
+- [x] **P11-T041** [P] Browser tests: finding and reading
   - **Files**: `shop/tests/e2e/menu/catalogue.spec.ts`, `shop/tests/e2e/menu/menu-card.spec.ts`, `shop/tests/e2e/menu/packages.spec.ts`, `shop/tests/e2e/menu/old-filter-addresses.spec.ts`
   - **Lines**: FR-001, Pages per diet, next to the ones per allergen and ingredient, Product overview, Bundle
   - **Waits for**: P11-T022, P11-T025, P11-T029

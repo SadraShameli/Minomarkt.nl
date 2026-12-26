@@ -4,6 +4,7 @@ import * as z from 'zod';
 import { GOOGLE_PERMISSIONS, GOOGLE_SCOPES } from './permissions.ts';
 import { answerFigures } from './pretend-figures.ts';
 import { answerMenu } from './pretend-menu.ts';
+import { answerMerchant } from './pretend-merchant.ts';
 
 const TOKEN_ADDRESS = 'https://oauth2.googleapis.com/token';
 const LEFT_OUT = '~';
@@ -54,7 +55,8 @@ export async function askPretendGoogle(
         return answerToken(new URLSearchParams(await request.text()));
     }
     const found =
-        (await answerFigures(request)) ?? (await answerMenu(request));
+        (await answerFigures(request)) ?? (await answerMenu(request)) ??
+        (await answerMerchant(request));
     return found === null
         ? answer({ error: { code: 404, status: 'NOT_FOUND' } }, 404)
         : answer(found);

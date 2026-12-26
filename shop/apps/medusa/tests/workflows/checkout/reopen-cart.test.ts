@@ -1,0 +1,137 @@
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
+import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
+import { describe, expect, it } from 'vitest';
+
+import {
+    type CartRow,
+    NEW_NOTES,
+} from '../../../src/workflows/cart/read-cart.ts';
+import {
+    movedLines,
+    refilling,
+} from '../../../src/workflows/checkout/reopen-cart.ts';
+import { cartWith, rowOf } from '../cart/shop-cart.ts';
+
+const PICKUP = { day: '2027-01-09', end: '17:15', start: '17:00' };
+
+function inPackage(key: string, itemId: string): CartRow['package'] {
+    return {
+        itemId,
+        items: [{ dishId: 'grill', pieces: 1 }],
+        key,
+        name: 'Grillpakket',
+        packageId: 'package_1',
+        pieces: 1,
+        price: { discountCents: 100, rule: PriceRule.FixedDiscount },
+    };
+}
+
+const OLD = cartWith(
+    [
+        rowOf('soup', 2, { id: 'old_soup', position: 0 }),
+        rowOf('grill', 1, {
+            id: 'old_grill',
+            package: inPackage('copy_1', 'item_1'),
+            position: 1,
+        }),
+    ],
+    {
+        email: 'sam@example.test',
+        firstName: 'Sam',
+        id: 'cart_old',
+        notes: {
+            ...NEW_NOTES,
+            discountOrder: ['TIEN', 'points'],
+            method: PayMethod.Ideal,
+            note: 'Zonder ui',
+            pickup: PICKUP,
+            pointsWanted: 100,
+            rememberedWelcome: true,
+            way: WayToPay.Online,
+        },
+        phone: '0612345678',
+    },
+);
+
+describe('a new cart for the dishes of an order', () => {
+    const empty = cartWith([], { id: 'cart_new' });
+
+    it('gets every line, the details and the time', () => {
+        const { change, copies } = refilling(empty, OLD);
+        expect(copies).toEqual([
+            { lineId: 'old_soup', position: 0 },
+            { lineId: 'old_grill', position: 1 },
+        ]);
+        expect(change).toMatchObject({
+            cartId: 'cart_new',
+            contact: {
+                email: 'sam@example.test',
+                shipping_address: { first_name: 'Sam', phone: '0612345678' },
+            },
+            notes: {
+                method: PayMethod.Ideal,
+                note: 'Zonder ui',
+                pickup: PICKUP,
+                pickupConfirmed: false,
+                way: WayToPay.Online,
+            },
+            rewritten: [],
+        });
+    });
+
+    it('waits with coupon, points and offer until they are free', () => {
+        expect(refilling(empty, OLD).change.notes).toMatchObject({
+            discountOrder: [],
+            pointsWanted: 0,
+            rememberedWelcome: false,
+        });
+    });
+});
+
+describe('a cart that has dishes already', () => {
+    const present = cartWith(
+        [
+            rowOf('soup', 1, { id: 'own_soup', position: 0 }),
+            rowOf('grill', 1, { id: 'own_grill', position: 4 }),
+        ],
+        {
+            email: 'robin@example.test',
+            firstName: 'Robin',
+            id: 'cart_new',
+            notes: { ...NEW_NOTES, discountOrder: ['EIGEN'] },
+        },
+    );
+
+    it('adds up the same dish, and never one of a package', () => {
+        const { change, copies } = refilling(present, OLD);
+        expect(change.rewritten).toEqual([
+            { data: { quantity: 3 }, lineId: 'own_soup' },
+        ]);
+        expect(copies).toEqual([{ lineId: 'old_grill', position: 6 }]);
+    });
+
+    it('keeps its own person and coupon', () => {
+        const { contact, notes } = refilling(present, OLD).change;
+        expect(contact).toEqual({
+            shipping_address: { id: 'address_1', phone: '0612345678' },
+        });
+        expect(notes.discountOrder).toEqual(['EIGEN']);
+    });
+});
+
+it('names the new line of each old line', () => {
+    const cart = cartWith([
+        rowOf('grill', 1, { id: 'new_loose', position: 0 }),
+        rowOf('grill', 1, {
+            id: 'new_grill',
+            package: inPackage('copy_1', 'item_1'),
+            position: 1,
+        }),
+        rowOf('soup', 2, { id: 'new_soup', position: 2 }),
+    ]);
+    expect(movedLines(cart, OLD)).toEqual([
+        { newLineId: 'new_soup', oldLineId: 'old_soup' },
+        { newLineId: 'new_grill', oldLineId: 'old_grill' },
+    ]);
+    expect(movedLines({ lines: [] }, OLD)).toEqual([]);
+});
