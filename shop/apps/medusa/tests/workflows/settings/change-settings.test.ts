@@ -23,6 +23,7 @@ const calls = vi.hoisted(() => ({
     saveSettings: vi.fn(),
     useConfirmation: vi.fn(),
     writeLog: vi.fn(),
+    writeRefused: vi.fn(),
 }));
 
 vi.mock('../../../src/environment.ts', () => ({
@@ -35,7 +36,9 @@ vi.mock('../../../src/modules/staff/access/confirm.ts', () => ({
     useConfirmation: calls.useConfirmation,
 }));
 vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+    actorOf: ({ id }: StaffPerson) => ({ staffId: id }),
     writeLog: calls.writeLog,
+    writeRefused: calls.writeRefused,
 }));
 vi.mock('../../../src/workflows/shop-mailbox/change-mailbox.ts', () => ({
     changeMailbox: () => ({ run: calls.changeMailbox }),
@@ -148,29 +151,34 @@ describe('saving', () => {
         expect(calls.saveSettings).not.toHaveBeenCalled();
     });
 
-    it.each([
-        [
-            'refused',
-            () =>
-                throwProblem(ProblemCode.ChangedMeanwhile, {
-                    state: null,
-                    person: null,
-                    at: null,
-                }),
-        ],
-        [
-            'failed',
-            () => {
-                throw new Error('invented fault');
-            },
-        ],
-    ])('writes %s in the log', async (result, fault) => {
-        calls.saveSettings.mockImplementation(async () => fault());
+    it('writes a refusal in the log with its reason', async () => {
+        calls.saveSettings.mockImplementation(async () =>
+            throwProblem(ProblemCode.ChangedMeanwhile, {
+                state: null,
+                person: null,
+                at: null,
+            }),
+        );
         await expect(savePickup()).rejects.toThrow();
+        expect(calls.writeRefused).toHaveBeenCalledExactlyOnceWith(
+            scope,
+            { staffId: owner.id },
+            expect.objectContaining({
+                details: { problem: 'changed_meanwhile' },
+                subject: 'pickup',
+            }),
+        );
+        expect(calls.writeLog).not.toHaveBeenCalled();
+    });
+
+    it('writes a fault in the log as failed', async () => {
+        calls.saveSettings.mockRejectedValue(new Error('invented fault'));
+        await expect(savePickup()).rejects.toThrow('invented fault');
         expect(calls.writeLog).toHaveBeenCalledExactlyOnceWith(
             scope,
-            expect.objectContaining({ result, subject: 'pickup' }),
+            expect.objectContaining({ result: 'failed', subject: 'pickup' }),
         );
+        expect(calls.writeRefused).not.toHaveBeenCalled();
     });
 
     it('sends a new mailbox to its own confirmation', async () => {
