@@ -15,7 +15,6 @@ import {
     askWithdrawal,
     cancelOrder,
     changeWayOfPaying,
-    readOrder,
     reopenCart,
     retryPayment,
 } from '~/server/shop';
@@ -26,7 +25,6 @@ import { whereToPay } from './pay/pay-address';
 import {
     AfterPress,
     afterRefusal,
-    afterReopening,
     LOOK_AGAIN,
     type PressAnswer,
 } from './press-answer';
@@ -96,10 +94,7 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
         return LOOK_AGAIN;
     }
     const { key, order } = press.data;
-    const [visitor, before] = await Promise.all([
-        readCartOfVisitor(),
-        readOrder(order),
-    ]);
+    const visitor = await readCartOfVisitor();
     const answer = await reopenCart(order, {
         cartId: visitor?.id ?? null,
         key,
@@ -111,10 +106,7 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
         return LOOK_AGAIN;
     }
     await keepCart(answer.cartId, answer.cart);
-    return afterReopening(
-        answer.cart,
-        isProblem(before) ? 0 : before.amounts.pointsSpent,
-    );
+    return { after: AfterPress.ToCart };
 }
 
 export async function submitCancel(sent: OrderPress): Promise<PressAnswer> {

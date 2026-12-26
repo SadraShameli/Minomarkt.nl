@@ -20,6 +20,8 @@ import { unbroken } from '~/lib/unbroken';
 import { refusalText } from '../refusal-text';
 
 const WIDE = 'w-auto max-w-none';
+const POINTS_CHANGED =
+    'Je Mino Punten-saldo is gewijzigd. Controleer je korting.';
 
 function changeText({
     name,
@@ -29,6 +31,8 @@ function changeText({
     switch (subject) {
         case CartSubject.Coupon:
             return removedCouponText(name.toUpperCase(), problem);
+        case CartSubject.Points:
+            return POINTS_CHANGED;
         case CartSubject.Package:
             return `${name}: ${refusalText(problem)}`;
         default:

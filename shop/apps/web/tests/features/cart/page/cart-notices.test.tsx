@@ -62,6 +62,17 @@ describe('CartNotices', () => {
         ).toBe(address);
     });
 
+    it('says that the points did not come along', () => {
+        const lost: CartView['changes'][number] = {
+            name: 'points',
+            problem: { code: 'points_too_few', values: { balance: 20 } },
+            subject: 'points',
+        };
+        expect(text({ changes: [lost] })).toBe(
+            'Je Mino Punten-saldo is gewijzigd. Controleer je korting.',
+        );
+    });
+
     it('says what went away since last time', () => {
         const shown = text({ changes: [GONE, LOST_COUPON] });
         expect(shown).toContain('Kapsalon is niet meer beschikbaar.');

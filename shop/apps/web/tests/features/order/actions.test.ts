@@ -32,7 +32,6 @@ const { cookie, doors, readShownOrder, redirect } = vi.hoisted(() => ({
         askWithdrawal: vi.fn(),
         cancelOrder: vi.fn(),
         changeWayOfPaying: vi.fn(),
-        readOrder: vi.fn(),
         reopenCart: vi.fn(),
         retryPayment: vi.fn(),
     },
@@ -140,12 +139,11 @@ describe('the question of Google', () => {
 
 describe('changing an order', () => {
     const press = { key: PRESS, order: ORDER };
-    const CART = { changes: [], points: null };
+    const CART = { count: 1 };
     const lookAgain = { after: AfterPress.LookAgain };
 
     beforeEach(() => {
         cookie.readCartOfVisitor.mockResolvedValue(null);
-        doors.readOrder.mockResolvedValue({ amounts: { pointsSpent: 0 } });
     });
 
     it('goes to the cart with everything of the order', async () => {
@@ -160,7 +158,6 @@ describe('changing an order', () => {
         });
         await expect(submitChange(press)).resolves.toEqual({
             after: AfterPress.ToCart,
-            messages: [],
         });
         expect(doors.reopenCart).toHaveBeenCalledExactlyOnceWith(ORDER, {
             cartId: 'cart_other',
