@@ -6,6 +6,11 @@ import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { Role } from '@minomarkt/shared/values/people';
 
 import {
+    type AvailabilityItem,
+    AvailabilityState,
+} from '../../workflows/catalogue/availability.ts';
+import { readAvailability } from '../../workflows/catalogue/read/read-availability.ts';
+import {
     findPeople,
     type FoundPerson,
 } from '../../workflows/customers/read/find-people.ts';
@@ -30,9 +35,11 @@ import { readArgument, saveArgument } from '../session-store.ts';
 
 const MOST_ORDERS = 24;
 const MOST_CUSTOMERS = 3;
+const MOST_DISHES = 3;
 const LONGEST_SHOWN = 30;
 
 export interface SearchResult {
+    readonly dishes: readonly AvailabilityItem[];
     readonly orders: readonly OrderInShort[];
     readonly page: number;
     readonly people: readonly FoundPerson[];
@@ -61,10 +68,28 @@ function customerSections(people: readonly FoundPerson[]): Section[] {
           ];
 }
 
+function dishLine({ name, place, state, stock }: AvailabilityItem): string {
+    const isOn = state === AvailabilityState.On && stock !== 0;
+    return `${isOn ? Sign.On : Sign.Off} ${name}${
+        place === null ? '' : ` · ${place}`
+    }`;
+}
+
+function dishSections(dishes: readonly AvailabilityItem[]): Section[] {
+    return dishes.length === 0
+        ? []
+        : [
+              {
+                  heading: 'Producten',
+                  lines: dishes.slice(0, MOST_DISHES).map(dishLine),
+              },
+          ];
+}
+
 function resultSections(
     words: string,
     shown: readonly OrderInShort[],
-    people: readonly FoundPerson[],
+    { dishes, people }: Pick<SearchResult, 'dishes' | 'people'>,
 ): Section[] {
     if (words === '') {
         return [
@@ -86,7 +111,11 @@ function resultSections(
             },
         ];
     }
-    if (shown.length === 0 && people.length === 0) {
+    if (
+        shown.length === 0 &&
+        people.length === 0 &&
+        dishes.length === 0
+    ) {
         return [
             {
                 lines: [
@@ -101,10 +130,12 @@ function resultSections(
             ? []
             : [{ heading: 'Bestellingen', lines: shown.map(orderListLine) }]),
         ...customerSections(people),
+        ...dishSections(dishes),
     ];
 }
 
 export function searchScreen({
+    dishes,
     orders,
     page: wanted,
     people,
@@ -112,7 +143,7 @@ export function searchScreen({
     words,
 }: SearchResult): Screen {
     const { items, page, total } = pageOf(orders, wanted);
-    const count = orders.length + people.length;
+    const count = orders.length + people.length + dishes.length;
     return {
         back: [
             ...(words === ''
@@ -130,12 +161,27 @@ export function searchScreen({
         items: items.map((order) => orderButton(order)),
         pages: { code: ScreenCode.Search, page, subject, total },
         rows: [
+            ...(dishes.length === 0
+                ? []
+                : [
+                      [
+                          toScreen(
+                              ScreenCode.Stock,
+                              `${Sign.On} Voorraad: “${shorten(words)}”`,
+                              subject,
+                          ),
+                      ],
+                  ]),
             [
                 toScreen(ScreenCode.Stock, `${Sign.On} Producten & opties`),
                 toScreen(ScreenCode.Customer, `${Sign.Customer} Klanten`),
             ],
         ],
-        sections: resultSections(words, items, page === 1 ? people : []),
+        sections: resultSections(
+            words,
+            items,
+            page === 1 ? { dishes, people } : { dishes: [], people: [] },
+        ),
         sign: Sign.Search,
         title:
             words === ''
@@ -146,8 +192,8 @@ export function searchScreen({
     };
 }
 
-async function readOrders(
-    { scope }: ShopContext['shop'],
+export async function readFound(
+    { scope }: Pick<ShopContext['shop'], 'scope'>,
     words: string,
 ): Promise<OrderInShort[]> {
     const found: OrderInShort[] = [];
@@ -171,11 +217,15 @@ async function search(
 ): Promise<Screen> {
     await openPersonal(shop, ScreenCode.Search, 'search');
     const isForOwner = shop.person.role === Role.Owner && words !== '';
-    const [orders, people] = await Promise.all([
-        readOrders(shop, words),
+    const [orders, people, { found: dishes }] = await Promise.all([
+        readFound(shop, words),
         isForOwner ? findPeople(shop.scope, words) : [],
+        words === ''
+            ? { found: [] }
+            : readAvailability(shop.scope, { words }),
     ]);
     return searchScreen({
+        dishes,
         orders,
         page,
         people: people.slice(0, MOST_CUSTOMERS),

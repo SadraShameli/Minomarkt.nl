@@ -206,7 +206,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P24-T017, P24-T018, P24-T019, P24-T022
   - Done when: the page of today and the new one lie side by side at 390, 1024 and 1440 pixels without a difference that is not on the list
 
-- [ ] **P24-T024 [P] Invented designs**
+- [x] **P24-T024 [P] Invented designs**
   - Files: `apps/web/src/content/start-data/050-menu-designs.ts`
   - Does: six designs on the invented dishes, with one category that has no place, one long name, one dish without photo and one that is gone
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`, `own settings and downloads as image PDF or bundle`

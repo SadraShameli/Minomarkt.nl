@@ -20,6 +20,7 @@ export function ItemRow({ columns, isLarge, item }: ItemRowProps) {
                     ? 'py-[calc(4*var(--kit-fit-unit))] [--kit-name-start:30]'
                     : 'py-[calc(var(--kit-item-padding,calc(8*var(--kit-unit)))*var(--kit-fit,1))]',
             )}
+            data-slot="item"
         >
             <div className="flex min-w-0 items-baseline gap-[calc(12*var(--kit-fit-unit))]">
                 <span
@@ -51,7 +52,10 @@ export function ItemRow({ columns, isLarge, item }: ItemRowProps) {
                 )}
             </span>
             {item.description !== '' && (
-                <p className="col-span-full text-[length:max(var(--kit-letter-min),calc(var(--kit-item-meta-size,calc(23*var(--kit-unit)))*var(--kit-fit,1)))] leading-(--kit-item-meta-leading,1.3) text-kit-quiet">
+                <p
+                    className="col-span-full text-[length:max(var(--kit-letter-min),calc(var(--kit-item-meta-size,calc(23*var(--kit-unit)))*var(--kit-fit,1)))] leading-(--kit-item-meta-leading,1.3) text-pretty text-kit-quiet"
+                    data-slot="item-text"
+                >
                     {item.description}
                 </p>
             )}

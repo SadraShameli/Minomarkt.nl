@@ -62,6 +62,8 @@ export const LinkView = z.object({
 export type LinkView = z.infer<typeof LinkView>;
 
 export const SignedInByLink = SignedIn.extend({
+    addedOrders: z.int().nonnegative(),
+    passwordCode: z.string().min(1).nullable(),
     returnTo: z.enum(AccountPlace),
 });
 export type SignedInByLink = z.infer<typeof SignedInByLink>;
@@ -84,7 +86,10 @@ export const GoogleFinishInput = CodeInput.extend({
 export type GoogleFinishInput = z.infer<typeof GoogleFinishInput>;
 
 export const GoogleFinished = z.discriminatedUnion('purpose', [
-    SignedInByLink.extend({ purpose: z.literal(GooglePurpose.SignIn) }),
+    SignedIn.extend({
+        purpose: z.literal(GooglePurpose.SignIn),
+        returnTo: z.enum(AccountPlace),
+    }),
     z.object({
         purpose: z.literal(GooglePurpose.Connect),
         returnTo: z.enum(AccountPlace),

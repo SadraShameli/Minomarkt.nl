@@ -56,6 +56,23 @@ All made by P02. All lock the cart and end with `applyAmounts` (see [hooks.md](h
 
 The cart keeps the order in which coupons and points were added (`discountOrder` in `CartNotes`); M10 needs it.
 
+**What each answers.** The route reads `CartView` after the workflow; these answers say what the view cannot.
+
+| Workflow | Answers |
+| --- | --- |
+| `make-cart`, `set-details`, `set-points` | `cartId` |
+| `add-dish`, `change-line`, `restore-line` | `lineId`: the line that was made or raised. After restoring a package its first line |
+| `add-package`, `change-package` | `packageKey`: the key of the first copy. Copies with the same choices, price and contents are one row, and the key of any of them means the whole row |
+| `remove-line`, `remove-package` | `removedKey`, for `restore-line` |
+| `add-coupon`, `remove-coupon`, `remember-welcome` | `code`, as it is stored |
+| `join-carts` | `cartId`: **the cart to go on with**. That is the account's cart when it has one, otherwise the guest's |
+
+**Once per key.** Every change of a cart carries the key of its action. The last 50 keys stand with their answer in `CartNotes.handledActions`, so the same key gives the same answer and changes nothing, also when it is pressed twice at once. `make-cart` has no cart to keep a key in: pressed twice it makes a second, empty cart.
+
+**What stays in the cart.** `join-carts` checks no limit, stock or availability: what is off or above a limit is kept, and `CartView` names it. A coupon that waits for an email address stays without a discount. The remembered welcome offer is judged at every calculation: it gives way to a code of the customer and comes back when that one goes.
+
+**Points.** `set-points` refuses with `points_minimum`, `points_too_few` (more than what is free to spend, or points are off) and `points_maximum` (more than this cart can use, with the highest number as `maximum`). 0 takes the points off.
+
 ## Ordering and paying
 
 ### When a Mollie payment is made
@@ -218,6 +235,8 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `save-details`, `save-messages`, `save-pickup-time` | Customer | Details and preferences | P14 |
 | `claim-orders` | Customer; the owner for one named order of a guest (`customer.claim`), with confirmation and the points shown first | Guest orders with the confirmed address, and their points. Not confirmed yet: sends the link first. An order of another account is refused | P14 |
 | `ask-claim-link` | `claim-orders` of the customer, when the address is not confirmed yet | The link of the kind `claim_orders` and its mail `email_confirm`. Using it at `/account/link/use` notes the address as confirmed, signs in, and then adds the orders | P14 |
+| `use-claim-link` | `/account/link/use` with a link of the kind `claim_orders` | Notes the address as confirmed and signs in; `claim-orders` follows by itself | P14 |
+| `tell-staff-where-to-sign-in` | `ask-sign-in-link`, for the address of a staff member without a customer account | The mail `sign_in_link_staff`, without a link that signs in | P14 |
 | `make-account-from-order` | Event `shop.order.received`, when the order has "wants an account" | A guest order whose customer asked for an account gets one, with the mail `sign_in_link_checkout`. An address that has an account already only marks the order for claiming | P14 |
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |

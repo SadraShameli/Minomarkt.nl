@@ -24,7 +24,12 @@ export {
     measureViewCart,
     measureViewItem,
 } from './events';
-export { flashCookie, measureFlash, measureOrderedAgain } from './flash';
+export {
+    type AddedPieces,
+    flashCookie,
+    measureFlash,
+    measureOrderedAgain,
+} from './flash';
 export {
     cartItems,
     cartLineItem,

@@ -147,6 +147,15 @@ export const ChoiceGroupInput = z.strictObject({
 });
 export type ChoiceGroupInput = z.infer<typeof ChoiceGroupInput>;
 
+export const TermInput = z.strictObject({
+    address: Handle,
+    description: OptionalText,
+    drawing: OptionalLine,
+    name: Line,
+    position: Position.optional(),
+});
+export type TermInput = z.infer<typeof TermInput>;
+
 export const Confirmed = z.strictObject({ confirmation: z.string().min(1) });
 
 export const ReadVersion = Id.nullable();
