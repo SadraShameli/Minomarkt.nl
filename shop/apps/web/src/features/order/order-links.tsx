@@ -15,25 +15,15 @@ import { OrderAction, type OrderButton } from './order-state';
 import { trustedPayAddress } from './pay/pay-address';
 import type { ShopPages } from './shop-pages';
 
-const PAYMENTS: readonly OrderAction[] = [
-    OrderAction.ContinuePaying,
-    OrderAction.OtherWay,
-    OrderAction.Pay,
-];
-
-export interface OrderLinkPlaces {
+export interface OrderPlaces {
     readonly googleUrl: string;
     readonly order: AskedOrder;
     readonly pages: ShopPages;
 }
 
-export interface OrderPageLink extends PageLink {
-    readonly isPayment: boolean;
-}
-
-function placeOf(
+export function placeOf(
     { action, address }: OrderButton,
-    { googleUrl, order, pages }: OrderLinkPlaces,
+    { googleUrl, order, pages }: OrderPlaces,
 ): string | null {
     switch (action) {
         case OrderAction.Contact:
@@ -62,23 +52,13 @@ export function shoppingLink({ orderUrl }: ShopPages): PageLink {
     return { title: 'Verder winkelen', url: orderUrl };
 }
 
-export function linksOf(
-    buttons: readonly OrderButton[],
-    places: OrderLinkPlaces,
-): OrderPageLink[] {
-    return buttons.flatMap((button) => {
-        const url = placeOf(button, places);
-        return url === null
-            ? []
-            : [
-                  {
-                      isPayment: PAYMENTS.includes(button.action),
-                      opensNewTab: button.action === OrderAction.Review,
-                      title: button.label,
-                      url,
-                  },
-              ];
-    });
+export function ArrowLabel({ children }: { readonly children: string }) {
+    return (
+        <>
+            <span className="link-line">{children}</span>
+            <Icon name={IconName.Arrow} />
+        </>
+    );
 }
 
 export function OrderLink({ link }: { readonly link: PageLink }) {
@@ -87,8 +67,7 @@ export function OrderLink({ link }: { readonly link: PageLink }) {
             className={buttonVariants({ size: 'link', variant: 'link' })}
             {...linkTarget(link)}
         >
-            <span className="link-line">{link.title}</span>
-            <Icon name={IconName.Arrow} />
+            <ArrowLabel>{link.title}</ArrowLabel>
         </a>
     );
 }

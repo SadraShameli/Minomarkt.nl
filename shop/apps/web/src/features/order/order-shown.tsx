@@ -9,10 +9,6 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { phoneInGroups } from '~/components/page/contact-details';
 import { Panels } from '~/components/page/panels';
-import {
-    accountAddress,
-    AccountSection,
-} from '~/features/account/frame/sections';
 import type { CustomerReviews } from '~/features/measuring';
 import { pickupText } from '~/lib/dutch';
 import { readSession } from '~/server/session';
@@ -20,13 +16,9 @@ import { readOrder, readSettings, settlePayment } from '~/server/shop';
 
 import { type Following, followingOf } from './following';
 import type { AskedOrder } from './order-address';
+import { usableButtons } from './order-buttons';
 import { OrderCards } from './order-cards';
 import { Unseen, unseenAfter } from './order-hidden';
-import {
-    linksOf,
-    type OrderPageLink,
-    shoppingLink,
-} from './order-links';
 import { OrderOpening } from './order-opening';
 import {
     OrderAction,
@@ -123,15 +115,6 @@ function reviewOf(
           };
 }
 
-function furtherLinks(isSignedIn: boolean): OrderPageLink[] {
-    const orders = {
-        isPayment: false,
-        title: 'Bekijk mijn bestellingen',
-        url: accountAddress(AccountSection.Orders),
-    };
-    return isSignedIn ? [orders] : [];
-}
-
 export function showOrder({
     isSignedIn,
     order,
@@ -162,17 +145,15 @@ export function showOrder({
         content: (
             <Panels>
                 <OrderOpening
-                    links={linksOf(above, places)}
+                    buttons={usableButtons(above, places)}
+                    order={order}
                     state={state}
                     view={view}
                 />
                 <OrderCards
+                    buttons={usableButtons(below, places)}
                     company={company}
-                    links={[
-                        ...furtherLinks(isSignedIn),
-                        ...linksOf(below, places),
-                        { ...shoppingLink(pages), isPayment: false },
-                    ]}
+                    isSignedIn={isSignedIn}
                     places={places}
                     state={state}
                     view={view}

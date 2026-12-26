@@ -8,19 +8,23 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Card, CardContent, CardTitle } from '~/components/ui/card';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { ReceiptLinks } from '~/features/receipt';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { OrderAmounts } from './order-amounts';
+import {
+    OrderButtonItems,
+    usableButtons,
+    type UsableButton,
+} from './order-buttons';
 import { OrderDrawing } from './order-drawing';
 import { OrderLines } from './order-lines';
-import {
-    linksOf,
-    OrderButtonLink,
-    OrderLink,
-    type OrderLinkPlaces,
-    type OrderPageLink,
-} from './order-links';
+import { OrderLink, type OrderPlaces, shoppingLink } from './order-links';
 import {
     OrderExtra,
     type OrderExtraLine,
@@ -37,6 +41,11 @@ const CORNERS =
 const MAP =
     'h-size-300 rounded-none desktop:h-size-300 narrow:h-size-300 large-text:h-size-300';
 
+const OWN_ORDERS = {
+    title: 'Bekijk mijn bestellingen',
+    url: accountAddress(AccountSection.Orders),
+};
+
 const POINTS: readonly OrderExtra[] = [
     OrderExtra.PointsEarned,
     OrderExtra.PointsExpected,
@@ -49,9 +58,10 @@ const COIN =
     'size-size-52 drop-shadow-[0_10px_9px] drop-shadow-primary-950/26';
 
 interface OrderCardsProps {
+    readonly buttons: readonly UsableButton[];
     readonly company: Pick<CompanyForSite, 'address' | 'email' | 'phone'>;
-    readonly links: readonly OrderPageLink[];
-    readonly places: OrderLinkPlaces;
+    readonly isSignedIn: boolean;
+    readonly places: OrderPlaces;
     readonly state: OrderStateView;
     readonly view: OrderView;
 }
@@ -100,15 +110,16 @@ function ExtraCard({
     places,
 }: {
     readonly extra: OrderExtraLine;
-    readonly places: OrderLinkPlaces;
+    readonly places: OrderPlaces;
 }) {
     return (
         <PageCard>
             <div className="flex flex-wrap items-center justify-between gap-x-space-28 gap-y-space-14">
                 <p className="max-w-[40em] text-pretty">{unbroken(text)}</p>
-                {linksOf(buttons, places).map((link) => (
-                    <OrderButtonLink key={link.title} link={link} />
-                ))}
+                <OrderButtonItems
+                    buttons={usableButtons(buttons, places)}
+                    order={places.order}
+                />
             </div>
         </PageCard>
     );
@@ -144,7 +155,7 @@ function PointsCard({
     places,
 }: {
     readonly extras: readonly OrderExtraLine[];
-    readonly places: OrderLinkPlaces;
+    readonly places: OrderPlaces;
 }) {
     return (
         extras.length > 0 && (
@@ -162,12 +173,14 @@ function PointsCard({
                         />
                     </span>
                 </div>
-                {linksOf(
-                    extras.flatMap(({ buttons }) => buttons),
-                    places,
-                ).map((link) => (
-                    <OrderLink key={link.title} link={link} />
-                ))}
+                <OrderButtonItems
+                    buttons={usableButtons(
+                        extras.flatMap(({ buttons }) => buttons),
+                        places,
+                    )}
+                    isAllText
+                    order={places.order}
+                />
             </PageCard>
         )
     );
@@ -187,8 +200,9 @@ function CollectorCard({
 }
 
 export function OrderCards({
+    buttons,
     company,
-    links,
+    isSignedIn,
     places,
     state: { extras, steps },
     view,
@@ -238,15 +252,27 @@ export function OrderCards({
                     {view.collector !== null && (
                         <CollectorCard collector={view.collector} />
                     )}
+                    {view.receivedAt !== null && (
+                        <PageCard title="Bonnen">
+                            <ReceiptLinks
+                                accessKey={places.order.key}
+                                order={view}
+                            />
+                        </PageCard>
+                    )}
                     <PointsCard extras={points} places={places} />
                     <PageCard>
                         <nav
                             aria-label="Verder"
                             className="grid justify-items-start gap-0.5"
                         >
-                            {links.map((link) => (
-                                <OrderLink key={link.title} link={link} />
-                            ))}
+                            {isSignedIn && <OrderLink link={OWN_ORDERS} />}
+                            <OrderButtonItems
+                                buttons={buttons}
+                                isAllText
+                                order={places.order}
+                            />
+                            <OrderLink link={shoppingLink(places.pages)} />
                         </nav>
                     </PageCard>
                 </div>

@@ -37,6 +37,11 @@ vi.mock('~/environment', () => ({
 vi.mock('~/features/order/shop-pages', () => ({
     readShopPages: () => Promise.resolve({}),
 }));
+vi.mock('~/features/order-again', () => ({
+    OrderAgainButton: ({ children }: PropsWithChildren) => (
+        <button type="button">{children}</button>
+    ),
+}));
 vi.mock('~/components/map/shop-map', () => ({ ShopMap: () => null }));
 vi.mock('~/components/drawings/moving-drawing', () => ({
     MovingDrawing: ({ children }: PropsWithChildren) => children,
@@ -136,6 +141,13 @@ describe('the order on its page', () => {
                 .getByRole('link', { name: 'Beoordeel ons op Google' })
                 .getAttribute('target'),
         ).toBe('_blank');
+    });
+
+    it('lets a placed order be ordered again, once', () => {
+        show(exampleOf(OrderRow.ReceivedPaid));
+        expect(
+            screen.getAllByRole('button', { name: 'Opnieuw bestellen' }),
+        ).toHaveLength(1);
     });
 
     it('asks a guest to make an account', () => {
