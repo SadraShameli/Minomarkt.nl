@@ -307,7 +307,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Stories 3 and 4, the packages list, a page per allergen, ingredient and diet, and a fixed list of old filter addresses.
   - **Done when**: Every scenario has a test, also the state in which search gives no answer.
 
-- [ ] **P11-T042** [P] Browser tests: reviews, hearts and blocks
+- [x] **P11-T042** [P] Browser tests: reviews, hearts and blocks
   - **Files**: `shop/tests/e2e/menu/reviews.spec.ts`, `shop/tests/e2e/menu/saved-dishes.spec.ts`, `shop/tests/e2e/menu/blocks.spec.ts`
   - **Lines**: FR-006, Product selection, Bundle, Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P11-T023, P11-T031, P11-T034

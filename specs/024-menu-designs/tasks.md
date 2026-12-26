@@ -66,7 +66,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T001
   - Done when: an empty screen of each format has the right pixels in a browser window of any width, light and dark
 
-- [ ] **P24-T007 [P] Letters that fit**
+- [x] **P24-T007 [P] Letters that fit**
   - Files: `apps/web/src/features/menu-designs/kit/fit/use-fit-scale.ts`, `fit-search.ts`
   - Does: first titles, then columns that share one size, then boxes with their own; again after fonts, photos or a new size; tells when it is ready
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`
@@ -82,7 +82,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each part next to its current one looks the same, light and dark
   - Tests: `items.test.tsx`: sizes as columns, dishes without sizes in between
 
-- [ ] **P24-T009 [P] Kit: boxes, photos and extra pages**
+- [x] **P24-T009 [P] Kit: boxes, photos and extra pages**
   - Files: `apps/web/src/features/menu-designs/kit/sheet.tsx`, `boxes.tsx`, `photos.tsx`, `price-badge.tsx`, `halal-seal.tsx`, `qr-code.tsx`, `board-footer.tsx`, `opening-hours.tsx`, `drinks.tsx`, `icons.tsx`, `apps/web/src/features/menu-designs/kit/overflow/`
   - Does: sheet, light box, tinted box, dark panel, photos with name and price, halal mark, QR code, foot with ways to order, hours, compact drinks; and the extra pages: which categories have no place, dividing over columns and pages, "vervolg"
   - Lines: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`

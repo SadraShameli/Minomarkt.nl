@@ -171,7 +171,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 ### For the customer and joining
 
-- [ ] **P18-T018 [P] The customer's own receipt**
+- [x] **P18-T018 [P] The customer's own receipt**
   - Files: `apps/medusa/src/api/store/shop/orders/[id]/receipt/route.ts`, `apps/web/src/app/(site)/afrekenen/order-received/[number]/bon/route.ts`, `apps/web/src/features/receipt/index.ts`, `apps/web/src/features/receipt/receipt-links.tsx`
   - Does: the PDF of a receipt, refund receipt or invoice for who has the private key or, through P03's `requireCustomer`, the right account; the links that P13 and P14 put in their slot, from shadcn's Button
   - Lines: FR-054
