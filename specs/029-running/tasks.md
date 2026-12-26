@@ -78,7 +78,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-084, FR-072
   - Waits for: P29-T010, P01-T005, P01-T006, P01-T007
   - Done when: without a key nothing is sent and nothing breaks, and in the modes `local` and `test` nothing leaves
-- [ ] **P29-T012** [P] Write the check of the shop.
+- [x] **P29-T012** [P] Write the check of the shop.
   - Files: `apps/medusa/src/workflows/running/read-shop-state.ts`, `apps/medusa/src/workflows/running/read-shop-state.test.ts`, `apps/medusa/src/api/internal/check/route.ts`, `apps/medusa/src/api/rules/running.ts`, `apps/web/src/app/api/shop-check/route.ts`
   - Holds: every part of the plan's table; one time limit of 5 seconds per part, so one slow service does not hide the rest; failed jobs from `job_run`; the note of the job `worker-state` in Redis; a wrong key gives 404
   - Lines: FR-084, Measuring slow pages: waiting prints and failed jobs

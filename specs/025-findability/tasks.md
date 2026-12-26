@@ -56,7 +56,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-059
   - Waits for: P06-T017
   - Done when: each row has a test, also 60 and 160 signs exactly, a dish without text, and signs such as `&`
-- [ ] **P25-T009** Write the metadata per type of page, with unit tests.
+- [x] **P25-T009** Write the metadata per type of page, with unit tests.
   - Files: `W/features/findability/metadata.ts`, `W/features/findability/metadata.test.ts`, `W/features/findability/social-photo.ts`
   - Holds: canonical, robots, social media, icons, the link to the feed; one function per type that the pages of P11, P13, P14, P15 and P23 call
   - Lines: FR-059
@@ -103,7 +103,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: News feed (RSS) of the articles, FR-059
   - Waits for: P25-T008
   - Done when: the tests cover an article without a photo, signs that XML does not allow, and no articles at all
-- [ ] **P25-T016** [P] Make the text for AI services, with unit tests.
+- [x] **P25-T016** [P] Make the text for AI services, with unit tests.
   - Files: `W/app/llms.txt/route.ts`, `W/app/llms.txt/llms.test.ts`
   - Holds: name, summary, practical facts, menu, categories, at most 50 articles, in the order of today; `noindex`
   - Lines: FR-059
