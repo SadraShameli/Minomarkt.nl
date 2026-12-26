@@ -40,7 +40,7 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-054 | `M/workflows/documents/make-document.ts` | open | Receipt, refund receipt and invoice are built. The seller's VAT number is empty, so receipts miss it and a full invoice is refused |
 | FR-055 | `W/content/collections/`, `M/workflows/catalogue/` | built | Edit, preview, publish, restore, order, folders, redirects, unknown addresses, reviews, import and export; copying of dishes and content. Repaired: a package could not be copied (0eace04d) |
 | FR-056 | `M/workflows/requests/take-request.ts` | built | Both forms with their fields, receipt, doubtful ones, inbox actions, and the forms per Telegram chat |
-| FR-057 | `W/app/(site)/` | open | Every page and all six designs with their files are built. The owner has not approved them. The reader made the catering page (P23-T022, T023), so another reader should look at that one |
+| FR-057 | `W/app/(site)/` | open | Every page and all six designs with their files are built. The owner has not approved them. The catering page (P23-T022, T023) was read by another reader, see the last part |
 | FR-058 | `W/features/addresses/resolve.ts` | built | One step to the end. 297 known addresses stand in `tests/e2e/findability/addresses.json`. The redirects themselves come with P30-T010 |
 | FR-059 | `W/features/findability/` | built | Titles, descriptions, structured data, sitemap, social photo, `llms.txt`, change-password address, renames by `W/content/plugins/moved-addresses.ts` |
 | FR-060 | `M/workflows/google/sync-product.ts` | built | Merchant Center gets `gla_` plus the old number; the events get the old number, and `bundle_` plus the old number for a package. The placed order and the sale at pickup are sent by the server, each once and only with the kept choice (`M/workflows/measuring/send-order-event.ts`). The old numbers come with the move. Private addresses are held back in `W/features/measuring/private-address.ts` |
@@ -120,3 +120,31 @@ Start values stand in `packages/shared/src/settings/`. "Built" means that the st
 | SMS | `keys.ts` | built | On. The key of Bird must be filled in before the switch |
 | Address by postcode | `keys.ts` | built | The key of Postcode.eu must be filled in before the switch |
 | VAT number of the shop | `company.ts` | open | Empty; the owner has to give it |
+
+## Catering, order page and menu, read by another reader
+
+The line Cateringpagina (P23) and the welcome of `/producten/` and `/menu/`, read on 27 December 2026 by an agent that did not build the catering page. Today's templates, styles and scripts were laid next to the new code. Both sites were then opened at 390, 800 and 1280, the new one with invented data. On the live site nothing was sent. No test, type check, lint or build was run.
+
+| Part | Result | Notes |
+| --- | --- | --- |
+| Order of parts | equal | All three pages |
+| Sizes | equal | Openings and request panel have the same height at 800 and 1280. On phones the menu opening differs only by the shorter invented text |
+| Movement | equal | The openings by recording. Below the opening, and the platter that rolls in, only by reading: same times, distances and curves |
+| Bar at the bottom | equal | Same place and size. At 1280 it was seen leaving and coming back. At 390 it was not seen coming back on the short invented page; its rules and numbers are the same in the code |
+| Form with a mistake | equal | Same four faults, colour, size and first field, at all three widths |
+| Form sent | built | Only in the new shop: "Bedankt!" and "We bellen je zo snel mogelijk." The live form was not sent; its texts were read in the code |
+
+Repaired, none of them looked at in a browser except the first:
+
+- The state of the shop on the order page has its clock again, and the intro its sizes (fc2ab1cd)
+- The search field of the menu asks "Waar ben je naar op zoek?" (85ccd743)
+- The date field shows the calendar (b22e969b)
+- The buttons of the request forms, the newsletter and the filters are dark, not terracotta (30bc290c)
+
+Not repaired:
+
+- Prices have a space after the euro sign, "€ 16,00", where the live site shows "€16,00". This is in the site, the mails, the receipts and the menu designs, and it is not in [differences.md](../differences.md). The lead has to decide
+- The state of the shop on the contact page also shows the hint about ordering, as P23 asks. Today's page does not
+- The numbers in the side list of the order page stand about 1 pixel higher
+- The invented catering page has no buttons in its opening and no questions, and the invented menu page has no opening. Both were added for the look only and taken away again
+- After the first local start all content pages answer 404 until the site is refreshed: it keeps the empty list of pages from before the invented data
