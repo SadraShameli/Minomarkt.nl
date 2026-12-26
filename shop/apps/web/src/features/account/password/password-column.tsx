@@ -60,13 +60,13 @@ function PasswordSaved() {
 interface PasswordColumnProps {
     readonly email: string | null;
     readonly reason: string | null;
-    readonly undone: string | null;
+    readonly introduction: string | null;
 }
 
 export function PasswordColumn({
     email,
+    introduction,
     reason,
-    undone,
 }: PasswordColumnProps) {
     const [deadLink, setDeadLink] = useState(reason);
     const [step, setStep] = useState<PasswordStep>(
@@ -87,7 +87,7 @@ export function PasswordColumn({
                     <NewPasswordForm
                         email={email ?? ''}
                         introduction={
-                            undone ??
+                            introduction ??
                             'Kies een nieuw wachtwoord voor je account.'
                         }
                         onDeadLink={(text) => {

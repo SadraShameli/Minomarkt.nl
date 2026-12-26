@@ -20,7 +20,7 @@ import { claimedText } from '../overview/claim-text';
 import {
     PASSWORD_ADDRESS_AFTER_CONFIRMING,
     passwordAddressAfterUndo,
-} from '../password/undone';
+} from '../password/new-password-reason';
 import { startSession } from '../server/start-session';
 import { clearLinkCode, readLinkCode, writeLinkCode } from './link-cookie';
 
