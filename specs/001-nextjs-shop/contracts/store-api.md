@@ -234,6 +234,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `__Host-mino_cart` | Which cart belongs to this visitor. Emptied when its order is received | `ordering.cartDays`: 2 days, with an account 7 | No | Functional | P12 |
 | `__Host-mino_order_pass` | The owner's own test order while ordering is off | 60 minutes, or until the order exists | No | Functional | P13 |
 | `mino_cart_count` | Number of items and a changing mark, for the header and other tabs | Same | Yes | Functional | P12 |
+| `__Host-mino_welcome` | The visitor opened the welcome page, so the offer goes on their cart. The server sets it with that page itself, not for a robot or a page that is loaded ahead; the script sets it only when a page that was loaded ahead is shown. Its random value is the key of the action, so it counts once | `ordering.cartDays`: 2 days, or until the offer is on the cart | Yes | Functional | P12 |
 | `__Host-mino_told_coupons` | The coupons that fell away at signing in and were told then, so the cart does not say it again on that visit | 30 minutes | No | Functional | P12 |
 | `__Host-mino_customer` | Keeps a customer signed in | 14 days with "Ingelogd blijven", otherwise session, at most 2 days | No | Functional | P14, written through `server/session.ts` |
 | `mino_signed_in` | Tells the page that somebody is signed in, so a guest causes no request. Holds only `1` | Same as `__Host-mino_customer` | Yes | Functional | P14, written with it through `server/session.ts` |
