@@ -44,6 +44,8 @@ interface CatalogueListProps {
     readonly page: number;
 }
 
+const EARLY_PHOTOS = 4;
+
 export function CatalogueList({
     addresses,
     count,
@@ -97,6 +99,7 @@ export function CatalogueList({
                                     depositMode={depositMode}
                                     dish={dish}
                                     heading="h2"
+                                    isEarly={index < EARLY_PHOTOS}
                                     isFirst={index === 0}
                                     listName={ListName.Catalogue}
                                     place={LabelPlace.OrderPage}
