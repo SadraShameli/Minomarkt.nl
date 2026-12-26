@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { SearchPage } from '@minomarkt/shared/shapes/search';
 import { unstable_cache } from 'next/cache';
 import {
     flattenAllFields,
@@ -18,6 +19,12 @@ import { ShopItemKind } from '~/content/fields/shop-items';
 import { blocks, designs } from '~/content/lists/made';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { MadeBy, RedirectTarget } from '~/content/redirect-values';
+import {
+    mayBeFound,
+    pageRecord,
+    SEARCHED_COLLECTIONS,
+    type SearchedCollection,
+} from '~/features/search/content/page-records';
 import config from '~/payload.config';
 
 import { CacheName, pageCacheName } from './cache-names';
@@ -181,6 +188,13 @@ const OldRow = z.object({
     oldId: z.number().nullish(),
 });
 
+const FoundRow = z.object({
+    doc: z.object({
+        relationTo: z.enum(SEARCHED_COLLECTIONS),
+        value: Key,
+    }),
+});
+
 const OldPhotoRow = z.object({ oldAddress: z.string().nullish() });
 
 export interface PageSummary {
@@ -292,6 +306,11 @@ export interface RedirectView {
     readonly from: string;
     readonly goal: RedirectGoal;
     readonly madeBy: MadeBy;
+}
+
+export interface FoundContent {
+    readonly collection: SearchedCollection;
+    readonly id: Id;
 }
 
 interface ListQuestion {
@@ -768,3 +787,47 @@ export const readPhotosByOldAddress = cache(
         );
     },
 );
+
+export async function readSearchPages(): Promise<SearchPage[]> {
+    const lists = await keep('search pages', [], (payload) =>
+        Promise.all(
+            SEARCHED_COLLECTIONS.map(async (collection) => {
+                const { docs } = await payload.find({
+                    collection,
+                    depth: 1,
+                    draft: false,
+                    pagination: false,
+                    where: PUBLISHED,
+                });
+                return docs
+                    .filter(mayBeFound)
+                    .map((page) => pageRecord(collection, page, fieldsOfBlock));
+            }),
+        ),
+    );
+    return lists.flat();
+}
+
+export async function searchContent(
+    words: readonly string[],
+): Promise<FoundContent[]> {
+    const payload = await getPayload({ config, cron: true });
+    const { docs } = await payload.find({
+        collection: 'search',
+        depth: 0,
+        pagination: false,
+        select: { doc: true },
+        sort: ['-priority', 'title'],
+        where: {
+            and: words.map((word) => ({
+                or: ['title', 'summary', 'topic', 'text'].map((field) => ({
+                    [field]: { like: word },
+                })),
+            })),
+        },
+    });
+    return z
+        .array(FoundRow)
+        .parse(docs)
+        .map(({ doc }) => ({ collection: doc.relationTo, id: doc.value }));
+}

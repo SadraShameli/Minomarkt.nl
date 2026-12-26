@@ -16,7 +16,9 @@ import {
     readPhotosByOldAddress,
     readQuestions,
     readRedirects,
+    readSearchPages,
     readSite,
+    searchContent,
 } from '~/server/content';
 
 type Row = Readonly<Record<string, unknown>>;
@@ -506,5 +508,36 @@ describe('the other doors', () => {
         const photos = await readPhotosByOldAddress();
         expect([...photos.keys()]).toEqual(['2025/01/pizza.jpg']);
         expect(photos.get('2025/01/pizza.jpg')).toMatchObject({ id: '7' });
+    });
+});
+
+describe('the search', () => {
+    it('gets every open page and article, and no others', async () => {
+        stored.articles = [
+            {
+                ...LIVE,
+                address: 'kebab',
+                id: 1,
+                text: textOf(words('Eerste zin.')),
+                title: 'Kebab',
+            },
+        ];
+        const pages = await readSearchPages();
+        expect(pages.map(({ address, id }) => [id, address])).toEqual([
+            ['pages-1', '/over-ons/'],
+            ['articles-1', '/kennisbank/kebab/'],
+        ]);
+    });
+
+    it('wants every word somewhere in a record', async () => {
+        find.mockResolvedValueOnce({
+            docs: [{ doc: { relationTo: 'articles', value: 7 }, id: 2 }],
+        });
+        await expect(searchContent(['kip', 'halal'])).resolves.toEqual([
+            { collection: 'articles', id: '7' },
+        ]);
+        const [{ where }] = find.mock.calls.at(-1) ?? [];
+        expect(where.and).toHaveLength(2);
+        expect(where.and[0].or).toContainEqual({ title: { like: 'kip' } });
     });
 });
