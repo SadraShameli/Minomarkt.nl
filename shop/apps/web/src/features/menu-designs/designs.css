@@ -62,6 +62,21 @@
         --kit-name-min: 10.2px;
     }
 
+    [data-screen-format] * {
+        --kit-unit: calc(1px * var(--kit-scale, 1));
+        --kit-fit-unit: calc(var(--kit-unit) * var(--kit-fit, 1));
+        --kit-name-letters: max(
+            var(--kit-name-min),
+            var(--kit-item-size, calc(var(--kit-name-start, 28) * var(--kit-unit))) *
+                var(--kit-fit, 1)
+        );
+        --kit-price-column: calc(3.4 * var(--kit-name-letters));
+        --kit-price-gap: calc(
+            var(--kit-item-price-gap, calc(20 * var(--kit-unit))) *
+                var(--kit-fit, 1)
+        );
+    }
+
     [data-screen-format='tv'] {
         --kit-heading-min: 0px;
         --kit-letter-min: 0px;

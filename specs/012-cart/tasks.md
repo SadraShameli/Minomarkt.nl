@@ -52,14 +52,14 @@
   - **Does**: Start `add-coupon`, `remove-coupon`, `remember-welcome`, `set-points` and `join-carts`.
   - **Done when**: Points and joining need the signed-in customer, taken from the token and never from the input.
 
-- [ ] **P12-T007** [P] Coupon conditions: tests
+- [x] **P12-T007** [P] Coupon conditions: tests
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/coupon-conditions.test.ts`
   - **Lines**: FR-014
   - **Waits for**: P12-T006
   - **Does**: Against a started Medusa: each condition of the table in plan.md, for a percentage and for a fixed amount, also the maximum, offers, chosen and excluded dishes and categories, email addresses with and without `*`, and the number of items; alone and together with points, a package and the welcome offer; the minimum with prices including VAT and without deposit; capitals; the offer that comes, goes below the minimum and comes back; removed by hand stays away.
   - **Done when**: Every row of the table has a test with its code.
 
-- [ ] **P12-T008** [P] Limits and lines: tests
+- [x] **P12-T008** [P] Limits and lines: tests
   - **Files**: `shop/apps/medusa/src/workflows/cart-reading/cart-limits.test.ts`, `shop/apps/medusa/src/workflows/cart-reading/cart-lines.test.ts`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T004, P12-T005, P12-T006
@@ -140,21 +140,21 @@
   - **Does**: Lines fold away and back in with Motion, keep their place, and the page keeps its scroll place. A line cannot be removed twice. Several removals can each be undone.
   - **Done when**: Story 1, scenario 6, and its edge cases can be followed on the local shop.
 
-- [ ] **P12-T019** [P] Overview of amounts
+- [x] **P12-T019** [P] Overview of amounts
   - **Files**: `shop/apps/web/src/features/cart/page/overview.tsx`, `shop/apps/web/src/features/cart/page/amount-lines.tsx`
   - **Lines**: FR-010, Cart
   - **Waits for**: P12-T012, P05-T004 to P05-T009
   - **Does**: The lines of "Overview" in spec.md from `Amounts`, with the package discounts inside the subtotal, the facts, and "Naar afrekenen", or the reason why ordering is not possible now. Exports the amount lines for P13.
   - **Done when**: Lines, VAT and total come from one answer, only the amounts that can change fade, and the lines on the page add up to the total with a package, a coupon, points and a deposit together.
 
-- [ ] **P12-T020** [P] Coupon
+- [x] **P12-T020** [P] Coupon
   - **Files**: `shop/apps/web/src/features/cart/page/coupon-form.tsx`, `shop/apps/web/src/features/cart/page/coupon-form.test.tsx`
   - **Lines**: FR-014
   - **Waits for**: P12-T012, P05-T004 to P05-T009
   - **Does**: Field "Kortingscode", "Toepassen", Enter, code shown as a Badge with its discount and "Verwijder Kortingscode ...". Mistake next to the field. Also exported for the checkout.
   - **Done when**: A refused code stays in the field with its reason and the focus in place.
 
-- [ ] **P12-T021** [P] Points
+- [x] **P12-T021** [P] Points
   - **Files**: `shop/apps/web/src/features/cart/page/points-summary.tsx`, `shop/apps/web/src/features/cart/page/points-summary.test.tsx`
   - **Lines**: FR-014
   - **Waits for**: P12-T012, P05-T004 to P05-T009

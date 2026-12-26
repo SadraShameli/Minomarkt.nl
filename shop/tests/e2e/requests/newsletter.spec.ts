@@ -78,10 +78,13 @@ test('5.2 somebody on the list reads the same and gets no mail', async ({
     messages,
     page,
 }) => {
+    test.slow();
     const email = inventEmail('subscribed');
     await page.goto('/contact/');
-    await signUp(page, email);
-    await expect(page.getByText(ALMOST_DONE)).toBeVisible();
+    await inNewsletterTurn(async () => {
+        await signUp(page, email);
+        await expect(page.getByText(ALMOST_DONE)).toBeVisible();
+    });
     expect(await messages.find(invitationFor(email))).toEqual([]);
 });
 
