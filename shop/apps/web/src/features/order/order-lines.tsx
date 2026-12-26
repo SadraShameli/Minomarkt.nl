@@ -59,7 +59,7 @@ function DishPhoto({
     );
 }
 
-function DishChoices({
+export function DishChoices({
     choices,
 }: {
     readonly choices: OrderedDish['line']['choices'];

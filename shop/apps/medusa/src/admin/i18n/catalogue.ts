@@ -1,8 +1,57 @@
 export const catalogue = {
+    category: {
+        kinds: {
+            burgers: 'Burgers en snacks',
+            calzone: 'Calzone',
+            desserts: 'Nagerechten',
+            drinks: 'Dranken',
+            kapsalon: 'Kapsalon',
+            kumpir: 'Kumpir',
+            pizza: 'Pizza',
+            platters: 'Schotels',
+            salads: 'Salades',
+            turkish_pizza: 'Turkse pizza',
+            wraps: 'Wraps en broodjes',
+        },
+        noKind: 'Geen soort',
+        places: {
+            header: 'Menubalk, onder Eten bestellen (links die je zelf in het menu zette, blijven staan)',
+            home: 'Homepage, bij de gerechten',
+            menu: 'Menukaart',
+        },
+        title: 'Categorie op de site',
+    },
     dishes: {
         add: 'Gerecht toevoegen',
         failed: 'De gerechten zijn nu niet bereikbaar. Ververs de pagina.',
         gone: 'Gerecht dat niet meer bestaat',
+    },
+    dishParts: {
+        checked: 'Laatst gecontroleerd op {{moment}}.',
+        checkedBy: 'Laatst gecontroleerd door {{name}} op {{moment}}.',
+        google: {
+            explanation:
+                'Laat een veld leeg, dan maakt de winkel zelf een titel of omschrijving voor dit gerecht.',
+            number: 'Nummer bij Google: {{number}}. Dit nummer verandert nooit.',
+            title: 'Google',
+        },
+        packaged: {
+            category: 'Volgens de categorie',
+            no: 'Nee',
+            yes: 'Ja',
+        },
+        photos:
+            "De eerste foto is de hoofdfoto. De omschrijving van een foto pas je aan bij Foto's op de site.",
+        terms: {
+            allergen: 'Allergenen',
+            diet: 'Diëten',
+            ingredient: 'Ingrediënten',
+        },
+        texts: {
+            explanation:
+                'De naam, de korte tekst en de omschrijving pas je bovenaan deze pagina aan.',
+            title: 'Teksten',
+        },
     },
     fields: {
         address: {
@@ -16,6 +65,28 @@ export const catalogue = {
         allergens_checked: {
             hint: 'Zonder deze controle lezen klanten dat de allergenen nog niet zijn gecontroleerd.',
             label: 'Allergenen gecontroleerd',
+        },
+        category: {
+            hidden_places: {
+                hint: 'Een categorie met gerechten komt vanzelf overal te staan. Vink aan waar je deze categorie niet wilt zien.',
+                label: 'Hier niet tonen',
+            },
+            home_name: {
+                hint: 'De tekst op de knop bij de gerechten op de homepage. Leeg: de naam van de categorie. Verander je de naam van de categorie, dan wordt dit veld leeg, zodat de homepage de nieuwe naam toont. Bij de soort Pizza staat er altijd Pizza.',
+                label: 'Korte naam op de homepage',
+            },
+            home_position: {
+                fault: 'Vul 1 of hoger in, of laat dit leeg.',
+                hint: 'Nummer 1 staat vooraan, direct na Favorieten. Leeg: achteraan, in de volgorde van de lijst met categorieën.',
+                label: 'Plek op de homepage',
+            },
+            kind: {
+                hint: 'Bepaalt de getekende plaatjes bij Eten bestellen, Zoeken en Pakketten. Alle categorieën met de soort Pizza staan samen in één groep op de homepage en bij Eten bestellen. Leeg: een getekend bord.',
+                label: 'Soort gerecht',
+            },
+            photo: { label: 'Foto' },
+            search_description: { label: 'Omschrijving in Google' },
+            search_title: { label: 'Titel in Google' },
         },
         category_ids: { label: 'Categorieën' },
         choice_groups: { label: 'Keuzegroepen' },
@@ -65,7 +136,13 @@ export const catalogue = {
                 hint: 'Het gerecht gaat dan vanzelf online, binnen 15 minuten.',
                 label: 'Online zetten op',
             },
+            related_address: {
+                fault: 'Begin het adres met /, #, https://, mailto: of tel:, zonder spaties.',
+                hint: 'Bijvoorbeeld /product-category/dranken/. Leeg: de knop gaat naar alle gerechten.',
+                label: 'Link van de knop',
+            },
             related_button: { label: 'Tekst op de knop' },
+            related_new_tab: { label: 'Openen in een nieuw tabblad' },
             related_text: { label: 'Tekst boven de aanraders' },
             related_title: { label: 'Titel boven de aanraders' },
             search_description: { label: 'Omschrijving in Google' },
@@ -100,6 +177,7 @@ export const catalogue = {
             hint: 'Noem in de eerste zin wat er in het pakket zit. De rest staat op de pagina van het pakket.',
             label: 'Omschrijving',
         },
+        other: { label: 'Kenmerk dat verdwijnt' },
         photos: { label: "Foto's" },
         position: { label: 'Plek in de lijst' },
         price: {
@@ -155,6 +233,51 @@ export const catalogue = {
         tooLong:
             '{{length}} tekens. Google toont er meestal {{longest}}, de rest valt weg.',
         wait: 'Even geduld.',
+    },
+    listOrder: {
+        dish: 'Gerechten',
+        empty: 'Hier staat nog niets.',
+        package: 'Pakketten',
+        title: 'Volgorde',
+    },
+    newDish: {
+        chooseFirst: 'Kies eerst een gerecht.',
+        copyHint:
+            'De kopie krijgt geen artikelnummer, voorraad en beoordelingen.',
+        draft: 'Het gerecht is eerst een concept. Klanten zien het pas als je het online zet.',
+        make: 'Maken',
+        nameFirst: 'Vul eerst een naam in.',
+        start: 'Hoe wil je beginnen?',
+        starts: {
+            copy: 'Met een kopie van een ander gerecht',
+            empty: 'Met een leeg gerecht',
+        },
+        title: 'Nieuw gerecht',
+        which: 'Welk gerecht?',
+    },
+    offerList: {
+        columns: {
+            dish: 'Gerecht',
+            offer: 'Aanbieding',
+            price: 'Gewone prijs',
+            saving: 'Voordeel',
+            was: 'Van-prijs voor klanten',
+        },
+        empty: 'Er staan nog geen gerechten in deze aanbieding.',
+        explanation:
+            'De van-prijs is de laagste prijs in de 30 dagen voor het begin van de aanbieding.',
+        noPrice: 'Nog geen prijs',
+        noSaving: 'Geen',
+        noWas: {
+            not_cheaper:
+                'Geen. In de 30 dagen ervoor was het gerecht al even duur of goedkoper.',
+            too_new:
+                'Nog geen. Bij het begin is de prijs nog geen 30 dagen bekend.',
+        },
+        over: 'Deze aanbieding is voorbij.',
+        refused:
+            'Een aanbieding heeft één prijs voor iedereen. Klantgroepen, aantallen, prijzen per regio en het type "Overschrijving" worden daarom geweigerd. Wat je typte blijft dan staan.',
+        title: 'Van-prijs en controle',
     },
     order: {
         down: '{{name}} omlaag',
@@ -213,6 +336,15 @@ export const catalogue = {
         hint: 'Je ziet wat is opgeslagen. De link werkt een uur.',
         open: 'Bekijk voorbeeld',
     },
+    priceHistory: {
+        all: 'Alle {{count}} prijzen tonen',
+        explanation: 'Elke prijs van deze gerechten, de nieuwste eerst.',
+        from: 'Vanaf {{from}}',
+        fromTo: 'Van {{from}} tot {{to}}',
+        offer: 'Aanbieding {{offer}}, gewone prijs {{price}}',
+        price: 'Gewone prijs {{price}}',
+        title: 'Prijsgeschiedenis',
+    },
     problems: {
         aField: 'een veld',
         changed_meanwhile:
@@ -224,7 +356,48 @@ export const catalogue = {
         still_used: 'Dit wordt nog gebruikt door {{names}}.',
     },
     terms: {
+        add: 'Toevoegen',
+        choices: 'Keuzes',
+        create: {
+            allergen: 'Allergeen toevoegen',
+            diet: 'Dieet toevoegen',
+            ingredient: 'Ingrediënt toevoegen',
+        },
+        data: 'Gegevens',
+        dishes: 'Gerechten',
+        explanation:
+            'Allergenen, ingrediënten en diëten die je bij gerechten en keuzes kunt kiezen.',
         failed: 'De kenmerken zijn nu niet bereikbaar. Ververs de pagina.',
+        join: {
+            action: 'Samenvoegen',
+            choose: 'Kies een kenmerk',
+            done: 'De kenmerken zijn samengevoegd.',
+            explanation:
+                'Betekenen twee kenmerken hetzelfde? Alles met het gekozen kenmerk krijgt dan {{name}}.',
+            sure: '{{gone}} verdwijnt en wordt overal {{name}}. Dit kun je niet ongedaan maken.',
+            title: 'Samenvoegen',
+        },
+        kinds: {
+            allergen: 'Allergenen',
+            diet: 'Diëten',
+            ingredient: 'Ingrediënten',
+        },
+        none: 'Er staat hier nog niets.',
+        nothingFound: 'Niets gevonden.',
+        order: 'Volgorde van {{kind}}',
+        orderFailed:
+            'De volgorde is niet helemaal opgeslagen. Controleer de lijst en probeer het opnieuw.',
+        ownerOnly: 'Alleen de eigenaar kan kenmerken aanpassen.',
+        remove: {
+            action: 'Verwijderen',
+            done: '{{name}} is verwijderd.',
+            sure: 'Je verwijdert {{name}}. Dit kun je niet ongedaan maken.',
+        },
+        search: 'Zoek op naam',
+        title: 'Kenmerken',
+        use: 'Waar dit wordt gebruikt',
+        usedBy: 'Gerechten: {{dishes}}, keuzes: {{choices}}',
+        usedNowhere: 'Nog nergens gebruikt.',
     },
     versions: {
         all: 'Alle versies tonen',

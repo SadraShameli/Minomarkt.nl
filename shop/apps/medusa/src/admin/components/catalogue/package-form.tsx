@@ -333,8 +333,8 @@ export function PackageForm({ onSaved, stored }: PackageFormProps) {
                     <TextField name="handle" />
                 </>
             )}
-            <TextField name="subtitle" texts="details.subtitle" />
-            <LongTextField name="description" texts="package_description" />
+            <TextField name="subtitle" textName="details.subtitle" />
+            <LongTextField name="description" textName="package_description" />
             <ItemsField />
             <PackagePriceFields />
             <PhotosField />

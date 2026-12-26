@@ -1,0 +1,54 @@
+import type { Locator } from '@playwright/test';
+
+import { expect, test } from '../fixtures/shop.ts';
+import { OrderSteps } from '../menu/order-steps.ts';
+import { CheckoutPage, Way } from './checkout-page.ts';
+
+const PHONE_WIDTH = 801;
+const LETTER_MS = 80;
+const CHOICE_MS = 1000;
+const LONGEST_MS = 120_000;
+
+test('from the menu to the order at the pace of a person', async ({
+    page,
+    viewport,
+}) => {
+    test.skip(
+        (viewport?.width ?? 0) >= PHONE_WIDTH,
+        'This is about a phone.',
+    );
+    test.setTimeout(2 * LONGEST_MS);
+    const choose = async (part: Locator): Promise<void> => {
+        await page.waitForTimeout(CHOICE_MS);
+        await part.click();
+    };
+    const type = async (field: Locator, text: string): Promise<void> => {
+        await choose(field);
+        await field.pressSequentially(text, { delay: LETTER_MS });
+    };
+    const steps = new OrderSteps(page);
+    const checkout = new CheckoutPage(page);
+
+    await page.goto('/product-category/proef-toetjes/');
+    const startedAt = Date.now();
+    await choose(steps.orderButton(page.getByRole('main')));
+    await steps.isReady();
+    await choose(steps.submit);
+    await steps.cartHolds(1);
+    await page.waitForTimeout(CHOICE_MS);
+    await page.goto('/cart/');
+    await choose(
+        page
+            .getByRole('link', { name: 'Naar afrekenen' })
+            .filter({ visible: true })
+            .first(),
+    );
+    await type(checkout.firstName, 'Noor');
+    await type(checkout.phone, '0612345678');
+    await choose(checkout.ways.getByRole('radio', { name: Way.Cash }));
+    await choose(checkout.box);
+    await choose(checkout.submit);
+    await checkout.received();
+    await checkout.isReceived();
+    expect(Date.now() - startedAt).toBeLessThan(LONGEST_MS);
+});

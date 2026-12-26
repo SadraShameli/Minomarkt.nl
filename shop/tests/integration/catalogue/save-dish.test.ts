@@ -132,7 +132,9 @@ describe('saving a dish', () => {
                 position: 7,
                 preorder_day: '2027-01-09',
                 publish_at: '2027-01-02T10:00:00.000Z',
+                related_address: '/product-category/proef-dranken/',
                 related_button: 'Bekijk',
+                related_new_tab: true,
                 related_text: 'Lekker erbij',
                 related_title: 'Erbij',
                 search_description: 'Voor Google',
@@ -380,6 +382,37 @@ describe('the addresses', () => {
         expect(
             await asOwner('POST', path, { title: 'Via Medusa' }),
         ).toMatchObject({ status: 200 });
+    });
+
+    it('name the field that was emptied', async () => {
+        const asOther = await signIn(shop, Role.Owner);
+        const id = await makeDish();
+        const version = await readLastVersionId(shop.scope, id);
+        const { answer } = await asOther('POST', `/admin/shop/dishes/${id}`, {
+            change: { title: null },
+            version,
+        });
+        expect(missingFields(ShopProblem.parse(answer))).toEqual([
+            'change.title',
+        ]);
+    });
+
+    it("forget the planned moment in Medusa's own screen", async () => {
+        const asOther = await signIn(shop, Role.Owner);
+        const id = await makeDish({
+            allergens_checked: true,
+            details: { publish_at: '2027-03-01T10:00:00.000Z' },
+        });
+        const { status } = await asOther('POST', `/admin/products/${id}`, {
+            status: ProductStatus.PUBLISHED,
+        });
+        expect(status).toBe(200);
+        const { details } = await readDishContent(shop.scope, id);
+        expect(details?.publish_at).toBeNull();
+        const refused = await asOther('POST', `/admin/products/${id}`, {
+            metadata: { google_id: '1' },
+        });
+        expect(refused.status).toBe(400);
     });
 
     it('keep a dish that is in a package, and say which', async () => {

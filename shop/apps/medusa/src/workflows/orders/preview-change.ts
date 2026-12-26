@@ -9,11 +9,15 @@ import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
-import { saleOf, type SaleNow } from '../cart/check-line.ts';
+import {
+    nameMissingDish,
+    saleOf,
+    type SaleNow,
+} from '../cart/check-line.ts';
 import { readPackageForSale } from '../cart/package-lines.ts';
 import { readVatOfOrder } from '../hooks/tax-day.ts';
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
@@ -155,6 +159,11 @@ export async function readChange(
             REFUSED_CHANGES.includes(error.message)
         ) {
             return refuseState(scope, record);
+        }
+        const problem = readProblem(error);
+        if (problem !== null) {
+            const { code, values } = await nameMissingDish(scope, problem);
+            throwProblem(code, values);
         }
         throw error;
     }

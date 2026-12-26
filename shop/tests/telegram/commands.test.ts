@@ -1,0 +1,215 @@
+import { Modules } from '@medusajs/framework/utils';
+import { Notice } from '@minomarkt/emails/chat/texts';
+import { Role } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { subMinutes } from 'date-fns';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { STAFF_MODULE } from '../../apps/medusa/src/modules/staff/index.ts';
+import type { StaffService } from '../../apps/medusa/src/modules/staff/service.ts';
+import { COMMANDS } from '../../apps/medusa/src/telegram/command-list.ts';
+import { readCoupons } from '../../apps/medusa/src/workflows/customers/read/coupons.ts';
+import { FORUM_CHAT } from './pretend/server.ts';
+import {
+    OWNER,
+    soon,
+    STAFF,
+    startTelegramShop,
+    type TelegramShop,
+} from './telegram-shop.ts';
+
+const SECOND_OWNER = 1003;
+
+const WENT_WRONG = [
+    Notice.ButtonUnknown,
+    Notice.Failed,
+    Notice.ScreenFailed,
+    Notice.TooMany,
+];
+
+let telegramShop: TelegramShop;
+
+const staffOf = ({ scope }: TelegramShop['shop']) =>
+    scope.resolve<StaffService>(STAFF_MODULE);
+
+const readLines = (action: StaffAction, result: ActionResult) =>
+    staffOf(telegramShop.shop).listActionLogs({ action, result });
+
+function textNow(id: number): string {
+    return telegramShop.telegram.messages.get(id)?.text ?? '';
+}
+
+beforeAll(async () => {
+    telegramShop = await startTelegramShop();
+});
+
+afterAll(() => telegramShop.stop());
+
+describe('every command', () => {
+    it.each(COMMANDS)('/$name answers the owner', async ({ name }) => {
+        const { text } = await telegramShop.say(OWNER.id, `/${name}`);
+        for (const fault of [...WENT_WRONG, Notice.NotAllowed]) {
+            expect(text).not.toContain(fault);
+        }
+        await telegramShop.connect();
+    });
+
+    it.each(COMMANDS)(
+        '/$name answers or refuses staff by its role',
+        async ({ name, role }) => {
+            const { text } = await telegramShop.say(STAFF.id, `/${name}`);
+            if (role === Role.Owner) {
+                expect(text).toContain(Notice.NotAllowed);
+                return;
+            }
+            for (const fault of [...WENT_WRONG, Notice.NotAllowed]) {
+                expect(text).not.toContain(fault);
+            }
+        },
+    );
+
+    it('stays private in a group', async () => {
+        const answer = await telegramShop.say(
+            STAFF.id,
+            '/zoek',
+            FORUM_CHAT,
+        );
+        expect(answer).toMatchObject({
+            isProtected: true,
+            onlyFor: STAFF.id,
+        });
+    });
+
+    it('refuses a person that the shop does not know', async () => {
+        const { text } = await telegramShop.say(SECOND_OWNER, '/menu');
+        expect(text).toContain('Jouw Telegram-ID');
+    });
+});
+
+describe('a question before the work', () => {
+    it('scenario 5: does nothing after five minutes, and says so', async () => {
+        const { press, say, shop } = telegramShop;
+        const question = await say(OWNER.id, '/cache');
+        const staff = staffOf(shop);
+        const [asked] = await staff.listConfirmations(
+            { action: StaffAction.SystemRefresh, used_at: null },
+            { order: { expires_at: 'DESC' }, take: 1 },
+        );
+        await staff.updateConfirmations({
+            expires_at: subMinutes(new Date(), 1),
+            id: asked?.id ?? '',
+        });
+        await press(OWNER.id, question, '2:c:cc:');
+        await soon(() =>
+            expect(textNow(question.id)).toContain(
+                'Deze bevestiging is verlopen.',
+            ),
+        );
+        expect(
+            await readLines(StaffAction.SystemRefresh, ActionResult.Expired),
+        ).toHaveLength(1);
+        expect(
+            await readLines(StaffAction.SystemRefresh, ActionResult.Done),
+        ).toEqual([]);
+    });
+
+    it('scenario 6: is not for another person in the group', async () => {
+        const { press, say, telegram } = telegramShop;
+        const staff = staffOf(telegramShop.shop);
+        const other = await staff.createStaffMembers({
+            email: 'tweede@example.test',
+            name: 'Kim',
+            role: Role.Owner,
+            user_id: 'user_second_owner',
+        });
+        await staff.createStaffAccounts({
+            staff_member_id: other.id,
+            telegram_user_id: String(SECOND_OWNER),
+        });
+        const question = await say(OWNER.id, '/cache', FORUM_CHAT);
+        const before = telegram.notices.length;
+        await press(SECOND_OWNER, question, '2:c:cc:');
+        await soon(() =>
+            expect(telegram.notices.slice(before)).toContainEqual({
+                text: Notice.NotAllowed,
+                userId: SECOND_OWNER,
+            }),
+        );
+        expect(
+            await readLines(StaffAction.SystemRefresh, ActionResult.Done),
+        ).toEqual([]);
+    });
+});
+
+describe('a form', () => {
+    const lengthOfCoupons = async () =>
+        (await readCoupons(telegramShop.shop.scope)).total;
+
+    it('scenario 8: goes on at the same question after a restart', async () => {
+        const { say, shop } = telegramShop;
+        await say(OWNER.id, '/coupon nieuw');
+        expect((await say(OWNER.id, 'PROEF10')).text).toContain(
+            'Hoeveel korting krijgen klanten?',
+        );
+        await shop.worker.stop();
+        await shop.worker.start();
+        expect((await say(OWNER.id, '10%')).text).toContain(
+            'Hoe vaak mag de code worden gebruikt?',
+        );
+    });
+
+    it.each(['stop', '/menu'])(
+        'scenario 9: ends with "%s", and nothing was changed',
+        async (words) => {
+            const { say } = telegramShop;
+            const before = await lengthOfCoupons();
+            await say(OWNER.id, '/coupon nieuw');
+            await say(OWNER.id, 'PROEF20');
+            const { text } = await say(OWNER.id, words);
+            expect(text).not.toContain('stap ');
+            await say(OWNER.id, '/hulp');
+            expect(await lengthOfCoupons()).toBe(before);
+        },
+    );
+});
+
+describe('an owner who became staff', () => {
+    it('scenario 7: can no longer confirm an older question', async () => {
+        const { owner, press, say, shop, telegram } = telegramShop;
+        const { id: customerId } = await shop.scope
+            .resolve(Modules.CUSTOMER)
+            .createCustomers({
+                email: 'punten@example.test',
+                first_name: 'Verzonnen',
+                has_account: true,
+            });
+        const question = await say(
+            OWNER.id,
+            `/punten ${customerId} 50 te laat klaar`,
+        );
+        expect(question.buttons.flat().map(({ text }) => text)).toContain(
+            'Ja, boek 50 punten',
+        );
+        await staffOf(shop).updateStaffMembers({
+            id: owner.staffId,
+            role: Role.Staff,
+        });
+        const before = telegram.notices.length;
+        await press(OWNER.id, question, '2:c:la:');
+        await soon(() =>
+            expect(telegram.notices.slice(before)).toContainEqual({
+                text: Notice.NotAllowed,
+                userId: OWNER.id,
+            }),
+        );
+        expect(
+            await readLines(StaffAction.PointsCorrect, ActionResult.Refused),
+        ).not.toEqual([]);
+        expect(
+            await readLines(StaffAction.PointsCorrect, ActionResult.Done),
+        ).toEqual([]);
+    });
+});

@@ -82,6 +82,11 @@ vi.mock('~/content/lists/made', () => {
             { name: 'title', type: 'text' },
             { hidden: true, name: 'secret', type: 'text' },
             button,
+            {
+                fields: [{ name: 'word', type: 'text' }],
+                name: 'rows',
+                type: 'array',
+            },
             { name: 'photo', relationTo: 'media', type: 'upload' },
             {
                 hasMany: true,
@@ -356,6 +361,17 @@ describe('a text', () => {
         ]);
     });
 
+    it('shows a list in a block whose rows have no number', async () => {
+        const fields = {
+            blockType: 'opening',
+            id: 'a',
+            rows: [{ word: 'Vers' }],
+        };
+        await expect(
+            answerWith({ fields, type: 'block' }),
+        ).resolves.toMatchObject([{ fields: { rows: [{ word: 'Vers' }] } }]);
+    });
+
     it('leaves out a photo that is gone', async () => {
         await expect(
             answerWith(
@@ -550,12 +566,18 @@ describe('the other doors', () => {
         stored.redirects = [
             { ...row, from: '/a/', to: { type: 'reference' } },
             { ...row, from: '/b/', to: { reference: null, type: 'reference' } },
+            {
+                ...row,
+                from: '/e/',
+                to: { reference: { relationTo: 'pages' }, type: 'reference' },
+            },
             { ...row, from: '/c/', to: { type: 'custom', url: '/d/' } },
         ];
         const redirects = await readRedirects();
         expect(redirects.map(({ goal }) => goal)).toEqual([
             { collection: null, record: null, type: 'content' },
             { collection: null, record: null, type: 'content' },
+            { collection: 'pages', record: null, type: 'content' },
             { address: '/d/', type: 'address' },
         ]);
     });

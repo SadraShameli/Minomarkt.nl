@@ -16,12 +16,16 @@ interface FieldProps {
     readonly name: string;
 }
 
-interface TextFieldProps extends FieldProps {
-    readonly longest?: number;
-    readonly texts?: string;
+interface OwnTextProps {
+    readonly hint?: string;
+    readonly textName?: string;
 }
 
-interface NumberFieldProps extends FieldProps {
+interface TextFieldProps extends FieldProps, OwnTextProps {
+    readonly longest?: number;
+}
+
+interface NumberFieldProps extends FieldProps, OwnTextProps {
     readonly isPrice?: boolean;
 }
 
@@ -30,15 +34,19 @@ export interface FieldChoice {
     readonly value: boolean | number | string | null;
 }
 
-export function useCatalogueField(name: string, texts = name) {
+export function useCatalogueField(
+    name: string,
+    { hint, textName = name }: OwnTextProps = {},
+) {
     const { control } = useFormContext();
     const { field, fieldState } = useController({ control, name });
     const value: unknown = field.value;
     return {
         frame: {
+            hint,
             isEmpty: value === '' || value === null || value === undefined,
             isWrong: fieldState.invalid,
-            textKey: `catalogue:fields.${texts}`,
+            textKey: `catalogue:fields.${textName}`,
         },
         onBlur: field.onBlur,
         onChange: field.onChange,
@@ -65,7 +73,7 @@ export function CustomField({
     );
 }
 
-export function TextField({ longest, name, texts }: TextFieldProps) {
+export function TextField({ longest, name, ...texts }: TextFieldProps) {
     const { frame, onBlur, onChange, ref, value } = useCatalogueField(
         name,
         texts,
@@ -92,7 +100,7 @@ export function TextField({ longest, name, texts }: TextFieldProps) {
 export function CountedTextField({
     longest,
     name,
-}: Required<Omit<TextFieldProps, 'texts'>>) {
+}: FieldProps & { readonly longest: number }) {
     const { value } = useCatalogueField(name);
     const { t } = useTranslation('catalogue');
     const length = typeof value === 'string' ? value.length : 0;
@@ -109,14 +117,8 @@ export function CountedTextField({
     );
 }
 
-export function LongTextField({
-    name,
-    texts,
-}: Omit<TextFieldProps, 'longest'>) {
-    const { frame, onBlur, onChange, ref, value } = useCatalogueField(
-        name,
-        texts,
-    );
+export function LongTextField({ name }: FieldProps) {
+    const { frame, onBlur, onChange, ref, value } = useCatalogueField(name);
     return (
         <FieldFrame {...frame}>
             {(control) => (
@@ -135,8 +137,15 @@ export function LongTextField({
     );
 }
 
-export function NumberField({ isPrice = false, name }: NumberFieldProps) {
-    const { frame, onBlur, onChange, ref, value } = useCatalogueField(name);
+export function NumberField({
+    isPrice = false,
+    name,
+    ...texts
+}: NumberFieldProps) {
+    const { frame, onBlur, onChange, ref, value } = useCatalogueField(
+        name,
+        texts,
+    );
     const scale = isPrice ? CENTS_IN_EURO : 1;
     return (
         <FieldFrame {...frame}>
@@ -184,8 +193,12 @@ export function SwitchField({ name }: FieldProps) {
 export function ChoiceField({
     choices,
     name,
-}: FieldProps & { readonly choices: readonly FieldChoice[] }) {
-    const { frame, onBlur, onChange, ref, value } = useCatalogueField(name);
+    ...texts
+}: FieldProps & OwnTextProps & { readonly choices: readonly FieldChoice[] }) {
+    const { frame, onBlur, onChange, ref, value } = useCatalogueField(
+        name,
+        texts,
+    );
     const chosen = choices.findIndex((choice) => choice.value === value);
     return (
         <FieldFrame {...frame}>
