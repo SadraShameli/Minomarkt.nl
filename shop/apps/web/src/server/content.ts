@@ -18,6 +18,7 @@ import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
+import { passOnPhoto } from '~/content/hooks/photo-changed';
 import { blocks, designs } from '~/content/lists/made';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { MadeBy, RedirectTarget } from '~/content/redirect-values';
@@ -1009,8 +1010,24 @@ async function deleteOld(
     return docs.length;
 }
 
+async function passOnWaitingPhotos(payload: Payload): Promise<number> {
+    const { docs } = await payload.find({
+        collection: 'media',
+        depth: 0,
+        pagination: false,
+        select: {},
+        where: { waitsForShop: { equals: true } },
+    });
+    let passedOn = 0;
+    for (const { id } of docs) {
+        passedOn += (await passOnPhoto(payload, id)) ? 1 : 0;
+    }
+    return passedOn;
+}
+
 export async function cleanUpContent(now: Date): Promise<{
     readonly finishedJobs: number;
+    readonly photosPassedOn: number;
     readonly unknownAddresses: number;
 }> {
     const payload = await getPayload({ config, cron: true });
@@ -1027,6 +1044,7 @@ export async function cleanUpContent(now: Date): Promise<{
                 { updatedAt: { less_than: before(DAYS_OF_JOBS) } },
             ],
         }),
+        photosPassedOn: await passOnWaitingPhotos(payload),
         unknownAddresses: await deleteOld(payload, 'unknown-addresses', {
             lastSeen: { less_than: before(DAYS_OF_UNKNOWN_ADDRESSES) },
         }),

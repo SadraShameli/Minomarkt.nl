@@ -2,25 +2,32 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { POST } from '~/app/internal/clean-up/route';
 
-const { getPayload } = vi.hoisted(() => ({ getPayload: vi.fn() }));
+const { getPayload, passOnPhoto } = vi.hoisted(() => ({
+    getPayload: vi.fn(),
+    passOnPhoto: vi.fn(),
+}));
 
 vi.mock('next/cache', () => ({ unstable_cache: vi.fn() }));
 vi.mock('payload', async (load) => ({
     ...(await load<typeof import('payload')>()),
     getPayload,
 }));
+vi.mock('~/content/hooks/photo-changed', () => ({ passOnPhoto }));
 vi.mock('~/content/lists/made', () => ({ blocks: [], designs: [] }));
 vi.mock('~/content/sign-in/is-owner', () => ({ isOwner: vi.fn() }));
 vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/payload.config', () => ({ default: {} }));
 vi.mock('~/server/shop', () => ({ readMenu: vi.fn() }));
 
+const find = vi.fn();
 const remove = vi.fn();
 
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-04-10T02:00:00Z') });
+    find.mockReset().mockResolvedValue({ docs: [] });
+    passOnPhoto.mockReset();
     remove.mockReset();
-    getPayload.mockResolvedValue({ delete: remove });
+    getPayload.mockResolvedValue({ delete: remove, find });
     return () => {
         vi.useRealTimers();
     };
@@ -33,6 +40,7 @@ it('removes old jobs and unknown addresses and gives the numbers', async () => {
     const answer = await POST();
     await expect(answer.json()).resolves.toEqual({
         finishedJobs: 2,
+        photosPassedOn: 0,
         unknownAddresses: 1,
     });
     expect(remove.mock.calls[0]?.[0].where.and[1]).toEqual({
@@ -47,4 +55,13 @@ it('removes old jobs and unknown addresses and gives the numbers', async () => {
 it('fails loud when something stays', async () => {
     remove.mockResolvedValue({ docs: [], errors: [{ id: 1 }] });
     await expect(POST()).rejects.toThrow('still there');
+});
+
+it('sends photos again that Medusa did not hear about', async () => {
+    remove.mockResolvedValue({ docs: [], errors: [] });
+    find.mockResolvedValue({ docs: [{ id: 1 }, { id: 2 }] });
+    passOnPhoto.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    await expect((await POST()).json()).resolves.toMatchObject({
+        photosPassedOn: 1,
+    });
 });
