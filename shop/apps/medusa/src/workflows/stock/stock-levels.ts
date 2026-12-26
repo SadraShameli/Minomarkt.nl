@@ -35,6 +35,10 @@ export interface StockChange {
     readonly variantId: string;
 }
 
+export interface StockAdjustment extends StockPlace {
+    readonly pieces: number;
+}
+
 export type FreePieces = Map<string, number>;
 
 const CountedVariants = z.array(
@@ -80,6 +84,37 @@ export function underStockLock<Result>(
         timeout: WAIT_SECONDS,
         expire: HOLD_SECONDS,
     });
+}
+
+async function adjustStock(
+    scope: MedusaContainer,
+    adjustments: readonly StockAdjustment[],
+    direction: 1 | -1,
+): Promise<void> {
+    const changed = adjustments.filter(({ pieces }) => pieces !== 0);
+    if (changed.length > 0) {
+        await scope.resolve(Modules.INVENTORY).adjustInventory(
+            changed.map(({ itemId, locationId, pieces }) => ({
+                adjustment: direction * pieces,
+                inventoryItemId: itemId,
+                locationId,
+            })),
+        );
+    }
+}
+
+export async function withAdjustedStock<Result>(
+    scope: MedusaContainer,
+    adjustments: readonly StockAdjustment[],
+    work: () => Promise<Result>,
+): Promise<Result> {
+    await adjustStock(scope, adjustments, 1);
+    try {
+        return await work();
+    } catch (error) {
+        await adjustStock(scope, adjustments, -1);
+        throw error;
+    }
 }
 
 export async function readStockItems(

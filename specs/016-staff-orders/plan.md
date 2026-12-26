@@ -89,7 +89,7 @@ One way for all, so no screen has a rule of its own:
 | `refund_too_much` | At the field, with what is left |
 | `refund_waiting` | Not a fault: state "Wacht op Mollie" with the time |
 | `refund_refused`, `payment_unanswered` | Warning, with "Opnieuw proberen" and "Zelf vastleggen" |
-| `confirmation_used` | The window opens again with fresh figures |
+| `confirmation_used`, `confirmation_expired` | The window opens again with fresh figures |
 | `not_allowed` | "Hiervoor heb je eigenaarsrechten nodig" |
 | `busy` | "Deze bestelling wordt net bijgewerkt. Probeer het zo opnieuw." |
 

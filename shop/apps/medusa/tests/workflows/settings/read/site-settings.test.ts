@@ -125,6 +125,8 @@ describe('what leaves through the address of the site', () => {
                 'rounding',
             ],
             ordering: [
+                'cartDays',
+                'cartDaysAccount',
                 'depositMode',
                 'enabled',
                 'maxItems',
@@ -170,6 +172,12 @@ describe('what leaves through the address of the site', () => {
                 'mollieTestMode',
             ],
         });
+    });
+
+    it('says how long a cart is kept, for a guest and an account', async () => {
+        saved.ordering = { cartDays: 3, cartDaysAccount: 9 };
+        const { ordering } = await readSiteSettings(makeScope());
+        expect(ordering).toMatchObject({ cartDays: 3, cartDaysAccount: 9 });
     });
 
     it('lets no closed key out, only the one of the map', async () => {

@@ -107,7 +107,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 ## Reading
 
-- [ ] **P06-T016** Write the door to Medusa, with its unit tests.
+- [x] **P06-T016** Write the door to Medusa, with its unit tests.
   - Files: `apps/web/src/server/shop.ts`, `apps/web/src/server/shop.test.ts`, `apps/web/src/server/cache-names.ts`
   - Holds: one typed function per address of store-api.md; both keys; the visitor's address; the shared schema on every answer; cache names for menu, dish, package, category, settings and hours; `no-store` for everything of a visitor; 10 seconds
   - Lines: FR-055

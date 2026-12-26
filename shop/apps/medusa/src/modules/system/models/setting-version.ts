@@ -7,6 +7,7 @@ export const SettingVersion = model
         group: model.enum(SettingGroup),
         content: model.json(),
         person: model.text().nullable(),
+        reason: model.text().nullable(),
         time: model.dateTime(),
     })
     .indexes([{ on: ['group', 'time'] }]);
