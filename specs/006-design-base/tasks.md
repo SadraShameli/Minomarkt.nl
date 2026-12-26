@@ -80,7 +80,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P05-T004
   - Done when: opening, closing, Escape and focus work with Base UI alone, without own focus code, and the back button closes each window through `useBackCloses` of T004
 
-- [ ] **P05-T008 [P] Look of navigation and folding**
+- [x] **P05-T008 [P] Look of navigation and folding**
   - Files: `apps/web/src/components/ui/navigation-menu.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `tabs.tsx`, `accordion.tsx`, `collapsible.tsx`, `sidebar.tsx`, `scroll-area.tsx`, `carousel.tsx`, `resizable.tsx`, `apps/web/src/app/(site)/onderdelen/examples/navigation.tsx`
   - Does: the look of `shared/_trail.scss`, `_pager.scss`, `_questions.scss`, `_moving-row.scss`; Dutch names on arrows and pages. Of a group of questions one is open; it folds in 0.32 seconds, and the question that was clicked keeps its place on the screen while another one above it closes
   - Lines: `SC-013`
@@ -306,7 +306,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both root layouts are this part with another frame inside, and a line that the lead adds in `slots.tsx` works on the site and in the checkout
   - Tests: `page-base.test.tsx`: the early script stands before every other script, and an empty place leaves a working page
 
-- [ ] **P05-T036 [P] Words that belong together**
+- [x] **P05-T036 [P] Words that belong together**
   - Files: `apps/web/src/lib/unbroken.ts`, `apps/web/src/lib/unbroken.test.ts`, taken over from T004
   - Does: words that belong together never break over two lines: number and unit, "voor 2", times with "tot", "en" and "uur", day and date, month and year, street and number, the phone number, "De Mare" and "Coca-Cola". One function, with every rule of `src/Core/UnbrokenText.php` of today. The parts of P05 that show a text use it; other parts call it by its path
   - Lines: `SC-013`
