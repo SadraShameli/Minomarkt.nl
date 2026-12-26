@@ -38,6 +38,7 @@ export { ReportDate };
 
 export const OtherWay = {
     Cash: WayToPay.Cash,
+    Nothing: 'nothing',
     Other: 'other',
 } as const;
 
@@ -254,6 +255,6 @@ export function wayPaid(
     ].toSorted((one, other) => one.at - other.at);
     return (
         paid[0]?.way ??
-        (way_to_pay === WayToPay.Cash ? OtherWay.Cash : OtherWay.Other)
+        (way_to_pay === WayToPay.Cash ? OtherWay.Cash : OtherWay.Nothing)
     );
 }

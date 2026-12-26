@@ -4,12 +4,12 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Button, Container, Heading, Text } from '@medusajs/ui';
+import { amountText } from '@minomarkt/shared/amounts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DishPriceHistory } from '../../workflows/catalogue/offer-shapes.ts';
 import { usePriceHistory } from '../components/catalogue/offer-client.ts';
-import { euroText } from '../components/customers/texts.ts';
 import { momentText } from '../lib/moment-text.ts';
 
 const FIRST_SHOWN = 5;
@@ -18,14 +18,14 @@ type EarlierPrice = DishPriceHistory['prices'][number];
 
 function PriceLine({ from, offerCents, priceCents, to }: EarlierPrice) {
     const { t } = useTranslation('catalogue');
-    const price = euroText(priceCents);
+    const price = amountText(priceCents);
     return (
         <li>
             <Text size="small">
                 {offerCents === null
                     ? t('priceHistory.price', { price })
                     : t('priceHistory.offer', {
-                          offer: euroText(offerCents),
+                          offer: amountText(offerCents),
                           price,
                       })}
             </Text>

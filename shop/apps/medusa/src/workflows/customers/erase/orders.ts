@@ -1,10 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { amountText, pickupText } from '@minomarkt/emails/lib/dutch';
+import { pickupText } from '@minomarkt/emails/lib/dutch';
 import {
     ORDER_STATE_NAMES,
     PAY_METHOD_NAMES,
 } from '@minomarkt/emails/lib/names';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { WayToPay } from '@minomarkt/shared/values/order';
 

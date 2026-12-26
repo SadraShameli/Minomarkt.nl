@@ -1,9 +1,10 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import type { ReactNode } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { amountText, priceNow } from '~/features/menu';
+import { priceNow } from '~/features/menu';
 import { cn } from '~/lib/utils';
 
 import type { PackedDish } from './package-contents';

@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
 import Link from 'next/link';
@@ -8,7 +9,6 @@ import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
 import { openWindow, WindowKind } from '~/features/dish';
 import { DishPhoto, SaveDish } from '~/features/menu';
 import { unitOf } from '~/features/order';
-import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 
 import { useCart } from '../cart-provider';

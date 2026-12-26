@@ -59,6 +59,7 @@ export const ADMIN_TEXTS = {
         dashboard: 'Overzicht',
         documentOutOfDate:
             'Iemand anders heeft dit net aangepast. Wat je ziet is verouderd.',
+        globals: 'Vaste onderdelen',
         moveConfirm:
             'Je verplaatst {{count}} {{label}} naar <1>{{destination}}</1>. Weet je het zeker?',
         noResultsDescription:
@@ -68,7 +69,9 @@ export const ADMIN_TEXTS = {
             'Je hebt wijzigingen die niet zijn opgeslagen. Sla ze op of gooi ze weg voordat je verdergaat.',
         unsavedChangesDuplicate:
             'Je hebt wijzigingen die niet zijn opgeslagen. Wil je toch een kopie maken?',
+        upcomingEvents: 'Al gepland',
     },
+    'plugin-seo': { bestPractices: 'de uitleg van Google (in het Engels)' },
     upload: { bulkUpload: 'Meer bestanden tegelijk uploaden' },
     version: {
         aboutToRestore:

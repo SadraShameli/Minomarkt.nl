@@ -1,5 +1,6 @@
 import { CookieTable } from '~/features/consent';
+import { readCartDays } from '~/server/cart-days';
 
-export function CookieList() {
-    return <CookieTable />;
+export async function CookieList() {
+    return <CookieTable cartDays={await readCartDays()} />;
 }

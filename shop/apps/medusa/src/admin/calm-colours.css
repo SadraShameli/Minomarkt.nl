@@ -1,0 +1,14 @@
+html,
+html.dark {
+    --border-danger: var(--tag-orange-icon);
+    --border-error: var(--tag-orange-icon);
+    --button-danger: var(--button-inverted);
+    --button-danger-hover: var(--button-inverted-hover);
+    --button-danger-pressed: var(--button-inverted-pressed);
+    --fg-error: var(--tag-orange-text);
+    --tag-red-bg: var(--tag-orange-bg);
+    --tag-red-bg-hover: var(--tag-orange-bg-hover);
+    --tag-red-border: var(--tag-orange-border);
+    --tag-red-icon: var(--tag-orange-icon);
+    --tag-red-text: var(--tag-orange-text);
+}

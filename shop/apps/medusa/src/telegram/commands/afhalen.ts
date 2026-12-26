@@ -16,8 +16,8 @@ import {
     shortDayText,
     Sign,
 } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import { worthOfPoints } from '@minomarkt/money';
+import { amountText } from '@minomarkt/shared/amounts';
 import { addDays } from '@minomarkt/shared/dates';
 import type { PickupSettings } from '@minomarkt/shared/settings/pickup';
 import type { PointsSettings } from '@minomarkt/shared/settings/points';

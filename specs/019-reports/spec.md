@@ -45,7 +45,7 @@ Date: **afhaaldag**, as today. An order is in it from the moment it is received.
 | --- | --- | --- | --- |
 | Bestelwaarde | Staff: sales | Sum of `net_cents` of the rows `sale` and `change` of the counting orders, with a `reversed` row that a later `sale` of the same order follows on (moved to another tax day, or picked up or paid after all). So no order counts twice. With VAT and deposit, after discounts, before refunds | `amount_row` |
 | Bestellingen | Staff: orders | Number of counting orders. "Totaal" also counts cancelled ones | `order_record` |
-| Gemiddeld | Staff: sales | Bestelwaarde divided by Bestellingen, rounded to a cent; no orders gives € 0,00 | The two above |
+| Gemiddeld | Staff: sales | Bestelwaarde divided by Bestellingen, rounded to a cent; no orders gives €0,00 | The two above |
 | Betaald | Staff: sales | Money received for the orders of the period: booked online payments and cash recorded at pickup that was not taken back by "Een stap terug". Refunds are not taken off | `mollie_payment` with outcome `booked`; `cash_payment` |
 | Terugbetaald | Staff: sales | Rows `refund` minus rows `refund_failed` of the orders of the period, as a positive amount, also of cancelled orders | `amount_row` |
 | Teruggehaald door de bank | Staff: sales | Rows `chargeback` minus `chargeback_reversed`; shown only when it is not zero | `amount_row` |

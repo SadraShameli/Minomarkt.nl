@@ -29,7 +29,7 @@ Only the lead's own work. The parts have their own `tasks.md`; the data move is 
   - Waits for: Nothing
   - Done when: All 22 are in the list with old and new address
   - Result: Read on 26 December 2026. All 22 are public addresses; they stand in the plan of P25
-- [ ] **L003** Get the list of known addresses from Search Console
+- [x] **L003** Get the list of known addresses from Search Console
   - Does: Export of addresses, without keys and without figures, for P25-T018
   - Waits for: L001
   - Done when: Every address that Google knows is in the list once
@@ -87,7 +87,7 @@ These tasks come back at every merge.
 
 ## Joining, after the last part is merged
 
-- [ ] **L015** Make Payload's migrations once
+- [x] **L015** Make Payload's migrations once
   - Does: One set, for all fields together. Medusa's migrations of all modules are put in order next to it, and `shop-base.ts` runs after them
   - Waits for: L007, L051, P06-T017, P02-T012
   - Done when: Both databases can be made from empty, and starting twice changes nothing
@@ -95,7 +95,7 @@ These tasks come back at every merge.
   - Does: `bun run local`, every page and every screen of staff opened. Looking only, no test (C6)
   - Waits for: L015, L009, L010, L011, L008
   - Done when: Every address of the contracts answers, and every screen shows real parts instead of empty places
-- [ ] **L017** Lay the code next to coverage.md
+- [x] **L017** Lay the code next to coverage.md
   - Does: Every line with the file that does it. Split over the agents, nobody checks an own part
   - Waits for: L007, L051
   - Done when: No line is open. An open line is built first, whatever the date (C1)

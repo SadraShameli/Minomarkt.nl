@@ -99,6 +99,7 @@ const placeInvented = createWorkflow(
                             vatCents: 45,
                             coupons: [],
                         },
+                        depositInPriceCents: 0,
                     },
                 ],
             })),

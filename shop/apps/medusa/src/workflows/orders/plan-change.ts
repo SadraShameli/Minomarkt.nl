@@ -133,7 +133,7 @@ export function withOwnStock(
         for (const id of own) {
             const free = id === undefined ? undefined : result.get(id);
             if (id !== undefined && free !== undefined) {
-                result.set(id, free + pieces);
+                result.set(id, Math.max(0, free) + pieces);
             }
         }
     }

@@ -203,7 +203,7 @@ New requests appear by themselves through `useLive` (P04). Staff who are not the
 
 The first attempt runs right after the form, within the same request and at most 5 seconds, so the visitor reads the real result. The job `newsletter-signups` takes at most 50 that are due, every 5 minutes.
 
-**The link.** `/?mino_nieuwsbrief=<code>`, as in the mails that are out now. `proxy.ts` sends it to the page `/nieuwsbrief/bevestigd/`. The code is stored as a hash in `one_time_link`, with the signup or the customer as subject. It has no end of its own and may be clicked again: the state decides what the page says. The page has `noindex`, `no-referrer`, is never cached and loads no measuring. `confirm-signup` puts the address on the list, sets `accepted`, switches the account's newsletter on with the time of consent, and removes an older refusal.
+**The link.** `/?mino_nieuwsbrief=<code>`, as in the mails that are out now. `proxy.ts` sends it to the page `/nieuwsbrief/bevestigd/`. The code is stored as a hash in `one_time_link`, with the signup or the customer as subject. It has no end of its own and may be clicked again: the state decides what the page says. The page has `noindex`, the referrer rule `strict-origin` (with `no-referrer` a form without scripts sends no origin, and Next.js refuses it), is never cached and loads no measuring. `confirm-signup` puts the address on the list, sets `accepted`, switches the account's newsletter on with the time of consent, and removes an older refusal.
 
 | Result | Page |
 | --- | --- |
@@ -212,7 +212,7 @@ The first attempt runs right after the form, within the same request and at most
 | All three | Title of the browser tab as the heading; breadcrumb "Home", "Nieuwsbrief"; the envelope as drawing |
 | Brevo silent | "Even geduld": "We konden je aanmelding nu niet afronden. Klik over een paar minuten opnieuw op de link in de e-mail." |
 
-**`set-newsletter`**, from the account (P14) with the customer: on follows steps 1 to 5 at once and answers `on`, `invited`, `busy` or `failed`. Off removes the choice, the consent, waiting signups and an open invitation first, then takes the address off Brevo's list. If Brevo refuses, a row in `outside_copy` (service `brevo`) lets the job `outside-copies` try again, and `opt_out_failed` is raised when the row fails for 1 day.
+**`set-newsletter`**, from the account (P14) with the customer: on follows steps 1 to 5 at once and answers `on`, `invited`, `busy` or `failed`. Off removes the choice, the consent, waiting signups and an open invitation first, then takes the address off Brevo's list. If Brevo refuses, a row in `outside_copy` (service `brevo`) lets the job `outside-copies` try again, and `opt_out_failed` is raised after 1 day and, for the last time, after 7.
 
 **Another address.** When a customer with the newsletter on gets another address (P14: confirming it, "this was not me"; P21: a correction by staff), `move-newsletter-to-address` runs inside that workflow: the consent goes off, the old address is kept for an opt-out, and the new one gets a signup of the account. After the change both are sent at once, and the two jobs try again. So the new address follows the rule of every signup: on at once when the shop confirmed it and Brevo does not know it, else after a click. With the newsletter off nothing happens.
 
@@ -220,7 +220,7 @@ The first attempt runs right after the form, within the same request and at most
 
 **After a pickup.** `subscribers/brevo/picked-up.ts` on `shop.order.picked_up`: only a customer with an account, the newsletter on and a stored time of consent. It sends `FIRSTNAME`, `LAST_ORDER_AT` (day in Amsterdam) and `ORDER_COUNT` (orders picked up). An address Brevo does not know counts as done. The fingerprint in `outside_copy` prevents a second call; a fault is tried again by the job `outside-copies`. That job also looks for orders picked up in the last 7 days whose customer has the newsletter on and no row of that pickup, so an event that got lost is repaired.
 
-**`outside-copies/brevo.ts`** is this part's one file for P04's job, made with `defineOutsideCopy`. It sends an open opt-out or contact update again after 5, 10, 20 and 40 minutes and then every hour: a contact update for at most 7 days, an opt-out for 1 day. After that the row is closed; for an opt-out `opt_out_failed` is raised, and staff take the address off the list by hand. An opt-out always goes before an update of the same address.
+**`outside-copies/brevo.ts`** is this part's one file for P04's job, made with `defineOutsideCopy`. It sends an open opt-out or contact update again after 5, 10, 20 and 40 minutes and then every hour, for at most 7 days. For an opt-out `opt_out_failed` is raised twice: once after 1 day, while the shop goes on, and when the row is closed after 7 days. Only the last one asks staff to take the address off the list by hand. An opt-out always goes before an update of the same address.
 
 **The template.** `prepare-template` puts P20's mail `newsletter_confirm` with Brevo's `{{ params.DOIurl }}` in Brevo under the name of today, with the subject and the sender of today and the tag `optin`, and checks that Brevo accepted it as a double sign-up template. Its number is stored in `newsletter.brevoTemplateId`. It runs only by the command of P28, on the owner's word.
 

@@ -215,8 +215,19 @@ function shownPayState({
 
 function presentOf(
     order: ReceiptOrder,
-): Pick<Receipt, 'customer' | 'method' | 'note' | 'payState' | 'pickup' | 'way'> {
-    const { collector, contact, method, note, pickup, way } = order;
+): Pick<
+    Receipt,
+    | 'customer'
+    | 'method'
+    | 'note'
+    | 'openCents'
+    | 'paidCents'
+    | 'payState'
+    | 'pickup'
+    | 'way'
+> {
+    const { amounts, collector, contact, method, note, openCents, pickup, way } =
+        order;
     return {
         customer: {
             name: `${contact.firstName} ${contact.lastName}`.trim(),
@@ -226,6 +237,8 @@ function presentOf(
         way,
         method: way === WayToPay.Cash ? null : method,
         payState: shownPayState(order),
+        paidCents: amounts.total.netCents - openCents,
+        openCents,
         note: note.trim(),
     };
 }

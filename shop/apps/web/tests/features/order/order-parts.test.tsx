@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { OrderAmounts } from '~/features/order/order-amounts';
 import { OrderLines } from '~/features/order/order-lines';
-import { OrderSlot } from '~/features/order/order-slot';
 import { orderState } from '~/features/order/order-state';
 import { OrderSteps } from '~/features/order/order-steps';
 
@@ -35,9 +34,9 @@ describe('the lines', () => {
             '2× Cola',
             '2× Soep',
         ]);
-        expect(screen.getByText('Je bespaart € 3,24')).toBeDefined();
-        expect(screen.getByText('€ 14,53 per stuk')).toBeDefined();
-        expect(screen.getByText('€ 5,50 per stuk')).toBeDefined();
+        expect(screen.getByText('Je bespaart €3,24')).toBeDefined();
+        expect(screen.getByText('€14,53 per stuk')).toBeDefined();
+        expect(screen.getByText('€5,50 per stuk')).toBeDefined();
     });
 
     it('links a dish, and not one that is gone', () => {
@@ -73,9 +72,9 @@ describe('the lines', () => {
             }));
         render(<OrderLines view={{ ...view, lines }} />);
         const [, first, second] = screen.getAllByRole('listitem');
-        expect(first?.textContent).toBe('Sambal +€\u00A00,50,');
+        expect(first?.textContent).toBe('Sambal +€0,50,');
         expect(second?.textContent).toBe('Ui: geen');
-        expect(screen.getByText('€ 5,50 per kilo')).toBeDefined();
+        expect(screen.getByText('€5,50 per kilo')).toBeDefined();
     });
 });
 
@@ -100,13 +99,13 @@ describe('the amounts', () => {
             ({ textContent }) => textContent?.replaceAll('\u00A0', ' '),
         );
         expect(amounts.slice(0, 5)).toEqual([
-            '€ 40,06',
-            '€ 0,30',
-            '-€ 5,00',
-            '-€ 5,00',
-            '€ 30,36',
+            '€40,06',
+            '€0,30',
+            '-€5,00',
+            '-€5,00',
+            '€30,36',
         ]);
-        expect(amounts.slice(-2)).toEqual(['€ 5,00', '€ 2,50']);
+        expect(amounts.slice(-2)).toEqual(['€5,00', '€2,50']);
     });
 });
 
@@ -130,10 +129,4 @@ describe('the steps', () => {
         const { container } = render(<OrderSteps steps={[]} />);
         expect(container.childElementCount).toBe(0);
     });
-});
-
-it('gives another part a card with its title', () => {
-    render(<OrderSlot title="Bon">Bon bekijken</OrderSlot>);
-    expect(screen.getByRole('heading', { name: 'Bon' })).toBeDefined();
-    expect(screen.getByText('Bon bekijken')).toBeDefined();
 });

@@ -45,7 +45,7 @@ const HEADLINES = {
 } as const satisfies Record<ShopKind, string>;
 
 const THROWN_AWAY = {
-    [ShopKind.Filled]: [],
+    [ShopKind.Filled]: ['photos'],
     [ShopKind.Empty]: ['mollie', 'photos-empty'],
     [ShopKind.Image]: ['mollie', 'messages', 'photos-image'],
 } as const satisfies Record<ShopKind, readonly string[]>;
@@ -271,7 +271,7 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
             await image.pull(stop);
         }
         console.log('Databases starten...');
-        if (!isKept) {
+        if (!isKept || !(await Databases.haveData(projects[kind]))) {
             await throwAway(databases, kind);
             for (const name of THROWN_AWAY[kind]) {
                 keptFolder(name);
@@ -335,7 +335,11 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
     } finally {
         console.log('\nStoppen...');
         await Promise.all(programs.map((program) => program.stop()));
-        await (isKept ? databases.stop() : throwAway(databases, kind));
+        try {
+            await (isKept ? databases.stop() : throwAway(databases, kind));
+        } catch (error) {
+            tellCommandProblem(error);
+        }
     }
 }
 

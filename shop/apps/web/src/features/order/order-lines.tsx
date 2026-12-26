@@ -1,9 +1,9 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 
 import { DrawingName, DRAWINGS } from '~/components/drawings';
 import { Photo } from '~/components/photo/photo';
-import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import {

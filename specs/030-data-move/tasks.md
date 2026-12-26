@@ -59,13 +59,13 @@ Each task makes one export and one writer.
   - Lines: Dishes, choices, stock, packages, categories, allergens, ingredients, diets, preorders, deposits
   - Waits for: P30-T006, P10-T006, P10-T012
   - Done when: group, dish and own price per dish give the same price as the old shop for every choice of every dish
-- [ ] **P30-T009** Pages, articles, questions, quotes, logos, menus, designs and legal texts (row 6).
+- [x] **P30-T009** Pages, articles, questions, quotes, logos, menus, designs and legal texts (row 6).
   - Files: private `export/06`, `write/06`
   - Holds: one mapping per block of the 26; drafts, passwords, planned dates; the two new legal texts of P29 take the place of the old ones
   - Lines: Pages, articles, questions, menus, photos with folders, menu designs, legal texts; Quotes, partner logos, preferred pickup times, personal refusal of measuring
   - Waits for: P30-T005, P30-T008, P29-T021
   - Done when: every text, link and photo of the old page is found back, and an unknown block stops the run
-- [ ] **P30-T010** Redirects, former addresses and search titles (row 6).
+- [x] **P30-T010** Redirects, former addresses and search titles (row 6).
   - Files: private `export/06-addresses`, `write/06-addresses`
   - Holds: the 22 redirects stand in [the plan of P25](../025-findability/plan.md)
   - Holds: also every `_wp_old_slug` in the database, of which that plan names the 26 that Google knows, and its 12 "New redirects at the switch"
@@ -73,13 +73,13 @@ Each task makes one export and one writer.
   - Lines: Redirects, former addresses of pages and categories, and the addresses of printed QR codes; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T009
   - Done when: no redirect leads to another redirect, and the list for the check of SC-008 is made from it
-- [ ] **P30-T011** Customers with everything of their account (row 7).
+- [x] **P30-T011** Customers with everything of their account (row 7).
   - Files: private `export/07`, `write/07`
   - Holds: same address in another spelling stops the run; Google sign-in; old password hash; open links that are still valid, with their old hash; the billing address as default when the address book has none; saved allergens with an empty time of consent
   - Lines: Customers, addresses, sign-in methods, saved dishes, allergens to avoid, message choices; Quotes, partner logos, preferred pickup times, personal refusal of measuring
   - Waits for: P30-T008, P14-T001, P14-T002
   - Done when: the old hash and the Google number stand where the sign-in providers read them, staff accounts do not become customers, and the rehearsal signs in with both
-- [ ] **P30-T012** Coupons with their use (row 8).
+- [x] **P30-T012** Coupons with their use (row 8).
   - Files: private `export/08`, `write/08`
   - Holds: the end of a coupon moves as the exact moment, never as a day. WordPress ends a date at 00:00 of that day and the bot at 23:59:59; the new screen shows the last day on which the code still counts
   - Lines: Coupons with use per person
@@ -92,20 +92,20 @@ Each task makes one export and one writer.
   - Lines: Orders with their numbers, notes, history, refunds and payment references; Name and phone of another collector on old orders, and form fields that new forms no longer ask; Search titles and descriptions per page and category, and the origin of orders
   - Waits for: P30-T011, P30-T012
   - Done when: each order that adds up in the old shop is equal to the cent, and each that does not has a written decision
-- [ ] **P30-T014** [P] Payments, refunds and amounts (row 10).
+- [x] **P30-T014** [P] Payments, refunds and amounts (row 10).
   - Files: private `export/10`, `write/10`
   - Holds: Medusa's payment, capture and refund records without a provider; `mollie_payment`, `refund_record`, `chargeback`, `amount_row` with booked day and tax day, for a sale the day of ordering; `cash_payment` for every old order that was paid in the shop and picked up
   - Holds: also `refund_record.updated_at` with the day of the refund, so no old order counts as changed
   - Lines: Orders with their numbers, notes, history, refunds and payment references; FR-077
   - Waits for: P30-T013
   - Done when: an old payment can be found by Mollie's number, what is left to refund is right, and Mollie was only read
-- [ ] **P30-T015** [P] Points (row 11).
+- [x] **P30-T015** [P] Points (row 11).
   - Files: private `export/11`, `write/11`
   - Holds: also a run of the nightly check of points over the moved orders, which may add no entry: orders the old shop gave no points earn none later
   - Lines: Points with every entry, expiry and balances that do not count yet
   - Waits for: P30-T013
   - Done when: balance, points that do not count yet and next expiry are equal for every customer
-- [ ] **P30-T016** [P] Reviews, refusals, consent, signups and stock alerts (row 12).
+- [x] **P30-T016** [P] Reviews, refusals, consent, signups and stock alerts (row 12).
   - Files: private `export/12`, `write/12`
   - Holds: the old key for the hashes as a secret of the environment, and the plan's comparison of hashes; for open signups the hash of the whole old `mino_nieuwsbrief` code, made inside the old shop
   - Holds: also the shop's answer to a review with its moment, and confirmed, sent and stopped of a stock alert
@@ -129,7 +129,7 @@ Each task makes one export and one writer.
   - Lines: printer stations and print history
   - Waits for: P30-T013
   - Done when: number and key hash of each station are equal, and only a print that was waiting for an open order still waits
-- [ ] **P30-T020** [P] "Already sent" marks and receipts (rows 16 and 17).
+- [x] **P30-T020** [P] "Already sent" marks and receipts (rows 16 and 17).
   - Files: private `export/16`, `write/16`, `export/17`, `write/17`
   - Holds: also the marks of the ready message and of statistics, with the keys and subjects by "Fields that are easy to miss" in data-move.md
   - Lines: "already sent" marks of messages, prints and statistics

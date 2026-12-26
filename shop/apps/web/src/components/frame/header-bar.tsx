@@ -56,6 +56,7 @@ const OPENED = '[aria-expanded="true"]';
 const WIDE = '(width >= 1081px)';
 const HIGH_BAR = 60;
 const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
+const SEARCH_PAGE = '/?s=';
 const STANDS_STILL = ['overflow-hidden', '[scrollbar-gutter:stable]'] as const;
 
 const SIDES =
@@ -85,6 +86,29 @@ function useHasScripts(): boolean {
     );
 }
 
+function OpeningLink(props: ComponentProps<'a'>) {
+    const hasScripts = useHasScripts();
+    return (
+        <a
+            data-press-waits=""
+            {...props}
+            {...(hasScripts ? {} : PLAIN_LINK)}
+        />
+    );
+}
+
+function openHere(
+    event: Parameters<
+        NonNullable<ComponentProps<typeof NavigationMenuTrigger>['onClick']>
+    >[0],
+): void {
+    if (leaveToBrowser(event)) {
+        event.preventBaseUIHandler();
+    } else {
+        event.preventDefault();
+    }
+}
+
 function useStillPage(isOpen: boolean): void {
     useEffect(() => {
         if (!isOpen) {
@@ -103,7 +127,6 @@ function MainItem({
     readonly item: NavigationItem;
     readonly visit: ShopVisit | null;
 }) {
-    const hasScripts = useHasScripts();
     const title = unbroken(item.title);
     if (item.links.length === 0) {
         return (
@@ -122,19 +145,8 @@ function MainItem({
         <NavigationMenuItem value={item.id}>
             <NavigationMenuTrigger
                 nativeButton={false}
-                onClick={(event) => {
-                    if (leaveToBrowser(event)) {
-                        event.preventBaseUIHandler();
-                    } else {
-                        event.preventDefault();
-                    }
-                }}
-                render={
-                    <a
-                        {...linkTarget(item)}
-                        {...(hasScripts ? {} : PLAIN_LINK)}
-                    />
-                }
+                onClick={openHere}
+                render={<OpeningLink {...linkTarget(item)} />}
             >
                 {title}
             </NavigationMenuTrigger>
@@ -179,7 +191,11 @@ function SearchPlace({ children }: { readonly children: ReactNode }) {
 function SearchButton({ search }: { readonly search: ReactNode }) {
     if (!search) {
         return (
-            <Link aria-label="Zoeken" className={ROUND_BUTTON} href="/?s=">
+            <Link
+                aria-label="Zoeken"
+                className={ROUND_BUTTON}
+                href={SEARCH_PAGE}
+            >
                 <Icon name={IconName.Search} />
             </Link>
         );
@@ -192,6 +208,9 @@ function SearchButton({ search }: { readonly search: ReactNode }) {
                     aria-label="Zoeken"
                     className={cn(ROUND_BUTTON, 'group/search')}
                     hasArrow={false}
+                    nativeButton={false}
+                    onClick={openHere}
+                    render={<OpeningLink href={SEARCH_PAGE} />}
                 >
                     <span className="group-aria-expanded/search:hidden">
                         <Icon name={IconName.Search} />

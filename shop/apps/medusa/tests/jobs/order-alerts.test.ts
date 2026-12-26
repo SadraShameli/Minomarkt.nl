@@ -20,6 +20,7 @@ import { SYSTEM_MODULE } from '../../src/modules/system/index.ts';
 import type { AlertInput } from '../../src/workflows/messages/raise-alert.ts';
 
 const calls = vi.hoisted(() => ({
+    collect: vi.fn<() => number>(),
     handleSaved: vi.fn(),
     raise: vi.fn<(options: { input: AlertInput }) => Promise<void>>(),
     readLeftOpen: vi.fn(),
@@ -32,6 +33,10 @@ vi.mock('../../src/lib/jobs/run-job.ts', () => ({
 vi.mock('../../src/telegram/updates.ts', () => ({
     handleSaved: calls.handleSaved,
     readLeftOpen: calls.readLeftOpen,
+}));
+vi.mock('../../src/workflows/staff-orders/read/order-money.ts', () => ({
+    moneyForStaff: () => ({ toCollectCents: calls.collect() }),
+    readMoneyRows: async () => () => ({}),
 }));
 vi.mock('../../src/workflows/telegram/repair-cards.ts', () => ({
     repairCards: () => ({ run: calls.repair }),
@@ -130,6 +135,7 @@ beforeEach(() => {
         const key = parts.filter((part) => part !== undefined).join(':');
         keys.push(`${key}:dashboard`);
     });
+    calls.collect.mockReturnValue(0);
     calls.readLeftOpen.mockResolvedValue([]);
     calls.repair.mockResolvedValue({ result: { failed: 0, orders: 0 } });
     keys = [];
@@ -211,6 +217,14 @@ describe('an order past its time', () => {
             expect(await turnAt(addMinutes(end, 4))).toEqual([]);
         },
     );
+
+    it('says what is still to be collected', async () => {
+        state = OrderState.Ready;
+        calls.collect.mockReturnValue(1370);
+        expect(await turnAt(addMinutes(end, 2))).toMatchObject([
+            { values: { toCollectCents: 1370 } },
+        ]);
+    });
 
     it('is told again after a delay', async () => {
         await turnAt(addMinutes(end, 2));

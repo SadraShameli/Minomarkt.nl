@@ -193,9 +193,18 @@ describe('a full rebuild', () => {
         ).resolves.toHaveLength(3);
     });
 
-    it('stops when the site gives no answer', async () => {
+    it('stops when the site gives no answer, so no page is lost', async () => {
+        hold([makePage('1')]);
         readPageDocuments.mockRejectedValue(new Error('No answer'));
         await expect(fill(SearchList.Site)).rejects.toThrow('No answer');
+    });
+
+    it('starts with the dishes when the site is not up yet', async () => {
+        readPageDocuments.mockRejectedValue(new Error('No answer'));
+        await expect(
+            fill(SearchList.Site).then(sentIds),
+        ).resolves.toEqual(['dish_a', 'dish_b', 'pack_c']);
+        expect(error).toHaveBeenCalledTimes(1);
     });
 
     it('stops when the list in use cannot be asked', async () => {
