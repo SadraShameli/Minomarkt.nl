@@ -15,6 +15,8 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { JobOutcome, runJobOnce } from '../../lib/jobs/run-job.ts';
 import { withRedis } from '../../lib/redis.ts';
+import { DOCUMENTS_MODULE } from '../../modules/documents/index.ts';
+import type { DocumentsService } from '../../modules/documents/service.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
 import { forgetSettings } from '../../modules/system/settings/read.ts';
@@ -66,12 +68,15 @@ const stopJobsStep = createStep(
     },
 );
 
-const skipOrderNumbersStep = createStep(
-    { maxRetries: 0, name: 'skip-order-numbers' },
+const skipNumbersStep = createStep(
+    { maxRetries: 0, name: 'skip-numbers' },
     async (_: AfterRestoreInput, { container }) => {
         await container
             .resolve(ContainerRegistrationKeys.PG_CONNECTION)
             .raw(SKIP_ORDER_NUMBERS, [NUMBERS_SKIPPED]);
+        await container
+            .resolve<DocumentsService>(DOCUMENTS_MODULE)
+            .skipNumbers(container, NUMBERS_SKIPPED);
         return new StepResponse(null);
     },
 );
@@ -134,7 +139,7 @@ export const afterRestore = createWorkflow(
     (input: WorkflowData<AfterRestoreInput>) => {
         emptyRedisStep();
         stopJobsStep(input);
-        skipOrderNumbersStep(input);
+        skipNumbersStep(input);
         const missing = findMissingPaymentsStep(input);
         bookPaymentsStep(input);
         tellStaffStep({ missing, restoredAt: input.restoredAt });
