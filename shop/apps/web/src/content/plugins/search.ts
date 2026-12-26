@@ -69,7 +69,10 @@ const removeWhatIsClosed: SkipSyncFunction = async ({
 
 export const search = searchPlugin({
     beforeSync: async ({ collectionSlug, originalDoc, req, searchDoc }) => {
-        if (isPublished(originalDoc) && !mayBeFound(originalDoc)) {
+        if (!isPublished(originalDoc)) {
+            return searchDoc;
+        }
+        if (!mayBeFound(originalDoc)) {
             throw new Error('A closed page never enters the search.');
         }
         const collection = Collection.parse(collectionSlug);

@@ -69,6 +69,7 @@ export const ADMIN_TEXTS = {
             'Je hebt wijzigingen die niet zijn opgeslagen. Sla ze op of gooi ze weg voordat je verdergaat.',
         unsavedChangesDuplicate:
             'Je hebt wijzigingen die niet zijn opgeslagen. Wil je toch een kopie maken?',
+        upcomingEvents: 'Al gepland',
     },
     'plugin-seo': { bestPractices: 'de uitleg van Google (in het Engels)' },
     upload: { bulkUpload: 'Meer bestanden tegelijk uploaden' },
@@ -84,6 +85,5 @@ export const ADMIN_TEXTS = {
             'Je haalt dit offline in {{locale}}. Weet je het zeker?',
         aboutToUnpublishSelection:
             'Je haalt alle gekozen {{label}} offline. Weet je het zeker?',
-        upcomingEvents: 'Al gepland',
     },
 } as const;
