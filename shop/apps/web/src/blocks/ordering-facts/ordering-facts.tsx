@@ -1,0 +1,52 @@
+import * as z from 'zod';
+
+import { unbroken } from '~/lib/unbroken';
+import { readSettings } from '~/server/shop';
+import { Words } from '~/views/parts/block-values';
+import { answerOrNull } from '~/views/parts/shop-answer';
+import type { BlockProps } from '~/views/types';
+
+import { orderingFacts } from './facts-from-settings';
+
+const Values = z.object({ title: Words });
+
+export async function OrderingFacts({ block }: BlockProps) {
+    const settings = answerOrNull(await readSettings());
+    if (settings === null) {
+        return null;
+    }
+    const { title } = Values.parse(block);
+
+    return (
+        <div className="@container">
+            <div className="rounded-xl bg-primary-50 p-space-24 lg:p-space-32">
+                {title && (
+                    <h2 className="mb-space-16 text-22 leading-[1.1] font-extrabold tracking-[-0.3px]">
+                        {unbroken(title)}
+                    </h2>
+                )}
+                <dl>
+                    {orderingFacts(settings).map(({ label, link, text }) => (
+                        <div
+                            className="grid grid-cols-[minmax(0,1fr)] gap-x-space-24 gap-y-1 border-b border-dark-100 py-space-12 last:border-b-0 @min-[520px]:grid-cols-[var(--spacing-size-160)_minmax(0,1fr)]"
+                            key={label}
+                        >
+                            <dt className="font-semibold">{label}</dt>
+                            <dd>
+                                {link ? (
+                                    <a href={link.url}>
+                                        <span className="link-line-always">
+                                            {link.title}
+                                        </span>
+                                    </a>
+                                ) : (
+                                    unbroken(text)
+                                )}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            </div>
+        </div>
+    );
+}

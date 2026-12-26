@@ -44,3 +44,4 @@ export {
 } from './page-types';
 export { isPrivateAddress, openPrivatePage } from './private-address';
 export { measureTypedWord } from './search-words';
+export { TagManager } from './tag-manager';

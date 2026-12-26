@@ -1,5 +1,5 @@
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
-import type { LinkKind } from '@minomarkt/shared/values/people';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import { parameterOf } from '../../modules/people/link-code.ts';
@@ -60,6 +60,45 @@ export const useOneTimeLink = createStep(
             await container
                 .resolve<PeopleService>(PEOPLE_MODULE)
                 .updateOneTimeLinks({ id, used_at: null });
+        }
+    },
+);
+
+export const ACCOUNT_LINK_KINDS: readonly AccountLinkKind[] = [
+    LinkKind.ClaimOrders,
+    LinkKind.EmailChange,
+    LinkKind.EmailUndo,
+    LinkKind.Privacy,
+    LinkKind.SetPassword,
+    LinkKind.SignIn,
+];
+
+export const endOpenLinks = createStep(
+    'end-open-links',
+    async (
+        input: {
+            readonly customerId: string;
+            readonly kinds: readonly AccountLinkKind[];
+            readonly since: string | null;
+        },
+        { container },
+    ) => {
+        const ended = await container
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .endLinks({
+                kinds: input.kinds,
+                since: input.since === null ? null : new Date(input.since),
+                subject: input.customerId,
+            });
+        return new StepResponse(undefined, ended);
+    },
+    async (ended, { container }) => {
+        if (ended) {
+            await container
+                .resolve<PeopleService>(PEOPLE_MODULE)
+                .updateOneTimeLinks(
+                    ended.map((id) => ({ id, used_at: null })),
+                );
         }
     },
 );

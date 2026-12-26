@@ -1,0 +1,222 @@
+import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { describe, expect, it } from 'vitest';
+
+import {
+    cardOf,
+    forgottenCard,
+    markOf,
+    messageOfCard,
+    orderScreen,
+    readMark,
+    writeMark,
+} from '../../src/telegram/card.ts';
+import { toText } from '../../src/telegram/screen-text.ts';
+import { assembleOrder } from '../../src/workflows/staff-orders/read/read-order.ts';
+import {
+    at,
+    inventBooking,
+    inventChange,
+    inventFacts,
+    inventRecord,
+    inventRefund,
+    inventTerm,
+    ORDER,
+} from '../workflows/staff-orders/invent-facts.ts';
+
+const BEFORE = at('16:30');
+const AFTER = at('18:00');
+const PERSONAL = /Anna|Voorbeeld|\+31|Zonder ui/;
+
+function orderIn(
+    state: OrderState,
+    changes: Parameters<typeof inventFacts>[0] = {},
+    endedAt: Date | null = null,
+): OrderForStaff {
+    return assembleOrder(
+        inventFacts({
+            notes: [
+                {
+                    created_at: at('10:00'),
+                    deleted_at: null,
+                    from_customer: true,
+                    id: 'ordnote_1',
+                    order_id: ORDER,
+                    person: null,
+                    text: 'Zonder ui',
+                    updated_at: at('10:00'),
+                    visible_to_customer: true,
+                } as never,
+            ],
+            record: inventRecord({ ended_at: endedAt, state }),
+            ...changes,
+        }),
+    );
+}
+
+function buttonsOf(state: OrderState, now = BEFORE): string[] {
+    const { rows = [] } = cardOf(orderIn(state), now);
+    return rows.flat().map((button) =>
+        'data' in button ? button.data : button.text,
+    );
+}
+
+describe('the card of an open order', () => {
+    it('shows what the kitchen needs', () => {
+        const text = toText(cardOf(orderIn(OrderState.Received), BEFORE));
+        expect(text).toMatch(/^📥 Bestelling #1042 · Ontvangen\n/);
+        for (const part of ['Afhalen op', 'Zonder ui', 'Anna Voorbeeld']) {
+            expect(text).toContain(part);
+        }
+        expect(text).not.toContain('Recente activiteit');
+    });
+
+    it('names the allergens above the dishes', () => {
+        const order = orderIn(OrderState.Received, {
+            allergensToAvoid: [inventTerm('Noten'), inventTerm('Melk')],
+        });
+        expect(toText(cardOf(order, BEFORE))).toContain(
+            'Bestelde gerechten\n⚠️ Vermijdt: noten, melk\n',
+        );
+    });
+
+    it('shows 25 dishes and how many more there are', () => {
+        const order = orderIn(OrderState.Received);
+        const [line] = order.lines;
+        if (!line) {
+            throw new Error('The invented order has no dish');
+        }
+        const lines = Array.from({ length: 27 }, () => line);
+        expect(toText(cardOf({ ...order, lines }, BEFORE))).toContain(
+            'Bekijk de overige 2 in het dashboard.',
+        );
+    });
+});
+
+describe('the buttons', () => {
+    const start = at('17:00').getTime() / 1000;
+
+    it.each([
+        [
+            OrderState.Received,
+            [
+                '2:a:os:1042.received.preparing:',
+                `2:a:od:1042.${start}:`,
+                '2:s:mo:1042:',
+            ],
+        ],
+        [
+            OrderState.Preparing,
+            [
+                '2:a:os:1042.preparing.ready:',
+                `2:a:od:1042.${start}:`,
+                '2:s:mo:1042:',
+            ],
+        ],
+        [
+            OrderState.Ready,
+            [
+                '2:a:os:1042.ready.picked_up:',
+                '2:a:os:1042.ready.not_picked_up:',
+                '2:s:mo:1042:',
+            ],
+        ],
+        [
+            OrderState.NotPickedUp,
+            ['2:a:os:1042.not_picked_up.picked_up:', '2:s:mo:1042:'],
+        ],
+        [OrderState.CancelRequested, ['2:a:ox:1042.again:', '2:s:mo:1042:']],
+        [OrderState.PickedUp, ['2:s:mo:1042:']],
+        [OrderState.WaitingForPayment, ['2:s:mo:1042:']],
+        [OrderState.PaymentExpired, ['2:s:mo:1042:']],
+        [OrderState.Cancelled, []],
+    ])('of %s follow the steps', (state, buttons) => {
+        expect(buttonsOf(state)).toEqual(buttons);
+    });
+
+    it('say from when "not picked up" works', () => {
+        const order = orderIn(OrderState.Ready);
+        const end = order.pickup?.end;
+        expect(toText(cardOf(order, BEFORE))).toContain(
+            `Niet opgehaald · na ${end}]`,
+        );
+        expect(toText(cardOf(order, AFTER))).toContain('Niet opgehaald]');
+    });
+
+    it('have no delay without a pickup time', () => {
+        const order = orderIn(OrderState.Received, { booking: null });
+        expect(toText(cardOf(order, BEFORE))).not.toContain('15 min later');
+        expect(toText(cardOf(order, BEFORE))).toContain(
+            'Geen afhaaltijd bekend',
+        );
+    });
+});
+
+describe('a finished order', () => {
+    it.each([
+        OrderState.PickedUp,
+        OrderState.Cancelled,
+        OrderState.NotPickedUp,
+    ])('%s shows no personal data', (state) => {
+        const order = orderIn(state, {}, at('18:00'));
+        for (const screen of [
+            cardOf(order, AFTER),
+            orderScreen(order, AFTER),
+            forgottenCard(order),
+        ]) {
+            expect(toText(screen)).not.toMatch(PERSONAL);
+        }
+    });
+
+    it('shows what was paid back', () => {
+        const order = orderIn(
+            OrderState.PickedUp,
+            { money: { refunds: [inventRefund()] } },
+            at('18:00'),
+        );
+        expect(toText(cardOf(order, AFTER))).toMatch(/5,45 terugbetaald/);
+    });
+});
+
+describe('the screen that a person opens', () => {
+    it('ends with the three newest lines of the history', () => {
+        const order = orderIn(OrderState.Ready, {
+            changes: [
+                inventChange(null, OrderState.Received, '10:02'),
+                inventChange(
+                    OrderState.Received,
+                    OrderState.Preparing,
+                    '15:00',
+                ),
+                inventChange(OrderState.Preparing, OrderState.Ready, '16:00'),
+            ],
+        });
+        const screen = orderScreen(order, BEFORE);
+        expect(screen.isPrivate).toBe(true);
+        const [, activity = ''] =
+            toText(screen).split('Recente activiteit\n');
+        expect(activity.split('\n\n')[0]?.split('\n')).toHaveLength(3);
+        expect(activity).toContain('Klaar voor afhalen');
+    });
+});
+
+describe('the mark of a card', () => {
+    const markAt = (now: Date, start = at('17:00')) => {
+        const order = orderIn(OrderState.Ready, {
+            booking: inventBooking({ starts_at: start }),
+        });
+        return markOf(order.state, messageOfCard(order, now));
+    };
+
+    it('changes with the text or a button, and only then', () => {
+        expect(markAt(BEFORE)).toEqual(markAt(at('16:31')));
+        expect(markAt(BEFORE)).not.toEqual(markAt(AFTER));
+        expect(markAt(BEFORE)).not.toEqual(markAt(BEFORE, at('16:45')));
+    });
+
+    it('is written and read', () => {
+        const mark = markAt(BEFORE);
+        expect(readMark(writeMark(mark))).toEqual(mark);
+        expect(readMark(null)).toBeNull();
+    });
+});

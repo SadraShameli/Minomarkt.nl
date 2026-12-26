@@ -34,6 +34,7 @@ import { cn } from '~/lib/utils';
 import { ChoiceGroups, firstControl, goToGroup } from './choice-group';
 import type { ChoiceState } from './choice-state';
 import {
+    type ChoiceOff,
     fillPackage,
     firstFaultyStep,
     goToStep,
@@ -143,8 +144,7 @@ export function PackageWindow({
     onDone,
     startAt,
 }: PackageWindowProps) {
-    const { addPackage, amountOf, changePackage, countOf } =
-        useOrderActions();
+    const { addPackage, changePackage, piecesPerDish } = useOrderActions();
     const { allergens, conflictsOf, mayOrder, reload } = useVisitor();
     const avoidedIds = allergens.map(({ id }) => id);
     const parts = partsOf(offered, dishes);
@@ -154,13 +154,13 @@ export function PackageWindow({
             : { lostGroupId: null, state: startPackage(parts, avoidedIds) },
     );
     const [kept, setKept] = useState(start.state);
-    const [offIds, setOffIds] = useState<readonly Id[]>([]);
+    const [off, setOff] = useState<readonly ChoiceOff[]>([]);
     const [isBackward, setIsBackward] = useState(false);
     const [pieces, setPieces] = useState(change?.pieces ?? LEAST_PIECES);
     const [isSending, setIsSending] = useState(false);
     const isWaiting = useRef(false);
     const form = useRef<HTMLFormElement>(null);
-    const state = settlePackage(kept, offIds, avoidedIds);
+    const state = settlePackage(kept, off, avoidedIds);
     const { current, steps } = state;
     const step = steps[current];
     const isLast = current >= steps.length - 1;
@@ -217,11 +217,12 @@ export function PackageWindow({
         }
         if (problem.code === ProblemCode.ChoiceOff) {
             const { choice, dish, group } = problem.values;
-            setOffIds((before) => [...before, choice.id]);
+            const refused = { choiceId: choice.id, dishId: dish.id };
+            setOff((before) => [...before, refused]);
             show(
                 losePackageChoice(
                     state,
-                    { choiceId: choice.id, dishId: dish.id, groupId: group.id },
+                    { ...refused, groupId: group.id },
                     avoidedIds,
                 ),
                 group.id,
@@ -296,10 +297,9 @@ export function PackageWindow({
     const most =
         change?.maximumPieces ??
         mostPackages(parts, {
-            inCart: countOf(),
             maxItems,
             maxPerDish,
-            ofDish: amountOf,
+            piecesPerDish: piecesPerDish(),
         });
     const orderText = isLast ? 'Bestellen' : 'Volgende';
     const submitText = change ? 'Opslaan' : orderText;

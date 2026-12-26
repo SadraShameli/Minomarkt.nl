@@ -13,14 +13,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T022
   - Done when: a copied database, a changed client and a missing permission are each refused with their own answer, and no token is in a log
   - Tests: `client.test.ts`, `connection.test.ts`: each refusal, an ended token, no answer, 401, 403, 429, 500
-- [ ] **P27-T002 Connecting**
+- [x] **P27-T002 Connecting**
   - Files: `apps/medusa/src/workflows/google/start-google-connection.ts`, `apps/medusa/src/workflows/google/finish-google-connection.ts`, `apps/medusa/src/api/admin/shop/google/connect/route.ts`, `apps/medusa/src/api/admin/shop/google/callback/route.ts`, `apps/medusa/src/api/rules/google.ts`
   - Does: `start-google-connection` and `finish-google-connection`: the five steps with state, PKCE, session and person, for the owner only, with the action log. Before going to Google it asks `mayLeave("google-sign-in")`, which the mode `test` allows
   - Lines: `FR-060`
   - Waits for: P02-T001 to T011; P03-T005, T007, T022; P27-T001
   - Done when: an answer works once, for 10 minutes, in the same session, and a permission that was left out is saved as missing
   - Tests: `google-connection.test.ts`: second use, other browser, other person, 11 minutes, changed client, no lasting token
-- [ ] **P27-T003 [P] The part of the settings page**
+- [x] **P27-T003 [P] The part of the settings page**
   - Files: `apps/medusa/src/admin/components/google/connection.tsx`, `apps/medusa/src/admin/i18n/google.ts`
   - Does: state per permission, the button, the return address to copy, and what to do when something is missing, in Dutch with Medusa's own components
   - Lines: `FR-060`
@@ -37,7 +37,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T022; P06-T017; P24-T002
   - Done when: a page that is not published, no block and two blocks each give their own answer
   - Tests: `route.test.ts` in the same folder
-- [ ] **P27-T005 [P] Prices and names for the menu**
+- [x] **P27-T005 [P] Prices and names for the menu**
   - Files: `apps/medusa/src/workflows/google/menu-price.ts`, `apps/medusa/src/workflows/google/menu-labels.ts`
   - Does: the text of a dish through `dish-text.ts` of P11-T002; the group that drives the price, options cheapest first, cheapest answer of the others, amounts in units and nanos, cutting names and texts
   - Lines: `Google menu`
@@ -61,7 +61,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group C: Merchant Center
 
-- [ ] **P27-T008 [P] A dish for Merchant Center**
+- [x] **P27-T008 [P] A dish for Merchant Center**
   - Files: `apps/medusa/src/workflows/google/build-product.ts`
   - Does: the table of fields, with the id `gla_<google_id>`. L004 is done and found no field filled in inside Google for WooCommerce. Return policy: sealed drinks 14 days, by `coolingOff`; fresh food no returns, the same as in the page data of P25
   - Lines: `Dishes to Merchant Center`; `FR-060`

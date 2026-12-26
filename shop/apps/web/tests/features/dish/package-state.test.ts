@@ -1,4 +1,4 @@
-import type { CartLine } from '@minomarkt/shared/shapes/cart';
+import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import type { LineChoice } from '@minomarkt/shared/shapes/choices';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
@@ -15,6 +15,7 @@ import {
     type PackageState,
     partsOf,
     pricePerPackage,
+    settlePackage,
     startPackage,
     withStepState,
 } from '~/features/dish/package-state';
@@ -83,14 +84,19 @@ function answer(groupId: string, choiceId: string): LineChoice {
     };
 }
 
-function orderedLine(dishId: string, choices: LineChoice[] = []): CartLine {
+function orderedLine(
+    itemId: string,
+    dishId: string,
+    choices: LineChoice[] = [],
+): CartPackage['lines'][number] {
     return {
         address: dishId,
         choices,
         depositCents: 0,
         dishId,
         googleId: dishId,
-        id: dishId,
+        id: itemId,
+        itemId,
         maximumPieces: 20,
         name: dishId,
         photo: null,
@@ -158,20 +164,24 @@ describe('the price and the most packages', () => {
 
     it('stays within the limits per dish and per order', () => {
         const room = {
-            inCart: 0,
             maxItems: 100,
             maxPerDish: 20,
-            ofDish: () => 0,
+            piecesPerDish: new Map<string, number>(),
         };
         expect(mostPackages(PARTS, room)).toBe(10);
         expect(mostPackages(PARTS, { ...room, maxItems: 12 })).toBe(2);
         expect(
             mostPackages(PARTS, {
                 ...room,
-                ofDish: (id) => (id === 'cola' ? 14 : 0),
+                piecesPerDish: new Map([['cola', 14]]),
             }),
         ).toBe(3);
-        expect(mostPackages(PARTS, { ...room, inCart: 100 })).toBe(1);
+        expect(
+            mostPackages(PARTS, {
+                ...room,
+                piecesPerDish: new Map([['salade', 100]]),
+            }),
+        ).toBe(1);
     });
 });
 
@@ -181,9 +191,9 @@ describe('changing a package', () => {
             PARTS,
             {
                 lines: [
-                    orderedLine('kapsalon', [answer('sauce', 'garlic')]),
-                    orderedLine('pizza', [answer('size', 'gone')]),
-                    orderedLine('cola'),
+                    orderedLine('first', 'kapsalon', [answer('sauce', 'garlic')]),
+                    orderedLine('second', 'pizza', [answer('size', 'gone')]),
+                    orderedLine('third', 'cola'),
                 ],
             },
             [],
@@ -205,5 +215,32 @@ describe('changing a package', () => {
         expect(lost.current).toBe(0);
         expect(chosenAt(lost, 0)).toEqual([]);
         expect(firstFaultyStep(lost, 2, [])?.groupId).toBe('sauce');
+    });
+
+    it('keeps the same choice of another dish, where it is not off', () => {
+        const dishes = [
+            sampleDish('kapsalon', { choiceGroups: [SAUCE] }),
+            sampleDish('wrap', { choiceGroups: [SAUCE] }),
+        ];
+        const items = dishes.map(({ id }, position) => ({
+            dishId: id,
+            id,
+            pieces: 1,
+            position,
+        }));
+        const start = startPackage(partsOf({ items }, dishes), []);
+        const chosen = choose(choose(start, 0, 'garlic'), 1, 'garlic');
+        const off = { choiceId: 'garlic', dishId: 'wrap' };
+        const lost = settlePackage(
+            losePackageChoice(chosen, { ...off, groupId: 'sauce' }, []),
+            [off],
+            [],
+        );
+        expect(chosenAt(lost, 0)).toEqual(['garlic']);
+        expect(chosenAt(lost, 1)).toEqual([]);
+        expect(lost.current).toBe(1);
+        expect(
+            firstFaultyStep(choose(lost, 1, 'samba'), 2, []),
+        ).toBeNull();
     });
 });

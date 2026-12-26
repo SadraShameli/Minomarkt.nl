@@ -102,13 +102,15 @@ Going back means: all four programs get the previous commit, also those that wer
 
 `applications.ts` holds the list of paths for the staff address, and `make-applications.ts` gives it to Dokploy's own proxy: `/app`, `/admin`, `/auth/user`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa` and `/auth/verification`, each with what is below it. Everything else gets 404 there, before Medusa sees it. The list is the one of [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md); a test compares the two. Our own middleware stays behind it, but cannot stop `/static`, which Medusa serves earlier.
 
+**Headers that are only for inside.** When the site passes a machine address on to Medusa, Next.js puts Medusa's inside address in the answer, in `x-middleware-rewrite`. `make-applications.ts` writes a rule in a Traefik file of its own (`dynamic/shop-<place>-headers.yml`, through Dokploy's `settings.updateTraefikFile`) and names it at both domains of the site, so the server in front removes that header. The key of Dokploy needs the permission for Traefik files.
+
 ## Watching
 
 Two checks look from the second server, so they also work when the shop's server is gone. The alert goes through an own Telegram bot and by mail, not through the shop.
 
 | Check | Every | Sees |
 | --- | --- | --- |
-| `GET /api/shop-check` with a key in the header | 60 seconds, alert after 2 misses | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk |
+| `GET /api/shop-check` with a key in the header | 60 seconds, alert after 2 misses | Database, Redis, menu, one price calculation, Mollie's list of payment methods (kept for 60 seconds), orders not told to staff for 2 minutes, whether the worker runs its jobs, messages that keep failing, waiting and uncertain prints, failed jobs, age of the copies, disk (80% full), memory of every program (90% of its limit). Dokploy 0.32.0 sends no alert for the last two |
 | One push monitor per job | The job's own time plus one hour; 5 minutes for jobs that run every few minutes | P04's `defineJob` reports every good turn; silence gives the alert |
 | `check-shop.ts` in a browser | 2 minutes, alert after 2 misses | Menu, a dish in the cart, checkout with its form and times. Stops before ordering |
 | Certificates and the staff address | 1 hour, 60 seconds | Expiry, dashboard opens |
@@ -120,7 +122,7 @@ Two checks look from the second server, so they also work when the shop's server
 
 ## Error reports
 
-`packages/observing` holds one list of what may leave: kind of error, place in the code, commit, program, address without its search part and with names and numbers replaced. Everything else goes, also cookies, bodies, headers, internet addresses and parts of database questions. Texts are searched for email addresses, phone numbers and private links. The settings are group `errors`, with the fields of [P28](../028-settings/plan.md). This part's subscriber on `shop.settings.changed` puts new values in Redis, where every program reads them, so they count at once; a new address of Sentry counts after a restart. When that event got lost, or Redis was emptied, the job `backup-check` writes the group again within 5 minutes. When the owner switches `sendPersonalData` on, only the account number and email address are added. Session replay stays possible as today, hides all text and input, and runs only after a yes to statistics.
+`packages/observing` holds one list of what may leave: kind of error, place in the code, commit, program, address without its search part and with names and numbers replaced. Everything else goes, also cookies, bodies, headers, internet addresses and parts of database questions. Texts are searched for email addresses, phone numbers and private links. The settings are group `errors`, with the fields of [P28](../028-settings/plan.md). This part's subscriber on `shop.settings.changed` puts new values in Redis, where every program reads them, so they count at once; a new address of Sentry counts after a restart. When that event got lost, or Redis was emptied, the job `backup-check` writes the group again within 5 minutes. When the owner switches `sendPersonalData` on, only the account number and email address are added. **Log lines.** `startReports` also cleans what every program writes to its own log: of each address the part after `?` or `#` and a name with password go, the rest stays readable. That counts for the lines of Next.js and Medusa themselves too, such as the one of Next.js with the whole address when Medusa is away. Session replay stays possible as today, hides all text and input, and runs only after a yes to statistics.
 
 ## Clean-up
 
@@ -130,6 +132,7 @@ One job at 04:00, one step per kind, at most 500 records at a time. Each step us
 | --- | --- | --- |
 | The rows of "How long data stays" in data-model.md | As there | As there |
 | `message` and Medusa's notifications | 90 days | Receiver and content go; the key stays, so nothing is sent twice |
+| `job_run`, also the rows `mail-events` with the numbers of Lettermint's reports | 90 days | Deleted |
 | Used or expired links, confirmations, sessions of Telegram, `telegram_update` | 7 days | Deleted, except `newsletter` links, which stay as long as their signup |
 | Carts | `ordering.cartDays`, with an account `ordering.cartDaysAccount` | Deleted, unless it became an order |
 | Newsletter signups that were never confirmed | 30 days | Deleted |

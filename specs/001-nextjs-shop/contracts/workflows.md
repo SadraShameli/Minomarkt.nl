@@ -35,6 +35,7 @@ Every workflow is in one table of this file, with the part that makes it. The na
 | `request:<id>`, `request-sender:<form>:<key>`, `newsletter:<email_key>` | Form requests and the newsletter |
 | `card:<order>:<chat>`, `telegram:<chat>:<user>` | One Telegram card; one person's messages after each other |
 | `catalogue` | Saving dishes, choices, terms and packages. One lock for all, because they share groups, terms and the hidden product "Keuzes" |
+| `entered-order:<key>` | One order that the owner enters, with the key of its confirmation |
 | `google-menu` | One menu to Google at a time |
 
 ## Cart
@@ -93,6 +94,17 @@ Input: cart, expected total, chosen time, way of paying, agreed changes, key fro
 
 After the workflow, `start-payment` runs when something must be paid online. Steps 6 to 8 do **not** use Medusa's hooks `beforePaymentAuthorization` and `orderCreated`: Medusa marks them internal and does not list them as usable. A crash between 5 and 6 is found by the job `repair-orders`, every minute. It looks only at orders older than 3 minutes without an own record, takes the cart's lock, looks again, and then does steps 6 to 8 through Medusa's link between order and cart. When the place, coupon or points were freed meanwhile it takes them again with `take-again`, over the limit if needed, with the alert `late_payment`. `expire-holds` never frees a row whose cart has such a link. Steps 6 to 8 accept rows that already exist, so the job and a slow `place-order` never undo each other.
 
+`place-order` runs in parts, because Medusa's active engine cannot put one condition inside another. All four are only started by the workflow named here; no route starts them.
+
+| Workflow | Started by | Does | Made by |
+| --- | --- | --- | --- |
+| `order-cart` | `place-order`, for a cart without an order | Steps 2 to 8. Before step 5 it keeps amounts, origin and measuring in the cart's `metadata.placing`, so a repair calculates nothing again | P02 |
+| `finish-order` | `order-cart`, `repair-order` | Steps 6 to 8, and empties the notes of cart and order | P02 |
+| `receive-order` | `finish-order` | Step 7 and 8 for an order that is received at once | P02 |
+| `repair-order` | Job `repair-orders` | The cart's lock, then `finish-order`, over the limit when needed | P02 |
+
+`place-order` gets everything except the card token, which goes only to `start-payment`. It answers `PlacedOrder` with `mustStartPayment`: only then `start-payment` follows. A late payment skips a coupon whose rule was deleted.
+
 ### Payment workflows
 
 | Workflow | Started by | Locks | Does | Made by |
@@ -145,8 +157,8 @@ A payment that goes back by itself (M3) takes the same way with its own key, out
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
 | `change-order` | Owner. Only in `waiting_for_payment`, `received` and `preparing`; after "ready" a refund is the way | M13, in this order: preview; close the open payment, for a cash order with `close-cash-payment`; Medusa's order edit with the new lines; stock of choices; our discounts, written last **before** the confirm, because the confirm calculates the amount; Medusa's `confirmOrderEditRequestWorkflow`, which by itself updates or makes the payment collection (we never make a second one); **then we cancel a collection for which nothing is open any more, in whole cents**: Medusa leaves the old one when a cash order becomes zero or a difference turns negative, and can make one for a rest below a cent; a cash order gets no new cash payment, `record-cash` takes the new amount at pickup; a `change` row; then, after the workflow is finished, `start-payment` for more or `sendRefund` with the purpose `difference` for less | P02 |
-| `enter-order` | Owner | Makes a cart for the customer and starts `place-order` with the owner as person and the channel `dashboard`. So there is one way to an order, with the same place, coupon, points and amounts. Medusa's draft orders are not used | P02 |
-| `change-contact` | Owner | Name, phone, email | P02 |
+| `enter-order` | Owner | Makes a cart for the customer and starts `place-order` with the owner as person and the channel `dashboard`. So there is one way to an order, with the same place, coupon, points and amounts. Medusa's draft orders are not used. `enterOrder` is a function with separate runs: the same key finds its cart again, and a refusal removes the cart. `previewEnteredOrder` gives the amounts and holds nothing. `queue-payment-link` sends the link | P02 |
+| `change-contact` | Owner | Name, phone, email. Not on a cancelled order. The keys on `order_record` follow | P02 |
 
 ## Order steps
 
@@ -204,6 +216,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `ask-email-change`, `confirm-email-change`, `undo-email-change` | Customer | New address, its confirmation, "this was not me" | P14 |
 | `save-details`, `save-messages`, `save-pickup-time` | Customer | Details and preferences | P14 |
 | `claim-orders` | Customer; the owner for one named order of a guest (`customer.claim`), with confirmation and the points shown first | Guest orders with the confirmed address, and their points. Not confirmed yet: sends the link first. An order of another account is refused | P14 |
+| `ask-claim-link` | `claim-orders` of the customer, when the address is not confirmed yet | The link of the kind `claim_orders` and its mail `email_confirm`. Using it at `/account/link/use` notes the address as confirmed, signs in, and then adds the orders | P14 |
 | `make-account-from-order` | Event `shop.order.received`, when the order has "wants an account" | A guest order whose customer asked for an account gets one, with the mail `sign_in_link_checkout`. An address that has an account already only marks the order for claiming | P14 |
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |
@@ -226,7 +239,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | --- | --- | --- | --- |
 | `take-request`, `handle-request` | Site, owner | Form requests | P22 |
 | `signup`, `send-signup`, `confirm-signup` | Site, job, link in the mail | A newsletter signup until it is on the list | P22 |
-| `set-newsletter` | Account (P14) | On or off for a customer. Answers `on`, `invited`, `busy` or `failed` | P22 |
+| `set-newsletter` | Account (P14) | On or off for a customer. On answers `on`, `invited`, `busy` or `failed`, and leaves no signup waiting after the last two; off answers `null` | P22 |
 | `opt-out` | Brevo's message | Cancels signups, switches the account off, writes `message_refusal` | P22 |
 | `update-contact`, `forget-contact` | `shop.order.picked_up` with consent; `erase-person` | The contact at Brevo | P22 |
 | `prepare-template` | Command | The confirmation mail in Brevo | P22 |
@@ -235,7 +248,8 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 
 | Workflow | Started by | Does | Made by |
 | --- | --- | --- | --- |
-| `send-message` | `shop.message.queued`, job `messages`, "try again" | Sends one row of `message` | P04 |
+| `send-message` | `shop.message.queued`, job `messages` | Sends one row of `message` | P04 |
+| `retry-message` | Owner, page "Status" | Sends a failed message again and writes the log | P04 |
 | `block-address`, `release-address` | Lettermint's report, owner | `blocked_address`, also at Lettermint | P04 |
 | `forget-receiver` | `erase-person`, `clean-up` | Empties receiver and values in `message` and Medusa's notification | P04 |
 | `announce` | Every event the dashboard shows | Passes the kind of change and ids to the open dashboards | P04 |
@@ -274,7 +288,7 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `make-report`, `make-tax-report` | Staff, owner | A file of a report; a large one and the order export go to `report_file` in the background | P19 |
 | `send-report` | Jobs of 09:00 and 21:00 | A report to the chats, once per day | P19 |
 | `send-order-event`, `send-algolia-order` | Events of an order, job `outside-copies` | `order_placed` and `purchase` to Google; the order to Algolia | P26 |
-| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself | P27 |
+| `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself. The return starts `finish-google-connection` through `finishConnection`, which also logs an attempt that was refused, cancelled or failed | P27 |
 | `sync-google-menu` | Job, command | The menu on the business profile | P27 |
 | `send-product`, `remove-product` | `shop.dish.changed`, jobs | A dish in Merchant Center | P27 |
 

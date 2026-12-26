@@ -129,7 +129,7 @@ async function readStockQuestions(
     return questions.filter((question) => question.pieces > 0);
 }
 
-async function readPointsChange(
+export async function readPointsChange(
     scope: MedusaContainer,
     orderId: string,
     orderCents: number,

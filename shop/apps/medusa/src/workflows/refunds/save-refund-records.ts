@@ -1,7 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { generateEntityId } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
-import { refundAmounts, type RefundPart } from '@minomarkt/money';
+import {
+    type OrderedLine,
+    refundAmounts,
+    type RefundPart,
+} from '@minomarkt/money';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
@@ -35,6 +39,7 @@ import {
     restoreLines,
     saveRefundedShares,
     type SharedColumns,
+    sharesOf,
 } from './refund-shares.ts';
 
 const REFUND_ID = 'refrec';
@@ -91,26 +96,65 @@ export function divideRefund(
     }
 }
 
-async function refuseSecondRetry(
+export function stillOwedOf(
+    old: RefundRow,
+    refunds: readonly RefundRow[],
+    lines: readonly OrderedLine[],
+    owedDifferenceCents: number,
+): number {
+    if (old.purpose === RefundPurpose.Difference) {
+        return Math.min(old.amount_cents, owedDifferenceCents);
+    }
+    const paidBackSince = refunds
+        .filter(
+            ({ purpose, requested_at: at, state }) =>
+                purpose === RefundPurpose.Difference &&
+                state !== RefundState.Failed &&
+                old.failed_at !== null &&
+                new Date(at) >= new Date(old.failed_at),
+        )
+        .reduce((sum, { amount_cents: cents }) => sum + cents, 0);
+    const leftOnLines = sharesOf(old).reduce((sum, share) => {
+        const line = lines.find(
+            ({ lineId, part }) =>
+                lineId === share.lineId && part === share.part,
+        );
+        const left = line ? line.netCents - line.refunded.netCents : 0;
+        return sum + Math.min(share.netCents, left);
+    }, 0);
+    return Math.max(
+        0,
+        Math.min(
+            leftOnLines,
+            old.amount_cents - paidBackSince - owedDifferenceCents,
+        ),
+    );
+}
+
+async function checkRetry(
     scope: MedusaContainer,
     { orderId, retryOf }: SendRefundInput,
+    amountCents: number,
+    lines: readonly OrderedLine[],
+    { owedDifferenceCents }: OrderMoney,
 ): Promise<void> {
     if (retryOf === undefined) {
         return;
     }
-    const [old, ...tries] = await scope
+    const refunds = await scope
         .resolve<PaymentsService>(PAYMENTS_MODULE)
         .listRefundRecords(
-            {
-                order_id: orderId,
-                $or: [{ id: retryOf }, { retry_of: retryOf }],
-            },
+            { order_id: orderId },
             { order: { requested_at: 'ASC' } },
         );
-    if (!old || old.id !== retryOf) {
-        throwProblem(ProblemCode.NotFound, {});
+    const old = refunds.find(({ id }) => id === retryOf);
+    if (!old) {
+        return throwProblem(ProblemCode.NotFound, {});
     }
-    const isTried = tries.some(({ state }) => state !== RefundState.Failed);
+    const isTried = refunds.some(
+        ({ retry_of: tried, state }) =>
+            tried === retryOf && state !== RefundState.Failed,
+    );
     if (old.state !== RefundState.Failed || isTried) {
         const last = await readLastChange(
             scope.resolve<OrdersService>(ORDERS_MODULE),
@@ -121,12 +165,22 @@ async function refuseSecondRetry(
             await readStateOfNow(scope, last?.to_state ?? null, last),
         );
     }
+    const maximumCents = stillOwedOf(
+        old,
+        refunds,
+        lines,
+        owedDifferenceCents,
+    );
+    if (amountCents > maximumCents) {
+        throwProblem(ProblemCode.RefundTooMuch, { maximumCents });
+    }
 }
 
 function recordOf(
     input: RefundToSave,
     { amountCents, lines, paymentId, purpose }: RefundPart,
     money: OrderMoney,
+    requestedAt: Date,
 ) {
     const id = generateEntityId(undefined, REFUND_ID);
     const givenAt =
@@ -160,8 +214,17 @@ function recordOf(
         lines: lines as unknown as Record<string, unknown>,
         reason: input.reason || null,
         person: input.person?.id ?? null,
-        requested_at: new Date(),
+        requested_at: requestedAt,
     };
+}
+
+export function recordsOf(
+    input: RefundToSave,
+    parts: readonly RefundPart[],
+    money: OrderMoney,
+) {
+    const requestedAt = new Date();
+    return parts.map((part) => recordOf(input, part, money, requestedAt));
 }
 
 async function removeRecords(
@@ -177,13 +240,17 @@ async function removeRecords(
 export const saveRefundRecords = createStep(
     'save-refund-records',
     async (input: RefundToSave, { container }) => {
-        await refuseSecondRetry(container, input);
         const [money, lines] = await Promise.all([
             readOrderMoney(container, input.orderId),
             readLines(container, input.orderId),
         ]);
-        const { parts } = divideRefund(targetOf(input), money, lines);
-        const records = parts.map((part) => recordOf(input, part, money));
+        const { amountCents, parts } = divideRefund(
+            targetOf(input),
+            money,
+            lines,
+        );
+        await checkRetry(container, input, amountCents, lines, money);
+        const records = recordsOf(input, parts, money);
         const refundIds = records.map(({ id }) => id);
         await container
             .resolve<PaymentsService>(PAYMENTS_MODULE)

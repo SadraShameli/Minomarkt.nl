@@ -12,19 +12,19 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-058, FR-059, SC-008
   - Waits for: P06-T015
   - Done when: every row of the fixed table, every machine address of machine-addresses.md and scenarios 1 to 3, 5, 6 and 8 have a test. The function reads nothing by itself
-- [ ] **P25-T002** Make the address book, with its unit tests.
+- [x] **P25-T002** Make the address book, with its unit tests.
   - Files: `W/features/addresses/address-book.ts`, `W/features/addresses/address-book.test.ts`, `W/app/internal/addresses/route.ts`
   - Holds: all kinds of pages through `shop.ts` and `content.ts`; again every 10 seconds, at once for an unknown address, at most once a second; the old list when it fails
   - Lines: FR-058, SC-008
   - Waits for: P25-T001, P06-T017
   - Done when: the tests cover a new page, a page that went away, no answer, and a start without a list
-- [ ] **P25-T003** Give the proxy its one function, with unit tests.
+- [x] **P25-T003** Give the proxy its one function, with unit tests.
   - Files: `W/features/addresses/answer-for.ts`, `W/features/addresses/answer-for.test.ts`
   - Holds: `answerFor(request)`; 308 and 404 before the page starts; files, Payload, internal and machine addresses untouched; any fault lets the request through
   - Lines: FR-058, SC-008
   - Waits for: P25-T002
   - Done when: the lead can call it in `proxy.ts` with one line, and the tests show that a `POST` to a machine address is never redirected
-- [ ] **P25-T004** [P] Make redirects after a rename in Payload, with unit tests.
+- [x] **P25-T004** [P] Make redirects after a rename in Payload, with unit tests.
   - Files: `W/content/plugins/moved-addresses.ts`, `W/content/plugins/moved-addresses.test.ts`
   - Holds: hooks on pages, articles and topics; making, switching off, no double ones; refusing a circle or a redirect from a live page
   - Lines: FR-058, FR-059
@@ -41,7 +41,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-058
   - Waits for: P06-T006
   - Done when: the tests find a photo by its full name, a small copy, an AVIF copy, and give 404 for a name that is not there
-- [ ] **P25-T007** [P] Remember unknown addresses, with unit tests.
+- [x] **P25-T007** [P] Remember unknown addresses, with unit tests.
   - Files: `W/features/addresses/unknown.ts`, `W/features/addresses/unknown.test.ts`
   - Holds: the limits of the plan; never what stands after `?`; after the answer has gone out
   - Lines: FR-058
@@ -56,7 +56,7 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
   - Lines: FR-059
   - Waits for: P06-T017
   - Done when: each row has a test, also 60 and 160 signs exactly, a dish without text, and signs such as `&`
-- [ ] **P25-T009** Write the metadata per type of page, with unit tests.
+- [x] **P25-T009** Write the metadata per type of page, with unit tests.
   - Files: `W/features/findability/metadata.ts`, `W/features/findability/metadata.test.ts`, `W/features/findability/social-photo.ts`
   - Holds: canonical, robots, social media, icons, the link to the feed; one function per type that the pages of P11, P13, P14, P15 and P23 call
   - Lines: FR-059
@@ -92,18 +92,18 @@ Paths start in `shop/`. In this file `W` stands for `apps/web/src`. Nobody runs 
 
 ## Files for programs
 
-- [ ] **P25-T014** [P] Make sitemap and robots file, with unit tests.
+- [x] **P25-T014** [P] Make sitemap and robots file, with unit tests.
   - Files: `W/app/sitemap.ts`, `W/app/robots.ts`, `W/app/sitemap.test.ts`
   - Lines: FR-059, SC-008
   - Waits for: P25-T009
   - Done when: scenario 16 has a test per kind, and outside the mode `live` everything is closed
-- [ ] **P25-T015** [P] Make the news feed, with unit tests.
+- [x] **P25-T015** [P] Make the news feed, with unit tests.
   - Files: `W/app/feed/route.ts`, `W/app/feed/feed.test.ts`
   - Holds: RSS 2.0 through the package `feed`, with the fields of scenario 19, the shop as author, its own address inside, `application/rss+xml`, the last 50 articles
   - Lines: News feed (RSS) of the articles, FR-059
   - Waits for: P25-T008
   - Done when: the tests cover an article without a photo, signs that XML does not allow, and no articles at all
-- [ ] **P25-T016** [P] Make the text for AI services, with unit tests.
+- [x] **P25-T016** [P] Make the text for AI services, with unit tests.
   - Files: `W/app/llms.txt/route.ts`, `W/app/llms.txt/llms.test.ts`
   - Holds: name, summary, practical facts, menu, categories, at most 50 articles, in the order of today; `noindex`
   - Lines: FR-059

@@ -1,6 +1,9 @@
+import type { Category } from '@minomarkt/shared/shapes/catalogue';
 import type { BreadcrumbList } from 'schema-dts';
 
+import { LinkKind } from '~/content/fields/link';
 import { isPrivateAddress } from '~/features/measuring';
+import { addressOf } from '~/server/content-address';
 
 export interface Crumb {
     readonly address: string;
@@ -68,6 +71,31 @@ export interface Breadcrumb {
 }
 
 const HOME: Crumb = { address: '/', name: 'Home' };
+
+type PlacedCategory = Pick<Category, 'address' | 'id' | 'name' | 'parentId'>;
+
+export function categoriesAbove(
+    { id, parentId }: Pick<Category, 'id' | 'parentId'>,
+    categories: readonly PlacedCategory[],
+): readonly Crumb[] {
+    const above: Crumb[] = [];
+    const passed = new Set([id]);
+    let nextId = parentId;
+    while (nextId !== null && !passed.has(nextId)) {
+        passed.add(nextId);
+        const wantedId = nextId;
+        const parent = categories.find((one) => one.id === wantedId);
+        if (parent === undefined) {
+            break;
+        }
+        above.unshift({
+            address: addressOf(LinkKind.Category, parent.address),
+            name: parent.name,
+        });
+        nextId = parent.parentId;
+    }
+    return above;
+}
 
 function crumbsOf(page: BreadcrumbPage, orderPage: Crumb): readonly Crumb[] {
     switch (page.kind) {

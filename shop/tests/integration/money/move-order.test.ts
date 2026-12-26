@@ -160,7 +160,7 @@ describe('a delay', () => {
             expect.objectContaining({
                 code: ProblemCode.ChangedMeanwhile,
                 values: expect.objectContaining({
-                    at: moved.starts_at.toISOString(),
+                    start: moved.starts_at.toISOString(),
                 }),
             }),
         );

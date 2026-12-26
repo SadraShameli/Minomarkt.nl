@@ -96,14 +96,32 @@ test('without internet the old list stays, with a message', async ({
     const { choice, count, list } = partsOf(page);
     await context.setOffline(true);
     await choice('Tips').click();
-    await expect(count).toHaveText(
+    const message = page.getByText(
         'Er is geen internet. Probeer het zo nog eens.',
     );
+    await expect(message.first()).toBeVisible();
+    await expect(count).toHaveText(/^48.artikelen$/);
     await expect(choice('Alles')).toHaveAttribute('aria-current', 'true');
     await expect(list.getByText(/^Artikel 1 over/)).toBeVisible();
     await context.setOffline(false);
     await choice('Tips').click();
     await expect(count).toHaveText(/^10.artikelen$/);
+    await expect(message).toHaveCount(0);
+});
+
+test('a list that the shop cannot read keeps the old one', async ({
+    page,
+}) => {
+    const { choice, count } = partsOf(page);
+    await choice('Tips').click();
+    await expect(count).toHaveText(/^10.artikelen$/);
+    await choice('Kapot').click();
+    await expect(
+        page.getByText(/^De lijst kon niet worden geladen\./).first(),
+    ).toBeVisible();
+    await expect(count).toHaveText(/^10.artikelen$/);
+    await expect(choice('Tips')).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL(/\?soort=Tips$/);
 });
 
 test('a list that takes too long goes back, and still comes', async ({
@@ -119,7 +137,7 @@ test('a list that takes too long goes back, and still comes', async ({
         await route.continue();
     });
     await choice('Tips').click();
-    await expect(count).toHaveText(/^Dit duurt te lang\./, {
+    await expect(page.getByText(/^Dit duurt te lang\./).first()).toBeVisible({
         timeout: 25_000,
     });
     await expect(choice('Alles')).toHaveAttribute('aria-current', 'true');

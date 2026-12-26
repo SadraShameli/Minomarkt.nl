@@ -118,7 +118,7 @@ export function linesOfCopy(
 export async function readPackageForSale(
     scope: MedusaContainer,
     packageId: string,
-): Promise<PackageForSale> {
+): Promise<Package> {
     const items = await scope
         .resolve<PackagesService>(PACKAGES_MODULE)
         .listPackageItems({ package_id: packageId });

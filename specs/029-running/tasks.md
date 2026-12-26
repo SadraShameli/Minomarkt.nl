@@ -72,13 +72,13 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-071, FR-084
   - Waits for: P01-T003, P03-T022
   - Done when: an invented name, phone number, email address, private link, cookie and internet address are each caught by a test
-- [ ] **P29-T011** [P] Send the errors of all programs.
+- [x] **P29-T011** [P] Send the errors of all programs.
   - Files: `apps/medusa/instrument.ts`, `apps/render/instrument.ts`, `apps/web/src/instrumentation.ts`, `apps/web/src/instrumentation-client.ts`, `apps/web/src/app/global-error.tsx`, `apps/medusa/src/subscribers/errors/settings-changed.ts`
   - Holds: the subscriber on `shop.settings.changed` that puts new values of the group `errors` in Redis; `--preload` for Medusa, worker and render; the site through Sentry's own Next.js package; replay with everything hidden and only after a yes; the general sentence for customers with the "try again" button
   - Lines: FR-084, FR-072
   - Waits for: P29-T010, P01-T005, P01-T006, P01-T007
   - Done when: without a key nothing is sent and nothing breaks, and in the modes `local` and `test` nothing leaves
-- [ ] **P29-T012** [P] Write the check of the shop.
+- [x] **P29-T012** [P] Write the check of the shop.
   - Files: `apps/medusa/src/workflows/running/read-shop-state.ts`, `apps/medusa/src/workflows/running/read-shop-state.test.ts`, `apps/medusa/src/api/internal/check/route.ts`, `apps/medusa/src/api/rules/running.ts`, `apps/web/src/app/api/shop-check/route.ts`
   - Holds: every part of the plan's table; one time limit of 5 seconds per part, so one slow service does not hide the rest; failed jobs from `job_run`; the note of the job `worker-state` in Redis; a wrong key gives 404
   - Lines: FR-084, Measuring slow pages: waiting prints and failed jobs
@@ -138,6 +138,9 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-071, Clean-up of old measurements, and of the search log after 90 days
   - Waits for: P29-T018, P29-T019, P04-T010, P06-T022, P17-T015, P18-T006
   - Done when: every table with personal data in data-model.md is in one step, or is named with the reason why it stays
+  - Joined: orders, carts, guests, loose addresses, `forgetReceiver`, `clearOldContent`, the site's `POST /internal/clean-up`, requests, signups, stock alerts, privacy requests, links, confirmations, Telegram's sessions and messages, measuring, Mollie's messages, errors of copies, search words, report files, turns of jobs and the action log
+  - Still to join in `elsewhere.ts` and in the list of `index.ts`: `forget-card` in `workflows/telegram/forget-card.ts` for orders that ended 90 days ago (P17-T015)
+  - Stays, with the reason: `message_refusal` and `blocked_address` hold a keyed hash and must keep working; `review` until the customer asks; `points_entry`, `customer_profile` and `saved_dish` as long as the account; `coupon_rule` as long as the coupon; `staff_member` and `staff_account`, so the log keeps the name; `telegram_chat` as long as the chat is used
 - [x] **P29-T021** [P] Write the list of services and the two legal texts.
   - Files: `infra/legal/{services.ts,privacybeleid.html,cookiebeleid.html}`
   - Holds: the privacy text and the cookie text, both in "je". The cookie notice and the cookie list are P26's. From the current texts in `deployment/legal`, brought to the new shop: Mollie, Lettermint, Brevo, Bird, Telegram, Google with each of its services, Microsoft, Algolia, Sentry, Postcode.eu, the hosting and the second server; for each the data, purpose, period, country and link; the periods of C20; right to see, change and erase; the saved allergens with their consent, also the ones that moved and are asked once; Dutch with "je". Services that stop are out: WPMU DEV and the hosting of the old shop
@@ -153,7 +156,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: Measuring slow pages: start, Measuring slow pages: stop
   - Waits for: P29-T010
   - Done when: after the end time nothing is measured, also after a restart, and an error in measuring never reaches a visitor
-- [ ] **P29-T023** [P] Write the report and the commands.
+- [x] **P29-T023** [P] Write the report and the commands.
   - Files: `apps/medusa/src/scripts/measure.ts`, `apps/medusa/src/workflows/running/read-speed.ts`, `apps/medusa/src/workflows/running/read-speed.test.ts`
   - Holds: start, stop, state, report, compare with an earlier time, export, remove; per address the number, middle value, slowest 5% and database time from Sentry; the slowest functions from the files; waiting prints and failed jobs; only addresses with a chosen part, number of rows (15), and removing one measurement or all
   - Lines: Measuring slow pages: report and export, Measuring slow pages: figures per address, Measuring slow pages: waiting prints and failed jobs

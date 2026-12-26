@@ -1,0 +1,164 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    createWorkflow,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    EmailUndoResult,
+    type EmailUndone,
+} from '@minomarkt/shared/shapes/sign-in';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
+
+import { throwProblem } from '../../lib/problem.ts';
+import { PEOPLE_MODULE } from '../../modules/people/index.ts';
+import type { PeopleService } from '../../modules/people/service.ts';
+import { queueMessage } from '../messages/queue-message.ts';
+import { raiseAlert } from '../messages/raise-alert.ts';
+import { type AccountContact, readContact } from './contact.ts';
+import { endSessions } from './customer-token.ts';
+import { cleanAddress, underAddressLocks } from './email-address.ts';
+import { putOnAddress } from './email-change.ts';
+import { findCustomerId } from './finish-sign-in.ts';
+import { keepOnlyLinks } from './move-identities.ts';
+import {
+    ACCOUNT_LINK_KINDS,
+    endOpenLinks,
+    makeOneTimeLink,
+    useOneTimeLink,
+} from './one-time-links.ts';
+
+interface UndoneChange {
+    readonly account: AccountContact;
+    readonly code: string;
+    readonly oldEmail: string;
+    readonly result: EmailUndoResult;
+    readonly since: string;
+}
+
+const undoChange = createWorkflow(
+    'undo-email-change',
+    (input: WorkflowData<UndoneChange>) => {
+        const { customerId } = input.account;
+        const link = useOneTimeLink({
+            code: input.code,
+            kind: LinkKind.EmailUndo,
+        });
+        endOpenLinks({
+            customerId,
+            kinds: [...ACCOUNT_LINK_KINDS],
+            since: input.since,
+        });
+        endSessions(customerId);
+        keepOnlyLinks(customerId);
+        when(
+            'the-old-address-comes-back',
+            { input },
+            (given) => given.input.result === EmailUndoResult.PutBack,
+        ).then(() => {
+            putOnAddress(
+                transform({ input }, ({ input: given }) => ({
+                    customerId: given.account.customerId,
+                    newEmail: given.oldEmail,
+                    oldEmail: given.account.email,
+                })),
+            );
+            queueMessage(
+                transform({ input, link }, (given) => ({
+                    key: `account:${MessageKind.EmailChanged}:${given.link.id}`,
+                    kind: MessageKind.EmailChanged,
+                    receiver: given.input.oldEmail,
+                    subject: {
+                        id: given.input.account.customerId,
+                        type: ActorKind.Customer,
+                    },
+                    values: { firstName: given.input.account.firstName },
+                })),
+            );
+        });
+        const passwordLink = when(
+            'the-customer-chooses-a-password',
+            { input },
+            (given) => given.input.result !== EmailUndoResult.ByHand,
+        ).then(() =>
+            makeOneTimeLink({
+                kind: LinkKind.SetPassword,
+                subject: customerId,
+                target: input.oldEmail,
+            }),
+        );
+        when(
+            'staff-put-it-back',
+            { input },
+            (given) => given.input.result === EmailUndoResult.ByHand,
+        ).then(() => {
+            const alert = transform({ input, link }, (given) => ({
+                subject: {
+                    event: given.link.id,
+                    id: given.input.account.customerId,
+                    type: ActorKind.Customer,
+                },
+                values: {
+                    customerId: given.input.account.customerId,
+                    name: given.input.account.name,
+                    oldEmail: given.input.oldEmail,
+                },
+            }));
+            raiseAlert(AlertKind.EmailByHand, alert.subject, alert.values);
+        });
+        return new WorkflowResponse(
+            transform({ input, passwordLink }, (given): EmailUndone => ({
+                passwordCode: given.passwordLink?.code ?? null,
+                result: given.input.result,
+            })),
+        );
+    },
+);
+
+async function resultOf(
+    scope: MedusaContainer,
+    { customerId, email }: AccountContact,
+    oldEmail: string,
+): Promise<EmailUndoResult> {
+    if (email === oldEmail) {
+        return EmailUndoResult.Cancelled;
+    }
+    const ownerId = await findCustomerId(scope, oldEmail);
+    return ownerId === null || ownerId === customerId
+        ? EmailUndoResult.PutBack
+        : EmailUndoResult.ByHand;
+}
+
+export async function undoEmailChange(
+    scope: MedusaContainer,
+    code: string,
+): Promise<EmailUndone> {
+    const people = scope.resolve<PeopleService>(PEOPLE_MODULE);
+    const { id, kind, subject, target } = await people.lookAtLink({ code });
+    if (kind !== LinkKind.EmailUndo || subject === null) {
+        return throwProblem(ProblemCode.LinkUnknown, {});
+    }
+    const oldEmail = cleanAddress(target);
+    const { created_at } = await people.retrieveOneTimeLink(id);
+    const { email } = await readContact(scope, subject);
+    return underAddressLocks(scope, [email, oldEmail], async () => {
+        const account = await readContact(scope, subject);
+        if (account.email !== email) {
+            throwProblem(ProblemCode.Busy, {});
+        }
+        const { result } = await undoChange(scope).run({
+            input: {
+                account,
+                code,
+                oldEmail,
+                result: await resultOf(scope, account, oldEmail),
+                since: created_at.toISOString(),
+            },
+        });
+        return result;
+    });
+}

@@ -5,6 +5,10 @@ import { preload } from 'react-dom';
 
 import { SLOTS } from '~/app/(site)/slots';
 import { MessagePlace } from '~/components/messages';
+import { ReportSettings } from '~/features/error-reports';
+
+import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
+import { PlaceBoundary } from './place-boundary';
 
 const LATIN_LETTERS = new URL(
     '@minomarkt/theme/fonts/gabarito-latin.woff2',
@@ -27,8 +31,16 @@ export function PageBase({ children }: { children: ReactNode }) {
         <>
             {children}
             <MessagePlace />
-            {MessagesFromCart && <MessagesFromCart />}
-            {Consent && <Consent />}
+            {MessagesFromCart && (
+                <PlaceBoundary>
+                    <MessagesFromCart />
+                </PlaceBoundary>
+            )}
+            {Consent && (
+                <PlaceBoundary>
+                    <Consent />
+                </PlaceBoundary>
+            )}
         </>
     );
 
@@ -38,7 +50,11 @@ export function PageBase({ children }: { children: ReactNode }) {
             data-scroll-behavior="smooth"
             lang="nl"
         >
-            <head>{Early && <Early />}</head>
+            <head>
+                <ReportSettings />
+                {Early && <Early />}
+                <EarlyPresses />
+            </head>
             <body>
                 {providers.reduceRight(
                     (inside, Provider) => (
@@ -46,6 +62,7 @@ export function PageBase({ children }: { children: ReactNode }) {
                     ),
                     page,
                 )}
+                <EarlyPressesAnswer />
             </body>
         </html>
     );

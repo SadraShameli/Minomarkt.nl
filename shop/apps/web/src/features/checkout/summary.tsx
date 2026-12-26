@@ -1,0 +1,82 @@
+'use client';
+
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { useRef, useState } from 'react';
+
+import { Icon, IconName } from '~/components/icons';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '~/components/ui/collapsible';
+import { AmountLines, CouponForm, PointsSummary } from '~/features/cart';
+import { holdPlace } from '~/lib/hold-place';
+import { cn } from '~/lib/utils';
+
+import { SummaryDishes } from './summary-dishes';
+
+const FOLDING_MS = 600;
+const TITLE_ID = 'jouw-bestelling';
+
+export function Summary({
+    cart,
+    className,
+}: {
+    readonly cart: CartView;
+    readonly className?: string;
+}) {
+    const summary = useRef<HTMLElement>(null);
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+        <aside
+            aria-labelledby={TITLE_ID}
+            className={cn(
+                'min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 narrow:px-7 narrow:pt-7 narrow:pb-7.5 min-[1001px]:sticky min-[1001px]:top-29',
+                className,
+            )}
+            ref={summary}
+        >
+            <div className="mb-space-20 flex items-baseline justify-between gap-space-16 large-text:flex-wrap">
+                <h2
+                    className="text-[24px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px] min-[1001px]:text-[clamp(27px,2.4vw,34px)] min-[1001px]:whitespace-nowrap"
+                    id={TITLE_ID}
+                >
+                    Jouw bestelling
+                </h2>
+                <span className="shrink-0 font-bold">
+                    {cart.count} {cart.count === 1 ? 'product' : 'producten'}
+                </span>
+            </div>
+            <Collapsible
+                className="mb-space-14 border-b-2 border-current/22 pb-space-12"
+                onOpenChange={setIsOpen}
+                open={isOpen}
+            >
+                <CollapsibleTrigger
+                    className="group/contents flex min-h-touch items-center gap-space-10 font-bold"
+                    onClick={({ currentTarget }) => {
+                        if (summary.current) {
+                            holdPlace(currentTarget, {
+                                duration: FOLDING_MS,
+                                within: summary.current,
+                            });
+                        }
+                    }}
+                >
+                    <Icon
+                        className="size-size-20 transition-[rotate] duration-300 ease-soft group-aria-expanded/contents:rotate-180"
+                        name={IconName.Chevron}
+                    />
+                    {isOpen ? 'Producten verbergen' : 'Producten bekijken'}
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <SummaryDishes cart={cart} />
+                </CollapsibleContent>
+            </Collapsible>
+            <AmountLines cart={cart} />
+            <PointsSummary cart={cart} />
+            <CouponForm cart={cart} />
+        </aside>
+    );
+}

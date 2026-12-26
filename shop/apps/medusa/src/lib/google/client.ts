@@ -1,5 +1,10 @@
 import { KeyFault } from '@minomarkt/emails/lib/alerts';
-import { mayLeave, readMode, ShopMode } from '@minomarkt/shared/mode';
+import {
+    mayLeave,
+    type OutsideService,
+    readMode,
+    ShopMode,
+} from '@minomarkt/shared/mode';
 import type { GooglePermission } from '@minomarkt/shared/settings/google';
 import { OAuth2Client } from 'google-auth-library';
 import type * as z from 'zod';
@@ -41,13 +46,23 @@ interface KeptClient {
 
 let kept: KeptClient | null = null;
 
+export function isPretend(): boolean {
+    return readMode() === ShopMode.Local;
+}
+
+export function requireLeave(service: OutsideService, action: string): void {
+    if (!isPretend() && !mayLeave(service)) {
+        throwGoogleFault(action, GoogleFault.HeldBack);
+    }
+}
+
 export function makeClient(account: GoogleAccount): OAuth2Client {
     return new OAuth2Client({
         ...account,
         redirectUri: returnAddress(),
         transporterOptions: {
             fetchImplementation: (input, init) =>
-                readMode() === ShopMode.Local
+                isPretend()
                     ? askPretendGoogle(input, init)
                     : fetch(input, init),
             retryConfig: { retry: 0 },
@@ -94,12 +109,7 @@ const ALERTS: Readonly<Partial<Record<GoogleFault, KeyFault>>> = {
 export async function googleClient(
     permission: GooglePermission,
 ): Promise<OAuth2Client> {
-    if (
-        readMode() !== ShopMode.Local &&
-        !mayLeave(serviceOf(permission))
-    ) {
-        return throwGoogleFault(GoogleAction.SignIn, GoogleFault.HeldBack);
-    }
+    requireLeave(serviceOf(permission), GoogleAction.SignIn);
     try {
         const connection = await openConnection(permission);
         const client = clientFor(connection);

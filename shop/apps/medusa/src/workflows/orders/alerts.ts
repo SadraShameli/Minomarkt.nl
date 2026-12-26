@@ -14,8 +14,14 @@ import {
 
 type OrderAlertKind =
     | typeof AlertKind.Chargeback
+    | typeof AlertKind.LatePayment
     | typeof AlertKind.OrderCancelled
+    | typeof AlertKind.OrderFailed
     | typeof AlertKind.OrderNew
+    | typeof AlertKind.OutsideRefund
+    | typeof AlertKind.PaidOnlineAfterAll
+    | typeof AlertKind.PaymentCheck
+    | typeof AlertKind.PaymentSentBack
     | typeof AlertKind.PointsFailed
     | typeof AlertKind.PointsNegative
     | typeof AlertKind.PointsShort

@@ -1,4 +1,5 @@
 import type {
+    SerializedHeadingNode,
     SerializedTableCellNode,
     SerializedTableNode,
     SerializedTableRowNode,
@@ -17,9 +18,12 @@ import { cn } from '~/lib/utils';
 import type { TextView } from '~/server/content';
 
 import { PhotoValue } from './block-values';
+import { HEADING_ID } from './headings';
+import { isFilled } from './is-filled';
 
 export const TEXT_PHOTO_SIZES = '(max-width: 50em) 92vw, 800px';
 
+const HeadingNode = z.object({ [HEADING_ID]: z.string().optional() });
 const UploadNode = z.object({ value: PhotoValue });
 
 type ShowBlock = (node: unknown) => ReactNode;
@@ -88,12 +92,26 @@ function convertCell({
     );
 }
 
+function convertHeading({
+    node,
+    nodesToJSX,
+}: JSXConverterArgs<SerializedHeadingNode>) {
+    const Tag = node.tag;
+
+    return (
+        <Tag id={HeadingNode.parse(node)[HEADING_ID]}>
+            {nodesToJSX({ nodes: node.children })}
+        </Tag>
+    );
+}
+
 function convertersFor(
     defaults: JSXConverters,
     showBlock: ShowBlock | undefined,
 ): JSXConverters {
     return {
         ...defaults,
+        heading: convertHeading,
         table: convertTable,
         tablecell: convertCell,
         tablerow: ({
@@ -118,8 +136,7 @@ export interface SiteTextProps {
 
 export function SiteText({ className, showBlock, text }: SiteTextProps) {
     return (
-        text !== null &&
-        (text.root.children?.length ?? 0) > 0 && (
+        isFilled(text) && (
             <RichText
                 className={cn('typeset-site [&_strong]:font-bold', className)}
                 converters={({ defaultConverters }) =>

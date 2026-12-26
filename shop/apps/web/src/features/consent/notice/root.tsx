@@ -16,6 +16,7 @@ import {
     LinkClicks,
     measureFlash,
     PageSpeed,
+    TagManager,
 } from '~/features/measuring';
 
 import type { Choice, Consent } from '../choice';
@@ -28,7 +29,10 @@ import { savedText } from './texts';
 const FIRST_LINK = 'header a[href]';
 
 type Props = {
+    readonly containerId: string;
     readonly deliveryUrl: string;
+    readonly mayMeasure: boolean;
+    readonly measurementId: string;
     readonly policyAddress: string;
 };
 
@@ -57,7 +61,13 @@ function withoutSlash(path: string): string {
     return path.replace(/\/$/, '');
 }
 
-export function ConsentRoot({ deliveryUrl, policyAddress }: Props) {
+export function ConsentRoot({
+    containerId,
+    deliveryUrl,
+    mayMeasure,
+    measurementId,
+    policyAddress,
+}: Props) {
     const path = usePathname();
     const choice = choiceOf(useConsent());
     const isInBrowser = useSyncExternalStore(
@@ -138,6 +148,11 @@ export function ConsentRoot({ deliveryUrl, policyAddress }: Props) {
         <>
             <LinkClicks deliveryUrl={deliveryUrl} />
             <PageSpeed />
+            <TagManager
+                containerId={containerId}
+                mayLeave={mayMeasure}
+                measurementId={measurementId}
+            />
             <p className="sr-only" role="status">
                 {status}
             </p>

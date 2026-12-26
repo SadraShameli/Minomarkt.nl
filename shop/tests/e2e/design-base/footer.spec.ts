@@ -24,18 +24,11 @@ test('opens WhatsApp in a new tab', async ({ page }) => {
     await expect(links.first()).toHaveAttribute('rel', /noopener/);
 });
 
-test('shows everything after scrolling to the end', async ({ page }) => {
-    await page.evaluate(() =>
-        window.scrollTo(0, document.documentElement.scrollHeight),
-    );
+test('shows every group once it is scrolled to', async ({ page }) => {
     const footer = footerOf(page);
     for (const title of ['Bezoek ons', 'Contact', 'Volg ons', 'Pakketpunt']) {
-        await expect(
-            footer.getByRole('heading', { name: title }),
-        ).toBeInViewport({ ratio: 0 });
-        await expect(footer.getByRole('heading', { name: title })).toHaveCSS(
-            'opacity',
-            '1',
-        );
+        const heading = footer.getByRole('heading', { name: title });
+        await heading.scrollIntoViewIfNeeded();
+        await expect(heading).toHaveCSS('opacity', '1');
     }
 });

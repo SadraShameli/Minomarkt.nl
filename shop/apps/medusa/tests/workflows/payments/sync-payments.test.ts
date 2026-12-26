@@ -1,0 +1,139 @@
+import {
+    RefundPurpose,
+    RefundState,
+} from '@minomarkt/shared/values/order';
+import { describe, expect, it, vi } from 'vitest';
+
+import {
+    ordered,
+    PATH_ORDER,
+} from '../../../../../packages/money/tests/orders.ts';
+import { RefundStatus } from '../../../src/modules/mollie/schemas.ts';
+import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
+import { splitOutsideRefund } from '../../../src/workflows/payments/sync-outside.ts';
+import { startOfLists } from '../../../src/workflows/payments/sync-payments.ts';
+import {
+    endOfRefund,
+    isDueAgain,
+    wasRefused,
+} from '../../../src/workflows/payments/sync-refunds.ts';
+
+vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    readKey: vi.fn(),
+    readSettings: vi.fn(),
+}));
+
+const NOW = new Date('2027-01-09T12:00:00Z');
+const LINES = ordered(PATH_ORDER);
+
+function minutesAgo(minutes: number): Date {
+    return new Date(NOW.getTime() - minutes * 60_000);
+}
+
+describe('isDueAgain', () => {
+    it.each([
+        [RefundState.Requested, 14, false],
+        [RefundState.Requested, 15, true],
+        [RefundState.Waiting, 59, false],
+        [RefundState.Waiting, 60, true],
+        [RefundState.AtMollie, 600, false],
+        [RefundState.Failed, 600, false],
+    ])('%s, tried %i minutes ago: %s', (state, minutes, due) => {
+        const refund = {
+            state,
+            requested_at: minutesAgo(900),
+            tried_at: minutesAgo(minutes),
+        };
+        expect(isDueAgain(refund, NOW)).toBe(due);
+    });
+
+    it('counts from the request when it was never tried', () => {
+        const refund = {
+            state: RefundState.Requested,
+            requested_at: minutesAgo(16),
+            tried_at: null,
+        };
+        expect(isDueAgain(refund, NOW)).toBe(true);
+    });
+});
+
+describe('endOfRefund', () => {
+    it.each([
+        [RefundStatus.Queued, null],
+        [RefundStatus.Pending, null],
+        [RefundStatus.Processing, null],
+        [RefundStatus.Refunded, RefundState.Done],
+        [RefundStatus.Failed, RefundState.Failed],
+        [RefundStatus.Canceled, RefundState.Failed],
+    ])('reads %s as %s', (status, state) => {
+        expect(endOfRefund(status)).toBe(state);
+    });
+});
+
+describe('startOfLists', () => {
+    it('goes back a day before the last complete turn', () => {
+        expect(startOfLists(minutesAgo(5), NOW)).toEqual(
+            minutesAgo(24 * 60 + 5),
+        );
+        expect(startOfLists(null, NOW)).toEqual(minutesAgo(180 * 24 * 60));
+    });
+});
+
+describe('wasRefused', () => {
+    const failed = {
+        id: 'refrec_1',
+        state: RefundState.Failed,
+        failed_at: minutesAgo(10),
+        retry_of: null,
+    } as RefundRow;
+
+    it('waits for the owner after a refusal during the cancel (32)', () => {
+        expect(wasRefused([failed], minutesAgo(20))).toBe(true);
+    });
+
+    it('goes on after an older failure or a new try (23)', () => {
+        expect(wasRefused([failed], minutesAgo(5))).toBe(false);
+        const retry = {
+            ...failed,
+            id: 'refrec_2',
+            state: RefundState.AtMollie,
+            retry_of: 'refrec_1',
+        };
+        expect(wasRefused([failed, retry], minutesAgo(20))).toBe(false);
+    });
+});
+
+describe('splitOutsideRefund', () => {
+    it('divides it over the lines (25)', () => {
+        const [piece, ...others] = splitOutsideRefund(1000, 0, LINES);
+        expect(others).toEqual([]);
+        expect(piece?.purpose).toBe(RefundPurpose.Order);
+        const net = (piece?.lines ?? []).reduce(
+            (sum, { netCents }) => sum + netCents,
+            0,
+        );
+        expect(net).toBe(1000);
+    });
+
+    it('is a difference first when we owe one', () => {
+        expect(
+            splitOutsideRefund(1000, 550, LINES).map(
+                ({ amountCents, purpose }) => [purpose, amountCents],
+            ),
+        ).toEqual([
+            [RefundPurpose.Difference, 550],
+            [RefundPurpose.Order, 450],
+        ]);
+        expect(splitOutsideRefund(300, 550, LINES)).toHaveLength(1);
+    });
+
+    it('keeps the whole amount when less is left on the lines', () => {
+        const [piece] = splitOutsideRefund(3000, 0, LINES);
+        expect(piece?.amountCents).toBe(3000);
+        const net = (piece?.lines ?? []).reduce(
+            (sum, { netCents }) => sum + netCents,
+            0,
+        );
+        expect(net).toBe(2500);
+    });
+});
