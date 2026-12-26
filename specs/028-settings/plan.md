@@ -224,7 +224,7 @@ Chats are rows of `telegram_chat`, people are rows of `staff_member` and `staff_
 | Line | Label | Field | Kind and check | Start value |
 | --- | --- | --- | --- | --- |
 | Google review-link | Google-reviewlink | `reviews.googleUrl` | `https` address | Same as now |
-| Wachttijd na afhalen (uren) | Wachttijd na afhalen | `reviews.delayHours` | 1 or more, and at most 7 days (FR-063) | 12 |
+| Wachttijd na afhalen (uren) | Wachttijd na afhalen | `reviews.delayHours` | 1 to 167, so always within 7 days (FR-063) | 12 |
 | Maximaal één verzoek per klant per (dagen) | Dagen tussen twee verzoeken | `reviews.pauseDays` | 0 or more; 0 means no pause | 30 |
 
 ### Search
