@@ -61,7 +61,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P02-T001 to T011; P03-T005, T010; P22-T003
   - Done when: one function serves dashboard, Telegram and command, and a phone number is found in every way of writing
   - Tests: `read-requests.test.ts`: each view, each number, each filter together with words, a word with `%` and `_`, old answers with their old names
-- [ ] **P22-T008 Handling**
+- [x] **P22-T008 Handling**
   - Files: `apps/medusa/src/workflows/requests/handle-request.ts`, `apps/medusa/src/api/admin/shop/requests/[id]/route.ts`, `apps/medusa/src/api/admin/shop/requests/[id]/read/route.ts`, `apps/medusa/src/api/admin/shop/requests/many/route.ts`
   - Does: the ten actions with lock, revision, confirmation, history and action log; marking as read on opening; many at once, each on its own, with the ones that were skipped
   - Lines: `Change a form request`; `restore and delete for good`; `assign`; `unassign`; `close and reopen`; `bulk changes`; `Read and unread with a count`
@@ -123,7 +123,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group E: A person's data, and the flows
 
-- [ ] **P22-T016 [P] A person's requests**
+- [x] **P22-T016 [P] A person's requests**
   - Files: `apps/medusa/src/workflows/requests/person-requests.ts`, `apps/medusa/src/workflows/newsletter/forget-contact.ts`
   - Does: finds, gives and erases requests by email address or phone number, cancels signups and removes the contact at Brevo, as steps for P21's workflows
   - Lines: `FR-056`
