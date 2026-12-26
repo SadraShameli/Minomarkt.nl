@@ -34,9 +34,13 @@ export interface AskedAction {
     readonly subject: string | null;
 }
 
-interface AskedStaffStep extends OrderStepInput {
+export interface AskedStaffStep extends OrderStepInput {
     readonly to: OrderState;
 }
+
+type StepEvent =
+    | typeof ShopEvent.OrderChanged
+    | typeof ShopEvent.OrderPickedUp;
 
 function mayDo(actor: Actor, action: StaffAction): boolean {
     return (
@@ -76,31 +80,76 @@ export function checkedOrderId(
     return transform({ input }, (given) => Id.parse(given.input.orderId));
 }
 
+export async function requireStaffStep(
+    scope: MedusaContainer,
+    { actor, channel, orderId, seenState, to }: AskedStaffStep,
+    alsoRequire: () => Promise<void> = async () => undefined,
+): Promise<OrderState | null> {
+    return orRefuse(
+        scope,
+        {
+            action: StaffAction.OrderStep,
+            actor,
+            channel,
+            subject: orderId,
+        },
+        async () => {
+            const { from } = await readAllowedStep(scope, {
+                kind: StepKind.Forward,
+                orderId,
+                seenState: seenState ?? null,
+                to,
+            });
+            await alsoRequire();
+            return from;
+        },
+    );
+}
+
 const checkStaffStep = createStep(
     'check-staff-step',
-    async (
-        { actor, channel, orderId, seenState, to }: AskedStaffStep,
-        { container },
-    ) => {
-        const { from } = await orRefuse(
-            container,
-            {
-                action: StaffAction.OrderStep,
-                actor,
-                channel,
-                subject: orderId,
-            },
-            () =>
-                readAllowedStep(container, {
-                    kind: StepKind.Forward,
-                    orderId,
-                    seenState: seenState ?? null,
-                    to,
-                }),
-        );
-        return new StepResponse({ from });
-    },
+    async (asked: AskedStaffStep, { container }) =>
+        new StepResponse({ from: await requireStaffStep(container, asked) }),
 );
+
+export function finishStaffStep(
+    input: WorkflowData<OrderStepInput>,
+    to: OrderState,
+    event: StepEvent = ShopEvent.OrderChanged,
+) {
+    emitEventStep({
+        eventName: event,
+        data: { orderId: input.orderId },
+    });
+    const changed = changeState(
+        transform({ input }, ({ input: asked }) => ({
+            actor: asked.actor,
+            cause: null,
+            channel: asked.channel,
+            holdUntil: null,
+            kind: StepKind.Forward,
+            orderId: asked.orderId,
+            reason: null,
+            seenState: asked.seenState ?? null,
+            to,
+        })),
+    );
+    logAction(
+        transform({ changed, input }, (given) => ({
+            action: StaffAction.OrderStep,
+            channel: given.input.channel,
+            details: {
+                from: given.changed.from ?? undefined,
+                to: given.changed.to,
+            },
+            key: given.input.key,
+            person: given.input.actor,
+            result: ActionResult.Done,
+            subject: given.input.orderId,
+        })),
+    );
+    return changed;
+}
 
 export function takeStaffStep(
     input: WorkflowData<OrderStepInput>,
@@ -113,37 +162,6 @@ export function takeStaffStep(
             transform({ input }, (given) => ({ ...given.input, to })),
         );
         work(orderId);
-        emitEventStep({
-            eventName: ShopEvent.OrderChanged,
-            data: { orderId },
-        });
-        const changed = changeState(
-            transform({ input }, ({ input: asked }) => ({
-                actor: asked.actor,
-                cause: null,
-                channel: asked.channel,
-                holdUntil: null,
-                kind: StepKind.Forward,
-                orderId: asked.orderId,
-                reason: null,
-                seenState: asked.seenState ?? null,
-                to,
-            })),
-        );
-        logAction(
-            transform({ changed, input }, (given) => ({
-                action: StaffAction.OrderStep,
-                channel: given.input.channel,
-                details: {
-                    from: given.changed.from ?? undefined,
-                    to: given.changed.to,
-                },
-                key: given.input.key,
-                person: given.input.actor,
-                result: ActionResult.Done,
-                subject: given.input.orderId,
-            })),
-        );
-        return changed;
+        return finishStaffStep(input, to);
     });
 }

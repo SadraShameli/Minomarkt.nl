@@ -63,6 +63,6 @@ describe('the first owner', () => {
     it('is refused when there is another owner', async () => {
         await expect(
             makeOwner(shop.scope, { ...OWNER, email: 'other@example.test' }),
-        ).rejects.toThrow('/app/medewerkers');
+        ).rejects.toThrow('/app/settings/medewerkers');
     });
 });

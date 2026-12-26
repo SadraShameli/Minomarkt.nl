@@ -2,7 +2,7 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
-import { Photo } from '@minomarkt/shared/shapes/catalogue';
+import { type PhotoUses, ReplacedPhoto } from '@minomarkt/shared/shapes/photos';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { z } from 'zod';
 
@@ -10,16 +10,11 @@ import { throwProblem } from '../../../lib/problem.ts';
 import { toStaffPerson } from '../../../modules/staff/access/staff-person.ts';
 import { STAFF_MODULE } from '../../../modules/staff/index.ts';
 import type { StaffService } from '../../../modules/staff/service.ts';
-import {
-    type PhotoUse,
-    readPhotoUse,
-} from '../../../workflows/content/photo-use.ts';
+import { readPhotoUse } from '../../../workflows/content/photo-use.ts';
 import { replacePhoto } from '../../../workflows/content/replace-photo.ts';
 import { readInput } from '../../read-input.ts';
 
 const Question = z.object({ photo: Id });
-
-const NewPhoto = z.object({ photo: Photo, userId: Id });
 
 async function whoChanged(
     scope: MedusaContainer,
@@ -38,7 +33,7 @@ async function whoChanged(
 
 export async function GET(
     { query, scope }: MedusaRequest,
-    response: MedusaResponse<{ uses: readonly PhotoUse[] }>,
+    response: MedusaResponse<PhotoUses>,
 ): Promise<void> {
     const { photo } = readInput(Question, query);
     response
@@ -50,7 +45,7 @@ export async function POST(
     { body, scope }: MedusaRequest<unknown>,
     response: MedusaResponse<{ changed: number }>,
 ): Promise<void> {
-    const { photo, userId } = readInput(NewPhoto, body);
+    const { photo, userId } = readInput(ReplacedPhoto, body);
     const { result } = await replacePhoto(scope).run({
         input: { person: await whoChanged(scope, userId), photo },
     });

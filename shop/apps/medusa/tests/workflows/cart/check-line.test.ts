@@ -118,6 +118,7 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
         salesRank: null,
         searchTitle: '',
         searchDescription: '',
+        updatedAt: '2027-01-04T09:00:00.000Z',
         ...changes,
     };
 }

@@ -18,6 +18,7 @@ type OrderAlertKind =
     | typeof AlertKind.OrderCancelled
     | typeof AlertKind.OrderFailed
     | typeof AlertKind.OrderNew
+    | typeof AlertKind.OutsideRefund
     | typeof AlertKind.PaidOnlineAfterAll
     | typeof AlertKind.PaymentCheck
     | typeof AlertKind.PaymentSentBack

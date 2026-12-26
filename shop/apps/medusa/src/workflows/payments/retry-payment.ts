@@ -1,0 +1,151 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
+import type {
+    PlacedOrder,
+    RetryPaymentInput,
+} from '@minomarkt/shared/shapes/order';
+import { OrderState } from '@minomarkt/shared/values/order';
+
+import { withOrderLock } from '../../lib/locks.ts';
+import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+import type { OrdersService } from '../../modules/orders/service.ts';
+import { orderWaiting } from '../place/order-received.ts';
+import { askMollie } from './settle-payment.ts';
+import { startPayment } from './start-payment.ts';
+import { takeAgain } from './take-again.ts';
+import {
+    answerFor,
+    hasLostHold,
+    isUnpaid,
+    readNewHoldEnd,
+    readOrderRecord,
+    refuseState,
+    requireWelcomeOffer,
+} from './unpaid-order.ts';
+
+type RetryInput = Pick<RetryPaymentInput, 'actor' | 'channel' | 'orderId'>;
+
+interface RetryPlan {
+    readonly holdUntil: Moment;
+    readonly isExpired: boolean;
+    readonly needsHold: boolean;
+}
+
+const planRetry = createStep(
+    'plan-retry',
+    async ({ orderId }: RetryInput, { container }) => {
+        const record = await readOrderRecord(container, orderId);
+        if (!isUnpaid(record.state)) {
+            return refuseState(container, record);
+        }
+        await requireWelcomeOffer(container, record);
+        const plan: RetryPlan = {
+            holdUntil: await readNewHoldEnd(),
+            isExpired: record.state === OrderState.PaymentExpired,
+            needsHold: hasLostHold(record, new Date()),
+        };
+        return new StepResponse(plan);
+    },
+);
+
+const saveNewHold = createStep(
+    'save-new-hold',
+    async (
+        { holdUntil, orderId }: Pick<RetryPlan, 'holdUntil'> & {
+            orderId: string;
+        },
+        { container },
+    ) => {
+        const { hold_until: before, id } = await readOrderRecord(
+            container,
+            orderId,
+        );
+        await container
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .updateOrderRecords({ id, hold_until: new Date(holdUntil) });
+        return new StepResponse(undefined, { before, id });
+    },
+    async (saved, { container }) => {
+        if (saved) {
+            const { before, id } = saved;
+            await container
+                .resolve<OrdersService>(ORDERS_MODULE)
+                .updateOrderRecords({
+                    id,
+                    hold_until: before === null ? null : new Date(before),
+                });
+        }
+    },
+);
+
+const holdAgain = createWorkflow(
+    'retry-payment',
+    (input: WorkflowData<RetryInput>) => {
+        withOrderLock(input.orderId, () => {
+            const plan = planRetry(input);
+            when(
+                'order-lost-its-hold',
+                { plan },
+                (given) => given.plan.needsHold,
+            ).then(() => {
+                takeAgain(
+                    transform({ input, plan }, (given) => ({
+                        holdUntil: given.plan.holdUntil,
+                        mayGoOver: false,
+                        orderId: given.input.orderId,
+                    })),
+                );
+            });
+            when(
+                'order-still-waits',
+                { plan },
+                (given) => given.plan.needsHold && !given.plan.isExpired,
+            ).then(() => {
+                saveNewHold({
+                    holdUntil: plan.holdUntil,
+                    orderId: input.orderId,
+                });
+            });
+            when(
+                'order-waits-again',
+                { plan },
+                (given) => given.plan.isExpired,
+            ).then(() => {
+                orderWaiting(
+                    transform({ input, plan }, (given) => ({
+                        actor: given.input.actor,
+                        channel: given.input.channel,
+                        holdUntil: given.plan.holdUntil,
+                        orderId: given.input.orderId,
+                    })),
+                );
+            });
+        });
+        return new WorkflowResponse(input.orderId);
+    },
+);
+
+export async function retryPayment(
+    scope: MedusaContainer,
+    input: RetryPaymentInput,
+): Promise<PlacedOrder> {
+    const { actor, channel, orderId } = input;
+    const before = await readOrderRecord(scope, orderId);
+    await askMollie(scope, orderId);
+    const { state } = await readOrderRecord(scope, orderId);
+    if (isUnpaid(before.state) && state === OrderState.Received) {
+        return answerFor(scope, orderId, null);
+    }
+    await holdAgain(scope).run({ input: { actor, channel, orderId } });
+    const { result } = await startPayment(scope).run({ input });
+    return answerFor(scope, orderId, result.payAddress);
+}

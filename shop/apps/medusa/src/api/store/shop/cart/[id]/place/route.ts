@@ -5,16 +5,15 @@ import {
     PlaceOrderInput,
 } from '@minomarkt/shared/shapes/order';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import { Channel } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '../../../../../../lib/problem.ts';
-import { readCustomer } from '../../../../../../modules/people/access/require-customer.ts';
+import { originOf } from '../../../../../../workflows/account/order-origin.ts';
 import { orderAndPay } from '../../../../../../workflows/checkout/order-and-pay.ts';
 import { requireOwnCart } from '../../../../../../workflows/checkout/own-cart.ts';
 import { readInput } from '../../../../../read-input.ts';
 import {
-    fieldsOf,
-    visitorActor,
+    actionOf,
+    customerIdOf,
     type VisitorRequest,
 } from '../../../visitor.ts';
 
@@ -28,25 +27,21 @@ function requireTime(pickup: unknown): void {
 }
 
 export async function POST(
-    { auth_context, body, params, scope }: VisitorRequest,
+    request: VisitorRequest,
     response: MedusaResponse<PlacedOrder>,
 ): Promise<void> {
+    const { params, scope } = request;
     const cartId = params.id ?? '';
-    const customer = await readCustomer(scope, auth_context);
-    await requireOwnCart(scope, {
-        cartId,
-        customerId: customer?.customerId ?? null,
-    });
-    const fields = fieldsOf(body);
-    requireTime(fields.pickup);
+    await requireOwnCart(scope, { cartId, customerId: customerIdOf(request) });
+    const action = actionOf(request);
+    requireTime(action.pickup);
     const input = readInput(PlaceOrderInput, {
-        ...fields,
-        actor: visitorActor(customer),
+        ...action,
         cartId,
-        channel: Channel.Site,
         overTheLimit: false,
     });
+    const origin = await originOf(scope, cartId, input.origin);
     response
         .set('cache-control', 'no-store')
-        .json(await orderAndPay(scope, input));
+        .json(await orderAndPay(scope, { ...input, origin }));
 }

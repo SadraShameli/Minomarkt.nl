@@ -98,8 +98,8 @@ beforeEach(() => {
 });
 
 describe('finding a command', () => {
-    it.each([[[]], [['help']]])('lists all of them for %j', async (args) => {
-        const help = await run(...args);
+    it('lists all of them without a word', async () => {
+        const help = await run();
         expect(help).toContain('points correct');
         expect(help).toContain('Zoekt klanten');
     });

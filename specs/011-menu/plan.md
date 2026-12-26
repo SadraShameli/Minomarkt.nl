@@ -75,7 +75,7 @@ Other features use only `features/menu/index.ts`, `features/dish/index.ts` and `
 
 ### How the window and the cart know each other
 
-The window must add to the cart (P12), and the cart opens the window to change choices. To keep one direction, this part defines `OrderActions` in `features/menu/order-actions.ts`: `addDish`, `changeDish`, `addPackage`, `changePackage`, `setAmount`, `amountOf`, `countOf` (the number in the whole cart) and `isBusy`, each returning a `CartView` or a `ShopProblem`. The cart gives the working version through its provider. P11 imports nothing from P12.
+The window must add to the cart (P12), and the cart opens the window to change choices. To keep one direction, this part defines `OrderActions` in `features/menu/order-actions.ts`: `addDish`, `changeDish`, `addPackage`, `changePackage`, `setAmount`, `amountOf`, `countOf` (the number in the whole cart, a package as one), `piecesPerDish` (all pieces of each dish, also those in packages, for the limits of an order) and `isBusy`. Every change returns a `CartView` or a `ShopProblem` and never throws. The cart gives the working version through its provider. P11 imports nothing from P12.
 
 ### Cached pages and one visitor
 

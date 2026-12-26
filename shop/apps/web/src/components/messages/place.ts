@@ -33,7 +33,7 @@ const WINDOW_FEET = [
 const PAGE_OBSTACLES =
     '[data-messages-above], [data-consent-notice], main :is(input, select, textarea):focus';
 const BARS = '[data-messages-above="bar"]';
-const HEADER = '[data-messages-below]';
+const HEADER = 'header:not(main header)';
 const CONTROL =
     'a, button, input, select, textarea, summary, label, [role="button"]';
 

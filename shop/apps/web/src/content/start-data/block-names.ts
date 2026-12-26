@@ -1,0 +1,121 @@
+import type {
+    PageBlock,
+    siteTexts,
+} from '../../../../../infra/start-data/data/pages';
+
+type Values = Record<string, unknown>;
+
+type Block<Name extends PageBlock['block']> = Extract<
+    PageBlock,
+    { readonly block: Name }
+>;
+
+function accordion({ from, own, ...rest }: Block<'accordion'>): Values {
+    return {
+        ...rest,
+        chooseQuestions: from === 'groups' || from === 'questions',
+        items: own,
+        useQuestions: from !== 'own',
+    };
+}
+
+function form({ amounts, ...rest }: Block<'form'>): Values {
+    return {
+        ...rest,
+        amountsArticle: amounts?.article,
+        amountsTitle: amounts?.title,
+        portions: amounts?.dishes.map(({ advice, name, photo }) => ({
+            advice,
+            dish: photo,
+            name,
+        })),
+    };
+}
+
+function named(block: PageBlock): Values {
+    switch (block.block) {
+        case 'accordion':
+            return accordion(block);
+        case 'counter': {
+            const { figures, ...rest } = block;
+            return {
+                ...rest,
+                items: figures.map(({ after, before, figure, text }) => ({
+                    number: figure,
+                    prefix: before,
+                    suffix: after,
+                    text,
+                })),
+            };
+        }
+        case 'form':
+            return form(block);
+        case 'google-map': {
+            const { showsTitle, ...rest } = block;
+            return { ...rest, showContent: showsTitle };
+        }
+        case 'image-grid': {
+            const { photos, ...rest } = block;
+            return {
+                ...rest,
+                items: photos.map(({ button, photo }) => ({
+                    link: button,
+                    photo,
+                })),
+            };
+        }
+        case 'latest-articles': {
+            const { amount, ...rest } = block;
+            return { ...rest, count: amount };
+        }
+        case 'shop-hero': {
+            const { line, ...rest } = block;
+            return { ...rest, eyebrow: line };
+        }
+        case 'split-content': {
+            const { facts, ...rest } = block;
+            return {
+                ...rest,
+                facts: facts.map(({ drawing, spoken, word }) => ({
+                    description: spoken,
+                    drawing,
+                    label: word,
+                })),
+            };
+        }
+        default:
+            return { ...block };
+    }
+}
+
+export function namesOfBlock(shown: PageBlock): Values {
+    const { block: _, ...values } = named(shown);
+    return values;
+}
+
+export function namesOfFooter({
+    partnerLogos,
+    showsLogo,
+    showsNewsletterForm,
+    showsPartnerLogos,
+    showsSocials,
+    ...texts
+}: typeof siteTexts.footer): Values {
+    return {
+        ...texts,
+        logos: partnerLogos,
+        newsletterForm: showsNewsletterForm,
+        settings: {
+            showLogo: showsLogo,
+            showLogos: showsPartnerLogos,
+            showSocials: showsSocials,
+        },
+    };
+}
+
+export function namesOfPackagesPage({
+    searchDescription,
+    ...texts
+}: typeof siteTexts.packagesPage): Values {
+    return { ...texts, googleText: searchDescription };
+}

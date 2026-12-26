@@ -13,15 +13,15 @@ const OWNERS = [
 
 export async function removeLooseAddresses(
     scope: MedusaContainer,
+    before: Date = subDays(new Date(), DAYS_TO_GET_AN_OWNER),
 ): Promise<number> {
     const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
-    const oldest = subDays(new Date(), DAYS_TO_GET_AN_OWNER);
     let removed = 0;
     for (const { addresses, owner } of OWNERS) {
         const loose = () =>
             database(addresses)
                 .select('id')
-                .where('created_at', '<', oldest)
+                .where('created_at', '<', before)
                 .whereNotExists(
                     database(owner)
                         .select('id')

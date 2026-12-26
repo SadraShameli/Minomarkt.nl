@@ -4,6 +4,7 @@ import {
     ACTION_NAMES,
     RESULT_NAMES,
 } from '../../modules/staff/access/log-texts.ts';
+import { blocks, fields, notices } from './fields/index.ts';
 
 interface GroupText {
     readonly explanation: string;
@@ -121,11 +122,81 @@ const keyStates = {
     unreadable: 'Kan niet worden gelezen',
 };
 
+const ordering = {
+    off: 'Online bestellen staat uit',
+    on: 'Online bestellen staat aan',
+    reason: 'Reden, voor jezelf en het logboek',
+    reopens: 'Bezoekers lezen: weer open op {{time}}.',
+    reopensAt: 'Weer open op',
+    since: 'Sinds {{time}}, door {{person}}.',
+    start: 'Bestellen weer aanzetten',
+    stop: 'Bestellen stoppen',
+    title: 'Online bestellen',
+};
+
+const orderPass = {
+    allow: 'Eén testbestelling toestaan',
+    explanation:
+        'Bestel en betaal zelf één keer terwijl bestellen voor alle anderen uit blijft.',
+    once: 'Deze link zie je maar één keer. Hij werkt tot {{time}}.',
+    open: 'Link openen',
+    title: 'Testbestelling',
+};
+
+const system = {
+    away: 'De winkel start nu opnieuw. Dit scherm kijkt vanzelf weer.',
+    back: '{{program}} is terug.',
+    emptied: 'De site is geleegd en toont nu alles opnieuw.',
+    missing:
+        '{{program}} is na 5 minuten nog niet terug. De andere onderdelen blijven aan. Kijk op de server.',
+    programs: {
+        medusa: 'Dashboard en bestellingen',
+        web: 'Site',
+        worker: 'Berichten en taken',
+    },
+    ready: 'Alles is opnieuw gestart.',
+    refresh: 'Site opnieuw laden',
+    refreshExplanation:
+        'Zie je op de site nog iets ouds? Dan maakt de site alle pagina’s opnieuw.',
+    restart: 'Winkel opnieuw starten',
+    restartExplanation:
+        'Nodig na een nieuw Sentry-adres of nieuwe sleutels voor inloggen met Google.',
+    title: 'Onderhoud',
+    unanswered:
+        'De site gaf geen antwoord en is niet geleegd. Probeer het zo nog eens.',
+    waiting: '{{program}} is nog niet opnieuw gestart.',
+};
+
+const page = {
+    back: 'Alle instellingen',
+    menu: 'Winkel',
+    ownerOnly: 'Alleen de eigenaar kan dit zien en aanpassen.',
+    title: 'Instellingen van de winkel',
+    unknown: 'Deze pagina bestaat niet.',
+};
+
+const content = {
+    pages: {
+        explanation:
+            'Kies bij Inhoud welke pagina het menu, contact, catering en de rest is.',
+        title: 'Pagina’s van de site',
+    },
+    welcome: {
+        explanation:
+            'De pagina waar de aanbieding op staat. Die kies je bij Inhoud.',
+        title: 'Welkomstpagina',
+    },
+};
+
 const photos = {
+    allFolders: 'Alle mappen',
     choose: 'Foto kiezen',
     failed: 'De foto’s kunnen nu niet worden gelezen. Probeer het zo nog eens.',
+    folder: 'Map',
     needsText: 'Geef deze foto eerst een beschrijving bij Inhoud.',
+    next: 'Volgende',
     none: 'Geen foto’s gevonden.',
+    previous: 'Vorige',
     remove: 'Weghalen',
     search: 'Zoek op naam',
 };
@@ -145,19 +216,21 @@ const versions = {
     title: 'Eerdere versies',
 };
 
-const blocks = {};
-
-const fields = {};
-
 export const settings = {
     actions: ACTION_NAMES,
     blocks,
+    content,
     faults,
     fields,
     form,
     groups,
     keyStates,
+    notices,
+    ordering,
+    orderPass,
+    page,
     photos,
     results: RESULT_NAMES,
+    system,
     versions,
 };

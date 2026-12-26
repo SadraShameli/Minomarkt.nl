@@ -37,6 +37,7 @@ export interface OrderActions {
     readonly setAmount: (dishId: Id, amount: number) => Promise<OrderAnswer>;
     readonly amountOf: (dishId: Id) => number;
     readonly countOf: () => number;
+    readonly piecesPerDish: () => ReadonlyMap<Id, number>;
     readonly isBusy: (dishOrPackageId: Id) => boolean;
 }
 

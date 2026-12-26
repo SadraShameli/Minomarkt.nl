@@ -15,10 +15,12 @@ import {
     readPageById,
     readPageLinks,
     readPages,
-    readPhotosByOldAddress,
+    readOldPhoto,
     readQuestions,
     readRedirects,
+    readSearchPages,
     readSite,
+    searchContent,
 } from '~/server/content';
 
 type Row = Readonly<Record<string, unknown>>;
@@ -105,7 +107,14 @@ const DAY = '2027-01-09T12:00:00.000Z';
 const LIVE = { _status: 'published', updatedAt: DAY };
 const DRAFT = { _status: 'draft', updatedAt: DAY };
 
-const ABOUT = { ...LIVE, address: 'over-ons', id: 1, title: 'Over ons' };
+const MADE = '2025-03-08T20:19:43.000Z';
+const ABOUT = {
+    ...LIVE,
+    address: 'over-ons',
+    createdAt: MADE,
+    id: 1,
+    title: 'Over ons',
+};
 const PLANNED = { ...DRAFT, address: 'gepland', id: 2, title: 'Gepland' };
 const CLOSED = {
     ...LIVE,
@@ -182,6 +191,7 @@ describe('a page', () => {
         expect(page).toMatchObject({
             address: '/over-ons/',
             id: '1',
+            madeAt: MADE,
             needsPassword: false,
             title: 'Over ons',
         });
@@ -279,11 +289,17 @@ describe('a draft', () => {
 
     it('is for the owner only', async () => {
         await expect(readDraft('pages', '2')).resolves.toMatchObject({
-            id: '2',
-            title: 'Gepland',
+            page: { id: '2', title: 'Gepland' },
         });
         isOwner.mockResolvedValue(false);
         await expect(readDraft('pages', '2')).resolves.toBeNull();
+    });
+
+    it('may be an article that is not finished', async () => {
+        findByID.mockResolvedValue({ ...DRAFT, date: DAY, id: 3 });
+        await expect(readDraft('articles', '3')).resolves.toMatchObject({
+            article: { address: '', id: '3', summary: '', text: null },
+        });
     });
 
     it.each([
@@ -528,6 +544,21 @@ describe('the other doors', () => {
         ]);
     });
 
+    it('keep every redirect when one goes to a page that was deleted', async () => {
+        const row = { madeBy: 'itself', on: true };
+        stored.redirects = [
+            { ...row, from: '/a/', to: { type: 'reference' } },
+            { ...row, from: '/b/', to: { reference: null, type: 'reference' } },
+            { ...row, from: '/c/', to: { type: 'custom', url: '/d/' } },
+        ];
+        const redirects = await readRedirects();
+        expect(redirects.map(({ goal }) => goal)).toEqual([
+            { collection: null, record: null, type: 'content' },
+            { collection: null, record: null, type: 'content' },
+            { address: '/d/', type: 'address' },
+        ]);
+    });
+
     it('know the old numbers and the old photos', async () => {
         stored.pages = [
             { ...ABOUT, oldId: 12 },
@@ -537,9 +568,10 @@ describe('the other doors', () => {
         await expect(readAddressesOfOldRecords()).resolves.toEqual(
             new Map([[12, '/over-ons/']]),
         );
-        const photos = await readPhotosByOldAddress();
-        expect([...photos.keys()]).toEqual([OLD_PHOTO]);
-        expect(photos.get(OLD_PHOTO)).toMatchObject({ id: '7' });
+        expect(await readOldPhoto({ oldAddress: OLD_PHOTO })).toMatchObject({
+            id: '7',
+        });
+        expect(await readOldPhoto({ oldAddress: '/unknown.jpg' })).toBeNull();
     });
 });
 
@@ -601,5 +633,36 @@ describe('an unknown address', () => {
         expect(payload.delete).toHaveBeenCalledWith(
             expect.objectContaining({ where: { id: { in: [5] } } }),
         );
+    });
+});
+
+describe('the search', () => {
+    it('gets every open page and article, and no others', async () => {
+        stored.articles = [
+            {
+                ...LIVE,
+                address: 'kebab',
+                id: 1,
+                text: textOf(words('Eerste zin.')),
+                title: 'Kebab',
+            },
+        ];
+        const pages = await readSearchPages();
+        expect(pages.map(({ address, id }) => [id, address])).toEqual([
+            ['pages-1', '/over-ons/'],
+            ['articles-1', '/kennisbank/kebab/'],
+        ]);
+    });
+
+    it('wants every word somewhere in a record', async () => {
+        find.mockResolvedValueOnce({
+            docs: [{ doc: { relationTo: 'articles', value: 7 }, id: 2 }],
+        });
+        await expect(searchContent(['kip', 'halal'])).resolves.toEqual([
+            { collection: 'articles', id: '7' },
+        ]);
+        const [{ where }] = find.mock.calls.at(-1) ?? [];
+        expect(where.and).toHaveLength(2);
+        expect(where.and[0].or).toContainEqual({ title: { like: 'kip' } });
     });
 });

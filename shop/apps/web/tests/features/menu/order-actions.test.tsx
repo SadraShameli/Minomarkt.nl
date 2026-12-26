@@ -17,6 +17,7 @@ const actions: OrderActions = {
     amountOf: () => 2,
     countOf: () => 3,
     isBusy: () => false,
+    piecesPerDish: () => new Map(),
 };
 
 describe('useOrderActions', () => {

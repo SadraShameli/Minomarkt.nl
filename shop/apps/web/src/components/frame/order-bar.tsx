@@ -17,8 +17,7 @@ interface BarProps extends Omit<ComponentProps<'div'>, 'ref'> {
     readonly holds?: boolean;
 }
 
-const WAITING =
-    '[@media(scripting:enabled)]:delay-3000 starting:invisible starting:opacity-0';
+const WAITING = '[@media(scripting:enabled)]:animate-late';
 
 export function Bar({ className, holds = false, ...props }: BarProps) {
     const bar = useRef<HTMLDivElement>(null);
@@ -58,7 +57,7 @@ export function OrderBar({
     return (
         <Bar
             aria-label="Bestellen"
-            className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
+            className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden in-[body:has([data-search-tips])]:invisible [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
             role="navigation"
             {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname) }}
         >

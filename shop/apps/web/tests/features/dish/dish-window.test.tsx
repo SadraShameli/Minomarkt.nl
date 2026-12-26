@@ -55,6 +55,7 @@ const actions: OrderActions = {
     changePackage: vi.fn(),
     countOf: () => 0,
     isBusy: () => false,
+    piecesPerDish: () => new Map(),
     setAmount: vi.fn(),
 };
 

@@ -6,22 +6,22 @@ import { z } from 'zod';
 
 import { throwProblem } from '../../../../lib/problem.ts';
 import { readPickupForCart } from '../../../../workflows/checkout/read-pickup-for-cart.ts';
-import type { VisitorRequest } from '../visitor.ts';
+import { customerIdOf, type VisitorRequest } from '../visitor.ts';
 
 const Question = z.object({ cart: Id });
 
 export async function GET(
-    { auth_context, query, scope }: VisitorRequest,
+    request: VisitorRequest,
     response: MedusaResponse<PickupForCart>,
 ): Promise<void> {
-    const question = Question.safeParse(query);
+    const question = Question.safeParse(request.query);
     if (!question.success) {
         return throwProblem(ProblemCode.NotFound, {});
     }
     response.set('cache-control', 'no-store').json(
-        await readPickupForCart(scope, {
+        await readPickupForCart(request.scope, {
             cartId: question.data.cart,
-            customerId: auth_context?.actor_id ?? null,
+            customerId: customerIdOf(request),
         }),
     );
 }
