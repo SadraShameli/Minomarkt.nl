@@ -3,6 +3,7 @@ import { hours } from './hours.ts';
 import { keys } from './keys.ts';
 import { messages } from './messages.ts';
 import { newsletter } from './newsletter.ts';
+import { ordering } from './ordering.ts';
 import { pickup } from './pickup.ts';
 import { points } from './points.ts';
 import { restaurant } from './restaurant.ts';
@@ -17,6 +18,7 @@ const parts = {
     keys,
     messages,
     newsletter,
+    ordering,
     pickup,
     points,
     restaurant,
