@@ -1,0 +1,33 @@
+import { model } from '@medusajs/framework/utils';
+import {
+    MessageChannel,
+    MessageState,
+} from '@minomarkt/shared/values/message-kinds';
+
+export const Message = model
+    .define('message', {
+        id: model.id({ prefix: 'msg' }).primaryKey(),
+        key: model.text().unique(),
+        kind: model.text(),
+        channel: model.enum(MessageChannel),
+        place: model.text().nullable(),
+        receiver: model.text().nullable(),
+        subject: model.text(),
+        person: model.text().nullable(),
+        values: model.text().nullable(),
+        state: model.enum(MessageState).default(MessageState.Open),
+        result: model.text().nullable(),
+        due_at: model.dateTime(),
+        lease_until: model.dateTime().nullable(),
+        sent_at: model.dateTime().nullable(),
+        service_number: model.text().nullable(),
+        attempts: model.number().default(0),
+        last_error: model.text().nullable(),
+    })
+    .indexes([
+        { on: ['state', 'due_at'] },
+        { on: ['subject'] },
+        { on: ['person'] },
+        { on: ['receiver'] },
+        { on: ['service_number'] },
+    ]);
