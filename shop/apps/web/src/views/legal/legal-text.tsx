@@ -29,7 +29,7 @@ const BlockNode = z.object({
 });
 
 const FOLD_TEXT =
-    '[&_:is(h3,h4)]:mt-space-22 [&_:is(h3,h4)]:mb-1.5 [&_:is(h3,h4)]:text-18 [&_:is(h3,h4)]:leading-[1.3] [&_:is(h3,h4)]:font-bold [&_:is(h3,h4):first-child]:mt-1.5 [&_li]:relative [&_li]:pl-space-28 [&_li]:before:absolute [&_li]:before:top-[0.62em] [&_li]:before:left-1 [&_li]:before:size-[9px] [&_li]:before:rounded-full [&_li]:before:bg-primary-600 [&_ul]:grid [&_ul]:gap-space-10';
+    'typeset-answer [--typeset-dot-color:var(--color-primary-600)] [--typeset-dot-size:9px] [--typeset-dot-top:0.62em] [--typeset-item-inset:var(--spacing-space-28)] [&_:is(h3,h4)]:mt-space-22 [&_:is(h3,h4)]:mb-1.5 [&_:is(h3,h4)]:text-18 [&_:is(h3,h4)]:leading-[1.3] [&_:is(h3,h4)]:font-bold [&_:is(h3,h4)]:tracking-normal [&_:is(h3,h4):first-child]:mt-1.5 [&_:is(p,ul,ol)]:mt-0!';
 
 type Convert = (args: JSXConverterArgs) => unknown;
 type Shown = ReactElement<{ children?: ReactNode }>;
