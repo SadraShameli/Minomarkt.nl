@@ -9,7 +9,10 @@ import { buildConfig } from 'payload';
 import sharp from 'sharp';
 
 import { ADMIN_TEXTS } from '~/content/admin/texts';
+import { articles } from '~/content/collections/articles';
 import { media } from '~/content/collections/media';
+import { pages } from '~/content/collections/pages';
+import { topics } from '~/content/collections/topics';
 import { users } from '~/content/collections/users';
 import { FOLDER_SETTINGS } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
@@ -54,7 +57,7 @@ export default buildConfig({
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },
         user: users.slug,
     },
-    collections: [media, users],
+    collections: [pages, articles, topics, media, users],
     cors: [],
     csrf: [environment.SITE_ADDRESS],
     db: postgresAdapter({
