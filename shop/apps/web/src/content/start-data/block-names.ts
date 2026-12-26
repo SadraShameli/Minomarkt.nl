@@ -13,7 +13,7 @@ type Block<Name extends PageBlock['block']> = Extract<
 function accordion({ from, own, ...rest }: Block<'accordion'>): Values {
     return {
         ...rest,
-        chooseQuestions: from === 'groups' || from === 'questions',
+        chooseQuestions: from === 'questions',
         items: own,
         useQuestions: from !== 'own',
     };
