@@ -49,7 +49,10 @@ export type ThrownFault = z.infer<typeof ThrownFault>;
 const Answered = z.union([
     z
         .object({
-            response: z.object({ data: z.unknown(), status: z.number() }),
+            response: z.object({
+                data: z.unknown().optional(),
+                status: z.number(),
+            }),
         })
         .transform(({ response: { data, status } }) => ({ data, status })),
     z
