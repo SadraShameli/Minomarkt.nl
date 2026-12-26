@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { writePlain } from '@minomarkt/emails/chat/markup';
+import { PRINT_TEXTS } from '@minomarkt/emails/lib/order-texts';
 import { JobState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -9,7 +10,6 @@ import { z } from 'zod';
 
 import { isActive, mayPrint } from '../../modules/printing/job-machine.ts';
 import { PrintRefusal } from '../../modules/printing/refusals.ts';
-import { PRINT_TEXTS } from '../../telegram/card-lines.ts';
 import { printerScreen } from '../../telegram/commands/printer.ts';
 import {
     jobText,

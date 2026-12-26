@@ -25,6 +25,7 @@ Real values stand only in `evening/evening-private.md` of the private folder. It
 | `NEW`, `NEW_IP`, `NEW_IP6` | SSH name of the new server, and its addresses. `NEW_IP6` is empty when it has none |
 | `RESOLVERS` | Three public name servers of different companies |
 | `OWNER` | The address with which the owner signs in |
+| `OWNER_PHONE` | The mobile number of the owner, for the test SMS |
 | `OPENS`, `OPENS_UTC` | The promised hour of opening, in Dutch time as `2027-01-10 11:00` and in UTC as `2027-01-10T10:00:00Z` |
 
 And these short forms:
@@ -409,7 +410,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Parts of the shop, also Mollie's live key | `unseen --header "x-check-key: $(cat "$MOVE/evening/check-key")" "https://$SITE/api/shop-check"`. The key stands in that file only, never in a command | `200`. The part `mollie` is good only when its live key gives a list of ways to pay |
 | Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
 | Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
-| SMS | `WAITS` P04: the command that sends one test SMS is being made | **OWNER** has it |
+| SMS | `shop "shop.js mails sms to=$OWNER_PHONE person=$OWNER confirm"` (it says "je bestelling is klaar"); SMS must be on in the settings | **OWNER** has it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
 | Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is missing or unreadable |
 
@@ -700,7 +701,6 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 | 7 | P30-T026 | Loading a real copy, with the salts of the old shop |
 | 9 | P30-T026 | The last writer, `links`, that gives rows their old dates |
 | 9, 10 | P30-T022 and repairs 1, 5 to 10 | The whole comparison |
-| 14 | P04 | The command that sends one test SMS |
 | 16 | P30-T029 | The exact commands for the address records, after reading them |
 | Way back 2, part 8, and way back 3 | P30-T023 | The commands, their times and their report |
 | All | P30-T027 and T028 | "Measured", and the exact words of every "good" |
