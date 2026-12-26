@@ -157,7 +157,9 @@ A menu item has: text, target (page, article, category, package, own address), t
 
 Fields of today that nothing reads any more ("Featured" on every kind) are not made: a search in the code found no use. Pages, articles, topics, questions, quotes, logos, menus, designs and photos have a hidden `oldId`, because FR-074 asks for the old number of each record.
 
-Versions: the last 50 per page, article, question, quote, logo, menu, design and global. Drafts: all of these except menus and globals, which have versions and go live at once.
+Versions: the last 50 per page, article, question, quote, logo, menu, design and global. Drafts: all of these except globals, which have versions and go live at once. A menu has drafts, so its preview can show it before it goes live (FR-055). Who writes a menu outside the admin gives `_status: 'published'`.
+
+A replaced photo: the old file goes to the collection `earlier-photos` (folder `earlier` inside the photo folder, only for the owner), with its description and focus point. Putting it back is an ordinary change of the photo, so it goes everywhere, and the photo it replaces becomes the earlier one. The clean-up removes it after 90 days.
 
 | Global | Fields | Made by |
 | --- | --- | --- |
@@ -187,7 +189,7 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 
 ### Preview
 
-- Pages and articles: `/voorbeeld/<collection>/<id>/`, only with the owner's session, never cached, `noindex`, shown inside Payload next to the form.
+- Pages, articles, questions and menus: `/voorbeeld/<collection>/<id>/`. A question stands in a page of its own, a menu around the home page. There, and nowhere else, the site shows drafts of questions, quotes, logos and menus too (`server/drafts.ts`). It opens only with the owner's session, never cached, `noindex`, shown inside Payload next to the form.
 - Dishes and packages: `/voorbeeld/?code=&kind=dish&address=kebab` (or `kind=package`), because only Medusa can read the code, with a signed code from the dashboard (P10) that names one dish and ends after one hour. It turns on Next.js' draft mode and keeps the code in the cookie `__Host-mino_preview` for one hour. `shop.ts` sends the code along for that dish only, and Medusa checks it. Draft mode without a valid code shows nothing extra.
 
 ### Page behind a password

@@ -23,6 +23,7 @@ import * as z from 'zod';
 import { EARLIER_PHOTOS } from '~/content/collections/earlier-photos';
 import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
+import { HOME_ADDRESS } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { passOnPhoto } from '~/content/hooks/photo-changed';
@@ -33,7 +34,6 @@ import {
     MadeBy,
     RedirectTarget,
 } from '~/content/redirect-values';
-import { isOwner } from '~/content/sign-in/is-owner';
 import {
     mayBeFound,
     pageRecord,
@@ -60,6 +60,7 @@ import {
     viewOf,
     viewOfBlock,
 } from './content-view';
+import { openDrafts, showsDrafts } from './drafts';
 import type { PhotoView } from './photo';
 
 export type {
@@ -221,7 +222,7 @@ const RedirectRow = z.object({
 });
 
 const DraftQuestion = z.object({
-    collection: z.enum(['articles', 'pages']),
+    collection: z.enum(['articles', 'menus', 'pages', 'questions']),
     id: z.coerce.number().int().positive(),
 });
 
@@ -374,6 +375,7 @@ export type Draft =
 
 interface ListQuestion {
     readonly collection: string;
+    readonly draft?: boolean;
     readonly select?: SelectType;
     readonly showHiddenFields?: boolean;
     readonly sort?: string;
@@ -397,9 +399,9 @@ function keep<Kept>(
 
 async function findAll(payload: Payload, question: ListQuestion) {
     const { docs } = await payload.find({
+        draft: false,
         ...question,
         depth: 1,
-        draft: false,
         pagination: false,
         populate: RECORD_FIELDS,
     });
@@ -415,6 +417,20 @@ async function readRows<Row extends z.ZodType>(
         findAll(payload, question),
     );
     return z.array(shape).parse(rows);
+}
+
+async function readLiveRows<Row extends z.ZodType>(
+    question: Pick<ListQuestion, 'collection' | 'sort'>,
+    shape: Row,
+    tags: string[] = [],
+): Promise<z.output<Row>[]> {
+    if (!showsDrafts(question.collection)) {
+        return readRows({ ...question, where: PUBLISHED }, shape, tags);
+    }
+    const payload = await getPayload({ config, cron: true });
+    return z
+        .array(shape)
+        .parse(await findAll(payload, { ...question, draft: true }));
 }
 
 function readGlobalDocument(slug: string, tags: string[]) {
@@ -626,8 +642,8 @@ export const readQuestionGroups = cache(() =>
 );
 
 export const readQuestions = cache(async (): Promise<QuestionView[]> => {
-    const rows = await readRows(
-        { collection: 'questions', sort: BY_HAND, where: PUBLISHED },
+    const rows = await readLiveRows(
+        { collection: 'questions', sort: BY_HAND },
         QuestionRow,
     );
     return Promise.all(
@@ -641,16 +657,16 @@ export const readQuestions = cache(async (): Promise<QuestionView[]> => {
 });
 
 export const readQuotes = cache(async (): Promise<QuoteView[]> => {
-    const rows = await readRows(
-        { collection: 'quotes', sort: BY_HAND, where: PUBLISHED },
+    const rows = await readLiveRows(
+        { collection: 'quotes', sort: BY_HAND },
         QuoteRow,
     );
     return rows.map((row) => ({ ...row, photo: photoOf(row.photo) }));
 });
 
 export const readLogos = cache(async (): Promise<LogoView[]> => {
-    const rows = await readRows(
-        { collection: 'logos', sort: BY_HAND, where: PUBLISHED },
+    const rows = await readLiveRows(
+        { collection: 'logos', sort: BY_HAND },
         LogoRow,
     );
     return Promise.all(
@@ -692,7 +708,7 @@ async function menuItemOf(row: unknown): Promise<MenuItemView | null> {
 }
 
 export const readMenus = cache(async (): Promise<MenusView> => {
-    const menus = await readRows({ collection: 'menus' }, MenuRow, [
+    const menus = await readLiveRows({ collection: 'menus' }, MenuRow, [
         CacheName.Menus,
     ]);
     const itemsOf = async (place: MenuPlace) => {
@@ -861,12 +877,42 @@ export const readAddressesOfOldRecords = cache(
     },
 );
 
+function pageAround(question: unknown): OpenPage {
+    const record = recordFrom('questions', question);
+    return {
+        address: '',
+        blocks: [
+            {
+                blockType: 'accordion',
+                button: null,
+                chooseQuestions: true,
+                groups: [],
+                id: 'vraag',
+                items: [],
+                photo: null,
+                questions: record === null ? [] : [record],
+                text: '',
+                title: '',
+                useQuestions: true,
+            },
+        ],
+        id: 'vraag',
+        needsPassword: false,
+        photo: null,
+        searchDescription: '',
+        searchTitle: '',
+        text: null,
+        title: 'Vraag',
+        updatedAt: '',
+    };
+}
+
 export async function readDraft(
     collection: string,
     id: string,
 ): Promise<Draft | null> {
     const wanted = DraftQuestion.safeParse({ collection, id });
-    if (!wanted.success || !(await isOwner())) {
+    if (!wanted.success || !(await openDrafts())) {
         return null;
     }
     const payload = await getPayload({ config, cron: true });
@@ -880,6 +926,13 @@ export async function readDraft(
     });
     if (!found) {
         return null;
+    }
+    if (wanted.data.collection === 'menus') {
+        const home = await readPage(HOME_ADDRESS);
+        return home?.needsPassword === false ? { page: home } : null;
+    }
+    if (wanted.data.collection === 'questions') {
+        return { page: pageAround(found) };
     }
     if (wanted.data.collection === 'pages') {
         const { address, title, updatedAt, ...row } = DraftRow.parse(found);

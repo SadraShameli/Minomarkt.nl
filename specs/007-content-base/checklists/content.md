@@ -67,9 +67,9 @@ Read in the code on 26 December 2026. "Open" names what is not there yet and who
 | Words | Screen | Part | State |
 | --- | --- | --- | --- |
 | Edit, preview, publish and restore **pages, articles** | Payload, with the preview next to the form | P06 | Built |
-| ... **questions** | Payload, with drafts and versions | P06 | Built, but the preview is the form itself: a draft question does not show in the preview of a page |
-| ... **menus** | Payload, with versions; a change goes live at once | P06 | Built without a preview |
-| ... **photos** | Payload shows the photo itself | P06 | **Open: no earlier version.** A replaced file is gone, except in the backup |
+| ... **questions** | Payload, with drafts and versions | P06 | Built. A draft question shows in its own preview and in that of a page |
+| ... **menus** | Payload, with drafts, versions and a preview around the home page | P06 | Built |
+| ... **photos** | Payload shows the photo itself; "Vorige foto terugzetten" for 90 days | P06 | Built |
 | ... **dishes** | Medusa's page of a dish; addresses for saving, versions and preview are there | P10 | Open: the widgets, P10-T017 to T019 |
 | ... **packages** | Page "Pakketten" | P10 | Open: the page, P10-T024 |
 | ... **opening hours** | Dashboard, Instellingen, Winkel | P28 | Built |

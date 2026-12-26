@@ -67,7 +67,12 @@ export default buildConfig({
                 { height: 844, label: 'Telefoon', name: 'phone', width: 390 },
                 { height: 1024, label: 'Tablet', name: 'tablet', width: 768 },
             ],
-            collections: [pages.slug, articles.slug],
+            collections: [
+                pages.slug,
+                articles.slug,
+                questions.slug,
+                menus.slug,
+            ],
             url: ({ collectionConfig, data }) =>
                 collectionConfig && data.id
                     ? `/voorbeeld/${collectionConfig.slug}/${data.id}/`
