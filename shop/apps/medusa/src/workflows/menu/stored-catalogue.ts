@@ -3,6 +3,7 @@ import {
     ContainerRegistrationKeys,
     ProductStatus,
 } from '@medusajs/framework/utils';
+import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryKind,
     CategoryPlace,
@@ -49,6 +50,14 @@ const manyOf = <Row extends z.ZodType>(row: Row) =>
 
 const WithId = z.object({ id: z.string() });
 
+export const PhotoFacts = z.object({
+    alternativeText: Photo.shape.alternativeText.catch(''),
+    focus: Photo.shape.focus.catch(undefined),
+    height: Photo.shape.height.catch(undefined),
+    width: Photo.shape.width.catch(undefined),
+});
+export type PhotoFacts = z.infer<typeof PhotoFacts>;
+
 const StoredProduct = z.object({
     id: z.string(),
     title: z.string(),
@@ -67,7 +76,10 @@ const StoredProduct = z.object({
             url: z.string(),
             rank: z.number(),
             metadata: z
-                .object({ photo_id: z.coerce.string().optional() })
+                .object({
+                    ...PhotoFacts.shape,
+                    photo_id: z.coerce.string().optional(),
+                })
                 .nullish(),
         }),
     ),
