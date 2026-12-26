@@ -2,6 +2,7 @@ import { getAuthContextFromJwtToken } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { isIssuedAfter } from '../../../src/lib/session.ts';
 import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
@@ -14,6 +15,8 @@ import {
 const SECRET = 'invented-secret-with-enough-characters';
 const NOW = new Date('2027-01-09T12:00:10.400Z');
 const DAY = 86_400;
+
+const Times = z.object({ exp: z.number(), iat: z.number() });
 
 const listCustomerProfiles = vi.fn();
 const parts: Record<string, unknown> = {
@@ -60,18 +63,18 @@ describe('the token of a customer', () => {
 
     it('counts 14 days for who stays signed in', async () => {
         const { keepUntil, token } = await make(true);
-        const auth = read(token);
-        expect((auth?.exp ?? 0) - (auth?.iat ?? 0)).toBe(14 * DAY);
+        const { exp, iat } = Times.parse(read(token));
+        expect(exp - iat).toBe(14 * DAY);
         expect(keepUntil).toBe('2027-01-23T12:00:10.000Z');
-        expect(isLongSession(auth ?? {})).toBe(true);
+        expect(isLongSession(read(token))).toBe(true);
     });
 
     it('counts 2 days otherwise, until the browser closes', async () => {
         const { keepUntil, token } = await make(false);
-        const auth = read(token);
-        expect((auth?.exp ?? 0) - (auth?.iat ?? 0)).toBe(2 * DAY);
+        const { exp, iat } = Times.parse(read(token));
+        expect(exp - iat).toBe(2 * DAY);
         expect(keepUntil).toBeNull();
-        expect(isLongSession(auth ?? {})).toBe(false);
+        expect(isLongSession(read(token))).toBe(false);
     });
 
     it('counts after the sessions ended in the same second', async () => {

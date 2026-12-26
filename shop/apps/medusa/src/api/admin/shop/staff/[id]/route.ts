@@ -17,7 +17,7 @@ import {
     type StaffAnswer,
     StaffWork,
 } from '../../../../../workflows/staff/change-staff.ts';
-import { StaffChanges } from '../../../../../workflows/staff/staff-rules.ts';
+import { StaffChanges } from '../../../../../workflows/staff/staff-input.ts';
 import { NoDetails, startStaffChange } from '../start-change.ts';
 
 export async function GET(

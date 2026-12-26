@@ -1,4 +1,5 @@
 import { Modules } from '@medusajs/framework/utils';
+import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import {
     OutsideCopyService,
@@ -6,14 +7,20 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readOutsideCopy } from '../../../apps/medusa/src/lib/outside-copy.ts';
+import {
+    readOutsideCopy,
+    sendOutsideCopy,
+} from '../../../apps/medusa/src/lib/outside-copy.ts';
 import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
 import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
 import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
 import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import { encryptKeys } from '../../../apps/medusa/src/modules/system/settings/change.ts';
-import { optOutSubject } from '../../../apps/medusa/src/outside-copies/brevo.ts';
+import brevo, {
+    optOutSubject,
+} from '../../../apps/medusa/src/outside-copies/brevo.ts';
+import { confirmSignup } from '../../../apps/medusa/src/workflows/newsletter/confirm-signup.ts';
 import { setNewsletter } from '../../../apps/medusa/src/workflows/newsletter/set-newsletter.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -56,6 +63,31 @@ function signupsOf(email: string) {
     return people.listNewsletterSignups({
         email_key: personKeys({ email }).emailKey ?? '',
     });
+}
+
+async function waitingOptOut(customerId: string, email: string) {
+    const [signup] = await signupsOf(email);
+    return readOutsideCopy(shop.scope, {
+        service: OutsideCopyService.Brevo,
+        subject: optOutSubject({ customerId, signupId: signup?.id ?? '' }),
+    });
+}
+
+function acceptForm(email: string) {
+    return people.createNewsletterSignups([
+        {
+            contact: email,
+            email_key: personKeys({ email }).emailKey ?? '',
+            request_id: `formreq_${email}`,
+            state: SignupState.Accepted,
+        },
+    ]);
+}
+
+async function changeEmail(id: string, email: string): Promise<void> {
+    await shop.scope
+        .resolve(Modules.CUSTOMER)
+        .updateCustomers(id, { email });
 }
 
 function refusalsOf(email: string) {
@@ -120,12 +152,98 @@ describe('the switch in the account', () => {
             newsletter_consent: false,
             newsletter_consent_at: null,
         });
-        const row = await readOutsideCopy(shop.scope, {
-            service: OutsideCopyService.Brevo,
-            subject: optOutSubject(id),
-        });
+        const row = await waitingOptOut(id, 'silent+1@example.test');
         expect(row).toMatchObject({ attempts: 1, sent_at: null });
         expect(row?.next_attempt_at).toBeInstanceOf(Date);
+    });
+
+    it('keeps the old address of a refused opt-out after a change', async () => {
+        const old = 'silent+oud@example.test';
+        const id = await addCustomer(old, { on: true });
+        await set(id, false);
+        await changeEmail(id, 'nieuw@example.test');
+        await set(id, true);
+        await set(id, false);
+        const subject = optOutSubject({
+            customerId: id,
+            signupId: (await signupsOf(old))[0]?.id ?? '',
+        });
+        expect((await signupsOf(old))[0]?.contact).toBe(old);
+        expect(
+            await sendOutsideCopy(shop.scope, brevo, subject),
+        ).toBe('waiting');
+        await brevo.whenClosed?.(shop.scope, subject);
+        const alerts = await shop.scope
+            .resolve<SystemService>(SYSTEM_MODULE)
+            .listMessages({ kind: 'opt_out_failed', subject: `customer:${id}` });
+        expect(alerts).not.toEqual([]);
+        expect((await signupsOf(old))[0]?.contact).toBeNull();
+    });
+
+    it('forgets the address when Brevo took the opt-out', async () => {
+        const email = 'klaar@example.test';
+        const id = await addCustomer(email, { on: true });
+        await set(id, false);
+        expect((await signupsOf(email))[0]?.contact).toBeNull();
+        expect((await waitingOptOut(id, email))?.sent_at).toBeInstanceOf(Date);
+    });
+
+    it('leaves an old address alone that somebody signed up again', async () => {
+        const old = 'silent+opnieuw@example.test';
+        const id = await addCustomer(old, { on: true });
+        await set(id, false);
+        await changeEmail(id, 'verhuisd@example.test');
+        const [waiting] = await signupsOf(old);
+        await people.createNewsletterSignups({
+            contact: old,
+            email_key: waiting?.email_key ?? '',
+            request_id: 'formreq_invented',
+            state: SignupState.Accepted,
+        });
+        const subject = optOutSubject({
+            customerId: id,
+            signupId: waiting?.id ?? '',
+        });
+        expect(
+            await sendOutsideCopy(shop.scope, brevo, subject),
+        ).toBe('done');
+    });
+
+    it('ends a signup of a form that was accepted before', async () => {
+        const email = 'eerder@example.test';
+        const id = await addCustomer(email, { on: true });
+        const [accepted] = await acceptForm(email);
+        const { code } = await people.makeLink({
+            kind: LinkKind.Newsletter,
+            subject: accepted?.id ?? null,
+            target: null,
+        });
+        await set(id, false);
+        const { result } = await confirmSignup(shop.scope).run({
+            input: { code },
+        });
+        expect(result.state).toBe(SignupState.Cancelled);
+        expect((await profileOf(id))?.newsletter_consent).toBe(false);
+    });
+
+    it('leaves an address alone that is on again', async () => {
+        const email = 'silent+terug@example.test';
+        const id = await addCustomer(email, { on: true });
+        await set(id, false);
+        const [profile] = await people.listCustomerProfiles({
+            customer_id: id,
+        });
+        await people.updateCustomerProfiles({
+            id: profile?.id ?? '',
+            newsletter_consent: true,
+        });
+        const subject = optOutSubject({
+            customerId: id,
+            signupId: (await signupsOf(email))[0]?.id ?? '',
+        });
+        expect(
+            await sendOutsideCopy(shop.scope, brevo, subject),
+        ).toBe('done');
     });
 
     it('ends an open invitation when it goes off', async () => {
@@ -141,11 +259,15 @@ describe('a message of Brevo', () => {
     it('switches the account off, once', async () => {
         const email = 'weg@example.test';
         const id = await addCustomer(email, { on: true });
+        await acceptForm(email);
         const event = { email: 'Weg@Example.test', event: 'unsubscribe' };
         expect((await tell(event)).status).toBe(200);
         expect((await tell([event, event])).status).toBe(200);
         expect((await profileOf(id))?.newsletter_consent).toBe(false);
         expect(await refusalsOf(email)).toHaveLength(1);
+        expect((await signupsOf(email))[0]?.state).toBe(
+            SignupState.Cancelled,
+        );
     });
 
     it('is refused with a wrong secret', async () => {

@@ -91,28 +91,29 @@ export function useCatalogueWish(): CatalogueWish {
     return wish;
 }
 
+export function isStacked(): boolean {
+    return window.matchMedia(STACKED).matches;
+}
+
 export function showListStart(isSmooth: boolean): void {
     const list = document.getElementById(DISHES_ANCHOR);
     if (!list) {
         return;
     }
-    const isStacked = window.matchMedia(STACKED).matches;
+    const stacked = isStacked();
     const headerBottom =
         document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
     const start =
         list.getBoundingClientRect().top +
         Number.parseFloat(getComputedStyle(list).paddingTop);
-    if (isStacked || start < headerBottom) {
+    if (stacked || start < headerBottom) {
         window.scrollTo({
-            behavior:
-                isSmooth && isStacked && !hasReducedMotion()
-                    ? 'smooth'
-                    : 'instant',
+            behavior: isSmooth && !hasReducedMotion() ? 'smooth' : 'instant',
             top:
                 start +
                 window.scrollY -
                 headerBottom -
-                (isStacked ? STACKED_GAP : GAP),
+                (stacked ? STACKED_GAP : GAP),
         });
     }
 }

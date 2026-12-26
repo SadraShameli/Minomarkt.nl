@@ -55,7 +55,7 @@ import { makeCart } from '../../apps/medusa/src/workflows/cart/make-cart.ts';
 import { readCart } from '../../apps/medusa/src/workflows/cart/read-cart.ts';
 import { setDetails } from '../../apps/medusa/src/workflows/cart/set-details.ts';
 import { setPoints } from '../../apps/medusa/src/workflows/cart/set-points.ts';
-import { PACKAGE_TYPE } from '../../apps/medusa/src/workflows/catalogue/subjects.ts';
+import { PACKAGE_TYPE } from '../../apps/medusa/src/lib/hidden-products.ts';
 import { startPayment } from '../../apps/medusa/src/workflows/payments/start-payment.ts';
 import type { OrderCartInput } from '../../apps/medusa/src/workflows/place/check-before-order.ts';
 import { placeOrder } from '../../apps/medusa/src/workflows/place/place-order.ts';

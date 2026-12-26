@@ -53,11 +53,11 @@ function rightPassword(
     };
 }
 
-export async function requirePassword(
+export async function findPassword(
     scope: MedusaContainer,
     email: string,
     typed: string,
-): Promise<RightPassword> {
+): Promise<RightPassword | null> {
     const auth = scope.resolve(Modules.AUTH);
     const body = { email, password: trimPassword(typed) };
     const own = await auth.authenticate(PASSWORD_PROVIDER, { body });
@@ -70,9 +70,7 @@ export async function requirePassword(
     ) {
         return rightPassword(ownIdentity, false);
     }
-    return oldIdentity
-        ? rightPassword(oldIdentity, true)
-        : throwProblem(ProblemCode.WrongPassword, {});
+    return oldIdentity ? rightPassword(oldIdentity, true) : null;
 }
 
 export async function readIdentitiesOf(

@@ -25,7 +25,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Dishes
   - Waits for: P10-T002
   - Done when: the tests cover each refusal of the spec, a save halfway that fails, and two people at once
-- [ ] **P10-T004** [P] Tell the shop about changes, with unit tests.
+- [x] **P10-T004** [P] Tell the shop about changes, with unit tests.
   - Files: `M/subscribers/catalogue/changed.ts`, `M/subscribers/catalogue/changed.test.ts`
   - Lines: Dishes, FR-035
   - Waits for: P10-T001
@@ -39,7 +39,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Choice group
   - Waits for: P10-T001
   - Done when: a joined allergen is at every dish and choice of both, once, and a changed address sends one event
-- [ ] **P10-T006** [P] Write choice groups, with tests against a started Medusa.
+- [x] **P10-T006** [P] Write choice groups, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/save-choice-group.ts`, `M/workflows/catalogue/choice-group-rules.ts`, `M/workflows/catalogue/save-choice-group.test.ts`, `M/api/admin/shop/choice-groups/route.ts`, `M/api/admin/shop/choice-groups/[id]/route.ts`
   - Holds: every row of the table "Choice group", also the name for staff; one answer means a maximum of 1; minimum not above maximum; at least one answer; no circle of conditions; price and stock on a variant of the hidden product "Keuzes"
   - Lines: Choice group, Choice groups
@@ -51,7 +51,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Choices of a dish, "Set stock numbers, or change a choice for one dish", FR-035
   - Waits for: P10-T003, P10-T006
   - Done when: the tests change price, name, stock and hiding for one dish and see another dish with the same group unchanged
-- [ ] **P10-T008** Write stock numbers, with tests against a started Medusa.
+- [x] **P10-T008** Write stock numbers, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/set-dish-stock.ts`, `M/workflows/catalogue/set-dish-stock.test.ts`, `M/api/admin/shop/dishes/[id]/stock/route.ts`
   - Holds: empty is unlimited; from unlimited to a number and back while orders are open; held amounts in the answer; own low limit and at most one per order in `dish_details`; "may go below zero" is Medusa's `allow_backorder` on the variant, refused for a preorder
   - Lines: "Set stock numbers, or change a choice for one dish", FR-035, Dish
@@ -60,7 +60,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## On, off and offers
 
-- [ ] **P10-T009** Write on and off, with tests against a started Medusa.
+- [x] **P10-T009** Write on and off, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/set-availability.ts`, `M/workflows/catalogue/read/read-availability.ts`, `M/workflows/catalogue/availability.test.ts`, `M/api/admin/shop/availability/route.ts`, `M/jobs/return-availability.ts`
   - Holds: the table "On and off" of the plan; search as today; next Dutch midnight also when the clock changes; person and time
   - Lines: FR-035, Switch a dish or choice on or off
@@ -72,12 +72,12 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Start and end of offer prices, Dish
   - Waits for: P10-T003, P10-T004
   - Done when: scenarios 24 to 26, 34 and 35 have a test, with an offer that starts and ends while a cart is open; each route of Medusa is asked with the body that its own form sends; a normal price below a running offer asks first, ends the offer, and undoes both when the save fails
-- [ ] **P10-T011** [P] Publish at the planned time, with tests against a started Medusa.
+- [x] **P10-T011** [P] Publish at the planned time, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/publish-planned.ts`, `M/workflows/catalogue/publish-planned.test.ts`, `M/jobs/publish-planned.ts`
   - Lines: Dish, Package
   - Waits for: P10-T003, P10-T012
   - Done when: a dish that may not be published stays a draft and gives one alert
-- [ ] **P10-T012** Write packages, with tests against a started Medusa.
+- [x] **P10-T012** Write packages, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/save-package.ts`, `M/workflows/catalogue/save-package.test.ts`, `M/api/admin/shop/packages/route.ts`, `M/api/admin/shop/packages/[id]/route.ts`, `M/api/admin/shop/packages/price/route.ts`
   - Holds: every row of the table "Package"; the four rules through `packages/money`; percentage from 0 to 100; at least one dish; amounts of 1 and more
   - Lines: Package, Packages

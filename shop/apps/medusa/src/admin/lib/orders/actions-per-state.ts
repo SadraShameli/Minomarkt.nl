@@ -145,6 +145,7 @@ export function whyNotNow(
                 ? { key: 'notNow.after', values: { time: pickup.end } }
                 : null;
         case OrderAction.Delay:
+        case OrderAction.Move:
             return pickup === null ? { key: 'notNow.noTime' } : null;
         case OrderAction.Refund:
             if (leftToRefundCents !== 0) {

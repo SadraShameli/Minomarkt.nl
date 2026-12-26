@@ -43,7 +43,10 @@ const remember = rememberUnknown((address) =>
     askSite({ body: JSON.stringify({ address }), method: 'POST' }),
 );
 
-async function findAnswer(request: NextRequest): Promise<NextResponse | null> {
+async function findAnswer(
+    request: NextRequest,
+    headers: Headers,
+): Promise<NextResponse | null> {
     const { pathname, search } = new URL(request.url);
     const address = `${pathname}${search}`;
     if (!READING_METHODS.includes(request.method) || isForOthers(address)) {
@@ -69,16 +72,19 @@ async function findAnswer(request: NextRequest): Promise<NextResponse | null> {
         !request.cookies.has(PREVIEW_COOKIE)
     ) {
         after(() => remember(pathname));
-        return NextResponse.rewrite(new URL(MISSING_PAGE, request.url));
+        return NextResponse.rewrite(new URL(MISSING_PAGE, request.url), {
+            request: { headers },
+        });
     }
     return null;
 }
 
 export async function answerFor(
     request: NextRequest,
+    headers: Headers,
 ): Promise<NextResponse | null> {
     try {
-        return await findAnswer(request);
+        return await findAnswer(request, headers);
     } catch (error) {
         console.error(
             `An address was not looked up: ${error instanceof Error ? error.name : 'unknown'}`,

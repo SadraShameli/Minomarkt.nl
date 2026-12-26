@@ -363,6 +363,7 @@ describe('a service that does not answer', () => {
 
 describe('a refusal', () => {
     it.each([
+        [SendFaultName.KeyMissing, 'missing'],
         [SendFaultName.KeyRefused, 'refused'],
         [SendFaultName.NoCredit, 'no_credit'],
     ])('for %s alerts at once and waits', async (name, fault) => {

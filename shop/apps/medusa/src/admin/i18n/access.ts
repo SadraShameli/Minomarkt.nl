@@ -12,12 +12,17 @@ export const access = {
         wait: 'We openen de inhoud van de site.',
     },
     problems: {
+        address_in_use: 'Dit e-mailadres is al in gebruik.',
         already_done: 'Dit is al gedaan.',
         busy: 'Iemand anders is hier net mee bezig. Probeer het zo nog eens.',
         changed_meanwhile:
             'Dit is intussen door iemand anders aangepast. Ververs de pagina en probeer het opnieuw.',
         confirmation_used: 'Deze bevestiging is al gebruikt.',
+        details_missing:
+            'Dit is niet opgeslagen. Kijk bij de velden wat er niet klopt.',
         general: 'Dat is niet gelukt. Ververs de pagina en probeer het opnieuw.',
+        link_expired: 'Deze link werkt niet meer.',
+        link_unknown: 'Deze link hoort niet bij jouw account.',
         not_allowed: 'Dit mag je niet doen.',
         not_found: 'Dit bestaat niet meer.',
         not_possible_now: 'Dit kan nu niet meer. Ververs de pagina.',
